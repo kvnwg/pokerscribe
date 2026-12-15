@@ -25,8 +25,6 @@
 //!   file, with the reasons each street exceeds the estimate in its PR; from then on any
 //!   change to the labels or the rule that moves a group shows.
 
-#![cfg(feature = "bp2-contracts")]
-
 use std::collections::HashMap;
 
 use abstract_game::{
@@ -361,14 +359,37 @@ impl Pinned {
 // this file, with each street's excess over the counter's estimate explained in its PR.
 // Until then the tests that read them fail.
 
-/// six-lean, 3 seats, 20 bb: spr13, then spr6.
-const PINNED_LEAN_3_20: [Option<Pinned>; 2] = [None, None];
+/// six-lean, 3 seats, 20 bb: spr13, then spr6. One map for both: at 20 bb the classes the six
+/// bands merge (spr13's bands 0 and 1) always differ in their labels (every bet all in, or
+/// not), so merging them merges no group.
+const PINNED_LEAN_3_20: [Option<Pinned>; 2] = [
+    Some(Pinned {
+        groups: [96, 376, 1_144, 2_672],
+        classes: 21,
+        fingerprint: 0x4c02_b805_8f27_ec22,
+    }),
+    Some(Pinned {
+        groups: [96, 376, 1_144, 2_672],
+        classes: 15,
+        fingerprint: 0x4c02_b805_8f27_ec22,
+    }),
+];
 /// six-lean, 6 seats, 100 bb, spr13 (the counter's estimate is [38,836, 118,392, 599,820,
 /// 1,682,026], 574 classes).
-const PINNED_LEAN_6_100_SPR13: Option<Pinned> = None;
+const PINNED_LEAN_6_100_SPR13: Option<Pinned> = Some(Pinned {
+    groups: [38_836, 118_580, 604_556, 1_695_890],
+    classes: 574,
+    fingerprint: 0xdfc8_0f68_402a_958a,
+});
 /// Design B, 6 seats, 100 bb, spr13 (estimate [1,119,024, 381,048, 3,281,696, 11,138,870],
-/// 1,673 classes); pinned from a run with `BP2_FULL_B=1`.
-const PINNED_B_6_100_SPR13: Option<Pinned> = None;
+/// 1,673 classes); pinned from part 2's build of design B with its menu made from `BP2_B`'s
+/// text by hand (part 1's name was not merged yet; that menu had the counter's decision
+/// points and actions on every street). A run with `BP2_FULL_B=1` checks it.
+const PINNED_B_6_100_SPR13: Option<Pinned> = Some(Pinned {
+    groups: [1_119_024, 381_768, 3_433_254, 11_611_192],
+    classes: 1_673,
+    fingerprint: 0x0844_7938_eae9_59ed,
+});
 
 #[test]
 fn three_seat_maps_are_pinned() {

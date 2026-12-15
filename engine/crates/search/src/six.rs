@@ -68,6 +68,16 @@
 //! there. One solve a decision at most: a round's solves and fallbacks are kept, so a later
 //! decision reuses them. The multiway solves have their own caps and minimum ([`MultiSix`])
 //! and the same clock. [`Search6::take_counts`] reports what the limit did.
+//!
+//! **Leaf tables of design B** (`docs/research/runs/s1b/blueprint2/INTERFACES.md`, part 7).
+//! The tables must agree with Mark 3 on storage ([`crate::solve::check_storage`]): a
+//! blueprint with shared storage reads only tables keyed by its storage groups (a member
+//! reads its group's table at its own pot, [`crate::solve::leaf_table_key`]) or tables at
+//! every member, and an unshared one only tables keyed by decision point. Tables built with cells
+//! ([`crate::cells`]) are read with exactly those cells ([`Search6::new_with_cells`],
+//! `leaf-cells=DIR` in a `search6:` name), the flop solve then taking a hand's flop bucket
+//! at its leaves from the cells ([`WithCells`]); tables built on Mark 3's own flop buckets
+//! take none. Anything else is refused, by the loaders before the tables load.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -75,7 +85,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use abstract_game::Bucketer;
-use blueprint::{Buckets, Load, ReadRules, TableBlueprint};
+use blueprint::{Buckets, Load, ReadRules, TableBlueprint, TablesInfo};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
@@ -88,13 +98,17 @@ use crate::agent::{
     extras_for, leaf_path, load_tables, plan_probs, Bounded, Plan, SolveRecord, CACHE_ENTRIES,
 };
 use crate::cards::combo_index;
+use crate::cells::{Cells, WithCells};
 use crate::equity::{flop_equity, Equity};
-use crate::leaf::{LeafTables, Start};
+use crate::leaf::{Header, LeafTables, Start};
 use crate::real::{board_at, config, rebuild, street_start};
-use crate::solve::{solve_street_with, Bound, Extras, Inputs, LeafChoice, Settings, StreetSolve};
+use crate::solve::{
+    check_storage, solve_street_with, Bound, Extras, Inputs, LeafBlueprint, LeafChoice, Settings,
+    StreetSolve,
+};
 use crate::street::{find_action, legalize_with, player_of, pot_seats, Extra, Kind};
 use crate::table::{ActionModel, End, RoundRoot, Subgame, TableRanges};
-use crate::table_preflop::{preflop_leaf, TablePreflop, TablePreflopSettings};
+use crate::table_preflop::{preflop_leaf_for, TablePreflop, TablePreflopSettings};
 
 /// How the rounds with three or more players at their start are played.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -547,6 +561,10 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// The leaf tables of Mark 3's two-player turn starts, for the flop of a pot of two
     /// (without them its leaves are checked down).
     pub leaf: Option<Arc<LeafTables>>,
+    /// The cells the leaf tables were built with ([`crate::cells`], design B), through which
+    /// the flop solve reads a hand's flop bucket at its leaves ([`WithCells`]); `None`: the
+    /// tables are on Mark 3's own flop buckets, as before.
+    pub cells: Option<Cells>,
     pub settings: SixSettings,
     /// The preflop search of pots of two, playing every decision before the flop
     /// ([`Search6::with_preflop`]); `None` (the default): Mark 3 plays them. Its solves are
@@ -575,11 +593,30 @@ impl Search6<Arc<Buckets>> {
     /// Mark 4 would measure something weaker. `read` is the blueprint's reading of real
     /// actions (`blueprint::ReadRules`: R0's `never-all-in`, ROADMAP 4.1 item 2), in its play
     /// and in every range it reads; `load` reads the strategy file and the leaf tables whole
-    /// or maps them (the same play either way).
+    /// or maps them (the same play either way). Tables built with cells are refused here:
+    /// [`Search6::open_with_cells`] reads them.
     pub fn open(
         strategy: &Path,
         tables: Option<&Path>,
         leaf: Option<&Path>,
+        read: ReadRules,
+        settings: SixSettings,
+        load: Load,
+    ) -> std::io::Result<Search6> {
+        Search6::open_with_cells(strategy, tables, leaf, None, read, settings, load)
+    }
+
+    /// [`Search6::open`], with the leaf tables' cells (design B, `leaf-cells=DIR` in a
+    /// `search6:` name): `cells` the folder of the cell tables ([`load_leaf_cells`]: checked
+    /// to be built over Mark 3's own turn table), or `None` for tables on Mark 3's own flop
+    /// buckets. The tables must have been built with exactly these cells, or without cells
+    /// when none are given, and must agree with Mark 3 on storage ([`check_storage`]): both
+    /// are checked on the tables' header, before they load.
+    pub fn open_with_cells(
+        strategy: &Path,
+        tables: Option<&Path>,
+        leaf: Option<&Path>,
+        cells: Option<&Path>,
         read: ReadRules,
         settings: SixSettings,
         load: Load,
@@ -596,18 +633,37 @@ impl Search6<Arc<Buckets>> {
         let path = leaf
             .map(Path::to_path_buf)
             .unwrap_or_else(|| leaf_path(strategy));
-        let Some(tables_loaded) = load_tables(&path, strategy, Start::Turn, &settings.two, load)?
-        else {
-            return Err(std::io::Error::new(
+        let none = || {
+            std::io::Error::new(
                 std::io::ErrorKind::NotFound,
                 format!(
                     "{}: no leaf tables for this strategy file's pots of two (`search leaf`)",
                     path.display()
                 ),
-            ));
+            )
         };
+        if !path.exists() {
+            return Err(none());
+        }
+        // Mark 3 first: its storage groups and its tables decide which leaf tables it reads.
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
-        Ok(Search6::new(bp, Some(tables_loaded), settings))
+        let cells = match cells {
+            Some(dir) => Some(load_leaf_cells(dir, bp.game().bucketer().info())?),
+            None => None,
+        };
+        let groups = bp.game().group_map().map(|m| &**m);
+        let storage = |h: &Header| check_storage(h, groups, cells.as_ref());
+        let Some(tables_loaded) =
+            load_tables(&path, strategy, Start::Turn, &settings.two, load, &storage)?
+        else {
+            return Err(none());
+        };
+        Ok(Search6::new_with_cells(
+            bp,
+            Some(tables_loaded),
+            cells,
+            settings,
+        ))
     }
 
     /// [`Search6::with_preflop`] with the preflop leaf tables of `strategy` (this agent's
@@ -620,18 +676,54 @@ impl Search6<Arc<Buckets>> {
         settings: TablePreflopSettings,
         load: Load,
     ) -> std::io::Result<Search6> {
-        let leaf = preflop_leaf(strategy, &settings, load)?;
+        let leaf = preflop_leaf_for(
+            strategy,
+            &settings,
+            load,
+            self.bp.game().group_map().map(|m| &**m),
+        )?;
         self.with_preflop(leaf, settings)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
     }
 }
 
+/// The cell tables in `dir` ([`Cells::load`]) for a blueprint trained on `blueprint` tables:
+/// refused unless their flop table was built over the blueprint's own turn table
+/// ([`Cells::check_chain`]). What `leaf-cells=DIR` loads ([`Search6::open_with_cells`]).
+pub fn load_leaf_cells(dir: &Path, blueprint: &TablesInfo) -> std::io::Result<Cells> {
+    let bad = |e: String| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("leaf cells {}: {e}", dir.display()),
+        )
+    };
+    let cells = Cells::load(dir).map_err(|e| bad(e.to_string()))?;
+    cells.check_chain(blueprint).map_err(bad)?;
+    Ok(cells)
+}
+
 impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// The agent on a loaded Mark 3 and its leaf tables (none: the flop's leaves of a pot of
-    /// two are checked down).
+    /// two are checked down), built on Mark 3's own flop buckets. Panics for tables that
+    /// disagree with Mark 3 on storage or were built with cells ([`check_storage`]), as for
+    /// tables of the wrong lanes or rake.
     pub fn new(
         bp: Arc<TableBlueprint<B>>,
         leaf: Option<Arc<LeafTables>>,
+        settings: SixSettings,
+    ) -> Search6<B> {
+        Search6::new_with_cells(bp, leaf, None, settings)
+    }
+
+    /// [`Search6::new`] with the cells the leaf tables were built with (`None`: Mark 3's own
+    /// flop buckets): the flop solve reads a hand's flop bucket at its leaves from them
+    /// ([`WithCells`]). Panics unless the tables were built with exactly these cells (or
+    /// without cells when none are given) and agree with Mark 3 on storage
+    /// ([`check_storage`]), and for cells without tables.
+    pub fn new_with_cells(
+        bp: Arc<TableBlueprint<B>>,
+        leaf: Option<Arc<LeafTables>>,
+        cells: Option<Cells>,
         settings: SixSettings,
     ) -> Search6<B> {
         if let Err(e) = settings.two.check_rake() {
@@ -654,10 +746,23 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                 settings.two.leaf_values,
                 "the leaf tables are held as the settings say"
             );
+            if let Err(e) = check_storage(
+                &tables.header,
+                bp.game().group_map().map(|m| &**m),
+                cells.as_ref(),
+            ) {
+                panic!("{e}");
+            }
+        } else {
+            assert!(
+                cells.is_none(),
+                "cells index leaf tables: without tables there is nothing to read them in"
+            );
         }
         Search6 {
             bp,
             leaf,
+            cells,
             settings,
             preflop: None,
             caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
@@ -691,7 +796,12 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// of its own: it plays exactly as this one (L3's X instances at the places of an LBR6
     /// run share one blueprint).
     pub fn sibling(&self) -> Search6<B> {
-        let mut s = Search6::new(Arc::clone(&self.bp), self.leaf.clone(), self.settings.clone());
+        let mut s = Search6::new_with_cells(
+            Arc::clone(&self.bp),
+            self.leaf.clone(),
+            self.cells.clone(),
+            self.settings.clone(),
+        );
         if let Some(pre) = &self.preflop {
             if let (Some(leaf), Some(settings)) = (&pre.leaf, &pre.settings) {
                 s = s
@@ -1051,8 +1161,21 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 ..Extras::default()
                             };
                             self.count_solve();
+                            // With cells, a hand's flop bucket at the flop's leaves is its
+                            // cell, as the tables were built.
+                            let with_cells;
+                            let leaf_bp: &dyn LeafBlueprint = match &self.cells {
+                                Some(cells) => {
+                                    with_cells = WithCells {
+                                        blueprint: &*self.bp,
+                                        cells,
+                                    };
+                                    &with_cells
+                                }
+                                None => &*self.bp,
+                            };
                             let solved = match solve_street_with(
-                                &*self.bp,
+                                leaf_bp,
                                 self.leaf.as_deref(),
                                 &solve_extras,
                                 menus,

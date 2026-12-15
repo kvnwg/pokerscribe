@@ -622,6 +622,7 @@ fn the_leaf_job_stops_goes_on_and_gives_the_one_piece_tables() {
         out: Some("t.leaf".into()),
         start: Default::default(),
         rake: Default::default(),
+        cells: None,
     };
     let parts_on_disk = || {
         std::fs::read_dir(&dir)
@@ -880,6 +881,7 @@ fn the_plan_job_plays_every_step_stops_and_goes_on() {
         out: None,
         start: Default::default(),
         rake: Default::default(),
+        cells: None,
     }
     .out_name();
     let job = LeafTables::load(&dir.join(name)).unwrap();

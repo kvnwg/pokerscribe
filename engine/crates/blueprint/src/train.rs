@@ -12,7 +12,19 @@
 //! | --- | --- |
 //! | `spec.json` | The spec. A resumed run must be given the same one (threads may differ) |
 //! | `checkpoint.ckpt` | The cfr crate's checkpoint: every regret and strategy sum |
+//! | `groups.json` | A run with shared storage only: its groups ([`GroupsInfo`]), see below |
 //! | `log.jsonl` | One line per training session: iterations, seconds, speed, memory |
+//!
+//! A game with shared storage (design B's E4a, a spec with `share`) stores its information
+//! sets by storage group, and its checkpoint holds regrets by group. The checkpoint (the cfr
+//! crate's, unchanged) does not say which decision point is in which group: a dense one records
+//! the groups' shapes and an index one nothing. So a shared run writes its groups' record,
+//! `groups.json` (the count, the rule and the map's fingerprint, as a strategy file's
+//! `game.groups`), before its first save, and a resume rebuilds the game and refuses when the
+//! record differs, when a shared game finds none beside its checkpoint, or when an unshared
+//! game finds one, with either layout ([`open_groups`]). A rule corrected under the same spec
+//! text then never maps old regrets onto new groups (part 3 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`, review finding 9).
 
 use std::fs;
 use std::io::{self, Write};
@@ -26,7 +38,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::{Buckets, TablesInfo};
-use crate::file::{Export, FileGame, Header, OpenFile, StrategyFile};
+use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
 use crate::spec::{Spec, TableSpec, Training};
 
@@ -117,7 +129,8 @@ pub struct Session {
     pub iterations_per_second: f64,
     /// Game states visited per second, over every thread.
     pub nodes_per_second: f64,
-    /// Information sets met so far, and the memory the tables take for them.
+    /// Information sets met so far, and the memory the tables take for them: of the storage
+    /// groups when the game shares storage (an information set is then a group's bucket).
     pub info_sets: usize,
     pub slots: usize,
     pub bytes_per_info_set: f64,
@@ -129,6 +142,10 @@ pub struct Session {
     pub longest_save_seconds: f64,
     /// True when a stop was asked for (SIGTERM) before `to` was reached.
     pub stopped: bool,
+    /// The storage groups of a game that shares storage, which `info_sets` and `slots`
+    /// count over. Left out for an unshared game, so its lines are as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<u64>,
 }
 
 /// A run: its spec, its tables and the solver.
@@ -257,9 +274,135 @@ fn spec_json<S: Serialize>(spec: &S) -> String {
     serde_json::to_string_pretty(spec).expect("a spec is always valid JSON")
 }
 
+/// Checks `spec` against the spec saved in run directory `dir`, if one is there: the same
+/// spec apart from the thread count, its `share` included, so a run is never resumed with
+/// another sharing rule (or none) than it was started with.
+pub fn check_saved_spec<S: RunSpec>(spec: &S, dir: &Path) -> io::Result<()> {
+    let spec_path = dir.join("spec.json");
+    if !spec_path.exists() {
+        return Ok(());
+    }
+    let text = fs::read_to_string(&spec_path)?;
+    let mismatch = || {
+        bad(format!(
+            "{} holds another run: its spec is\n{text}",
+            dir.display()
+        ))
+    };
+    // A heads-up spec is not a table spec and the other way round. (A heads-up spec reads a
+    // table spec's JSON without complaint, leaving out `players`.)
+    let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| mismatch())?;
+    if value.get("players").is_some() != S::TABLE {
+        return Err(mismatch());
+    }
+    let saved: S = serde_json::from_value(value).map_err(|_| mismatch())?;
+    let mut a = saved.clone();
+    let mut b = spec.clone();
+    a.training_mut().threads = 0;
+    b.training_mut().threads = 0;
+    if a != b {
+        return Err(mismatch());
+    }
+    Ok(())
+}
+
+/// A run directory's checkpoint ([`Trainer::checkpoint_path`]).
+fn checkpoint_in(dir: &Path) -> PathBuf {
+    dir.join("checkpoint.ckpt")
+}
+
+/// The name of a shared run's record of its storage groups, beside its checkpoint.
+pub const GROUPS_FILE: &str = "groups.json";
+
+/// The groups record that goes with `checkpoint`: [`GROUPS_FILE`] in its directory.
+pub fn groups_path(checkpoint: &Path) -> PathBuf {
+    checkpoint.with_file_name(GROUPS_FILE)
+}
+
+fn describe_groups(groups: &GroupsInfo) -> String {
+    let share = groups
+        .share
+        .as_ref()
+        .map_or("an assignment".to_string(), |r| format!("rule {r}"));
+    format!(
+        "{} groups by {share}, fingerprint {:#018x}",
+        groups.count, groups.fingerprint
+    )
+}
+
+/// Checks the groups record beside an existing `checkpoint` against the game it is to be
+/// resumed with, whose storage groups are `groups` (`None`: the unshared game). A shared
+/// game needs [`GROUPS_FILE`] beside the checkpoint holding exactly its groups; an unshared
+/// game refuses a checkpoint with one. The checkpoint itself cannot tell: a dense one records
+/// the groups' shapes only, an index one nothing (see the module documentation).
+pub fn check_groups(checkpoint: &Path, groups: Option<&GroupsInfo>) -> io::Result<()> {
+    let path = groups_path(checkpoint);
+    let saved = match fs::read_to_string(&path) {
+        Ok(text) => Some(serde_json::from_str::<GroupsInfo>(&text).map_err(|e| {
+            bad(format!(
+                "{}: not a record of storage groups ({e})",
+                path.display()
+            ))
+        })?),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(e),
+    };
+    match (groups, saved) {
+        (None, None) => Ok(()),
+        (Some(game), Some(saved)) if *game == saved => Ok(()),
+        (Some(game), Some(saved)) => Err(bad(format!(
+            "{} was trained with {} ({}), and this game has {}: a run is never resumed with \
+             other storage groups",
+            checkpoint.display(),
+            describe_groups(&saved),
+            path.display(),
+            describe_groups(game)
+        ))),
+        (Some(game), None) => Err(bad(format!(
+            "{} has no record of its storage groups ({} is not there), and this game shares \
+             storage ({}): a shared checkpoint is resumed only with the groups it was trained \
+             with",
+            checkpoint.display(),
+            path.display(),
+            describe_groups(game)
+        ))),
+        (None, Some(saved)) => Err(bad(format!(
+            "{} was trained with shared storage ({}, {}), and this game shares none",
+            checkpoint.display(),
+            describe_groups(&saved),
+            path.display()
+        ))),
+    }
+}
+
+/// Before a run in `dir` trains a game whose storage groups are `groups` (`None`: the unshared
+/// game): with a checkpoint there, checks its record ([`check_groups`]); with none, writes the
+/// record for a shared game, so it is in place before the first save, and removes a stale one
+/// for an unshared game. [`Trainer::open`] calls it, with either memory layout.
+pub fn open_groups(dir: &Path, groups: Option<&GroupsInfo>) -> io::Result<()> {
+    let checkpoint = checkpoint_in(dir);
+    if checkpoint.exists() {
+        return check_groups(&checkpoint, groups);
+    }
+    let path = groups_path(&checkpoint);
+    match groups {
+        Some(g) => {
+            // Written whole or not at all.
+            let tmp = dir.join(format!(".{GROUPS_FILE}.tmp"));
+            let text = serde_json::to_string_pretty(g).expect("a record is always valid JSON");
+            fs::write(&tmp, text)?;
+            fs::rename(&tmp, &path)
+        }
+        None => match fs::remove_file(&path) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        },
+    }
+}
+
 impl<S: RunSpec> Trainer<S> {
     pub fn checkpoint_path(dir: &Path) -> PathBuf {
-        dir.join("checkpoint.ckpt")
+        checkpoint_in(dir)
     }
 
     /// Opens the run in `dir`: resumes its checkpoint if there is one (the spec must be the
@@ -272,36 +415,16 @@ impl<S: RunSpec> Trainer<S> {
     /// As [`Trainer::open`] with tables already loaded.
     pub fn open_with(spec: S, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Trainer<S>> {
         fs::create_dir_all(dir)?;
-        let spec_path = dir.join("spec.json");
-        if spec_path.exists() {
-            let text = fs::read_to_string(&spec_path)?;
-            let mismatch = || {
-                bad(format!(
-                    "{} holds another run: its spec is\n{text}",
-                    dir.display()
-                ))
-            };
-            // A heads-up spec is not a table spec and the other way round. (A heads-up spec
-            // reads a table spec's JSON without complaint, leaving out `players`.)
-            let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| mismatch())?;
-            if value.get("players").is_some() != S::TABLE {
-                return Err(mismatch());
-            }
-            let saved: S = serde_json::from_value(value).map_err(|_| mismatch())?;
-            let mut a = saved.clone();
-            let mut b = spec.clone();
-            a.training_mut().threads = 0;
-            b.training_mut().threads = 0;
-            if a != b {
-                return Err(mismatch());
-            }
-        }
+        check_saved_spec(&spec, dir)?;
         let dense = spec.training().dense;
         if let Some(d) = dense {
             d.check().map_err(bad)?;
         }
-        fs::write(&spec_path, spec_json(&spec))?;
+        fs::write(dir.join("spec.json"), spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
+        // The storage groups: checked against the checkpoint's record, or recorded before the
+        // first save.
+        open_groups(dir, game.game_info().groups.as_ref())?;
         let layout = match dense {
             Some(_) => Some(game.dense_layout().ok_or_else(|| {
                 bad("the dense layout (`training.dense`) is for table runs only".into())
@@ -379,6 +502,7 @@ impl<S: RunSpec> Trainer<S> {
         // they took, since only the longest is known).
         let busy = (seconds - save_seconds).max(seconds * 0.5).max(1e-9);
         let memory = self.solver.memory();
+        let groups = self.solver.game().game_info().groups.map(|g| g.count);
         let session = Session {
             from,
             to: self.solver.iterations(),
@@ -394,6 +518,7 @@ impl<S: RunSpec> Trainer<S> {
             saves: report.saves,
             longest_save_seconds: report.longest_save.as_secs_f64(),
             stopped: report.stop == Stop::Requested,
+            groups,
         };
         let mut log = fs::OpenOptions::new()
             .create(true)

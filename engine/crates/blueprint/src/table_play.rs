@@ -21,7 +21,9 @@
 //! The answer is the stored strategy for the decision point reached and the hand's bucket on
 //! this street, each menu raise turned back into real chips: the same share of the real pot
 //! (all in stays all in), rounded and kept inside the legal range; raises that land on the
-//! same amount are merged.
+//! same amount are merged. In a file whose game shares storage (design B's E4a) the stored
+//! strategy is the decision point's group's ([`TableBlueprint::group_of`]), read with the
+//! decision point's own edges, pot and line; the walk through the tree is the same.
 //!
 //! When the abstract game cannot follow (a raise where the menu has none, a seat to act that
 //! is not the abstract game's, or a hand over in the abstract game but not in the real one)
@@ -225,9 +227,16 @@ enum Read {
 }
 
 /// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
-/// [`Layout::node_actions`], so that shared files play. Part 5 of
-/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` sets it once it has moved them.
-const SHARED_LOOKUP: bool = false;
+/// [`Layout::node_actions`], so that shared files play. Set by part 5 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` once each read was checked: the stored
+/// numbers are read only by [`TableBlueprint::strategy`], [`TableBlueprint::strategy_into`]
+/// and `with_stored` (behind `probs_of`, [`Strategy::action_prob_for_range`] and
+/// [`TableBlueprint::mapped_action_prob_for_range`]), each at `node_start` of the decision
+/// point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
+/// the two range readings) is `node_actions`, which a group shares with each member's own
+/// edges (`GroupMap::check`, run by `TableGame::with_group_map`). Everything else walks the
+/// full tree by decision point, as for an unshared file. `tests/bp2_p5_play.rs` holds it.
+const SHARED_LOOKUP: bool = true;
 
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
@@ -240,8 +249,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
         if layout.is_shared() && !SHARED_LOOKUP {
-            // Until part 5 moves every node-id read below to `Layout::node_*`, a shared file
-            // would be read at the wrong blocks: refuse it rather than misplay.
+            // Only while some node-id read below is not `Layout::node_*`: a shared file would
+            // be read at the wrong blocks, so it is refused rather than misplayed.
             return Err("a strategy file with shared storage is not played yet \
                         (INTERFACES.md part 5)"
                 .into());

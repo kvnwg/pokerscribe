@@ -20,14 +20,35 @@
 //! kinds, and at each end the out-of-position player's net chips for each showdown result.
 //! The subtrees of different leaves never share a node, so together they hold at most the
 //! table tree's own size.
+//!
+//! **Shared storage** (design B's E4a, part 6 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`): a blueprint whose decision points are
+//! stored by group gets one table per group of its two-seat starts ([`LeafGame::leaf_plan`]),
+//! keyed by the group and solved at a representative member, the one with the median
+//! stack-to-pot ratio at the start ([`Representative::MedianSpr`]). The values are shares of
+//! the pot, so every member reads its group's table at its own pot; what the members do not
+//! share (their stacks behind, within one band) is the representative's error, which
+//! `examples/leaf_rep.rs` measures. [`TableLeaves::every_member`] plans a table at every member
+//! instead (the reference that measurement plays against). A blueprint without a group map, or
+//! with the identity map, is planned as before, bit for bit.
+//!
+//! **Cells** ([`TableLeaves::with_cells`], [`crate::cells`]): a turn table's cells are then the
+//! cell table's flop buckets of the two hands, the deal's turn and river buckets still the
+//! blueprint's ([`LeafBuckets`]), and the header records the cells.
 
 use std::io;
 
+use std::collections::BTreeMap;
+
 use abstract_game::{table_root, winnings, Bucketer, TableNext, PREFLOP_CLASSES};
 use blueprint::TableBlueprint;
-use nlhe::{Chips, Rake, State, Street, MAX_PLAYERS};
+use nlhe::{Card, Chips, Rake, State, Street, MAX_PLAYERS};
 
-use crate::leaf::{biased, kind, lane_bias, Deal, LeafGame, Start, MAX_EDGES, MAX_LANES};
+use crate::cells::{Cells, CellsInfo};
+use crate::leaf::{
+    biased, kind, lane_bias, Deal, LeafGame, LeafGroups, LeafPlan, Representative, Start,
+    MAX_EDGES, MAX_LANES,
+};
 use crate::street::pot_seats;
 
 /// An edge's target is an index into the ends, not a decision point.
@@ -43,6 +64,9 @@ pub struct PotLeaf {
     /// The out-of-position seat's chips in, and the pot, at the leaf.
     pub committed: f64,
     pub pot: f64,
+    /// The smaller of the two seats' chips behind at the leaf (the stack-to-pot ratio a
+    /// shared group's representative is chosen by is `behind / pot`).
+    pub behind: f64,
     /// The leaf's decision point in the compact subtrees.
     root: u32,
 }
@@ -68,10 +92,39 @@ struct SubEdge {
     next: u32,
 }
 
+/// The bucketer a build's deals are bucketed with ([`LeafGame::deal_bucketer`]): the
+/// blueprint's, except that with cells ([`TableLeaves::with_cells`]) a hand's flop bucket is
+/// its cell. A turn start's subtree has no flop decisions, so a deal's flop buckets are then
+/// only its cell, and its turn and river buckets stay the blueprint's.
+pub struct LeafBuckets<'a, B> {
+    blueprint: &'a B,
+    cells: Option<Cells>,
+}
+
+impl<B: Bucketer> Bucketer for LeafBuckets<'_, B> {
+    fn num_buckets(&self, street: Street) -> u64 {
+        match (&self.cells, street) {
+            (Some(c), Street::Flop) => c.count() as u64,
+            _ => self.blueprint.num_buckets(street),
+        }
+    }
+    #[inline]
+    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        match &self.cells {
+            Some(c) if board.len() == 3 => c.cell(hole, board),
+            _ => self.blueprint.bucket(hole, board),
+        }
+    }
+}
+
 /// A table blueprint's pots of two as a [`LeafGame`].
 pub struct TableLeaves<'a, B> {
     bp: &'a TableBlueprint<B>,
     start: Start,
+    /// The deals' bucketer: the blueprint's, with the cells' flop buckets when given.
+    deal: LeafBuckets<'a, B>,
+    /// A table at every member of a shared blueprint's groups ([`TableLeaves::every_member`]).
+    every: bool,
     /// The leaves in node order.
     leaves: Vec<PotLeaf>,
     nodes: Vec<SubNode>,
@@ -94,6 +147,11 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
         let mut out = TableLeaves {
             bp,
             start,
+            deal: LeafBuckets {
+                blueprint: game.bucketer(),
+                cells: None,
+            },
+            every: false,
             leaves: Vec::new(),
             nodes: Vec::new(),
             edges: Vec::new(),
@@ -111,9 +169,17 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
     /// flop buckets: a deal's cells are its hands' cells, its turn and river buckets the
     /// blueprint's, and the header records `cells` (part 6 of
     /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`; [`crate::cells`]).
-    pub fn with_cells(self, cells: crate::cells::Cells) -> TableLeaves<'a, B> {
-        let _ = cells;
-        todo!("INTERFACES.md part 6: leaf tables with cells")
+    ///
+    /// Turn starts only: a flop start's cells are the 169 starting hands (a panic for flop
+    /// starts, as for any other misuse of the leaves' start).
+    pub fn with_cells(mut self, cells: Cells) -> TableLeaves<'a, B> {
+        assert_eq!(
+            self.start,
+            Start::Turn,
+            "cells index turn tables: a flop start's cells are the starting hands"
+        );
+        self.deal.cells = Some(cells);
+        self
     }
 
     /// These leaves of a blueprint with shared storage planned with a table at every member
@@ -121,8 +187,29 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
     /// [`crate::leaf::Representative::EveryMember`]) rather than one per group: the reference
     /// part 6's measurement of the representative's error plays against (review finding 7
     /// of #242). Part 6 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`.
-    pub fn every_member(self) -> TableLeaves<'a, B> {
-        todo!("INTERFACES.md part 6: tables at every member")
+    ///
+    /// For a blueprint without shared storage (no group map, or the identity) every member is
+    /// its own group already: the plan is today's, with no `groups` in the header.
+    pub fn every_member(mut self) -> TableLeaves<'a, B> {
+        self.every = true;
+        self
+    }
+
+    /// Whether these leaves are planned with a table at every member
+    /// ([`TableLeaves::every_member`]).
+    pub fn is_every_member(&self) -> bool {
+        self.every
+    }
+
+    /// The cells the tables are indexed by, when they are not the blueprint's flop buckets.
+    pub fn cells(&self) -> Option<&Cells> {
+        self.deal.cells.as_ref()
+    }
+
+    /// The leaf at decision point `node` (a start with two seats in), if it is one.
+    pub fn leaf_at(&self, node: u32) -> Option<&PotLeaf> {
+        let i = self.leaves.binary_search_by_key(&node, |l| l.node).ok()?;
+        Some(&self.leaves[i])
     }
 
     /// The leaves with tables, in node order.
@@ -160,11 +247,13 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
             }
             let seats = pot_seats(state);
             let root = self.grow(id, seats);
+            let stacks = state.stacks();
             self.leaves.push(PotLeaf {
                 node: id,
                 seats,
                 committed: state.committed()[seats[0]] as f64,
                 pot: state.pot() as f64,
+                behind: stacks[seats[0]].min(stacks[seats[1]]) as f64,
                 root,
             });
             return;
@@ -289,13 +378,45 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
     }
 }
 
-impl<B: Bucketer + Sync> LeafGame for TableLeaves<'_, B> {
-    type Bucketer = B;
+/// The leaves grouped by `group_of`, in increasing group order, each group's members sorted
+/// by stack-to-pot ratio at the start (`behind / pot`) and then by node id.
+fn by_group<'l>(
+    leaves: &'l [PotLeaf],
+    group_of: impl Fn(u32) -> u32,
+) -> BTreeMap<u32, Vec<&'l PotLeaf>> {
+    let mut groups: BTreeMap<u32, Vec<&PotLeaf>> = BTreeMap::new();
+    for l in leaves {
+        groups.entry(group_of(l.node)).or_default().push(l);
+    }
+    for members in groups.values_mut() {
+        members.sort_by(|a, b| {
+            (a.behind / a.pot)
+                .total_cmp(&(b.behind / b.pot))
+                .then(a.node.cmp(&b.node))
+        });
+    }
+    groups
+}
+
+impl<B: Bucketer + Sync> TableLeaves<'_, B> {
+    /// Each group's two-seat starts, as [`LeafGame::leaf_plan`] orders them: groups
+    /// increasing, a group's members by stack-to-pot ratio and then node id (the
+    /// representative is the one at `(len - 1) / 2`). `None` for a blueprint without shared
+    /// storage (no group map, or the identity).
+    pub fn groups(&self) -> Option<BTreeMap<u32, Vec<&PotLeaf>>> {
+        let map = self.bp.game().group_map().filter(|m| !m.is_identity())?;
+        Some(by_group(&self.leaves, |n| map.group_of(n)))
+    }
+}
+
+impl<'a, B: Bucketer + Sync> LeafGame for TableLeaves<'a, B> {
+    /// The blueprint's bucketer, with the cells' flop buckets when there are cells.
+    type Bucketer = LeafBuckets<'a, B>;
     /// Nothing: a table's pots of two are built without a rake only.
     type Payoffs = ();
 
-    fn deal_bucketer(&self) -> &B {
-        self.bp.game().bucketer()
+    fn deal_bucketer(&self) -> &LeafBuckets<'a, B> {
+        &self.deal
     }
 
     fn leaf_nodes(&self, start: Start) -> Vec<u32> {
@@ -314,9 +435,53 @@ impl<B: Bucketer + Sync> LeafGame for TableLeaves<'_, B> {
             self.start
         );
         match start {
-            Start::Turn => self.bp.game().bucketer().num_buckets(Street::Flop) as usize,
+            Start::Turn => self.deal.num_buckets(Street::Flop) as usize,
             Start::Flop => PREFLOP_CLASSES,
         }
+    }
+
+    /// A blueprint with shared storage: a table per group of the two-seat starts (groups
+    /// increasing), solved at its member with the median stack-to-pot ratio
+    /// ([`Representative::MedianSpr`]); with [`TableLeaves::every_member`], a table at every
+    /// start, keyed by its decision point ([`Representative::EveryMember`]). Either way the
+    /// header records the map's fingerprint. Without shared storage: today's plan.
+    fn leaf_plan(&self, start: Start) -> LeafPlan {
+        let nodes = self.leaf_nodes(start);
+        let shared = self.bp.game().group_map().filter(|m| !m.is_identity());
+        let Some(map) = shared else {
+            return LeafPlan {
+                keys: nodes.clone(),
+                solve_at: nodes,
+                groups: None,
+            };
+        };
+        if self.every {
+            return LeafPlan {
+                keys: nodes.clone(),
+                solve_at: nodes.clone(),
+                groups: Some(LeafGroups {
+                    fingerprint: map.fingerprint(),
+                    representative: Representative::EveryMember,
+                    representatives: nodes,
+                }),
+            };
+        }
+        let groups = by_group(&self.leaves, |n| map.group_of(n));
+        let keys: Vec<u32> = groups.keys().copied().collect();
+        let solve_at: Vec<u32> = groups.values().map(|m| m[(m.len() - 1) / 2].node).collect();
+        LeafPlan {
+            keys,
+            solve_at: solve_at.clone(),
+            groups: Some(LeafGroups {
+                fingerprint: map.fingerprint(),
+                representative: Representative::MedianSpr,
+                representatives: solve_at,
+            }),
+        }
+    }
+
+    fn leaf_cells_info(&self) -> Option<CellsInfo> {
+        self.deal.cells.as_ref().map(|c| c.info().clone())
     }
 
     fn committed_and_pot(&self, node: u32) -> (f64, f64) {

@@ -29,13 +29,29 @@ use cfr::{DenseGroup, DenseLayout};
 
 /// The dense layout of a table game: a [`DenseGroup`] per decision point of an unshared game
 /// (as before groups, so unshared runs are unchanged bit for bit), per storage group of a
-/// shared one (part 3).
+/// shared one, in group order (part 3).
+///
+/// A shared group's sets are its street's buckets, and its actions and seat are its shape's,
+/// which every member shares ([`abstract_game::GroupMap::check`]): so member `bucket` of
+/// group `g` has the dense key `bucket x groups + g`, the game's information set key at every
+/// member of `g`. The layout's fingerprint covers the group count and every group's shape, so
+/// a checkpoint of the shared game is refused by the unshared layout and the other way round
+/// whenever the two differ in shape; which decision point is in which group is recorded
+/// beside the checkpoint instead (`groups.json`, [`crate::train`]).
 pub fn table_dense_layout<B: Bucketer>(game: &TableGame<B>) -> DenseLayout {
-    if game.group_map().is_some() {
-        todo!("INTERFACES.md part 3: the dense layout of a shared game, a group per storage group")
+    let buckets = game.buckets();
+    if let Some(map) = game.group_map() {
+        return DenseLayout::new((0..map.len() as u32).map(|g| {
+            let shape = map.shape(g);
+            DenseGroup {
+                sets: buckets[shape.street.index()],
+                actions: shape.actions as usize,
+                player: shape.player as usize,
+                average: true,
+            }
+        }));
     }
     let tree = game.tree();
-    let buckets = game.buckets();
     DenseLayout::new((0..tree.len() as u32).map(|id| {
         let node = tree.node(id);
         DenseGroup {

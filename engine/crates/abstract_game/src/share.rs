@@ -20,14 +20,17 @@
 //! its own group under a permuted numbering: the game is then the unshared game, so any
 //! consumer that confuses a node id with a group id fails them.
 
+use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::Arc;
 
-use nlhe::{State, Street, MAX_PLAYERS};
+use nlhe::{Action, State, Street, MAX_PLAYERS};
 
+use crate::menu::{offer_labelled, raises_this_street};
 use crate::size::TreeSize;
-use crate::table::{Offers, TableMenus};
-use crate::table_game::TableTree;
+use crate::table::{in_hand, Offers, TableMenus};
+use crate::table_game::{TableNext, TableTree};
 
 /// `last_raiser` of a [`ShareClass`] when nobody raised before the flop (the small blind
 /// completed and the big blind checked).
@@ -135,12 +138,52 @@ impl ActionLabel {
 }
 
 /// The labels of the actions `menus` offers at `state`, appended to `out` in the order
-/// [`TableMenus::actions`] gives the actions (one label per action).
+/// [`TableMenus::actions`] gives the actions (one label per action; nothing once the hand
+/// is over). The labels come from the same walk over the sizes as the actions
+/// (`menu::offer_labelled`), so they agree action for action.
 ///
-/// Part 2 implements it (beside `menu::offer`, which it must agree with action for action).
+/// Panics on a list of 64 sizes or more (bit 63 is [`ActionLabel::ALL_IN`]).
 pub fn action_labels(menus: &TableMenus, state: &State, out: &mut Vec<ActionLabel>) {
-    let _ = (menus, state, out);
-    todo!("INTERFACES.md part 2 (E4a): action labels")
+    let mut actions = Vec::new();
+    let start = out.len();
+    labelled_actions(menus, state, &mut actions, out);
+    debug_assert_eq!(
+        {
+            let mut offered = Vec::new();
+            menus.actions(state, &mut offered);
+            offered
+        },
+        actions,
+        "the labelled actions are the menu's"
+    );
+    debug_assert_eq!(out.len() - start, actions.len());
+}
+
+/// [`TableMenus::actions`]'s actions at `state`, appended to `actions`, and their labels,
+/// appended to `labels`. The list in force and whether the call is offered are chosen as
+/// `TableMenus::actions` chooses them (the seat's opens for a first raise before the flop,
+/// else the street's list for the raises so far and the players in; before the flop with no
+/// raise, the call only where the menu's limp rule allows it). [`GroupMap::build`] checks
+/// the actions against its tree at every decision point, so a difference cannot pass
+/// unseen.
+fn labelled_actions(
+    menus: &TableMenus,
+    state: &State,
+    actions: &mut Vec<Action>,
+    labels: &mut Vec<ActionLabel>,
+) {
+    let Some(seat) = state.current_player() else {
+        return;
+    };
+    let street = state.street();
+    let raises = raises_this_street(state);
+    let sizes = match &menus.opens[seat] {
+        Some(opens) if street == Street::Preflop && raises == 0 => opens.as_slice(),
+        _ => menus.sizes(street, raises, in_hand(state)),
+    };
+    let unopened = street == Street::Preflop && raises == 0;
+    let may_limp = unopened && menus.limp.allows(state, seat);
+    offer_labelled(state, sizes, !unopened || may_limp, actions, labels);
 }
 
 /// One storage group's shape, which every member shares: the seat to act, the street and the
@@ -169,7 +212,8 @@ pub enum ShareError {
     Shape { group: u32, node: u32, first: u32 },
     /// More groups than a `u32` numbers.
     TooMany,
-    /// The part that builds shared maps (INTERFACES.md part 2) is not merged yet.
+    /// Returned by [`GroupMap::build`] until it was built (INTERFACES.md part 2); nothing
+    /// returns it now. It stays because part 0's types are frozen (INTERFACES.md, rule 2).
     NotBuilt,
 }
 
@@ -223,8 +267,23 @@ pub struct GroupMap {
 
 impl GroupMap {
     /// Shares the postflop decision points of `tree`, the tree `menus` makes from `root`, by
-    /// `spec` (part 2). Groups are numbered in the order of their first member's node id.
-    /// Refused for [`crate::Limp::Merged`].
+    /// `spec` (INTERFACES.md part 2, the rule):
+    ///
+    /// 1. A decision point before the flop is a group of one.
+    /// 2. A line's first decision point after the preflop betting closes has the class
+    ///    ([`ShareClass`]) of its state: the seats not folded, the seat of the last raise
+    ///    before the flop ([`NO_RAISER`] for none) and [`ShareSpec::band`]. Its key is the
+    ///    class, its seat, its street and its labels ([`action_labels`]).
+    /// 3. Every later decision point's key is its parent's group (the previous decision point
+    ///    on the line, whatever the street), the label of the action taken there, its seat,
+    ///    its street and its labels.
+    /// 4. Equal keys are one group and different keys different groups, so members agree in
+    ///    seat, street and actions by construction. Groups are numbered in the order of their
+    ///    first member's node id; [`GroupMap::classes`] counts the classes met.
+    ///
+    /// Refused for [`crate::Limp::Merged`] (its tree is a graph). The walk replays every line
+    /// from `root` and checks each decision point's seat, street and actions against `tree`,
+    /// so a tree that `menus` does not make from `root` panics rather than sharing wrongly.
     pub fn build(
         tree: &TableTree,
         root: &State,
@@ -235,8 +294,42 @@ impl GroupMap {
         if menus.merges_limp_lines() {
             return Err(ShareError::Merged);
         }
-        let _ = (tree, root);
-        Err(ShareError::NotBuilt)
+        let mut builder = Builder {
+            group_of: Vec::with_capacity(tree.len()),
+            shapes: Vec::new(),
+            label_ids: HashMap::default(),
+            roots: HashMap::default(),
+            children: HashMap::default(),
+            classes: HashSet::default(),
+        };
+        if !tree.is_empty() {
+            builder.walk(tree, root, menus, spec);
+        }
+        assert_eq!(
+            builder.group_of.len(),
+            tree.len(),
+            "every decision point once"
+        );
+        let Builder {
+            group_of,
+            shapes,
+            label_ids,
+            roots,
+            children,
+            classes,
+        } = builder;
+        let classes = classes.len();
+        // The keys go before the assignment is copied into its `Arc` (design B's maps are
+        // hundreds of megabytes).
+        drop((label_ids, roots, children));
+        let fingerprint = fingerprint(&group_of, shapes.len());
+        Ok(GroupMap {
+            group_of: group_of.into(),
+            shapes,
+            spec: Some(spec.clone()),
+            classes,
+            fingerprint,
+        })
     }
 
     /// Every decision point its own group, numbered as the nodes: the unshared game.
@@ -405,6 +498,240 @@ impl GroupMap {
     }
 }
 
+/// The key of a line's first decision point after the flop (rule 2): its class, its seat, its
+/// street (an index) and its labels (an id from [`Builder::label_ids`]).
+type RootKey = (ShareClass, u8, u8, u32);
+
+/// The key of a later decision point (rule 3): its parent's group, its seat, its street, its
+/// labels, and in place of the label of the action taken at the parent, that action's index
+/// there. The two say the same: the parent's members share its labels (they are in its key),
+/// and a decision point's labels are distinct (fold, check and call are themselves, and two
+/// raises have different amounts, so disjoint size bits), so the index of a label is the
+/// same at every member and two labels have two indices. The index is smaller to hold.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct ChildKey {
+    parent: u32,
+    labels: u32,
+    edge: u16,
+    seat: u8,
+    street: u8,
+}
+
+/// A decision point still to visit in [`Builder::walk`].
+struct Visit {
+    node: u32,
+    state: State,
+    /// The parent's group and the index of the action taken there, when the parent is after
+    /// the flop; `None` before the flop and at a line's first decision point after it.
+    parent: Option<(u32, u16)>,
+    /// The seat that raised last before the flop ([`NO_RAISER`] for none).
+    raiser: u8,
+}
+
+/// [`GroupMap::build`]'s working state.
+struct Builder {
+    group_of: Vec<u32>,
+    shapes: Vec<GroupShape>,
+    /// An id for each distinct list of labels met after the flop.
+    label_ids: HashMap<Vec<ActionLabel>, u32, Mix>,
+    roots: HashMap<RootKey, u32, Mix>,
+    children: HashMap<ChildKey, u32, Mix>,
+    classes: HashSet<ShareClass, Mix>,
+}
+
+impl Builder {
+    /// Walks every line of `tree` from `root` depth first, children in action order, which is
+    /// the order [`TableTree`] numbers its decision points in, so each is visited in node
+    /// order and a group's first member is met first.
+    fn walk(&mut self, tree: &TableTree, root: &State, menus: &TableMenus, spec: &ShareSpec) {
+        let mut actions = Vec::new();
+        let mut labels = Vec::new();
+        let mut stack = vec![Visit {
+            node: 0,
+            state: root.clone(),
+            parent: None,
+            raiser: NO_RAISER,
+        }];
+        while let Some(visit) = stack.pop() {
+            let id = visit.node;
+            assert_eq!(
+                id as usize,
+                self.group_of.len(),
+                "decision points are numbered depth first"
+            );
+            let node = *tree.node(id);
+            actions.clear();
+            labels.clear();
+            labelled_actions(menus, &visit.state, &mut actions, &mut labels);
+            assert!(
+                visit.state.current_player() == Some(node.player as usize)
+                    && visit.state.street() == node.street
+                    && tree.actions(id).eq(actions.iter().copied()),
+                "decision point {id}: the tree is not the one these menus make from this root"
+            );
+            let postflop = node.street != Street::Preflop;
+            let group = if postflop {
+                self.postflop_group(&visit, &labels, spec)
+            } else {
+                self.fresh_group()
+            };
+            let shape = &mut self.shapes[group as usize];
+            if shape.members == 0 {
+                shape.player = node.player;
+                shape.street = node.street;
+                shape.actions = actions.len() as u16;
+                shape.first = id;
+            }
+            debug_assert!(
+                shape.player == node.player
+                    && shape.street == node.street
+                    && shape.actions as usize == actions.len(),
+                "a key fixes the seat, the street and the actions"
+            );
+            shape.members += 1;
+            self.group_of.push(group);
+            // Children last first, so the first child is visited next.
+            for (i, &action) in actions.iter().enumerate().rev() {
+                if let TableNext::Node(next) = tree.next(id, i) {
+                    let mut state = visit.state.clone();
+                    state
+                        .apply(action)
+                        .expect("the menus only offer legal actions");
+                    let raiser = if !postflop && matches!(action, Action::RaiseTo(_)) {
+                        node.player
+                    } else {
+                        visit.raiser
+                    };
+                    stack.push(Visit {
+                        node: next,
+                        state,
+                        parent: postflop.then_some((group, i as u16)),
+                        raiser,
+                    });
+                }
+            }
+        }
+    }
+
+    /// A new group with no members yet (its shape is set by its first member).
+    fn fresh_group(&mut self) -> u32 {
+        let group = self.shapes.len() as u32;
+        self.shapes.push(GroupShape {
+            player: 0,
+            street: Street::Preflop,
+            actions: 0,
+            first: 0,
+            members: 0,
+        });
+        group
+    }
+
+    /// The group of a decision point after the flop (rules 2 and 3): the group of its key,
+    /// new if the key is.
+    fn postflop_group(&mut self, visit: &Visit, labels: &[ActionLabel], spec: &ShareSpec) -> u32 {
+        let state = &visit.state;
+        let seat = state.current_player().expect("a decision") as u8;
+        let street = state.street().index() as u8;
+        let next_labels = self.label_ids.len() as u32;
+        let labels = match self.label_ids.get(labels) {
+            Some(&id) => id,
+            None => {
+                self.label_ids.insert(labels.to_vec(), next_labels);
+                next_labels
+            }
+        };
+        let next = self.shapes.len() as u32;
+        let group = match visit.parent {
+            Some((parent, edge)) => *self
+                .children
+                .entry(ChildKey {
+                    parent,
+                    labels,
+                    edge,
+                    seat,
+                    street,
+                })
+                .or_insert(next),
+            None => {
+                let in_hand = (0..state.num_players())
+                    .filter(|&s| !state.is_folded(s))
+                    .fold(0u8, |mask, s| mask | 1 << s);
+                let class = ShareClass {
+                    in_hand,
+                    last_raiser: visit.raiser,
+                    band: spec.band(state),
+                };
+                self.classes.insert(class);
+                *self
+                    .roots
+                    .entry((class, seat, street, labels))
+                    .or_insert(next)
+            }
+        };
+        if group == next {
+            self.fresh_group();
+        }
+        group
+    }
+}
+
+/// A hasher for [`Builder`]'s keys (small integers and short lists of labels): a
+/// multiply-rotate over 64-bit words, mixed at the end. It is not keyed, which is fine for
+/// keys made from our own trees, and the maps are never iterated, so the groups and their
+/// numbering do not depend on it.
+#[derive(Clone, Copy, Debug, Default)]
+struct Mixer(u64);
+
+type Mix = BuildHasherDefault<Mixer>;
+
+impl Mixer {
+    #[inline]
+    fn word(&mut self, w: u64) {
+        self.0 = (self.0.rotate_left(26) ^ w).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+}
+
+impl Hasher for Mixer {
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0u8; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.word(u64::from_le_bytes(word));
+        }
+    }
+
+    fn write_u8(&mut self, x: u8) {
+        self.word(x as u64);
+    }
+
+    fn write_u16(&mut self, x: u16) {
+        self.word(x as u64);
+    }
+
+    fn write_u32(&mut self, x: u32) {
+        self.word(x as u64);
+    }
+
+    fn write_u64(&mut self, x: u64) {
+        self.word(x);
+    }
+
+    fn write_usize(&mut self, x: usize) {
+        self.word(x as u64);
+    }
+
+    fn finish(&self) -> u64 {
+        // MurmurHash3's finaliser: every bit of the state reaches the high bits the table
+        // uses for its control bytes and the low bits it uses for the slot.
+        let mut h = self.0;
+        h ^= h >> 33;
+        h = h.wrapping_mul(0xff51_afd7_ed55_8ccd);
+        h ^= h >> 33;
+        h = h.wrapping_mul(0xc4ce_b9fe_1a85_ec53);
+        h ^ h >> 33
+    }
+}
+
 /// FNV-style mixing (as `cfr::DenseLayout::fingerprint`) of the group count and every node's
 /// group.
 fn fingerprint(group_of: &[u32], groups: usize) -> u64 {
@@ -491,6 +818,54 @@ mod tests {
             GroupMap::from_assignment(&tree, gap),
             Err(ShareError::Numbering { group: 0 })
         ));
+    }
+
+    #[test]
+    fn a_built_map_is_an_assignment_with_its_rule_s_record() {
+        // six-lean at three seats: six-test opens one size and re-raises all in only, so
+        // each of its classes has one flop start and nothing is shared.
+        let root = table_root(3, 20).unwrap();
+        let menus = TableMenus::by_name("six-lean").unwrap();
+        let tree = TableTree::build(&root, &menus);
+        let spec = ShareSpec::spr13();
+        let built = GroupMap::build(&tree, &root, &menus, &spec).unwrap();
+        assert_eq!(built.nodes(), tree.len());
+        assert!(built.len() < tree.len(), "something is shared");
+        assert_eq!(built.spec(), Some(&spec));
+        assert!(built.classes() > 0);
+        built.check(&tree).unwrap();
+        // The same groups as an assignment: the same shapes and fingerprint, no rule.
+        let plain = GroupMap::from_assignment(&tree, built.assignment().to_vec()).unwrap();
+        assert_eq!(plain.fingerprint(), built.fingerprint());
+        assert_eq!(plain.size(), built.size());
+        assert_eq!((plain.spec(), plain.classes()), (None, 0));
+        for g in 0..built.len() as u32 {
+            assert_eq!(plain.shape(g), built.shape(g));
+            let first = built.shape(g).first;
+            assert_eq!(built.group_of(first), g);
+            // Before the flop, groups of one.
+            if built.shape(g).street == Street::Preflop {
+                assert_eq!(built.shape(g).members, 1);
+            }
+        }
+        // Numbered by first member.
+        assert!((1..built.len() as u32).all(|g| built.shape(g - 1).first < built.shape(g).first));
+        // Invalid bands are refused before anything is built.
+        let none = ShareSpec {
+            band_halves: vec![],
+        };
+        assert_eq!(
+            GroupMap::build(&tree, &root, &menus, &none),
+            Err(ShareError::Bands)
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "the tree is not the one these menus make")]
+    fn a_tree_of_other_menus_is_refused() {
+        let (root, _, tree) = six_test();
+        let lean = TableMenus::by_name("six-lean").unwrap();
+        let _ = GroupMap::build(&tree, &root, &lean, &ShareSpec::spr13());
     }
 
     #[test]

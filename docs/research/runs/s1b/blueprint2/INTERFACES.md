@@ -96,7 +96,7 @@ answered in section 12, and the changes are in the sections below.
 | `search/src/solve.rs` | `LeafBlueprint::leaf_key` (default identity; `TableBlueprint`: `group_of`) | hook done; the three lookups move to it in part 7 |
 | `search/src/table_leaf.rs` | `TableLeaves::with_cells`, `TableLeaves::every_member` | `todo!` (part 6) |
 | tests | `blueprint/tests/bp2_golden.rs`, `search/tests/bp2_golden.rs` (recorded on main), `blueprint/tests/bp2_p0_groups.rs` and `search/tests/bp2_p0_leaf.rs` (pass), the tripwires `blueprint/tests/bp2_wait_p{1,2,4,5}.rs` (pass until their part deletes them), helpers `blueprint/tests/common/bp2.rs` (with `Settings::{Plain, Cloud}`, `trained_with`, `table_limps`) and `search/tests/bp2/mod.rs`, and one gated contract file per part | golden, part 0 and tripwires pass; gated files fail at the stubs, as intended |
-| Cargo | `[features] bp2-contracts = []` in `abstract_game`, `blueprint`, `search` | removed by part 10b at the end |
+| Cargo | `[features] bp2-contracts = []` in `abstract_game`, `blueprint`, `search` | removed by part 10b (15 Dec 2026), every gated file being un-gated |
 
 ## 3. The parts
 
@@ -517,7 +517,7 @@ layout's fingerprint differs between unshared and shared layouts.
 | mixed bucket counts | the tables directory | k200 everywhere | part 8 |
 | leaf cells | `search leaf --cells DIR`, agent `--leaf-cells DIR` | none: the blueprint's flop buckets | parts 6 and 7 |
 | streamed export | `blueprint train --streamed-export`, `blueprint export --streamed` | off: in-memory export | part 9 |
-| `bp2-contracts` (cargo feature) | `abstract_game`, `blueprint`, `search` | off | part 0; removed by 10b |
+| `bp2-contracts` (cargo feature) | `abstract_game`, `blueprint`, `search` | removed (part 10b, 15 Dec 2026) | part 0; removed by 10b |
 | `SHARED_LOOKUP` (const) | `blueprint/src/table_play.rs` | `false`: shared files refused in play | part 5 sets it |
 | `EXACT_RESPONDER` (const) | `blueprint/src/respond.rs` | `false`: BR6 refuses shared files | part 4 sets it |
 

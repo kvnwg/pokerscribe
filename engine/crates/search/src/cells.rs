@@ -48,9 +48,14 @@ pub struct Cells {
 
 impl Cells {
     /// The cell tables in `dir` (`flop.abs`, `turn.abs`, `river.abs`), checked as
-    /// [`Buckets::load`] checks them.
+    /// [`Buckets::load`] checks them, and checked to be built over each other
+    /// ([`Buckets::check_chain`]), so the record's `turn_checksum` is the turn table the cells'
+    /// flop was built over.
     pub fn load(dir: &Path) -> io::Result<Cells> {
         let tables = Buckets::load(dir)?;
+        tables
+            .check_chain()
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         let info = tables.info();
         let info = CellsInfo {
             buckets: info.buckets[1] as usize,
@@ -146,5 +151,91 @@ pub fn check_cells(header: &Header, cells: Option<&Cells>) -> Result<(), String>
         (None, Some(_)) => {
             Err("the leaf tables were built on the blueprint's flop buckets: give no cells".into())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Design B's counts: a flop of 1,000 (the blueprint's) and the cells' 200.
+    struct Counts([u64; 4]);
+
+    impl Bucketer for Counts {
+        fn num_buckets(&self, street: Street) -> u64 {
+            self.0[street as usize]
+        }
+        fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+            let sum: u64 = hole.iter().chain(board).map(|&c| c as u64 * 7919).sum();
+            let street = match board.len() {
+                0 => Street::Preflop,
+                3 => Street::Flop,
+                4 => Street::Turn,
+                _ => Street::River,
+            };
+            sum % self.num_buckets(street)
+        }
+    }
+
+    fn info(flop: &str, turn: &str) -> CellsInfo {
+        CellsInfo {
+            buckets: 200,
+            flop_checksum: flop.into(),
+            turn_checksum: turn.into(),
+        }
+    }
+
+    fn tables(buckets: [u64; 4], flop: &str) -> TablesInfo {
+        TablesInfo {
+            buckets,
+            checksums: [flop.into(), "k200-turn".into(), "k200-river".into()],
+            river_feature: "ochs8".into(),
+        }
+    }
+
+    #[test]
+    fn cells_are_the_cell_table_s_flop_buckets_whatever_the_blueprint_s_counts() {
+        let cells = Cells::new(
+            Arc::new(Counts([169, 200, 200, 200])),
+            info("k200-flop", "k200-turn"),
+        );
+        assert_eq!(cells.count(), 200);
+        let board = [10, 20, 30, 40, 50];
+        let hole = [1, 2];
+        // A turn or river board's cell is its flop's.
+        for n in 3..=5 {
+            let cell = cells.cell(hole, &board[..n]);
+            assert_eq!(cell, Counts([169, 200, 200, 200]).bucket(hole, &board[..3]));
+            assert!(cell < 200);
+        }
+        // The cells go with design B's mixed tables (a flop of 1,000 over k200's turn) and with
+        // k200's own; not with tables on another turn.
+        cells
+            .check_chain(&tables([169, 1_000, 200, 200], "mixed-flop"))
+            .unwrap();
+        cells
+            .check_chain(&tables([169, 200, 200, 200], "k200-flop"))
+            .unwrap();
+        let mut other = tables([169, 1_000, 200, 200], "mixed-flop");
+        other.checksums[1] = "another-turn".into();
+        let error = cells.check_chain(&other).unwrap_err();
+        assert!(error.contains("another-turn"), "{error}");
+    }
+
+    #[test]
+    #[should_panic(expected = "the record's cells are the bucketer's flop buckets")]
+    fn a_record_of_another_count_is_refused() {
+        Cells::new(
+            Arc::new(Counts([169, 1_000, 200, 200])),
+            info("mixed-flop", "k200-turn"),
+        );
+    }
+
+    #[test]
+    fn tables_for_another_deck_are_not_cells() {
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../abstraction/tests/fixtures/small");
+        let error = Cells::load(&dir).err().expect("a 20-card deck").to_string();
+        assert!(error.contains("not the full deck"), "{error}");
     }
 }

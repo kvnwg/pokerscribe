@@ -112,6 +112,12 @@ pub enum MetricKind {
     Matrix,
 }
 
+/// What a flop or turn table built over the next street's table records in its header's
+/// `built_from`: that table's street and checksum, for example `turn table ef2c5fe0c2b45e49`.
+pub fn built_from_table(street: Street, checksum: &str) -> String {
+    format!("{} table {checksum}", street.name())
+}
+
 /// The JSON header of a table file.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Header {
@@ -144,6 +150,19 @@ pub struct Header {
     /// Average cost of a real hand at its bucket's centre: squared distance for the river,
     /// earth mover's distance for the flop and turn.
     pub cost: f64,
+}
+
+impl Header {
+    /// The table this one was built over, read from `built_from` ([`built_from_table`]): its
+    /// street and checksum. `None` for a river table (built from showdown equity) and for a
+    /// turn table built over slices of river equity.
+    pub fn built_over(&self) -> Option<(Street, &str)> {
+        let (street, checksum) = self.built_from.split_once(" table ")?;
+        let street = [Street::Flop, Street::Turn, Street::River]
+            .into_iter()
+            .find(|s| s.name() == street)?;
+        Some((street, checksum))
+    }
 }
 
 /// Distances between a table's buckets, as stored.
