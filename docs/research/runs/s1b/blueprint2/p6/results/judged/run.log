@@ -38,3 +38,5 @@
 2026-12-15T04:25:39Z start t-tags-002 pid 1421 (try 1, 11.2 GB free)
 2026-12-15T04:30:14Z done t-stations-002 784 s, CPU 766 s, peak 1.54 GB
 2026-12-15T04:30:14Z start t-lags-002 pid 1466 (try 1, 11.1 GB free)
+2026-12-15T04:37:23Z done t-fish247-001 2010 s, CPU 1972 s, peak 1.76 GB
+2026-12-15T04:37:23Z start t-maniacs-002 pid 1768 (try 1, 11.1 GB free)
