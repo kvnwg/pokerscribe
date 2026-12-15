@@ -812,6 +812,45 @@ impl<G: Game> Mccfr<G> {
         });
     }
 
+    /// Calls `f(key, regrets, strategy_sums)` for every information set of the dense
+    /// layout's groups `groups` ([`Mccfr::dense`]), in the layout's order: group after group,
+    /// and within a group member after member, so keys `member x groups + group`
+    /// ([`DenseLayout::key`]). Unlike [`Mccfr::for_each_set_in`], every set of those groups is
+    /// visited, those never reached included (their numbers are all zero), so a reader that
+    /// writes the sets in layout order (the streamed strategy file, design B's E3) needs no
+    /// record of which were reached. The regrets are in the game's units and the strategy
+    /// sums are empty where the layout keeps none, as [`Mccfr::for_each_set`] gives them. It
+    /// only reads, so several threads can each take ranges of their own.
+    ///
+    /// Panics if the solver has no dense layout, or if `groups` is not a range of its groups.
+    pub fn for_each_dense_set(
+        &self,
+        groups: std::ops::Range<usize>,
+        mut f: impl FnMut(InfoKey, &[f64], &[f64]),
+    ) {
+        let Places::Dense(layout) = &self.core.places else {
+            panic!("for_each_dense_set reads the dense layout, and this solver has the index");
+        };
+        assert!(
+            groups.start <= groups.end && groups.end <= layout.groups(),
+            "groups {}..{} of a dense layout of {}",
+            groups.start,
+            groups.end,
+            layout.groups()
+        );
+        let mut regrets = Vec::new();
+        let mut sums = Vec::new();
+        for (key, p) in layout.sets_in(groups.start, groups.end) {
+            regrets.clear();
+            sums.clear();
+            regrets.extend((0..p.num_actions).map(|i| self.core.regret.get(p.offset + i)));
+            if let Some(sum) = p.sum {
+                sums.extend((0..p.num_actions).map(|i| self.core.sums.get(sum + i)));
+            }
+            f(key, &regrets, &sums);
+        }
+    }
+
     /// The information sets of one part seen so far: all of the index's, the dense
     /// layout's with a number that is not zero.
     fn for_each_seen_in(&self, part: usize, mut f: impl FnMut(Slots)) {

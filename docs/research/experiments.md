@@ -9453,6 +9453,31 @@ step's cap goes to Kevin.
   - **Seeds**: `s1b-blueprint2-route-l`, 1,302,921 to 1,302,960, registered; `s1b-blueprint2`'s
     description updated (Route L's curve readings reuse A0's seeds on purpose).
 
+## S1b design B, part 6: the representative's error at lab scale, pre-registered (15 Dec 2026)
+
+The part 6 worker session (INTERFACES.md section 3, part 6, "Measurement for Kevin"; safeguard
+1, review finding 7 of #242). With shared storage a group's leaf table is solved at its median
+stack-to-pot member and read at every member; what that costs is measured here before design
+B's tables are built at full scale. $0 in the part's container (4 cores, 15 GB); nothing is
+promoted, tuned or certified. Pre-registration, scripts and results:
+`runs/s1b/blueprint2/p6/` (PREREG.md, setup_p6.sh, run_p6.py, read_p6.py).
+
+- **The file**: B, the lab spec (`runs/phase8b/s1a/lab_dense_spec.json`) with `"share":
+  "spr13"`, six-lean, k10 tables, 64M iterations on 4 threads.
+- **Tables**: R (`search leaf`, one table per group at its median member) and E
+  (`examples/leaf_rep.rs build`, one table per start), turn starts (16 lanes) and flop starts (7
+  lanes), 20,000 deals, R and E of a start on one seed; noise builds of E on other seeds. The
+  report (`leaf_rep report`) checks every group's table in R against E at its representative,
+  bit for bit, and gives by start and stack-to-pot band the mean and largest difference between a
+  member's table and its representative's, in pot shares and big blinds, beside the noise.
+- **The match**: `compare.py R --base E` at the seven training tables, the same search agent
+  (gate settings, preflop search of pots of two) with each arm's tables, "replayed 6 times", each
+  deck one unit; R minus E in bb/100 pooled and by table, read against safeguard 1's 2 bb/100
+  line in the no-worse form. Length from a timing pilot (60,000 hands a table if within 10
+  container-hours, else the largest multiple of 600 within). Seeds `s1b-bp2-p6-representative`,
+  1,302,901 to 1,302,920.
+- **Result**: to follow, in this entry and the PR for Kevin.
+
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
 For Manager Fred, under the plan for a richer six-max base blueprint

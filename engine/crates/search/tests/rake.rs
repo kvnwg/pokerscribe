@@ -458,6 +458,8 @@ fn the_raked_leaf_job_gives_the_one_piece_tables() {
         out: Some("t.leaf".into()),
         start: Default::default(),
         rake: format::Rake::K1,
+
+        cells: None,
     };
     // The config names its rake; an unraked one is as before, without the key.
     let text = serde_json::to_string(&config).unwrap();

@@ -1,0 +1,14 @@
+2026-12-15T01:21:14Z k10 tables
+river: building, 10 buckets, 4 threads
+river: 123156254 hands in 10 buckets, 31.7 s (features 18.0, seeding 0.1, 50 iterations 10.4, all hands 2.7, rest 0.3), peak memory 2942 MB, 123158234 bytes, checksum dcea9e9f1c2c1500, cost 0.15805, full comparisons 100.0%
+  wrote /root/abstraction/k10/river.abs
+turn: building, 10 buckets, 4 threads
+turn: 13960050 hands in 10 buckets, 26.1 s (features 17.5, seeding 0.3, 13 iterations 5.7, all hands 2.5, rest 0.1), peak memory 2942 MB, 13961780 bytes, checksum b472b71710cced64, cost 0.25178, full comparisons 13.2%
+  wrote /root/abstraction/k10/turn.abs
+flop: building, 10 buckets, 4 threads
+flop: 1286792 hands in 10 buckets, 5.6 s (features 1.5, seeding 0.2, 17 iterations 3.7, all hands 0.2, rest 0.0), peak memory 2942 MB, 1287792 bytes, checksum 2e5a07f7749f10bd, cost 0.14206, full comparisons 12.0%
+  wrote /root/abstraction/k10/flop.abs
+2026-12-15T01:22:18Z training B to 64M
+blueprint: dense: the snapshot mean (`first_snapshot`, `snapshot_every`) was dropped on 2 Dec 2026 (it failed BR6); the dense layout keeps the full average: write `"dense": {}`
+2026-12-15T01:22:33Z training B to 64M (spec with the full average)
+2026-12-15T02:07:31Z training done
