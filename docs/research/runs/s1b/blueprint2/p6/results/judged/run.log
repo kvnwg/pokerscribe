@@ -78,3 +78,5 @@
 2026-12-15T06:15:11Z start t-nits-005 pid 3205 (try 1, 11.8 GB free)
 2026-12-15T06:24:39Z done t-mixed-005 905 s, CPU 888 s, peak 1.61 GB
 2026-12-15T06:24:39Z start t-tags-005 pid 3275 (try 1, 11.4 GB free)
+2026-12-15T06:40:53Z done t-stations-005 1607 s, CPU 1574 s, peak 1.69 GB
+2026-12-15T06:40:53Z start t-lags-005 pid 3548 (try 1, 11.0 GB free)
