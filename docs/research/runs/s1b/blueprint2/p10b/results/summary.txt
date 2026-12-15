@@ -1,0 +1,62 @@
+C1, strategy equivalence (exact)
+  p0_groups          pass: 6 passed, 0 failed, 0 ignored, exit 0, 393 s
+  p3_dense           pass: 9 passed, 0 failed, 1 ignored, exit 0, 20 s
+  p4_file            pass: 8 passed, 0 failed, 0 ignored, exit 0, 15 s
+  p5_play            pass: 8 passed, 0 failed, 0 ignored, exit 0, 16 s
+  p5_lbr6            pass: 2 passed, 0 failed, 0 ignored, exit 0, 14 s
+  p6_leaf            pass: 4 passed, 0 failed, 0 ignored, exit 0, 89 s
+  p6_job             pass: 8 passed, 0 failed, 0 ignored, exit 0, 17 s
+  p7_read            pass: 9 passed, 0 failed, 1 ignored, exit 0, 42 s
+  p9_stream          pass: 1 passed, 0 failed, 1 ignored, exit 0, 14 s
+  golden_blueprint   pass: 3 passed, 0 failed, 0 ignored, exit 0, 10 s
+  golden_search      pass: 2 passed, 0 failed, 0 ignored, exit 0, 16 s
+  p3_dense_built     pass: 1 passed, 0 failed, 0 ignored, exit 0, 1 s
+  p9_stream_built    pass: 1 passed, 0 failed, 0 ignored, exit 0, 2 s
+  p7_read_built      pass: 1 passed, 0 failed, 0 ignored, exit 0, 2 s
+
+C2, checkpoint recovery (exact)
+  part 3: a_shared_dense_run_stopped_and_resumed_is_the_run_in_one_session: ok
+  part 3: a_map_changed_between_stop_and_resume_is_refused: ok
+  part 3: a_run_is_resumed_only_with_its_spec_s_share: ok
+  part 3: a_fresh_run_s_record_follows_its_game: ok
+  part 3: the_trainer_records_and_checks_the_groups_on_built_tables: ok
+  lab run, one thread, to 4,000,000: the stopped run's sessions 0 to 1,000,003, 1,000,003 to 1,974,310 (SIGTERM), 1,974,310 to 4,000,000
+  checkpoint {'same_bytes': True, 'sha256': '4a37a1fe9260c4d3df85f6d90b59fdf965bf20111aa4f54aaace0db7fcf133a5', 'bytes': 798413037}; groups.json {'same_bytes': True, 'sha256': '103cd0cdbbfe31dc5014c8610cbddad5bc0035d4448b39cdedba04014b735544', 'bytes': 81}
+  strategy: probabilities the same True, header fields differing ['train_seconds']
+  C2: pass
+
+C6, representative scale (measured)
+  (a) design B's groups (part 2's pins): pass, peak 6.64 GB
+  (c) opened: 264 s, resident 6.52 GB, peak 7.18 GB; groups [1119024, 381768, 3433254, 11611192], information sets 343,377,196, slots 738,108,681
+  (d) base 7.18 GB + arrays 9.25 GB: projection T=4: 17.93, T=3: 17.68, T=2: 17.43, T=1: 17.18 GB against L 14.50 GB; threads 4, huge pages off
+  (e) trained 0 to 1,000,000 on 4 threads in 78 s: 14,108 iterations a second; resident 10.53 GB, peak 10.53 GB; checkpoint 8.86 GB, save 7 s
+      exported in 5 s: 1.48 GB, 29,231,022 of 343,377,196 information sets visited; peak 10.74 GB
+      the process's peak (kernel): 10.74 GB
+  C6: completes
+
+The arms' training (64M, 4 threads)
+  X1: 25,418 iterations a second (last session), 11,789,666 of 75,470,624 information sets visited, peak 3.08 GB, sha256 093382f303550025...
+  X2: 24,646 iterations a second (last session), 11,783,490 of 75,470,624 information sets visited, peak 3.09 GB, sha256 b80cc4503a68810e...
+  S : 24,652 iterations a second (last session), 8,244,548 of 30,753,544 information sets visited, peak 1.62 GB, sha256 ece9f16298a372a4...
+
+C3, BR6 (256M iterations, valued on 1M hands)
+  X1: +5.54 ± 1.18 bb/100 (responder 75,470,624 information sets)
+  X2: +4.31 ± 1.19 bb/100 (responder 75,470,624 information sets)
+  S : +5.37 ± 1.25 bb/100 (responder 75,470,624 information sets)
+  S-X1: -0.17 (bar ±4.30)
+  S-X2: +1.05 (bar ±4.32)
+  X1-X2: +1.23 (bar ±4.19)
+  rule: S minus H (X1) -0.17 against the bar 4.30: pass (the full-average check's two-sided form: within)
+
+C4, LBR6-wide-T (paired by deal; all-in equity decides)
+  all (6,000 deals):
+    equity : X1 +349.75 ± 10.22, X2 +325.30 ± 10.20, S +342.00 ± 10.00; S minus H (X1) -7.75 ± 9.11, z -0.85 -> passes; S-X1 -7.75 ± 9.11, S-X2 +16.70 ± 9.08, X1-X2 +24.45 ± 9.19
+    a6     : X1 +350.46 ± 8.13, X2 +337.55 ± 7.79, S +340.63 ± 7.81; S minus H (X1) -9.82 ± 7.17, z -1.37 -> passes; S-X1 -9.82 ± 7.17, S-X2 +3.09 ± 7.13, X1-X2 +12.91 ± 7.28
+    actual : X1 +341.24 ± 12.54, X2 +325.65 ± 12.38, S +339.89 ± 12.08; S minus H (X1) -1.35 ± 11.40, z -0.12 -> passes; S-X1 -1.35 ± 11.40, S-X2 +14.24 ± 11.47, X1-X2 +15.59 ± 11.72
+  first 3,000 (INTERFACES' size) (3,000 deals):
+    equity : X1 +345.28 ± 14.13, X2 +325.29 ± 14.28, S +344.96 ± 13.96; S minus H (X1) -0.32 ± 12.73, z -0.03 -> passes; S-X1 -0.32 ± 12.73, S-X2 +19.66 ± 12.99, X1-X2 +19.98 ± 12.98
+    a6     : X1 +348.75 ± 11.27, X2 +339.38 ± 11.11, S +343.79 ± 10.88; S minus H (X1) -4.97 ± 9.97, z -0.50 -> passes; S-X1 -4.97 ± 9.97, S-X2 +4.41 ± 10.37, X1-X2 +9.37 ± 10.45
+    actual : X1 +334.04 ± 17.08, X2 +332.30 ± 17.93, S +335.24 ± 16.74; S minus H (X1) +1.21 ± 15.81, z +0.08 -> passes; S-X1 +1.21 ± 15.81, S-X2 +2.95 ± 16.23, X1-X2 +1.74 ± 16.27
+  C4 (all-in equity, 6,000 deals): pass
+
+Verdict (C5 is L1's, cited): pass

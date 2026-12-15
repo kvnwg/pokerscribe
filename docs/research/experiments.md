@@ -9478,7 +9478,7 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   1,302,901 to 1,302,920.
 - **Result**: to follow, in this entry and the PR for Kevin.
 
-## S1b design B, part 10b: the storage rule's checks, pre-registered (15 Dec 2026)
+## S1b design B, part 10b: the storage rule's checks (15 Dec 2026)
 
 The part 10b worker session (INTERFACES.md section 3, part 10b; ROADMAP 13, item 3, the
 storage rule). Design B stores every postflop decision point by storage group (part 2's rule
@@ -9506,7 +9506,23 @@ Pre-registration (committed before any check ran), scripts and results:
   a guard, if the projection does not fit), memory and speed reported; blocked, with the figures
   for the project owner, if it does not fit.
 - Seeds `s1b-bp2-p10b`, 1,308,031 to 1,308,045.
-- **Result**: to follow, in this entry and the PR.
+- **Result: 10b's checks pass** (`runs/s1b/blueprint2/p10b/RESULT.md`; every reading read once at
+  its pre-registered size, no flag, nothing missing). C1: 14 of 14 test files pass, the three
+  on built tables included. C2: the stopped-and-resumed run equals one session byte for byte
+  (checkpoint 798 MB, groups, strategy probabilities; headers differ only in train_seconds).
+  C3, BR6: X1 +5.54 ± 1.18, X2 +4.31 ± 1.19, S +5.37 ± 1.25 bb/100 (exact responder); S minus
+  X1 -0.17 against the bar +4.30, passes; the exact pair within their bar. C4, LBR6-wide-T
+  (all-in equity, 6,000 deals): X1 +349.8, X2 +325.3, S +342.0; S minus X1 -7.75 ± 9.11
+  (z -0.85), passes (the first 3,000 deals: z -0.03); the two exact runs differ by z +2.66, as
+  the full-average control's two index runs did (training noise the paired SE does not count),
+  and S lies between them. C6 completes: design B opened at 7.18 GB (tree 5.14 GB), projected
+  at 17.2 to 17.9 GB with every array page resident, so it ran on 4 KiB pages under the guard:
+  1M iterations on 4 threads in 78 s (14,108 a second), checkpoint 8.86 GB in 7.5 s, streamed
+  export 1.48 GB in 5.3 s, a full load, peak 10.74 GB. 1M iterations visit 8.5% of the
+  information sets; a long run at this scale would need about 16 GB, more than the container.
+  The arms took 2,530, 2,608 and 2,600 s (S at about half the exact runs' memory, 41% of their
+  information sets). C5 is L1's, open when these checks ended; the storage rule's whole verdict
+  for design B is this and L1's together. $0.
 
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
