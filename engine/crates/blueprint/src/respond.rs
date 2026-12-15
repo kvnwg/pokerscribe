@@ -9,9 +9,19 @@
 //!
 //! The seat to train is drawn at the start of every hand (or fixed, [`ResponseGame::seat`]),
 //! so one run trains a response for every seat, each in its own information sets. Those are
-//! the table game's own (a decision point has one seat to act), so the response is an
-//! ordinary strategy file of the same game: it plays wherever the file plays.
+//! the exact table game's (a decision point has one seat to act), so the response is an
+//! ordinary strategy file of that game: it plays wherever the file plays.
 //! [`response_value`] measures it in the abstract game, by playing it against the file.
+//!
+//! **A file that shares storage** (design B's E4a; part 4 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`, section 11 item 3): the fixed seats read
+//! the file by their decision point ([`Layout::node_start`], so every member of a group plays
+//! the group's numbers), while the responding seat trains with exact keys, `bucket x decision
+//! points + decision point`: the abstract tree with perfect recall. The response does not
+//! forget what the file forgets, so BR6 measures what sharing costs against a player who
+//! remembers. Its file is a file of the exact game (no `groups`, format 1,
+//! [`crate::GameInfo::of_table_exact`]). For an unshared file the exact keys are the game's
+//! own, so nothing changes.
 
 use std::sync::Arc;
 
@@ -25,10 +35,31 @@ use crate::file::{FileGame, GameInfo, Layout, StrategyFile};
 /// No seat drawn yet.
 const UNDRAWN: u8 = u8::MAX;
 
+/// Whether a response to a shared strategy file trains its seat with exact keys (decision
+/// point, not storage group) and reads the fixed seats by [`Layout::node_start`]. Part 4 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` set it; before, BR6 refused a shared file
+/// rather than train a responder that forgets as the file does (review finding 8).
+const EXACT_RESPONDER: bool = true;
+
+fn refuse_shared(layout: &Layout) -> Result<(), String> {
+    if layout.is_shared() && !EXACT_RESPONDER {
+        return Err(
+            "a response to a strategy file with shared storage is not trained yet \
+                    (INTERFACES.md part 4)"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 /// The table game with every seat but one playing a fixed strategy: a one-player game.
 pub struct ResponseGame<B> {
     game: Arc<TableGame<B>>,
+    /// The fixed strategy's layout: a block per storage group when the file shares storage.
     layout: Arc<Layout>,
+    /// The response's own layout, the exact game's: a block per decision point (`layout`
+    /// itself when the file is unshared).
+    exact: Arc<Layout>,
     /// The fixed strategy: the probabilities of a strategy file for `game`.
     probs: Arc<[u16]>,
     seat: Option<usize>,
@@ -43,13 +74,21 @@ pub struct ResponseState {
 }
 
 impl<B: Bucketer> ResponseGame<B> {
-    /// A response to `file`, a strategy for `game` (checked). Every seat is trained, each
-    /// in a share of the hands, unless [`ResponseGame::seat`] fixes one.
+    /// A response to `file`, a strategy for `game` (checked, groups included). Every seat is
+    /// trained, each in a share of the hands, unless [`ResponseGame::seat`] fixes one. The
+    /// response is a strategy of `game`'s exact version whatever `game`'s storage.
     pub fn new(game: Arc<TableGame<B>>, file: &StrategyFile) -> Result<ResponseGame<B>, String> {
-        let layout = file.check_game(&*game)?;
+        let layout = Arc::new(file.check_game(&*game)?);
+        refuse_shared(&layout)?;
+        let exact = if layout.is_shared() {
+            Arc::new(Layout::of_table_exact(&game))
+        } else {
+            Arc::clone(&layout)
+        };
         Ok(ResponseGame {
             game,
-            layout: Arc::new(layout),
+            layout,
+            exact,
             probs: file.probs.clone().into(),
             seat: None,
         })
@@ -66,17 +105,24 @@ impl<B: Bucketer> ResponseGame<B> {
         &self.game
     }
 
-    /// The file's stored numbers at the decision point `table` is at, for the seat to act.
+    /// The file's stored numbers at the decision point `table` is at, for the seat to act:
+    /// its group's when the file shares storage.
     fn stored(&self, table: &TableState) -> &[u16] {
-        let (node, bucket) = self.place(self.game.info_key(table));
-        let start = self.layout.start(node, bucket);
-        &self.probs[start..start + self.layout.actions(node)]
+        let (node, bucket) = spot(&self.game, table);
+        let start = self.layout.node_start(node, bucket);
+        &self.probs[start..start + self.layout.node_actions(node)]
     }
+}
 
-    fn place(&self, key: InfoKey) -> (u32, u64) {
-        let nodes = self.layout.len() as u64;
-        ((key % nodes) as u32, key / nodes)
-    }
+/// The decision point `table` is at and the bucket of the seat to act there. The bucket comes
+/// from the game's own key (`bucket x groups + group`, [`TableGame`]'s `info_key`), so it is
+/// the one training and play use.
+#[inline]
+fn spot<B: Bucketer>(game: &TableGame<B>, table: &TableState) -> (u32, u64) {
+    let node = game
+        .decision_point(table)
+        .expect("a seat acts at a decision point");
+    (node, game.info_key(table) / game.groups() as u64)
 }
 
 /// Draws an index with the stored numbers as weights; uniform when they are all 0 (an
@@ -175,8 +221,12 @@ impl<B: Bucketer> Game for ResponseGame<B> {
         }
     }
 
+    /// The exact key, `bucket x decision points + decision point`, whatever the file's
+    /// storage: the responder remembers the line it is on (for an unshared file, the game's
+    /// own key).
     fn info_key(&self, state: &ResponseState) -> InfoKey {
-        self.game.info_key(&state.table)
+        let (node, bucket) = spot(&self.game, &state.table);
+        bucket * self.game.tree().len() as u64 + node as u64
     }
 
     fn utility(&self, state: &ResponseState, _player: usize) -> f64 {
@@ -189,12 +239,13 @@ impl<B: Bucketer> Game for ResponseGame<B> {
 }
 
 impl<B: Bucketer> FileGame for ResponseGame<B> {
-    /// The table game's: a response is a strategy file of the game it responds in.
+    /// The exact table game's: a response is a strategy file of the game it responds in, with
+    /// a block per decision point even when the file it answers shares storage.
     fn game_info(&self) -> GameInfo {
-        self.game.game_info()
+        GameInfo::of_table_exact(&self.game)
     }
     fn layout(&self) -> Layout {
-        (*self.layout).clone()
+        (*self.exact).clone()
     }
 }
 
@@ -213,6 +264,8 @@ pub struct ResponseValue {
 /// Plays `hands` hands of the table game, `response` in one seat (drawn for each hand, or
 /// `seat`) and `file` in the others, with the actions drawn from both strategies and the
 /// cards dealt by chance, all from `seed`; on every core, the same result on any number.
+/// `file` is checked against `game` (groups included) and `response` against its exact
+/// version ([`StrategyFile::check_exact_table`]): a response to a shared file is exact.
 pub fn response_value<B: Bucketer + Sync + Send>(
     game: &TableGame<B>,
     response: &StrategyFile,
@@ -222,9 +275,11 @@ pub fn response_value<B: Bucketer + Sync + Send>(
     seed: u64,
 ) -> Result<ResponseValue, String> {
     let layout = file.check_game(game)?;
-    response.check_game(game)?;
+    refuse_shared(&layout)?;
+    let exact = response
+        .check_exact_table(game)
+        .map_err(|e| format!("the response: {e}"))?;
     let n = game.players();
-    let nodes = layout.len() as u64;
     const CHUNK: u64 = 4096;
     let chunks = hands.div_ceil(CHUNK);
     // Per seat: hands, sum, sum of squares.
@@ -245,11 +300,14 @@ pub fn response_value<B: Bucketer + Sync + Send>(
                             game.apply(&mut s, a);
                         }
                         Node::Player(p) => {
-                            let key = game.info_key(&s);
-                            let (node, bucket) = ((key % nodes) as u32, key / nodes);
-                            let start = layout.start(node, bucket);
-                            let len = layout.actions(node);
-                            let probs = if p == k { &response.probs } else { &file.probs };
+                            let (node, bucket) = spot(game, &s);
+                            let (probs, at) = if p == k {
+                                (&response.probs, &exact)
+                            } else {
+                                (&file.probs, &layout)
+                            };
+                            let start = at.node_start(node, bucket);
+                            let len = at.node_actions(node);
                             let a = draw(&probs[start..start + len], &mut rng);
                             game.apply(&mut s, a as Action);
                         }

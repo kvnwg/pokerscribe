@@ -23,6 +23,9 @@ PILOT = os.path.join(ROOT, "docs", "research", "runs", "s1b", "r0_search", "pilo
 # The pilot machine's record of the sources it checked (pilot_results/sha256.txt, taken on the
 # Mac when the results were downloaded).
 PILOT_SOURCES_SHA256 = "f158c54885258f1240732360c78cbfa754051e7c8a11e3b894805c6878776ff9"
+# The judged runs' record of the sources they checked (judged_results/sha256.txt, taken on the
+# Mac when the results were downloaded): the build run's and the play run's are the same file.
+JUDGED_SOURCES_SHA256 = "1ede44f6c17a116cde3fe3fafb80e1d0e54279c8729ce6c784cd2105fc839349"
 
 
 def load(path=PILOT):
@@ -106,9 +109,9 @@ def clear_answer_n(deck_sd_h: float, tables: int, q: float = 0.99) -> int:
 def test_the_judged_config_is_the_plan():
     """judged.json is the pilot's config with PLAN.md's judged values: only the listed keys
     differ, the seeds are the judged ones, both builds are kept, the [P] values are the pilot's
-    read (pilot_results/read.json), and the sources are this checkout's (the job refuses
-    others: a change to the engine or the comparison's Python files before the launch needs
-    them taken again, LAUNCH_JUDGED.md)."""
+    read (pilot_results/read.json), and the sources are the ones the judged runs checked
+    (their own record, judged_results/: the runs are done, so judged.json is never edited to
+    match a later checkout)."""
     pilot = load()
     cfg = judged()
     J.check_config(cfg)
@@ -151,9 +154,28 @@ def test_the_judged_config_is_the_plan():
     assert set(sg) == {c["name"] for c in cfg["comparisons"]} | {"speed"}
     assert got["S alone"]["speed_deals"] == cfg["speed"]["deals"]
     assert cfg["leaf"]["keep"] and cfg["pfleaf"]["keep"]    # route B links the build run's
-    assert cfg["sources"]["python"] == J.python_sources()
-    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
-        "digest"]
+    # The judged runs have run (#247, 13 Dec 2026), so judged.json is the record of what ran,
+    # as pilot.json is the pilot's (#234). Its sources are checked against the machines' own
+    # record, s1b-r0s-sources.json: the job wrote it after finding the engine tree and the
+    # comparison's Python files equal to judged.json's digests (it refuses to start
+    # otherwise). The build run's and the play run's records are one file (the same sha256 in
+    # sha256.txt), pinned by the sha256 taken on Kevin's Mac at the download, so neither file
+    # can be edited to match the other.
+    res = os.path.join(os.path.dirname(PILOT), "judged_results")
+    with open(os.path.join(res, "sha256.txt")) as fh:
+        sums = dict(reversed(line.split()) for line in fh if line.strip())
+    for run in ("build", "results"):
+        assert sums["s1b-r0s-judged/" + run + "/" + J.PREFIX + "sources.json"] \
+            == JUDGED_SOURCES_SHA256
+    rec = os.path.join(res, "build", J.PREFIX + "sources.json")
+    assert J.sha256_of(rec) == JUDGED_SOURCES_SHA256
+    with open(rec) as fh:
+        ran = json.load(fh)
+    assert ran["bad"] == []
+    assert ran["engine"] == {k: cfg["sources"]["engine"][k] for k in ("digest", "files")}
+    assert ran["python"] == cfg["sources"]["python"]
+    assert ran["mark3"] == {"bytes": cfg["mark3"]["bytes"], "sha256": cfg["mark3"]["sha256"]}
+    assert {k: v["bytes"] for k, v in ran["tables"].items()} == cfg["tables"]["bytes"]
 
 
 def test_the_build_run_is_the_judged_config_without_play():
@@ -232,6 +254,12 @@ class Setup:
         with open(os.path.join(src, "Cargo.toml"), "w") as f:
             f.write("[workspace]\n")
         cfg["sources"]["engine"] = {"path": src, **J.tree_digest(src)}
+        # The machine's comparison files are this checkout's, as its engine tree is the stand-in
+        # above: pilot.json pins af87857's, which a later change to tools/compare.py or the
+        # simulator no longer matches (the pilot's own pins are checked in
+        # test_the_pilot_config_is_the_plan; a changed file is refused in
+        # test_a_source_or_the_disk_is_refused).
+        cfg["sources"]["python"] = J.python_sources()
         cfg["bindings"].update(cargo=os.path.join(self.bin, "cargo"), env={},
                                library="libfake.py", module="pokerscribe_engine.py")
         cfg["compare"] = os.path.join(self.bin, "compare.py")
@@ -498,11 +526,13 @@ def test_route_b_the_play_run_links_the_build_runs_tables(setup):
     assert sorted(builds()) == ["leaf", "leaf", "pfleaf"]
 
 
-@pytest.mark.parametrize("what", ["mark3", "table", "engine", "disk"])
+@pytest.mark.parametrize("what", ["mark3", "table", "engine", "python", "disk"])
 def test_a_source_or_the_disk_is_refused(setup, what):
     cfg = copy.deepcopy(setup.cfg)
     if what == "mark3":
         cfg["mark3"]["sha256"] = "1" * 64
+    elif what == "python":
+        cfg["sources"]["python"]["tools/compare.py"] = "1" * 64
     elif what == "table":
         cfg["tables"]["bytes"]["river.abs"] += 1
     elif what == "engine":
@@ -512,6 +542,8 @@ def test_a_source_or_the_disk_is_refused(setup, what):
         cfg["leaf"]["disk_gb"] = 10 ** 6
     r = setup.run(cfg)
     assert r.returncode == 2 and "refused" in r.stderr
+    if what == "python":
+        assert "tools/compare.py is not" in r.stderr
     assert not [c for c in setup.calls() if c[0] in ("compare", "leaf")] or what == "disk"
     if what != "disk":
         src = json.load(open(os.path.join(setup.dir, J.SOURCES)))

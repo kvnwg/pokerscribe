@@ -1,0 +1,51 @@
+{
+  "format": "pokerscribe-l3/1",
+  "l3": {
+    "p_max": 0.8,
+    "sign_ramp": [
+      0.8,
+      0.95
+    ],
+    "size_ramp": [
+      0.25,
+      0.5
+    ],
+    "n_eff_min": 10.0,
+    "eps0_bb": 0.05,
+    "gamma": 1.0,
+    "gift_floor": 0.02,
+    "gifts": "posterior",
+    "b_start_bb": 0.0,
+    "safety": "measured",
+    "ranges": "model"
+  },
+  "model": {
+    "tau": [
+      1.0,
+      0.6,
+      0.6,
+      0.45,
+      0.35,
+      0.3
+    ],
+    "tau_image": 0.15,
+    "half_life": 1e+300,
+    "n0": 20.0,
+    "floor": 0.02,
+    "newton_steps": 3,
+    "hazard_hands": 1000000000000.0,
+    "max_run": 500,
+    "change_window": 15,
+    "change_threshold": 0.5,
+    "relax": 0.3,
+    "image_hands": 100,
+    "showdowns_kept": 1000,
+    "population_min": 30.0,
+    "population_prior": 2.0
+  },
+  "notes": {
+    "status": "N1-6's oracle books (FC-M, PREREG_FC.md): l3.json's constants with forgetting and change detection off, so a book that watches 200,000 hands of a bot from a blueprint's seat holds the bot's long-run model. Only the model block is read (X only observes: Strategy.observe_models); the l3 block is l3.json's, unused here.",
+    "half_life": "1e300 hands: no forgetting (l3.json: 1000).",
+    "hazard_hands": "1e12 hands: no change points (l3.json: 1000). No bot of the training tables changes style, so each bot's oracle is its one style's long-run model."
+  }
+}

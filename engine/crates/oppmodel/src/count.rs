@@ -3,10 +3,11 @@
 //! (`n0` pseudo-decisions). The plan's ("B0-like"): fold, check or call, bet or raise, the
 //! sizes split as σ* splits them (B0 reads no sizes). With `sizes`, a stronger one: bets
 //! and raises in three bins by the size's place on the menu (within a bin as σ* splits).
-//! Neither depends on the hand, so neither needs a sum over hidden hands.
+//! Neither depends on the hand, so neither needs a sum over hidden hands. Used by F2's M1
+//! (`oppmodel m1`) and by L3's M1-6 (`search::adapt`, FC-M).
 
-use oppmodel::tilt::floored_row;
-use oppmodel::{ActionKind, HandObs};
+use crate::tilt::floored_row;
+use crate::{ActionKind, HandObs};
 
 const BINS: usize = 5;
 
@@ -28,6 +29,7 @@ fn bin(a: ActionKind, sizes: bool) -> usize {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct CountModel {
     sizes: bool,
     m: f64,

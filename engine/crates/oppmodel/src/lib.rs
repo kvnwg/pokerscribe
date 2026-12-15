@@ -19,23 +19,31 @@
 //! Rule 4: the model, the notes and every test run in our simulator and arena on our own bots;
 //! nothing here keeps notes on real players.
 
+pub mod book;
 pub mod changes;
 pub mod class;
 pub mod config;
+pub mod count;
+pub mod env;
 pub mod linalg;
 pub mod model;
 pub mod notes;
 pub mod obs;
 pub mod observe;
+pub mod observe6;
 pub mod store;
 pub mod tilt;
 pub mod update;
 
+pub use book::{Book, BookError, Ledger, SigmaStar};
 pub use class::{ClassPath, Facing, Format, Situation, FEATURES};
 pub use config::{ModelConfig, NoteConfig};
-pub use model::{ClassRead, Node, PlayerModel, Spot};
+pub use count::CountModel;
+pub use env::{EnvError, Environment};
+pub use model::{ClassRead, Evidence, Node, PlayerModel, Spot};
 pub use notes::{notes, page, Confidence, Note, NoteKey};
-pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs};
+pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs, Part, Reading};
 pub use observe::{situation_of, Observer};
+pub use observe6::{kinds_of, Observe6Info, Observer6};
 pub use store::{PlayerId, Store};
 pub use update::{Scratch, UpdateInfo};

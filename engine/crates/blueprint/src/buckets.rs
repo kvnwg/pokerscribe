@@ -3,6 +3,14 @@
 //! This is the adapter from the abstraction crate's README ("With the abstract game"),
 //! plus what a blueprint needs to know about the tables it was trained with: where they
 //! came from and their checksums, so a strategy file is never played with other tables.
+//!
+//! Each street has its own bucket count. A mixed directory (design B, E6: part 8 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`) has a flop of 1,000 buckets built over
+//! k200's turn, with k200's `turn.abs` and `river.abs` as they are:
+//! `abstraction-build build --flop 1000 --streets flop --over K200DIR --out DIR`. Its
+//! [`TablesInfo::buckets`] is `[169, 1000, 200, 200]` and its turn and river checksums are
+//! k200's. Every reader takes the count of the street it reads (`Bucketer::num_buckets`), and
+//! the flop's table takes two bytes a hand.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -14,9 +22,12 @@ use serde::{Deserialize, Serialize};
 /// What identifies a set of bucket tables.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TablesInfo {
-    /// Buckets on each street: 169 preflop, then the flop, turn and river tables'.
+    /// Buckets on each street: 169 preflop, then the flop, turn and river tables', each its
+    /// own (`[169, 1000, 200, 200]` for design B's mixed directory).
     pub buckets: [u64; 4],
     /// The checksums of `flop.abs`, `turn.abs` and `river.abs`, as their headers give them.
+    /// Two directories that share a turn and river (k200 and design B's mixed one) have the
+    /// same last two.
     pub checksums: [String; 3],
     /// What describes a river hand: "ochs" or "equity".
     pub river_feature: String,
@@ -84,6 +95,17 @@ impl Buckets {
     pub fn info(&self) -> &TablesInfo {
         &self.info
     }
+
+    /// Whether each table was built over the next one in the directory: the flop over this
+    /// turn table, the turn over this river table (`Abstraction::check_chain`). A mixed
+    /// directory is one set when it passes. [`Buckets::load`] does not ask it, so every
+    /// directory that loads today still loads; the leaf cells' loader does
+    /// (`search::cells::Cells::load`), and `abstraction-build check` reports it.
+    pub fn check_chain(&self) -> Result<(), String> {
+        self.abstraction
+            .check_chain()
+            .map_err(|e| format!("{}: {e}", self.dir.display()))
+    }
 }
 
 /// The buckets, checksums and river feature of a set of tables.
@@ -112,5 +134,48 @@ impl Bucketer for Buckets {
     #[inline]
     fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
         self.abstraction.bucket(&hole, board) as u64
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use abstraction::builder;
+
+    /// The abstraction crate's 20-card tables (12 buckets a street).
+    fn fixtures() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../abstraction/tests/fixtures/small")
+    }
+
+    /// A mixed set at small scale: a flop of 300 buckets (two bytes a hand) over the fixture's
+    /// turn and river of 12. Its record has each street's count, and the fixture's turn and
+    /// river checksums; it chains, and the abstract game's loader refuses it only for its
+    /// deck, as it refuses the fixture's own set.
+    #[test]
+    fn a_mixed_set_s_record_has_each_street_s_count() {
+        let fixture = Abstraction::load(&fixtures()).unwrap();
+        let fixture_info = tables_info(&fixture);
+        assert_eq!(fixture_info.buckets, [25, 12, 12, 12]);
+        let mut settings = fixture
+            .table(abstraction::Street::Flop)
+            .unwrap()
+            .header()
+            .settings
+            .clone();
+        settings.buckets = 300;
+        let [_, turn, river] = fixture.into_tables();
+        let (flop, _) = builder::build_flop_over(&turn, &settings, 1);
+        let mixed = Abstraction::from_tables(flop, turn, river).unwrap();
+        mixed.check_chain().unwrap();
+        let info = tables_info(&mixed);
+        assert_eq!(info.buckets, [25, 300, 12, 12]);
+        assert_eq!(info.checksums[1..], fixture_info.checksums[1..]);
+        assert_ne!(info.checksums[0], fixture_info.checksums[0]);
+        assert_eq!(info.river_feature, fixture_info.river_feature);
+        let error = Buckets::from_abstraction(mixed, &fixtures())
+            .err()
+            .expect("a 20-card deck")
+            .to_string();
+        assert!(error.contains("5 ranks"), "{error}");
     }
 }

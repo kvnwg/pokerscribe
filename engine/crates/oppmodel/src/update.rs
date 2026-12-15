@@ -18,12 +18,19 @@
 //! gradient there); it is absorbed at the class's deepest node and passed up the path. The
 //! blocks between two classes of the same hand are left out. An image coefficient keeps
 //! its own mean and precision.
+//!
+//! A decision read several ways (L3; its parts, [`crate::obs::Part`]) has the likelihood
+//! Σ_c q_c π_c(a_c | b) in place of π(a | b), each part tilted from its own σ* and actions
+//! with the decision's θ: the reading is hidden as the hand is, and its information is
+//! E_ρ[C_c] - Cov_ρ[g_c] (ρ the posterior over the parts) by the same identity; the
+//! complete-data fallback takes E_ρ[C_c]. The solid range along the line weighs each hand by
+//! Σ_c q_c σ̃*_c(a_c | b). A decision without parts runs as before, to the bit.
 
 use crate::class::{ClassPath, DENSE_LEVELS, FEATURES};
 use crate::config::ModelConfig;
 use crate::linalg::{cholesky, cholesky_solve, inverse6, pack, psd_clamp, sym_index, unpack, Mat6, SYM};
 use crate::model::{tally, Node, PlayerModel, Showdown, Tally};
-use crate::obs::{ActionKind, HandObs};
+use crate::obs::{ActionKind, DecisionObs, HandObs};
 use crate::tilt::{bucket_terms, floored_row, strength_from_weights, tilt, BucketTerms};
 
 /// What an update did.
@@ -55,6 +62,9 @@ pub struct Scratch {
     s: Vec<f64>,
     solid_w: Vec<f64>,
     terms: Vec<BucketTerms>,
+    /// For decisions with parts: E_ρ[C_c] by bucket, the complete-data information.
+    cov_complete: Vec<[f64; SYM]>,
+    mix: Vec<(f64, BucketTerms)>,
     resp: Vec<f64>,
     pi: Vec<f64>,
     class_of: Vec<usize>,
@@ -525,21 +535,24 @@ fn prepare(obs: &HandObs, cfg: &ModelConfig, sc: &mut Scratch) {
     sc.off.clear();
     sc.sig_off.clear();
     let mut total = 0;
-    let mut stotal = 0;
     for d in &obs.decisions {
         sc.off.push(total);
-        sc.sig_off.push(stotal);
+        sc.sig_off.push(d.sigma_at as usize);
         total += d.buckets as usize;
-        stotal += d.buckets as usize * d.actions as usize;
     }
+    // The floored σ*, at the places of `obs.sigma`: each decision's table and its parts'.
     sc.sig.clear();
-    sc.sig.resize(stotal, 0.0);
-    for (t, d) in obs.decisions.iter().enumerate() {
-        let na = d.actions as usize;
-        let src = obs.sigma_of(d);
-        for b in 0..d.buckets as usize {
-            let o = sc.sig_off[t] + b * na;
-            floored_row(&src[b * na..(b + 1) * na], cfg.floor, &mut sc.sig[o..o + na]);
+    sc.sig.resize(obs.sigma.len(), 0.0);
+    let mut floor_table = |at: u32, na: usize, buckets: usize| {
+        for b in 0..buckets {
+            let o = at as usize + b * na;
+            floored_row(&obs.sigma[o..o + na], cfg.floor, &mut sc.sig[o..o + na]);
+        }
+    };
+    for d in &obs.decisions {
+        floor_table(d.sigma_at, d.actions as usize, d.buckets as usize);
+        for p in obs.parts_of(d) {
+            floor_table(p.sigma_at, p.actions as usize, d.buckets as usize);
         }
     }
     // The hands still possible, and the solid range along the line.
@@ -566,14 +579,28 @@ fn prepare(obs: &HandObs, cfg: &ModelConfig, sc: &mut Scratch) {
         }
         let (w, s) = (&sc.solid_w[off..off + d.buckets as usize], &mut sc.s[off..off + d.buckets as usize]);
         strength_from_weights(w, s);
-        let taken = d.taken as usize;
-        for (j, &c) in sc.live.iter().enumerate() {
-            let b = obs.combos[c as usize].bucket[street] as usize;
-            sc.rw[j] *= sc.sig[sc.sig_off[t] + b * na + taken];
+        if d.parts == 0 {
+            let taken = d.taken as usize;
+            for (j, &c) in sc.live.iter().enumerate() {
+                let b = obs.combos[c as usize].bucket[street] as usize;
+                sc.rw[j] *= sc.sig[sc.sig_off[t] + b * na + taken];
+            }
+        } else {
+            let parts = obs.parts_of(d);
+            for (j, &c) in sc.live.iter().enumerate() {
+                let b = obs.combos[c as usize].bucket[street] as usize;
+                let mut x = 0.0;
+                for p in parts {
+                    x += p.weight * sc.sig[p.sigma_at as usize + b * p.actions as usize + p.taken as usize];
+                }
+                sc.rw[j] *= x;
+            }
         }
     }
     sc.terms.clear();
     sc.terms.resize(total, BucketTerms::default());
+    sc.cov_complete.clear();
+    sc.cov_complete.resize(total, [0.0; SYM]);
     sc.resp.clear();
     sc.resp.resize(total, 0.0);
 }
@@ -594,6 +621,18 @@ fn evaluate(obs: &HandObs, sc: &mut Scratch, hessian: bool, marginal: bool) -> f
         let off = sc.off[t];
         let soff = sc.sig_off[t];
         sc.pi.resize(na.max(sc.pi.len()), 0.0);
+        if d.parts > 0 {
+            for b in 0..d.buckets as usize {
+                if sc.solid_w[off + b] <= 0.0 {
+                    continue;
+                }
+                let s = sc.s[off + b];
+                let (term, complete) = part_terms(obs, d, &sc.sig, b, s, &theta, hessian, &mut sc.pi, &mut sc.mix);
+                sc.terms[off + b] = term;
+                sc.cov_complete[off + b] = complete;
+            }
+            continue;
+        }
         for b in 0..d.buckets as usize {
             if sc.solid_w[off + b] <= 0.0 {
                 continue;
@@ -657,6 +696,10 @@ fn evaluate(obs: &HandObs, sc: &mut Scratch, hessian: bool, marginal: bool) -> f
     sc.gc.resize(dim, 0.0);
     sc.hc.clear();
     sc.hc.resize(dim * dim, 0.0);
+    // The complete-data Hessian alongside: the same sums, but E_ρ[C_c] for decisions with
+    // parts (so it is the full one, term for term, where there are none).
+    sc.hc_complete.clear();
+    sc.hc_complete.resize(dim * dim, 0.0);
     for t in 0..nd {
         let d = &obs.decisions[t];
         let k = sc.class_of[t];
@@ -667,18 +710,19 @@ fn evaluate(obs: &HandObs, sc: &mut Scratch, hessian: bool, marginal: bool) -> f
                 continue;
             }
             let term = &sc.terms[off + b];
+            let complete = if d.parts > 0 { &sc.cov_complete[off + b] } else { &term.cov };
             for f in 0..FEATURES {
                 sc.gc[k * FEATURES + f] += r * term.grad[f];
             }
             for i in 0..FEATURES {
                 for j in 0..FEATURES {
-                    sc.hc[(k * FEATURES + i) * dim + k * FEATURES + j] -= r * term.cov[sym_index(i, j)];
+                    let at = (k * FEATURES + i) * dim + k * FEATURES + j;
+                    sc.hc[at] -= r * term.cov[sym_index(i, j)];
+                    sc.hc_complete[at] -= r * complete[sym_index(i, j)];
                 }
             }
         }
     }
-    sc.hc_complete.clear();
-    sc.hc_complete.extend_from_slice(&sc.hc);
     if shown.is_none() {
         // + E_r[G Gᵀ] - Ḡ Ḡᵀ, G the gradient of one hand's log-probability.
         sc.g_h.clear();
@@ -717,6 +761,75 @@ fn evaluate(obs: &HandObs, sc: &mut Scratch, hessian: bool, marginal: bool) -> f
         }
     }
     log_lik
+}
+
+/// The terms of a decision read several ways (its parts) at bucket `b`: of
+/// log Σ_c q_c π_c(taken_c | b), each part's tilt from its own σ* (`sig`, floored, at the
+/// places of `obs.sigma`) and actions, with the decision's θ and the bucket's strength `s`.
+/// With ρ_c each part's share of the sum, the gradient is Σ ρ_c g_c and minus the Hessian
+/// Σ ρ_c C_c - (Σ ρ_c g_c g_cᵀ - ḡ ḡᵀ): what knowing the part would tell, less what not
+/// knowing it takes away. The second value is Σ ρ_c C_c alone (positive semi-definite), for
+/// the complete-data fallback.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn part_terms(
+    obs: &HandObs,
+    d: &DecisionObs,
+    sig: &[f64],
+    b: usize,
+    s: f64,
+    theta: &[f64; FEATURES],
+    hessian: bool,
+    pi: &mut Vec<f64>,
+    mix: &mut Vec<(f64, BucketTerms)>,
+) -> (BucketTerms, [f64; SYM]) {
+    mix.clear();
+    let mut max = f64::NEG_INFINITY;
+    for p in obs.parts_of(d) {
+        let na = p.actions as usize;
+        let acts = obs.part_actions(p);
+        let o = p.sigma_at as usize + b * na;
+        pi.resize(na.max(pi.len()), 0.0);
+        tilt(&sig[o..o + na], acts, s, theta, &mut pi[..na]);
+        let term = bucket_terms(&pi[..na], acts, s, p.taken as usize, hessian);
+        let l = p.weight.ln() + term.logp;
+        max = max.max(l);
+        mix.push((l, term));
+    }
+    let mut sum = 0.0;
+    for (l, _) in mix.iter_mut() {
+        *l = (*l - max).exp();
+        sum += *l;
+    }
+    let mut out = BucketTerms {
+        logp: max + sum.ln(),
+        grad: [0.0; FEATURES],
+        cov: [0.0; SYM],
+    };
+    let mut complete = [0.0; SYM];
+    for (e, term) in mix.iter() {
+        let rho = e / sum;
+        for f in 0..FEATURES {
+            out.grad[f] += rho * term.grad[f];
+        }
+        if hessian {
+            for i in 0..FEATURES {
+                for j in i..FEATURES {
+                    let k = sym_index(i, j);
+                    complete[k] += rho * term.cov[k];
+                    out.cov[k] -= rho * term.grad[i] * term.grad[j];
+                }
+            }
+        }
+    }
+    if hessian {
+        for i in 0..FEATURES {
+            for j in i..FEATURES {
+                let k = sym_index(i, j);
+                out.cov[k] += complete[k] + out.grad[i] * out.grad[j];
+            }
+        }
+    }
+    (out, complete)
 }
 
 /// The gradient and Hessians in node space: `gz = Aᵀ gc`, `hz = Aᵀ hc A`.
@@ -762,3 +875,145 @@ fn map_to_nodes(sc: &mut Scratch, n_nodes: usize) {
 
 /// [`SYM`] is re-exported for callers that build information blocks.
 pub const PACKED: usize = SYM;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::class::{Facing, Situation};
+    use crate::obs::Reading;
+
+    fn situation() -> Situation {
+        Situation {
+            street: 1,
+            facing: Facing::Bet,
+            pot_type: 1,
+            multiway: true,
+            position: 2,
+            depth: 1,
+            texture: 2,
+            size: 1,
+        }
+    }
+
+    /// A decision read three ways (two menus, one reading split between two raises), 4
+    /// buckets: its σ* tables floored as `prepare` floors them.
+    fn decision() -> (HandObs, Vec<f64>) {
+        let four = [
+            ActionKind::Fold,
+            ActionKind::Passive,
+            ActionKind::Raise { index: 0, count: 2 },
+            ActionKind::Raise { index: 1, count: 2 },
+        ];
+        let three = [ActionKind::Fold, ActionKind::Passive, ActionKind::Raise { index: 0, count: 1 }];
+        let sigma = |n: usize, salt: u32| -> Vec<f32> {
+            (0..4 * n).map(|i| 0.05 + ((i as u32 * 7 + salt) % 11) as f32 / 10.0).collect()
+        };
+        let (s4, s3, s4b) = (sigma(4, 1), sigma(3, 5), sigma(4, 9));
+        let mut obs = HandObs::default();
+        obs.push_read_decision(
+            situation(),
+            &[
+                Reading { prob: 0.5, actions: &four, sigma: &s4, taken: &[(2, 0.25), (3, 0.75)] },
+                Reading { prob: 0.3, actions: &three, sigma: &s3, taken: &[(2, 1.0)] },
+                Reading { prob: 0.2, actions: &four, sigma: &s4b, taken: &[(3, 1.0)] },
+            ],
+            0,
+        );
+        let mut sig = vec![0.0; obs.sigma.len()];
+        let d = obs.decisions[0];
+        for p in obs.parts_of(&d) {
+            let na = p.actions as usize;
+            for b in 0..4 {
+                let o = p.sigma_at as usize + b * na;
+                floored_row(&obs.sigma[o..o + na], 0.01, &mut sig[o..o + na]);
+            }
+        }
+        (obs, sig)
+    }
+
+    fn terms(obs: &HandObs, sig: &[f64], b: usize, theta: &[f64; FEATURES]) -> (BucketTerms, [f64; SYM]) {
+        let (mut pi, mut mix) = (Vec::new(), Vec::new());
+        part_terms(obs, &obs.decisions[0], sig, b, 0.37, theta, true, &mut pi, &mut mix)
+    }
+
+    #[test]
+    fn part_terms_are_the_derivatives_of_the_mixture() {
+        let (obs, sig) = decision();
+        assert_eq!(obs.decisions[0].parts, 4);
+        let d = obs.decisions[0];
+        assert_eq!((d.actions, d.taken), (4, 3), "the main reading's heaviest edge");
+        let theta = [0.4, -0.7, 0.3, 0.2, -0.5, 0.6];
+        let h = 1e-5;
+        for b in 0..4 {
+            let (t, complete) = terms(&obs, &sig, b, &theta);
+            // The log-likelihood is the mixture's, computed directly.
+            let mut direct = 0.0;
+            for p in obs.parts_of(&d) {
+                let na = p.actions as usize;
+                let o = p.sigma_at as usize + b * na;
+                let mut pi = vec![0.0; na];
+                tilt(&sig[o..o + na], obs.part_actions(p), 0.37, &theta, &mut pi);
+                direct += p.weight * pi[p.taken as usize];
+            }
+            assert!((t.logp - direct.ln()).abs() < 1e-12, "{} {}", t.logp, direct.ln());
+            for f in 0..FEATURES {
+                let (mut up, mut down) = (theta, theta);
+                up[f] += h;
+                down[f] -= h;
+                let (tu, _) = terms(&obs, &sig, b, &up);
+                let (td, _) = terms(&obs, &sig, b, &down);
+                let fd = (tu.logp - td.logp) / (2.0 * h);
+                assert!((t.grad[f] - fd).abs() < 1e-7, "bucket {b} grad {f}: {} {fd}", t.grad[f]);
+                // Minus the Hessian's row f: the gradient's finite difference.
+                for g in 0..FEATURES {
+                    let fd = -(tu.grad[g] - td.grad[g]) / (2.0 * h);
+                    let got = t.cov[sym_index(f, g)];
+                    assert!((got - fd).abs() < 1e-6, "bucket {b} hessian {f},{g}: {got} {fd}");
+                }
+            }
+            // The complete-data information is positive semi-definite, and at least the
+            // observed one (the difference is the covariance of the parts' gradients).
+            let mut m = [[0.0; FEATURES]; FEATURES];
+            let mut diff = [[0.0; FEATURES]; FEATURES];
+            for i in 0..FEATURES {
+                for j in 0..FEATURES {
+                    m[i][j] = complete[sym_index(i, j)];
+                    diff[i][j] = complete[sym_index(i, j)] - t.cov[sym_index(i, j)];
+                }
+            }
+            for x in [m, diff] {
+                let mut a: Vec<f64> = x.iter().flatten().copied().collect();
+                for i in 0..FEATURES {
+                    a[i * FEATURES + i] += 1e-12;
+                }
+                assert!(cholesky(&mut a, FEATURES), "bucket {b}: {x:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn one_part_is_the_plain_terms_shifted_by_its_weight() {
+        let (obs, sig) = decision();
+        let mut one = obs.clone();
+        one.parts.truncate(1);
+        one.decisions[0].parts = 1;
+        let p = one.parts[0];
+        let theta = [0.2, 0.1, -0.3, 0.0, 0.4, -0.2];
+        for b in 0..4 {
+            let (t, complete) = terms(&one, &sig, b, &theta);
+            let na = p.actions as usize;
+            let o = p.sigma_at as usize + b * na;
+            let mut pi = vec![0.0; na];
+            tilt(&sig[o..o + na], one.part_actions(&p), 0.37, &theta, &mut pi);
+            let plain = bucket_terms(&pi, one.part_actions(&p), 0.37, p.taken as usize, true);
+            assert!((t.logp - (plain.logp + p.weight.ln())).abs() < 1e-12);
+            for f in 0..FEATURES {
+                assert!((t.grad[f] - plain.grad[f]).abs() < 1e-12);
+            }
+            for k in 0..SYM {
+                assert!((t.cov[k] - plain.cov[k]).abs() < 1e-12);
+                assert!((complete[k] - plain.cov[k]).abs() < 1e-12);
+            }
+        }
+    }
+}

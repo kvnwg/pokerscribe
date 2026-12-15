@@ -19,6 +19,8 @@ lbr6 = { path = "../lbr6" }
 # Leaf tables memory-mapped to play (src/leaf.rs, LeafTables::map_as).
 memmap2 = "0.9"
 nlhe = { path = "../nlhe", features = ["eval"] }
+# L3, opponent adaptation in six-max search (src/adapt.rs).
+oppmodel = { path = "../oppmodel" }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -28,3 +30,9 @@ valuenet = { path = "../valuenet" }
 [[bin]]
 name = "search"
 path = "src/bin/search.rs"
+
+# Design B's contract tests (docs/research/runs/s1b/blueprint2/INTERFACES.md): the tests of a
+# part not merged yet compile and run only with this feature. Each part removes the gate from
+# its own test file; the feature goes once every part has landed.
+[features]
+bp2-contracts = []

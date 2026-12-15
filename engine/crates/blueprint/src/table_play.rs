@@ -21,7 +21,9 @@
 //! The answer is the stored strategy for the decision point reached and the hand's bucket on
 //! this street, each menu raise turned back into real chips: the same share of the real pot
 //! (all in stays all in), rounded and kept inside the legal range; raises that land on the
-//! same amount are merged.
+//! same amount are merged. In a file whose game shares storage (design B's E4a) the stored
+//! strategy is the decision point's group's ([`TableBlueprint::group_of`]), read with the
+//! decision point's own edges, pot and line; the walk through the tree is the same.
 //!
 //! When the abstract game cannot follow (a raise where the menu has none, a seat to act that
 //! is not the abstract game's, or a hand over in the abstract game but not in the real one)
@@ -204,6 +206,18 @@ struct LimpHu {
     seats: [u8; nlhe::MAX_PLAYERS],
 }
 
+/// One reading of a real action at a public state
+/// ([`TableBlueprint::mapped_readings_of`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct MappedReading {
+    /// The decision point.
+    pub node: u32,
+    /// The reading's probability over the mapping's draws of the history before.
+    pub prob: f64,
+    /// The edges the action is read as there, with their weights.
+    pub taken: Vec<(usize, f64)>,
+}
+
 /// How a decision point reads a real action (see `TableBlueprint::read`).
 enum Read {
     /// As this edge.
@@ -211,6 +225,18 @@ enum Read {
     /// As one of two menu raises (edge indices), by the mapping's probabilities.
     Between(Mapping),
 }
+
+/// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
+/// [`Layout::node_actions`], so that shared files play. Set by part 5 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` once each read was checked: the stored
+/// numbers are read only by [`TableBlueprint::strategy`], [`TableBlueprint::strategy_into`]
+/// and `with_stored` (behind `probs_of`, [`Strategy::action_prob_for_range`] and
+/// [`TableBlueprint::mapped_action_prob_for_range`]), each at `node_start` of the decision
+/// point; every count of a decision point's actions (those three, `menu_at`, `probs_of` and
+/// the two range readings) is `node_actions`, which a group shares with each member's own
+/// edges (`GroupMap::check`, run by `TableGame::with_group_map`). Everything else walks the
+/// full tree by decision point, as for an unshared file. `tests/bp2_p5_play.rs` holds it.
+const SHARED_LOOKUP: bool = true;
 
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
@@ -222,6 +248,13 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// ([`StrategyFile::open`]), in memory or mapped.
     pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
+        if layout.is_shared() && !SHARED_LOOKUP {
+            // Only while some node-id read below is not `Layout::node_*`: a shared file would
+            // be read at the wrong blocks, so it is refused rather than misplayed.
+            return Err("a strategy file with shared storage is not played yet \
+                        (INTERFACES.md part 5)"
+                .into());
+        }
         let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
@@ -260,11 +293,18 @@ impl<B: Bucketer> TableBlueprint<B> {
         &self.layout
     }
 
+    /// The storage group decision point `node` reads its strategy from: `node` itself for an
+    /// unshared file (design B's E4a; [`Layout::block_of`]).
+    #[inline]
+    pub fn group_of(&self, node: u32) -> u32 {
+        self.layout.block_of(node)
+    }
+
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         let mut out = vec![0.0; n];
         self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
@@ -273,8 +313,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// [`TableBlueprint::strategy`] into `out` (one slot per action of the node), without
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
@@ -313,7 +353,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn menu_at(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
         let place = self.place(public);
         let at = place.node?;
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let mut out: Vec<Action> = Vec::with_capacity(n);
@@ -657,10 +697,76 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// readings only the likeliest are followed. The table preflop search values its flop
     /// starts with it (the search crate).
     pub fn decision_points_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        let mut out: Vec<(u32, f64)> = Vec::new();
+        for (at, _, p) in self.mapped_branches(public).0 {
+            match out.iter_mut().find(|(x, _)| *x == at) {
+                Some(e) => e.1 += p,
+                None => out.push((at, p)),
+            }
+        }
+        out.sort_by_key(|&(at, _)| at);
+        out
+    }
+
+    /// How the real `action` taken at `public` is read at each decision point `public` can
+    /// be read as ([`TableBlueprint::decision_points_mapped`]'s readings, each kept apart):
+    /// the reading's node and probability, and the node's edges the action is read as with
+    /// their weights. An action the node plays exactly (its menu actions turned into real
+    /// chips as in play) is every edge landing on it, each at weight 1; any other is read as
+    /// play reads it, one edge at 1 or the two menu raises around it at the pseudo-harmonic
+    /// mapping's probabilities: so a reading's likelihood of the action for a hand is the
+    /// weights times its strategy, as [`TableBlueprint::mapped_action_prob_for_range`]
+    /// gives it. Readings that can't read the action are left out. In the order the
+    /// readings are followed (by node and then by line); the same public state gives the
+    /// same answer whatever the translation seed. For L3's six-max observer
+    /// (`oppmodel::observe6`).
+    pub fn mapped_readings_of(&self, public: &PublicState<'_>, action: Action) -> Vec<MappedReading> {
+        let (branches, real) = self.mapped_branches(public);
+        let Some(real) = real else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (at, abs, prob) in branches {
+            let n = self.layout.node_actions(at);
+            let mut actions = [Action::Fold; MAX_ACTIONS];
+            self.real_actions(at, &abs, &real, &mut actions[..n]);
+            let taken: Vec<(usize, f64)> = if actions[..n].contains(&action) {
+                (0..n).filter(|&i| actions[i] == action).map(|i| (i, 1.0)).collect()
+            } else {
+                match self.read(at, &abs, &real, action) {
+                    None => continue,
+                    Some(Read::Edge(i)) => vec![(i, 1.0)],
+                    Some(Read::Between(m)) => {
+                        let mut t = Vec::with_capacity(2);
+                        if m.p_lower > 0.0 {
+                            t.push((m.lower, m.p_lower));
+                        }
+                        if m.p_lower < 1.0 {
+                            t.push((m.upper, 1.0 - m.p_lower));
+                        }
+                        t
+                    }
+                }
+            };
+            out.push(MappedReading {
+                node: at,
+                prob,
+                taken,
+            });
+        }
+        out.sort_by_key(|r| r.node);
+        out
+    }
+
+    /// The readings of `public`'s history: each decision point it can be read as, with the
+    /// abstract state there and its probability, kept only where the reading ends on the
+    /// same street with the same seat to act; and the real state at the end of the history
+    /// (`None` when the table doesn't match).
+    fn mapped_branches(&self, public: &PublicState<'_>) -> (Vec<(u32, State, f64)>, Option<State>) {
         let tree = self.game.tree();
         let n = self.game.players();
         if tree.is_empty() || public.num_players() != n {
-            return Vec::new();
+            return (Vec::new(), None);
         }
         let button = public.button();
         let mut real = State::from_seed(&Self::config_of(public), 0);
@@ -716,19 +822,11 @@ impl<B: Bucketer> TableBlueprint<B> {
                 .expect("the public history is legal in its own table");
         }
         let to_act = public.current_player().map(seat_of);
-        let mut out: Vec<(u32, f64)> = Vec::new();
-        for (at, _, p) in branches {
-            let node = tree.node(at);
-            if node.street != public.street() || to_act != Some(node.player as usize) {
-                continue;
-            }
-            match out.iter_mut().find(|(x, _)| *x == at) {
-                Some(e) => e.1 += p,
-                None => out.push((at, p)),
-            }
-        }
-        out.sort_by_key(|&(at, _)| at);
-        out
+        branches.retain(|(at, _, _)| {
+            let node = tree.node(*at);
+            node.street == public.street() && to_act == Some(node.player as usize)
+        });
+        (branches, Some(real))
     }
 
     /// The real action for each of the node's abstract actions.
@@ -782,7 +880,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut weight = [0f64; MAX_ACTIONS];
@@ -824,8 +922,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.start(at, bucket);
-        self.probs.with(start, self.layout.actions(at), f)
+        let start = self.layout.node_start(at, bucket);
+        self.probs.with(start, self.layout.node_actions(at), f)
     }
 }
 
@@ -905,7 +1003,7 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
             out.push(passive(&legal), 1.0);
             return;
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, &public.board()[..shown]);
@@ -947,7 +1045,7 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut mask = [false; MAX_ACTIONS];

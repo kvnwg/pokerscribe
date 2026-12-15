@@ -12,7 +12,8 @@
 //!
 //! `SPEC.json` is a run's spec, heads-up or table (with `players`), or a trainer config with
 //! the spec under `spec`. The file is written as it is made (a block of decision points at a
-//! time), so this takes the game's memory and no copy of the file.
+//! time), so this takes the game's memory and no copy of the file. A table spec with `share`
+//! gives a file of the shared game (format 2, a block per storage group), as training would.
 
 use std::collections::HashMap;
 use std::fs;
@@ -22,9 +23,9 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use abstraction::xxh64::Xxh64;
-use blueprint::file::{FORMAT_VERSION, MAGIC};
+use blueprint::file::MAGIC;
 use blueprint::{
-    build_game, build_table_game, quantize, Buckets, FileGame, Header, Spec, TableSpec,
+    build_game, build_table_game, quantize, Buckets, FileGame, GameInfo, Header, Spec, TableSpec,
 };
 
 fn mix(mut z: u64) -> u64 {
@@ -34,10 +35,11 @@ fn mix(mut z: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// Made-up weights for an information set: one action usually dominates, as in a trained
-/// strategy, and about one in eight sets is left unreached (all zeros).
-fn made_up(seed: u64, node: u32, bucket: u64, out: &mut [f64]) {
-    let h = mix(seed ^ mix((node as u64) << 20 ^ bucket));
+/// Made-up weights for a stored information set (a block and a bucket): one action usually
+/// dominates, as in a trained strategy, and about one in eight sets is left unreached (all
+/// zeros).
+fn made_up(seed: u64, block: u32, bucket: u64, out: &mut [f64]) {
+    let h = mix(seed ^ mix((block as u64) << 20 ^ bucket));
     if h.is_multiple_of(8) {
         out.fill(0.0);
         return;
@@ -63,26 +65,26 @@ fn write<G: FileGame>(game: &G, mut header: Header, seed: u64, out: &Path) -> st
     // `visited` is known only once every set is made: count first, the same draws.
     let mut weights = Vec::new();
     let mut visited = 0u64;
-    for node in 0..layout.len() as u32 {
-        weights.resize(layout.actions(node), 0.0);
-        for bucket in 0..layout.buckets_at(node) {
-            made_up(seed, node, bucket, &mut weights);
+    for block in 0..layout.len() as u32 {
+        weights.resize(layout.block_actions(block), 0.0);
+        for bucket in 0..layout.block_buckets(block) {
+            made_up(seed, block, bucket, &mut weights);
             visited += weights.iter().any(|&x| x > 0.0) as u64;
         }
     }
     header.visited = visited;
     let json = serde_json::to_vec(&header)?;
     put(&mut w, MAGIC)?;
-    put(&mut w, &FORMAT_VERSION.to_le_bytes())?;
+    put(&mut w, &header.format.to_le_bytes())?;
     put(&mut w, &(json.len() as u32).to_le_bytes())?;
     put(&mut w, &json)?;
     let (mut q, mut buf) = (Vec::new(), Vec::with_capacity(1 << 20));
-    for node in 0..layout.len() as u32 {
-        let n = layout.actions(node);
+    for block in 0..layout.len() as u32 {
+        let n = layout.block_actions(block);
         weights.resize(n, 0.0);
         q.resize(n, 0u16);
-        for bucket in 0..layout.buckets_at(node) {
-            made_up(seed, node, bucket, &mut weights);
+        for bucket in 0..layout.block_buckets(block) {
+            made_up(seed, block, bucket, &mut weights);
             quantize(&weights, &mut q);
             buf.extend(q.iter().flat_map(|x| x.to_le_bytes()));
         }
@@ -119,21 +121,22 @@ fn main() {
     }
     let table = value.get("players").is_some();
     let started = Instant::now();
-    let header = |spec: Option<Spec>, table: Option<TableSpec>, buckets: &Buckets, game| Header {
-        format: FORMAT_VERSION,
-        built_by: "blueprint stand-in: made-up numbers, for memory and speed only".into(),
-        game,
-        spec,
-        table,
-        tables: Some(buckets.info().clone()),
-        info_sets: 0,
-        visited: 0,
-        slots: 0,
-        iterations: 0,
-        train_seconds: 0.0,
-        post: None,
-        snapshots: None,
-    };
+    let header =
+        |spec: Option<Spec>, table: Option<TableSpec>, buckets: &Buckets, game: GameInfo| Header {
+            format: game.format_version(),
+            built_by: "blueprint stand-in: made-up numbers, for memory and speed only".into(),
+            game,
+            spec,
+            table,
+            tables: Some(buckets.info().clone()),
+            info_sets: 0,
+            visited: 0,
+            slots: 0,
+            iterations: 0,
+            train_seconds: 0.0,
+            post: None,
+            snapshots: None,
+        };
     let bytes = if table {
         let spec: TableSpec = serde_json::from_value(value).expect("a table spec");
         let dir = opts

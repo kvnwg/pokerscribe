@@ -1,0 +1,8574 @@
+{
+ "by_group": {
+  "all-in flag, limps read as opens, read as a 3-bet, AKo": {
+   "spots": 89,
+   "mean probability of R+'s move": 0.339,
+   "mean probability of the all-in": 0.339,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, read as a 5-bet or later, AKo": {
+   "spots": 82,
+   "mean probability of R+'s move": 0.559,
+   "mean probability of the all-in": 0.559,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, read as a 3-bet, AKo": {
+   "spots": 82,
+   "mean probability of R+'s move": 0.154,
+   "mean probability of the all-in": 0.154,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, limps read as opens, read as a 3-bet, other hands": {
+   "spots": 77,
+   "mean probability of R+'s move": 0.181,
+   "mean probability of the all-in": 0.181,
+   "share played uniformly": 0.026
+  },
+  "all-in flag, read as a 4-bet, AKo": {
+   "spots": 59,
+   "mean probability of R+'s move": 0.144,
+   "mean probability of the all-in": 0.144,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, read as a 5-bet or later, other hands": {
+   "spots": 57,
+   "mean probability of R+'s move": 0.376,
+   "mean probability of the all-in": 0.376,
+   "share played uniformly": 0.175
+  },
+  "all-in flag, limps read as opens, read as a 4-bet, other hands": {
+   "spots": 49,
+   "mean probability of R+'s move": 0.204,
+   "mean probability of the all-in": 0.204,
+   "share played uniformly": 0.163
+  },
+  "all-in flag, limps read as opens, read as a 5-bet or later, other hands": {
+   "spots": 43,
+   "mean probability of R+'s move": 0.269,
+   "mean probability of the all-in": 0.269,
+   "share played uniformly": 0.093
+  },
+  "all-in flag, limps read as opens, read as a 4-bet, AKo": {
+   "spots": 26,
+   "mean probability of R+'s move": 0.26,
+   "mean probability of the all-in": 0.26,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, read as a 4-bet, other hands": {
+   "spots": 20,
+   "mean probability of R+'s move": 0.2,
+   "mean probability of the all-in": 0.2,
+   "share played uniformly": 0.05
+  },
+  "all-in flag, read as a 3-bet, other hands": {
+   "spots": 14,
+   "mean probability of R+'s move": 0.166,
+   "mean probability of the all-in": 0.166,
+   "share played uniformly": 0.0
+  },
+  "all-in flag, limps read as opens, read as a 5-bet or later, AKo": {
+   "spots": 6,
+   "mean probability of R+'s move": 0.432,
+   "mean probability of the all-in": 0.432,
+   "share played uniformly": 0.167
+  },
+  "all-in flag, read as an open, AKo": {
+   "spots": 1,
+   "mean probability of R+'s move": 0.0,
+   "mean probability of the all-in": 0.0,
+   "share played uniformly": 0.0
+  },
+  "folded AA before the flop": {
+   "spots": 1,
+   "mean probability of R+'s move": 0.333,
+   "mean probability of the all-in": 0.333,
+   "share played uniformly": 1.0
+  }
+ },
+ "rows": [
+  {
+   "table": "mixed",
+   "k": 70,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03356984817273213,
+   "all_in_prob": 0.03356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 2622,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5736018921187152,
+   "all_in_prob": 0.5736018921187152,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 3722,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4130617227435721,
+   "all_in_prob": 0.4130617227435721,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 4511,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014923323414969101,
+   "all_in_prob": 0.014923323414969101,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 4889,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.23440909437705043,
+   "all_in_prob": 0.23440909437705043,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 4993,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16531624322880903,
+   "all_in_prob": 0.16531624322880903,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 5091,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5736018921187152,
+   "all_in_prob": 0.5736018921187152,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 6481,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7245,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5475242236972611,
+   "all_in_prob": 0.5475242236972611,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7611,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7636,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.994369420920119,
+   "all_in_prob": 0.994369420920119,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7748,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4474250400549325,
+   "all_in_prob": 0.4474250400549325,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7748,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 7805,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 9146,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5827725642786298,
+   "all_in_prob": 0.5827725642786298,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 9209,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.30649271381704435,
+   "all_in_prob": 0.30649271381704435,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 9734,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2063935301747158,
+   "all_in_prob": 0.2063935301747158,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 11421,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28622873273823146,
+   "all_in_prob": 0.28622873273823146,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 11544,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4925459678034638,
+   "all_in_prob": 0.4925459678034638,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 11910,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.30649271381704435,
+   "all_in_prob": 0.30649271381704435,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 12081,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.15979247730220492,
+   "all_in_prob": 0.15979247730220492,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 12298,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36795605401693754,
+   "all_in_prob": 0.36795605401693754,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 12415,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36050965133134966,
+   "all_in_prob": 0.36050965133134966,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 12479,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2638895246814679,
+   "all_in_prob": 0.2638895246814679,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 14860,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2562752727550164,
+   "all_in_prob": 0.2562752727550164,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 15257,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 15805,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 15963,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48595407034409094,
+   "all_in_prob": 0.48595407034409094,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 16194,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06846723125047685,
+   "all_in_prob": 0.06846723125047685,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 16791,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4474250400549325,
+   "all_in_prob": 0.4474250400549325,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 16860,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28662546730754557,
+   "all_in_prob": 0.28662546730754557,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 17455,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 18195,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.33601892118715193,
+   "all_in_prob": 0.33601892118715193,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 18567,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 18567,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7387045090409705,
+   "all_in_prob": 0.7387045090409705,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 18801,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28622873273823146,
+   "all_in_prob": 0.28622873273823146,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 19220,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4271305409323262,
+   "all_in_prob": 0.4271305409323262,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 19452,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 19498,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7573357747768368,
+   "all_in_prob": 0.7573357747768368,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 19743,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48595407034409094,
+   "all_in_prob": 0.48595407034409094,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 20320,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 20427,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09289692530708782,
+   "all_in_prob": 0.09289692530708782,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 21704,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 21873,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6410620279240101,
+   "all_in_prob": 0.6410620279240101,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 22249,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.15423819333180744,
+   "all_in_prob": 0.15423819333180744,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 22451,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31244373235675593,
+   "all_in_prob": 0.31244373235675593,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 22730,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.23504997329671168,
+   "all_in_prob": 0.23504997329671168,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 22911,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9502098115510795,
+   "all_in_prob": 0.9502098115510795,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 22911,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 23244,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4925459678034638,
+   "all_in_prob": 0.4925459678034638,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 23640,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06921492332341497,
+   "all_in_prob": 0.06921492332341497,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 24719,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 24934,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43024338139925233,
+   "all_in_prob": 0.43024338139925233,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 25676,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 25941,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.00988784618905928,
+   "all_in_prob": 0.00988784618905928,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 26051,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17819485770962082,
+   "all_in_prob": 0.17819485770962082,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 26484,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.487861448081178,
+   "all_in_prob": 0.487861448081178,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 26871,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2593881132219425,
+   "all_in_prob": 0.2593881132219425,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 27378,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0447699702449073,
+   "all_in_prob": 0.0447699702449073,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 27887,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9966582742046235,
+   "all_in_prob": 0.9966582742046235,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 28814,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2819256885633631,
+   "all_in_prob": 0.2819256885633631,
+   "uniform_there": false
+  },
+  {
+   "table": "mixed",
+   "k": 29954,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.19668879224841687,
+   "all_in_prob": 0.19668879224841687,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 175,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.34903486686503393,
+   "all_in_prob": 0.34903486686503393,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 268,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6362554360265507,
+   "all_in_prob": 0.6362554360265507,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 419,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 585,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46546120393682766,
+   "all_in_prob": 0.46546120393682766,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 983,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8629587243457695,
+   "all_in_prob": 0.8629587243457695,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1039,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5130998702983138,
+   "all_in_prob": 0.5130998702983138,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1254,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2593881132219425,
+   "all_in_prob": 0.2593881132219425,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1399,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09365987640192264,
+   "all_in_prob": 0.09365987640192264,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1426,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1571,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.35960936903944457,
+   "all_in_prob": 0.35960936903944457,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1771,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6600595101853971,
+   "all_in_prob": 0.6600595101853971,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1939,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 1939,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000976577401388571,
+   "all_in_prob": 0.000976577401388571,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2198,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31241321431296254,
+   "all_in_prob": 0.31241321431296254,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2384,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11627374685282674,
+   "all_in_prob": 0.11627374685282674,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2476,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6600595101853971,
+   "all_in_prob": 0.6600595101853971,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2615,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.002716105897611963,
+   "all_in_prob": 0.002716105897611963,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2839,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4085297932402533,
+   "all_in_prob": 0.4085297932402533,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3212,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09289692530708782,
+   "all_in_prob": 0.09289692530708782,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3521,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6348210879682612,
+   "all_in_prob": 0.6348210879682612,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3551,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2302433813992523,
+   "all_in_prob": 0.2302433813992523,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3731,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04914930952925917,
+   "all_in_prob": 0.04914930952925917,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3868,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4994430457007706,
+   "all_in_prob": 0.4994430457007706,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4243,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.35631342030975816,
+   "all_in_prob": 0.35631342030975816,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4270,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4382,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4602,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.023514152742809186,
+   "all_in_prob": 0.023514152742809186,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5682,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4745860990310521,
+   "all_in_prob": 0.4745860990310521,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5848,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.00022888532845044633,
+   "all_in_prob": 0.00022888532845044633,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5876,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48595407034409094,
+   "all_in_prob": 0.48595407034409094,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5898,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6000,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5980163271534295,
+   "all_in_prob": 0.5980163271534295,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6007,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.001190203707942321,
+   "all_in_prob": 0.001190203707942321,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6590,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6717479209582665,
+   "all_in_prob": 0.6717479209582665,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7047,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 7418,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.01915007248035401,
+   "all_in_prob": 0.01915007248035401,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7656,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.35423819333180745,
+   "all_in_prob": 0.35423819333180745,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7661,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0002746623941405356,
+   "all_in_prob": 0.0002746623941405356,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8376,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2987869077592126,
+   "all_in_prob": 0.2987869077592126,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8663,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03445487144274052,
+   "all_in_prob": 0.03445487144274052,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8705,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04069581139848936,
+   "all_in_prob": 0.04069581139848936,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8714,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48468757152666514,
+   "all_in_prob": 0.48468757152666514,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8757,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.19668879224841687,
+   "all_in_prob": 0.19668879224841687,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8764,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09761196307316701,
+   "all_in_prob": 0.09761196307316701,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8814,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.016189822232394905,
+   "all_in_prob": 0.016189822232394905,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8815,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11818112458991378,
+   "all_in_prob": 0.11818112458991378,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9058,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6348210879682612,
+   "all_in_prob": 0.6348210879682612,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9145,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006958113984893569,
+   "all_in_prob": 0.006958113984893569,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9274,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4745860990310521,
+   "all_in_prob": 0.4745860990310521,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9376,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.27740901808194096,
+   "all_in_prob": 0.27740901808194096,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9437,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.07862973983367666,
+   "all_in_prob": 0.07862973983367666,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9600,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5269398031586175,
+   "all_in_prob": 0.5269398031586175,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9835,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2311894407568475,
+   "all_in_prob": 0.2311894407568475,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10013,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6410620279240101,
+   "all_in_prob": 0.6410620279240101,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10255,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5515068284122988,
+   "all_in_prob": 0.5515068284122988,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10742,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4633096818493935,
+   "all_in_prob": 0.4633096818493935,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10757,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16435492484931716,
+   "all_in_prob": 0.16435492484931716,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10762,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31078049897001603,
+   "all_in_prob": 0.31078049897001603,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11068,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.20331120775158312,
+   "all_in_prob": 0.20331120775158312,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11456,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.24480048828870069,
+   "all_in_prob": 0.24480048828870069,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11976,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006469825284199283,
+   "all_in_prob": 0.006469825284199283,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12091,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.009018081940947584,
+   "all_in_prob": 0.009018081940947584,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12198,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06604104676890211,
+   "all_in_prob": 0.06604104676890211,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12326,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.32690928511482414,
+   "all_in_prob": 0.32690928511482414,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12341,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12516,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.10160982681010147,
+   "all_in_prob": 0.10160982681010147,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12738,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1270008392462043,
+   "all_in_prob": 0.1270008392462043,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12775,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13095,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4814831769283589,
+   "all_in_prob": 0.4814831769283589,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13163,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2577706569008926,
+   "all_in_prob": 0.2577706569008926,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13905,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46558327611200123,
+   "all_in_prob": 0.46558327611200123,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13948,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.002380407415884642,
+   "all_in_prob": 0.002380407415884642,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14170,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05140764476997024,
+   "all_in_prob": 0.05140764476997024,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14998,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.38413061722743574,
+   "all_in_prob": 0.38413061722743574,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14998,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16435492484931716,
+   "all_in_prob": 0.16435492484931716,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15214,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.022537575341420615,
+   "all_in_prob": 0.022537575341420615,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15619,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.07991149767299915,
+   "all_in_prob": 0.07991149767299915,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15633,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0028381780727855343,
+   "all_in_prob": 0.0028381780727855343,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15639,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4745860990310521,
+   "all_in_prob": 0.4745860990310521,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15783,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16435492484931716,
+   "all_in_prob": 0.16435492484931716,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15985,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.47867551689936677,
+   "all_in_prob": 0.47867551689936677,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15985,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16229,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16323,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 16533,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014816510261692225,
+   "all_in_prob": 0.014816510261692225,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17072,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17396,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06892500190737774,
+   "all_in_prob": 0.06892500190737774,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17591,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11837949187457084,
+   "all_in_prob": 0.11837949187457084,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18168,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03807125963225757,
+   "all_in_prob": 0.03807125963225757,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18323,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12404058899824522,
+   "all_in_prob": 0.12404058899824522,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18390,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1113298237582971,
+   "all_in_prob": 0.1113298237582971,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18571,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0017242694743266956,
+   "all_in_prob": 0.0017242694743266956,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18635,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18643,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5515068284122988,
+   "all_in_prob": 0.5515068284122988,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18851,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.21823453116655223,
+   "all_in_prob": 0.21823453116655223,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18988,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.010727092393377585,
+   "all_in_prob": 0.010727092393377585,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19046,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03500419623102159,
+   "all_in_prob": 0.03500419623102159,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19471,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.44359502555886166,
+   "all_in_prob": 0.44359502555886166,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19960,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.13034256504158084,
+   "all_in_prob": 0.13034256504158084,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20127,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.020187685969329367,
+   "all_in_prob": 0.020187685969329367,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20317,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6438086518654155,
+   "all_in_prob": 0.6438086518654155,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20558,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4994430457007706,
+   "all_in_prob": 0.4994430457007706,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20584,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20601,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.011795223926146334,
+   "all_in_prob": 0.011795223926146334,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20644,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.012924391546501868,
+   "all_in_prob": 0.012924391546501868,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20699,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21076,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 21219,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.312489509422446,
+   "all_in_prob": 0.312489509422446,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21256,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.41519798580910966,
+   "all_in_prob": 0.41519798580910966,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21407,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.004760814831769284,
+   "all_in_prob": 0.004760814831769284,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21491,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6600595101853971,
+   "all_in_prob": 0.6600595101853971,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21679,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5163805600061037,
+   "all_in_prob": 0.5163805600061037,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21902,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.32690928511482414,
+   "all_in_prob": 0.32690928511482414,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22091,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1275043869687953,
+   "all_in_prob": 0.1275043869687953,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22516,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 22544,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0009002822919050889,
+   "all_in_prob": 0.0009002822919050889,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22708,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.76577401388571,
+   "all_in_prob": 0.76577401388571,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22708,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 1.0,
+   "all_in_prob": 1.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22708,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22740,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5852597848477913,
+   "all_in_prob": 0.5852597848477913,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22711,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0017090104524299992,
+   "all_in_prob": 0.0017090104524299992,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22816,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 23022,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.19806210421911954,
+   "all_in_prob": 0.19806210421911954,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23025,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 23121,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.013809414816510261,
+   "all_in_prob": 0.013809414816510261,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23546,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.10160982681010147,
+   "all_in_prob": 0.10160982681010147,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23674,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23704,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5166094453345541,
+   "all_in_prob": 0.5166094453345541,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23768,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.14978255893797207,
+   "all_in_prob": 0.14978255893797207,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23823,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7387045090409705,
+   "all_in_prob": 0.7387045090409705,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24215,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.004760814831769284,
+   "all_in_prob": 0.004760814831769284,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24230,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5269398031586175,
+   "all_in_prob": 0.5269398031586175,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24308,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05983062485694667,
+   "all_in_prob": 0.05983062485694667,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24424,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3614862287327382,
+   "all_in_prob": 0.3614862287327382,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24496,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24622,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 1.0,
+   "all_in_prob": 1.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24827,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.18187228198672464,
+   "all_in_prob": 0.18187228198672464,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24954,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "stations",
+   "k": 25049,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25259,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.012787060349431601,
+   "all_in_prob": 0.012787060349431601,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25375,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.469916838330663,
+   "all_in_prob": 0.469916838330663,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25408,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25461,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03610284580758373,
+   "all_in_prob": 0.03610284580758373,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25800,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.025024795910582133,
+   "all_in_prob": 0.025024795910582133,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25949,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26198,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26266,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.012390325780117494,
+   "all_in_prob": 0.012390325780117494,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26613,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28497749294270236,
+   "all_in_prob": 0.28497749294270236,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26626,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06892500190737774,
+   "all_in_prob": 0.06892500190737774,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26728,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.008255130846112764,
+   "all_in_prob": 0.008255130846112764,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26947,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6275120164797436,
+   "all_in_prob": 0.6275120164797436,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27257,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27670,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11818112458991378,
+   "all_in_prob": 0.11818112458991378,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27995,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.501884489204242,
+   "all_in_prob": 0.501884489204242,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28009,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46022735942626075,
+   "all_in_prob": 0.46022735942626075,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28075,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4254978255893797,
+   "all_in_prob": 0.4254978255893797,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28010,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.10897993438620585,
+   "all_in_prob": 0.10897993438620585,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28138,
+   "decision": 2,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9998321507591363,
+   "all_in_prob": 0.9998321507591363,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28138,
+   "decision": 1,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11058213168535896,
+   "all_in_prob": 0.11058213168535896,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28190,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0018921187151903563,
+   "all_in_prob": 0.0018921187151903563,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28592,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4745860990310521,
+   "all_in_prob": 0.4745860990310521,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28599,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.26384374761577783,
+   "all_in_prob": 0.26384374761577783,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28600,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0550087739375906,
+   "all_in_prob": 0.0550087739375906,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29081,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29343,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "nits",
+   "k": 9822,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 10305,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36050965133134966,
+   "all_in_prob": 0.36050965133134966,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 10861,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 12005,
+   "decision": 0,
+   "group": "all-in flag, read as an open, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0002136263065537499,
+   "all_in_prob": 0.0002136263065537499,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 12005,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 15581,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 20236,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.003189135576409552,
+   "all_in_prob": 0.003189135576409552,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 20236,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8286564431219959,
+   "all_in_prob": 0.8286564431219959,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 20236,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05065995269703212,
+   "all_in_prob": 0.05065995269703212,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 20816,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48595407034409094,
+   "all_in_prob": 0.48595407034409094,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 21084,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 27123,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 27412,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.007400625619897764,
+   "all_in_prob": 0.007400625619897764,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 27829,
+   "decision": 2,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9998321507591363,
+   "all_in_prob": 0.9998321507591363,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 27829,
+   "decision": 1,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11058213168535896,
+   "all_in_prob": 0.11058213168535896,
+   "uniform_there": false
+  },
+  {
+   "table": "nits",
+   "k": 29946,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 422,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09916838330663004,
+   "all_in_prob": 0.09916838330663004,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 2307,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 5537,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 5755,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5475242236972611,
+   "all_in_prob": 0.5475242236972611,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 5822,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05339131761654078,
+   "all_in_prob": 0.05339131761654078,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 6969,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4235294117647059,
+   "all_in_prob": 0.4235294117647059,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 7079,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17380025940337224,
+   "all_in_prob": 0.17380025940337224,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 7157,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5660944533455405,
+   "all_in_prob": 0.5660944533455405,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 7800,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 8087,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36050965133134966,
+   "all_in_prob": 0.36050965133134966,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 9909,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46558327611200123,
+   "all_in_prob": 0.46558327611200123,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 10009,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7647211413748378,
+   "all_in_prob": 0.7647211413748378,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 10134,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 10974,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 11153,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.47867551689936677,
+   "all_in_prob": 0.47867551689936677,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 11550,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 11870,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4582284275577935,
+   "all_in_prob": 0.4582284275577935,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 12624,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 12775,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36050965133134966,
+   "all_in_prob": 0.36050965133134966,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 12775,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 15457,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03356984817273213,
+   "all_in_prob": 0.03356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 17021,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7647211413748378,
+   "all_in_prob": 0.7647211413748378,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 18235,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.49407186999313346,
+   "all_in_prob": 0.49407186999313346,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 18238,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 18491,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9966582742046235,
+   "all_in_prob": 0.9966582742046235,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 19600,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31244373235675593,
+   "all_in_prob": 0.31244373235675593,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 19606,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7864347295338369,
+   "all_in_prob": 0.7864347295338369,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 19606,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.590951400015259,
+   "all_in_prob": 0.590951400015259,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 20118,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5660944533455405,
+   "all_in_prob": 0.5660944533455405,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 20169,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 20796,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 20799,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12689402609292744,
+   "all_in_prob": 0.12689402609292744,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 20797,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.32303349355306327,
+   "all_in_prob": 0.32303349355306327,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 23494,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006591897459372854,
+   "all_in_prob": 0.006591897459372854,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 25468,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0018310826276035706,
+   "all_in_prob": 0.0018310826276035706,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 26488,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8227206836041809,
+   "all_in_prob": 0.8227206836041809,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 26534,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5475242236972611,
+   "all_in_prob": 0.5475242236972611,
+   "uniform_there": false
+  },
+  {
+   "table": "tags",
+   "k": 29298,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 1141,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "lags",
+   "k": 1361,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0008545052262149996,
+   "all_in_prob": 0.0008545052262149996,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 1813,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9051194018463417,
+   "all_in_prob": 0.9051194018463417,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 2071,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.005828946364538033,
+   "all_in_prob": 0.005828946364538033,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 3170,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.19668879224841687,
+   "all_in_prob": 0.19668879224841687,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 3271,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.996932936598764,
+   "all_in_prob": 0.996932936598764,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 3946,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 4800,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28215457389181353,
+   "all_in_prob": 0.28215457389181353,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 5049,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46558327611200123,
+   "all_in_prob": 0.46558327611200123,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 5394,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3972686350804913,
+   "all_in_prob": 0.3972686350804913,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 5398,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "lags",
+   "k": 5399,
+   "decision": 1,
+   "group": "folded AA before the flop",
+   "move": [
+    "fold",
+    0.0,
+    "fold"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "lags",
+   "k": 5924,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.664484626535439,
+   "all_in_prob": 0.664484626535439,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 6877,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 7166,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48210879682612345,
+   "all_in_prob": 0.48210879682612345,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 7166,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 7630,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.010528725108720532,
+   "all_in_prob": 0.010528725108720532,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 8124,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28622873273823146,
+   "all_in_prob": 0.28622873273823146,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 9073,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.590951400015259,
+   "all_in_prob": 0.590951400015259,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 9902,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11294728007934692,
+   "all_in_prob": 0.11294728007934692,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 10505,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5736018921187152,
+   "all_in_prob": 0.5736018921187152,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 11247,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 11318,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4130617227435721,
+   "all_in_prob": 0.4130617227435721,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 11336,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9447470817120622,
+   "all_in_prob": 0.9447470817120622,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 12156,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11294728007934692,
+   "all_in_prob": 0.11294728007934692,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 12655,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3799801632715343,
+   "all_in_prob": 0.3799801632715343,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 13076,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 13607,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6651712825207904,
+   "all_in_prob": 0.6651712825207904,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 13955,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 14048,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05983062485694667,
+   "all_in_prob": 0.05983062485694667,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 14113,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7647211413748378,
+   "all_in_prob": 0.7647211413748378,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 15535,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.018234531166552225,
+   "all_in_prob": 0.018234531166552225,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 16252,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 16714,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0486152437628748,
+   "all_in_prob": 0.0486152437628748,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 17033,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03356984817273213,
+   "all_in_prob": 0.03356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 17456,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0486152437628748,
+   "all_in_prob": 0.0486152437628748,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 18512,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5660944533455405,
+   "all_in_prob": 0.5660944533455405,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 19137,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9970397497520409,
+   "all_in_prob": 0.9970397497520409,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 19413,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006088349736781872,
+   "all_in_prob": 0.006088349736781872,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 19509,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.70595864805066,
+   "all_in_prob": 0.70595864805066,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 19590,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5230945296406501,
+   "all_in_prob": 0.5230945296406501,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 19750,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 20095,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6538643472953384,
+   "all_in_prob": 0.6538643472953384,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 20095,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2819256885633631,
+   "all_in_prob": 0.2819256885633631,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 20148,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.00993362325474937,
+   "all_in_prob": 0.00993362325474937,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 20255,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 21415,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48210879682612345,
+   "all_in_prob": 0.48210879682612345,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 21552,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 21709,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5660944533455405,
+   "all_in_prob": 0.5660944533455405,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 21709,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006591897459372854,
+   "all_in_prob": 0.006591897459372854,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 22603,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 23056,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5475242236972611,
+   "all_in_prob": 0.5475242236972611,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 23121,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2302433813992523,
+   "all_in_prob": 0.2302433813992523,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 23791,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.012054627298390174,
+   "all_in_prob": 0.012054627298390174,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 24993,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 26513,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 27159,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.30649271381704435,
+   "all_in_prob": 0.30649271381704435,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 27489,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4453803311207752,
+   "all_in_prob": 0.4453803311207752,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 27489,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.00988784618905928,
+   "all_in_prob": 0.00988784618905928,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 27872,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09289692530708782,
+   "all_in_prob": 0.09289692530708782,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 28025,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 28312,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48210879682612345,
+   "all_in_prob": 0.48210879682612345,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 28564,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.10801861600671397,
+   "all_in_prob": 0.10801861600671397,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 28573,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5044327458609903,
+   "all_in_prob": 0.5044327458609903,
+   "uniform_there": false
+  },
+  {
+   "table": "lags",
+   "k": 28577,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05838101777676051,
+   "all_in_prob": 0.05838101777676051,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 229,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0814831769283589,
+   "all_in_prob": 0.0814831769283589,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 276,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 621,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.005355916685740444,
+   "all_in_prob": 0.005355916685740444,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 1005,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9514000152590218,
+   "all_in_prob": 0.9514000152590218,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 1369,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3129167620355535,
+   "all_in_prob": 0.3129167620355535,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 1731,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2979934386205844,
+   "all_in_prob": 0.2979934386205844,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2114,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.645990691996643,
+   "all_in_prob": 0.645990691996643,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2287,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8286564431219959,
+   "all_in_prob": 0.8286564431219959,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2418,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.996429388876173,
+   "all_in_prob": 0.996429388876173,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2492,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2650,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2676,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 2760,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5049668116273747,
+   "all_in_prob": 0.5049668116273747,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2786,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 2786,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2366674296177615,
+   "all_in_prob": 0.2366674296177615,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2941,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 2954,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 2954,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.00030518043793392844,
+   "all_in_prob": 0.00030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 3004,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 3112,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0034180209048599985,
+   "all_in_prob": 0.0034180209048599985,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 3377,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.44939345387960633,
+   "all_in_prob": 0.44939345387960633,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 3379,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9913939116502632,
+   "all_in_prob": 0.9913939116502632,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 3586,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4474250400549325,
+   "all_in_prob": 0.4474250400549325,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 3586,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4492,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12404058899824522,
+   "all_in_prob": 0.12404058899824522,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4503,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.14705119401846342,
+   "all_in_prob": 0.14705119401846342,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4541,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4814831769283589,
+   "all_in_prob": 0.4814831769283589,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4551,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4408789196612497,
+   "all_in_prob": 0.4408789196612497,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4747,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6273136491950866,
+   "all_in_prob": 0.6273136491950866,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 4951,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5041,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.13528648813611047,
+   "all_in_prob": 0.13528648813611047,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5192,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06846723125047685,
+   "all_in_prob": 0.06846723125047685,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5381,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.14705119401846342,
+   "all_in_prob": 0.14705119401846342,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5834,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742046234836347,
+   "all_in_prob": 0.2742046234836347,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5941,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.281879911497673,
+   "all_in_prob": 0.281879911497673,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 5941,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9410696574349584,
+   "all_in_prob": 0.9410696574349584,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 6178,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05983062485694667,
+   "all_in_prob": 0.05983062485694667,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 6273,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8666666666666667,
+   "all_in_prob": 0.8666666666666667,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 6334,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31078049897001603,
+   "all_in_prob": 0.31078049897001603,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 6384,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09916838330663004,
+   "all_in_prob": 0.09916838330663004,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 6384,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05065995269703212,
+   "all_in_prob": 0.05065995269703212,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7081,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7118,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3799801632715343,
+   "all_in_prob": 0.3799801632715343,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7237,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.38017853055619133,
+   "all_in_prob": 0.38017853055619133,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7237,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5508201724269475,
+   "all_in_prob": 0.5508201724269475,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7237,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7288,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5158312352178226,
+   "all_in_prob": 0.5158312352178226,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7287,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 7287,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31371023117418173,
+   "all_in_prob": 0.31371023117418173,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 7865,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.22015716792553597,
+   "all_in_prob": 0.22015716792553597,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 8000,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05983062485694667,
+   "all_in_prob": 0.05983062485694667,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 8183,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6820935378042268,
+   "all_in_prob": 0.6820935378042268,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 8231,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04486152437628748,
+   "all_in_prob": 0.04486152437628748,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 8359,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 8412,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 9019,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6537880521858549,
+   "all_in_prob": 0.6537880521858549,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 9671,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 9944,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04069581139848936,
+   "all_in_prob": 0.04069581139848936,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10015,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6841687647821775,
+   "all_in_prob": 0.6841687647821775,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10102,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5801022354467079,
+   "all_in_prob": 0.5801022354467079,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10103,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.009613183794918746,
+   "all_in_prob": 0.009613183794918746,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10112,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10263,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 1.0,
+   "all_in_prob": 1.0,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10426,
+   "decision": 1,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11058213168535896,
+   "all_in_prob": 0.11058213168535896,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10723,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 10773,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17819485770962082,
+   "all_in_prob": 0.17819485770962082,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11313,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17819485770962082,
+   "all_in_prob": 0.17819485770962082,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11345,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11410,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7329060807202258,
+   "all_in_prob": 0.7329060807202258,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11463,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11606,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6841687647821775,
+   "all_in_prob": 0.6841687647821775,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11682,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03129625391012436,
+   "all_in_prob": 0.03129625391012436,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 11976,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.26843671320668344,
+   "all_in_prob": 0.26843671320668344,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 12097,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.05177386129549096,
+   "all_in_prob": 0.05177386129549096,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 12111,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1697108415350576,
+   "all_in_prob": 0.1697108415350576,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 12825,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.061249713893339434,
+   "all_in_prob": 0.061249713893339434,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13090,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13313,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.36963454642557414,
+   "all_in_prob": 0.36963454642557414,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13665,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6841687647821775,
+   "all_in_prob": 0.6841687647821775,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13737,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.24623483634699017,
+   "all_in_prob": 0.24623483634699017,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13765,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2571450370031281,
+   "all_in_prob": 0.2571450370031281,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 13895,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31575494010833904,
+   "all_in_prob": 0.31575494010833904,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 14080,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04907301441977569,
+   "all_in_prob": 0.04907301441977569,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 14111,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 14207,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02401770046540017,
+   "all_in_prob": 0.02401770046540017,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 14249,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 14639,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.24982070649271382,
+   "all_in_prob": 0.24982070649271382,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 14783,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15014,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17819485770962082,
+   "all_in_prob": 0.17819485770962082,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15127,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4130617227435721,
+   "all_in_prob": 0.4130617227435721,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15543,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31078049897001603,
+   "all_in_prob": 0.31078049897001603,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15543,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9051194018463417,
+   "all_in_prob": 0.9051194018463417,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15685,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1458304722667277,
+   "all_in_prob": 0.1458304722667277,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 15751,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03511100938429847,
+   "all_in_prob": 0.03511100938429847,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16083,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.006088349736781872,
+   "all_in_prob": 0.006088349736781872,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16083,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7387045090409705,
+   "all_in_prob": 0.7387045090409705,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16227,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.011154345006485085,
+   "all_in_prob": 0.011154345006485085,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16296,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6247348744945449,
+   "all_in_prob": 0.6247348744945449,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16577,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5397573815518425,
+   "all_in_prob": 0.5397573815518425,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16720,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11294728007934692,
+   "all_in_prob": 0.11294728007934692,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16735,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5053177691309987,
+   "all_in_prob": 0.5053177691309987,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16753,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16753,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.18004119935912108,
+   "all_in_prob": 0.18004119935912108,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 16831,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03483634699015793,
+   "all_in_prob": 0.03483634699015793,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17003,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9514000152590218,
+   "all_in_prob": 0.9514000152590218,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17445,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4417029068436713,
+   "all_in_prob": 0.4417029068436713,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17490,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.47867551689936677,
+   "all_in_prob": 0.47867551689936677,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17490,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17699,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11499198901350423,
+   "all_in_prob": 0.11499198901350423,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17744,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3623407339589532,
+   "all_in_prob": 0.3623407339589532,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 17923,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.18439002059967957,
+   "all_in_prob": 0.18439002059967957,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18118,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1083390554665446,
+   "all_in_prob": 0.1083390554665446,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18420,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16279850461585413,
+   "all_in_prob": 0.16279850461585413,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18527,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2409399557488365,
+   "all_in_prob": 0.2409399557488365,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18596,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9992675669489586,
+   "all_in_prob": 0.9992675669489586,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18845,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.18567177843900207,
+   "all_in_prob": 0.18567177843900207,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 18966,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19007,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3283283741512169,
+   "all_in_prob": 0.3283283741512169,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19141,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.18567177843900207,
+   "all_in_prob": 0.18567177843900207,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19234,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3236896314946212,
+   "all_in_prob": 0.3236896314946212,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19516,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2748149843595026,
+   "all_in_prob": 0.2748149843595026,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19714,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19837,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04069581139848936,
+   "all_in_prob": 0.04069581139848936,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 19939,
+   "decision": 0,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 20441,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20454,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.21548790722514688,
+   "all_in_prob": 0.21548790722514688,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20841,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 1.0,
+   "all_in_prob": 1.0,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20841,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48255130846112765,
+   "all_in_prob": 0.48255130846112765,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20873,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20881,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.47867551689936677,
+   "all_in_prob": 0.47867551689936677,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20948,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 20906,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7000076295109483,
+   "all_in_prob": 0.7000076295109483,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 21105,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.07124437323567559,
+   "all_in_prob": 0.07124437323567559,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 21508,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 21514,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6168001831082628,
+   "all_in_prob": 0.6168001831082628,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 21847,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9621423666742962,
+   "all_in_prob": 0.9621423666742962,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 22007,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 9.155413138017853e-05,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 22935,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.014740215152208743,
+   "all_in_prob": 0.014740215152208743,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 23008,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 23064,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.30934615091172657,
+   "all_in_prob": 0.30934615091172657,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 23604,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.15515373464560922,
+   "all_in_prob": 0.15515373464560922,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24354,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.55556572823682,
+   "all_in_prob": 0.55556572823682,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24401,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24453,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 24453,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017914091706721598,
+   "all_in_prob": 0.017914091706721598,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24740,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24899,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.061493858243686576,
+   "all_in_prob": 0.061493858243686576,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 24965,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.416235599298085,
+   "all_in_prob": 0.416235599298085,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25770,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04069581139848936,
+   "all_in_prob": 0.04069581139848936,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25776,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0029449912260624093,
+   "all_in_prob": 0.0029449912260624093,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25989,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.8787823300526436,
+   "all_in_prob": 0.8787823300526436,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25989,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5357747768368047,
+   "all_in_prob": 0.5357747768368047,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25993,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 25993,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 26095,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.010757610437170977,
+   "all_in_prob": 0.010757610437170977,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 26524,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06634622720683604,
+   "all_in_prob": 0.06634622720683604,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 26591,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17819485770962082,
+   "all_in_prob": 0.17819485770962082,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 26664,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0018921187151903563,
+   "all_in_prob": 0.0018921187151903563,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 26671,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "maniacs",
+   "k": 26923,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0037384603646906235,
+   "all_in_prob": 0.0037384603646906235,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27016,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0008392462043183033,
+   "all_in_prob": 0.0008392462043183033,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27225,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0046082246128023195,
+   "all_in_prob": 0.0046082246128023195,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27268,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5204242008087282,
+   "all_in_prob": 0.5204242008087282,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27483,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27619,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4130617227435721,
+   "all_in_prob": 0.4130617227435721,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27623,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27866,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3038376440070191,
+   "all_in_prob": 0.3038376440070191,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 27916,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5475242236972611,
+   "all_in_prob": 0.5475242236972611,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 28034,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 28176,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.25307087815671014,
+   "all_in_prob": 0.25307087815671014,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 28215,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4502937361715114,
+   "all_in_prob": 0.4502937361715114,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 28637,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0486152437628748,
+   "all_in_prob": 0.0486152437628748,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29133,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46558327611200123,
+   "all_in_prob": 0.46558327611200123,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29142,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4009918364232853,
+   "all_in_prob": 0.4009918364232853,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29218,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.803921568627451,
+   "all_in_prob": 0.803921568627451,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29238,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.03356984817273213,
+   "all_in_prob": 0.03356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29565,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09895475700007629,
+   "all_in_prob": 0.09895475700007629,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29889,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000579842832074464,
+   "all_in_prob": 0.000579842832074464,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29936,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7329060807202258,
+   "all_in_prob": 0.7329060807202258,
+   "uniform_there": false
+  },
+  {
+   "table": "maniacs",
+   "k": 29904,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17244220645456626,
+   "all_in_prob": 0.17244220645456626,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 238,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1202563515678645,
+   "all_in_prob": 0.1202563515678645,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 1215,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06704814221408407,
+   "all_in_prob": 0.06704814221408407,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 1484,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.005172808422980087,
+   "all_in_prob": 0.005172808422980087,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 1485,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.000976577401388571,
+   "all_in_prob": 0.000976577401388571,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 1671,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.13749904631113147,
+   "all_in_prob": 0.13749904631113147,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2037,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12404058899824522,
+   "all_in_prob": 0.12404058899824522,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2045,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.053101396200503546,
+   "all_in_prob": 0.053101396200503546,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2140,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11294728007934692,
+   "all_in_prob": 0.11294728007934692,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2233,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4745860990310521,
+   "all_in_prob": 0.4745860990310521,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2584,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6600595101853971,
+   "all_in_prob": 0.6600595101853971,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 2775,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3764095521477073,
+   "all_in_prob": 0.3764095521477073,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 3335,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.27740901808194096,
+   "all_in_prob": 0.27740901808194096,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 3444,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.41519798580910966,
+   "all_in_prob": 0.41519798580910966,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 4002,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.7387045090409705,
+   "all_in_prob": 0.7387045090409705,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 4766,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12404058899824522,
+   "all_in_prob": 0.12404058899824522,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 4956,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.17671473258564127,
+   "all_in_prob": 0.17671473258564127,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 5258,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.46558327611200123,
+   "all_in_prob": 0.46558327611200123,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 5279,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 5495,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.501884489204242,
+   "all_in_prob": 0.501884489204242,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 5711,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.007431143663691157,
+   "all_in_prob": 0.007431143663691157,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 6323,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.11294728007934692,
+   "all_in_prob": 0.11294728007934692,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 6621,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "fish247",
+   "k": 6790,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.28891432059205,
+   "all_in_prob": 0.28891432059205,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 6913,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3914702067597467,
+   "all_in_prob": 0.3914702067597467,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 6979,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4648813611047532,
+   "all_in_prob": 0.4648813611047532,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 7719,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5736018921187152,
+   "all_in_prob": 0.5736018921187152,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 7857,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.3333333333333333,
+   "all_in_prob": 0.3333333333333333,
+   "uniform_there": true
+  },
+  {
+   "table": "fish247",
+   "k": 8100,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6600595101853971,
+   "all_in_prob": 0.6600595101853971,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 10824,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.001190203707942321,
+   "all_in_prob": 0.001190203707942321,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 11777,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4814831769283589,
+   "all_in_prob": 0.4814831769283589,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 12191,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.27992675669489586,
+   "all_in_prob": 0.27992675669489586,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 12657,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 12664,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 13974,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 13991,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2802014190890364,
+   "all_in_prob": 0.2802014190890364,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 14136,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.48468757152666514,
+   "all_in_prob": 0.48468757152666514,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 15108,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16003662165255206,
+   "all_in_prob": 0.16003662165255206,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 15518,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4519569695582513,
+   "all_in_prob": 0.4519569695582513,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 15539,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016937514305333029,
+   "all_in_prob": 0.0016937514305333029,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 15690,
+   "decision": 0,
+   "group": "all-in flag, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.13838406958113986,
+   "all_in_prob": 0.13838406958113986,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17014,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6465552758068208,
+   "all_in_prob": 0.6465552758068208,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17014,
+   "decision": 0,
+   "group": "all-in flag, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.053101396200503546,
+   "all_in_prob": 0.053101396200503546,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17107,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.618646524757763,
+   "all_in_prob": 0.618646524757763,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17107,
+   "decision": 1,
+   "group": "all-in flag, read as a 5-bet or later, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5784542610818647,
+   "all_in_prob": 0.5784542610818647,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17447,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.23033493553063247,
+   "all_in_prob": 0.23033493553063247,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17923,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.4085297932402533,
+   "all_in_prob": 0.4085297932402533,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 17973,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.053727016098268104,
+   "all_in_prob": 0.053727016098268104,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 18052,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.501884489204242,
+   "all_in_prob": 0.501884489204242,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 18859,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.83759822995346,
+   "all_in_prob": 0.83759822995346,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 18958,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 19003,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.16229495689326315,
+   "all_in_prob": 0.16229495689326315,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 19203,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 19284,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2302433813992523,
+   "all_in_prob": 0.2302433813992523,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 19680,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 20284,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.19668879224841687,
+   "all_in_prob": 0.19668879224841687,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 20929,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2500038147554742,
+   "all_in_prob": 0.2500038147554742,
+   "uniform_there": true
+  },
+  {
+   "table": "fish247",
+   "k": 20931,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.9993896391241321,
+   "all_in_prob": 0.9993896391241321,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 21226,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 21989,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 21995,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.12089723048752575,
+   "all_in_prob": 0.12089723048752575,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 22020,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.010498207064927139,
+   "all_in_prob": 0.010498207064927139,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 22623,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2742656595712215,
+   "all_in_prob": 0.2742656595712215,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 22890,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.02848859388113222,
+   "all_in_prob": 0.02848859388113222,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 23588,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.04725719081406882,
+   "all_in_prob": 0.04725719081406882,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 23892,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0550087739375906,
+   "all_in_prob": 0.0550087739375906,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 23933,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 24144,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.31447318226901655,
+   "all_in_prob": 0.31447318226901655,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 24653,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.5736018921187152,
+   "all_in_prob": 0.5736018921187152,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 24952,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.017624170290684367,
+   "all_in_prob": 0.017624170290684367,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 26383,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.1710688944838636,
+   "all_in_prob": 0.1710688944838636,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 26597,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 26705,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.060700389105058365,
+   "all_in_prob": 0.060700389105058365,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 27182,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0030212863355458916,
+   "all_in_prob": 0.0030212863355458916,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 27339,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.43814755474174105,
+   "all_in_prob": 0.43814755474174105,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 28015,
+   "decision": 1,
+   "group": "all-in flag, read as a 4-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.2115205615320058,
+   "all_in_prob": 0.2115205615320058,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 28471,
+   "decision": 0,
+   "group": "all-in flag, limps read as opens, read as a 3-bet, AKo",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.0852826733806363,
+   "all_in_prob": 0.0852826733806363,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 29734,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 4-bet, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.007141222247653925,
+   "all_in_prob": 0.007141222247653925,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 29859,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.09391927977416648,
+   "all_in_prob": 0.09391927977416648,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 29859,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.6611734187838559,
+   "all_in_prob": 0.6611734187838559,
+   "uniform_there": false
+  },
+  {
+   "table": "fish247",
+   "k": 29901,
+   "decision": 1,
+   "group": "all-in flag, limps read as opens, read as a 5-bet or later, other hands",
+   "move": [
+    "raise",
+    100.0,
+    "all-in"
+   ],
+   "move_prob": 0.06060883497367819,
+   "all_in_prob": 0.06060883497367819,
+   "uniform_there": false
+  }
+ ]
+}

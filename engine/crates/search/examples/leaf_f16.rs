@@ -189,6 +189,7 @@ fn solve_level(opts: &HashMap<String, String>) {
             num_buckets: [nb, nb],
             choices: [LANES, LANES],
             frozen: Vec::new(),
+            restricted: Vec::new(),
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),

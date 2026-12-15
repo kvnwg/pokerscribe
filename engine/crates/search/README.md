@@ -1032,7 +1032,9 @@ decisions:
   whose set must repeat);
 - `run`'s report gives its counts under `seats` (by its name for reports, with the threads
   and the clock), beside the harness's times by street and pot type and its fallbacks by
-  cause.
+  cause;
+- `--x-ids ID,...`: for an `adapt=on` name (L3's X, frozen only), the book id it reads at each
+  seat ("X by name", below).
 
 ```bash
 search table-latency record --agents 'blueprint:F?read=never-all-in,...' --deals 100 --seed 1 --out set.json
@@ -1063,6 +1065,124 @@ peak memory and the file's off-tree share.
 On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`), 200,000
 deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
 flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
+
+### L3's X, opponent adaptation (`adapt.rs`)
+
+`Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
+opponent book (`oppmodel::Book`). Before the flop, in rounds of three or more and against an
+opponent without a profile it is S, unchanged. In a searched pot of two after the flop against
+an opponent j with a profile it runs its own round on S's machinery:
+
+- **Ranges** (5.2): replayed from the hand's start as S replays them, our own actions in X's
+  rounds read by what X played, and j's range for X's solve by the model
+  (`w π_θ̂ + (1 - w) ℓ`, `Observer6::tilted_probs`); `round_ranges` gives both.
+- **A commit** (5.3, 5.4): the reference solve (S's belief about j, our actual range, j's gift
+  table) and, where a node of j's is material (`p = p_max w m`, `L3Config::materiality`), X's
+  solve with j held to the model's rows there (`Extras::restrict`, `Observer6::node_rows`) and
+  both best responses for S's belief about j (`Extras::best_response_for`). D = BR(X) -
+  BR(reference) in big blinds a hand; λ = 1 if D <= 0, else min(1, B'/D), B' the budget left
+  after the hand's earlier charges. An action off the tree starts a new commit, our earlier
+  decisions frozen to the mixture's rows in both solves.
+- **The answer** is the behavioural mixture `q P_X + (1 - q) P_S`, `q = λ Π P_X / (λ Π P_X +
+  (1 - λ) Π P_S)` over our earlier decisions in the commit: no draw, the same answer from any
+  thread, independent of our cards as a branch.
+- **After the hand** (`observe_hand`): each round's charges λ max(D, 0) (and the shadow
+  ledger's, at the other γ) and the gifts of j's decisions from the reference solves, worked
+  out with the view the decisions read; then each opponent's model updated from what our seat
+  saw (`Observer6`), the ledgers committed, a new view. Decisions read a view (each seat's
+  model snapshot and budget) made when the book or the seats' ids (`set_ids`) change, under a
+  process-wide generation that keys every cache. `new_stream`, `save_book`, `load_book`,
+  `ledger`, `take_counts`.
+- **FC-M's readers** (`PREREG_FC.md`): with `set_scoring(true)` each hand learned has each
+  opponent's decisions scored first (`HandScore`: minus the log-likelihood under the model,
+  under σ*, under the B0-like counts and under the counts with sizes, the counts learning
+  each stream afresh; `take_scores`), M1-6's numbers. Reads only: the same reports and book
+  bytes on or off. `observe_models` learns a hand into the models alone (no rounds, no
+  ledgers, so another agent may play X's seat): N1-6's oracle books. `notes(id)` and
+  `posterior_means(id)` read a player's notes and θ̂.
+- **The clock** (8): X's solve runs only where it fits in what the reference solve left
+  (`x_fits`: a quarter more than the reference's time); otherwise λ = 0 for the commit,
+  counted (`l3_skipped_clock`, `l3_skipped_clock_resolve`).
+
+- **`safety=kappa`** (trade-off T3, DESIGN 5.4; built and off, Kevin's K4 of 11 Dec 2026):
+  one solve a commit instead of two. D is predicted, κ[street] × the commit's largest
+  `p × |θ̂|` over j's material nodes (|θ̂| the class's largest posterior mean), and λ is the
+  measured form's `min(1, B / D)`. The one solve holds j at each node with `λ p` (the model's
+  range for j), so it is S's own solve at λ = 0 and the measured form's X solve at λ = 1; its
+  gift table is the commit's, and with λ > 0 its unrestricted best response is logged
+  (`br_bb`) to check κ. No clock rule (no second solve). κ by street comes from
+  `l3.json`'s `kappa`, calibrated on measured commits (`tools/l3_kappa.py`: each street's
+  0.95 quantile of D / `p × |θ̂|`); without it the option is refused. Every round report
+  carries each commit's `p_size` (`p × |θ̂|`) beside its D, and `measured` (the measured
+  form's X solve and both passes ran: not where the clock skipped X), so measured runs
+  calibrate κ (`tools/compare.py` saves them as each X stream's `commits`).
+  Tested in `tests/adapt.rs` (S bit for bit at no budget, the measured form's X at a full
+  one, a small budget never overspent).
+
+Rounds of three or more players are S's, with S's multiway search where S has it
+(`multi=average` or `final`, as S_pf plays): X's ranges read such a round as S does, by the
+solve of S's last decision there played from one (`Search6::multiway_reading`,
+`MultiRound::step`), up to where S's reading ends, and j's actions in it by the model over
+that solve's reading (DESIGN 5.2). Tested in `tests/adapt.rs`
+(`x_reads_s_s_multiway_rounds_by_its_solve_as_s_does`: S bit for bit where nothing is
+material, the model's range S's belief at w = 0, S's belief with a learned book). Version 1
+refuses `gifts=support` (not built) and `alias=` without a frozen book. Rule 4: a book exists
+only in our own environments.
+
+**Ids.** X keys its book by the players' ids, given either by seat (`set_ids`, the simulator's
+`sim:<bot>`) or by place (`set_places`): X sits at a place of a rotating lineup, each other
+place has its id, and every query works out the rotation from X's own seat (the seat it acts
+at, or watches the hand from), so a seat maps to its place. A frozen X can then play a
+duplicate match's rotations on any threads; a learning X plays one stream (`--rotation`,
+below), as its book depends on the order of the hands.
+
+**X by name** (`adapt_host.rs`, DESIGN 9). A `search6:` name with `adapt=on` is X on that
+name's S, off by default:
+
+| Option | What it sets | Default |
+| --- | --- | --- |
+| `adapt=on` or `off` | X, or S (`off` is the plain name) | `off` |
+| `book=FILE` | the book X starts from (it must exist, and be for the same model configuration) | an empty book |
+| `env=simulator` or `arena` | the environment the name is for, checked against the host's: the simulator for `tools/compare.py`, the arena for `search table-match`, `search lbr6` and `search table-latency`; nothing else is accepted (rule 4) | the host's |
+| `l3=FILE` | L3's constants and the model's (`L3File`, format `pokerscribe-l3/1`, unknown keys refused, notes never read) | the code's |
+| `frozen=1` or `0` | a book that never learns (a frozen-book run) | `0` |
+| `alias=FROM=TO` | read the player with id FROM as the book's TO (needs `frozen=1`) | none |
+
+These options without `adapt=on`, an empty value, unknown options and malformed values are
+errors, never a silent S, and a host that doesn't seat X (`Named::open`, the bindings'
+`run_match`) refuses an `adapt=on` name rather than play S in its place. σ* for the book (DESIGN 4.3) is the strategy file's sha256 (streamed, cached by
+path, length and time), its name and its tables folder's. Reports name X `search6:FILE` with
+S's options then `adapt=on`, `book=` (file name), `env=`, `l3=`, `frozen=1` and `alias=`.
+
+- `search table-match` seats X at the one place its name holds (two copies of an X name are
+  refused), with the other places' ids `arena:<agent name>#<place>` (no directories), and
+  `x_agent` plays it: pure queries to decide, and at the end of each hand, unless frozen,
+  `observe_hand` on the hand as X's seat saw it (the cards shown at a showdown,
+  `real::rebuild_seen`). A learning X needs `--rotation R`: the duplicate match's hands at
+  rotation R only, one stream on one thread (`MatchConfig::fixed_rotation`; the arena's
+  README), so the hands reach the book in order. The line's `other_seats` gives `l3`: X's
+  counts, S's report, `frozen` and each opponent's ledger.
+- `search lbr6` plays X at every place of the lineup, one X for each (five, sharing one
+  blueprint, `Search6::sibling`), the LBR6 seat's id `arena:lbr6-<settings>`; the hook is asked
+  once a place (`lbr6::cli::Ask`). Frozen, the duplicate run as usual; learning, `--rotation R`
+  (one of the six streams). Its report adds `l3` beside `search6`.
+- The Python bindings' `Strategy` opens X in the simulator's environment only
+  (`adapt_host::simulator_x`, after the bindings' tripwire on the app's reader modules) for
+  `tools/compare.py --sessions`: the ids `sim:<bot>` (`simulator_seat` checks them: `None` at
+  X's seat only), and `observe_seen` for the finished hand the simulator has, every seat's
+  real cards in it: only X's own and those shown at a showdown reach the book, the others made
+  up (`rebuild_seen`), as the arena's view gives them.
+- `search table-latency run` times a frozen X (FC-S, DESIGN 8; a learning X is refused: the
+  harness never ends a hand) in the arena's environment. `--x-ids ID,...` gives the book id X
+  reads at each seat of the recorded sets, one a seat in seat order (the agents keep their
+  seats in `record`), `-` for none; X's own seat at each decision reads none. The ids are in
+  our own namespaces only (`arena:`, `sim:`; rule 4), and their count is checked against
+  every decision's table (and `record`'s `--agents`) before any file is read
+  (`adapt_host::latency_ids`). At the start of each decision's hand X takes them by place with
+  itself at its seat (`set_places`), off the decision's clock (`Guarded` waits for the start
+  of a hand), then decides as in a match (`adapt_host::x_latency_agent`). Its report under
+  `seats` is `x_report` with the threads, the clock and the ids. With an empty book X answers
+  as S on every decision (L-0); `--ms-out`'s `action` compares two runs decision by decision.
 
 ## Settings
 
@@ -1217,6 +1337,43 @@ method.
   tree (actions, chips, players, folds), and so does a pot between the blinds; `six-lean`'s menus
   build a legal tree at a table, an off-menu bet added where it was made, whose turn and river
   solve.
+- `tests/l3_hooks.rs` (L3, `docs/research/runs/l3/DESIGN.md`, 5.3 and 5.4): `Extras`'s
+  restrictions, kept combos, best-response value and gift table on a six-max pot of two on
+  the flop (leaves by equity), the turn and the river. Left at their defaults, restricted at
+  p = 0 or nowhere, kept combos that are live already, and the measures asked for: the plain
+  solve bit for bit. At p = 1 IP's rows are the model's, at 0.5 at least half of them; kept
+  combos below the prune or at 0 join at their weights on the range's scale, the board's are
+  left out; the two best responses give the solve's own measure; with the model equal to the
+  range the measure is the reference's to the bit, and a far-off model at p = 1 is more
+  exploitable than the reference (D > 0); a best response's range with combos the solve left
+  out, and restrictions that don't fit, are errors. The gifts' arithmetic: `src/flop.rs`
+  (`flop_gifts_match_perturbations_of_the_strategy`: the numerator against the value change of
+  moving an action's share back onto the row and of playing the action with every hand, the
+  meeting mass from the combos' cards, zero mean for a follower, and the two best responses
+  against the unrestricted measure) and `subgame`'s `tests/gifts.rs`.
+- `tests/adapt.rs` (L3, DESIGN 5.7 and 10; a table of four at 20 big blinds, the agent in the
+  big blind against a station that limps, calls and bets 40% of the pot (off the menu) or the
+  menu's size, and two seats that fold): where nothing is material (an empty book, or p = 0
+  with a book that learns every hand) X plays S's probabilities bit for bit for the hand and
+  a sample of hands at every decision, its reference solves are S's, and the ledger adds up
+  the gifts and pots; with no budget (B_start = 0, ε0 = 0, γ = 0) λ = 0 in every commit with
+  D > 0 against a learned station, the risk and budget stay 0, the shadow ledger adds up the
+  reports, and X is S until something mixes; with a small budget the answer is the
+  behavioural mixture worked out from the two solves' rows (fractional λ, later decisions of
+  a commit), our turn range is the flop's mixture and the turn's reference solve holds it;
+  the model's range for j is S's at w = 0 and, for a learned station, the replay worked out
+  here (`tilted_probs`, the blueprint's reading, F2's strength), keeping hands σ* never
+  limps with; 10,000 queries from four threads in different orders give the same answers and
+  leave the book's bytes, the ledger and the generation unchanged; a new stream is a fresh
+  object and the generation only grows; with no time the blueprint plays (as S), with the
+  clock squeezed X's solve is skipped and counted at a round's first commit and at re-solves;
+  the constants' checks, λ and the materiality against hand values, and the options version
+  1 refuses; ids by place (X at place 2 of four) give the probabilities, the hand reports,
+  the book's bytes and the counts of ids by seat over a sample of hands, and a place that is
+  X's own or off the table is refused; X learns only what its seat saw (`observe_seen` on the
+  hand with every real card, on the same hand with the hidden seats' cards made up, and
+  `observe_hand` on the real hand: the same reports and book bytes, hidden and shown cards
+  both met).
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
@@ -1374,7 +1531,22 @@ method.
   the name's (`?tables=...&map=1`), its counts added under `pfsearch` with some pots of
   two searched. Without
   files, the latency hook answers only `search6:` names and refuses its bad options before
-  reading any file.
+  reading any file. L3's options (`l3_s_options_need_adapt_on_and_are_strictly_parsed`): each
+  needs `adapt=on`, `env=` takes only the simulator or the arena, `alias=` needs `frozen=1`,
+  empty and malformed values are refused, the name for reports reads back, and every host
+  that doesn't seat X refuses the name before reading a file. With built tables
+  (`search_table_match_and_lbr6_play_l3_s_x_by_name`): with an empty frozen book X is S, so
+  `search table-match` gives S's deal rows bit for bit on 1 and 3 threads; a fixed rotation
+  gives the duplicate match's rows at that rotation; a learning X needs `--rotation` and plays
+  every action legally, learning at the end of each hand (ledgers for the places it met, an S
+  decision count above 0); `search lbr6` plays LBR6 against a frozen X at every place with
+  S's deal rows and against a learning X on one stream, its report's `l3` naming the LBR6
+  seat's id; a learning X without `--rotation`, two copies of X and `env=simulator` in the
+  arena are refused.
+- `tests/adapt_host.rs` (L3): the `l3=` file takes the code's defaults for what it leaves out
+  and refuses an unknown key (at the top and in both blocks), another format and constants
+  `L3Config::check` refuses; `arena_ids` names each place's agent without directories, keeping
+  the prefix; the simulator's ids name X's seat once (`None`) and the others in `sim:`.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1596,6 +1768,12 @@ method.
   timing solves.
 - `src/seat6.rs`: Mark 4 by name (`search6:FILE?OPTIONS`), its seat in `search table-match`
   and `search table-latency` and its opponent in `search lbr6`.
+- `src/adapt.rs`: L3's X: Mark 4 adapting to its opponents with an opponent book (the
+  model's ranges and restricted solve, the measured budget, the behavioural mixture, the
+  ledger after each hand).
+- `src/adapt_host.rs`: X in the hosts: an `adapt=on` name opened, the `l3=` file, X seated in
+  the arena (learning at each hand's end), the places' ids, X's report and its LBR6
+  opponents.
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.

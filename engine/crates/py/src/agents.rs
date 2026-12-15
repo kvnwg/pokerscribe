@@ -258,6 +258,7 @@ pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 /// its file was trained with; errors name `name`.
 pub(crate) fn search6(name: &str, rest: &str) -> Result<(search::six::Search6, Chips), String> {
     let named = search::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    named.not_x().map_err(|e| format!("{name}: {e}"))?;
     match blueprint::TableBlueprint::spec_of(&named.strategy) {
         Ok(Some(_)) => {}
         Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
@@ -268,6 +269,27 @@ pub(crate) fn search6(name: &str, rest: &str) -> Result<(search::six::Search6, C
         .open(None, blueprint::Load::Read)
         .map_err(|e| format!("{name}: {e}"))?;
     Ok((agent, trained))
+}
+
+/// L3's X for an `adapt=on` `search6:` name (`rest`, the name after its prefix), in the
+/// simulator's environment (`search::adapt_host::simulator_x`), and the ante its file was
+/// trained with; errors name `name`. Only [`crate::strategy::Strategy`] opens one, after its
+/// tripwire; `run_match` refuses the name ([`search6`]).
+pub(crate) fn search6_x(name: &str, rest: &str) -> Result<(search::adapt::Adapt, Chips), String> {
+    let named = search::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    if named.adapt.is_none() {
+        return Err(format!("{name}: not an adapt=on name"));
+    }
+    search::adapt_host::for_simulator(&named).map_err(|e| format!("{name}: {e}"))?;
+    match blueprint::TableBlueprint::spec_of(&named.strategy) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, &named.strategy, None)?;
+    let x = search::adapt_host::simulator_x(&named, blueprint::Load::Read)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((x, trained))
 }
 
 /// The ante a strategy file was trained with, read from its header alone, or an error naming

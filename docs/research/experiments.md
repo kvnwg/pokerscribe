@@ -9316,6 +9316,47 @@ with `LAUNCH_JUDGED.md`, route B, Kevin's cap $26: the build run (c4a-highcpu-64
 - **Kept tables** (119.1 GB) stay in the bucket until 12 Jan 2027 (30 days after this report),
   then are deleted unless (b) on R0-P is approved by then (Kevin, 10 Dec).
 
+## S1b.0: why Mark 3 loses to B0, a diagnosis from the judged run's hands, $0 (14 Dec 2026)
+
+A worker session for the manager, on its brief of 14 Dec: where R+ (Mark 3 as the judged run
+played it) loses to B0, whether the reader's preflop all-ins and the folded AA are a bug, and
+what that says for blueprint 2 (#241, #242, #237). $0: a cloud session's container (4 cores), no
+paid or cloud run, nothing trained for play, nothing promoted or tuned. Write-up:
+`runs/s1b/r0_search/DIAGNOSIS.md`; scripts and outputs: `runs/s1b/r0_search/diagnosis/`. The
+judged run's files, the reader and `judged.json` are unchanged.
+
+- **Method**: the shards keep results, not actions. B0 replayed exactly (210,000 of 210,000
+  hands); R+'s lines found by a search over its menu that reproduces each hand's recorded
+  result, nine luck features and R+'s own flags; each hand's recorded figure put on the first
+  decision where R+ parts from B0. The parts add up to read.json's totals (stations
+  -57.61 +/- 4.65; pooled -14.63 +/- 1.12 against read.json's 1.13).
+- **Where, pooled**: before the flop -12.87 +/- 0.95 (limped pots -6.63 +/- 0.48, raised pots
+  -3.67 +/- 0.68 with maniacs -18.8, folded to R+ -2.56 +/- 0.43); after the flop, weak-hand bets
+  into four or more players -2.87 +/- 0.27 (stations -18.6, fish247 -2.0), the rest
+  +1.10 +/- 0.48. Largest kinds: preflop folds where B0 plays on -5.68 +/- 0.35 (negative at
+  every table), smaller preflop raises -3.40 +/- 0.41.
+- **Stations (-57.6)**: limped pots -38.6 +/- 3.9; weak-hand bets into four or more players
+  -18.6 +/- 1.8 (11bb a bet, a fifth of them all in at about 98bb into 5bb; heads-up and
+  three-way the same bets cost nothing); preflop folds -15.0 +/- 1.2.
+- **The all-ins and the AA fold: not a bug.** 583 flags, 331 AKo (percentile 0.054 against the
+  label's 0.05); every placed all-in is the all-in action of the node the tree read (606 of 606
+  spot-lines), with no translation or read-rule fault. Half come from the limp read moving the
+  spot a raise level up. Cost -2.06 +/- 0.28 pooled; all-ins with top-5% hands another
+  -0.64 +/- 0.19. The AA fold is a five-way 4-bet line self-play rarely reaches, -0.17 at lags.
+  No fix PR.
+- **Lab stand-in** (Mark 3's tree and schedule on 10 postflop buckets, 16M then 64M iterations,
+  local): at the stations bet spots its all-in with a weak hand is 0.000 heads-up and three-way
+  by 16M, but 0.093 (16M) and 0.052 (64M) in pots of four or more, where 11% and then 3% of the
+  spots are still uniform. At the all-in spots AKo moves all in 40% (16M) and 31% (64M); the AA
+  spot is never reached.
+- **For blueprint 2**: B's sizes reach the raised pots (at most +3.7 pooled) and the menu
+  all-ins (at most +1.2); limped pots stay with the limp read (C +0 to +4 pooled at equal
+  training; training 2.8 times longer +3.3 +/- 0.7); the multiway weak-hand bets need training
+  coverage in pots of four or more (four times the training roughly +0.7 pooled, if Mark 3
+  moves as the lab does) or a menu change (Kevin's, safeguard 1), ceiling +2.9 pooled. Mark 3's
+  own frequencies at every spot: one $0 command on Kevin's Mac (DIAGNOSIS.md, section 2).
+- **Cost**: $0.
+
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
 For Manager Fred, under the plan for a richer six-max base blueprint

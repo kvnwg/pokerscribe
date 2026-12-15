@@ -15,10 +15,7 @@ use lbr6::{
 };
 
 fn opponent(name: &str, strategy: Shared) -> Opponent {
-    Opponent {
-        name: name.into(),
-        strategy,
-    }
+    Opponent::new(name, strategy)
 }
 
 /// LBR6 with `config` against `opponents` at a table of `players`, `deals` deals.

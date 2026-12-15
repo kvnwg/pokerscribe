@@ -116,14 +116,18 @@ pub struct TableMenus {
     pub limp: Limp,
 }
 
-/// The named table menus ([`TableMenus::by_name`]).
-pub const TABLE_MENU_NAMES: [&str; 6] = [
+/// The named table menus ([`TableMenus::by_name`]): Phase 8's and S1b's, then the second
+/// blueprint's designs ([`crate::BP2_MENU_NAMES`]).
+pub const TABLE_MENU_NAMES: [&str; 9] = [
     "six-test",
     "six-lean",
     "six-rich",
     "six-wide",
     "six-lean-reraises",
     "six-lean-opens",
+    "six-bp2-a",
+    "six-bp2-b",
+    "six-bp2-c",
 ];
 
 /// A list of levels, each a list of sizes.
@@ -156,6 +160,17 @@ impl TableMenus {
     ///   4-bet as well, they would need 19.7 GB at 10 buckets, too much for a 15 GB lab
     ///   container, so the lab trains them apart (243 and 197 million information sets at 10
     ///   buckets, against `six-lean`'s 75).
+    /// - `six-bp2-a`, `six-bp2-b` and `six-bp2-c`: the second blueprint's three designs
+    ///   (`docs/research/runs/s1b/blueprint2/DESIGN.md` 4), whose text is
+    ///   [`crate::menu_spec::BP2_A`], `BP2_B` and `BP2_C`. A is `six-lean-reraises` with a
+    ///   multiway flop raise (bet half the pot or all in, raise one pot or all in, no
+    ///   re-raise): 10.31 billion slots at 200 buckets. B opens to 2, 2.5 or 5 big blinds or
+    ///   all in (the small blind 2, 3 or 5 times or all in), 3-bets the min, 3 times, 1.1 or 2
+    ///   pots or all in, 4-bets the min, 2.25 times, 1.1 pots or all in, then all in, in pots of
+    ///   two and of three or more alike, and plays `six-lean` after the flop: 149.6 million
+    ///   decision points, trained with its postflop shared (E4a). C is B with every seat
+    ///   limping and A's multiway flop raise, for counting only: its 1.17 billion decision
+    ///   points are over the trainer's 2^30 (and over what [`count_table`] can count here).
     pub fn by_name(name: &str) -> Option<TableMenus> {
         use Size::*;
         let after_hu_flop = lists(&[
@@ -248,6 +263,45 @@ impl TableMenus {
                     multiway: [pre, mw_flop, mw_later.clone(), mw_later],
                     opens,
                     limp: Limp::SmallBlind,
+                }
+            }
+            "six-bp2-a" | "six-bp2-b" | "six-bp2-c" => {
+                let (pre, small_blind): (Vec<Vec<Size>>, &[Size]) = if name == "six-bp2-a" {
+                    (
+                        lists(&[
+                            &[Times(2.5), AllIn],
+                            &[MinRaise, Times(3.0), Pot(1.1), Pot(2.0), AllIn],
+                            &[Times(2.25), AllIn],
+                            &[AllIn],
+                        ]),
+                        &[Times(3.0), AllIn],
+                    )
+                } else {
+                    (
+                        lists(&[
+                            &[Times(2.0), Times(2.5), Times(5.0), AllIn],
+                            &[MinRaise, Times(3.0), Pot(1.1), Pot(2.0), AllIn],
+                            &[MinRaise, Times(2.25), Pot(1.1), AllIn],
+                            &[AllIn],
+                        ]),
+                        &[Times(2.0), Times(3.0), Times(5.0), AllIn],
+                    )
+                };
+                opens[1] = Some(small_blind.to_vec());
+                let multiway_flop = if name == "six-bp2-b" {
+                    mw_flop
+                } else {
+                    lists(&[&[Pot(0.5), AllIn], &[Pot(1.0), AllIn], &[]])
+                };
+                TableMenus {
+                    heads_up: [pre.clone(), after_hu_flop, after_hu.clone(), after_hu],
+                    multiway: [pre, multiway_flop, mw_later.clone(), mw_later],
+                    opens,
+                    limp: if name == "six-bp2-c" {
+                        Limp::Everyone
+                    } else {
+                        Limp::SmallBlind
+                    },
                 }
             }
             "six-wide" => {
@@ -860,11 +914,23 @@ mod tests {
     fn the_named_menus_have_the_sizes_the_plan_quotes() {
         let b = [169, 200, 200, 200];
         let root = table_root(6, 100).unwrap();
-        let size = |name: &str| {
+        // Every named menu is valid, and every one but design C is counted, once, and fits
+        // the trainer's 2^30 decision points (`blueprint::train::MAX_TABLE_DECISIONS`). C's
+        // full tree (1.17 billion decision points) is over that, and over what `count_table`
+        // can count here (the counter on PR #241 needed `skip=1` for it), so C's counts stay
+        // the counter's (DESIGN.md 3.4) and this loop skips it by name.
+        let mut sizes = HashMap::new();
+        for name in TABLE_MENU_NAMES {
             let menus = TableMenus::by_name(name).unwrap();
-            assert_eq!(menus.validate(), Ok(()));
-            count_table(&root, &menus)
-        };
+            assert_eq!(menus.validate(), Ok(()), "{name}");
+            if name == "six-bp2-c" {
+                continue;
+            }
+            let size = count_table(&root, &menus);
+            assert!(size.tree.decision_points() <= 1 << 30, "{name}");
+            sizes.insert(name, size);
+        }
+        let size = |name: &str| &sizes[name];
         let test = size("six-test");
         assert_eq!(test.tree.decisions, [668, 1_684, 23_790, 29_688]);
         assert_eq!(test.info_sets(b), 11_145_292);
@@ -895,10 +961,17 @@ mod tests {
         assert_eq!(opens.info_sets(k10), 196_561_260);
         assert_eq!(opens.slots(k10), 419_573_633);
         assert_eq!(lean.info_sets(k10), 75_470_624);
+        // The second blueprint's designs (DESIGN.md 4.1 and 4.2): A's 4.83 billion information
+        // sets and 10.31 billion slots; B's full tree of 149.6 million decision points, 64.1
+        // billion slots unshared. Their decision points and actions by street are
+        // `tests/bp2_p1_menus.rs`'s.
+        let a = size("six-bp2-a");
+        assert_eq!(a.info_sets(b), 4_829_546_460);
+        assert_eq!(a.slots(b), 10_313_357_713);
+        let design_b = size("six-bp2-b");
+        assert_eq!(design_b.tree.decision_points(), 149_558_300);
+        assert_eq!(design_b.slots(b), 64_088_696_981);
         assert!(TableMenus::by_name("six-nothing").is_none());
-        for name in TABLE_MENU_NAMES {
-            assert!(TableMenus::by_name(name).is_some(), "{name}");
-        }
     }
 
     /// S1b step 3(b)'s two menus: `six-lean` with preflop candidates beside its own sizes.
