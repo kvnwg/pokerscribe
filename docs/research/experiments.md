@@ -9357,7 +9357,7 @@ judged run's files, the reader and `judged.json` are unchanged.
   own frequencies at every spot: one $0 command on Kevin's Mac (DIAGNOSIS.md, section 2).
 - **Cost**: $0.
 
-## S1b: a stronger base blueprint, planned at $0 (10 Dec 2026)
+## S1b: a stronger base blueprint, planned at $0 (10 to 15 Dec 2026)
 
 A worker for Manager Fred, after Kevin raised the budget to $2,000 (10 Dec) and asked for the
 strongest route. `runs/s1b/blueprint2/PLAN.md`. $0, nothing launched or promoted; every paid
@@ -9411,6 +9411,47 @@ step's cap goes to Kevin.
   blueprint fallback (reported, not a gate): Route 1 keeps S_pf's leaf tables at 117.8 GB (f16
   about 59 GB), Routes 2 and 3 multiply them by 4.1 and 4.6; S_pf's lab speed on one thread,
   p95 16.0 s, would fall back on roughly 5% to 10% of decisions at 10 s.
+- **15 Dec, the synthesis: the recommendation changes to Route L** (Manager Fred's brief of 15
+  Dec; `PLAN.md` rewritten, PR #237). Folded in: the crossover ladder (PR #240), the design
+  worker's `DESIGN.md` (PR #241) and the judged run's diagnosis (#250). $0; nothing launched.
+  - **Why**: at matched lab iterations `six-lean` with merged limps (Vlm) is ahead of `six-lean`
+    from 256M on, +3.48 +/- 0.74 at 2,048M (+3.21 at equal seconds), on six of seven tables,
+    and LBR6-wide-T wins 8.2 +/- 3.6 less against it. The re-raise menu (Vre) hasn't crossed
+    (-1.01 +/- 0.50), though LBR6-wide-T wins 74 less against it. The diagnosis puts -12.9 of
+    R+'s -14.6 before the flop, -6.63 of it in limped pots, which S doesn't search.
+  - **Route L**: `six-lean`, `limp: merged`, k200, dense with the full average, no pruning;
+    3,334,421,084 information sets (2.41 times Mark 3), 7.33B slots, 188 nodes an iteration,
+    dense 88.4 GB, export peak about 130 GB (c4a-highmem-64), strategy file 14.66 GB. Speed
+    241,000 a second central (410,000 / the crossover's rho 1.70), 176,000 slow. Read at
+    2,048M and at 4,096M against R+, plus directly against Mark 3's 4,096M file at matched
+    iterations (the run stops there, about $16, if merged limps are shown worse: x - 2.5 SE
+    <= -2.0), then doubling by doubling under the curve rule. Central $35 (stop at 8,192M),
+    **$60 (16,384M, the expected stop)**, $110 (32,768M); slow $154; **cap $180**. The final
+    reading (fresh decks and a repeat) and the leaf tables in one run: central $22, cap $30.
+    With A0 (kept, cap $4.80): central about $84, caps $214.80.
+  - **Expected** (blueprint, training tables, over R+, lab transfer 0.5 to 1.0): +6.9 (+5.3 to
+    +10.6) at 16,384M, of which the menu about +1.7 (+1.3 to +2.7) over Mark 3 trained as long.
+    With S on top, about -0.7 against B0 (-3.3 to +4.7), from S's -5.91 on R+.
+  - **Counted here**: the merged game's two-player turn starts, 120,922 (a scratch walk of the
+    graph, which reproduces 45,999 for `six-lean` and 355,367 for unmerged limps), so S's leaf
+    tables on it are 309.6 GB in f32 (154.8 GB in f16); Q_re with merged limps 21.55B slots,
+    9.85B sets, dense 260 GB.
+  - **Corrected**: the 10 Dec draft's leaf tables for Q_re and for limps for everyone (4.1 and
+    4.6 times Mark 3's, from `blueprint size`'s distinct turn states) are **355 GB** (138,731
+    two-player turn starts) and **910 GB** (355,367) in f32, `DESIGN.md` 3.2's node counts.
+  - **Kept**: A0 first (Mark 3's 4,096M file is M4's comparator); A1 becomes the fallback.
+    **Not recommended now**: Q_re, unmerged limps, Q_re with merged limps; design B continues
+    on its $0 engine track and its lab checks L1 and L2, B with limps being the natural next
+    base, with Route L's file the one it must beat.
+  - **Free check additions** ($0, about two container-days): fresh lab Vlm and C to 1,024M;
+    Vlm against C directly with the off-tree share; LBR6-fcpa6; the arena; BR6 (reported);
+    search and its leaf build on the merged graph; the near-uniform share at limp lines and in
+    pots of four or more.
+  - **To Kevin**: limps on the tree (his 2 Dec decision kept them off pending the $0 study);
+    Route L's cap; A0's machine; the curve rule's per-dollar part; trade-offs t1 (the re-raise
+    menu's robustness forgone) and t4 (the multiway postflop menu kept).
+  - **Seeds**: `s1b-blueprint2-route-l`, 1,302,921 to 1,302,960, registered; `s1b-blueprint2`'s
+    description updated (Route L's curve readings reuse A0's seeds on purpose).
 
 ## Research notes (paraphrased, with sources)
 
