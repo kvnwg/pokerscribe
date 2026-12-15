@@ -80,3 +80,5 @@
 2026-12-15T06:24:39Z start t-tags-005 pid 3275 (try 1, 11.4 GB free)
 2026-12-15T06:40:53Z done t-stations-005 1607 s, CPU 1574 s, peak 1.69 GB
 2026-12-15T06:40:53Z start t-lags-005 pid 3548 (try 1, 11.0 GB free)
+2026-12-15T07:08:37Z judged: 69 shards to play
+2026-12-15T07:08:37Z start t-fish247-004 pid 553 (try 1, 15.3 GB free)
