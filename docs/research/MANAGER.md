@@ -44,7 +44,17 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (13 Dec 2026)
+## Latest (15 Dec 2026)
+
+- **Route L approved** (Kevin, 15 Dec 2026): `six-lean` with merged limps, k200, at full scale
+  (PLAN.md, #237). Limps go on the tree, merged. Caps: **$180** for training (the plan's stop
+  rules apply; expected stop about $60 at 16,384M; early stop about $16 if merged limps are
+  shown worse at 4,096M) and **$30** for the final reading and the leaf tables. A0 runs on
+  Kevin's Mac ($0 cloud) when it reconnects. Launch only after the $0 prep (PLAN.md section 11,
+  the free check passing) and the independent fresh-session review are done and answered.
+- Spend unchanged, about $44.67 of the $2,000.
+
+## Earlier (13 Dec 2026)
 
 - **r0_search judged run done and read once** (S1b.0 (b) on R0-P; `experiments.md`, 13 Dec
   entry; `runs/s1b/r0_search/judged_results/`): G = S - R+ +8.72 +/- 1.23, H = S - B0 -5.91 +/-
