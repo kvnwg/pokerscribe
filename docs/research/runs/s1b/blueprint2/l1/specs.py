@@ -4,8 +4,8 @@
 TABLES:
 
 - E1.json: the spec as it is (training seed 1), the first exact arm;
-- E2.json: the same with training seed 1,302,881, the second exact arm;
-- S.json:  the same with training seed 1,302,882 and "share": "spr13" (postflop storage shared
+- E2.json: the same with training seed 1,308,001, the second exact arm;
+- S.json:  the same with training seed 1,308,002 and "share": "spr13" (postflop storage shared
   by class and the 13 stack-to-pot bands, design B's rule, INTERFACES.md part 2).
 
     python specs.py TABLES OUT_DIR
@@ -22,8 +22,8 @@ SOURCE = os.path.join(HERE, "..", "..", "p_lab", "spec.json")
 SOURCE_SHA256 = "3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7"
 ARMS = {
     "E1": {"seed": 1, "share": None},
-    "E2": {"seed": 1302881, "share": None},
-    "S": {"seed": 1302882, "share": "spr13"},
+    "E2": {"seed": 1308001, "share": None},
+    "S": {"seed": 1308002, "share": "spr13"},
 }
 
 

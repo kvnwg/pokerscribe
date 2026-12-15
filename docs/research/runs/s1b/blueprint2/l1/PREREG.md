@@ -20,8 +20,8 @@ Three trainings of one configuration, two exact and one shared, read on the same
 | Arm | What | Training seed |
 | --- | --- | --- |
 | **E1** | six-lean, exact (every decision point its own storage) | 1 (the configuration's own) |
-| **E2** | E1's configuration again, the second exact run (the reference pair with E1) | 1,302,881 |
-| **S** | six-lean with `"share": "spr13"` (part 2's rule, merged) | 1,302,882 |
+| **E2** | E1's configuration again, the second exact run (the reference pair with E1) | 1,308,001 |
+| **S** | six-lean with `"share": "spr13"` (part 2's rule, merged) | 1,308,002 |
 
 - **The configuration** is S1b's lab configuration, `../../p_lab/spec.json` (sha256
   `3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7`):
@@ -56,22 +56,23 @@ are trained here, on distinct seeds as EVALUATION.md section 8 asks of reference
 
 ## 3. Seeds
 
-Allocation `s1b-bp2-l1`, 1,302,881 to 1,302,910 (`docs/research/seeds.json`, milestone S1b;
-`python tools/seeds.py check 1302881 1302910 --use s1b-bp2-l1`). The same seeds serve both
+Allocation `s1b-bp2-l1`, 1,308,001 to 1,308,030 (`docs/research/seeds.json`, milestone S1b-2,
+S1b's second part, Amendment 1;
+`python tools/seeds.py check 1308001 1308030 --use s1b-bp2-l1`). The same seeds serve both
 reads on purpose, so the 64M and 256M readings pair by deal.
 
 | Seeds | Use |
 | --- | --- |
-| 1,302,881; 1,302,882 | training of E2; of S |
-| 1,302,883 + k | the tables, main decks: table k of `TUNING_TABLES` (0 mixed, 1 stations, 2 nits, 3 tags, 4 lags, 5 maniacs, 6 fish247), S against E1 and S against E2 on the same decks |
-| 1,302,890 + k | the tables' repeat on fresh decks, as above |
-| 1,302,897; 1,302,898 | LBR6 fcpa6, main deals; fresh deals |
-| 1,302,899; 1,302,900 | LBR6-wide-T, main deals; fresh deals |
-| 1,302,901; 1,302,902 | BR6: the response's training; its valuation hands |
-| 1,302,903 | the arena (S among five E1; E2 among five E1) |
-| 1,302,904 | the off-tree audit |
-| 1,302,905 | the dry run (section 9); never read |
-| 1,302,906 to 1,302,910 | held: only to rerun a step whose run could not complete (a crash or a stop, never a result), and the PR says which |
+| 1,308,001; 1,308,002 | training of E2; of S |
+| 1,308,003 + k | the tables, main decks: table k of `TUNING_TABLES` (0 mixed, 1 stations, 2 nits, 3 tags, 4 lags, 5 maniacs, 6 fish247), S against E1 and S against E2 on the same decks |
+| 1,308,010 + k | the tables' repeat on fresh decks, as above |
+| 1,308,017; 1,308,018 | LBR6 fcpa6, main deals; fresh deals |
+| 1,308,019; 1,308,020 | LBR6-wide-T, main deals; fresh deals |
+| 1,308,021; 1,308,022 | BR6: the response's training; its valuation hands |
+| 1,308,023 | the arena (S among five E1; E2 among five E1) |
+| 1,308,024 | the off-tree audit |
+| 1,308,025 | the dry run (section 9); never read |
+| 1,308,026 to 1,308,030 | held: only to rerun a step whose run could not complete (a crash or a stop, never a result), and the PR says which |
 
 ## 4. The readings
 
@@ -81,12 +82,12 @@ so no partial reading is ever used.
 
 | Reading | Command and size | Seeds |
 | --- | --- | --- |
-| **T**, the tables (judged) | `tools/compare.py blueprint:S?map=1 150000 --base blueprint:E?map=1 --tables T --seed .. --jobs 4`, E = E1 and E = E2, each of the seven tuning tables, "replayed 6 times" | main 1,302,883 + k, fresh 1,302,890 + k |
-| **F**, LBR6 fcpa6 (judged) | `lbr6 --against blueprint:FILE --settings fcpa6 --deals 100000 --threads 4 --load map --deal-rows`, against E1, E2 and S | main 1,302,897, fresh 1,302,898 |
-| **W**, LBR6-wide-T (judged) | as F with `--settings wide-t --deals 6000` | main 1,302,899, fresh 1,302,900 |
-| BR6 (reported, with a tolerance) | `blueprint respond --iterations 256000000 --threads 4 --value-hands 1000000`, against E1, E2 and S (for S the exact responder of part 4) | 1,302,901, valuation 1,302,902 |
-| Arena (reported) | `blueprint table-match --deals 400000 --threads 4 --map on`: S at one seat among five E1; E2 at one seat among five E1 (the control) | 1,302,903 |
-| Off-tree audit (reported) | `offtree.py`: S against E1 at the seven tables, 1,200 hands a table, every decision of either file read with `Strategy.reading` | 1,302,904 |
+| **T**, the tables (judged) | `tools/compare.py blueprint:S?map=1 150000 --base blueprint:E?map=1 --tables T --seed .. --jobs 4`, E = E1 and E = E2, each of the seven tuning tables, "replayed 6 times" | main 1,308,003 + k, fresh 1,308,010 + k |
+| **F**, LBR6 fcpa6 (judged) | `lbr6 --against blueprint:FILE --settings fcpa6 --deals 100000 --threads 4 --load map --deal-rows`, against E1, E2 and S | main 1,308,017, fresh 1,308,018 |
+| **W**, LBR6-wide-T (judged) | as F with `--settings wide-t --deals 6000` | main 1,308,019, fresh 1,308,020 |
+| BR6 (reported, with a tolerance) | `blueprint respond --iterations 256000000 --threads 4 --value-hands 1000000`, against E1, E2 and S (for S the exact responder of part 4) | 1,308,021, valuation 1,308,022 |
+| Arena (reported) | `blueprint table-match --deals 400000 --threads 4 --map on`: S at one seat among five E1; E2 at one seat among five E1 (the control) | 1,308,023 |
+| Off-tree audit (reported) | `offtree.py`: S against E1 at the seven tables, 1,200 hands a table, every decision of either file read with `Strategy.reading` | 1,308,024 |
 
 LBR6-wide-T reads 6,000 deals a run (the manager's decision of 3 Dec 2026, EVALUATION.md 7.2);
 fcpa6 100,000 deals, the size of the P check and of NO_WORSE.md's kept plan. The held-out
@@ -186,10 +187,11 @@ stands as defined.
 
 ## 9. The dry run (before this file, never read)
 
-`run.sh WORK dry`: E1, E2 and S to 1M iterations (E2 and S on the dry seed 1,302,905), then
+`run.sh WORK dry`: E1, E2 and S to 1M iterations (E2 and S on the dry seed), then
 every reading at a token size (the tables 120 hands a table, fcpa6 200 deals, wide-T 12 deals,
 BR6 2M iterations valued on 20,000 hands, the arena 2,000 deals, the audit 60 hands a table),
-all on 1,302,905. Its only use was to check that `blueprint train`, `compare.py`, `lbr6`,
+all on the dry seed: 1,302,905 when it ran, before Amendment 1; `run.sh` now names
+1,308,025 for any later dry run. Its only use was to check that `blueprint train`, `compare.py`, `lbr6`,
 `blueprint respond`, `table-match` and `offtree.py` accept a shared file and that
 `summarize.py` reads every output. Its results stay in the scratch directory and are not
 committed.
@@ -214,3 +216,26 @@ or checkpoint (`run.sh` skips what is done).
 | `summarize.py` | Every figure, condition, flag and the verdict, from `results/` |
 | `oc.py`, `oc.txt` | The operating characteristics of section 7 |
 | `results/` | Written by the run: specs, binaries' sha256, training lines, memory, every reading (LBR6 deal rows gzipped), `summary.txt` and `summary.json` |
+
+## 12. Amendment 1 (15 Dec 2026, before any reading): the seeds move
+
+- **Why.** Merging main into this branch at about 03:35 UTC brought two allocations registered
+  on main while this one was still on its branch: `s1b-blueprint2-crossover`, 1,302,881 to
+  1,302,900 (its trainings C_a and C_b used 1,302,881 and 1,302,882), and
+  `s1b-bp2-p6-representative`, 1,302,901 to 1,302,920 (#260). Both overlap this file's first
+  allocation, 1,302,881 to 1,302,910, and `tools/seeds.py` rejects overlapping allocations. The
+  entry still on its branch moves, as the crossover entry did for #260.
+- **No reading had completed.** The run had trained the three arms to 64M and started its first
+  reading step (the tables, S against E1 at mixed, 64M files) at 03:30 UTC. It was stopped
+  there; that step's partial output was deleted unread, and no other reading had started.
+- **The change.** S1b's own part (1,302,001 to 1,303,000) is fully allocated, so a second S1b
+  part, `S1b-2`, 1,308,000 to 1,308,999, is opened from the roadmap's unassigned range (which
+  becomes 1,309,000 to 1,310,000), and the allocation moves to 1,308,001 to 1,308,030, each seed
+  at the same place in it (the old seed plus 5,120). Sections 2 to 4 give the new seeds.
+- **What runs again.** E2 and S are trained again from the start on their new training seeds
+  (1,308,001 and 1,308,002). E1 keeps its training to 64M: its seed is 1 and its spec is
+  unchanged. The superseded E2 and S trainings' lines are kept in `results/superseded/` and
+  are not used. Every reading runs as written, on the new seeds.
+- **Nothing else changes**: the arms, sizes, readings, judged conditions, verdict and reported
+  figures are as above.
+
