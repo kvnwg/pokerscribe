@@ -68,8 +68,8 @@ The first run of this script (commit 5fb8065, before the review) passed the same
 
 ## 2. A0 on the Mac's path (`a0_local.py`)
 
-**Run again for the review's S2** (15 Dec, 07:47 UTC, exit 1 at its last check, then 07:58,
-exit 0 in 47 s): the job and the reader as at beee086, `--slots 2`, k10, the job run directly as
+**Run again for the review's S2** (15 Dec: the first try ended at 07:50 UTC with exit 1 at its
+last check, the second at 07:51 with exit 0 in 47 s): the job and the reader as at beee086, `--slots 2`, k10, the job run directly as
 `../LAUNCH.md` step M5 (its appendix) runs it. The first try passed every check up to the last,
 then stopped in the script itself: S1 made the reader's `lbr6_rows` return the illegal-action
 counts too, and `a0_local.py` still unpacked two values. The script now takes the counts and
