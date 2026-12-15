@@ -577,8 +577,9 @@ beside Mark 3's (+4.67 ± 0.48 and +5.29 ± 0.48, 4 Dec), never judged across th
 differ, and BR6's values live in each agent's own abstract game (ROADMAP 2.2).
 
 **The final reading (the base choice)**, after the run, at the start of the leaf build's run on
-a c4a-highcpu-64 (about 1 h, $1.7, inside that run's cap; the build follows only if F passes). The result F is read against the current base: Mark 3's
-4,096M if A0 made it the base candidate, else R+.
+a c4a-highcpu-64 (about 1 h, $1.7, inside that run's cap; the build follows only if F passes).
+The result F is read against the current base: Mark 3's 4,096M if A0 made it the base candidate,
+else R+.
 - The tables: directly, 60,000 hands a table on fresh decks (table i on 1,302,922 + i), and
   repeated on 1,302,929 + i: y and y'.
 - LBR6-fcpa6 (1,302,936, 20,000 deals) and LBR6-wide-T (1,302,937, 6,000 deals) against F and
