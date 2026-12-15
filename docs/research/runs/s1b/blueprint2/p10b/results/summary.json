@@ -1,8 +1,5 @@
 {
  "missing": [
-  "br6-X1.json",
-  "br6-X2.json",
-  "br6-S.json",
   "lbr6-wide-t-X1",
   "lbr6-wide-t-X2",
   "lbr6-wide-t-S"
@@ -396,11 +393,85 @@
   },
   "state": "completes"
  },
- "training": {},
+ "training": {
+  "X1": {
+   "sha256": "093382f303550025b9067f2f18401fb862634283bee3ad1dbe44213d11af74a1",
+   "iterations_per_second": 25417.735595409107,
+   "seconds": 2529.599524256,
+   "visited": 11789666,
+   "info_sets": 75470624,
+   "peak_resident_bytes": 3082522624,
+   "groups": null
+  },
+  "X2": {
+   "sha256": "b80cc4503a68810e2359c58dc158c617690b80c13ee26107a2fdac0648b64066",
+   "iterations_per_second": 24646.42810140328,
+   "seconds": 2607.715657555,
+   "visited": 11783490,
+   "info_sets": 75470624,
+   "peak_resident_bytes": 3092467712,
+   "groups": null
+  },
+  "S": {
+   "sha256": "ece9f16298a372a4b93f0364f9ed15b790efc67cff11f0705b908c556e1dda6d",
+   "iterations_per_second": 24652.297989385424,
+   "seconds": 2599.590874534,
+   "visited": 8244548,
+   "info_sets": 30753544,
+   "peak_resident_bytes": 1624465408,
+   "groups": {
+    "by_street": [
+     38836,
+     118580,
+     604556,
+     1695890
+    ],
+    "count": 2457862,
+    "decision_points": 6929570,
+    "fingerprint": 16125155406227608970,
+    "share": "spr13"
+   }
+  }
+ },
+ "c3": {
+  "values": {
+   "X1": [
+    5.541019999999995,
+    1.1790224624218681
+   ],
+   "X2": [
+    4.314842999999998,
+    1.1929787749382814
+   ],
+   "S": [
+    5.367921999999998,
+    1.2514848145445645
+   ]
+  },
+  "H": "X1",
+  "S_minus_H": -0.17309799999999687,
+  "bar": 4.298479533459308,
+  "pairs": {
+   "S-X1": [
+    -0.17309799999999687,
+    4.298479533459308
+   ],
+   "S-X2": [
+    1.0530790000000003,
+    4.322479466759273
+   ],
+   "X1-X2": [
+    1.2261769999999972,
+    4.1932179799264615
+   ]
+  },
+  "two_sided_within": true,
+  "pass": true
+ },
  "parts": {
   "C1": true,
   "C2": true,
-  "C3": null,
+  "C3": true,
   "C4": null,
   "C6": "completes"
  },
