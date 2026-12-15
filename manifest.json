@@ -1,0 +1,30 @@
+{
+ "files": {
+  "pokerscribe_engine.abi3.so": {
+   "bytes": 4156984,
+   "checked_against_bucket": [],
+   "md5": "1d544e51501667c070537830fde2fa13",
+   "parts": [
+    "pokerscribe_engine.abi3.so.xz.000"
+   ],
+   "sha256": "013984c1dbfe3c5218f6a515dd9451565daffb9e87abfe03eec03b4918b35d32",
+   "source": "pokerscribe_engine.abi3.so",
+   "stored_bytes": 1492136,
+   "xz_bytes": 1492136
+  },
+  "search": {
+   "bytes": 6639424,
+   "checked_against_bucket": [],
+   "md5": "ba097129ce5b6262ac4cbf0b7cac7936",
+   "parts": [
+    "search.xz.000"
+   ],
+   "sha256": "fe820e257bd0f1a6f98aff5de7871e6c90bc568b6564a45a4ffe807a2abe3aa3",
+   "source": "search",
+   "stored_bytes": 2172364,
+   "xz_bytes": 2172364
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-15T22:08:59Z"
+}
