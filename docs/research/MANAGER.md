@@ -24,6 +24,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   not only the PRs; (2) every brief says that a step already in the written plan needs no OK,
   and that workers stop only for something outside the plan or anything paid; (3) a worker
   that finishes a step and is idle gets its next step the same day.
+- **Watchers, not memory** (Kevin, 15 Dec 2026). On 14 Dec six finished design B parts sat green
+  for about 14 hours because the manager's turn ended with nothing set to wake it. So the
+  manager never ends a turn without a background PR watcher running: a script that polls open
+  PRs every 5 minutes and exits (which wakes the manager) as soon as one turns CI green and
+  mergeable, conflicts or fails. On waking, the manager acts on it, then relaunches the watcher
+  before ending the turn. An hourly scheduled check-in into the manager session, when allowed,
+  backs it up: it lists child sessions and answers anything waiting.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
