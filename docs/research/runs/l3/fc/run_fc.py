@@ -500,8 +500,9 @@ class Runner:
         self.check_build()
         s = self.sizes()
         self.record_l3("t")
+        # Through dev_compare.py (the same compare.py and play) for the "also reported".
         self.pool(self.sessions("t", TABLES, 1311201, s["t_sessions"], s["t_decks"],
-                                base=self.x("simulator")))
+                                base=self.x("simulator"), x_hands=True))
         self.read("t", ["t", self.out, self.repo], "t.json")
 
     def read(self, what: str, args: list, dest: str) -> None:

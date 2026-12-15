@@ -268,6 +268,59 @@ def ledger_totals(streams) -> dict:
     return out
 
 
+STREETS = ("preflop", "flop", "turn", "river")
+
+
+def quantile(xs, q: float):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, max(0, -(-len(xs) * q // 1) - 1))] if xs else None
+
+
+def also_reported(paths, streams) -> dict:
+    """PREREG_FC.md's "also reported" from dev_compare.py's hand records (each hand's "detail":
+    X's round reports as X gave them, one an opponent and round): X's rounds by street, the
+    share exploited (a commit with lambda > 0), lambda over the commits, the charges under the
+    played and the shadow ledger, D by street (the measured commits), the gifts by street,
+    those played and those not read; and the blueprint's off-tree share from the stream
+    reports."""
+    acc: dict = {}
+    for p in paths:
+        with open(p) as f:
+            for line in f:
+                for rd in json.loads(line).get("detail", []):
+                    a = acc.setdefault(STREETS[rd["street"]], {
+                        "rounds": 0, "commits": 0, "restricted_commits": 0, "exploited": 0,
+                        "lambdas": [], "charge_bb": 0.0, "shadow_charge_bb": 0.0, "d": [],
+                        "gifts_bb": 0.0, "gifts": 0, "gifts_played_bb": 0.0, "gifts_missed": 0})
+                    a["rounds"] += 1
+                    a["commits"] += rd["commits"]
+                    a["restricted_commits"] += rd["restricted_commits"]
+                    a["exploited"] += any(x > 0 for x in rd["lambda"])
+                    a["lambdas"] += rd["lambda"]
+                    a["charge_bb"] += rd["charge_bb"]
+                    a["shadow_charge_bb"] += rd["shadow_charge_bb"]
+                    a["d"] += [d for d, m in zip(rd["d_bb"], rd["measured"]) if m]
+                    a["gifts_bb"] += sum(rd["gifts_bb"])
+                    a["gifts"] += len(rd["gifts_bb"])
+                    a["gifts_played_bb"] += rd["gifts_played_bb"]
+                    a["gifts_missed"] += rd["gifts_missed"]
+    by = {}
+    for street, a in acc.items():
+        lam, d = a.pop("lambdas"), a.pop("d")
+        a["exploited_share"] = a["exploited"] / a["rounds"] if a["rounds"] else None
+        a["lambda_mean"] = sum(lam) / len(lam) if lam else None
+        a["lambda_p95"] = quantile(lam, 0.95)
+        a["lambda_max"] = max(lam) if lam else None
+        a["d_measured"] = {"n": len(d), "mean_bb": sum(d) / len(d) if d else None,
+                           "p95_bb": quantile(d, 0.95), "max_bb": max(d) if d else None}
+        by[street] = a
+    bd = sum(s["report"]["s"].get("blueprint_decisions", 0) for s in streams)
+    off = sum(s["report"]["s"].get("blueprint_off_tree_share", 0.0)
+              * s["report"]["s"].get("blueprint_decisions", 0) for s in streams)
+    return {"by_street": by, "blueprint_off_tree_share": off / bd if bd else None,
+            "recorded_files": len(paths)}
+
+
 def t_reading(out: str, repo: str, prefix: str = "t", decks: int = 300) -> int:
     """FC-T (PREREG_FC.md, "The conditions"): X - S at each training table and pooled over
     them, compare.py's judged values ("replayed 6 times", luck-adjusted) as base - other, the
@@ -301,7 +354,10 @@ def t_reading(out: str, repo: str, prefix: str = "t", decks: int = 300) -> int:
         _, se_d = compare.summary(vals, du)
         z_d = m / se_d if se_d > 0 else 0.0
         c = x_counts(s["report"] for s in streams)
-        per[tb] = {"sessions": len(runs), "hands": len(vals), "x_minus_s": m, "se_session": se,
+        recs = [os.path.join(out, f"{n}.x_hands.jsonl") for n, _ in runs]
+        recs = [p for p in recs if os.path.exists(p)]
+        per[tb] = {"also": also_reported(recs, streams),
+                   "sessions": len(runs), "hands": len(vals), "x_minus_s": m, "se_session": se,
                    "se_deck": se_d, "z_deck_approx": z_d, "x": c,
                    "mixed_share": c.get("mixed", 0) / max(1, c.get("x_decisions", 0)),
                    "unobserved": sum(s["unobserved"] for s in streams),
