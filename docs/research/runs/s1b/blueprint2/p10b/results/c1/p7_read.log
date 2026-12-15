@@ -1,0 +1,18 @@
+   Compiling search v0.1.0 (/home/user/pokerscribe/engine/crates/search)
+    Finished `release` profile [optimized] target(s) in 39.11s
+     Running tests/bp2_p7_read.rs (target/release/deps/bp2_p7_read-92a13614e261cf50)
+
+running 10 tests
+test a_search6_name_s_leaf_cells_must_be_the_tables_own ... ignored, needs built tables: set BLUEPRINT_TABLES (and BLUEPRINT_OTHER_TABLES)
+test a_search6_name_s_leaf_cells_are_read_and_a_missing_folder_is_refused ... ok
+test a_preflop_solve_reads_group_keyed_tables_as_node_keyed_ones ... ok
+test the_heads_up_agent_refuses_tables_with_groups_or_cells ... ok
+test the_preflop_search_refuses_tables_it_cannot_read ... ok
+test tables_and_blueprint_must_agree_on_storage ... ok
+test a_flop_solve_reads_group_keyed_tables_as_node_keyed_ones ... ok
+test tables_with_cells_are_read_through_the_cells ... ok
+test the_six_max_agent_reads_tables_with_cells_through_its_cells ... ok
+test the_value_data_reads_group_keyed_tables_as_node_keyed_ones ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.37s
+

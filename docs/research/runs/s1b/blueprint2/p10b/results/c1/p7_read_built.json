@@ -1,0 +1,1 @@
+{"test":"p7_read_built","crate":"search","file":"bp2_p7_read","ignored_run":1,"env":"BLUEPRINT_TABLES=/root/abstraction/k10 BLUEPRINT_OTHER_TABLES=/root/abstraction/k5","exit":0,"passed":1,"failed":0,"ignored":0,"seconds":2}

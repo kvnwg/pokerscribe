@@ -1,0 +1,10 @@
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 13.19s
+     Running tests/bp2_p9_stream.rs (target/release/deps/bp2_p9_stream-3413656859ef4f70)
+
+running 2 tests
+test the_binary_streams_the_files_it_writes_in_memory ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_streamed_file_is_the_in_memory_file_byte_for_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+

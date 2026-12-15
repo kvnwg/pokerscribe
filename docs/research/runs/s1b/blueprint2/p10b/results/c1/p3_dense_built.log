@@ -1,0 +1,8 @@
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running tests/bp2_p3_dense.rs (target/release/deps/bp2_p3_dense-4a8b13250f762604)
+
+running 1 test
+test the_trainer_records_and_checks_the_groups_on_built_tables ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.55s
+
