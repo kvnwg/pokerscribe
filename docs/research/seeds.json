@@ -333,6 +333,14 @@
       "date": "2026-12-08"
     },
     {
+      "name": "s1b-bp2-l1",
+      "milestone": "S1b",
+      "seeds": [1302881, 1302910],
+      "use": "Design B's lab check L1, the cost of forgetting (docs/research/runs/s1b/blueprint2/l1/PREREG.md, section 3): training of E2 1,302,881 and of S 1,302,882 (E1 keeps seed 1); table i of TUNING_TABLES, S against E1 and against E2 on the same decks, 1,302,883 + i, its repeat on fresh decks 1,302,890 + i; LBR6 fcpa6 1,302,897, fresh 1,302,898; LBR6-wide-T 1,302,899, fresh 1,302,900; BR6 training 1,302,901, valuation 1,302,902; the arena 1,302,903; the off-tree audit 1,302,904; the dry run 1,302,905 (never read). The 64M and 256M reads use the same seeds on purpose. 1,302,906 to 1,302,910 held for reruns of a step that could not complete.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/l1/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
       "name": "s1b-regression",
       "milestone": "S1b",
       "seeds": [1302701, 1302800],
