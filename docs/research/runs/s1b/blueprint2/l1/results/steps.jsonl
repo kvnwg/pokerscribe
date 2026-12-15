@@ -9,3 +9,4 @@
 {"step":"train-E2-64000000","at":"2026-12-15T03:07:32Z"}
 {"step":"64M/tables-S-E1-mixed","at":"2026-12-15T03:30:04Z"}
 {"step":"stopped at 64M/tables-S-E1-mixed for Amendment 1 (seeds moved; partial output deleted unread); E2 and S trained again","at":"2026-12-15T03:34:47Z"}
+{"step":"train-S-16000000","at":"2026-12-15T03:35:28Z"}
