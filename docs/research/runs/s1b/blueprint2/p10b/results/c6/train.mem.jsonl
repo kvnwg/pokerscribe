@@ -1,0 +1,24 @@
+{"event": "started", "pid": 30120, "command": ["/tmp/claude-0/s/516603093009/scratchpad/p10b/work/bin/p10b_scale", "--spec", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/specs/B.json", "--dir", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/B", "--until", "1000000", "--threads", "4", "--huge-pages", "off", "--every-minutes", "20"], "guard_bytes": 14500000000, "at": "2026-12-15T05:10:08Z"}
+{"vmhwm_bytes": 217088, "vmrss_bytes": 217088, "seconds": 0.0, "at": "2026-12-15T05:10:08Z"}
+{"vmhwm_bytes": 612044800, "vmrss_bytes": 451559424, "seconds": 1.0, "at": "2026-12-15T05:10:09Z"}
+{"vmhwm_bytes": 1081528320, "vmrss_bytes": 779563008, "seconds": 2.0, "at": "2026-12-15T05:10:10Z"}
+{"vmhwm_bytes": 1081528320, "vmrss_bytes": 829534208, "seconds": 3.0, "at": "2026-12-15T05:10:11Z"}
+{"vmhwm_bytes": 2020753408, "vmrss_bytes": 1374216192, "seconds": 4.0, "at": "2026-12-15T05:10:12Z"}
+{"vmhwm_bytes": 2020753408, "vmrss_bytes": 1473155072, "seconds": 5.0, "at": "2026-12-15T05:10:13Z"}
+{"vmhwm_bytes": 2020753408, "vmrss_bytes": 1513263104, "seconds": 6.0, "at": "2026-12-15T05:10:14Z"}
+{"vmhwm_bytes": 3080687616, "vmrss_bytes": 3080687616, "seconds": 7.0, "at": "2026-12-15T05:10:15Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 198197248, "seconds": 8.0, "at": "2026-12-15T05:10:16Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 355786752, "seconds": 9.0, "at": "2026-12-15T05:10:17Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 492142592, "seconds": 10.0, "at": "2026-12-15T05:10:18Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 635850752, "seconds": 11.0, "at": "2026-12-15T05:10:19Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 802693120, "seconds": 12.0, "at": "2026-12-15T05:10:20Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 950239232, "seconds": 13.0, "at": "2026-12-15T05:10:21Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1068560384, "seconds": 14.0, "at": "2026-12-15T05:10:22Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1204363264, "seconds": 15.0, "at": "2026-12-15T05:10:23Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1354473472, "seconds": 16.0, "at": "2026-12-15T05:10:24Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1448181760, "seconds": 17.0, "at": "2026-12-15T05:10:25Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1564360704, "seconds": 18.0, "at": "2026-12-15T05:10:26Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1669132288, "seconds": 19.0, "at": "2026-12-15T05:10:27Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1773350912, "seconds": 20.0, "at": "2026-12-15T05:10:28Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1889067008, "seconds": 21.0, "at": "2026-12-15T05:10:29Z"}
+{"vmhwm_bytes": 3900735488, "vmrss_bytes": 1996357632, "seconds": 22.0, "at": "2026-12-15T05:10:30Z"}
