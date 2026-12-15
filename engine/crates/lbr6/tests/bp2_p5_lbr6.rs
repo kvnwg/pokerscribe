@@ -168,10 +168,7 @@ fn lbr6(config: &Lbr6Config, bp: TableBlueprint<Category>, players: usize, deals
     let strategy: Shared = bp.clone();
     let play = config.plays().then(|| Arc::clone(&strategy));
     let setup = Lbr6Setup::new(config.clone(), vec![Arc::clone(&strategy)], play);
-    let opponents = vec![Opponent {
-        name: "made up".into(),
-        strategy,
-    }];
+    let opponents = vec![Opponent::new("made up", strategy)];
     let mut arena = MatchConfig::new(&vec![0; players], deals, 41).with_block(4);
     arena.stack = 100 * STACK_BB;
     arena.threads = 2;
