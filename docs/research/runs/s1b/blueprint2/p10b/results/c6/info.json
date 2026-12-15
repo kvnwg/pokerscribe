@@ -1,0 +1,63 @@
+{
+  "format": 2,
+  "built_by": "blueprint 0.1.0",
+  "game": {
+    "stack": 10000,
+    "small_blind": 50,
+    "big_blind": 100,
+    "menu": "two players: preflop: 2x, 2.5x, 5x, all in | min raise, 3x, 1.1 pot, 2 pot, all in | min raise, 2.25x, 1.1 pot, all in | all in; flop: 0.33 pot, 0.75 pot, 1.5 pot, all in | 0.75 pot, all in | all in; turn: 0.5 pot, 1 pot, 1.5 pot, all in | 0.75 pot, all in | all in; river: 0.5 pot, 1 pot, 1.5 pot, all in | 0.75 pot, all in | all in. three or more: preflop: 2x, 2.5x, 5x, all in | min raise, 3x, 1.1 pot, 2 pot, all in | min raise, 2.25x, 1.1 pot, all in | all in; flop: 0.5 pot, all in | all in | none; turn: 0.66 pot, all in | all in | none; river: 0.66 pot, all in | all in | none. opens: seat 1: 2x, 3x, 5x, all in. limp: small blind",
+    "decision_points": 149558300,
+    "actions": 320815477,
+    "buckets": [
+      169,
+      10,
+      10,
+      10
+    ],
+    "players": 6,
+    "groups": {
+      "count": 16545238,
+      "share": "spr13",
+      "fingerprint": 595734336086039021
+    }
+  },
+  "spec": null,
+  "table": {
+    "players": 6,
+    "stack_bb": 100,
+    "menu": "six-bp2-b",
+    "abstraction": "/root/abstraction/k10",
+    "training": {
+      "seed": 1308038,
+      "threads": 4,
+      "compact_scale": 100.0,
+      "regret_floor": -3100000.0,
+      "linear": [
+        437500,
+        17500000
+      ],
+      "pruning": null,
+      "dense": {}
+    },
+    "share": "spr13"
+  },
+  "tables": {
+    "buckets": [
+      169,
+      10,
+      10,
+      10
+    ],
+    "checksums": [
+      "2e5a07f7749f10bd",
+      "b472b71710cced64",
+      "dcea9e9f1c2c1500"
+    ],
+    "river_feature": "ochs8"
+  },
+  "info_sets": 343377196,
+  "visited": 29231022,
+  "slots": 738108681,
+  "iterations": 1000000,
+  "train_seconds": 78.353111045
+}

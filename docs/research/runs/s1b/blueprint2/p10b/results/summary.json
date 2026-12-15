@@ -1,0 +1,408 @@
+{
+ "missing": [
+  "br6-X1.json",
+  "br6-X2.json",
+  "br6-S.json",
+  "lbr6-wide-t-X1",
+  "lbr6-wide-t-X2",
+  "lbr6-wide-t-S"
+ ],
+ "flags": [],
+ "c1": {
+  "tests": {
+   "p0_groups": {
+    "test": "p0_groups",
+    "crate": "blueprint",
+    "file": "bp2_p0_groups",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 393,
+    "not_set": false,
+    "ok": true
+   },
+   "p3_dense": {
+    "test": "p3_dense",
+    "crate": "blueprint",
+    "file": "bp2_p3_dense",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 1,
+    "seconds": 20,
+    "not_set": false,
+    "ok": true
+   },
+   "p4_file": {
+    "test": "p4_file",
+    "crate": "blueprint",
+    "file": "bp2_p4_file",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 15,
+    "not_set": false,
+    "ok": true
+   },
+   "p5_play": {
+    "test": "p5_play",
+    "crate": "blueprint",
+    "file": "bp2_p5_play",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 16,
+    "not_set": false,
+    "ok": true
+   },
+   "p5_lbr6": {
+    "test": "p5_lbr6",
+    "crate": "lbr6",
+    "file": "bp2_p5_lbr6",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 14,
+    "not_set": false,
+    "ok": true
+   },
+   "p6_leaf": {
+    "test": "p6_leaf",
+    "crate": "search",
+    "file": "bp2_p6_leaf",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 4,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 89,
+    "not_set": false,
+    "ok": true
+   },
+   "p6_job": {
+    "test": "p6_job",
+    "crate": "search",
+    "file": "bp2_p6_job",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 17,
+    "not_set": false,
+    "ok": true
+   },
+   "p7_read": {
+    "test": "p7_read",
+    "crate": "search",
+    "file": "bp2_p7_read",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "ignored": 1,
+    "seconds": 42,
+    "not_set": false,
+    "ok": true
+   },
+   "p9_stream": {
+    "test": "p9_stream",
+    "crate": "blueprint",
+    "file": "bp2_p9_stream",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 1,
+    "seconds": 14,
+    "not_set": false,
+    "ok": true
+   },
+   "golden_blueprint": {
+    "test": "golden_blueprint",
+    "crate": "blueprint",
+    "file": "bp2_golden",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 10,
+    "not_set": false,
+    "ok": true
+   },
+   "golden_search": {
+    "test": "golden_search",
+    "crate": "search",
+    "file": "bp2_golden",
+    "ignored_run": 0,
+    "env": "-",
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 16,
+    "not_set": false,
+    "ok": true
+   },
+   "p3_dense_built": {
+    "test": "p3_dense_built",
+    "crate": "blueprint",
+    "file": "bp2_p3_dense",
+    "ignored_run": 1,
+    "env": "BLUEPRINT_TABLES=/root/abstraction/k10",
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 1,
+    "not_set": false,
+    "ok": true
+   },
+   "p9_stream_built": {
+    "test": "p9_stream_built",
+    "crate": "blueprint",
+    "file": "bp2_p9_stream",
+    "ignored_run": 1,
+    "env": "BLUEPRINT_TABLES=/root/abstraction/k10",
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 2,
+    "not_set": false,
+    "ok": true
+   },
+   "p7_read_built": {
+    "test": "p7_read_built",
+    "crate": "search",
+    "file": "bp2_p7_read",
+    "ignored_run": 1,
+    "env": "BLUEPRINT_TABLES=/root/abstraction/k10 BLUEPRINT_OTHER_TABLES=/root/abstraction/k5",
+    "exit": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 2,
+    "not_set": false,
+    "ok": true
+   }
+  },
+  "pass": true
+ },
+ "c2_part3": {
+  "a_shared_dense_run_stopped_and_resumed_is_the_run_in_one_session": true,
+  "a_map_changed_between_stop_and_resume_is_refused": true,
+  "a_run_is_resumed_only_with_its_spec_s_share": true,
+  "a_fresh_run_s_record_follows_its_game": true,
+  "the_trainer_records_and_checks_the_groups_on_built_tables": true
+ },
+ "c2": {
+  "lab": {
+   "one": "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/R-one",
+   "stopped": "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/R-stopped",
+   "iterations": 4000000,
+   "checkpoint.ckpt": {
+    "same_bytes": true,
+    "sha256": "4a37a1fe9260c4d3df85f6d90b59fdf965bf20111aa4f54aaace0db7fcf133a5",
+    "bytes": 798413037
+   },
+   "groups.json": {
+    "same_bytes": true,
+    "sha256": "103cd0cdbbfe31dc5014c8610cbddad5bc0035d4448b39cdedba04014b735544",
+    "bytes": 81
+   },
+   "strategy": {
+    "same_probabilities": true,
+    "format": [
+     2,
+     2
+    ],
+    "header_fields_differing": [
+     "train_seconds"
+    ],
+    "train_seconds": [
+     517.926132993,
+     476.861347354
+    ],
+    "probability_bytes": 133068490,
+    "sha256": [
+     "0f5217788e2b97d05e11c26206029ea4c0b792c94580563d4b82313ca0b8d72b",
+     "004c40d7bae1e8e24c6bcb4ffbb2661fb893ad6312191cf04cc30793ba6722f5"
+    ]
+   },
+   "same": true
+  },
+  "sessions": [
+   {
+    "from": 0,
+    "to": 1000003,
+    "seconds": 98.456046427,
+    "threads": 1,
+    "iterations_per_second": 10247.299353763861,
+    "nodes_per_second": 4381270.695698536,
+    "info_sets": 30753544,
+    "slots": 66534245,
+    "bytes_per_info_set": 27.879701539438837,
+    "table_bytes": 857399628,
+    "resident_bytes": 1290604544,
+    "saves": 1,
+    "longest_save_seconds": 0.869066143,
+    "stopped": false,
+    "groups": 2457862
+   },
+   {
+    "from": 1000003,
+    "to": 1974310,
+    "seconds": 115.442640187,
+    "threads": 1,
+    "iterations_per_second": 8519.918228517006,
+    "nodes_per_second": 5123517.7863654625,
+    "info_sets": 30753544,
+    "slots": 66534245,
+    "bytes_per_info_set": 27.879701539438837,
+    "table_bytes": 857399628,
+    "resident_bytes": 1293926400,
+    "saves": 1,
+    "longest_save_seconds": 1.086260951,
+    "stopped": true,
+    "groups": 2457862
+   },
+   {
+    "from": 1974310,
+    "to": 4000000,
+    "seconds": 262.96266074,
+    "threads": 1,
+    "iterations_per_second": 7736.7339298497345,
+    "nodes_per_second": 5167512.345494156,
+    "info_sets": 30753544,
+    "slots": 66534245,
+    "bytes_per_info_set": 27.879701539438837,
+    "table_bytes": 857399628,
+    "resident_bytes": 1294102528,
+    "saves": 1,
+    "longest_save_seconds": 1.135122354,
+    "stopped": false,
+    "groups": 2457862
+   }
+  ],
+  "pass": true
+ },
+ "c6": {
+  "a": true,
+  "open": {
+   "array_bytes": 8857304172,
+   "decision_points": [
+    1119024,
+    10269272,
+    40441972,
+    97728032
+   ],
+   "group_fingerprint": 595734336086039021,
+   "groups": [
+    1119024,
+    381768,
+    3433254,
+    11611192
+   ],
+   "huge_pages": true,
+   "info_sets": 343377196,
+   "iterations": 0,
+   "peak_resident_bytes": 7175352320,
+   "resident_bytes": 6517178368,
+   "seconds": 263.745467434,
+   "slots": 738108681,
+   "step": "open",
+   "threads": 4,
+   "tree_bytes": 5144264796,
+   "tree_nodes": 149558300
+  },
+  "decision": {
+   "base_bytes": 7175352320,
+   "open_peak_bytes": 7175352320,
+   "kernel_peak_bytes": 7175352320,
+   "arrays_bytes": 9250000000.0,
+   "limit_bytes": 14500000000,
+   "projection_bytes": {
+    "4": 17925352320.0,
+    "3": 17675352320.0,
+    "2": 17425352320.0,
+    "1": 17175352320.0
+   },
+   "threads": 4,
+   "huge_pages": false
+  },
+  "trained": {
+   "checkpoint_bytes": 8857323753,
+   "peak_resident_bytes": 10525323264,
+   "resident_bytes": 10525323264,
+   "session": {
+    "bytes_per_info_set": 26.951090496993867,
+    "from": 0,
+    "groups": 16545238,
+    "info_sets": 343377196,
+    "iterations_per_second": 14108.019646033537,
+    "longest_save_seconds": 7.471440542,
+    "nodes_per_second": 8461007.489582472,
+    "resident_bytes": 10525323264,
+    "saves": 1,
+    "seconds": 78.353111045,
+    "slots": 738108681,
+    "stopped": false,
+    "table_bytes": 9254389884,
+    "threads": 4,
+    "to": 1000000
+   },
+   "step": "trained"
+  },
+  "exported": {
+   "info_sets": 343377196,
+   "peak_resident_bytes": 10740035584,
+   "resident_bytes": 10541355008,
+   "seconds": 5.279841347,
+   "slots": 738108681,
+   "step": "exported",
+   "strategy": "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/B/strategy-1000000.bps",
+   "strategy_bytes": 1476218796,
+   "visited": 29231022
+  },
+  "guard": [],
+  "peak_bytes": 10740035584,
+  "train": {
+   "exit": 0,
+   "threads": 4,
+   "huge_pages": "off",
+   "info_exit": 0,
+   "checkpoint_bytes": 8857323753
+  },
+  "state": "completes"
+ },
+ "training": {},
+ "parts": {
+  "C1": true,
+  "C2": true,
+  "C3": null,
+  "C4": null,
+  "C6": "completes"
+ },
+ "verdict": "incomplete"
+}
