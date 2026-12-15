@@ -290,7 +290,8 @@ def record_unreported_boot(ctx: Ctx, inst: dict | None, status: dict | None,
 
 
 def run_seconds_left(cost: float, s: Settings) -> int:
-    """How long the machine may run before the cap: GCE stops it then (--max-run-duration)."""
+    """How long the machine may run before the cap: GCE stops or deletes it then
+    (--max-run-duration, TERMINATION_ACTION)."""
     left = float(s.BUDGET_USD) - cost
     return max(0, int(left / s.price_per_hour * 3600)) if s.price_per_hour > 0 else 0
 
@@ -644,8 +645,9 @@ def create_machine(ctx: Ctx, cost: float, version: str, zones=None) -> str:
         cmd = gce.create_command(s, zone, seconds, instance_metadata(s, version), STARTUP_SCRIPT)
         try:
             ctx.gcloud(cmd)
+            verb = "deletes" if gce.termination_action(s) == "DELETE" else "stops"
             ctx.out(f"{done(ctx, 'created')} {s.instance_name} in {zone} ({s.MACHINE_TYPE}, "
-                    f"{s.PROVISIONING}); GCE stops it after {gce.duration(seconds)} of running "
+                    f"{s.PROVISIONING}); GCE {verb} it after {gce.duration(seconds)} of running "
                     f"(the budget)")
             return zone
         except GcloudError as e:

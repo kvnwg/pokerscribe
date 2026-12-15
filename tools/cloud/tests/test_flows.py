@@ -64,6 +64,15 @@ def test_launch_dry_run_runs_nothing(tmp_path):
     for f in ("supervisor.py", "run.json", "config/train.json", "trainer", "manifest.json"):
         assert f"to gs://test-bucket/runs/hu-test/bundle/{f}" in text, f
     assert "python -m tools.cloud watch" in text
+    assert "GCE stops it after" in text and "--instance-termination-action=STOP" in text
+    # With TERMINATION_ACTION=DELETE the time limit deletes the machine, and the line says so.
+    d = make_settings(tmp_path / "delete", TERMINATION_ACTION="DELETE")
+    out.clear()
+    ctx = control.Ctx(d, gce.Gcloud(d.PROJECT, runner=no_gcloud, dry_run=True, echo=out.append),
+                      control.DryStore(d.store_url, out.append), out=out.append)
+    assert control.launch(ctx) == 0
+    text = "\n".join(out)
+    assert "GCE deletes it after" in text and "--instance-termination-action=DELETE" in text
 
 
 def dry_ctx(s, reader):
