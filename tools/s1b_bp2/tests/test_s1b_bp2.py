@@ -165,6 +165,28 @@ def test_a0s_config_is_the_plan():
                for i in range(7 if x["kind"] == "compare" else 1))
 
 
+LAUNCH = os.path.join(ROOT, "docs", "research", "runs", "s1b", "blueprint2", "route_l")
+
+
+@pytest.mark.parametrize("name, made", [
+    ("a0.json", lambda: MC.a0()),
+    ("route-l.json", lambda: MC.route_l()),
+    ("route-l-waived.json", lambda: MC.route_l(True)),
+    ("route-l-to16384.json", lambda: MC.route_l(last=16384)),
+    ("route-l-to16384-waived.json", lambda: MC.route_l(True, 16384)),
+])
+def test_the_committed_launch_configs_are_make_configs(name, made):
+    """The launch brief's configs (route_l/, LAUNCH.md step 0) are make_config's, but for the
+    commit and the sources they were written at (LAUNCH.md step 1 checks those on the Mac)."""
+    with open(os.path.join(LAUNCH, name), encoding="utf-8") as f:
+        got = json.load(f)
+    J.check_config(got)
+    want = made()
+    for k in ("build", "sources"):
+        got.pop(k), want.pop(k)
+    assert got == want
+
+
 def test_the_final_readings_config_is_the_plan():
     cfg = MC.final("route-l-16384000000.bps", 14660000000, "a" * 64, "M4096")
     J.check_config(cfg)
