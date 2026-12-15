@@ -223,3 +223,5 @@
 2026-12-15T15:01:42Z done t-nits-014 2071 s, CPU 2045 s, peak 1.89 GB
 2026-12-15T15:07:22Z done t-tags-014 1374 s, CPU 1371 s, peak 1.76 GB
 2026-12-15T15:11:02Z done t-lags-014 1298 s, CPU 1299 s, peak 1.71 GB
+2026-12-15T15:27:44Z done t-fish247-014 1578 s, CPU 1630 s, peak 1.73 GB
+2026-12-15T15:27:44Z judged: finished, 0 not done: []

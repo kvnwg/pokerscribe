@@ -9490,7 +9490,38 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   found the arms' chances apart at 3 of 55 decisions, all in one re-raised pot of two (0.014 to
   0.141 in one action's probability), equal bit for bit elsewhere; the keyed draws agreed. **N =
   9,000 hands a table** (1,500 decks, 105 shards of 600), projected 9.53 container-hours.
-- **Result**: to follow, in this entry and the PR for Kevin.
+- **Result** (`results/judged/reading.txt`, `reading.json`; read once, 15 Dec 2026): R minus E,
+  replayed 6 times, each deck one unit, **+0.19 ± 0.37 bb/100 pooled (z +0.52) over 63,000
+  hands: within 2 bb/100** (x - 2.5 SE = -0.73; MDE 3.34 SE = 1.22 bb/100). By table, bb/100:
+
+  | Table | R - E | Hands where the arms part (non-zero after the replays) |
+  | --- | --- | --- |
+  | mixed | -0.90 ± 1.41 | 46 (40) |
+  | stations | -0.01 ± 0.76 | 40 (36) |
+  | nits | +1.00 ± 0.66 | 38 (26) |
+  | tags | -0.87 ± 0.73 | 41 (39) |
+  | lags | +1.43 ± 0.62 | 39 (36) |
+  | maniacs | +1.00 ± 1.50 | 27 (25) |
+  | fish247 | -0.32 ± 0.65 | 50 (41) |
+
+  - The arms part in 281 of the 63,000 hands (0.45%), 243 of them with a non-zero replayed
+    difference; the SE rests on those hands. Raw +0.04 ± 0.64, luck-adjusted +0.15 ± 0.59.
+  - 171,383 decisions of the base, none unreplayable, no illegal action by either arm. Flags of
+    play: "all in 100bb deep preflop" 428 times, "folded AA before the flop" once, "folded the
+    best possible hand" once.
+  - 41.8 core-hours, peak 1.93 GB a shard; 02:49 to 15:27 UTC. The container restarted three
+    times (at 03:36, between 06:41 and 07:07, and between 07:09 and 07:44 UTC), each time
+    apparently because the session had no tracked task running; a tracked wait kept it up after
+    that. Each time the runner was restarted with the same command: shards with a done record
+    kept, killed ones played again from their first hand on their own seed (the same hands),
+    their partial files replaced, never joined. No seed outside the block was used.
+  - **Reading**: at lab scale, a group's table solved at its median stack-to-pot member and read
+    at every member costs nothing this match can see against the training tables' bots. The
+    representative's error in the tables is small beside their own 20,000-deal noise (mean 0.007
+    against 0.051 pot shares at the turn, 0.014 against 0.21 at the flop), and the arms part
+    only in hands whose search reaches a shared group. Caveats t1 and t5: one lab blueprint, k10,
+    64M iterations. What follows (the representative as it is, a finer rule, or every member) is
+    Kevin's.
 
 ## Research notes (paraphrased, with sources)
 
