@@ -9582,7 +9582,8 @@ nothing launched, rented or paid. Route L is approved (Kevin, 15 Dec: `six-lean`
 limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LAUNCH.md`,
 `dry_run/README.md`, `free_check/README.md`).
 
-- **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`):
+- **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`;
+  `8301993b...` after the review below):
   section 7's stages, rules and calibration stop, A0's reading, BR6; 62 tests. Five launch
   configs from `make_config` (`a0.json`, `route-l.json` and its waived and $100 variants) and
   `make_config a0-local` for A0 on a machine of Kevin's own.
@@ -9650,6 +9651,22 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   the commit but not its parts (the send now deletes every object it wrote); the README's turn
   table sha256 was misquoted (`...74e333`). The container restarted at about 05:55 UTC; Vlm
   resumed from its 05:52 checkpoint (256M stage).
+- **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
+  `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
+  blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
+  ignored illegal actions in the exploiters' and the arena's play (S1; it now counts them and a
+  count above 0 stops the reading, exit 2); A0's memory priors held it to about 45 of 64 cores
+  (S4; now 0.8 and 1.0 GB, above the measured peaks); M4 pairs exploiter rows from two builds,
+  so both settings pin Rust 1.97.0 and the report compares them (S5); the plan's failed-reading
+  rule now says what the job does (S7); a stage record is checked against its file again (M1);
+  each doubling reports De against R+ (M6); the self-delete's permission is checked before
+  launch (M4); four text items (M7, M8, M10, S6). Accepted with reasons: M2, M3, S6's scope (the
+  $30 run gets its own dry run and review). For Kevin, raised once: S3 (M4's no-worse form
+  continues Route L at x4 = 0) with M5 (the per-dollar bars at the central speed). For the
+  manager: M9, M11. Main's #265 merged first; the five configs written again at 241f3fc
+  (reader sha256 `8301993b...`), and both dry runs are running again at 4bd11f2 (result to follow). The free
+  check's readings run from a worktree at 60fd112, whose tools are `plan.json`'s (the reader
+  changed after that pin; `summarize.py` uses only its unchanged `PAIRED_KEYS` and `cluster`).
 
 ## Research notes (paraphrased, with sources)
 

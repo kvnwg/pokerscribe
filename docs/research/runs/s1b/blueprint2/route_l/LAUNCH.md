@@ -7,7 +7,7 @@ once all of these hold:
 - the free check has read clean (`../PLAN.md` section 8; its entry in
   `docs/research/experiments.md`);
 - the independent review of the plan, the job and reader, and the leaf build's path on a merged
-  tree has been answered (`../PLAN.md` section 9, safeguard 4).
+  tree has been answered (`../PLAN.md` section 9, safeguard 4; below, "The independent review").
 
 Kevin's decisions (15 Dec 2026, `docs/research/MANAGER.md`, "Latest"): **Route L approved**,
 `six-lean` with merged limps at k200, **capped at $180** for training (the plan's stop rules
@@ -26,6 +26,33 @@ The plan is `../PLAN.md` (sections 4, 6, 7, 9 and 11); the job is `tools/s1b_bp2
 docstring has every step) and its reader `tools/s1b_bp2/read.py`; the dry run is
 `dry_run/README.md` (`dry_run/a0_local.py` for the appendix's path on the Mac). Where they
 differ from this brief, the brief wins (it never raises a cap).
+
+## The independent review (15 Dec 2026), answered
+
+A fresh session reviewed the plan, the job, the reader, the configs and this brief at 153863b
+(`route_l/REVIEW.md` on the branch `claude/s1b-route-l-review`). Blocking: none in the code.
+Each item, fixed (with its commit) or accepted (with the reason):
+
+| Item | Answer |
+| --- | --- |
+| S1, the reader ignores illegal actions | Fixed (241f3fc): each lbr6 condition's `illegal_lbr6` and `illegal_opponents` and the arena's `illegal_actions` are summed per condition and in every reading; any count above 0 is a `ReadError` and the job exits 2. Tests with a fake lbr6 and a fake arena that report one. The five configs written again (4bd11f2); step 1's reader sha256 is the new one. |
+| S2, the dry run older than the pinned sources | In progress: `rehearse.py` and `a0_local.py` running again at 4bd11f2, the commit the configs pin, after main's #265 (`dry_run/README.md` gets the result). |
+| S3, M4 continues at x4 = 0 | Kevin's: raised once, in #261. As written, M4's first condition is the no-worse form, so a menu shown neither better nor worse than Mark 3's game at matched iterations lets Route L go on; the review's alternative is a fourth condition (x4 > 0, or an x4 that pays the menu's extra cost), with A1 as the fallback. Nothing changes unless Kevin says so. |
+| S4, A0's memory gate | Fixed (241f3fc): priors 0.8 GB (tables, arena) and 1.0 GB (exploiters), above the measured private peaks, so all 64 shards run at once; step 5 says so. |
+| S5, two builds of lbr6 in M4 | Fixed (0a67fa0): both settings examples pin `RUST_TOOLCHAIN=1.97.0` (the dry run's), and step 12 compares the two runs' `cargo_version` lines. |
+| S6, the $30 run not built | Accepted and stated (0a67fa0): this review covered that run's reading config and the leaf walk only; its job gets its own dry run and a fresh review before launch (`../PLAN.md` section 9; step 12). |
+| S7, the plan's rule for a failed reading | Fixed (0a67fa0): `../PLAN.md` section 7 now says what the job does. |
+| M1, a stage record reused without its sha256 | Fixed (241f3fc): for a stage not yet read, the file is hashed again and the record written anew if they differ. Test. |
+| M2, the calibration's speed about 3% low | Accepted: it errs toward stopping, and only matters within 3% of the 141,000 bar against an expected 241,000. |
+| M3, a preemption in the first minutes | Accepted: the job refuses rather than reading wrong, step 9 names the case (a relaunch is Kevin's), the window is the first 10 to 20 minutes of a run of a day or more, and the loss is a boot. Unpacking the source on every machine would change tools/cloud's validated pipeline, under the free check's cloud training too. |
+| M4, the self-delete's permission | Fixed (0a67fa0): steps 3 and 7 check the service account's role, as the free check's cloud launch does. |
+| M5, the per-dollar costs at the central speed | Accepted and stated in `../PLAN.md` section 7 (the bars stay the pre-registered dollars; at the calibration's floor a doubling costs up to 1.71 times as much). Kevin's to change, with S3. |
+| M6, De against R+ not read after M4 | Fixed (241f3fc): each doubling reports De(s) against R+ on M4's rows, never a rule. Test. |
+| M7, M4's waived form not in the plan | Fixed (0a67fa0): `../PLAN.md` section 7 and step 0. |
+| M8, BR6's budgets are Mark 3's | Fixed (0a67fa0): said beside the figure in `../PLAN.md` section 7. |
+| M9, storage after the run | For the manager's `MANAGER.md` ("Spend"): about 250 to 265 GB, about $5 a month; step 12 reports the bucket's size and monthly cost. |
+| M10, the free check's searcher is pre-#264 | Fixed (0a67fa0): `free_check/README.md` says (v) checks search through merged lines, not S1b's leaf values. |
+| M11, MANAGER.md records A0 on the Mac | For the manager's `MANAGER.md` ("Latest", "Spend"): A0 on a c4a-highcpu-64, cap $4.80. |
 
 ---
 
