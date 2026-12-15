@@ -2,3 +2,5 @@
 {"vmhwm_bytes": 192512, "vmrss_bytes": 192512, "seconds": 0.0, "at": "2026-12-15T06:42:31Z"}
 {"vmhwm_bytes": 1291481088, "vmrss_bytes": 1291481088, "seconds": 30.0, "at": "2026-12-15T06:43:01Z"}
 {"vmhwm_bytes": 1294368768, "vmrss_bytes": 1294368768, "seconds": 60.0, "at": "2026-12-15T06:43:31Z"}
+{"vmhwm_bytes": 1294872576, "vmrss_bytes": 1294872576, "seconds": 90.0, "at": "2026-12-15T06:44:01Z"}
+{"vmhwm_bytes": 1299341312, "vmrss_bytes": 1299341312, "seconds": 120.0, "at": "2026-12-15T06:44:31Z"}
