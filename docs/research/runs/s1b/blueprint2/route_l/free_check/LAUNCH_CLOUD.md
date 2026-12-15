@@ -412,3 +412,45 @@ container restart (the finished steps are kept). `readings.sh` checks Vlm's file
 checksums, and stops on any difference; a stop or a failed step is reported in #261 as it
 is, never worked around. The second container judges nothing: it pushes only its public key
 and its results (no strategy file, no private key), and `summarize.py` runs here, once.
+
+### On the runner, if both arms come from its container
+
+The runner (branch `claude/s1b-route-l-fc-c`) finished C at 1,024M (21:21 UTC, 15 Dec) and
+trains Vlm next in the same container (`runner_c/`, started 22:07 UTC), so both arms come from
+the containers (amendment 1, one source). Vlm runs about 10,000 iterations a second on 4
+threads (this container's 64M to 128M stage: 6,380 s), so it reaches 1,024M about 28 hours
+after its start, about 02:00 UTC on 17 Dec, restarts aside. The cloud files stay the first
+choice if they arrive first. Then, in the runner's checkout:
+```
+F=docs/research/runs/s1b/blueprint2/route_l/free_check
+python3 -m pip install treys xxhash    # compare.py's and the coverage tools' two packages
+git fetch origin claude/s1b-route-l-prep
+git worktree add --detach /root/fc-tools 60fd112
+git -C /root/fc-tools checkout origin/claude/s1b-route-l-prep -- $F/readings.sh $F/plan.json
+mkdir -p /root/fc/v/bin /root/fc/v/pe /root/fc-rec
+python3 /root/fc-tools/$F/cloud/relay.py receive --branch claude/s1b-route-l-prep-builds-v --out /root/fc/got-v
+install -m 755 /root/fc/got-v/search /root/fc/v/bin/search
+cp /root/fc/got-v/pokerscribe_engine.abi3.so /root/fc/v/pe/
+ln -sfn $PWD/$F/results/C /root/fc-rec/C
+ln -sfn $PWD/$F/runner_c/results/Vlm /root/fc-rec/Vlm
+FC=/root/fc REC=/root/fc-rec bash /root/fc-tools/$F/readings.sh
+```
+- The training build is the runner's own (`results/C/setup.json`: blueprint, lbr6 and the
+  bindings at `plan.json`'s sha256s), and so are the k10 tables (`/root/abstraction/k10`, the
+  path the files' headers name). `readings.sh` looks for them in `/root/fc/bin` and as
+  `/root/fc/pe/pokerscribe_engine.abi3.so`; copy any kept elsewhere there first.
+- The reading build (search and its bindings, `plan.json`'s `binaries.reading`) is on
+  `claude/s1b-route-l-prep-builds-v` (pushed 15 Dec, plain: builds of public code; received
+  back here with both sha256s right). Delete the branch once the readings have used it.
+- `REC` puts the two arms' records side by side: C's in `results/C/`, Vlm's in
+  `runner_c/results/Vlm/`. `readings.sh` checks the four stage files against them, the builds
+  against `plan.json` and the tables against their checksums, and stops on any difference.
+- About 7 hours at the lab runs' rates (README: 10 to 12); keep a keepalive and run it again
+  after a restart (the finished steps are kept). Then commit `results/readings` (small files)
+  on the runner's branch, and `summarize.py` reads them once.
+- **Split with this container** (amendment 3, about 4 hours): the runner runs
+  `ONLY="i ii iii iv vi"` and sends Vlm's 1,024M file here, encrypted to this container's key
+  (`relay.py`'s default, `cloud/relay_pub.pem`):
+  `python3 /root/fc-tools/$F/cloud/relay.py send --branch claude/s1b-route-l-fc-c-files-v Vlm-1024000000.bps=/root/fc/runs/Vlm/strategy-1024000000.bps`;
+  this container receives it with its private key and runs `ONLY=v` with `REC` holding the
+  runner's Vlm records, then sends its results back as "Two containers" above.
