@@ -68,7 +68,23 @@ The first run of this script (commit 5fb8065, before the review) passed the same
 
 ## 2. A0 on the Mac's path (`a0_local.py`)
 
-Commit 1ebe1b8, `--slots 2`, k10, the job run directly as `../LAUNCH.md` step M5 (its appendix) runs it.
+**Run again for the review's S2** (15 Dec, 07:47 UTC, exit 1 at its last check, then 07:58,
+exit 0 in 47 s): the job and the reader as at beee086, `--slots 2`, k10, the job run directly as
+`../LAUNCH.md` step M5 (its appendix) runs it. The first try passed every check up to the last,
+then stopped in the script itself: S1 made the reader's `lbr6_rows` return the illegal-action
+counts too, and `a0_local.py` still unpacked two values. The script now takes the counts and
+checks them (0 and 0 for both conditions read from the bucket); the job and the reader are
+unchanged. The second try (7f0faa4 and that fix):
+
+| Check | Result |
+| --- | --- |
+| First start | SIGTERM after 20 of 58 shards: exit 75, no partial file, no process left; 20 s |
+| Second start | the first start's builds kept, the 38 shards left played, read by rule a0, exit 0; 23 s |
+| Third start | nothing played again, exit 0; 1.3 s |
+| The results folder | 182 files, no strategy file and no build; every shard's done record |
+| The upload | Route L's patterns pick 12 files; R+ named by file name only; Route L's reader reads fr (4 deals) and wr (2 deals) from the bucket, with no illegal action |
+
+The first run (commit 1ebe1b8, before the review), in more detail:
 
 | Check | Result |
 | --- | --- |

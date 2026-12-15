@@ -9679,7 +9679,11 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   condition, with A1 the alternative when it fails (PLAN.md section 7; A1 needs Mark 3's 4,096M
   checkpoint, not verified yet): `make_config`'s `X4_GAIN`, the reader and its tests (f2f6bde).
   Main's #265 merged first; the five configs written again at f2f6bde (reader sha256
-  `41387150...`), and both dry runs run again at beee086 (result to follow). The free check's readings run from a worktree at 60fd112, whose tools are
+  `41387150...`), and both dry runs run again at beee086 (S2): `rehearse.py` passed every step
+  (1,926 s; M4 read its five conditions, x4 > 0 among them, on the real engine); `a0_local.py`
+  passed on its second try, after a fix to the script (it unpacked the reader's `lbr6_rows` as
+  before S1; job and reader unchanged). lbr6's private peak reads 0 there: lab shards of about
+  1 s fall between the 2 s samples (0.27 GB by hand), not a gate at full scale. The free check's readings run from a worktree at 60fd112, whose tools are
   `plan.json`'s (the reader changed after that pin; `summarize.py` uses only its unchanged
   `PAIRED_KEYS` and `cluster`).
 

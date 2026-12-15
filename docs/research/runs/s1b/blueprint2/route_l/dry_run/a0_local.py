@@ -206,9 +206,11 @@ def main() -> int:
     check(plays <= {None, f"blueprint:{NAMES['R']}?read={cfg['read']}"},
           f"the reports name R+ by file name only ({sorted(map(str, plays))})")
     for cond in ("fr", "wr"):
-        rows, sig = R.lbr6_rows(cfg, art, "r", cond, c[cond])
+        rows, sig, illegal = R.lbr6_rows(cfg, art, "r", cond, c[cond])
         check(len(rows) == c[cond]["deals"], f"Route L's reader reads {cond} from the bucket "
               f"({len(rows)} deals)")
+        check(illegal == {"lbr6": 0, "opponents": 0},
+              f"{cond}: no illegal action in its reports ({illegal})")
     report["uploaded"] = {"files": len(keep), "reused_by_route_l": len(up)}
     path = os.path.join(root, "report.json")
     with open(path, "w") as f:
