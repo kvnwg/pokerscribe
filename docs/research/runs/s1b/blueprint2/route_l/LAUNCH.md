@@ -105,7 +105,7 @@ the third `engine True python True` for each of the five configs; the fourth
 `route-l.json ['s2048', 's4096', 's8192', 's16384', 's32768'] False merged 1302921`,
 `route-l-waived.json` the same with `True`, `route-l-to16384.json ['s2048', 's4096', 's8192',
 's16384'] False merged 1302921` and `route-l-to16384-waived.json` the same with `True`; the
-fifth the frozen reader, `f84b88be18bac386213bbe2be0c05995cbd2ef8d2923fac06922799df14d10d6  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
+fifth the frozen reader, `8301993b116647a2bb96636fea2b953b8961c829f1cc2a8168d73a9e985e5d9a  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
 (the PR isn't on main yet, main has changed the engine or these Python files since the configs
 were written, or the checkout has extra files under `engine/`, `app/` or `tools/`).
 
