@@ -9478,6 +9478,103 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   1,302,901 to 1,302,920.
 - **Result**: to follow, in this entry and the PR for Kevin.
 
+## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
+
+For Manager Fred, under the plan for a richer six-max base blueprint
+(`runs/s1b/blueprint2/`). The question: richer games lose to `six-lean` at matched lab
+training (Q_re against R -3.7 ± 0.8 at 256M, one training an arm); do they overtake it with more
+training, and where? Pre-registered in `runs/s1b/blueprint2/crossover/PREREG.md` before any
+reading; $0, a measurement for the plan, not a gate.
+
+- **Arms**, at S1b's lab spec (k10, 100bb, dense with the full average, no pruning, 4 threads):
+  the control C (`six-lean`), Vre (`six-lean-reraises`: the re-raise sizes behind LBR6-wide-T's
+  preflop edge and the maniacs' loss) and Vlm (`six-lean` with `limp: merged`: the limped hands
+  behind about 57% of R0-P's table loss). Three trainings each on fresh seeds
+  (`s1b-blueprint2-crossover`, 1,302,881 to 1,302,900; narrowed from 1,302,920 on 15 Dec,
+  PREREG.md), so the SEs include training noise (`EVALUATION.md`, case B).
+- **Readings** at 64M, 256M, 512M and 1,024M (2,048M as an extension the manager decides by time
+  before any 1,024M reading): the seven training tables, 60,000 hands each against one reference
+  R (the control trained on one thread to 64M, deterministic, so each container trains its own
+  and checks its checkpoint sha256), and LBR6-wide-T at 6,000 deals. Held-out tables in no
+  reading.
+- **Statistics, fixed**: the gap per rung by the pooled two-sample t on run scores (4 degrees
+  of freedom, Welch beside if the variant's spread is over 1.5 times the control's), the change
+  from 256M to the top and each run's slope a doubling read the same way, then one of five
+  crossover verdicts per variant (crosses, level, behind and closing with a projected N*,
+  behind and not closing, can't tell). LBR6's gap flagged at the margin of 20. Equal-seconds
+  and the control's own curve beside. `analyze.py` reads it all.
+- **Power**: at E1b's training noise (σ_T about 1 at the tables) a gap of about 4 bb/100 is seen
+  with 80% power; if σ_T at these trees is 2 or more, the reading says so.
+- **Cost**: about 185 container-hours to 1,024M (24 hours on nine containers, about 8 days on
+  one); the extension about 145 more.
+
+**The top reading (1,024M, read 12 Dec 2026)**, by `analyze.py` once all nine parts had it.
+Results in `runs/s1b/blueprint2/crossover/README.md`. Figures are bb/100 against R, variant
+minus control at matched iterations, SEs with training noise:
+
+- **Vre: behind and closing.**
+  - Gap by rung, 64M / 256M / 512M / 1,024M: -7.53 ± 0.28 / -3.87 ± 0.73 / -2.17 ± 0.43 /
+    **-1.31 ± 0.40** (95% -2.43 to -0.20).
+  - Change from 256M to the top: +2.56 ± 0.62, closing.
+  - Slope: +1.28 ± 0.31 a doubling.
+  - Projected crossing (an extrapolation): **2,088M lab** (1,817M to 2,620M), about 38 billion
+    full-scale iterations on PREREG's 18.4 mapping. That is above Route 1's 32,768M at most.
+  - Beside, not pre-registered:
+    - The last one-rung step (0.85) is half the one before (1.71), like the control's own gain.
+    - Nits, tags and lags stopped closing at about -2.4 from 256M.
+    - So the linear projection is likely optimistic. If the closing keeps halving, the gap
+      levels near -0.5 to -0.8.
+    - 2,048M discriminates: near 0.0 if linear, about -0.9 if halving.
+  - At equal seconds (ρ 1.58): -1.73 at 1,024M.
+- **Vlm: crosses within the ladder.**
+  - Gap by rung: +0.28 ± 0.63 / +2.08 ± 0.36 / +2.29 ± 0.48 / **+2.76 ± 0.46** (95% +1.49 to
+    +4.03).
+  - Ahead from 256M (about 4.7 billion full-scale), and no table behind at 1,024M.
+  - At equal seconds (ρ 1.77): +2.24.
+- **LBR6-wide-T**:
+  - Vre is less exploitable than C by about 83 at every rung.
+  - Vlm is less exploitable by 26, 22, 16, then 13 ± 5 (95% -30.8 to +4.9).
+  - Every arm's figure rises with training: C from 307 to 333.
+- **The control's own curve against R**:
+  - Score by rung: +0.83 / +6.37 / +7.72 / +8.35.
+  - Gain a doubling: 2.77 ± 0.06, then 1.35 ± 0.12, then 0.63 ± 0.15.
+  - Ratios 0.49 ± 0.05 and 0.47, against the plan's 0.53.
+- **Cost**:
+  - Lab: C 25,681 iterations a second at 3.53 GB; Vre 16,256 at 10.91 GB; Vlm 14,521 at
+    9.81 GB.
+  - At k200: 1.38, 4.37 and 3.33 billion information sets, with dense arrays of 35.5, 113.2
+    and 88.4 GB.
+- **Failures**: container restarts (six in C_a's, one each in Vlm_c's and Vlm_a's) were
+  resumed from checkpoints. There was no STOP and no illegal LBR6 action.
+
+**The 2,048M extension (read 14 Dec 2026)**, by `analyze.py --top 1024000000 2048000000` once
+all nine parts had it (`results/reading-2048.txt`; the 1,024M reading stands as written). C_b
+and Vlm_c, stopped at 1,024M, were relaunched in their own containers on 13 Dec and trained on
+from their own checkpoints without a restart. Same figures as above:
+
+- **Vre: can't tell.**
+  - Gap at 2,048M **-1.01 ± 0.50** (95% -2.39 to +0.36): no clear difference, and not within 2.
+  - Change from 256M to 2,048M: +2.86 ± 0.42, closing. Slope: +0.94 ± 0.15 a doubling.
+  - One-rung steps a doubling: +1.83, +1.71, +0.85, then +0.30 ± 0.30.
+  - The rule's projection, reported beside under "can't tell": 4,318M lab (3,895M to 4,979M),
+    about 79 billion full-scale.
+  - Beside, not pre-registered: the measured -1.01 is 0.2 SE from the halving figure stated
+    beforehand (-0.9) and 2.0 SE from the linear one (0.0). If the closing keeps halving, the
+    gap levels near -0.7 and Vre does not cross at matched iterations.
+  - At equal seconds (ρ 1.62): -1.26.
+- **Vlm: crosses within the ladder.**
+  - Gap at 2,048M **+3.48 ± 0.74** (95% +1.22 to +5.75); step from 1,024M +0.72 ± 0.53.
+  - Ahead on six of seven tables by point estimate (maniacs -0.9 ± 1.3).
+  - At equal seconds (ρ 1.70): +3.21.
+- **LBR6-wide-T**: no flag. Vre less exploitable than C by 73.9 ± 4.5; Vlm by 8.2 ± 3.6 (95%
+  -18.2 to +1.9). C 335, Vre 261, Vlm 327.
+- **The control**: +8.71 against R; gain 1,024M to 2,048M 0.35 ± 0.22 a doubling (runs 0.78,
+  0.26, 0.02), ratio 0.56 of means.
+- **Cost**: C 24,825 iterations a second at 3.53 GB; Vre 15,367 at 10.97 GB; Vlm 14,621 at
+  9.86 GB. Training 1,024M to 2,048M took 11 to 12.5 hours for C, 17 to 21 for Vre and 19 to
+  20 for Vlm.
+- **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

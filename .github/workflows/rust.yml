@@ -27,9 +27,10 @@ jobs:
     runs-on: ubuntu-24.04
     # The release profile (A1) and the growing tests put main's runs at 15 to 20 minutes (2 Dec
     # 2026: about 6 to build with the cache restored, 9 to test), so 20 cut off runs whose tests
-    # all passed. The limit stops a hung job, not a slow one: 35, as python.yml. Tests are never
+    # all passed. The limit stops a hung job, not a slow one: 50 since 15 Dec 2026 (passing runs
+    # about 29 minutes with design B in; 35 cut off passing runs on busy runners). Tests are never
     # skipped or split to fit it.
-    timeout-minutes: 35
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: engine
