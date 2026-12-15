@@ -69,6 +69,10 @@ fallback, until the cloud files are in.
   same way (branch `claude/s1b-route-l-prep-k10`, plain).
 - `tools/s1b_bp2/tests/test_fc_cloud.py`: the configs, the settings, the relay (and its
   refusals) and `cloud/accept.py`.
+- After these, `tools/cloud/vm/startup.sh` changed for Route L's review (M3, 5349eb8), on one
+  path only: a Python trainer's next machine also fetches the engine source and Rust. This
+  launch's trainer is a plain binary (no `TRAINER_PYTHON_MODULE`), so its machines run the same
+  commands as before; `tools/cloud/tests/test_startup.py` covers both paths.
 
 ## Rules
 

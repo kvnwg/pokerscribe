@@ -709,9 +709,11 @@ Kevin's 10 Dec guidance its job code gets a fresh-session review too.
 The review of 15 Dec (`route_l/LAUNCH.md`, "The independent review") covered the final reading's
 config (`make_config final`) and the leaf walk on a merged tree (the fix and its tests), not the
 $30 run itself: that run's job (the final reading, then the leaf build) is not built yet. It
-gets its own dry run and a fresh review before launch (it is over $10), with the two-player turn
-starts counted at $0 with the fixed `TableLeaves` on the k200 merged game and the disk sized from
-the build's measured peak (the 120,922 starts and 310 GB above are estimates).
+gets its own dry run and a fresh review before launch (it is over $10), with the disk sized from
+the build's measured peak (the 310 GB above is an estimate). The two-player turn starts are
+counted with the fixed `TableLeaves`: the free check's readings dry run built the leaf tables on
+Vlm's merged 32M stage (six-lean, merged limps, 100 bb: Route L's betting tree, which the card
+buckets don't change) and wrote 120,922, the scratch walk's count.
 
 ## 10. Play time: memory and decision speed against the 10 s deadline
 
