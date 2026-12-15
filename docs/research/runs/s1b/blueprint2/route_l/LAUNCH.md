@@ -125,16 +125,18 @@ exactly the ones its config names, so check every config here first.
 cd ~/pokerscribe && git checkout main && git pull --ff-only && git status --short
 cd ~/pokerscribe && ls tools/s1b_bp2/job.py tools/s1b_bp2/read.py docs/research/runs/s1b/blueprint2/route_l/
 cd ~/pokerscribe && python3 -m tools.s1b_bp2.job --sources engine | python3 -c 'import json, sys; m = json.load(sys.stdin); d = "docs/research/runs/s1b/blueprint2/route_l/"; [print(f, "engine", m["engine"]["digest"] == c["engine"]["digest"], "python", m["python"] == c["python"]) for f in ("a0.json", "route-l.json", "route-l-waived.json", "route-l-to16384.json", "route-l-to16384-waived.json") for c in [json.load(open(d + f))["sources"]]]'
-cd ~/pokerscribe && python3 -c 'import json; d = "docs/research/runs/s1b/blueprint2/route_l/"; [print(f, [s["label"] for s in c["stages"]], c["rules"]["per_dollar_waived"], c["training"]["trainer"]["spec"]["limp"], c["training"]["trainer"]["spec"]["training"]["seed"]) for f in ("route-l.json", "route-l-waived.json", "route-l-to16384.json", "route-l-to16384-waived.json") for c in [json.load(open(d + f))]]'
+cd ~/pokerscribe && python3 -c 'import json; d = "docs/research/runs/s1b/blueprint2/route_l/"; [print(f, [s["label"] for s in c["stages"]], c["rules"]["per_dollar_waived"], c["training"]["trainer"]["spec"]["limp"], c["training"]["trainer"]["spec"]["training"]["seed"], c["rules"]["x4_gain"]) for f in ("route-l.json", "route-l-waived.json", "route-l-to16384.json", "route-l-to16384-waived.json") for c in [json.load(open(d + f))]]'
 cd ~/pokerscribe && shasum -a 256 tools/s1b_bp2/read.py
 ```
 The first must print nothing after the pull; the second the two files, and the folder with
 `a0.json`, the four Route L configs, the two examples, `LAUNCH.md`, `dry_run` and `free_check`;
 the third `engine True python True` for each of the five configs; the fourth
-`route-l.json ['s2048', 's4096', 's8192', 's16384', 's32768'] False merged 1302921`,
+`route-l.json ['s2048', 's4096', 's8192', 's16384', 's32768'] False merged 1302921 None`,
 `route-l-waived.json` the same with `True`, `route-l-to16384.json ['s2048', 's4096', 's8192',
-'s16384'] False merged 1302921` and `route-l-to16384-waived.json` the same with `True`; the
-fifth the frozen reader, `8301993b116647a2bb96636fea2b953b8961c829f1cc2a8168d73a9e985e5d9a  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
+'s16384'] False merged 1302921 None` and `route-l-to16384-waived.json` the same with `True`
+(`None`: M4 as the plan has it; Kevin's answer to the review's S3, if he adds a condition, shows
+there instead); the
+fifth the frozen reader, `a1e6d6d0954a17d7170001360a049604bf822d282a94f6f285d61812c8bf53e0  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
 (the PR isn't on main yet, main has changed the engine or these Python files since the configs
 were written, or the checkout has extra files under `engine/`, `app/` or `tools/`).
 

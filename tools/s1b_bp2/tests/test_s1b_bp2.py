@@ -106,7 +106,8 @@ def test_route_ls_config_is_the_plan():
     assert r == {"te": {"fcpa6": 10.0, "wide-t": 20.0}, "z": 2.5, "z95": 1.96,
                  "no_worse": -2.0, "ratio": 0.53, "per_dollar": 0.025,
                  "per_dollar_waived": False,
-                 "next_cost": {"s4096": 13.0, "s8192": 24.8, "s16384": 48.6}}
+                 "next_cost": {"s4096": 13.0, "s8192": 24.8, "s16384": 48.6},
+                 "x4_gain": None}       # the review's S3: M4 as the plan has it, until Kevin
     assert cfg["br6"] == {"iterations": [1380000000, 596000000, 761000000, 1446000000,
                                          1411000000, 1378000000],
                           "hands": 1000000, "train_seed": 1302979, "value_seed": 1302980}
