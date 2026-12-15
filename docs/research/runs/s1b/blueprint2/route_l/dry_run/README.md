@@ -2,7 +2,8 @@
 
 15 Dec 2026, $0, in a cloud session's container (4 cores, shared with the free check's
 trainings). The jobs (`tools/s1b_bp2/job.py`) and the frozen reader (`tools/s1b_bp2/read.py`,
-sha256 `f84b88be18bac386213bbe2be0c05995cbd2ef8d2923fac06922799df14d10d6`) on the real engine,
+sha256 `41387150a60154f03e7ebf36a2dc6a70df269106355c097bb86f2b3ee5e0724f`, the launch's; first
+run at `f84b88be...`, before the review) on the real engine,
 the launch configs at lab scale. Nothing here is a result: every figure checks the pipeline,
 never Route L's or Mark 3's strength. Two scripts:
 - `rehearse.py`: A0 and Route L under the real tools/cloud supervisor, the cloud path;
@@ -15,40 +16,55 @@ deals a reading) and every check. Each check raises if it fails; both scripts en
 
 ## The tests
 
-- `tools/s1b_bp2/tests`: 62 pass. The configs as planned (every launch config equals
+- `tools/s1b_bp2/tests`: 88 pass at beee086 and after (52 for the job, 19 for the reader, 17
+  for the free check's cloud training). The configs as planned (every launch config equals
   `make_config`'s output but for the commit and the sources; A0's config for the Mac equals
   `a0.json` but for the machine's paths, cargo, bindings and cores), A0 end to end, Route L end
   to end through section 7's branches (the calibration stop on speed, memory or checkpoint time;
   M4's stop; the doublings; the last stage; the curve rule with and without the per-dollar part;
   BR6), SIGTERM in training and in a reading, the restarts, a shard failing once and twice, a
-  machine without the engine source, the reader's refusals.
+  machine without the engine source, the reader's refusals; and the review's fixes: illegal
+  actions stop a reading (S1), M4's x4 > 0 on both sides of zero (S3), a stage record checked
+  against its file again (M1), the calibration's speed without the first short session (M2),
+  De against R+ at each doubling (M6).
 - `tools/cloud/tests`: the launch line names the time limit's action ("deletes" with
-  `TERMINATION_ACTION=DELETE`).
+  `TERMINATION_ACTION=DELETE`); a Python trainer's next machine gets the engine source and Rust
+  (M3).
 - `engine/crates/search/tests/merged_graph.rs`: 3 pass (item 3, the leaf build on a merged
   graph; without the fix the first two fail).
 
 ## 1. The cloud path (`rehearse.py`)
 
-Commit 5fb8065, `--threads 2`, k10. `job.py` and `read.py` have not changed since; later
-commits changed the bindings' build script, the search leaf walk, the launch message and
-`make_config` (each with its own tests, and the bindings' build is the Mac path's below).
+**Run again at beee086 for the review's S2** (15 Dec, 07:15 to 07:47 UTC, 1,926 s, exit 0): the
+launch commit's tools after main's #265, every review fix and Kevin's x4 > 0 (reader sha256
+`41387150...`), `--threads 2`, k10, the container shared with Vlm's training.
 
 | Step | Seconds | What happened |
 | --- | --- | --- |
-| Prepare | 231 | the engine source as tools/cloud ships it (`git archive` of HEAD's `engine/`), `blueprint` built from it, the stand-in Mark 3 trained to 4M |
-| A0 | 159 | REUSE_ARTIFACTS put the three files on the disk; sources checked, bindings and lbr6 built, 58 shards played (42 compare, 12 lbr6, 4 arena), read by rule a0; the run ended "done" and the machine deleted itself |
-| Route L, machine 1 | 60 | fresh start; R+, Mark 3's 4,096M file and A0's fcpa6 and wide-T rows against R+ reused; the calibration passed; SIGTERM to every process of the machine at 1,014,209 iterations, training to 2M |
-| Machine 2 | 52 | new, empty disk, no engine source: checkpoint and artifacts back, resumed at 1,014,209, SIGTERM again after 4 of the 2M reading's shards |
-| Machine 3 | 2,038 | new and empty: played only the 10 shards left at 2M, resumed from the stage's checkpoint at 2,000,000; read 2M (m2: continue), 4M (m4: continue, the x4 reading "no clear difference"), 8M and 16M (doubling: continue), 32M (last: stop); BR6 on the 32M file, six seats; "done", the machine deleted itself |
+| Prepare | 193 | the engine source as tools/cloud ships it (`git archive` of HEAD's `engine/`), `blueprint` built from it, the stand-in Mark 3 trained to 4M |
+| A0 | 173 | REUSE_ARTIFACTS put the three files on the disk; sources checked, bindings and lbr6 built, 58 shards played (42 compare, 12 lbr6, 4 arena), read by rule a0 ("neither: R+ stays the comparator"); the run ended "done" and the machine deleted itself |
+| Route L, machine 1 | 58 | fresh start; R+, Mark 3's 4,096M file and A0's fcpa6 and wide-T rows against R+ reused; the calibration passed (16,946 iterations a second without the trainer's short first session, M2); SIGTERM to every process of the machine at 1,014,380 iterations, training to 2M |
+| Machine 2 | 48 | new, empty disk, no engine source: checkpoint and artifacts back, resumed at 1,014,380, SIGTERM again after 3 of the 2M reading's shards |
+| Machine 3 | 1,426 | new and empty: played only the 11 shards left at 2M, resumed from the stage's checkpoint at 2,000,000; read 2M (m2: continue), 4M (m4: continue, its five conditions read, among them x4 > 0; the x4 reading "no clear difference"), 8M and 16M (doubling: continue, each with De against R+ reported, M6), 32M (last: stop); BR6 on the 32M file, six seats; "done", the machine deleted itself |
 | Calibration stop | 28 | the speed bar out of reach: the run ended "done" after the calibration with nothing read, and the machine deleted itself |
 
 - Stage files 13,966,856 to 13,966,862 bytes (1M to 32M); the bucket kept the 2 newest
-  checkpoints (`KEEP_CHECKPOINTS=2`).
-- The calibration's lines on the lab game: 17,222 iterations a second, 0.24 GB resident, a
-  0.10 s checkpoint (the launch's bars are 141,000, 110 GB and 300 s at full scale).
-- Peak private memory a shard: compare 0.30 to 0.31 GB, lbr6 0.15 to 0.29 GB, arena 0.28 GB.
-- The rules were set so every stage continues (`no_worse` and the per-dollar bar at -1e9, Te at
-  1e9), so this run passes every branch that continues; the stops are the unit tests'.
+  checkpoints (`KEEP_CHECKPOINTS=2`); no reading counted an illegal action (S1's check ran on
+  every reading).
+- The calibration's lines on the lab game: 16,946 iterations a second, 0.24 GB resident, a
+  0.11 s checkpoint (the launch's bars are 141,000, 110 GB and 300 s at full scale).
+- Peak private memory a shard: compare 0.30 to 0.31 GB, arena 0.28 GB. lbr6 shows 0 here: each
+  lab shard ran about 1 s, under the rehearsal's 2 s sampling period, so no sample fell inside
+  one (the shard's `least_available` was sampled, after its exit). Run by hand and sampled every
+  50 ms, the same shard reached 0.27 GB, as the earlier run's 0.15 to 0.29. Not a gate: at full
+  scale an lbr6 shard runs for minutes, sampled every 10 s, and A0's gate uses the 1.0 GB prior
+  (S4) until a larger peak is seen.
+- The rules were set so every stage continues (`no_worse`, x4 > 0 and the per-dollar bar at
+  -1e9, Te at 1e9), so this run passes every branch that continues; the stops, M4's x4 > 0 on
+  both sides of zero among them, are the unit tests'.
+
+The first run of this script (commit 5fb8065, before the review) passed the same steps
+(machine 3 then took 2,038 s, the container busier).
 
 ## 2. A0 on the Mac's path (`a0_local.py`)
 
