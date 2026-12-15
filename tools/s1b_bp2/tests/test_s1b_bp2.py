@@ -585,7 +585,10 @@ def test_sigterm_in_training_saves_and_the_restart_resumes(setup):
 
 def test_sigterm_in_a_reading_and_the_restart_plays_only_what_is_left(setup):
     ed = edges(d2048=2, d4096=6, x4096=-5)
-    proc = setup.start(FAKE_EDGE=ed, FAKE_SLEEP="0.3")
+    # One core: the stage's four shards play one after another, so the reading still has about
+    # 1.5 s to go when the first is done and the SIGTERM below lands in it. (On four cores they
+    # end together, and a busy machine could send it after the reading, into the next training.)
+    proc = setup.start(cores=1, FAKE_EDGE=ed, FAKE_SLEEP="0.5")
     wait(lambda: any(n.startswith("s2048-d-") for n in done_names(setup.dir)))
     proc.send_signal(signal.SIGTERM)
     out, err = proc.communicate(timeout=60)
