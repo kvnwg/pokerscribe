@@ -3,16 +3,16 @@
  "kind": "readings",
  "phase": "launch",
  "about": "A0 (docs/research/runs/s1b/blueprint2/PLAN.md, section 6): Mark 3's 4,096M and 2,048M files against R+ at the seven tuning tables (4,096M repeated on fresh decks), the two exploiters against all three, the arena. Read once, rule a0. Its fr and wr rows are Route L's M4 rows against R+. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "1ebe1b8025b3280c8129e3c7586b961f6acbd472",
+ "build": "3c57276a02a3f0252ebb1964f72805e49e4c6ad1",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
-   "digest": "7882de02a0d4dcbff49e9b6150fd898cbffe2ace5524ba9b71c08694c4cdf796",
+   "digest": "d616c2eaf626538946361242be27d64bc87074702666d6fc0008e6363d741116",
    "files": 418
   },
   "python": {
-   "tools/compare.py": "5a09d60127c10c947b5fa084ca3a392f2a22e197ec6c9f676b19f43ab3c4c128",
-   "tools/simulate.py": "ad28fecd80049a17756355002375e2ebe9c20168be04ae288c5370ea45520984",
+   "tools/compare.py": "a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507",
+   "tools/simulate.py": "2b05bdfa772ea1feef0495c1c294336ed1fb8aefbbad4de971ed229d17a2f19b",
    "tools/hidden.py": "5776b81db3319f013e90f8a039fa8ab860271c63d044c6c9ebaace4ef6e58277",
    "tools/luck.py": "e40894e458c0a6ca52cb3a53d3d9668dddd75e838275fe88d8a858b1da8448fa",
    "tools/shards.py": "fb407019ade298b09b9ddf40ead4c1788c9d03488a1447f19aa1a58ad7e1c48c",

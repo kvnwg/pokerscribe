@@ -9617,6 +9617,12 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   to its own folder; the step memory is the process group's proportional set size.
 - **CI**: `tools/s1b_bp2/tests` (62 tests, about a minute) was not in `pytest.ini`'s
   `testpaths`, so CI had not run them; added.
+- **The configs rewritten** (`make_config.py`, nothing edited by hand): the counts above changed
+  `tools/compare.py` and `tools/simulate.py`, and main's #264 the engine folder, so the five
+  configs (`a0.json`, the four Route L ones) pinned stale sources and `LAUNCH.md` step 1 would
+  have stopped. Rewritten at 3c57276; only `build`, the engine digest and those two files'
+  sha256s changed. #264 touches the search crate only, which neither job runs, and the Python
+  change only adds counts, so the dry runs above stand.
 - **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
   brief's step 2 takes it); macOS itself (the container is Linux).
 
