@@ -63,6 +63,24 @@
 //!   solves a dropped round again, the same play bit for bit, and only takes longer. Like
 //!   `map` and `mthreads` it is not in the label.
 //!
+//! L3's X, opponent adaptation (`adapt=on`; `docs/research/runs/l3/DESIGN.md`, sections 3 and
+//! 9; [`crate::adapt`], [`crate::adapt_host`]), off by default: without `adapt=on` a name is
+//! S's, unchanged. With it:
+//!
+//! - `book=FILE`: start from this book (it must exist; default an empty book);
+//! - `env=simulator|arena`: the environment the name is for, checked against the host's (the
+//!   host decides it: the simulator for `tools/compare.py`, the arena for `search
+//!   table-match`, `search lbr6` and `search table-latency`); nothing else is accepted
+//!   (rule 4);
+//! - `l3=FILE`: L3's constants and the model's (`docs/research/runs/l3/l3.json`; default the
+//!   code's defaults);
+//! - `frozen=1|0`: a book that never learns (a frozen-book run; default 0);
+//! - `alias=FROM=TO`: read the player with id FROM as the book's TO (`frozen=1` only).
+//!
+//! `adapt=off` is S. These options without `adapt=on`, unknown options and malformed values
+//! are errors, never a silent S; [`Named::open`] refuses an X name (a host that doesn't seat X
+//! can't play S in its place).
+//!
 //! Every other setting is [`SixSettings::gate`]'s. The limit's clock guard isn't offered: a
 //! match must repeat. The latency harness ([`latency_seat`], `search table-latency run`)
 //! sets it for a run with `--clock-ms`.
@@ -86,6 +104,18 @@ use crate::table_preflop::TablePreflopSettings;
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
 
+/// L3's X options of a name (`adapt=on`, the module notes).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AdaptNamed {
+    pub book: Option<PathBuf>,
+    /// `simulator` or `arena`, when the name gives one.
+    pub env: Option<String>,
+    pub l3: Option<PathBuf>,
+    pub frozen: bool,
+    /// `(FROM, TO)`.
+    pub alias: Option<(String, String)>,
+}
+
 /// A `search6:` name read (the module notes).
 #[derive(Clone, Debug)]
 pub struct Named {
@@ -98,6 +128,8 @@ pub struct Named {
     pub settings: SixSettings,
     /// The table's preflop search (`preflop=two`); `None`: Mark 3 before the flop.
     pub preflop: Option<TablePreflopSettings>,
+    /// L3's X (`adapt=on`); `None`: S.
+    pub adapt: Option<AdaptNamed>,
     /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
     pub multi_cache: Option<usize>,
 }
@@ -120,9 +152,13 @@ impl Named {
             load: None,
             settings: SixSettings::gate(),
             preflop: None,
+            adapt: None,
             multi_cache: None,
         };
         let mut seen: Vec<&str> = Vec::new();
+        // L3's options, read once `adapt=` is known.
+        let mut adapt_on = false;
+        let mut x: Vec<(&str, &str)> = Vec::new();
         // The multiway search's own options, read once `multi=` is known.
         let mut multi: Vec<(&str, &str)> = Vec::new();
         // The preflop search's own options, read once `preflop=` is known.
@@ -197,16 +233,68 @@ impl Named {
                 "miters" | "mwork" | "mmin" | "mturn" | "mthreads" | "mcache" => {
                     multi.push((key, value))
                 }
+                "adapt" => {
+                    adapt_on = match value {
+                        "on" => true,
+                        "off" => false,
+                        _ => return Err(format!("adapt={value}: on or off")),
+                    }
+                }
+                "book" | "env" | "l3" | "frozen" | "alias" => x.push((key, value)),
                 k if crate::table_preflop::OPTION_KEYS.contains(&k) => pf.push((key, value)),
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
                          leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn, \
-                         mthreads, mcache and the preflop search's {}",
+                         mthreads, mcache, adapt (with book, env, l3, frozen, alias) and the \
+                         preflop search's {}",
                         crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
                 }
             }
+        }
+        if adapt_on {
+            let mut a = AdaptNamed::default();
+            for &(key, value) in &x {
+                if value.is_empty() {
+                    return Err(format!("{key}=: a value"));
+                }
+                match key {
+                    "book" => a.book = Some(PathBuf::from(value)),
+                    "l3" => a.l3 = Some(PathBuf::from(value)),
+                    "env" => {
+                        a.env = Some(match value {
+                            "simulator" | "arena" => value.to_string(),
+                            _ => {
+                                return Err(format!(
+                                    "env={value}: simulator or arena; opponent profiles run only \
+                                     in our own environments (rule 4)"
+                                ))
+                            }
+                        })
+                    }
+                    "frozen" => {
+                        a.frozen = match value {
+                            "1" => true,
+                            "0" => false,
+                            _ => return Err(format!("frozen={value}: 1 or 0")),
+                        }
+                    }
+                    _ => {
+                        let (from, to) = value
+                            .split_once('=')
+                            .filter(|(f, t)| !f.is_empty() && !t.is_empty())
+                            .ok_or_else(|| format!("alias={value}: alias=FROM=TO"))?;
+                        a.alias = Some((from.to_string(), to.to_string()));
+                    }
+                }
+            }
+            if a.alias.is_some() && !a.frozen {
+                return Err("alias= needs frozen=1".into());
+            }
+            named.adapt = Some(a);
+        } else if let Some((key, _)) = x.first() {
+            return Err(format!("{key}= needs adapt=on"));
         }
         for (key, value) in pf {
             let Some(p) = &mut named.preflop else {
@@ -259,8 +347,27 @@ impl Named {
     }
 
     /// The agent: the name's files with its settings. `tables` and `load` are the command's,
-    /// for a name that gives none of its own.
+    /// for a name that gives none of its own. Refused for an X name (`adapt=on`): only a host
+    /// that seats X opens one ([`crate::adapt_host::open_x`]).
     pub fn open(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
+        self.not_x()?;
+        self.open_s(tables, load)
+    }
+
+    /// Refuses an X name (`adapt=on`), for a host that doesn't seat X: before any file is
+    /// read.
+    pub fn not_x(&self) -> Result<(), String> {
+        match self.adapt {
+            Some(_) => Err(format!(
+                "{}: an adapt=on name is L3's X, which this host doesn't seat",
+                self.label()
+            )),
+            None => Ok(()),
+        }
+    }
+
+    /// S's agent for the name, with or without `adapt=on` (X is built on it).
+    pub(crate) fn open_s(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
         let load = self.load.unwrap_or(load);
         let agent = Search6::open(
             &self.strategy,
@@ -284,8 +391,8 @@ impl Named {
     /// The name for reports: `search6:` and the file's name, then the options that change
     /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
     /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`, then the preflop search's own,
-    /// [`TablePreflopSettings::options`]) when they aren't the defaults, in that order; no
-    /// directories.
+    /// [`TablePreflopSettings::options`], then L3's: `adapt=on`, `book`, `env`, `l3`,
+    /// `frozen`, `alias`) when they aren't the defaults, in that order; no directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -347,6 +454,28 @@ impl Named {
         if let Some(p) = &self.preflop {
             options.push("preflop=two".into());
             options.extend(p.options());
+        }
+        if let Some(a) = &self.adapt {
+            let file = |p: &Path| {
+                p.file_name()
+                    .map_or_else(|| p.display().to_string(), |n| n.to_string_lossy().into())
+            };
+            options.push("adapt=on".into());
+            if let Some(b) = &a.book {
+                options.push(format!("book={}", file(b)));
+            }
+            if let Some(e) = &a.env {
+                options.push(format!("env={e}"));
+            }
+            if let Some(l) = &a.l3 {
+                options.push(format!("l3={}", file(l)));
+            }
+            if a.frozen {
+                options.push("frozen=1".into());
+            }
+            if let Some((from, to)) = &a.alias {
+                options.push(format!("alias={from}={to}"));
+            }
         }
         if options.is_empty() {
             format!("{PREFIX}{file}")
@@ -424,11 +553,14 @@ pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_
 /// `search table-match`'s seats for `search6:` names ([`blueprint::table_match::SeatHook`]):
 /// the name's agent ([`Named::open`], the command's `--tables` and `--map` for a name that
 /// gives none), its file checked as the match checks the files (no rake, no ante), seated by
-/// [`seat`].
+/// [`seat`]; an `adapt=on` name is L3's X ([`crate::adapt_host::table_seat`]).
 pub fn table_seat(name: &str, m: &TableMatch) -> Option<Result<OtherSeat, String>> {
     let rest = name.strip_prefix(PREFIX)?;
     Some((|| {
         let named = Named::parse(rest)?;
+        if named.adapt.is_some() {
+            return crate::adapt_host::table_seat(&named, name, m);
+        }
         let spec = match_spec(&named.strategy, m.any_rake, m.any_ante)?;
         let agent = named.open(m.tables.as_deref(), m.load)?;
         Ok(seat(Arc::new(agent), named.label(), spec))
@@ -460,10 +592,7 @@ pub fn lbr6_opponent(
     load: Load,
 ) -> Option<Result<lbr6::Opponent, String>> {
     lbr6_searcher(spec, tables, load).map(|r| {
-        r.map(|(name, agent)| lbr6::Opponent {
-            name,
-            strategy: agent,
-        })
+        r.map(|(name, agent)| lbr6::Opponent::new(name, agent))
     })
 }
 
@@ -498,6 +627,36 @@ pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
     Some(pre.take_records().iter().map(|r| r.ms).collect())
 }
 
+/// Whether every table the latency command plays has `n` seats, as `--x-ids` names: in
+/// `run`, every decision of `--sets`; in `record`, `--agents`.
+fn latency_tables(l: &Latency<'_>, n: usize) -> Result<(), String> {
+    match l.command {
+        "run" => {
+            let sets = l.opts.get("sets").ok_or("--sets is needed")?;
+            for path in sets.split(',') {
+                let set = arena::latency::DecisionSet::load(Path::new(path))?;
+                if let Some(p) = set.points.iter().find(|p| p.stacks.len() != n) {
+                    return Err(format!(
+                        "--x-ids names {n} seats, but {path}'s decision {} is at a table of {}",
+                        p.id,
+                        p.stacks.len()
+                    ));
+                }
+            }
+            Ok(())
+        }
+        "record" => {
+            let agents = l.opts.get("agents").ok_or("--agents is needed")?;
+            let k = agents.split(',').count();
+            if k != n {
+                return Err(format!("--x-ids names {n} seats, --agents {k}"));
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
 /// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
 /// the name's agent (the command's `--tables` and `--map` for a name that gives none), its
 /// file checked as the harness's table is (no rake, no ante), seated by [`strategy_agent`];
@@ -508,10 +667,35 @@ pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
 /// refused here); the caller sizes rayon's pool, which a pot of two's flop solves use, to
 /// match. `--clock-ms N` turns the limit's clock guard on at N ms in `run` (off by default,
 /// as in a match; refused in `record`, whose set must repeat).
+///
+/// An `adapt=on` name is L3's X (FC-S, `docs/research/runs/l3/DESIGN.md` 8): frozen only
+/// (`frozen=1`; the harness never ends a hand), in the arena's environment, reading the book
+/// ids `--x-ids` gives by seat ([`crate::adapt_host::latency_ids`]: one a seat as the sets
+/// were recorded, `-` for none; X's own seat reads none), checked against every decision's
+/// table. Its report is [`crate::adapt_host::x_report`] with the threads, the clock and the
+/// ids.
 pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, String>> {
     let rest = name.strip_prefix(PREFIX)?;
     Some((|| {
         let mut named = Named::parse(rest)?;
+        // L3's X (FC-S): a frozen book read by `--x-ids`, checked against the sets' tables.
+        let x_ids = match &named.adapt {
+            None => None,
+            Some(a) if !a.frozen => {
+                return Err(format!(
+                    "{name}: X in table-latency reads a frozen book (frozen=1): the harness \
+                     never ends a hand, so X would never learn"
+                ))
+            }
+            Some(_) => {
+                let text = l.opts.get("x-ids").ok_or_else(|| {
+                    format!("{name}: an adapt=on agent needs --x-ids (the book id at each seat)")
+                })?;
+                let ids = crate::adapt_host::latency_ids(text)?;
+                latency_tables(l, ids.len())?;
+                Some(ids)
+            }
+        };
         let threads: usize = match l.opts.get("threads") {
             None => 1,
             Some(v) => v
@@ -545,6 +729,28 @@ pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, S
         s.limit.clock = clock_ms.map(|ms| Duration::from_secs_f64(ms / 1000.0));
         match_spec(&named.strategy, false, false)?;
         let label = named.label();
+        if let Some(ids) = x_ids {
+            let x = crate::adapt_host::open_x(
+                &named,
+                l.tables,
+                l.load,
+                &oppmodel::Environment::arena(),
+            )?;
+            let x = Arc::new(x);
+            let counted = Arc::clone(&x);
+            let shown = ids.clone();
+            return Ok(LatencySeat {
+                agent: crate::adapt_host::x_latency_agent(&label, x, ids),
+                label,
+                report: Box::new(move || {
+                    let mut r = crate::adapt_host::x_report(&counted);
+                    r["threads"] = json!(threads);
+                    r["clock_ms"] = json!(clock_ms);
+                    r["x_ids"] = json!(shown);
+                    r
+                }),
+            });
+        }
         let agent = Arc::new(named.open(l.tables, l.load)?);
         let counted = Arc::clone(&agent);
         Ok(LatencySeat {

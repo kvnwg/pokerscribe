@@ -413,6 +413,14 @@
       "use": "S1b.0: (b) at full scale, the searcher S (and S_pf) on R0-P (Mark 3) against R and B0 at the seven training tables (docs/research/runs/s1b/r0_search/PLAN.md; tools/s1b_r0s/job.py). The pilot (never pooled, never read as a result): 1,301,821 Mark 3's leaf tables at 250,000 deals, 1,301,822 the pfleaf, 1,301,823 + i the tables (i the place in TUNING_TABLES: mixed 1,301,823 to fish247 1,301,829), 1,301,830 the latency harness's decisions. The judged run: 1,301,831 the leaf tables, 1,301,832 the pfleaf, 1,301,833 + i the tables (1,301,833 to 1,301,839), 1,301,840 the latency harness's decisions. 1,301,841 to 1,301,845 held for reruns. Read once, no repeat (a measurement, not a promotion). Moved on 9 Dec 2026, before any use (the pilot had not launched), from 1,301,566 to 1,301,590, which clashed with two earlier registrations already run: S_pf option B (1,301,566 to 1,301,581) and S_pf's trade-offs (1,301,582 to 1,301,595); the same split, each seed plus 255 (PLAN.md, \"Amendment 1\").",
       "registered_in": "docs/research/runs/s1b/r0_search/PLAN.md",
       "date": "2026-12-08"
+    },
+    {
+      "name": "l3-adaptation",
+      "milestone": "later",
+      "seeds": [1311001, 1312000],
+      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations.",
+      "registered_in": "docs/research/runs/l3/DESIGN.md",
+      "date": "2026-12-11"
     }
   ]
 }

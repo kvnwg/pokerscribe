@@ -209,6 +209,7 @@ fn main() {
             num_buckets: [nb, nb],
             choices,
             frozen: Vec::new(),
+            restricted: Vec::new(),
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),

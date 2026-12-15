@@ -175,10 +175,10 @@ fn main() {
         let setup = Lbr6Setup::new(config, vec![Arc::clone(&strategy)], play);
         let mut arena = MatchConfig::new(&[0; 6], deals, seed);
         arena.threads = threads;
-        let opponents = vec![Opponent {
-            name: file.display().to_string(),
-            strategy: Arc::clone(&strategy),
-        }];
+        let opponents = vec![Opponent::new(
+            file.display().to_string(),
+            Arc::clone(&strategy),
+        )];
         if let Some(b) = &counter {
             for l in b.lookups.iter() {
                 l.store(0, Ordering::Relaxed);

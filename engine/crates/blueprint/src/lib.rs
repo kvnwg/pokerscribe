@@ -78,7 +78,7 @@ pub use spec::{
 };
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use stream::{export_streamed, StreamedExport};
-pub use table_play::{commits, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
+pub use table_play::{commits, MappedReading, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,
     peak_resident_bytes, resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame,

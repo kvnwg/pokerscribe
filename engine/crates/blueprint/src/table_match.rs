@@ -51,6 +51,9 @@ pub struct TableMatch {
     /// `--any-rake 1`, `--any-ante 1`: play a file trained with a rake or an ante anyway.
     pub any_rake: bool,
     pub any_ante: bool,
+    /// `--rotation R`: every deal once at rotation R, on one thread in deal order
+    /// (`arena::MatchConfig::fixed_rotation`; L3's learning runs). `None`: duplicate.
+    pub rotation: Option<usize>,
 }
 
 impl TableMatch {
@@ -72,6 +75,7 @@ impl TableMatch {
             out: None,
             any_rake: false,
             any_ante: false,
+            rotation: None,
         }
     }
 }
@@ -109,7 +113,9 @@ pub fn files_only(_: &str, _: &TableMatch) -> Option<Result<OtherSeat, String>> 
 /// rules (`ReadRules`, ROADMAP 4.1 item 2; loaded apart from the same file without them).
 /// `--aivat off` leaves AIVAT out; `--map on` maps the files; `--tables DIR`, `--threads`,
 /// `--shared-randomness on`, `--rows FILE`, `--out FILE`, `--any-rake 1`, `--any-ante 1`,
-/// `--first-deal K` (a shard: deals K to K + `--deals` - 1 of the seed's match).
+/// `--first-deal K` (a shard: deals K to K + `--deals` - 1 of the seed's match), `--rotation
+/// R` (every deal once at rotation R, on one thread in deal order: one stream, whose rows are
+/// the duplicate match's at R; `--threads` is then 1).
 pub fn command(flags: &[String], other: SeatHook<'_>) -> Result<(), String> {
     let opts = parse_flags(flags)?;
     let m = from_flags(&opts)?;
@@ -198,6 +204,13 @@ pub fn from_flags(opts: &HashMap<String, String>) -> Result<TableMatch, String> 
     m.out = get("out").map(PathBuf::from);
     m.any_rake = zero_one("any-rake")?;
     m.any_ante = zero_one("any-ante")?;
+    m.rotation = match get("rotation") {
+        None => None,
+        Some(v) => Some(num(Some(v), "rotation", 0usize)?),
+    };
+    if m.rotation.is_some() && m.threads > 1 {
+        return Err("--rotation plays one stream on one thread: --threads 1 or none".into());
+    }
     Ok(m)
 }
 
@@ -364,6 +377,9 @@ pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, Str
         .ok_or("the files' stack is too large")?;
     config.threads = m.threads;
     config.shared_randomness = m.shared_randomness;
+    if let Some(r) = m.rotation {
+        config = config.fixed_rotation(r);
+    }
     if m.aivat {
         config.aivat = Some(arena::Aivat::default());
     }
@@ -403,6 +419,9 @@ pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, Str
     // A shard says where it starts; a whole match's line is as before.
     if m.first_deal > 0 {
         line["first_deal"] = json!(m.first_deal);
+    }
+    if let Some(r) = m.rotation {
+        line["rotation"] = json!(r);
     }
     // Each file and rule set opened (one entry however many seats play it): the decisions it
     // answered and the share of them off the abstract tree (safeguard 2's free checks report
