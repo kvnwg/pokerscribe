@@ -333,6 +333,22 @@
       "date": "2026-12-08"
     },
     {
+      "name": "s1b-blueprint2",
+      "milestone": "S1b",
+      "seeds": [1302961, 1303000],
+      "use": "A stronger base blueprint (docs/research/runs/s1b/blueprint2/PLAN.md): A0, Mark 3's 2,048M and 4,096M files against R+, and the doubling readings of Route L (or of A1, the fallback), each stage against R+ (Route L) or the one before (A1), all on the same decks on purpose so the curve and A0 pair by deck. Table i of TUNING_TABLES 1,302,961 + i (also Route L's M2, M4 (a) and (b) and doubling readings); LBR6-fcpa6 1,302,968; LBR6-wide-T 1,302,969 (both also Route L's exploiter readings); the arena 1,302,970; A0's repeat of 4,096M against R+ on fresh decks, table i on 1,302,971 + i (also the fresh-run fallback's readings, if it runs); 1,302,978 spare; BR6 on the result of Route L or A1, whichever runs (only one does), training 1,302,979, valuation 1,302,980 + seat. A1's lab free check, only if A1 is proposed: tables 1,302,986 + i, LBR6-fcpa6 1,302,993, LBR6-wide-T 1,302,994, the arena 1,302,995, BR6 training 1,302,996. 1,302,997 to 1,303,000 held for reruns. Training seeds: A1 continues Mark 3's run (seed 1); the fresh-run fallback and the lab R use seed 1. Route L's own seeds are s1b-blueprint2-route-l (updated 15 Dec 2026).",
+      "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-10"
+    },
+    {
+      "name": "s1b-blueprint2-route-l",
+      "milestone": "S1b",
+      "seeds": [1302921, 1302960],
+      "use": "A stronger base blueprint, Route L: six-lean with merged limps at full scale (docs/research/runs/s1b/blueprint2/PLAN.md, sections 7, 8 and 12). Route L's training 1,302,921. The final reading (the base choice): table i of TUNING_TABLES 1,302,922 + i, its repeat on fresh decks 1,302,929 + i, LBR6-fcpa6 1,302,936, LBR6-wide-T 1,302,937, the arena 1,302,938. The free check's additions at lab scale: a fresh Vlm training 1,302,939 and a fresh C training 1,302,940; Vlm against C at the tables 1,302,941 + i (also S on Vlm against Vlm, on the same decks on purpose); LBR6-fcpa6 1,302,948; the arena 1,302,949; BR6 training 1,302,950, valuation 1,302,951 + seat; the lab leaf build 1,302,957. 1,302,958 to 1,302,960 held (the optional alpha check takes them with its own entry first). Route L's curve readings reuse s1b-blueprint2's A0 seeds on purpose. Read once each.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-15"
+    },
+    {
       "name": "s1b-bp2-l1",
       "milestone": "S1b",
       "seeds": [1302881, 1302910],
