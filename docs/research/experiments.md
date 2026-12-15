@@ -9583,7 +9583,7 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
 `dry_run/README.md`, `free_check/README.md`).
 
 - **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`;
-  `a1e6d6d0...` after the review below):
+  `41387150...` after the review below and Kevin's x4 > 0):
   section 7's stages, rules and calibration stop, A0's reading, BR6; 62 tests. Five launch
   configs from `make_config` (`a0.json`, `route-l.json` and its waived and $100 variants) and
   `make_config a0-local` for A0 on a machine of Kevin's own.
@@ -9665,11 +9665,12 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   against R+ (M6); the self-delete's permission is checked before launch (M4); MANAGER.md
   records A0's cloud machine and the bucket after Route L (M9, M11); text items (M7, M8, M10,
   S6, whose turn-start count the readings dry run confirmed with the fixed leaf walk: 120,922).
-  M5 accepted and stated (the per-dollar bars at the central speed). For Kevin, raised once: S3
-  (M4's no-worse form continues Route L at x4 = 0); the reader takes his answer as one line
-  (`make_config`'s `X4_GAIN`, null now). Main's #265 merged first; the five configs written
-  again at 5349eb8 (reader sha256 `a1e6d6d0...`), and both dry runs run again at 428110f (result
-  to follow). The free check's readings run from a worktree at 60fd112, whose tools are
+  M5 accepted and stated (the per-dollar bars at the central speed). S3 (M4's no-worse form
+  continues Route L at x4 = 0) went to Kevin, who decided on 15 Dec to add x4 > 0 as M4's fourth
+  condition, with A1 the alternative when it fails (PLAN.md section 7; A1 needs Mark 3's 4,096M
+  checkpoint, not verified yet): `make_config`'s `X4_GAIN`, the reader and its tests (f2f6bde).
+  Main's #265 merged first; the five configs written again at f2f6bde (reader sha256
+  `41387150...`), and both dry runs run again at beee086 (result to follow). The free check's readings run from a worktree at 60fd112, whose tools are
   `plan.json`'s (the reader changed after that pin; `summarize.py` uses only its unchanged
   `PAIRED_KEYS` and `cluster`).
 
