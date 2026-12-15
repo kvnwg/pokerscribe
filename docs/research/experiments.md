@@ -9575,6 +9575,33 @@ from their own checkpoints without a restart. Same figures as above:
   20 for Vlm.
 - **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
 
+## S1b Route L: the $0 prep before launch, the dry runs (15 Dec 2026)
+
+A worker for the manager, at $0 (PLAN.md section 11; branch `claude/s1b-route-l-prep`, PR #261):
+nothing launched, rented or paid. Route L is approved (Kevin, 15 Dec: `six-lean` with merged
+limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LAUNCH.md`,
+`dry_run/README.md`, `free_check/README.md`).
+
+- **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`):
+  section 7's stages, rules and calibration stop, A0's reading, BR6; 62 tests. Five launch
+  configs from `make_config` (`a0.json`, `route-l.json` and its waived and $100 variants) and
+  `make_config a0-local` for A0 on a machine of Kevin's own.
+- **The dry runs** (`dry_run/README.md`), on a six-test stand-in at k10: A0 and Route L under
+  the real tools/cloud supervisor (three Route L machines, SIGTERM to the whole machine in
+  training and in a reading, the second machine without the engine source, every stage read
+  through the last and BR6, a calibration stop), and A0 run directly as on the Mac (stopped,
+  restarted, nothing played twice, its rows read by Route L's reader from the bucket). Every
+  check passed.
+- **Found and fixed**: a machine without the engine source would have failed at the first
+  preemption; the leaf walk found merged-limp starts once per line, so the leaf build refused a
+  merged graph (item 3; `search/tests/merged_graph.rs`); the bindings would not have linked on
+  macOS without maturin (`engine/crates/py/build.rs`); the launch line's wording; a race in one
+  job test.
+- **The free check** (section 8): Vlm and C training at the time of writing; its readings go
+  in `free_check/plan.json` before any of them runs, are read once and get their own entry.
+- **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
+  brief's step 2 takes it); macOS itself (the container is Linux).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

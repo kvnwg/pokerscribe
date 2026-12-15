@@ -3,12 +3,12 @@
  "kind": "readings",
  "phase": "launch",
  "about": "A0 (docs/research/runs/s1b/blueprint2/PLAN.md, section 6): Mark 3's 4,096M and 2,048M files against R+ at the seven tuning tables (4,096M repeated on fresh decks), the two exploiters against all three, the arena. Read once, rule a0. Its fr and wr rows are Route L's M4 rows against R+. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "c6ed64788b5e09a01aa90090a1b84e2147391f3a",
+ "build": "1ebe1b8025b3280c8129e3c7586b961f6acbd472",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
-   "digest": "cf38cb9c0d7114b18225335fc0924260a3fdea3b9d67e277f366a9a2ff1d1349",
-   "files": 417
+   "digest": "7882de02a0d4dcbff49e9b6150fd898cbffe2ace5524ba9b71c08694c4cdf796",
+   "files": 418
   },
   "python": {
    "tools/compare.py": "5a09d60127c10c947b5fa084ca3a392f2a22e197ec6c9f676b19f43ab3c4c128",
