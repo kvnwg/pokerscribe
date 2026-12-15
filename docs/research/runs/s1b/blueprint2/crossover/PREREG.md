@@ -79,6 +79,10 @@ Seeds: `s1b-blueprint2-crossover`, 1,302,881 to 1,302,920 (`../../../../seeds.js
 
 1,302,899 to 1,302,920 are held: for a reading on fresh deals if the manager asks for one, with
 its own entry first. A failed or killed reading is played again from its start on its own seed.
+(15 Dec 2026, after the readings: the allocation is narrowed to 1,302,881 to 1,302,900, and only
+1,302,899 and 1,302,900 stay held. 1,302,901 to 1,302,920 went to `s1b-bp2-p6-representative`
+(#260), registered on main while this entry was still on its branch. No seed from 1,302,899 up
+was used here, so no reading changes.)
 
 **Three trainings an arm.** A run's score is the configuration's mean plus a training effect
 plus evaluation error (`EVALUATION.md`, 5.2). At 64M the lab bank put the training sd at the

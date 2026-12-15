@@ -7,7 +7,7 @@ at matched lab training. Do they overtake it with more training, and where? Pre-
 
 - **Arms** (S1b lab spec: k10, 100bb, dense, full average, no pruning, linear weighting, 4 threads),
   three trainings each on fresh seeds (`s1b-blueprint2-crossover` in `docs/research/seeds.json`,
-  1,302,881 to 1,302,920):
+  1,302,881 to 1,302,900; narrowed from 1,302,920 on 15 Dec, PREREG.md):
   - C: `six-lean`, the control (75.5M information sets);
   - Vre: `six-lean-reraises`, the plan's Q_re (243.3M);
   - Vlm: `six-lean` with `limp: merged` (213.1M).

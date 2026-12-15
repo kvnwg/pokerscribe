@@ -9490,8 +9490,8 @@ reading; $0, a measurement for the plan, not a gate.
   the control C (`six-lean`), Vre (`six-lean-reraises`: the re-raise sizes behind LBR6-wide-T's
   preflop edge and the maniacs' loss) and Vlm (`six-lean` with `limp: merged`: the limped hands
   behind about 57% of R0-P's table loss). Three trainings each on fresh seeds
-  (`s1b-blueprint2-crossover`, 1,302,881 to 1,302,920), so the SEs include training noise
-  (`EVALUATION.md`, case B).
+  (`s1b-blueprint2-crossover`, 1,302,881 to 1,302,900; narrowed from 1,302,920 on 15 Dec,
+  PREREG.md), so the SEs include training noise (`EVALUATION.md`, case B).
 - **Readings** at 64M, 256M, 512M and 1,024M (2,048M as an extension the manager decides by time
   before any 1,024M reading): the seven training tables, 60,000 hands each against one reference
   R (the control trained on one thread to 64M, deterministic, so each container trains its own
