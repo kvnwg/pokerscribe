@@ -33,7 +33,7 @@ Steps, in the registration's order:
          table's pilot seed) and l3_notes.py compare on the pilot's books. The equivalence
          checks: X frozen with an empty book against S on the same 20 deals of LBR6 and 50 of
          the arena (duplicate), deal rows equal byte for byte; and before pairing with old rows,
-         one shard each of S_pf's E (es-00) and A (a-00) played again, equal to
+         one shard each of S_pf's E (es-000) and A (a-00) played again, equal to
          results_pf/shards.tar.xz's byte for byte. Then read_fc.py's pilot reading (CPU a hand
          for each arm, the share of X's rounds that mix, the projected CPU of each condition).
          It reads no result.
@@ -821,7 +821,7 @@ class Runner:
             # Before pairing with old rows: S_pf's E shard es-00 and A shard a-00 again.
             Task("repro-es-00", self.lbr6_cmd(S, 120, SEEDS["e_old"], first=0), mem_gb=3.8,
                  files={"json": "{work}/result.json", "csv": "{work}/result.csv"},
-                 after=lambda r, t: r.same_as_old(t, "es-00.csv", "csv")),
+                 after=lambda r, t: r.same_as_old(t, "es-000.csv", "csv")),
             Task("repro-a-00", self.arena_cmd(S, 405, SEEDS["a_old"], first=0), mem_gb=2.7,
                  files={"json": "{work}/result.json", "rows": "{work}/result.rows"},
                  after=lambda r, t: r.same_as_old(t, "a-00.rows", "rows")),
