@@ -78,6 +78,34 @@ hand for each arm, the share of X's rounds that mix, and that every host runs en
 dry run, mandatory for a new pipeline). It reads no result. From its CPU the sizes below are
 kept or shrunk, the reason written here; nothing grows.
 
+**The pilot's reading (15 Dec 2026, written before the development round).** Run on the build
+below from 05:25 to 06:25 UTC (`fc/run_fc.py pilot`; restarted once at 05:31 after the runner's
+name for S_pf's first LBR6 shard was fixed to the archive's `es-000.csv`, the two tables already
+done kept). No problem:
+
+- *Old rows played again*: S_pf's `es-000.csv` (3,327 bytes) and `a-00.rows` (253,408 bytes),
+  played again with this build, equal the archived files byte for byte, so FC-E1, FC-E2 and
+  FC-A pair with the old rows.
+- *X frozen and empty equals S* on lab_n: LBR6-wide-T 20 deals, the arena 50 deals (their rows
+  equal byte for byte) and the latency set's first 50 decisions (the same actions).
+- *Every host ran end to end*: no fallback, unsolved round, clock skip or unreplayable hand. N1-6's
+  oracle (2,000 hands of stations) and `l3_notes.py compare` read the pilot's 60 books.
+- *CPU*: X and S in one session at the training tables 1.07 (maniacs) to 3.24 (fish247)
+  CPU-seconds a hand, peaks 1.3 to 1.9 GB at 120 hands; LBR6-wide-T against a learning X
+  3.4 CPU-seconds a deal (S_pf's six replays 3.0 a hand); the arena 1.0 to 1.2 a hand; the
+  latency set 2.2 a decision for L-S and L-0 alike.
+- *Mixing*: in streams of 10 hands no class became material (X decided 10 to 34 rounds a
+  table, restricted none, ran no solve of its own), so the pilot timed X at S's cost. The
+  share of rounds that mix is the development round's to read; X's own solves where it mixes
+  are not in the projection.
+- *Projection at the registered sizes*: 141 CPU-hours (FC-T 49, FC-E2 40, FC-B 16, FC-E1 13.5,
+  FC-A2 9 without its training, the development round 5.6, the oracles 2.7, FC-S 2.4, FC-A 2.0),
+  against 365 to 445 estimated below. With X's solves where it mixes added it stays within the
+  container's reach.
+
+**The sizes are kept as registered** (no `sizes.json`): the measured cost is below the
+estimate this file was written with, so nothing needs to shrink.
+
 ## The development round (`DESIGN.md`, 5.5)
 
 The constants are `l3.json`'s starting values. One round at three training tables (stations,

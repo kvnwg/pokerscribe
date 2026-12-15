@@ -102,7 +102,8 @@ def pilot(out: str) -> int:
     arms["pilot-oracle"] = {"hands": oh, "cpu_s": d["cpu_seconds"],
                             "cpu_s_a_hand": d["cpu_seconds"] / oh, "peak_gb": d["peak_bytes"] / GB}
     n1 = json.load(open(os.path.join(out, "pilot-notes.json")))
-    arms["pilot-notes"] = {"books_read": n1.get("books") if isinstance(n1, dict) else None,
+    arms["pilot-notes"] = {"books_read": (n1.get("pooled") or {}).get("books")
+                           if isinstance(n1, dict) else None,
                            "keys": sorted(n1)[:20] if isinstance(n1, dict) else None}
     for name in ("repro-es-00", "repro-a-00"):
         if not os.path.exists(os.path.join(out, f"{name}.done.json")):
