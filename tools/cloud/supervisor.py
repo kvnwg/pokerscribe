@@ -119,6 +119,8 @@ DEFAULTS = {
     "power_off_on_budget": True,
     "power_off_on_stop": True,
     "power_off_after_preemption": True,
+    "delete_when_finished": False,
+    "self_delete": None,
     "gce_metadata": False,
     "session_from_boot": False,
     "log_tail_bytes": 1_000_000,
@@ -1925,11 +1927,37 @@ class Supervisor:
         self.log(f"run {state}: {detail}")
         self.write_state(state, detail)
         self._close()
+        if self.cfg.get("delete_when_finished") and self.delete_self(f"run {state}"):
+            return 0
         flag = {"done": "power_off_when_done", "failed": "power_off_on_failure",
                 "budget": "power_off_on_budget", "stopped": "power_off_on_stop"}[state]
         if self.cfg.get(flag):
             self.power_off(f"run {state}")
         return 0
+
+    def delete_self(self, why: str) -> bool:
+        """DELETE_WHEN_FINISHED: delete this machine and its disk (``self_delete``, else gcloud
+        on the machine's name and zone from GCE's metadata), so nothing is left billing. False
+        if it can't (no name, or the command fails): the machine then powers off as before,
+        and recover deletes it."""
+        cmd = self.cfg.get("self_delete")
+        if not cmd:
+            name, zone = self.session.get("instance"), self.session.get("zone")
+            if not name or not zone:
+                self.log(f"not deleting the machine ({why}): its name or zone is unknown")
+                return False
+            cmd = list(self.cfg.get("gcloud") or ["gcloud"]) + [
+                "compute", "instances", "delete", name, f"--zone={zone}", "--quiet"]
+        self.log(f"deleting this machine and its disk: {why}")
+        try:
+            r = subprocess.run(cmd, timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            self.log(f"the delete failed: {e}")
+            return False
+        if r.returncode != 0:
+            self.log(f"the delete failed (exit {r.returncode})")
+            return False
+        return True
 
 
 def main(argv=None) -> int:

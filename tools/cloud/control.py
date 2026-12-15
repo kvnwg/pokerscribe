@@ -482,6 +482,9 @@ def run_config(s: Settings) -> dict:
         "final_upload_seconds": float(s.FINAL_UPLOAD_SECONDS),
         "power_off": ["systemctl", "poweroff"],
         "power_off_when_done": bool(s.POWER_OFF_WHEN_DONE),
+        # DELETE_WHEN_FINISHED: at a final state the machine deletes itself and its disk (the
+        # supervisor names it and its zone from GCE's metadata), powering off if that fails.
+        "delete_when_finished": bool(s.DELETE_WHEN_FINISHED),
         "gce_metadata": True,
         "session_from_boot": True,
         "provisioning": s.PROVISIONING,
@@ -666,9 +669,11 @@ def start_machine(ctx: Ctx, inst: dict, cost: float) -> None:
     name, zone = inst["name"], inst["zone"]
     ctx.gcloud(gce.add_metadata_command(name, zone, {
         "pscloud-budget-usd": f"{float(s.BUDGET_USD):.2f}"}))
-    ctx.gcloud(gce.set_max_run_command(name, zone, seconds))
+    action = gce.termination_action(s)
+    ctx.gcloud(gce.set_max_run_command(name, zone, seconds, action))
     ctx.gcloud(gce.start_command(name, zone))
-    ctx.out(f"{done(ctx, 'started')} {name} in {zone}; GCE stops it after "
+    ctx.out(f"{done(ctx, 'started')} {name} in {zone}; GCE "
+            f"{'deletes' if action == 'DELETE' else 'stops'} it after "
             f"{gce.duration(seconds)} of running")
 
 
@@ -1021,6 +1026,14 @@ def recover(ctx: Ctx, once: bool = False) -> int:
             snap, why = confirmed
         try:
             if action == "finished":
+                if s.DELETE_WHEN_FINISHED and snap["instance"] is not None:
+                    # Belt and braces: the machine deletes itself at a final state; one that
+                    # couldn't (it powered off instead) still has a disk billing.
+                    inst = snap["instance"]
+                    record_unreported_boot(ctx, inst, snap["status"], snap.get("status_read"))
+                    ctx.gcloud(gce.delete_command(inst["name"], inst["zone"]))
+                    ctx.out(f"  deleted {inst['name']} in {inst['zone']} (its disk too): the "
+                            f"run is finished (DELETE_WHEN_FINISHED)")
                 return 0
             if action == "give-up":
                 return 1
