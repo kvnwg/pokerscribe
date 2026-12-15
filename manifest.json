@@ -1,0 +1,57 @@
+{
+ "encryption": {
+  "key": "64 hexadecimal characters, sealed with the public key (key.rsa)",
+  "parts": "openssl enc -aes-256-cbc -md sha256 -salt",
+  "public_key_sha256": "77fd62c5c9edfbbdfc606f2c42da0bd294dfbb1479235436acbc089ca6a9d19f"
+ },
+ "files": {
+  "Vlm-1024000000.bps": {
+   "bytes": 933046195,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "d51f702468c99c7faf5b6371fee1c10d",
+   "parts": [
+    "Vlm-1024000000.bps.xz.enc.000",
+    "Vlm-1024000000.bps.xz.enc.001"
+   ],
+   "sha256": "25b5c4dde0f52582da16ed18eed244d61a44680ca13d66ca8d9083caaa499a26",
+   "source": "runs/s1b-bp2-fc-vlm/artifacts/strategy-1024000000.bps",
+   "stored_bytes": 99816784,
+   "xz_bytes": 99816724
+  },
+  "Vlm-16000000.bps": {
+   "bytes": 933046191,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "1ffc217754d83f0035a5c4473ffb0e46",
+   "parts": [
+    "Vlm-16000000.bps.xz.enc.000"
+   ],
+   "sha256": "bf9055879a5b6af21c77a44bde08614c8fe3c3ce451b307e23a4bec4629cb2d3",
+   "source": "runs/s1b-bp2-fc-vlm/artifacts/strategy-16000000.bps",
+   "stored_bytes": 48481440,
+   "xz_bytes": 48481420
+  },
+  "Vlm-stages.jsonl": {
+   "bytes": 11005,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "3020360ead1638057bffe9f1d90a436e",
+   "parts": [
+    "Vlm-stages.jsonl.xz.enc.000"
+   ],
+   "sha256": "fe4507ec334c99fd5ff82bc1dcfe71789300cbf666a55e06428cad772b341ce7",
+   "source": "runs/s1b-bp2-fc-vlm/artifacts/stages.jsonl",
+   "stored_bytes": 2448,
+   "xz_bytes": 2416
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-15T23:48:33Z"
+}
