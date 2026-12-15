@@ -226,7 +226,7 @@ actions` probabilities each, in decision point order, with no keys:
 | Bytes | What |
 | --- | --- |
 | 8 | `PSBLUEP` and a newline |
-| 4 | Format version, now 1 |
+| 4 | Format version: 1, or 2 for a game that shares storage (design B: a block per storage group, the header's `game.groups` records them) |
 | 4 | Length `H` of the header |
 | `H` | The header as JSON: the game (stack, blinds, menu in words, decision points, actions, buckets), the spec, the tables' bucket counts, checksums and river feature, information sets, how many were reached, iterations and training seconds |
 | slots x 2 | Each probability times 65,535 as a little-endian `u16`. An information set's numbers sum to exactly 65,535, or are all 0 when training never reached it (it is then played uniformly) |
@@ -443,7 +443,10 @@ the gate: `docs/research/runs/phase8/README.md`.
   fixed). MCCFR's average strategy then tends to a best response within the abstract game.
   It uses the table game's own information sets, so the response is an ordinary strategy file
   of that game. `response_value` plays it against the file, every hand's seat drawn as in
-  training: a lower bound on how far the file can be beaten in the abstract game.
+  training: a lower bound on how far the file can be beaten in the abstract game. Against a
+  file that shares storage (design B) the responding seat trains on exact decision points
+  (perfect recall) while the fixed seats play their group's numbers, so the response is a file
+  of the exact game (format 1, no groups) and BR6 measures what forgetting costs.
 - **Matches** (`src/seat.rs`, `blueprint table-match`): table strategy files against each
   other in `arena`'s six-max match, for Phase 8's calibration and gate on a machine that has
   this binary and no Python. Each file is seated as the Python agent `blueprint:<file>` seats
