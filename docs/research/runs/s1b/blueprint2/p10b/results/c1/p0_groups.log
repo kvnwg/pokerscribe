@@ -1,1 +1,15 @@
     Blocking waiting for file lock on build directory
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 6m 31s
+     Running tests/bp2_p0_groups.rs (target/release/deps/bp2_p0_groups-9b9090e693b95fa3)
+
+running 6 tests
+test a_group_map_is_for_its_own_tree ... ok
+test a_spec_reads_and_writes_its_share_rule ... ok
+test an_unshared_game_has_a_group_per_decision_point ... ok
+test a_shared_game_keys_by_group_and_its_file_records_the_groups ... ok
+test a_group_s_block_has_its_street_s_buckets ... ok
+test a_permuted_identity_trains_as_the_unshared_game_does ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
