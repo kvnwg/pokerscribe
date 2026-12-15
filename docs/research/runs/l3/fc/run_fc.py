@@ -524,6 +524,7 @@ class Runner:
                                  base=S, other="{}", books=False))
         tasks.sort(key=lambda t: -t.mem_gb)
         self.pool(tasks)
+        self.read("b", ["b", self.out, self.repo], "b.json")
 
     # --- LBR6-wide-T: FC-E1 (a learning X, six streams a shard, paired with S_pf's es-k) and
     # FC-E2 (X frozen with a bait book, duplicate, paired with es-k) ---
@@ -737,6 +738,7 @@ class Runner:
         self.pool(one)
         for t in four:
             self.pool([t])
+        self.read("s", ["s", self.out], "s.json")
 
     # --- FC-K: κ's calibration on FC-T's measured commits ---
     def k(self) -> None:

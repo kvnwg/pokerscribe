@@ -478,7 +478,91 @@ def a_reading(out: str, repo: str, step: str, shards_n: int) -> int:
     return 1 if problems or stops else 0
 
 
+def b_reading(out: str, repo: str) -> int:
+    """FC-B (reported): X - B0 and S - B0 at each training table and pooled, compare.py's
+    judged values as base - other, the session the unit; and their difference beside."""
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import compare  # noqa: E402
+
+    arms, problems = {}, []
+    for arm in ("b-x", "b-s"):
+        per, all_v, all_u = {}, [], []
+        for tb in TABLES:
+            runs = sessions_of(out, arm, tb)
+            if not runs:
+                problems.append(f"{arm} {tb}: no session")
+                continue
+            v, u = [], []
+            for n, r in runs:
+                v += [-x for x in r["resampled"]]
+                u += [(tb, n)] * len(r["resampled"])
+            m, se = compare.summary(v, u)
+            per[tb] = {"sessions": len(runs), "hands": len(v), "minus_b0": m, "se_session": se}
+            all_v += v
+            all_u += u
+        m, se = compare.summary(all_v, all_u) if all_v else (None, None)
+        arms[arm] = {"tables": per, "pooled": {"minus_b0": m, "se_session": se,
+                                               "sessions": len(set(all_u))}}
+    report = {"arms": arms, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True))
+    return 1 if problems else 0
+
+
+def percentiles(xs) -> dict:
+    xs = sorted(xs)
+    if not xs:
+        return {}
+    rank = lambda p: xs[min(len(xs) - 1, max(0, -(-len(xs) * p // 100) - 1))]  # noqa: E731
+    return {"n": len(xs), "p50": rank(50), "p95": rank(95), "p99": rank(99), "max": xs[-1],
+            "mean": sum(xs) / len(xs)}
+
+
+def s_reading(out: str) -> int:
+    """FC-S (reported): DESIGN 8's runs on both sets: each run's times (p50, p95, p99, worst,
+    by street and pot type as the harness groups them), fallbacks by cause and deadline
+    violations; X's counts (its solves, the clock's skips, the rounds it mixed or restricted);
+    L-0's actions against L-S's (must be equal); the time X adds to S on the same decision
+    (L-0, L-W), paired; for L-Wc the share of X's restricted commits whose X solve ran."""
+    problems, runs = [], {}
+    for sn in ("1", "2"):
+        ms = {}
+        for tag in ("ls", "l0", "lw", "lwc1", "lwc4"):
+            name = f"s{sn}-{tag}"
+            rep = json.load(open(os.path.join(out, f"{name}.json")))
+            ms[tag] = json.load(open(os.path.join(out, f"{name}.ms.json")))
+            seat = next(iter(rep["seats"].values()), {}) if rep.get("seats") else {}
+            g = rep["groups"]
+            runs[name] = {"all": g["all"],
+                          "by": {k: {f: g[k][f] for f in ("n", "median_ms", "p95_ms", "p99_ms",
+                                                         "max_ms", "fallbacks")}
+                                 for k in g if k != "all"},
+                          "x": seat.get("l3"), "s": seat.get("s"), "threads": seat.get("threads"),
+                          "clock_ms": seat.get("clock_ms")}
+            if g["all"].get("deadline_violations"):
+                problems.append(f"{name}: {g['all']['deadline_violations']} deadline violations")
+        acts = {t: [(r["id"], r["source"], r["action"]) for r in ms[t]] for t in ("ls", "l0")}
+        runs[f"s{sn}-l0"]["actions_equal_l_s"] = acts["ls"] == acts["l0"]
+        if acts["ls"] != acts["l0"]:
+            problems.append(f"set {sn}: L-0's actions differ from L-S's")
+        s_by = {r["id"]: r for r in ms["ls"]}
+        for tag in ("l0", "lw"):
+            added = [r["ms"] - s_by[r["id"]]["ms"] for r in ms[tag] if r["id"] in s_by]
+            runs[f"s{sn}-{tag}"]["added_ms_paired"] = percentiles(added)
+        for tag in ("lwc1", "lwc4"):
+            x = runs[f"s{sn}-{tag}"]["x"] or {}
+            r_ = x.get("restricted_segments", 0)
+            runs[f"s{sn}-{tag}"]["x_solve_ran_share"] = (
+                (r_ - x.get("l3_skipped_clock", 0)) / r_ if r_ else None)
+    report = {"runs": runs, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True))
+    return 1 if problems else 0
+
+
 def main() -> int:
+    if len(sys.argv) == 4 and sys.argv[1] == "b":
+        return b_reading(sys.argv[2], sys.argv[3])
+    if len(sys.argv) == 3 and sys.argv[1] == "s":
+        return s_reading(sys.argv[2])
     if len(sys.argv) == 6 and sys.argv[1] in ("e1", "e2"):
         return e_reading(sys.argv[2], sys.argv[3], sys.argv[1], int(sys.argv[4]),
                          int(sys.argv[5]))
