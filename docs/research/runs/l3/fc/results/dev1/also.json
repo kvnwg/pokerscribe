@@ -1,0 +1,464 @@
+{
+ "maniacs": {
+  "also": {
+   "blueprint_off_tree_share": 0.003282693335369112,
+   "by_street": {
+    "flop": {
+     "charge_bb": 0.0,
+     "commits": 252,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 234,
+     "gifts_bb": 338.4557293390147,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 206,
+     "shadow_charge_bb": 0.0
+    },
+    "river": {
+     "charge_bb": 0.0,
+     "commits": 79,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 72,
+     "gifts_bb": 8.696628286741516,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 63,
+     "shadow_charge_bb": 0.0
+    },
+    "turn": {
+     "charge_bb": 0.0,
+     "commits": 162,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 158,
+     "gifts_bb": 18.12233682872096,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 131,
+     "shadow_charge_bb": 0.0
+    }
+   },
+   "recorded_files": 2
+  },
+  "ledgers": {
+   "sim:maniac0": {
+    "budget_bb": 214.9729504284671,
+    "changes": 0,
+    "gifts_bb": 212.6729504284671,
+    "gifts_played_bb": 0.0,
+    "hands": 3591,
+    "risk_bb": 0.0,
+    "searched_pots": 46,
+    "shadow.budget_bb": 2.3000000000000007,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:maniac1": {
+    "budget_bb": 30.533419017399886,
+    "changes": 1,
+    "gifts_bb": 28.433419017399892,
+    "gifts_played_bb": 0.0,
+    "hands": 3592,
+    "risk_bb": 0.0,
+    "searched_pots": 42,
+    "shadow.budget_bb": 2.1,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:maniac2": {
+    "budget_bb": 75.98049122326756,
+    "changes": 0,
+    "gifts_bb": 73.48049122326756,
+    "gifts_played_bb": 0.0,
+    "hands": 3589,
+    "risk_bb": 0.0,
+    "searched_pots": 50,
+    "shadow.budget_bb": 2.5,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:maniac3": {
+    "budget_bb": 43.62231662443117,
+    "changes": 0,
+    "gifts_bb": 41.072316624431174,
+    "gifts_played_bb": 0.0,
+    "hands": 3588,
+    "risk_bb": 0.0,
+    "searched_pots": 51,
+    "shadow.budget_bb": 2.5500000000000003,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:maniac4": {
+    "budget_bb": 11.965517160911311,
+    "changes": 1,
+    "gifts_bb": 9.615517160911317,
+    "gifts_played_bb": 0.0,
+    "hands": 3588,
+    "risk_bb": 0.0,
+    "searched_pots": 47,
+    "shadow.budget_bb": 2.35,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   }
+  },
+  "x": {
+   "as_s": 3977,
+   "fallback": 0,
+   "l3_skipped_clock": 0,
+   "l3_skipped_clock_resolve": 0,
+   "mixed": 0,
+   "pruned": 0,
+   "restricted_segments": 0,
+   "segments": 493,
+   "unsolved": 0,
+   "x_decisions": 504,
+   "x_solves": 0
+  }
+ },
+ "nits": {
+  "also": {
+   "blueprint_off_tree_share": 0.0,
+   "by_street": {
+    "flop": {
+     "charge_bb": 0.0,
+     "commits": 401,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 438,
+     "gifts_bb": 45.15773465713585,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 398,
+     "shadow_charge_bb": 0.0
+    },
+    "river": {
+     "charge_bb": 0.0,
+     "commits": 189,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 202,
+     "gifts_bb": 6.015870386286938,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 182,
+     "shadow_charge_bb": 0.0
+    },
+    "turn": {
+     "charge_bb": 0.0,
+     "commits": 266,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 282,
+     "gifts_bb": 0.9324179469396254,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 264,
+     "shadow_charge_bb": 0.0
+    }
+   },
+   "recorded_files": 2
+  },
+  "ledgers": {
+   "sim:nit0": {
+    "budget_bb": 11.162001928864608,
+    "changes": 2,
+    "gifts_bb": 6.4120019288646075,
+    "gifts_played_bb": 0.0,
+    "hands": 3395,
+    "risk_bb": 0.0,
+    "searched_pots": 95,
+    "shadow.budget_bb": 4.75,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:nit1": {
+    "budget_bb": 5.349438032127322,
+    "changes": 2,
+    "gifts_bb": 1.199438032127322,
+    "gifts_played_bb": 0.0,
+    "hands": 3389,
+    "risk_bb": 0.0,
+    "searched_pots": 83,
+    "shadow.budget_bb": 4.15,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:nit2": {
+    "budget_bb": 15.626645425449883,
+    "changes": 0,
+    "gifts_bb": 11.726645425449883,
+    "gifts_played_bb": 0.0,
+    "hands": 3385,
+    "risk_bb": 0.0,
+    "searched_pots": 78,
+    "shadow.budget_bb": 3.9,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:nit3": {
+    "budget_bb": 7.758350645590501,
+    "changes": 0,
+    "gifts_bb": 4.6583506455905,
+    "gifts_played_bb": 0.0,
+    "hands": 3372,
+    "risk_bb": 0.0,
+    "searched_pots": 62,
+    "shadow.budget_bb": 3.1,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:nit4": {
+    "budget_bb": 32.10958695833011,
+    "changes": 0,
+    "gifts_bb": 28.109586958330116,
+    "gifts_played_bb": 0.0,
+    "hands": 3384,
+    "risk_bb": 0.0,
+    "searched_pots": 80,
+    "shadow.budget_bb": 4.0,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   }
+  },
+  "x": {
+   "as_s": 3417,
+   "fallback": 0,
+   "l3_skipped_clock": 0,
+   "l3_skipped_clock_resolve": 0,
+   "mixed": 0,
+   "pruned": 0,
+   "restricted_segments": 0,
+   "segments": 856,
+   "unsolved": 0,
+   "x_decisions": 858,
+   "x_solves": 0
+  }
+ },
+ "stations": {
+  "also": {
+   "blueprint_off_tree_share": 0.0,
+   "by_street": {
+    "flop": {
+     "charge_bb": 0.0,
+     "commits": 242,
+     "d_measured": {
+      "max_bb": null,
+      "mean_bb": null,
+      "n": 0,
+      "p95_bb": null
+     },
+     "exploited": 0,
+     "exploited_share": 0.0,
+     "gifts": 290,
+     "gifts_bb": 0.519816711696133,
+     "gifts_missed": 0,
+     "gifts_played_bb": 0.0,
+     "lambda_max": 0.0,
+     "lambda_mean": 0.0,
+     "lambda_p95": 0.0,
+     "restricted_commits": 0,
+     "rounds": 241,
+     "shadow_charge_bb": 0.0
+    },
+    "river": {
+     "charge_bb": 0.7857496519507862,
+     "commits": 304,
+     "d_measured": {
+      "max_bb": 0.7857496519507862,
+      "mean_bb": 0.7857496519507862,
+      "n": 1,
+      "p95_bb": 0.7857496519507862
+     },
+     "exploited": 1,
+     "exploited_share": 0.003389830508474576,
+     "gifts": 336,
+     "gifts_bb": 46.492311388347495,
+     "gifts_missed": 0,
+     "gifts_played_bb": -0.004802452349227401,
+     "lambda_max": 1.0,
+     "lambda_mean": 0.003289473684210526,
+     "lambda_p95": 0.0,
+     "restricted_commits": 1,
+     "rounds": 295,
+     "shadow_charge_bb": 0.17362489261108185
+    },
+    "turn": {
+     "charge_bb": 0.1263751073889182,
+     "commits": 306,
+     "d_measured": {
+      "max_bb": 0.1263751073889182,
+      "mean_bb": 0.1263751073889182,
+      "n": 1,
+      "p95_bb": 0.1263751073889182
+     },
+     "exploited": 1,
+     "exploited_share": 0.0033112582781456954,
+     "gifts": 354,
+     "gifts_bb": 42.907050457626966,
+     "gifts_missed": 0,
+     "gifts_played_bb": -0.030149730152119112,
+     "lambda_max": 1.0,
+     "lambda_mean": 0.0032679738562091504,
+     "lambda_p95": 0.0,
+     "restricted_commits": 1,
+     "rounds": 302,
+     "shadow_charge_bb": 0.1263751073889182
+    }
+   },
+   "recorded_files": 2
+  },
+  "ledgers": {
+   "sim:station0": {
+    "budget_bb": 12.40261291590031,
+    "changes": 0,
+    "gifts_bb": 9.352612915900309,
+    "gifts_played_bb": 0.0,
+    "hands": 3582,
+    "risk_bb": 0.0,
+    "searched_pots": 61,
+    "shadow.budget_bb": 3.0500000000000003,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:station1": {
+    "budget_bb": 33.28716656299103,
+    "changes": 0,
+    "gifts_bb": 29.23716656299102,
+    "gifts_played_bb": 0.0,
+    "hands": 3585,
+    "risk_bb": 0.0,
+    "searched_pots": 81,
+    "shadow.budget_bb": 4.050000000000001,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:station2": {
+    "budget_bb": 32.740578335270186,
+    "changes": 1,
+    "gifts_bb": 29.55270309460989,
+    "gifts_played_bb": -0.03495218250134651,
+    "hands": 3582,
+    "risk_bb": 0.9121247593397044,
+    "searched_pots": 82,
+    "shadow.budget_bb": 3.8000000000000007,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.30000000000000004,
+    "streams": 12
+   },
+   "sim:station3": {
+    "budget_bb": 11.260732549872875,
+    "changes": 0,
+    "gifts_bb": 6.4607325498728745,
+    "gifts_played_bb": 0.0,
+    "hands": 3579,
+    "risk_bb": 0.0,
+    "searched_pots": 96,
+    "shadow.budget_bb": 4.8,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   },
+   "sim:station4": {
+    "budget_bb": 18.71596343429651,
+    "changes": 0,
+    "gifts_bb": 15.315963434296508,
+    "gifts_played_bb": 0.0,
+    "hands": 3577,
+    "risk_bb": 0.0,
+    "searched_pots": 68,
+    "shadow.budget_bb": 3.4,
+    "shadow.gamma": 0.0,
+    "shadow.risk_bb": 0.0,
+    "streams": 12
+   }
+  },
+  "x": {
+   "as_s": 4605,
+   "fallback": 0,
+   "l3_skipped_clock": 0,
+   "l3_skipped_clock_resolve": 0,
+   "mixed": 2,
+   "pruned": 3,
+   "restricted_segments": 2,
+   "segments": 852,
+   "unsolved": 0,
+   "x_decisions": 852,
+   "x_solves": 2
+  }
+ }
+}

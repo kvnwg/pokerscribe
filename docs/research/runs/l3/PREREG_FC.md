@@ -7,6 +7,10 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
+**Status, 15 Dec 2026: stopped after the development round's first round**, before `l3.json`
+was frozen and before any condition ran (the pilot passed; "The first round's reading, and the
+stop" below; `RESULTS_FC.md`). It waits for Kevin's decision on materiality.
+
 ## The arms
 
 | | What | Name |
@@ -150,6 +154,22 @@ step a round, whichever of (2) and (3) fires. `fc/read_fc.py dev` reads them.
 At most two rounds (the second on its own seeds). Then `l3.json` is frozen (its sha256 here)
 and the conditions below start. The training tables are the free check's own: the round is
 development, never pooled, and the gate reads other tables (`DESIGN.md`, 12).
+
+**The first round's reading, and the stop (15 Dec 2026).** Played 07:17 to 10:40 UTC on the
+provisional `l3.json` (`fc/results/dev1/`). Rule 1 fires (X mixed in 2 of 380 rounds of the
+stations streams' second halves, 0.5%): eps0_bb 0.05 to 0.10. Rules 2 and 3 don't (no budget
+fell; X - S 0 at every table). But the round also showed a systematic problem in the sense of
+"Also reported" above: X's book restricted 2 of X's 2,201 commits and X's play differed from
+S's in none of the 10,800 hands. The budget isn't the limit (it grew in every stream on the
+measured gifts); materiality is. A class's n_eff is the deepest dense class's own count of
+the opponent's decisions, and in 300 hands those classes in X's postflop trees stay under 10
+(at stations a book needs 300 to 500 watched hands before X's trees hold material nodes:
+`RESULTS_FC.md`, `fc/diag/`). Every condition's stream is 300 hands or shorter, so each would
+measure X equal to S, and neither constant the round may change gates materiality. **The check
+stopped here**: the second round was not played, `l3.json` was not frozen, and no condition
+ran. The remedies (n_eff counted through the hierarchy, a lower `n_eff_min`, or longer streams)
+change what is registered and are Kevin's; `RESULTS_FC.md` gives them with a recommendation.
+Whatever is chosen comes back here as an amendment, written before anything it covers runs.
 
 ## The conditions
 

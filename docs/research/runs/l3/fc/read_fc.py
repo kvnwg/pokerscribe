@@ -17,6 +17,7 @@ shrunk in PREREG_FC.md (never grown), the reason written there.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 
@@ -273,7 +274,7 @@ STREETS = ("preflop", "flop", "turn", "river")
 
 def quantile(xs, q: float):
     xs = sorted(xs)
-    return xs[min(len(xs) - 1, max(0, -(-len(xs) * q // 1) - 1))] if xs else None
+    return xs[min(len(xs) - 1, max(0, math.ceil(len(xs) * q) - 1))] if xs else None
 
 
 def also_reported(paths, streams) -> dict:

@@ -7,9 +7,11 @@ hand), `fc/diag/` (the materiality diagnostics). Results: `fc/results/`.
 
 **In short.** The pilot passed and the sizes stay as registered. The development round ran as
 registered (its reading below). It showed what the diagnostics then measured: with `l3.json`'s
-constants, X's book doesn't find a material class in a stream of 300 hands, so X never restricts
-an opponent and plays S's action on every decision. Every condition's stream is 300 hands or
-shorter, so every condition would measure X equal to S (about 140 CPU-hours for that). That is
+constants, X's book almost never finds a material class within a stream of 300 hands (2 of X's
+2,201 commits in the round, both at stations), so X plays S's action on nearly every decision;
+in the round's 10,800 hands its play differed from S's in none. Every condition's stream is 300
+hands or shorter, so every condition would measure X equal to S (about 140 CPU-hours for that).
+That is
 a systematic problem in `PREREG_FC.md`'s sense, so the check stopped there, before `l3.json` was
 frozen and before any condition. The remedies change a registered constant, the design or the
 sizes: they are Kevin's (below, with a recommendation).
@@ -38,11 +40,44 @@ Details in `PREREG_FC.md` and `fc/results/pilot.json`.
 
 ## The development round (first round)
 
-DEVROUND
+Run 07:17 to 10:40 UTC on the provisional `l3.json` (sha256 `77f4b45d...`: p_max 0.8, eps0_bb
+0.05), X against S in compare.py's session mode, two sessions of 300 decks at stations, nits and
+maniacs (3,600 hands a table, twelve streams of 300 hands), seeds 1,311,101 + the table's place,
+the sessions at `--first-hand` 0 and 1,800. A first try from 06:26 was stopped at 07:12 for memory
+before any session finished (below) and played again from its start. One stations session was
+killed once by memory (exit -9) while the diagnostics ran beside it; its retry from the start
+passed. Results: `fc/results/dev1/` (`dev1.json` the reading, `also.json` the rounds by street,
+the sessions' saves and hand records in `sessions.tar.xz`).
 
-## The finding: X never restricts within a registered stream
+| | stations | nits | maniacs |
+| --- | --- | --- | --- |
+| X - S, bb/100 (session SE) | 0.0 (0.0) | 0.0 (0.0) | 0.0 (0.0) |
+| hands where X's play differs from S's | 0 of 3,600 | 0 of 3,600 | 0 of 3,600 |
+| X's commits in its rounds | 852 | 856 | 493 |
+| restricted by the book | 2 (a turn, a river) | 0 | 0 |
+| mixed (λ > 0) | 2, both λ = 1 | 0 | 0 |
+| the streams' second halves: rounds that mix | 2 of 380 (0.5%) | | |
+| budgets at the streams' ends, summed over bots and streams | +108.4 bb (gifts +89.9, risk 0.9) | +72.0 (gifts +52.1) | +377.1 (gifts +365.3) |
+| streams where the budget fell | 0 of 12 | 0 of 12 | 0 of 12 |
+| M1-6 in each stream's last 100 hands, the model against σ* (two sessions) | +43.7%, +39.1% | +24.4%, +21.5% | +18.0%, +12.8% |
+| the same against the B0-like counts | +13.1%, +10.6% | +3.0%, +4.1% | -1.4%, -0.2% |
 
-**What the round showed.** DEVFINDING
+**The reading, by the registered rules.** (1) X mixed in 0.5% of the stations streams' second
+halves, under 5%: eps0_bb goes up one step, 0.05 to 0.10. (2) No table's budget fell in more than
+half its streams (none fell): p_max stays. (3) X - S is 0 at each table, not below 0 by two
+session SEs: p_max stays. So the round's change is eps0_bb 0.10 (`dev1.json`). It was not
+applied: the check stopped before a second round (next section). No result of a condition was
+read; the round's tables are development and never pooled.
+
+## The finding: X almost never restricts within a registered stream
+
+**What the round showed.** X's book restricted 2 of its 852 commits at stations and none of its 856 at nits or 493 at
+maniacs; X's play differed from S's in none of the 10,800 hands. The budget is not what holds X
+back: it grew in every stream on the measured gifts, and both restricted commits had their D
+(0.13 and 0.79 bb) covered in full (λ = 1). The model learns (M1-6 above: 13 to 44% better
+than σ* at stations and nits in each stream's last 100 hands). So the round's own change, a
+larger eps0_bb, cannot change X's play, and a second round would read the same. What holds X
+back is materiality: the book rarely finds a node of X's trees material.
 
 **Materiality by hands** (`fc/diag/`; diagnostics on seeds 7 and 8, outside the allocation, not
 recorded runs). A book watched a table's bots for N hands from a blueprint seat with X's own

@@ -9575,6 +9575,36 @@ from their own checkpoints without a restart. Same figures as above:
   20 for Vlm.
 - **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
 
+## L3: the free check's pilot and development round; stopped, X almost never restricts in a 300-hand stream (15 Dec 2026)
+
+The L3 worker session, `runs/l3/PREREG_FC.md` at $0 in the worker's container (4 cores, 15 GB),
+on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`; results
+`runs/l3/fc/results/`. Nothing promoted, tuned or certified; no condition ran.
+
+- **Pilot** (05:25 to 06:25 UTC): passed. S_pf's old rows (`es-000.csv`, `a-00.rows`) played
+  again equal the archive byte for byte; X frozen and empty equals S on lab_n (LBR6-wide-T, the
+  arena, the latency set); every host ran end to end. Projected 141 CPU-hours at the registered
+  sizes (estimate 365 to 445): sizes kept.
+- **Development round, first round** (07:17 to 10:40): X against S, two sessions of 300 decks at
+  stations, nits and maniacs, provisional `l3.json`. X - S 0.0 at every table, X's play equal to
+  S's in all 10,800 hands; the book restricted 2 of X's 2,201 commits (both at stations, λ 1);
+  no budget fell (gifts +52 to +365 bb summed a table). Rule 1 fires (0.5% of the stations
+  second halves mixed): eps0_bb 0.05 to 0.10, not applied.
+- **The finding**: materiality's n_eff is the deepest dense class's own count of an opponent's
+  decisions (DESIGN 5.3 as built), and in 300 hands X's postflop classes stay under 10. A book
+  of stations restricts 0 of 12 of X's commits at 300 watched hands, 5 at 500, 7 at 700 to 3,000;
+  with `n_eff_min` 5 or 3, 5 or 7 at 300 (diagnostics on seeds 7 and 8, not recorded runs). Nits:
+  0 at 1,000 hands (their deviations are preflop, S's in version 1). The model itself learns
+  (M1-6 13 to 44% better than σ* at stations and nits). Every condition's stream is 300 hands or
+  shorter, so the check stopped before `l3.json` was frozen: the remedy is Kevin's (n_eff through
+  the hierarchy, recommended; a lower `n_eff_min`; or longer streams).
+- **Also found**: compare.py sessions hold two searchers whose multiway caches (1,024 rounds,
+  about 7 MB each) pass the container's memory at stations; the sessions now run with
+  `mcache=128` (the same play bit for bit, checked on lab_n). Even so a stations session peaks
+  near 6 GB.
+- **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
+  X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
