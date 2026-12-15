@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! blueprint train --spec FILE --dir RUN --until N [--every-minutes M] [--threads T]
+//!                 [--streamed-export on|off]
 //! blueprint lbr --strategy FILE[,FILE...] [--tables DIR] [--hands N] [--seed S] [--settings LIST]
 //!               [--small-bets smallest|check-or-call] [--map on|off]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
@@ -12,6 +13,7 @@
 //! blueprint gate --plan FILE
 //! blueprint info FILE
 //! blueprint export (--config FILE | --spec FILE) --checkpoint CKPT --out FILE [--tables DIR]
+//!                  [--streamed on|off]
 //! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
 //!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
@@ -78,12 +80,21 @@
 //! (`training.dense` in a table spec, `blueprint::dense`). A shared run's checkpoint needs its
 //! `groups.json` beside it, as a resume does (`blueprint::train::check_groups`).
 //!
+//! `train --streamed-export on` and `export --streamed on` write the strategy file block by
+//! block from the solver (`blueprint::stream`, design B's E3), without the file or a weight
+//! per information set in memory: the same file, byte for byte, and the same counts, change
+//! included (`train` measures it against the run's last export, mapped). They need the dense
+//! layout (`training.dense`) and refuse a spec without it before anything is loaded or
+//! trained; their lines say `"streamed": true`. Off by default: the export is made in memory
+//! as before.
+//!
 //! `lbr` and `table-match` take `--map on` to memory-map the strategy files instead of
 //! reading them into memory (`blueprint::Load`, IDEAS.md A4): the same play, bit for bit,
 //! in a fraction of the memory. Off by default.
 //!
 //! Every command prints one JSON object per result on standard output.
 
+use std::any::Any;
 use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
@@ -97,9 +108,9 @@ use abstract_game::{
     TableGame, TableRules, TableSize, TableTree,
 };
 use blueprint::{
-    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, with_limp, Blueprint,
-    Buckets, Deals, FileGame, LimpRule, RunSpec, ShareRule, SmallBets, Spec, StrategyFile,
-    TableSpec, Trainer, MAX_TABLE_DECISIONS,
+    build_game, export_streamed, gate, lbr_match, menu, peak_resident_bytes, table_menus,
+    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RunSpec, ShareRule, SmallBets,
+    Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, MAX_TABLE_DECISIONS,
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
@@ -229,10 +240,11 @@ fn train(a: &Args) -> Result<(), String> {
     }
 }
 
-fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
+fn train_with<S: RunSpec + 'static>(mut spec: S, a: &Args) -> Result<(), String> {
     if let Some(t) = a.get("threads") {
         spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
+    let streamed = streamed_option(a, "streamed-export", &spec)?;
     let dir = PathBuf::from(a.need("dir")?);
     let until: u64 = a.num("until", 0)?;
     let every = a.get("every-minutes").map(|m| m.parse::<f64>()).transpose();
@@ -243,19 +255,42 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
     let open_seconds = opened.elapsed().as_secs_f64();
     let session = run.train(until, every).map_err(|e| e.to_string())?;
     let exported = Instant::now();
-    let export = run.export().map_err(|e| e.to_string())?;
-    let layout = run.solver.game().layout();
     let name = format!("strategy-{}.bps", session.to);
     let path = dir.join(&name);
-    let bytes = export.file.save(&path).map_err(|e| e.to_string())?;
     // How far the strategy moved since the last export of this run.
     let latest = dir.join("latest.txt");
-    let change = match fs::read_to_string(&latest) {
-        Ok(prev) if prev.trim() != name => {
-            let before = StrategyFile::load(&dir.join(prev.trim())).map_err(|e| e.to_string())?;
-            Some(export.file.change_from(&before, &layout, &export.weights))
-        }
+    let previous = match fs::read_to_string(&latest) {
+        Ok(prev) if prev.trim() != name => Some(dir.join(prev.trim())),
         _ => None,
+    };
+    // The same record either way: the streamed export's numbers are the in-memory one's.
+    let export = if streamed {
+        let tables = run.buckets.info().clone();
+        streamed_export(
+            &run.spec,
+            &run.solver,
+            tables,
+            run.train_seconds(),
+            &path,
+            previous.as_deref(),
+        )?
+    } else {
+        let export = run.export().map_err(|e| e.to_string())?;
+        let layout = run.solver.game().layout();
+        let bytes = export.file.save(&path).map_err(|e| e.to_string())?;
+        let change = match previous {
+            Some(prev) => {
+                let before = StrategyFile::load(&prev).map_err(|e| e.to_string())?;
+                Some(export.file.change_from(&before, &layout, &export.weights))
+            }
+            None => None,
+        };
+        StreamedExport {
+            header: export.file.header,
+            bytes,
+            from_regrets: export.from_regrets,
+            change,
+        }
     };
     fs::write(&latest, &name).map_err(|e| e.to_string())?;
     let mut line = json!({
@@ -265,17 +300,69 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         "open_seconds": open_seconds,
         "export_seconds": exported.elapsed().as_secs_f64(),
         "strategy": path,
-        "strategy_bytes": bytes,
-        "info_sets": export.file.header.info_sets,
-        "visited": export.file.header.visited,
+        "strategy_bytes": export.bytes,
+        "info_sets": export.header.info_sets,
+        "visited": export.header.visited,
         "from_regrets": export.from_regrets,
-        "train_seconds": export.file.header.train_seconds,
-        "change": change,
+        "train_seconds": export.header.train_seconds,
+        "change": export.change,
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    if streamed {
+        line["streamed"] = json!(true);
+    }
     dense_fields(&run, &mut line);
     groups_fields(&run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)
+}
+
+/// `--NAME on|off` for the streamed export (off when left out), refused when on for a spec
+/// without the dense layout, whose blocks it writes in order: before anything is loaded or
+/// trained, not after.
+fn streamed_option<S: RunSpec>(a: &Args, name: &str, spec: &S) -> Result<bool, String> {
+    let on = on_off(a, name, false)?;
+    if on && spec.training().dense.is_none() {
+        return Err(format!(
+            "--{name} on writes the strategy file in the dense layout's order: the spec needs \
+             `training.dense`"
+        ));
+    }
+    Ok(on)
+}
+
+/// The streamed export (`blueprint::export_streamed`, design B's E3) of `solver` to `path`,
+/// with `spec` in the header where [`RunSpec::export`] puts it (a heads-up spec as `spec`, a
+/// table spec as `table`) and the change from the earlier file `before`, mapped, when given:
+/// the in-memory export's file and numbers, without the file or the weights in memory.
+fn streamed_export<S: RunSpec + 'static>(
+    spec: &S,
+    solver: &Mccfr<S::Game>,
+    tables: TablesInfo,
+    train_seconds: f64,
+    path: &Path,
+    before: Option<&Path>,
+) -> Result<StreamedExport, String> {
+    let spec: &dyn Any = spec;
+    let (heads_up, table) = (
+        spec.downcast_ref::<Spec>().cloned(),
+        spec.downcast_ref::<TableSpec>().cloned(),
+    );
+    if heads_up.is_none() && table.is_none() {
+        return Err("the streamed export takes a heads-up or a table spec".into());
+    }
+    let before = before
+        .map(|p| StrategyFile::open(p, Load::Map).map_err(|e| format!("{}: {e}", p.display())))
+        .transpose()?;
+    export_streamed(
+        solver,
+        heads_up,
+        table,
+        Some(tables),
+        train_seconds,
+        path,
+        before.as_ref(),
+    )
+    .map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// With Pluribus's memory layout (`training.dense`): the layout's size (its groups are the
@@ -1239,9 +1326,10 @@ fn export(a: &Args) -> Result<(), String> {
     }
 }
 
-fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
+fn export_with<S: RunSpec + 'static>(spec: S, a: &Args) -> Result<(), String> {
     let checkpoint = PathBuf::from(a.need("checkpoint")?);
     let out = PathBuf::from(a.need("out")?);
+    let streamed = streamed_option(a, "streamed", &spec)?;
     let tables = a
         .get("tables")
         .map(PathBuf::from)
@@ -1271,25 +1359,37 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
     let resumed = started.elapsed().as_secs_f64();
     let timer = Instant::now();
-    let exported = spec.export(&solver, buckets.info().clone(), train_seconds);
-    let export_seconds = timer.elapsed().as_secs_f64();
-    let timer = Instant::now();
-    let bytes = exported.file.save(&out).map_err(|e| e.to_string())?;
-    let line = json!({
+    let (bytes, header, export_seconds, save_seconds) = if streamed {
+        let tables = buckets.info().clone();
+        let s = streamed_export(&spec, &solver, tables, train_seconds, &out, None)?;
+        // Made and written in one pass: no save of its own.
+        (s.bytes, s.header, timer.elapsed().as_secs_f64(), None)
+    } else {
+        let exported = spec.export(&solver, buckets.info().clone(), train_seconds);
+        let export_seconds = timer.elapsed().as_secs_f64();
+        let timer = Instant::now();
+        let bytes = exported.file.save(&out).map_err(|e| e.to_string())?;
+        let saved = timer.elapsed().as_secs_f64();
+        (bytes, exported.file.header, export_seconds, Some(saved))
+    };
+    let mut line = json!({
         "command": "export",
         "checkpoint": checkpoint,
         "strategy": out,
         "strategy_bytes": bytes,
-        "iterations": exported.file.header.iterations,
-        "info_sets": exported.file.header.info_sets,
-        "visited": exported.file.header.visited,
+        "iterations": header.iterations,
+        "info_sets": header.info_sets,
+        "visited": header.visited,
         "threads": rayon::current_num_threads(),
         "resume_seconds": resumed,
         "export_seconds": export_seconds,
-        "save_seconds": timer.elapsed().as_secs_f64(),
+        "save_seconds": save_seconds,
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    if streamed {
+        line["streamed"] = json!(true);
+    }
     append(a.get("log"), &line)
 }
 

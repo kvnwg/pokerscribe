@@ -321,6 +321,7 @@ impl DataConfig {
             out: None,
             start: Default::default(),
             rake: Default::default(),
+            cells: None,
         }
     }
 
