@@ -162,12 +162,12 @@
     "settings": {
      "Vlm": {
       "file": "cloud/cloud-s1b-bp2-fc-vlm.env.example",
-      "sha256": "d5e4ff5bc800fc6f9d650d56d022d4e3c20e24ddd276fb7eac258b77311bd76f",
+      "sha256": "63718aed0750ff96df946e754edf63ccfa46264ff9dc3a386cc60ffd0115ae30",
       "cap_usd": 4.8
      },
      "C": {
       "file": "cloud/cloud-s1b-bp2-fc-c.env.example",
-      "sha256": "fabbf63c6d712caf8b275245971736b0490c4b2f650da1e21848786c6f6bd7aa",
+      "sha256": "31374af889192e251f8610ef090fef66478e4be7ab0bf6f007a49dc6315060c7",
       "cap_usd": 3.2
      }
     }

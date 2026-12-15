@@ -15,7 +15,8 @@ fallback, until the cloud files are in.
 - **The validated pipeline, nothing new on the machine**: `tools/cloud` with the blueprint
   crate's cloud trainer built on the machine from this checkout (`TRAINER_MODE=build`), as Mark 3
   ran it; its config (`cloud/vlm.json`, `cloud/c.json`) is the pinned spec with the machine's
-  tables path, stage files from 16M doubling to 1,024M, a checkpoint every 15 minutes. This PR
+  tables path, stage files from 16M doubling to 1,024M, a checkpoint every 15 minutes; Rust
+  1.97.0 on both (`RUST_TOOLCHAIN`, the release the checks here used). This PR
   added the clean-up settings (`TERMINATION_ACTION=DELETE`, `DELETE_WHEN_FINISHED`), so a $0 dry
   run was done (below).
 - **32 threads** (`TRAINER_ARGS=--threads 32`) instead of the spec's 4: the same for both arms;
@@ -157,6 +158,15 @@ It prints three lines with those sha256s; then run the first command again.
   vCPUs if no other C4A machine runs (usage not read)" with N at least 64 and no C4A machine in
   the leftovers). Less: stop; the launch waits. The machine-type line must read
   "c4a-highcpu-32 exists in us-central1-a (32 vCPUs, 64 GB)".
+- **The machines may delete themselves** (`DELETE_WHEN_FINISHED`): their service account needs
+  the right to delete instances, or a finished machine only powers off and its disk bills
+  (about $0.065 an hour, $47 a month) until `cleanup`. Its roles, without printing names:
+  ```
+  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env && P=$(sed -n 's/^PROJECT=//p' $F) && S=$(sed -n 's/^SERVICE_ACCOUNT=//p' $F) && { [ -n "$S" ] || S="$(gcloud projects describe "$P" --format='value(projectNumber)')-compute@developer.gserviceaccount.com"; } && gcloud projects get-iam-policy "$P" --flatten=bindings --filter="bindings.members:serviceAccount:$S" --format='value(bindings.role)' | grep -xE 'roles/(owner|editor|compute\.admin|compute\.instanceAdmin(\.v1)?)' || echo "NO DELETE ROLE"
+  ```
+  It must print a role (`roles/editor`, say). `NO DELETE ROLE`: tell Kevin; the launch can still
+  go ahead, and step 9's `leftovers` then finds the powered-off machines, which `cleanup --yes`
+  deletes.
 
 **5. The launches' dry runs.** Seconds each:
 ```
