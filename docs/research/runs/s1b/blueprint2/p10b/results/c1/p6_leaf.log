@@ -1,0 +1,4 @@
+   Compiling subgame v0.1.0 (/home/user/pokerscribe/engine/crates/subgame)
+   Compiling oppmodel v0.1.0 (/home/user/pokerscribe/engine/crates/oppmodel)
+   Compiling valuenet v0.1.0 (/home/user/pokerscribe/engine/crates/valuenet)
+   Compiling search v0.1.0 (/home/user/pokerscribe/engine/crates/search)

@@ -1,1 +1,10 @@
    Compiling lbr6 v0.1.0 (/home/user/pokerscribe/engine/crates/lbr6)
+    Finished `release` profile [optimized] target(s) in 10.96s
+     Running tests/bp2_p5_lbr6.rs (target/release/deps/bp2_p5_lbr6-6614d61215c9bda8)
+
+running 2 tests
+test lbr6_values_a_shared_file_as_its_expansion ... ok
+test lbr6_values_a_permuted_identity_as_the_unshared_file ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+
