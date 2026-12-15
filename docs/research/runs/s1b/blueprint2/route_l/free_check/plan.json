@@ -185,6 +185,45 @@
     "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay_pub.pem": "77fd62c5c9edfbbdfc606f2c42da0bd294dfbb1479235436acbc089ca6a9d19f"
    },
    "readings_sh": "readings.sh gained REC (the records' folder; default results/, as before): its sha256 in tools_sha256 above is the new one"
+  },
+  {
+   "number": 2,
+   "made": "2026-12-15T07:40Z, before any reading (nothing launched; Vlm in the 256M stage here, C on the runner)",
+   "why": "The project's CPU quota (the manager, 15 Dec 2026): 72 vCPUs in all regions (C4A in us-central1: 136), so two 64-vCPU machines can't run at once unless a request for 136 is granted. The manager's paths: S, one c4a-highcpu-64 at a time, Vlm then C (the default); P, both at once on two c4a-highcpu-64 if the quota is at least 136. Amendment 1's two c4a-highcpu-32 at once (64 vCPUs together, inside 72) stay as path P32. LAUNCH_CLOUD.md, step 0, checks the quota and picks.",
+   "training": {
+    "machines": "S and P: c4a-highcpu-64 Spot in us-central1 (settings cloud/cloud-s1b-bp2-fc-RUN-64.env.example); P32: c4a-highcpu-32 as amendment 1. The same run names, bucket folders, trainer configs (amendment 1's sha256s), caps ($4.80 Vlm, $3.20 C) and clean-up on every path.",
+    "threads": "the machine's vCPUs: 64 on S and P, 32 on P32, by --threads as in amendment 1, and the same for both arms (never one arm on 32 and the other on 64); a run on several threads depends on timing anyway, and Route L trains on 64",
+    "settings": {
+     "Vlm-64": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm-64.env.example",
+      "sha256": "9f5ba7a811dfeceed17067c4b8d3d4885417dca71792c9b6eb15e4329aabdbdd",
+      "cap_usd": 4.8
+     },
+     "C-64": {
+      "file": "cloud/cloud-s1b-bp2-fc-c-64.env.example",
+      "sha256": "6ce230e1267085434c0acbc8dff0e75be77d0a7cbaea49c1252f8291d436c4f3",
+      "cap_usd": 3.2
+     },
+     "Vlm": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm.env.example",
+      "sha256": "61b2ede186706012731a05e96adf70ba2d9f62b33fbcea7bc7f52720d1fe3bee",
+      "cap_usd": 4.8,
+      "changed": "a comment only (the quota), from amendment 1's"
+     },
+     "C": {
+      "file": "cloud/cloud-s1b-bp2-fc-c.env.example",
+      "sha256": "e18900673ee4b775f2b7983634c28a41d1e94592c927dc67559067b48817732b",
+      "cap_usd": 3.2,
+      "changed": "a comment only (the quota), from amendment 1's"
+     }
+    }
+   },
+   "accepted_by": "cloud/accept.py as amendment 1 says, the thread count 32 or 64 (one count in both of an arm's files) and equal to the other arm's already accepted cloud files, if any",
+   "both_arms_from_one_source": "unchanged (amendment 1): both from the cloud or both from the containers",
+   "readings": "unchanged: items (i) to (vi), their sizes, seeds, binaries and rules, read once",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py": "2238ad4765cb0c30b1309d9b7f9423842f0c48349c4e14780189339bb56737b7"
+   }
   }
  ]
 }

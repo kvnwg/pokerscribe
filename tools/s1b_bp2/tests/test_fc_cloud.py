@@ -46,10 +46,18 @@ def test_the_cloud_configs_are_the_pinned_specs_with_the_machines_tables(arm):
     assert stages[0] == 16000000 and stages[-1] == 1024000000 and len(stages) == 7
 
 
+# The machine sizes (LAUNCH_CLOUD.md's paths; plan.json, amendment 2): the example's suffix, the
+# machine, the threads and its Spot price (the c4a-highcpu-64's of 27 Nov 2026, or half of it).
+SIZES = {32: ("", "c4a-highcpu-32", "--threads 32", 0.722944),
+         64: ("-64", "c4a-highcpu-64", "--threads 64", 1.445888)}
+
+
+@pytest.mark.parametrize("vcpus", sorted(SIZES))
 @pytest.mark.parametrize("arm", sorted(ARMS))
-def test_the_cloud_settings_examples(arm, tmp_path):
+def test_the_cloud_settings_examples(arm, vcpus, tmp_path):
     short, _, cap = ARMS[arm]
-    path = os.path.join(CLOUD, f"cloud-s1b-bp2-fc-{short}.env.example")
+    suffix, machine, args, spot = SIZES[vcpus]
+    path = os.path.join(CLOUD, f"cloud-s1b-bp2-fc-{short}{suffix}.env.example")
     with open(path, encoding="utf-8") as f:
         text = f.read()
     values = settings.parse_env_file(text)
@@ -60,7 +68,7 @@ def test_the_cloud_settings_examples(arm, tmp_path):
     assert values["BUDGET_USD"] == cap
     assert values["TRAINER_CONFIG"] == os.path.relpath(
         os.path.join(CLOUD, f"{short}.json"), ROOT)
-    assert values["TRAINER_ARGS"] == "--threads 32"
+    assert values["TRAINER_ARGS"] == args
     tables = tmp_path / "k10"
     tables.mkdir()
     (tables / "river.abs").write_bytes(b"r")
@@ -70,24 +78,35 @@ def test_the_cloud_settings_examples(arm, tmp_path):
                       .replace("TRAINER_FILES=~/abstraction/k10", f"TRAINER_FILES={tables}"))
     s = settings.load(str(filled), environ={})
     assert s.problems(for_launch=False) == []
-    assert s.MACHINE_TYPE == "c4a-highcpu-32" and s.PROVISIONING == "SPOT"
+    assert s.MACHINE_TYPE == machine and s.PROVISIONING == "SPOT"
+    assert s.vcpus() == vcpus
     assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
     assert s.TRAINER_MODE == "build" and s.TRAINER_CARGO_BIN == "blueprint"
-    # Half the c4a-highcpu-64's Spot price, the IP, and 100 GB at 4,000 IOPS and 1,000 MiB/s
-    # (charged above the free 3,000 IOPS and 140 MiB/s).
+    # The machine's Spot price, the IP, and 100 GB at 4,000 IOPS and 1,000 MiB/s (charged above
+    # the free 3,000 IOPS and 140 MiB/s).
     disk = (100 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140) * 0.04) / 730
-    assert s.price_per_hour == pytest.approx(0.722944 + 0.0025 + disk)
-    # The cap covers the slow case (Vlm 3.1 hours and C 1.8, plus about half an hour to boot
-    # and build) with room: LAUNCH_CLOUD.md, "Cost".
+    assert s.price_per_hour == pytest.approx(spot + 0.0025 + disk)
+    # The cap covers the slow case with room (LAUNCH_CLOUD.md, "Cost"): on 32 vCPUs Vlm 3.1
+    # hours and C 1.8, on 64 Vlm 1.5 and C 0.9, plus about half an hour to boot and build.
     hours = float(cap) / s.price_per_hour
-    assert hours >= {"Vlm": 5.5, "C": 3.6}[arm]
+    assert hours >= {(32, "Vlm"): 5.5, (32, "C"): 3.6, (64, "Vlm"): 2.8, (64, "C"): 1.9}[
+        (vcpus, arm)]
     assert s.disk_needed_gb() <= s.DISK_SIZE_GB
     other = "c" if short == "vlm" else "vlm"
-    with open(os.path.join(CLOUD, f"cloud-s1b-bp2-fc-{other}.env.example"),
+    with open(os.path.join(CLOUD, f"cloud-s1b-bp2-fc-{other}{suffix}.env.example"),
               encoding="utf-8") as f:
         twin = settings.parse_env_file(f.read())
     differ = {k for k in set(values) | set(twin) if values.get(k) != twin.get(k)}
     assert differ == {"RUN_NAME", "BUDGET_USD", "TRAINER_CONFIG"}
+    # The other size of the same arm differs by the machine, its prices and the threads only;
+    # the run's name (its bucket folder) and the cap are the same whichever path runs.
+    size = SIZES[96 - vcpus][0]
+    with open(os.path.join(CLOUD, f"cloud-s1b-bp2-fc-{short}{size}.env.example"),
+              encoding="utf-8") as f:
+        twin = settings.parse_env_file(f.read())
+    differ = {k for k in set(values) | set(twin) if values.get(k) != twin.get(k)}
+    assert differ == {"MACHINE_TYPE", "SPOT_PRICE_PER_HOUR", "STANDARD_PRICE_PER_HOUR",
+                      "TRAINER_ARGS"}
 
 
 # --- the relay --------------------------------------------------------------------------------
@@ -327,6 +346,36 @@ def test_accept_files_the_stage_files_and_writes_the_records(tmp_path):
     # readings.sh's own check reads these records the way it reads the container's.
     sh = open(os.path.join(FC, "readings.sh"), encoding="utf-8").read()
     assert "REC=${REC:-$W/results}" in sh and "open('$REC/$run/train.jsonl')" in sh
+
+
+def test_accept_takes_a_64_vcpu_machines_files(tmp_path):
+    got, log = accept_setup(tmp_path, threads=64)
+    r = run_accept(tmp_path, got, log)
+    assert r.returncode == 0, r.stderr
+    recs = [json.loads(ln) for ln in (tmp_path / "rec" / "Vlm" / "train.jsonl").read_text()
+            .splitlines()]
+    assert [x["threads"] for x in recs] == [64, 64]
+
+
+def test_accept_refuses_two_thread_counts_in_one_arm(tmp_path):
+    got, log = accept_setup(tmp_path, threads=64)
+    sha = fake_stage(got / "Vlm-16000000.bps", 16_000_000, threads=32)
+    lines = [json.loads(ln) for ln in log.read_text().splitlines()]
+    lines[0]["sha256"] = sha
+    log.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    r = run_accept(tmp_path, got, log)
+    assert r.returncode != 0 and "the other stage" in r.stderr
+    assert not (tmp_path / "rec").exists() and not (tmp_path / "fc").exists()
+
+
+def test_accept_refuses_an_arm_on_other_threads_than_the_other_arm(tmp_path):
+    got, log = accept_setup(tmp_path, threads=64)
+    (tmp_path / "rec" / "C").mkdir(parents=True)
+    (tmp_path / "rec" / "C" / "train.jsonl").write_text(json.dumps(
+        {"run": "C", "done": 16_000_000, "source": "cloud", "threads": 32}) + "\n")
+    r = run_accept(tmp_path, got, log)
+    assert r.returncode != 0 and "amendment 2 wants the same" in r.stderr
+    assert not (tmp_path / "fc").exists() and not (tmp_path / "rec" / "Vlm").exists()
 
 
 @pytest.mark.parametrize("bad", [{"threads": 4}, {"tables": "/root/abstraction/k10"},

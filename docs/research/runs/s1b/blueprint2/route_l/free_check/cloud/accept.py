@@ -8,9 +8,11 @@ and FILE its output (one JSON line a file: the sha256 the relay checked, the buc
 came from, the relay's commit). Checks, for each of the two stage files: its sha256 is the
 relay's; its header says the stage's iterations; its training spec is the pinned spec
 (specs/RUN.json, sha256 in plan.json) apart from the two settings amendment 1 names, the tables'
-path (the machine's bundle copy) and the thread count (32); its tables' checksums are the k10
-tables' (the ones this container's trainings recorded); and stages.jsonl, the machine's log,
-names it. Then the file is moved to FC/runs/RUN/strategy-N.bps and a "done" line goes to
+path (the machine's bundle copy) and the thread count (32 on a 32-vCPU machine, 64 on a 64-vCPU
+one: amendment 2), the same in both files; its tables' checksums are the k10 tables' (the ones
+this container's trainings recorded); and stages.jsonl, the machine's log, names it. The other
+arm's cloud files, if already accepted, must have the same thread count (amendment 2: both arms
+on the same). Then the file is moved to FC/runs/RUN/strategy-N.bps and a "done" line goes to
 REC/RUN/train.jsonl, the record readings.sh checks (REC=... bash readings.sh). Nothing is
 written unless every check passes.
 """
@@ -27,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FC_DIR = os.path.dirname(HERE)
 STAGES = (16_000_000, 1_024_000_000)
 MACHINE_TABLES = "/opt/pscloud/bundle/files/k10"
-THREADS = 32
+# The thread counts amendment 2 allows: 32 (path P32) or 64 (paths S and P), the same for both arms.
+THREADS = (32, 64)
 # The k10 tables' checksums as the stage files' headers give them (this container's Vlm files).
 K10_CHECKSUMS = ["2e5a07f7749f10bd", "b472b71710cced64", "dcea9e9f1c2c1500"]
 
@@ -59,7 +62,7 @@ def check(run: str, got: str, log: str) -> list:
     spec = json.load(open(spec_path, encoding="utf-8"))
     want = json.loads(json.dumps(spec))
     want["abstraction"] = MACHINE_TABLES
-    want["training"]["threads"] = THREADS
+    threads = None
     relayed = {}
     with open(log, encoding="utf-8") as f:
         for line in f:
@@ -93,9 +96,16 @@ def check(run: str, got: str, log: str) -> list:
         if tr.get("pruning") is None:
             tr.pop("pruning", None)
         table["training"] = tr
+        if tr.get("threads") not in THREADS:
+            raise SystemExit(f"{label}: {tr.get('threads')} threads: not the pinned spec with the "
+                             f"machine's tables and one of {THREADS} threads")
+        if threads is not None and tr["threads"] != threads:
+            raise SystemExit(f"{label}: {tr['threads']} threads, the other stage {threads}")
+        threads = tr["threads"]
+        want["training"]["threads"] = threads
         if table != want:
             raise SystemExit(f"{label}: the header's spec {json.dumps(h.get('table'))} is not the "
-                             f"pinned spec with the machine's tables and {THREADS} threads")
+                             f"pinned spec with the machine's tables and {threads} threads")
         if (h.get("tables") or {}).get("checksums") != K10_CHECKSUMS:
             raise SystemExit(f"{label}: tables {h.get('tables')}, not k10's")
         if (f"strategy-{n}.bps", n) not in named:
@@ -116,6 +126,14 @@ def main(argv=None) -> int:
     ap.add_argument("--rec", default=os.path.join(FC_DIR, "results", "cloud"))
     a = ap.parse_args(argv)
     files = check(a.run, a.got, a.receive_log)
+    other = "C" if a.run == "Vlm" else "Vlm"
+    theirs = os.path.join(a.rec, other, "train.jsonl")
+    if os.path.exists(theirs):
+        for line in open(theirs, encoding="utf-8"):
+            d = json.loads(line) if line.startswith("{") else {}
+            if d.get("source") == "cloud" and d.get("threads") != files[0][2]["threads"]:
+                raise SystemExit(f"{other}'s cloud files ran on {d.get('threads')} threads, "
+                                 f"these on {files[0][2]['threads']}: amendment 2 wants the same")
     dest = os.path.join(a.fc, "runs", a.run)
     os.makedirs(dest, exist_ok=True)
     os.makedirs(os.path.join(a.rec, a.run), exist_ok=True)

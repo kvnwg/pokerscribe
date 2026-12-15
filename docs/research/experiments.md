@@ -9651,6 +9651,15 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   the commit but not its parts (the send now deletes every object it wrote); the README's turn
   table sha256 was misquoted (`...74e333`). The container restarted at about 05:55 UTC; Vlm
   resumed from its 05:52 checkpoint (256M stage).
+- **The cloud training's paths by quota** (the manager, 15 Dec: 72 vCPUs in all regions, a
+  request for 136 being filed; `plan.json` amendment 2, before any reading): S, the default, one
+  c4a-highcpu-64 at a time, Vlm then C (about 2.7 hours and $4.1; $5.0 if 30% slower); P, both
+  at once on two of them if the quota is 136 (about 1.6 hours, the same cost); P32, amendment 1's
+  two c4a-highcpu-32, which fit 72 too (about 2.8 hours, $3.6). Threads the machine's vCPUs, the
+  same on both arms (`accept.py` refuses a mix; three tests). The caps don't change ($4.80 and
+  $3.20). Launch dry runs of the 64-vCPU settings: $1.5133 an hour, $4.80 buys 3.2 hours and
+  $3.20 2.1, each more than twice the estimate. `LAUNCH_CLOUD.md` step 0 reads the quota in one
+  line and names the path.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader

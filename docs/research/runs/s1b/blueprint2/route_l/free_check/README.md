@@ -24,9 +24,10 @@ they run, checkpoints every 15 minutes so a container restart resumes.
   what the readings compare, so the two machines don't matter to them; C's results and files
   are checked against this folder's pins before any reading (PR #261).
 - **Kevin's decision of 15 Dec: the training on cloud machines** (`LAUNCH_CLOUD.md`,
-  `plan.json` amendment 1, `cloud/`): both arms on two c4a-highcpu-32 Spot machines at once,
-  32 threads each, their stage files carried back encrypted by `cloud/relay.py` and checked by
-  `cloud/accept.py`; the readings then run here on them (`FC=/root/fc-cloud
+  `plan.json` amendments 1 and 2, `cloud/`): by the project's CPU quota, one c4a-highcpu-64 Spot
+  machine at a time (path S, the default), two at once (P, with a quota of 136) or two
+  c4a-highcpu-32 at once (P32); threads the machine's vCPUs, the same for both arms; their stage
+  files carried back encrypted by `cloud/relay.py` and checked by `cloud/accept.py`; the readings then run here on them (`FC=/root/fc-cloud
   REC=results/cloud`). Both arms come from the cloud or both from the containers, never one of
   each; the containers' trainings go on as the fallback until the cloud files are in.
 

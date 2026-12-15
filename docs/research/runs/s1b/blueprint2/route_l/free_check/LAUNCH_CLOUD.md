@@ -1,17 +1,31 @@
 # S1b Route L free check: the training on cloud machines (launch brief)
 
-Kevin's decision of 15 Dec 2026 (through the manager): the free check's **training** is paid
-for on cloud machines to save time, his explicit waiver of safeguard 2's "$0" for this check
-only. Its content stays as `plan.json` pre-registers it: the two arms (Vlm, seed 1,302,939; C,
-seed 1,302,940), their pinned specs, 1,024M iterations each, the same readings, read once at $0
-in the container. `plan.json`, amendment 1, records what the cloud changes and why the readings
-stay valid. This container's Vlm and the second container's C keep training meanwhile, the $0
-fallback, until the cloud files are in.
+Kevin's decision of 15 Dec 2026 (through the manager): the free check's **training** is paid for
+on cloud machines to save time, his explicit waiver of safeguard 2's "$0" for this check only.
+Its content stays as `plan.json` pre-registers it: the two arms (Vlm, seed 1,302,939; C, seed
+1,302,940), their pinned specs, 1,024M iterations each, the same readings, read once at $0 in
+the container. `plan.json`, amendments 1 and 2, record what the cloud changes (amendment 2: the
+machine paths below, by the project's CPU quota) and why the readings stay valid. This
+container's Vlm and the second container's C keep training meanwhile, the $0 fallback, until the
+cloud files are in.
 
 ## The run
 
-- **Two machines at once**, one per arm: `c4a-highcpu-32` Spot (32 vCPUs, 64 GB), us-central1,
-  100 GB Hyperdisk Balanced. The trainer needs about 10 GB (9.6 GB at its peak here).
+- **Three paths, by the project's CPU quota** (the manager, 15 Dec: 72 vCPUs in all regions, a
+  request for 136 being filed; C4A in us-central1: 136). Step 0 reads the quota and picks:
+
+  | Path | Machines | When | End after launch | Cost |
+  |---|---|---|---|---|
+  | **S, the default** | one `c4a-highcpu-64` at a time: Vlm, then C | at least 64 vCPUs free in all regions | about 2.7 h (3.3 h slow), plus the minutes between Vlm's end and C's launch | about $4.1 ($5.0 slow) |
+  | **P** | two `c4a-highcpu-64` at once | at least 128 free (a quota of 136) | about 1.6 h (2.0 h slow) | about $4.1 ($5.0 slow) |
+  | **P32** | two `c4a-highcpu-32` at once (this brief's first version) | at least 64 free (fits 72) | about 2.8 h (3.5 h slow) | about $3.6 ($4.7 slow) |
+
+  P32 fits today's quota as well and costs about $0.5 less than S for about the same end (it
+  pays the boot and build on two smaller machines); the manager or Kevin picks P32 over S if
+  they want it (raised once, in #261). Without that choice, S.
+- Every path: Spot, us-central1, 100 GB Hyperdisk Balanced; the same run names (so the same
+  bucket folders), trainer configs, caps and clean-up. The trainer needs about 10 GB (9.6 GB at
+  its peak here); a 64-vCPU machine has 128 GB, a 32-vCPU one 64.
 - **The validated pipeline, nothing new on the machine**: `tools/cloud` with the blueprint
   crate's cloud trainer built on the machine from this checkout (`TRAINER_MODE=build`), as Mark 3
   ran it; its config (`cloud/vlm.json`, `cloud/c.json`) is the pinned spec with the machine's
@@ -19,8 +33,10 @@ fallback, until the cloud files are in.
   1.97.0 on both (`RUST_TOOLCHAIN`, the release the checks here used). This PR
   added the clean-up settings (`TERMINATION_ACTION=DELETE`, `DELETE_WHEN_FINISHED`), so a $0 dry
   run was done (below).
-- **32 threads** (`TRAINER_ARGS=--threads 32`) instead of the spec's 4: the same for both arms;
-  a run on several threads depends on timing anyway; Route L trains on 64.
+- **As many threads as the machine's vCPUs** (`TRAINER_ARGS=--threads 64` on S and P, 32 on
+  P32) instead of the spec's 4, the same for both arms (never one arm on 32 and the other on 64;
+  `accept.py` refuses that); a run on several threads depends on timing anyway; Route L trains
+  on 64.
 - **Stage files back by git, encrypted**: the readings need each arm's 16M and 1,024M files
   (933 MB each). Kevin's Mac reads them from the bucket and `cloud/relay.py` carries them, xz
   compressed and encrypted for this container's key, on a temporary branch (about 50 to 100 MB
@@ -28,7 +44,17 @@ fallback, until the cloud files are in.
 
 ## Cost and caps
 
-| | Vlm | C | Both |
+The same caps on every path: **$4.80 for Vlm, $3.20 for C, $8.00 together.**
+
+| 64 vCPUs (S, P) | Vlm | C | Both |
+|---|---|---|---|
+| Speed (estimate) | about 241,000 it/s | about 410,000 it/s | |
+| Training to 1,024M | about 1.2 h (1.5 h slow) | about 0.7 h (0.9 h slow) | |
+| Boot, build, uploads | about 25 min | about 25 min | |
+| Cost at $1.5133/h | about $2.4 ($3.0 slow) | about $1.7 ($2.0 slow) | about $4.1 ($5.0 slow) |
+| **Cap (`BUDGET_USD`)** | **$4.80** (buys 3.2 h) | **$3.20** (buys 2.1 h) | **$8.00** |
+
+| 32 vCPUs (P32) | Vlm | C | Both |
 |---|---|---|---|
 | Speed (estimate) | about 120,000 it/s | about 205,000 it/s | |
 | Training to 1,024M | about 2.4 h (3.1 h slow) | about 1.4 h (1.8 h slow) | |
@@ -36,11 +62,13 @@ fallback, until the cloud files are in.
 | Cost at $0.7904/h | about $2.2 ($2.8 slow) | about $1.4 ($1.8 slow) | about $3.6 ($4.7 slow) |
 | **Cap (`BUDGET_USD`)** | **$4.80** (buys 6.1 h) | **$3.20** (buys 4.0 h) | **$8.00** |
 
-- Price: Spot $0.7229 an hour (half the c4a-highcpu-64's of 27 Nov 2026), IP $0.0025, disk
-  $0.0649 (100 GB, 4,000 IOPS, 1,000 MiB/s): $0.7904 an hour, as the launch's dry run printed.
-- Speeds: Mark 3 (the C-type tree on 64 threads) ran at 410,000 it/s, so C on 32 at about half;
-  Vlm's tree is about 1.70 times slower than C's (the crossover's measure), and Vlm here gets
-  13,000 to 17,000 it/s on 4 threads. "Slow" is 30% slower throughout.
+- Prices (the launches' dry runs printed them): Spot $1.4459 an hour for the c4a-highcpu-64 (27
+  Nov 2026, as A0's and Route L's settings) and half that, $0.7229, for the c4a-highcpu-32; IP
+  $0.0025; disk $0.0649 (100 GB, 4,000 IOPS, 1,000 MiB/s). So $1.5133 and $0.7904 an hour.
+- Speeds: Mark 3 (the C-type tree on 64 threads) ran at 410,000 it/s, and C on 32 at about half;
+  Vlm's tree is about 1.70 times slower than C's (the crossover's measure; 241,000 is Route L's
+  central speed too), and Vlm here gets 13,000 to 17,000 it/s on 4 threads. "Slow" is 30% slower
+  throughout. On 64 vCPUs each cap still covers a run more than twice as slow as the estimate.
 - Besides the machines: about $0.45 for reading the four stage files out of Google (3.7 GB at
   $0.12 a GB), and the bucket's storage (about 18 GB a run) at about $0.03 a day until it is
   cleaned up.
@@ -48,9 +76,10 @@ fallback, until the cloud files are in.
   $5), but they are one experiment, which the rule says not to split to qualify; it is under the
   $10 that would need an independent review. The caps are the machines' own limit: GCE deletes
   each machine when its cap's hours are used, whatever else happens.
-- **Quota**: the two machines take 64 C4A vCPUs in us-central1 (the limit) and 64 of the 72
-  everywhere, so nothing of more than 8 vCPUs may run meanwhile. **A0 (64 vCPUs) waits until both
-  machines are gone**; it can run while the readings run here.
+- **Quota**: S takes 64 of the 72 vCPUs in all regions while a machine runs, P 128 (it needs the
+  quota of 136), P32 64; C4A in us-central1 (136) holds any of them. On every path nothing else
+  of more than 8 vCPUs may run meanwhile: **A0 (64 vCPUs) waits until the free check's machines
+  are gone**; it can run while the readings run here.
 
 ## The $0 dry runs (done 15 Dec, in the container)
 
@@ -60,7 +89,8 @@ fallback, until the cloud files are in.
   checkpoint and the stages and resumed at 1,064,564, stopped at the marker. Part 2, to the end
   with `DELETE_WHEN_FINISHED`: the trainer finished, the supervisor uploaded every stage file,
   stages.jsonl and log.jsonl, and only then ran the delete; state done, no power-off.
-- `cloud/dry_run/launch-vlm.txt`, `launch-c.txt`: `launch --dry-run` of both settings examples
+- `cloud/dry_run/launch-vlm.txt`, `launch-c.txt` (32 vCPUs) and `launch-vlm-64.txt`,
+  `launch-c-64.txt` (64 vCPUs, amendment 2): `launch --dry-run` of the four settings examples
   (placeholder names, a stand-in gcloud): the lines step 5 expects.
 - `cloud/dry_run/equivalence.json`: this branch's trainer and the pinned training build (c4d6f3c)
   on one thread (deterministic): the same checkpoint byte for byte, the same strategy.
@@ -85,8 +115,15 @@ fallback, until the cloud files are in.
 
 ## Steps on Kevin's Mac
 
-**0. Decisions.** Kevin approves the caps, $4.80 for Vlm and $3.20 for C, and gives today's Spot
-price of c4a-highcpu-32 in us-central1 if he has one (else $0.722944 stays).
+**0. Decisions and the quota.** Kevin approves the caps, $4.80 for Vlm and $3.20 for C (the
+same on every path). Then the quota, one line (it prints no names):
+```
+cd ~/pokerscribe && C=~/.config/pokerscribe/cloud.env && { grep -qE '^PROJECT=.+' "$C" 2>/dev/null || C=~/.config/pokerscribe/cloud-phase8-calibration.env; } && gcloud compute project-info describe --project "$(sed -n 's/^PROJECT=//p' "$C")" --format=json | python3 -c 'import json, sys; q = [x for x in json.load(sys.stdin)["quotas"] if x["metric"] == "CPUS_ALL_REGIONS"][0]; f = q["limit"] - q["usage"]; print("CPUS_ALL_REGIONS limit %d, used %d, free %d: %s" % (q["limit"], q["usage"], f, "path P" if f >= 128 else "path S (or P32)" if f >= 64 else "wait: under 64 free"))'
+```
+It names the path: P with at least 128 free, S with 64 to 127 (P32 only if the manager or Kevin
+chose it over S), and under 64 free nothing launches (find what runs, `leftovers` in step 4).
+Write the path down. Kevin gives today's Spot price of the path's machine in us-central1 if he
+has one (else $1.445888 for the c4a-highcpu-64 and $0.722944 for the c4a-highcpu-32 stay).
 
 **1. The checkout.** Minutes. This PR's branch, without changing `main`:
 ```
@@ -104,12 +141,14 @@ blueprint` doesn't compile: the trainer's code is 51b921f's, as amendment 1 says
 Anything else: stop and ask Kevin. (If `python3` lacks lzma, use `.venv/bin/python` for the
 relay below.) Stay on this checkout until step 8 is done; then `git checkout main`.
 
-**2. The settings files.** Minutes. For each arm, if its file is missing: copy the example,
-then fill only its empty `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from
+**2. The settings files.** Minutes. For each arm, if its file is missing: copy the path's
+example (`cloud-s1b-bp2-fc-ARM-64.env.example` on S and P, `cloud-s1b-bp2-fc-ARM.env.example` on
+P32), then fill only its empty `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from
 `~/.config/pokerscribe/cloud.env` (or, if that has none, the calibration's file, where Mark 3's
-bucket is), never printing the values:
+bucket is), never printing the values. The commands below are S's and P's (`X=-64`); **on P32
+write `X=` instead of `X=-64`** in both. A file there from another path: move it aside first.
 ```
-cd ~/pokerscribe && C=~/.config/pokerscribe/cloud.env && { grep -qE '^BUCKET=.+' "$C" 2>/dev/null || C=~/.config/pokerscribe/cloud-phase8-calibration.env; } && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; test ! -e "$F" && cp docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a.env.example "$F" && python3 - "$F" "$C" <<'EOF'
+cd ~/pokerscribe && X=-64 && C=~/.config/pokerscribe/cloud.env && { grep -qE '^BUCKET=.+' "$C" 2>/dev/null || C=~/.config/pokerscribe/cloud-phase8-calibration.env; } && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; test ! -e "$F" && cp docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a$X.env.example "$F" && python3 - "$F" "$C" <<'EOF'
 import sys
 f, c = sys.argv[1:]
 keys = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
@@ -132,11 +171,11 @@ today's Spot price, if Kevin gave one, in both files' `SPOT_PRICE_PER_HOUR`. The
 printing values:
 ```
 cd ~/pokerscribe && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; grep -cE '^(PROJECT|BUCKET)=.+' $F; grep -E '^(BUDGET_USD|RUN_NAME|MACHINE_TYPE)=' $F | tr '\n' ' '; echo; done
-cd ~/pokerscribe && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; K='^(PROJECT|BUCKET|SERVICE_ACCOUNT|SPOT_PRICE_PER_HOUR)='; diff <(grep -vE "$K" $F) <(grep -vE "$K" docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a.env.example) && echo "$a same"; done
+cd ~/pokerscribe && X=-64 && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; K='^(PROJECT|BUCKET|SERVICE_ACCOUNT|SPOT_PRICE_PER_HOUR)='; diff <(grep -vE "$K" $F) <(grep -vE "$K" docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a$X.env.example) && echo "$a same"; done
 ```
-The first must print `2`, then `RUN_NAME=s1b-bp2-fc-vlm MACHINE_TYPE=c4a-highcpu-32
-BUDGET_USD=4.80`, then `2` and the same for `c` with `BUDGET_USD=3.20`; the second `vlm same`
-and `c same`. Anything else: stop and ask Kevin.
+The first must print `2`, then `RUN_NAME=s1b-bp2-fc-vlm MACHINE_TYPE=c4a-highcpu-64
+BUDGET_USD=4.80` (P32: `c4a-highcpu-32`), then `2` and the same for `c` with `BUDGET_USD=3.20`;
+the second `vlm same` and `c same`. Anything else: stop and ask Kevin.
 
 **3. The k10 tables.** Seconds. The launch uploads `~/abstraction/k10` to both machines:
 ```
@@ -161,11 +200,13 @@ It prints three lines with those sha256s; then run the first command again.
   cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env check
   cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env check
   ```
-  The quota lines must show `CPUS_ALL_REGIONS: U used of 72` with U at most 8 and "has room for
-  32 vCPUs"; the C4A line "has room for 32 vCPUs" with at least 64 free (or "is N, room for 32
-  vCPUs if no other C4A machine runs (usage not read)" with N at least 64 and no C4A machine in
-  the leftovers). Less: stop; the launch waits. The machine-type line must read
-  "c4a-highcpu-32 exists in us-central1-a (32 vCPUs, 64 GB)".
+  The quota lines must show `CPUS_ALL_REGIONS: U used of L` with L - U at least the path's
+  need (S and P32: 64; P: 128, so L at least 136) and "has room for 64 vCPUs" (P32: 32); the C4A
+  line "has room for 64 vCPUs" (P32: 32) with at least the path's need free (or "is N, room for
+  ... if no other C4A machine runs (usage not read)" with N at least that need and no C4A machine
+  in the leftovers). Less: stop; the launch waits. The machine-type line must read
+  "c4a-highcpu-64 exists in us-central1-a (64 vCPUs, 128 GB)" (P32: "c4a-highcpu-32 ... (32
+  vCPUs, 64 GB)").
 - **The machines may delete themselves** (`DELETE_WHEN_FINISHED`): their service account needs
   the right to delete instances, or a finished machine only powers off and its disk bills
   (about $0.065 an hour, $47 a month) until `cleanup`. Its roles, without printing names:
@@ -181,31 +222,53 @@ It prints three lines with those sha256s; then run the first command again.
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env launch --dry-run
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env launch --dry-run
 ```
-Each must show (as `cloud/dry_run/launch-*.txt`): "bundle ... (build mode, 145 MB):
-config/vlm.json (`config/c.json`), engine-src.tar.gz, run.json, supervisor.py, 4 trainer file(s)
+Each must show (as `cloud/dry_run/launch-*-64.txt`, on P32 `launch-*.txt`): "bundle ... (build
+mode, 145 MB): config/vlm.json (`config/c.json`), engine-src.tar.gz, run.json, supervisor.py, 4 trainer file(s)
 under files/" (3 if k10 has no build_log.jsonl); a machine `ps-s1b-bp2-fc-vlm` (`-c`),
-`c4a-highcpu-32`, `SPOT`, with `--instance-termination-action=DELETE`, `--boot-disk-size=100GB`,
+the path's machine type, `SPOT`, with `--instance-termination-action=DELETE`, `--boot-disk-size=100GB`,
 `--boot-disk-type=hyperdisk-balanced`, `--boot-disk-auto-delete`, `--scopes=storage-rw,compute-rw`,
-`--boot-disk-provisioned-iops=4000` and `--boot-disk-provisioned-throughput=1000`; "price
-$0.7904/h (machine $0.7229, IP $0.0025, disk $0.0649)" (another machine price with today's
-Spot price); "cap $4.80 buys about 6.1 h" (C: "$3.20 buys about 4.0 h"); and "GCE deletes it
-after 6h4m23s of running" (C: 4h2m55s), about that. Neither may say the machine exists, the
-run is done or it has cost anything already. Otherwise stop and ask Kevin.
+`--boot-disk-provisioned-iops=4000` and `--boot-disk-provisioned-throughput=1000`; on S and P
+`c4a-highcpu-64`, "price $1.5133/h (machine $1.4459, IP $0.0025, disk $0.0649)" (another machine
+price with today's Spot price), "cap $4.80 buys about 3.2 h" (C: "$3.20 buys about 2.1 h") and
+"GCE deletes it after 3h10m18s of running" (C: 2h6m52s), about that; on P32 `c4a-highcpu-32`,
+"price $0.7904/h (machine $0.7229, ...)", "cap $4.80 buys about 6.1 h" (C: "about 4.0 h") and
+"after 6h4m23s" (C: 4h2m55s). Neither may say the machine exists, the run is done or it has cost
+anything already. Otherwise stop and ask Kevin.
 
-**6. Launch both.** Tell Kevin first: "The free check's training: two machines, Vlm about 2.8
-hours and $2.2, C about 1.8 hours and $1.4, capped at $4.80 and $3.20."
+**6. Launch.** Tell Kevin first, by path:
+- S: "The free check's training, one machine at a time: Vlm about 1.6 hours and $2.4, then C
+  about 1.1 hours and $1.7, capped at $4.80 and $3.20."
+- P: "The free check's training: two machines at once, Vlm about 1.6 hours and $2.4, C about 1.1
+  hours and $1.7, capped at $4.80 and $3.20."
+- P32: "The free check's training: two machines at once, Vlm about 2.8 hours and $2.2, C about
+  1.8 hours and $1.4, capped at $4.80 and $3.20."
+
+Then the launches: **on S only the first line now** (Vlm; C at step 6b); on P and P32 both.
 ```
 cd ~/pokerscribe && mkdir -p ~/s1b-bp2 && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env launch
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env launch
 ```
-Then ask Kevin to open two more Terminal windows, keep the Mac on power and awake, and run one
-of these in each (they make a new machine after a Spot stop, from the last checkpoint):
+Then ask Kevin to open a Terminal window for each launched arm (on S, Vlm's now and C's at step
+6b), keep the Mac on power and awake, and run its line there (it makes a new machine after a
+Spot stop, from the last checkpoint, and ends when the run is done):
 ```
 cd ~/pokerscribe && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env recover 2>&1 | tee -a ~/s1b-bp2/recover-fc-vlm.log
 cd ~/pokerscribe && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env recover 2>&1 | tee -a ~/s1b-bp2/recover-fc-c.log
 ```
 If a launch fails (no Spot capacity in any zone, quota), stop and tell Kevin; nothing else is
 tried.
+
+**6b. Path S: C after Vlm.** When Vlm's `watch` (step 7) shows state `done` and
+`leftovers` lists no machine of more than 8 vCPUs (Vlm's deleted itself), C's check again, then
+its launch and its `recover` window (step 6's C lines):
+```
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env leftovers
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env check
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env launch
+```
+The check must end with "all checks passed" and its quota lines have room for 64 (step 4).
+Vlm's files can go to the container (step 8) while C trains. If Vlm failed or stopped before
+1,024M, C isn't launched: tell Kevin and the manager (amendment 1: both arms from one source).
 
 **7. Watch.** About every 30 minutes, for each arm:
 ```
@@ -214,7 +277,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 ```
 Stop rules (each arm on its own):
 - **The cap can't reach the end.** From the first stage on (16M), work out the hours the cap
-  has left, (cap minus cost so far) / 0.79, and the hours the run needs, (1,024M minus the
+  has left, (cap minus cost so far) / the price an hour (1.51 on 64 vCPUs, 0.79 on 32), and the
+  hours the run needs, (1,024M minus the
   iterations done) / the speed `watch` shows / 3,600. If the first isn't at least the second
   plus 20 minutes, the cap would end the run with no 1,024M file: run `stop` for that arm, then
   `cleanup --yes`, and tell Kevin and the manager (the containers' arms are the fallback).
@@ -248,7 +312,8 @@ It must list neither run's machine (each deleted itself; if one is there, run `c
 with its settings). The buckets' run folders stay until the readings are logged (they are the
 originals; about $0.03 a day); the container says in #261 when they can go.
 
-**Report** (to the manager, for #261): the commit of step 1, steps 1 to 5's output (no names),
+**Report** (to the manager, for #261): the path (S, P or P32) with step 0's quota line, the
+commit of step 1, steps 1 to 5's output (no names),
 the launch times, each arm's final `watch` (state, iterations, hours, cost), the relay lines of
 step 8, and step 9's leftovers.
 
@@ -262,7 +327,8 @@ python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py --r
 git push origin --delete claude/s1b-route-l-prep-files-vlm
 ```
 `accept.py` checks each file (the relay's sha256, the header's iterations, the pinned spec with
-the machine's tables and 32 threads, the k10 checksums, stages.jsonl) and writes
+the machine's tables and 32 or 64 threads, the same as the other arm's (amendment 2), the k10
+checksums, stages.jsonl) and writes
 `results/cloud/Vlm/train.jsonl`. When both arms are accepted, the sha256s are recorded in #261,
 this container's Vlm training is stopped and the runner's C can stop; then
 ```
