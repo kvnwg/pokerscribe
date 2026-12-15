@@ -6,16 +6,21 @@
 # results once they are all in). Small results go to results/readings/, big files to $FC.
 #
 #   bash readings.sh                      # the readings, at plan.json's sizes
+#   FC=DIR REC=DIR bash readings.sh       # the same on files trained elsewhere (amendment 1)
 #   DRY=1 DRY_OUT=DIR VLM=F C=F VLM16=F C16=F BR6_VLM=F BR6_C=F [sizes] bash readings.sh
 #
 # DRY=1 is the dry run: stand-in files, small sizes (HANDS, DEALS_E, DEALS_A, BR6_ITERS,
 # VALUE_HANDS, LEAF_DEALS, S_HANDS, COUNT_DEALS), results in DRY_OUT; nothing is checked against
 # the trainings' records. A judged run takes plan.json's sizes, files and binaries or stops.
+# REC is the folder of the trainings' records (RUN/train.jsonl, the "done" lines with each stage
+# file's sha256): results/ for this container's trainings, results/cloud/ for the cloud's
+# (plan.json, amendment 1: the relay's sha256s, checked against the bucket's).
 set -euo pipefail
 FC=${FC:-/root/fc}
 K10=${K10:-/root/abstraction/k10}
 PY=${PY:-python3}
 W=$(dirname "$(realpath "$0")")
+REC=${REC:-$W/results}
 REPO=$(cd "$W/../../../../../../.." && pwd)
 DRY=${DRY:-0}
 want() { "$PY" -c "import json,sys; p=json.load(open('$W/plan.json')); print(eval(sys.argv[1]))" "$1"; }
@@ -79,10 +84,10 @@ if [ "$DRY" != 1 ]; then
       f=$FC/runs/$run/strategy-$until.bps
       rec=$("$PY" -c "
 import json
-s=[json.loads(l) for l in open('$W/results/$run/train.jsonl') if '\"done\"' in l]
+s=[json.loads(l) for l in open('$REC/$run/train.jsonl') if '\"done\"' in l]
 s=[d['sha256'] for d in s if d.get('done')==$until]
 print(s[-1] if s else '')")
-      [ -n "$rec" ] && [ "$(sha "$f")" = "$rec" ] || stop "$f: sha256 differs from train.jsonl's record"
+      [ -n "$rec" ] && [ "$(sha "$f")" = "$rec" ] || stop "$f: sha256 differs from $REC/$run/train.jsonl's record"
     done
   done
   for b in blueprint lbr6; do

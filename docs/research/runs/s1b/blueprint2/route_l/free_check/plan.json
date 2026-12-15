@@ -52,7 +52,7 @@
   "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
   "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
   "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
-  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "dfacab1d8c34d27376d229e34de69d9b510efc4b146d468b10d2bdad4a64d16b",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "5568ccdb728e090ef838863fa76118e3df72e0f428af9c0c111ff79a6c714f95",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
@@ -137,5 +137,54 @@
   }
  },
  "reading": "readings.sh runs (i) to (vi) in order after both trainings, each step once (a step that stops part way plays again from its start); summarize.py reads them once and writes results/readings/summary.json; the result goes to docs/research/experiments.md and the PR. Any stop rule that fires: the free check fails (safeguard 2): report before Route L.",
- "dry_run": "DRY=1 on stand-ins (six-test files for BR6, the 16M and 32M Vlm stages elsewhere), small sizes, results outside the repository; nothing judged"
+ "dry_run": "DRY=1 on stand-ins (six-test files for BR6, the 16M and 32M Vlm stages elsewhere), small sizes, results outside the repository; nothing judged",
+ "amendments": [
+  {
+   "number": 1,
+   "made": "2026-12-15T06:10Z, before any reading (Vlm at 256M here after the container's restart; C on the second container's runner)",
+   "why": "Kevin's decision of 15 Dec 2026, through the manager: the check's training paid for on cloud machines to save time, his explicit waiver of safeguard 2's $0 for this check only. The check's content, seeds, pins and pre-registered readings stay as above.",
+   "training": {
+    "where": "two tools/cloud runs at once (s1b-bp2-fc-vlm, s1b-bp2-fc-c), each on a c4a-highcpu-32 Spot machine in us-central1, launched from Kevin's Mac by LAUNCH_CLOUD.md",
+    "trainer": "the blueprint crate's cloud mode (blueprint --config FILE --checkpoint-dir DIR --threads 32), built on the machine from the launch checkout's engine/ (TRAINER_MODE=build): the validated pipeline Mark 3 ran, with this PR's clean-up settings (TERMINATION_ACTION=DELETE, DELETE_WHEN_FINISHED)",
+    "configs": {
+     "Vlm": {
+      "file": "cloud/vlm.json",
+      "sha256": "3ccf7cd2143af8f10ca224afed119584e67dbd4020805214744a9026e28da812"
+     },
+     "C": {
+      "file": "cloud/c.json",
+      "sha256": "3f88658dedb8213d6cce891c27e82c9c7736a95c699755156fb6e702522cde31"
+     }
+    },
+    "spec": "each config's spec is the pinned specs/RUN.json (files.RUN.spec_sha256) with one change, abstraction /opt/pscloud/bundle/files/k10 (the machine's copy of the k10 tables, uploaded from the Mac and checked against k10_sha256 before the launch); until 1,024M, stage files from 16M doubling (16M and 1,024M among them), a checkpoint every 15 minutes",
+    "threads": "32 on each machine, by --threads (the one setting the trainer lets differ from its spec), instead of the spec's 4: the same for both arms, so the comparison between them keeps its footing; a run on several threads depends on timing anyway, and Route L itself trains on 64",
+    "build": "the machine's build (aarch64) can't have the training pin's sha256 (binaries.training, x86-64). Its training code is c4d6f3c's: between c4d6f3c and this branch the crates the trainer is built from (abstract_game, abstraction, arena, blueprint, cfr, eval, format, lbr, nlhe) differ only by blueprint's stage_prefix, the streamed export (off by default) and a read-only cfr accessor; and on one thread (deterministic) both x86-64 builds write the same checkpoint, byte for byte, and the same strategy (cloud/dry_run/equivalence.json). LAUNCH_CLOUD.md, step 1, checks those crates on the Mac are this commit's (51b921f).",
+    "settings": {
+     "Vlm": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm.env.example",
+      "sha256": "d5e4ff5bc800fc6f9d650d56d022d4e3c20e24ddd276fb7eac258b77311bd76f",
+      "cap_usd": 4.8
+     },
+     "C": {
+      "file": "cloud/cloud-s1b-bp2-fc-c.env.example",
+      "sha256": "fabbf63c6d712caf8b275245971736b0490c4b2f650da1e21848786c6f6bd7aa",
+      "cap_usd": 3.2
+     }
+    }
+   },
+   "files": {
+    "transport": "each run's strategy-16000000.bps, strategy-1024000000.bps and stages.jsonl, read from the bucket on Kevin's Mac and carried by cloud/relay.py (encrypted, the repo being public) on a temporary branch, received here with the private key that never leaves this container; each file's sha256 taken as it is read from the bucket, its size (and md5 when the bucket has one) checked against the bucket's",
+    "accepted_by": "cloud/accept.py: the relay's sha256, the header's iterations, the header's spec equal to the pinned spec with the machine's tables and 32 threads, the k10 tables' checksums, and stages.jsonl naming the file; then the file goes to $FC/runs/RUN/ and a 'done' line to results/cloud/RUN/train.jsonl",
+    "readings_run_as": "FC=/root/fc-cloud REC=<this folder>/results/cloud bash readings.sh, with /root/fc-cloud/{bin,pe,v} links to /root/fc's pinned builds (binaries above, checked by readings.sh as before) and /opt/pscloud/bundle/files/k10 a link to $K10 (the path the files' headers name)"
+   },
+   "both_arms_from_one_source": "both arms are read from the cloud, or both from the containers (this container's Vlm, the runner's C, as plan.json says without this amendment): never one of each. If either cloud run fails, stops for its cap or can't finish under it, the readings wait for the containers' two files.",
+   "readings": "unchanged: items (i) to (vi), their sizes, seeds, binaries and rules, read once",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py": "a9c7544040215a7c112e2b96480ff7d7d019d3c253ce3a69b36bd44c2d961eb8",
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py": "3cd2ee540fae771d0321baf2d406b162491abeed2c501f057a7ea4a4c13894ee",
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay_pub.pem": "77fd62c5c9edfbbdfc606f2c42da0bd294dfbb1479235436acbc089ca6a9d19f"
+   },
+   "readings_sh": "readings.sh gained REC (the records' folder; default results/, as before): its sha256 in tools_sha256 above is the new one"
+  }
+ ]
 }

@@ -9632,6 +9632,24 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   fallback A1 only) is not verified yet.
 - **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
   brief's step 2 takes it); macOS itself (the container is Linux).
+- **The free check's training on cloud machines** (Kevin's decision, 15 Dec, about 05:25 UTC: his
+  waiver of safeguard 2's "$0" for this check's training only; `free_check/LAUNCH_CLOUD.md`,
+  `plan.json` amendment 1, made before any reading). Two c4a-highcpu-32 Spot machines at once,
+  one per arm, the blueprint crate's cloud trainer built on the machine (Mark 3's pipeline) on
+  the pinned specs with the machine's tables path, 32 threads (`--threads`) instead of 4 on both
+  arms. Estimate: Vlm about 2.8 hours and $2.2, C about 1.8 hours and $1.4 (about $4.7 together
+  if 30% slower); proposed caps $4.80 and $3.20 ($8.00). The stage files come back through
+  `cloud/relay.py` (xz, encrypted for this container's key; a temporary branch) and
+  `cloud/accept.py` (header and record checks). Not launched: it waits for Kevin's caps.
+  $0 dry runs, all passed (`cloud/dry_run/`): tools/cloud's dress rehearsal and a run to the end
+  with `DELETE_WHEN_FINISHED` (every stage file in the bucket before the self-delete); both
+  launchers' dry runs ($0.7904 an hour; $4.80 buys 6.1 hours, $3.20 4.0); this branch's trainer
+  against the pinned training build on one thread (the same checkpoint byte for byte); a real
+  933 MB stage file through the relay (48.4 MB encrypted, sha256 identical) and the k10 tables
+  through GitHub and back. Found and fixed on the way: a receive in the checkout that sent found
+  the commit but not its parts (the send now deletes every object it wrote); the README's turn
+  table sha256 was misquoted (`...74e333`). The container restarted at about 05:55 UTC; Vlm
+  resumed from its 05:52 checkpoint (256M stage).
 
 ## Research notes (paraphrased, with sources)
 

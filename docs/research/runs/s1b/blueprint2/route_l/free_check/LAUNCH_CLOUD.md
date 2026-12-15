@@ -1,0 +1,256 @@
+# S1b Route L free check: the training on cloud machines (launch brief)
+
+Kevin's decision of 15 Dec 2026 (through the manager): the free check's **training** is paid
+for on cloud machines to save time, his explicit waiver of safeguard 2's "$0" for this check
+only. Its content stays as `plan.json` pre-registers it: the two arms (Vlm, seed 1,302,939; C,
+seed 1,302,940), their pinned specs, 1,024M iterations each, the same readings, read once at $0
+in the container. `plan.json`, amendment 1, records what the cloud changes and why the readings
+stay valid. This container's Vlm and the second container's C keep training meanwhile, the $0
+fallback, until the cloud files are in.
+
+## The run
+
+- **Two machines at once**, one per arm: `c4a-highcpu-32` Spot (32 vCPUs, 64 GB), us-central1,
+  100 GB Hyperdisk Balanced. The trainer needs about 10 GB (9.6 GB at its peak here).
+- **The validated pipeline, nothing new on the machine**: `tools/cloud` with the blueprint
+  crate's cloud trainer built on the machine from this checkout (`TRAINER_MODE=build`), as Mark 3
+  ran it; its config (`cloud/vlm.json`, `cloud/c.json`) is the pinned spec with the machine's
+  tables path, stage files from 16M doubling to 1,024M, a checkpoint every 15 minutes. This PR
+  added the clean-up settings (`TERMINATION_ACTION=DELETE`, `DELETE_WHEN_FINISHED`), so a $0 dry
+  run was done (below).
+- **32 threads** (`TRAINER_ARGS=--threads 32`) instead of the spec's 4: the same for both arms;
+  a run on several threads depends on timing anyway; Route L trains on 64.
+- **Stage files back by git, encrypted**: the readings need each arm's 16M and 1,024M files
+  (933 MB each). Kevin's Mac reads them from the bucket and `cloud/relay.py` carries them, xz
+  compressed and encrypted for this container's key, on a temporary branch (about 50 to 100 MB
+  a file); nothing is stored on the Mac. As lab_n's files went (`runs/s1b/b_lab/cloud/CLOUD.md`).
+
+## Cost and caps
+
+| | Vlm | C | Both |
+|---|---|---|---|
+| Speed (estimate) | about 120,000 it/s | about 205,000 it/s | |
+| Training to 1,024M | about 2.4 h (3.1 h slow) | about 1.4 h (1.8 h slow) | |
+| Boot, build, uploads | about 25 min | about 25 min | |
+| Cost at $0.7904/h | about $2.2 ($2.8 slow) | about $1.4 ($1.8 slow) | about $3.6 ($4.7 slow) |
+| **Cap (`BUDGET_USD`)** | **$4.80** (buys 6.1 h) | **$3.20** (buys 4.0 h) | **$8.00** |
+
+- Price: Spot $0.7229 an hour (half the c4a-highcpu-64's of 27 Nov 2026), IP $0.0025, disk
+  $0.0649 (100 GB, 4,000 IOPS, 1,000 MiB/s): $0.7904 an hour, as the launch's dry run printed.
+- Speeds: Mark 3 (the C-type tree on 64 threads) ran at 410,000 it/s, so C on 32 at about half;
+  Vlm's tree is about 1.70 times slower than C's (the crossover's measure), and Vlm here gets
+  13,000 to 17,000 it/s on 4 threads. "Slow" is 30% slower throughout.
+- Besides the machines: about $0.45 for reading the four stage files out of Google (3.7 GB at
+  $0.12 a GB), and the bucket's storage (about 18 GB a run) at about $0.03 a day until it is
+  cleaned up.
+- **Kevin approves the two caps** ($8.00 together). Each arm alone would be a small run (at most
+  $5), but they are one experiment, which the rule says not to split to qualify; it is under the
+  $10 that would need an independent review. The caps are the machines' own limit: GCE deletes
+  each machine when its cap's hours are used, whatever else happens.
+- **Quota**: the two machines take 64 C4A vCPUs in us-central1 (the limit) and 64 of the 72
+  everywhere, so nothing of more than 8 vCPUs may run meanwhile. **A0 (64 vCPUs) waits until both
+  machines are gone**; it can run while the readings run here.
+
+## The $0 dry runs (done 15 Dec, in the container)
+
+- `cloud/dry_run/rehearse.json` (`cloud/rehearse.py`): the real supervisor ran this branch's
+  trainer on vlm.json with the six-test menu and small stages. Part 1, tools/cloud's dress
+  rehearsal: SIGTERM after two stages, saved at 1,064,564, a new empty machine put back the
+  checkpoint and the stages and resumed at 1,064,564, stopped at the marker. Part 2, to the end
+  with `DELETE_WHEN_FINISHED`: the trainer finished, the supervisor uploaded every stage file,
+  stages.jsonl and log.jsonl, and only then ran the delete; state done, no power-off.
+- `cloud/dry_run/launch-vlm.txt`, `launch-c.txt`: `launch --dry-run` of both settings examples
+  (placeholder names, a stand-in gcloud): the lines step 5 expects.
+- `cloud/dry_run/equivalence.json`: this branch's trainer and the pinned training build (c4d6f3c)
+  on one thread (deterministic): the same checkpoint byte for byte, the same strategy.
+- `cloud/dry_run/relay.json`: a real 933 MB stage file through the relay (encrypted, 48.4 MB,
+  about 2 minutes) and back, sha256 identical; the k10 tables went through GitHub and back the
+  same way (branch `claude/s1b-route-l-prep-k10`, plain).
+- `tools/s1b_bp2/tests/test_fc_cloud.py`: the configs, the settings, the relay (and its
+  refusals) and `cloud/accept.py`.
+
+## Rules
+
+- Never write the project, bucket or service account's names into the repo, the PR or a
+  message; they live in `~/.config/pokerscribe/`. Never raise `BUDGET_USD`.
+- Never download a strategy file or checkpoint to the Mac: the relay reads the bucket as a stream.
+- Every `tools.cloud` command writes `--settings` out in full.
+- Stop and tell Kevin (and the manager, in #261) at any stop rule below; the containers' arms are
+  the fallback, so a stop costs time, not the check.
+
+## Steps on Kevin's Mac
+
+**0. Decisions.** Kevin approves the caps, $4.80 for Vlm and $3.20 for C, and gives today's Spot
+price of c4a-highcpu-32 in us-central1 if he has one (else $0.722944 stays).
+
+**1. The checkout.** Minutes. This PR's branch, without changing `main`:
+```
+cd ~/pokerscribe && git status --short && git fetch -q origin claude/s1b-route-l-prep && git checkout -q --detach FETCH_HEAD && git log -1 --format='%h %s'
+cd ~/pokerscribe && git diff --quiet 51b921f HEAD -- engine/Cargo.toml engine/Cargo.lock engine/crates/abstract_game engine/crates/abstraction engine/crates/arena engine/crates/blueprint engine/crates/cfr engine/crates/eval engine/crates/format engine/crates/lbr engine/crates/nlhe && echo "trainer code as checked"
+cd ~/pokerscribe && shasum -a 256 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/vlm.json docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/c.json && python3 -c 'import json; a = json.load(open("docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json"))["amendments"][0]["training"]["configs"]; print(a["Vlm"]["sha256"], a["C"]["sha256"])'
+cd ~/pokerscribe && python3 -c 'import lzma, hashlib, secrets; print("python ok")' && printf x | openssl pkeyutl -encrypt -pubin -inkey docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay_pub.pem | wc -c && printf x | RELAY_KEY=test openssl enc -aes-256-cbc -md sha256 -salt -pass env:RELAY_KEY | wc -c
+```
+The first prints nothing before the commit line (no local changes); the second `trainer code as
+checked`; the third two sha256s and the same two again; the fourth `python ok`, `384` and `32`.
+Anything else: stop and ask Kevin. (If `python3` lacks lzma, use `.venv/bin/python` for the
+relay below.) Stay on this checkout until step 8 is done; then `git checkout main`.
+
+**2. The settings files.** Minutes. For each arm, if its file is missing: copy the example,
+then fill only its empty `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from
+`~/.config/pokerscribe/cloud.env` (or, if that has none, the calibration's file, where Mark 3's
+bucket is), never printing the values:
+```
+cd ~/pokerscribe && C=~/.config/pokerscribe/cloud.env && { grep -qE '^BUCKET=.+' "$C" 2>/dev/null || C=~/.config/pokerscribe/cloud-phase8-calibration.env; } && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; test ! -e "$F" && cp docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a.env.example "$F" && python3 - "$F" "$C" <<'EOF'
+import sys
+f, c = sys.argv[1:]
+keys = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
+vals = {}
+for line in open(c):
+    k, _, v = line.rstrip("\n").partition("=")
+    if k in keys and v:
+        vals[k] = v
+out = []
+for line in open(f):
+    k, _, v = line.rstrip("\n").partition("=")
+    out.append(f"{k}={vals[k]}\n" if k in vals and not v else line)
+open(f, "w").writelines(out)
+print("filled", len(vals))
+EOF
+done
+```
+It prints `filled 3` twice (`filled 2` is right if the source names no service account). Put
+today's Spot price, if Kevin gave one, in both files' `SPOT_PRICE_PER_HOUR`. Then, without
+printing values:
+```
+cd ~/pokerscribe && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; grep -cE '^(PROJECT|BUCKET)=.+' $F; grep -E '^(BUDGET_USD|RUN_NAME|MACHINE_TYPE)=' $F | tr '\n' ' '; echo; done
+cd ~/pokerscribe && for a in vlm c; do F=~/.config/pokerscribe/cloud-s1b-bp2-fc-$a.env; K='^(PROJECT|BUCKET|SERVICE_ACCOUNT|SPOT_PRICE_PER_HOUR)='; diff <(grep -vE "$K" $F) <(grep -vE "$K" docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/cloud-s1b-bp2-fc-$a.env.example) && echo "$a same"; done
+```
+The first must print `2`, then `RUN_NAME=s1b-bp2-fc-vlm MACHINE_TYPE=c4a-highcpu-32
+BUDGET_USD=4.80`, then `2` and the same for `c` with `BUDGET_USD=3.20`; the second `vlm same`
+and `c same`. Anything else: stop and ask Kevin.
+
+**3. The k10 tables.** Seconds. The launch uploads `~/abstraction/k10` to both machines:
+```
+cd ~/pokerscribe && ls -l ~/abstraction/k10 && shasum -a 256 ~/abstraction/k10/*.abs
+```
+It must list `flop.abs` 1287792 bytes, `turn.abs` 13961780, `river.abs` 123158234, with sha256s
+`222620ba...2c2565`, `3e4caf69...74e333` and `db7e6243...8ce36` (plan.json's `k10_sha256`).
+Other files there are uploaded too (harmless; `build_log.jsonl` is). **If the folder is missing
+or a sha256 differs** (about 140 MB of free disk needed), fetch them from the relay branch:
+```
+cd ~/pokerscribe && mkdir -p ~/abstraction && test ! -e ~/abstraction/k10 && python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py receive --branch claude/s1b-route-l-prep-k10 --out ~/abstraction/k10
+```
+(If a differing folder is there, move it aside first: `mv ~/abstraction/k10 ~/abstraction/k10-old`.)
+It prints three lines with those sha256s; then run the first command again.
+
+**4. Quota and leftovers.** Seconds.
+- `cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env leftovers`:
+  write down every machine and its type. Either run's machine there: stop and ask Kevin (it was
+  launched already). Any machine of more than 8 vCPUs (A0's included): stop; the launch waits.
+- For each arm, `check` must end with "all checks passed":
+  ```
+  cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env check
+  cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env check
+  ```
+  The quota lines must show `CPUS_ALL_REGIONS: U used of 72` with U at most 8 and "has room for
+  32 vCPUs"; the C4A line "has room for 32 vCPUs" with at least 64 free (or "is N, room for 32
+  vCPUs if no other C4A machine runs (usage not read)" with N at least 64 and no C4A machine in
+  the leftovers). Less: stop; the launch waits. The machine-type line must read
+  "c4a-highcpu-32 exists in us-central1-a (32 vCPUs, 64 GB)".
+
+**5. The launches' dry runs.** Seconds each:
+```
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env launch --dry-run
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env launch --dry-run
+```
+Each must show (as `cloud/dry_run/launch-*.txt`): "bundle ... (build mode, 145 MB):
+config/vlm.json (`config/c.json`), engine-src.tar.gz, run.json, supervisor.py, 4 trainer file(s)
+under files/" (3 if k10 has no build_log.jsonl); a machine `ps-s1b-bp2-fc-vlm` (`-c`),
+`c4a-highcpu-32`, `SPOT`, with `--instance-termination-action=DELETE`, `--boot-disk-size=100GB`,
+`--boot-disk-type=hyperdisk-balanced`, `--boot-disk-auto-delete`, `--scopes=storage-rw,compute-rw`,
+`--boot-disk-provisioned-iops=4000` and `--boot-disk-provisioned-throughput=1000`; "price
+$0.7904/h (machine $0.7229, IP $0.0025, disk $0.0649)" (another machine price with today's
+Spot price); "cap $4.80 buys about 6.1 h" (C: "$3.20 buys about 4.0 h"); and "GCE deletes it
+after 6h4m23s of running" (C: 4h2m55s), about that. Neither may say the machine exists, the
+run is done or it has cost anything already. Otherwise stop and ask Kevin.
+
+**6. Launch both.** Tell Kevin first: "The free check's training: two machines, Vlm about 2.8
+hours and $2.2, C about 1.8 hours and $1.4, capped at $4.80 and $3.20."
+```
+cd ~/pokerscribe && mkdir -p ~/s1b-bp2 && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env launch
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env launch
+```
+Then ask Kevin to open two more Terminal windows, keep the Mac on power and awake, and run one
+of these in each (they make a new machine after a Spot stop, from the last checkpoint):
+```
+cd ~/pokerscribe && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env recover 2>&1 | tee -a ~/s1b-bp2/recover-fc-vlm.log
+cd ~/pokerscribe && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env recover 2>&1 | tee -a ~/s1b-bp2/recover-fc-c.log
+```
+If a launch fails (no Spot capacity in any zone, quota), stop and tell Kevin; nothing else is
+tried.
+
+**7. Watch.** About every 30 minutes, for each arm:
+```
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env watch
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env watch
+```
+Stop rules (each arm on its own):
+- **The cap can't reach the end.** From the first stage on (16M), work out the hours the cap
+  has left, (cap minus cost so far) / 0.79, and the hours the run needs, (1,024M minus the
+  iterations done) / the speed `watch` shows / 3,600. If the first isn't at least the second
+  plus 20 minutes, the cap would end the run with no 1,024M file: run `stop` for that arm, then
+  `cleanup --yes`, and tell Kevin and the manager (the containers' arms are the fallback).
+  ```
+  cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env stop
+  ```
+- **Failed, or stopped for its budget**, before 1,024M: tell Kevin and the manager; nothing is
+  relaunched without Kevin.
+- **Memory**: `watch` showing the trainer over 50 GB: tell the manager (it needs about 10).
+- A Spot stop needs nothing: `recover` makes a new machine and the run goes on from its last
+  checkpoint (at most 15 minutes lost).
+
+**8. On finish: the stage files to the container.** When `watch` shows an arm's state `done`
+(the machine then deletes itself), send its files. About 5 minutes an arm (two 933 MB reads,
+compressed on the Mac, about 150 MB pushed); one arm at a time:
+```
+cd ~/pokerscribe && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env) && R="gs://$B/runs/s1b-bp2-fc-vlm/artifacts" && python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py send --branch claude/s1b-route-l-prep-files-vlm Vlm-16000000.bps=$R/strategy-16000000.bps Vlm-1024000000.bps=$R/strategy-1024000000.bps Vlm-stages.jsonl=$R/stages.jsonl
+cd ~/pokerscribe && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-bp2-fc-c.env) && R="gs://$B/runs/s1b-bp2-fc-c/artifacts" && python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py send --branch claude/s1b-route-l-prep-files-c C-16000000.bps=$R/strategy-16000000.bps C-1024000000.bps=$R/strategy-1024000000.bps C-stages.jsonl=$R/stages.jsonl
+```
+Each prints one line a file (bytes 933046184 or so, its sha256, `"checked_against_bucket":
+["size", "md5"]` or `["size"]`) and a last line `"pushed": ...` with `"encrypted": true`.
+Write the lines down for the report. A failure (`gcloud`, a size that differs from the bucket's,
+the push refused): stop and tell the manager; nothing was pushed, so it can run again. Then
+`git checkout main`.
+
+**9. Clean-up.** When both arms are done and sent:
+```
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-fc-vlm.env leftovers
+```
+It must list neither run's machine (each deleted itself; if one is there, run `cleanup --yes`
+with its settings). The buckets' run folders stay until the readings are logged (they are the
+originals; about $0.03 a day); the container says in #261 when they can go.
+
+**Report** (to the manager, for #261): the commit of step 1, steps 1 to 5's output (no names),
+the launch times, each arm's final `watch` (state, iterations, hours, cost), the relay lines of
+step 8, and step 9's leftovers.
+
+## In the container (this session), when a files branch arrives
+
+For each arm (`vlm` and Vlm shown; `c` and C the same):
+```
+cd ~/pokerscribe   # /home/user/pokerscribe here
+python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py receive --branch claude/s1b-route-l-prep-files-vlm --key /root/fc/relay/relay.key --out /root/fc-cloud/got-Vlm | tee /root/fc-cloud/receive-Vlm.log
+python3 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py --run Vlm --got /root/fc-cloud/got-Vlm --receive-log /root/fc-cloud/receive-Vlm.log
+git push origin --delete claude/s1b-route-l-prep-files-vlm
+```
+`accept.py` checks each file (the relay's sha256, the header's iterations, the pinned spec with
+the machine's tables and 32 threads, the k10 checksums, stages.jsonl) and writes
+`results/cloud/Vlm/train.jsonl`. When both arms are accepted, the sha256s are recorded in #261,
+this container's Vlm training is stopped and the runner's C can stop; then
+```
+mkdir -p /opt/pscloud/bundle/files && ln -sfn /root/abstraction/k10 /opt/pscloud/bundle/files/k10
+for d in bin pe v; do ln -sfn /root/fc/$d /root/fc-cloud/$d; done
+FC=/root/fc-cloud REC=$PWD/docs/research/runs/s1b/blueprint2/route_l/free_check/results/cloud bash docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh
+```
+If either arm fails or is refused, both arms are read from the containers instead
+(amendment 1, "both arms from one source").

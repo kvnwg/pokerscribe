@@ -23,6 +23,12 @@ they run, checkpoints every 15 minutes so a container restart resumes.
   restart runs `bash train.sh Vlm 1024000000` alone. Equal iterations, not equal seconds, are
   what the readings compare, so the two machines don't matter to them; C's results and files
   are checked against this folder's pins before any reading (PR #261).
+- **Kevin's decision of 15 Dec: the training on cloud machines** (`LAUNCH_CLOUD.md`,
+  `plan.json` amendment 1, `cloud/`): both arms on two c4a-highcpu-32 Spot machines at once,
+  32 threads each, their stage files carried back encrypted by `cloud/relay.py` and checked by
+  `cloud/accept.py`; the readings then run here on them (`FC=/root/fc-cloud
+  REC=results/cloud`). Both arms come from the cloud or both from the containers, never one of
+  each; the containers' trainings go on as the fallback until the cloud files are in.
 
 Binaries, built from main at c4d6f3c40d656078033db94e1980185df9027bea
 (`cargo build --release --locked -p blueprint -p lbr6 -p abstraction --bins`; the bindings with
@@ -36,7 +42,7 @@ Binaries, built from main at c4d6f3c40d656078033db94e1980185df9027bea
 | `pokerscribe_engine.abi3.so` | `5da487438ea5c14fcac0375970494e54b3ac59b235b14728bd4c465c6f3babf5` |
 
 The k10 tables, built with that `abstraction-build` as the crossover built them, match the
-crossover's `plan.json` sha256s: flop `222620ba...2c2565`, turn `3e4caf69...3b56e0`, river
+crossover's `plan.json` sha256s: flop `222620ba...2c2565`, turn `3e4caf69...74e333`, river
 `db7e6243...ce36`. `blueprint size` of both specs matches the crossover's `size_k10.jsonl`
 (only the seconds differ).
 

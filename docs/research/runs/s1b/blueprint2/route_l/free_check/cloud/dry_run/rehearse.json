@@ -1,0 +1,42 @@
+{
+ "trainer": "/root/fc/target-head/release/blueprint",
+ "part1": {
+  "rewritten": [
+   "/opt/pscloud/bundle/files/k10 -> /root/abstraction/k10"
+  ],
+  "trainer_args": [
+   "--threads",
+   "2"
+  ],
+  "stopped_at": 1064564,
+  "resumed_at": 1064564,
+  "stopped_again_at": 2053520,
+  "state": "stopped",
+  "machine1_stop_seconds": 0.3,
+  "machine2_resume_seconds": 1.0,
+  "machine2_stop_seconds": 2.0,
+  "trainer_peak_bytes": 304316416,
+  "seconds": 113.4,
+  "stages": [
+   500000,
+   1000000,
+   2000000
+  ]
+ },
+ "part2": {
+  "seconds": 85.7,
+  "state": "done",
+  "in_bucket_at_delete": [
+   "log.jsonl",
+   "stages.jsonl",
+   "strategy-1000000.bps",
+   "strategy-2000000.bps",
+   "strategy-500000.bps"
+  ],
+  "stages": [
+   "strategy-500000.bps",
+   "strategy-1000000.bps",
+   "strategy-2000000.bps"
+  ]
+ }
+}
