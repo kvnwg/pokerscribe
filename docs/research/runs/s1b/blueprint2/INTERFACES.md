@@ -627,7 +627,7 @@ this PR or the parts. No part edits that test or the S1b.0 configs.
 | (7) search with pot-unit leaf values | unimplemented: `leaf_key`, `check_groups`, `WithCells`, `check_cells` in place; not wired into the readers |
 | (8) E6 mixed bucket counts | unimplemented: `Cells` in place; builder and audit not |
 | (9) E3 streamed export | unimplemented: stub and contract in place |
-| (10) test harness | partially: golden fixtures (10a) completed; 10b and L1 (10c) unimplemented |
+| (10) test harness | partially: golden fixtures (10a) completed; 10b completed (the storage rule's checks pass, `p10b/RESULT.md`; the `bp2-contracts` feature removed); L1 (10c) in progress (#258) |
 | This document and the stubs (the architect's task) | completed; reviewed (PR #245) and revised for every finding (section 12) |
 
 ## 11. Raised once

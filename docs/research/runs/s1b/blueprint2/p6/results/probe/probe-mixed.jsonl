@@ -1,0 +1,55 @@
+{"street": "preflop", "live": 5, "pot": 1578, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9999], ["('raise', 2379)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 5, "pot": 1691, "diff": 0.0, "same_actions": true, "e": [["fold", 0.8603], ["call", 0.0886], ["('raise', 10000)", 0.0511]]}
+{"street": "preflop", "live": 4, "pot": 1759, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9655], ["call", 0.0326], ["('raise', 2166)", 0.001], ["('raise', 10000)", 0.0009]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9999], ["('raise', 250)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 5, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["('raise', 250)", 0.9975], ["('raise', 10000)", 0.0025]]}
+{"street": "preflop", "live": 5, "pot": 514, "diff": 0.0, "same_actions": true, "e": [["fold", 0.0], ["call", 0.1614], ["('raise', 1039)", 0.804], ["('raise', 10000)", 0.0346]]}
+{"street": "preflop", "live": 2, "pot": 4306, "diff": 0.1406138788487986, "same_actions": true, "e": [["fold", 0.0002], ["call", 0.6008], ["('raise', 10000)", 0.399]]}
+{"street": "flop", "live": 2, "pot": 6384, "diff": 0.014442588791030109, "same_actions": true, "e": [["check", 0.8277], ["('raise', 2107)", 0.1484], ["('raise', 4788)", 0.0096], ["('raise', 6883)", 0.0143]]}
+{"street": "turn", "live": 2, "pot": 6384, "diff": 0.05512252842858145, "same_actions": true, "e": [["check", 0.2541], ["('raise', 3192)", 0.7225], ["('raise', 6384)", 0.0039], ["('raise', 6883)", 0.0195]]}
+{"street": "preflop", "live": 4, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.0027], ["('raise', 250)", 0.9972], ["('raise', 10000)", 0.0001]]}
+{"street": "preflop", "live": 4, "pot": 544, "diff": 0.0, "same_actions": true, "e": [["fold", 1.0], ["('raise', 1116)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 2, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9916], ["call", 0.0048], ["('raise', 300)", 0.0035], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 2, "pot": 484, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9994], ["call", 0.0006]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 1.0]]}
+{"street": "preflop", "live": 5, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 1.0]]}
+{"street": "preflop", "live": 5, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.0452], ["('raise', 250)", 0.9548], ["('raise', 10000)", 0.0]]}
+{"street": "flop", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.9902], ["('raise', 215)", 0.0097], ["('raise', 488)", 0.0001], ["('raise', 975)", 0.0], ["('raise', 9750)", 0.0]]}
+{"street": "turn", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.9947], ["('raise', 325)", 0.0035], ["('raise', 650)", 0.0011], ["('raise', 975)", 0.0006], ["('raise', 9750)", 0.0]]}
+{"street": "river", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.1496], ["('raise', 325)", 0.1821], ["('raise', 650)", 0.201], ["('raise', 975)", 0.2731], ["('raise', 9750)", 0.1942]]}
+{"street": "preflop", "live": 5, "pot": 531, "diff": 0.0, "same_actions": true, "e": [["fold", 0.4363], ["call", 0.5632], ["('raise', 1083)", 0.0004], ["('raise', 10000)", 0.0001]]}
+{"street": "flop", "live": 2, "pot": 1483, "diff": 0.0, "same_actions": true, "e": [["fold", 0.8349], ["call", 0.1613], ["('raise', 2112)", 0.0035], ["('raise', 9619)", 0.0003]]}
+{"street": "preflop", "live": 5, "pot": 617, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9999], ["('raise', 853)", 0.0001], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 4, "pot": 563, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9995], ["('raise', 10000)", 0.0005]]}
+{"street": "preflop", "live": 4, "pot": 689, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9817], ["call", 0.0144], ["('raise', 764)", 0.0001], ["('raise', 10000)", 0.0039]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.6245], ["('raise', 250)", 0.3754], ["('raise', 10000)", 0.0001]]}
+{"street": "flop", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.704], ["('raise', 215)", 0.2927], ["('raise', 488)", 0.0033], ["('raise', 975)", 0.0], ["('raise', 9750)", 0.0]]}
+{"street": "turn", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.9984], ["('raise', 325)", 0.0015], ["('raise', 650)", 0.0], ["('raise', 975)", 0.0], ["('raise', 9750)", 0.0]]}
+{"street": "river", "live": 2, "pot": 650, "diff": 0.0, "same_actions": true, "e": [["check", 0.0017], ["('raise', 325)", 0.1904], ["('raise', 650)", 0.2053], ["('raise', 975)", 0.3839], ["('raise', 9750)", 0.2187]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.7356], ["('raise', 250)", 0.2644], ["('raise', 10000)", 0.0001]]}
+{"street": "preflop", "live": 6, "pot": 485, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9997], ["call", 0.0002], ["('raise', 966)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 4, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.535], ["('raise', 250)", 0.4649], ["('raise', 10000)", 0.0]]}
+{"street": "flop", "live": 2, "pot": 600, "diff": 0.0, "same_actions": true, "e": [["check", 0.0036], ["('raise', 198)", 0.0145], ["('raise', 450)", 0.922], ["('raise', 900)", 0.0588], ["('raise', 9750)", 0.0011]]}
+{"street": "turn", "live": 2, "pot": 1500, "diff": 0.0, "same_actions": true, "e": [["check", 0.6586], ["('raise', 750)", 0.3374], ["('raise', 1500)", 0.0032], ["('raise', 2250)", 0.0006], ["('raise', 9300)", 0.0002]]}
+{"street": "river", "live": 2, "pot": 1500, "diff": 0.0, "same_actions": true, "e": [["check", 0.1464], ["('raise', 750)", 0.6854], ["('raise', 1500)", 0.1626], ["('raise', 2250)", 0.0044], ["('raise', 9300)", 0.0013]]}
+{"street": "preflop", "live": 4, "pot": 546, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9998], ["call", 0.0002], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 4, "pot": 350, "diff": 0.0, "same_actions": true, "e": [["fold", 0.8652], ["call", 0.1347], ["('raise', 335)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 4, "pot": 1615, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9839], ["call", 0.0135], ["('raise', 10000)", 0.0026]]}
+{"street": "preflop", "live": 3, "pot": 892, "diff": 0.0, "same_actions": true, "e": [["call", 0.0001], ["('raise', 1098)", 0.8846], ["('raise', 10000)", 0.1153]]}
+{"street": "preflop", "live": 2, "pot": 4813, "diff": 0.0, "same_actions": true, "e": [["fold", 0.0016], ["call", 0.0016], ["('raise', 10000)", 0.9967]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9997], ["('raise', 250)", 0.0003]]}
+{"street": "preflop", "live": 6, "pot": 250, "diff": 0.0, "same_actions": true, "e": [["fold", 0.7317], ["call", 0.067], ["('raise', 369)", 0.2007], ["('raise', 10000)", 0.0006]]}
+{"street": "preflop", "live": 6, "pot": 906, "diff": 0.0, "same_actions": true, "e": [["fold", 0.4258], ["call", 0.5384], ["('raise', 1091)", 0.0005], ["('raise', 10000)", 0.0353]]}
+{"street": "preflop", "live": 3, "pot": 3076, "diff": 0.0, "same_actions": true, "e": [["fold", 0.5684], ["call", 0.0684], ["('raise', 2545)", 0.2947], ["('raise', 10000)", 0.0684]]}
+{"street": "preflop", "live": 6, "pot": 1028, "diff": 0.0, "same_actions": true, "e": [["fold", 0.3563], ["call", 0.5455], ["('raise', 891)", 0.0977], ["('raise', 10000)", 0.0005]]}
+{"street": "preflop", "live": 3, "pot": 6776, "diff": 0.0, "same_actions": true, "e": [["fold", 0.5], ["call", 0.5]]}
+{"street": "flop", "live": 3, "pot": 8558, "diff": 0.0, "same_actions": true, "e": [["check", 1.0]]}
+{"street": "turn", "live": 3, "pot": 8558, "diff": 0.0, "same_actions": true, "e": [["check", 1.0]]}
+{"street": "river", "live": 3, "pot": 8558, "diff": 0.0, "same_actions": true, "e": [["check", 1.0]]}
+{"street": "preflop", "live": 5, "pot": 2768, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9943], ["call", 0.0056], ["('raise', 2507)", 0.0001], ["('raise', 10000)", 0.0001]]}
+{"street": "preflop", "live": 4, "pot": 930, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9984], ["call", 0.0004], ["('raise', 1137)", 0.0009], ["('raise', 10000)", 0.0003]]}
+{"street": "preflop", "live": 2, "pot": 546, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9999], ["call", 0.0001], ["('raise', 1161)", 0.0]]}
+{"street": "preflop", "live": 6, "pot": 150, "diff": 0.0, "same_actions": true, "e": [["('raise', 250)", 0.9979], ["('raise', 10000)", 0.0021]]}
+{"street": "preflop", "live": 6, "pot": 474, "diff": 0.0, "same_actions": true, "e": [["fold", 1.0], ["call", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 5, "pot": 503, "diff": 0.0, "same_actions": true, "e": [["fold", 0.9993], ["call", 0.0006], ["('raise', 1011)", 0.0], ["('raise', 10000)", 0.0]]}
+{"street": "preflop", "live": 4, "pot": 513, "diff": 0.0, "same_actions": true, "e": [["fold", 1.0], ["call", 0.0], ["('raise', 1037)", 0.0]]}

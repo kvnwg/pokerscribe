@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/X2/strategy-64000000.bps (6 players, 6000 deals, 36000 hands): +325.3 ± 10.2 bb/100 (all-in equity), +325.7 ± 12.4 bb/100 actual; A6 +337.5 ± 7.8 bb/100 (A6 minus all-in equity +12.2 ± 6.2 bb/100, SE ratio 0.76); 59.9 hands/s on 4 threads (14.96 a thread)

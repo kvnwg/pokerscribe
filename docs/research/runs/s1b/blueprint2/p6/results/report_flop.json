@@ -1,0 +1,358 @@
+{
+  "all": {
+    "groups": 141,
+    "max_bb": 69.39205924987793,
+    "max_pot_share": 2.047234535217285,
+    "mean_bb": 0.6018922491786274,
+    "mean_pot_share": 0.01433726301396593,
+    "members": 1701,
+    "members_compared": 1560,
+    "values": 311886120,
+    "worst_member_and_representative": [
+      4694743,
+      698392
+    ]
+  },
+  "bands": [
+    {
+      "band": 2,
+      "groups": 30,
+      "max_bb": 7.875469045639038,
+      "max_pot_share": 0.12351739406585693,
+      "mean_bb": 0.3218644863587871,
+      "mean_pot_share": 0.00537208460968245,
+      "members": 225,
+      "members_compared": 195,
+      "name": "1 to 1.5",
+      "values": 38985765,
+      "worst_member_and_representative": [
+        6530766,
+        6429721
+      ]
+    },
+    {
+      "band": 3,
+      "groups": 30,
+      "max_bb": 69.39205924987793,
+      "max_pot_share": 1.2907749116420746,
+      "mean_bb": 0.6651543071407106,
+      "mean_pot_share": 0.013207461859462175,
+      "members": 1108,
+      "members_compared": 1078,
+      "name": "1.5 to 2",
+      "values": 215521306,
+      "worst_member_and_representative": [
+        4455749,
+        4730451
+      ]
+    },
+    {
+      "band": 4,
+      "groups": 27,
+      "max_bb": 4.6295012497901915,
+      "max_pot_share": 0.13318473100662231,
+      "mean_bb": 0.12528213804484623,
+      "mean_pot_share": 0.0033087608333905658,
+      "members": 179,
+      "members_compared": 152,
+      "name": "2 to 3",
+      "values": 30388904,
+      "worst_member_and_representative": [
+        22858,
+        2077810
+      ]
+    },
+    {
+      "band": 5,
+      "groups": 11,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 11,
+      "members_compared": 0,
+      "name": "3 to 4",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 6,
+      "groups": 25,
+      "max_bb": 44.01554250717163,
+      "max_pot_share": 2.047234535217285,
+      "mean_bb": 1.0378452281347657,
+      "mean_pot_share": 0.04872591312387548,
+      "members": 160,
+      "members_compared": 135,
+      "name": "4 to 6",
+      "values": 26990145,
+      "worst_member_and_representative": [
+        4694743,
+        698392
+      ]
+    },
+    {
+      "band": 7,
+      "groups": 1,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 1,
+      "members_compared": 0,
+      "name": "6 to 8",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 9,
+      "groups": 6,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 6,
+      "members_compared": 0,
+      "name": "11 to 16",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 10,
+      "groups": 10,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 10,
+      "members_compared": 0,
+      "name": "16 to 22",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 12,
+      "groups": 1,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 1,
+      "members_compared": 0,
+      "name": "> 32",
+      "values": 0,
+      "worst_member_and_representative": null
+    }
+  ],
+  "cells": 169,
+  "deals": 20000,
+  "every": "/tmp/claude-0/s/927410136653/scratchpad/p6files/E.pfleaf",
+  "expanded": "/tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.pfleaf.tmp",
+  "group_sizes": {
+    "1": 42,
+    "10": 2,
+    "11": 1,
+    "13": 1,
+    "14": 1,
+    "15": 12,
+    "17": 1,
+    "18": 1,
+    "2": 6,
+    "24": 1,
+    "25": 2,
+    "26": 1,
+    "27": 3,
+    "28": 1,
+    "29": 2,
+    "3": 5,
+    "30": 3,
+    "31": 1,
+    "32": 1,
+    "33": 1,
+    "36": 1,
+    "38": 3,
+    "4": 8,
+    "44": 1,
+    "45": 1,
+    "47": 1,
+    "50": 1,
+    "54": 2,
+    "6": 6,
+    "62": 2,
+    "7": 14,
+    "70": 1,
+    "8": 6,
+    "9": 6
+  },
+  "groups_equal_their_representative": 141,
+  "lanes": 7,
+  "noise": {
+    "all": {
+      "groups": 0,
+      "max_bb": 108.11250890016555,
+      "max_pot_share": 16.6701021194458,
+      "mean_bb": 9.177435979020835,
+      "mean_pot_share": 0.21194395375201067,
+      "members": 1701,
+      "members_compared": 1701,
+      "values": 340075827,
+      "worst_member_and_representative": [
+        6,
+        6
+      ]
+    },
+    "bands": [
+      {
+        "band": 2,
+        "groups": 0,
+        "max_bb": 108.11250890016555,
+        "max_pot_share": 1.8498064577579498,
+        "mean_bb": 12.445717287199923,
+        "mean_pot_share": 0.21400520004791446,
+        "members": 225,
+        "members_compared": 225,
+        "name": "1 to 1.5",
+        "values": 44983575,
+        "worst_member_and_representative": [
+          1708717,
+          1708717
+        ]
+      },
+      {
+        "band": 3,
+        "groups": 0,
+        "max_bb": 99.02547701776027,
+        "max_pot_share": 2.2175057530403137,
+        "mean_bb": 9.312159772434544,
+        "mean_pot_share": 0.1959631048834309,
+        "members": 1108,
+        "members_compared": 1108,
+        "name": "1.5 to 2",
+        "values": 221519116,
+        "worst_member_and_representative": [
+          5357500,
+          5357500
+        ]
+      },
+      {
+        "band": 4,
+        "groups": 0,
+        "max_bb": 75.18397570073604,
+        "max_pot_share": 2.014167904853821,
+        "mean_bb": 7.959848752916978,
+        "mean_pot_share": 0.2062092133172597,
+        "members": 179,
+        "members_compared": 179,
+        "name": "2 to 3",
+        "values": 35786933,
+        "worst_member_and_representative": [
+          6461,
+          6461
+        ]
+      },
+      {
+        "band": 5,
+        "groups": 0,
+        "max_bb": 89.92655009031296,
+        "max_pot_share": 3.826661705970764,
+        "mean_bb": 10.332447428713643,
+        "mean_pot_share": 0.4260995858280206,
+        "members": 11,
+        "members_compared": 11,
+        "name": "3 to 4",
+        "values": 2199197,
+        "worst_member_and_representative": [
+          3975570,
+          3975570
+        ]
+      },
+      {
+        "band": 6,
+        "groups": 0,
+        "max_bb": 66.6035395860672,
+        "max_pot_share": 3.5453394651412964,
+        "mean_bb": 5.695507393202274,
+        "mean_pot_share": 0.29053144505668066,
+        "members": 160,
+        "members_compared": 160,
+        "name": "4 to 6",
+        "values": 31988320,
+        "worst_member_and_representative": [
+          11519,
+          11519
+        ]
+      },
+      {
+        "band": 7,
+        "groups": 0,
+        "max_bb": 51.628947257995605,
+        "max_pot_share": 3.441929817199707,
+        "mean_bb": 5.13116894479342,
+        "mean_pot_share": 0.34207792965289463,
+        "members": 1,
+        "members_compared": 1,
+        "name": "6 to 8",
+        "values": 199927,
+        "worst_member_and_representative": [
+          5608,
+          5608
+        ]
+      },
+      {
+        "band": 9,
+        "groups": 0,
+        "max_bb": 41.21138334274292,
+        "max_pot_share": 6.340212821960449,
+        "mean_bb": 2.235748825455264,
+        "mean_pot_share": 0.3439613577623483,
+        "members": 6,
+        "members_compared": 6,
+        "name": "11 to 16",
+        "values": 1199562,
+        "worst_member_and_representative": [
+          1770274,
+          1770274
+        ]
+      },
+      {
+        "band": 10,
+        "groups": 0,
+        "max_bb": 44.667643547058105,
+        "max_pot_share": 8.737115383148193,
+        "mean_bb": 2.2939589337423647,
+        "mean_pot_share": 0.4037503096525963,
+        "members": 10,
+        "members_compared": 10,
+        "name": "16 to 22",
+        "values": 1999270,
+        "worst_member_and_representative": [
+          3459,
+          3459
+        ]
+      },
+      {
+        "band": 12,
+        "groups": 0,
+        "max_bb": 33.3402042388916,
+        "max_pot_share": 16.6701021194458,
+        "mean_bb": 1.4229002016566454,
+        "mean_pot_share": 0.7114501008283227,
+        "members": 1,
+        "members_compared": 1,
+        "name": "> 32",
+        "values": 199927,
+        "worst_member_and_representative": [
+          6,
+          6
+        ]
+      }
+    ],
+    "file": "/tmp/claude-0/s/927410136653/scratchpad/p6files/N.pfleaf",
+    "seed": 1302904
+  },
+  "rep": "/tmp/claude-0/s/927410136653/scratchpad/p6files/R.pfleaf",
+  "seed": 1302902,
+  "start": "flop",
+  "strategy": "/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps",
+  "strategy_hash": "b03d7cd04d081cbb"
+}

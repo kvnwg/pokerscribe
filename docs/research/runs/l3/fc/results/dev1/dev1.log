@@ -1,0 +1,74 @@
+[2026-12-15T06:26:33Z] start dev
+[2026-12-15T06:26:33Z] pool: 6 commands: dev1-stations-s0, dev1-stations-s1, dev1-nits-s0, dev1-maniacs-s0, dev1-nits-s1, dev1-maniacs-s1
+[2026-12-15T06:26:33Z] start dev1-stations-s0 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-stations-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json --tables stations --seed 1311102 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-stations-s0/result.json --save-books $S/fc/scratch/dev1-stations-s0/books
+[2026-12-15T06:26:33Z] start dev1-nits-s0 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-nits-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json --tables nits --seed 1311103 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-nits-s0/result.json --save-books $S/fc/scratch/dev1-nits-s0/books
+stopped (SIGTERM): run the step again to go on
+--- restarted 2026-12-15T07:17:00Z: the sessions' multiway cache at 128 rounds (memory), the recorder with each round's report
+[2026-12-15T07:17:00Z] start dev
+[2026-12-15T07:17:00Z] pool: 6 commands: dev1-stations-s0, dev1-stations-s1, dev1-nits-s0, dev1-maniacs-s0, dev1-nits-s1, dev1-maniacs-s1
+[2026-12-15T07:17:00Z] start dev1-stations-s0 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-stations-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311102 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-stations-s0/result.json --save-books $S/fc/scratch/dev1-stations-s0/books
+[2026-12-15T07:17:00Z] start dev1-stations-s1 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-stations-s1/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311102 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-stations-s1/result.json --first-hand 1800 --save-books $S/fc/scratch/dev1-stations-s1/books
+[2026-12-15T07:17:00Z] start dev1-nits-s0 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-nits-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables nits --seed 1311103 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-nits-s0/result.json --save-books $S/fc/scratch/dev1-nits-s0/books
+[2026-12-15T08:02:02Z] failed dev1-stations-s0 (attempt 1), once more: exit -9: 
+[2026-12-15T08:02:02Z] start dev1-stations-s0 (attempt 2): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-stations-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311102 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-stations-s0/result.json --save-books $S/fc/scratch/dev1-stations-s0/books
+[2026-12-15T08:40:46Z] done dev1-stations-s1: 5027 s, CPU 4993 s, peak 5.83 GB
+[2026-12-15T08:40:46Z] start dev1-maniacs-s0 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-maniacs-s0/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables maniacs --seed 1311106 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-maniacs-s0/result.json --save-books $S/fc/scratch/dev1-maniacs-s0/books
+[2026-12-15T08:40:46Z] start dev1-nits-s1 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-nits-s1/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables nits --seed 1311103 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-nits-s1/result.json --first-hand 1800 --save-books $S/fc/scratch/dev1-nits-s1/books
+[2026-12-15T08:48:39Z] done dev1-nits-s0: 5499 s, CPU 5462 s, peak 1.76 GB
+[2026-12-15T08:48:39Z] start dev1-maniacs-s1 (attempt 1): $S/venv/bin/python $S/wtfc/docs/research/runs/l3/fc/dev_compare.py --x-hands $S/fc/scratch/dev1-maniacs-s1/x_hands.jsonl $S/wtmain -- search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wtmain/docs/research/runs/l3/l3.json&mcache=128 --tables maniacs --seed 1311106 --jobs 1 --sessions 300 --save $S/fc/scratch/dev1-maniacs-s1/result.json --first-hand 1800 --save-books $S/fc/scratch/dev1-maniacs-s1/books
+[2026-12-15T08:57:21Z] done dev1-maniacs-s0: 994 s, CPU 988 s, peak 2.56 GB
+[2026-12-15T09:04:23Z] done dev1-maniacs-s1: 944 s, CPU 937 s, peak 2.30 GB
+[2026-12-15T09:34:57Z] done dev1-stations-s0: 5575 s, CPU 5541 s, peak 5.96 GB
+[2026-12-15T10:40:26Z] done dev1-nits-s1: 7179 s, CPU 7129 s, peak 2.19 GB
+{
+ "change": {
+  "eps0_bb": 0.1
+ },
+ "played": {
+  "eps0_bb": 0.05,
+  "p_max": 0.8
+ },
+ "problems": [],
+ "round": 1,
+ "tables": {
+  "maniacs": {
+   "budget_falls": 0,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.0,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 0.0,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": 0.0
+  },
+  "nits": {
+   "budget_falls": 0,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.0,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 0.0,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": 0.0
+  },
+  "stations": {
+   "budget_falls": 0,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.002347417840375587,
+   "rule1": true,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 0.0,
+   "second_half_mixed": 2,
+   "second_half_rounds": 380,
+   "second_half_share": 0.005263157894736842,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": 0.0
+  }
+ }
+}
+ 
+[2026-12-15T10:40:26Z] done dev
