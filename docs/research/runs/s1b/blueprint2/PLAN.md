@@ -281,9 +281,11 @@ training time):
 - **Checkpoints and Spot**: 88 GB at about 0.8 GB/s, about 2 minutes, past Spot's 30-second
   notice. A preemption loses the time since the last timed save (at most 45 minutes) plus a
   restart, boot and checkpoint load (about 10 minutes).
-- **Clean-up**: the machine's disk is deleted when the job ends or the cap stops it. The judged
-  build run billed a stopped machine's disk for 17 hours ($1.45 over its cap); the job's own
-  last step and the launcher's time limit both delete it, and a test covers it.
+- **Clean-up**: the machine and its disks are deleted when the job ends or the cap stops it. The
+  judged build run billed a stopped machine's disk for 17 hours ($1.45 over its cap), because
+  the time limit stopped the machine rather than deleting it. So the job deletes them as its last
+  step, the disks are created to be deleted with the machine, and the time limit's action is to
+  delete, not stop. A test covers each (section 11).
 
 **The final reading and the leaf tables for search on the new base** (a separate run, after
 Route L). It first plays section 7's final reading (about 1 hour, $1.7) and builds the leaf
@@ -317,9 +319,9 @@ shorten the training: one trainer runs on one machine.
 - By the curve rule (section 7) with these figures: D1 continues (0.53 × 2.4 = 1.27 against
   0.025 × $13.0 = 0.33), D2 continues narrowly (0.69 against 0.62), D3 stops (0.42 against
   1.22). Hence the central stop at 16,384M.
-- Per table, the lab gain is spread: six of seven tables ahead, maniacs about level. Most of the
-  dollars of R+'s deficit (stations, fish247) are where limps are common, and the lab's largest
-  gains are there and at mixed and nits.
+- Per table, the lab gain is spread: six of seven tables ahead, maniacs about level (-0.9 ±
+  1.3). The largest is at stations (+6.1 ± 3.3), where R+'s deficit is largest, then mixed and
+  nits (+4.5); fish247 +2.9.
 - Gain per dollar: about +6.9 for $82 (training, final reading and leaf), about 0.08 bb/100 a
   dollar, above the proposed bar (0.025). Against Route 1 to the same iterations (A1 and its
   leaf build about $26 central, +5.1), Route L's extra +1.7 costs about $56: 0.03 a dollar,
@@ -498,7 +500,8 @@ its 4,096M figure now also feeds Route L (sections 4 and 7).
   - the off-tree share by street, and unreplayable hands (expected 0).
 - **Reading**, in this order:
   - **4,096M is the base candidate** if d4 >= 2.5 SE(d4) and d4' >= 2.5 SE(d4') (the repeat), and
-    De + 1.96 SE(De) < Te for both exploiters (Te 10 for fcpa6, 20 for wide-T, ROADMAP 2.2).
+    De + 1.96 SE(De) < Te for both exploiters (Te 10 for fcpa6, 20 for wide-T: ROADMAP 2.2,
+    decided by Kevin on 3 Dec, question 32).
     Route L's final reading then compares against this file.
   - Otherwise **2,048M** if d2 >= 2.5 SE(d2) and the guards hold. It has no repeat in A0, so it
     is reported as a candidate pending one.
