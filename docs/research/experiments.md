@@ -9523,6 +9523,52 @@ promoted, tuned or certified. Pre-registration, scripts and results:
     64M iterations. What follows (the representative as it is, a finer rule, or every member) is
     Kevin's.
 
+## S1b design B, part 10b: the storage rule's checks (15 Dec 2026)
+
+The part 10b worker session (INTERFACES.md section 3, part 10b; ROADMAP 13, item 3, the
+storage rule). Design B stores every postflop decision point by storage group (part 2's rule
+`spr13`), a change to how a strategy is stored, so it passes strategy equivalence, checkpoint
+recovery, BR6 and LBR6-wide-T, the ordinary matches and a test at representative scale. $0 in
+the part's container (4 cores, 15.7 GB); nothing is promoted, tuned or certified.
+Pre-registration (committed before any check ran), scripts and results:
+`runs/s1b/blueprint2/p10b/` (PREREG.md, run.sh, summarize.py).
+
+- **C1, equivalence (exact)**: the contract tests of parts 0, 3, 4, 5, 6, 7 and 9 (permuted
+  identity number for number, coarse groups against the index), the goldens, and the parts'
+  tests on built k10 tables.
+- **C2, checkpoint recovery (exact)**: part 3's tests, and a one-thread lab run of the shared
+  spec to 4M stopped twice (at 1,000,003, then by SIGTERM after 120 s) against one session:
+  checkpoints and groups byte for byte, the strategy files' probabilities byte for byte.
+- **C3 and C4**: three trainings of S1b's lab configuration (`p_lab/spec.json`, six-lean, k10,
+  64M, 4 threads, dense, no pruning): exact X1 and X2, shared S. BR6 (256M iterations, 1M hands)
+  passes when S minus the higher exact run is at most 2.5 SE of the two valuations;
+  LBR6-wide-T (6,000 deals, paired by deal, all-in equity) fails when S minus the exact run it
+  wins more against is at least 2.5 paired SE.
+- **C5**: the ordinary matches are L1's (part 10c, #258), cited.
+- **C6, representative scale**: design B's groups (part 2's pins, `BP2_FULL_B=1`), its dense
+  layout at k10 (738.1M slots, 9.25 GB of arrays, 16.5M groups; the count's own peak 6.64 GB),
+  memory measured before training, then 1M iterations on 4 threads (fewer, or 4 KiB pages under
+  a guard, if the projection does not fit), memory and speed reported; blocked, with the figures
+  for the project owner, if it does not fit.
+- Seeds `s1b-bp2-p10b`, 1,308,031 to 1,308,045.
+- **Result: 10b's checks pass** (`runs/s1b/blueprint2/p10b/RESULT.md`; every reading read once at
+  its pre-registered size, no flag, nothing missing). C1: 14 of 14 test files pass, the three
+  on built tables included. C2: the stopped-and-resumed run equals one session byte for byte
+  (checkpoint 798 MB, groups, strategy probabilities; headers differ only in train_seconds).
+  C3, BR6: X1 +5.54 ± 1.18, X2 +4.31 ± 1.19, S +5.37 ± 1.25 bb/100 (exact responder); S minus
+  X1 -0.17 against the bar +4.30, passes; the exact pair within their bar. C4, LBR6-wide-T
+  (all-in equity, 6,000 deals): X1 +349.8, X2 +325.3, S +342.0; S minus X1 -7.75 ± 9.11
+  (z -0.85), passes (the first 3,000 deals: z -0.03); the two exact runs differ by z +2.66, as
+  the full-average control's two index runs did (training noise the paired SE does not count),
+  and S lies between them. C6 completes: design B opened at 7.18 GB (tree 5.14 GB), projected
+  at 17.2 to 17.9 GB with every array page resident, so it ran on 4 KiB pages under the guard:
+  1M iterations on 4 threads in 78 s (14,108 a second), checkpoint 8.86 GB in 7.5 s, streamed
+  export 1.48 GB in 5.3 s, a full load, peak 10.74 GB. 1M iterations visit 8.5% of the
+  information sets; a long run at this scale would need about 16 GB, more than the container.
+  The arms took 2,530, 2,608 and 2,600 s (S at about half the exact runs' memory, 41% of their
+  information sets). C5 is L1's, open when these checks ended; the storage rule's whole verdict
+  for design B is this and L1's together. $0.
+
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
 For Manager Fred, under the plan for a richer six-max base blueprint

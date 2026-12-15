@@ -1,0 +1,16 @@
+   Compiling search v0.1.0 (/home/user/pokerscribe/engine/crates/search)
+    Finished `release` profile [optimized] target(s) in 16.57s
+     Running tests/bp2_p6_job.rs (target/release/deps/bp2_p6_job-b9d52b0343a0f66b)
+
+running 8 tests
+test a_plan_a_file_cannot_hold_is_refused ... ok
+test a_flop_start_takes_no_cells - should panic ... ok
+test a_coarse_plan_solves_each_group_at_one_of_its_starts ... ok
+test cells_are_for_turn_starts ... ok
+test an_arc_plans_as_the_leaves_do ... ok
+test an_unshared_blueprint_is_planned_as_before ... ok
+test the_job_records_its_cells ... ok
+test the_job_s_parts_are_the_one_piece_build_of_the_plan ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+

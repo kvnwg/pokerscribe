@@ -1,0 +1,11 @@
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 10.18s
+     Running tests/bp2_golden.rs (target/release/deps/bp2_golden-0632b94b7e813bfc)
+
+running 3 tests
+test unshared_play_and_response_are_as_on_main ... ok
+test unshared_files_are_as_on_main ... ok
+test six_lean_s_tree_is_as_on_main ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
