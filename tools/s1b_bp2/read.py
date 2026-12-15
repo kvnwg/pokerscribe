@@ -51,7 +51,8 @@ decision point and checks or calls), summed over the shards.
 - ``doubling`` (8,192M, 16,384M; ``last`` at 32,768M): g_k = d(s) - d(s/2) paired; continue iff
   ratio x g_k >= per_dollar x C_next (waived: g_k > 0) and De(s) - De(s/2) + z95 SE < Te for both
   exploiters. Else stop: the result is s if g_k > 0 and the exploiter condition holds, else
-  s/2; BR6 runs on it. The last stage always stops.
+  s/2; BR6 runs on it. The last stage always stops. Each doubling also reports De(s) against R+
+  (the stage's exploiter rows paired with those M4 read against R+), never a rule.
 - ``a0``: 4,096M is the base candidate if d4 >= z SE, d4' >= z SE (the repeat) and De + z95 SE < Te
   for both exploiters; otherwise 2,048M if d2 >= z SE and its exploiter conditions hold (a
   candidate pending a repeat); otherwise neither. d4 in (0, z SE) is "not shown stronger", to
@@ -258,13 +259,26 @@ def compare_decks(cfg: dict, results: str, label: str, cond: str, c: dict) -> di
 PAIRED_KEYS = ("seed", "settings", "plays", "players", "stack_bb", "rake", "replays_per_deal")
 
 
-def lbr6_rows(cfg: dict, results: str, label: str, cond: str, c: dict) -> Tuple[List[dict], str]:
+def illegal_count(rep: dict, key: str, name: str) -> int:
+    """A report's count of illegal actions; a report without it can't be checked."""
+    v = rep.get(key)
+    if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+        raise ReadError(f"{name}: no count of illegal actions ({key}) in its report")
+    return v
+
+
+def lbr6_rows(cfg: dict, results: str, label: str, cond: str,
+              c: dict) -> Tuple[List[dict], str, dict]:
     """A condition's deal rows, deal 0 on, after its reports are checked to be the config's;
-    and the exploiter's signature (PAIRED_KEYS, the same in every shard)."""
+    the exploiter's signature (PAIRED_KEYS, the same in every shard); and the illegal actions
+    its reports count (LBR6's and its opponents', summed over the shards)."""
     rows, sigs = [], set()
+    illegal = {"lbr6": 0, "opponents": 0}
     for k in range(shard_count(c)):
         name = shard_name(label, cond, c, k)
         rep = load(shard_file(results, name, "json"))
+        illegal["lbr6"] += illegal_count(rep, "illegal_lbr6", name)
+        illegal["opponents"] += illegal_count(rep, "illegal_opponents", name)
         got = {"settings": (rep.get("settings") or {}).get("name"), "seed": rep.get("seed"),
                "deals": rep.get("deals"), "first_deal": rep.get("first_deal", 0),
                "players": rep.get("players")}
@@ -277,12 +291,23 @@ def lbr6_rows(cfg: dict, results: str, label: str, cond: str, c: dict) -> Tuple[
         rows.append(shard_file(results, name, "csv"))
     if len(sigs) != 1:
         raise ReadError(f"{label}-{cond}: its shards differ in seed or exploiter")
-    return S.read_lbr6_rows(rows), sigs.pop()
+    return S.read_lbr6_rows(rows), sigs.pop(), illegal
 
 
-def arena_rows(cfg: dict, results: str, label: str, cond: str, c: dict) -> dict:
-    return S.merge_arena([shard_file(results, shard_name(label, cond, c, k), "rows")
-                          for k in range(shard_count(c))])
+def arena_rows(cfg: dict, results: str, label: str, cond: str, c: dict) -> Tuple[dict, dict]:
+    """The arena's figures, and the illegal actions its reports count for each agent (the
+    match reports' results, summed over the shards)."""
+    names = [shard_name(label, cond, c, k) for k in range(shard_count(c))]
+    illegal: Dict[str, int] = {}
+    for name in names:
+        rep = load(shard_file(results, name, "json"))
+        res = rep.get("results")
+        if not isinstance(res, list) or not res:
+            raise ReadError(f"{name}: no results in its match report")
+        for r in res:
+            a = str(r.get("agent"))
+            illegal[a] = illegal.get(a, 0) + illegal_count(r, "illegal_actions", name)
+    return S.merge_arena([shard_file(results, n, "rows") for n in names]), illegal
 
 
 # --- figures ---------------------------------------------------------------------------------
@@ -372,14 +397,22 @@ def figures(cfg: dict, results: str, label: str) -> dict:
             f.update(kind="compare", other=c["other"], base=c["base"], counts=counts_of(got),
                      off_tree=off_tree_shares(got["off_tree"]), _got=got)
         elif c["kind"] == "lbr6":
-            rows, sig = lbr6_rows(cfg, results, label, cond, c)
+            rows, sig, illegal = lbr6_rows(cfg, results, label, cond, c)
             f = exploiter(rows)
             f.update(kind="lbr6", settings=c["settings"], against=c["against"],
-                     reused=c.get("reuse"), _rows=rows, _sig=sig)
+                     reused=c.get("reuse"), illegal=illegal, _rows=rows, _sig=sig)
         else:
-            m = arena_rows(cfg, results, label, cond, c)
-            f = {"kind": "arena", "agent": c["agent"], "field": c["field"], "arena": m}
+            m, illegal = arena_rows(cfg, results, label, cond, c)
+            f = {"kind": "arena", "agent": c["agent"], "field": c["field"], "arena": m,
+                 "illegal": illegal}
         out[cond] = f
+    # An illegal action in an exploiter's or the arena's play (each replaced by a check or a
+    # fold) makes the figure something else than the plan's: the reading stops, as for a stage
+    # it can't read (the job exits 2; a relaunch is the owner's).
+    bad = {cond: f["illegal"] for cond, f in out.items()
+           if f.get("illegal") and any(f["illegal"].values())}
+    if bad:
+        raise ReadError(f"{label}: illegal actions {json.dumps(bad, sort_keys=True)}")
     return out
 
 
@@ -484,6 +517,25 @@ def rule_doubling(cfg: dict, st: dict, now: dict, prev_st: dict, prev: dict, las
             "last_stage": last}
 
 
+def against_reference(cfg: dict, results: str, st: dict, now: dict) -> dict:
+    """De(s) against R+ at a doubling, a report and never a rule: each doubling bounds only its
+    own change, De(s) - De(s/2), so this shows what they add up to (review M6). The stage's
+    exploiter rows are paired with those against R+ that M4 read (A0's fr and wr: the same
+    deals), so nothing is played for it. A figure it can't make is reported as an error and
+    leaves the reading as it is."""
+    m4 = [x for x in stages(cfg) if x["rule"] == "m4"]
+    if len(m4) != 1:
+        return {"error": f"{len(m4)} stages with rule m4"}
+    try:
+        at = figures(cfg, results, m4[0]["label"])
+        return {s: de(now[find(st["conditions"], "lbr6", settings=s, against=st["agent"])],
+                      at[find(m4[0]["conditions"], "lbr6", settings=s,
+                              against=cfg["reference"])])
+                for s in LBR6_SETTINGS}
+    except ReadError as e:
+        return {"error": str(e)}
+
+
 def rule_a0(cfg: dict, st: dict, now: dict) -> dict:
     r = cfg["rules"]
     conds = st["conditions"]
@@ -566,6 +618,7 @@ def read_stage(cfg: dict, results: str, label: str) -> dict:
         out["outcome"] = rule_m4(cfg, st, now, p, prev)
     elif st["rule"] in ("doubling", "last"):
         out["outcome"] = rule_doubling(cfg, st, now, p, prev, st["rule"] == "last")
+        out["outcome"]["de_against_reference"] = against_reference(cfg, results, st, now)
     elif st["rule"] == "a0":
         out["outcome"] = rule_a0(cfg, st, now)
     elif st["rule"] == "final":

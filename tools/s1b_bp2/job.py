@@ -31,8 +31,10 @@ Each step's result is a file in D (ARTIFACT_PATTERNS ``s1b-bp2-*``, and Route L'
      ``until`` the stage (``s1b-bp2-trainer-<until>.json``), in D, ``--resume`` when D has its
      checkpoint. Its lines go to stdout (tools/cloud's progress) and ``s1b-bp2-train.jsonl``. At
      the stage it writes ``route-l-<until>.bps`` and exits; its sha256 goes to
-     ``s1b-bp2-stage-<label>.json``. On SIGTERM the job passes SIGTERM on, waits for the trainer
-     to save (it exits 75) and exits 75.
+     ``s1b-bp2-stage-<label>.json``. For a stage not yet read, a record found at a start is
+     checked against the file's sha256 again and written anew if they differ (a stage trained
+     again after a lost machine is the same size, not the same bytes). On SIGTERM the job passes
+     SIGTERM on, waits for the trainer to save (it exits 75) and exits 75.
    - **the calibration stop** (first segment, once): after ``calibration.after_seconds`` of
      training the job asks the trainer to save and stop (SIGTERM), and records
      (``s1b-bp2-calibration.json``) its speed (iterations over training seconds, the chunks'
@@ -435,8 +437,16 @@ class Job(R0.Job):
         rec = read_json(self.dir, name)
         f = self.cfg["agents"][self.cfg["stage_agents"][st["label"]]]
         full = self.path(f)
+        replaced = None
         if rec is not None and os.path.isfile(full) and os.path.getsize(full) == rec["bytes"]:
-            return rec
+            # Hashed again (a minute for 14.7 GB): a lost machine can leave the record in the
+            # bucket without the file, and the stage trained again on many threads is the same
+            # size but not the same bytes (review M1).
+            # Only stages not yet read get here (steps, train_to), so the record is written
+            # again before anything reads the stage.
+            if sha256_of(full) == rec["sha256"]:
+                return rec
+            replaced = rec["sha256"]
         if not os.path.isfile(full):
             return None
         # The trainer wrote it (atomically: a temporary name, then a rename) and the job
@@ -447,6 +457,8 @@ class Job(R0.Job):
                 line = x
         rec = {"stage": st["label"], "iterations": st["iterations"], "file": f,
                "bytes": os.path.getsize(full), "sha256": sha256_of(full), "stages_line": line}
+        if replaced is not None:
+            rec["replaced_sha256"] = replaced
         write_json(self.dir, name, rec)
         self.say(event="step", step=f"stage-{st['label']}", state="done", file=f)
         return rec

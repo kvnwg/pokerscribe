@@ -316,7 +316,7 @@ class Setup:
     def env(self, **kw):
         env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state, FAKE_SD="0.01",
                    FAKE_LBR6_SD="2", FAKE_TRAIN="512000000,250000,90,100,0.02")
-        for k in ("FAKE_FAIL", "FAKE_SLEEP", "FAKE_EDGE", "FAKE_LBR6",
+        for k in ("FAKE_FAIL", "FAKE_SLEEP", "FAKE_EDGE", "FAKE_LBR6", "FAKE_ILLEGAL",
                   "FAKE_SIGTERM_FILE") + J.ENV_KEYS:
             env.pop(k, None)
         env.update({k: str(v) for k, v in kw.items()})
@@ -486,6 +486,35 @@ def test_route_l_continues_while_the_rules_hold_then_stops_and_runs_br6(setup):
     # The doublings' paired readings: L8192's exploiter rows minus L4096's.
     d1 = setup.reading("s8192")["outcome"]
     assert set(d1["de_change"]) == {"fcpa6", "wide-t"}
+    # Reported beside them, never a rule: De(s) against R+ on M4's rows (review M6). Deal by
+    # deal it is De(s) - De(s/2) plus M4's De, so the means add up.
+    for lab, prev in (("s8192", m4["de"]), ("s16384", d1["de_against_reference"])):
+        o = setup.reading(lab)["outcome"]
+        for k in ("fcpa6", "wide-t"):
+            got = o["de_against_reference"][k]
+            assert got["deals"] == o["de_change"][k]["deals"]
+            assert got["bb100"] == pytest.approx(o["de_change"][k]["bb100"] + prev[k]["bb100"])
+
+
+def test_a_stage_file_with_other_bytes_is_recorded_again(setup):
+    # Review M1: a stage trained again after a lost machine is the same size, not the same bytes.
+    ed = edges(d2048=2, d4096=6, x4096=-5)
+    assert setup.run(FAKE_EDGE=ed).returncode == 0
+    f = os.path.join(setup.dir, "route-l-4096000000.bps")
+    rec_name = os.path.join(setup.dir, f"{J.PREFIX}stage-s4096.json")
+    old = json.load(open(rec_name))
+    with open(f, "r+b") as fh:
+        b = fh.read(1)
+        fh.seek(0)
+        fh.write(bytes([b[0] ^ 1]))
+    # The stage not read yet: its record is written again with the new sha256.
+    os.remove(os.path.join(setup.dir, f"{J.PREFIX}reading-s4096.json"))
+    r = setup.run(FAKE_EDGE=ed)
+    assert r.returncode == 0, r.stderr
+    rec = json.load(open(rec_name))
+    assert rec["sha256"] == J.sha256_of(f) != old["sha256"]
+    assert rec["replaced_sha256"] == old["sha256"] and rec["bytes"] == old["bytes"]
+    assert setup.summary()["stages"]["s4096"]["sha256"] == rec["sha256"]
 
 
 def test_m4_stops_when_merged_limps_are_shown_worse_than_mark_3(setup):
@@ -508,6 +537,42 @@ def test_m4_stops_when_an_exploiter_wins_more(setup):
     m4 = setup.reading("s4096")["outcome"]
     assert [c["holds"] for c in m4["conditions"]] == [True, True, False, True]
     assert m4["decision"] == "stop" and m4["result"] == "L4096"
+
+
+def test_an_illegal_action_in_an_exploiters_play_stops_the_reading(setup):
+    """The review's S1: the exploiters' reports count illegal actions (LBR6's and its
+    opponents'); any above 0 stops the reading and the run (exit 2), with nothing decided."""
+    r = setup.run(FAKE_EDGE=edges(d2048=2, d4096=6, x4096=1), FAKE_ILLEGAL="lbr6:1302969:0=1")
+    assert r.returncode == 2
+    assert 'the reading: s4096: illegal actions {"w": {"lbr6": 1, "opponents": 0}}' in r.stderr
+    assert os.path.exists(os.path.join(setup.dir, f"{J.PREFIX}reading-s2048.json"))
+    assert not os.path.exists(os.path.join(setup.dir, f"{J.PREFIX}reading-s4096.json"))
+
+
+def test_an_illegal_action_in_the_arena_stops_a0(tmp_path):
+    s = Setup(str(tmp_path), "a0")
+    r = s.run(FAKE_ILLEGAL="arena:1302970:0=2")
+    assert r.returncode == 2 and "illegal actions" in r.stderr
+    assert not os.path.exists(os.path.join(s.dir, f"{J.PREFIX}reading-r.json"))
+
+
+def test_the_readings_carry_the_illegal_action_counts(a0_dir):
+    found = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            if "illegal" in x and x.get("kind") in ("lbr6", "arena"):
+                found.append((x["kind"], x["illegal"]))
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(a0_dir.reading("r"))
+    kinds = {k for k, _ in found}
+    assert kinds == {"lbr6", "arena"}
+    assert all(v == {"lbr6": 0, "opponents": 0} for k, v in found if k == "lbr6")
+    assert all(v and not any(v.values()) for k, v in found if k == "arena")
 
 
 def test_the_last_stage_always_stops_and_the_waiver_keeps_only_g_above_0(setup):

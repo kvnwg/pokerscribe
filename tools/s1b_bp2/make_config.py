@@ -217,9 +217,13 @@ def a0() -> dict:
         "files": dict(MARK3), "agents": {k: v["file"] for k, v in MARK3.items()},
         "reference": "R", "play": "R", "candidates": ["M4096", "M2048"], "rule": "a0",
         "conditions": a0_conditions(),
-        # The mapped files (three of 5.88 GB) plus a margin of 12 GB, on 128 GB or more.
+        # The mapped files (three of 5.88 GB) plus a margin of 12 GB, on 128 GB or more. The
+        # priors sit above the measured private peaks (dry run 0.15 to 0.31 GB; LBR6 at Mark 3's
+        # size 0.46 GiB, 4 Dec), so all 64 shards run at once on a healthy 128 GB machine:
+        # 64 x 1.0 GB + 30 GB is under the 120 GB or so available; the gate holds starts back
+        # only once a kind's peak passes about 1.1 GB (1.25 times it then passes 1.4 GB; S4).
         "memory": {"reserve_gb": 30, "sample_seconds": 10,
-                   "shard_gb": {"compare": 2.0, "lbr6": 3.0, "arena": 2.0}},
+                   "shard_gb": {"compare": 0.8, "lbr6": 1.0, "arena": 0.8}},
     })
     return cfg
 

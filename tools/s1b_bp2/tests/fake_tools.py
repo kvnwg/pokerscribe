@@ -69,6 +69,15 @@ def fail(kind, seed, first):
                 sys.exit(3)
 
 
+def illegal(kind, seed, first):
+    """FAKE_ILLEGAL=kind:seed:first=n: that shard's report counts n illegal actions."""
+    for item in filter(None, os.environ.get("FAKE_ILLEGAL", "").split(",")):
+        key, n = item.rsplit("=", 1)
+        if key == f"{kind}:{seed}:{first}":
+            return int(n)
+    return 0
+
+
 def unit(*key):
     """A deterministic draw in [-1, 1) from the key."""
     h = 1469598103934665603
@@ -195,7 +204,10 @@ def table_match(argv):
         for row in rows:
             f.write(struct.pack("<5d", *row))
     with open(o["out"], "w") as f:
-        json.dump({"deals": deals, "first_deal": first, "seed": seed}, f)
+        json.dump({"deals": deals, "first_deal": first, "seed": seed,
+                   "results": [{"agent": file_of(field), "illegal_actions": 0},
+                               {"agent": file_of(agent),
+                                "illegal_actions": illegal("arena", seed, first)}]}, f)
     return 0
 
 
@@ -251,7 +263,8 @@ def lbr6(argv):
     report = {"settings": {"name": settings, "streets": [], "equity": "all-in"},
               "against": [o["against"]], "plays": o.get("play"), "players": int(o["players"]),
               "deals": deals, "hands": 6 * deals, "replays_per_deal": 6, "stack_bb": 100.0,
-              "rake": None, "seed": seed, "threads": int(o["threads"])}
+              "rake": None, "seed": seed, "threads": int(o["threads"]),
+              "illegal_lbr6": illegal("lbr6", seed, first), "illegal_opponents": 0}
     if first:
         report["first_deal"] = first
     with open(o["out"], "w") as f:
