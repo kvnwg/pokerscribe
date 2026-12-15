@@ -10,6 +10,10 @@
 //!   folder the file names);
 //! - `leaf=FILE`: the leaf tables of its two-player turn starts (default `FILE.leaf`; they
 //!   must be there, [`Search6::open`]);
+//! - `leaf-cells=DIR`: the cells the leaf tables were built with (design B: `search leaf
+//!   --cells DIR`; [`Search6::open_with_cells`]): the bucket tables in DIR, whose flop table
+//!   must be built over the file's own turn table. Tables built with cells need exactly
+//!   these; tables built on the file's own flop buckets take none (default none);
 //! - `read=RULES`: Mark 3's read rules (`blueprint::ReadRules`; R0 is
 //!   `read=never-all-in`);
 //! - `map=1|0` (or `on|off`): memory-map the files (default: the command's `--map`, else
@@ -122,6 +126,8 @@ pub struct Named {
     pub strategy: PathBuf,
     pub tables: Option<PathBuf>,
     pub leaf: Option<PathBuf>,
+    /// The leaf tables' cells (`leaf-cells=DIR`); `None`: the file's own flop buckets.
+    pub leaf_cells: Option<PathBuf>,
     pub read: ReadRules,
     /// `None`: the command's.
     pub load: Option<Load>,
@@ -148,6 +154,7 @@ impl Named {
             strategy: PathBuf::from(file),
             tables: None,
             leaf: None,
+            leaf_cells: None,
             read: ReadRules::default(),
             load: None,
             settings: SixSettings::gate(),
@@ -174,6 +181,7 @@ impl Named {
             match key {
                 "tables" => named.tables = Some(PathBuf::from(value)),
                 "leaf" => named.leaf = Some(PathBuf::from(value)),
+                "leaf-cells" => named.leaf_cells = Some(PathBuf::from(value)),
                 "read" => named.read = ReadRules::parse(value)?,
                 "map" => {
                     named.load = Some(match value {
@@ -244,10 +252,10 @@ impl Named {
                 k if crate::table_preflop::OPTION_KEYS.contains(&k) => pf.push((key, value)),
                 _ => {
                     return Err(format!(
-                        "{key}=: the options are tables, leaf, read, map, iters, work, min, \
-                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn, \
-                         mthreads, mcache, adapt (with book, env, l3, frozen, alias) and the \
-                         preflop search's {}",
+                        "{key}=: the options are tables, leaf, leaf-cells, read, map, iters, \
+                         work, min, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         mmin, mturn, mthreads, mcache, adapt (with book, env, l3, frozen, \
+                         alias) and the preflop search's {}",
                         crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
                 }
@@ -369,10 +377,11 @@ impl Named {
     /// S's agent for the name, with or without `adapt=on` (X is built on it).
     pub(crate) fn open_s(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
         let load = self.load.unwrap_or(load);
-        let agent = Search6::open(
+        let agent = Search6::open_with_cells(
             &self.strategy,
             self.tables.as_deref().or(tables),
             self.leaf.as_deref(),
+            self.leaf_cells.as_deref(),
             self.read,
             self.settings.clone(),
             load,
