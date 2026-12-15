@@ -332,14 +332,79 @@ checksums, stages.jsonl) and writes
 `results/cloud/Vlm/train.jsonl`. When both arms are accepted, the sha256s are recorded in #261,
 this container's Vlm training is stopped and the runner's C can stop; then
 ```
+F=docs/research/runs/s1b/blueprint2/route_l/free_check
 mkdir -p /opt/pscloud/bundle/files && ln -sfn /root/abstraction/k10 /opt/pscloud/bundle/files/k10
 for d in bin pe v; do ln -sfn /root/fc/$d /root/fc-cloud/$d; done
+git fetch origin claude/s1b-route-l-prep
 git worktree add --detach /root/fc-tools 60fd112
-FC=/root/fc-cloud REC=$PWD/docs/research/runs/s1b/blueprint2/route_l/free_check/results/cloud bash /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh
-cp -r /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/results/readings docs/research/runs/s1b/blueprint2/route_l/free_check/results/
+git -C /root/fc-tools checkout origin/claude/s1b-route-l-prep -- $F/readings.sh $F/plan.json
+ONLY="i ii iii iv vi" FC=/root/fc-cloud REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
 ```
 The readings run from a worktree at 60fd112, the newest commit whose tools are `plan.json`'s:
 Route L's reader changed after it for the review (`../README.md`, "The checkout the readings
-run from"), and the pre-registration stays as it is.
+run from"), and the pre-registration stays as it is; `readings.sh` and `plan.json` come from
+this branch (amendment 3: the item filter `ONLY`, and its pin). With a second container (below)
+this one runs every item but (v); without one, leave `ONLY` out and it runs all six.
 If either arm fails or is refused, both arms are read from the containers instead
 (amendment 1, "both arms from one source").
+
+### Two containers (amendment 3): item (v) on a second $0 container
+
+Item (v) (the leaf tables, S at the seven tables, the searcher's counts) is about half of the
+readings and needs only Vlm's 1,024M file, the reading build and the k10 tables; every step
+already keeps a container's 4 cores busy, so a second container is what cuts the wall time
+(about 4 hours instead of 8 to 12). The manager starts it: a $0 session on this repository's
+environment, at branch `claude/s1b-route-l-prep`, told to do "The second container" below.
+
+Here, once Vlm is accepted and the second container's key branch is there:
+```
+python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-key-v --out /root/fc-cloud/key-v
+python3 $F/cloud/relay.py send --branch claude/s1b-route-l-prep-files-v --public-key /root/fc-cloud/key-v/relay_pub.pem Vlm-1024000000.bps=/root/fc-cloud/runs/Vlm/strategy-1024000000.bps search=/root/fc/v/bin/search pokerscribe_engine.abi3.so=/root/fc/v/pe/pokerscribe_engine.abi3.so
+git push origin --delete claude/s1b-route-l-prep-key-v
+```
+When its results branch is there (and this container's part has finished):
+```
+python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-readings-v --out /root/fc-cloud/readings-v
+mkdir -p /root/fc-cloud/readings-v/x && tar -C /root/fc-cloud/readings-v/x -xzf /root/fc-cloud/readings-v/readings-v.tgz
+R=/root/fc-tools/$F/results/readings
+(cd /root/fc-cloud/readings-v/x/readings && for f in leaf* S-*; do cp -n "$f" "$R/"; done)
+cat /root/fc-cloud/readings-v/x/readings/steps.jsonl >> "$R/steps.jsonl"
+FC=/root/fc-cloud REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
+cp -r /root/fc-tools/$F/results/readings $F/results/
+git push origin --delete claude/s1b-route-l-prep-readings-v
+```
+The last `readings.sh`, all six items, plays nothing when every result is there and logs
+"readings done" for the six. If one of the second container's results is missing it plays that
+step here; remove `leaf.json` too if an S table is missing (the leaf file stays over there).
+Then `summarize.py` reads them once.
+
+**The second container**, at branch `claude/s1b-route-l-prep`, in its checkout:
+```
+F=docs/research/runs/s1b/blueprint2/route_l/free_check
+python3 -m pip install treys    # compare.py's one package beyond the standard library
+mkdir -p /root/fc/relay /root/fc-v/runs/Vlm /root/fc-v/v/bin /root/fc-v/v/pe /root/abstraction
+python3 $F/cloud/relay.py new-key --key /root/fc/relay/relay.key --public-key /root/fc/relay/relay_pub.pem
+python3 $F/cloud/relay.py send --plain --branch claude/s1b-route-l-prep-key-v relay_pub.pem=/root/fc/relay/relay_pub.pem
+python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-k10 --out /root/abstraction/k10
+mkdir -p /opt/pscloud/bundle/files && ln -sfn /root/abstraction/k10 /opt/pscloud/bundle/files/k10
+```
+Then wait for `claude/s1b-route-l-prep-files-v` (`git ls-remote origin claude/s1b-route-l-prep-files-v`
+every few minutes) and `git pull` (for `results/cloud/Vlm/train.jsonl`, Vlm's accepted sha256):
+```
+python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-files-v --key /root/fc/relay/relay.key --out /root/fc-v/got
+mv /root/fc-v/got/Vlm-1024000000.bps /root/fc-v/runs/Vlm/strategy-1024000000.bps
+install -m 755 /root/fc-v/got/search /root/fc-v/v/bin/search
+mv /root/fc-v/got/pokerscribe_engine.abi3.so /root/fc-v/v/pe/
+git push origin --delete claude/s1b-route-l-prep-files-v
+git worktree add --detach /root/fc-tools 60fd112
+git -C /root/fc-tools checkout origin/claude/s1b-route-l-prep -- $F/readings.sh $F/plan.json
+ONLY=v FC=/root/fc-v REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
+tar -C /root/fc-tools/$F/results -czf /root/fc-v/readings-v.tgz readings
+python3 $F/cloud/relay.py send --plain --branch claude/s1b-route-l-prep-readings-v readings-v.tgz=/root/fc-v/readings-v.tgz
+```
+Keep a background keepalive while `readings.sh` runs (about 4 hours), and run it again after a
+container restart (the finished steps are kept). `readings.sh` checks Vlm's file against
+`results/cloud/Vlm/train.jsonl`, the build against `plan.json` and the tables against their
+checksums, and stops on any difference; a stop or a failed step is reported in #261 as it
+is, never worked around. The second container judges nothing: it pushes only its public key
+and its results (no strategy file, no private key), and `summarize.py` runs here, once.

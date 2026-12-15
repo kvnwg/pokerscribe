@@ -9751,6 +9751,21 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   $3.20). Launch dry runs of the 64-vCPU settings: $1.5133 an hour, $4.80 buys 3.2 hours and
   $3.20 2.1, each more than twice the estimate. `LAUNCH_CLOUD.md` step 0 reads the quota in one
   line and names the path.
+- **The readings on two containers** (the manager, 15 Dec 19:12 UTC: cut the 10 to 12 hours;
+  `plan.json` amendment 3, made 19:25 UTC before any reading): every step already keeps the
+  container's 4 cores busy, so only a second $0 container helps. `readings.sh` gains `ONLY`, the
+  items a run does (unset, all six as pre-registered); item (v), about half the time and needing
+  only Vlm's file and the reading build, goes to the second container (`ONLY=v`), the rest stays
+  here, and the results are put together before `summarize.py` reads them once. Same commands,
+  sizes, seeds, builds and threads; files go container to container through `relay.py`,
+  encrypted to the second container's own key. Estimated about 4 hours instead of about 7 (at the
+  lab runs' rates; the README's 10 to 12 kept a margin). Tests: each split checks only the
+  files and builds its items use, the default still checks them all, and every inline Python
+  program in the script compiles (12 tests, `tools/s1b_bp2/tests/test_fc_readings.py`). The
+  split's first dry run caught a bug of the change itself: indenting item (ii) under its guard
+  indented the inline Python of LBR6's illegal-action check, which then failed and read as that
+  check's stop; fixed, and the compile test fails on the broken version. The dry run of the
+  final script is running.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader

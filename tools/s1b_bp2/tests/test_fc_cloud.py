@@ -345,7 +345,8 @@ def test_accept_files_the_stage_files_and_writes_the_records(tmp_path):
         assert x["source"] == "cloud" and x["threads"] == 32 and x["relay_commit"] == "c0ffee"
     # readings.sh's own check reads these records the way it reads the container's.
     sh = open(os.path.join(FC, "readings.sh"), encoding="utf-8").read()
-    assert "REC=${REC:-$W/results}" in sh and "open('$REC/$run/train.jsonl')" in sh
+    assert "REC=${REC:-$W/results}" in sh and "r='$REC/$run/train.jsonl'" in sh
+    # (test_fc_readings.py runs that check on stand-in records.)
 
 
 def test_accept_takes_a_64_vcpu_machines_files(tmp_path):

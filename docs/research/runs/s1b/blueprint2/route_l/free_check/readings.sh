@@ -15,7 +15,16 @@
 # REC is the folder of the trainings' records (RUN/train.jsonl, the "done" lines with each stage
 # file's sha256): results/ for this container's trainings, results/cloud/ for the cloud's
 # (plan.json, amendment 1: the relay's sha256s, checked against the bucket's).
+# ONLY names the items this run does (plan.json, amendment 3: the readings split between two
+# containers, the same commands, sizes, seeds, binaries and threads on each), e.g. ONLY=v on the
+# second container and ONLY="i ii iii iv vi" here; the checks below then cover the files and
+# builds those items use. Unset, it is all six, in order: the run as pre-registered.
 set -euo pipefail
+ONLY=${ONLY:-i ii iii iv v vi}
+for x in $ONLY; do
+  case $x in i|ii|iii|iv|v|vi) ;; *) echo "ONLY: no item '$x' (i, ii, iii, iv, v, vi)"; exit 2;; esac
+done
+on() { [[ " $ONLY " == *" $1 "* ]]; }
 FC=${FC:-/root/fc}
 K10=${K10:-/root/abstraction/k10}
 PY=${PY:-python3}
@@ -78,26 +87,40 @@ run() { # name, then the command; stdout to $STDOUT, stderr to $STDERR
 }
 
 # --- the checks: files, binaries, tools as plan.json names them ---------------------------------
+# Each item's files and builds: (i) to (iv) the two 1,024M files, (v) Vlm's, (vi) all four;
+# the training build for (i) and (vi) (bindings), (ii) (lbr6), (iii) and (iv) (blueprint); the
+# reading build for (v). All six (ONLY unset) check everything, as before.
 if [ "$DRY" != 1 ]; then
-  for run in Vlm C; do
-    for until in 16000000 1024000000; do
-      f=$FC/runs/$run/strategy-$until.bps
-      rec=$("$PY" -c "
-import json
-s=[json.loads(l) for l in open('$REC/$run/train.jsonl') if '\"done\"' in l]
+  files=""
+  if on i || on ii || on iii || on iv; then files="$files Vlm:1024000000 C:1024000000"; fi
+  if on v; then files="$files Vlm:1024000000"; fi
+  if on vi; then files="$files Vlm:16000000 C:16000000 Vlm:1024000000 C:1024000000"; fi
+  for x in $(printf '%s\n' $files | sort -u); do
+    run=${x%%:*}; until=${x##*:}
+    f=$FC/runs/$run/strategy-$until.bps
+    rec=$("$PY" -c "
+import json, os
+r='$REC/$run/train.jsonl'
+s=[json.loads(l) for l in open(r) if '\"done\"' in l] if os.path.exists(r) else []
 s=[d['sha256'] for d in s if d.get('done')==$until]
 print(s[-1] if s else '')")
-      [ -n "$rec" ] && [ "$(sha "$f")" = "$rec" ] || stop "$f: sha256 differs from $REC/$run/train.jsonl's record"
-    done
+    [ -n "$rec" ] && [ "$(sha "$f")" = "$rec" ] || stop "$f: sha256 differs from $REC/$run/train.jsonl's record"
   done
-  for b in blueprint lbr6; do
-    [ "$(sha "$FC/bin/$b")" = "$(want "p['binaries']['training']['$b']")" ] || stop "$b differs from plan.json"
-  done
-  [ "$(sha "$FC/pe/pokerscribe_engine.abi3.so")" = "$(want "p['binaries']['training']['bindings']")" ] \
-    || stop "the training build's bindings differ from plan.json"
-  [ "$(sha "$FC/v/bin/search")" = "$(want "p['binaries']['reading']['search']")" ] || stop "search differs from plan.json"
-  [ "$(sha "$FC/v/pe/pokerscribe_engine.abi3.so")" = "$(want "p['binaries']['reading']['bindings']")" ] \
-    || stop "the reading build's bindings differ from plan.json"
+  if on iii || on iv; then
+    [ "$(sha "$FC/bin/blueprint")" = "$(want "p['binaries']['training']['blueprint']")" ] || stop "blueprint differs from plan.json"
+  fi
+  if on ii; then
+    [ "$(sha "$FC/bin/lbr6")" = "$(want "p['binaries']['training']['lbr6']")" ] || stop "lbr6 differs from plan.json"
+  fi
+  if on i || on vi; then
+    [ "$(sha "$FC/pe/pokerscribe_engine.abi3.so")" = "$(want "p['binaries']['training']['bindings']")" ] \
+      || stop "the training build's bindings differ from plan.json"
+  fi
+  if on v; then
+    [ "$(sha "$FC/v/bin/search")" = "$(want "p['binaries']['reading']['search']")" ] || stop "search differs from plan.json"
+    [ "$(sha "$FC/v/pe/pokerscribe_engine.abi3.so")" = "$(want "p['binaries']['reading']['bindings']")" ] \
+      || stop "the reading build's bindings differ from plan.json"
+  fi
   for n in flop turn river; do
     [ "$(sha "$K10/$n.abs")" = "$(want "p['k10_sha256']['$n']")" ] || stop "k10 $n differs from plan.json"
   done
@@ -115,115 +138,127 @@ S_OPTS=$(want "p['items']['v']['search_options']")
 searcher() { echo "search6:$1?tables=$K10&read=$RULES&$S_OPTS&leaf=$1.leaf&map=1"; }
 
 # --- (i) Vlm against C at the seven tables -------------------------------------------------------
-for k in 0 1 2 3 4 5 6; do
-  t=${TABLES[$k]}
-  [ -f "$OUT/T-$t.json" ] && continue
-  STDOUT=$OUT/T-$t.out STDERR=$OUT/T-$t.err \
-    run "T-$t" env PYTHONPATH="$FC/pe" "$PY" "$REPO/tools/compare.py" "$(agent "$VLM")" "$HANDS" \
-      --base "$(agent "$C")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \
-      --save "$SAVES/T-$t.json"
-  "$PY" "$W/reduce.py" "$SAVES/T-$t.json" "$OUT/T-$t.json.tmp" && mv "$OUT/T-$t.json.tmp" "$OUT/T-$t.json"
-done
+if on i; then
+  for k in 0 1 2 3 4 5 6; do
+    t=${TABLES[$k]}
+    [ -f "$OUT/T-$t.json" ] && continue
+    STDOUT=$OUT/T-$t.out STDERR=$OUT/T-$t.err \
+      run "T-$t" env PYTHONPATH="$FC/pe" "$PY" "$REPO/tools/compare.py" "$(agent "$VLM")" "$HANDS" \
+        --base "$(agent "$C")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \
+        --save "$SAVES/T-$t.json"
+    "$PY" "$W/reduce.py" "$SAVES/T-$t.json" "$OUT/T-$t.json.tmp" && mv "$OUT/T-$t.json.tmp" "$OUT/T-$t.json"
+  done
+fi
 
 # --- (ii) LBR6-fcpa6 against both, one exploiter (its preflop is C's) ----------------------------
-for r in Vlm C; do
-  [ -f "$OUT/E-$r.json" ] && continue
-  if [ "$r" = Vlm ]; then f=$VLM; else f=$C; fi
-  STDOUT=$OUT/E-$r.out STDERR=$OUT/E-$r.err \
-    run "E-$r" "$FC/bin/lbr6" --against "blueprint:$f?read=$RULES" --play "blueprint:$C?read=$RULES" \
-      --tables "$K10" --settings fcpa6 --deals "$DEALS_E" --seed "$(want "p['items']['ii']['seed']")" \
-      --threads 4 --load map --out "$SAVES/E-$r.json" --deal-rows "$SAVES/E-$r.csv"
-  "$PY" -c "
+if on ii; then
+  for r in Vlm C; do
+    [ -f "$OUT/E-$r.json" ] && continue
+    if [ "$r" = Vlm ]; then f=$VLM; else f=$C; fi
+    STDOUT=$OUT/E-$r.out STDERR=$OUT/E-$r.err \
+      run "E-$r" "$FC/bin/lbr6" --against "blueprint:$f?read=$RULES" --play "blueprint:$C?read=$RULES" \
+        --tables "$K10" --settings fcpa6 --deals "$DEALS_E" --seed "$(want "p['items']['ii']['seed']")" \
+        --threads 4 --load map --out "$SAVES/E-$r.json" --deal-rows "$SAVES/E-$r.csv"
+    "$PY" -c "
 import json,sys
 d=json.load(open('$SAVES/E-$r.json'))
 sys.exit(0 if d['illegal_lbr6']==0 and d['illegal_opponents']==0 else 3)" || stop "illegal action in LBR6 against $r"
-  gzip -cf "$SAVES/E-$r.csv" > "$OUT/E-$r.csv.gz"
-  cp "$SAVES/E-$r.json" "$OUT/E-$r.json"
-done
+    gzip -cf "$SAVES/E-$r.csv" > "$OUT/E-$r.csv.gz"
+    cp "$SAVES/E-$r.json" "$OUT/E-$r.json"
+  done
+fi
 
 # --- (iii) the arena: Vlm at one seat among five C -----------------------------------------------
-if [ ! -f "$OUT/A.json" ]; then
-  STDOUT=$OUT/A.out STDERR=$OUT/A.err \
-    run "A" "$FC/bin/blueprint" table-match --strategies "$C?read=$RULES,$VLM?read=$RULES" --map on \
-      --deals "$DEALS_A" --seed "$(want "p['items']['iii']['seed']")" --tables "$K10" --threads 4 \
-      --out "$SAVES/A.json"
-  cp "$SAVES/A.json" "$OUT/A.json"
+if on iii; then
+  if [ ! -f "$OUT/A.json" ]; then
+    STDOUT=$OUT/A.out STDERR=$OUT/A.err \
+      run "A" "$FC/bin/blueprint" table-match --strategies "$C?read=$RULES,$VLM?read=$RULES" --map on \
+        --deals "$DEALS_A" --seed "$(want "p['items']['iii']['seed']")" --tables "$K10" --threads 4 \
+        --out "$SAVES/A.json"
+    cp "$SAVES/A.json" "$OUT/A.json"
+  fi
 fi
 
 # --- (iv) BR6 against both: trained on every seat, valued seat by seat ---------------------------
-for r in Vlm C; do
-  if [ "$r" = Vlm ]; then f=$BR6_VLM; else f=$BR6_C; fi
-  resp=$BIG/br6/$r.bps
-  if [ ! -f "$OUT/BR6-$r.json" ]; then
-    STDOUT=$OUT/BR6-$r.json.tmp STDERR=$OUT/BR6-$r.err \
-      run "BR6-$r" "$FC/bin/blueprint" respond --strategy "$f" --out "$resp" --iterations "$BR6_ITERS" \
-        --threads 4 --seed "$(want "p['items']['iv']['seed']")" --tables "$K10"
-    mv "$OUT/BR6-$r.json.tmp" "$OUT/BR6-$r.json"
-  fi
-  for k in 0 1 2 3 4 5; do
-    [ -f "$OUT/BR6-$r-seat$k.json" ] && continue
-    [ -f "$resp" ] || stop "BR6-$r: the response is gone before seat $k's valuation (run BR6-$r again)"
-    STDOUT=$OUT/BR6-$r-seat$k.json.tmp STDERR=$OUT/BR6-$r-seat$k.err \
-      run "BR6-$r-seat$k" "$FC/bin/blueprint" respond-value --strategy "$f" --response "$resp" --seat "$k" \
-        --hands "$VALUE_HANDS" --seed $(( $(want "p['items']['iv']['value_seed']") + k )) --tables "$K10"
-    mv "$OUT/BR6-$r-seat$k.json.tmp" "$OUT/BR6-$r-seat$k.json"
+if on iv; then
+  for r in Vlm C; do
+    if [ "$r" = Vlm ]; then f=$BR6_VLM; else f=$BR6_C; fi
+    resp=$BIG/br6/$r.bps
+    if [ ! -f "$OUT/BR6-$r.json" ]; then
+      STDOUT=$OUT/BR6-$r.json.tmp STDERR=$OUT/BR6-$r.err \
+        run "BR6-$r" "$FC/bin/blueprint" respond --strategy "$f" --out "$resp" --iterations "$BR6_ITERS" \
+          --threads 4 --seed "$(want "p['items']['iv']['seed']")" --tables "$K10"
+      mv "$OUT/BR6-$r.json.tmp" "$OUT/BR6-$r.json"
+    fi
+    for k in 0 1 2 3 4 5; do
+      [ -f "$OUT/BR6-$r-seat$k.json" ] && continue
+      [ -f "$resp" ] || stop "BR6-$r: the response is gone before seat $k's valuation (run BR6-$r again)"
+      STDOUT=$OUT/BR6-$r-seat$k.json.tmp STDERR=$OUT/BR6-$r-seat$k.err \
+        run "BR6-$r-seat$k" "$FC/bin/blueprint" respond-value --strategy "$f" --response "$resp" --seat "$k" \
+          --hands "$VALUE_HANDS" --seed $(( $(want "p['items']['iv']['value_seed']") + k )) --tables "$K10"
+      mv "$OUT/BR6-$r-seat$k.json.tmp" "$OUT/BR6-$r-seat$k.json"
+    done
+    rm -f "$resp"
   done
-  rm -f "$resp"
-done
+fi
 
 # --- (v) search on the merged base: its leaf tables, S against Vlm, the searcher's counts --------
-if [ ! -f "$OUT/leaf.json" ]; then
-  STDOUT=$OUT/leaf.json.tmp STDERR=$OUT/leaf.err \
-    run "leaf" "$FC/v/bin/search" leaf --strategy "$VLM" --tables "$K10" --deals "$LEAF_DEALS" --lanes 16 \
-      --threads 4 --seed "$(want "p['items']['v']['leaf_seed']")"
-  echo "{\"sha256\":\"$(sha "$VLM.leaf")\",\"bytes\":$(stat -c %s "$VLM.leaf")}" > "$OUT/leaf-file.json"
-  mv "$OUT/leaf.json.tmp" "$OUT/leaf.json"
-fi
-for k in 0 1 2 3 4 5 6; do
-  t=${TABLES[$k]}
-  [ -f "$OUT/S-$t.json" ] && continue
-  STDOUT=$OUT/S-$t.out STDERR=$OUT/S-$t.err \
-    run "S-$t" env PYTHONPATH="$FC/v/pe" "$PY" "$REPO/tools/compare.py" "$(searcher "$VLM")" "$S_HANDS" \
-      --base "$(agent "$VLM")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \
-      --save "$SAVES/S-$t.json"
-  "$PY" "$W/reduce.py" "$SAVES/S-$t.json" "$OUT/S-$t.json.tmp" && mv "$OUT/S-$t.json.tmp" "$OUT/S-$t.json"
-done
-if [ ! -f "$OUT/S-count.json" ]; then
-  STDOUT=$OUT/S-count.out STDERR=$OUT/S-count.err \
-    run "S-count" "$FC/v/bin/search" table-match --strategies "$VLM?read=$RULES,$(searcher "$VLM")" --map on \
-      --deals "$COUNT_DEALS" --seed "$(want "p['items']['iii']['seed']")" --tables "$K10" --threads 4 \
-      --out "$SAVES/S-count.json"
-  cp "$SAVES/S-count.json" "$OUT/S-count.json"
+if on v; then
+  if [ ! -f "$OUT/leaf.json" ]; then
+    STDOUT=$OUT/leaf.json.tmp STDERR=$OUT/leaf.err \
+      run "leaf" "$FC/v/bin/search" leaf --strategy "$VLM" --tables "$K10" --deals "$LEAF_DEALS" --lanes 16 \
+        --threads 4 --seed "$(want "p['items']['v']['leaf_seed']")"
+    echo "{\"sha256\":\"$(sha "$VLM.leaf")\",\"bytes\":$(stat -c %s "$VLM.leaf")}" > "$OUT/leaf-file.json"
+    mv "$OUT/leaf.json.tmp" "$OUT/leaf.json"
+  fi
+  for k in 0 1 2 3 4 5 6; do
+    t=${TABLES[$k]}
+    [ -f "$OUT/S-$t.json" ] && continue
+    STDOUT=$OUT/S-$t.out STDERR=$OUT/S-$t.err \
+      run "S-$t" env PYTHONPATH="$FC/v/pe" "$PY" "$REPO/tools/compare.py" "$(searcher "$VLM")" "$S_HANDS" \
+        --base "$(agent "$VLM")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \
+        --save "$SAVES/S-$t.json"
+    "$PY" "$W/reduce.py" "$SAVES/S-$t.json" "$OUT/S-$t.json.tmp" && mv "$OUT/S-$t.json.tmp" "$OUT/S-$t.json"
+  done
+  if [ ! -f "$OUT/S-count.json" ]; then
+    STDOUT=$OUT/S-count.out STDERR=$OUT/S-count.err \
+      run "S-count" "$FC/v/bin/search" table-match --strategies "$VLM?read=$RULES,$(searcher "$VLM")" --map on \
+        --deals "$COUNT_DEALS" --seed "$(want "p['items']['iii']['seed']")" --tables "$K10" --threads 4 \
+        --out "$SAVES/S-count.json"
+    cp "$SAVES/S-count.json" "$OUT/S-count.json"
+  fi
 fi
 
 # --- (vi) coverage: the diagnosis's spots read by each file and by its uniform twin --------------
-DIAG=$REPO/docs/research/runs/s1b/r0_search/diagnosis
-for r in Vlm C; do   # each file's uniform twin, made from its 16M file, kept with a record of both
-  if [ "$r" = Vlm ]; then src=$VLM16; else src=$C16; fi
-  u=$BIG/vi/uniform-$r.bps
-  if ! [ -f "$OUT/vi/uniform-$r.json" ] || ! [ -f "$u" ] \
-     || [ "$(want "__import__('json').load(open('$OUT/vi/uniform-$r.json'))['sha256']")" != "$(sha "$u")" ]; then
-    rm -f "$OUT/vi/uniform-$r.json"
-    "$PY" "$DIAG/mk_uniform.py" "$src" "$u" >> "$OUT/vi/mk_uniform.out"
-    echo "{\"source\":\"$src\",\"source_sha256\":\"$(sha "$src")\",\"sha256\":\"$(sha "$u")\"}" > "$OUT/vi/uniform-$r.json"
-  fi
-done
-for fam in spots bets; do
-  if [ "$fam" = spots ]; then src=$DIAG/results/spots.json; else src=$DIAG/results/bet_spots.json; fi
-  for x in Vlm C uniform-Vlm uniform-C; do
-    case $x in Vlm) f=$VLM;; C) f=$C;; *) f=$BIG/vi/$x.bps;; esac
-    [ -f "$OUT/vi/$fam-$x.json" ] && continue
-    STDOUT=$OUT/vi/$fam-$x.out STDERR=$OUT/vi/$fam-$x.err \
-      run "vi-$fam-$x" env PYTHONPATH="$FC/pe" "$PY" "$DIAG/spots.py" "$src" - - "$OUT/vi/$fam-$x.json.tmp" --from \
-        --strategy "$(agent "$f")"
-    mv "$OUT/vi/$fam-$x.json.tmp" "$OUT/vi/$fam-$x.json"
+if on vi; then
+  DIAG=$REPO/docs/research/runs/s1b/r0_search/diagnosis
+  for r in Vlm C; do   # each file's uniform twin, made from its 16M file, kept with a record of both
+    if [ "$r" = Vlm ]; then src=$VLM16; else src=$C16; fi
+    u=$BIG/vi/uniform-$r.bps
+    if ! [ -f "$OUT/vi/uniform-$r.json" ] || ! [ -f "$u" ] \
+       || [ "$(want "__import__('json').load(open('$OUT/vi/uniform-$r.json'))['sha256']")" != "$(sha "$u")" ]; then
+      rm -f "$OUT/vi/uniform-$r.json"
+      "$PY" "$DIAG/mk_uniform.py" "$src" "$u" >> "$OUT/vi/mk_uniform.out"
+      echo "{\"source\":\"$src\",\"source_sha256\":\"$(sha "$src")\",\"sha256\":\"$(sha "$u")\"}" > "$OUT/vi/uniform-$r.json"
+    fi
   done
-  for r in Vlm C; do
-    "$PY" "$DIAG/untrained.py" "$src" "$OUT/vi/$fam-uniform-$r.json" "$OUT/vi/$fam-$r.json" \
-      > "$OUT/vi/untrained-$fam-$r.json"
+  for fam in spots bets; do
+    if [ "$fam" = spots ]; then src=$DIAG/results/spots.json; else src=$DIAG/results/bet_spots.json; fi
+    for x in Vlm C uniform-Vlm uniform-C; do
+      case $x in Vlm) f=$VLM;; C) f=$C;; *) f=$BIG/vi/$x.bps;; esac
+      [ -f "$OUT/vi/$fam-$x.json" ] && continue
+      STDOUT=$OUT/vi/$fam-$x.out STDERR=$OUT/vi/$fam-$x.err \
+        run "vi-$fam-$x" env PYTHONPATH="$FC/pe" "$PY" "$DIAG/spots.py" "$src" - - "$OUT/vi/$fam-$x.json.tmp" --from \
+          --strategy "$(agent "$f")"
+      mv "$OUT/vi/$fam-$x.json.tmp" "$OUT/vi/$fam-$x.json"
+    done
+    for r in Vlm C; do
+      "$PY" "$DIAG/untrained.py" "$src" "$OUT/vi/$fam-uniform-$r.json" "$OUT/vi/$fam-$r.json" \
+        > "$OUT/vi/untrained-$fam-$r.json"
+    done
   done
-done
-"$PY" "$W/coverage.py" "$OUT/vi" "$OUT/vi/coverage.json" > /dev/null
+  "$PY" "$W/coverage.py" "$OUT/vi" "$OUT/vi/coverage.json" > /dev/null
+fi
 
-log "readings done"
-echo "readings done: $OUT"
+log "readings done" "\"only\":\"$ONLY\""
+echo "readings done ($ONLY): $OUT"

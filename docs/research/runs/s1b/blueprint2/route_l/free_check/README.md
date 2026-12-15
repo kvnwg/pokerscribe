@@ -98,6 +98,13 @@ played.
   seconds and peak memory (the process group's proportional set size, so a mapped file shared
   by the workers counts once) in `results/readings/steps.jsonl`; about 10 to 12 container-hours
   (most of it LBR6, BR6 and S). A restart runs `readings.sh` again: the finished steps are kept.
+  Amendment 3 (15 Dec, before any reading) lets a second $0 container take item (v):
+  `ONLY=v` there, `ONLY="i ii iii iv vi"` here, the same commands, sizes, seeds, builds and
+  threads, the results put together before `summarize.py` reads them once
+  (`LAUNCH_CLOUD.md`, "Two containers"). At the rates the lab runs measured, (v) is about 3.5
+  of roughly 7 hours (S at the seven tables about 3.2: 21,000 hands at 2.2 core-seconds,
+  `../../../b_lab/PREREG_N.md`) and the rest about 3.3 (BR6 about 1.7, T about 1,
+  the arena 0.35, LBR6 0.05, coverage 0.1), so two containers take about 4 hours.
 - **Dry run.** `DRY=1` on stand-ins (the 16M and 32M Vlm stages; two six-test files trained 2M
   iterations for BR6, since a full-size BR6 beside the training would not fit in memory), small
   sizes, results outside the repository, nothing judged.

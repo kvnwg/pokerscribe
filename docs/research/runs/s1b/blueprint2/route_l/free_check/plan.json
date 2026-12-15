@@ -52,7 +52,7 @@
   "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
   "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
   "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
-  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "5568ccdb728e090ef838863fa76118e3df72e0f428af9c0c111ff79a6c714f95",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
@@ -224,6 +224,21 @@
    "tools_sha256": {
     "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py": "2238ad4765cb0c30b1309d9b7f9423842f0c48349c4e14780189339bb56737b7"
    }
+  },
+  {
+   "number": 3,
+   "made": "2026-12-15T19:25Z, before any reading (no stage file received yet: the cloud runs' files wait for Kevin's Mac to relay them)",
+   "why": "The manager's request of 15 Dec 2026 (19:12 UTC): cut the readings' wall time. On one container they take about 10 to 12 container-hours (README.md), and every step already keeps the container's 4 cores busy (compare.py --jobs 4, the Rust steps on 4 threads, respond-value on all cores), so more shards in one container gain nothing; a second $0 container does. Item (v) (the leaf tables, S at the seven tables, the searcher's counts) takes about half the time and needs only Vlm's 1,024M file and the reading build, so it moves there.",
+   "readings": "readings.sh gains ONLY, the items a run does; unset, it is all six in order, the pre-registered run step for step. This container runs ONLY=\"i ii iii iv vi\", the second ONLY=v. Each item's commands, sizes, seeds, binaries, threads and stop rules are unchanged, and each container's readings.sh checks the files and builds its items use against plan.json and results/cloud/RUN/train.jsonl, as before. The second container's results (results/readings: leaf.json, leaf-file.json, leaf.err, S-TABLE.json, .out and .err, S-count.json, .out and .err, and its steps.jsonl lines, each naming its host) are copied into this container's results/readings before summarize.py reads them all, once. If the second container fails or never starts, this container runs ONLY=v itself.",
+   "transport": "the second container makes its own key pair (cloud/relay.py new-key) and pushes only its public key; this container, once accept.py has accepted Vlm, sends Vlm's 1,024M stage file, search and the reading build's bindings with relay.py send --public-key (encrypted, as amendment 1's files); the k10 tables come from the branch claude/s1b-route-l-prep-k10 (plain, nothing secret). The repo stays public: no stage file or private key ever goes into it unencrypted.",
+   "worktree": "both containers run the readings from a worktree at 60fd112 (README.md, as before) with readings.sh and plan.json taken from this amendment's commit; every other file stays 60fd112's",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "5568ccdb728e090ef838863fa76118e3df72e0f428af9c0c111ff79a6c714f95",
+     "now": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a"
+    }
+   },
+   "unchanged": "items (i) to (vi), their sizes, seeds, binaries, threads and stop rules; summarize.py; read once"
   }
  ]
 }
