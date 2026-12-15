@@ -35,9 +35,9 @@ Each item, fixed (with its commit) or accepted (with the reason):
 
 | Item | Answer |
 | --- | --- |
-| S1, the reader ignores illegal actions | Fixed (241f3fc): each lbr6 condition's `illegal_lbr6` and `illegal_opponents` and the arena's `illegal_actions` are summed per condition and in every reading; any count above 0 is a `ReadError` and the job exits 2. Tests with a fake lbr6 and a fake arena that report one. The five configs written again after every fix (428110f, at 5349eb8); step 1's reader sha256 is the new one (`a1e6d6d0...`). |
+| S1, the reader ignores illegal actions | Fixed (241f3fc): each lbr6 condition's `illegal_lbr6` and `illegal_opponents` and the arena's `illegal_actions` are summed per condition and in every reading; any count above 0 is a `ReadError` and the job exits 2. Tests with a fake lbr6 and a fake arena that report one. The five configs written again after every fix (last at f2f6bde); step 1's reader sha256 is the final one (`41387150...`). |
 | S2, the dry run older than the pinned sources | In progress: `rehearse.py` and `a0_local.py` running again at 428110f, after main's #265 and every fix here (`dry_run/README.md` gets the result). |
-| S3, M4 continues at x4 = 0 | Kevin's: raised once, in #261. As written, M4's first condition is the no-worse form, so a menu shown neither better nor worse than Mark 3's game at matched iterations lets Route L go on; the review's alternative is a fourth condition (x4 > 0, or an x4 that pays the menu's extra cost), with A1 as the fallback. The reader takes his answer as one line (5349eb8): `make_config.py`'s `X4_GAIN` (the configs' `rules.x4_gain`, `null` now, which keeps M4 as the plan has it; `{"z": 0.0, "above": 0.0}` adds x4 > 0), then the configs are written again and the reader doesn't change. Step 1 prints it. |
+| S3, M4 continues at x4 = 0 | Kevin's decision (15 Dec 2026): M4 gets a fourth condition, x4 > 0 (the point estimate of merged limps minus Mark 3 at matched 4,096M iterations above zero), with A1 the alternative when it fails (`../PLAN.md` section 7). Done in f2f6bde: `make_config.py`'s `X4_GAIN` is `{"z": 0.0, "above": 0.0}`, so every config's `rules.x4_gain` holds it; the reader reads it, with tests on both sides of zero; step 1 prints it. A1 needs Mark 3's 4,096M checkpoint, which is still not verified (step 2). |
 | S4, A0's memory gate | Fixed (241f3fc): priors 0.8 GB (tables, arena) and 1.0 GB (exploiters), above the measured private peaks, so all 64 shards run at once; step 5 says so. |
 | S5, two builds of lbr6 in M4 | Fixed (0a67fa0): both settings examples pin `RUST_TOOLCHAIN=1.97.0` (the dry run's), and step 12 compares the two runs' `cargo_version` lines. |
 | S6, the $30 run not built | Fixed as far as $0 allows (0a67fa0; the count in `../PLAN.md` section 9): this review covered that run's reading config and the leaf walk only; its job gets its own dry run and a fresh review before launch, which sizes the disk from the build's measured peak (`../PLAN.md` section 9; step 12). The starts are counted with the fixed leaf walk: the free check's readings dry run wrote 120,922 on Vlm's merged stage, Route L's betting tree. |
@@ -116,8 +116,10 @@ default, or waived). It picks Route L's config:
 
 (`route-l-to16384.json` and `route-l-to16384-waived.json` are the $100 cap's, with the last stage
 at 16,384M; use them only if Kevin lowers the cap to $100.) Waived, the per-dollar part goes from
-M4 as well as from the doublings: M4's third condition reads g0 > 0 instead of 0.53 g0 >= 0.025 x
-$13.0, as each doubling's reads g > 0 (`../PLAN.md` section 7).
+M4 as well as from the doublings: M4's per-dollar condition reads g0 > 0 instead of 0.53 g0 >= 0.025
+x $13.0, as each doubling's reads g > 0 (`../PLAN.md` section 7). Either way M4 also needs x4 > 0
+(Kevin, 15 Dec 2026, on the review's S3); when it fails, the plan's alternative is A1, which needs
+Mark 3's 4,096M checkpoint, not verified yet (step 2).
 
 **1. Pull.** The job refuses (exit 2) unless the engine folder and the Python files it runs are
 exactly the ones its config names, so check every config here first.
@@ -131,12 +133,11 @@ cd ~/pokerscribe && shasum -a 256 tools/s1b_bp2/read.py
 The first must print nothing after the pull; the second the two files, and the folder with
 `a0.json`, the four Route L configs, the two examples, `LAUNCH.md`, `dry_run` and `free_check`;
 the third `engine True python True` for each of the five configs; the fourth
-`route-l.json ['s2048', 's4096', 's8192', 's16384', 's32768'] False merged 1302921 None`,
+`route-l.json ['s2048', 's4096', 's8192', 's16384', 's32768'] False merged 1302921 {'z': 0.0, 'above': 0.0}`,
 `route-l-waived.json` the same with `True`, `route-l-to16384.json ['s2048', 's4096', 's8192',
-'s16384'] False merged 1302921 None` and `route-l-to16384-waived.json` the same with `True`
-(`None`: M4 as the plan has it; Kevin's answer to the review's S3, if he adds a condition, shows
-there instead); the
-fifth the frozen reader, `a1e6d6d0954a17d7170001360a049604bf822d282a94f6f285d61812c8bf53e0  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
+'s16384'] False merged 1302921 {'z': 0.0, 'above': 0.0}` and `route-l-to16384-waived.json` the
+same with `True` (the last item is M4's x4 > 0, Kevin's answer to the review's S3); the
+fifth the frozen reader, `41387150a60154f03e7ebf36a2dc6a70df269106355c097bb86f2b3ee5e0724f  tools/s1b_bp2/read.py`. Otherwise stop and ask Kevin
 (the PR isn't on main yet, main has changed the engine or these Python files since the configs
 were written, or the checkout has extra files under `engine/`, `app/` or `tools/`).
 
@@ -202,7 +203,8 @@ two words.
   `strategy-2048000000.bps 5881958696` and `strategy-4096000000.bps 5881958700` (the configs
   name these sizes; the job checks R+'s sha256 and records the other two's). The third lists
   Mark 3's checkpoints: write them down for the report (nothing here uses them; the plan's
-  fallback A1 would need the 4,096M one, not verified yet). If the 2,048M or the 4,096M file is
+  alternative A1, when M4's x4 > 0 fails, needs the 4,096M one, not verified yet: if it isn't
+there, say so in the report). If the 2,048M or the 4,096M file is
   missing or another size, stop and tell Kevin: the plan's fallback (A0 on 2,048M only, M4's
   direct reading against R+) needs other configs, which are not written yet.
 
@@ -613,7 +615,8 @@ cd ~/pokerscribe && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-phase
   another size in the bucket and not on the Mac either, stop and tell Kevin: the plan's
   fallback (A0 on 2,048M only, M4's direct reading against R+) needs other configs, which are not
   written yet. The fifth lists Mark 3's checkpoints: write them down for the report (nothing here
-  uses them; the plan's fallback A1 would need the 4,096M one).
+  uses them; the plan's alternative A1, when M4's x4 > 0 fails, needs the 4,096M one, not verified
+  yet).
 
 **M3. A0 on the Mac: Mark 3's files in the run folder.** The job reads its three files from its
 folder, `~/s1b-bp2/a0-run/`. Each file the Mac has is linked there (no copy); each it lacks is

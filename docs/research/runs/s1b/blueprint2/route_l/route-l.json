@@ -3,7 +3,7 @@
  "kind": "route-l",
  "phase": "launch",
  "about": "Route L (docs/research/runs/s1b/blueprint2/PLAN.md, sections 4, 7 and 11): six-lean with merged limps at k200, trained from scratch on a c4a-highmem-64 a stage at a time, read at each stage with training paused, continued or stopped by section 7's rules, then BR6 on the result. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "5349eb8ddbc75b814d571471b64f84f95c6d2960",
+ "build": "f2f6bdec38c21c2e4a10227f641c0fa323d57c04",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
@@ -16,7 +16,7 @@
    "tools/hidden.py": "5776b81db3319f013e90f8a039fa8ab860271c63d044c6c9ebaace4ef6e58277",
    "tools/luck.py": "e40894e458c0a6ca52cb3a53d3d9668dddd75e838275fe88d8a858b1da8448fa",
    "tools/shards.py": "fb407019ade298b09b9ddf40ead4c1788c9d03488a1447f19aa1a58ad7e1c48c",
-   "tools/s1b_bp2/read.py": "a1e6d6d0954a17d7170001360a049604bf822d282a94f6f285d61812c8bf53e0",
+   "tools/s1b_bp2/read.py": "41387150a60154f03e7ebf36a2dc6a70df269106355c097bb86f2b3ee5e0724f",
    "tools/s1b_bp2/job.py": "53427bd6562e6828d9b02a6fe740f1e70f6aeea0fd1bd4ffcaefcdfd77856407",
    "tools/s1b_r0s/job.py": "479a397c1300eeebbfb996b4161ce5918002c10acffd7ed16170c5dc2c5c0a08",
    "tools/s1b_b/job.py": "0f361b0c5bb0bc71ec90f99314d7dd2eb700ef813b28f43da6b95f5a6524d2df",
@@ -144,7 +144,10 @@
   "ratio": 0.53,
   "per_dollar": 0.025,
   "per_dollar_waived": false,
-  "x4_gain": null,
+  "x4_gain": {
+   "z": 0.0,
+   "above": 0.0
+  },
   "next_cost": {
    "s4096": 13.0,
    "s8192": 24.8,
