@@ -123,9 +123,7 @@ fn main() {
 
 /// The tables at every member.
 fn build_every(opts: &HashMap<String, String>) {
-    let (strategy, bp) = open_blueprint(opts);
-    let start = start_of(opts);
-    let out = PathBuf::from(need(opts, "out"));
+    // Before anything else: opening the blueprint starts the global thread pool.
     if let Some(t) = opts.get("threads") {
         let t: usize = t
             .parse()
@@ -135,6 +133,9 @@ fn build_every(opts: &HashMap<String, String>) {
             .build_global()
             .unwrap_or_else(|e| fail(e));
     }
+    let (strategy, bp) = open_blueprint(opts);
+    let start = start_of(opts);
+    let out = PathBuf::from(need(opts, "out"));
     let config = BuildConfig {
         deals: get(opts, "deals", 20_000),
         seed: get(opts, "seed", 7),
@@ -189,7 +190,10 @@ fn same_bits(a: &[f32], b: &[f32]) -> bool {
 fn band(l: &PotLeaf) -> usize {
     let behind = l.behind.round() as u64;
     let pot = l.pot.round() as u64;
-    SPR13.iter().filter(|&&h| 2 * behind > h as u64 * pot).count()
+    SPR13
+        .iter()
+        .filter(|&&h| 2 * behind > h as u64 * pot)
+        .count()
 }
 
 /// The bands' names: `< 0.5`, `0.5 to 1`, ..., `> 32` (behind over pot).
@@ -292,7 +296,13 @@ fn print_tallies(by_band: &[Tally], all: &Tally) {
         "band", "groups", "members", "compared", "mean share", "max share", "mean bb", "max bb"
     );
     let row = |name: &str, t: &Tally| {
-        let mean = |s: f64| if t.values == 0 { 0.0 } else { s / t.values as f64 };
+        let mean = |s: f64| {
+            if t.values == 0 {
+                0.0
+            } else {
+                s / t.values as f64
+            }
+        };
         println!(
             "{:<10} {:>7} {:>8} {:>8} {:>12.6} {:>10.4} {:>10.4} {:>10.2}",
             name,
@@ -492,7 +502,8 @@ fn expand(
         representatives: nodes.iter().map(|&n| rep_of[&map.group_of(n)]).collect(),
     });
     header.nodes = nodes.clone();
-    let f = std::fs::File::create(path).unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
+    let f =
+        std::fs::File::create(path).unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
     let mut f = std::io::BufWriter::new(f);
     write_header(&mut f, &header).unwrap_or_else(|e| fail(e));
     for &n in &nodes {
