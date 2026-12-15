@@ -1,0 +1,40 @@
+== play-1000.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (190s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-300.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (158s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-3000.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (189s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-nits-1000-n10.out
+          L3's X: 6 streams, 11 decisions in its rounds (0 mixed), 55 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (291s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-nits-300-n10.out
+          L3's X: 6 streams, 11 decisions in its rounds (0 mixed), 55 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (294s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-nits-300-n5.out
+          L3's X: 6 streams, 11 decisions in its rounds (0 mixed), 55 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (290s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-stations-300-n3.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (188s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-stations-300-n5.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (176s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-stations-500-n10.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (176s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100
+== play-stations-700-n10.out
+          L3's X: 6 streams, 12 decisions in its rounds (0 mixed), 80 as S; 0 hands not learned (the engine couldn't follow them)
+ALL       difference   +0.0 ±  0.0  luck-adjusted   +0.0 ±  0.0  replayed 6 times   +0.0 ±  0.0 bb/100 over 60 hands, duplicate (194s)
+ALL       session mode, base - other:   +0.0 ±  0.0 (session unit, 1 sessions; deck unit ±  0.0, ratio nan) bb/100

@@ -7,6 +7,10 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
+**Status, 15 Dec 2026: stopped after the development round's first round**, before `l3.json`
+was frozen and before any condition ran (the pilot passed; "The first round's reading, and the
+stop" below; `RESULTS_FC.md`). It waits for Kevin's decision on materiality.
+
 ## The arms
 
 | | What | Name |
@@ -32,6 +36,18 @@ environment variable; lab_n.bps and lab_n.bps.leaf decrypt with the sha256s abov
 **The build.** One commit of main with the L3 code; the `search` binary's and the bindings'
 sha256s, and that commit, written here before the pilot. `l3.json`'s sha256 written here when it
 is frozen (today's, provisional: `77f4b45d563b8cb828ab07414e06f443a408dfceab359b1bda8338870e49cea9`; its notes updated on 14 Dec for K4, no constant changed).
+
+**The build, written 15 Dec 2026 before the pilot.** Commit `3f1da828821744a91c85d1fb143ee186fb0223fb`
+(#244's merge into main; main's later commits, #264 and #265, change the search's leaf code for
+blueprint2's design B and are not in this build). `search`
+`7df30501dd7c4e13e195efbd3d7812ff444042bb39717413c5708a1babee11d0`; the bindings
+(`pokerscribe_engine.abi3.so`) `5da487438ea5c14fcac0375970494e54b3ac59b235b14728bd4c465c6f3babf5`;
+for FC-A2, `blueprint` `7d1665643172e9a1485633e27702df4b3880e99f990bceb899223d8942c72608` and
+`abstraction-build` `1162c71691e1003f95365d76d2591c8c4221a434e0ae9588ace06d2250c643bd`;
+`tools/compare.py` `f0b8a84a8a8b28deca025d6c1f4b52cc1a34ff7b5aff4fec1d27864001c13e83`;
+`l3_oracle.json` `bfec38707b3f955bd4b0013970046f445b6db9356bf53f8c906b3aee5ccb860d`. The lab
+files and the k10 tables checked on their sha256s (lab_n.bps.pfleaf on its content). The runs
+are `fc/run_fc.py`'s steps, read by `fc/read_fc.py`; `run_fc.py build` checked all of this.
 
 ## Seeds
 
@@ -66,6 +82,51 @@ hand for each arm, the share of X's rounds that mix, and that every host runs en
 dry run, mandatory for a new pipeline). It reads no result. From its CPU the sizes below are
 kept or shrunk, the reason written here; nothing grows.
 
+**The pilot's reading (15 Dec 2026, written before the development round).** Run on the build
+below from 05:25 to 06:25 UTC (`fc/run_fc.py pilot`; restarted once at 05:31 after the runner's
+name for S_pf's first LBR6 shard was fixed to the archive's `es-000.csv`, the two tables already
+done kept). No problem:
+
+- *Old rows played again*: S_pf's `es-000.csv` (3,327 bytes) and `a-00.rows` (253,408 bytes),
+  played again with this build, equal the archived files byte for byte, so FC-E1, FC-E2 and
+  FC-A pair with the old rows.
+- *X frozen and empty equals S* on lab_n: LBR6-wide-T 20 deals, the arena 50 deals (their rows
+  equal byte for byte) and the latency set's first 50 decisions (the same actions).
+- *Every host ran end to end*: no fallback, unsolved round, clock skip or unreplayable hand. N1-6's
+  oracle (2,000 hands of stations) and `l3_notes.py compare` read the pilot's 60 books.
+- *CPU*: X and S in one session at the training tables 1.07 (maniacs) to 3.24 (fish247)
+  CPU-seconds a hand, peaks 1.3 to 1.9 GB at 120 hands; LBR6-wide-T against a learning X
+  3.4 CPU-seconds a deal (S_pf's six replays 3.0 a hand); the arena 1.0 to 1.2 a hand; the
+  latency set 2.2 a decision for L-S and L-0 alike.
+- *Mixing*: in streams of 10 hands no class became material (X decided 10 to 34 rounds a
+  table, restricted none, ran no solve of its own), so the pilot timed X at S's cost. The
+  share of rounds that mix is the development round's to read; X's own solves where it mixes
+  are not in the projection.
+- *Projection at the registered sizes*: 141 CPU-hours (FC-T 49, FC-E2 40, FC-B 16, FC-E1 13.5,
+  FC-A2 9 without its training, the development round 5.6, the oracles 2.7, FC-S 2.4, FC-A 2.0),
+  against 365 to 445 estimated below. With X's solves where it mixes added it stays within the
+  container's reach.
+
+**The sizes are kept as registered** (no `sizes.json`): the measured cost is below the
+estimate this file was written with, so nothing needs to shrink.
+
+**Found in the first development round, before anything was read (15 Dec 2026).** The round
+started at 06:26 and was stopped at 07:12, no session finished, nothing read but the process
+counts below. (1) *Memory.* A compare.py session holds two searchers (X's S and S), and each
+keeps 1,024 multiway rounds in its cache by default (about 7 MB a round at k10; `search6`'s
+`mcache=N`), so a stations session had passed 9 GB in about 650 hands and was on its way past
+the container's 15 GB. The sessions (development round, FC-T, FC-B) now name both agents with
+`&mcache=128`: the caches only save time, and a round dropped is solved again from the same
+inputs (`Search6::with_multi_cache`, `search` tests/six_multi.rs). Checked on lab_n: 36 hands of
+stations (seed 7) with `mcache=8` and with the default gave the same judged values, X's stream
+reports and its rounds hand by hand. LBR6, the arena and the latency harness keep S's name as
+it is (their processes stay under 3 GB). (2) *Recorded hand by hand.* `fc/dev_compare.py` now
+also writes each hand's round reports as X gave them ("detail"), read by FC-T's "also
+reported"; FC-T runs through it as the round does (the same compare.py and play). (3) *What the
+stopped round showed of X's process*: in 900 hands each at stations and nits (three streams of
+300), X decided about 190 rounds at each table and mixed in none. The round was played again
+from its start on the same seeds with (1) and (2), and its reading is the rerun's.
+
 ## The development round (`DESIGN.md`, 5.5)
 
 The constants are `l3.json`'s starting values. One round at three training tables (stations,
@@ -80,9 +141,35 @@ written reasons, each read on the round's report:
 - X - S at any of the three tables is below 0 by more than 2 session-unit SEs: lower p_max one
   step.
 
+**How the round's report reads them** (written 15 Dec 2026, before the round). compare.py
+saves X's report only at each stream's end, so `fc/dev_compare.py` runs it unchanged and records
+X's rounds hand by hand beside it (the same compare.py and the same play). (1) The rounds of the
+second half of each stations stream (the hands after its middle), pooled over the round's
+stations streams; a round mixes when one of its commits has λ > 0. (2) A stream's played budget
+falls when its opponents' budgets at its end sum below their start (`b_start_bb` each). (3)
+compare.py's judged values ("replayed 6 times", luck-adjusted, base - other) with the
+session-unit SE: two sessions a table, so one degree of freedom. p_max goes down at most one
+step a round, whichever of (2) and (3) fires. `fc/read_fc.py dev` reads them.
+
 At most two rounds (the second on its own seeds). Then `l3.json` is frozen (its sha256 here)
 and the conditions below start. The training tables are the free check's own: the round is
 development, never pooled, and the gate reads other tables (`DESIGN.md`, 12).
+
+**The first round's reading, and the stop (15 Dec 2026).** Played 07:17 to 10:40 UTC on the
+provisional `l3.json` (`fc/results/dev1/`). Rule 1 fires (X mixed in 2 of 380 rounds of the
+stations streams' second halves, 0.5%): eps0_bb 0.05 to 0.10. Rules 2 and 3 don't (no budget
+fell; X - S 0 at every table). But the round also showed a systematic problem in the sense of
+"Also reported" above: X's book restricted 2 of X's 2,201 commits and X's play differed from
+S's in none of the 10,800 hands. The budget isn't the limit (it grew in every stream on the
+measured gifts); materiality is. A class's n_eff is the deepest dense class's own count of
+the opponent's decisions, and in 300 hands those classes in X's postflop trees stay under 10
+(at stations a book needs 300 to 500 watched hands before X's trees hold material nodes:
+`RESULTS_FC.md`, `fc/diag/`). Every condition's stream is 300 hands or shorter, so each would
+measure X equal to S, and neither constant the round may change gates materiality. **The check
+stopped here**: the second round was not played, `l3.json` was not frozen, and no condition
+ran. The remedies (n_eff counted through the hierarchy, a lower `n_eff_min`, or longer streams)
+change what is registered and are Kevin's; `RESULTS_FC.md` gives them with a recommendation.
+Whatever is chosen comes back here as an amendment, written before anything it covers runs.
 
 ## The conditions
 
@@ -140,6 +227,46 @@ the CPU.
 
 Every condition's pieces are built (11 Dec 2026). The lab files' key has arrived (Files,
 above), so the pilot waits only for the build: this code on a commit of main.
+
+**Found by the runner's smokes, fixed before any run (14 and 15 Dec 2026).** Each step of
+`fc/run_fc.py` was run at tiny sizes on seed 7 (outside the allocation; not recorded runs, no
+result read). Three things changed; nothing that is played or judged changes:
+
+- *X in the latency harness* reads an id at each seat (`--x-ids`). L-0 reads six `arena:` ids
+  its empty book hasn't, so it must play S's action on every decision (as the pilot checks).
+- *N1-6's oracle on X's σ\*.* The runner had named the oracle's X without S's read rules, so it
+  would have watched on another σ\* than X's (lab_n with `never-all-in+near-all-in`); a book
+  opens only on the σ\* it was built on. The oracle is now lab_n with S's read rules,
+  `l3_oracle.json`'s constants, only observing.
+- *L-W's book.* A book opens only with the model constants it was built with, so FC-M's
+  oracles (no forgetting) can't be L-W's. A stations stream of 10,000 hands in compare.py's
+  session mode is one session of 1,667 decks on one core (13 to 20 CPU-hours at S_pf's
+  4.6 CPU-seconds a hand there) only to time L-W. So L-W reads FC-E2's stations bait, the end
+  book of FC-T's first stations stream (300 hands at the registered size): a smaller book,
+  the reason this one. FC-S reports the share of L-W's rounds where X's solve ran, so L-W
+  is the worst case for time only as far as that share says.
+
+**FC-S and FC-A2 as the runner plays them.** FC-S's second set: 400 deals on 1,311,241 with
+`call`, `tag-loose`, `mixed-loose`, `raise`, `call`, `tag-loose` at the six seats, its first 800
+decisions; the first set is S_pf's (`speed-set.json`, 800). On each set: L-S, L-0 and L-W on one
+thread with the guard at 59 s (deadline 60 s, margin 1 s, as S_pf's speed run), and L-Wc (X's
+clock at 9,500 ms behind `Guarded` at 10 s, margin 500 ms) on one thread and on four (the app's
+thread count is L5's; four is this container's). L-W and L-Wc read `sim:station0` to
+`sim:station4` at the seats and `sim:station0` again at the sixth. The one-thread runs go four
+at once with nothing else running; the four-thread runs alone. FC-A2's other abstraction:
+`abstraction-build build --buckets 20` (its default settings and seed, as k10's), then
+`../s1b/p_lab/spec.json` with those tables and training seed 1,311,231, 64M iterations in stages
+at 16M, 32M and 64M as lab_t's; its field plays with R's read rules and reads its own tables.
+In both FC-A2 fields X plays each shard's six rotations as six streams and S is played fresh in
+duplicate, three shards of 405 deals.
+
+**FC-A's and FC-A2's materiality rule as the arena reports it** (written 15 Dec, before those
+runs). X's arena report counts its commits (`segments`) and those its book restricted because
+a class was material (`restricted_segments`), not R's decisions, so the rule reads: the book
+restricts more than 5% of X's commits against the field. "By hands into the session" is read
+stream by stream (each shard's rotation, 405 hands): the arena reports X only at a stream's end.
+The difference is read on `main` (all-in equity), the deal the unit; AIVAT beside, not judged
+(not validated for search agents). `fc/read_fc.py` reads every condition.
 
 ## Compute and cost
 
