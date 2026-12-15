@@ -367,7 +367,7 @@ When its results branch is there (and this container's part has finished):
 python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-readings-v --out /root/fc-cloud/readings-v
 mkdir -p /root/fc-cloud/readings-v/x && tar -C /root/fc-cloud/readings-v/x -xzf /root/fc-cloud/readings-v/readings-v.tgz
 R=/root/fc-tools/$F/results/readings
-(cd /root/fc-cloud/readings-v/x/readings && for f in leaf* S-*; do cp -n "$f" "$R/"; done)
+(cd /root/fc-cloud/readings-v/x/readings && for f in leaf* S-*; do [ -e "$R/$f" ] || cp "$f" "$R/"; done)
 cat /root/fc-cloud/readings-v/x/readings/steps.jsonl >> "$R/steps.jsonl"
 FC=/root/fc-cloud REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
 cp -r /root/fc-tools/$F/results/readings $F/results/
@@ -376,7 +376,11 @@ git push origin --delete claude/s1b-route-l-prep-readings-v
 The last `readings.sh`, all six items, plays nothing when every result is there and logs
 "readings done" for the six. If one of the second container's results is missing it plays that
 step here; remove `leaf.json` too if an S table is missing (the leaf file stays over there).
-Then `summarize.py` reads them once.
+Then `summarize.py` reads them once. Rehearsed on 15 Dec with the dry run's stand-ins: both
+halves at once here (32 steps and 9, every exit 0), put together as above, the last pass
+played nothing, and `summarize.py` read the 41 steps; every result the same as the one-container
+dry run's but BR6's values and the leaf file's bytes (both built on 4 threads, which depends on
+timing; the leaf summary and S's results are the same).
 
 **The second container**, at branch `claude/s1b-route-l-prep`, in its checkout:
 ```

@@ -9765,7 +9765,12 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   split's first dry run caught a bug of the change itself: indenting item (ii) under its guard
   indented the inline Python of LBR6's illegal-action check, which then failed and read as that
   check's stop; fixed, and the compile test fails on the broken version. The dry run of the
-  final script is running.
+  final script (stand-ins and sizes as the 15 Dec dry run's, both halves at once here, then put
+  together by `LAUNCH_CLOUD.md`'s commands): 32 steps and 9, every exit 0; the last pass with
+  all six played nothing; `summarize.py` read the 41 steps. Against the one-container dry run,
+  every result is the same (T, S, the arena, LBR6, the leaf summary, coverage) but BR6's values
+  and the leaf file's bytes, both built on 4 threads, which depends on timing (so the leaf build
+  and S stay together on one container); the stop rules fire as they did on the small sample.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
