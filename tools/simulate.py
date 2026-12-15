@@ -749,6 +749,7 @@ def agent_decision(h: Hand, me: int, name: str):
             return Advice("fold", "FOLD", f"{name}: {e}", basis="agent-fallback")
         return Advice("check", "CHECK", f"{name}: {e}", basis="agent-fallback")
     probs = strategy(name).probabilities(state)
+    off_tree = off_tree_note(name, state, h)
     u = random.Random(agent_spec(h, me)).random() * sum(p for _, p in probs)
     for move, p in probs:
         u -= p
@@ -756,23 +757,53 @@ def agent_decision(h: Hand, me: int, name: str):
             break
     why = f"{name} ({p:.0%})"
     if move == "fold":
-        return Advice("fold", "FOLD", why, basis="agent")
-    if move == "check":
-        return Advice("check", "CHECK", why, basis="agent")
-    if move == "call":
-        return Advice("call", f"CALL {min(to_call, seat.stack):g}", why, amount=min(to_call, seat.stack), basis="agent")
-    legal = state.legal_actions()
-    if move[1] >= legal.max_raise_to:
-        return Advice("all-in", f"ALL IN ({total:g})", why, amount=total, basis="agent")
-    lowest = min(total, h.current + h.min_raise)  # the simulator's own minimum, exactly
-    to = lowest if move[1] <= legal.min_raise_to else min(total, max(lowest, move[1] / UNIT))
-    word = "bet" if h.current <= 0 else "raise"
-    return Advice(word, f"{'BET' if word == 'bet' else 'RAISE TO'} {to:g}", why, amount=to, basis="agent")
+        adv = Advice("fold", "FOLD", why, basis="agent")
+    elif move == "check":
+        adv = Advice("check", "CHECK", why, basis="agent")
+    elif move == "call":
+        adv = Advice("call", f"CALL {min(to_call, seat.stack):g}", why, amount=min(to_call, seat.stack), basis="agent")
+    else:
+        legal = state.legal_actions()
+        if move[1] >= legal.max_raise_to:
+            adv = Advice("all-in", f"ALL IN ({total:g})", why, amount=total, basis="agent")
+        else:
+            lowest = min(total, h.current + h.min_raise)  # the simulator's own minimum, exactly
+            to = lowest if move[1] <= legal.min_raise_to else min(total, max(lowest, move[1] / UNIT))
+            word = "bet" if h.current <= 0 else "raise"
+            adv = Advice(word, f"{'BET' if word == 'bet' else 'RAISE TO'} {to:g}", why, amount=to, basis="agent")
+    if off_tree is not None:
+        adv.off_tree = off_tree   # counted by count_agent; play is unchanged
+    return adv
+
+
+STREETS = {0: "preflop", 3: "flop", 4: "turn", 5: "river"}
+
+
+def off_tree_note(name: str, state, h: Hand):
+    """For a table blueprint (``blueprint:``), whether this decision is off its abstract tree
+    (``Strategy.reading``: no decision point, so the blueprint checks or calls), with the agent's
+    name and the street: (name, street, off). None for any other strategy. A count only: it reads
+    the same state the decision read and draws nothing, so play is unchanged."""
+    if not name.startswith("blueprint:"):
+        return None
+    try:
+        node, _line = strategy(name).reading(state)
+    except (ValueError, AttributeError):
+        return None   # not a table blueprint (heads-up), or bindings without reading()
+    return name, STREETS.get(len(h.board), str(len(h.board))), node is None
 
 
 def count_agent(stats, adv) -> None:
     """A Rust strategy's decisions, those the engine couldn't replay, and those with the hand
-    over in the engine (HandOver), in stats["agent"]."""
+    over in the engine (HandOver), in stats["agent"]; a table blueprint's decisions off its
+    abstract tree by agent and street (off_tree_note) in stats["off_tree"]:
+    {name: {street: [decisions, off tree]}}."""
+    note = getattr(adv, "off_tree", None)
+    if note is not None:
+        name, street, off = note
+        cell = stats.setdefault("off_tree", {}).setdefault(name, {}).setdefault(street, [0, 0])
+        cell[0] += 1
+        cell[1] += int(off)
     if adv.basis in ("agent", "agent-fallback", "agent-over"):
         counts = stats.setdefault("agent", defaultdict(int))
         counts["decisions"] += 1

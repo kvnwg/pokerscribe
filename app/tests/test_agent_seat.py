@@ -412,3 +412,56 @@ def test_a_variant_on_the_command_line(tools):
     a = "pfsearch:/x/six.bps?tables=/t/k10&read=never-all-in+near-all-in&map=1"
     assert sim.parse_variant(a) == {"agent": a}
     assert sim.agent_name({"bet_size": 0.5}) is None and sim.agent_name(None) is None
+
+
+def test_a_table_blueprints_decisions_off_its_tree_are_counted_by_street(tools, monkeypatch):
+    # S1b blueprint 2 (PLAN.md, sections 6 and 8): the share of a table blueprint's decisions
+    # off its abstract tree, by street. off_tree_note asks the strategy's reading(): no decision
+    # point is off the tree. Other strategies, and a heads-up file (reading() refuses it), get
+    # no note; count_agent adds the notes up by agent and street.
+    import types
+
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    class Reading:
+        def __init__(self, name):
+            self.name = name
+
+        def reading(self, state):
+            if "heads-up" in self.name:
+                raise ValueError("reading() is for table blueprints")
+            return (None if "off" in self.name else 7), []
+
+    monkeypatch.setattr(sim, "strategy", Reading)
+    flop, river = types.SimpleNamespace(board=[1, 2, 3]), types.SimpleNamespace(board=[1, 2, 3, 4, 5])
+    assert sim.off_tree_note("blueprint:/x/off.bps", None, flop) == ("blueprint:/x/off.bps", "flop", True)
+    assert sim.off_tree_note("blueprint:/x/on.bps", None, river) == ("blueprint:/x/on.bps", "river", False)
+    assert sim.off_tree_note("blueprint:/x/heads-up.bps", None, flop) is None
+    assert sim.off_tree_note("lbr-random", None, flop) is None
+    stats = {}
+    for note in (("b:a", "flop", True), ("b:a", "flop", False), ("b:a", "river", False), ("b:c", "preflop", True)):
+        adv = Advice("check", "CHECK", "", basis="agent")
+        adv.off_tree = note
+        sim.count_agent(stats, adv)
+    sim.count_agent(stats, Advice("check", "CHECK", "", basis="agent"))  # no note: not counted there
+    assert stats["off_tree"] == {"b:a": {"flop": [2, 1], "river": [1, 0]}, "b:c": {"preflop": [1, 1]}}
+    assert stats["agent"]["decisions"] == 5
+    assert compare.merge_off_tree(stats["off_tree"], None, {"b:a": {"flop": [3, 0]}}) == {
+        "b:a": {"flop": [5, 1], "river": [1, 0]}, "b:c": {"preflop": [1, 1]}}
+
+
+def test_the_off_tree_count_is_the_same_on_two_processes(tools, monkeypatch):
+    # The --jobs merge adds the workers' off-tree counts cell by cell (a nested dict, not a list).
+    sim, compare = tools
+    monkeypatch.setattr(sim, "off_tree_note",
+                        lambda name, state, h: (name, sim.STREETS[len(h.board)], len(h.spots) % 3 == 0))
+    agent = {"agent": "lbr-random"}
+    one = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=1)
+    two = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=2)
+    assert one[1]["off_tree"] == two[1]["off_tree"]
+    cells = one[1]["off_tree"]["lbr-random"]
+    assert set(cells) <= {"preflop", "flop", "turn", "river"} and "preflop" in cells
+    assert sum(n for n, _ in cells.values()) == one[1]["agent"]["decisions"]
+    assert 0 < sum(off for _, off in cells.values()) < one[1]["agent"]["decisions"]

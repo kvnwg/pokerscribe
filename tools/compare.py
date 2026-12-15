@@ -408,7 +408,9 @@ def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb:
     for pa, pb, d, rep_, ex_ in parts[1:]:
         for mine, theirs in ((sa, pa), (sb, pb)):
             for key, val in theirs.items():
-                if isinstance(val, list) and isinstance(mine.get(key), list):
+                if key == "off_tree":   # {name: {street: [decisions, off]}}: added cell by cell
+                    mine[key] = merge_off_tree(mine.get(key), val)
+                elif isinstance(val, list) and isinstance(mine.get(key), list):
                     mine[key] += val
                 elif isinstance(val, dict) and isinstance(mine.get(key), dict) and key not in ("variant", "shadow",
                                                                                                "last"):
@@ -424,6 +426,18 @@ def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb:
     for st in (sa, sb):
         st["agent_examples"] = st["agent_examples"][:10]
     return sa, sb, diffs, replayed, extra
+
+
+def merge_off_tree(*parts):
+    """{name: {street: [decisions, off tree]}} of several plays added up (simulate.count_agent)."""
+    out = {}
+    for part in parts:
+        for name, streets in (part or {}).items():
+            for street, (n, off) in streets.items():
+                cell = out.setdefault(name, {}).setdefault(street, [0, 0])
+                cell[0] += n
+                cell[1] += off
+    return out
 
 
 def summary(values, units=None):
@@ -722,6 +736,8 @@ def main():
                                   "problems": dict(sa["problems"]), "other_problems": dict(sb["problems"]),
                                   "agent": {k: sa["agent"].get(k, 0) + sb["agent"].get(k, 0)
                                             for k in ("decisions", "unreplayable", "hand_over")},
+                                  # a table blueprint's decisions off its tree, by agent and street
+                                  "off_tree": merge_off_tree(sa.get("off_tree"), sb.get("off_tree")),
                                   "seconds": time.time() - t_table,
                                   "cpu_seconds": time.process_time() - c_table if a.jobs <= 1 else None}
     if a.save:
