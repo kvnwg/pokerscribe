@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/home/user/l1work/runs/S/strategy-256000000.bps (6 players, 6000 deals, 36000 hands): +321.9 ± 9.9 bb/100 (all-in equity), +316.9 ± 11.6 bb/100 actual; A6 +333.1 ± 7.5 bb/100 (A6 minus all-in equity +11.2 ± 6.3 bb/100, SE ratio 0.76); 65.3 hands/s on 4 threads (16.32 a thread)
