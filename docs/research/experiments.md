@@ -9696,6 +9696,27 @@ on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`;
 - **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
   X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
 
+## N0: arm (a) on Kuhn and Leduc, pre-registered (16 Dec 2026)
+
+The N0 worker session, $0 in its container (4 cores). Pre-registration: `runs/n0/PREREG.md`,
+committed before any N0 training and before the 3-player Leduc reference was measured. Seeds:
+`gate-n0` (the old `roadmap-n0` span), `n0-tabular-reference`, `n0-screen`, `n0-development`
+in `seeds.json`.
+
+- **Gate** (5.1, proposed values as written): per game, the median of 3 gate seeds'
+  exploitability (NashConv / players, exact, of the network's current policy) under 0.005 (Kuhn
+  2p), 0.01 (Kuhn 3p), 0.10 (Leduc 2p) and 5 times tabular ES-MCCFR at 10^7 iterations (Leduc
+  3p, measured first), with no instability flag (5.0's divergence, collapse and cycling rules).
+- **Arm (a)**: self-play PPO and MMD (PPO's objective with a reverse KL to the previous policy),
+  one shared network pair for every seat. A screen of 12 configurations a game (6 PPO, 6 MMD;
+  entropy constant or annealed, Sokota et al.'s schedule, two learning rates), 2 seeds each at a
+  quarter of the planned length, picks the gate configuration; the gate runs it on 3 fresh seeds.
+- **Lengths and caps**: planned 2^24 decisions (Kuhn), 2^26 (Leduc 2p), 2^27 (Leduc 3p); caps
+  4, 40 and 100 core-hours a run (5.1); 2.8's doubling extension while undertrained and within
+  the cap.
+- **This session**: the reference, the harness, Kuhn 2p and 3p, then Leduc 2p as time allows.
+  Leduc 3p, arms (b) and (c) and the league are not in this session.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
