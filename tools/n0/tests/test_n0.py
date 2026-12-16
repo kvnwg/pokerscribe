@@ -315,3 +315,230 @@ def test_the_queue_stops_the_first_job_on_purpose_and_resumes_it(tmp_path):
     assert done["status"] == "done" and done["t"] >= 600_000
     assert "resumed at t" in open(os.path.join(j["out"], "log.txt")).read()
     assert queue.finished(j)
+
+
+# ------------------------------------------------- the diagnosis's additions (Addendum 5)
+
+from tools.n0 import aqre  # noqa: E402
+from tools.n0.average import Averages  # noqa: E402
+
+
+def table(g, rng=None):
+    """A policy table over every information set: uniform, or random with every legal
+    probability in (0, 1)."""
+    _, pl, _, masks = g.info_sets()
+    m = np.frombuffer(masks, np.uint8).reshape(g.num_info_sets, g.num_actions) == 1
+    p = m * (rng.uniform(0.2, 1.0, m.shape) if rng is not None else 1.0)
+    return p / p.sum(1, keepdims=True), m, np.frombuffer(pl, np.uint8)
+
+
+def walk(g, p):
+    own, cf, v = g.walk(np.ascontiguousarray(p, dtype="<f8").tobytes())
+    return (np.frombuffer(own, "<f8"), np.frombuffer(cf, "<f8"),
+            np.frombuffer(v, "<f8").reshape(g.num_info_sets, g.num_actions))
+
+
+@pytest.mark.parametrize("game, players", [("kuhn", 2), ("kuhn", 3), ("leduc", 2)])
+def test_the_walk_adds_up_to_the_scorers_values(game, players):
+    g = pe.ToyGame(game, players)
+    p, m, owner = table(g, np.random.default_rng(3))
+    p = p.astype("<f4").astype(np.float64)  # the table the scorer reads
+    own, cf, v = walk(g, p)
+    vals = g.score(p.astype("<f4").tobytes())["values"]
+    for i in range(players):
+        first = (owner == i) & (own == 1.0)  # every game passes one first decision of each player
+        assert first.any()
+        assert abs(cf[first].sum() - 1.0) < 1e-9
+        assert abs((p[first] * v[first]).sum() - vals[i]) < 1e-6
+    assert (own > 0).all() and (own <= 1).all()
+    with pytest.raises(ValueError):
+        g.walk(p[1:].astype("<f8").tobytes())
+
+
+def test_the_walk_in_kuhn_by_hand():
+    g = pe.ToyGame("kuhn", 2)
+    keys, _, tens, _ = g.info_sets()
+    t = np.frombuffer(tens, "<f4").reshape(len(keys), g.tensor_len)
+    p, _, owner = table(g)
+    root0 = (owner == 0) & (t[:, 5:].sum(1) == 0)
+    p[root0] = [0.0, 1.0]  # player 0 always bets
+    own, cf, v = walk(g, p)
+    i = int(np.flatnonzero((owner == 1) & (t[:, 4] == 1) & (t[:, 6] == 1))[0])  # king, facing a bet
+    assert abs(cf[i] - 1 / 3) < 1e-12 and abs(v[i, 1] / cf[i] - 2) < 1e-12 and abs(v[i, 0] / cf[i] + 1) < 1e-12
+    assert (own[(owner == 0) & (t[:, 5:].sum(1) > 0)] == 0).all()  # never reached by player 0 now
+
+
+@pytest.mark.parametrize("game, players", [("kuhn", 2), ("leduc", 2)])
+def test_reach_weighted_averages_mix_the_sequence_form_strategies(game, players):
+    """Player 1's part fixed, player 0's value is linear in player 0's sequence-form strategy:
+    the average's value is the weighted mean of the snapshots' values, for each weighting."""
+    g = pe.ToyGame(game, players)
+    rng = np.random.default_rng(5)
+    base, m, owner = table(g, rng)
+    snaps = []
+    for _ in range(3):
+        p, _, _ = table(g, rng)
+        p[owner != 0] = base[owner != 0]
+        snaps.append(p.astype("<f4").astype(np.float64))
+    av = Averages(m, half_life=2.0)
+    ts = [100, 250, 600]
+    for p, tk in zip(snaps, ts):
+        av.add(p, walk(g, p)[0], tk)
+    v0 = [g.score(p.astype("<f4").tobytes())["values"][0] for p in snaps]
+    d = 0.5 ** (1 / 2.0)
+    for kind, w in [("uniform", [1, 1, 1]), ("linear", ts), ("exp", [d * d, d, 1.0])]:
+        got = g.score(av.policy(kind).astype("<f4").tobytes())["values"][0]
+        assert abs(got - np.dot(w, v0) / sum(w)) < 2e-6, kind
+    # A constant sequence averages to itself; the state round-trips.
+    av2 = Averages(m)
+    for tk in (1, 2, 3):
+        av2.add(snaps[0], walk(g, snaps[0])[0], tk)
+    reached = walk(g, snaps[0])[0] > 0
+    for kind in ("uniform", "linear", "exp"):
+        assert np.allclose(av2.policy(kind)[reached], snaps[0][reached], atol=1e-12)
+    av3 = Averages(m)
+    av3.load(av2.state())
+    assert all(np.array_equal(av3.policy(k), av2.policy(k)) for k in ("uniform", "linear", "exp"))
+
+
+def test_the_aqre_solver():
+    """Part A: the fixed point is reached; a best response gains at most tau ln k at each of
+    its decisions (2 at most a player in Kuhn, k = 2); a large tau is near uniform."""
+    r = aqre.solve("kuhn2", [5.0, 0.1, 0.035, 0.01], log=lambda s: None)
+    by = {p["tau"]: p for p in r["points"]}
+    for tau, p in by.items():
+        assert p["converged"] and p["residual"] <= 1e-7 and p["inactive_sets"] == 0
+        assert p["exploitability"] <= 2 * tau * math.log(2) + 1e-6
+    assert by[5.0]["entropy_info_sets"] > 0.98 * math.log(2)
+    assert by[0.01]["exploitability"] < by[0.035]["exploitability"] < by[0.1]["exploitability"]
+    r3 = aqre.solve("kuhn3", [0.1], log=lambda s: None)
+    p3 = r3["points"][0]
+    assert p3["converged"] and p3["exploitability"] <= 2 * 0.1 * math.log(2) + 1e-6
+    assert aqre.schedule([1.0, 0.5])[-1] == 0.5 and all(
+        a / b <= aqre.FACTOR + 1e-9 for a, b in zip([10.0] + aqre.schedule([1.0, 0.5]), aqre.schedule([1.0, 0.5])))
+
+
+def test_the_matrix_free_solve_finds_the_same_equilibrium():
+    """Leduc 3p's Part A solves each Newton step by GMRES on Jacobian-vector products: it must
+    reach the dense solve's equilibrium (Kuhn 2p and 3p), and GMRES must solve a plain system."""
+    rng = np.random.default_rng(3)
+    a = np.eye(120) + 0.5 * rng.standard_normal((120, 120)) / math.sqrt(120)
+    b = rng.standard_normal(120)
+    x, used = aqre.gmres(lambda v: a @ v, b, 1e-10, 1000, 7)
+    assert np.linalg.norm(a @ x - b) <= 1e-10 * np.linalg.norm(b) and 0 < used < 1000
+    for game, taus in (("kuhn2", [0.1, 0.035]), ("kuhn3", [0.1])):
+        dense = aqre.solve(game, taus, log=lambda s: None, method="dense")
+        krylov = aqre.solve(game, taus, log=lambda s: None, method="krylov")
+        assert krylov["method"] == "krylov" and dense["method"] == "dense"
+        for p, q in zip(dense["points"], krylov["points"]):
+            assert q["converged"] and q["residual"] <= 1e-7 and q["krylov_products"] > 0
+            assert abs(p["exploitability"] - q["exploitability"]) <= 1e-7
+
+
+# Figures from the harness on main before the diagnosis's changes (commit c224efd): the
+# registered configurations must train exactly as they did.
+MAIN_FIGURES = {
+    ("kuhn2", "mmd"): [(0, 0, 0.458250991322638), (432, 3, 0.4182830497958877), (863, 6, 0.3727695324722399),
+                       (1301, 9, 0.3272782814692431), (1725, 12, 0.2883231317714291)],
+    ("leduc2", "mmd"): [(0, 0, 2.3700731088872553), (1062, 4, 2.3539189844857953), (1851, 7, 2.3624841708916273),
+                        (2639, 10, 2.3116626409989918), (3461, 13, 2.233511843747386)],
+    ("kuhn3", "ppo"): [(0, 0, 0.6861675098708561), (448, 2, 0.6546310261548753), (892, 4, 0.6129323841296386),
+                       (1338, 6, 0.5585023028833422), (1776, 8, 0.5110828452113273)],
+}
+
+
+@pytest.mark.parametrize("game, form", list(MAIN_FIGURES))
+def test_the_registered_configurations_train_as_before(tmp_path, game, form):
+    if form == "mmd":
+        cfg = spec.Config("m2", "mmd", 0.05, True, kl=20.0, kl_annealed=True, hidden=32, episodes=64)
+    else:
+        cfg = spec.Config("p1", "ppo", 0.05, False, hidden=32, episodes=64)
+    L = 3200 if game == "leduc2" else 1600
+    Run(game, cfg, 7, L, L, L // 4, 1.0, str(tmp_path), log=lambda s: None).train()
+    ck = [(c["t"], c["updates"], c["exploitability"]) for c in read_metrics(str(tmp_path)) if c["kind"] == "checkpoint"]
+    want = MAIN_FIGURES[(game, form)]
+    assert [c[:2] for c in ck] == [w[:2] for w in want]
+    for c, w in zip(ck, want):
+        assert math.isclose(c[2], w[2], rel_tol=1e-4)
+
+
+def test_the_diagnosis_arms_seeds_and_schedule():
+    m2 = spec.CONFIGS["M2"]
+    d = spec.DIAG
+    assert spec.DIAG_ORDER == ["D0", "D1", "D2", "D3", "D4"]
+    same = lambda c, **kw: {**m2.to_dict(), **kw, "name": c.name} == c.to_dict()  # noqa: E731
+    assert same(d["D0"]) and same(d["D1"], lr_decay_from=1 / 16) and same(d["D2"], episodes=4096)
+    assert same(d["D3"], magnet="checkpoint") and same(d["D4"], lr_decay_from=1 / 16, magnet="checkpoint")
+    A = 1 << 24
+    assert spec.learning_rate(m2, 5 * A, A) == 2.5e-4
+    assert spec.learning_rate(d["D1"], A // 16, A) == 2.5e-4 and spec.learning_rate(d["D1"], 0, A) == 2.5e-4
+    assert math.isclose(spec.learning_rate(d["D1"], A, A), 2.5e-4 / 16)
+    assert math.isclose(spec.learning_rate(d["D4"], 2 * A, A), 2.5e-4 / 32)
+    assert spec.diag_seeds("kuhn2", "D0") == (1304401, 1304402) and spec.diag_seeds("kuhn2", "D4") == (1304409, 1304410)
+    assert spec.diag_seeds("leduc2", "D0") == (1304441, 1304442) and spec.diag_seeds("leduc3", "D4") == (1304469, 1304470)
+    jobs = queue.diag_jobs(["kuhn2", "leduc2"], spec.DIAG_ORDER, False, 30.0, root="/r")
+    assert len(jobs) == 20 and jobs[0]["interrupt_after"] == 30.0 and not any(j["interrupt_after"] for j in jobs[1:])
+    assert jobs[0]["out"] == "/r/diagnosis/kuhn2/D0-1304401" and jobs[-1]["length"] == 2 ** 26
+    ext = queue.diag_jobs(["kuhn3"], ["D1"], True, 30.0, root="/r")
+    assert [j["seed"] for j in ext] == [1304423, 1304424]
+    assert all(j["length"] == 2 ** 25 and j["anchor"] == 2 ** 24 and not j["interrupt_after"] for j in ext)
+
+
+def test_the_moving_magnet_agrees_with_m2_until_its_first_copy(tmp_path):
+    L, every = 12_000, 3_000
+    rows = {}
+    for magnet in ("uniform", "checkpoint"):
+        cfg = tiny(name="m", magnet=magnet)
+        Run("kuhn2", cfg, 17, L, L, every, 1.0, str(tmp_path / magnet), log=lambda s: None).train()
+        rows[magnet] = [c for c in read_metrics(str(tmp_path / magnet)) if c["kind"] == "checkpoint"]
+    u, c = rows["uniform"], rows["checkpoint"]
+    assert [x["exploitability"] for x in u[:2]] == [x["exploitability"] for x in c[:2]]
+    assert u[2]["exploitability"] != c[2]["exploitability"]
+    assert [x["magnet"] for x in c] == ["uniform", "uniform", "copy", "copy", "copy"]
+    ws = [w for w in read_metrics(str(tmp_path / "checkpoint")) if w["kind"] == "window"]
+    assert ws[0]["kl_magnet"] == 0.0 and ws[-1]["kl_magnet"] > 0.0 and ws[-1]["adv_std"] > 0.0
+    # The averages are scored from the first checkpoint after t = 0 on.
+    assert c[0]["avg_linear"] is None and all(x["avg_linear"] > 0 and x["avg_snapshots"] > 0 for x in c[1:])
+
+
+def test_a_run_with_every_new_part_resumes_bit_for_bit(tmp_path):
+    L, every = 30_000, 5_000
+    cfg = tiny(name="d4", magnet="checkpoint", lr_decay_from=0.25)
+    a = Run("kuhn2", cfg, 19, L, L, every, 1.0, str(tmp_path / "a"), log=lambda s: None)
+    assert a.train() == 0
+    b = Run("kuhn2", cfg, 19, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None)
+    real, calls = b.update, {"n": 0}
+
+    def update_then_stop():
+        out = real()
+        calls["n"] += 1
+        if calls["n"] == 120:
+            b.stop = True
+        return out
+    b.update = update_then_stop
+    assert b.train() == 75
+    assert Run("kuhn2", cfg, 19, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None).train() == 0
+    ra, rb = read_metrics(str(tmp_path / "a")), read_metrics(str(tmp_path / "b"))
+    assert strip(ra) == strip(rb)
+    ck = [r for r in ra if r["kind"] == "checkpoint"]
+    assert ck[-1]["lr"] < cfg.lr and ck[-1]["magnet"] == "copy" and ck[-1]["avg_exp"] is not None
+    sa = torch.load(tmp_path / "a" / "state.pt", weights_only=True)
+    sb = torch.load(tmp_path / "b" / "state.pt", weights_only=True)
+    for k in sa["magnet"]:
+        assert torch.equal(sa["magnet"][k], sb["magnet"][k])
+    for k in sa["avg"]["sums"]:
+        assert torch.equal(sa["avg"]["sums"][k], sb["avg"]["sums"][k])
+    assert sa["next_snap"] == sb["next_snap"] and sa["avg"]["count"] == sb["avg"]["count"]
+
+
+def test_the_diagnosis_reading_rules():
+    ok = {"nan": False, "diverges": False, "collapses": False, "cycles": False}
+    assert report.reaches([0.004, 0.0049], [ok, ok], 0.005)
+    assert not report.reaches([0.004, 0.0051], [ok, ok], 0.005)
+    assert report.reaches([0.004, 0.004], [ok, {**ok, "diverges": True}], 0.005)
+    assert not report.reaches([0.004, 0.004], [{**ok, "diverges": True}, {**ok, "diverges": True}], 0.005)
+    assert not report.reaches([0.004, 0.004], [ok, {**ok, "cycles": True}], 0.005)
+    assert not report.reaches([0.004, 0.004], [ok, {**ok, "collapses": True}], 0.005)
+    assert not report.reaches([0.004, float("nan")], [ok, ok], 0.005)
+    assert report.series_flags([0.3, 0.1, 0.2, 0.2, 0.1, 0.25]) == {"nan": False, "diverges": True, "cycles": True}
+    assert report.series_flags([0.3, 0.2, 0.15, 0.12, 0.1]) == {"nan": False, "diverges": False, "cycles": False}

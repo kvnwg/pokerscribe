@@ -1,0 +1,36 @@
+[kuhn2 D4 1304409] checkpoint 0 t 0 exploitability 0.45863 entropy 0.6931 cpu 0.000 h
+[kuhn2 D4 1304409] checkpoint 1 t 1,050,636 exploitability 0.055556 entropy 0.3736 linear average 0.05367 cpu 0.015 h
+[kuhn2 D4 1304409] checkpoint 2 t 2,098,628 exploitability 0.010794 entropy 0.2925 linear average 0.018506 cpu 0.029 h
+[kuhn2 D4 1304409] checkpoint 3 t 3,146,078 exploitability 0.031932 entropy 0.2547 linear average 0.0084936 cpu 0.044 h
+[kuhn2 D4 1304409] checkpoint 4 t 4,195,179 exploitability 0.021619 entropy 0.2591 linear average 0.0063328 cpu 0.059 h
+[kuhn2 D4 1304409] checkpoint 5 t 5,244,288 exploitability 0.021671 entropy 0.2530 linear average 0.0040543 cpu 0.074 h
+[kuhn2 D4 1304409] checkpoint 6 t 6,292,964 exploitability 0.01512 entropy 0.2561 linear average 0.0035776 cpu 0.089 h
+[kuhn2 D4 1304409] checkpoint 7 t 7,342,175 exploitability 0.024748 entropy 0.2748 linear average 0.0039007 cpu 0.104 h
+[kuhn2 D4 1304409] checkpoint 8 t 8,389,114 exploitability 0.01912 entropy 0.2579 linear average 0.0026824 cpu 0.119 h
+[kuhn2 D4 1304409] checkpoint 9 t 9,439,436 exploitability 0.036564 entropy 0.2602 linear average 0.0023475 cpu 0.134 h
+[kuhn2 D4 1304409] checkpoint 10 t 10,487,438 exploitability 0.031026 entropy 0.2635 linear average 0.0024935 cpu 0.149 h
+[kuhn2 D4 1304409] checkpoint 11 t 11,535,441 exploitability 0.022558 entropy 0.2607 linear average 0.0018736 cpu 0.163 h
+[kuhn2 D4 1304409] checkpoint 12 t 12,584,591 exploitability 0.032457 entropy 0.2558 linear average 0.0022064 cpu 0.179 h
+[kuhn2 D4 1304409] checkpoint 13 t 13,632,796 exploitability 0.019234 entropy 0.2515 linear average 0.0020962 cpu 0.194 h
+[kuhn2 D4 1304409] checkpoint 14 t 14,681,116 exploitability 0.01009 entropy 0.2616 linear average 0.0021181 cpu 0.209 h
+[kuhn2 D4 1304409] checkpoint 15 t 15,729,260 exploitability 0.014804 entropy 0.2676 linear average 0.0021618 cpu 0.224 h
+[kuhn2 D4 1304409] checkpoint 16 t 16,777,922 exploitability 0.012506 entropy 0.2661 linear average 0.0019943 cpu 0.239 h
+/home/user/pokerscribe/docs/research/runs/n0/results/diagnosis/kuhn2/D4-1304409: done at t 16,777,922, 0.239 CPU hours
+/home/user/pokerscribe/docs/research/runs/n0/results/diagnosis/kuhn2/D4-1304409: resumed at t 16,777,922 (update 6894)
+[kuhn2 D4 1304409] checkpoint 17 t 17,826,259 exploitability 0.015042 entropy 0.2598 linear average 0.0020343 cpu 0.254 h
+[kuhn2 D4 1304409] checkpoint 18 t 18,874,746 exploitability 0.015426 entropy 0.2557 linear average 0.0017185 cpu 0.269 h
+[kuhn2 D4 1304409] checkpoint 19 t 19,923,445 exploitability 0.015821 entropy 0.2475 linear average 0.0017362 cpu 0.284 h
+[kuhn2 D4 1304409] checkpoint 20 t 20,973,452 exploitability 0.052608 entropy 0.2582 linear average 0.00181 cpu 0.300 h
+[kuhn2 D4 1304409] checkpoint 21 t 22,021,698 exploitability 0.036788 entropy 0.2487 linear average 0.0014422 cpu 0.317 h
+[kuhn2 D4 1304409] checkpoint 22 t 23,069,769 exploitability 0.046219 entropy 0.2544 linear average 0.001909 cpu 0.333 h
+[kuhn2 D4 1304409] checkpoint 23 t 24,119,016 exploitability 0.016458 entropy 0.2488 linear average 0.0017475 cpu 0.349 h
+[kuhn2 D4 1304409] checkpoint 24 t 25,167,300 exploitability 0.014253 entropy 0.2553 linear average 0.0017621 cpu 0.364 h
+[kuhn2 D4 1304409] checkpoint 25 t 26,214,953 exploitability 0.018284 entropy 0.2517 linear average 0.0016178 cpu 0.381 h
+[kuhn2 D4 1304409] checkpoint 26 t 27,263,146 exploitability 0.024219 entropy 0.2460 linear average 0.0016897 cpu 0.397 h
+[kuhn2 D4 1304409] checkpoint 27 t 28,312,286 exploitability 0.045123 entropy 0.2426 linear average 0.0018499 cpu 0.411 h
+[kuhn2 D4 1304409] checkpoint 28 t 29,361,757 exploitability 0.025549 entropy 0.2565 linear average 0.0020003 cpu 0.426 h
+[kuhn2 D4 1304409] checkpoint 29 t 30,410,896 exploitability 0.023433 entropy 0.2613 linear average 0.0019156 cpu 0.441 h
+[kuhn2 D4 1304409] checkpoint 30 t 31,459,399 exploitability 0.013914 entropy 0.2521 linear average 0.0018456 cpu 0.455 h
+[kuhn2 D4 1304409] checkpoint 31 t 32,506,592 exploitability 0.022247 entropy 0.2492 linear average 0.001694 cpu 0.470 h
+[kuhn2 D4 1304409] checkpoint 32 t 33,555,968 exploitability 0.012084 entropy 0.2518 linear average 0.0015694 cpu 0.485 h
+/home/user/pokerscribe/docs/research/runs/n0/results/diagnosis/kuhn2/D4-1304409: done at t 33,555,968, 0.485 CPU hours
