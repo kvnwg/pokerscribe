@@ -1,0 +1,11 @@
+[leduc2 D0 1304071] checkpoint 0 t 0 exploitability 2.3707 entropy 0.8283 cpu 0.000 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc2/D0-1304071: stopped on SIGTERM at t 915,857, state saved
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc2/D0-1304071: resumed at t 915,857 (update 206)
+[leduc2 D0 1304071] checkpoint 1 t 4,196,362 exploitability 0.44701 entropy 0.4628 linear average 0.53158 cpu 0.080 h
+[leduc2 D0 1304071] checkpoint 2 t 8,389,478 exploitability 0.3008 entropy 0.3884 linear average 0.37368 cpu 0.163 h
+[leduc2 D0 1304071] checkpoint 3 t 12,586,131 exploitability 0.33323 entropy 0.3420 linear average 0.3056 cpu 0.248 h
+[leduc2 D0 1304071] checkpoint 4 t 16,779,111 exploitability 0.24671 entropy 0.3416 linear average 0.26654 cpu 0.331 h
+[leduc2 D0 1304071] checkpoint 5 t 20,973,890 exploitability 0.2483 entropy 0.3179 linear average 0.24067 cpu 0.422 h
+[leduc2 D0 1304071] checkpoint 6 t 25,167,840 exploitability 0.22325 entropy 0.3174 linear average 0.21894 cpu 0.515 h
+[leduc2 D0 1304071] checkpoint 7 t 29,363,613 exploitability 0.26581 entropy 0.3113 linear average 0.20512 cpu 0.613 h
+[leduc2 D0 1304071] checkpoint 8 t 33,555,251 exploitability 0.23141 entropy 0.2965 linear average 0.18626 cpu 0.708 h

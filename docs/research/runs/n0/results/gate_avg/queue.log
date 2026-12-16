@@ -1,0 +1,20 @@
+18:38:50 12 jobs to run, 4 at a time
+18:38:50 start gate_avg kuhn2 D3 seed 1304051 (pid 2979)
+18:38:50 start gate_avg kuhn2 D3 seed 1304052 (pid 2980)
+18:38:50 start gate_avg kuhn2 D3 seed 1304053 (pid 2981)
+18:38:50 start gate_avg kuhn3 D1 seed 1304061 (pid 2982)
+18:39:50 SIGTERM on purpose to D3 seed 1304051 (section 6)
+18:39:50 SIGTERM on purpose to D1 seed 1304061 (section 6)
+18:39:51 stopped on purpose D3 seed 1304051: exit 75, state saved; resuming
+18:39:51 stopped on purpose D1 seed 1304061: exit 75, state saved; resuming
+18:39:51 start gate_avg kuhn3 D1 seed 1304061 (pid 3118)
+18:39:51 start gate_avg kuhn2 D3 seed 1304051 (pid 3119)
+18:58:47 end gate_avg kuhn2 D3 seed 1304052: done, exploitability 0.028630160961947565, 0.328 CPU h
+18:58:47 start gate_avg kuhn3 D1 seed 1304062 (pid 3317)
+18:59:46 end gate_avg kuhn2 D3 seed 1304053: done, exploitability 0.030381438433078695, 0.344 CPU h
+18:59:46 start gate_avg kuhn3 D1 seed 1304063 (pid 3348)
+18:59:50 end gate_avg kuhn2 D3 seed 1304051: done, exploitability 0.01790981909628034, 0.344 CPU h
+18:59:50 start gate_avg leduc2 D0 seed 1304071 (pid 3375)
+19:00:50 SIGTERM on purpose to D0 seed 1304071 (section 6)
+19:00:51 stopped on purpose D0 seed 1304071: exit 75, state saved; resuming
+19:00:51 start gate_avg leduc2 D0 seed 1304071 (pid 3604)
