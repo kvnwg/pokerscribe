@@ -255,6 +255,11 @@ class ToyGame:
         """probs f32 [sets, num_actions] in info_sets() order, renormalized over the legal actions:
         {"exploitability", "nash_conv", "gains", "values"}."""
         ...
+    def walk(self, probs: bytes) -> Tuple[bytes, bytes, bytes]:
+        """probs f64 [sets, num_actions] in info_sets() order, renormalized over the legal actions;
+        one exact walk of the tree: (own reach f64 [sets], counterfactual reach f64 [sets],
+        counterfactual action values f64 [sets, num_actions], the owner's payoff in chips)."""
+        ...
 
 class ToyEnv:
     """num_envs games of one toy game played side by side for self-play, dealt by a seeded RNG."""
