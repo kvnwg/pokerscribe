@@ -73,6 +73,10 @@ with the readings' read rules (`never-all-in+near-all-in`), 4 threads.
 | D5-w `d5-cur-1316011` | 1,316,011 | 300 | S, the rows noted | diag v4 | 12 min |
 | D6 `d6-watch-1316011` | 1,316,011 | 300 | S, its rows' updates counted | diag v5 | 14 min |
 
+Seeds: `seeds.json`'s `s1b-route-l-diagnostic-c` (1,316,001 to 1,316,020, in the block's
+later part), registered after the runs: they were taken from an unallocated part by mistake
+instead of S1b's own, and are kept as used. D2 reuses the reading's counting seed (1,302,949).
+
 S is the reading's searcher, letter for letter:
 `search6:$V?tables=$K10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=$V.leaf&map=1`.
 S_off: `multi=off` and no `mcache=` (refused without a multiway search; the first D4 attempt

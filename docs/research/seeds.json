@@ -494,6 +494,14 @@
       "use": "Design B's part 10b, the storage rule's checks (docs/research/runs/s1b/blueprint2/p10b/PREREG.md, section 8): training of the exact arms X1 1,308,031 and X2 1,308,032 and of the shared arm S 1,308,033; BR6 on the three, the response's training 1,308,034 and its valuation hands 1,308,035; LBR6-wide-T on the three, paired by deal, 1,308,036; the checkpoint-recovery lab run (one session and stopped twice, one thread) 1,308,037; the representative-scale training of design B 1,308,038; the dry run 1,308,039 (never read). 1,308,040 to 1,308,045 held for reruns of a step that could not complete. In S1b-2, the part opened for L1's s1b-bp2-l1 (1,308,001 to 1,308,030), whose milestone line this entry repeats so either can merge first.",
       "registered_in": "docs/research/runs/s1b/blueprint2/p10b/PREREG.md",
       "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-route-l-diagnostic-c",
+      "milestone": "later",
+      "seeds": [1316001, 1316020],
+      "use": "S1b Route L, diagnostic (c) of the free check's stop (docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md), at $0 and not a reading: Vlm at one seat among five Vlm through search table-match, 1,316,001 (D1); S and its paired Vlm control on fresh seeds 1,316,011 to 1,316,013 (D3), and on 1,316,011 S with multi=off (D4) and the diagnostic build's checks (D5-z, D5-w, D6). 1,316,014 to 1,316,020 held for a follow-up of this diagnostic. Registered after the runs (16 Dec 2026): the seeds were taken from this unallocated part of the block by mistake instead of S1b's own, and are kept here as used.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md",
+      "date": "2026-12-16"
     }
   ]
 }
