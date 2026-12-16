@@ -1,0 +1,18 @@
+{
+ "files": {
+  "relay_pub.pem": {
+   "bytes": 625,
+   "checked_against_bucket": [],
+   "md5": "57efbe803ab40059f385d4b686231eae",
+   "parts": [
+    "relay_pub.pem.xz.000"
+   ],
+   "sha256": "c260962a9dcc964a7c647bfb241cadca85a5f9faa118fc6c3799acdc01b9d735",
+   "source": "relay_pub.pem",
+   "stored_bytes": 596,
+   "xz_bytes": 596
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-16T00:54:12Z"
+}
