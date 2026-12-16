@@ -1,0 +1,275 @@
+diff --git a/engine/crates/arena/src/diag.rs b/engine/crates/arena/src/diag.rs
+new file mode 100644
+index 0000000..22c401d
+--- /dev/null
++++ b/engine/crates/arena/src/diag.rs
+@@ -0,0 +1,58 @@
++//! Diagnostic only (S1b Route L's free check, diagnostic (c), 16 Dec 2026; not part of the
++//! engine): the deal and rotation the arena is playing on this thread, and line logs named by
++//! environment variables (`PS_DIAG_HANDS` here, `PS_DIAG_DECISIONS` in the search crate).
++//! With no variable set nothing is written and play is unchanged.
++
++use std::cell::Cell;
++use std::collections::HashMap;
++use std::fs::{File, OpenOptions};
++use std::io::Write;
++use std::sync::{Mutex, OnceLock};
++
++thread_local! {
++    static HAND: Cell<(u64, u32)> = const { Cell::new((u64::MAX, u32::MAX)) };
++}
++
++/// The arena sets the hand it starts on this thread.
++pub fn set_hand(deal: u64, rotation: u32) {
++    HAND.with(|h| h.set((deal, rotation)));
++}
++
++/// The deal and rotation being played on this thread (`u64::MAX` outside a match).
++pub fn hand() -> (u64, u32) {
++    HAND.with(|h| h.get())
++}
++
++fn files() -> &'static Mutex<HashMap<String, Option<File>>> {
++    static FILES: OnceLock<Mutex<HashMap<String, Option<File>>>> = OnceLock::new();
++    FILES.get_or_init(|| Mutex::new(HashMap::new()))
++}
++
++/// Whether the log `var` names a file.
++pub fn enabled(var: &str) -> bool {
++    static CHECKED: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
++    let m = CHECKED.get_or_init(|| Mutex::new(HashMap::new()));
++    let mut m = m.lock().unwrap();
++    *m.entry(var.to_string())
++        .or_insert_with(|| std::env::var_os(var).is_some_and(|v| !v.is_empty()))
++}
++
++/// Appends `line` and a newline to the file `var` names, whole (one write under a lock).
++pub fn log(var: &str, line: &str) {
++    let mut f = files().lock().unwrap();
++    let slot = f.entry(var.to_string()).or_insert_with(|| {
++        std::env::var_os(var).filter(|v| !v.is_empty()).map(|p| {
++            OpenOptions::new()
++                .create(true)
++                .append(true)
++                .open(p)
++                .expect("the diagnostic log opens")
++        })
++    });
++    if let Some(file) = slot {
++        let mut s = String::with_capacity(line.len() + 1);
++        s.push_str(line);
++        s.push('\n');
++        file.write_all(s.as_bytes()).expect("the diagnostic log writes");
++    }
++}
+diff --git a/engine/crates/arena/src/lib.rs b/engine/crates/arena/src/lib.rs
+index 216e203..0eddaf2 100644
+--- a/engine/crates/arena/src/lib.rs
++++ b/engine/crates/arena/src/lib.rs
+@@ -30,6 +30,7 @@
+ 
+ pub mod aivat;
+ pub mod bots;
++pub mod diag;
+ pub mod equity;
+ pub mod hand;
+ pub mod latency;
+diff --git a/engine/crates/arena/src/runner.rs b/engine/crates/arena/src/runner.rs
+index e6c6004..0a6932f 100644
+--- a/engine/crates/arena/src/runner.rs
++++ b/engine/crates/arena/src/runner.rs
+@@ -769,6 +769,7 @@ fn run(
+                     seeds[s] = mix(mix(deal_seed, replay_key), 100 + s as u64);
+                     agent_at[s] = config.lineup[(s + n - rotation) % n];
+                 }
++                crate::diag::set_hand(d, rotation as u32);
+                 let played = play_hand_raked(
+                     table,
+                     &rake,
+@@ -801,6 +802,26 @@ fn run(
+                     rake,
+                 };
+                 scorer.score(&record, &mut scores[..n]);
++                if crate::diag::enabled("PS_DIAG_HANDS") {
++                    let st = &played.state;
++                    let history: Vec<String> = st
++                        .history()
++                        .iter()
++                        .map(|m| format!("{:?}:{}:{}:{}", m.street, m.seat, m.action, m.added))
++                        .collect();
++                    let board: Vec<String> = st.board().iter().map(|c| c.to_string()).collect();
++                    let payouts: Vec<f64> = (0..n).map(|s| played.payouts[s] as f64).collect();
++                    let line = serde_json::json!({
++                        "deal": d,
++                        "rotation": rotation,
++                        "agents": &agent_at[..n],
++                        "scores": &scores[..n],
++                        "payouts": payouts,
++                        "board": board,
++                        "history": history,
++                    });
++                    crate::diag::log("PS_DIAG_HANDS", &line.to_string());
++                }
+                 let mut row = rows_for.map(|_| HandRow {
+                     deal: d,
+                     rotation: rotation as u32,
+diff --git a/engine/crates/search/src/seat6.rs b/engine/crates/search/src/seat6.rs
+index 408ddca..09a0f19 100644
+--- a/engine/crates/search/src/seat6.rs
++++ b/engine/crates/search/src/seat6.rs
+@@ -368,6 +368,28 @@ impl Named {
+ 
+     /// S's agent for the name, with or without `adapt=on` (X is built on it).
+     pub(crate) fn open_s(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
++        let agent = self.open_s_plain(tables, load)?;
++        // Diagnostic only (the free check's diagnostic (c)): PS_DIAG_TWIN_MULT=K gives the
++        // agent a twin with K times the multiway iterations for its decision log.
++        let k = std::env::var("PS_DIAG_TWIN_MULT")
++            .ok()
++            .and_then(|v| v.parse::<u64>().ok());
++        match (k, &self.settings.multiway) {
++            (Some(k), Multiway::Search(_)) if k > 1 => {
++                let mut t = self.clone();
++                if let Multiway::Search(m) = &mut t.settings.multiway {
++                    for x in m.iterations.iter_mut() {
++                        *x *= k;
++                    }
++                }
++                let twin = t.open_s_plain(tables, load)?;
++                Ok(agent.with_diag_twin(twin))
++            }
++            _ => Ok(agent),
++        }
++    }
++
++    fn open_s_plain(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
+         let load = self.load.unwrap_or(load);
+         let agent = Search6::open(
+             &self.strategy,
+diff --git a/engine/crates/search/src/six.rs b/engine/crates/search/src/six.rs
+index b5a281e..3516b4f 100644
+--- a/engine/crates/search/src/six.rs
++++ b/engine/crates/search/src/six.rs
+@@ -560,6 +560,11 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
+     counts: Mutex<LimitCounts>,
+     /// Keep a record of every solve (for the timing report).
+     pub keep_records: bool,
++    /// Diagnostic only (the free check's diagnostic (c)): a searcher with more multiway
++    /// iterations, asked at an `unmet` decision what it would play; and whether this agent
++    /// is such a twin (it writes no log).
++    diag_twin: Option<Arc<Search6<B>>>,
++    diag_quiet: bool,
+ }
+ 
+ /// The fewest multiway rounds [`Search6::with_multi_cache`] keeps: the memory probe's count
+@@ -665,9 +670,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+             records: Mutex::new(Vec::new()),
+             counts: Mutex::new(LimitCounts::default()),
+             keep_records: false,
++            diag_twin: None,
++            diag_quiet: false,
+         }
+     }
+ 
++    /// Diagnostic only: `twin` answers this agent's `unmet` decisions in the decision log.
++    pub fn with_diag_twin(mut self, mut twin: Search6<B>) -> Search6<B> {
++        twin.diag_quiet = true;
++        self.diag_twin = Some(Arc::new(twin));
++        self
++    }
++
+     /// Turns the preflop search of pots of two on (see the module notes): a [`TablePreflop`]
+     /// on this agent's Mark 3 with `settings`, `leaf` its preflop leaf tables (flop starts,
+     /// a cell a starting hand: `search leaf --start flop` on this agent's file). From the flop
+@@ -1389,6 +1403,81 @@ pub fn table_key(public: &PublicState<'_>, len: usize, street: Street) -> String
+     k
+ }
+ 
++impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
++    /// Diagnostic only: one line of `PS_DIAG_DECISIONS` for a decision (module notes of
++    /// `arena::diag`).
++    fn diag_decision(
++        &self,
++        public: &PublicState<'_>,
++        hole: [Card; 2],
++        decide: &Decide<B>,
++        searched: Option<Result<(bool, bool), Unplayed>>,
++        out: &ActionProbs,
++    ) {
++        let (deal, rotation) = arena::diag::hand();
++        let kind = match decide {
++            Decide::Blueprint => "blueprint",
++            Decide::Fallback => "fallback",
++            Decide::Unsolved => "unsolved",
++            Decide::PastLeaf => "past_leaf",
++            Decide::Search(_) => "two",
++            Decide::Multi(_) => "multi",
++        };
++        let result = match searched {
++            None => "none",
++            Some(Ok(_)) => "played",
++            Some(Err(Unplayed::Pruned)) => "pruned",
++            Some(Err(Unplayed::Unmet)) => "unmet",
++        };
++        let probs = |p: &ActionProbs| -> Vec<(String, f64)> {
++            p.as_slice().iter().map(|(a, x)| (a.to_string(), *x)).collect()
++        };
++        let mut bp = ActionProbs::new();
++        self.bp.action_probs_uncounted(public, hole, &mut bp);
++        let mut twin = serde_json::Value::Null;
++        if matches!(searched, Some(Err(Unplayed::Unmet))) {
++            if let Some(t) = &self.diag_twin {
++                let before = *t.counts.lock().unwrap();
++                let mut tp = ActionProbs::new();
++                t.action_probs(public, hole, &mut tp);
++                let after = *t.counts.lock().unwrap();
++                twin = serde_json::json!({
++                    "probs": probs(&tp),
++                    "searched": after.searched - before.searched,
++                    "multiway": after.multiway - before.multiway,
++                    "unmet": after.unmet - before.unmet,
++                    "pruned": after.pruned - before.pruned,
++                    "fallback": after.fallback - before.fallback,
++                    "unsolved": after.unsolved - before.unsolved,
++                });
++            }
++        }
++        let history: Vec<String> = public
++            .history()
++            .iter()
++            .map(|m| format!("{:?}:{}:{}:{}", m.street, m.seat, m.action, m.added))
++            .collect();
++        let board: Vec<String> = public.board().iter().map(|c| c.to_string()).collect();
++        let line = serde_json::json!({
++            "deal": deal,
++            "rotation": rotation,
++            "seat": public.current_player(),
++            "button": public.button(),
++            "street": format!("{:?}", public.street()),
++            "pot": public.pot(),
++            "hole": [hole[0].to_string(), hole[1].to_string()],
++            "board": board,
++            "history": history,
++            "kind": kind,
++            "result": result,
++            "probs": probs(out),
++            "bp": probs(&bp),
++            "twin": twin,
++        });
++        arena::diag::log("PS_DIAG_DECISIONS", &line.to_string());
++    }
++}
++
+ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
+     /// One decision: its clock (the limit's guard) starts here, and it is counted.
+     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+@@ -1438,6 +1527,9 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
+                 None => self.bp.action_probs(public, hole, out),
+             }
+         }
++        if !self.diag_quiet && arena::diag::enabled("PS_DIAG_DECISIONS") {
++            self.diag_decision(public, hole, &decide, searched, out);
++        }
+     }
+ 
+     fn action_prob_for_range(
