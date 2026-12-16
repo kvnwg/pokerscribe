@@ -18,7 +18,9 @@ The rules (plan.json "items", each with its "stop"):
 - (iv) BR6, reported: each seat's value and the mean of the six (SE from the seats' SEs).
 - (v) the leaf build and S against Vlm at the seven tables: stop if a step failed (readings.sh
   stops there), S's pooled z < -2, a decision of S's the engine could not replay, or in the
-  searcher's counts an unsolved or unmet decision or an illegal action.
+  searcher's counts an unsolved or unmet decision or an illegal action. Under amendment 5, S is
+  S_off (multi=off) on the amendment's seeds: the tables on its seed + i, the counts on its
+  count seed.
 - (vi) coverage.py's stop.
 """
 import argparse
@@ -56,6 +58,19 @@ def z_of(f):
     return f["bb100"] / f["se"] if f.get("se") else None
 
 
+def amendment5(plan):
+    """Item (v)'s searcher and seeds under amendment 5 (S_off), or None before it."""
+    a = [x for x in plan.get("amendments", []) if x.get("number") == 5]
+    return a[0]["item_v"] if a else None
+
+
+def seed_base(plan, prefix):
+    """The first table's seed: item (i)'s for T (and for S before amendment 5), amendment 5's for
+    S under it."""
+    a5 = amendment5(plan)
+    return a5["seed"] if prefix == "S" and a5 else plan["items"]["i"]["seed"]
+
+
 def tables(res, prefix, plan, dry, hands_key, problems):
     """A comparison at the seven tables (reduced compare.py saves): per table and pooled."""
     per, pooled, off, by_name, examples, args = {}, [], {}, {}, [], None
@@ -66,7 +81,7 @@ def tables(res, prefix, plan, dry, hands_key, problems):
         if d["hands_per_deck"] != [DECK]:
             problems.append(f"{prefix}-{t}: decks of {d['hands_per_deck']} hands")
         if not dry:
-            want = {"seed": plan["items"]["i"]["seed"] + i, "hands": plan["items"][hands_key[0]][hands_key[1]],
+            want = {"seed": seed_base(plan, prefix) + i, "hands": plan["items"][hands_key[0]][hands_key[1]],
                     "tables": t}
             bad = [k for k, v in want.items() if args.get(k) != v]
             if bad:
@@ -235,6 +250,12 @@ def item_v(res, plan, dry, stop, problems):
                     f"{[x for x in s['agent_examples'] if x.startswith('search6:')][:3]}")
     out["tables"] = {k: s[k] for k in ("pooled", "per_table", "agent_by_name", "agent_examples")}
     line = last_line(os.path.join(res, "S-count.out"))
+    a5 = amendment5(plan)
+    if not dry and a5 and (line.get("seed") != a5["count_seed"]
+                           or not any("&multi=off&" in x for x in line.get("strategies", []))):
+        problems.append("(v) the counting run's seed or searcher not amendment 5's")
+    if not dry and a5 and "&multi=off&" not in s["other"]:
+        problems.append("(v) S at the tables not amendment 5's searcher (multi=off)")
     arena = arena_result(line, 1)
     counts = [o for o in line.get("other_seats", []) if o.get("name", "").startswith("search6:")]
     if len(counts) != 1:

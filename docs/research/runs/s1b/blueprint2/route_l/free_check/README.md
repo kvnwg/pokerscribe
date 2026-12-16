@@ -111,6 +111,17 @@ played.
   `tests/six_multi.rs`), measured at $0 to play a whole table at a peak of 11.6 GB of 15.7. An S
   table saved before it is played again (S at mixed), its first result kept beside it unread, so
   the seven tables carry one searcher name; the steps after it run as before.
+  Amendment 5 (16 Dec, 18:25 UTC: after the reading of 11:31 UTC stopped on item (v), `unmet`
+  17, and after diagnostic (c), `diag/`; before any rerun; Kevin's decision (c1)): item (v)'s
+  searcher is S_off, `iters=400/300/1000&min=32&multi=off` (the blueprint plays every pot of
+  three or more players; `mcache=` goes with the multiway search), on fresh seeds: the seven
+  tables on 1,316,021 + i, the counts on 1,316,028 (`seeds.json`,
+  `s1b-route-l-free-check-amendment5`). The leaf tables are built again here from the plan's
+  seed. Item (v)'s stopped results and `summary.json` are kept beside, renamed
+  `NAME.before-amendment5.EXT`, unread; `readings.sh ONLY=v` plays item (v) again in this
+  container, then `summarize.py` reads all six once. Every size, build and stop rule is as
+  before; with `multi=off` the multiway and `unmet` counts are 0 by construction, so the
+  rerun's information is S_off minus Vlm at the seven tables.
 - **Dry run.** `DRY=1` on stand-ins (the 16M and 32M Vlm stages; two six-test files trained 2M
   iterations for BR6, since a full-size BR6 beside the training would not fit in memory), small
   sizes, results outside the repository, nothing judged.

@@ -134,13 +134,20 @@ sys.exit(f"tools changed: {bad}" if bad else 0)
 EOF
 
 agent() { echo "blueprint:$1?tables=$K10&read=$RULES&map=1"; }
-S_OPTS=$(want "p['items']['v']['search_options']")
-# plan.json, amendment 4: mcache=32 keeps the searcher's last 32 multiway rounds, not 1,024 (the
-# same play bit for bit: the search crate's tests/six_multi.rs); without it S's 4 workers ran out
-# of the container's memory at the stations table.
-searcher() { echo "search6:$1?tables=$K10&read=$RULES&$S_OPTS&mcache=32&leaf=$1.leaf&map=1"; }
-# Whether a saved S table was played under amendment 4 (its searcher's name has mcache=32).
-amended() { "$PY" -c "import json,sys; sys.exit(0 if '&mcache=32&' in json.load(open(sys.argv[1]))['args']['other'] else 1)" "$1"; }
+# plan.json, amendment 5 (Kevin's decision (c1), after the reading of 16 Dec 11:31 UTC stopped on
+# item (v) and after diagnostic (c)): item (v)'s searcher is S_off, the pre-registered searcher
+# with multi=off (the blueprint plays every pot of three or more players), on fresh seeds. Its
+# options and seeds are the amendment's; item (v)'s own entry keeps the options registered first.
+# Amendment 4's mcache=32 goes with the multiway search (search6 refuses mcache= without one).
+A5="[a for a in p['amendments'] if a['number'] == 5][0]['item_v']"
+S_OPTS=$(want "$A5['search_options']")
+S_SEED=$(want "$A5['seed']")
+COUNT_SEED=$(want "$A5['count_seed']")
+searcher() { echo "search6:$1?tables=$K10&read=$RULES&$S_OPTS&leaf=$1.leaf&map=1"; }
+# Whether a saved S table was played under amendment 5 (its searcher's name has multi=off).
+amended() { "$PY" -c "import json,sys; sys.exit(0 if '&multi=off&' in json.load(open(sys.argv[1]))['args']['other'] else 1)" "$1"; }
+# The same for the counting run: the searcher's name in its output's last line.
+counted() { "$PY" -c "import json,sys; l=json.loads(open(sys.argv[1]).read().strip().splitlines()[-1]); sys.exit(0 if any('&multi=off&' in x for x in l['strategies']) else 1)" "$1"; }
 
 # --- (i) Vlm against C at the seven tables -------------------------------------------------------
 if on i; then
@@ -209,6 +216,11 @@ fi
 
 # --- (v) search on the merged base: its leaf tables, S against Vlm, the searcher's counts --------
 if on v; then
+  # S plays with the leaf file its record names (amendment 5): a record without its file stops.
+  if [ -f "$OUT/leaf-file.json" ] && [ "$DRY" != 1 ]; then
+    [ -f "$VLM.leaf" ] && [ "$(sha "$VLM.leaf")" = "$(want "__import__('json').load(open('$OUT/leaf-file.json'))['sha256']")" ] \
+      || stop "$VLM.leaf differs from leaf-file.json's record (set leaf.json and leaf-file.json aside to build it again)"
+  fi
   if [ ! -f "$OUT/leaf.json" ]; then
     STDOUT=$OUT/leaf.json.tmp STDERR=$OUT/leaf.err \
       run "leaf" "$FC/v/bin/search" leaf --strategy "$VLM" --tables "$K10" --deals "$LEAF_DEALS" --lanes 16 \
@@ -220,22 +232,29 @@ if on v; then
     t=${TABLES[$k]}
     if [ -f "$OUT/S-$t.json" ]; then
       amended "$OUT/S-$t.json" && continue
-      # Saved before amendment 4: played again, so the seven tables carry one searcher name (S's
-      # counts are by name); the first result is kept beside it, unread.
+      # Saved before amendment 5 (S with its multiway search): played again with S_off on the
+      # amendment's seeds; the first result is kept beside it, unread.
       for x in json out err; do
-        if [ -f "$OUT/S-$t.$x" ]; then mv "$OUT/S-$t.$x" "$OUT/S-$t.before-amendment4.$x"; fi
+        if [ -f "$OUT/S-$t.$x" ]; then mv "$OUT/S-$t.$x" "$OUT/S-$t.before-amendment5.$x"; fi
       done
     fi
     STDOUT=$OUT/S-$t.out STDERR=$OUT/S-$t.err \
       run "S-$t" env PYTHONPATH="$FC/v/pe" "$PY" "$REPO/tools/compare.py" "$(searcher "$VLM")" "$S_HANDS" \
-        --base "$(agent "$VLM")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \
+        --base "$(agent "$VLM")" --tables "$t" --seed $(( S_SEED + k )) --jobs 4 \
         --save "$SAVES/S-$t.json"
     "$PY" "$W/reduce.py" "$SAVES/S-$t.json" "$OUT/S-$t.json.tmp" && mv "$OUT/S-$t.json.tmp" "$OUT/S-$t.json"
   done
+  if [ -f "$OUT/S-count.json" ] && ! counted "$OUT/S-count.out"; then
+    # Counted before amendment 5: counted again with S_off on the amendment's seed, the first
+    # result kept beside it, unread.
+    for x in json out err; do
+      if [ -f "$OUT/S-count.$x" ]; then mv "$OUT/S-count.$x" "$OUT/S-count.before-amendment5.$x"; fi
+    done
+  fi
   if [ ! -f "$OUT/S-count.json" ]; then
     STDOUT=$OUT/S-count.out STDERR=$OUT/S-count.err \
       run "S-count" "$FC/v/bin/search" table-match --strategies "$VLM?read=$RULES,$(searcher "$VLM")" --map on \
-        --deals "$COUNT_DEALS" --seed "$(want "p['items']['iii']['seed']")" --tables "$K10" --threads 4 \
+        --deals "$COUNT_DEALS" --seed "$COUNT_SEED" --tables "$K10" --threads 4 \
         --out "$SAVES/S-count.json"
     cp "$SAVES/S-count.json" "$OUT/S-count.json"
   fi

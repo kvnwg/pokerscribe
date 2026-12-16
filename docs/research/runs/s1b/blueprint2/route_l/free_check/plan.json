@@ -52,9 +52,9 @@
   "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
   "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
   "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
-  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "1403a408e17cb89a97ab9fcdb763ce27c3d7ef834b929ce70b280362929fe85f",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
-  "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "6b54028198f7bc1885893d2f675fde32646f352eb922edef3bfbde7037b50553",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
  },
  "items": {
@@ -254,6 +254,36 @@
    },
    "unchanged": "items (i) to (vi), their sizes, seeds, search options, binaries, threads and stop rules; summarize.py, reduce.py and coverage.py; the results of items (i), (ii), (iii), (iv) and (vi), done before the stop",
    "transport": "the second container sends the rerun's results to a new branch, claude/s1b-route-l-prep-readings-v2 (relay.py refuses a branch that exists, and claude/s1b-route-l-prep-readings-v keeps the stopped results as the record of the stop); this container merges readings-v2's"
+  },
+  {
+   "number": 5,
+   "made": "2026-12-16T18:25Z, after the reading of the stop (summarize.py read all six items once at 11:31 UTC on 16 Dec 2026: passes false, stop '(v) the searcher's counts: unmet 17') and after diagnostic (c) (route_l/free_check/diag/), before any rerun: nothing of this amendment has been played",
+   "approved": "Kevin's decision (c1), 16 Dec 2026, through the manager on PR #261 (the diagnostic's report, the options and their costs in its body)",
+   "why": "Diagnostic (c), at $0 and not a reading, found the stop's 17 unmet decisions harmless as played (S plays exactly Vlm's probabilities there) but a systematic loss in S's multiway search: S at one seat among five Vlm on fresh seeds -23.7 ± 6.9 bb/100, S minus Vlm in its place on the same cards -24.9 ± 7.4, the hands where S searched a pot of three or more -391 ± 68 bb/100 of those hands. The multiway solve, rooted at the round's start with rows keyed by the exact hand, gave the row S played a median of 3 regret updates in 6,976 iterations. With multi=off (the blueprint plays every pot of three or more players) S at one seat among five Vlm was +5.6 ± 8.9 and S_off minus Vlm -0.1 ± 9.6 (D4). Kevin chose to read item (v) again with that searcher; a multiway search that trains the decision S plays is built separately and gets its own pre-registered check before any gate uses it.",
+   "item_v": {
+    "searcher": "S_off: item (v)'s searcher with multi=off, the blueprint (Vlm) playing every pot of three or more players; search6:VLM?tables=K10&read=RULES&OPTIONS&leaf=VLM.leaf&map=1, the searcher name D4 played",
+    "search_options": "iters=400/300/1000&min=32&multi=off",
+    "options_note": "item (v)'s options with multi=off and without miters=, mmin= and amendment 4's mcache= (the multiway search's own settings; search6 refuses mcache= without a multiway search)",
+    "seed": 1316021,
+    "seed_note": "table i of the seven (mixed, stations, nits, tags, lags, maniacs, fish247) on 1,316,021 + i, each on its own decks; fresh, not item (i)'s decks",
+    "count_seed": 1316028,
+    "leaf": "built again here from the plan's command and seed (20,000 deals, 16 lanes, 4 threads, 1,302,957) by the reading build: the reading's file is on the second container, and a build on several threads isn't byte for byte the same. The pots of two S_off searches use it as S did"
+   },
+   "seeds": "s1b-route-l-free-check-amendment5 (docs/research/seeds.json), 1,316,021 to 1,316,040, registered with this amendment before use; S1b's part of the block has no seed left",
+   "set_aside": "item (v)'s stopped results in results/readings/ (leaf.json, leaf-file.json, leaf.err; S-TABLE.json, .out and .err for the seven tables; S-count.json, .out and .err) and summary.json are kept beside, renamed NAME.before-amendment5.EXT, and not read again; readings.sh also sets aside an S table or count saved without multi=off, and stops if the leaf file differs from its record",
+   "readings": "readings.sh with ONLY=v plays item (v) in this container (the leaf tables, S_off against Vlm at the seven tables, S_off's counts), each step once; then summarize.py reads all six items once (items (i) to (iv) and (vi) from their results of 16 Dec, unchanged) and writes summary.json. The free check passes only if no stop rule fires and summarize.py lists no problem",
+   "what_it_measures": "with multi=off S_off never searches a pot of three or more, so its multiway and unmet counts are 0 by construction (D4: 0 of each in 10,013 decisions); the information of the rerun is S_off minus Vlm at the seven tables and the rest of the counts. Route L's training, final reading and leaf build run no searcher; the searcher S1b launches on the result (PLAN.md section 5, step 6) is measured there",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef",
+     "now": "1403a408e17cb89a97ab9fcdb763ce27c3d7ef834b929ce70b280362929fe85f"
+    },
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": {
+     "was": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
+     "now": "6b54028198f7bc1885893d2f675fde32646f352eb922edef3bfbde7037b50553"
+    }
+   },
+   "unchanged": "items (i) to (vi) otherwise: their sizes (3,000 hands a table, 1,000 counting deals, 20,000 leaf deals at 16 lanes), Vlm's 1,024M file, k10, the read rules, the binaries (the reading build at 7b86c0f for item (v)), threads and workers (4), and every stop rule of item (v) (S_off minus Vlm pooled z below -2, count_zero unsolved and unmet, S never asked, a decision the engine could not replay, an illegal action in the counting run, a failed step); the results of items (i), (ii), (iii), (iv) and (vi) and how summarize.py reads them; reduce.py and coverage.py"
   }
  ]
 }
