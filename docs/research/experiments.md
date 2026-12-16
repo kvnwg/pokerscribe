@@ -9794,12 +9794,20 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   662 s, exit 1**: `compare.py`'s `BrokenProcessPool`, a worker killed by a signal with nothing on
   stderr, at a peak of 13.8 GB on a 15.7 GB container with 4 workers. That is the pre-registered
   stop "a step fails (build, crash)" (`plan.json`, item (v)): `summarize.py` has not run and no
-  result has been read; the five S tables left and S's counts were not played. Memory is the
-  likely cause, a segfault not ruled out; the dry runs used small stand-in files, so S's memory
-  on Vlm's 1,024M file was never measured before (a gap in the dry run). The decision (take the
-  stop, or show it is memory and play the rest with fewer workers as an execution-only
-  amendment) is in #261. The results are kept on `claude/s1b-route-l-prep-readings-here` and
-  `claude/s1b-route-l-prep-readings-v`.
+  result has been read; the five S tables left and S's counts were not played. The dry runs used
+  small stand-in files, so S's memory on Vlm's 1,024M file was never measured before (a gap in
+  the dry run). **The cause, measured at $0** here (a seed outside the plan's, 7; a stand-in leaf
+  file built with the plan's sizes on another seed; `compare.py`'s output thrown away unread):
+  S at the stations table on 4 workers died the same way at about 430 s, the kernel's log
+  showing two cgroup out-of-memory kills (workers at 3.9 and 3.6 GB), memory rising steadily
+  (7.9 GB at 27 s, 13.0 at 418 s). It is the searcher's multiway cache (1,024 rounds of about
+  7 MB at k10; the search crate's README, "To do"), which S1b's launch bounds with `mcache=32`
+  (the same play bit for bit, `tests/six_multi.rs`) and the free check's search options, taken
+  from the lab's S arm, leave at its default. With `mcache=32` the same command played all
+  3,000 hands in 2,915 s, exit 0, peak 11.61 GB, level at 11.4 to 11.6 GB from about 1,500 s.
+  The decision (take the stop, or an execution-only amendment 4 that plays the rest with
+  `mcache=32`, before any reading) is in #261. The results are kept on
+  `claude/s1b-route-l-prep-readings-here` and `claude/s1b-route-l-prep-readings-v`.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
