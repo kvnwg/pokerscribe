@@ -3,6 +3,7 @@
     python -m tools.n0.report screen --game kuhn2     # the screen's table and its ranking
     python -m tools.n0.report gate --game kuhn2       # the gate: median, flags, 2.8's rules
     python -m tools.n0.report check --game kuhn2      # the resume check: equal to the bit?
+    python -m tools.n0.report diag --game kuhn2       # Addendum 5: the arms, findings, diagnosis
 
 Markdown on stdout; --json for the numbers.
 """
@@ -17,9 +18,12 @@ import sys
 from typing import Dict, List, Optional
 
 from tools.n0 import flags
+from tools.n0.average import KINDS
 from tools.n0.queue import RESULTS, check_jobs
-from tools.n0.spec import GAMES, ORDER, screen_seeds
+from tools.n0.spec import DIAG, DIAG_ORDER, GAMES, ORDER, diag_seeds, entropy_coef, screen_seeds
 from tools.n0.train import read_metrics
+
+AQRE = os.path.join(os.path.dirname(RESULTS), "diagnosis")
 
 
 def load(out: str) -> Optional[dict]:
@@ -115,6 +119,168 @@ def check(game: str, root: str = RESULTS) -> dict:
             "checkpoints": len(ca), "uninterrupted_final": ca[-1], "resumed_final": cb[-1]}
 
 
+# ------------------------------------------------------------- Addendum 5: the diagnosis
+
+def sig4(x: float) -> float:
+    return float(f"{x:.4g}")
+
+
+def tau_eff(run: dict, length: int) -> Optional[float]:
+    """Section 5.6: alpha at the read length x the mean sigma over the updates of the last
+    L / 16 decisions x M (sigma logged per update, averaged per window)."""
+    spec = GAMES[run["manifest"]["game"]]
+    cfg = DIAG[run["manifest"]["config"]["name"]]
+    every = run["manifest"]["checkpoint_every"]
+    ws = [w for w in run["windows"] if "adv_std" in w and w["t"] > length - every and w["t"] <= run["done"]["t"]]
+    if not ws:
+        return None
+    n = sum(w["window_updates"] for w in ws)
+    sigma = sum(w["adv_std"] * w["window_updates"] for w in ws) / n
+    m = 2.0 * (spec.players - 1) if spec.game == "kuhn" else {2: 13.0, 3: 26.0}[spec.players]
+    return entropy_coef(cfg, length, run["manifest"]["anchor"]) * sigma * m
+
+
+def aqre_floor(game: str, tau: Optional[float], root: str = AQRE) -> Optional[dict]:
+    """The AQRE point of Part A at tau (matched to 4 significant figures), or None."""
+    path = os.path.join(root, f"aqre_{game}.json")
+    if tau is None or not os.path.exists(path):
+        return None
+    with open(path) as f:
+        pts = json.load(f)["points"]
+    for p in pts:
+        if sig4(p["tau"]) == sig4(tau):
+            return p
+    return None
+
+
+def reaches(finals: List[float], fl: List[Dict[str, bool]], target: float) -> bool:
+    """Section 5.6: both seeds under the target; no NaN, collapse or cycling in either;
+    divergence in at most one."""
+    return (all(math.isfinite(x) and x < target for x in finals)
+            and not any(f["nan"] or f.get("collapses", False) or f["cycles"] for f in fl)
+            and sum(f["diverges"] for f in fl) <= 1)
+
+
+def series_flags(E: List[float]) -> Dict[str, bool]:
+    return {"nan": flags.has_nan(E), "diverges": flags.diverges(E), "cycles": flags.cycles(E)}
+
+
+def diag_arm(game: str, arm: str, root: str = RESULTS) -> dict:
+    spec = GAMES[game]
+    runs = [load(os.path.join(root, "diagnosis", game, f"{arm}-{s}")) for s in diag_seeds(game, arm)]
+    if any(r is None for r in runs):
+        return {"arm": arm, "complete": False}
+    length = min(r["done"]["length"] for r in runs)
+    fl = [flags.run_flags(r["checkpoints"], spec.target) for r in runs]
+    prog = [flags.progress(r["checkpoints"], r["manifest"]["checkpoint_every"], r["done"]["length"], spec.target)
+            for r in runs]
+    finals = [final(r) for r in runs]
+    out = {"arm": arm, "complete": True, "seeds": [r["manifest"]["seed"] for r in runs], "length": length,
+           "final": finals, "geo_mean": geo_mean(finals), "flags": fl, "progress": prog,
+           "status": [r["done"]["status"] for r in runs], "cpu_hours": [r["done"]["cpu_hours"] for r in runs],
+           "interrupted": [r["interrupted"] for r in runs],
+           "commits": sorted({r["manifest"]["git"]["commit"] for r in runs if r["manifest"]["git"]["commit"]})}
+    out["reaches"] = reaches(finals, fl, spec.target)
+    out["ranked_last"] = (any(f["nan"] or f["collapses"] for f in fl) or all(f["diverges"] for f in fl))
+    out["undertrained"] = all(bool(p["undertrained"]) for p in prog)
+    out["extension_due"] = (length == spec.length and out["geo_mean"] > spec.target and out["undertrained"])
+    out["averages"] = {}
+    for kind in KINDS:
+        series = [[c.get(f"avg_{kind}") for c in r["checkpoints"][1:]] for r in runs]
+        if any(x is None for s in series for x in s):
+            continue
+        af = [s[-1] for s in series]
+        afl = [series_flags(s) for s in series]
+        out["averages"][kind] = {"final": af, "geo_mean": geo_mean(af), "flags": afl,
+                                 "reaches": reaches(af, afl, spec.target)}
+    if DIAG[arm].magnet == "uniform":
+        taus = [tau_eff(r, length) for r in runs]
+        out["tau"] = sum(taus) / len(taus) if all(t is not None for t in taus) else None
+        p = aqre_floor(game, out["tau"])
+        out["floor"] = None if p is None else p["exploitability"]
+    return out
+
+
+def diagnose(game: str, root: str = RESULTS) -> dict:
+    """Section 5.6's findings F1 to F3 and the diagnosis, the first rule that applies."""
+    spec = GAMES[game]
+    target = spec.target
+    arms = {a: diag_arm(game, a, root) for a in DIAG_ORDER}
+    done = {a: r for a, r in arms.items() if r["complete"]}
+    res = {"game": game, "target": target, "arms": arms, "complete": len(done) == len(DIAG_ORDER)}
+    if "D0" not in done:
+        return res
+    d0 = done["D0"]
+    half = lambda x, y: x <= 0.5 * y  # noqa: E731
+    B = d0.get("floor")
+    f1 = None if B is None else ("above the target" if B >= target else
+                                  "not the floor" if B <= target / 2 else "a material part")
+    lin0 = d0["averages"].get("linear", {}).get("geo_mean", math.inf)
+    f2 = {"averaging": half(lin0, d0["geo_mean"])}
+    for a in ("D1", "D2"):
+        if a in done:
+            f2[a] = half(done[a]["geo_mean"], d0["geo_mean"])
+    f3 = {a: half(done[a]["geo_mean"], d0["geo_mean"]) for a in ("D3", "D4") if a in done}
+    ranked = sorted(done.values(), key=lambda r: (r["ranked_last"], r["geo_mean"]))
+    for i, r in enumerate(ranked):
+        r["rank"] = i + 1
+    last = [a for a, r in done.items() if r["reaches"]]
+    avg = [(a, k) for a, r in done.items() for k in KINDS if r["averages"].get(k, {}).get("reaches")]
+    better = [a for a, r in done.items() if a != "D0" and (
+        half(r["geo_mean"], d0["geo_mean"]) or half(r["averages"].get("linear", {}).get("geo_mean", math.inf),
+                                                     d0["geo_mean"]))]
+    if half(lin0, d0["geo_mean"]):
+        better = ["D0 (linear average)"] + better
+    under = [a for a, r in done.items() if r["undertrained"]]
+    if last:
+        cls = (1, f"(a), implementation failure, confirmed: {', '.join(last)} reach the target with the last iterate")
+    elif avg:
+        cls = (2, "(a): only averages reach the target: " + ", ".join(f"{a} {k}" for a, k in avg))
+    elif better or under:
+        cls = (3, "(a), undertrained or mistuned: " + ", ".join(
+            [f"{a} at least 2 times better than D0" for a in better] + [f"{a} undertrained" for a in under]))
+    else:
+        cls = (4, "(a); the limit persisted across the five arms of this screen")
+    res.update({"floor": B, "tau": d0.get("tau"), "F1": f1, "F2": f2, "F3": f3, "diagnosis": cls,
+                "ranking": [r["arm"] for r in ranked]})
+    return res
+
+
+def diag_md(r: dict) -> str:
+    t = r["target"]
+    lines = [f"Diagnosis, {r['game']} (target {t}): " + ("complete" if r["complete"] else "incomplete"), "",
+             "| Rank | Arm | Read at | Last iterate (seeds) | Geo. mean | Flags | Linear average | Uniform | "
+             "Exponential | Reaches (last; averages) | tau, AQRE floor | CPU hours |",
+             "| ---: | --- | ---: | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- |"]
+    for a in DIAG_ORDER:
+        x = r["arms"][a]
+        if not x["complete"]:
+            lines.append(f"| | {a} | incomplete | | | | | | | | | |")
+            continue
+        fl = ", ".join(sorted({k for f in x["flags"] for k, v in f.items() if v})) or "none"
+        if x["undertrained"]:
+            fl += "; undertrained (both)"
+        av = x["averages"]
+        lin = av.get("linear")
+        lin_s = f"{', '.join(fmt(v) for v in lin['final'])} ({fmt(lin['geo_mean'])})" if lin else ""
+        reach_avg = ", ".join(k for k in KINDS if av.get(k, {}).get("reaches")) or "none"
+        tf = "" if "tau" not in x else (f"{x['tau']:.4g}, " + (fmt(x["floor"]) if x.get("floor") is not None
+                                                                  else "not computed")) if x["tau"] else ""
+        lines.append(
+            f"| {x.get('rank', '')} | {a} | {x['length']:,} | {', '.join(fmt(v) for v in x['final'])} | "
+            f"{fmt(x['geo_mean'])} | {fl} | {lin_s} | {fmt(av['uniform']['geo_mean']) if 'uniform' in av else ''} | "
+            f"{fmt(av['exp']['geo_mean']) if 'exp' in av else ''} | {'yes' if x['reaches'] else 'no'}; {reach_avg} | "
+            f"{tf} | {', '.join(f'{h:.3f}' for h in x['cpu_hours'])} |")
+    if "diagnosis" in r:
+        lines += ["", f"F1 (bias): D0's tau {r['tau']:.4g} chips, AQRE floor "
+                  f"{fmt(r['floor']) if r['floor'] is not None else 'not computed'}: {r['F1']}",
+                  f"F2 (noise, at most half D0's last iterate): {r['F2']}",
+                  f"F3 (moving magnet, at most half D0's last iterate): {r['F3']}",
+                  f"Diagnosis, rule {r['diagnosis'][0]}: {r['diagnosis'][1]}",
+                  "Extensions due: " + (", ".join(a for a in DIAG_ORDER if r['arms'][a].get('extension_due')) or "none")]
+    return "\n".join(lines)
+
+
 def fmt(x: float) -> str:
     return "NaN" if not math.isfinite(x) else f"{x:.4g}"
 
@@ -154,7 +320,7 @@ def gate_md(r: dict) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("kind", choices=["screen", "gate", "check"])
+    ap.add_argument("kind", choices=["screen", "gate", "check", "diag"])
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
     ap.add_argument("--config")
     ap.add_argument("--root", default=RESULTS)
@@ -166,6 +332,9 @@ def main(argv=None) -> int:
     elif a.kind == "gate":
         r = gate(a.game, a.config, a.root)
         text = gate_md(r)
+    elif a.kind == "diag":
+        r = diagnose(a.game, a.root)
+        text = diag_md(r)
     else:
         r = check(a.game, a.root)
         text = json.dumps(r, indent=1)

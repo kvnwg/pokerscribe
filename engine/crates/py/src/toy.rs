@@ -7,7 +7,9 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict};
 
-use toygames::rl::{info_sets, policy_from_columns, score, Ended, InfoSetRow, InfoTensor, VecEnv};
+use toygames::rl::{
+    info_sets, policy_from_columns, reach_values, score, Ended, InfoSetRow, InfoTensor, VecEnv,
+};
 use toygames::{Kuhn, Leduc};
 
 #[derive(Clone, Copy, Debug)]
@@ -36,6 +38,10 @@ macro_rules! with_game {
 }
 
 fn f32_bytes(v: &[f32]) -> Vec<u8> {
+    v.iter().flat_map(|x| x.to_le_bytes()).collect()
+}
+
+fn f64_bytes(v: &[f64]) -> Vec<u8> {
     v.iter().flat_map(|x| x.to_le_bytes()).collect()
 }
 
@@ -145,6 +151,36 @@ impl ToyGame {
         d.set_item("gains", s.gains)?;
         d.set_item("values", s.values)?;
         Ok(d)
+    }
+
+    /// One exact walk of the tree under the policy given as float64 bytes, a row of
+    /// num_actions a set in the order of `info_sets()` (illegal columns ignored, legal ones
+    /// renormalised): (own reach, counterfactual reach, counterfactual action values), each
+    /// as float64 bytes, the values num_actions a row (`toygames::rl::reach_values`).
+    fn walk<'py>(
+        &self,
+        py: Python<'py>,
+        probs: &[u8],
+    ) -> PyResult<(
+        Bound<'py, PyBytes>,
+        Bound<'py, PyBytes>,
+        Bound<'py, PyBytes>,
+    )> {
+        if probs.len() % 8 != 0 {
+            return Err(PyValueError::new_err("probs: float64 bytes"));
+        }
+        let probs: Vec<f64> = probs
+            .chunks_exact(8)
+            .map(|c| f64::from_le_bytes(c.try_into().expect("8 bytes")))
+            .collect();
+        let width = self.num_actions();
+        let rv = with_game!(self.kind, g => reach_values(&g, &self.rows, width, &probs))
+            .map_err(PyValueError::new_err)?;
+        Ok((
+            PyBytes::new(py, &f64_bytes(&rv.own_reach)),
+            PyBytes::new(py, &f64_bytes(&rv.cf_reach)),
+            PyBytes::new(py, &f64_bytes(&rv.cf_values)),
+        ))
     }
 
     fn __repr__(&self) -> String {

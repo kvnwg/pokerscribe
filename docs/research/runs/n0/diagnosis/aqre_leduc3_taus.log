@@ -1,0 +1,3 @@
+[leduc3] tau 0.1753: exploitability 0.0672529, residual 4.66e-06, 42 Newton steps, 3635 s
+[leduc3] tau 0.1684: exploitability 0.0638928, residual 4.37e-07, 16 Newton steps, 4233 s
+written docs/research/runs/n0/diagnosis/aqre_leduc3_taus.json
