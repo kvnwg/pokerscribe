@@ -1,0 +1,16 @@
+{
+ "buckets": 10,
+ "lanes": 16,
+ "deals": 20000,
+ "seed": 1302957,
+ "bias": 5.0,
+ "prior_deals": 3.0,
+ "strategy": "/root/fc-cloud/runs/Vlm/strategy-1024000000.bps",
+ "strategy_hash": "01131d75b7d9c9c7",
+ "cell_deals": [
+  11,
+  136,
+  1368
+ ],
+ "seconds": 1176.2231342259977
+}

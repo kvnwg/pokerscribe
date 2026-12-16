@@ -1,0 +1,59 @@
+{
+ "hands": 1800,
+ "hands_not_as_in_d3_s_1316011": 0,
+ "multiway_played": 205,
+ "median_regret_updates": 3,
+ "median_average_updates": 19,
+ "by_regret_updates": {
+  "0": {
+   "decisions": 35,
+   "exactly_even": 35,
+   "s_allin_prob_mean": 0.21142857142857144,
+   "vlm_allin_prob_mean": 4.359720541913263e-06,
+   "allin_taken": 8,
+   "average_updates_median": 6,
+   "regret_updates": 0,
+   "regret_updates_not_zero": 0
+  },
+  "1-2": {
+   "decisions": 50,
+   "exactly_even": 7,
+   "s_allin_prob_mean": 0.36151285021049817,
+   "vlm_allin_prob_mean": 0.01437247272449836,
+   "allin_taken": 18,
+   "average_updates_median": 10.0,
+   "regret_updates": 70,
+   "regret_updates_not_zero": 70
+  },
+  "3-9": {
+   "decisions": 59,
+   "exactly_even": 0,
+   "s_allin_prob_mean": 0.28432048530243714,
+   "vlm_allin_prob_mean": 0.003151893217882022,
+   "allin_taken": 13,
+   "average_updates_median": 20,
+   "regret_updates": 313,
+   "regret_updates_not_zero": 313
+  },
+  "10-49": {
+   "decisions": 47,
+   "exactly_even": 0,
+   "s_allin_prob_mean": 0.22752769711494425,
+   "vlm_allin_prob_mean": 0.000666527062849314,
+   "allin_taken": 10,
+   "average_updates_median": 36,
+   "regret_updates": 883,
+   "regret_updates_not_zero": 883
+  },
+  "50+": {
+   "decisions": 14,
+   "exactly_even": 0,
+   "s_allin_prob_mean": 0.04466117015553099,
+   "vlm_allin_prob_mean": 4.9046856096524215e-05,
+   "allin_taken": 0,
+   "average_updates_median": 164.0,
+   "regret_updates": 5674,
+   "regret_updates_not_zero": 5623
+  }
+ }
+}

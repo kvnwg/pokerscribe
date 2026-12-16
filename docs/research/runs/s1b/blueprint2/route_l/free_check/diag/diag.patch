@@ -1,9 +1,9 @@
 diff --git a/engine/crates/arena/src/diag.rs b/engine/crates/arena/src/diag.rs
 new file mode 100644
-index 0000000..1b5d295
+index 0000000..4c01336
 --- /dev/null
 +++ b/engine/crates/arena/src/diag.rs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,80 @@
 +//! Diagnostic only (S1b Route L's free check, diagnostic (c), 16 Dec 2026; not part of the
 +//! engine): the deal and rotation the arena is playing on this thread, and line logs named by
 +//! environment variables (`PS_DIAG_HANDS` here, `PS_DIAG_DECISIONS` in the search crate).
@@ -18,6 +18,16 @@ index 0000000..1b5d295
 +thread_local! {
 +    static HAND: Cell<(u64, u32)> = const { Cell::new((u64::MAX, u32::MAX)) };
 +    static NOTE: std::cell::RefCell<Option<serde_json::Value>> = const { std::cell::RefCell::new(None) };
++    static WATCH: Cell<Option<u32>> = const { Cell::new(None) };
++}
++
++/// The searcher's hand (its combo), whose rows its solves watch.
++pub fn set_watch_hand(h: Option<u32>) {
++    WATCH.with(|w| w.set(h));
++}
++
++pub fn watch_hand() -> Option<u32> {
++    WATCH.with(|w| w.get())
 +}
 +
 +/// The search crate notes the multiway row it reads (its average strategy's weight, its
@@ -126,10 +136,75 @@ index e6c6004..0a6932f 100644
                      deal: d,
                      rotation: rotation as u32,
 diff --git a/engine/crates/cfr/src/batched.rs b/engine/crates/cfr/src/batched.rs
-index 954f625..c4a4138 100644
+index 954f625..b30c1f7 100644
 --- a/engine/crates/cfr/src/batched.rs
 +++ b/engine/crates/cfr/src/batched.rs
-@@ -524,6 +524,14 @@ where
+@@ -315,6 +315,8 @@ struct Walk<'a, G> {
+     cfg: &'a BatchConfig,
+     store: &'a Store,
+     owners: usize,
++    watch: Option<u32>,
++    watch_stats: &'a std::sync::Mutex<std::collections::HashMap<InfoKey, [u64; 3]>>,
+ }
+ 
+ impl<G: Game> Walk<'_, G> {
+@@ -340,6 +342,20 @@ impl<G: Game> Walk<'_, G> {
+         regret: bool,
+         weight: f64,
+     ) {
++        if let Some(h) = self.watch {
++            if key & 0xF_FFFF == h as u64 && (key >> 20) & 0xFFF == 0 {
++                let mut m = self.watch_stats.lock().unwrap();
++                let e = m.entry(key).or_insert([0; 3]);
++                if regret {
++                    e[0] += 1;
++                    if values.iter().any(|v| v.abs() > 1e-12) {
++                        e[1] += 1;
++                    }
++                } else {
++                    e[2] += 1;
++                }
++            }
++        }
+         let c = Change {
+             key,
+             weight,
+@@ -486,6 +502,10 @@ pub struct BatchedMccfr<G: Game> {
+     store: Store,
+     iteration: u64,
+     nodes_touched: u64,
++    /// Diagnostic only: the hand whose root-round rows are watched, and per watched key its
++    /// regret updates, those with a value not 0, and its average-strategy updates.
++    watch: Option<u32>,
++    watch_stats: std::sync::Mutex<std::collections::HashMap<InfoKey, [u64; 3]>>,
+ }
+ 
+ impl<G> BatchedMccfr<G>
+@@ -502,9 +522,23 @@ where
+             store: Store::default(),
+             iteration: 0,
+             nodes_touched: 0,
++            watch: None,
++            watch_stats: Default::default(),
+         }
+     }
+ 
++    /// Diagnostic only: watch the root-round rows of hand `hand` (a key's low 20 bits, its
++    /// `later` bits 0).
++    pub fn set_watch(&mut self, hand: u32) {
++        self.watch = Some(hand);
++    }
++
++    /// Diagnostic only: `[regret updates, of them with a value not 0, average updates]` at a
++    /// watched key.
++    pub fn watch_stats(&self, key: InfoKey) -> Option<[u64; 3]> {
++        self.watch_stats.lock().unwrap().get(&key).copied()
++    }
++
+     pub fn game(&self) -> &G {
+         &self.game
+     }
+@@ -524,6 +558,14 @@ where
          self.store.current(set, out);
      }
  
@@ -144,14 +219,55 @@ index 954f625..c4a4138 100644
      /// The average strategy at `key`, uniform where it has never been met (or has no weight).
      pub fn average(&self, key: InfoKey, out: &mut [f64]) {
          let Some(i) = self.store.table.get(key) else {
+@@ -588,6 +630,8 @@ where
+                 cfg: &self.cfg,
+                 store: &self.store,
+                 owners: 1,
++                watch: self.watch,
++                watch_stats: &self.watch_stats,
+             };
+             for t in first..first + n {
+                 walk.iterate(t, &mut scratch, &mut part);
+@@ -625,8 +669,11 @@ where
+             store,
+             iteration,
+             nodes_touched,
++            watch,
++            watch_stats,
+         } = self;
+         let (game, cfg) = (&*game, &*cfg);
++        let (watch, watch_stats) = (*watch, &*watch_stats);
+         let store = RwLock::new(store);
+         let parts: Vec<RwLock<Part>> = (0..threads).map(|_| RwLock::default()).collect();
+         let order = RwLock::new(Order::new());
+@@ -643,6 +690,8 @@ where
+                 cfg,
+                 store: &store,
+                 owners: threads,
++                watch,
++                watch_stats,
+             };
+             let mut part = parts[k].write().unwrap();
+             part.clear(threads);
 diff --git a/engine/crates/search/src/multi/mod.rs b/engine/crates/search/src/multi/mod.rs
-index 776bd0b..814666f 100644
+index 776bd0b..072f015 100644
 --- a/engine/crates/search/src/multi/mod.rs
 +++ b/engine/crates/search/src/multi/mod.rs
-@@ -285,6 +285,12 @@ impl<L: LaterHands> MultiSolve<L> {
+@@ -285,6 +285,23 @@ impl<L: LaterHands> MultiSolve<L> {
  
      /// The current strategy (regret matching) of `combo` at decision `node` of the root's
      /// round.
++    /// Diagnostic only: watch the root-round rows of `combo` ([`cfr::BatchedMccfr::set_watch`]).
++    pub fn set_watch(&mut self, combo: u32) {
++        self.solver.set_watch(combo);
++    }
++
++    /// Diagnostic only: [`cfr::BatchedMccfr::watch_stats`] at decision `node` with `combo`.
++    pub fn watch_stats(&self, node: u32, combo: usize) -> Option<[u64; 3]> {
++        self.solver
++            .watch_stats(MultiGame::<L>::key(node, 0, combo as u32))
++    }
++
 +    /// Diagnostic only: [`cfr::BatchedMccfr::average_weight`] at decision `node` with `combo`.
 +    pub fn average_weight(&self, node: u32, combo: usize) -> Option<f64> {
 +        self.solver
@@ -195,7 +311,7 @@ index 408ddca..09a0f19 100644
          let agent = Search6::open(
              &self.strategy,
 diff --git a/engine/crates/search/src/six.rs b/engine/crates/search/src/six.rs
-index b5a281e..af1c0dd 100644
+index b5a281e..27c147a 100644
 --- a/engine/crates/search/src/six.rs
 +++ b/engine/crates/search/src/six.rs
 @@ -487,12 +487,18 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
@@ -223,7 +339,7 @@ index b5a281e..af1c0dd 100644
          if !dealt {
              return Err(Unplayed::Pruned);
          }
-@@ -500,6 +506,21 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
+@@ -500,6 +506,22 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
          if solve.solver().table().get(key).is_none() {
              return Err(Unplayed::Unmet);
          }
@@ -237,6 +353,7 @@ index b5a281e..af1c0dd 100644
 +                "range": range_note,
 +                "avg_weight": w,
 +                "current": cur,
++                "watch": solve.watch_stats(self.node, c),
 +            })));
 +            if w == Some(0.0) && arena::diag::enabled("PS_DIAG_ZERO_UNMET") {
 +                return Err(Unplayed::Unmet);
@@ -245,7 +362,7 @@ index b5a281e..af1c0dd 100644
          let tree = solve.tree();
          let actions: Vec<Action> = tree.actions(self.node).collect();
          let mut row = vec![0.0; actions.len()];
-@@ -560,6 +581,11 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
+@@ -560,6 +582,11 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
      counts: Mutex<LimitCounts>,
      /// Keep a record of every solve (for the timing report).
      pub keep_records: bool,
@@ -257,7 +374,7 @@ index b5a281e..af1c0dd 100644
  }
  
  /// The fewest multiway rounds [`Search6::with_multi_cache`] keeps: the memory probe's count
-@@ -665,9 +691,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+@@ -665,9 +692,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
              records: Mutex::new(Vec::new()),
              counts: Mutex::new(LimitCounts::default()),
              keep_records: false,
@@ -276,7 +393,17 @@ index b5a281e..af1c0dd 100644
      /// Turns the preflop search of pots of two on (see the module notes): a [`TablePreflop`]
      /// on this agent's Mark 3 with `settings`, `leaf` its preflop leaf tables (flop starts,
      /// a cell a starting hand: `search leaf --start flop` on this agent's file). From the flop
-@@ -1389,6 +1424,83 @@ pub fn table_key(public: &PublicState<'_>, len: usize, street: Street) -> String
+@@ -1220,6 +1256,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+                                 return Decide::Unsolved;
+                             };
+                             self.count_solve();
++                            if let Some(h) = arena::diag::watch_hand() {
++                                solve.set_watch(h);
++                            }
+                             let run = solve.run_bounded(budget, &m.bound(street, deadline));
+                             tally.work.fetch_add(run.work, Relaxed);
+                             if !run.playable() {
+@@ -1389,11 +1428,91 @@ pub fn table_key(public: &PublicState<'_>, len: usize, street: Street) -> String
      k
  }
  
@@ -360,7 +487,15 @@ index b5a281e..af1c0dd 100644
  impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
      /// One decision: its clock (the limit's guard) starts here, and it is counted.
      fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-@@ -1438,6 +1550,9 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
+         let deadline = self.settings.limit.clock.map(|c| Instant::now() + c);
+         let tally = Tally::default();
++        if arena::diag::enabled("PS_DIAG_WATCH") {
++            arena::diag::set_watch_hand(Some(combo_index(hole[0], hole[1]) as u32));
++        }
+         let decide = self.decide(public, deadline, &tally);
+         // What a solve played: whether the work cap and the clock cut it short; or why it
+         // doesn't play the hand.
+@@ -1438,6 +1557,9 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
                  None => self.bp.action_probs(public, hole, out),
              }
          }

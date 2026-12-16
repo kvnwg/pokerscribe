@@ -1,0 +1,1201 @@
+[
+ {
+  "run": "/root/fc-diag2/d5-z-1316011",
+  "pair": "/root/fc-diag2/vlm-1316011",
+  "hands": 6000,
+  "decisions": 9750,
+  "by": {
+   "all": {
+    "S": {
+     "bb100": -27.385843213813818,
+     "se": 12.207879434873286,
+     "hands": 6000
+    },
+    "S_minus_Vlm": {
+     "bb100": -33.09923198198198,
+     "se": 13.490447066628215,
+     "hands": 6000
+    }
+   },
+   "flop: 2 saw the flop": {
+    "S": {
+     "bb100": 104.19522949741018,
+     "se": 50.81269027481369,
+     "hands": 963
+    },
+    "S_minus_Vlm": {
+     "bb100": 11.55684344780918,
+     "se": 57.326988077204454,
+     "hands": 963
+    }
+   },
+   "flop: 3 saw the flop": {
+    "S": {
+     "bb100": -458.77622460517193,
+     "se": 110.23143587312725,
+     "hands": 494
+    },
+    "S_minus_Vlm": {
+     "bb100": -398.8010084983769,
+     "se": 119.46404810507035,
+     "hands": 494
+    }
+   },
+   "flop: 4 saw the flop": {
+    "S": {
+     "bb100": -707.3573573573574,
+     "se": 424.2989858779754,
+     "hands": 25
+    },
+    "S_minus_Vlm": {
+     "bb100": -508.6773573573574,
+     "se": 381.9829038527555,
+     "hands": 25
+    }
+   },
+   "flop: 5 saw the flop": {
+    "S": {
+     "bb100": -430.0,
+     "se": null,
+     "hands": 1
+    },
+    "S_minus_Vlm": {
+     "bb100": 0.0,
+     "se": null,
+     "hands": 1
+    }
+   },
+   "flop: S folded before the flop": {
+    "S": {
+     "bb100": -24.24610964807278,
+     "se": 0.9076972724443294,
+     "hands": 4177
+    },
+    "S_minus_Vlm": {
+     "bb100": 0.0,
+     "se": 0.0,
+     "hands": 4177
+    }
+   },
+   "flop: no flop": {
+    "S": {
+     "bb100": 239.32448117647058,
+     "se": 47.47929203003352,
+     "hands": 340
+    },
+    "S_minus_Vlm": {
+     "bb100": 0.0,
+     "se": 0.0,
+     "hands": 340
+    }
+   },
+   "has an unmet decision": {
+    "S": {
+     "bb100": -122.75,
+     "se": 75.99809634555426,
+     "hands": 28
+    },
+    "S_minus_Vlm": {
+     "bb100": -36.857142857142854,
+     "se": 58.128522861569664,
+     "hands": 28
+    }
+   },
+   "pos BB": {
+    "S": {
+     "bb100": -153.23527477477475,
+     "se": 42.26102468615045,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -108.5830945945946,
+     "se": 41.922054732824584,
+     "hands": 1000
+    }
+   },
+   "pos BTN": {
+    "S": {
+     "bb100": 1.1136675675675696,
+     "se": 41.23514454271133,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -10.680864864864867,
+     "se": 44.223372690735495,
+     "hands": 1000
+    }
+   },
+   "pos CO": {
+    "S": {
+     "bb100": 31.225962462462466,
+     "se": 31.031487145011436,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -31.480537537537533,
+     "se": 22.10770804938398,
+     "hands": 1000
+    }
+   },
+   "pos HJ": {
+    "S": {
+     "bb100": 9.898668930330329,
+     "se": 25.135748712580057,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -17.83666966966967,
+     "se": 24.40871270033296,
+     "hands": 1000
+    }
+   },
+   "pos SB": {
+    "S": {
+     "bb100": -50.66472911411412,
+     "se": 33.005625167299776,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -14.136870870870872,
+     "se": 36.43717323674522,
+     "hands": 1000
+    }
+   },
+   "pos UTG": {
+    "S": {
+     "bb100": -2.6533543543543536,
+     "se": 18.36383578194646,
+     "hands": 1000
+    },
+    "S_minus_Vlm": {
+     "bb100": -15.877354354354352,
+     "se": 17.18183975769002,
+     "hands": 1000
+    }
+   },
+   "preflop: limped": {
+    "S": {
+     "bb100": -75.0706290509022,
+     "se": 19.357771440234078,
+     "hands": 1977
+    },
+    "S_minus_Vlm": {
+     "bb100": -66.83685050756371,
+     "se": 19.93773216864188,
+     "hands": 1977
+    }
+   },
+   "preflop: raised": {
+    "S": {
+     "bb100": -3.9523802260127394,
+     "se": 15.69904693170978,
+     "hands": 4023
+    },
+    "S_minus_Vlm": {
+     "bb100": -16.519746069708788,
+     "se": 17.582946683323573,
+     "hands": 4023
+    }
+   },
+   "search: multiway searched": {
+    "S": {
+     "bb100": -472.145819901139,
+     "se": 106.92187367035234,
+     "hands": 517
+    },
+    "S_minus_Vlm": {
+     "bb100": -405.6569286888436,
+     "se": 115.50868169897767,
+     "hands": 517
+    }
+   },
+   "search: no search": {
+    "S": {
+     "bb100": -4.547716017699115,
+     "se": 3.7464126845559487,
+     "hands": 4520
+    },
+    "S_minus_Vlm": {
+     "bb100": 0.0,
+     "se": 0.0,
+     "hands": 4520
+    }
+   },
+   "search: pot of two searched": {
+    "S": {
+     "bb100": 104.19522949741018,
+     "se": 50.81269027481369,
+     "hands": 963
+    },
+    "S_minus_Vlm": {
+     "bb100": 11.55684344780918,
+     "se": 57.326988077204454,
+     "hands": 963
+    }
+   }
+  },
+  "decision_counts": {
+   "blueprint/none": 6255,
+   "multi/played": 652,
+   "multi/unmet": 30,
+   "past_leaf/none": 37,
+   "two/played": 2776
+  },
+  "tv_from_vlm_by_kind_street": {
+   "multi Flop": {
+    "mean_tv": 0.761435550460442,
+    "decisions": 541
+   },
+   "multi River": {
+    "mean_tv": 0.7047694018348352,
+    "decisions": 8
+   },
+   "multi Turn": {
+    "mean_tv": 0.597317981234795,
+    "decisions": 103
+   },
+   "two Flop": {
+    "mean_tv": 0.31299950955628547,
+    "decisions": 1235
+   },
+   "two River": {
+    "mean_tv": 0.33926048344765036,
+    "decisions": 611
+   },
+   "two Turn": {
+    "mean_tv": 0.30620247839638154,
+    "decisions": 930
+   }
+  },
+  "unmet": [
+   {
+    "deal": 271,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150 F1fold",
+    "hole": [
+     "9",
+     "16"
+    ],
+    "board": [
+     "21",
+     "48",
+     "32"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 5,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150 F1fold",
+    "hole": [
+     "47",
+     "31"
+    ],
+    "board": [
+     "4",
+     "36",
+     "45"
+    ],
+    "vlm_plays": [
+     [
+      "call",
+      0.39705500877393757
+     ],
+     [
+      "raise to 600",
+      0.6029297322041657
+     ],
+     [
+      "raise to 9900",
+      1.5259021896696422e-05
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 807,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 7.0,
+    "players_in": 3,
+    "line": "P3call P4fold P5fold P0call P1fold P2check F2check F3r175 F0call",
+    "hole": [
+     "46",
+     "33"
+    ],
+    "board": [
+     "39",
+     "49",
+     "5"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 809,
+    "rotation": 0,
+    "position": "BTN",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3fold P4fold P5fold P0call P1call P2check F1check F2r150",
+    "hole": [
+     "9",
+     "5"
+    ],
+    "board": [
+     "37",
+     "19",
+     "36"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 296,
+    "rotation": 1,
+    "position": "SB",
+    "street": "River",
+    "pot_bb": 5.0,
+    "players_in": 5,
+    "line": "P3fold P4call P5call P0call P1call P2check F1check F2check F4check F5check F0check T1check T2check T4check T5check T0check",
+    "hole": [
+     "2",
+     "10"
+    ],
+    "board": [
+     "30",
+     "48",
+     "13",
+     "14",
+     "51"
+    ],
+    "vlm_plays": [
+     [
+      "check",
+      0.9669489585717556
+     ],
+     [
+      "raise to 330",
+      0.0328374151216907
+     ],
+     [
+      "raise to 9900",
+      0.0002136263065537499
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 296,
+    "rotation": 1,
+    "position": "SB",
+    "street": "River",
+    "pot_bb": 107.3,
+    "players_in": 2,
+    "line": "P3fold P4call P5call P0call P1call P2check F1check F2check F4check F5check F0check T1check T2check T4check T5check T0check R1r330 R2fold R4fold R5r9900 R0fold",
+    "hole": [
+     "2",
+     "10"
+    ],
+    "board": [
+     "30",
+     "48",
+     "13",
+     "14",
+     "51"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9848630502784772
+     ],
+     [
+      "call",
+      0.01513694972152285
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 570,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3fold P4fold P5call P0fold P1call P2check F1check F2check F5r150",
+    "hole": [
+     "38",
+     "27"
+    ],
+    "board": [
+     "44",
+     "4",
+     "12"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 60,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150 F1fold",
+    "hole": [
+     "33",
+     "24"
+    ],
+    "board": [
+     "30",
+     "16",
+     "5"
+    ],
+    "vlm_plays": [
+     [
+      "call",
+      0.462729839017319
+     ],
+     [
+      "raise to 600",
+      0.537270160982681
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 589,
+    "rotation": 5,
+    "position": "CO",
+    "street": "Flop",
+    "pot_bb": 12.75,
+    "players_in": 3,
+    "line": "P3fold P4fold P5call P0r250 P1call P2fold P5call F1r425",
+    "hole": [
+     "22",
+     "19"
+    ],
+    "board": [
+     "33",
+     "8",
+     "4"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 95,
+    "rotation": 4,
+    "position": "HJ",
+    "street": "Flop",
+    "pot_bb": 7.0,
+    "players_in": 3,
+    "line": "P3fold P4call P5call P0fold P1fold P2check F2check F4check F5r175 F2call",
+    "hole": [
+     "9",
+     "10"
+    ],
+    "board": [
+     "51",
+     "44",
+     "28"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 649,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150",
+    "hole": [
+     "24",
+     "31"
+    ],
+    "board": [
+     "36",
+     "26",
+     "29"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      6.103608758678569e-05
+     ],
+     [
+      "call",
+      0.9999389639124132
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 131,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150 F1fold",
+    "hole": [
+     "46",
+     "19"
+    ],
+    "board": [
+     "37",
+     "29",
+     "17"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9481040665293354
+     ],
+     [
+      "call",
+      0.051361867704280154
+     ],
+     [
+      "raise to 600",
+      0.0005340657663843748
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 401,
+    "rotation": 0,
+    "position": "BTN",
+    "street": "Flop",
+    "pot_bb": 3.0,
+    "players_in": 3,
+    "line": "P3fold P4fold P5fold P0call P1call P2check F1check F2check",
+    "hole": [
+     "8",
+     "44"
+    ],
+    "board": [
+     "7",
+     "13",
+     "18"
+    ],
+    "vlm_plays": [
+     [
+      "check",
+      0.9762874799725337
+     ],
+     [
+      "raise to 150",
+      0.02371252002746624
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 940,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150 F1fold",
+    "hole": [
+     "26",
+     "39"
+    ],
+    "board": [
+     "36",
+     "20",
+     "15"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.00019836728465705348
+     ],
+     [
+      "call",
+      0.8458838788433661
+     ],
+     [
+      "raise to 600",
+      0.15391775387197681
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 408,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 8.0,
+    "players_in": 4,
+    "line": "P3call P4fold P5fold P0call P1call P2check F1check F2check F3r200 F0call",
+    "hole": [
+     "40",
+     "34"
+    ],
+    "board": [
+     "39",
+     "24",
+     "21"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.002746623941405356
+     ],
+     [
+      "call",
+      0.9972533760585947
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 144,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4fold P5call P0fold P1call P2check F1check F2check F5r150 F1fold",
+    "hole": [
+     "50",
+     "29"
+    ],
+    "board": [
+     "16",
+     "39",
+     "0"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.018524452582589456
+     ],
+     [
+      "call",
+      0.8679942015716793
+     ],
+     [
+      "raise to 600",
+      0.11348134584573129
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 146,
+    "rotation": 0,
+    "position": "BTN",
+    "street": "Flop",
+    "pot_bb": 3.5,
+    "players_in": 3,
+    "line": "P3fold P4call P5fold P0call P1fold P2check F2check F4check",
+    "hole": [
+     "34",
+     "42"
+    ],
+    "board": [
+     "22",
+     "18",
+     "17"
+    ],
+    "vlm_plays": [
+     [
+      "check",
+      0.9266803997863737
+     ],
+     [
+      "raise to 175",
+      0.07331960021362631
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 146,
+    "rotation": 0,
+    "position": "BTN",
+    "street": "River",
+    "pot_bb": 3.5,
+    "players_in": 3,
+    "line": "P3fold P4call P5fold P0call P1fold P2check F2check F4check F0check T2check T4check T0check R2check R4check",
+    "hole": [
+     "34",
+     "42"
+    ],
+    "board": [
+     "22",
+     "18",
+     "17",
+     "12",
+     "37"
+    ],
+    "vlm_plays": [
+     [
+      "check",
+      0.9971313038834211
+     ],
+     [
+      "raise to 231",
+      0.0028686961165789275
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 419,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150",
+    "hole": [
+     "31",
+     "29"
+    ],
+    "board": [
+     "33",
+     "35",
+     "46"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      6.103608758678569e-05
+     ],
+     [
+      "call",
+      0.9999389639124132
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 694,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150",
+    "hole": [
+     "0",
+     "16"
+    ],
+    "board": [
+     "8",
+     "49",
+     "1"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9468070496681162
+     ],
+     [
+      "call",
+      0.053192950331883725
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 964,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150 F1fold",
+    "hole": [
+     "32",
+     "11"
+    ],
+    "board": [
+     "50",
+     "34",
+     "8"
+    ],
+    "vlm_plays": [
+     [
+      "call",
+      0.39705500877393757
+     ],
+     [
+      "raise to 600",
+      0.6029297322041657
+     ],
+     [
+      "raise to 9900",
+      1.5259021896696422e-05
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 187,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 17.0,
+    "players_in": 3,
+    "line": "P3fold P4r250 P5call P0fold P1call P2fold F1check F4r425 F5call",
+    "hole": [
+     "43",
+     "15"
+    ],
+    "board": [
+     "32",
+     "37",
+     "41"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.8337071793698024
+     ],
+     [
+      "call",
+      0.16511787594415198
+     ],
+     [
+      "raise to 9750",
+      0.0011749446860456244
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 703,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150",
+    "hole": [
+     "36",
+     "46"
+    ],
+    "board": [
+     "34",
+     "28",
+     "33"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 971,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 12.0,
+    "players_in": 3,
+    "line": "P3fold P4r250 P5call P0fold P1fold P2call F2check F4check F5r400",
+    "hole": [
+     "39",
+     "49"
+    ],
+    "board": [
+     "1",
+     "19",
+     "11"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9999542229343099
+     ],
+     [
+      "call",
+      4.5777065690089265e-05
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 452,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3fold P4fold P5fold P0call P1call P2check F1check F2check F0r150",
+    "hole": [
+     "16",
+     "36"
+    ],
+    "board": [
+     "42",
+     "51",
+     "6"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9983520256351568
+     ],
+     [
+      "call",
+      0.0016479743648432135
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 488,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 6.0,
+    "players_in": 3,
+    "line": "P3call P4fold P5fold P0fold P1call P2check F1check F2check F3r150 F1call",
+    "hole": [
+     "38",
+     "41"
+    ],
+    "board": [
+     "21",
+     "20",
+     "11"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 231,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150 F1fold",
+    "hole": [
+     "50",
+     "41"
+    ],
+    "board": [
+     "24",
+     "8",
+     "10"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      9.155413138017853e-05
+     ],
+     [
+      "call",
+      0.930434119172961
+     ],
+     [
+      "raise to 600",
+      0.06947432669565881
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 235,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 2,
+    "line": "P3fold P4fold P5fold P0call P1call P2check F1check F2check F0r150 F1fold",
+    "hole": [
+     "6",
+     "14"
+    ],
+    "board": [
+     "47",
+     "33",
+     "38"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 504,
+    "rotation": 1,
+    "position": "SB",
+    "street": "Flop",
+    "pot_bb": 4.5,
+    "players_in": 3,
+    "line": "P3fold P4call P5fold P0fold P1call P2check F1check F2check F4r150",
+    "hole": [
+     "27",
+     "24"
+    ],
+    "board": [
+     "0",
+     "19",
+     "51"
+    ],
+    "vlm_plays": [
+     [
+      "call",
+      1.0
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   },
+   {
+    "deal": 240,
+    "rotation": 2,
+    "position": "BB",
+    "street": "Flop",
+    "pot_bb": 5.25,
+    "players_in": 3,
+    "line": "P3fold P4call P5fold P0call P1fold P2check F2check F4check F0r175",
+    "hole": [
+     "28",
+     "0"
+    ],
+    "board": [
+     "15",
+     "17",
+     "26"
+    ],
+    "vlm_plays": [
+     [
+      "fold",
+      0.9998626688029297
+     ],
+     [
+      "call",
+      0.0001373311970702678
+     ]
+    ],
+    "twin_plays": null,
+    "twin_from_its_solve": false,
+    "tv_vlm_vs_twin": null
+   }
+  ]
+ }
+]

@@ -10042,6 +10042,34 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
     equity; actual -41.8 ± 14.4, AIVAT -36.8 ± 9.7), against +13.68 ± 4.45 at the seven tables.
     The b_lab arena, S among five R, was +0.07 ± 3.67. Not judged here; noted for the decision.
   - Stopped as the plan says: nothing run again, nothing launched.
+- **Diagnostic (c) of the free check's stop** (16 Dec, $0, 11:45 to 16:35 UTC; the manager's
+  request; no rule changed, nothing reinterpreted, not a reading). One container, Vlm's lab file
+  at k10, the readings' read rules, 4 threads; a diagnostic patch of the reading build that logs
+  every hand and searcher decision (`free_check/diag/`, its README and `results/`).
+  - **The `unmet` decisions are harmless as played**: S plays exactly Vlm's probabilities at
+    all 73 over four runs of 1,000 deals (17, 22, 22, 12); 71 on the flop, 65 in limped pots.
+    A twin with 8 times the multiway iterations played from its own solve at 59, exactly evenly
+    at 44, giving the all-in a chance at 56.
+  - **S's loss among five Vlm is real and is its multiway search.** Vlm at one seat among five
+    Vlm, 120,000 hands: -0.1 ± 1.96 (no harness bug); the diagnostic build reproduces the
+    counting run exactly; all 39,171 S decisions at S's seat with the hand's history and board.
+    Fresh seeds (1,316,011 to 3, 18,000 hands): **S -23.7 ± 6.9** (Vlm in its place on the same
+    cards +1.2 ± 4.9), **S minus Vlm -24.9 ± 7.4**; the hands where S searched a pot of three or
+    more (1,420) -391 ± 68 bb/100 of those hands, -30.8 over all; pots of two +5.9 over all;
+    limped pots -59.2 ± 12.6, raised -8.4 ± 9.2; BB the worst position (-80.6 ± 23.5).
+    **S with `multi=off`** (1,316,011): +5.6 ± 8.9 among five Vlm, -0.1 ± 9.6 against Vlm; S
+    minus S_off -35.2 ± 10.0, -34.3 of it in the 176 hands where S moved all-in after the flop.
+  - **Why**: the multiway solve starts at the round's start, keys the searcher's rows by its
+    exact hand and averages simply, so the row S plays is reached in S's own traversals only
+    when its hand is dealt and the solve's opponents take the real line. Counted at the row
+    played (D6, 205 decisions): a median of **3 regret updates in 6,976 iterations** (19 average
+    updates); none at 35 rows (all exactly even, all-in 0.21 against Vlm's 0.000), 1 to 9 at
+    109 (all-in 0.28 to 0.36), 50 or more at 14 (all-in 0.045). S took the all-in at 25% of
+    its multiway decisions. Not the cause: a rare hand in the solve's range (a median 1.43 times
+    one live combo's share), a row without average weight (counted as `unmet`: +2.2 ± 1.9),
+    too few iterations alone (the twin above).
+  - The options and their costs went to Kevin in #261 (the manager's request); `plan.json`
+    unchanged.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader

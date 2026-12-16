@@ -1,0 +1,95 @@
+{
+ "pairs": [
+  [
+   "/root/fc-diag2/d5-z-1316011",
+   "/root/fc-diag2/d3-s-1316011"
+  ]
+ ],
+ "hands": 6000,
+ "a_minus_b": {
+  "all": {
+   "bb100": 2.228,
+   "se": 1.8551921069672954,
+   "hands": 6000,
+   "contribution_bb100": 2.228
+  },
+  "multiway searched, S all-in after the flop": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 175,
+   "contribution_bb100": 0.0
+  },
+  "multiway searched, no all-in by S": {
+   "bb100": 39.08771929824562,
+   "se": 32.61341633127033,
+   "hands": 342,
+   "contribution_bb100": 2.228
+  },
+  "pos BB": {
+   "bb100": -1.278,
+   "se": 1.278,
+   "hands": 1000,
+   "contribution_bb100": -0.213
+  },
+  "pos BTN": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 1000,
+   "contribution_bb100": 0.0
+  },
+  "pos CO": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 1000,
+   "contribution_bb100": 0.0
+  },
+  "pos HJ": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 1000,
+   "contribution_bb100": 0.0
+  },
+  "pos SB": {
+   "bb100": 14.646,
+   "se": 11.055849243114999,
+   "hands": 1000,
+   "contribution_bb100": 2.441
+  },
+  "pos UTG": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 1000,
+   "contribution_bb100": 0.0
+  },
+  "preflop: limped": {
+   "bb100": 3.9666160849772383,
+   "se": 4.896095932302224,
+   "hands": 1977,
+   "contribution_bb100": 1.307
+  },
+  "preflop: raised": {
+   "bb100": 1.3736017897091723,
+   "se": 1.3732365763804126,
+   "hands": 4023,
+   "contribution_bb100": 0.921
+  },
+  "search: multiway searched": {
+   "bb100": 25.8568665377176,
+   "se": 21.57877583176952,
+   "hands": 517,
+   "contribution_bb100": 2.228
+  },
+  "search: no search": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 4520,
+   "contribution_bb100": 0.0
+  },
+  "search: pot of two searched": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "hands": 963,
+   "contribution_bb100": 0.0
+  }
+ }
+}
