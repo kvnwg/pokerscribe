@@ -12,3 +12,63 @@ flop: 1286792 hands in 10 buckets, 5.6 s (features 1.5, seeding 0.2, 17 iteratio
 blueprint: dense: the snapshot mean (`first_snapshot`, `snapshot_every`) was dropped on 2 Dec 2026 (it failed BR6); the dense layout keeps the full average: write `"dense": {}`
 2026-12-15T01:22:33Z training B to 64M (spec with the full average)
 2026-12-15T02:07:31Z training done
+2026-12-15T02:08:41Z B 6cdabbed38dc5255be8e790a9ab02103c6d7d062926bb6242ac2303aaf204e78
+2026-12-15T02:08:41Z R.leaf
+{"event":"table leaves","groups":7247,"leaves":45999,"multiway":44808,"players":6,"subtree_nodes":840992}
+{"buckets":10,"deals":20000,"event":"started","fingerprint":"d05d1fdc24002456","iterations":0,"part_nodes":256,"parts":29,"parts_done":0,"parts_listed_but_missing":[],"seed":1302901,"target_iterations":580000,"threads":4,"turn_starts":7247}
+{"iterations":20000,"node_deals_per_second":675974.110181018,"part":0,"part_seconds":7.57425458,"parts":29,"parts_done":1,"peak_resident_bytes":719691776,"resident_bytes":719691776,"target_iterations":580000}
+{"iterations":40000,"node_deals_per_second":843051.1655950742,"part":1,"part_seconds":6.073178247,"parts":29,"parts_done":2,"peak_resident_bytes":719704064,"resident_bytes":719704064,"target_iterations":580000}
+{"iterations":60000,"node_deals_per_second":2414509.5795700583,"part":2,"part_seconds":2.120513434,"parts":29,"parts_done":3,"peak_resident_bytes":719704064,"resident_bytes":719704064,"target_iterations":580000}
+{"iterations":80000,"node_deals_per_second":1017097.7812081431,"part":3,"part_seconds":5.03393095,"parts":29,"parts_done":4,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":100000,"node_deals_per_second":1204995.2516138337,"part":4,"part_seconds":4.2489793989999995,"parts":29,"parts_done":5,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":120000,"node_deals_per_second":1100795.824813532,"part":5,"part_seconds":4.651180432,"parts":29,"parts_done":6,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":140000,"node_deals_per_second":1363378.337144784,"part":6,"part_seconds":3.755377257,"parts":29,"parts_done":7,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":160000,"node_deals_per_second":2261784.373793042,"part":7,"part_seconds":2.263699431,"parts":29,"parts_done":8,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":180000,"node_deals_per_second":2043801.001033133,"part":8,"part_seconds":2.5051362619999997,"parts":29,"parts_done":9,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":200000,"node_deals_per_second":1437875.0385311195,"part":9,"part_seconds":3.560810128,"parts":29,"parts_done":10,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":220000,"node_deals_per_second":1021990.7377981463,"part":10,"part_seconds":5.009830139,"parts":29,"parts_done":11,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":240000,"node_deals_per_second":1214670.5346881903,"part":11,"part_seconds":4.215134766,"parts":29,"parts_done":12,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":260000,"node_deals_per_second":1109612.1127983718,"part":12,"part_seconds":4.614225044,"parts":29,"parts_done":13,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":280000,"node_deals_per_second":1330118.3499923851,"part":13,"part_seconds":3.849281532,"parts":29,"parts_done":14,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":300000,"node_deals_per_second":2401366.709346395,"part":14,"part_seconds":2.132119172,"parts":29,"parts_done":15,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":320000,"node_deals_per_second":1804001.3833082607,"part":15,"part_seconds":2.838135296,"parts":29,"parts_done":16,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":340000,"node_deals_per_second":1062618.9509559064,"part":16,"part_seconds":4.818284104,"parts":29,"parts_done":17,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":360000,"node_deals_per_second":1197524.7429264514,"part":17,"part_seconds":4.275485772,"parts":29,"parts_done":18,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":380000,"node_deals_per_second":3258044.9604490236,"part":18,"part_seconds":1.571494581,"parts":29,"parts_done":19,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":400000,"node_deals_per_second":1188438.5326421764,"part":19,"part_seconds":4.308174011,"parts":29,"parts_done":20,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":420000,"node_deals_per_second":1990363.4152818287,"part":20,"part_seconds":2.572394549,"parts":29,"parts_done":21,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":440000,"node_deals_per_second":1349039.377792032,"part":21,"part_seconds":3.795293217,"parts":29,"parts_done":22,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":460000,"node_deals_per_second":3712346.88187826,"part":22,"part_seconds":1.379181462,"parts":29,"parts_done":23,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":480000,"node_deals_per_second":2019502.8980048026,"part":23,"part_seconds":2.535277372,"parts":29,"parts_done":24,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":500000,"node_deals_per_second":1705749.4601642778,"part":24,"part_seconds":3.001613144,"parts":29,"parts_done":25,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":520000,"node_deals_per_second":1655281.7984887876,"part":25,"part_seconds":3.093128919,"parts":29,"parts_done":26,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":540000,"node_deals_per_second":1474685.5790330172,"part":26,"part_seconds":3.47192654,"parts":29,"parts_done":27,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":560000,"node_deals_per_second":1736687.8328978722,"part":27,"part_seconds":2.948140652,"parts":29,"parts_done":28,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"iterations":580000,"node_deals_per_second":2053411.4622950987,"part":28,"part_seconds":0.769451242,"parts":29,"parts_done":29,"peak_resident_bytes":719708160,"resident_bytes":719708160,"target_iterations":580000}
+{"event":"done","iterations":580000,"peak_resident_bytes":719708160,"seconds":103.389738648,"tables":"/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps.leaf-parts/B.bps.leaf","tables_bytes":46489771,"target_iterations":580000}
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps.leaf
+2026-12-15T02:10:29Z E.leaf
+45999 starts of two seats, 7247 groups
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/E.leaf (45999 tables, 308 s)
+2026-12-15T02:15:42Z R.pfleaf
+{"event":"table leaves","groups":141,"leaves":1701,"multiway":3162,"players":6,"subtree_nodes":411076}
+{"buckets":169,"deals":20000,"event":"started","fingerprint":"f25be68ff867e26f","iterations":0,"part_nodes":256,"parts":1,"parts_done":0,"parts_listed_but_missing":[],"seed":1302902,"start":"flop","target_iterations":20000,"threads":4,"turn_starts":141}
+{"iterations":20000,"node_deals_per_second":159514.5560173445,"part":0,"part_seconds":17.678637426,"parts":1,"parts_done":1,"peak_resident_bytes":973430784,"resident_bytes":888528896,"target_iterations":20000}
+{"event":"done","iterations":20000,"peak_resident_bytes":973430784,"seconds":18.271269444,"tables":"/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps.pfleaf-parts/B.bps.pfleaf","tables_bytes":112761214,"target_iterations":20000}
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps.pfleaf
+2026-12-15T02:16:05Z E.pfleaf
+1701 starts of two seats, 141 groups
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/E.pfleaf (1701 tables, 126 s)
+2026-12-15T02:18:16Z N.leaf
+45999 starts of two seats, 7247 groups
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/N.leaf (45999 tables, 307 s)
+2026-12-15T02:23:27Z N.pfleaf
+1701 starts of two seats, 141 groups
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/N.pfleaf (1701 tables, 126 s)
+2026-12-15T02:25:39Z report turn
+7247 groups' tables equal their representatives' at every member, bit for bit
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.leaf.tmp: 45999 members, each its group's table (checked)
+2026-12-15T02:25:47Z report flop
+141 groups' tables equal their representatives' at every member, bit for bit
+wrote /tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.pfleaf.tmp: 1701 members, each its group's table (checked)
+2026-12-15T02:26:06Z done

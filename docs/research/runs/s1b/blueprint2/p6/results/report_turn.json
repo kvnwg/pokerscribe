@@ -1,0 +1,506 @@
+{
+  "all": {
+    "groups": 7247,
+    "max_bb": 47.5356690466404,
+    "max_pot_share": 1.3315313458442688,
+    "mean_bb": 0.9349978173849682,
+    "mean_pot_share": 0.00726890744533503,
+    "members": 45999,
+    "members_compared": 38752,
+    "values": 62003200,
+    "worst_member_and_representative": [
+      4695069,
+      698800
+    ]
+  },
+  "bands": [
+    {
+      "band": 0,
+      "groups": 2998,
+      "max_bb": 19.220460196137427,
+      "max_pot_share": 0.13139499723911285,
+      "mean_bb": 1.0626102886003923,
+      "mean_pot_share": 0.007166831902283241,
+      "members": 33492,
+      "members_compared": 30494,
+      "name": "<= 0.5",
+      "values": 48790400,
+      "worst_member_and_representative": [
+        6531255,
+        1067227
+      ]
+    },
+    {
+      "band": 1,
+      "groups": 1444,
+      "max_bb": 9.418021321296692,
+      "max_pot_share": 0.131433367729187,
+      "mean_bb": 0.47263991377122094,
+      "mean_pot_share": 0.0057034761089510225,
+      "members": 6096,
+      "members_compared": 4652,
+      "name": "0.5 to 1",
+      "values": 7443200,
+      "worst_member_and_representative": [
+        5357567,
+        3214576
+      ]
+    },
+    {
+      "band": 2,
+      "groups": 1454,
+      "max_bb": 7.495532441139221,
+      "max_pot_share": 0.1175585389137268,
+      "mean_bb": 0.5000017631532155,
+      "mean_pot_share": 0.00780210159552993,
+      "members": 2909,
+      "members_compared": 1455,
+      "name": "1 to 1.5",
+      "values": 2328000,
+      "worst_member_and_representative": [
+        6533584,
+        6477743
+      ]
+    },
+    {
+      "band": 3,
+      "groups": 554,
+      "max_bb": 10.119797973632812,
+      "max_pot_share": 0.18844342231750488,
+      "mean_bb": 0.2683794386453712,
+      "mean_pot_share": 0.005690902238352515,
+      "members": 2132,
+      "members_compared": 1578,
+      "name": "1.5 to 2",
+      "values": 2524800,
+      "worst_member_and_representative": [
+        270832,
+        330327
+      ]
+    },
+    {
+      "band": 4,
+      "groups": 179,
+      "max_bb": 47.5356690466404,
+      "max_pot_share": 1.3315313458442688,
+      "mean_bb": 0.7583540017826101,
+      "mean_pot_share": 0.020789430318907582,
+      "members": 591,
+      "members_compared": 412,
+      "name": "2 to 3",
+      "values": 659200,
+      "worst_member_and_representative": [
+        4695069,
+        698800
+      ]
+    },
+    {
+      "band": 5,
+      "groups": 199,
+      "max_bb": 17.517816896438596,
+      "max_pot_share": 0.6595563590526581,
+      "mean_bb": 0.7795689122334245,
+      "mean_pot_share": 0.029614332581422438,
+      "members": 225,
+      "members_compared": 26,
+      "name": "3 to 4",
+      "values": 41600,
+      "worst_member_and_representative": [
+        158165,
+        215480
+      ]
+    },
+    {
+      "band": 6,
+      "groups": 315,
+      "max_bb": 20.94815218448639,
+      "max_pot_share": 0.9975310564041138,
+      "mean_bb": 1.0915588135932037,
+      "mean_pot_share": 0.05140176994396092,
+      "members": 450,
+      "members_compared": 135,
+      "name": "4 to 6",
+      "values": 216000,
+      "worst_member_and_representative": [
+        570487,
+        95850
+      ]
+    },
+    {
+      "band": 7,
+      "groups": 47,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 47,
+      "members_compared": 0,
+      "name": "6 to 8",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 8,
+      "groups": 32,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 32,
+      "members_compared": 0,
+      "name": "8 to 11",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 9,
+      "groups": 10,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 10,
+      "members_compared": 0,
+      "name": "11 to 16",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 10,
+      "groups": 12,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 12,
+      "members_compared": 0,
+      "name": "16 to 22",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 11,
+      "groups": 2,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 2,
+      "members_compared": 0,
+      "name": "22 to 32",
+      "values": 0,
+      "worst_member_and_representative": null
+    },
+    {
+      "band": 12,
+      "groups": 1,
+      "max_bb": 0.0,
+      "max_pot_share": 0.0,
+      "mean_bb": 0.0,
+      "mean_pot_share": 0.0,
+      "members": 1,
+      "members_compared": 0,
+      "name": "> 32",
+      "values": 0,
+      "worst_member_and_representative": null
+    }
+  ],
+  "cells": 10,
+  "deals": 20000,
+  "every": "/tmp/claude-0/s/927410136653/scratchpad/p6files/E.leaf",
+  "expanded": "/tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.leaf.tmp",
+  "group_sizes": {
+    "1": 2881,
+    "10": 64,
+    "11": 27,
+    "12": 302,
+    "13": 23,
+    "14": 47,
+    "15": 92,
+    "16": 220,
+    "17": 95,
+    "18": 21,
+    "19": 12,
+    "2": 701,
+    "20": 12,
+    "21": 68,
+    "22": 68,
+    "23": 20,
+    "24": 25,
+    "25": 32,
+    "26": 31,
+    "27": 41,
+    "28": 35,
+    "29": 18,
+    "3": 649,
+    "30": 27,
+    "31": 11,
+    "32": 23,
+    "33": 13,
+    "34": 8,
+    "35": 10,
+    "36": 9,
+    "37": 2,
+    "38": 21,
+    "39": 6,
+    "4": 477,
+    "40": 6,
+    "41": 6,
+    "42": 4,
+    "43": 2,
+    "44": 7,
+    "45": 5,
+    "46": 2,
+    "47": 5,
+    "48": 2,
+    "49": 4,
+    "5": 132,
+    "50": 7,
+    "51": 6,
+    "52": 2,
+    "54": 10,
+    "56": 6,
+    "6": 178,
+    "62": 10,
+    "63": 4,
+    "7": 329,
+    "70": 5,
+    "8": 182,
+    "9": 242
+  },
+  "groups_equal_their_representative": 7247,
+  "lanes": 16,
+  "noise": {
+    "all": {
+      "groups": 0,
+      "max_bb": 63.44686668992043,
+      "max_pot_share": 1.924009382724762,
+      "mean_bb": 6.045900929554271,
+      "mean_pot_share": 0.05089854672340936,
+      "members": 45999,
+      "members_compared": 45999,
+      "values": 73598400,
+      "worst_member_and_representative": [
+        393,
+        393
+      ]
+    },
+    "bands": [
+      {
+        "band": 0,
+        "groups": 0,
+        "max_bb": 63.44686668992043,
+        "max_pot_share": 0.4726872146129608,
+        "mean_bb": 6.70336521561159,
+        "mean_pot_share": 0.04502517834106209,
+        "members": 33492,
+        "members_compared": 33492,
+        "name": "<= 0.5",
+        "values": 53587200,
+        "worst_member_and_representative": [
+          558428,
+          558428
+        ]
+      },
+      {
+        "band": 1,
+        "groups": 0,
+        "max_bb": 41.82358976840973,
+        "max_pot_share": 0.47074493765830994,
+        "mean_bb": 4.924329367541028,
+        "mean_pot_share": 0.055838630010830885,
+        "members": 6096,
+        "members_compared": 6096,
+        "name": "0.5 to 1",
+        "values": 9753600,
+        "worst_member_and_representative": [
+          232460,
+          232460
+        ]
+      },
+      {
+        "band": 2,
+        "groups": 0,
+        "max_bb": 43.79830688238144,
+        "max_pot_share": 0.729971781373024,
+        "mean_bb": 4.383275669047203,
+        "mean_pot_share": 0.0708785912766892,
+        "members": 2909,
+        "members_compared": 2909,
+        "name": "1 to 1.5",
+        "values": 4654400,
+        "worst_member_and_representative": [
+          1040594,
+          1040594
+        ]
+      },
+      {
+        "band": 3,
+        "groups": 0,
+        "max_bb": 31.740286588668823,
+        "max_pot_share": 0.6325472593307495,
+        "mean_bb": 3.506941359708834,
+        "mean_pot_share": 0.07270185085482235,
+        "members": 2132,
+        "members_compared": 2132,
+        "name": "1.5 to 2",
+        "values": 3411200,
+        "worst_member_and_representative": [
+          1010124,
+          1010124
+        ]
+      },
+      {
+        "band": 4,
+        "groups": 0,
+        "max_bb": 22.78110738515854,
+        "max_pot_share": 0.7567075490951538,
+        "mean_bb": 2.7218275665237606,
+        "mean_pot_share": 0.07743655534974354,
+        "members": 591,
+        "members_compared": 591,
+        "name": "2 to 3",
+        "values": 945600,
+        "worst_member_and_representative": [
+          3175930,
+          3175930
+        ]
+      },
+      {
+        "band": 5,
+        "groups": 0,
+        "max_bb": 29.543135404586792,
+        "max_pot_share": 1.2844841480255127,
+        "mean_bb": 3.1950657587711304,
+        "mean_pot_share": 0.12628798278238185,
+        "members": 225,
+        "members_compared": 225,
+        "name": "3 to 4",
+        "values": 360000,
+        "worst_member_and_representative": [
+          2695525,
+          2695525
+        ]
+      },
+      {
+        "band": 6,
+        "groups": 0,
+        "max_bb": 23.105697870254517,
+        "max_pot_share": 1.050258994102478,
+        "mean_bb": 2.0116376307045725,
+        "mean_pot_share": 0.10274814226626515,
+        "members": 450,
+        "members_compared": 450,
+        "name": "4 to 6",
+        "values": 720000,
+        "worst_member_and_representative": [
+          2380103,
+          2380103
+        ]
+      },
+      {
+        "band": 7,
+        "groups": 0,
+        "max_bb": 12.42698572576046,
+        "max_pot_share": 0.8284657150506973,
+        "mean_bb": 1.322674904864732,
+        "mean_pot_share": 0.09085987854521692,
+        "members": 47,
+        "members_compared": 47,
+        "name": "6 to 8",
+        "values": 75200,
+        "worst_member_and_representative": [
+          5610,
+          5610
+        ]
+      },
+      {
+        "band": 8,
+        "groups": 0,
+        "max_bb": 9.668126066327096,
+        "max_pot_share": 1.057781845331192,
+        "mean_bb": 1.0680046430958403,
+        "mean_pot_share": 0.10638297043810425,
+        "members": 32,
+        "members_compared": 32,
+        "name": "8 to 11",
+        "values": 51200,
+        "worst_member_and_representative": [
+          10682,
+          10682
+        ]
+      },
+      {
+        "band": 9,
+        "groups": 0,
+        "max_bb": 9.683999061584473,
+        "max_pot_share": 1.210499882698059,
+        "mean_bb": 0.9150136648126446,
+        "mean_pot_share": 0.12732358989572026,
+        "members": 10,
+        "members_compared": 10,
+        "name": "11 to 16",
+        "values": 16000,
+        "worst_member_and_representative": [
+          3046,
+          3046
+        ]
+      },
+      {
+        "band": 10,
+        "groups": 0,
+        "max_bb": 8.629237532615662,
+        "max_pot_share": 1.4382062554359436,
+        "mean_bb": 0.8052471255529153,
+        "mean_pot_share": 0.1446428131304499,
+        "members": 12,
+        "members_compared": 12,
+        "name": "16 to 22",
+        "values": 19200,
+        "worst_member_and_representative": [
+          6728,
+          6728
+        ]
+      },
+      {
+        "band": 11,
+        "groups": 0,
+        "max_bb": 7.696037530899048,
+        "max_pot_share": 1.924009382724762,
+        "mean_bb": 0.706664433604201,
+        "mean_pot_share": 0.17666610840105024,
+        "members": 2,
+        "members_compared": 2,
+        "name": "22 to 32",
+        "values": 3200,
+        "worst_member_and_representative": [
+          393,
+          393
+        ]
+      },
+      {
+        "band": 12,
+        "groups": 0,
+        "max_bb": 3.6354105472564697,
+        "max_pot_share": 1.8177052736282349,
+        "mean_bb": 0.5342111246415879,
+        "mean_pot_share": 0.26710556232079397,
+        "members": 1,
+        "members_compared": 1,
+        "name": "> 32",
+        "values": 1600,
+        "worst_member_and_representative": [
+          8,
+          8
+        ]
+      }
+    ],
+    "file": "/tmp/claude-0/s/927410136653/scratchpad/p6files/N.leaf",
+    "seed": 1302903
+  },
+  "rep": "/tmp/claude-0/s/927410136653/scratchpad/p6files/R.leaf",
+  "seed": 1302901,
+  "start": "turn",
+  "strategy": "/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps",
+  "strategy_hash": "b03d7cd04d081cbb"
+}

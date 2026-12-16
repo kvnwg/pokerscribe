@@ -519,11 +519,52 @@ pub trait LeafBlueprint: Sync {
     }
     /// The key a leaf table indexes decision point `node` by: the node for tables of an
     /// unshared blueprint, its storage group for a shared one (design B's E4a,
-    /// [`crate::leaf::Header::groups`]). Every leaf table lookup goes through it (part 7 of
-    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md` moves the three that don't yet).
+    /// [`crate::leaf::Header::groups`]). Every leaf table lookup goes through it, by way of
+    /// [`leaf_table_key`] (part 7 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
     fn leaf_key(&self, node: u32) -> u32 {
         node
     }
+}
+
+/// The key leaf tables `lt` hold decision point `node` of `bp` under: its
+/// [`LeafBlueprint::leaf_key`] (the node itself for tables of an unshared blueprint, its
+/// storage group for a shared one's tables, [`crate::leaf::Representative::MedianSpr`]), or
+/// the node itself for tables at every member of a shared blueprint's groups
+/// ([`crate::leaf::Representative::EveryMember`], `!keyed_by_group()`). Every leaf table
+/// lookup goes through it: the flop solve's ([`leaf_table`]), the preflop solve's mapped
+/// readings ([`solve_preflop`]) and the value data's
+/// ([`crate::valuedata::table_values`]). A table's values are shares of the pot, read at
+/// the member's own pot, so one table serves every member of its group. The tables must
+/// agree with the blueprint on storage ([`check_storage`]), which every reader checks before
+/// its first lookup; with storage agreed, a key with no table can only be a leaf the plan
+/// left out.
+#[inline]
+pub fn leaf_table_key<L: LeafBlueprint + ?Sized>(bp: &L, lt: &LeafTables, node: u32) -> u32 {
+    match &lt.header.groups {
+        Some(g) if !g.keyed_by_group() => node,
+        _ => bp.leaf_key(node),
+    }
+}
+
+/// Whether leaf tables with `header` may be read for a blueprint with group map `groups`
+/// (`None` or the identity: unshared) and cells `cells`: storage agreed both ways
+/// ([`crate::leaf::check_groups`]: tables keyed by group only for the blueprint whose groups
+/// they record, and a blueprint with shared storage only with tables that record its groups)
+/// and the cells the tables were built with ([`crate::cells::check_cells`]: exactly those,
+/// or none for tables built on the blueprint's own flop buckets). Every reader of leaf
+/// tables calls it before its first lookup: [`crate::six::Search6::new`],
+/// [`crate::table_preflop::TablePreflop::new`], the loaders (`crate::agent`'s and
+/// [`crate::six::Search6::open_with_cells`], before the tables load),
+/// [`crate::agent::SearchAgent::new`] (a heads-up blueprint has neither groups nor cells) and
+/// the value data.
+pub fn check_storage(
+    header: &crate::leaf::Header,
+    groups: Option<&abstract_game::GroupMap>,
+    cells: Option<&crate::cells::Cells>,
+) -> Result<(), String> {
+    crate::leaf::check_groups(header, groups)?;
+    crate::cells::check_cells(header, cells)
 }
 
 impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
@@ -1025,11 +1066,12 @@ fn solve_late(
     Ok(())
 }
 
-/// A flop leaf's table ([`Leaf::Table`]) from the leaf tables' node `d`: for each pair of
-/// local buckets (`global[p][local]`, each player's flop buckets; 0 the big blind, out of
-/// position on the flop) and each pair of picks (`c0` of the big blind, `c1` of the small
-/// blind, pair `c0 * choices[1] + c1`), the big blind's pot share, read a cell (all its
-/// lanes) at a time. `None` when `d` has no table.
+/// A flop leaf's table ([`Leaf::Table`]) from the leaf tables' table `d` (a decision
+/// point's [`leaf_table_key`]): for each pair of local buckets (`global[p][local]`, each
+/// player's flop buckets, or cells; 0 the big blind, out of position on the flop) and each
+/// pair of picks (`c0` of the big blind, `c1` of the small blind, pair
+/// `c0 * choices[1] + c1`), the big blind's pot share, read a cell (all its lanes) at a time.
+/// `None` when `d` has no table.
 pub fn leaf_table(
     lt: &LeafTables,
     d: u32,
@@ -1053,9 +1095,10 @@ pub fn leaf_table(
     Some(q)
 }
 
-/// The in-position player's pot shares at abstract node `d` of raked tables, laid out as
-/// [`leaf_table`]: 1 less the out-of-position player's share and the rake's. `None` when the
-/// node has no table or the tables are unraked.
+/// The in-position player's pot shares at table `d` (a decision point's
+/// [`leaf_table_key`]) of raked tables, laid out as [`leaf_table`]: 1 less the
+/// out-of-position player's share and the rake's. `None` when `d` has no table or the tables
+/// are unraked.
 pub fn leaf_table_ip(
     lt: &LeafTables,
     d: u32,
@@ -1165,7 +1208,9 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         }
         let table = leaf.and_then(|lt| {
             let public = PublicState::new(&node.state);
-            let d = bp.leaf_node(&public)?;
+            // The leaf's own decision point, read at its own pot: the table is its group's
+            // (or its own), in shares of the pot.
+            let d = leaf_table_key(bp, lt, bp.leaf_node(&public)?);
             let q = leaf_table(lt, d, &global, choices)?;
             if raked {
                 ip_tables[id] = leaf_table_ip(lt, d, &global, choices)?;
@@ -1433,9 +1478,13 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
             }
             let table = leaf.and_then(|lt| {
                 let public = PublicState::new(&node.state);
+                // Each reading's table ([`leaf_table_key`]): its group's for a shared
+                // blueprint's tables. The values are shares of the pot, converted at this
+                // leaf's own committed and dead chips by the solve.
                 let readings: Vec<(u32, f64)> = bp
                     .leaf_nodes_mapped(&public)
                     .into_iter()
+                    .map(|(d, w)| (leaf_table_key(bp, lt, d), w))
                     .filter(|&(d, w)| w > 0.0 && lt.node(d).is_some())
                     .collect();
                 let total: f64 = readings.iter().map(|r| r.1).sum();
@@ -1449,7 +1498,7 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
                         readings
                             .iter()
                             .map(|&(d, w)| {
-                                (w / total, lt.node(d).expect("a known node").lane(lane))
+                                (w / total, lt.node(d).expect("a known table").lane(lane))
                             })
                             .collect::<pf::Mix<'_>>()
                     })

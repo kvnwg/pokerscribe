@@ -1,0 +1,10 @@
+   Compiling search v0.1.0 (/home/user/pokerscribe/engine/crates/search)
+    Finished `release` profile [optimized] target(s) in 15.49s
+     Running tests/bp2_golden.rs (target/release/deps/bp2_golden-7eade0d58c16fbd6)
+
+running 2 tests
+test a_written_leaf_file_is_as_on_main ... ok
+test unshared_leaf_tables_and_a_flop_solve_are_as_on_main ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+

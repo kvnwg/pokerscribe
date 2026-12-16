@@ -39,7 +39,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use abstract_game::{Bucketer, Offers, TableMenus};
+use abstract_game::{Bucketer, GroupMap, Offers, TableMenus};
 use blueprint::{Buckets, Load, ReadRules, TableBlueprint};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Move, State, Street};
@@ -49,10 +49,11 @@ use crate::agent::{
     CACHE_ENTRIES, PREFLOP_CACHE_ENTRIES,
 };
 use crate::cards::{combo_cards, NUM_COMBOS};
-use crate::leaf::{LeafTables, Start};
+use crate::leaf::{Header, LeafTables, Start};
 use crate::real::{config, rebuild};
 use crate::solve::{
-    check_lanes, solve_preflop, Inputs, LeafChoice, PreflopSettings, Settings, StreetSolve,
+    check_lanes, check_storage, solve_preflop, Inputs, LeafChoice, PreflopSettings, Settings,
+    StreetSolve,
 };
 use crate::street::{player_of, pot_seats, Kind};
 pub use subgame::Play;
@@ -348,7 +349,12 @@ impl TablePreflop<Arc<Buckets>> {
     ) -> std::io::Result<TablePreflop> {
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
         let leaf = match &settings {
-            Some(s) => Some(preflop_leaf(strategy, s, load)?),
+            Some(s) => Some(preflop_leaf_for(
+                strategy,
+                s,
+                load,
+                bp.game().group_map().map(|m| &**m),
+            )?),
             None => None,
         };
         TablePreflop::new(bp, leaf, settings)
@@ -358,12 +364,41 @@ impl TablePreflop<Arc<Buckets>> {
 
 /// The preflop leaf tables of a table strategy file, `<file>.pfleaf`, held as `settings`
 /// say, read or mapped as `load` says: an error when they aren't there (the search needs
-/// them) or weren't built from this file. [`TablePreflop::open`]'s, and `search6:`'s with
-/// `preflop=two` (`crate::six::Search6::open_preflop`).
+/// them) or weren't built from this file, or were built with cells (a preflop table's cells
+/// are the starting hands). Their storage groups are checked against the blueprint's by
+/// [`TablePreflop::new`], which every search on them goes through; [`TablePreflop::open`]
+/// and `search6:`'s `preflop=two` (`crate::six::Search6::open_preflop`) check them before
+/// the tables load ([`preflop_leaf_for`]).
 pub fn preflop_leaf(
     strategy: &Path,
     settings: &TablePreflopSettings,
     load: Load,
+) -> std::io::Result<Arc<LeafTables>> {
+    load_preflop_leaf(strategy, settings, load, &|h| {
+        crate::cells::check_cells(h, None)
+    })
+}
+
+/// [`preflop_leaf`] for a blueprint with group map `groups` (`None` or the identity:
+/// unshared), the tables' storage checked against it ([`check_storage`]) on their header,
+/// before they load: tables keyed by group only for the blueprint whose groups they record,
+/// and a blueprint with shared storage only with tables that record its groups.
+pub fn preflop_leaf_for(
+    strategy: &Path,
+    settings: &TablePreflopSettings,
+    load: Load,
+    groups: Option<&GroupMap>,
+) -> std::io::Result<Arc<LeafTables>> {
+    load_preflop_leaf(strategy, settings, load, &|h| {
+        check_storage(h, groups, None)
+    })
+}
+
+fn load_preflop_leaf(
+    strategy: &Path,
+    settings: &TablePreflopSettings,
+    load: Load,
+    storage: &dyn Fn(&Header) -> Result<(), String>,
 ) -> std::io::Result<Arc<LeafTables>> {
     let path = settings
         .leaf
@@ -375,6 +410,7 @@ pub fn preflop_leaf(
         Start::Flop,
         &settings.solve_settings(),
         load,
+        storage,
     )?
     .ok_or_else(|| {
         std::io::Error::new(
@@ -390,8 +426,10 @@ pub fn preflop_leaf(
 
 impl<B: Bucketer + Sync> TablePreflop<B> {
     /// The agent on a loaded blueprint, with `leaf` its preflop leaf tables: flop starts,
-    /// one cell a starting hand, with the lanes the leaf choice needs. It searches only with
-    /// `settings` and the tables.
+    /// one cell a starting hand, with the lanes the leaf choice needs, agreeing with the
+    /// blueprint on storage ([`check_storage`]: keyed by its storage groups for a blueprint
+    /// with shared storage, by decision point for one without) and without cells. It
+    /// searches only with `settings` and the tables.
     pub fn new(
         bp: Arc<TableBlueprint<B>>,
         leaf: Option<Arc<LeafTables>>,
@@ -408,6 +446,8 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
                 );
             }
             check_lanes(t.header.lanes, solve_settings.leaf_choice)?;
+            check_storage(&t.header, bp.game().group_map().map(|m| &**m), None)
+                .map_err(|e| format!("the preflop leaf tables: {e}"))?;
         }
         let menus = bp.game().menus().clone();
         Ok(TablePreflop {

@@ -1,0 +1,16 @@
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 13.71s
+     Running tests/bp2_p5_play.rs (target/release/deps/bp2_p5_play-44610029ffcb5135)
+
+running 8 tests
+test a_permuted_identity_answers_alike_with_every_read_rule ... ok
+test a_permuted_identity_answers_alike_with_uneven_buckets_and_limp_hu ... ok
+test a_permuted_identity_answers_as_the_unshared_blueprint ... ok
+test a_shared_file_answers_as_its_expansion ... ok
+test members_of_a_group_read_one_strategy ... ok
+test a_shared_file_answers_as_its_expansion_with_uneven_buckets ... ok
+test a_permuted_identity_answers_alike_when_every_seat_may_limp ... ok
+test a_shared_file_answers_as_its_expansion_with_either_limp_rule ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+

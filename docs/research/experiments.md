@@ -9476,7 +9476,98 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   line in the no-worse form. Length from a timing pilot (60,000 hands a table if within 10
   container-hours, else the largest multiple of 600 within). Seeds `s1b-bp2-p6-representative`,
   1,302,901 to 1,302,920.
-- **Result**: to follow, in this entry and the PR for Kevin.
+- **Training and tables** (`results/`): B in 2,687 s (23,825 it/s), 6,929,570 decision points
+  in 2,457,862 groups. Turn starts 45,999 in 7,247 groups (R 46 MB, E 295 MB); flop starts 1,701
+  in 141 groups (R 113 MB, E 1.36 GB). Every group's R table equals E at its representative, bit
+  for bit; the expansions read back exactly.
+- **The table report**: a member's table against its representative's, mean and largest, in pot
+  shares: turn 0.0073 and 1.33 (0.94 and 47.5 bb), flop 0.0143 and 2.05 (0.60 and 69.4 bb).
+  The noise builds (E on another seed): turn 0.051 and 1.92, flop 0.21 and 16.7. Every turn
+  start above a stack-to-pot ratio of 6 is alone in its group; R equals E bit for bit at 14,699
+  of the 45,999 turn starts and 328 of the 1,701 flop starts (`equal_members.py`).
+- **Timing pilot** (1,302,905, 120 hands a table): no stop. The arms parted in none of the 840
+  hands, so it projects an SE of 0. A diagnostic replay of 36 of its hands (`probe_arms.py`)
+  found the arms' chances apart at 3 of 55 decisions, all in one re-raised pot of two (0.014 to
+  0.141 in one action's probability), equal bit for bit elsewhere; the keyed draws agreed. **N =
+  9,000 hands a table** (1,500 decks, 105 shards of 600), projected 9.53 container-hours.
+- **Result** (`results/judged/reading.txt`, `reading.json`; read once, 15 Dec 2026): R minus E,
+  replayed 6 times, each deck one unit, **+0.19 ± 0.37 bb/100 pooled (z +0.52) over 63,000
+  hands: within 2 bb/100** (x - 2.5 SE = -0.73; MDE 3.34 SE = 1.22 bb/100). By table, bb/100:
+
+  | Table | R - E | Hands where the arms part (non-zero after the replays) |
+  | --- | --- | --- |
+  | mixed | -0.90 ± 1.41 | 46 (40) |
+  | stations | -0.01 ± 0.76 | 40 (36) |
+  | nits | +1.00 ± 0.66 | 38 (26) |
+  | tags | -0.87 ± 0.73 | 41 (39) |
+  | lags | +1.43 ± 0.62 | 39 (36) |
+  | maniacs | +1.00 ± 1.50 | 27 (25) |
+  | fish247 | -0.32 ± 0.65 | 50 (41) |
+
+  - The arms part in 281 of the 63,000 hands (0.45%), 243 of them with a non-zero replayed
+    difference; the SE rests on those hands. Raw +0.04 ± 0.64, luck-adjusted +0.15 ± 0.59.
+  - 171,383 decisions of the base, none unreplayable, no illegal action by either arm. Flags of
+    play: "all in 100bb deep preflop" 428 times, "folded AA before the flop" once, "folded the
+    best possible hand" once.
+  - 41.8 core-hours, peak 1.93 GB a shard; 02:49 to 15:27 UTC. The container restarted three
+    times (at 03:36, between 06:41 and 07:07, and between 07:09 and 07:44 UTC), each time
+    apparently because the session had no tracked task running; a tracked wait kept it up after
+    that. Each time the runner was restarted with the same command: shards with a done record
+    kept, killed ones played again from their first hand on their own seed (the same hands),
+    their partial files replaced, never joined. No seed outside the block was used.
+  - **Reading**: at lab scale, a group's table solved at its median stack-to-pot member and read
+    at every member costs nothing this match can see against the training tables' bots. The
+    representative's error in the tables is small beside their own 20,000-deal noise (mean 0.007
+    against 0.051 pot shares at the turn, 0.014 against 0.21 at the flop), and the arms part
+    only in hands whose search reaches a shared group. Caveats t1 and t5: one lab blueprint, k10,
+    64M iterations. What follows (the representative as it is, a finer rule, or every member) is
+    Kevin's.
+
+## S1b design B, part 10b: the storage rule's checks (15 Dec 2026)
+
+The part 10b worker session (INTERFACES.md section 3, part 10b; ROADMAP 13, item 3, the
+storage rule). Design B stores every postflop decision point by storage group (part 2's rule
+`spr13`), a change to how a strategy is stored, so it passes strategy equivalence, checkpoint
+recovery, BR6 and LBR6-wide-T, the ordinary matches and a test at representative scale. $0 in
+the part's container (4 cores, 15.7 GB); nothing is promoted, tuned or certified.
+Pre-registration (committed before any check ran), scripts and results:
+`runs/s1b/blueprint2/p10b/` (PREREG.md, run.sh, summarize.py).
+
+- **C1, equivalence (exact)**: the contract tests of parts 0, 3, 4, 5, 6, 7 and 9 (permuted
+  identity number for number, coarse groups against the index), the goldens, and the parts'
+  tests on built k10 tables.
+- **C2, checkpoint recovery (exact)**: part 3's tests, and a one-thread lab run of the shared
+  spec to 4M stopped twice (at 1,000,003, then by SIGTERM after 120 s) against one session:
+  checkpoints and groups byte for byte, the strategy files' probabilities byte for byte.
+- **C3 and C4**: three trainings of S1b's lab configuration (`p_lab/spec.json`, six-lean, k10,
+  64M, 4 threads, dense, no pruning): exact X1 and X2, shared S. BR6 (256M iterations, 1M hands)
+  passes when S minus the higher exact run is at most 2.5 SE of the two valuations;
+  LBR6-wide-T (6,000 deals, paired by deal, all-in equity) fails when S minus the exact run it
+  wins more against is at least 2.5 paired SE.
+- **C5**: the ordinary matches are L1's (part 10c, #258), cited.
+- **C6, representative scale**: design B's groups (part 2's pins, `BP2_FULL_B=1`), its dense
+  layout at k10 (738.1M slots, 9.25 GB of arrays, 16.5M groups; the count's own peak 6.64 GB),
+  memory measured before training, then 1M iterations on 4 threads (fewer, or 4 KiB pages under
+  a guard, if the projection does not fit), memory and speed reported; blocked, with the figures
+  for the project owner, if it does not fit.
+- Seeds `s1b-bp2-p10b`, 1,308,031 to 1,308,045.
+- **Result: 10b's checks pass** (`runs/s1b/blueprint2/p10b/RESULT.md`; every reading read once at
+  its pre-registered size, no flag, nothing missing). C1: 14 of 14 test files pass, the three
+  on built tables included. C2: the stopped-and-resumed run equals one session byte for byte
+  (checkpoint 798 MB, groups, strategy probabilities; headers differ only in train_seconds).
+  C3, BR6: X1 +5.54 ± 1.18, X2 +4.31 ± 1.19, S +5.37 ± 1.25 bb/100 (exact responder); S minus
+  X1 -0.17 against the bar +4.30, passes; the exact pair within their bar. C4, LBR6-wide-T
+  (all-in equity, 6,000 deals): X1 +349.8, X2 +325.3, S +342.0; S minus X1 -7.75 ± 9.11
+  (z -0.85), passes (the first 3,000 deals: z -0.03); the two exact runs differ by z +2.66, as
+  the full-average control's two index runs did (training noise the paired SE does not count),
+  and S lies between them. C6 completes: design B opened at 7.18 GB (tree 5.14 GB), projected
+  at 17.2 to 17.9 GB with every array page resident, so it ran on 4 KiB pages under the guard:
+  1M iterations on 4 threads in 78 s (14,108 a second), checkpoint 8.86 GB in 7.5 s, streamed
+  export 1.48 GB in 5.3 s, a full load, peak 10.74 GB. 1M iterations visit 8.5% of the
+  information sets; a long run at this scale would need about 16 GB, more than the container.
+  The arms took 2,530, 2,608 and 2,600 s (S at about half the exact runs' memory, 41% of their
+  information sets). C5 is L1's, open when these checks ended; the storage rule's whole verdict
+  for design B is this and L1's together. $0.
 
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
@@ -9574,6 +9665,36 @@ from their own checkpoints without a restart. Same figures as above:
   9.86 GB. Training 1,024M to 2,048M took 11 to 12.5 hours for C, 17 to 21 for Vre and 19 to
   20 for Vlm.
 - **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
+
+## L3: the free check's pilot and development round; stopped, X almost never restricts in a 300-hand stream (15 Dec 2026)
+
+The L3 worker session, `runs/l3/PREREG_FC.md` at $0 in the worker's container (4 cores, 15 GB),
+on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`; results
+`runs/l3/fc/results/`. Nothing promoted, tuned or certified; no condition ran.
+
+- **Pilot** (05:25 to 06:25 UTC): passed. S_pf's old rows (`es-000.csv`, `a-00.rows`) played
+  again equal the archive byte for byte; X frozen and empty equals S on lab_n (LBR6-wide-T, the
+  arena, the latency set); every host ran end to end. Projected 141 CPU-hours at the registered
+  sizes (estimate 365 to 445): sizes kept.
+- **Development round, first round** (07:17 to 10:40): X against S, two sessions of 300 decks at
+  stations, nits and maniacs, provisional `l3.json`. X - S 0.0 at every table, X's play equal to
+  S's in all 10,800 hands; the book restricted 2 of X's 2,201 commits (both at stations, λ 1);
+  no budget fell (gifts +52 to +365 bb summed a table). Rule 1 fires (0.5% of the stations
+  second halves mixed): eps0_bb 0.05 to 0.10, not applied.
+- **The finding**: materiality's n_eff is the deepest dense class's own count of an opponent's
+  decisions (DESIGN 5.3 as built), and in 300 hands X's postflop classes stay under 10. A book
+  of stations restricts 0 of 12 of X's commits at 300 watched hands, 5 at 500, 7 at 700 to 3,000;
+  with `n_eff_min` 5 or 3, 5 or 7 at 300 (diagnostics on seeds 7 and 8, not recorded runs). Nits:
+  0 at 1,000 hands (their deviations are preflop, S's in version 1). The model itself learns
+  (M1-6 13 to 44% better than σ* at stations and nits). Every condition's stream is 300 hands or
+  shorter, so the check stopped before `l3.json` was frozen: the remedy is Kevin's (n_eff through
+  the hierarchy, recommended; a lower `n_eff_min`; or longer streams).
+- **Also found**: compare.py sessions hold two searchers whose multiway caches (1,024 rounds,
+  about 7 MB each) pass the container's memory at stations; the sessions now run with
+  `mcache=128` (the same play bit for bit, checked on lab_n). Even so a stations session peaks
+  near 6 GB.
+- **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
+  X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
 
 ## Research notes (paraphrased, with sources)
 

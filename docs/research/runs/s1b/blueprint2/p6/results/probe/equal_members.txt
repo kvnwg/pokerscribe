@@ -1,0 +1,2 @@
+turn starts 45999: representatives 7247, other members 38752, of which equal to their representative bit for bit 7452; the rest, largest |E - R| a member, quantiles 25/50/75/90/100%: 0.0163 0.0284 0.0441 0.0614 1.3315 pot shares
+flop starts 1701: representatives 141, other members 1560, of which equal to their representative bit for bit 187; the rest, largest |E - R| a member, quantiles 25/50/75/90/100%: 0.0397 0.0550 0.0938 0.6093 2.0472 pot shares

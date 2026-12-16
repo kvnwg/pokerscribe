@@ -1,0 +1,227 @@
+2026-12-15T02:49:28Z judged: 105 shards to play
+2026-12-15T02:49:28Z start t-mixed-000 pid 32621 (try 1, 15.1 GB free)
+2026-12-15T02:50:28Z start t-stations-000 pid 376 (try 1, 14.0 GB free)
+2026-12-15T02:51:28Z start t-nits-000 pid 578 (try 1, 12.9 GB free)
+2026-12-15T02:52:28Z start t-tags-000 pid 591 (try 1, 11.8 GB free)
+2026-12-15T03:02:17Z done t-stations-000 709 s, CPU 697 s, peak 1.49 GB
+2026-12-15T03:02:17Z start t-lags-000 pid 684 (try 1, 11.2 GB free)
+2026-12-15T03:12:20Z done t-tags-000 1192 s, CPU 1164 s, peak 1.74 GB
+2026-12-15T03:12:20Z start t-maniacs-000 pid 775 (try 1, 11.2 GB free)
+2026-12-15T03:14:30Z done t-maniacs-000 129 s, CPU 117 s, peak 1.26 GB
+2026-12-15T03:14:30Z start t-fish247-000 pid 797 (try 1, 11.0 GB free)
+2026-12-15T03:18:26Z done t-lags-000 969 s, CPU 943 s, peak 1.70 GB
+2026-12-15T03:18:26Z start t-mixed-001 pid 836 (try 1, 10.8 GB free)
+2026-12-15T03:19:41Z done t-mixed-000 1814 s, CPU 1780 s, peak 1.77 GB
+2026-12-15T03:19:41Z start t-stations-001 pid 849 (try 1, 11.0 GB free)
+2026-12-15T03:22:42Z done t-nits-000 1874 s, CPU 1847 s, peak 1.88 GB
+2026-12-15T03:22:42Z start t-nits-001 pid 1131 (try 1, 11.3 GB free)
+2026-12-15T03:36:22Z done t-mixed-001 1077 s, CPU 1040 s, peak 1.73 GB
+2026-12-15T03:36:22Z start t-tags-001 pid 1484 (try 1, 11.2 GB free)
+2026-12-15T03:37:07Z judged: 98 shards to play
+2026-12-15T03:37:07Z start t-fish247-000 pid 484 (try 1, 15.3 GB free)
+2026-12-15T03:38:07Z start t-stations-001 pid 675 (try 1, 14.1 GB free)
+2026-12-15T03:39:07Z start t-nits-001 pid 688 (try 1, 13.2 GB free)
+2026-12-15T03:40:07Z start t-tags-001 pid 701 (try 1, 11.7 GB free)
+2026-12-15T03:59:02Z done t-stations-001 1255 s, CPU 1241 s, peak 1.68 GB
+2026-12-15T03:59:02Z start t-lags-001 pid 878 (try 1, 11.0 GB free)
+2026-12-15T04:02:12Z done t-nits-001 1385 s, CPU 1371 s, peak 1.79 GB
+2026-12-15T04:02:12Z start t-maniacs-001 pid 918 (try 1, 11.2 GB free)
+2026-12-15T04:03:53Z done t-tags-001 1427 s, CPU 1403 s, peak 1.77 GB
+2026-12-15T04:03:53Z start t-fish247-001 pid 940 (try 1, 11.5 GB free)
+2026-12-15T04:08:24Z done t-maniacs-001 372 s, CPU 363 s, peak 1.59 GB
+2026-12-15T04:08:24Z start t-mixed-002 pid 1261 (try 1, 11.3 GB free)
+2026-12-15T04:17:11Z done t-fish247-000 2404 s, CPU 2362 s, peak 1.80 GB
+2026-12-15T04:17:11Z start t-stations-002 pid 1334 (try 1, 11.2 GB free)
+2026-12-15T04:17:33Z done t-lags-001 1111 s, CPU 1087 s, peak 1.68 GB
+2026-12-15T04:18:13Z start t-nits-002 pid 1350 (try 1, 11.8 GB free)
+2026-12-15T04:25:39Z done t-mixed-002 1035 s, CPU 1011 s, peak 1.68 GB
+2026-12-15T04:25:39Z start t-tags-002 pid 1421 (try 1, 11.2 GB free)
+2026-12-15T04:30:14Z done t-stations-002 784 s, CPU 766 s, peak 1.54 GB
+2026-12-15T04:30:14Z start t-lags-002 pid 1466 (try 1, 11.1 GB free)
+2026-12-15T04:37:23Z done t-fish247-001 2010 s, CPU 1972 s, peak 1.76 GB
+2026-12-15T04:37:23Z start t-maniacs-002 pid 1768 (try 1, 11.1 GB free)
+2026-12-15T04:42:34Z done t-maniacs-002 310 s, CPU 299 s, peak 1.48 GB
+2026-12-15T04:42:34Z start t-fish247-002 pid 1980 (try 1, 10.9 GB free)
+2026-12-15T04:42:56Z done t-nits-002 1484 s, CPU 1470 s, peak 1.82 GB
+2026-12-15T04:43:36Z start t-mixed-003 pid 1995 (try 1, 11.5 GB free)
+2026-12-15T04:47:49Z done t-tags-002 1330 s, CPU 1316 s, peak 1.70 GB
+2026-12-15T04:47:49Z start t-stations-003 pid 2025 (try 1, 11.4 GB free)
+2026-12-15T04:56:05Z done t-lags-002 1551 s, CPU 1528 s, peak 1.73 GB
+2026-12-15T04:56:05Z start t-nits-003 pid 2079 (try 1, 11.3 GB free)
+2026-12-15T05:02:46Z done t-stations-003 897 s, CPU 882 s, peak 1.65 GB
+2026-12-15T05:02:46Z start t-tags-003 pid 2127 (try 1, 11.0 GB free)
+2026-12-15T05:10:30Z done t-mixed-003 1614 s, CPU 1584 s, peak 1.78 GB
+2026-12-15T05:10:30Z start t-lags-003 pid 2369 (try 1, 11.0 GB free)
+2026-12-15T05:14:27Z done t-fish247-002 1913 s, CPU 1882 s, peak 1.71 GB
+2026-12-15T05:14:27Z start t-maniacs-003 pid 2401 (try 1, 11.2 GB free)
+2026-12-15T05:21:48Z done t-maniacs-003 442 s, CPU 426 s, peak 1.51 GB
+2026-12-15T05:21:48Z start t-fish247-003 pid 2456 (try 1, 11.4 GB free)
+2026-12-15T05:33:36Z done t-tags-003 1850 s, CPU 1818 s, peak 1.84 GB
+2026-12-15T05:33:36Z start t-mixed-004 pid 2537 (try 1, 11.1 GB free)
+2026-12-15T05:33:39Z done t-lags-003 1389 s, CPU 1356 s, peak 1.72 GB
+2026-12-15T05:33:49Z done t-nits-003 2264 s, CPU 2221 s, peak 1.88 GB
+2026-12-15T05:34:39Z start t-stations-004 pid 2548 (try 1, 12.8 GB free)
+2026-12-15T05:35:39Z start t-nits-004 pid 2559 (try 1, 11.8 GB free)
+2026-12-15T05:49:22Z done t-fish247-003 1653 s, CPU 1624 s, peak 1.76 GB
+2026-12-15T05:49:22Z start t-tags-004 pid 2829 (try 1, 11.4 GB free)
+2026-12-15T05:52:27Z done t-stations-004 1068 s, CPU 1050 s, peak 1.66 GB
+2026-12-15T05:52:27Z start t-lags-004 pid 2852 (try 1, 11.6 GB free)
+2026-12-15T05:57:05Z done t-mixed-004 1409 s, CPU 1387 s, peak 1.75 GB
+2026-12-15T05:57:05Z start t-maniacs-004 pid 2887 (try 1, 11.4 GB free)
+2026-12-15T06:04:21Z done t-maniacs-004 435 s, CPU 425 s, peak 1.53 GB
+2026-12-15T06:04:21Z start t-fish247-004 pid 2935 (try 1, 11.2 GB free)
+2026-12-15T06:09:35Z done t-lags-004 1027 s, CPU 1006 s, peak 1.65 GB
+2026-12-15T06:09:35Z start t-mixed-005 pid 2977 (try 1, 11.0 GB free)
+2026-12-15T06:14:06Z done t-nits-004 2307 s, CPU 2275 s, peak 1.86 GB
+2026-12-15T06:14:06Z start t-stations-005 pid 3194 (try 1, 11.3 GB free)
+2026-12-15T06:15:01Z done t-tags-004 1540 s, CPU 1510 s, peak 1.73 GB
+2026-12-15T06:15:11Z start t-nits-005 pid 3205 (try 1, 11.8 GB free)
+2026-12-15T06:24:39Z done t-mixed-005 905 s, CPU 888 s, peak 1.61 GB
+2026-12-15T06:24:39Z start t-tags-005 pid 3275 (try 1, 11.4 GB free)
+2026-12-15T06:40:53Z done t-stations-005 1607 s, CPU 1574 s, peak 1.69 GB
+2026-12-15T06:40:53Z start t-lags-005 pid 3548 (try 1, 11.0 GB free)
+2026-12-15T07:08:37Z judged: 69 shards to play
+2026-12-15T07:08:37Z start t-fish247-004 pid 553 (try 1, 15.3 GB free)
+2026-12-15T07:09:37Z start t-nits-005 pid 726 (try 1, 14.2 GB free)
+2026-12-15T07:10:37Z start t-tags-005 pid 731 (try 1, 12.9 GB free)
+2026-12-15T07:11:37Z start t-lags-005 pid 737 (try 1, 11.8 GB free)
+2026-12-15T07:44:43Z judged: 69 shards to play
+2026-12-15T07:44:43Z start t-fish247-004 pid 525 (try 1, 15.3 GB free)
+2026-12-15T07:45:43Z start t-nits-005 pid 708 (try 1, 14.1 GB free)
+2026-12-15T07:46:43Z start t-tags-005 pid 719 (try 1, 12.8 GB free)
+2026-12-15T07:47:43Z start t-lags-005 pid 733 (try 1, 11.7 GB free)
+2026-12-15T08:02:49Z done t-lags-005 906 s, CPU 887 s, peak 1.57 GB
+2026-12-15T08:02:49Z start t-maniacs-005 pid 845 (try 1, 11.3 GB free)
+2026-12-15T08:06:23Z done t-maniacs-005 214 s, CPU 205 s, peak 1.43 GB
+2026-12-15T08:06:23Z start t-fish247-005 pid 878 (try 1, 11.2 GB free)
+2026-12-15T08:22:14Z done t-tags-005 2132 s, CPU 2095 s, peak 1.87 GB
+2026-12-15T08:22:14Z start t-mixed-006 pid 1169 (try 1, 11.1 GB free)
+2026-12-15T08:22:14Z done t-nits-005 2192 s, CPU 2162 s, peak 1.84 GB
+2026-12-15T08:23:14Z start t-stations-006 pid 1180 (try 1, 11.4 GB free)
+2026-12-15T08:36:08Z done t-fish247-004 3085 s, CPU 3032 s, peak 1.86 GB
+2026-12-15T08:36:08Z start t-nits-006 pid 1267 (try 1, 11.3 GB free)
+2026-12-15T08:43:04Z done t-fish247-005 2201 s, CPU 2158 s, peak 1.76 GB
+2026-12-15T08:43:04Z start t-tags-006 pid 1498 (try 1, 11.3 GB free)
+2026-12-15T08:45:01Z done t-mixed-006 1366 s, CPU 1344 s, peak 1.78 GB
+2026-12-15T08:45:01Z start t-lags-006 pid 1515 (try 1, 11.5 GB free)
+2026-12-15T08:47:06Z done t-stations-006 1432 s, CPU 1403 s, peak 1.61 GB
+2026-12-15T08:47:06Z start t-maniacs-006 pid 1532 (try 1, 11.4 GB free)
+2026-12-15T08:50:07Z done t-maniacs-006 180 s, CPU 175 s, peak 1.41 GB
+2026-12-15T08:50:07Z start t-fish247-006 pid 1556 (try 1, 11.6 GB free)
+2026-12-15T09:06:50Z done t-lags-006 1309 s, CPU 1284 s, peak 1.68 GB
+2026-12-15T09:06:50Z start t-mixed-007 pid 1659 (try 1, 10.9 GB free)
+2026-12-15T09:11:28Z done t-nits-006 2120 s, CPU 2085 s, peak 1.90 GB
+2026-12-15T09:11:28Z start t-stations-007 pid 1697 (try 1, 11.0 GB free)
+2026-12-15T09:12:57Z done t-tags-006 1794 s, CPU 1761 s, peak 1.82 GB
+2026-12-15T09:12:57Z start t-nits-007 pid 1716 (try 1, 11.8 GB free)
+2026-12-15T09:25:38Z done t-mixed-007 1128 s, CPU 1097 s, peak 1.73 GB
+2026-12-15T09:25:38Z start t-tags-007 pid 1982 (try 1, 11.1 GB free)
+2026-12-15T09:28:48Z done t-fish247-006 2321 s, CPU 2272 s, peak 1.87 GB
+2026-12-15T09:28:48Z start t-lags-007 pid 2005 (try 1, 11.0 GB free)
+2026-12-15T09:34:30Z done t-stations-007 1382 s, CPU 1347 s, peak 1.61 GB
+2026-12-15T09:34:30Z start t-maniacs-007 pid 2047 (try 1, 11.0 GB free)
+2026-12-15T09:38:49Z done t-maniacs-007 259 s, CPU 246 s, peak 1.40 GB
+2026-12-15T09:38:49Z start t-fish247-007 pid 2078 (try 1, 11.5 GB free)
+2026-12-15T09:52:34Z done t-tags-007 1616 s, CPU 1589 s, peak 1.77 GB
+2026-12-15T09:52:34Z start t-mixed-008 pid 2424 (try 1, 10.8 GB free)
+2026-12-15T09:53:35Z done t-lags-007 1487 s, CPU 1458 s, peak 1.77 GB
+2026-12-15T09:53:35Z start t-stations-008 pid 2435 (try 1, 11.0 GB free)
+2026-12-15T10:01:51Z done t-nits-007 2933 s, CPU 2890 s, peak 1.93 GB
+2026-12-15T10:01:51Z start t-nits-008 pid 2492 (try 1, 11.5 GB free)
+2026-12-15T10:16:06Z done t-fish247-007 2237 s, CPU 2192 s, peak 1.75 GB
+2026-12-15T10:16:06Z start t-tags-008 pid 2590 (try 1, 11.3 GB free)
+2026-12-15T10:21:59Z done t-stations-008 1704 s, CPU 1667 s, peak 1.66 GB
+2026-12-15T10:21:59Z start t-lags-008 pid 2632 (try 1, 11.0 GB free)
+2026-12-15T10:23:50Z done t-mixed-008 1876 s, CPU 1837 s, peak 1.76 GB
+2026-12-15T10:23:50Z start t-maniacs-008 pid 2831 (try 1, 11.2 GB free)
+2026-12-15T10:28:36Z done t-maniacs-008 287 s, CPU 276 s, peak 1.50 GB
+2026-12-15T10:28:36Z start t-fish247-008 pid 2868 (try 1, 11.0 GB free)
+2026-12-15T10:37:59Z done t-nits-008 2168 s, CPU 2133 s, peak 1.85 GB
+2026-12-15T10:37:59Z start t-mixed-009 pid 2933 (try 1, 11.1 GB free)
+2026-12-15T10:43:53Z done t-tags-008 1667 s, CPU 1635 s, peak 1.80 GB
+2026-12-15T10:43:53Z start t-stations-009 pid 3147 (try 1, 11.4 GB free)
+2026-12-15T10:52:02Z done t-lags-008 1803 s, CPU 1768 s, peak 1.82 GB
+2026-12-15T10:52:02Z start t-nits-009 pid 3206 (try 1, 11.0 GB free)
+2026-12-15T10:57:59Z done t-fish247-008 1763 s, CPU 1723 s, peak 1.70 GB
+2026-12-15T10:57:59Z start t-tags-009 pid 3250 (try 1, 11.2 GB free)
+2026-12-15T11:05:39Z done t-mixed-009 1660 s, CPU 1626 s, peak 1.75 GB
+2026-12-15T11:05:39Z start t-lags-009 pid 3299 (try 1, 11.4 GB free)
+2026-12-15T11:11:26Z done t-stations-009 1652 s, CPU 1619 s, peak 1.61 GB
+2026-12-15T11:11:26Z start t-maniacs-009 pid 3341 (try 1, 11.4 GB free)
+2026-12-15T11:14:37Z done t-maniacs-009 191 s, CPU 185 s, peak 1.49 GB
+2026-12-15T11:14:37Z start t-fish247-009 pid 3364 (try 1, 11.5 GB free)
+2026-12-15T11:26:50Z done t-nits-009 2088 s, CPU 2062 s, peak 1.82 GB
+2026-12-15T11:26:50Z start t-mixed-010 pid 3633 (try 1, 11.2 GB free)
+2026-12-15T11:26:59Z done t-tags-009 1740 s, CPU 1709 s, peak 1.77 GB
+2026-12-15T11:27:59Z start t-stations-010 pid 3645 (try 1, 11.5 GB free)
+2026-12-15T11:30:09Z done t-lags-009 1470 s, CPU 1445 s, peak 1.71 GB
+2026-12-15T11:30:09Z start t-nits-010 pid 3668 (try 1, 11.6 GB free)
+2026-12-15T11:44:09Z done t-mixed-010 1039 s, CPU 1018 s, peak 1.70 GB
+2026-12-15T11:44:09Z start t-tags-010 pid 3760 (try 1, 11.3 GB free)
+2026-12-15T11:52:19Z done t-stations-010 1460 s, CPU 1429 s, peak 1.68 GB
+2026-12-15T11:52:19Z start t-lags-010 pid 4068 (try 1, 11.0 GB free)
+2026-12-15T11:55:11Z done t-nits-010 1502 s, CPU 1480 s, peak 1.76 GB
+2026-12-15T11:55:11Z start t-maniacs-010 pid 4091 (try 1, 11.2 GB free)
+2026-12-15T11:56:56Z done t-fish247-009 2539 s, CPU 2485 s, peak 1.78 GB
+2026-12-15T11:56:56Z start t-fish247-010 pid 4102 (try 1, 11.2 GB free)
+2026-12-15T12:04:39Z done t-maniacs-010 568 s, CPU 553 s, peak 1.56 GB
+2026-12-15T12:04:39Z start t-mixed-011 pid 4157 (try 1, 11.3 GB free)
+2026-12-15T12:09:43Z done t-lags-010 1044 s, CPU 1021 s, peak 1.58 GB
+2026-12-15T12:09:43Z start t-stations-011 pid 4192 (try 1, 11.4 GB free)
+2026-12-15T12:18:24Z done t-tags-010 2055 s, CPU 2018 s, peak 1.75 GB
+2026-12-15T12:18:24Z start t-nits-011 pid 4436 (try 1, 11.4 GB free)
+2026-12-15T12:24:00Z done t-mixed-011 1161 s, CPU 1138 s, peak 1.64 GB
+2026-12-15T12:24:00Z start t-tags-011 pid 4472 (try 1, 11.1 GB free)
+2026-12-15T12:33:13Z done t-fish247-010 2177 s, CPU 2134 s, peak 1.70 GB
+2026-12-15T12:33:13Z start t-lags-011 pid 4538 (try 1, 11.3 GB free)
+2026-12-15T12:38:42Z done t-stations-011 1739 s, CPU 1707 s, peak 1.73 GB
+2026-12-15T12:38:42Z start t-maniacs-011 pid 4578 (try 1, 11.3 GB free)
+2026-12-15T12:46:23Z done t-maniacs-011 461 s, CPU 448 s, peak 1.58 GB
+2026-12-15T12:46:23Z start t-fish247-011 pid 4809 (try 1, 11.2 GB free)
+2026-12-15T12:51:52Z done t-nits-011 2008 s, CPU 1977 s, peak 1.82 GB
+2026-12-15T12:51:52Z start t-mixed-012 pid 4845 (try 1, 11.4 GB free)
+2026-12-15T12:54:13Z done t-tags-011 1813 s, CPU 1782 s, peak 1.83 GB
+2026-12-15T12:54:13Z start t-stations-012 pid 4868 (try 1, 11.5 GB free)
+2026-12-15T12:55:49Z done t-lags-011 1356 s, CPU 1327 s, peak 1.64 GB
+2026-12-15T12:55:49Z start t-nits-012 pid 4879 (try 1, 11.6 GB free)
+2026-12-15T13:11:40Z done t-stations-012 1047 s, CPU 1024 s, peak 1.55 GB
+2026-12-15T13:11:40Z start t-tags-012 pid 5177 (try 1, 11.7 GB free)
+2026-12-15T13:15:39Z done t-mixed-012 1426 s, CPU 1396 s, peak 1.65 GB
+2026-12-15T13:15:39Z start t-lags-012 pid 5206 (try 1, 11.2 GB free)
+2026-12-15T13:28:21Z done t-fish247-011 2518 s, CPU 2471 s, peak 1.79 GB
+2026-12-15T13:28:21Z start t-maniacs-012 pid 5304 (try 1, 11.4 GB free)
+2026-12-15T13:32:17Z done t-lags-012 998 s, CPU 975 s, peak 1.66 GB
+2026-12-15T13:32:17Z start t-fish247-012 pid 5333 (try 1, 11.1 GB free)
+2026-12-15T13:37:45Z done t-maniacs-012 564 s, CPU 551 s, peak 1.55 GB
+2026-12-15T13:37:45Z start t-mixed-013 pid 5373 (try 1, 11.0 GB free)
+2026-12-15T13:38:16Z done t-nits-012 2546 s, CPU 2512 s, peak 1.88 GB
+2026-12-15T13:38:46Z start t-stations-013 pid 5384 (try 1, 11.5 GB free)
+2026-12-15T13:43:14Z done t-tags-012 1895 s, CPU 1862 s, peak 1.84 GB
+2026-12-15T13:43:14Z start t-nits-013 pid 5421 (try 1, 11.7 GB free)
+2026-12-15T13:55:44Z done t-stations-013 1018 s, CPU 998 s, peak 1.66 GB
+2026-12-15T13:55:44Z start t-tags-013 pid 5769 (try 1, 11.2 GB free)
+2026-12-15T14:00:39Z done t-mixed-013 1374 s, CPU 1347 s, peak 1.75 GB
+2026-12-15T14:00:39Z start t-lags-013 pid 5806 (try 1, 11.2 GB free)
+2026-12-15T14:01:52Z done t-fish247-012 1776 s, CPU 1739 s, peak 1.68 GB
+2026-12-15T14:01:52Z start t-maniacs-013 pid 5817 (try 1, 11.5 GB free)
+2026-12-15T14:08:21Z done t-maniacs-013 388 s, CPU 378 s, peak 1.66 GB
+2026-12-15T14:08:21Z start t-fish247-013 pid 5864 (try 1, 11.2 GB free)
+2026-12-15T14:19:16Z done t-lags-013 1117 s, CPU 1088 s, peak 1.73 GB
+2026-12-15T14:19:16Z start t-mixed-014 pid 6127 (try 1, 11.2 GB free)
+2026-12-15T14:19:54Z done t-nits-013 2200 s, CPU 2163 s, peak 1.88 GB
+2026-12-15T14:20:24Z start t-stations-014 pid 6141 (try 1, 11.5 GB free)
+2026-12-15T14:27:11Z done t-tags-013 1887 s, CPU 1850 s, peak 1.79 GB
+2026-12-15T14:27:11Z start t-nits-014 pid 6191 (try 1, 11.4 GB free)
+2026-12-15T14:44:29Z done t-fish247-013 2168 s, CPU 2126 s, peak 1.76 GB
+2026-12-15T14:44:29Z start t-tags-014 pid 6575 (try 1, 11.0 GB free)
+2026-12-15T14:49:24Z done t-mixed-014 1808 s, CPU 1772 s, peak 1.75 GB
+2026-12-15T14:49:24Z start t-lags-014 pid 6611 (try 1, 11.1 GB free)
+2026-12-15T14:54:37Z done t-stations-014 2052 s, CPU 2005 s, peak 1.66 GB
+2026-12-15T14:54:37Z start t-maniacs-014 pid 6647 (try 1, 11.2 GB free)
+2026-12-15T15:01:26Z done t-maniacs-014 409 s, CPU 402 s, peak 1.38 GB
+2026-12-15T15:01:26Z start t-fish247-014 pid 6694 (try 1, 11.1 GB free)
+2026-12-15T15:01:42Z done t-nits-014 2071 s, CPU 2045 s, peak 1.89 GB
+2026-12-15T15:07:22Z done t-tags-014 1374 s, CPU 1371 s, peak 1.76 GB
+2026-12-15T15:11:02Z done t-lags-014 1298 s, CPU 1299 s, peak 1.71 GB
+2026-12-15T15:27:44Z done t-fish247-014 1578 s, CPU 1630 s, peak 1.73 GB
+2026-12-15T15:27:44Z judged: finished, 0 not done: []

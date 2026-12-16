@@ -1,0 +1,16 @@
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 14.68s
+     Running tests/bp2_p4_file.rs (target/release/deps/bp2_p4_file-4687442b5f489487)
+
+running 8 tests
+test part4::a_file_whose_format_and_groups_disagree_is_refused_by_every_reader ... ok
+test br6_against_a_permuted_identity_is_br6_against_the_unshared_file ... ok
+test part4::br6_against_a_shared_file_trains_an_exact_responder ... ok
+test a_permuted_identity_s_file_holds_the_unshared_strategy ... ok
+test part4::post_processing_a_shared_file_rounds_each_group_once ... ok
+test part4::a_permuted_identity_s_change_is_the_unshared_one ... ok
+test unshared_files_stay_format_1_and_shared_ones_are_format_2 ... ok
+test part4::post_processing_a_permuted_identity_is_post_processing_the_unshared_file ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
