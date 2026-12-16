@@ -105,6 +105,12 @@ played.
   of roughly 7 hours (S at the seven tables about 3.2: 21,000 hands at 2.2 core-seconds,
   `../../../b_lab/PREREG_N.md`) and the rest about 3.3 (BR6 about 1.7, T about 1,
   the arena 0.35, LBR6 0.05, coverage 0.1), so two containers take about 4 hours.
+  Amendment 4 (16 Dec, after the stop at 02:17 UTC and before any reading): S at the stations
+  table ran out of memory (4 workers, each keeping 1,024 multiway rounds of about 7 MB), so the
+  searcher's name gains `mcache=32` (32 rounds; the same play bit for bit, the search crate's
+  `tests/six_multi.rs`), measured at $0 to play a whole table at a peak of 11.6 GB of 15.7. An S
+  table saved before it is played again (S at mixed), its first result kept beside it unread, so
+  the seven tables carry one searcher name; the steps after it run as before.
 - **Dry run.** `DRY=1` on stand-ins (the 16M and 32M Vlm stages; two six-test files trained 2M
   iterations for BR6, since a full-size BR6 beside the training would not fit in memory), small
   sizes, results outside the repository, nothing judged.

@@ -121,3 +121,74 @@ def test_every_item_is_guarded_and_all_six_is_the_default():
             outside.append(x)
     assert outside == ['log "readings done" "\\"only\\":\\"$ONLY\\""',
                        'echo "readings done ($ONLY): $OUT"']
+
+
+# Amendment 4 (plan.json): S's multiway cache bounded by mcache=32 (the same play bit for bit), and
+# an S table saved before it played again, so the seven tables carry one searcher name.
+
+def _sh():
+    return open(os.path.join(FC, "readings.sh"), encoding="utf-8").read()
+
+
+def test_the_searcher_bounds_its_multiway_cache_wherever_s_plays():
+    sh = _sh()
+    names = re.findall(r'^searcher\(\) \{ echo "(.*)"; \}$', sh, flags=re.M)
+    assert len(names) == 1
+    name = names[0]
+    assert name.startswith("search6:$1?") and "&$S_OPTS&mcache=32&leaf=$1.leaf&map=1" in name
+    # S at the seven tables and S's counts both name the searcher through it.
+    assert '"$REPO/tools/compare.py" "$(searcher "$VLM")"' in sh
+    assert '--strategies "$VLM?read=$RULES,$(searcher "$VLM")"' in sh
+    assert sh.count("search6:") == 1
+    plan = json.load(open(os.path.join(FC, "plan.json"), encoding="utf-8"))
+    assert "mcache" not in plan["items"]["v"]["search_options"]   # the options themselves unchanged
+    a4 = [x for x in plan["amendments"] if x["number"] == 4]
+    assert len(a4) == 1
+    pin = "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh"
+    assert a4[0]["tools_sha256"][pin]["now"] == plan["tools_sha256"][pin]
+    assert plan["tools_sha256"][pin] == hashlib.sha256(
+        open(os.path.join(FC, "readings.sh"), "rb").read()).hexdigest()
+
+
+def _guard(tmp_path, other):
+    """readings.sh's amended() and its S-table guard, run for one table whose saved result
+    names `other` as the searcher (None: no saved result); prints "play" when it would play."""
+    sh = _sh()
+    amended = re.findall(r"^amended\(\) \{.*\}$", sh, flags=re.M)
+    assert len(amended) == 1
+    start = sh.index('    if [ -f "$OUT/S-$t.json" ]; then\n')
+    guard = sh[start:sh.index("\n    fi\n", start) + len("\n    fi\n")]
+    out = tmp_path / "readings"
+    out.mkdir()
+    if other is not None:
+        (out / "S-mixed.json").write_text(json.dumps({"args": {"other": other}}))
+        (out / "S-mixed.out").write_text("first out")
+        (out / "S-mixed.err").write_text("")
+    script = f'set -euo pipefail\nPY=python3\nOUT={out}\n{amended[0]}\nfor t in mixed; do\n{guard}    echo play\ndone\n'
+    r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return r.stdout.split(), sorted(p.name for p in out.iterdir())
+
+
+BEFORE = "search6:/root/fc-v/runs/Vlm/strategy-1024000000.bps?tables=/k10&read=r&iters=400/300/1000&leaf=x.leaf&map=1"
+AFTER = BEFORE.replace("&leaf=", "&mcache=32&leaf=")
+
+
+def test_a_table_saved_under_amendment_4_is_kept(tmp_path):
+    # on either container: the name's paths differ (/root/fc-v there, /root/fc-cloud here)
+    played, files = _guard(tmp_path, AFTER.replace("/root/fc-v/", "/root/fc-cloud/"))
+    assert played == [] and files == ["S-mixed.err", "S-mixed.json", "S-mixed.out"]
+
+
+def test_a_table_saved_before_amendment_4_is_set_aside_and_played_again(tmp_path):
+    played, files = _guard(tmp_path, BEFORE)
+    assert played == ["play"]
+    assert files == ["S-mixed.before-amendment4.err", "S-mixed.before-amendment4.json",
+                     "S-mixed.before-amendment4.out"]
+    assert json.loads((tmp_path / "readings" / "S-mixed.before-amendment4.json").read_text()) == {
+        "args": {"other": BEFORE}}
+
+
+def test_a_table_not_saved_is_played(tmp_path):
+    played, files = _guard(tmp_path, None)
+    assert played == ["play"] and files == []

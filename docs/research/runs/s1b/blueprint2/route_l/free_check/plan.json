@@ -52,7 +52,7 @@
   "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
   "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
   "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
-  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
   "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
@@ -239,6 +239,21 @@
     }
    },
    "unchanged": "items (i) to (vi), their sizes, seeds, binaries, threads and stop rules; summarize.py; read once"
+  },
+  {
+   "number": 4,
+   "made": "2026-12-16T04:33Z, before any reading (summarize.py has not run; no result of any item has been read), after the stop of 16 Dec 02:17 UTC",
+   "approved": "the manager, 16 Dec 2026, on PR #261 (the stop, its cause and the options are in the PR's body)",
+   "why": "Item (v)'s S at the stations table failed on the second container at 02:17 UTC (exit 1, compare.py's BrokenProcessPool after 662 s, peak 13.8 GB on a 15.7 GB container with 4 workers), the stop 'a failed step'. Measured at $0 on a seed outside this plan's (7): the same command died the same way at about 430 s, the kernel's log showing two cgroup out-of-memory kills, memory rising steadily from 7.9 to 13.0 GB. The cause is the searcher's multiway cache, which keeps 1,024 rounds of about 7 MB each at k10 (the search crate's README, 'To do'); the search options here, taken from the lab's S arm (b_lab/PREREG_N.md), leave it at that default. With mcache=32 the same command played all 3,000 hands in 2,915 s, exit 0, peak 11.61 GB.",
+   "readings": "readings.sh's searcher name gains mcache=32 (keep the last 32 multiway rounds), for S at the seven tables and S's counts; the play is bit for bit the same (a dropped round is solved again from the same inputs: the search crate's tests/six_multi.rs; S1b's launch, docs/research/runs/s1b/launch/PLAN.md, trade-off d, cost 0). mcache is not in the agent's label. An S table saved before this amendment (its saved searcher name without mcache=32: S at mixed, played at 01:25 to 02:06 UTC) is played again, so the seven tables carry one searcher name (compare.py counts S's decisions by name, and summarize.py's checks read them under one); its first result is kept beside it as S-mixed.before-amendment4.json, .out and .err, and not read. The leaf tables stand. The steps not finished (S at stations, nits, tags, lags, maniacs and fish247, then S's counts) are played on the same seeds, hands, workers (4), builds and leaf file; on the second container beside its leaf file if it still has it, else here after the leaf tables are built again from the plan's seed.",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a",
+     "now": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef"
+    }
+   },
+   "unchanged": "items (i) to (vi), their sizes, seeds, search options, binaries, threads and stop rules; summarize.py, reduce.py and coverage.py; the results of items (i), (ii), (iii), (iv) and (vi), done before the stop",
+   "transport": "the second container sends the rerun's results to a new branch, claude/s1b-route-l-prep-readings-v2 (relay.py refuses a branch that exists, and claude/s1b-route-l-prep-readings-v keeps the stopped results as the record of the stop); this container merges readings-v2's"
   }
  ]
 }

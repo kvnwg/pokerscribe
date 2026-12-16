@@ -135,7 +135,12 @@ EOF
 
 agent() { echo "blueprint:$1?tables=$K10&read=$RULES&map=1"; }
 S_OPTS=$(want "p['items']['v']['search_options']")
-searcher() { echo "search6:$1?tables=$K10&read=$RULES&$S_OPTS&leaf=$1.leaf&map=1"; }
+# plan.json, amendment 4: mcache=32 keeps the searcher's last 32 multiway rounds, not 1,024 (the
+# same play bit for bit: the search crate's tests/six_multi.rs); without it S's 4 workers ran out
+# of the container's memory at the stations table.
+searcher() { echo "search6:$1?tables=$K10&read=$RULES&$S_OPTS&mcache=32&leaf=$1.leaf&map=1"; }
+# Whether a saved S table was played under amendment 4 (its searcher's name has mcache=32).
+amended() { "$PY" -c "import json,sys; sys.exit(0 if '&mcache=32&' in json.load(open(sys.argv[1]))['args']['other'] else 1)" "$1"; }
 
 # --- (i) Vlm against C at the seven tables -------------------------------------------------------
 if on i; then
@@ -213,7 +218,14 @@ if on v; then
   fi
   for k in 0 1 2 3 4 5 6; do
     t=${TABLES[$k]}
-    [ -f "$OUT/S-$t.json" ] && continue
+    if [ -f "$OUT/S-$t.json" ]; then
+      amended "$OUT/S-$t.json" && continue
+      # Saved before amendment 4: played again, so the seven tables carry one searcher name (S's
+      # counts are by name); the first result is kept beside it, unread.
+      for x in json out err; do
+        if [ -f "$OUT/S-$t.$x" ]; then mv "$OUT/S-$t.$x" "$OUT/S-$t.before-amendment4.$x"; fi
+      done
+    fi
     STDOUT=$OUT/S-$t.out STDERR=$OUT/S-$t.err \
       run "S-$t" env PYTHONPATH="$FC/v/pe" "$PY" "$REPO/tools/compare.py" "$(searcher "$VLM")" "$S_HANDS" \
         --base "$(agent "$VLM")" --tables "$t" --seed $(( $(want "p['items']['i']['seed']") + k )) --jobs 4 \

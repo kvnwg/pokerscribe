@@ -386,6 +386,18 @@ played nothing, and `summarize.py` read the 41 steps; every result the same as t
 dry run's but BR6's values and the leaf file's bytes (both built on 4 threads, which depends on
 timing; the leaf summary and S's results are the same).
 
+**After amendment 4** (16 Dec; `plan.json`): the second container fetches the branch, checks
+out `readings.sh` and `plan.json` into its worktree again
+(`git fetch origin claude/s1b-route-l-prep && git -C /root/fc-tools checkout origin/claude/s1b-route-l-prep -- $F/readings.sh $F/plan.json`)
+and runs the same `ONLY=v` command. It keeps the leaf tables, plays S at mixed again (saved
+without `mcache=32`; the first result is renamed `S-mixed.before-amendment4.*`), then the five
+other tables and S's counts, about 5.5 hours, and sends its results as before but to a new
+branch, `claude/s1b-route-l-prep-readings-v2` (`relay.py` refuses a branch that exists;
+`claude/s1b-route-l-prep-readings-v` keeps the stopped results as the record of the stop). Here
+the merge above reads `readings-v2` in place of `readings-v`. If its leaf file
+or relay key is gone, this container builds the leaf tables again from the plan's seed and plays
+all of item (v) itself (`ONLY=v` here, where none of its results are yet).
+
 **The second container**, at branch `claude/s1b-route-l-prep`, in its checkout:
 ```
 F=docs/research/runs/s1b/blueprint2/route_l/free_check
