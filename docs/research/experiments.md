@@ -10085,6 +10085,31 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
     S1b's launch (PLAN.md section 5, step 6). Recommended: (c1) and a rerun of item (v), then
     Route L as approved, with (c2) built at $0 during the training and checked before any gate
     uses S with a multiway search.
+- **The free check, read again under amendment 5: it passes** (16 Dec, $0; Kevin's decision
+  (c1) after diagnostic (c)). `plan.json` amendment 5, committed in f80c098 at 18:25 UTC before
+  anything ran: item (v)'s searcher is S_off, `iters=400/300/1000&min=32&multi=off` (the
+  blueprint plays every pot of three or more players), on fresh seeds (the seven tables on
+  1,316,021 + i, the counts on 1,316,028; `seeds.json`, `s1b-route-l-free-check-amendment5`).
+  Every size, build and stop rule as before; item (v)'s stopped results and the first
+  `summary.json` kept beside as `*.before-amendment5.*`, unread. A dry run at small sizes (5
+  minutes, exit 0), then `readings.sh ONLY=v` in this container, 18:32 to 23:23 UTC, every step
+  exit 0, from a clean worktree at f80c098 with the pinned `tools/s1b_bp2/read.py` (f84b88, as
+  at 60fd112, like the first reading). `summarize.py` read all six items once at 23:24 UTC:
+  **`passes` true, no stop, no problem.** Results: `free_check/results/readings/summary.json`.
+  - **(v) S_off minus Vlm at the seven tables: +4.34 ± 2.44 bb/100, z +1.78** (21,000 hands);
+    every table positive (z from +0.22 at nits to +2.43 at stations). S_off asked 36,194 times,
+    none unreplayable. Its counts at one seat among five Vlm (1,000 deals): 10,038 decisions,
+    2,805 searched, 2,291 solves, multiway 0, `unmet` 0, unsolved 0, fallback 0, past_leaf 0,
+    pruned 4, no illegal action; S_off there +10.97 ± 8.57 (all-in equity), +2.87 ± 9.87 actual.
+    The leaf tables built again from the plan's seed: 120,922 turn starts, 1,051 s.
+  - Items (i) to (iv) and (vi) read exactly as in the first reading (the same results): (i) Vlm
+    minus C +3.40 ± 0.63 (z +5.36), (ii) De +1.20 ± 2.97, (iii) Vlm at one seat among five C
+    +0.73 ± 0.17, (iv) BR6, the mean of the six seats, Vlm -1.19 ± 0.43 and C -0.08 ± 0.43,
+    (vi) no stop.
+  - With `multi=off` the multiway and `unmet` counts are 0 by construction; what this reading
+    adds is that S_off on the merged base doesn't lose to Vlm at the tables. S1b's searcher on
+    Route L's result is measured at S1b's launch; a multiway search that trains the decision S
+    plays is built separately and gets its own check before any gate uses it.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader

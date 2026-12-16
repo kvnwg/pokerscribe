@@ -89,3 +89,22 @@
 {"step":"S-count done","at":"2026-12-16T10:49:37Z","host":"vm","exit":0,"seconds":2844,"peak_pss_kib":4196449}
 {"step":"readings done","at":"2026-12-16T10:49:37Z","host":"vm","only":"v"}
 {"step":"readings done","at":"2026-12-16T11:31:27Z","host":"vm","only":"i ii iii iv v vi"}
+{"step":"leaf","at":"2026-12-16T18:32:22Z","host":"vm"}
+{"step":"leaf done","at":"2026-12-16T18:50:11Z","host":"vm","exit":0,"seconds":1069,"peak_pss_kib":2092091}
+{"step":"S-mixed","at":"2026-12-16T18:50:11Z","host":"vm"}
+{"step":"S-mixed done","at":"2026-12-16T19:22:05Z","host":"vm","exit":0,"seconds":1914,"peak_pss_kib":9488800}
+{"step":"S-stations","at":"2026-12-16T19:22:05Z","host":"vm"}
+{"step":"S-stations done","at":"2026-12-16T19:59:03Z","host":"vm","exit":0,"seconds":2218,"peak_pss_kib":9051980}
+{"step":"S-nits","at":"2026-12-16T19:59:03Z","host":"vm"}
+{"step":"S-nits done","at":"2026-12-16T20:49:10Z","host":"vm","exit":0,"seconds":3007,"peak_pss_kib":9692082}
+{"step":"S-tags","at":"2026-12-16T20:49:10Z","host":"vm"}
+{"step":"S-tags done","at":"2026-12-16T21:33:30Z","host":"vm","exit":0,"seconds":2660,"peak_pss_kib":9363488}
+{"step":"S-lags","at":"2026-12-16T21:33:30Z","host":"vm"}
+{"step":"S-lags done","at":"2026-12-16T21:59:41Z","host":"vm","exit":0,"seconds":1571,"peak_pss_kib":9323197}
+{"step":"S-maniacs","at":"2026-12-16T21:59:41Z","host":"vm"}
+{"step":"S-maniacs done","at":"2026-12-16T22:10:02Z","host":"vm","exit":0,"seconds":621,"peak_pss_kib":8654824}
+{"step":"S-fish247","at":"2026-12-16T22:10:02Z","host":"vm"}
+{"step":"S-fish247 done","at":"2026-12-16T22:47:44Z","host":"vm","exit":0,"seconds":2262,"peak_pss_kib":9448726}
+{"step":"S-count","at":"2026-12-16T22:47:44Z","host":"vm"}
+{"step":"S-count done","at":"2026-12-16T23:23:30Z","host":"vm","exit":0,"seconds":2146,"peak_pss_kib":3615166}
+{"step":"readings done","at":"2026-12-16T23:23:30Z","host":"vm","only":"v"}
