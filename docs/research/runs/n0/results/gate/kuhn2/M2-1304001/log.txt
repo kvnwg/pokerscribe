@@ -18,3 +18,21 @@
 [kuhn2 M2 1304001] checkpoint 15 t 15,730,560 exploitability 0.013824 entropy 0.2699 cpu 0.210 h
 [kuhn2 M2 1304001] checkpoint 16 t 16,778,691 exploitability 0.0064208 entropy 0.2815 cpu 0.224 h
 /home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn2/M2-1304001: done at t 16,778,691, 0.224 CPU hours
+/home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn2/M2-1304001: resumed at t 16,778,691 (update 6959)
+[kuhn2 M2 1304001] checkpoint 17 t 17,828,212 exploitability 0.0082067 entropy 0.2650 cpu 0.238 h
+[kuhn2 M2 1304001] checkpoint 18 t 18,874,387 exploitability 0.010016 entropy 0.2715 cpu 0.252 h
+[kuhn2 M2 1304001] checkpoint 19 t 19,925,103 exploitability 0.018359 entropy 0.2603 cpu 0.266 h
+[kuhn2 M2 1304001] checkpoint 20 t 20,972,122 exploitability 0.008524 entropy 0.2630 cpu 0.280 h
+[kuhn2 M2 1304001] checkpoint 21 t 22,022,418 exploitability 0.011514 entropy 0.2651 cpu 0.294 h
+[kuhn2 M2 1304001] checkpoint 22 t 23,070,696 exploitability 0.012643 entropy 0.2623 cpu 0.308 h
+[kuhn2 M2 1304001] checkpoint 23 t 24,117,543 exploitability 0.0086239 entropy 0.2668 cpu 0.322 h
+[kuhn2 M2 1304001] checkpoint 24 t 25,166,484 exploitability 0.027137 entropy 0.2806 cpu 0.336 h
+[kuhn2 M2 1304001] checkpoint 25 t 26,214,444 exploitability 0.022061 entropy 0.2517 cpu 0.350 h
+[kuhn2 M2 1304001] checkpoint 26 t 27,264,084 exploitability 0.034861 entropy 0.2699 cpu 0.364 h
+[kuhn2 M2 1304001] checkpoint 27 t 28,312,878 exploitability 0.024576 entropy 0.2626 cpu 0.378 h
+[kuhn2 M2 1304001] checkpoint 28 t 29,361,843 exploitability 0.017484 entropy 0.2565 cpu 0.392 h
+[kuhn2 M2 1304001] checkpoint 29 t 30,411,045 exploitability 0.0037621 entropy 0.2642 cpu 0.406 h
+[kuhn2 M2 1304001] checkpoint 30 t 31,457,693 exploitability 0.035856 entropy 0.2634 cpu 0.420 h
+[kuhn2 M2 1304001] checkpoint 31 t 32,506,298 exploitability 0.037674 entropy 0.2645 cpu 0.435 h
+[kuhn2 M2 1304001] checkpoint 32 t 33,555,647 exploitability 0.01922 entropy 0.2675 cpu 0.449 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn2/M2-1304001: done at t 33,555,647, 0.449 CPU hours
