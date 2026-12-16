@@ -304,3 +304,37 @@ iterations a second; the exact evaluation of 3-player Leduc takes 0.7 to 0.9 s).
 The uniform policy's exploitability: 4.2037. **Basis: 1.376614e-2. Target for 3-player Leduc:
 5 times the basis, 0.0688** (6.88307e-2 kept to three significant figures). It is tighter than
 2-player Leduc's 0.10, against a uniform policy at 4.20 (2-player: 2.37).
+
+### Addendum 2: 2-player Kuhn's speed, L and gate configuration (16 Dec 2026, before its gate)
+
+**Speed and L.** The first screen run (P1, seed 1,304,201) ran about 20,000 decisions a second
+on one core (2^22 decisions in 0.058 core-hours, scoring included); every screen run took 0.054
+to 0.062 core-hours. L = 2^24 projects to about 0.23 core-hours against the cap of 4, so **L
+stays 2^24**. The deliberate stop (SIGTERM at 60 s) and resume of P1 seed 1,304,201 worked
+(exit 75, resumed from its saved state, ended at 2^22).
+
+**The screen** (2^22 decisions a run, A = 2^22; `python -m tools.n0.report screen --game
+kuhn2`). Every configuration carries a flag that ranks it last (a collapse in either seed, or a
+divergence in both): the rule then orders them among themselves by the geometric mean, as for
+unflagged ones.
+
+| Rank | Config | Seeds | Final exploitability | Geometric mean | Flags |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | M2 | 1304215, 1304216 | 0.0465, 0.0353 | 0.0405 | cycles, diverges (both) |
+| 2 | P1 | 1304201, 1304202 | 0.1532, 0.1443 | 0.1487 | collapses |
+| 3 | M5 | 1304221, 1304222 | 0.1851, 0.1744 | 0.1797 | collapses, diverges |
+| 4 | P5 | 1304209, 1304210 | 0.1755, 0.2096 | 0.1918 | collapses, diverges |
+| 5 | M1 | 1304213, 1304214 | 0.1886, 0.6568 | 0.3519 | collapses, diverges |
+| 6 | P4 | 1304207, 1304208 | 0.4167, 0.3190 | 0.3646 | collapses |
+| 7 | M3 | 1304217, 1304218 | 0.4166, 0.3226 | 0.3666 | collapses, cycles, diverges |
+| 8 | P2 | 1304203, 1304204 | 0.4167, 0.3234 | 0.3671 | collapses, diverges |
+| 9 | M6 | 1304223, 1304224 | 0.4166, 0.4163 | 0.4165 | collapses, diverges |
+| 10 | M4 | 1304219, 1304220 | 0.4166, 0.4165 | 0.4165 | collapses, diverges |
+| 11 | P3 | 1304205, 1304206 | 0.4166, 0.4167 | 0.4166 | collapses, diverges |
+| 12 | P6 | 1304211, 1304212 | 0.6617, 0.4167 | 0.5251 | collapses, diverges |
+
+0.4167 (5/12) is a pure policy's exploitability: those runs ended deterministic. **Gate
+configuration for 2-player Kuhn: M2** (MMD, Sokota et al.'s schedule: α_end 0.05, β_end 20,
+learning rate 2.5e-4), on seeds 1,304,001 to 1,304,003 at L = 2^24, A = 2^24. M2's screen
+runs reached 0.0118 and 0.0143 at their best checkpoints and rose to 0.0465 and 0.0353 by the
+end; screen figures are not the gate's result (section 8).

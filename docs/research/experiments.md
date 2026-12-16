@@ -9720,6 +9720,14 @@ in `seeds.json`.
   plain ES-MCCFR, seeds 1,304,101 to 1,304,103, 10^7 iterations: 1.511e-2, 1.262e-2 and
   1.377e-2 (median 1.377e-2; 10^6: 5.06e-2). **Target 0.0688.** The uniform policy: 4.2037.
   About 70 s a seed on one thread; `runs/n0/reference/`.
+- **Development runs** (after the pre-registration, before the harness's tests; seeds from
+  `n0-development`, run folders in the session's scratch space, not results): 2-player Kuhn,
+  network 2x256, 1024 episodes an update. M3, seed 1,304,901, 2^20 decisions: 0.191 (51 s on
+  one core, so about 20,000 decisions a second). At 2^21: P1 (seed 1,304,902) collapsed to a
+  pure policy (entropy 0.001 nats, exploitability 0.333), M1 (1,304,903, constant KL 0.05)
+  stayed between 0.30 and 0.33, M2 (1,304,904, Sokota et al.'s schedule) reached 0.019 to 0.029
+  from 1.5M decisions on. They checked that the harness runs and measured its speed; the grid
+  stays as registered (PREREG section 4: revised only if every configuration diverges).
 
 ## Research notes (paraphrased, with sources)
 
