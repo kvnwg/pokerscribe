@@ -7,9 +7,11 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 15 Dec 2026: stopped after the development round's first round**, before `l3.json`
-was frozen and before any condition ran (the pilot passed; "The first round's reading, and the
-stop" below; `RESULTS_FC.md`). It waits for Kevin's decision on materiality.
+**Status, 16 Dec 2026: restarting under Amendment 1.** The check stopped on 15 Dec after the
+development round's first round, before `l3.json` was frozen and before any condition ran ("The
+first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose to count materiality's
+effective sample through the class hierarchy (Amendment 1, below the stop); the check restarts
+from the pilot on a new build.
 
 ## The arms
 
@@ -170,6 +172,76 @@ stopped here**: the second round was not played, `l3.json` was not frozen, and n
 ran. The remedies (n_eff counted through the hierarchy, a lower `n_eff_min`, or longer streams)
 change what is registered and are Kevin's; `RESULTS_FC.md` gives them with a recommendation.
 Whatever is chosen comes back here as an amendment, written before anything it covers runs.
+
+### Amendment 1 (16 Dec 2026): materiality's effective sample counted through the hierarchy
+
+Kevin's decision (16 Dec 2026, through the manager): `RESULTS_FC.md`'s option 1, with
+`n_eff_min` kept at 10. Written and committed before the code change and before any run it
+covers.
+
+**Why.** The free check showed X almost never restricts in a 300-hand stream: in the first
+development round X's book restricted 2 of X's 2,201 commits and X's play equalled S's in all
+10,800 hands; in the diagnostics (`fc/diag/`) a 300-hand stations book restricted 0 of 12 of
+X's commits, against 5 of 12 at 500 hands and 7 of 12 at 700. The model had learned (a 300-hand
+nits book holds 40 to 75 notes over the notes' bar), but materiality read only the deepest
+dense class's own count: a postflop L4 class (street, what is faced, pot type and players,
+position and depth band) gets fewer than 10 of one opponent's decisions in 300 hands. `DESIGN.md`
+5.3 meant the evidence at the class, and the posterior P and |μ| it gates were already the
+hierarchy's; only the count wasn't.
+
+**What changes.** One function, `oppmodel::PlayerModel::evidence`, the n_eff it gives L3's
+materiality (`search::adapt::L3Config::materiality`, which compares it with `n_eff_min`). Let
+N_0 to N_4 be the opponent's decayed decision counts at the class's L0 to L4 nodes, brought to
+now as before (each decision counts at every node of its path, so N_0 ≥ N_1 ≥ ... ≥ N_4), and
+n0 the model's constant (20, `l3.json`'s model section). Then
+
+E_0 = N_0, E_l = N_l + H(E_{l-1} - N_l) for l = 1 to 4, with H(x) = x n0 / (x + n0) for x > 0
+and H(x) = 0 otherwise; n_eff = E_4.
+
+E_{l-1} - N_l is the parent's evidence from outside the class (the parent's count already holds
+the class's own decisions). It tells about the class only through the parent's mean, and the
+class sits a prior spread τ_l from that mean, so it is worth at most n0 decisions at the class,
+the prior strength the model's confidence w = n / (n + n0) gives a level, and less when the
+parent is itself uncertain: 1/H(x) = 1/x + 1/n0, the Gaussian rule (variances add) with n0 as
+the ratio of one decision's variance to τ². No new constant. What follows from the formula
+(each one a test): E_4 = N_4 when the class holds all of its ancestors' decisions; N_4 ≤ E_4 ≤
+N_0; E_4 never falls when any N_l rises; a class with no decision of its own passes 10 only when
+its L3 parent's E_3 is at least 20; and with no decision anywhere below L0 a class reaches at
+most 5 (20, 10, 6.7 and 5.0 at L1 to L4 as N_0 grows), so a well-known player alone never makes
+a class material: it needs evidence near the class. A few decisions in one class still can't
+flip X: they move the class's posterior mean only by their share of its evidence (unchanged),
+and the count now rises with the parent's evidence, which takes many hands to move.
+
+**What doesn't change.** `n_eff_min` (10), the ramps, w, the model and its update, the notes
+(each note keeps its node's own count: the notes' bars and N1-6 read them as before), the level
+at which n_eff is read (the class's L4 node; L5, the board's texture and the size faced, left
+out as before), `l3.json` (its provisional sha256 above stands), the book format (n_eff is
+computed when read, so a book holds the same bytes), the sizes, the seeds, every rule and every
+condition. The held-out tables stay untouched.
+
+**The build.** A commit of `claude/l3-free-check` (main `dfbd21e0` with this change and its
+tests), not yet merged when the pilot starts; its commit and the `search`, bindings,
+`blueprint` and `abstraction-build` sha256s are written here before the pilot, and
+`run_fc.py build` checks them and the lab files again. The 15 Dec build's results stay as they
+are (`fc/results/`); the restarted runs write to `fc/results/a1/`.
+
+**What runs again, in order.**
+
+1. *The pilot*, on its seeds (1,311,001 to 1,311,010): the dry run for the changed code. It reads
+   no result; it checks again that X frozen and empty equals S (LBR6, arena, latency), that every
+   host runs end to end, and it measures CPU with X's own solves where it mixes.
+2. *The development round from its start*: round 1 on 1,311,101 + the table's place, a second
+   round if one is needed on 1,311,111 + the place, the rules as written, from the provisional
+   `l3.json` (eps0_bb 0.05: the stopped round's rule-1 reading is not carried over, since it
+   measured the defect). The stopped round stays recorded (`fc/results/dev1/`) and is not
+   counted. **If X's play again equals S's in every hand of a round at every table, the check
+   stops again and reports**; the conditions start only after a round in which X's play differs
+   from S's.
+3. *Then* `l3.json` is frozen (its sha256 here) and the conditions run as registered.
+
+**How the runner schedules it** (no effect on what is played): a stations session is given
+6.5 GB in the runner's memory plan (`run_fc.py`'s `SESSION_GB`; the first round measured peaks
+of 5.83 and 5.96 GB there), and nothing else runs beside the sessions.
 
 ## The conditions
 
