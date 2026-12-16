@@ -158,8 +158,8 @@ jobs:
       # tools/phh/requirements.txt adds PokerKit, which test_phh_pipeline.py needs. Without it
       # that file would be skipped.
       # tools/valuenet/requirements.txt is PyTorch, which tools/valuenet's tests need (Phase 9's
-      # value networks). Its CPU build comes from PyTorch's own index: PyPI's Linux wheel is the
-      # CUDA one, several GB.
+      # value networks) and tools/n0's (the neural ladder's N0 learners). Its CPU build comes
+      # from PyTorch's own index: PyPI's Linux wheel is the CUDA one, several GB.
       - name: Install the Python packages
         run: |
           python -m pip install --upgrade pip
@@ -167,12 +167,13 @@ jobs:
           python -m pip install -r tools/valuenet/requirements.txt --index-url https://download.pytorch.org/whl/cpu
           python -m pip freeze
 
-      # Four test files need the Rust engine built and are skipped without it:
+      # These tests need the Rust engine built and are skipped without it:
       # test_engine_bindings.py imports the Python module pokerscribe_engine,
       # test_solver_rust_backend.py runs the solver program subgame-solve,
       # tools/valuenet's tests run the value network program valuenet, test_battery.py runs
-      # the standard battery, whose LBR6 slot is the program lbr6, and test_shards.py merges
-      # shards of lbr6 and arena runs (tools/shards.py). The first two are the builds
+      # the standard battery, whose LBR6 slot is the program lbr6, test_shards.py merges
+      # shards of lbr6 and arena runs (tools/shards.py), and tools/n0's tests train and score on
+      # the module's ToyGame and ToyEnv. The first two are the builds
       # setup_mac.sh does when Rust is installed (Rust is already on the runner).
       - name: Build the Rust engine for the Python tests
         run: |

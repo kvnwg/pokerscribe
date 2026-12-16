@@ -382,6 +382,33 @@ touched.
 The river solver is connected in a different way: `app/solver/rust_backend.py` runs the
 program `subgame-solve` as a separate process and does not use this module.
 
+## Toy games for learners (N0)
+
+`ToyGame` and `ToyEnv` expose the `toygames` crate's Kuhn (2 to 8 players) and Leduc (2 or 3)
+to Python learners, for the neural ladder's first rung (`docs/research/runs/n0/PREREG.md`,
+`tools/n0/README.md`). The games and the scoring stay in Rust; the learning is PyTorch.
+
+```python
+g = pe.ToyGame("leduc", 2)
+keys, players, tensors, masks = g.info_sets()      # every information set, sorted by key
+s = g.score(probs_f32_bytes)                       # exact: cfr::exploitability on the full tree
+s["exploitability"], s["nash_conv"], s["gains"], s["values"]
+
+env = pe.ToyEnv("leduc", 2, 1024, seed)            # 1024 games side by side
+env.reset()
+while env.num_waiting:
+    players, tensors, masks = env.observe()        # one row per waiting game
+    ended = env.step(actions)                      # [(game, payoffs)] for the games that ended
+```
+
+Arrays cross as little-endian bytes (`numpy.frombuffer`): tensors f32 `[rows, tensor_len]`,
+masks and players u8. A row's tensor is the same whether it comes from `info_sets()` or from
+`observe()`, so a network trained on the environment is scored on exactly the inputs it saw.
+`score` renormalizes each row over the legal actions and refuses a wrong length, a NaN, a
+negative or an all-zero row. `rng_state()` and `set_rng_state()` save and restore the deals for
+resume. The encoding is in `engine/crates/toygames/src/rl.rs`; tests in
+`engine/crates/toygames/tests/rl.rs` and `tools/n0/tests/test_n0.py`.
+
 ## Speed
 
 On the cloud container the other crates were timed on (Intel Xeon at 2.10 GHz, one
@@ -488,4 +515,5 @@ variants part; two processes give the same comparison as one.
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
 | `src/agents.rs` | The Rust agents by name, the hook for a `Strategy`, and `visible_state` (what a player may see). |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
+| `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |
 | `pokerscribe_engine.pyi` | Type stubs. |

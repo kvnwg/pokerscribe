@@ -22,7 +22,7 @@ pub const RAISE: Action = 2;
 const MAX_PLAYERS: usize = 3;
 const MAX_CARDS: usize = 2 * (MAX_PLAYERS + 1);
 const MAX_RAISES: u8 = 2;
-const NO_CARD: u8 = 15;
+pub(crate) const NO_CARD: u8 = 15;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Leduc {
@@ -101,6 +101,31 @@ impl LeducState {
 
     pub fn round(&self) -> u8 {
         self.round
+    }
+
+    /// The player to act (at a player node).
+    pub fn current(&self) -> usize {
+        debug_assert!(self.cur >= 0, "a chance node has no player to act");
+        self.cur as usize
+    }
+
+    /// The public card, or `NO_CARD` before it is dealt.
+    pub(crate) fn public_raw(&self) -> u8 {
+        self.public
+    }
+
+    /// The betting so far, oldest first: 0 fold, 1 call, 2 raise, and 3 for the end of
+    /// round 1.
+    pub fn history_digits(&self) -> impl Iterator<Item = u8> {
+        let mut digits = [0u8; 31];
+        let mut n = 0;
+        let mut h = self.history;
+        while h > 1 {
+            digits[n] = (h % 4) as u8;
+            h /= 4;
+            n += 1;
+        }
+        (0..n).rev().map(move |i| digits[i])
     }
 }
 

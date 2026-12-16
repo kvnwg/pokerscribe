@@ -227,12 +227,36 @@
       "date": "2026-12-02"
     },
     {
-      "name": "roadmap-n0",
+      "name": "gate-n0",
       "milestone": "N0",
       "seeds": [1304001, 1304100],
-      "use": "N0, the neural ladder's first rung (Kuhn and Leduc, 2 and 3 players): correctness, the exploitability targets of section 5.1, median of 3 seeds. Reserved by the gates table of ROADMAP.md (section 3, \"1,304,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
-      "registered_in": "docs/research/ROADMAP.md",
-      "date": "2026-12-02"
+      "use": "N0's gate (docs/research/runs/n0/PREREG.md, section 9), the span the gates table of ROADMAP.md reserved as roadmap-n0 (section 3, \"1,304,001 on\"): gate runs Kuhn 2p 1,304,001 to 1,304,003, Kuhn 3p 1,304,011 to 1,304,013, Leduc 2p 1,304,021 to 1,304,023, Leduc 3p 1,304,031 to 1,304,033, one seed a run; fresh seeds for a repeat, only if a later pre-registration asks, 1,304,051 to 1,304,083. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-tabular-reference",
+      "milestone": "N0",
+      "seeds": [1304101, 1304103],
+      "use": "N0's 3-player Leduc tabular reference (docs/research/runs/n0/PREREG.md, section 3): ES-MCCFR to 10^7 iterations, one seed a run, the basis of the 3-player Leduc target.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-screen",
+      "milestone": "N0",
+      "seeds": [1304201, 1304400],
+      "use": "N0's screen of arm (a)'s 12 configurations, 2 seeds each (docs/research/runs/n0/PREREG.md, sections 8 and 9): Kuhn 2p 1,304,201 to 1,304,224, Kuhn 3p 1,304,251 to 1,304,274, Leduc 2p 1,304,301 to 1,304,324, Leduc 3p 1,304,351 to 1,304,374; configuration i takes the game's first seed + 2(i - 1) and the next. The resume check reruns a game's first screen run on its own seed. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-development",
+      "milestone": "N0",
+      "seeds": [1304901, 1304999],
+      "use": "N0 harness development (docs/research/runs/n0/PREREG.md, section 9): smoke runs and timing of tools/n0, never a screen or gate result.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
     },
     {
       "name": "roadmap-n1-n1b-n2",
@@ -355,6 +379,14 @@
       "seeds": [1302921, 1302960],
       "use": "A stronger base blueprint, Route L: six-lean with merged limps at full scale (docs/research/runs/s1b/blueprint2/PLAN.md, sections 7, 8 and 12). Route L's training 1,302,921. The final reading (the base choice): table i of TUNING_TABLES 1,302,922 + i, its repeat on fresh decks 1,302,929 + i, LBR6-fcpa6 1,302,936, LBR6-wide-T 1,302,937, the arena 1,302,938. The free check's additions at lab scale: a fresh Vlm training 1,302,939 and a fresh C training 1,302,940; Vlm against C at the tables 1,302,941 + i (also S on Vlm against Vlm, on the same decks on purpose); LBR6-fcpa6 1,302,948; the arena 1,302,949; BR6 training 1,302,950, valuation 1,302,951 + seat; the lab leaf build 1,302,957. 1,302,958 to 1,302,960 held (the optional alpha check takes them with its own entry first). Route L's curve readings reuse s1b-blueprint2's A0 seeds on purpose. Read once each.",
       "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-bp2-l1",
+      "milestone": "S1b-2",
+      "seeds": [1308001, 1308030],
+      "use": "Design B's lab check L1, the cost of forgetting (docs/research/runs/s1b/blueprint2/l1/PREREG.md, section 3 and Amendment 1): training of E2 1,308,001 and of S 1,308,002 (E1 keeps seed 1); table i of TUNING_TABLES, S against E1 and against E2 on the same decks, 1,308,003 + i, its repeat on fresh decks 1,308,010 + i; LBR6 fcpa6 1,308,017, fresh 1,308,018; LBR6-wide-T 1,308,019, fresh 1,308,020; BR6 training 1,308,021, valuation 1,308,022; the arena 1,308,023; the off-tree audit 1,308,024; the dry run 1,308,025 (never read). The 64M and 256M reads use the same seeds on purpose. 1,308,026 to 1,308,030 held for reruns of a step that could not complete. Moved here on 15 Dec 2026 from 1,302,881 to 1,302,910, which s1b-blueprint2-crossover and s1b-bp2-p6-representative hold on main (registered there while this entry was on its branch); the S1b part being full, S1b-2 was opened from the unassigned range for it.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/l1/PREREG.md",
       "date": "2026-12-15"
     },
     {

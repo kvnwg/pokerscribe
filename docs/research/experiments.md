@@ -9666,6 +9666,194 @@ from their own checkpoints without a restart. Same figures as above:
   20 for Vlm.
 - **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
 
+## L3: the free check's pilot and development round; stopped, X almost never restricts in a 300-hand stream (15 Dec 2026)
+
+The L3 worker session, `runs/l3/PREREG_FC.md` at $0 in the worker's container (4 cores, 15 GB),
+on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`; results
+`runs/l3/fc/results/`. Nothing promoted, tuned or certified; no condition ran.
+
+- **Pilot** (05:25 to 06:25 UTC): passed. S_pf's old rows (`es-000.csv`, `a-00.rows`) played
+  again equal the archive byte for byte; X frozen and empty equals S on lab_n (LBR6-wide-T, the
+  arena, the latency set); every host ran end to end. Projected 141 CPU-hours at the registered
+  sizes (estimate 365 to 445): sizes kept.
+- **Development round, first round** (07:17 to 10:40): X against S, two sessions of 300 decks at
+  stations, nits and maniacs, provisional `l3.json`. X - S 0.0 at every table, X's play equal to
+  S's in all 10,800 hands; the book restricted 2 of X's 2,201 commits (both at stations, λ 1);
+  no budget fell (gifts +52 to +365 bb summed a table). Rule 1 fires (0.5% of the stations
+  second halves mixed): eps0_bb 0.05 to 0.10, not applied.
+- **The finding**: materiality's n_eff is the deepest dense class's own count of an opponent's
+  decisions (DESIGN 5.3 as built), and in 300 hands X's postflop classes stay under 10. A book
+  of stations restricts 0 of 12 of X's commits at 300 watched hands, 5 at 500, 7 at 700 to 3,000;
+  with `n_eff_min` 5 or 3, 5 or 7 at 300 (diagnostics on seeds 7 and 8, not recorded runs). Nits:
+  0 at 1,000 hands (their deviations are preflop, S's in version 1). The model itself learns
+  (M1-6 13 to 44% better than σ* at stations and nits). Every condition's stream is 300 hands or
+  shorter, so the check stopped before `l3.json` was frozen: the remedy is Kevin's (n_eff through
+  the hierarchy, recommended; a lower `n_eff_min`; or longer streams).
+- **Also found**: compare.py sessions hold two searchers whose multiway caches (1,024 rounds,
+  about 7 MB each) pass the container's memory at stations; the sessions now run with
+  `mcache=128` (the same play bit for bit, checked on lab_n). Even so a stations session peaks
+  near 6 GB.
+- **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
+  X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
+
+## S1b: the second blueprint's game, designed at $0 (10 Dec 2026)
+
+A worker for Manager Fred: what a richer six-max base blueprint should be, for `PLAN.md`'s routes.
+`runs/s1b/blueprint2/DESIGN.md`. $0: tree counts only, nothing trained, launched or promoted.
+- **Research**: Pluribus's shape (fine preflop, at most three sizes on the turn and river, 200
+  buckets, search after the flop; about 130B slots in our terms, 12,400 core-hours) is S_pf's;
+  six-lean's preflop is the part far coarser. Heads-up agents gained more from search than from
+  finer blueprints; card abstraction matters for exploitability.
+- **The structural finding**: each preflop line owns its postflop tree, so preflop sizes multiply
+  the game. Every preflop size LBR6-wide-T profits from (opens 2x, 5x; 3-bets of the min, 1.1
+  and 2 pots; 4-bets) makes 64.1B slots at k200 (21.8 times Mark 3) and 849,168 two-player turn
+  starts. Sharing postflop by players in, last raiser and stack-to-pot band (13 bands) counts
+  6.8B slots and 19,694 turn starts (six-lean itself: 1.05B and 6,811).
+- **Three designs**: A, Q_re's 3-bets plus a multiway flop raise on today's engine (10.3B slots,
+  r = 12 about $141); B, the rich preflop with postflop shared by band and flop 1,000 buckets
+  (7.4B slots, leaf tables 50 GB in f32, r = 12 about $157, 1.5 to 3 weeks of $0 engine work);
+  C, B with limps for everyone and the multiway raise (18.0B, about $507). B recommended,
+  after a $0 lab check (L1) of what forgetting preflop sizes costs, judged by the no-worse rule.
+- **Counter**: `engine/crates/abstract_game/examples/bp2_sizes.rs` (reproduces six-lean's counts
+  and 45,999 turn starts); counts and the cost script in `runs/s1b/blueprint2/sizes/`.
+
+## S1b design B, part 10c: L1, the lab check (the cost of forgetting), read once, passes (15 to 16 Dec 2026)
+
+The part 10c worker session (INTERFACES.md sections 3 and 8). Design B shares every postflop
+decision point's storage by (players in, last preflop raiser, stack-to-pot band of 13), so after
+the flop the strategy forgets the preflop sizes. L1 asks at lab scale whether that costs play,
+judged under Kevin's no-worse rule for a change that only saves memory. $0 in the part's
+container (4 cores, 15 GB); nothing is promoted, tuned or certified. Pre-registration
+(committed before any training, 4932f25; Amendment 1 before any reading, 154b040), scripts and
+results: `runs/s1b/blueprint2/l1/` (PREREG.md, run.sh, summarize.py, oc.py,
+results/README.md).
+
+- **Arms**: three trainings of S1b's lab configuration (`p_lab/spec.json`: six-lean, k10,
+  100bb, the 1/16 schedule, dense full average, no pruning, 4 threads): exact E1 (seed 1),
+  exact E2 (1,308,001), shared S (`spr13`, 1,308,002), each read at 64M and 256M iterations.
+- **Judged** (12 readings, all must pass), on main and fresh deals at both reads:
+  - T, the seven tuning tables at 150,000 hands a table, "replayed 6 times", pooled: passes
+    when max(x - 2.5 SE) > -2.0 over S - E1 and S - E2;
+  - F, LBR6 fcpa6 at 100,000 deals, and W, LBR6-wide-T at 6,000 deals, paired by deal on
+    all-in equity: each fails when LBR6 against S minus against the exact run it beats more is
+    at least 2.5 paired SE.
+- **Reported**:
+  - BR6 (256M iterations, 1M hands), with a flag at 2.5 combined SE above the higher exact run;
+  - the plan's tables rule (T-plan: S - E1 on 60,000 hands a table, which `oc.txt` shows
+    falsely fails an equal S 36% of the time a reading);
+  - the arena (S, and E2 as a control, at one seat among five E1);
+  - off-tree shares by street, training speed and memory, and section 6's systematic signs.
+- **Amendment 1**: merging main brought two allocations overlapping L1's first seeds, so L1
+  moved to a new S1b part, `S1b-2` (1,308,000 to 1,308,999), seeds 1,308,001 to 1,308,030.
+  The run was stopped in its first reading step, whose partial output was deleted unread. E2
+  and S were trained again; E1 (seed 1) kept its training.
+- **Result: L1 passes**, all 12 readings, and no BR6 flag. bb/100:
+
+  | Read | Deals | T: S - E1, S - E2 (max x - 2.5 SE) | F: S - H (z) | W: S - H (z) |
+  | --- | --- | --- | --- | --- |
+  | 64M | main | -0.35 ± 0.48, +0.06 ± 0.48 (-1.14) | -0.56 ± 1.40 (-0.40) | -15.92 ± 8.89 (-1.79) |
+  | 64M | fresh | -1.30 ± 0.48, -0.02 ± 0.47 (-1.20) | -1.30 ± 1.39 (-0.94) | -18.45 ± 9.27 (-1.99) |
+  | 256M | main | -0.42 ± 0.41, +0.39 ± 0.42 (-0.65) | -1.35 ± 1.28 (-1.06) | -12.90 ± 8.62 (-1.50) |
+  | 256M | fresh | +0.03 ± 0.41, +0.05 ± 0.42 (-1.00) | +1.62 ± 1.29 (+1.25) | -15.90 ± 8.70 (-1.83) |
+
+- **BR6**:
+  - E1, E2 and S at 64M: +3.42 ± 1.20, +3.84 ± 1.19, +5.02 ± 1.25;
+  - at 256M: +0.77 ± 1.10, +4.83 ± 1.10, +5.18 ± 1.18;
+  - S over the higher exact run: +1.18 ± 1.72 and +0.35 ± 1.61, against the bars 4.31 and 4.03.
+
+  BR6 winning more against S than against both exact runs at both reads is one of the
+  pre-registered systematic signs: **seen**, under the bar, and it goes to Kevin with the
+  verdict. For scale, E1 and E2 differ by 4.06 ± 1.56 at 256M. Part 10b's BR6, on three other
+  trainings, put S between its exact runs.
+
+  `summarize.py` printed "none flagged" because it implements only the first of the three signs.
+  That is a defect of the frozen script, and the README applies the signs by hand.
+- **Other signs**:
+  - 590 of 14,453,395 decisions asked at the tables couldn't be replayed (at most 50 of 428,826
+    in one run, maniacs). All are the simulator's known mismatch after an all-in for less than
+    a full raise, met by exact and shared files alike.
+  - No illegal action anywhere.
+  - No table where S loses to both exact runs below z -2.5.
+- **T-plan** fails at 64M (x - 2.5 SE -2.65 main, -3.31 fresh) and passes at 256M (-1.53,
+  -1.52). At 64M fresh, S trailed E1 by 1.30 ± 0.48 but not E2, and E2 trailed E1 by about the
+  same.
+- **Arena**: S among five E1 +1.18 ± 0.49 (64M) and +0.70 ± 0.46 (256M); E2 -0.01 and +0.26.
+- **Off-tree shares** after the flop are higher for S (256M: 12.9%, 14.2% and 15.4% against
+  10.7%, 11.9% and 13.6%) and equal before it.
+- **Memory**: S's file is 133.1 MB against 320.8 MB, 40.7% of the information sets, and its
+  trainer peaks at 1.78 GB against 3.46 GB. Iterations a second are about the same, so sharing
+  saves memory, not time.
+- **Cost**: about 26 hours of wall time; one container restart reran one unread table on its
+  own seed. $0.
+- With 10b's checks, L1 completes the storage rule's checks for design B (10b's C5 is L1's).
+
+## N0: arm (a) on Kuhn and Leduc, pre-registered (16 Dec 2026)
+
+The N0 worker session, $0 in its container (4 cores). Pre-registration: `runs/n0/PREREG.md`,
+committed before any N0 training and before the 3-player Leduc reference was measured. Seeds:
+`gate-n0` (the old `roadmap-n0` span), `n0-tabular-reference`, `n0-screen`, `n0-development`
+in `seeds.json`.
+
+- **Gate** (5.1, proposed values as written): per game, the median of 3 gate seeds'
+  exploitability (NashConv / players, exact, of the network's current policy) under 0.005 (Kuhn
+  2p), 0.01 (Kuhn 3p), 0.10 (Leduc 2p) and 5 times tabular ES-MCCFR at 10^7 iterations (Leduc
+  3p, measured first), with no instability flag (5.0's divergence, collapse and cycling rules).
+- **Arm (a)**: self-play PPO and MMD (PPO's objective with a reverse KL to the previous policy),
+  one shared network pair for every seat. A screen of 12 configurations a game (6 PPO, 6 MMD;
+  entropy constant or annealed, Sokota et al.'s schedule, two learning rates), 2 seeds each at a
+  quarter of the planned length, picks the gate configuration; the gate runs it on 3 fresh seeds.
+- **Lengths and caps**: planned 2^24 decisions (Kuhn), 2^26 (Leduc 2p), 2^27 (Leduc 3p); caps
+  4, 40 and 100 core-hours a run (5.1); 2.8's doubling extension while undertrained and within
+  the cap.
+- **This session**: the reference, the harness, Kuhn 2p and 3p, then Leduc 2p as time allows.
+  Leduc 3p, arms (b) and (c) and the league are not in this session.
+- **The 3-player Leduc reference** (PREREG section 3, Addendum 1; measured before any training):
+  plain ES-MCCFR, seeds 1,304,101 to 1,304,103, 10^7 iterations: 1.511e-2, 1.262e-2 and
+  1.377e-2 (median 1.377e-2; 10^6: 5.06e-2). **Target 0.0688.** The uniform policy: 4.2037.
+  About 70 s a seed on one thread; `runs/n0/reference/`.
+- **Development runs** (after the pre-registration, before the harness's tests; seeds from
+  `n0-development`, run folders in the session's scratch space, not results): 2-player Kuhn,
+  network 2x256, 1024 episodes an update. M3, seed 1,304,901, 2^20 decisions: 0.191 (51 s on
+  one core, so about 20,000 decisions a second). At 2^21: P1 (seed 1,304,902) collapsed to a
+  pure policy (entropy 0.001 nats, exploitability 0.333), M1 (1,304,903, constant KL 0.05)
+  stayed between 0.30 and 0.33, M2 (1,304,904, Sokota et al.'s schedule) reached 0.019 to 0.029
+  from 1.5M decisions on. They checked that the harness runs and measured its speed; the grid
+  stays as registered (PREREG section 4: revised only if every configuration diverges).
+- **2-player Kuhn** (`runs/n0/RESULTS.md`; screen in PREREG Addendum 2). Screen, 12
+  configurations x 2 seeds (1,304,201 to 1,304,224) at 2^22 decisions, 0.054 to 0.062
+  core-hours a run: every configuration flagged; all but M2 collapsed toward pure policies (P1
+  0.153 and 0.144, M5 0.185 and 0.174, the rest 0.17 to 0.66); M2 0.0465 and 0.0353, first. Gate,
+  M2 on seeds 1,304,001 to 1,304,003: at L = 2^24, 0.0064, 0.0108, 0.0126 (median 0.0108),
+  divergence in 2 of 3, 2 of 3 undertrained, so extended (2.8); at 2L, 0.0192, 0.0253, 0.0253,
+  **median 0.0253 against 0.005, divergence and cycling: fail**. 0.22 then 0.45 core-hours a
+  seed (cap 4). Recorded as (a), implementation failure.
+- **3-player Kuhn** (Addendum 3). Screen, seeds 1,304,251 to 1,304,274, 0.051 to 0.058
+  core-hours a run: every configuration flagged, all but M2 collapsed (0.21 to 1.45); M2 0.0239
+  and 0.0160, first. Gate, M2 on seeds 1,304,011 to 1,304,013: at L, 0.0209, 0.0152, 0.0128
+  (median 0.0152), divergence in all 3, 2 of 3 undertrained, extended; at 2L, 0.0119, 0.0242,
+  0.0207, **median 0.0207 against 0.01, divergence and cycling: fail**. Recorded as (a).
+- **Diagnosis of both** (2.8): not capacity (single checkpoints reach 0.0038 and 0.0064, under
+  the targets), not compute (doubling made both medians worse, at about 12% of the caps); the
+  last iterate wanders around the equilibrium at about 0.01 to 0.03, changing by up to 9 times
+  between neighbouring checkpoints while the entropy moves little, which fits noise from the
+  sampled updates.
+  Without a strong proximal term (every PPO configuration, and MMD with a constant KL of 0.05)
+  the self-play iterate collapses toward pure policies.
+- **Resume** (5.0): the first screen run and the first gate run of each game were stopped by
+  SIGTERM once and resumed; the first screen run, rerun uninterrupted, matches the resumed run
+  at every checkpoint exactly (Kuhn 2p, Kuhn 3p, Leduc 2p).
+- **2-player Leduc** (Addendum 4). Screen, seeds 1,304,301 to 1,304,324, 0.21 to 0.26
+  core-hours a run: M2 0.238 and 0.411 (first, geometric mean 0.313), then P6 0.90, P1 0.94, P2
+  1.03, M4 1.73 unflagged by the ranking rule; the other seven ranked last. Gate, M2 on seeds
+  1,304,021 to 1,304,023 at L = 2^26 (0.88 to 1.00 core-hours a seed, cap 40): 0.354, 0.326,
+  0.199, **median 0.326 against 0.10, divergence and cycling: fail**; 1 of 3 undertrained, so
+  no extension. Checkpoints from L/8 on stayed between 0.16 and 0.46 (best 0.164), changing by
+  up to 2.4 times between neighbours. Recorded as (a); capacity not ruled out, since no
+  checkpoint reached the target.
+- **Status after this session**: arm (a) as registered fails Kuhn 2p, Kuhn 3p and Leduc 2p.
+  Leduc 3p is not run (a later session; harness, seeds and target ready). About 14.2 core-hours
+  of training in all, $0. `runs/n0/RESULTS.md`.
+
 ## S1b Route L: the $0 prep before launch, the dry runs (15 Dec 2026)
 
 A worker for the manager, at $0 (PLAN.md section 11; branch `claude/s1b-route-l-prep`, PR #261):
@@ -9838,36 +10026,6 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   The free check's readings run from a worktree at 60fd112, whose tools are
   `plan.json`'s (the reader changed after that pin; `summarize.py` uses only its unchanged
   `PAIRED_KEYS` and `cluster`).
-
-## L3: the free check's pilot and development round; stopped, X almost never restricts in a 300-hand stream (15 Dec 2026)
-
-The L3 worker session, `runs/l3/PREREG_FC.md` at $0 in the worker's container (4 cores, 15 GB),
-on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`; results
-`runs/l3/fc/results/`. Nothing promoted, tuned or certified; no condition ran.
-
-- **Pilot** (05:25 to 06:25 UTC): passed. S_pf's old rows (`es-000.csv`, `a-00.rows`) played
-  again equal the archive byte for byte; X frozen and empty equals S on lab_n (LBR6-wide-T, the
-  arena, the latency set); every host ran end to end. Projected 141 CPU-hours at the registered
-  sizes (estimate 365 to 445): sizes kept.
-- **Development round, first round** (07:17 to 10:40): X against S, two sessions of 300 decks at
-  stations, nits and maniacs, provisional `l3.json`. X - S 0.0 at every table, X's play equal to
-  S's in all 10,800 hands; the book restricted 2 of X's 2,201 commits (both at stations, λ 1);
-  no budget fell (gifts +52 to +365 bb summed a table). Rule 1 fires (0.5% of the stations
-  second halves mixed): eps0_bb 0.05 to 0.10, not applied.
-- **The finding**: materiality's n_eff is the deepest dense class's own count of an opponent's
-  decisions (DESIGN 5.3 as built), and in 300 hands X's postflop classes stay under 10. A book
-  of stations restricts 0 of 12 of X's commits at 300 watched hands, 5 at 500, 7 at 700 to 3,000;
-  with `n_eff_min` 5 or 3, 5 or 7 at 300 (diagnostics on seeds 7 and 8, not recorded runs). Nits:
-  0 at 1,000 hands (their deviations are preflop, S's in version 1). The model itself learns
-  (M1-6 13 to 44% better than σ* at stations and nits). Every condition's stream is 300 hands or
-  shorter, so the check stopped before `l3.json` was frozen: the remedy is Kevin's (n_eff through
-  the hierarchy, recommended; a lower `n_eff_min`; or longer streams).
-- **Also found**: compare.py sessions hold two searchers whose multiway caches (1,024 rounds,
-  about 7 MB each) pass the container's memory at stations; the sessions now run with
-  `mcache=128` (the same play bit for bit, checked on lab_n). Even so a stations session peaks
-  near 6 GB.
-- **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
-  X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
 
 ## Research notes (paraphrased, with sources)
 
