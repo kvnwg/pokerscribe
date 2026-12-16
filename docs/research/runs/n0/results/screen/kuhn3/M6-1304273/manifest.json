@@ -1,0 +1,39 @@
+{
+ "anchor": 4194304,
+ "cap_hours": 1.0,
+ "checkpoint_every": 262144,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.003,
+  "entropy_annealed": true,
+  "episodes": 1024,
+  "epochs": 4,
+  "form": "mmd",
+  "hidden": 256,
+  "kl": 20.0,
+  "kl_annealed": true,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "M6",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "game": "kuhn3",
+ "git": {
+  "commit": "6bf6f23ce563b04a9e51572a30c1ba0c6074f026",
+  "dirty": true
+ },
+ "info_sets": 48,
+ "length": 4194304,
+ "numpy": "2.5.3",
+ "players": 3,
+ "python": "3.13.18",
+ "seed": 1304273,
+ "target": 0.01,
+ "tensor_len": 17,
+ "torch": "2.15.0+cpu"
+}

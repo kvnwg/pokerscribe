@@ -338,3 +338,38 @@ configuration for 2-player Kuhn: M2** (MMD, Sokota et al.'s schedule: α_end 0.0
 learning rate 2.5e-4), on seeds 1,304,001 to 1,304,003 at L = 2^24, A = 2^24. M2's screen
 runs reached 0.0118 and 0.0143 at their best checkpoints and rose to 0.0465 and 0.0353 by the
 end; screen figures are not the gate's result (section 8).
+
+### Addendum 3: 3-player Kuhn's speed, L and gate configuration (16 Dec 2026, before its gate)
+
+**Speed and L.** Every 3-player Kuhn screen run (2^22 decisions) took 0.051 to 0.058
+core-hours, about 20,000 decisions a second on one core. L = 2^24 projects to about 0.22
+core-hours against the cap of 4, so **L stays 2^24**. The deliberate stop (SIGTERM at 60 s)
+and resume of the first run (P1, seed 1,304,251) worked.
+
+**2-player Kuhn's gate** (recorded here because it ended before this addendum): M2 at L = 2^24
+gave a median of 0.0108 (seeds 0.0064, 0.0108, 0.0126), divergence in 2 of 3 seeds; 2 of 3
+seeds were undertrained, so all three continued to 2L = 2^25 (section 5), where the median was
+0.0253 (0.0192, 0.0253, 0.0253), no seed undertrained, divergence and cycling. **2-player Kuhn
+fails** for arm (a) as registered.
+
+**The screen** (2^22 decisions a run, A = 2^22). Again every configuration carries a flag that
+ranks it last (M2: cycling and divergence in seed 1,304,265, divergence in 1,304,266, no
+collapse), so the geometric mean orders them.
+
+| Rank | Config | Seeds | Final exploitability | Geometric mean | Flags (either seed) |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | M2 | 1304265, 1304266 | 0.0239, 0.0160 | 0.0196 | cycles, diverges (both) |
+| 2 | M1 | 1304263, 1304264 | 0.2745, 0.2108 | 0.2406 | collapses, diverges |
+| 3 | P6 | 1304261, 1304262 | 0.2778, 0.2604 | 0.2690 | collapses |
+| 4 | P3 | 1304255, 1304256 | 0.2751, 0.2647 | 0.2699 | collapses, diverges |
+| 5 | P5 | 1304259, 1304260 | 0.2357, 0.3333 | 0.2803 | collapses, diverges |
+| 6 | M6 | 1304273, 1304274 | 0.3476, 0.3043 | 0.3252 | collapses, diverges |
+| 7 | M5 | 1304271, 1304272 | 0.2411, 0.5970 | 0.3794 | collapses, diverges |
+| 8 | M4 | 1304269, 1304270 | 0.5949, 0.3843 | 0.4782 | collapses, diverges |
+| 9 | P2 | 1304253, 1304254 | 0.3054, 0.9375 | 0.5351 | collapses, diverges |
+| 10 | P1 | 1304251, 1304252 | 0.2303, 1.4490 | 0.5777 | collapses, diverges |
+| 11 | P4 | 1304257, 1304258 | 0.2760, 1.2350 | 0.5838 | collapses, cycles, diverges |
+| 12 | M3 | 1304267, 1304268 | 0.6747, 0.8314 | 0.7490 | collapses, cycles, diverges |
+
+**Gate configuration for 3-player Kuhn: M2**, on seeds 1,304,011 to 1,304,013 at L = 2^24,
+A = 2^24. M2's screen runs reached 0.0127 and 0.0145 at their best checkpoints (target 0.01).
