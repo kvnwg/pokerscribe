@@ -131,3 +131,13 @@ run's base, and LBR6's cost against it (`DESIGN.md` 4) goes to the manager and K
 
 This check adopts nothing. Adopting S_fix as a searcher (S1b's) goes to Kevin with these
 trade-offs and this check's result.
+
+## Notes made before the first run of the check
+
+- **16 Dec, 21:31 UTC, the leaf build.** The first build of V128's leaf tables stopped at its
+  plan ("a leaf plan keys two tables alike"): main lacks the leaf walk's fix for merged limps
+  (b8e0e03, on the Route L branch, which the free check's reading build had; V128 has merged
+  limps). It is cherry-picked onto this branch with its tests (`search/tests/merged_graph.rs`),
+  the binary built after it, and the build started again from nothing on the same seed. The
+  fix's tests and this branch's golden hashes (`multi_focus.rs`) pass with it. Nothing else
+  changes.
