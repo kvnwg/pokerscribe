@@ -407,3 +407,212 @@ Kuhn fails** for arm (a) as registered.
 **Gate configuration for 2-player Leduc: M2**, on seeds 1,304,021 to 1,304,023 at L = 2^26,
 A = 2^26. M2's screen runs reached 0.198 and 0.209 at their best checkpoints (target 0.10); the
 uniform policy is 2.37.
+
+### Addendum 5: section 2.8's diagnosis of arm (a) (16 Dec 2026, before any diagnosis run)
+
+Written by the diagnosis worker session after the registered runs above failed (PR #272;
+`RESULTS.md`: Kuhn 2p median 0.0253, Kuhn 3p 0.0207, Leduc 2p 0.326, each recorded as (a),
+implementation failure, the arm eligible), before any code of this addendum existed or ran. It
+does not reinterpret those runs: their results stand as recorded. **Targets unchanged**
+(section 2). $0, this container only. Arms (b) and (c) are out of scope.
+
+#### 5.1 What is measured, and why
+
+`RESULTS.md` ruled out capacity on Kuhn and compute on all three games and named the last
+iterate's movement as the likely cause, without separating its two possible parts. This
+diagnosis separates them and tries the candidate fixes:
+
+- **Bias of the uniform magnet.** M2's update is PPO's clipped surrogate on advantages
+  normalized per minibatch, minus α(t) times the entropy at each sampled decision, plus β(t)
+  times the reverse KL to the rollout's policy. The clip never bound in the registered runs
+  (clip fraction 0.000 in every logged window) and the KL term is zero at a fixed point, so a
+  stationary policy of the expected update satisfies, at every information set I,
+  π(a | I) = softmax over a of q(I, a) / τ, where q(I, a) is the expected payoff in chips of
+  action a at I (conditional on reaching I, the others and chance as they play, the policy
+  itself afterwards) and **τ = α σ M chips**: σ is the standard deviation of a minibatch's
+  advantages in the units the loss uses (returns divided by M), M the game's largest payoff. The
+  sampling weight of I multiplies both terms and cancels. This fixed point is the logit agent
+  quantal response equilibrium (AQRE; McKelvey and Palfrey 1998), the fixed point Sokota et
+  al. show behavioral-form MMD converging to (arXiv 2206.05825, appendix G.4). It is not a Nash
+  equilibrium: its exploitability is the floor M2's last iterate would settle at with exact
+  gradients. From the registered runs' value losses (σ about the square root of twice the value
+  loss: 0.42, 0.22 and 0.26), τ at L was about **0.04 chips on both Kuhn games and 0.17 on
+  2-player Leduc**. Nobody has computed what exploitability those temperatures imply.
+- **Noise.** The policy moved by a reverse KL of about 1e-5 an update at L on Kuhn (a step set
+  by Adam's constant learning rate, not by β), and the exploitability changed by up to 9 times
+  between neighbouring checkpoints. Averaging iterates, a smaller late step and larger batches
+  each reduce noise; none reduces the bias.
+- **The fixes** (the brief's candidates): scoring an average of iterates; Sokota et al.'s
+  moving magnet (their appendix H.5: the magnet ρ trails the current policy, so the fixed point
+  moves to a Nash equilibrium instead of an AQRE, with the temperature held instead of
+  annealed further); learning-rate decay late; larger batches. Temperature annealing itself
+  is already M2's (it is Sokota et al.'s deep schedule exactly: η_t = α_t = 0.05 sqrt(10M / t),
+  10M read as A); annealing faster was tested in effect by M3 to M6 (smaller α throughout),
+  which collapsed, so it is not an arm here.
+
+#### 5.2 Part A: the exact floor (no training, no seeds)
+
+For each game, the AQRE at a grid of temperatures, computed exactly on the full tree:
+τ in {1, 0.5, 0.3, 0.2, 0.15, 0.1, 0.07, 0.05, 0.035, 0.025, 0.017, 0.012, 0.008, 0.005}
+chips, and at each uniform-magnet run's measured τ at its read length (section 5.6 below).
+
+- **Method** (`tools/n0/aqre.py`): logits z per information set; q(π) from one exact tree walk
+  (the engine's counterfactual action values divided by the counterfactual reach); damped
+  update z ← (1 - λ) z + λ q / τ with λ starting at 0.5 and halved whenever the residual grows;
+  homotopy from τ = 10 (near uniform) down the grid, τ falling by at most a factor 1.1 a step,
+  each step warm-started from the last. Residual: the largest total-variation distance over
+  information sets between π(I) and softmax(q(I) / τ). Converged when it is at most 1e-7
+  (Kuhn, Leduc 2p) or 1e-5 (Leduc 3p); the residual reached is reported either way.
+- Exploitability of each AQRE by the gate's scorer (`ToyGame.score`). In the 3-player games an
+  AQRE need not be unique; the homotopy follows the branch that starts near uniform, and the
+  result is reported as that branch's.
+- A check that holds by construction: in an AQRE, a best response gains at most τ ln k at each
+  of its own decisions (k legal actions), so the exploitability is at most τ ln 3 times the
+  most decisions a player can make in one game. The solver's tests assert it.
+
+#### 5.3 Part B: the screen's five arms
+
+Each arm is M2 (section 4: MMD, α(t) = 0.05 sqrt(A / t'), β(t) = 20 sqrt(t' / A),
+learning rate 2.5e-4, 1,024 episodes an update, 4 epochs of 4 minibatches, network 2 x 256,
+every other setting of section 4's table) with one or two changes:
+
+| Arm | Change from M2 | What it tests |
+| --- | --- | --- |
+| D0 | none | the control on fresh seeds; its averages test averaging (section 5.4) |
+| D1 | learning rate 2.5e-4 up to A / 16, then 2.5e-4 x (A / 16) / t (1/16 of it at A, 1/32 at 2A) | noise: the step size, decayed late as stochastic approximation requires |
+| D2 | 4,096 episodes an update (4 minibatches of a quarter each) | noise: the gradient's variance (each step's gradient from 4 times the data) |
+| D3 | moving magnet: the regularizer α(t) KL(π, ρ) in place of -α(t) H(π); ρ uniform until the first scored checkpoint, then a frozen copy of the policy network as scored at the latest checkpoint (replaced every A / 16 decisions) | bias: the fixed point moves toward a Nash equilibrium |
+| D4 | D1 and D3 together | both |
+
+D3's magnet is Sokota et al.'s moving magnet (their appendix H.5, ρ_{t+1} ∝ ρ_t^{1 - η'}
+π_{t+1}^{η'}, ρ trailing π) in its simplest exact deep form, a periodic copy of the policy
+(a geometric mixture of networks has no network of its own). With ρ uniform, α KL(π, ρ) is
+M2's -α H(π) plus a constant, so D3 and M2 agree until the first copy.
+
+#### 5.4 Averages read from every run (candidate 1, at no training cost)
+
+Every A / 1024 decisions the run takes a snapshot: its policy at every information set and
+each set's own reach x(I) (the product of the owner's own action probabilities on the path to
+I, from the engine). Three reach-weighted averages are kept,
+π̄(a | I) = Σ_k w_k x_k(I) π_k(a | I) / Σ_k w_k x_k(I), which is the behavioral form of mixing
+the snapshots' sequence-form strategies with weights w_k (the average CFR reports; a plain
+average of the probabilities at each set is not):
+
+- **uniform**: w_k = 1;
+- **linear**: w_k = t_k, the decisions at the snapshot (the early transient weighs little,
+  as in CFR+'s averaging). **The primary average** for the readings below;
+- **exponential**: weights halving every A / 16 decisions (a moving average of the last few
+  checkpoints' span).
+
+Each is scored exactly at every scored checkpoint, beside the last iterate. Training does not
+read them. Scoring an average instead of the last iterate would change the gate's measure
+(section 1, 5.1); this diagnosis only measures it.
+
+#### 5.5 Lengths, caps, checkpoints, seeds
+
+- **Length**: each game's L (Kuhn 2^24, Leduc 2p 2^26, Leduc 3p 2^27), A = L, scored
+  checkpoints every L / 16 (section 6), the gate's cap per run (4, 40 and 100 core-hours; one
+  thread).
+- **Extension** (2.8), at most once: an arm whose two seeds' last-iterate geometric mean at L
+  is above the target and whose two seeds are both undertrained (improved by at least 10% from
+  L / 2 to L) continues to 2L, both seeds, schedules unchanged; it is read at 2L.
+- **Seeds**, allocation `n0-diagnosis` in `seeds.json`: game g (Kuhn 2p 0, Kuhn 3p 1, Leduc 2p
+  2, Leduc 3p 3) and arm i (D0 to D4 are 0 to 4) take 1,304,401 + 20 g + 2 i and the next.
+  Kuhn 2p 1,304,401 to 1,304,410, Kuhn 3p 1,304,421 to 1,304,430, Leduc 2p 1,304,441 to
+  1,304,450, Leduc 3p 1,304,461 to 1,304,470. Smoke runs of the changed harness use
+  `n0-development` seeds (1,304,910 on) and are never read as results.
+- **Resume** (5.0): the harness changes the saved state, so the first diagnosis job (D0, Kuhn
+  2p, seed 1,304,401) is stopped by SIGTERM 60 s in and resumed once on purpose; the tests check
+  bit-for-bit resume with every new part (averages, magnet, decay).
+
+#### 5.6 How it is read (fixed before any run)
+
+Per game and arm, at the read length: each seed's last-iterate exploitability, their
+geometric mean, section 7's per-seed flags (NaN, divergence, collapse, cycling, undertrained,
+stalled); each average's exploitability and geometric mean; for D0 to D2, τ at the read
+length, **τ = α(t) x the mean σ over the updates of the last L / 16 decisions x M** (σ logged
+at every update), the mean of the two seeds, and the AQRE's exploitability there (the floor
+B).
+
+- **Reaches the target** (an arm on a game): both seeds' final exploitability under the
+  target, no NaN, collapse or cycling in either seed, divergence in at most one: the gate's
+  conditions with 2 seeds (the median of two is their mean, so both under is required). An
+  average reaches it on the same conditions, its flags read on its own checkpoint series
+  (collapse does not apply).
+- **Ranking**: by the last iterate's geometric mean; a NaN or a collapse in either seed, or a
+  divergence in both, ranks last (section 8's rule).
+- **Findings, per game:**
+  - F1, bias: B at least the target means M2's own fixed point at L is above the target, so
+    nothing that only reduces noise (D1, D2, averaging D0) can bring it under at L; B at most
+    half the target means the bias does not hold M2 up; between, a material part.
+  - F2, noise: D0's linear average at most half D0's last iterate (geometric means) means
+    the last iterate's noise is a material cause; D1 or D2 at most half D0 (last iterate) means
+    that fix reduces it.
+  - F3, the magnet: D3 at most half D0 (last iterate) means the uniform magnet's bias is a
+    material cause that moving the magnet removes; D4 against D1 and D3 shows whether both
+    are needed.
+- **The diagnosis (2.8; 5.0's (a) or (b)), per game, the first that applies:**
+  1. An arm reaches the target with its last iterate: **(a), implementation failure,
+     confirmed**: the registered configuration, not the method, was the limit. The arm is the
+     candidate for a re-registered gate on 3 fresh seeds (`gate-n0`'s repeat span, 1,304,051
+     on), a later addendum; this screen never passes the gate (2.3: screens never promote).
+  2. Else an arm reaches it with an average (any of the three, the primary named first):
+     **(a)**; the last iterate needs further tuning, or the gate would score an average, which
+     changes 5.1's measure and is the project owner's decision.
+  3. Else an arm improves on D0 by at least 2 times (last iterate or linear average), or is
+     undertrained at its read length: **(a), undertrained or mistuned**, with the direction
+     named.
+  4. Else: **(a)** still, with the limit recorded as having persisted across this screen's
+     five arms; (b) needs the limit to persist across reasonable implementations and budgets
+     (5.0), more than one screen of 2 seeds shows. The evidence goes to the project owner.
+
+#### 5.7 Harness changes, each with tests in CI (`tools/n0/tests`)
+
+1. `toygames::rl` and `ToyGame.walk`: for a policy table, each information set's own reach,
+   counterfactual reach (chance and the other players) and counterfactual action values, in one
+   exact tree walk. Tested against the expected values and against closed forms on Kuhn.
+2. `tools/n0/average.py`: the reach-weighted averages. Tested: averaging policies that differ
+   only in one player's part gives that player the mean of their values (sequence-form
+   linearity); a constant sequence averages to itself; saved and resumed exactly.
+3. `tools/n0/aqre.py`: Part A. Tested: the fixed-point residual, the bound of section 5.2,
+   near uniform at a large τ.
+4. `tools/n0/train.py` and `spec.py`: the configuration gains a late learning-rate decay and a
+   moving magnet (both off by default), the batch size is already a setting; σ is logged at
+   every update; the averages are kept and scored. **M2 and the twelve registered
+   configurations train exactly as before**: a test runs a short M2 run and compares its
+   checkpoints with figures recorded from the harness on main before the change.
+5. `queue.py` and `report.py`: the diagnosis's jobs (results under
+   `results/diagnosis/<game>/<arm>-<seed>/`) and its readings.
+
+#### 5.8 Order, budget and time
+
+- Part A for Kuhn 2p, Kuhn 3p and Leduc 2p first; then the screen, Kuhn 2p and 3p, then Leduc
+  2p (30 runs, 4 at a time); then any extension due; then, **if time allows**, Leduc 3p: D0 and
+  the first-ranked arm on Leduc 2p other than D0, 2 seeds each, at L = 2^27 (section 5's
+  halving rule if the first run's speed says it would not fit the cap), and Part A for Leduc 3p.
+- CPU, estimated from the registered runs: about 0.25 core-hours a Kuhn run and 1.1 a Leduc 2p
+  run, about 17 core-hours for the 30 runs, under 30 with extensions; Leduc 3p's measured
+  before it is read. Every run far inside its cap. $0.
+- Time box: this session, inside 5.1's three weeks for N0.
+
+#### 5.9 Trade-offs (safeguard 1; $0 and a correctness rung, so none is in bb/100)
+
+| # | Trade-off | What it saves | Possible cost | How it is seen |
+| --- | --- | --- | --- | --- |
+| T6 | 2 seeds an arm, not 3 | a third of the runs | a lucky or unlucky pair misleads | screens never promote; any pass is re-run as a gate on 3 fresh seeds |
+| T7 | one setting for each fix (decay from A / 16 as 1/t; 4 times the batch; a copy every A / 16) | a grid per fix | a fix that needs another setting reads as not working | recorded as (a), never as evidence for (b) |
+| T8 | at most one extension (2L) | container time | an arm that needed 4L reads short | 2.8's undertrained flag at 2L is reported |
+| T9 | no full-length uninterrupted rerun for the resume check | one run | a resume fault at scale | the bit-for-bit test covers every new part; the first job is stopped and resumed on purpose |
+| T10 | averages from snapshots every A / 1024 decisions, not every update | the cost of a tree walk an update | a coarser average than every iterate | about 1,000 snapshots a run; the exponential average spans 64 |
+
+#### 5.10 Status of this addendum's requirements (governance rule 6)
+
+| Requirement | Status at writing |
+| --- | --- |
+| This plan, committed before any diagnosis run | completed when committed |
+| Harness changes with tests (5.7) | unimplemented at writing |
+| Part A, Kuhn 2p, Kuhn 3p, Leduc 2p | unimplemented at writing |
+| Screen D0 to D4 on Kuhn 2p, Kuhn 3p, Leduc 2p, extensions by the rule | unimplemented at writing |
+| Leduc 3p (two arms, Part A) | if time allows |
+| A re-registered gate for an arm that reaches a target | out of scope: a later addendum |
+| Arms (b) and (c), the league, OpenSpiel cross-check | out of scope |

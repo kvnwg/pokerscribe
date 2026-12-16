@@ -251,6 +251,14 @@
       "date": "2026-12-16"
     },
     {
+      "name": "n0-diagnosis",
+      "milestone": "N0",
+      "seeds": [1304401, 1304500],
+      "use": "N0's section 2.8 diagnosis of arm (a) (docs/research/runs/n0/PREREG.md, Addendum 5): arms D0 to D4 (index i 0 to 4), 2 seeds each, game g (Kuhn 2p 0, Kuhn 3p 1, Leduc 2p 2, Leduc 3p 3) seed 1,304,401 + 20 g + 2 i and the next: Kuhn 2p 1,304,401 to 1,304,410, Kuhn 3p 1,304,421 to 1,304,430, Leduc 2p 1,304,441 to 1,304,450, Leduc 3p 1,304,461 to 1,304,470. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
       "name": "n0-development",
       "milestone": "N0",
       "seeds": [1304901, 1304999],
