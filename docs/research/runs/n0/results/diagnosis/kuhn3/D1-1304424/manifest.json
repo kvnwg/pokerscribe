@@ -24,13 +24,24 @@
   "vf_coef": 0.5
  },
  "engine": "0.1.0",
+ "extensions": [
+  {
+   "at_t": 16779326,
+   "from": 16777216,
+   "git": {
+    "commit": "fee02fbb34e1541026fbb80910b5f2e7e7ebdb48",
+    "dirty": true
+   },
+   "to": 33554432
+  }
+ ],
  "game": "kuhn3",
  "git": {
   "commit": "4971116a07729111e999fc3799b36fdc4117aa74",
   "dirty": false
  },
  "info_sets": 48,
- "length": 16777216,
+ "length": 33554432,
  "numpy": "2.5.3",
  "players": 3,
  "python": "3.13.18",

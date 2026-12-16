@@ -1,0 +1,18 @@
+[leduc2 D1 1304444] checkpoint 0 t 0 exploitability 2.3715 entropy 0.8283 cpu 0.000 h
+[leduc2 D1 1304444] checkpoint 1 t 4,198,073 exploitability 0.41535 entropy 0.4591 linear average 0.53652 cpu 0.057 h
+[leduc2 D1 1304444] checkpoint 2 t 8,389,640 exploitability 0.30906 entropy 0.3818 linear average 0.36295 cpu 0.117 h
+[leduc2 D1 1304444] checkpoint 3 t 12,584,804 exploitability 0.23536 entropy 0.3545 linear average 0.31318 cpu 0.181 h
+[leduc2 D1 1304444] checkpoint 4 t 16,781,617 exploitability 0.21716 entropy 0.3305 linear average 0.27304 cpu 0.242 h
+[leduc2 D1 1304444] checkpoint 5 t 20,972,511 exploitability 0.20576 entropy 0.3260 linear average 0.25484 cpu 0.304 h
+[leduc2 D1 1304444] checkpoint 6 t 25,166,846 exploitability 0.29377 entropy 0.3230 linear average 0.24076 cpu 0.363 h
+[leduc2 D1 1304444] checkpoint 7 t 29,360,568 exploitability 0.2395 entropy 0.3045 linear average 0.23218 cpu 0.423 h
+[leduc2 D1 1304444] checkpoint 8 t 33,557,187 exploitability 0.29717 entropy 0.3124 linear average 0.22012 cpu 0.484 h
+[leduc2 D1 1304444] checkpoint 9 t 37,751,604 exploitability 0.20861 entropy 0.3045 linear average 0.21119 cpu 0.556 h
+[leduc2 D1 1304444] checkpoint 10 t 41,943,227 exploitability 0.23825 entropy 0.3084 linear average 0.20379 cpu 0.620 h
+[leduc2 D1 1304444] checkpoint 11 t 46,140,812 exploitability 0.21407 entropy 0.3018 linear average 0.19562 cpu 0.681 h
+[leduc2 D1 1304444] checkpoint 12 t 50,331,920 exploitability 0.21286 entropy 0.2969 linear average 0.18931 cpu 0.740 h
+[leduc2 D1 1304444] checkpoint 13 t 54,527,323 exploitability 0.18468 entropy 0.2917 linear average 0.18242 cpu 0.799 h
+[leduc2 D1 1304444] checkpoint 14 t 58,722,970 exploitability 0.22847 entropy 0.2975 linear average 0.17793 cpu 0.859 h
+[leduc2 D1 1304444] checkpoint 15 t 62,918,527 exploitability 0.23154 entropy 0.2866 linear average 0.17394 cpu 0.918 h
+[leduc2 D1 1304444] checkpoint 16 t 67,111,466 exploitability 0.16577 entropy 0.2879 linear average 0.16985 cpu 0.975 h
+/home/user/pokerscribe/docs/research/runs/n0/results/diagnosis/leduc2/D1-1304444: done at t 67,111,466, 0.975 CPU hours

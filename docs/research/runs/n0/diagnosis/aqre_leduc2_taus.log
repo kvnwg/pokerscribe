@@ -1,0 +1,4 @@
+[leduc2] tau 0.1766: exploitability 0.0731223, residual 1.16e-11, 5 Newton steps, 469 s
+[leduc2] tau 0.1755: exploitability 0.0726228, residual 5.59e-08, 2 Newton steps, 478 s
+[leduc2] tau 0.1749: exploitability 0.0723501, residual 5.83e-09, 2 Newton steps, 486 s
+written /home/user/pokerscribe/docs/research/runs/n0/diagnosis/aqre_leduc2.json

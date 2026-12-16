@@ -6,8 +6,8 @@
  "factor": 1.1,
  "fd_eps": 1e-05,
  "method": "dense",
- "walks": 19873,
- "seconds": 1.7,
+ "walks": 19475,
+ "seconds": 1.9,
  "points": [
   {
    "tau": 1.0,
@@ -231,7 +231,7 @@
   },
   {
    "tau": 0.035,
-   "residual": 1.7649770533978426e-12,
+   "residual": 4.231698325085631e-12,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -247,11 +247,31 @@
     -0.016754689166039376,
     0.04997894548793083
    ],
-   "entropy_info_sets": 0.1277656702660863
+   "entropy_info_sets": 0.12776567026608074
+  },
+  {
+   "tau": 0.03038,
+   "residual": 4.19500545412177e-12,
+   "newton_steps": 3,
+   "inactive_sets": 0,
+   "converged": true,
+   "exploitability": 0.004750707944910413,
+   "nash_conv": 0.014252123834731237,
+   "gains": [
+    0.004820035374108307,
+    0.0064730006633757255,
+    0.002959087797247205
+   ],
+   "values": [
+    -0.03222159714811274,
+    -0.01749216243793267,
+    0.04971375958604577
+   ],
+   "entropy_info_sets": 0.12204677625777856
   },
   {
    "tau": 0.025,
-   "residual": 1.8095608345092273e-11,
+   "residual": 6.493416915276384e-12,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -267,11 +287,11 @@
     -0.01845162696443026,
     0.04933616821243879
    ],
-   "entropy_info_sets": 0.11477339896274058
+   "entropy_info_sets": 0.11477339896271817
   },
   {
    "tau": 0.017,
-   "residual": 2.3658602854581545e-11,
+   "residual": 2.3691992812047147e-11,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -287,11 +307,11 @@
     -0.019864803140550846,
     0.04874240920005218
    ],
-   "entropy_info_sets": 0.10301676154374133
+   "entropy_info_sets": 0.10301676154374129
   },
   {
    "tau": 0.012,
-   "residual": 1.6760814958161063e-11,
+   "residual": 1.6700668625801995e-11,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -307,11 +327,11 @@
     -0.02045283727691133,
     0.04847323453282547
    ],
-   "entropy_info_sets": 0.09741730479306211
+   "entropy_info_sets": 0.09741730479306206
   },
   {
    "tau": 0.008,
-   "residual": 5.176581385768486e-12,
+   "residual": 6.1935456763251295e-12,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -327,11 +347,11 @@
     -0.02066061765226822,
     0.048373241360830405
    ],
-   "entropy_info_sets": 0.09576759291591617
+   "entropy_info_sets": 0.09576759291591629
   },
   {
    "tau": 0.005,
-   "residual": 1.4231560374611263e-11,
+   "residual": 1.4245160606662921e-11,
    "newton_steps": 3,
    "inactive_sets": 0,
    "converged": true,
@@ -347,7 +367,7 @@
     -0.020734060791430288,
     0.0483767916763005
    ],
-   "entropy_info_sets": 0.09567343556670731
+   "entropy_info_sets": 0.0956734355667072
   }
  ]
 }
