@@ -1,9 +1,9 @@
 diff --git a/engine/crates/arena/src/diag.rs b/engine/crates/arena/src/diag.rs
 new file mode 100644
-index 0000000..fce5444
+index 0000000..1b5d295
 --- /dev/null
 +++ b/engine/crates/arena/src/diag.rs
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,70 @@
 +//! Diagnostic only (S1b Route L's free check, diagnostic (c), 16 Dec 2026; not part of the
 +//! engine): the deal and rotation the arena is playing on this thread, and line logs named by
 +//! environment variables (`PS_DIAG_HANDS` here, `PS_DIAG_DECISIONS` in the search crate).
@@ -17,17 +17,18 @@ index 0000000..fce5444
 +
 +thread_local! {
 +    static HAND: Cell<(u64, u32)> = const { Cell::new((u64::MAX, u32::MAX)) };
-+    static NOTE: Cell<Option<f64>> = const { Cell::new(None) };
++    static NOTE: std::cell::RefCell<Option<serde_json::Value>> = const { std::cell::RefCell::new(None) };
 +}
 +
-+/// The search crate notes the average strategy's weight of the multiway row it reads.
-+pub fn set_note(w: Option<f64>) {
-+    NOTE.with(|n| n.set(w));
++/// The search crate notes the multiway row it reads (its average strategy's weight, its
++/// current strategy, the hand's share of the searcher's range in the solve).
++pub fn set_note(w: Option<serde_json::Value>) {
++    NOTE.with(|n| *n.borrow_mut() = w);
 +}
 +
 +/// The note, cleared.
-+pub fn take_note() -> Option<f64> {
-+    NOTE.with(|n| n.replace(None))
++pub fn take_note() -> Option<serde_json::Value> {
++    NOTE.with(|n| n.borrow_mut().take())
 +}
 +
 +/// The arena sets the hand it starts on this thread.
@@ -194,18 +195,35 @@ index 408ddca..09a0f19 100644
          let agent = Search6::open(
              &self.strategy,
 diff --git a/engine/crates/search/src/six.rs b/engine/crates/search/src/six.rs
-index b5a281e..29dd5c2 100644
+index b5a281e..af1c0dd 100644
 --- a/engine/crates/search/src/six.rs
 +++ b/engine/crates/search/src/six.rs
-@@ -487,6 +487,7 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
+@@ -487,12 +487,18 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
      ) -> Result<(), Unplayed> {
          let c = combo_index(hole[0], hole[1]);
          let solve = &self.round.solve;
-+        arena::diag::set_note(None);
-         let dealt = solve
-             .game()
-             .ranges()
-@@ -500,6 +501,15 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
+-        let dealt = solve
+-            .game()
+-            .ranges()
+-            .iter()
+-            .find(|r| r.seat == self.seat)
+-            .is_some_and(|r| r.weight(c) > 0.0);
++        let my_range = solve.game().ranges().iter().find(|r| r.seat == self.seat);
++        let range_note = my_range.map(|r| {
++            let total: f64 = r.weights.iter().sum();
++            serde_json::json!({
++                "weight": r.weight(c),
++                "share": if total > 0.0 { r.weight(c) / total } else { 0.0 },
++                "live": r.combos.len(),
++                "players": solve.game().players().len(),
++            })
++        });
++        arena::diag::set_note(range_note.clone().map(|r| serde_json::json!({ "range": r })));
++        let dealt = my_range.is_some_and(|r| r.weight(c) > 0.0);
+         if !dealt {
+             return Err(Unplayed::Pruned);
+         }
+@@ -500,6 +506,21 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
          if solve.solver().table().get(key).is_none() {
              return Err(Unplayed::Unmet);
          }
@@ -213,7 +231,13 @@ index b5a281e..29dd5c2 100644
 +            // Diagnostic only: the row's average weight, and with PS_DIAG_ZERO_UNMET set a row
 +            // met only in the searcher's own traversals (no average weight) counts as unmet.
 +            let w = solve.average_weight(self.node, c);
-+            arena::diag::set_note(w);
++            let mut cur = vec![0.0; solve.tree().actions(self.node).count()];
++            solve.current(self.node, c, &mut cur);
++            arena::diag::set_note(Some(serde_json::json!({
++                "range": range_note,
++                "avg_weight": w,
++                "current": cur,
++            })));
 +            if w == Some(0.0) && arena::diag::enabled("PS_DIAG_ZERO_UNMET") {
 +                return Err(Unplayed::Unmet);
 +            }
@@ -221,7 +245,7 @@ index b5a281e..29dd5c2 100644
          let tree = solve.tree();
          let actions: Vec<Action> = tree.actions(self.node).collect();
          let mut row = vec![0.0; actions.len()];
-@@ -560,6 +570,11 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
+@@ -560,6 +581,11 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
      counts: Mutex<LimitCounts>,
      /// Keep a record of every solve (for the timing report).
      pub keep_records: bool,
@@ -233,7 +257,7 @@ index b5a281e..29dd5c2 100644
  }
  
  /// The fewest multiway rounds [`Search6::with_multi_cache`] keeps: the memory probe's count
-@@ -665,9 +680,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+@@ -665,9 +691,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
              records: Mutex::new(Vec::new()),
              counts: Mutex::new(LimitCounts::default()),
              keep_records: false,
@@ -252,7 +276,7 @@ index b5a281e..29dd5c2 100644
      /// Turns the preflop search of pots of two on (see the module notes): a [`TablePreflop`]
      /// on this agent's Mark 3 with `settings`, `leaf` its preflop leaf tables (flop starts,
      /// a cell a starting hand: `search leaf --start flop` on this agent's file). From the flop
-@@ -1389,6 +1413,83 @@ pub fn table_key(public: &PublicState<'_>, len: usize, street: Street) -> String
+@@ -1389,6 +1424,83 @@ pub fn table_key(public: &PublicState<'_>, len: usize, street: Street) -> String
      k
  }
  
@@ -319,7 +343,7 @@ index b5a281e..29dd5c2 100644
 +            "button": public.button(),
 +            "street": format!("{:?}", public.street()),
 +            "pot": public.pot(),
-+            "avg_weight": avg_weight,
++            "note": avg_weight,
 +            "hole": [hole[0].to_string(), hole[1].to_string()],
 +            "board": board,
 +            "history": history,
@@ -336,7 +360,7 @@ index b5a281e..29dd5c2 100644
  impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
      /// One decision: its clock (the limit's guard) starts here, and it is counted.
      fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-@@ -1438,6 +1539,9 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
+@@ -1438,6 +1550,9 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
                  None => self.bp.action_probs(public, hole, out),
              }
          }
