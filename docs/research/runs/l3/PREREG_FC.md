@@ -225,6 +225,21 @@ tests), not yet merged when the pilot starts; its commit and the `search`, bindi
 `run_fc.py build` checks them and the lab files again. The 15 Dec build's results stay as they
 are (`fc/results/`); the restarted runs write to `fc/results/a1/`.
 
+**The build, written 16 Dec 2026 before the pilot.** Commit
+`6c8a2a5e684e5a5d2d9fc51e396c6779794fcab4` of `claude/l3-free-check` (main `dfbd21e0` with the
+amendment and the change; `cargo test --release` in `engine/` passes on it). Since the 15 Dec
+build main has also taken S1b's design B parts (#259, #260, #264, #265), which change the
+search's leaf code for blueprint2 and are meant to leave lab_n's tables read as before; the
+pilot's replay of S_pf's `es-000.csv` and `a-00.rows` checks that byte for byte, and if either
+differs the check stops before the development round. `search`
+`357bc9867566892c68246366f88b0388ffc797718896c8cf01f29cb87f2eea03`; the bindings
+(`pokerscribe_engine.abi3.so`) `dddb9b81f3427d405cf976fa0ed7a542e42ebef18233aa09b3a6ab0845950c40`;
+`blueprint` `917af9b822903b28532a23b0e3696f465151191b360409e01dc4c7a4a452616c`;
+`abstraction-build` `1162c71691e1003f95365d76d2591c8c4221a434e0ae9588ace06d2250c643bd` (as on
+15 Dec); `tools/compare.py`, `l3.json` and `l3_oracle.json` as on 15 Dec. FC-A2's other
+abstraction is trained again with this `blueprint` (its k20 tables, built by the same
+`abstraction-build`, are kept).
+
 **What runs again, in order.**
 
 1. *The pilot*, on its seeds (1,311,001 to 1,311,010): the dry run for the changed code. It reads
