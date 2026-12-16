@@ -9805,9 +9805,12 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   (the same play bit for bit, `tests/six_multi.rs`) and the free check's search options, taken
   from the lab's S arm, leave at its default. With `mcache=32` the same command played all
   3,000 hands in 2,915 s, exit 0, peak 11.61 GB, level at 11.4 to 11.6 GB from about 1,500 s.
-  The decision (take the stop, or an execution-only amendment 4 that plays the rest with
-  `mcache=32`, before any reading) is in #261. The results are kept on
-  `claude/s1b-route-l-prep-readings-here` and `claude/s1b-route-l-prep-readings-v`.
+  **Decided: amendment 4** (the manager, about 04:30 UTC; `plan.json`, 79134ff, before any
+  reading): the searcher's name gains `mcache=32`; S at mixed, saved without it, is played again
+  so the seven tables carry one searcher name (its first result kept beside it, unread); the
+  second container, its files intact, reruns item (v) to `claude/s1b-route-l-prep-readings-v2`.
+  The results so far are kept on `claude/s1b-route-l-prep-readings-here` and, for the stopped
+  run, `claude/s1b-route-l-prep-readings-v`.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
