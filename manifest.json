@@ -1,0 +1,56 @@
+{
+ "encryption": {
+  "key": "64 hexadecimal characters, sealed with the public key (key.rsa)",
+  "parts": "openssl enc -aes-256-cbc -md sha256 -salt",
+  "public_key_sha256": "77fd62c5c9edfbbdfc606f2c42da0bd294dfbb1479235436acbc089ca6a9d19f"
+ },
+ "files": {
+  "C-1024000000.bps": {
+   "bytes": 320796961,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "5a24ee69d7a1fc4b704cded9fe201f94",
+   "parts": [
+    "C-1024000000.bps.xz.enc.000"
+   ],
+   "sha256": "44833aa6ec846162bb5c3496838ba25946961629aa2f7540c78077d66f197e02",
+   "source": "runs/s1b-bp2-fc-c/artifacts/strategy-1024000000.bps",
+   "stored_bytes": 32001280,
+   "xz_bytes": 32001252
+  },
+  "C-16000000.bps": {
+   "bytes": 320796957,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "73bf749e2d20591d4d68ca5bb1429097",
+   "parts": [
+    "C-16000000.bps.xz.enc.000"
+   ],
+   "sha256": "ac78e07261115b940c15f44e8ae50abf667a4e2507fccbbded69686371758591",
+   "source": "runs/s1b-bp2-fc-c/artifacts/strategy-16000000.bps",
+   "stored_bytes": 17920528,
+   "xz_bytes": 17920500
+  },
+  "C-stages.jsonl": {
+   "bytes": 10933,
+   "checked_against_bucket": [
+    "size",
+    "md5"
+   ],
+   "md5": "1165515fadaa322c4ac66b8fd1d0542c",
+   "parts": [
+    "C-stages.jsonl.xz.enc.000"
+   ],
+   "sha256": "41bd305f504232fdd4507f365e279e6a6c4749151c5010003c854463f7faa6d9",
+   "source": "runs/s1b-bp2-fc-c/artifacts/stages.jsonl",
+   "stored_bytes": 2416,
+   "xz_bytes": 2388
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-15T23:58:01Z"
+}
