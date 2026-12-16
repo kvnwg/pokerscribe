@@ -1,0 +1,3 @@
+{"iterations":9460000,"node_deals_per_second":6149474.602726261,"part":472,"part_seconds":0.292707933,"parts":473,"parts_done":473,"peak_resident_bytes":2136817664,"resident_bytes":2136817664,"target_iterations":9460000}
+{"event":"done","iterations":9460000,"peak_resident_bytes":2136817664,"seconds":1115.179307041,"tables":"/root/mw/runs/V128/strategy-128000000.bps.leaf-parts/strategy-128000000.bps.leaf","tables_bytes":774904004,"target_iterations":9460000}
+wrote /root/mw/runs/V128/strategy-128000000.bps.leaf

@@ -9910,6 +9910,38 @@ Pre-registration: `runs/n0/PREREG.md`, Addendum 5, committed before any diagnosi
 - **Cost**: $0. About 28 core-hours: 24.0 of training (Kuhn 2p 3.96, Kuhn 3p 2.73, Leduc 2p
   9.83, Leduc 3p 7.44), 3.7 for Part A, 0.4 for smoke runs and regression checks.
 
+## S1b: the multiway search's fix (c2), built and checked at $0 (16 Dec 2026)
+
+A $0 engine worker session in its container (4 cores), building option (c2) of diagnostic (c)
+(PR #261): a multiway search that trains the decision the searcher plays. Design:
+`runs/s1b/multiway_fix/DESIGN.md`; pre-registration: `runs/s1b/multiway_fix/PREREG.md`,
+committed before any run; seeds `multiway-fix-check` (1,303,601 to 1,303,610) in `seeds.json`.
+
+- **Cause** (confirmed in the code): the root round's rows are keyed by the exact hand, every
+  traversal deals S a hand from its range, and a row's regrets move only in its owner's
+  traversals that hold that hand: the row S plays learns in about one traversal in 1,000.
+- **Fix**: `mfocus=on` (one more traversal an iteration, S's, dealt its real hand; only that
+  hand's root-round rows learn: an importance-weighted extra estimate of the same regrets and
+  average) and `mkeys=bucket` (the root round's other hands by Mark 3's bucket; S's real hand
+  exact). S_fix is both; `mfocus=on` alone is reported. Off by default: a solve and the
+  agent's matches with `multi=average` and `multi=off` are bit for bit the code before it
+  (`search/tests/multi_focus.rs`, hashes committed first). In the tests the focused row at
+  its first decision got 257 regret updates in 256 iterations, against 1 without the focus.
+- **The check** (PREREG.md): S_fix, S, S_off and S_focus at one seat among five copies of
+  V128 (Vlm's spec trained here to 128M; the 1,024M Vlm can't be read here), each paired with
+  the base in that seat on the same cards, three seeds of 1,000 deals. Bars: R0 S minus B z
+  at most -2 (the problem shows on this base); F1 S_fix minus B at least -10 bb/100 and z
+  above -2; F2 S_fix minus S z at least +2 (judged when R0 holds); F3 S_fix minus S_off z
+  above -2; M1 more than half of S_fix's multiway rows asked with 10 or more regret updates;
+  no illegal action.
+- **Base and smoke**: V128 trained here in 2.2 hours (peak about 9.6 GB), sha256 882ba489...;
+  its leaf tables in 1,124 s after the leaf walk's fix from the merged-limp work was taken
+  (the first build stopped, "a leaf plan keys two tables alike"; noted in PREREG.md before any
+  check run). `results/files.json` has every file's sha256. Smoke (seed 1,303,605, 20 deals,
+  one block on one thread): every arm completes, nothing on stderr, no unmet decision;
+  S_fix's 16 multiway rows all in the 10 or more classes, S's 6 of 11.
+- **Result**: pending (the check runs next).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
