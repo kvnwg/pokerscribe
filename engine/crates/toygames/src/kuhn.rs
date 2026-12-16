@@ -45,6 +45,21 @@ pub struct KuhnState {
 }
 
 impl KuhnState {
+    /// Betting actions so far.
+    pub fn history_len(&self) -> usize {
+        self.len as usize
+    }
+
+    /// Whether the `i`-th betting action was a bet (else a pass).
+    pub fn bet_at(&self, i: usize) -> bool {
+        self.bets & (1 << i) != 0
+    }
+
+    /// The card dealt to `player` (valid once dealt).
+    pub fn card(&self, player: usize) -> u8 {
+        self.cards[player]
+    }
+
     /// Whether `player` put a bet in at any point.
     fn did_bet(&self, player: usize, n: usize) -> bool {
         (0..self.len as usize).any(|i| i % n == player && self.bets & (1 << i) != 0)

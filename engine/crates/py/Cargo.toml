@@ -21,11 +21,13 @@ python = ["dep:pyo3"]
 [dependencies]
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
+cfr = { path = "../cfr" }
 eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 search = { path = "../search" }
 serde_json = "1"
+toygames = { path = "../toygames" }
 # abi3-py310: one build works on Python 3.10 and every later version.
 pyo3 = { version = "0.30", features = ["abi3-py310"], optional = true }

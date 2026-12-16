@@ -1,0 +1,39 @@
+{
+ "anchor": 16777216,
+ "cap_hours": 10.0,
+ "checkpoint_every": 1048576,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.02,
+  "entropy_annealed": false,
+  "episodes": 1024,
+  "epochs": 4,
+  "form": "ppo",
+  "hidden": 256,
+  "kl": 0.0,
+  "kl_annealed": false,
+  "layers": 2,
+  "lr": 0.00025,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "P2",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "game": "leduc2",
+ "git": {
+  "commit": "e514bd0551301bd3ac62ac2251168494fd886b32",
+  "dirty": false
+ },
+ "info_sets": 936,
+ "length": 16777216,
+ "numpy": "2.5.3",
+ "players": 2,
+ "python": "3.13.18",
+ "seed": 1304304,
+ "target": 0.1,
+ "tensor_len": 38,
+ "torch": "2.15.0+cpu"
+}

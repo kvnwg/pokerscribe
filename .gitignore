@@ -61,3 +61,8 @@ docs/research/runs/s1b/p_lab/results/*.tmp
 # Opponent books (L3): written only in the simulator and arena work folders, never committed.
 *.psbook
 *.psbook.tmp
+
+# N0's run folders (tools/n0): the metrics, manifests, logs and done.json are committed; the
+# saved training state is rebuilt by rerunning (docs/research/runs/n0/PREREG.md, section 12)
+docs/research/runs/n0/results/**/state.pt
+docs/research/runs/n0/results/**/*.tmp

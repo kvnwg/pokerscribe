@@ -227,12 +227,36 @@
       "date": "2026-12-02"
     },
     {
-      "name": "roadmap-n0",
+      "name": "gate-n0",
       "milestone": "N0",
       "seeds": [1304001, 1304100],
-      "use": "N0, the neural ladder's first rung (Kuhn and Leduc, 2 and 3 players): correctness, the exploitability targets of section 5.1, median of 3 seeds. Reserved by the gates table of ROADMAP.md (section 3, \"1,304,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
-      "registered_in": "docs/research/ROADMAP.md",
-      "date": "2026-12-02"
+      "use": "N0's gate (docs/research/runs/n0/PREREG.md, section 9), the span the gates table of ROADMAP.md reserved as roadmap-n0 (section 3, \"1,304,001 on\"): gate runs Kuhn 2p 1,304,001 to 1,304,003, Kuhn 3p 1,304,011 to 1,304,013, Leduc 2p 1,304,021 to 1,304,023, Leduc 3p 1,304,031 to 1,304,033, one seed a run; fresh seeds for a repeat, only if a later pre-registration asks, 1,304,051 to 1,304,083. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-tabular-reference",
+      "milestone": "N0",
+      "seeds": [1304101, 1304103],
+      "use": "N0's 3-player Leduc tabular reference (docs/research/runs/n0/PREREG.md, section 3): ES-MCCFR to 10^7 iterations, one seed a run, the basis of the 3-player Leduc target.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-screen",
+      "milestone": "N0",
+      "seeds": [1304201, 1304400],
+      "use": "N0's screen of arm (a)'s 12 configurations, 2 seeds each (docs/research/runs/n0/PREREG.md, sections 8 and 9): Kuhn 2p 1,304,201 to 1,304,224, Kuhn 3p 1,304,251 to 1,304,274, Leduc 2p 1,304,301 to 1,304,324, Leduc 3p 1,304,351 to 1,304,374; configuration i takes the game's first seed + 2(i - 1) and the next. The resume check reruns a game's first screen run on its own seed. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-development",
+      "milestone": "N0",
+      "seeds": [1304901, 1304999],
+      "use": "N0 harness development (docs/research/runs/n0/PREREG.md, section 9): smoke runs and timing of tools/n0, never a screen or gate result.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
     },
     {
       "name": "roadmap-n1-n1b-n2",
