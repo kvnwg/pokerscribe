@@ -10068,8 +10068,23 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
     its multiway decisions. Not the cause: a rare hand in the solve's range (a median 1.43 times
     one live combo's share), a row without average weight (counted as `unmet`: +2.2 ± 1.9),
     too few iterations alone (the twin above).
-  - The options and their costs went to Kevin in #261 (the manager's request); `plan.json`
-    unchanged.
+  - **The options** (#261, parts 4 to 6; `plan.json` unchanged): (a) take the stop, $0; (b)
+    pass the check on its other rules, then Route L as approved ($214.80 in caps, about $84
+    central, 1.5 to 4 days), the multiway loss standing for S1b; fixes, each pre-registered
+    before a rerun of item (v): (c1) `multi=off`, no code, about 4.7 h at $0 (`unmet` 0 by
+    construction); (c3) more multiway iterations, not a fix on the evidence (the 8x twin; rows
+    with 10 to 49 updates still gave the all-in 0.23), about 16 times the iterations for a
+    median of 50 updates; (c4) rows keyed by bucket, 1 to 2 days of engineering plus about
+    8.6 h of checks, untested (about 100 combos a bucket at k10, coarse; about 5 at k200); (c2)
+    a multiway solve that trains S's actual decision, 1 to 3 days plus the same checks.
+  - **Route L's training and the fix**: `plan.json`'s reading ("Any stop rule that fires: the
+    free check fails (safeguard 2): report before Route L") and PLAN.md section 8 stop Route L
+    as a whole; no clause lets the training launch on items (i), (ii) and (vi) alone, so that
+    is option (b) and Kevin's decision. Technically the training, the final reading and the
+    leaf build (two-player turn starts) run no multiway search; the searcher first matters at
+    S1b's launch (PLAN.md section 5, step 6). Recommended: (c1) and a rerun of item (v), then
+    Route L as approved, with (c2) built at $0 during the training and checked before any gate
+    uses S with a multiway search.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
