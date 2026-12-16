@@ -5,7 +5,9 @@ was (`../../r0_search/LAUNCH_JUDGED.md`). Kevin pastes everything below the line
 once all of these hold:
 - the PR that adds this file has merged into main (step 1 checks it);
 - the free check has read clean (`../PLAN.md` section 8; its entry in
-  `docs/research/experiments.md`);
+  `docs/research/experiments.md`): done on 16 Dec 2026, under `free_check/plan.json`'s amendment
+  5 (Kevin's decision (c1): item (v) again with the searcher's `multi=off`, on fresh seeds),
+  `passes` true, no stop (`free_check/results/readings/summary.json`);
 - the independent review of the plan, the job and reader, and the leaf build's path on a merged
   tree has been answered (`../PLAN.md` section 9, safeguard 4; below, "The independent review").
 
