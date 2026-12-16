@@ -9743,13 +9743,25 @@ in `seeds.json`.
   0.0207, **median 0.0207 against 0.01, divergence and cycling: fail**. Recorded as (a).
 - **Diagnosis of both** (2.8): not capacity (single checkpoints reach 0.0038 and 0.0064, under
   the targets), not compute (doubling made both medians worse, at about 12% of the caps); the
-  last iterate wanders around the equilibrium at about 0.01 to 0.03, changing by up to 5 times
-  between neighbouring checkpoints at steady entropy, which fits noise from the sampled updates.
+  last iterate wanders around the equilibrium at about 0.01 to 0.03, changing by up to 9 times
+  between neighbouring checkpoints while the entropy moves little, which fits noise from the
+  sampled updates.
   Without a strong proximal term (every PPO configuration, and MMD with a constant KL of 0.05)
   the self-play iterate collapses toward pure policies.
 - **Resume** (5.0): the first screen run and the first gate run of each game were stopped by
   SIGTERM once and resumed; the first screen run, rerun uninterrupted, matches the resumed run
-  at every checkpoint exactly (Kuhn 2p and 3p).
+  at every checkpoint exactly (Kuhn 2p, Kuhn 3p, Leduc 2p).
+- **2-player Leduc** (Addendum 4). Screen, seeds 1,304,301 to 1,304,324, 0.21 to 0.26
+  core-hours a run: M2 0.238 and 0.411 (first, geometric mean 0.313), then P6 0.90, P1 0.94, P2
+  1.03, M4 1.73 unflagged by the ranking rule; the other seven ranked last. Gate, M2 on seeds
+  1,304,021 to 1,304,023 at L = 2^26 (0.88 to 1.00 core-hours a seed, cap 40): 0.354, 0.326,
+  0.199, **median 0.326 against 0.10, divergence and cycling: fail**; 1 of 3 undertrained, so
+  no extension. Checkpoints from L/8 on stayed between 0.16 and 0.46 (best 0.164), changing by
+  up to 2.4 times between neighbours. Recorded as (a); capacity not ruled out, since no
+  checkpoint reached the target.
+- **Status after this session**: arm (a) as registered fails Kuhn 2p, Kuhn 3p and Leduc 2p.
+  Leduc 3p is not run (a later session; harness, seeds and target ready). About 14.2 core-hours
+  of training in all, $0. `runs/n0/RESULTS.md`.
 
 ## Research notes (paraphrased, with sources)
 
