@@ -1,1 +1,3 @@
 [leduc3 D1 1304081] checkpoint 0 t 0 exploitability 4.1985 entropy 0.8104 cpu 0.000 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc3/D1-1304081: stopped on SIGTERM at t 883,124, state saved
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc3/D1-1304081: resumed at t 883,124 (update 127)

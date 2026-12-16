@@ -358,6 +358,103 @@ these two arms are a diagnosis, not its registered screen or gate.
 - The harness's registered configurations train exactly as on main (a regression test with
   figures from main; checked bit for bit at full size on 2^18 decisions).
 
+## The gate on the linear average (PREREG Addendum 6, 16 Dec 2026)
+
+A $0 gate worker session, after section 2.8's diagnosis (PR #274). Addendum 6 was committed
+(9ff0ab9) before any of its code or runs; its harness (6.6) is commit 1141b19, which every run's
+manifest records. It registers a new gate of arm (a), 3 fresh seeds a game from `gate-n0`'s
+repeat span, and reinterprets nothing: the gate runs above stay failed as recorded.
+
+- **The policy scored**: each run's linear reach-weighted average (`avg_linear`), scored exactly
+  at every checkpoint. The network's own policy (the last iterate) is scored beside it and
+  reported, never judged (6.1; trade-off T11: a pass needs the run's snapshots, or a distilled
+  average, to play).
+- **One arm a game, from the screen** (6.2): Kuhn 2p D3 (moving magnet), Kuhn 3p D1 (learning
+  rate decayed as 1/t from A / 16), Leduc 2p D0 (M2), Leduc 3p D1.
+- **The read length** (6.3): where M2's own annealing puts the predicted AQRE floor at most half
+  the target: 4L on Kuhn 3p and both Leduc games; L on Kuhn 2p, whose moving magnet does not
+  have that floor as its fixed point.
+- Targets, gate (median of 3 under the target, no instability flag), section 7's flags and
+  section 5's extension rule unchanged; flags read on the scored average's own series (6.5).
+  Each game read once (`python -m tools.n0.report gate-avg --game <game>`), its report saved
+  as `gate_avg/report_<game>.md`; runs in `results/gate_avg/`.
+
+### Summary
+
+| Game | Target | Arm | Read at | Seeds' linear averages | Median | Gate flags | Result |
+| --- | ---: | --- | --- | --- | ---: | --- | --- |
+| Kuhn, 2 players | 0.005 | D3 | L = 2^24 | 0.00228, 0.00396, 0.00164 | 0.00228 | cycling (seed 1,304,051) | **Fail** |
+| Kuhn, 3 players | 0.01 | D1 | 4L = 2^26 | 0.00468, 0.00460, 0.00455 | 0.00460 | none | **Pass** |
+| Leduc, 2 players | 0.10 | D0 | 4L = 2^28 | running | | | |
+| Leduc, 3 players | 0.0688 | D1 | 4L = 2^29 | running | | | |
+
+### 2-player Kuhn (target 0.005): fail, by the cycling flag
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,051 (stopped and resumed) | 0.00228 | cycling | 0.0179 | divergence | 0.00468 | 0.00378 | 0.344 |
+| 1,304,052 | 0.00396 | none | 0.0286 | divergence | 0.00552 | 0.00582 | 0.328 |
+| 1,304,053 | 0.00164 | none | 0.0304 | divergence, cycling | 0.00555 | 0.00119 | 0.344 |
+
+- All three averages are under the target (median 0.00228, under half of it), and the moving
+  magnet's averages repeat the screen's (0.0011 and 0.0020).
+- **The gate fails as written**: seed 1,304,051's average cycles at its final checkpoint. Its
+  last four checkpoints are 0.00161, 0.00258, 0.00226 and 0.00228: a range of 0.44 of their mean
+  (the bar is 0.30) with a rising slope. This is the property section 7 noted once before any
+  run ("a run already far under its target that fluctuates at its noise floor (say between
+  0.0015 and 0.0025 on Kuhn) can raise them"), and it is applied as written. Recorded as (a).
+- No extension: section 5 extends only a median above the target. The averages fell from R / 4
+  to R / 2 (0.0055 to 0.0024, 0.0060 to 0.0035, 0.0052 to 0.0017) and then flattened (0.0023,
+  0.0040, 0.0016 at R): none is undertrained or stalled.
+- The last iterates stay 8 to 18 times the averages (0.018 to 0.030), each flagged for
+  divergence. The averages' entropy is 0.25 to 0.26 against the network's 0.693 at t = 0.
+- τ at the read length 0.0405 chips; Part A's floor does not apply (moving magnet, 6.3).
+
+### 3-player Kuhn (target 0.01): pass
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,061 (stopped and resumed) | 0.00468 | none | 0.00618 | divergence | 0.00804 | 0.00302 | 1.194 |
+| 1,304,062 | 0.00460 | none | 0.0112 | divergence, cycling | 0.00801 | 0.00384 | 1.188 |
+| 1,304,063 | 0.00455 | none | 0.00475 | divergence | 0.00791 | 0.00294 | 1.187 |
+
+- **Median 0.00460 against 0.01, no flag on the scored series: the gate passes** for 3-player
+  Kuhn, arm (a), with the linear average as the measure (6.1, 6.5). The three seeds agree to
+  within 3% (0.00455 to 0.00468), and the prediction registered in 6.3 was 0.0046.
+- Every seed is still improving (2.8's undertrained, reported): 0.0112 to 0.0114 at R / 4,
+  0.0073 to 0.0074 at R / 2, 0.0046 to 0.0047 at R.
+- **The floor at the measured τ**: τ 0.0212 chips at the read length (predicted 0.0215); the
+  AQRE there scores 0.00291 (`gate_avg/aqre_kuhn3.json`, Newton, residual 4e-11; predicted
+  0.0030). The linear averages end 1.58 times it (the screen's ratio was 1.56).
+- The last iterates are 0.0062, 0.0112 and 0.0048 (two under the target), each with divergence
+  on its own series and one cycling: reported, not judged. The averages' entropy is 0.126 to
+  0.128 against 0.693 at t = 0.
+- CPU 1.19 core-hours a run (projected 1.0; cap 4).
+
+### 2-player Leduc (target 0.10)
+
+Running: seeds 1,304,071 (stopped on purpose 60 s in and resumed), 1,304,072 and 1,304,073.
+
+### 3-player Leduc (target 0.0688)
+
+Running: seed 1,304,081 (stopped on purpose 60 s in and resumed); 1,304,082 and 1,304,083 start
+as Leduc 2p's runs end.
+
+### Deviations and checks
+
+- **Speed**: with four runs at a time, one core each, Kuhn 2p ran at about 13,500 decisions a
+  second and Kuhn 3p at 15,700 (the first gate runs measured 18,000 to 22,000), so the Kuhn 3p
+  runs took 1.19 core-hours each against the 1.0 projected; Leduc 2p runs at about 13,000 (about
+  5.7 core-hours a run against 3.9 projected). Every run stays far inside its cap (4, 40, 100).
+- **The extension's flag is named `--doublings`** in `tools/n0/queue.py`, not `--extend` as
+  6.6 wrote; it does what section 5 says (each doubling is its own call, read at the last length
+  reached).
+- **Floors are computed after each reading** into `gate_avg/aqre_<game>.json`, so the
+  diagnosis's Part A files stay as the diagnosis left them; the report prints "not computed"
+  for them, and the floor is added below each report as a note.
+- Each game's first seed was stopped by SIGTERM 60 s in and resumed from its saved state (exit
+  75, then resumed): Kuhn 2p, Kuhn 3p, Leduc 2p and Leduc 3p.
+
 ## Status of the requirements (governance rule 6)
 
 | Requirement | Status |
