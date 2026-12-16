@@ -1,0 +1,30 @@
+{
+ "files": {
+  "readings-here.tgz": {
+   "bytes": 923964,
+   "checked_against_bucket": [],
+   "md5": "6e1b3208ba02d2c84ce306c37c1caf5a",
+   "parts": [
+    "readings-here.tgz.xz.000"
+   ],
+   "sha256": "ca6aa2ba38af2c3d34bfbc17ea020371a6befde061643a94f955a1adb9a01237",
+   "source": "readings-here.tgz",
+   "stored_bytes": 801716,
+   "xz_bytes": 801716
+  },
+  "saves-here.tgz": {
+   "bytes": 5957936,
+   "checked_against_bucket": [],
+   "md5": "a3762ca556560ddbf2b7ce275fc5aaf7",
+   "parts": [
+    "saves-here.tgz.xz.000"
+   ],
+   "sha256": "c68768d5bea37f784dd9f454fc7b6e56379c045ae9f66c2e5b74171a7a92d38a",
+   "source": "saves-here.tgz",
+   "stored_bytes": 3677512,
+   "xz_bytes": 3677512
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-16T02:07:06Z"
+}
