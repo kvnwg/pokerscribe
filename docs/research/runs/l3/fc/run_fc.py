@@ -106,8 +106,9 @@ REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/size
 # hands of the first development round. The sessions' search6 names keep 128 (the play the same
 # bit for bit: Search6::with_multi_cache, tests/six_multi.rs; checked on lab_n, PREREG_FC.md).
 MCACHE = 128
-# A session's memory estimate by table (GB) with that cache.
-SESSION_GB = {"stations": 5.0, "fish247": 4.5, "mixed": 4.0}
+# A session's memory estimate by table (GB) with that cache. Stations peaked at 5.83 and 5.96 GB
+# in the first development round (1,800 hands; PREREG_FC.md, Amendment 1).
+SESSION_GB = {"stations": 6.5, "fish247": 4.5, "mixed": 4.0}
 
 K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
 A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages

@@ -1373,7 +1373,11 @@ method.
   X's own or off the table is refused; X learns only what its seat saw (`observe_seen` on the
   hand with every real card, on the same hand with the hidden seats' cards made up, and
   `observe_hand` on the real hand: the same reports and book bytes, hidden and shown cards
-  both met).
+  both met); with a book of 100 hands of the station, the effective sample materiality reads
+  at each of the station's classes after the flop lies between the class's own count and the
+  player's, some classes under `n_eff_min` on their own pass it on their parents' evidence and
+  are material, and X restricts the station's nodes in its commits (`PREREG_FC.md`,
+  Amendment 1).
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
