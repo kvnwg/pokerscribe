@@ -10,3 +10,7 @@ byte-identical copies of `../train.sh` and `../specs/Vlm.json` (sha256s in
 
 Strategy files and checkpoints stay outside the repository in `/root/fc/runs/Vlm`; each one's
 sha256 is in `results/Vlm/train.jsonl`. Arm C's are in `/root/fc/runs/C` and `../results/C/`.
+
+**Stopped as unneeded (16 Dec 2026).** The cloud arms finished, so this $0 fallback was stopped
+part way through the 128M stage, at 122,011,154 iterations (stages 16M, 32M and 64M finished).
+`results/Vlm/stopped.json` has the partial files' sha256s; the files stay in the container.
