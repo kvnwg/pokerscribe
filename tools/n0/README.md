@@ -35,7 +35,7 @@ implementations was copied.
 | `train.py` | One run: rollouts, PPO or MMD updates, a checkpoint every L/16 decisions scored exactly, window logs, saved state, resume. |
 | `flags.py` | Section 5.0's flags (divergence, collapse, cycling, NaN) and section 2.8's undertrained and stalled. |
 | `queue.py` | Runs the screen, the gate and the resume check as subprocesses, with the deliberate stop and resume. |
-| `report.py` | Ranks a screen, reads a gate (median of 3 seeds, flags, extension due) and reads the diagnosis (Addendum 5, 5.6: findings F1 to F3, rules 1 to 4). |
+| `report.py` | Ranks a screen, reads a gate (median of 3 seeds, flags, extension due), reads the diagnosis (Addendum 5, 5.6: findings F1 to F3, rules 1 to 4) and the gate on the linear average (Addendum 6, 6.5). |
 | `average.py` | Reach-weighted averages of a run's policies (uniform, linear, exponential), the behavioral form of mixing sequence-form strategies; scored beside the last iterate. |
 | `aqre.py` | Part A of the diagnosis: the logit agent quantal response equilibrium at a temperature, solved exactly on the full tree (Newton steps along a homotopy; matrix-free above 5,000 logits) and scored. |
 | `tests/test_n0.py` | The harness's tests (run in CI). |
@@ -56,14 +56,26 @@ python -m tools.n0.queue diag --games kuhn2 kuhn3 leduc2 --workers 4   # arms D0
 python -m tools.n0.report diag --game kuhn2                      # tau, findings, diagnosis
 python -m tools.n0.aqre --game kuhn2 --taus 0.04246              # the floor at a measured tau
 python -m tools.n0.queue diag --games kuhn2 --arms D0 --extend   # an extension due, to 2L
+
+# the gate on the linear average (PREREG Addendum 6)
+python -m tools.n0.queue gate-avg --games kuhn2 kuhn3 leduc2 leduc3 --workers 4
+python -m tools.n0.report gate-avg --game kuhn3                  # median, flags, extension due
+python -m tools.n0.queue gate-avg --games kuhn3 --doublings 1     # section 5's extension, to 2R
 ```
 
 The diagnosis arms D0 to D4 are M2 with the changes in `spec.DIAG` (late learning-rate decay,
 larger batches, a moving magnet copied from the policy at each checkpoint). Every run also
 snapshots its policy and each information set's own reach every A / 1024 decisions
 (`ToyGame.walk`, one exact tree walk) and scores the three averages at each checkpoint
-(`avg_uniform`, `avg_linear`, `avg_exp` in `metrics.jsonl`); the windows log the advantage
-scale σ that sets M2's temperature τ = α σ M.
+(`avg_uniform`, `avg_linear`, `avg_exp` in `metrics.jsonl`, with each one's mean entropy over
+information sets in `avg_<kind>_entropy`); the windows log the advantage scale σ that sets M2's
+temperature τ = α σ M.
+
+The gate on the linear average (Addendum 6) runs one arm a game (`spec.GATE_AVG`: Kuhn 2p D3,
+Kuhn 3p D1, Leduc 2p D0, Leduc 3p D1) on fresh seeds at its read length R, with the schedules
+anchored at the game's L, and scores `avg_linear`: the median of 3 seeds under the target, with
+section 7's flags read on the average's own series (collapse with its own entropy). The last
+iterate is reported beside it.
 
 A run folder holds `manifest.json` (the configuration, seed, commit, extensions),
 `metrics.jsonl` (checkpoints and windows), `log.txt`, `done.json` when it ends, and `state.pt`

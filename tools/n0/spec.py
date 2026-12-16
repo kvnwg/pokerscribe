@@ -1,6 +1,7 @@
 """N0's fixed numbers (docs/research/runs/n0/PREREG.md): the games with their targets, planned
 lengths, caps and seeds (sections 2, 5, 9), arm (a)'s twelve screen configurations with their
-schedules (section 4), and the diagnosis's five arms D0 to D4 with their seeds (Addendum 5)."""
+schedules (section 4), the diagnosis's five arms D0 to D4 with their seeds (Addendum 5), and the
+gate on the linear average: each game's arm, read length and seeds (Addendum 6)."""
 from __future__ import annotations
 
 import math
@@ -152,3 +153,22 @@ def diag_seeds(game: str, arm: str) -> tuple:
 
 
 ALL_CONFIGS: Dict[str, Config] = {**CONFIGS, **DIAG}
+
+
+@dataclass(frozen=True)
+class GateAvg:
+    """Addendum 6: one game's gate on the linear average."""
+
+    game: str
+    arm: str            # a diagnosis arm (DIAG), chosen by Addendum 6, 6.2
+    length: int         # the read length R (6.3); the schedules' anchor stays the game's L
+    seeds: tuple        # gate-n0's repeat span (6.4)
+
+
+GATE_AVG: Dict[str, GateAvg] = {g.game: g for g in [
+    GateAvg("kuhn2", "D3", 2 ** 24, (1304051, 1304052, 1304053)),
+    GateAvg("kuhn3", "D1", 2 ** 26, (1304061, 1304062, 1304063)),
+    GateAvg("leduc2", "D0", 2 ** 28, (1304071, 1304072, 1304073)),
+    GateAvg("leduc3", "D1", 2 ** 29, (1304081, 1304082, 1304083)),
+]}
+GATE_AVG_SCORED = "linear"  # the average the gate scores (Addendum 6, 6.1): avg_linear

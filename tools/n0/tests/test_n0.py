@@ -542,3 +542,104 @@ def test_the_diagnosis_reading_rules():
     assert not report.reaches([0.004, float("nan")], [ok, ok], 0.005)
     assert report.series_flags([0.3, 0.1, 0.2, 0.2, 0.1, 0.25]) == {"nan": False, "diverges": True, "cycles": True}
     assert report.series_flags([0.3, 0.2, 0.15, 0.12, 0.1]) == {"nan": False, "diverges": False, "cycles": False}
+
+
+# ------------------------------------------- the gate on the linear average (Addendum 6)
+
+def test_the_gate_on_the_linear_average_is_the_addendums():
+    g = spec.GATE_AVG
+    assert {k: (v.arm, v.length) for k, v in g.items()} == {
+        "kuhn2": ("D3", 2 ** 24), "kuhn3": ("D1", 2 ** 26), "leduc2": ("D0", 2 ** 28), "leduc3": ("D1", 2 ** 29)}
+    assert [g[k].seeds for k in ("kuhn2", "kuhn3", "leduc2", "leduc3")] == [
+        (1304051, 1304052, 1304053), (1304061, 1304062, 1304063), (1304071, 1304072, 1304073),
+        (1304081, 1304082, 1304083)]
+    assert spec.GATE_AVG_SCORED == "linear"
+    # gate-n0's repeat span, and none of the earlier gates' seeds
+    used = {s for v in g.values() for s in v.seeds}
+    assert all(1304051 <= s <= 1304083 for s in used) and len(used) == 12
+    assert not used & {s for v in spec.GAMES.values() for s in v.gate_seeds}
+    jobs = queue.gate_avg_jobs(["kuhn2", "leduc3"], 0, 60.0, root="/r")
+    assert [j["out"] for j in jobs[:1]] == ["/r/gate_avg/kuhn2/D3-1304051"]
+    assert [j["interrupt_after"] for j in jobs] == [60.0, None, None, 60.0, None, None]
+    assert [(j["length"], j["anchor"], j["cap_hours"]) for j in jobs[3:4]] == [(2 ** 29, 2 ** 27, 100.0)]
+    ext = queue.gate_avg_jobs(["kuhn3"], 1, 60.0, root="/r")
+    assert all(j["length"] == 2 ** 27 and j["anchor"] == 2 ** 24 and not j["interrupt_after"] for j in ext)
+    cmd = queue.command(ext[0])
+    assert cmd[cmd.index("--every") + 1] == str(2 ** 20) and cmd[cmd.index("--config") + 1] == "D1"
+
+
+def test_the_averages_entropy_is_logged(tmp_path):
+    from tools.n0.train import mean_entropy
+    g = pe.ToyGame("leduc", 2)
+    p, m, _ = table(g)
+    assert math.isclose(mean_entropy(p), float(np.log(m.sum(1)).mean()), rel_tol=1e-12)
+    assert mean_entropy(np.where(np.arange(m.shape[1]) == 1, 1.0, 0.0) * np.ones_like(p)) == 0.0
+    L, every = 12_000, 3_000
+    run = Run("kuhn2", tiny(), 23, L, L, every, 1.0, str(tmp_path), log=lambda s: None)
+    run.train()
+    ck = [c for c in read_metrics(str(tmp_path)) if c["kind"] == "checkpoint"]
+    assert ck[0]["avg_linear_entropy"] is None
+    for kind in ("uniform", "linear", "exp"):
+        assert 0.0 < ck[-1][f"avg_{kind}_entropy"] <= math.log(2) + 1e-12
+    assert math.isclose(ck[-1]["avg_linear_entropy"], mean_entropy(run.avg.policy("linear")), rel_tol=1e-12)
+
+
+def fake_run(folder, game, arm, seed, length, avg, net=None, avg_h=None, status="done", cpu=0.5, every=None):
+    """A run's files with the given checkpoint series (k >= 1) of the linear average."""
+    os.makedirs(folder, exist_ok=True)
+    every = every or length // len(avg)
+    net = net or [0.5 * x + 0.01 for x in avg]
+    avg_h = avg_h or [0.3] * len(avg)
+    rows = [{"kind": "checkpoint", "k": 0, "t": 0, "exploitability": 0.46, "entropy_info_sets": 0.69,
+             "avg_linear": None, "avg_linear_entropy": None, "avg_uniform": None, "avg_exp": None}]
+    for k, (a, n, h) in enumerate(zip(avg, net, avg_h), start=1):
+        rows.append({"kind": "checkpoint", "k": k, "t": k * every, "exploitability": n, "entropy_info_sets": 0.3,
+                     "avg_linear": a, "avg_linear_entropy": h, "avg_uniform": 2 * a, "avg_exp": a})
+    with open(os.path.join(folder, "metrics.jsonl"), "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    json.dump({"game": game, "seed": seed, "config": {"name": arm}, "anchor": length, "checkpoint_every": every,
+               "git": {"commit": "c0"}}, open(os.path.join(folder, "manifest.json"), "w"))
+    json.dump({"status": status, "length": length, "t": length, "cpu_hours": cpu},
+              open(os.path.join(folder, "done.json"), "w"))
+
+
+def test_the_gate_on_the_linear_average_reads_its_series(tmp_path):
+    root = str(tmp_path)
+    g = spec.GATE_AVG["kuhn3"]
+    folder = lambda s: os.path.join(root, "gate_avg", "kuhn3", f"D1-{s}")  # noqa: E731
+    falling = [0.04 / (1 + i / 4) for i in range(16)]           # ends at 0.0084, under 0.01
+    assert report.gate_avg("kuhn3", root)["complete"] is False
+    for s in g.seeds:
+        fake_run(folder(s), "kuhn3", "D1", s, g.length, falling)
+    r = report.gate_avg("kuhn3", root)
+    assert r["complete"] and r["passed"] and math.isclose(r["median"], falling[-1])
+    assert r["gate_flags"] == {"divergence": False, "collapse": False, "cycling": False}
+    assert r["scored"] == "avg_linear" and r["last_iterate"]["final"][0] == 0.5 * falling[-1] + 0.01
+    # the last iterate's flags are reported, never judged
+    fake_run(folder(g.seeds[0]), "kuhn3", "D1", g.seeds[0], g.length, falling,
+             net=[0.01] + [0.1] * 15)
+    r = report.gate_avg("kuhn3", root)
+    assert r["passed"] and r["last_iterate"]["flags"][0]["diverges"]
+    # one seed above the target: the median still passes; two above, it fails
+    fake_run(folder(g.seeds[1]), "kuhn3", "D1", g.seeds[1], g.length, [x * 2 for x in falling])
+    assert report.gate_avg("kuhn3", root)["passed"]
+    fake_run(folder(g.seeds[2]), "kuhn3", "D1", g.seeds[2], g.length, [x * 2 for x in falling])
+    r = report.gate_avg("kuhn3", root)
+    assert not r["passed"] and r["median"] > 0.01
+    # undertrained in 2 of 3 (improved by at least 10% from R/2 to R): the extension is due
+    assert r["extension_due"] and r["extension_fits"]
+    # cycling of the scored series in one seed fails the gate even under the target
+    for s in g.seeds:
+        fake_run(folder(s), "kuhn3", "D1", s, g.length, falling)
+    fake_run(folder(g.seeds[2]), "kuhn3", "D1", g.seeds[2], g.length, falling[:12] + [0.004, 0.008, 0.004, 0.008])
+    r = report.gate_avg("kuhn3", root)
+    assert r["flags"][2]["cycles"] and r["gate_flags"]["cycling"] and not r["passed"]
+    # collapse: the average's entropy under 5% of the network's at t = 0 while above 3 times the target
+    fake_run(folder(g.seeds[2]), "kuhn3", "D1", g.seeds[2], g.length, [0.2] * 16, avg_h=[0.01] * 16)
+    r = report.gate_avg("kuhn3", root)
+    assert r["flags"][2]["collapses"] and not r["passed"]
+    # a NaN anywhere
+    fake_run(folder(g.seeds[2]), "kuhn3", "D1", g.seeds[2], g.length, falling, status="nan")
+    assert report.gate_avg("kuhn3", root)["gate_flags"]["divergence"]
+    md = report.gate_avg_md(report.gate_avg("kuhn3", root))
+    assert "Fail" in md and "D1" in md

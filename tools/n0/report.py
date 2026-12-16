@@ -4,6 +4,7 @@
     python -m tools.n0.report gate --game kuhn2       # the gate: median, flags, 2.8's rules
     python -m tools.n0.report check --game kuhn2      # the resume check: equal to the bit?
     python -m tools.n0.report diag --game kuhn2       # Addendum 5: the arms, findings, diagnosis
+    python -m tools.n0.report gate-avg --game kuhn2   # Addendum 6: the gate on the linear average
 
 Markdown on stdout; --json for the numbers.
 """
@@ -20,7 +21,8 @@ from typing import Dict, List, Optional
 from tools.n0 import flags
 from tools.n0.average import KINDS
 from tools.n0.queue import RESULTS, check_jobs
-from tools.n0.spec import DIAG, DIAG_ORDER, GAMES, ORDER, diag_seeds, entropy_coef, screen_seeds
+from tools.n0.spec import (DIAG, DIAG_ORDER, GAMES, GATE_AVG, GATE_AVG_SCORED, ORDER, diag_seeds,
+                           entropy_coef, screen_seeds)
 from tools.n0.train import read_metrics
 
 AQRE = os.path.join(os.path.dirname(RESULTS), "diagnosis")
@@ -281,7 +283,107 @@ def diag_md(r: dict) -> str:
     return "\n".join(lines)
 
 
-def fmt(x: float) -> str:
+# ------------------------------------------- Addendum 6: the gate on the linear average
+
+def scored_series(run: dict, kind: str = GATE_AVG_SCORED) -> List[dict]:
+    """The scored average's checkpoint series (6.5): k >= 1, its exploitability and mean
+    entropy in the fields the flags read. A missing value (no snapshot yet) reads as NaN."""
+    out = []
+    for c in run["checkpoints"][1:]:
+        e, h = c.get(f"avg_{kind}"), c.get(f"avg_{kind}_entropy")
+        out.append({"k": c["k"], "t": c["t"], "exploitability": math.nan if e is None else e,
+                    "entropy_info_sets": math.nan if h is None else h})
+    return out
+
+
+def scored_flags(run: dict, target: float, kind: str = GATE_AVG_SCORED) -> Dict[str, bool]:
+    """Section 7's per-run flags on the scored average's series (6.5). NaN: a NaN anywhere (the
+    run ended on one, the network's exploitability, or the average's). Collapse: the
+    average's entropy against H_0, the network's at t = 0."""
+    s = scored_series(run, kind)
+    E = [c["exploitability"] for c in s]
+    H = [c["entropy_info_sets"] for c in s]
+    c0 = run["checkpoints"][0]
+    nan = (run["done"]["status"] == "nan" or flags.has_nan(E)
+           or flags.has_nan([c["exploitability"] for c in run["checkpoints"]]))
+    return {"nan": nan, "diverges": flags.diverges(E),
+            "collapses": flags.collapses([c0["exploitability"]] + E, [c0["entropy_info_sets"]] + H, target),
+            "cycles": flags.cycles(E)}
+
+
+def gate_avg(game: str, root: str = RESULTS) -> dict:
+    """Addendum 6, 6.5: the median of the 3 seeds' linear average at the read length, the
+    flags on its series, 2.8's rules, section 5's extension; the rest reported."""
+    spec, g = GAMES[game], GATE_AVG[game]
+    folder = os.path.join(root, "gate_avg", game)
+    runs = [load(os.path.join(folder, f"{g.arm}-{s}")) for s in g.seeds]
+    if any(r is None for r in runs):
+        return {"game": game, "arm": g.arm, "complete": False,
+                "ended": [r is not None for r in runs]}
+    target = spec.target
+    length = min(r["done"]["length"] for r in runs)
+    series = [scored_series(r) for r in runs]
+    finals = [s[-1]["exploitability"] for s in series]
+    fl = [scored_flags(r, target) for r in runs]
+    gf = flags.gate_flags(fl)
+    prog = [flags.progress(s, r["manifest"]["checkpoint_every"], r["done"]["length"], target)
+            for s, r in zip(series, runs)]
+    med = statistics.median(finals)
+    undertrained = sum(bool(p["undertrained"]) for p in prog)
+    cpu = [r["done"]["cpu_hours"] for r in runs]
+    out = {"game": game, "arm": g.arm, "complete": True, "target": target, "seeds": list(g.seeds),
+           "length": length, "read_length": g.length, "anchor": runs[0]["manifest"]["anchor"],
+           "scored": f"avg_{GATE_AVG_SCORED}", "final": finals, "median": med, "flags": fl, "gate_flags": gf,
+           "progress": prog, "passed": bool(med < target and not any(gf.values())),
+           "extension_due": bool(med >= target and undertrained >= 2),
+           "extension_fits": all(2.0 * h <= spec.cap_hours for h in cpu),
+           "status": [r["done"]["status"] for r in runs], "cpu_hours": cpu,
+           "interrupted": [r["interrupted"] for r in runs],
+           "commits": sorted({r["manifest"]["git"]["commit"] for r in runs if r["manifest"]["git"]["commit"]})}
+    out["last_iterate"] = {"final": [final(r) for r in runs],
+                           "flags": [flags.run_flags(r["checkpoints"], target) for r in runs]}
+    out["averages"] = {k: [r["checkpoints"][-1].get(f"avg_{k}") for r in runs] for k in KINDS}
+    taus = [tau_eff(r, length) for r in runs]
+    out["tau"] = sum(taus) / len(taus) if all(t is not None for t in taus) else None
+    p = aqre_floor(game, out["tau"])
+    out["floor"] = None if p is None else p["exploitability"]
+    out["magnet"] = DIAG[g.arm].magnet
+    return out
+
+
+def gate_avg_md(r: dict) -> str:
+    if not r.get("complete"):
+        return f"Gate on the linear average, {r['game']} ({r['arm']}): incomplete, runs ended {r.get('ended')}"
+    lines = [f"Gate on the linear average, {r['game']}, arm {r['arm']}, read at {r['length']:,} decisions "
+             f"(R {r['read_length']:,}, A {r['anchor']:,}; target {r['target']})", "",
+             "| Seed | Linear average | Flags (scored) | Undertrained | Stalled | Last iterate | Its flags (reported) | "
+             "Uniform | Exponential | Status | CPU hours | Stopped and resumed |",
+             "| --- | ---: | --- | --- | --- | ---: | --- | ---: | ---: | --- | ---: | --- |"]
+    for i, s in enumerate(r["seeds"]):
+        f = ", ".join(k for k, v in r["flags"][i].items() if v) or "none"
+        lf = ", ".join(k for k, v in r["last_iterate"]["flags"][i].items() if v) or "none"
+        p = r["progress"][i]
+        av = r["averages"]
+        lines.append(f"| {s} | {fmt(r['final'][i])} | {f} | {p['undertrained']} | {p['stalled']} | "
+                     f"{fmt(r['last_iterate']['final'][i])} | {lf} | {fmt(av['uniform'][i])} | {fmt(av['exp'][i])} | "
+                     f"{r['status'][i]} | {r['cpu_hours'][i]:.3f} | {r['interrupted'][i]} |")
+    gf = ", ".join(k for k, v in r["gate_flags"].items() if v) or "none"
+    tau = "not computed" if r["tau"] is None else f"{r['tau']:.4g} chips"
+    floor = ("not its fixed point (moving magnet)" if r["magnet"] != "uniform" else
+             fmt(r["floor"]) if r["floor"] is not None else "not computed")
+    ext = ""
+    if r["extension_due"]:
+        ext = " (section 5's extension is due" + ("" if r["extension_fits"] else "; it does not fit the cap") + ")"
+    lines += ["", f"Median {fmt(r['median'])} against {r['target']}; gate flags: {gf}. "
+              f"**{'Pass' if r['passed'] else 'Fail'}**{ext}",
+              f"tau at the read length {tau}; AQRE floor there: {floor}",
+              f"Commits: {', '.join(r['commits'])}"]
+    return "\n".join(lines)
+
+
+def fmt(x: Optional[float]) -> str:
+    if x is None:
+        return "none"
     return "NaN" if not math.isfinite(x) else f"{x:.4g}"
 
 
@@ -320,7 +422,7 @@ def gate_md(r: dict) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("kind", choices=["screen", "gate", "check", "diag"])
+    ap.add_argument("kind", choices=["screen", "gate", "check", "diag", "gate-avg"])
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
     ap.add_argument("--config")
     ap.add_argument("--root", default=RESULTS)
@@ -335,6 +437,9 @@ def main(argv=None) -> int:
     elif a.kind == "diag":
         r = diagnose(a.game, a.root)
         text = diag_md(r)
+    elif a.kind == "gate-avg":
+        r = gate_avg(a.game, a.root)
+        text = gate_avg_md(r)
     else:
         r = check(a.game, a.root)
         text = json.dumps(r, indent=1)
