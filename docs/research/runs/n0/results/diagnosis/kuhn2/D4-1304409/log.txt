@@ -1,0 +1,18 @@
+[kuhn2 D4 1304409] checkpoint 0 t 0 exploitability 0.45863 entropy 0.6931 cpu 0.000 h
+[kuhn2 D4 1304409] checkpoint 1 t 1,050,636 exploitability 0.055556 entropy 0.3736 linear average 0.05367 cpu 0.015 h
+[kuhn2 D4 1304409] checkpoint 2 t 2,098,628 exploitability 0.010794 entropy 0.2925 linear average 0.018506 cpu 0.029 h
+[kuhn2 D4 1304409] checkpoint 3 t 3,146,078 exploitability 0.031932 entropy 0.2547 linear average 0.0084936 cpu 0.044 h
+[kuhn2 D4 1304409] checkpoint 4 t 4,195,179 exploitability 0.021619 entropy 0.2591 linear average 0.0063328 cpu 0.059 h
+[kuhn2 D4 1304409] checkpoint 5 t 5,244,288 exploitability 0.021671 entropy 0.2530 linear average 0.0040543 cpu 0.074 h
+[kuhn2 D4 1304409] checkpoint 6 t 6,292,964 exploitability 0.01512 entropy 0.2561 linear average 0.0035776 cpu 0.089 h
+[kuhn2 D4 1304409] checkpoint 7 t 7,342,175 exploitability 0.024748 entropy 0.2748 linear average 0.0039007 cpu 0.104 h
+[kuhn2 D4 1304409] checkpoint 8 t 8,389,114 exploitability 0.01912 entropy 0.2579 linear average 0.0026824 cpu 0.119 h
+[kuhn2 D4 1304409] checkpoint 9 t 9,439,436 exploitability 0.036564 entropy 0.2602 linear average 0.0023475 cpu 0.134 h
+[kuhn2 D4 1304409] checkpoint 10 t 10,487,438 exploitability 0.031026 entropy 0.2635 linear average 0.0024935 cpu 0.149 h
+[kuhn2 D4 1304409] checkpoint 11 t 11,535,441 exploitability 0.022558 entropy 0.2607 linear average 0.0018736 cpu 0.163 h
+[kuhn2 D4 1304409] checkpoint 12 t 12,584,591 exploitability 0.032457 entropy 0.2558 linear average 0.0022064 cpu 0.179 h
+[kuhn2 D4 1304409] checkpoint 13 t 13,632,796 exploitability 0.019234 entropy 0.2515 linear average 0.0020962 cpu 0.194 h
+[kuhn2 D4 1304409] checkpoint 14 t 14,681,116 exploitability 0.01009 entropy 0.2616 linear average 0.0021181 cpu 0.209 h
+[kuhn2 D4 1304409] checkpoint 15 t 15,729,260 exploitability 0.014804 entropy 0.2676 linear average 0.0021618 cpu 0.224 h
+[kuhn2 D4 1304409] checkpoint 16 t 16,777,922 exploitability 0.012506 entropy 0.2661 linear average 0.0019943 cpu 0.239 h
+/home/user/pokerscribe/docs/research/runs/n0/results/diagnosis/kuhn2/D4-1304409: done at t 16,777,922, 0.239 CPU hours
