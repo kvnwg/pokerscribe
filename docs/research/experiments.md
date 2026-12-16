@@ -9771,6 +9771,19 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   every result is the same (T, S, the arena, LBR6, the leaf summary, coverage) but BR6's values
   and the leaf file's bytes, both built on 4 threads, which depends on timing (so the leaf build
   and S stay together on one container); the stop rules fire as they did on the small sample.
+- **The free check's training on cloud machines** (paid, Kevin's $8.00: $4.80 Vlm, $3.20 C;
+  `free_check/LAUNCH_CLOUD.md`, `plan.json` amendments 1 and 2): path P32, two c4a-highcpu-32
+  Spot machines at once in us-central1, launched about 08:10 UTC on 15 Dec from checkout 0738e9a
+  on Kevin's Mac (quota line 72, 0 used). Vlm: 1,024M iterations at 220,188 a second on 32
+  threads, done 15:51 UTC, exit 0, no crash or restart, peak 9.7 GB, about $1.06. C: 1,024M at
+  328,375 a second, done 15:25 UTC, exit 0, no crash or restart, peak 3.6 GB, about $0.72. About
+  $1.78 of $8.00 in all (the manager's figures; plus reading the files out of the bucket). The
+  service account has no delete role, so the machines powered off at the end and the manager
+  removed them (step 9: no machine left). The 16M and 1,024M files came back encrypted through
+  `relay.py` (checked against the bucket by size and md5) and were accepted here at 00:03 UTC on
+  16 Dec by `accept.py` (32 threads on both arms): Vlm `bf905587...cb2d3` and `25b5c4dd...9a26`,
+  C `ac78e072...8591` and `44833aa6...7e02` (`free_check/results/cloud/`). The readings started
+  at 00:03 UTC; they get their own entry.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
