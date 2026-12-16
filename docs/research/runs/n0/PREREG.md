@@ -373,3 +373,37 @@ collapse), so the geometric mean orders them.
 
 **Gate configuration for 3-player Kuhn: M2**, on seeds 1,304,011 to 1,304,013 at L = 2^24,
 A = 2^24. M2's screen runs reached 0.0127 and 0.0145 at their best checkpoints (target 0.01).
+
+### Addendum 4: 2-player Leduc's speed, L and gate configuration (16 Dec 2026, before its gate)
+
+**Speed and L.** Every 2-player Leduc screen run (2^24 decisions) took 0.206 to 0.264
+core-hours, 18,000 to 22,000 decisions a second on one core. L = 2^26 projects to about 1.0
+core-hour against the cap of 40, so **L stays 2^26**. The deliberate stop and resume of the
+first run (P1, seed 1,304,301) worked.
+
+**3-player Kuhn's gate** (ended before this addendum): M2 at L gave a median of 0.0152,
+divergence in 3 of 3 seeds, 2 of 3 undertrained, so all three continued to 2L, where the median
+was 0.0207 (0.0119, 0.0242, 0.0207), 1 of 3 undertrained, divergence and cycling. **3-player
+Kuhn fails** for arm (a) as registered.
+
+**The screen** (2^24 decisions a run, A = 2^24). Here five configurations are not ranked last
+(no collapse, no NaN, divergence in at most one seed).
+
+| Rank | Config | Seeds | Final exploitability | Geometric mean | Flags (seed 1; seed 2) |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | M2 | 1304315, 1304316 | 0.2379, 0.4110 | 0.3127 | none; cycles, diverges |
+| 2 | P6 | 1304311, 1304312 | 1.125, 0.7258 | 0.9035 | none; diverges |
+| 3 | P1 | 1304301, 1304302 | 0.9740, 0.9151 | 0.9441 | none; none |
+| 4 | P2 | 1304303, 1304304 | 1.149, 0.9231 | 1.030 | cycles, diverges; none |
+| 5 | M4 | 1304319, 1304320 | 1.567, 1.907 | 1.728 | none; diverges |
+| 6 | M3 | 1304317, 1304318 | 0.6664, 0.7457 | 0.7049 | diverges; diverges (ranked last) |
+| 7 | M1 | 1304313, 1304314 | 1.111, 0.9653 | 1.036 | cycles, diverges; diverges (ranked last) |
+| 8 | M5 | 1304321, 1304322 | 1.227, 1.248 | 1.238 | diverges; diverges (ranked last) |
+| 9 | P5 | 1304309, 1304310 | 1.785, 0.9309 | 1.289 | diverges; cycles, diverges (ranked last) |
+| 10 | P3 | 1304305, 1304306 | 1.137, 2.330 | 1.628 | diverges; cycles, diverges (ranked last) |
+| 11 | P4 | 1304307, 1304308 | 1.617, 2.275 | 1.918 | cycles; collapses, diverges (ranked last) |
+| 12 | M6 | 1304323, 1304324 | 1.259, 3.398 | 2.069 | diverges; diverges (ranked last) |
+
+**Gate configuration for 2-player Leduc: M2**, on seeds 1,304,021 to 1,304,023 at L = 2^26,
+A = 2^26. M2's screen runs reached 0.198 and 0.209 at their best checkpoints (target 0.10); the
+uniform policy is 2.37.
