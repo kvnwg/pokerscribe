@@ -3,12 +3,12 @@
  "kind": "route-l",
  "phase": "launch",
  "about": "Route L (docs/research/runs/s1b/blueprint2/PLAN.md, sections 4, 7 and 11): six-lean with merged limps at k200, trained from scratch on a c4a-highmem-64 a stage at a time, read at each stage with training paused, continued or stopped by section 7's rules, then BR6 on the result. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "f2f6bdec38c21c2e4a10227f641c0fa323d57c04",
+ "build": "66f9e0b82abd0e18094e0123b6163ff7f241ed0c",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
-   "digest": "0e5c176a0773cbc0475ab914fa49b9edcf46a311328925f7006a61f5d5b9af47",
-   "files": 419
+   "digest": "8a763ad5d86e13d188dad54674f420c0e6d114dfa2c7e66b410c0e2f7c97eab0",
+   "files": 424
   },
   "python": {
    "tools/compare.py": "a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507",
