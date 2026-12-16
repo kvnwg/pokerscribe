@@ -20,3 +20,7 @@
 19:00:51 start gate_avg leduc2 D0 seed 1304071 (pid 3604)
 19:51:33 end gate_avg kuhn3 D1 seed 1304061: done, exploitability 0.006178253314414476, 1.194 CPU h
 19:51:33 start gate_avg leduc2 D0 seed 1304072 (pid 4266)
+20:11:01 end gate_avg kuhn3 D1 seed 1304062: done, exploitability 0.011243802780393093, 1.188 CPU h
+20:11:01 start gate_avg leduc2 D0 seed 1304073 (pid 4503)
+20:11:54 end gate_avg kuhn3 D1 seed 1304063: done, exploitability 0.004750345929714705, 1.187 CPU h
+20:11:54 start gate_avg leduc3 D1 seed 1304081 (pid 4596)
