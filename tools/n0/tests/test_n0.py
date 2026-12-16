@@ -418,6 +418,23 @@ def test_the_aqre_solver():
         a / b <= aqre.FACTOR + 1e-9 for a, b in zip([10.0] + aqre.schedule([1.0, 0.5]), aqre.schedule([1.0, 0.5])))
 
 
+def test_the_matrix_free_solve_finds_the_same_equilibrium():
+    """Leduc 3p's Part A solves each Newton step by GMRES on Jacobian-vector products: it must
+    reach the dense solve's equilibrium (Kuhn 2p and 3p), and GMRES must solve a plain system."""
+    rng = np.random.default_rng(3)
+    a = np.eye(120) + 0.5 * rng.standard_normal((120, 120)) / math.sqrt(120)
+    b = rng.standard_normal(120)
+    x, used = aqre.gmres(lambda v: a @ v, b, 1e-10, 1000, 7)
+    assert np.linalg.norm(a @ x - b) <= 1e-10 * np.linalg.norm(b) and 0 < used < 1000
+    for game, taus in (("kuhn2", [0.1, 0.035]), ("kuhn3", [0.1])):
+        dense = aqre.solve(game, taus, log=lambda s: None, method="dense")
+        krylov = aqre.solve(game, taus, log=lambda s: None, method="krylov")
+        assert krylov["method"] == "krylov" and dense["method"] == "dense"
+        for p, q in zip(dense["points"], krylov["points"]):
+            assert q["converged"] and q["residual"] <= 1e-7 and q["krylov_products"] > 0
+            assert abs(p["exploitability"] - q["exploitability"]) <= 1e-7
+
+
 # Figures from the harness on main before the diagnosis's changes (commit c224efd): the
 # registered configurations must train exactly as they did.
 MAIN_FIGURES = {

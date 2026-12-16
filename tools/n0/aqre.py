@@ -20,7 +20,10 @@ softmax(q(I) / tau). (A plain damped iteration z <- z + lambda (q / tau - z) wou
 step of order tau squared on these rotational, zero-sum dynamics.) A set whose counterfactual
 reach underflows to 0 has no q; its logits are held where they are and the count is reported.
 In the 3-player games an AQRE need not be unique: the homotopy follows the branch that starts
-near uniform.
+near uniform. Leduc 3p has 59,064 logits, too many for a dense Jacobian: there (or with
+`--method krylov`) each Newton step's linear solve is done matrix-free by restarted GMRES on
+Jacobian-vector products by finite differences, one walk each, to a relative tolerance of 1e-3
+(Addendum 5, section 5.11). The equation, the homotopy and the residual test are the same.
 
 Results go to docs/research/runs/n0/diagnosis/aqre_<game>.json.
 """
@@ -45,6 +48,10 @@ GRID = [1.0, 0.5, 0.3, 0.2, 0.15, 0.1, 0.07, 0.05, 0.035, 0.025, 0.017, 0.012, 0
 START = 10.0
 FACTOR = 1.1
 EPS = 1e-5
+KRYLOV_TOL = 1e-3      # GMRES's relative residual a Newton step stops at
+KRYLOV_MAX = 400       # Jacobian-vector products a Newton step may use
+KRYLOV_RESTART = 80
+DENSE_MAX = 5000       # logits above which the linear solve is matrix-free
 
 
 def engine():
@@ -103,7 +110,7 @@ class Solver:
         return float(tv[active].max()) if active.any() else 0.0, int((~active).sum())
 
     # ----- Newton
-    def newton(self, tau: float, tol: float, max_steps: int = 60) -> dict:
+    def newton(self, tau: float, tol: float, max_steps: int = 60, method: str = "dense") -> dict:
         z = self.z.copy()
         _, cf = self.q(self.probs(z))
         active = cf > 0.0
@@ -118,17 +125,28 @@ class Solver:
         h = h_of(x)
         steps = 0
         res, inactive = self.residual(self._full(x), tau)
+        krylov = 0
         while res > tol and steps < max_steps:
-            m = len(x)
-            J = np.empty((m, m))
-            for j in range(m):
-                xp = x.copy()
-                xp[j] += EPS
-                J[:, j] = (h_of(xp) - h) / EPS
-            try:
-                d = np.linalg.solve(J, -h)
-            except np.linalg.LinAlgError:
-                d = np.linalg.lstsq(J, -h, rcond=None)[0]
+            if method == "krylov":
+                def jv(v, x=x, h=h):
+                    nv = float(np.abs(v).max())
+                    if nv == 0.0:
+                        return np.zeros_like(v)
+                    e = EPS / nv
+                    return (h_of(x + e * v) - h) / e
+                d, its = gmres(jv, -h, KRYLOV_TOL, KRYLOV_MAX, KRYLOV_RESTART)
+                krylov += its
+            else:
+                m = len(x)
+                J = np.empty((m, m))
+                for j in range(m):
+                    xp = x.copy()
+                    xp[j] += EPS
+                    J[:, j] = (h_of(xp) - h) / EPS
+                try:
+                    d = np.linalg.solve(J, -h)
+                except np.linalg.LinAlgError:
+                    d = np.linalg.lstsq(J, -h, rcond=None)[0]
             s, norm0, moved = 1.0, float(np.abs(h).max()), False
             while s > 1e-4:
                 xn = x + s * d
@@ -142,8 +160,11 @@ class Solver:
             if not moved:
                 break
         self.z = self._full(x)
-        return {"residual": res, "newton_steps": steps, "inactive_sets": inactive,
-                "converged": res <= tol}
+        out = {"residual": res, "newton_steps": steps, "inactive_sets": inactive,
+               "converged": res <= tol}
+        if method == "krylov":
+            out["krylov_products"] = krylov
+        return out
 
     def _full(self, x: np.ndarray) -> np.ndarray:
         z = self.z.copy()
@@ -158,6 +179,56 @@ class Solver:
         return {"exploitability": s["exploitability"], "nash_conv": s["nash_conv"],
                 "gains": list(s["gains"]), "values": list(s["values"]),
                 "entropy_info_sets": float(ent.mean())}
+
+
+def gmres(av, b: np.ndarray, rtol: float, maxiter: int, restart: int):
+    """Restarted GMRES for A x = b with A given only as products `av`: stops when the
+    residual is at most rtol |b| or after maxiter products. Returns x and the products used."""
+    n0 = float(np.linalg.norm(b))
+    x = np.zeros_like(b)
+    if n0 == 0.0:
+        return x, 0
+    used = 0
+    r = b.copy()
+    while True:
+        beta = float(np.linalg.norm(r))
+        if beta <= rtol * n0 or used >= maxiter:
+            return x, used
+        V = [r / beta]
+        H = np.zeros((restart + 1, restart))
+        cs, sn = np.zeros(restart), np.zeros(restart)
+        g = np.zeros(restart + 1)
+        g[0] = beta
+        k = 0
+        for j in range(restart):
+            w = av(V[j])
+            used += 1
+            for _ in range(2):  # modified Gram-Schmidt, twice for orthogonality
+                for i in range(j + 1):
+                    c = float(np.dot(w, V[i]))
+                    H[i, j] += c
+                    w = w - c * V[i]
+            H[j + 1, j] = float(np.linalg.norm(w))
+            for i in range(j):
+                a, bb = H[i, j], H[i + 1, j]
+                H[i, j], H[i + 1, j] = cs[i] * a + sn[i] * bb, -sn[i] * a + cs[i] * bb
+            den = math.hypot(H[j, j], H[j + 1, j])
+            cs[j], sn[j] = (1.0, 0.0) if den == 0.0 else (H[j, j] / den, H[j + 1, j] / den)
+            H[j, j], H[j + 1, j] = den, 0.0
+            g[j + 1] = -sn[j] * g[j]
+            g[j] = cs[j] * g[j]
+            k = j + 1
+            happy = float(np.linalg.norm(w)) <= 1e-14 * n0
+            if abs(g[k]) <= rtol * n0 or used >= maxiter or happy:
+                break
+            V.append(w / float(np.linalg.norm(w)))
+        y = np.linalg.solve(np.triu(H[:k, :k]) + np.diag(np.where(np.diag(H[:k, :k]) == 0, 1e-300, 0.0)),
+                            g[:k])
+        x = x + np.column_stack(V[:k]) @ y
+        if abs(g[k]) <= rtol * n0 or used >= maxiter:
+            return x, used
+        r = b - av(x)
+        used += 1
 
 
 def schedule(points: List[float], start: float = START, factor: float = FACTOR) -> List[float]:
@@ -176,24 +247,26 @@ def schedule(points: List[float], start: float = START, factor: float = FACTOR) 
     return out
 
 
-def solve(game_key: str, points: List[float], tol: Optional[float] = None, log=print) -> dict:
+def solve(game_key: str, points: List[float], tol: Optional[float] = None, log=print,
+          method: Optional[str] = None) -> dict:
     spec = GAMES[game_key]
     game = engine().ToyGame(spec.game, spec.players)
     tol = tol if tol is not None else (1e-5 if game.num_info_sets > 5000 else 1e-7)
     solver = Solver(game)
+    method = method or ("krylov" if len(solver.legal) > DENSE_MAX else "dense")
     want = set(points)
     rows = []
     t0 = time.time()
     for tau in schedule(points):
         fin = tau in want
-        r = solver.newton(tau, tol if fin else max(tol, 1e-5))
+        r = solver.newton(tau, tol if fin else max(tol, 1e-5), method=method)
         if fin:
             row = {"tau": tau, **r, **solver.score()}
             rows.append(row)
             log(f"[{game_key}] tau {tau:.5g}: exploitability {row['exploitability']:.6g}, residual "
                 f"{row['residual']:.2e}, {row['newton_steps']} Newton steps, {time.time() - t0:.0f} s")
     return {"game": game_key, "target": spec.target, "tolerance": tol, "start": START, "factor": FACTOR,
-            "fd_eps": EPS, "walks": solver.walks, "seconds": round(time.time() - t0, 1),
+            "fd_eps": EPS, "method": method, "walks": solver.walks, "seconds": round(time.time() - t0, 1),
             "points": sorted(rows, key=lambda r: -r["tau"])}
 
 
@@ -202,10 +275,12 @@ def main(argv=None) -> int:
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
     ap.add_argument("--taus", type=float, nargs="*", default=[], help="temperatures beside the grid")
     ap.add_argument("--no-grid", action="store_true", help="only --taus")
+    ap.add_argument("--method", choices=["dense", "krylov"], default=None,
+                    help="the linear solve (default: dense up to 5,000 logits, else krylov)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     points = ([] if a.no_grid else GRID) + list(a.taus)
-    r = solve(a.game, points, log=lambda s: print(s, flush=True))
+    r = solve(a.game, points, log=lambda s: print(s, flush=True), method=a.method)
     out = a.out or os.path.join(OUT, f"aqre_{a.game}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     old = []
