@@ -1,0 +1,57 @@
+# L1's operating characteristics (oc.py; normal model, 200,000 draws a row, RHO 0.5)
+
+FAIL probability of one reading (64M, main deals) and of the condition over its four
+readings (two deal sets, two reads).
+
+| Condition | sigma_T | Cost of sharing (bb/100) | One reading | Four readings |
+| --- | ---: | ---: | ---: | ---: |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 0.0 | 0.0 | 0.362 | 0.834 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 0.0 | 1.0 | 0.859 | 1.000 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 0.0 | 2.0 | 0.994 | 1.000 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 1.0 | 0.0 | 0.438 | 0.716 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 1.0 | 1.0 | 0.683 | 0.905 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 1.0 | 2.0 | 0.865 | 0.980 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 5.5 | 0.0 | 0.488 | 0.675 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 5.5 | 1.0 | 0.538 | 0.723 |
+| T-plan: tables, S - E1, 60,000 hands (SE 0.70); reported | 5.5 | 2.0 | 0.591 | 0.769 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 0.0 | 0.0 | 0.004 | 0.015 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 0.0 | 1.0 | 0.434 | 0.897 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 0.0 | 2.0 | 0.988 | 1.000 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 1.0 | 0.0 | 0.136 | 0.285 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 1.0 | 1.0 | 0.365 | 0.605 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 1.0 | 2.0 | 0.648 | 0.864 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 5.5 | 0.0 | 0.287 | 0.448 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 5.5 | 1.0 | 0.338 | 0.509 |
+| T: tables, against the pair, 150,000 hands (SE 0.443) | 5.5 | 2.0 | 0.392 | 0.573 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.0 | 0.0 | 0.001 | 0.003 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.0 | 3.0 | 0.232 | 0.649 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.0 | 5.0 | 0.811 | 0.999 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.7 | 0.0 | 0.004 | 0.015 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.7 | 3.0 | 0.250 | 0.611 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 0.7 | 5.0 | 0.733 | 0.980 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 1.0 | 0.0 | 0.010 | 0.035 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 1.0 | 3.0 | 0.260 | 0.589 |
+| F: LBR6 fcpa6, against the pair (SE 1.35) | 1.0 | 5.0 | 0.680 | 0.950 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 0.0 | 0.0 | 0.001 | 0.003 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 0.0 | 20.0 | 0.277 | 0.725 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 0.0 | 33.0 | 0.858 | 1.000 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 6.5 | 0.0 | 0.010 | 0.037 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 6.5 | 20.0 | 0.295 | 0.634 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 6.5 | 33.0 | 0.723 | 0.963 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 14.0 | 0.0 | 0.065 | 0.162 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 14.0 | 20.0 | 0.309 | 0.569 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 14.0 | 33.0 | 0.569 | 0.825 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 26.0 | 0.0 | 0.148 | 0.289 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 26.0 | 20.0 | 0.320 | 0.533 |
+| W: LBR6-wide-T, against the pair (SE 8.5) | 26.0 | 33.0 | 0.463 | 0.692 |
+
+L1 as a whole (all 12 judged readings must pass; T, F and W independent of each
+other), when sharing costs nothing, and the same with the plan's tables rule in T's
+place:
+
+| sigma_T: tables, fcpa6, wide-T | L1 FAIL, as judged here | with T-plan instead |
+| --- | ---: | ---: |
+| 0.0, 0.0, 0.0 | 0.021 | 0.835 |
+| 1.0, 0.0, 6.5 | 0.314 | 0.727 |
+| 1.0, 0.7, 14.0 | 0.410 | 0.766 |
+| 5.5, 1.0, 26.0 | 0.621 | 0.777 |

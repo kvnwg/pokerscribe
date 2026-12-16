@@ -9717,6 +9717,76 @@ A worker for Manager Fred: what a richer six-max base blueprint should be, for `
 - **Counter**: `engine/crates/abstract_game/examples/bp2_sizes.rs` (reproduces six-lean's counts
   and 45,999 turn starts); counts and the cost script in `runs/s1b/blueprint2/sizes/`.
 
+## S1b design B, part 10c: L1, the lab check (the cost of forgetting), read once, passes (15 to 16 Dec 2026)
+
+The part 10c worker session (INTERFACES.md sections 3 and 8). Design B shares every postflop
+decision point's storage by (players in, last preflop raiser, stack-to-pot band of 13), so after
+the flop the strategy forgets the preflop sizes. L1 asks at lab scale whether that costs play,
+judged under Kevin's no-worse rule for a change that only saves memory. $0 in the part's
+container (4 cores, 15 GB); nothing is promoted, tuned or certified. Pre-registration
+(committed before any training, 4932f25; Amendment 1 before any reading, 154b040), scripts and
+results: `runs/s1b/blueprint2/l1/` (PREREG.md, run.sh, summarize.py, oc.py,
+results/README.md).
+
+- **Arms**: three trainings of S1b's lab configuration (`p_lab/spec.json`: six-lean, k10,
+  100bb, the 1/16 schedule, dense full average, no pruning, 4 threads): exact E1 (seed 1),
+  exact E2 (1,308,001), shared S (`spr13`, 1,308,002), each read at 64M and 256M iterations.
+- **Judged** (12 readings, all must pass), on main and fresh deals at both reads:
+  - T, the seven tuning tables at 150,000 hands a table, "replayed 6 times", pooled: passes
+    when max(x - 2.5 SE) > -2.0 over S - E1 and S - E2;
+  - F, LBR6 fcpa6 at 100,000 deals, and W, LBR6-wide-T at 6,000 deals, paired by deal on
+    all-in equity: each fails when LBR6 against S minus against the exact run it beats more is
+    at least 2.5 paired SE.
+- **Reported**:
+  - BR6 (256M iterations, 1M hands), with a flag at 2.5 combined SE above the higher exact run;
+  - the plan's tables rule (T-plan: S - E1 on 60,000 hands a table, which `oc.txt` shows
+    falsely fails an equal S 36% of the time a reading);
+  - the arena (S, and E2 as a control, at one seat among five E1);
+  - off-tree shares by street, training speed and memory, and section 6's systematic signs.
+- **Amendment 1**: merging main brought two allocations overlapping L1's first seeds, so L1
+  moved to a new S1b part, `S1b-2` (1,308,000 to 1,308,999), seeds 1,308,001 to 1,308,030.
+  The run was stopped in its first reading step, whose partial output was deleted unread. E2
+  and S were trained again; E1 (seed 1) kept its training.
+- **Result: L1 passes**, all 12 readings, and no BR6 flag. bb/100:
+
+  | Read | Deals | T: S - E1, S - E2 (max x - 2.5 SE) | F: S - H (z) | W: S - H (z) |
+  | --- | --- | --- | --- | --- |
+  | 64M | main | -0.35 ± 0.48, +0.06 ± 0.48 (-1.14) | -0.56 ± 1.40 (-0.40) | -15.92 ± 8.89 (-1.79) |
+  | 64M | fresh | -1.30 ± 0.48, -0.02 ± 0.47 (-1.20) | -1.30 ± 1.39 (-0.94) | -18.45 ± 9.27 (-1.99) |
+  | 256M | main | -0.42 ± 0.41, +0.39 ± 0.42 (-0.65) | -1.35 ± 1.28 (-1.06) | -12.90 ± 8.62 (-1.50) |
+  | 256M | fresh | +0.03 ± 0.41, +0.05 ± 0.42 (-1.00) | +1.62 ± 1.29 (+1.25) | -15.90 ± 8.70 (-1.83) |
+
+- **BR6**:
+  - E1, E2 and S at 64M: +3.42 ± 1.20, +3.84 ± 1.19, +5.02 ± 1.25;
+  - at 256M: +0.77 ± 1.10, +4.83 ± 1.10, +5.18 ± 1.18;
+  - S over the higher exact run: +1.18 ± 1.72 and +0.35 ± 1.61, against the bars 4.31 and 4.03.
+
+  BR6 winning more against S than against both exact runs at both reads is one of the
+  pre-registered systematic signs: **seen**, under the bar, and it goes to Kevin with the
+  verdict. For scale, E1 and E2 differ by 4.06 ± 1.56 at 256M. Part 10b's BR6, on three other
+  trainings, put S between its exact runs.
+
+  `summarize.py` printed "none flagged" because it implements only the first of the three signs.
+  That is a defect of the frozen script, and the README applies the signs by hand.
+- **Other signs**:
+  - 590 of 14,453,395 decisions asked at the tables couldn't be replayed (at most 50 of 428,826
+    in one run, maniacs). All are the simulator's known mismatch after an all-in for less than
+    a full raise, met by exact and shared files alike.
+  - No illegal action anywhere.
+  - No table where S loses to both exact runs below z -2.5.
+- **T-plan** fails at 64M (x - 2.5 SE -2.65 main, -3.31 fresh) and passes at 256M (-1.53,
+  -1.52). At 64M fresh, S trailed E1 by 1.30 ± 0.48 but not E2, and E2 trailed E1 by about the
+  same.
+- **Arena**: S among five E1 +1.18 ± 0.49 (64M) and +0.70 ± 0.46 (256M); E2 -0.01 and +0.26.
+- **Off-tree shares** after the flop are higher for S (256M: 12.9%, 14.2% and 15.4% against
+  10.7%, 11.9% and 13.6%) and equal before it.
+- **Memory**: S's file is 133.1 MB against 320.8 MB, 40.7% of the information sets, and its
+  trainer peaks at 1.78 GB against 3.46 GB. Iterations a second are about the same, so sharing
+  saves memory, not time.
+- **Cost**: about 26 hours of wall time; one container restart reran one unread table on its
+  own seed. $0.
+- With 10b's checks, L1 completes the storage rule's checks for design B (10b's C5 is L1's).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

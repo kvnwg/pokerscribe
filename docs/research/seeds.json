@@ -358,6 +358,14 @@
       "date": "2026-12-15"
     },
     {
+      "name": "s1b-bp2-l1",
+      "milestone": "S1b-2",
+      "seeds": [1308001, 1308030],
+      "use": "Design B's lab check L1, the cost of forgetting (docs/research/runs/s1b/blueprint2/l1/PREREG.md, section 3 and Amendment 1): training of E2 1,308,001 and of S 1,308,002 (E1 keeps seed 1); table i of TUNING_TABLES, S against E1 and against E2 on the same decks, 1,308,003 + i, its repeat on fresh decks 1,308,010 + i; LBR6 fcpa6 1,308,017, fresh 1,308,018; LBR6-wide-T 1,308,019, fresh 1,308,020; BR6 training 1,308,021, valuation 1,308,022; the arena 1,308,023; the off-tree audit 1,308,024; the dry run 1,308,025 (never read). The 64M and 256M reads use the same seeds on purpose. 1,308,026 to 1,308,030 held for reruns of a step that could not complete. Moved here on 15 Dec 2026 from 1,302,881 to 1,302,910, which s1b-blueprint2-crossover and s1b-bp2-p6-representative hold on main (registered there while this entry was on its branch); the S1b part being full, S1b-2 was opened from the unassigned range for it.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/l1/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
       "name": "s1b-blueprint2-crossover",
       "milestone": "S1b",
       "seeds": [1302881, 1302900],
