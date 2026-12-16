@@ -107,8 +107,11 @@ REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/size
 # bit for bit: Search6::with_multi_cache, tests/six_multi.rs; checked on lab_n, PREREG_FC.md).
 MCACHE = 128
 # A session's memory estimate by table (GB) with that cache. Stations peaked at 5.83 and 5.96 GB
-# in the first development round (1,800 hands; PREREG_FC.md, Amendment 1).
-SESSION_GB = {"stations": 6.5, "fish247": 4.5, "mixed": 4.0}
+# in the first development round (1,800 hands; PREREG_FC.md, Amendment 1). Fish247 uses as much as
+# stations (the same 1.87 GB in the pilot's 120 hands); at 4.5 GB two fish247 sessions and a third
+# passed the container's 13.4 GB cgroup limit in FC-T and one was killed (PREREG_FC.md,
+# Amendment 1, "FC-T's restart").
+SESSION_GB = {"stations": 6.5, "fish247": 6.5, "mixed": 4.0}
 
 K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
 A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages

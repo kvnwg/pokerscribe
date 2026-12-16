@@ -311,6 +311,18 @@ recorded it, and this line is what freezes it). The round's tables are developme
 never pooled. No condition has run; they start now, in the registered order, on this build
 and this file.
 
+**FC-T's restart (16 Dec 2026, 17:40 to 17:58 UTC; no effect on what is played).** FC-T started
+at 09:54 UTC. At 17:40 the container's memory limit (a 13.4 GB cgroup, below the 15.7 GB the
+machine reports) killed `t-fish247-s0` at about 5.5 GB, 105 minutes in. The runner had planned
+4.5 GB for a fish247 session, but fish247 uses as much as stations (1.87 GB each in the pilot's
+120 hands), and FC-T's six stations sessions peaked at 5.79 to 6.04 GB. With two fish247
+sessions and a nits session running it would have happened again, so the runner was stopped at
+17:57 (SIGTERM; no session had failed twice, so no `.failed.json`) and restarted at 17:58 with
+fish247 at 6.5 GB, the same as stations (`SESSION_GB` in `run_fc.py`; the build, `l3.json` and every command
+unchanged). The seven finished sessions (stations s0 to s5, mixed s0) stand. The three it
+stopped (fish247 s0 and s1, nits s0) start again from their first hand on the same seeds, and
+a session's play is fixed by its seed, so the hands played are the registered ones.
+
 ## The conditions
 
 | | Measure | Size (proposed; the pilot may shrink it) | Reading |
