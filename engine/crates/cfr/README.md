@@ -2,6 +2,8 @@
 
 Counterfactual regret minimization for PokerScribe's solver-based agent (Modicum first, then
 Pluribus). The crate has no dependencies. The test games live next to it in `../toygames`.
+`../toygames/src/rl.rs` gives learners those games as tensors and scores a policy table with
+`exploitability` (N0, `tools/n0/README.md`).
 
 ## What is in it
 
