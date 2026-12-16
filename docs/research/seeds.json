@@ -227,6 +227,14 @@
       "date": "2026-12-02"
     },
     {
+      "name": "multiway-fix-check",
+      "milestone": "search",
+      "seeds": [1303601, 1303610],
+      "use": "The multiway search's fix, option (c2) of diagnostic (c) (docs/research/runs/s1b/multiway_fix/PREREG.md, section 4): the check's three seeds 1,303,601 to 1,303,603 (every arm on each), V128's leaf tables 1,303,604, the smoke run 1,303,605; 1,303,606 to 1,303,610 held, used only if a later pre-registration asks. The base V128 is trained on 1,302,939, Vlm's own training seed (s1b-blueprint2-route-l), as a rerun of its spec, not a new use.",
+      "registered_in": "docs/research/runs/s1b/multiway_fix/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
       "name": "gate-n0",
       "milestone": "N0",
       "seeds": [1304001, 1304100],
