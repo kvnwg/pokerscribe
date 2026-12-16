@@ -1,0 +1,18 @@
+{
+ "files": {
+  "readings-v.tgz": {
+   "bytes": 376168,
+   "checked_against_bucket": [],
+   "md5": "0361a266044d85e55d3682a4bf3028d5",
+   "parts": [
+    "readings-v.tgz.xz.000"
+   ],
+   "sha256": "b8acdea80bfa1f68da9ddc058b7009758a83675ed7e1e5de0c670796ef3dc176",
+   "source": "readings-v.tgz",
+   "stored_bytes": 370868,
+   "xz_bytes": 370868
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-16T10:50:12Z"
+}
