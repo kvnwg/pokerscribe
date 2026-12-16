@@ -360,8 +360,12 @@ Here, once Vlm is accepted and the second container's key branch is there:
 ```
 python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-key-v --out /root/fc-cloud/key-v
 python3 $F/cloud/relay.py send --branch claude/s1b-route-l-prep-files-v --public-key /root/fc-cloud/key-v/relay_pub.pem Vlm-1024000000.bps=/root/fc-cloud/runs/Vlm/strategy-1024000000.bps search=/root/fc/v/bin/search pokerscribe_engine.abi3.so=/root/fc/v/pe/pokerscribe_engine.abi3.so
-git push origin --delete claude/s1b-route-l-prep-key-v
 ```
+A session can delete only the branches it pushed (the git proxy refuses the others), so each
+side deletes its own once the other has what it carries: the second container deletes the key
+branch once the files branch is there, this one deletes the files branch once the results branch
+is there, and the results branch (plain results, no strategy file) is left for the manager's
+clean-up.
 When its results branch is there (and this container's part has finished):
 ```
 python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-readings-v --out /root/fc-cloud/readings-v
@@ -371,7 +375,7 @@ R=/root/fc-tools/$F/results/readings
 cat /root/fc-cloud/readings-v/x/readings/steps.jsonl >> "$R/steps.jsonl"
 FC=/root/fc-cloud REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
 cp -r /root/fc-tools/$F/results/readings $F/results/
-git push origin --delete claude/s1b-route-l-prep-readings-v
+git push origin --delete claude/s1b-route-l-prep-files-v
 ```
 The last `readings.sh`, all six items, plays nothing when every result is there and logs
 "readings done" for the six. If one of the second container's results is missing it plays that
@@ -399,7 +403,7 @@ python3 $F/cloud/relay.py receive --branch claude/s1b-route-l-prep-files-v --key
 mv /root/fc-v/got/Vlm-1024000000.bps /root/fc-v/runs/Vlm/strategy-1024000000.bps
 install -m 755 /root/fc-v/got/search /root/fc-v/v/bin/search
 mv /root/fc-v/got/pokerscribe_engine.abi3.so /root/fc-v/v/pe/
-git push origin --delete claude/s1b-route-l-prep-files-v
+git push origin --delete claude/s1b-route-l-prep-key-v
 git worktree add --detach /root/fc-tools 60fd112
 git -C /root/fc-tools checkout origin/claude/s1b-route-l-prep -- $F/readings.sh $F/plan.json
 ONLY=v FC=/root/fc-v REC=$PWD/$F/results/cloud bash /root/fc-tools/$F/readings.sh
@@ -409,8 +413,10 @@ python3 $F/cloud/relay.py send --plain --branch claude/s1b-route-l-prep-readings
 Keep a background keepalive while `readings.sh` runs (about 4 hours), and run it again after a
 container restart (the finished steps are kept). `readings.sh` checks Vlm's file against
 `results/cloud/Vlm/train.jsonl`, the build against `plan.json` and the tables against their
-checksums, and stops on any difference; a stop or a failed step is reported in #261 as it
-is, never worked around. The second container judges nothing: it pushes only its public key
+checksums, and stops on any difference; after a stop or a failed step the results are sent all
+the same (`steps.jsonl` records it) and the stop is reported in #261 as it is, never worked
+around. If the container was replaced (the private key under `/root/fc/relay` gone), the files
+branch can't be read: say so, and the files are sent again to a new key. The second container judges nothing: it pushes only its public key
 and its results (no strategy file, no private key), and `summarize.py` runs here, once.
 
 ### On the runner, if both arms come from its container
