@@ -616,3 +616,18 @@ B).
 | Leduc 3p (two arms, Part A) | if time allows |
 | A re-registered gate for an arm that reaches a target | out of scope: a later addendum |
 | Arms (b) and (c), the league, OpenSpiel cross-check | out of scope |
+
+#### 5.11 Deviations, recorded as they happened
+
+- **Part A's solver (16 Dec 2026, in the harness commit, before any Part A or screen result).**
+  5.2 registered a damped fixed-point iteration z ← (1 - λ) z + λ q / τ. On these zero-sum
+  games the iteration rotates around the fixed point instead of contracting unless λ is of
+  order τ squared, which at the low end of the grid means millions of walks a temperature. The
+  harness solves the same equation, z = q(softmax(z)) / τ, by Newton's method with a
+  forward-difference Jacobian and a backtracking line search, along the same homotopy (from τ
+  = 10, at most a factor 1.1 a step, warm starts). What is computed is unchanged: the AQRE at
+  each τ, accepted only at the registered residual (largest total-variation distance at most
+  1e-7 for Kuhn and Leduc 2p, 1e-5 for Leduc 3p), with the residual reported. The dense
+  Jacobian is out of reach for Leduc 3p; if Part A for Leduc 3p runs, it uses the same Newton
+  equation with the linear solve done matrix-free (GMRES on Jacobian-vector products by finite
+  differences), at the same tolerance.
