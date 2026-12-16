@@ -9716,6 +9716,10 @@ in `seeds.json`.
   the cap.
 - **This session**: the reference, the harness, Kuhn 2p and 3p, then Leduc 2p as time allows.
   Leduc 3p, arms (b) and (c) and the league are not in this session.
+- **The 3-player Leduc reference** (PREREG section 3, Addendum 1; measured before any training):
+  plain ES-MCCFR, seeds 1,304,101 to 1,304,103, 10^7 iterations: 1.511e-2, 1.262e-2 and
+  1.377e-2 (median 1.377e-2; 10^6: 5.06e-2). **Target 0.0688.** The uniform policy: 4.2037.
+  About 70 s a seed on one thread; `runs/n0/reference/`.
 
 ## Research notes (paraphrased, with sources)
 

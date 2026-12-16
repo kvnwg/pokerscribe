@@ -36,7 +36,7 @@ before the runs it governs start.
 | Kuhn, 2 players | 0.005 | 5.1; tabular ES-MCCFR 5.4e-4 at 2M iterations |
 | Kuhn, 3 players | 0.01 | 5.1; tabular ES-MCCFR 8.6e-3 at 10^4, 5.3e-4 at 10^7 |
 | Leduc, 2 players | 0.10 | 5.1; tabular ES-MCCFR 8.2e-2 at 10^5, 2.0e-2 at 10^6; the uniform policy 2.37 |
-| Leduc, 3 players | 5 times tabular ES-MCCFR at 10^7 iterations | measured by section 3 before any training; Addendum 1 |
+| Leduc, 3 players | 5 times tabular ES-MCCFR at 10^7 iterations: **0.0688** | measured by section 3 before any training (Addendum 1): median 1.377e-2 at 10^7 |
 
 Units: chips a game, NashConv / players, as `engine/crates/cfr/README.md` reports them.
 
@@ -261,7 +261,7 @@ generator and the order of minibatches. Tests in CI use small seeds outside the 
 | Requirement | Status in this session |
 | --- | --- |
 | Pre-registration (this file) | completed when committed |
-| Leduc 3p tabular reference (section 3) | to be run next; Addendum 1 |
+| Leduc 3p tabular reference (section 3) | completed: Addendum 1, target 0.0688 |
 | Harness: PPO and MMD, exact scoring, checkpoints and resume, stability logging, tests in CI | in progress |
 | Kuhn 2p, Kuhn 3p: screen and gate, 3 seeds | planned in this session |
 | Leduc 2p: screen and gate | planned as time allows in this container |
@@ -283,6 +283,24 @@ generator and the order of minibatches. Tests in CI use small seeds outside the 
 
 ## Addenda
 
-(None yet. Addendum 1 records the 3-player Leduc reference and target; Addendum 2 onwards the
-measured speeds, any change of L, and each game's screen table and gate configuration, each
-before the runs it governs.)
+Addendum 1 records the 3-player Leduc reference and target; Addendum 2 onwards the measured
+speeds, any change of L, and each game's screen table and gate configuration, each before the
+runs it governs.
+
+### Addendum 1: the 3-player Leduc reference and target (16 Dec 2026, before any training)
+
+Run as section 3 fixes it: `cargo run --release -p cfr --example n0_reference -- leduc3
+1304101 1304102 1304103`, this container, one thread, about 70 s a seed (125,000 to 149,000
+iterations a second; the exact evaluation of 3-player Leduc takes 0.7 to 0.9 s). Output:
+`reference/leduc3_es_mccfr.txt`.
+
+| Iterations | Seed 1,304,101 | Seed 1,304,102 | Seed 1,304,103 | Median |
+| ---: | ---: | ---: | ---: | ---: |
+| 10^4 | 9.62e-1 | 1.02 | 9.64e-1 | 9.64e-1 |
+| 10^5 | 2.62e-1 | 2.71e-1 | 2.73e-1 | 2.71e-1 |
+| 10^6 | 5.22e-2 | 5.06e-2 | 5.00e-2 | 5.06e-2 |
+| 10^7 | 1.511e-2 | 1.262e-2 | 1.377e-2 | **1.377e-2** |
+
+The uniform policy's exploitability: 4.2037. **Basis: 1.376614e-2. Target for 3-player Leduc:
+5 times the basis, 0.0688** (6.88307e-2 kept to three significant figures). It is tighter than
+2-player Leduc's 0.10, against a uniform policy at 4.20 (2-player: 2.37).
