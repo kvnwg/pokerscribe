@@ -21,6 +21,16 @@ states are not committed). Logged in `docs/research/experiments.md`, "N0".
 Arm (a) as registered passes none of the three games run. Each failure is recorded as (a),
 implementation failure (5.0's default; the arm stays eligible): see the diagnoses below.
 
+**Section 2.8's diagnosis** (PREREG Addendum 5, 16 Dec 2026; below) keeps every failure at (a)
+and measures its causes. M2's fixed point is a logit quantal response equilibrium whose
+exploitability, computed exactly, is a material part of each target (and above the 2-player
+Kuhn target at L), and the sampled updates keep the last iterate 2 to 4 times above the
+average of its own policies. Averages reach the targets on both Kuhn games (2-player: the moving magnet's linear
+average, 0.0011 and 0.0020; 3-player: late learning-rate decay's, 0.0076 and 0.0073); no last
+iterate does. On both Leduc games, late learning-rate decay halves the last iterate or better
+(2-player 0.419 to 0.158, target 0.10; 3-player, run as time allowed, 0.602 to 0.296, target
+0.0688), and nothing reaches the target in one L.
+
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
 
@@ -88,7 +98,9 @@ M2 kept 0.14 to 0.16 nats and ended at 0.024 and 0.016 (best checkpoints 0.013 a
   the sampled updates (1,024 episodes an update, advantages normalized to unit scale in each
   minibatch, a constant learning rate). The entropy term's own bias (the regularized equilibrium's exploitability at
   α = 0.035 to 0.05) was not measured separately; the dips to 0.004 suggest it is not what
-  holds the median up. The screen's other finding is that without a strong proximal term the
+  holds the median up. (Measured since, in section 2.8's diagnosis below: at M2's measured τ it is
+  0.0058 at L and 0.0039 at 2L on 2-player Kuhn, 0.0074 at L on 3-player Kuhn: a material part
+  of each target, and above the 2-player target at L.) The screen's other finding is that without a strong proximal term the
   self-play iterate cycles into near-pure policies: every PPO configuration and every MMD
   configuration but M2 collapsed on both games, including entropy 0.05 held constant (P1, M1).
 - **Recorded as (a), implementation failure** (5.0's default: tuning and hyperparameters; the arm
@@ -127,6 +139,225 @@ Unlike Kuhn, no checkpoint reached the target (best 0.164), so capacity is not r
 these runs, though a 2 x 256 network for 936 information sets is unlikely to be the limit.
 Recorded as (a), implementation failure.
 
+## Section 2.8's diagnosis of arm (a) (PREREG Addendum 5, 16 Dec 2026)
+
+Run as pre-registered in Addendum 5 (committed before any diagnosis run), on fresh seeds
+(`n0-diagnosis`, 1,304,401 on), $0 in this container. It asks why M2's last iterate stays above
+the target: the bias of M2's own fixed point, the noise of the sampled updates, or the length.
+Targets unchanged. A screen of 2 seeds never promotes (2.3), so nothing here passes or fails a
+gate. Per-game readings: `diagnosis/report_<game>.md` (`python -m tools.n0.report diag`); runs
+in `results/diagnosis/`; the exact floors in `diagnosis/aqre_<game>.json`.
+
+### What was run
+
+- **Part A, the exact floor.** M2's expected update is stationary where every information set
+  plays softmax(q / τ), q the action values given the set is reached: the logit agent quantal
+  response equilibrium (AQRE), at τ = α σ M chips (α M2's entropy weight, σ the scale its
+  per-minibatch advantage normalization divides by, M the largest payoff: 2 in Kuhn 2p, 4 in
+  Kuhn 3p, 13 in Leduc 2p, 26 in Leduc 3p). `tools/n0/aqre.py` computes it on the full tree and
+  scores it with the gate's scorer. Every point converged (largest residual 8e-8 against the
+  tolerance of 1e-7; on Leduc 3p, solved matrix-free, 4.7e-6 against 1e-5). The solver takes
+  Newton steps instead of the registered damped iteration: the same equation and residual
+  test, recorded as a deviation (Addendum 5, 5.11).
+- **The screen**: five arms, 2 seeds each (Leduc 3p: D0 and D1 only, as time allowed), at
+  each game's L (A = L), every checkpoint scoring
+  the last iterate and three reach-weighted averages of the policies (snapshots every A / 1024
+  decisions; uniform, **linear (the primary)**, and exponential with a half-life of A / 16).
+
+  | Arm | Change from M2 |
+  | --- | --- |
+  | D0 | none: the control on fresh seeds |
+  | D1 | the learning rate decays as 1 / t from A / 16 (1/16 of it at A, 1/32 at 2A) |
+  | D2 | 4,096 episodes an update instead of 1,024 |
+  | D3 | moving magnet: α KL(π, ρ) in place of -α H(π), ρ a frozen copy of the policy replaced at every checkpoint (A / 16) |
+  | D4 | D1 and D3 together |
+
+- **Extensions** (2.8, at most one doubling, for an arm above the target with both seeds
+  undertrained): Kuhn 2p D0, D1 and D4, Kuhn 3p D1. None was due on either Leduc game.
+- **Resume**: the first job (Kuhn 2p D0, seed 1,304,401) was stopped by SIGTERM 60 s in and
+  resumed from its saved state; every extension resumed from the state saved at L.
+
+### Part A: the AQRE's exploitability against τ (chips)
+
+| τ | Kuhn 2p | Kuhn 3p | Leduc 2p | Leduc 3p |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.170 | 0.205 | 0.457 | 0.470 |
+| 0.5 | 0.112 | 0.132 | 0.225 | 0.236 |
+| 0.3 | 0.0690 | 0.0737 | 0.129 | 0.129 |
+| 0.2 | 0.0436 | 0.0437 | 0.0837 | 0.0793 |
+| 0.15 | 0.0312 | 0.0305 | 0.0610 | |
+| 0.1 | 0.0189 | 0.0188 | 0.0371 | |
+| 0.07 | 0.0115 | 0.0125 | 0.0240 | |
+| 0.05 | 0.00720 | 0.00859 | 0.0167 | |
+| 0.035 | 0.00456 | 0.00567 | 0.0115 | |
+| 0.025 | 0.00313 | 0.00367 | 0.00818 | |
+| 0.017 | 0.00211 | 0.00213 | 0.00557 | |
+| 0.012 | 0.00149 | 0.00135 | 0.00392 | |
+| 0.008 | 0.00099 | 0.00085 | 0.00260 | |
+| 0.005 | 0.00062 | 0.00053 | 0.00162 | |
+
+Leduc 3p's grid stops at 0.2 (`diagnosis/aqre_leduc3_grid.log`; below it the matrix-free
+steps slow down, 42 Newton steps for the last one to τ 0.1753); its floors at the measured τ
+were solved directly (`diagnosis/aqre_leduc3.json`).
+
+The floor B at D0's measured τ (the mean of its two seeds over the last L / 16 decisions of
+its read length):
+
+| Game | Target | D0's τ | B | F1 (5.6) |
+| --- | ---: | --- | --- | --- |
+| Kuhn 2p | 0.005 | 0.0425 at L; 0.0302 at 2L, its read length | 0.0058 at L; **0.0039** at 2L | at L above the target; at 2L a material part |
+| Kuhn 3p | 0.01 | 0.0437 at L | **0.0074** | a material part |
+| Leduc 2p | 0.10 | 0.175 at L | **0.072** | a material part |
+| Leduc 3p | 0.0688 | 0.175 at L | **0.0673** | a material part (98% of the target) |
+
+**On Kuhn the floor is where the uniform-magnet runs actually go.** Their exponential
+averages, which smooth the noise away, end next to it: Kuhn 2p D0 0.0064 and 0.0056 at L (B 0.0058) and 0.0037
+and 0.0051 at 2L (B 0.0039); Kuhn 3p D0 0.0075 and 0.0084 (B 0.0074) and D1 at 2L 0.0058 and
+0.0045 (B 0.0048). On the Leduc games the averages have not reached it: Leduc 2p's are still
+falling at L (D0 0.101 and 0.113, B 0.072), and Leduc 3p's stopped falling at about L / 2 and
+ended between 0.27 and 0.41 (B 0.067), so there the noise, not the floor, holds them up. M2's iterates scatter around
+a point whose exploitability is B: less noise brings the last iterate toward B, not under it,
+and on Kuhn 2p at L, B alone is above the target.
+
+### 2-player Kuhn (target 0.005)
+
+| Arm | Read at | Last iterate | Geo. mean | Flags (seed 1; seed 2) | Linear average | Exponential | Uniform | Reaches the target | CPU hours |
+| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
+| D0 | 2L | 0.0127, 0.0133 | 0.0130 | divergence; divergence | 0.0056, 0.0057 | 0.0037, 0.0051 (flagged) | 0.0098, 0.0098 | no | 0.48, 0.51 |
+| D1 | 2L | 0.0191, 0.0256 | 0.0221 | divergence; divergence, cycling | 0.0058, 0.0059 | 0.0035, 0.0042 | 0.0098, 0.0098 | exponential | 0.49, 0.48 |
+| D2 | L | 0.0225, 0.0174 | 0.0198 | divergence, cycling; divergence | 0.0100, 0.0094 | 0.0091, 0.0075 | 0.0158, 0.0156 | no | 0.25, 0.25 |
+| D3 | L | 0.0134, 0.0289 | 0.0197 | divergence; divergence | **0.0011, 0.0020** | 0.0015, 0.0016 (divergence) | 0.0053, 0.0053 | **linear** | 0.26, 0.27 |
+| D4 | 2L | 0.0121, 0.0246 | 0.0173 | divergence; divergence, cycling | 0.0016, 0.0013 (cycling in seed 2) | 0.0016, 0.0011 (flagged) | 0.0032, 0.0031 | uniform | 0.48, 0.49 |
+
+At L, before the extensions: D0 0.0156 and 0.0139 (linear average 0.0096 and 0.0088), D1 0.0188
+and 0.0120, D4 0.0125 and 0.0141 (linear average 0.0020 and 0.0020).
+
+- **F1, bias**: B is 0.0058 at L, above the target, and 0.0039 at 2L, a material part.
+- **F2, noise**: at 2L D0's linear average (0.0057) is under half its last iterate (0.0130), so
+  the noise is a material cause (at L, 0.0092 against 0.0147: not quite half). Neither fix
+  halves the last iterate: decay makes it worse at 2L (0.0221; 0.0150 at L), larger batches do
+  not change it (0.0198).
+- **F3, the magnet**: no arm halves D0's last iterate (D3 0.0197, D4 0.0173), but the moving
+  magnet takes the averages far under the floor: D3's linear average 0.0011 and 0.0020, D4's
+  0.0020 at L and 0.0016 and 0.0013 at 2L.
+- **Diagnosis: rule 2, (a).** Only averages reach the target: D3's linear average (the
+  primary), D4's uniform and D1's exponential. The last iterate needs further work, or the gate
+  scores an average, which changes 5.1's measure and is the project owner's decision.
+
+### 3-player Kuhn (target 0.01)
+
+| Arm | Read at | Last iterate | Geo. mean | Flags (seed 1; seed 2) | Linear average | Exponential | Uniform | Reaches the target | CPU hours |
+| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
+| D0 | L | 0.0191, 0.0197 | 0.0194 | divergence, cycling; divergence, cycling | 0.0103, 0.0110 | 0.0075, 0.0084 | 0.0174, 0.0180 | exponential | 0.21, 0.21 |
+| D1 | 2L | 0.0114, 0.0105 | 0.0110 | divergence, cycling; divergence | **0.0076, 0.0073** | 0.0058, 0.0045 | 0.0124, 0.0121 | **linear**, exponential | 0.50, 0.46 |
+| D2 | L | 0.0193, 0.0156 | 0.0173 | divergence, cycling; divergence, cycling | 0.0127, 0.0109 | 0.0094, 0.0086 (cycling in seed 2) | 0.0220, 0.0206 | no | 0.21, 0.20 |
+| D3 | L | 0.0659, 0.0680 | 0.0670 | divergence, cycling; divergence, cycling | 0.0045, 0.0332 (flagged) | 0.0335, 0.0583 | 0.0061, 0.0184 | no | 0.23, 0.23 |
+| D4 | L | 0.0061, 0.0468 | 0.0169 | divergence; divergence | 0.0019, 0.0072 (flagged in seed 2) | 0.0019, 0.0345 | 0.0064, 0.0068 | uniform | 0.23, 0.23 |
+
+D1 at L: 0.0144 and 0.0096 (linear average 0.0111 and 0.0112).
+
+- **F1**: B 0.0074, a material part.
+- **F2**: D0's linear average (0.0107) is just over half its last iterate (0.0194); D1 (0.0110
+  at 2L) and D2 (0.0173) do not halve it.
+- **F3**: with three players the moving magnet alone is unstable: D3's last iterate swings
+  between 0.010 and 0.066 from checkpoint to checkpoint (seed 1,304,427) and ends at 0.066 and
+  0.068; its linear
+  average is 0.0045 in one seed and 0.033 in the other. With decay (D4), one seed reaches 0.0061
+  (linear average 0.0019) and the other ends at 0.047.
+- **Diagnosis: rule 2, (a).** D1's linear average (the primary, 0.0076 and 0.0073 at 2L)
+  reaches the target, as do D1's and D0's exponential averages and D4's uniform average. D1's
+  last iterate at 2L, 0.0114 and 0.0105, is the nearest any last iterate came to a target.
+
+### 2-player Leduc (target 0.10)
+
+| Arm | Read at | Last iterate | Geo. mean | Flags (seed 1; seed 2) | Linear average | Exponential | Uniform | Reaches the target | CPU hours |
+| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
+| D0 | L | 0.394, 0.446 | 0.419 | divergence, cycling; divergence, cycling | 0.124, 0.119 | 0.101, 0.113 | 0.175, 0.170 | no | 0.93, 0.97 |
+| D1 | L | 0.151, 0.166 | **0.158** | none; none | 0.130, 0.170 | 0.115, 0.161 | 0.177, 0.213 | no | 1.16, 0.97 |
+| D2 | L | 0.266, 0.208 | 0.235 | none; none | 0.185, 0.155 | 0.186, 0.146 | 0.205, 0.195 | no | 1.06, 0.86 |
+| D3 | L | 0.805, 0.776 | 0.790 | divergence; divergence | 0.389, 0.315 | 0.481, 0.517 | 0.294, 0.230 | no | 0.97, 0.98 |
+| D4 | L | 0.399, 0.419 | 0.409 | divergence; divergence | 0.250, 0.283 | 0.282, 0.414 | 0.209, 0.222 | no | 0.94, 0.98 |
+
+- **F1**: B 0.072 at τ 0.175, a material part; D0's averages have not reached it at L.
+- **F2**: here the noise is the main cause. D0's last iterate is 3.5 times its linear average.
+  Decay (D1) cuts the last iterate 2.65 times, to 0.151 and 0.166, with no flag; larger
+  batches (D2) 1.8 times.
+- **F3**: the moving magnet fails. Once the magnet is copied from the current policy, the next
+  iterates are pulled toward that noisy copy and drift: D3's last iterate (seed 1,304,447) goes
+  0.41, 0.23, then 0.47 to 0.88 and ends at 0.80 (the other seed 0.78), and its averages climb
+  with it; D4 ends at 0.40 and 0.42. The
+  registered magnet, a hard copy of the last iterate every A / 16 (trade-off T7: one setting),
+  chases the iterate's noise when that noise is large; Sokota et al.'s moves by geometric
+  mixing.
+- **Diagnosis: rule 3, (a), undertrained or mistuned**, in the direction of the step size and
+  averaging: D1's last iterate improves on D0's 2.65 times, and D0's own linear average is 3.5
+  times better than its last iterate. (The report's list also names D2: as written before the
+  runs, it compares an arm's linear average, 0.169 for D2, with D0's last iterate, 0.419.) No
+  arm or average reached the target; only one D1 seed was undertrained, so no extension.
+
+### 3-player Leduc (target 0.0688), two arms
+
+Run because time allowed (5.8): D0 and D1 (the first-ranked arm on 2-player Leduc other than
+D0), 2 seeds each at L = 2^27 (A = L), about 20,000 decisions a second, 1.85 to 1.87
+core-hours a run against the cap of 100. No arm (a) run had trained on 3-player Leduc before;
+these two arms are a diagnosis, not its registered screen or gate.
+
+| Arm | Read at | Last iterate | Geo. mean | Flags (seed 1; seed 2) | Linear average | Exponential | Uniform | Reaches the target | CPU hours |
+| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
+| D0 | L | 0.614, 0.590 | 0.602 | divergence, cycling; divergence | 0.277, 0.306 | 0.348, 0.413 (divergence in seed 2) | 0.271, 0.275 | no | 1.85, 1.86 |
+| D1 | L | 0.329, 0.267 | **0.296** | cycling; none | 0.198, 0.200 | 0.232, 0.254 | 0.233, 0.237 | no | 1.86, 1.87 |
+
+- **F1**: B 0.0673 at D0's τ (0.175): a material part, at 98% of the target, so M2's own
+  fixed point at L sits just under it (0.0639 at D1's τ, 0.168). The runs are nowhere near
+  it: their best average (D1's linear, 0.198 and 0.200) is about 3 times the target.
+- **F2**: D0's linear average (0.291) is just under half its last iterate (0.602): the noise
+  is a material cause. D0's last iterate was best around L / 4 (0.272 and 0.285) and rose over
+  the second half (0.43 to 0.92), and its averages stopped falling at about L / 2.
+- **Diagnosis: rule 3, (a), undertrained or mistuned**: decay (D1) halves D0's last iterate
+  (2.03 times) and D0's linear average is 2.07 times better than its last iterate. No seed of
+  either arm was undertrained, so no extension; the averages had stopped falling, so length
+  alone is not what is missing at this setting.
+
+### What the diagnosis shows
+
+- **Every failure is (a), and its causes are now measured.** M2 as registered has two: its
+  fixed point is a quantal response equilibrium whose exploitability (0.0039 to 0.0074 on Kuhn
+  at the read lengths, 0.072 on Leduc 2p, 0.067 on Leduc 3p) is a material part of each
+  target and on Kuhn 2p at L is above it; and the sampled updates keep the last iterate well
+  above the average of its own policies (2.5 to 4 times its exponential average on Kuhn and
+  Leduc 2p, 2 times its linear average on Leduc 3p). Nothing here shows a limit of the
+  method (5.0's (b) needs one that persists across reasonable implementations and budgets): on
+  both Kuhn games an arm reaches the target with an average, and on both Leduc games the
+  screen's best change halves the last iterate.
+- **What reached a target**: averages only. On Kuhn 2p, the moving magnet with the linear
+  average (0.0011 and 0.0020, under a fifth of the target with both seeds); on Kuhn 3p, decay
+  with the linear average (0.0076 and 0.0073). No last iterate did (nearest: Kuhn 3p D1, 0.0114
+  and 0.0105 against 0.01).
+- **What did not work as registered**: the moving magnet copied from a noisy last iterate
+  (Kuhn 3p, Leduc 2p), and larger batches (no gain on Kuhn, 1.8 times on Leduc 2p).
+  Decay helps the last iterate on both Leduc games (2.65 and 2.03 times) and Kuhn 3p, and
+  hurts it on Kuhn 2p at 2L.
+- **Next steps, each needing its own addendum** (none run here): whether a gate may score an
+  average (5.1's measure; the project owner's decision); a magnet that does not chase noise
+  (copied from the running average, or mixed in slowly as in Sokota et al.); decay together
+  with averaging on both Leduc games, where no setting here came near the target; then a
+  re-registered gate on 3 fresh seeds (`gate-n0`'s repeat span, 1,304,051 on).
+
+### Deviations and checks
+
+- Part A's solver: Newton steps on the registered equation (Addendum 5, 5.11). Leduc 3p's
+  linear solves are matrix-free (GMRES on finite-difference products), tested against the dense
+  solve on Kuhn 2p and 3p and matched on Leduc 2p (0.129032188 at τ 0.3, 0.037147637 at 0.1).
+- Order: the Kuhn extensions ran beside Leduc 2p's last runs, and Leduc 3p D0 started before
+  Leduc 2p's last D4 run ended (D0 does not depend on the ranking; the second Leduc 3p arm was
+  chosen after it). Runs are deterministic given their seeds, so the order changed only the wall
+  time.
+- Leduc 2p's Part A leaves 4 information sets unreached (their counterfactual reach underflows)
+  at τ 0.008 and 0.005 only, far below any measured τ; a set no opponent reaches cannot change
+  the score.
+- The harness's registered configurations train exactly as on main (a regression test with
+  figures from main; checked bit for bit at full size on 2^18 decisions).
+
 ## Status of the requirements (governance rule 6)
 
 | Requirement | Status |
@@ -142,9 +373,20 @@ Recorded as (a), implementation failure.
 | Arms (b) and (c) | out of scope for this session |
 | OpenSpiel numeric cross-check | not done (optional); the scoring is `cfr::exploitability`, checked against OpenSpiel in Phase 3 |
 | Independent replication (5.0) | not done |
+| Section 2.8's diagnosis, pre-registered (Addendum 5) before any diagnosis run | completed |
+| Diagnosis harness (walk, averages, AQRE solver, arms D0 to D4), tests in CI | completed (32 tests in `tools/n0/tests`; registered configurations unchanged) |
+| Part A, the exact floor: Kuhn 2p, Kuhn 3p, Leduc 2p | completed (14 temperatures and each arm's measured τ) |
+| Screen D0 to D4, Kuhn 2p, Kuhn 3p, Leduc 2p, extensions by the rule | completed: rules 2, 2 and 3; all (a) |
+| Leduc 3p, D0 and D1 (if time allowed), and Part A for it | completed: rule 3, (a); Part A at the two arms' τ and down the grid to τ 0.2 (matrix-free; the grid below 0.2 was stopped, unfinished, after 2 core-hours) |
+| A re-registered gate for an arm that reaches a target | not started: no last iterate reached a target (rule 1 never applied); a gate scoring an average is the project owner's decision |
 
 ## Cost
 
 $0: every run in a cloud session's container. CPU used by N0's training runs: about 5.5
 core-hours for Kuhn (48 screen runs, 6 gate runs to 2L, 2 rerun checks) and about 8.7 core-hours
 for 2-player Leduc (24 screen runs, 3 gate runs, 1 rerun check): 14.2 in all.
+
+The diagnosis (16 Dec 2026), $0 in the same kind of container: 24.0 core-hours of training
+(Kuhn 2p 3.96 with its extensions, Kuhn 3p 2.73, Leduc 2p 9.83, Leduc 3p 7.44), about 3.7 for
+Part A (Leduc 3p 3.2 of it, Leduc 2p 0.4, Kuhn seconds) and about 0.4 for smoke runs and
+the regression checks: about 28 core-hours.

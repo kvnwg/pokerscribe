@@ -9854,6 +9854,62 @@ in `seeds.json`.
   Leduc 3p is not run (a later session; harness, seeds and target ready). About 14.2 core-hours
   of training in all, $0. `runs/n0/RESULTS.md`.
 
+## N0: section 2.8's diagnosis of arm (a), pre-registered (16 Dec 2026)
+
+A $0 worker session in its container (4 cores), after the registered runs failed (PR #272).
+Pre-registration: `runs/n0/PREREG.md`, Addendum 5, committed before any diagnosis run; seeds
+`n0-diagnosis` (1,304,401 to 1,304,500) in `seeds.json`. Results: `runs/n0/RESULTS.md`,
+"Section 2.8's diagnosis".
+
+- **Question**: why does M2's last iterate stay above the target (bias of its fixed point,
+  noise of the sampled updates, or length)? Targets unchanged; a screen of 2 seeds never
+  promotes.
+- **Part A, the exact floor**: M2's expected update is stationary at the logit agent QRE at
+  τ = α σ M chips. Solved exactly on the full tree (`tools/n0/aqre.py`, Newton steps along a
+  homotopy in τ: a recorded deviation from the registered damped iteration, same equation and
+  residual test) at 14 temperatures (Leduc 3p: 4, down to 0.2) and at each uniform-magnet
+  arm's measured τ. At D0's read
+  length: Kuhn 2p τ 0.0425 at L, floor 0.0058 (above the target 0.005), and τ 0.0302 at 2L,
+  floor 0.0039; Kuhn 3p τ 0.0437, floor 0.0074 (target 0.01); Leduc 2p τ 0.175, floor 0.072
+  (target 0.10); Leduc 3p τ 0.175, floor 0.0673 (target 0.0688). On Kuhn the
+  uniform-magnet runs' exponential averages end next to the floor (Kuhn 2p
+  D0 0.0064 and 0.0056 at L; Kuhn 3p D0 0.0075 and 0.0084).
+- **Screen**: M2 (D0) and four changes, 2 seeds each at L, every checkpoint scoring the last
+  iterate and reach-weighted uniform, linear (primary) and exponential averages: D1 learning
+  rate decayed as 1/t from A / 16, D2 4,096 episodes an update, D3 a moving magnet (a copy of
+  the policy at each checkpoint), D4 D1 and D3. Extended to 2L where 2.8 required it (Kuhn 2p
+  D0, D1, D4; Kuhn 3p D1).
+- **Kuhn 2p**: last iterates 0.0130 (D0, 2L), 0.0221 (D1, 2L), 0.0198 (D2), 0.0197 (D3),
+  0.0173 (D4, 2L) geometric means; none reaches 0.005. D3's linear average 0.0011 and 0.0020
+  reaches it (also D4's uniform and D1's exponential averages). **Rule 2: (a), only averages
+  reach the target.**
+- **Kuhn 3p**: last iterates 0.0194 (D0), 0.0110 (D1, 2L: 0.0114 and 0.0105, nearest to a
+  target), 0.0173 (D2), 0.0670 (D3, unstable with three players), 0.0169 (D4). D1's linear
+  average 0.0076 and 0.0073 reaches 0.01 (also D1's and D0's exponential, D4's uniform).
+  **Rule 2: (a).**
+- **Leduc 2p**: last iterates 0.419 (D0), **0.158 (D1, no flags)**, 0.235 (D2), 0.790 (D3),
+  0.409 (D4). No arm or average reaches 0.10 (best D0's exponential average, 0.101 and 0.113,
+  still falling). The moving magnet copied from a noisy iterate drifts (D3 to 0.78 and 0.80).
+  **Rule 3: (a), undertrained or mistuned** (decay 2.65 times better than D0 on the last
+  iterate; D0's linear average 3.5 times better than its last iterate).
+- **Leduc 3p** (as time allowed: D0 and Leduc 2p's first-ranked other arm, D1, 2 seeds at
+  L = 2^27, 1.85 to 1.87 core-hours a run, cap 100): last iterates 0.614 and 0.590 (D0), 0.329
+  and 0.267 (D1, 2.03 times better); best average D1's linear, 0.198 and 0.200, against 0.0688;
+  floor 0.0673 at τ 0.175 (98% of the target; the averages stopped falling at 0.27 to 0.41).
+  **Rule 3: (a), undertrained or mistuned.**
+- **Reading**: every failure is (a), with its causes measured: the entropy-regularized fixed
+  point is a material part of each target (and above it on Kuhn 2p at L), and the sampled
+  updates keep the last iterate 2 to 4 times above the average of its own policies. Only
+  averages reached a target. Whether a gate may score an average is the project owner's decision (5.1's measure);
+  a magnet that does not chase noise and decay with averaging on Leduc are the next candidates,
+  each needing its own addendum.
+- **Harness** (tests in CI): `ToyGame.walk` (own reach, counterfactual reach and action values
+  in one exact walk, tested against expected values and by hand), reach-weighted averages,
+  the AQRE solver (dense and matrix-free), arms D0 to D4 with resume tested bit for bit, the
+  registered configurations unchanged (figures from main).
+- **Cost**: $0. About 28 core-hours: 24.0 of training (Kuhn 2p 3.96, Kuhn 3p 2.73, Leduc 2p
+  9.83, Leduc 3p 7.44), 3.7 for Part A, 0.4 for smoke runs and regression checks.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

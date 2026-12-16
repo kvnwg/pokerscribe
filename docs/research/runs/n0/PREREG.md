@@ -631,3 +631,13 @@ B).
   Jacobian is out of reach for Leduc 3p; if Part A for Leduc 3p runs, it uses the same Newton
   equation with the linear solve done matrix-free (GMRES on Jacobian-vector products by finite
   differences), at the same tolerance.
+- **Part A for Leduc 3p (16 Dec 2026, after its runs).** The floors at the two Leduc 3p arms'
+  measured τ were solved to the registered tolerance (residuals 4.7e-6 and 4.4e-7, under
+  1e-5). The 14-point grid was computed down to τ 0.2 only and stopped there, unfinished,
+  after 2 core-hours (below 0.2 each matrix-free step takes tens of Newton steps); the floors
+  the reading uses do not depend on it.
+- **Order (16 Dec 2026).** 5.8 puts the extensions after the 30 runs; they ran beside Leduc 2p's
+  last runs, on cores those runs left idle, and Leduc 3p D0 started before Leduc 2p's last D4
+  run ended (D0 does not depend on the ranking; the second Leduc 3p arm, D1, was chosen after
+  it). Runs are deterministic given their seeds, so only the wall time changed.
+- **Status after the runs**: `RESULTS.md`, "Status of the requirements".
