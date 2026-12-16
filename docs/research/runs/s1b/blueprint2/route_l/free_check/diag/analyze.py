@@ -126,7 +126,9 @@ def analyze(s_dir):
             "line": " ".join(f"{a[0][0]}{a[1]}{a[2].replace('raise to ', 'r')}" for a in hist),
             "hole": d["hole"], "board": d["board"],
             "vlm_plays": d["bp"], "twin_plays": tw.get("probs"),
-            "twin_from_its_solve": bool(tw.get("searched")),
+            # the twin played from its own solve when its play is not Vlm's (its counters are
+            # shared by the four threads, so a delta can include another thread's call)
+            "twin_from_its_solve": bool(tw.get("probs")) and tv(d["bp"], tw["probs"]) > 1e-9,
             "tv_vlm_vs_twin": tv(d["bp"], tw["probs"]) if tw.get("probs") else None,
         })
     out["unmet"] = unmet
