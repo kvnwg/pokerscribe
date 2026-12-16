@@ -240,6 +240,16 @@ differs the check stops before the development round. `search`
 abstraction is trained again with this `blueprint` (its k20 tables, built by the same
 `abstraction-build`, are kept).
 
+**The pilot on this build (16 Dec 2026, 02:34 to 03:29 UTC; `fc/results/a1/`): passed.** S_pf's
+`es-000.csv` and `a-00.rows`, played again, equal the archived files byte for byte (so main's
+design B parts leave lab_n's play as it was, and the pairings stand). X frozen and empty equals
+S on LBR6-wide-T's 20 deals, the arena's 50 and the latency set's first 50 decisions. Every host
+ran end to end with no fallback, unsolved round, clock skip or unreplayable hand; no problem.
+CPU as on 15 Dec (1.1 to 3.3 CPU-seconds a hand at the tables; projected 140 CPU-hours at the
+registered sizes, X's own solves aside). In streams of 10 hands still no class was material, as
+the formula expects (a class needs an L3 parent with about 20 decisions of evidence). The sizes
+are kept. The development round started at 03:30 UTC.
+
 **What runs again, in order.**
 
 1. *The pilot*, on its seeds (1,311,001 to 1,311,010): the dry run for the changed code. It reads

@@ -1,0 +1,364 @@
+{
+ "arms": {
+  "pilot-arena": {
+   "cpu_s": 50.690079,
+   "cpu_s_a_hand": 1.01380158,
+   "deals": 50,
+   "hands": 50,
+   "peak_gb": 1.1813812255859375,
+   "x": {}
+  },
+  "pilot-arena-s": {
+   "cpu_s": 362.996866,
+   "cpu_s_a_hand": 1.2099895533333334,
+   "deals": 50,
+   "hands": 300,
+   "peak_gb": 1.6192588806152344,
+   "x": {}
+  },
+  "pilot-arena-x0": {
+   "cpu_s": 364.037807,
+   "cpu_s_a_hand": 1.2134593566666667,
+   "deals": 50,
+   "hands": 300,
+   "peak_gb": 1.59161376953125,
+   "x": {}
+  },
+  "pilot-latency-s": {
+   "cpu_s": 119.577,
+   "cpu_s_a_decision": 2.27895656,
+   "decisions": 50,
+   "fallbacks": 0,
+   "peak_gb": 1.1769905090332031,
+   "worst_cpu_s": 12.331743000000003
+  },
+  "pilot-latency-x0": {
+   "cpu_s": 121.130103,
+   "cpu_s_a_decision": 2.28746818,
+   "decisions": 50,
+   "fallbacks": 0,
+   "peak_gb": 1.1765060424804688,
+   "worst_cpu_s": 12.420261999999994
+  },
+  "pilot-lbr6": {
+   "cpu_s": 65.484692,
+   "cpu_s_a_hand": 3.2742345999999998,
+   "deals": 20,
+   "hands": 20,
+   "peak_gb": 0.6642303466796875,
+   "x": {
+    "as_s": 112,
+    "fallback": 0,
+    "l3_skipped_clock": 0,
+    "l3_skipped_clock_resolve": 0,
+    "mixed": 0,
+    "pruned": 0,
+    "restricted_segments": 0,
+    "segments": 59,
+    "unsolved": 0,
+    "x_decisions": 24,
+    "x_solves": 0
+   }
+  },
+  "pilot-lbr6-s": {
+   "cpu_s": 356.329344,
+   "cpu_s_a_hand": 2.9694112,
+   "deals": 20,
+   "hands": 120,
+   "peak_gb": 0.9997138977050781,
+   "x": {}
+  },
+  "pilot-lbr6-x0": {
+   "cpu_s": 370.68111899999997,
+   "cpu_s_a_hand": 3.0890093249999997,
+   "deals": 20,
+   "hands": 120,
+   "peak_gb": 1.0009803771972656,
+   "x": {
+    "as_s": 785,
+    "fallback": 0,
+    "l3_skipped_clock": 0,
+    "l3_skipped_clock_resolve": 0,
+    "mixed": 0,
+    "pruned": 0,
+    "restricted_segments": 0,
+    "segments": 0,
+    "unsolved": 0,
+    "x_decisions": 0,
+    "x_solves": 0
+   }
+  },
+  "pilot-notes": {
+   "books_read": 60,
+   "keys": [
+    "bots",
+    "pooled",
+    "tables",
+    "tables_without_an_oracle"
+   ]
+  },
+  "pilot-oracle": {
+   "cpu_s": 14.107619,
+   "cpu_s_a_hand": 0.0070538095,
+   "hands": 2000,
+   "peak_gb": 1.5487098693847656
+  },
+  "repro-a-00": {
+   "check": {
+    "bytes": 253408,
+    "same_as": "a-00.rows",
+    "sha256": "f0e8840a63230b3e3035ec40ad72bc4a932545c9946b4e664d5c6e10728c6a9a"
+   },
+   "cpu_s": 2602.367945,
+   "peak_gb": 2.716228485107422
+  },
+  "repro-es-00": {
+   "check": {
+    "bytes": 3327,
+    "same_as": "es-000.csv",
+    "sha256": "2d859ca9d406b140099853f79f1fc89dde751bba820f524db3d056c112fdaaeb"
+   },
+   "cpu_s": 3128.318906,
+   "peak_gb": 2.827373504638672
+  },
+  "tables": {
+   "fish247": {
+    "agent": {
+     "decisions": 354,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 391.719022,
+    "cpu_s_a_hand": 3.2643251833333333,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.8746757507324219,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 150,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 27,
+     "unsolved": 0,
+     "x_decisions": 27,
+     "x_solves": 0
+    }
+   },
+   "lags": {
+    "agent": {
+     "decisions": 328,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 307.811647,
+    "cpu_s_a_hand": 2.5650970583333335,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.3818778991699219,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 136,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 28,
+     "unsolved": 0,
+     "x_decisions": 28,
+     "x_solves": 0
+    }
+   },
+   "maniacs": {
+    "agent": {
+     "decisions": 302,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 130.485775,
+    "cpu_s_a_hand": 1.0873814583333332,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.2848320007324219,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 135,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 16,
+     "unsolved": 0,
+     "x_decisions": 16,
+     "x_solves": 0
+    }
+   },
+   "mixed": {
+    "agent": {
+     "decisions": 340,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 267.600672,
+    "cpu_s_a_hand": 2.2300055999999997,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.5943183898925781,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 136,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 34,
+     "unsolved": 0,
+     "x_decisions": 34,
+     "x_solves": 0
+    }
+   },
+   "nits": {
+    "agent": {
+     "decisions": 306,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 312.34974400000004,
+    "cpu_s_a_hand": 2.6029145333333337,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.368316650390625,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 124,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 29,
+     "unsolved": 0,
+     "x_decisions": 29,
+     "x_solves": 0
+    }
+   },
+   "stations": {
+    "agent": {
+     "decisions": 328,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 231.901496,
+    "cpu_s_a_hand": 1.9325124666666667,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.8751869201660156,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 154,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 10,
+     "unsolved": 0,
+     "x_decisions": 10,
+     "x_solves": 0
+    }
+   },
+   "tags": {
+    "agent": {
+     "decisions": 294,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 321.08203899999995,
+    "cpu_s_a_hand": 2.675683658333333,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.3068351745605469,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 120,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 27,
+     "unsolved": 0,
+     "x_decisions": 27,
+     "x_solves": 0
+    }
+   }
+  }
+ },
+ "equivalence": {
+  "eq-pilot-arena-s": {
+   "a": "pilot-arena-s.rows",
+   "b": "pilot-arena-x0.rows",
+   "bytes": [
+    31200,
+    31200
+   ],
+   "same": true
+  },
+  "eq-pilot-latency": {
+   "decisions": [
+    50,
+    50
+   ],
+   "same_actions": true
+  },
+  "eq-pilot-lbr6-s": {
+   "a": "pilot-lbr6-s.csv",
+   "b": "pilot-lbr6-x0.csv",
+   "bytes": [
+    593,
+    593
+   ],
+   "same": true
+  }
+ },
+ "mixed_share_all_tables": 0.0,
+ "problems": [],
+ "projected_cpu_hours": {
+  "FC-A (1,215 deals x 6 streams)": 2.0529481995,
+  "FC-A2 (2 fields x 1,215 deals, X 6 streams and S duplicate; training aside)": 9.0204067935,
+  "FC-B (7 x 3,600 hands, two arms)": 16.357919958333333,
+  "FC-E1 (2,400 deals x 6 streams, X learning)": 13.096938399999999,
+  "FC-E2 (6 x 1,200 deals duplicate, X frozen; X's solves as the learning stream's)": 39.2908152,
+  "FC-M oracles (7 x 200,000 hands)": 2.743148138888889,
+  "FC-S (4 runs x 800 decisions, plus L-Wc at the app's threads)": 2.541631311111111,
+  "FC-T (7 x 10,800 hands)": 49.073759875,
+  "development round (3 tables x 3,600 hands)": 5.622808458333333,
+  "total": 139.80037633466665
+ }
+}
