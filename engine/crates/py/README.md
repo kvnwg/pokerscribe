@@ -393,6 +393,7 @@ g = pe.ToyGame("leduc", 2)
 keys, players, tensors, masks = g.info_sets()      # every information set, sorted by key
 s = g.score(probs_f32_bytes)                       # exact: cfr::exploitability on the full tree
 s["exploitability"], s["nash_conv"], s["gains"], s["values"]
+own, cf, v = g.walk(probs_f64_bytes)               # one exact walk: reach and action values
 
 env = pe.ToyEnv("leduc", 2, 1024, seed)            # 1024 games side by side
 env.reset()
@@ -405,7 +406,12 @@ Arrays cross as little-endian bytes (`numpy.frombuffer`): tensors f32 `[rows, te
 masks and players u8. A row's tensor is the same whether it comes from `info_sets()` or from
 `observe()`, so a network trained on the environment is scored on exactly the inputs it saw.
 `score` renormalizes each row over the legal actions and refuses a wrong length, a NaN, a
-negative or an all-zero row. `rng_state()` and `set_rng_state()` save and restore the deals for
+negative or an all-zero row. `walk` (f64 rows, normalized the same way) returns, per
+information set, the owner's own reach (f64 `[rows]`), the counterfactual reach (chance and the
+other players, f64 `[rows]`) and the counterfactual action values (f64 `[rows, num_actions]`,
+the owner's payoff in chips; divide by the counterfactual reach for the values given the set
+is reached). N0's diagnosis uses it for reach-weighted averages and the exact AQRE
+(`tools/n0/average.py`, `tools/n0/aqre.py`). `rng_state()` and `set_rng_state()` save and restore the deals for
 resume. The encoding is in `engine/crates/toygames/src/rl.rs`; tests in
 `engine/crates/toygames/tests/rl.rs` and `tools/n0/tests/test_n0.py`.
 
