@@ -57,8 +57,17 @@
 //! solve never dealt to the decision. Off by default: the budgets come from C1's study (P2),
 //! and multiway search passes or fails there (Kevin's decision 7).
 //!
-//! Every solve depends only on the public state and the searcher's seat, so it is cached by
-//! them, and a match repeats exactly.
+//! **The multiway fix** (`docs/research/runs/s1b/multiway_fix/DESIGN.md`; [`MultiSix::focus`],
+//! [`MultiSix::keys`], `mfocus=on` and `mkeys=bucket` in a name), off by default. With the
+//! focus, each multiway solve also trains the searcher's real hand in a traversal of its own
+//! ([`MultiFix`]), so the solve depends on the hand: it is cached with it, and so are the
+//! ranges and solves of the later rounds that read it. With bucket keys, the root round's
+//! other hands are known by their Mark 3 bucket. A question about a range
+//! ([`Strategy::action_prob_for_range`]) is then answered hand by hand, by each hand's own
+//! solves, exactly what the agent plays.
+//!
+//! Every solve depends only on the public state and the searcher's seat (and, with the focus,
+//! its hand), so it is cached by them, and a match repeats exactly.
 //!
 //! **The 10 s limit** (Kevin's decision 9; the plan's 2.3, [`Limit`]). Each solve of a pot of
 //! two may be bounded by a work cap by street (turned into an iteration cap before it starts,
@@ -90,8 +99,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
 use crate::multi::{
-    self, choose, DepthRule, Frozen, LaterHands, MultiBound, MultiGame, MultiRun, MultiSettings,
-    MultiSolve, MultiSpot, MultiStop, Rollout, Rung, StrategyRollout,
+    self, choose, DepthRule, Frozen, LaterHands, MultiBound, MultiFix, MultiRun, MultiSettings,
+    MultiSolve, MultiSpot, MultiStop, RootKeys, Rollout, Rung, StrategyRollout,
 };
 
 use crate::agent::{
@@ -154,6 +163,12 @@ pub struct MultiSix {
     /// Hands under this share of a range's largest weight are never dealt (Phase 7's prune,
     /// 0.1%).
     pub prune: f64,
+    /// The multiway fix's focus (`mfocus=on`, DESIGN 2.1): each solve also trains the
+    /// searcher's real hand in a traversal of its own, so the solve depends on the hand.
+    pub focus: bool,
+    /// How a solve's root round knows its hands (`mkeys`, DESIGN 2.2): exactly, or by Mark 3's
+    /// bucket except the focused hand.
+    pub keys: RootKeys,
 }
 
 impl MultiSix {
@@ -171,6 +186,8 @@ impl MultiSix {
             batch: 64,
             threads: 1,
             prune: 0.001,
+            focus: false,
+            keys: RootKeys::Exact,
         }
     }
 
@@ -275,6 +292,21 @@ pub struct LimitCounts {
     /// a solve is run once a round (and once more for each off-tree action) and its strategy
     /// reused for every decision and hand in the round.
     pub solves: u64,
+    /// The multiway decisions a solve was asked to play (played from it, or `unmet`), by the
+    /// regret updates of the row asked ([`MultiSolve::updates`]; 0 when unmet): 0, 1 to 2, 3
+    /// to 9, 10 to 49, 50 or more (diagnostic (c)'s D6 classes; [`row_class`]).
+    pub row_updates: [u64; 5],
+}
+
+/// The class of a row with `updates` regret updates in [`LimitCounts::row_updates`].
+pub fn row_class(updates: u64) -> usize {
+    match updates {
+        0 => 0,
+        1..=2 => 1,
+        3..=9 => 2,
+        10..=49 => 3,
+        _ => 4,
+    }
 }
 
 /// The agent's settings.
@@ -510,7 +542,7 @@ impl<B: Bucketer + Sync + Send> MultiPlan<B> {
         if !dealt {
             return Err(Unplayed::Pruned);
         }
-        let key = MultiGame::<Mark3Hands<B>>::key(self.node, 0, c as u32);
+        let key = solve.game().decision_key(self.node, c);
         if solve.solver().table().get(key).is_none() {
             return Err(Unplayed::Unmet);
         }
@@ -884,28 +916,88 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         street: Street,
         me: usize,
     ) -> Arc<TableRanges> {
-        self.ranges_within(public, street, me, None, &Tally::default())
+        self.ranges_within(public, street, me, None, None, &Tally::default())
     }
 
-    /// [`Search6::round_ranges`], any solve it needs bounded by `deadline` and its work
-    /// added to `tally`.
+    /// [`Search6::round_ranges`] for the searcher holding `hole`: with the multiway fix's
+    /// focus, the ranges after a searched multiway round depend on the hand
+    /// ([`Search6::focus_hand`]); without it, [`Search6::round_ranges`].
+    pub fn round_ranges_for(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        me: usize,
+        hole: [Card; 2],
+    ) -> Arc<TableRanges> {
+        let hand = self.focus_hand(hole);
+        self.ranges_within(public, street, me, hand, None, &Tally::default())
+    }
+
+    /// The searcher's hand as its solves see it: `Some(combo)` with the multiway fix's focus
+    /// on (a multiway solve, and whatever reads one, depends on the hand), else `None`.
+    pub fn focus_hand(&self, hole: [Card; 2]) -> Option<usize> {
+        self.focus_on().then(|| combo_index(hole[0], hole[1]))
+    }
+
+    /// Whether the multiway fix's focus is on ([`MultiSix::focus`]).
+    pub fn focus_on(&self) -> bool {
+        matches!(self.settings.multiway, Multiway::Search(m) if m.focus)
+    }
+
+    /// The part of a cache key that names the searcher's hand `hand` for what is cached at
+    /// the round of `street`: empty without the focus, or when nothing there depends on the
+    /// hand. `multiway`: the round's own multiway solve (it always does); else the round's
+    /// ranges and the solves of a pot of two, which do when a round before it was a searched
+    /// multiway round.
+    fn hand_tag(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        hand: Option<usize>,
+        multiway: bool,
+    ) -> String {
+        let Some(c) = hand else {
+            return String::new();
+        };
+        let before = || {
+            [Street::Flop, Street::Turn]
+                .into_iter()
+                .filter(|s| s.index() < street.index())
+                .any(|s| {
+                    matches!(
+                        searched_round(public, s, self.settings.multiway),
+                        Some(Subgame::Multiway(_))
+                    )
+                })
+        };
+        if multiway || before() {
+            format!("h{c}|")
+        } else {
+            String::new()
+        }
+    }
+
+    /// [`Search6::round_ranges`] for the searcher's `hand` ([`Search6::focus_hand`]), any
+    /// solve it needs bounded by `deadline` and its work added to `tally`.
     fn ranges_within(
         &self,
         public: &PublicState<'_>,
         street: Street,
         me: usize,
+        hand: Option<usize>,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> Arc<TableRanges> {
         let history = public.history();
         let k = format!(
-            "R{me}|{}",
+            "R{me}|{}{}",
+            self.hand_tag(public, street, hand, false),
             table_key(public, street_start(history, street), street)
         );
         if let Some(r) = self.caches.lock().unwrap().ranges.get(&k) {
             return r;
         }
-        let r = Arc::new(self.compute_ranges(public, street, me, deadline, tally));
+        let r = Arc::new(self.compute_ranges(public, street, me, hand, deadline, tally));
         self.caches.lock().unwrap().ranges.insert(k, Arc::clone(&r));
         r
     }
@@ -915,13 +1007,14 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         public: &PublicState<'_>,
         street: Street,
         me: usize,
+        hand: Option<usize>,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> TableRanges {
         let Some(prev) = previous(street) else {
             return TableRanges::uniform(public.num_players());
         };
-        let mut r = (*self.ranges_within(public, prev, me, deadline, tally)).clone();
+        let mut r = (*self.ranges_within(public, prev, me, hand, deadline, tally)).clone();
         let history = public.history();
         let cfg = config(public);
         let (mut from, to) = (street_start(history, prev), street_start(history, street));
@@ -929,13 +1022,23 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         // In a searched multiway round every seat's actions are read by the searcher's last
         // solve there, as far as its tree and its play go; Mark 3 reads the rest.
         if let Some(Subgame::Multiway(_)) = searched {
-            from += self.multiway_ranges(public, prev, me, (from, to), &mut r, deadline, tally);
+            from += self.multiway_ranges(
+                public,
+                prev,
+                me,
+                hand,
+                (from, to),
+                &mut r,
+                deadline,
+                tally,
+            );
         }
         // In a searched pot of two the searcher's own actions are read by its solves; before
         // the flop, with the preflop search on, by what it played.
         let own_by_solve = searched == Some(Subgame::TwoPlayer);
         let own = Own {
             agent: self,
+            hand,
             deadline,
             tally,
         };
@@ -977,12 +1080,13 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         public: &PublicState<'_>,
         street: Street,
         me: usize,
+        hand: Option<usize>,
         (from, to): (usize, usize),
         ranges: &mut TableRanges,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> usize {
-        match self.multiway_reader(public, street, me, (from, to), deadline, tally) {
+        match self.multiway_reader(public, street, me, hand, (from, to), deadline, tally) {
             Some((round, end)) => {
                 let actions: Vec<Action> = public.history()[from..end].iter().map(|m| m.action).collect();
                 round.ranges_after(ranges, me, &actions)
@@ -996,7 +1100,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// there played from one, and the end of what it reads (the searcher's next decision,
     /// played by Mark 3, or the round's end), as an index into the public history. `None`
     /// when the round isn't a searched multiway round or no decision of the searcher's in it
-    /// was played from a solve. L3's X reads the round by it as S does (DESIGN 5.2).
+    /// was played from a solve. L3's X reads the round by it as S does (DESIGN 5.2). Without
+    /// the searcher's hand: not with the multiway fix's focus (`adapt=on` refuses it).
     pub fn multiway_reading(
         &self,
         public: &PublicState<'_>,
@@ -1012,14 +1117,16 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             Some(&next) => street_start(history, next),
             None => history.len(),
         };
-        self.multiway_reader(public, street, me, (from, to), None, &Tally::default())
+        self.multiway_reader(public, street, me, None, (from, to), None, &Tally::default())
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn multiway_reader(
         &self,
         public: &PublicState<'_>,
         street: Street,
         me: usize,
+        hand: Option<usize>,
         (from, to): (usize, usize),
         deadline: Option<Instant>,
         tally: &Tally,
@@ -1031,7 +1138,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             .collect();
         for (j, &i) in mine.iter().enumerate().rev() {
             let state = rebuild(&cfg, &history[..i], board_at(public.board(), street));
-            if let Decide::Multi(plan) = self.decide(&PublicState::new(&state), deadline, tally) {
+            if let Decide::Multi(plan) =
+                self.decide(&PublicState::new(&state), hand, deadline, tally)
+            {
                 return Some((plan.round, mine.get(j + 1).copied().unwrap_or(to)));
             }
         }
@@ -1062,34 +1171,56 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// pot of two, or `None` when it isn't played from one: before the flop, in a round Mark
     /// 3 or the multiway solver plays, when a bound left the round's solve short (the limit),
     /// or when the round can't be solved.
+    /// Without the searcher's hand: with the multiway fix's focus, [`Search6::plan_for`] is
+    /// what the agent plays.
     pub fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
-        match self.decide(public, None, &Tally::default()) {
+        match self.decide(public, None, None, &Tally::default()) {
+            Decide::Search(plan) => Some(plan),
+            _ => None,
+        }
+    }
+
+    /// [`Search6::plan`] for the searcher holding `hole` (the same without the focus).
+    pub fn plan_for(&self, public: &PublicState<'_>, hole: [Card; 2]) -> Option<Plan> {
+        match self.decide(public, self.focus_hand(hole), None, &Tally::default()) {
             Decide::Search(plan) => Some(plan),
             _ => None,
         }
     }
 
     /// [`Search6::plan`] for a multiway round ([`Multiway::Search`]): the round's solve and
-    /// the decision's node in it.
+    /// the decision's node in it. Without the searcher's hand: with the multiway fix's focus,
+    /// [`Search6::multi_plan_for`] is what the agent plays.
     pub fn multi_plan(&self, public: &PublicState<'_>) -> Option<MultiPlan<B>> {
-        match self.decide(public, None, &Tally::default()) {
+        match self.decide(public, None, None, &Tally::default()) {
             Decide::Multi(plan) => Some(plan),
             _ => None,
         }
     }
 
-    /// How the decision at `public` is played, any solve it runs bounded by the limit and
-    /// `deadline`, its work added to `tally`.
+    /// [`Search6::multi_plan`] for the searcher holding `hole`: with the focus, the solve
+    /// focused on that hand (the same without the focus).
+    pub fn multi_plan_for(&self, public: &PublicState<'_>, hole: [Card; 2]) -> Option<MultiPlan<B>> {
+        match self.decide(public, self.focus_hand(hole), None, &Tally::default()) {
+            Decide::Multi(plan) => Some(plan),
+            _ => None,
+        }
+    }
+
+    /// How the decision at `public` is played by the searcher with `hand`
+    /// ([`Search6::focus_hand`]), any solve it runs bounded by the limit and `deadline`, its
+    /// work added to `tally`.
     fn decide(
         &self,
         public: &PublicState<'_>,
+        hand: Option<usize>,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> Decide<B> {
         match (self.searched(public), self.settings.multiway) {
-            (Some(Subgame::TwoPlayer), _) => self.decide_two(public, deadline, tally),
+            (Some(Subgame::TwoPlayer), _) => self.decide_two(public, hand, deadline, tally),
             (Some(Subgame::Multiway(_)), Multiway::Search(m)) => {
-                self.decide_multi(public, &m, deadline, tally)
+                self.decide_multi(public, &m, hand, deadline, tally)
             }
             _ => Decide::Blueprint,
         }
@@ -1099,6 +1230,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     fn decide_two(
         &self,
         public: &PublicState<'_>,
+        hand: Option<usize>,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> Decide<B> {
@@ -1120,8 +1252,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         let menus = self.bp.game().menus();
         let mut prev: Option<Arc<StreetSolve>> = None;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
+        let tag = self.hand_tag(public, street, hand, false);
         for &k in &mine {
-            let ck = format!("S{me}|{}", table_key(public, start + k, street));
+            let ck = format!("S{me}|{tag}{}", table_key(public, start + k, street));
             let (cached, fell_back) = {
                 let c = self.caches.lock().unwrap();
                 (c.solves.get(&ck), c.fallbacks.get(&ck).is_some())
@@ -1145,7 +1278,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                             ) else {
                                 return Decide::Unsolved;
                             };
-                            let ranges = self.ranges_within(public, street, me, deadline, tally);
+                            let ranges =
+                                self.ranges_within(public, street, me, hand, deadline, tally);
                             let weights = [ranges.seat(seats[0]), ranges.seat(seats[1])];
                             let inputs = Inputs {
                                 start: &start_state,
@@ -1253,6 +1387,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         &self,
         public: &PublicState<'_>,
         m: &MultiSix,
+        hand: Option<usize>,
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> Decide<B> {
@@ -1283,8 +1418,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         let budget = m.iterations[street_index(street)];
         let mut prev: Option<Arc<MultiRound<B>>> = None;
         let mut frozen: Vec<Frozen> = Vec::new();
+        let tag = self.hand_tag(public, street, hand, true);
         for &k in &mine {
-            let ck = format!("M{me}|{}", table_key(public, start + k, street));
+            let ck = format!("M{me}|{tag}{}", table_key(public, start + k, street));
             let (cached, fell_back) = {
                 let c = self.caches.lock().unwrap();
                 (c.multi.get(&ck), c.fallbacks.get(&ck).is_some())
@@ -1311,7 +1447,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                             ) else {
                                 return Decide::Unsolved;
                             };
-                            let ranges = self.ranges_within(public, street, me, deadline, tally);
+                            let ranges =
+                                self.ranges_within(public, street, me, hand, deadline, tally);
                             let rollout: Arc<dyn Rollout> = Arc::new(StrategyRollout::new(
                                 Arc::new(Mark3Rollouts(Arc::clone(&self.bp))),
                             ));
@@ -1334,11 +1471,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 prune: m.prune,
                                 ..MultiSettings::default()
                             };
-                            let Ok(mut solve) = MultiSolve::new(
+                            // The row updates are counted for the report (they change nothing).
+                            let fix = MultiFix {
+                                focus: hand.map(|c| (me, c)),
+                                keys: m.keys,
+                                count: true,
+                            };
+                            let Ok(mut solve) = MultiSolve::new_with(
                                 &spot,
                                 &rung.menus,
                                 Mark3Hands(Arc::clone(&self.bp)),
                                 &settings,
+                                &fix,
                             ) else {
                                 return Decide::Unsolved;
                             };
@@ -1391,10 +1535,52 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     }
 }
 
+impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+    /// [`Strategy::action_prob_for_range`] after the flop with the multiway fix's focus: each
+    /// hand by its own solves (its decision, and the ranges and solves its earlier rounds
+    /// give), so what a range question reads is what the agent plays, hand by hand. A hand no
+    /// solve plays is Mark 3's, as in [`Strategy::action_probs`]. A focused multiway round
+    /// costs a solve for each hand asked (DESIGN 4).
+    fn focused_prob_for_range(
+        &self,
+        public: &PublicState<'_>,
+        action: Action,
+        hands: &[[Card; 2]],
+        out: &mut [f64],
+    ) {
+        let mut probs = ActionProbs::new();
+        let mut missing = Vec::new();
+        for (i, (hand, slot)) in hands.iter().zip(out.iter_mut()).enumerate() {
+            probs.clear();
+            let decide = self.decide(public, self.focus_hand(*hand), None, &Tally::default());
+            let played = match &decide {
+                Decide::Search(plan) => plan_probs(plan, public, *hand, &mut probs),
+                Decide::Multi(plan) => plan.probs(public, *hand, &mut probs).is_ok(),
+                _ => false,
+            };
+            if played {
+                *slot = probs.prob(action);
+            } else {
+                missing.push(i);
+            }
+        }
+        if !missing.is_empty() {
+            let hs: Vec<[Card; 2]> = missing.iter().map(|&i| hands[i]).collect();
+            let mut p = vec![0.0; hs.len()];
+            self.bp.action_prob_for_range(public, action, &hs, &mut p);
+            for (&i, x) in missing.iter().zip(p) {
+                out[i] = x;
+            }
+        }
+    }
+}
+
 /// The searcher's own actions in a searched pot of two, read by the strategy of the solve it
 /// played them from (Mark 3's where it played).
 struct Own<'a, B: Bucketer + Sync + Send> {
     agent: &'a Search6<B>,
+    /// The searcher's hand, with the multiway fix's focus ([`Search6::focus_hand`]).
+    hand: Option<usize>,
     deadline: Option<Instant>,
     tally: &'a Tally,
 }
@@ -1407,7 +1593,8 @@ impl<B: Bucketer + Sync + Send + 'static> ActionModel for Own<'_, B> {
         hands: &[[Card; 2]],
         out: &mut [f64],
     ) {
-        let Decide::Search(plan) = self.agent.decide(before, self.deadline, self.tally) else {
+        let Decide::Search(plan) = self.agent.decide(before, self.hand, self.deadline, self.tally)
+        else {
             return self.agent.bp.probs(before, action, hands, out);
         };
         let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
@@ -1517,7 +1704,7 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         let deadline = self.settings.limit.clock.map(|c| Instant::now() + c);
         let tally = Tally::default();
-        let decide = self.decide(public, deadline, &tally);
+        let decide = self.decide(public, self.focus_hand(hole), deadline, &tally);
         // What a solve played: whether the work cap and the clock cut it short; or why it
         // doesn't play the hand.
         let searched = match &decide {
@@ -1540,6 +1727,13 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
             let mut c = self.counts.lock().unwrap();
             c.decisions += 1;
             c.heaviest_work = c.heaviest_work.max(tally.work.load(Relaxed));
+            // The row a multiway solve was asked to play: its regret updates.
+            if let (Decide::Multi(plan), Some(Ok(_) | Err(Unplayed::Unmet))) = (&decide, searched)
+            {
+                let combo = combo_index(hole[0], hole[1]);
+                let updates = plan.round.solve.updates(plan.node, combo).map_or(0, |u| u[0]);
+                c.row_updates[row_class(updates)] += 1;
+            }
             match (&decide, searched) {
                 (_, Some(Ok((capped, stopped)))) => {
                     c.searched += 1;
@@ -1570,7 +1764,10 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
         hands: &[[Card; 2]],
         out: &mut [f64],
     ) {
-        let decide = self.decide(public, None, &Tally::default());
+        if self.focus_on() && public.street() != Street::Preflop {
+            return self.focused_prob_for_range(public, action, hands, out);
+        }
+        let decide = self.decide(public, None, None, &Tally::default());
         if !matches!(decide, Decide::Search(_) | Decide::Multi(_)) {
             return match self.preflop_at(public) {
                 Some(pre) => pre.action_prob_for_range(public, action, hands, out),

@@ -132,7 +132,7 @@ is not run.
   check reports the measured wall time of each arm.
 - Range questions: section 4.
 
-## 6. Tests (regression, `engine/crates/search/tests/multi_focus.rs` and `cfr/tests/batched.rs`)
+## 6. Tests (regression, `engine/crates/search/tests/multi_focus.rs` and `cfr/tests/focus.rs`)
 
 - Without the switches nothing changes, bit for bit: a multiway solve's table, and a match of
   the agent with `multi=average` and with `multi=off` (pots of two searched), against hashes
