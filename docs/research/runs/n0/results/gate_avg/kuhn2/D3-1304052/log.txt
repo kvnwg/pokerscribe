@@ -1,0 +1,18 @@
+[kuhn2 D3 1304052] checkpoint 0 t 0 exploitability 0.45902 entropy 0.6931 cpu 0.000 h
+[kuhn2 D3 1304052] checkpoint 1 t 1,050,586 exploitability 0.040129 entropy 0.3870 linear average 0.050714 cpu 0.019 h
+[kuhn2 D3 1304052] checkpoint 2 t 2,097,565 exploitability 0.020325 entropy 0.3013 linear average 0.015744 cpu 0.038 h
+[kuhn2 D3 1304052] checkpoint 3 t 3,147,733 exploitability 0.034034 entropy 0.2607 linear average 0.0077249 cpu 0.058 h
+[kuhn2 D3 1304052] checkpoint 4 t 4,195,215 exploitability 0.017841 entropy 0.2636 linear average 0.0059648 cpu 0.077 h
+[kuhn2 D3 1304052] checkpoint 5 t 5,243,691 exploitability 0.011493 entropy 0.2561 linear average 0.0045466 cpu 0.097 h
+[kuhn2 D3 1304052] checkpoint 6 t 6,291,743 exploitability 0.030446 entropy 0.2573 linear average 0.0036596 cpu 0.117 h
+[kuhn2 D3 1304052] checkpoint 7 t 7,340,723 exploitability 0.024833 entropy 0.2572 linear average 0.0036959 cpu 0.143 h
+[kuhn2 D3 1304052] checkpoint 8 t 8,389,403 exploitability 0.011944 entropy 0.2579 linear average 0.0034873 cpu 0.167 h
+[kuhn2 D3 1304052] checkpoint 9 t 9,438,475 exploitability 0.031374 entropy 0.2547 linear average 0.0033301 cpu 0.187 h
+[kuhn2 D3 1304052] checkpoint 10 t 10,487,894 exploitability 0.019056 entropy 0.2606 linear average 0.0038117 cpu 0.209 h
+[kuhn2 D3 1304052] checkpoint 11 t 11,536,263 exploitability 0.028407 entropy 0.2543 linear average 0.0028292 cpu 0.229 h
+[kuhn2 D3 1304052] checkpoint 12 t 12,584,275 exploitability 0.025321 entropy 0.2484 linear average 0.0035528 cpu 0.250 h
+[kuhn2 D3 1304052] checkpoint 13 t 13,632,894 exploitability 0.043898 entropy 0.2384 linear average 0.0033696 cpu 0.270 h
+[kuhn2 D3 1304052] checkpoint 14 t 14,680,193 exploitability 0.040668 entropy 0.2451 linear average 0.0032677 cpu 0.290 h
+[kuhn2 D3 1304052] checkpoint 15 t 15,729,957 exploitability 0.040119 entropy 0.2464 linear average 0.0036849 cpu 0.309 h
+[kuhn2 D3 1304052] checkpoint 16 t 16,779,240 exploitability 0.02863 entropy 0.2602 linear average 0.0039576 cpu 0.328 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/kuhn2/D3-1304052: done at t 16,779,240, 0.328 CPU hours
