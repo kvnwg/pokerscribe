@@ -7,11 +7,13 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 16 Dec 2026: restarting under Amendment 1.** The check stopped on 15 Dec after the
-development round's first round, before `l3.json` was frozen and before any condition ran ("The
-first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose to count materiality's
-effective sample through the class hierarchy (Amendment 1, below the stop); the check restarts
-from the pilot on a new build.
+**Status, 16 Dec 2026: the conditions are running under Amendment 1.** The check stopped on
+15 Dec after the development round's first round, before `l3.json` was frozen and before any
+condition ran ("The first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose
+to count materiality's effective sample through the class hierarchy (Amendment 1, below the
+stop); the check restarted from the pilot on a new build. The pilot passed, the development
+round changed nothing, and `l3.json` is frozen (sha256 in Amendment 1, "The development round
+on this build").
 
 ## The arms
 
@@ -267,6 +269,47 @@ are kept. The development round started at 03:30 UTC.
 **How the runner schedules it** (no effect on what is played): a stations session is given
 6.5 GB in the runner's memory plan (`run_fc.py`'s `SESSION_GB`; the first round measured peaks
 of 5.83 and 5.96 GB there), and nothing else runs beside the sessions.
+
+**The development round on this build (16 Dec 2026, 03:30 to 09:50 UTC; `fc/results/a1/dev1/`):
+no change, and `l3.json` is frozen.** X against S, two sessions of 300 decks at stations, nits
+and maniacs on 1,311,101 + the table's place (3,600 hands a table, twelve streams of 300), the
+provisional `l3.json` (p_max 0.8, eps0_bb 0.05). The container was suspended at about 05:44 UTC
+with both stations sessions done and the four others running; the runner was started again at
+07:42 and those four played again from their start on the same seeds (the runner's rule for a
+command not done; it changes nothing that is played). No session failed or was killed; the
+stations sessions peaked at 6.10 and 6.20 GB and took about 40% longer than on 15 Dec (X's own
+solves), nits and maniacs 5 to 10% longer. `dev1.json` is `read_fc.py dev`'s reading, `also.json`
+the rounds by street, the ledgers and M1-6 (FC-T's reading run on the round's sessions), and
+`sessions.tar.xz` the sessions' saves and hand records.
+
+| | stations | nits | maniacs |
+| --- | --- | --- | --- |
+| X - S, bb/100 (session SE) | +1.1 (3.1) | +0.03 (0.05) | -1.0 (0.8) |
+| hands where X's play differs from S's (compare.py's parted hands) | 40 of 3,600 | 4 of 3,600 | 6 of 3,600 |
+| X's commits in its rounds | 856 | 858 | 489 |
+| restricted by the book (flop, turn, river) | 428 (115, 153, 160) | 18 (15, 3, 0) | 44 (44, 0, 0) |
+| X's rounds with a commit at λ > 0 | 252 of 842 | 17 of 846 | 28 of 397 |
+| the streams' second halves: rounds that mix | 185 of 382 (48.4%) | | |
+| D of the restricted commits, mean (max), bb | 0.18 (6.8) flop, 0.33 (3.1) turn, 0.70 (17.1) river | 0.01 (0.04) | 0.71 (4.5) |
+| budgets at the streams' ends, summed over bots and streams | +66.5 bb (gifts +85.7, risk 38.6, gifts played 21.9) | +71.8 (gifts +52.1, risk 0.2) | +359.6 (gifts +367.1, risk 19.3, gifts played 12.7) |
+| streams where the budget fell | 2 of 12 | 0 of 12 | 0 of 12 |
+| M1-6 in each stream's last 100 hands, the model against σ* (two sessions) | +43.7%, +39.1% | +24.4%, +21.5% | +18.0%, +12.8% |
+| the same against the B0-like counts | +13.1%, +10.6% | +3.0%, +4.2% | -1.4%, -0.2% |
+
+*The reading, by the registered rules.* (1) X mixed in 185 of the 382 rounds of the stations
+streams' second halves (48.4%), not under 5%: eps0_bb stays 0.05. (2) The budget fell in 2 of 12
+streams at stations and in none at nits or maniacs, never in more than half: p_max stays.
+(3) X - S is +1.1 ± 3.1 at stations, +0.03 ± 0.05 at nits and -1.0 ± 0.8 at maniacs (x + 2 SE =
++0.6), none below 0 by more than two session SEs: p_max stays. So the round changes nothing
+(`dev1.json`: no change, no problem). The amendment's stop doesn't apply: X's play differed from
+S's in 50 of the round's 10,800 hands (none on 15 Dec), and its book restricted 490 of its 2,203
+commits (2 on 15 Dec). A second round exists to check constants the first one changed ("a
+second round if one is needed"); with none changed it isn't played, and `l3.json` is frozen as
+it stands: **sha256 `77f4b45d563b8cb828ab07414e06f443a408dfceab359b1bda8338870e49cea9`**, the
+provisional file byte for byte (its notes still say provisional; the file is left as the build
+recorded it, and this line is what freezes it). The round's tables are development and are
+never pooled. No condition has run; they start now, in the registered order, on this build
+and this file.
 
 ## The conditions
 
