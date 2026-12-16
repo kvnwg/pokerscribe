@@ -1,0 +1,7 @@
+stations, book of 500 hands, n10: X frozen 60 hands: 5 of 12 commits restricted
+stations, book of 700 hands, n10: X frozen 60 hands: 7 of 12 commits restricted
+stations, book of 300 hands, n5: X frozen 60 hands: 5 of 12 commits restricted
+stations, book of 300 hands, n3: X frozen 60 hands: 7 of 12 commits restricted
+nits, book of 300 hands, n10: X frozen 60 hands: 0 of 11 commits restricted
+nits, book of 1000 hands, n10: X frozen 60 hands: 0 of 11 commits restricted
+nits, book of 300 hands, n5: X frozen 60 hands: 0 of 11 commits restricted

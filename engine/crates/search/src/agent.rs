@@ -66,10 +66,13 @@ use nlhe::{Action, Card, Config, Move, State, Street};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
 use crate::harvest::HarvestSink;
-use crate::leaf::{LeafTables, Start};
+use crate::leaf::{Header, LeafTables, Start};
 use crate::netleaf::{LeafNet, NetLeaves};
 use crate::real::{board_at, config, key, rebuild, street_start};
-use crate::solve::{solve_preflop, solve_street_with, Extras, Inputs, LeafSource, Settings, StreetSolve};
+use crate::solve::{
+    check_storage, solve_preflop, solve_street_with, Extras, Inputs, LeafSource, Settings,
+    StreetSolve,
+};
 use crate::street::{find_action, legalize, legalize_with, player_of, Extra, Kind, StreetTree};
 
 /// A map that forgets its oldest entries past a size.
@@ -249,22 +252,33 @@ impl SearchAgent<Arc<Buckets>> {
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
         // With a value network at the flop's leaves the turn tables are never read.
         let by_net = settings.leaf_source != LeafSource::Tables;
+        // A heads-up blueprint stores by decision point and its tables have no cells.
+        let storage = |h: &Header| check_storage(h, None, None);
         let leaf = match leaf {
             _ if by_net => None,
-            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings, load)?,
-            Some(path) => match load_tables(path, strategy, Start::Turn, &settings, load)? {
-                Some(tables) => Some(tables),
-                None => {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::NotFound,
-                        format!("{}: no such leaf table file", path.display()),
-                    ))
+            None => load_tables(
+                &leaf_path(strategy),
+                strategy,
+                Start::Turn,
+                &settings,
+                load,
+                &storage,
+            )?,
+            Some(path) => {
+                match load_tables(path, strategy, Start::Turn, &settings, load, &storage)? {
+                    Some(tables) => Some(tables),
+                    None => {
+                        return Err(std::io::Error::new(
+                            std::io::ErrorKind::NotFound,
+                            format!("{}: no such leaf table file", path.display()),
+                        ))
+                    }
                 }
-            },
+            }
         };
         let preflop_leaf = if settings.preflop.is_some() {
             let path = preflop_leaf_path(strategy);
-            let tables = load_tables(&path, strategy, Start::Flop, &settings, load)?;
+            let tables = load_tables(&path, strategy, Start::Flop, &settings, load, &storage)?;
             need_preflop_tables(&settings, tables.is_some(), &path)?;
             tables
         } else {
@@ -295,14 +309,16 @@ pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> st
 
 /// The leaf tables at `path` for `strategy`, when the file is there, held as
 /// `settings.leaf_values` says, read or mapped as `load` says. The header is read first:
-/// tables for another file, of another street or with too few lanes are refused before
-/// gigabytes load.
+/// tables for another file, of another street, with too few lanes, or that `storage` refuses
+/// (the blueprint's storage groups and the tables' cells, [`check_storage`], design B) are
+/// refused before gigabytes load.
 pub(crate) fn load_tables(
     path: &Path,
     strategy: &Path,
     start: Start,
     settings: &Settings,
     load: Load,
+    storage: &dyn Fn(&Header) -> Result<(), String>,
 ) -> std::io::Result<Option<Arc<LeafTables>>> {
     if !path.exists() {
         return Ok(None);
@@ -323,6 +339,7 @@ pub(crate) fn load_tables(
             start.name()
         )));
     }
+    storage(&header).map_err(bad)?;
     let hash = crate::leaf::file_hash(strategy)?;
     if header.strategy_hash != hash {
         return Err(bad("built from another strategy file".into()));
@@ -351,6 +368,10 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 panic!("{e}");
             }
             if let Err(e) = crate::solve::check_table_rake(&tables.header, &settings.rake) {
+                panic!("{e}");
+            }
+            // A heads-up blueprint stores by decision point, on its own flop buckets.
+            if let Err(e) = check_storage(&tables.header, None, None) {
                 panic!("{e}");
             }
             assert_eq!(
@@ -423,6 +444,9 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 "preflop leaf tables start the flop"
             );
             if let Err(e) = crate::solve::check_lanes(t.header.lanes, self.settings.leaf_choice) {
+                panic!("{e}");
+            }
+            if let Err(e) = check_storage(&t.header, None, None) {
                 panic!("{e}");
             }
             assert_eq!(
@@ -800,6 +824,7 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                 root_values: false,
                                 best_response: false,
                                 bound: Default::default(),
+                                ..Extras::default()
                             };
                             let solved = match root {
                                 Some(_) => solve_preflop(
@@ -897,8 +922,19 @@ pub(crate) fn plan_probs(
     let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
         return false;
     };
+    row_probs(actions, plan.solve.row(plan.node, pos), public, out)
+}
+
+/// A hand's row of a solve at a decision with `actions`, as probabilities of the real actions
+/// legal at `public` ([`plan_probs`]): actions the real state reads as one merged, nothing for
+/// an action at probability 0; `false` when the row has nothing.
+pub(crate) fn row_probs(
+    actions: &[Action],
+    row: &[f32],
+    public: &PublicState<'_>,
+    out: &mut ActionProbs,
+) -> bool {
     let legal = public.legal_actions();
-    let row = plan.solve.row(plan.node, pos);
     let mut merged: Vec<(Action, f64)> = Vec::with_capacity(actions.len());
     for (&a, &p) in actions.iter().zip(row) {
         if p <= 0.0 {

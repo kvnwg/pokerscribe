@@ -9154,6 +9154,548 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b.0, S_pf's trade-offs p1, p3 and p5 on lab_t: read once, one measured cost in p1 (9 Dec 2026)
+
+For the manager: `runs/s1b/b_lab/pf/tradeoffs/PREREG.md` with Amendments 1 to 3, $0 in this
+container and three runner containers; joined (`join_tr.py`, every shard's sha256 checked) and
+read once on 9 Dec at 03:14 UTC. Full record: `runs/s1b/b_lab/pf/tradeoffs/results/README.md`.
+The proxy is the preflop search `pfsearch:` (S_pf's preflop solves, the blueprint after the
+flop) on **lab_t**, a sibling training of lab_n's spec (Amendment 1: lab_n's key wasn't
+available). c is the current setting's cost (positive: the alternative does better); tables
+120,000 hands each, "replayed 6 times"; E LBR6-wide-T, 48,000 deals paired. bb/100, ± one SE.
+
+| Arm (alternative) | c pooled at the tables | Worst table bound | c_E (LBR6-wide-T) | Reads |
+| --- | --- | --- | --- | --- |
+| P1t, trigger 0.25 bb | **-0.53 ± 0.09** | +0.36 | +0.16 ± 1.24 | current better (pooled, nits, lags, maniacs) |
+| P1s, 4 × precision | **-0.26 ± 0.07** | +0.56 | +1.68 ± 1.17 | current better (pooled, tags) |
+| P1l, both pick, 16 lanes | **+0.76 ± 0.14** | +2.58 | **-25.85 ± 2.64** | costs (pooled, mixed, tags, lags); current better at E |
+| P1p, final iteration | -0.19 ± 0.08 | +0.50 | -3.33 ± 1.31 | current better (tags, E) |
+| P3, 80,000 deals | +0.12 ± 0.14 | +2.08 | -22.99 ± 2.70 | no cost; current better at E |
+| P5, range floor 2% | +0.09 ± 0.04 | +0.99 | -2.77 ± 0.89 | costs at maniacs (+0.52 ± 0.19); current better at E |
+| P3r, another draw (beside) | +0.14 ± 0.15 | +2.11 | -20.89 ± 2.55 | the leaf tables' draw |
+
+- **p1**: not under the line (P1l's bound +2.58). One measured cost: letting both players pick
+  the flop continuations wins +0.76 ± 0.14 pooled at the tables (mixed +1.54 ± 0.42), while
+  LBR6-wide-T wins more against it, +4.96 ± 2.24 beside the draw (against P3r, written after
+  the reading, `beside_p3r.py`). A candidate for its own test, not adopted. The other three
+  settings cost nothing measurable; the trigger and the precision are better than their
+  alternatives at the tables.
+- **Kevin's decision (9 Dec 2026, on the manager's recommendation)**: S_pf is adopted with p1,
+  p3 and p5 at their current settings; P1l is not adopted (its table gain comes with more loss
+  to LBR6-wide-T, and resistance to exploitation ranks above it).
+- **p3**: no measured cost; "not under the line" only by resolution (maniacs' bound +2.08;
+  a plain redraw reaches +2.11).
+- **p5**: under the line; one flag at maniacs, of 56 readings where about 0.7 are expected by
+  chance; the floor is worse against LBR6-wide-T.
+- **Beside: the leaf tables' draw moves LBR6-wide-T by about 21** (C's tables against P3r's,
+  the same build on another seed, 20.89 ± 2.55; the gap is after the flop), seven times E's
+  SE, and the tables not at all (P3r pooled +0.14 ± 0.15). An E figure of a preflop-search
+  agent on one draw carries that spread. Nothing completed is reinterpreted.
+- **Beside, never judged**: no fallback and no illegal action in any arm; the engine could
+  not replay 16 of about 2.3 million decisions in each comparison; C's compare.py flags are
+  the lab blueprint's known ones (10 folds of AA before the flop in 840,000 hands).
+- **Deviations**: Amendments 1 to 3 (lab_t; two clock fields; the split over four containers,
+  with the leaf tables checked on content); two container restarts (shards replayed whole);
+  the preflop search's solve times can't be reported (`search lbr6` records them only for
+  `search6:` names).
+- **Compute**: 61.4 core-hours judged (E 48.9, T 12.5), from 20:00 UTC on 8 Dec to 03:13 on
+  9 Dec. **$0.** Every shard is in `results/shards.tar.xz`; re-reading it reproduces the
+  reading byte for byte.
+
+## S1b.0: (b) at full scale, the pilot run and read; the judged run costed and resized (9 to 10 Dec 2026)
+
+The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
+(launch commit `0cd5baa8`, c4a-highmem-64 Spot, cap $4.80): 155 of 155 shards, no retry, no
+restart, about **$1.87**, 0.8 hours of machine; the machine and disk deleted, the bucket kept
+(`runs/s1b/r0_search/pilot_results/`: the report, 630 files and their sha256s, from the
+manager's #235). Read once by the frozen reader (`read.json`); as pre-registered, its G, H and P
+are not a result and are not quoted.
+
+- **Stops**: none tripped. No illegal action; 0 fallbacks in the speed run's 27 decisions; no
+  table where S loses to R+ by 3 SE; no failed shard; a private peak of 3.71 GB at most; 8 major
+  faults at most; the central projection for S alone $8.91, under the $20 stop.
+- **Rates**: the leaf tables at 250,000 deals in 939 s (14,595 CPU-seconds on 64 cores, 8.4 GB);
+  core-seconds a hand 0.15 for R+ against B0, 2.54 for S against R+, 2.73 for S_pf (S at the
+  bottom of the 2.4 to 7.2 estimated). Decision speed (12 deals, reported): median 346 ms, p95
+  6.3 s, worst 6.4 s, no deadline violation.
+- **[P] values**: N_T **7,800** hands a table by the rule as first written (per-deck sd of H
+  16.66, projected SE_H 2.91; 10,200 had been estimated from the lab's spreads), replaced by
+  Amendment 2's **30,000** (below); 5 GB reserved a searching shard, so 64
+  slots; the speed run at 300 deals; **route B** (the leaf built on a c4a-highcpu-64, then the
+  play run on c4a-highmem-64 reusing it; $3.11 cheaper than one machine). `judged.json`,
+  `judged-build.json`, their two settings examples and `LAUNCH_JUDGED.md`.
+- **Amendment 2 (10 Dec, before the judged run; `PLAN.md`)**: with the budget raised to $2,000
+  (Kevin, 10 Dec), the run is sized for a clear answer, not for the old $100. N_T is the smallest
+  multiple of 600 with a clear reading (closes or falls short) with probability 0.99 if the lab's
+  gain carries over whole (f = 1.0): **30,000** hands a table, projected SE_H 1.48 (SE_G 1.09),
+  the can't-tell window 2.9 bb/100 wide instead of 5.7. Odds at 30,000: f = 0.5 falls short
+  100%; f = 1.0 closes 0%, can't tell 1%, falls short 99%; f = 1.25 2%, 45%, 52%; f = 1.5 60%,
+  39%, 1%. Separating f = 1.25 from 1.5 with 95% would need 95,400 hands ($28.66 S alone): not
+  chosen, listed for Kevin. The 7,800-hand projection ($8.91, odds 1%, 40%, 59% at f = 1.0) is
+  kept in `read.json` as read.
+- **Projected cost and caps at 30,000** (the reader's `project()`; 1.25 x central, rounded up;
+  the build run $6.71 central, cap $8.40, unchanged): S alone central **$13.92**, cap **$18**
+  (play $9.60, 3.1 h); S and S_pf central **$20.76**, cap **$26** (play $17.60, 6.0 h). At 21,600
+  hands (a clear reading 95%): $12.02 and $16.95, caps $16 and $22; at 36,000: $15.27 and
+  $23.49, caps $20 and $30. Shards stay 120 hands for t and p (the search caches are bounded
+  at 1,024 entries a searcher and persist across a shard's hands; longer shards' memory was
+  never measured), so the play run has 2,101 shards (S alone) or 3,851, about 8,400 or 15,400
+  small files.
+- **The file transfers (#236)**: the supervisor uploaded each artifact with its own gcloud call
+  and listing (the pilot's 630 kept pace, but 15,400 at the same rate would trail the run by
+  hours) and the Mac's download was one call a file (630 in 19 minutes). #236 uploads the small
+  ones 500 to a call with one listing and checks each size, and downloads them the same way;
+  real gcloud is first exercised by the build run's small records. It is to merge before the
+  play run (`LAUNCH_JUDGED.md`, step 1).
+- The judged run's engine includes #228 and #230 (S's and S_pf's play unchanged bit for bit, the
+  solver's CPU 2.6 to 5% lower); `judged.json`'s sources are taken after they merge. The tests
+  now check `pilot.json` against the pilot's own sources record and `judged.json` against the
+  checkout, and a route B stand-in test plays the build run, then the play run from only what its
+  reuse brings.
+
+- **Kevin's decision (10 Dec, relayed by the manager; `PLAN.md`, "Kevin's decision")**: S and
+  S_pf at 30,000 hands a table, the judged run capped at **$26** (the build run $8.40, the play
+  run $17.60, route B), the caps now in the two settings examples. The kept tables (119.1 GB)
+  stay in the bucket until 30 days after the judged run's report, then are deleted unless S1b's
+  (b) launch on R0-P is approved by then. `LAUNCH_JUDGED.md` is the launch from Kevin's Mac, for
+  his row only.
+
+The judged run launches from Kevin's Mac once its PR is on main. Nothing promoted or tuned.
+
+## S1b.0: (b) on R0-P, the judged run, read once: G +8.7, H -5.9, falls short (11 to 13 Dec 2026)
+
+The judged run of `runs/s1b/r0_search/PLAN.md` at Amendment 2's size, launched from Kevin's Mac
+with `LAUNCH_JUDGED.md`, route B, Kevin's cap $26: the build run (c4a-highcpu-64 Spot, launch
+`2396d01c`, cap $8.40) on 11 to 12 Dec, then the play run (c4a-highmem-64 Spot, launch
+`e8f7e623` with #246, cap $15.80) on 12 to 13 Dec. Mark 3's sha256 matched in both runs. Folder:
+`runs/s1b/r0_search/judged_results/` (report, notes, sha256s, the build's records, the play run's
+15,410 files packed, `read.json`). Read once by the frozen reader (sha256 as in PLAN.md) on main
+`e8f7e623`, by the manager on 13 Dec. Nothing promoted or tuned.
+
+- **Completeness**: 3,851 of 3,851 shards, none failed or retried, no preemption or restart; b,
+  t and p at 30,000 hands at each of the seven training tables (35,000 decks, 210,000 hands a
+  row pooled); short of plan at no row; no deck left out; 0 hands over and 0 unreplayable;
+  `sha256sum -c` passes on the download. The largest t or p max_major_faults is 16 (stop at
+  5,000); peak private 4.13 GB a shard.
+- **Figures** (bb/100, pooled over the seven tables, SE from the decks):
+
+  | Figure | bb/100 |
+  | --- | ---: |
+  | G = S - R+ | **+8.72 +/- 1.23** |
+  | P = S_pf - R+ | +7.97 +/- 1.24 |
+  | R+ - B0 | -14.63 +/- 1.13 |
+  | H = S - B0 | **-5.91 +/- 1.55** |
+  | H_pf = S_pf - B0 | -6.66 +/- 1.55 |
+  | S_pf - S | -0.75 +/- 0.56 |
+
+- **Reading: falls short.** H is 7.4 bb/100 below +1.5, far outside the can't-tell window
+  (PLAN.md's three outcomes). The check, R+ - B0 against R0-P's -18.3 +/- 2.5, has z 1.34, not flagged.
+- **Transfer**: f = G / 13.44 = **0.65**, Fieller 95% [0.43, 1.01]; f_pf = 0.60 [0.38, 0.97].
+  About two thirds of the lab's search gain carries over to Mark 3; the whole gain (f = 1) sits
+  at the interval's edge.
+- **Per table** (H = S - B0, then G = S - R+): fish247 -8.85 +/- 3.02 (G +7.51); lags +0.94 +/-
+  3.13 (+9.01); maniacs -8.36 +/- 4.80 (+17.20); mixed -8.88 +/- 3.91 (+1.95); nits +18.80 +/-
+  2.00 (+9.54); stations **-51.25 +/- 7.13** (+6.36); tags +16.22 +/- 2.32 (+9.49). S beats R+ at
+  every table (no table where S loses by 3 SE). The deficit against B0 is mostly the blueprint's:
+  R+ - B0 is -57.6 at stations, which search narrows but cannot close.
+- **Preflop search** (S_pf over S): -0.75 +/- 0.56, no gain at full scale.
+- **Problems the reader counts**: preflop all-ins 100bb deep with weak or medium hands (AKo most
+  often, 45 at fish247 in G), and one AA folded before the flop (lags). They come from
+  Mark 3's preflop play, which S does not search.
+- **Decision speed** (the speed run, 903 decisions, one thread, guard 59 s, deadline 60 s,
+  reported, not a gate): median 281 ms, p95 13.0 s, p99 32.5 s, worst 40.9 s; 0 fallbacks, 0
+  deadline violations; multiway pots median 1.37 s, p95 1.78 s.
+- **Cost**: about **$21.08** of the $26 cap: build $9.85 (over its $8.40 cap by $1.45, all from
+  the 320 GB disk billed while the stopped machine waited 17 h; GCE's time limit stops the
+  machine, not the disk), recovery $0.05 (two helper VMs read the four files the build run had
+  not uploaded off its disk, cap $0.50, Kevin's OK), play $11.18 (cap $15.80, about 4.75 h).
+  Billing lags; these are list-price estimates.
+- **Incident**: the build run uploaded the 117.8 GB leaf table twice and ran out of time before
+  its last four small files (fixed by #246: each file once, small results first). The play run on
+  #246 had no failed upload.
+- **Kept tables** (119.1 GB) stay in the bucket until 12 Jan 2027 (30 days after this report),
+  then are deleted unless (b) on R0-P is approved by then (Kevin, 10 Dec).
+
+## S1b.0: why Mark 3 loses to B0, a diagnosis from the judged run's hands, $0 (14 Dec 2026)
+
+A worker session for the manager, on its brief of 14 Dec: where R+ (Mark 3 as the judged run
+played it) loses to B0, whether the reader's preflop all-ins and the folded AA are a bug, and
+what that says for blueprint 2 (#241, #242, #237). $0: a cloud session's container (4 cores), no
+paid or cloud run, nothing trained for play, nothing promoted or tuned. Write-up:
+`runs/s1b/r0_search/DIAGNOSIS.md`; scripts and outputs: `runs/s1b/r0_search/diagnosis/`. The
+judged run's files, the reader and `judged.json` are unchanged.
+
+- **Method**: the shards keep results, not actions. B0 replayed exactly (210,000 of 210,000
+  hands); R+'s lines found by a search over its menu that reproduces each hand's recorded
+  result, nine luck features and R+'s own flags; each hand's recorded figure put on the first
+  decision where R+ parts from B0. The parts add up to read.json's totals (stations
+  -57.61 +/- 4.65; pooled -14.63 +/- 1.12 against read.json's 1.13).
+- **Where, pooled**: before the flop -12.87 +/- 0.95 (limped pots -6.63 +/- 0.48, raised pots
+  -3.67 +/- 0.68 with maniacs -18.8, folded to R+ -2.56 +/- 0.43); after the flop, weak-hand bets
+  into four or more players -2.87 +/- 0.27 (stations -18.6, fish247 -2.0), the rest
+  +1.10 +/- 0.48. Largest kinds: preflop folds where B0 plays on -5.68 +/- 0.35 (negative at
+  every table), smaller preflop raises -3.40 +/- 0.41.
+- **Stations (-57.6)**: limped pots -38.6 +/- 3.9; weak-hand bets into four or more players
+  -18.6 +/- 1.8 (11bb a bet, a fifth of them all in at about 98bb into 5bb; heads-up and
+  three-way the same bets cost nothing); preflop folds -15.0 +/- 1.2.
+- **The all-ins and the AA fold: not a bug.** 583 flags, 331 AKo (percentile 0.054 against the
+  label's 0.05); every placed all-in is the all-in action of the node the tree read (606 of 606
+  spot-lines), with no translation or read-rule fault. Half come from the limp read moving the
+  spot a raise level up. Cost -2.06 +/- 0.28 pooled; all-ins with top-5% hands another
+  -0.64 +/- 0.19. The AA fold is a five-way 4-bet line self-play rarely reaches, -0.17 at lags.
+  No fix PR.
+- **Lab stand-in** (Mark 3's tree and schedule on 10 postflop buckets, 16M then 64M iterations,
+  local): at the stations bet spots its all-in with a weak hand is 0.000 heads-up and three-way
+  by 16M, but 0.093 (16M) and 0.052 (64M) in pots of four or more, where 11% and then 3% of the
+  spots are still uniform. At the all-in spots AKo moves all in 40% (16M) and 31% (64M); the AA
+  spot is never reached.
+- **For blueprint 2**: B's sizes reach the raised pots (at most +3.7 pooled) and the menu
+  all-ins (at most +1.2); limped pots stay with the limp read (C +0 to +4 pooled at equal
+  training; training 2.8 times longer +3.3 +/- 0.7); the multiway weak-hand bets need training
+  coverage in pots of four or more (four times the training roughly +0.7 pooled, if Mark 3
+  moves as the lab does) or a menu change (Kevin's, safeguard 1), ceiling +2.9 pooled. Mark 3's
+  own frequencies at every spot: one $0 command on Kevin's Mac (DIAGNOSIS.md, section 2).
+- **Cost**: $0.
+
+## S1b: a stronger base blueprint, planned at $0 (10 to 15 Dec 2026)
+
+A worker for Manager Fred, after Kevin raised the budget to $2,000 (10 Dec) and asked for the
+strongest route. `runs/s1b/blueprint2/PLAN.md`. $0, nothing launched or promoted; every paid
+step's cap goes to Kevin.
+
+- **Where R0-P loses** (3 Dec's split, the same agent as R0-P, each hand credited to its first
+  parting decision; the mean of the seven training tables, -19.4): hands with a limp read as an
+  open -11.0 (preflop -7.47, postflop -3.54; stations -52.3, fish247 -14.9); unlimped preflop
+  -7.40 (maniacs -26.9, all facing a raise; stations -16.1); postflop in unlimped pots -0.19;
+  misread all-ins -0.47; off tree -0.10. Multiway preflop isn't separable from the records.
+  B0 wins +111.2 raw at stations where the blueprint loses: much of the limp loss is B0's
+  exploitation of the bots.
+- **Tree sizes at k200** (`blueprint size`, main, today): six-lean 1,384,710,084 sets (Mark 3's
+  stage log agrees); six-lean-reraises 4,374,137,660 (3.16 times, checkpoint about 196 GB);
+  six-lean-opens 3,557,529,020; six-lean with limps 10,068,336,284 (7.27 times); reraises with
+  limps 30.05B (dense 781 GB, doesn't fit 512 GB).
+- **Recommended, Route 1: Mark 3 trained on.** A0 reads the calibration's 2,048M and 4,096M
+  files (kept, never measured at the tables; Phase 8's Check 1 was approved but never run)
+  against R+ at the seven training tables with LBR6-fcpa6, LBR6-wide-T and the arena: about $2,
+  cap $4.80 (small-run rule; 4,096M repeated on fresh decks), or an 8-vCPU machine beside
+  r0_search, or $0 on Kevin's Mac. A1
+  continues Mark 3's run from its 4,096M checkpoint with pruning off (T29) to 8,192M, 16,384M and
+  32,768M, each doubling read against the one before and continued only while 0.53 times the
+  last gain clears 0.025 bb/100 a dollar of the next doubling (ROADMAP 2.10's curve rule):
+  $19.2 central if it stops at 16,384M, $38.7 to 32,768M, $50.6 slow, cap $60. The new base's
+  leaf tables: about $6.8, cap $8.40. Route 1 in all: $28 to $48 central, $63 slow, caps $73.20.
+  About 1.5 to 2.5 days at the 72-vCPU quota; a higher quota runs it beside other runs but
+  doesn't shorten the training.
+- **Expected** (blueprint, training tables, over R0-P): about +4 (+1.5 to +6.5) from the 4,096M
+  file, by the lab's t256 doublings mapped by iterations per information set; about +1.3 more to
+  16,384M and +1.5 to 32,768M; about +5 in all (+2 to +8). The share that survives S_pf (alpha)
+  is unmeasured; an optional $0 lab check gives it.
+- **Not recommended now**: Q_re at full scale (about $300 central, about +1 over Route 1 at equal
+  training per information set, about 0.004 bb/100 a dollar) and limps for everyone (about $680,
+  about +0.5). Shown not to help: bigger preflop menus at matched iterations, more buckets, limps
+  at equal iterations, L, snapshot-mean dense, IW pruning at -30,000.
+- **Said once**: with S_pf (+7.2 to +14.4 projected) and Route 1, the central projection against
+  B0 is about -4 from -18.3; +1.5 only near the top of every range.
+- **Seeds**: `s1b-blueprint2`, 1,302,961 to 1,303,000 (`seeds.json`).
+- **Kevin's decisions**: A0's machine; A1's cap after A0; whether "+2 in all" applies to A1
+  alone or to the series, and whether the per-dollar bar may stop it early; continuation or a
+  fresh unpruned run (+$5.5 to $7.2); trade-offs t1 (the menu) and t3 (limps), unknown and kept
+  from R0-P; when S1b launches on the new base.
+- **Not verified**: that Mark 3's run folder still holds the 2,048M and 4,096M files and the
+  4,096M checkpoint (a listing on Kevin's Mac, $0).
+- **Later the same day** (Manager Fred, Kevin's guidance): the plan is now the synthesis of the
+  design worker's `DESIGN.md` and the crossover worker's lab results, folded in when they land
+  (PR #237 stays a draft). A0 repeats the 4,096M comparison on fresh decks (cap $4.80) and its
+  job code gets a fresh-session review; A1 waits for the free check and the crossover reading.
+  New section 10: play-time memory and decision speed against the app's 10 s deadline with the
+  blueprint fallback (reported, not a gate): Route 1 keeps S_pf's leaf tables at 117.8 GB (f16
+  about 59 GB), Routes 2 and 3 multiply them by 4.1 and 4.6; S_pf's lab speed on one thread,
+  p95 16.0 s, would fall back on roughly 5% to 10% of decisions at 10 s.
+- **15 Dec, the synthesis: the recommendation changes to Route L** (Manager Fred's brief of 15
+  Dec; `PLAN.md` rewritten, PR #237). Folded in: the crossover ladder (PR #240), the design
+  worker's `DESIGN.md` (PR #241) and the judged run's diagnosis (#250). $0; nothing launched.
+  - **Why**: at matched lab iterations `six-lean` with merged limps (Vlm) is ahead of `six-lean`
+    from 256M on, +3.48 +/- 0.74 at 2,048M (+3.21 at equal seconds), on six of seven tables,
+    and LBR6-wide-T wins 8.2 +/- 3.6 less against it. The re-raise menu (Vre) hasn't crossed
+    (-1.01 +/- 0.50), though LBR6-wide-T wins 74 less against it. The diagnosis puts -12.9 of
+    R+'s -14.6 before the flop, -6.63 of it in limped pots, which S doesn't search.
+  - **Route L**: `six-lean`, `limp: merged`, k200, dense with the full average, no pruning;
+    3,334,421,084 information sets (2.41 times Mark 3), 7.33B slots, 188 nodes an iteration,
+    dense 88.4 GB, export peak about 130 GB (c4a-highmem-64), strategy file 14.66 GB. Speed
+    241,000 a second central (410,000 / the crossover's rho 1.70), 176,000 slow. Read at
+    2,048M and at 4,096M against R+, plus directly against Mark 3's 4,096M file at matched
+    iterations (the run stops there, about $16, if merged limps are shown worse: x - 2.5 SE
+    <= -2.0), then doubling by doubling under the curve rule. Central $35 (stop at 8,192M),
+    **$60 (16,384M, the expected stop)**, $110 (32,768M); slow $154; **cap $180**. The final
+    reading (fresh decks and a repeat) and the leaf tables in one run: central $22, cap $30.
+    With A0 (kept, cap $4.80): central about $84, caps $214.80.
+  - **Expected** (blueprint, training tables, over R+, lab transfer 0.5 to 1.0): +6.9 (+5.3 to
+    +10.6) at 16,384M, of which the menu about +1.7 (+1.3 to +2.7) over Mark 3 trained as long.
+    With S on top, about -0.7 against B0 (-3.3 to +4.7), from S's -5.91 on R+.
+  - **Counted here**: the merged game's two-player turn starts, 120,922 (a scratch walk of the
+    graph, which reproduces 45,999 for `six-lean` and 355,367 for unmerged limps), so S's leaf
+    tables on it are 309.6 GB in f32 (154.8 GB in f16); Q_re with merged limps 21.55B slots,
+    9.85B sets, dense 260 GB.
+  - **Corrected**: the 10 Dec draft's leaf tables for Q_re and for limps for everyone (4.1 and
+    4.6 times Mark 3's, from `blueprint size`'s distinct turn states) are **355 GB** (138,731
+    two-player turn starts) and **910 GB** (355,367) in f32, `DESIGN.md` 3.2's node counts.
+  - **Kept**: A0 first (Mark 3's 4,096M file is M4's comparator); A1 becomes the fallback.
+    **Not recommended now**: Q_re, unmerged limps, Q_re with merged limps; design B continues
+    on its $0 engine track and its lab checks L1 and L2, B with limps being the natural next
+    base, with Route L's file the one it must beat.
+  - **Free check additions** ($0, about two container-days): fresh lab Vlm and C to 1,024M;
+    Vlm against C directly with the off-tree share; LBR6-fcpa6; the arena; BR6 (reported);
+    search and its leaf build on the merged graph; the near-uniform share at limp lines and in
+    pots of four or more.
+  - **To Kevin**: limps on the tree (his 2 Dec decision kept them off pending the $0 study);
+    Route L's cap; A0's machine; the curve rule's per-dollar part; trade-offs t1 (the re-raise
+    menu's robustness forgone) and t4 (the multiway postflop menu kept).
+  - **Seeds**: `s1b-blueprint2-route-l`, 1,302,921 to 1,302,960, registered; `s1b-blueprint2`'s
+    description updated (Route L's curve readings reuse A0's seeds on purpose).
+
+## S1b design B, part 6: the representative's error at lab scale, pre-registered (15 Dec 2026)
+
+The part 6 worker session (INTERFACES.md section 3, part 6, "Measurement for Kevin"; safeguard
+1, review finding 7 of #242). With shared storage a group's leaf table is solved at its median
+stack-to-pot member and read at every member; what that costs is measured here before design
+B's tables are built at full scale. $0 in the part's container (4 cores, 15 GB); nothing is
+promoted, tuned or certified. Pre-registration, scripts and results:
+`runs/s1b/blueprint2/p6/` (PREREG.md, setup_p6.sh, run_p6.py, read_p6.py).
+
+- **The file**: B, the lab spec (`runs/phase8b/s1a/lab_dense_spec.json`) with `"share":
+  "spr13"`, six-lean, k10 tables, 64M iterations on 4 threads.
+- **Tables**: R (`search leaf`, one table per group at its median member) and E
+  (`examples/leaf_rep.rs build`, one table per start), turn starts (16 lanes) and flop starts (7
+  lanes), 20,000 deals, R and E of a start on one seed; noise builds of E on other seeds. The
+  report (`leaf_rep report`) checks every group's table in R against E at its representative,
+  bit for bit, and gives by start and stack-to-pot band the mean and largest difference between a
+  member's table and its representative's, in pot shares and big blinds, beside the noise.
+- **The match**: `compare.py R --base E` at the seven training tables, the same search agent
+  (gate settings, preflop search of pots of two) with each arm's tables, "replayed 6 times", each
+  deck one unit; R minus E in bb/100 pooled and by table, read against safeguard 1's 2 bb/100
+  line in the no-worse form. Length from a timing pilot (60,000 hands a table if within 10
+  container-hours, else the largest multiple of 600 within). Seeds `s1b-bp2-p6-representative`,
+  1,302,901 to 1,302,920.
+- **Training and tables** (`results/`): B in 2,687 s (23,825 it/s), 6,929,570 decision points
+  in 2,457,862 groups. Turn starts 45,999 in 7,247 groups (R 46 MB, E 295 MB); flop starts 1,701
+  in 141 groups (R 113 MB, E 1.36 GB). Every group's R table equals E at its representative, bit
+  for bit; the expansions read back exactly.
+- **The table report**: a member's table against its representative's, mean and largest, in pot
+  shares: turn 0.0073 and 1.33 (0.94 and 47.5 bb), flop 0.0143 and 2.05 (0.60 and 69.4 bb).
+  The noise builds (E on another seed): turn 0.051 and 1.92, flop 0.21 and 16.7. Every turn
+  start above a stack-to-pot ratio of 6 is alone in its group; R equals E bit for bit at 14,699
+  of the 45,999 turn starts and 328 of the 1,701 flop starts (`equal_members.py`).
+- **Timing pilot** (1,302,905, 120 hands a table): no stop. The arms parted in none of the 840
+  hands, so it projects an SE of 0. A diagnostic replay of 36 of its hands (`probe_arms.py`)
+  found the arms' chances apart at 3 of 55 decisions, all in one re-raised pot of two (0.014 to
+  0.141 in one action's probability), equal bit for bit elsewhere; the keyed draws agreed. **N =
+  9,000 hands a table** (1,500 decks, 105 shards of 600), projected 9.53 container-hours.
+- **Result** (`results/judged/reading.txt`, `reading.json`; read once, 15 Dec 2026): R minus E,
+  replayed 6 times, each deck one unit, **+0.19 ± 0.37 bb/100 pooled (z +0.52) over 63,000
+  hands: within 2 bb/100** (x - 2.5 SE = -0.73; MDE 3.34 SE = 1.22 bb/100). By table, bb/100:
+
+  | Table | R - E | Hands where the arms part (non-zero after the replays) |
+  | --- | --- | --- |
+  | mixed | -0.90 ± 1.41 | 46 (40) |
+  | stations | -0.01 ± 0.76 | 40 (36) |
+  | nits | +1.00 ± 0.66 | 38 (26) |
+  | tags | -0.87 ± 0.73 | 41 (39) |
+  | lags | +1.43 ± 0.62 | 39 (36) |
+  | maniacs | +1.00 ± 1.50 | 27 (25) |
+  | fish247 | -0.32 ± 0.65 | 50 (41) |
+
+  - The arms part in 281 of the 63,000 hands (0.45%), 243 of them with a non-zero replayed
+    difference; the SE rests on those hands. Raw +0.04 ± 0.64, luck-adjusted +0.15 ± 0.59.
+  - 171,383 decisions of the base, none unreplayable, no illegal action by either arm. Flags of
+    play: "all in 100bb deep preflop" 428 times, "folded AA before the flop" once, "folded the
+    best possible hand" once.
+  - 41.8 core-hours, peak 1.93 GB a shard; 02:49 to 15:27 UTC. The container restarted three
+    times (at 03:36, between 06:41 and 07:07, and between 07:09 and 07:44 UTC), each time
+    apparently because the session had no tracked task running; a tracked wait kept it up after
+    that. Each time the runner was restarted with the same command: shards with a done record
+    kept, killed ones played again from their first hand on their own seed (the same hands),
+    their partial files replaced, never joined. No seed outside the block was used.
+  - **Reading**: at lab scale, a group's table solved at its median stack-to-pot member and read
+    at every member costs nothing this match can see against the training tables' bots. The
+    representative's error in the tables is small beside their own 20,000-deal noise (mean 0.007
+    against 0.051 pot shares at the turn, 0.014 against 0.21 at the flop), and the arms part
+    only in hands whose search reaches a shared group. Caveats t1 and t5: one lab blueprint, k10,
+    64M iterations. What follows (the representative as it is, a finer rule, or every member) is
+    Kevin's.
+
+## S1b design B, part 10b: the storage rule's checks (15 Dec 2026)
+
+The part 10b worker session (INTERFACES.md section 3, part 10b; ROADMAP 13, item 3, the
+storage rule). Design B stores every postflop decision point by storage group (part 2's rule
+`spr13`), a change to how a strategy is stored, so it passes strategy equivalence, checkpoint
+recovery, BR6 and LBR6-wide-T, the ordinary matches and a test at representative scale. $0 in
+the part's container (4 cores, 15.7 GB); nothing is promoted, tuned or certified.
+Pre-registration (committed before any check ran), scripts and results:
+`runs/s1b/blueprint2/p10b/` (PREREG.md, run.sh, summarize.py).
+
+- **C1, equivalence (exact)**: the contract tests of parts 0, 3, 4, 5, 6, 7 and 9 (permuted
+  identity number for number, coarse groups against the index), the goldens, and the parts'
+  tests on built k10 tables.
+- **C2, checkpoint recovery (exact)**: part 3's tests, and a one-thread lab run of the shared
+  spec to 4M stopped twice (at 1,000,003, then by SIGTERM after 120 s) against one session:
+  checkpoints and groups byte for byte, the strategy files' probabilities byte for byte.
+- **C3 and C4**: three trainings of S1b's lab configuration (`p_lab/spec.json`, six-lean, k10,
+  64M, 4 threads, dense, no pruning): exact X1 and X2, shared S. BR6 (256M iterations, 1M hands)
+  passes when S minus the higher exact run is at most 2.5 SE of the two valuations;
+  LBR6-wide-T (6,000 deals, paired by deal, all-in equity) fails when S minus the exact run it
+  wins more against is at least 2.5 paired SE.
+- **C5**: the ordinary matches are L1's (part 10c, #258), cited.
+- **C6, representative scale**: design B's groups (part 2's pins, `BP2_FULL_B=1`), its dense
+  layout at k10 (738.1M slots, 9.25 GB of arrays, 16.5M groups; the count's own peak 6.64 GB),
+  memory measured before training, then 1M iterations on 4 threads (fewer, or 4 KiB pages under
+  a guard, if the projection does not fit), memory and speed reported; blocked, with the figures
+  for the project owner, if it does not fit.
+- Seeds `s1b-bp2-p10b`, 1,308,031 to 1,308,045.
+- **Result: 10b's checks pass** (`runs/s1b/blueprint2/p10b/RESULT.md`; every reading read once at
+  its pre-registered size, no flag, nothing missing). C1: 14 of 14 test files pass, the three
+  on built tables included. C2: the stopped-and-resumed run equals one session byte for byte
+  (checkpoint 798 MB, groups, strategy probabilities; headers differ only in train_seconds).
+  C3, BR6: X1 +5.54 ± 1.18, X2 +4.31 ± 1.19, S +5.37 ± 1.25 bb/100 (exact responder); S minus
+  X1 -0.17 against the bar +4.30, passes; the exact pair within their bar. C4, LBR6-wide-T
+  (all-in equity, 6,000 deals): X1 +349.8, X2 +325.3, S +342.0; S minus X1 -7.75 ± 9.11
+  (z -0.85), passes (the first 3,000 deals: z -0.03); the two exact runs differ by z +2.66, as
+  the full-average control's two index runs did (training noise the paired SE does not count),
+  and S lies between them. C6 completes: design B opened at 7.18 GB (tree 5.14 GB), projected
+  at 17.2 to 17.9 GB with every array page resident, so it ran on 4 KiB pages under the guard:
+  1M iterations on 4 threads in 78 s (14,108 a second), checkpoint 8.86 GB in 7.5 s, streamed
+  export 1.48 GB in 5.3 s, a full load, peak 10.74 GB. 1M iterations visit 8.5% of the
+  information sets; a long run at this scale would need about 16 GB, more than the container.
+  The arms took 2,530, 2,608 and 2,600 s (S at about half the exact runs' memory, 41% of their
+  information sets). C5 is L1's, open when these checks ended; the storage rule's whole verdict
+  for design B is this and L1's together. $0.
+
+## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
+
+For Manager Fred, under the plan for a richer six-max base blueprint
+(`runs/s1b/blueprint2/`). The question: richer games lose to `six-lean` at matched lab
+training (Q_re against R -3.7 ± 0.8 at 256M, one training an arm); do they overtake it with more
+training, and where? Pre-registered in `runs/s1b/blueprint2/crossover/PREREG.md` before any
+reading; $0, a measurement for the plan, not a gate.
+
+- **Arms**, at S1b's lab spec (k10, 100bb, dense with the full average, no pruning, 4 threads):
+  the control C (`six-lean`), Vre (`six-lean-reraises`: the re-raise sizes behind LBR6-wide-T's
+  preflop edge and the maniacs' loss) and Vlm (`six-lean` with `limp: merged`: the limped hands
+  behind about 57% of R0-P's table loss). Three trainings each on fresh seeds
+  (`s1b-blueprint2-crossover`, 1,302,881 to 1,302,900; narrowed from 1,302,920 on 15 Dec,
+  PREREG.md), so the SEs include training noise (`EVALUATION.md`, case B).
+- **Readings** at 64M, 256M, 512M and 1,024M (2,048M as an extension the manager decides by time
+  before any 1,024M reading): the seven training tables, 60,000 hands each against one reference
+  R (the control trained on one thread to 64M, deterministic, so each container trains its own
+  and checks its checkpoint sha256), and LBR6-wide-T at 6,000 deals. Held-out tables in no
+  reading.
+- **Statistics, fixed**: the gap per rung by the pooled two-sample t on run scores (4 degrees
+  of freedom, Welch beside if the variant's spread is over 1.5 times the control's), the change
+  from 256M to the top and each run's slope a doubling read the same way, then one of five
+  crossover verdicts per variant (crosses, level, behind and closing with a projected N*,
+  behind and not closing, can't tell). LBR6's gap flagged at the margin of 20. Equal-seconds
+  and the control's own curve beside. `analyze.py` reads it all.
+- **Power**: at E1b's training noise (σ_T about 1 at the tables) a gap of about 4 bb/100 is seen
+  with 80% power; if σ_T at these trees is 2 or more, the reading says so.
+- **Cost**: about 185 container-hours to 1,024M (24 hours on nine containers, about 8 days on
+  one); the extension about 145 more.
+
+**The top reading (1,024M, read 12 Dec 2026)**, by `analyze.py` once all nine parts had it.
+Results in `runs/s1b/blueprint2/crossover/README.md`. Figures are bb/100 against R, variant
+minus control at matched iterations, SEs with training noise:
+
+- **Vre: behind and closing.**
+  - Gap by rung, 64M / 256M / 512M / 1,024M: -7.53 ± 0.28 / -3.87 ± 0.73 / -2.17 ± 0.43 /
+    **-1.31 ± 0.40** (95% -2.43 to -0.20).
+  - Change from 256M to the top: +2.56 ± 0.62, closing.
+  - Slope: +1.28 ± 0.31 a doubling.
+  - Projected crossing (an extrapolation): **2,088M lab** (1,817M to 2,620M), about 38 billion
+    full-scale iterations on PREREG's 18.4 mapping. That is above Route 1's 32,768M at most.
+  - Beside, not pre-registered:
+    - The last one-rung step (0.85) is half the one before (1.71), like the control's own gain.
+    - Nits, tags and lags stopped closing at about -2.4 from 256M.
+    - So the linear projection is likely optimistic. If the closing keeps halving, the gap
+      levels near -0.5 to -0.8.
+    - 2,048M discriminates: near 0.0 if linear, about -0.9 if halving.
+  - At equal seconds (ρ 1.58): -1.73 at 1,024M.
+- **Vlm: crosses within the ladder.**
+  - Gap by rung: +0.28 ± 0.63 / +2.08 ± 0.36 / +2.29 ± 0.48 / **+2.76 ± 0.46** (95% +1.49 to
+    +4.03).
+  - Ahead from 256M (about 4.7 billion full-scale), and no table behind at 1,024M.
+  - At equal seconds (ρ 1.77): +2.24.
+- **LBR6-wide-T**:
+  - Vre is less exploitable than C by about 83 at every rung.
+  - Vlm is less exploitable by 26, 22, 16, then 13 ± 5 (95% -30.8 to +4.9).
+  - Every arm's figure rises with training: C from 307 to 333.
+- **The control's own curve against R**:
+  - Score by rung: +0.83 / +6.37 / +7.72 / +8.35.
+  - Gain a doubling: 2.77 ± 0.06, then 1.35 ± 0.12, then 0.63 ± 0.15.
+  - Ratios 0.49 ± 0.05 and 0.47, against the plan's 0.53.
+- **Cost**:
+  - Lab: C 25,681 iterations a second at 3.53 GB; Vre 16,256 at 10.91 GB; Vlm 14,521 at
+    9.81 GB.
+  - At k200: 1.38, 4.37 and 3.33 billion information sets, with dense arrays of 35.5, 113.2
+    and 88.4 GB.
+- **Failures**: container restarts (six in C_a's, one each in Vlm_c's and Vlm_a's) were
+  resumed from checkpoints. There was no STOP and no illegal LBR6 action.
+
+**The 2,048M extension (read 14 Dec 2026)**, by `analyze.py --top 1024000000 2048000000` once
+all nine parts had it (`results/reading-2048.txt`; the 1,024M reading stands as written). C_b
+and Vlm_c, stopped at 1,024M, were relaunched in their own containers on 13 Dec and trained on
+from their own checkpoints without a restart. Same figures as above:
+
+- **Vre: can't tell.**
+  - Gap at 2,048M **-1.01 ± 0.50** (95% -2.39 to +0.36): no clear difference, and not within 2.
+  - Change from 256M to 2,048M: +2.86 ± 0.42, closing. Slope: +0.94 ± 0.15 a doubling.
+  - One-rung steps a doubling: +1.83, +1.71, +0.85, then +0.30 ± 0.30.
+  - The rule's projection, reported beside under "can't tell": 4,318M lab (3,895M to 4,979M),
+    about 79 billion full-scale.
+  - Beside, not pre-registered: the measured -1.01 is 0.2 SE from the halving figure stated
+    beforehand (-0.9) and 2.0 SE from the linear one (0.0). If the closing keeps halving, the
+    gap levels near -0.7 and Vre does not cross at matched iterations.
+  - At equal seconds (ρ 1.62): -1.26.
+- **Vlm: crosses within the ladder.**
+  - Gap at 2,048M **+3.48 ± 0.74** (95% +1.22 to +5.75); step from 1,024M +0.72 ± 0.53.
+  - Ahead on six of seven tables by point estimate (maniacs -0.9 ± 1.3).
+  - At equal seconds (ρ 1.70): +3.21.
+- **LBR6-wide-T**: no flag. Vre less exploitable than C by 73.9 ± 4.5; Vlm by 8.2 ± 3.6 (95%
+  -18.2 to +1.9). C 335, Vre 261, Vlm 327.
+- **The control**: +8.71 against R; gain 1,024M to 2,048M 0.35 ± 0.22 a doubling (runs 0.78,
+  0.26, 0.02), ratio 0.56 of means.
+- **Cost**: C 24,825 iterations a second at 3.53 GB; Vre 15,367 at 10.97 GB; Vlm 14,621 at
+  9.86 GB. Training 1,024M to 2,048M took 11 to 12.5 hours for C, 17 to 21 for Vre and 19 to
+  20 for Vlm.
+- **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
+
+## L3: the free check's pilot and development round; stopped, X almost never restricts in a 300-hand stream (15 Dec 2026)
+
+The L3 worker session, `runs/l3/PREREG_FC.md` at $0 in the worker's container (4 cores, 15 GB),
+on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`; results
+`runs/l3/fc/results/`. Nothing promoted, tuned or certified; no condition ran.
+
+- **Pilot** (05:25 to 06:25 UTC): passed. S_pf's old rows (`es-000.csv`, `a-00.rows`) played
+  again equal the archive byte for byte; X frozen and empty equals S on lab_n (LBR6-wide-T, the
+  arena, the latency set); every host ran end to end. Projected 141 CPU-hours at the registered
+  sizes (estimate 365 to 445): sizes kept.
+- **Development round, first round** (07:17 to 10:40): X against S, two sessions of 300 decks at
+  stations, nits and maniacs, provisional `l3.json`. X - S 0.0 at every table, X's play equal to
+  S's in all 10,800 hands; the book restricted 2 of X's 2,201 commits (both at stations, λ 1);
+  no budget fell (gifts +52 to +365 bb summed a table). Rule 1 fires (0.5% of the stations
+  second halves mixed): eps0_bb 0.05 to 0.10, not applied.
+- **The finding**: materiality's n_eff is the deepest dense class's own count of an opponent's
+  decisions (DESIGN 5.3 as built), and in 300 hands X's postflop classes stay under 10. A book
+  of stations restricts 0 of 12 of X's commits at 300 watched hands, 5 at 500, 7 at 700 to 3,000;
+  with `n_eff_min` 5 or 3, 5 or 7 at 300 (diagnostics on seeds 7 and 8, not recorded runs). Nits:
+  0 at 1,000 hands (their deviations are preflop, S's in version 1). The model itself learns
+  (M1-6 13 to 44% better than σ* at stations and nits). Every condition's stream is 300 hands or
+  shorter, so the check stopped before `l3.json` was frozen: the remedy is Kevin's (n_eff through
+  the hierarchy, recommended; a lower `n_eff_min`; or longer streams).
+- **Also found**: compare.py sessions hold two searchers whose multiway caches (1,024 rounds,
+  about 7 MB each) pass the container's memory at stations; the sessions now run with
+  `mcache=128` (the same play bit for bit, checked on lab_n). Even so a stations session peaks
+  near 6 GB.
+- **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
+  X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
+
 ## S1b: the second blueprint's game, designed at $0 (10 Dec 2026)
 
 A worker for Manager Fred: what a richer six-max base blueprint should be, for `PLAN.md`'s routes.

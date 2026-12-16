@@ -1,0 +1,31 @@
+{
+ "command": [
+  "/tmp/claude-0/s/927410136653/scratchpad/venv/bin/python",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps?tables=/tmp/claude-0/s/927410136653/scratchpad/p6files/k10&read=never-all-in+near-all-in&leaf=/tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.leaf&preflop=two&pf-leaf=/tmp/claude-0/s/927410136653/scratchpad/p6files/Rx.pfleaf&map=1",
+  "600",
+  "--base",
+  "search6:/tmp/claude-0/s/927410136653/scratchpad/p6files/B.bps?tables=/tmp/claude-0/s/927410136653/scratchpad/p6files/k10&read=never-all-in+near-all-in&leaf=/tmp/claude-0/s/927410136653/scratchpad/p6files/E.leaf&preflop=two&pf-leaf=/tmp/claude-0/s/927410136653/scratchpad/p6files/E.pfleaf&map=1",
+  "--tables",
+  "stations",
+  "--seed",
+  "1302907",
+  "--first-hand",
+  "8400",
+  "--jobs",
+  "1",
+  "--save",
+  "/home/user/pokerscribe/docs/research/runs/s1b/blueprint2/p6/results/judged/t-stations-014.json"
+ ],
+ "cpu_seconds": 2005.464802,
+ "ended": "2026-12-15T14:54:37Z",
+ "exit": 0,
+ "files": {
+  "t-stations-014.json": "9c87959df5c07ead4705e03eb83b77e8b925a3b984f95261a76f20beba209ce9"
+ },
+ "name": "t-stations-014",
+ "peak_bytes": 1662664704,
+ "seconds": 2052.1407282352448,
+ "started": "2026-12-15T14:20:24Z",
+ "tries": 1
+}

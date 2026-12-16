@@ -1,0 +1,237 @@
+{
+ "shards": "stations 00 to 12 (7,800 hands)",
+ "without_replay_check": {
+  "lines_per_hand": {
+   "1": 943,
+   "3": 80,
+   "2": 236,
+   "5": 542,
+   "4": 113
+  },
+  "single_line": 943,
+  "by_action": [
+   {
+    "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls",
+    "bb100": -5.13,
+    "se": 0.91,
+    "hands": 406,
+    "hands_unique": 292
+   },
+   {
+    "part": "preflop: R+ folds where B0 plays on",
+    "bb100": -2.74,
+    "se": 0.54,
+    "hands": 513,
+    "hands_unique": 513
+   },
+   {
+    "part": "preflop: R+ checks or calls where B0 raises",
+    "bb100": -1.89,
+    "se": 0.72,
+    "hands": 223,
+    "hands_unique": 170
+   },
+   {
+    "part": "preflop: R+ raises where B0 checks or calls",
+    "bb100": -1.79,
+    "se": 0.54,
+    "hands": 146,
+    "hands_unique": 79
+   },
+   {
+    "part": "preflop: both raise, R+ smaller",
+    "bb100": -1.36,
+    "se": 0.79,
+    "hands": 214,
+    "hands_unique": 164
+   },
+   {
+    "part": "preflop: R+ calls or raises where B0 folds",
+    "bb100": -1.01,
+    "se": 0.77,
+    "hands": 159,
+    "hands_unique": 158
+   },
+   {
+    "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed)",
+    "bb100": -0.72,
+    "se": 0.43,
+    "hands": 206,
+    "hands_unique": 75
+   },
+   {
+    "part": "after the flop: both bet, R+ smaller with a strong hand (value too small)",
+    "bb100": -0.46,
+    "se": 0.29,
+    "hands": 141,
+    "hands_unique": 44
+   },
+   {
+    "part": "after the flop: R+ checks or calls a weak hand where B0 bets",
+    "bb100": -0.17,
+    "se": 0.08,
+    "hands": 75,
+    "hands_unique": 28
+   },
+   {
+    "part": "preflop: both raise, R+ larger",
+    "bb100": -0.13,
+    "se": 0.4,
+    "hands": 57,
+    "hands_unique": 31
+   },
+   {
+    "part": "after the flop: both bet, R+ smaller with a weak hand",
+    "bb100": 0.01,
+    "se": 0.04,
+    "hands": 33,
+    "hands_unique": 9
+   },
+   {
+    "part": "after the flop: R+ folds where B0 plays on",
+    "bb100": 0.01,
+    "se": 0.01,
+    "hands": 1,
+    "hands_unique": 1
+   },
+   {
+    "part": "after the flop: R+ calls or raises where B0 folds",
+    "bb100": 0.03,
+    "se": 0.06,
+    "hands": 8,
+    "hands_unique": 4
+   },
+   {
+    "part": "after the flop: both bet, R+ larger",
+    "bb100": 0.97,
+    "se": 0.49,
+    "hands": 175,
+    "hands_unique": 19
+   },
+   {
+    "part": "after the flop: R+ bets a strong hand where B0 checks or calls",
+    "bb100": 1.66,
+    "se": 0.72,
+    "hands": 64,
+    "hands_unique": 33
+   }
+  ]
+ },
+ "with_replay_check": {
+  "lines_per_hand": {
+   "1": 1003,
+   "3": 93,
+   "5": 487,
+   "2": 232,
+   "4": 99
+  },
+  "single_line": 1003,
+  "by_action": [
+   {
+    "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls",
+    "bb100": -5.13,
+    "se": 0.9,
+    "hands": 397,
+    "hands_unique": 300
+   },
+   {
+    "part": "preflop: R+ folds where B0 plays on",
+    "bb100": -2.74,
+    "se": 0.54,
+    "hands": 513,
+    "hands_unique": 513
+   },
+   {
+    "part": "preflop: R+ raises where B0 checks or calls",
+    "bb100": -1.95,
+    "se": 0.57,
+    "hands": 144,
+    "hands_unique": 82
+   },
+   {
+    "part": "preflop: R+ checks or calls where B0 raises",
+    "bb100": -1.95,
+    "se": 0.73,
+    "hands": 223,
+    "hands_unique": 176
+   },
+   {
+    "part": "preflop: both raise, R+ smaller",
+    "bb100": -1.37,
+    "se": 0.79,
+    "hands": 214,
+    "hands_unique": 165
+   },
+   {
+    "part": "preflop: R+ calls or raises where B0 folds",
+    "bb100": -1.01,
+    "se": 0.77,
+    "hands": 159,
+    "hands_unique": 158
+   },
+   {
+    "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed)",
+    "bb100": -0.7,
+    "se": 0.46,
+    "hands": 187,
+    "hands_unique": 76
+   },
+   {
+    "part": "after the flop: both bet, R+ smaller with a strong hand (value too small)",
+    "bb100": -0.46,
+    "se": 0.31,
+    "hands": 130,
+    "hands_unique": 45
+   },
+   {
+    "part": "after the flop: R+ checks or calls a weak hand where B0 bets",
+    "bb100": -0.18,
+    "se": 0.09,
+    "hands": 75,
+    "hands_unique": 29
+   },
+   {
+    "part": "preflop: both raise, R+ larger",
+    "bb100": -0.1,
+    "se": 0.4,
+    "hands": 39,
+    "hands_unique": 31
+   },
+   {
+    "part": "after the flop: both bet, R+ smaller with a weak hand",
+    "bb100": 0.01,
+    "se": 0.04,
+    "hands": 32,
+    "hands_unique": 9
+   },
+   {
+    "part": "after the flop: R+ folds where B0 plays on",
+    "bb100": 0.01,
+    "se": 0.01,
+    "hands": 1,
+    "hands_unique": 1
+   },
+   {
+    "part": "after the flop: R+ calls or raises where B0 folds",
+    "bb100": 0.07,
+    "se": 0.06,
+    "hands": 4,
+    "hands_unique": 4
+   },
+   {
+    "part": "after the flop: both bet, R+ larger",
+    "bb100": 0.98,
+    "se": 0.48,
+    "hands": 126,
+    "hands_unique": 20
+   },
+   {
+    "part": "after the flop: R+ bets a strong hand where B0 checks or calls",
+    "bb100": 1.8,
+    "se": 0.74,
+    "hands": 59,
+    "hands_unique": 35
+   }
+  ]
+ }
+}

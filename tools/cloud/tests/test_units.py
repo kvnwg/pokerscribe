@@ -1300,7 +1300,14 @@ def test_format_watch_artifacts_and_memory_warning(tmp_path):
           "restarts": {"events": []}, "checkpoints": [], "preempted_at": None, "cost": 1.0}
     text = "\n".join(control.format_watch(sn, s))
     assert "artifacts   4 in the bucket; last strategy-4000000.bps 60 s ago; 1 put back" in text
+    assert "uploading" not in text
     assert "WARNING" not in text
+    # A big table in flight (the big lane) is named, with its size and time so far.
+    going = dict(status, artifacts=dict(status["artifacts"], uploading={
+        "name": "r0s-kept-x.bps.leaf", "bytes": 117757797624, "since": now - 1500}))
+    text = "\n".join(control.format_watch(dict(sn, status=going), s))
+    assert "1 put back on this machine; uploading r0s-kept-x.bps.leaf (117.8 GB) for 25 min" \
+        in text
     full = dict(status, memory=dict(status["memory"], trainer_peak_bytes=125e9))
     text = "\n".join(control.format_watch(dict(sn, status=full), s))
     assert "WARNING     memory reached 93% of the machine" in text

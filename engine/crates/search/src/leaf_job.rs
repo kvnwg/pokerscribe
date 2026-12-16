@@ -40,6 +40,16 @@
 //! So can `rake` (Phase 10, none by default): `{"percent": 5.0, "cap_bb": 3.0,
 //! "no_flop_no_drop": true}` builds raked tables (`crate::leaf`, "Raked tables"), each part
 //! holding its nodes' rake shares after their shares, so the parts still go end to end.
+//!
+//! The job follows the game's plan ([`LeafGame::leaf_plan`]): the parts are runs of its
+//! tables, each walked from its `solve_at`, and the table file's header holds the plan's keys
+//! and `groups`. A table blueprint with shared storage (design B) so gets a table per group of
+//! its two-seat starts, solved at the representative member. `cells` (a folder of bucket
+//! tables, `crate::cells::Cells::load`; turn starts of a table blueprint only) indexes the
+//! tables by the cell table's flop buckets instead of the blueprint's: it must be built over
+//! the blueprint's own turn table, and the header records it (part 6 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`). Without groups or cells, the
+//! fingerprint, the parts and the file are what they were, so an older checkpoint resumes.
 
 use std::fs;
 use std::io::{self, BufReader, BufWriter, Read, Write};
@@ -50,9 +60,10 @@ use blueprint::{Blueprint, TableBlueprint};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::cells::{Cells, CellsInfo};
 use crate::leaf::{
-    self, build_part_with, cell_deals, fnv, write_header, BuildConfig, Header, LeafGame, Start,
-    BIAS, FNV_START, PRIOR_DEALS,
+    self, build_part_with, cell_deals, fnv, write_header, BuildConfig, Header, LeafGame,
+    LeafGroups, Start, BIAS, FNV_START, PRIOR_DEALS,
 };
 use crate::table_leaf::TableLeaves;
 
@@ -89,6 +100,11 @@ pub struct JobConfig {
     /// raked ([`BuildConfig::rake`]). None by default, and then left out of the config.
     #[serde(default, skip_serializing_if = "format::Rake::is_none")]
     pub rake: format::Rake,
+    /// The cells' bucket tables (`crate::cells::Cells::load`): a table blueprint's turn tables
+    /// indexed by their flop buckets rather than the blueprint's (design B's E5 with E6). None
+    /// by default, and then left out of the config.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<PathBuf>,
 }
 
 fn part_nodes() -> usize {
@@ -136,6 +152,9 @@ impl JobConfig {
             if !self.start.is_turn() {
                 return Err("rake: the preflop search's tables have no raked values yet".into());
             }
+        }
+        if self.cells.is_some() && !self.start.is_turn() {
+            return Err("cells: a flop start's cells are the 169 starting hands".into());
         }
         Ok(())
     }
@@ -190,8 +209,17 @@ pub enum JobEnd {
     Stopped,
 }
 
-/// The fingerprint of a build: everything its values depend on.
-fn fingerprint(strategy_hash: &str, config: &JobConfig, nodes: &[u32], buckets: usize) -> String {
+/// The fingerprint of a build: everything its values depend on. `nodes` are the tables'
+/// keys; `groups` (where each is solved) and `cells` are named only when set, so an unshared
+/// build's fingerprint is what it was before them.
+fn fingerprint(
+    strategy_hash: &str,
+    config: &JobConfig,
+    nodes: &[u32],
+    buckets: usize,
+    groups: Option<&LeafGroups>,
+    cells: Option<&CellsInfo>,
+) -> String {
     let mut id = json!({
         "format": 1,
         "strategy_hash": strategy_hash,
@@ -212,6 +240,12 @@ fn fingerprint(strategy_hash: &str, config: &JobConfig, nodes: &[u32], buckets: 
     }
     if !config.rake.is_none() {
         id["rake"] = json!(config.rake);
+    }
+    if let Some(g) = groups {
+        id["groups"] = json!(g);
+    }
+    if let Some(c) = cells {
+        id["cells"] = json!(c);
     }
     format!("{:016x}", fnv(FNV_START, id.to_string().as_bytes()))
 }
@@ -330,7 +364,9 @@ fn part_is_good(dir: &Path, k: usize, fp: &str, first: usize, nodes: usize, valu
 
 /// [`run`] on the blueprint `config.strategy` holds (with the bucket tables
 /// `config.tables`): a heads-up blueprint's leaves, or a table blueprint's pots of two
-/// ([`TableLeaves`]; an event line then says how many leaves have tables).
+/// ([`TableLeaves`]; an event line then says how many leaves have tables). Cells are a
+/// table blueprint's only, and must be built over the blueprint's own turn table
+/// ([`Cells::check_chain`]).
 pub fn run_file(
     config: &JobConfig,
     dir: &Path,
@@ -338,20 +374,40 @@ pub fn run_file(
     stop: &dyn Fn() -> bool,
     say: &mut dyn FnMut(serde_json::Value),
 ) -> Result<JobEnd, String> {
+    config.check()?;
     let path = &config.strategy;
     let fail = |e: io::Error| format!("{}: {e}", path.display());
     if TableBlueprint::spec_of(path).map_err(fail)?.is_some() {
         let bp = TableBlueprint::load(path, config.tables.as_deref()).map_err(fail)?;
-        let leaves = TableLeaves::new(&bp, config.start);
-        say(json!({
+        let mut leaves = TableLeaves::new(&bp, config.start);
+        if let Some(dir) = &config.cells {
+            let cells = Cells::load(dir).map_err(|e| format!("cells {}: {e}", dir.display()))?;
+            cells
+                .check_chain(bp.game().bucketer().info())
+                .map_err(|e| format!("cells {}: {e}", dir.display()))?;
+            leaves = leaves.with_cells(cells);
+        }
+        let mut event = json!({
             "event": "table leaves",
             "players": bp.game().players(),
             "leaves": leaves.leaves().len(),
             "multiway": leaves.multiway(),
             "subtree_nodes": leaves.subtree_nodes(),
-        }));
+        });
+        // A shared blueprint's line says how many tables its plan has; an unshared one's is
+        // as it was.
+        if let Some(groups) = leaves.groups() {
+            event["groups"] = json!(groups.len());
+        }
+        say(event);
         run(&leaves, config, dir, resume, stop, say)
     } else {
+        if config.cells.is_some() {
+            return Err(format!(
+                "{}: cells are for a table blueprint's pots of two",
+                path.display()
+            ));
+        }
         let bp = Blueprint::load(path, config.tables.as_deref()).map_err(fail)?;
         run(&bp, config, dir, resume, stop, say)
     }
@@ -392,7 +448,11 @@ pub fn run_with_state<G: LeafGame + ?Sized>(
     let started = Instant::now();
     let strategy_hash = leaf::file_hash(&config.strategy)
         .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
-    let nodes = bp.leaf_nodes(config.start);
+    // The tables: `keys` in the header, each walked from `solve_at` (the same decision
+    // points, unless the blueprint stores by group).
+    let plan = bp.leaf_plan(config.start);
+    plan.check()?;
+    let nodes = &plan.solve_at;
     if nodes.is_empty() {
         return Err(format!(
             "the blueprint has no {} starts",
@@ -401,7 +461,15 @@ pub fn run_with_state<G: LeafGame + ?Sized>(
     }
     let nb = bp.leaf_cells(config.start);
     let cells = nb * nb;
-    let fp = fingerprint(&strategy_hash, config, &nodes, nb);
+    let cells_info = bp.leaf_cells_info();
+    let fp = fingerprint(
+        &strategy_hash,
+        config,
+        &plan.keys,
+        nb,
+        plan.groups.as_ref(),
+        cells_info.as_ref(),
+    );
     let parts = nodes.len().div_ceil(config.part_nodes);
     let range = |k: usize| {
         let first = k * config.part_nodes;
@@ -555,7 +623,11 @@ pub fn run_with_state<G: LeafGame + ?Sized>(
         dir,
         config,
         &rake,
-        &nodes,
+        &Keys {
+            nodes: &plan.keys,
+            groups: plan.groups.as_ref(),
+            cells: cells_info.as_ref(),
+        },
         nb,
         &strategy_hash,
         parts,
@@ -574,6 +646,14 @@ pub fn run_with_state<G: LeafGame + ?Sized>(
     Ok(JobEnd::Done(out))
 }
 
+/// What the header says the tables are keyed by: the plan's keys and `groups`, and the
+/// cells.
+struct Keys<'a> {
+    nodes: &'a [u32],
+    groups: Option<&'a LeafGroups>,
+    cells: Option<&'a CellsInfo>,
+}
+
 /// Puts the parts together into the table file, streaming (never more than a slice of it
 /// in memory), whole and then renamed.
 #[allow(clippy::too_many_arguments)]
@@ -581,7 +661,7 @@ fn assemble(
     dir: &Path,
     config: &JobConfig,
     rake: &nlhe::Rake,
-    nodes: &[u32],
+    keys: &Keys<'_>,
     nb: usize,
     strategy_hash: &str,
     parts: usize,
@@ -610,7 +690,7 @@ fn assemble(
         return Err("the parts counted the deals per cell differently".into());
     }
     let header = Header {
-        nodes: nodes.to_vec(),
+        nodes: keys.nodes.to_vec(),
         buckets: nb,
         start: config.start,
         lanes: config.lanes,
@@ -623,6 +703,8 @@ fn assemble(
         cell_deals: first.cell_deals,
         seconds: headers.iter().map(|(h, _)| h.seconds).sum(),
         rake: blueprint::RakeInfo::of(rake),
+        groups: keys.groups.cloned(),
+        cells: keys.cells.cloned(),
     };
     let name = config.out_name();
     write_atomic(dir, &name, |f| {
@@ -691,6 +773,7 @@ mod tests {
             out: None,
             start: Start::Turn,
             rake: Default::default(),
+            cells: None,
         };
         let range = |k: usize| (k, k + 1);
         // One bucket: a node's values are its 7 lanes.
@@ -702,7 +785,11 @@ mod tests {
             &dir,
             &config,
             &nlhe::Rake::NONE,
-            &[10, 20],
+            &Keys {
+                nodes: &[10, 20],
+                groups: None,
+                cells: None,
+            },
             1,
             "h",
             2,
@@ -731,7 +818,11 @@ mod tests {
             &dir,
             &config,
             &nlhe::Rake::NONE,
-            &[10, 20],
+            &Keys {
+                nodes: &[10, 20],
+                groups: None,
+                cells: None,
+            },
             1,
             "h",
             2,

@@ -191,8 +191,8 @@ impl<B: Bucketer> Blueprint<B> {
     /// The stored strategy at decision point `node` for a hand in `bucket`: one
     /// probability per action of the node, in the tree's order.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         let mut out = vec![0.0; n];
         self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
@@ -202,8 +202,8 @@ impl<B: Bucketer> Blueprint<B> {
     /// `out` (one probability per action, in the tree's order; `out.len()` must be the
     /// node's action count). Uniform where training never reached the information set.
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         self.probs.with(start, n, |stored| decode(stored, out));
         if out.iter().all(|&p| p == 0.0) {
             out.fill(1.0 / n as f64);
@@ -271,7 +271,7 @@ impl<B: Bucketer> Blueprint<B> {
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
             let start = self
                 .layout
-                .start(at, self.game.bucketer().bucket(*hand, board));
+                .node_start(at, self.game.bucketer().bucket(*hand, board));
             *slot = self.probs.with(start, n, |stored| {
                 let sum: u32 = stored.iter().map(|&q| q as u32).sum();
                 if sum == 0 {
@@ -465,7 +465,7 @@ impl<B: Bucketer> Blueprint<B> {
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
             let start = self
                 .layout
-                .start(at, self.game.bucketer().bucket(*hand, board));
+                .node_start(at, self.game.bucketer().bucket(*hand, board));
             *slot = self.probs.with(start, n, |stored| {
                 let sum: u32 = stored.iter().map(|&q| q as u32).sum();
                 readings
@@ -743,11 +743,11 @@ impl<B: Bucketer + Sync> Strategy for Blueprint<B> {
             out.push(passive(&legal), 1.0);
             return;
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, public.board());
-        let start = self.layout.start(at, bucket);
+        let start = self.layout.node_start(at, bucket);
         let mut probs = [0f64; MAX_ACTIONS];
         self.probs
             .with(start, n, |stored| decode(stored, &mut probs[..n]));
@@ -787,7 +787,7 @@ impl<B: Bucketer + Sync> Strategy for Blueprint<B> {
             out.fill(p);
             return;
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let mut mask = [false; MAX_ACTIONS];
@@ -805,7 +805,7 @@ impl<B: Bucketer + Sync> Strategy for Blueprint<B> {
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
             let start = self
                 .layout
-                .start(at, self.game.bucketer().bucket(*hand, board));
+                .node_start(at, self.game.bucketer().bucket(*hand, board));
             let (hit, sum) = self.probs.with(start, n, |stored| {
                 let (mut hit, mut sum) = (0u32, 0u32);
                 for i in 0..n {

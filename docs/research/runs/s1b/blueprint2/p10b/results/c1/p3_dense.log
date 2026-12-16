@@ -1,0 +1,18 @@
+   Compiling blueprint v0.1.0 (/home/user/pokerscribe/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 18.04s
+     Running tests/bp2_p3_dense.rs (target/release/deps/bp2_p3_dense-4a8b13250f762604)
+
+running 10 tests
+test a_run_is_resumed_only_with_its_spec_s_share ... ok
+test a_fresh_run_s_record_follows_its_game ... ok
+test a_shared_dense_run_stopped_and_resumed_is_the_run_in_one_session ... ok
+test a_map_changed_between_stop_and_resume_is_refused ... ok
+test a_shared_layout_has_each_street_s_buckets_and_trains_as_the_index ... ok
+test the_dense_layout_of_a_shared_game_has_a_group_per_storage_group ... ok
+test the_trainer_records_and_checks_the_groups_on_built_tables ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test a_shared_run_s_memory_counts_groups ... ok
+test a_permuted_identity_trains_dense_as_the_unshared_game_does ... ok
+test a_shared_game_trains_dense_as_on_the_index ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.61s
+

@@ -101,7 +101,10 @@ use crate::netleaf::counterfactual_values;
 use crate::plan_job::{read_json, table_is_built, unit, write_json, AgentPlan, LeafPlan};
 use crate::real::rebuild_actions;
 use crate::runs::{head_to_head_in_blocks, Side};
-use crate::solve::{check_lanes, live_combos, solve_street_values_with, Inputs, Settings};
+use crate::solve::{
+    check_lanes, check_storage, leaf_table_key, live_combos, solve_street_values_with, Inputs,
+    LeafBlueprint, Settings,
+};
 use crate::SearchAgent;
 
 /// The job's checkpoint (it matches `tools/cloud`'s `*.ckpt`).
@@ -321,6 +324,7 @@ impl DataConfig {
             out: None,
             start: Default::default(),
             rake: Default::default(),
+            cells: None,
         }
     }
 
@@ -808,8 +812,16 @@ pub fn random_pbs<B: Bucketer + Sync>(
 /// cell of the two combos' flop buckets (the big blind's share, or 1 less it). The ranges
 /// are [`pruned_ranges`] with `prune`, the state the examples are solved in and a network is
 /// asked about. `None` when the state has no abstract turn start with a table.
-pub fn table_values<B: Bucketer + Sync>(
-    bp: &Blueprint<B>,
+///
+/// `bp` is the blueprint the tables were built from, read as the flop solve reads it
+/// ([`LeafBlueprint`]): `p.node` (its decision point) is looked up by its
+/// [`leaf_table_key`] (its storage group's table for a blueprint with shared storage, design
+/// B), and a combo's flop bucket is its [`LeafBlueprint::leaf_bucket`] (its cell, through
+/// [`crate::cells::WithCells`], for tables built with cells). The tables must agree with the
+/// blueprint on storage and cells ([`check_storage`]), which the caller checks before the
+/// first lookup, as the data job does.
+pub fn table_values<L: LeafBlueprint + ?Sized>(
+    bp: &L,
     lt: &LeafTables,
     p: &Pbs,
     prune: f64,
@@ -817,8 +829,7 @@ pub fn table_values<B: Bucketer + Sync>(
     if p.node < 0 {
         return None;
     }
-    let t = lt.node(p.node as u32)?;
-    let bucketer = bp.game().bucketer();
+    let t = lt.node(leaf_table_key(bp, lt, p.node as u32))?;
     let ranges = pruned_ranges(p, prune);
     let live: [Vec<usize>; 2] = [0, 1].map(|q| {
         (0..NUM_COMBOS)
@@ -828,7 +839,7 @@ pub fn table_values<B: Bucketer + Sync>(
     let buckets: [Vec<usize>; 2] = [0, 1].map(|q| {
         live[q]
             .iter()
-            .map(|&c| bucketer.bucket(combo_cards(c), &p.flop) as usize)
+            .map(|&c| bp.leaf_bucket(combo_cards(c), &p.flop) as usize)
             .collect()
     });
     let totals = [0, 1].map(|q| live[q].iter().map(|&c| ranges[q][c]).sum::<f64>());
@@ -1094,6 +1105,12 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
     }
     let path = table_path.clone();
     let values = settings.leaf_values;
+    // The job's blueprint is heads-up: it stores by decision point, and its tables have no
+    // cells ([`check_storage`], before they load and before the first lookup).
+    LeafTables::read_header(&table_path)
+        .map_err(|e| e.to_string())
+        .and_then(|h| check_storage(&h, None, None))
+        .map_err(|e| format!("{}: {e}", table_path.display()))?;
     let Some(tables) = job.unit(move || LeafTables::load_as(&path, values))? else {
         return job.stopped("leaf");
     };
@@ -1261,7 +1278,7 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
         let Some(rows) = job.unit(move || {
             tests
                 .par_iter()
-                .filter_map(|p| table_values(&bp, &lt, p, prune))
+                .filter_map(|p| table_values(&*bp, &lt, p, prune))
                 .collect::<Vec<_>>()
                 .concat()
         })?

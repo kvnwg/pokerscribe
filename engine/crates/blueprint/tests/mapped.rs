@@ -101,7 +101,7 @@ fn a_mapped_heads_up_file_plays_as_a_read_one_bit_for_bit() {
         // Every information set's stored strategy.
         let layout = a.layout();
         for node in 0..layout.len() as u32 {
-            for bucket in 0..layout.buckets_at(node) {
+            for bucket in 0..layout.node_buckets(node) {
                 same_bits(&a.strategy(node, bucket), &b.strategy(node, bucket));
             }
         }
@@ -172,7 +172,7 @@ fn a_mapped_table_file_plays_as_a_read_one_bit_for_bit() {
         let b = TableBlueprint::from_open(table(n, 8), mapped).unwrap();
         let layout = a.layout();
         for node in 0..layout.len() as u32 {
-            for bucket in 0..layout.buckets_at(node) {
+            for bucket in 0..layout.node_buckets(node) {
                 same_bits(&a.strategy(node, bucket), &b.strategy(node, bucket));
             }
         }

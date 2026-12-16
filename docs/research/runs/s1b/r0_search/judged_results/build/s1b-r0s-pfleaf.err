@@ -1,0 +1,11 @@
+{"event":"table leaves","leaves":1701,"multiway":3162,"players":6,"subtree_nodes":411076}
+{"buckets":169,"deals":20000,"event":"started","fingerprint":"72ec3e9c5b692a1c","iterations":0,"part_nodes":256,"parts":7,"parts_done":0,"parts_listed_but_missing":[],"seed":1301832,"start":"flop","target_iterations":140000,"threads":64,"turn_starts":1701}
+{"iterations":20000,"node_deals_per_second":3369441.3394197947,"part":0,"part_seconds":1.519539735,"parts":7,"parts_done":1,"peak_resident_bytes":6995546112,"resident_bytes":6815064064,"target_iterations":140000}
+{"iterations":40000,"node_deals_per_second":4272101.509604225,"part":1,"part_seconds":1.198473395,"parts":7,"parts_done":2,"peak_resident_bytes":6995709952,"resident_bytes":6814994432,"target_iterations":140000}
+{"iterations":60000,"node_deals_per_second":4461844.849238114,"part":2,"part_seconds":1.147507404,"parts":7,"parts_done":3,"peak_resident_bytes":6995709952,"resident_bytes":6814978048,"target_iterations":140000}
+{"iterations":80000,"node_deals_per_second":4448202.584851738,"part":3,"part_seconds":1.151026713,"parts":7,"parts_done":4,"peak_resident_bytes":6995709952,"resident_bytes":6815100928,"target_iterations":140000}
+{"iterations":100000,"node_deals_per_second":4316303.917123026,"part":4,"part_seconds":1.186200068,"parts":7,"parts_done":5,"peak_resident_bytes":6995709952,"resident_bytes":6815125504,"target_iterations":140000}
+{"iterations":120000,"node_deals_per_second":4825380.219722048,"part":5,"part_seconds":1.061056283,"parts":7,"parts_done":6,"peak_resident_bytes":6995709952,"resident_bytes":6814978048,"target_iterations":140000}
+{"iterations":140000,"node_deals_per_second":5115469.215646485,"part":6,"part_seconds":0.645102113,"parts":7,"parts_done":7,"peak_resident_bytes":6995709952,"resident_bytes":6669500416,"target_iterations":140000}
+{"event":"done","iterations":140000,"peak_resident_bytes":6995709952,"seconds":21.066610078,"tables":"/var/lib/pscloud/checkpoints/r0s-files/pfleaf-parts/strategy-1024000000.bps.pfleaf","tables_bytes":1360316597,"target_iterations":140000}
+wrote strategy-1024000000.bps.pfleaf

@@ -22,6 +22,7 @@ fn a_table_file_holds_the_average_strategy() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let export = StrategyFile::from_table_solver(&solver, Some(spec.clone()), None, 2.0);
     let file = &export.file;
@@ -51,10 +52,10 @@ fn a_table_file_holds_the_average_strategy() {
     for (i, set) in average.table().sets().iter().enumerate() {
         let key = average.table().key(i as u32);
         let (node, bucket) = ((key % nodes) as u32, key / nodes);
-        assert_eq!(layout.street(node), g.tree().node(node).street.index());
-        let start = layout.start(node, bucket);
+        assert_eq!(layout.node_street(node), g.tree().node(node).street.index());
+        let start = layout.node_start(node, bucket);
         let n = set.num_actions as usize;
-        assert_eq!(n, layout.actions(node));
+        assert_eq!(n, layout.node_actions(node));
         let mut stored = vec![0.0; n];
         decode(&file.probs[start..start + n], &mut stored);
         let mut want = vec![0.0; n];

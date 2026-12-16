@@ -3,6 +3,8 @@
 
 #![allow(dead_code)]
 
+pub mod bp2;
+
 use abstract_game::{
     preflop_class, AbstractGame, Bucketer, Card, GameConfig, Menus, Size, Street, TableGame,
     TableMenus,

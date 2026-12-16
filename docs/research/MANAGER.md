@@ -17,6 +17,20 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   quality safeguards in `CLAUDE.md` (trade-offs listed with costs, free check against the
   tuning tables and off-menu bets done, coverage stated, independent review for more than $10).
   Anything missing: no launch. Anything over the 2 bb/100 line or of unknown cost: ask Kevin.
+- **No idle waits on the manager** (Kevin, 14 Dec 2026, "every day is valuable"). On 12 Dec two
+  crossover runners stopped at a pre-registered step to ask the manager, who watched only PRs, and
+  the test lost about a day. So: (1) every check-in lists the manager's child sessions
+  (`list_sessions` with `children`) and answers anything in `needs_action` or `need_input`,
+  not only the PRs; (2) every brief says that a step already in the written plan needs no OK,
+  and that workers stop only for something outside the plan or anything paid; (3) a worker
+  that finishes a step and is idle gets its next step the same day.
+- **Watchers, not memory** (Kevin, 15 Dec 2026). On 14 Dec six finished design B parts sat green
+  for about 14 hours because the manager's turn ended with nothing set to wake it. So the
+  manager never ends a turn without a background PR watcher running: a script that polls open
+  PRs every 5 minutes and exits (which wakes the manager) as soon as one turns CI green and
+  mergeable, conflicts or fails. On waking, the manager acts on it, then relaunches the watcher
+  before ending the turn. An hourly scheduled check-in into the manager session, when allowed,
+  backs it up: it lists child sessions and answers anything waiting.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
@@ -30,7 +44,52 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (10 Dec 2026)
+## Latest (15 Dec 2026)
+
+- **Route L approved** (Kevin, 15 Dec 2026): `six-lean` with merged limps, k200, at full scale
+  (PLAN.md, #237). Limps go on the tree, merged. Caps: **$180** for training (the plan's stop
+  rules apply; expected stop about $60 at 16,384M; early stop about $16 if merged limps are
+  shown worse at 4,096M) and **$30** for the final reading and the leaf tables. A0 runs on
+  Kevin's Mac ($0 cloud) when it reconnects. Launch only after the $0 prep (PLAN.md section 11,
+  the free check passing) and the independent fresh-session review are done and answered.
+- Route L's free check (Kevin, 15 Dec 2026): to launch sooner, its training may run on the
+  cloud as a paid run (his explicit waiver of safeguard 2's "$0" for this check only; the
+  check's content, seeds, pins and pre-registered readings are unchanged). The cap goes to
+  him before launch.
+- Kept tables from the judged run (119.1 GB): Kevin agreed on 15 Dec to let them go; they are
+  deleted on 12 Jan 2027 as scheduled.
+- Route L's free check, training on the cloud (15 Dec, path P32, two c4a-highcpu-32 Spot, caps
+  $4.80 and $3.20): both arms reached 1,024M with no restart; Vlm about $1.06, C about $0.72,
+  plus about $0.45 to read the stage files out. **Spend about $46.90** of the $2,000.
+
+## Earlier (13 Dec 2026)
+
+- **r0_search judged run done and read once** (S1b.0 (b) on R0-P; `experiments.md`, 13 Dec
+  entry; `runs/s1b/r0_search/judged_results/`): G = S - R+ +8.72 +/- 1.23, H = S - B0 -5.91 +/-
+  1.55, **falls short** of +1.5; f 0.65 [0.43, 1.01]; S_pf adds nothing (-0.75 +/- 0.56);
+  stations is the big loss (H -51.3, mostly R+'s own -57.6). Complete: 3,851 of 3,851 shards,
+  30,000 hands at every table. Nothing promoted.
+- **Caps and costs**: Kevin's cap $26 (10 Dec). Build $9.85 against $8.40 (over by $1.45: the
+  stopped machine's disk billed 17 h; GCE's time limit does not stop disk charges). Recovery
+  $0.05 against $0.50 (Kevin's OK, 12 Dec; two helper VMs read the build's last four files and
+  its preflop `.err` off the stopped disk; then the VM, disk and the SSH key in project metadata
+  removed). Play $11.18 against $15.80 ($26 minus $9.90, rounded down). Judged run about $21.08.
+- **Spend so far about $44.67** of the $2,000 (about $23.59 before the judged run, pilot
+  included). List-price estimates; billing lags.
+- **#246 merged** (12 Dec): uploads each file once, small results first; the build run had
+  uploaded the 117.8 GB leaf twice and missed its deadline.
+- **Kept tables** (119.1 GB) are in the bucket until 12 Jan 2027, then deleted unless (b) on R0-P
+  is approved (Kevin's call). The bucket holds about 255 GB, about $5.10 a month.
+- **Kevin's decisions 10 to 12 Dec**: the judged run at 30,000 hands, cap $26, route B; the
+  build run's Spot price kept at $1.4459; the recovery plan and its $0.50 cap.
+- **In flight**: design B (#241 game design, #242 interfaces for ten parallel parts, #245 its
+  review; merge after #242's fixes, then start the ten part-workers); the crossover ladder
+  (#240, runs at $0, synthesis awaited before any paid cap goes to Kevin); L3 (#239 design
+  review, #244 opponent adaptation on S_pf, free check). The lab key went to the L3 worker by
+  send_message only, with Kevin's OK (never in the repo).
+- **Mac**: Kevin's Mac has not reconnected to this session since the worker restart.
+
+## Earlier (10 Dec 2026)
 
 - **Budget**: Kevin raised the project budget from $100 to $2,000 (10 Dec); each paid run's cap
   still goes to him, with the four safeguards. Spend so far about $23.59 (the r0_search pilot

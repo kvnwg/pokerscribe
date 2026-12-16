@@ -363,6 +363,8 @@ fn a_flop_solve_at_a_table_values_its_leaves_from_the_tables() {
         cell_deals: [0; 3],
         seconds: 0.0,
         rake: None,
+        groups: None,
+        cells: None,
     };
     let tables = LeafTables::new(header, q);
     // Four at the table, the button in seat 2: the first to act opens three times, the

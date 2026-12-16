@@ -1,0 +1,15 @@
+   Compiling subgame v0.1.0 (/home/user/pokerscribe/engine/crates/subgame)
+   Compiling oppmodel v0.1.0 (/home/user/pokerscribe/engine/crates/oppmodel)
+   Compiling valuenet v0.1.0 (/home/user/pokerscribe/engine/crates/valuenet)
+   Compiling search v0.1.0 (/home/user/pokerscribe/engine/crates/search)
+    Finished `release` profile [optimized] target(s) in 1m 29s
+     Running tests/bp2_p6_leaf.rs (target/release/deps/bp2_p6_leaf-57afd89b4d02772d)
+
+running 4 tests
+test a_shared_group_is_solved_at_its_median_stack_to_pot_member ... ok
+test tables_at_every_member_are_the_unshared_tables ... ok
+test cells_index_the_tables ... ok
+test a_permuted_identity_s_tables_are_the_unshared_tables_keyed_by_group ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

@@ -1,12 +1,12 @@
 {
  "format": "s1b-r0s/1",
  "phase": "judged",
- "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\"). DRAFT: the [P] values are placeholders until the pilot is read (tools/s1b_r0s/read.py --pilot), by PLAN.md's rules: tables_run.hands (N_T for an SE of H at most 3.0, here 10,200, the rule at the lab's spreads with no correlation), memory.shard_gb for t, p and speed (1.25 times the pilot's largest searching private peak, here 10), whether comparison p (S_pf) stays (Kevin's choice between the two caps), speed.deals (fewer only if the speed run would outlast the shards), and build (the launch commit; here the plan's base). Everything else is final. Read by tools/s1b_r0s/job.py; never changed once launched.",
- "build": "af878571dc805e8b3750a9a2e72320d02924d0d9",
+ "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\", \"The pilot's read\" and \"Amendment 2\"): route B's play run, on a c4a-highmem-64, with the leaf tables and the pfleaf reused from the build run (judged-build.json) and linked, their sha256 checked (keep stays true: it is what links them). The [P] values, set from the pilot by tools/s1b_r0s/read.py --pilot (pilot_results/read.json): tables_run.hands 30,000 (Amendment 2, 10 Dec: sized for a clear answer, a clear reading with probability 0.99 if f = 1.0, projected SE of H 1.48; the rule as first written gave 7,800), memory.shard_gb 5 GB for t, p and the speed run (1.25 times the pilot's largest searching private peak, 3.71 GB, rounded up to half a GB: 64 searching slots), speed.deals 300 (about 0.3 hours, inside the shards). Kevin's decision (10 Dec 2026, PLAN.md): S and S_pf at 30,000 hands a table, the judged run capped at $26, this play run at $17.60 and the build run at $8.40. build and sources are the launch commit's. Read by tools/s1b_r0s/job.py; never changed once launched.",
+ "build": "d0a6d568ba664d68b941547ae34bfe6a12e37906",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
-   "digest": "84f0f8b519fec33bfa9bcb33941b924e9dcbd65d010ec38b475837f6c3333811",
+   "digest": "033794a3c8ca0502d69bb31999760aca33f2cd7bf55ab5959116c0433888ce6b",
    "files": 378
   },
   "python": {
@@ -153,7 +153,7 @@
    "maniacs": 1301838,
    "fish247": 1301839
   },
-  "hands": 10200,
+  "hands": 30000,
   "order": [
    "fish247",
    "stations",
@@ -199,9 +199,9 @@
   "sample_seconds": 10,
   "shard_gb": {
    "b": 2,
-   "t": 10,
-   "p": 10,
-   "speed": 10
+   "t": 5.0,
+   "p": 5.0,
+   "speed": 5.0
   }
  },
  "shard_env": {

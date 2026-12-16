@@ -126,6 +126,39 @@ impl Abstraction {
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
     }
 
+    /// The flop, turn and river tables, taken out.
+    pub fn into_tables(self) -> [Table; 3] {
+        self.streets.map(|(_, table)| table)
+    }
+
+    /// Whether the tables were built over each other: the flop's histograms over this turn
+    /// table's buckets and the turn's over this river table's, as their headers' `built_from`
+    /// say ([`table::Header::built_over`]). A turn built over slices of river equity names no
+    /// table and passes. The bucket counts may differ from street to street: a mixed set
+    /// (a flop of 1,000 buckets built over a turn and river of 200) is one set when this
+    /// passes. [`Abstraction::load`] does not call it, so tables that load today still load.
+    pub fn check_chain(&self) -> Result<(), String> {
+        for (street, next) in [(Street::Flop, Street::Turn), (Street::Turn, Street::River)] {
+            let header = self.table(street).expect("a postflop street").header();
+            if header.settings.feature != table::Feature::NextBuckets {
+                continue;
+            }
+            let want = self.table(next).expect("a postflop street").checksum();
+            match header.built_over() {
+                Some((over, checksum)) if over == next && checksum == want => {}
+                _ => {
+                    return Err(format!(
+                        "the {} table was built over \"{}\", not this {} table ({want})",
+                        street.name(),
+                        header.built_from,
+                        next.name()
+                    ))
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// The deck the tables are for.
     pub fn deck(&self) -> Deck {
         self.deck

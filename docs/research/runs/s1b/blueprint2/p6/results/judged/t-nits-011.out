@@ -1,0 +1,4 @@
+nits      base   +20.9 (± 21.5)  other   +26.3 (± 21.6)  difference   +5.4 ±  4.3  luck-adjusted   +5.4 ±  4.3 (checked down only   +5.4 ±  4.3) bb/100  [5/600 hands differ, problems {'all in 100bb deep preflop with Q8o': 1}]
+          the Rust strategy: asked 1395 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   +2.0 ±  1.5 (raw   +2.0 ±  1.5)
+ALL       difference   +5.4 ±  4.3  luck-adjusted   +5.4 ±  4.3  replayed 6 times   +2.0 ±  1.5 bb/100 over 600 hands, duplicate (2008s)

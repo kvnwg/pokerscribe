@@ -256,6 +256,8 @@ fn the_leaf_job_builds_the_preflop_tables() {
         out: None,
         start: Start::Flop,
         rake: Default::default(),
+
+        cells: None,
     };
     assert!(config.out_name().ends_with(".pfleaf"));
     let bad = JobConfig {

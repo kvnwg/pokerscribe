@@ -1,0 +1,16 @@
+2026-12-15T02:26:30Z pilot: 7 shards to play
+2026-12-15T02:26:30Z start p-mixed pid 31189 (try 1, 15.1 GB free)
+2026-12-15T02:27:30Z start p-stations pid 31258 (try 1, 14.0 GB free)
+2026-12-15T02:28:30Z start p-nits pid 31283 (try 1, 12.7 GB free)
+2026-12-15T02:29:30Z start p-tags pid 31308 (try 1, 11.4 GB free)
+2026-12-15T02:30:24Z done p-stations 174 s, CPU 179 s, peak 1.37 GB
+2026-12-15T02:30:34Z start p-lags pid 31337 (try 1, 11.3 GB free)
+2026-12-15T02:32:29Z done p-mixed 359 s, CPU 362 s, peak 1.51 GB
+2026-12-15T02:32:29Z start p-maniacs pid 31381 (try 1, 11.4 GB free)
+2026-12-15T02:32:36Z done p-lags 122 s, CPU 118 s, peak 1.28 GB
+2026-12-15T02:33:36Z start p-fish247 pid 31408 (try 1, 11.4 GB free)
+2026-12-15T02:33:59Z done p-maniacs 90 s, CPU 91 s, peak 1.33 GB
+2026-12-15T02:34:04Z done p-tags 274 s, CPU 274 s, peak 1.49 GB
+2026-12-15T02:35:03Z done p-nits 393 s, CPU 401 s, peak 1.52 GB
+2026-12-15T02:40:10Z done p-fish247 394 s, CPU 405 s, peak 1.44 GB
+2026-12-15T02:40:10Z pilot: finished, 0 not done: []

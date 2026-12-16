@@ -23,9 +23,10 @@ jobs:
   pytest:
     name: pytest (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
-    # The suite takes 13 to 20 minutes on these runners (29 Nov 2026); the limit stops a hung
+    # The suite took 13 to 20 minutes on these runners (29 Nov 2026) and up to 35 on slow ones
+    # (15 Dec 2026), so 50; the limit stops a hung
     # job, not a slow one.
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

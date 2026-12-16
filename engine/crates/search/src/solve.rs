@@ -384,6 +384,15 @@ pub struct StreetSolve {
     /// solve and the ones left out of it (weight 0, or pruned) alike, NaN for the combos on
     /// the board. When asked for ([`Extras::best_response`]), on the turn and the river.
     pub best_response: Option<[Vec<f64>; 2]>,
+    /// What a best response holding the range [`Extras::best_response_for`] gives wins against
+    /// the solved strategy, in chips per deal, free at restricted nodes (L3's passes,
+    /// `docs/research/runs/l3/DESIGN.md`, 5.4). When asked for.
+    pub best_response_value: Option<f64>,
+    /// L3's gift table of the player [`Extras::gifts`] names, by street-tree node: at each
+    /// of its decisions, what each action gives away against the solved strategy, in chips
+    /// per pair of hands there (`subgame::exploit::gift_table`, [`flop::Solver::gift_table`]);
+    /// `None` at the other nodes. When asked for.
+    pub gifts: Option<Vec<Option<Vec<f64>>>>,
 }
 
 impl StreetSolve {
@@ -428,7 +437,7 @@ pub struct Inputs<'a> {
 /// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
 /// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
 /// its model's part pruned already ([`crate::floor`]).
-fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
+pub(crate) fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
     if settings.range_floor.is_some() && p != inputs.searcher {
         0.0
     } else {
@@ -456,6 +465,39 @@ pub fn live_combos(weights: &[f64], board: u64, prune: f64) -> (Vec<usize>, Vec<
     (combos, w)
 }
 
+/// [`live_combos`], also keeping the combos of `keep` that the board doesn't block, at their
+/// weights on the same scale (0 where the range has none). Without `keep`, [`live_combos`].
+pub fn live_combos_keeping(
+    weights: &[f64],
+    board: u64,
+    prune: f64,
+    keep: Option<&[usize]>,
+) -> (Vec<usize>, Vec<f64>) {
+    let Some(keep) = keep else {
+        return live_combos(weights, board, prune);
+    };
+    let max = (0..NUM_COMBOS)
+        .filter(|&c| !blocked(c, board))
+        .map(|c| weights[c])
+        .fold(0.0, f64::max);
+    if max <= 0.0 {
+        return (Vec::new(), Vec::new());
+    }
+    let mut kept = vec![false; NUM_COMBOS];
+    for &c in keep {
+        kept[c] = true;
+    }
+    let (mut combos, mut w) = (Vec::new(), Vec::new());
+    for c in 0..NUM_COMBOS {
+        let live = weights[c] >= prune * max && weights[c] > 0.0;
+        if !blocked(c, board) && (live || kept[c]) {
+            combos.push(c);
+            w.push(weights[c].max(0.0) / max);
+        }
+    }
+    (combos, w)
+}
+
 /// What a flop solve asks of the blueprint whose leaf tables value its leaves: a hand's
 /// bucket on the flop (the tables' cells) and the abstract turn start a real state at the end
 /// of the flop is read as (the tables' nodes). The heads-up [`blueprint::Blueprint`] is one,
@@ -475,6 +517,54 @@ pub trait LeafBlueprint: Sync {
             .map(|n| vec![(n, 1.0)])
             .unwrap_or_default()
     }
+    /// The key a leaf table indexes decision point `node` by: the node for tables of an
+    /// unshared blueprint, its storage group for a shared one (design B's E4a,
+    /// [`crate::leaf::Header::groups`]). Every leaf table lookup goes through it, by way of
+    /// [`leaf_table_key`] (part 7 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
+    fn leaf_key(&self, node: u32) -> u32 {
+        node
+    }
+}
+
+/// The key leaf tables `lt` hold decision point `node` of `bp` under: its
+/// [`LeafBlueprint::leaf_key`] (the node itself for tables of an unshared blueprint, its
+/// storage group for a shared one's tables, [`crate::leaf::Representative::MedianSpr`]), or
+/// the node itself for tables at every member of a shared blueprint's groups
+/// ([`crate::leaf::Representative::EveryMember`], `!keyed_by_group()`). Every leaf table
+/// lookup goes through it: the flop solve's ([`leaf_table`]), the preflop solve's mapped
+/// readings ([`solve_preflop`]) and the value data's
+/// ([`crate::valuedata::table_values`]). A table's values are shares of the pot, read at
+/// the member's own pot, so one table serves every member of its group. The tables must
+/// agree with the blueprint on storage ([`check_storage`]), which every reader checks before
+/// its first lookup; with storage agreed, a key with no table can only be a leaf the plan
+/// left out.
+#[inline]
+pub fn leaf_table_key<L: LeafBlueprint + ?Sized>(bp: &L, lt: &LeafTables, node: u32) -> u32 {
+    match &lt.header.groups {
+        Some(g) if !g.keyed_by_group() => node,
+        _ => bp.leaf_key(node),
+    }
+}
+
+/// Whether leaf tables with `header` may be read for a blueprint with group map `groups`
+/// (`None` or the identity: unshared) and cells `cells`: storage agreed both ways
+/// ([`crate::leaf::check_groups`]: tables keyed by group only for the blueprint whose groups
+/// they record, and a blueprint with shared storage only with tables that record its groups)
+/// and the cells the tables were built with ([`crate::cells::check_cells`]: exactly those,
+/// or none for tables built on the blueprint's own flop buckets). Every reader of leaf
+/// tables calls it before its first lookup: [`crate::six::Search6::new`],
+/// [`crate::table_preflop::TablePreflop::new`], the loaders (`crate::agent`'s and
+/// [`crate::six::Search6::open_with_cells`], before the tables load),
+/// [`crate::agent::SearchAgent::new`] (a heads-up blueprint has neither groups nor cells) and
+/// the value data.
+pub fn check_storage(
+    header: &crate::leaf::Header,
+    groups: Option<&abstract_game::GroupMap>,
+    cells: Option<&crate::cells::Cells>,
+) -> Result<(), String> {
+    crate::leaf::check_groups(header, groups)?;
+    crate::cells::check_cells(header, cells)
 }
 
 impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
@@ -498,6 +588,9 @@ impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
     }
     fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
         self.decision_points_mapped(public)
+    }
+    fn leaf_key(&self, node: u32) -> u32 {
+        self.group_of(node)
     }
 }
 
@@ -590,6 +683,10 @@ pub fn solve_street<P: LeafBlueprint + ?Sized>(
 /// then keeps its leaves' reaches at one iteration, [`StreetSolve::harvest`]), and whether
 /// to work out each combo's value at the root of a turn or river solve, and the
 /// best-response values of the combos left out of it ([`StreetSolve::best_response`]).
+///
+/// And L3's (`docs/research/runs/l3/DESIGN.md`, 5.3 and 5.4): restricted nodes, combos kept
+/// in the solve whatever the prune, a best response's value for a given range, and a
+/// player's gift table. Left at their defaults, the solve is the one it always was.
 #[derive(Default)]
 pub struct Extras<'a> {
     pub net: Option<&'a dyn LeafNet>,
@@ -598,6 +695,86 @@ pub struct Extras<'a> {
     pub best_response: bool,
     /// The bound on the flop, turn or river solve ([`Bound`]; none by default).
     pub bound: Bound,
+    /// Asked at every decision node of the street's tree, with the node and the combos of
+    /// the player to act in the solve (lbr indices, sorted): a restriction there, `(p,
+    /// [combo][action] rows)` (`subgame::Game::restrict`, [`flop::Problem::restrict`]), or
+    /// `None` to leave it free. p = 0 leaves it free too. A frozen node can't be restricted.
+    pub restrict: Option<&'a Restrict<'a>>,
+    /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
+    pub keep: [Option<&'a [usize]>; 2],
+    /// A player and its weights over the 1,326 combos: the value of a best response holding
+    /// that range's live combos ([`live_combos`] with the solve's prune for the player)
+    /// against the solved strategy ([`StreetSolve::best_response_value`]). Every one of those
+    /// combos must be in the solve ([`Extras::keep`]). Flop, turn and river.
+    pub best_response_for: Option<(usize, &'a [f64])>,
+    /// A player and a floor: its gift table against the solved strategy
+    /// ([`StreetSolve::gifts`]). Flop, turn and river.
+    pub gifts: Option<(usize, f64)>,
+}
+
+/// L3's restriction callback ([`Extras::restrict`]): the street's tree, a decision node's id
+/// and the combos of the player to act there.
+pub type Restrict<'a> = dyn Fn(&StreetTree, usize, &[usize]) -> Option<(f64, Vec<f64>)> + Sync + 'a;
+
+/// A restriction from [`Extras::restrict`] fits its node: a decision that isn't frozen, p in
+/// [0, 1], a row per combo of the player to act, each a distribution.
+fn check_restriction(
+    tree: &StreetTree,
+    id: usize,
+    p: f64,
+    rows: &[f64],
+    combos: &[Vec<usize>; 2],
+    frozen: bool,
+) -> Result<(), SolveError> {
+    let Kind::Decision {
+        player, actions, ..
+    } = &tree.nodes[id].kind
+    else {
+        return Err(SolveError("only a decision node can be restricted".into()));
+    };
+    let k = actions.len();
+    let fits = (0.0..=1.0).contains(&p)
+        && rows.len() == combos[*player].len() * k
+        && rows.chunks_exact(k).all(|r| {
+            r.iter().all(|&x| x >= 0.0) && (r.iter().sum::<f64>() - 1.0).abs() < 1e-6
+        });
+    if !fits {
+        return Err(SolveError(format!("a restriction does not fit node {id}")));
+    }
+    if frozen && p > 0.0 {
+        return Err(SolveError(format!("node {id} is frozen: it can't be restricted")));
+    }
+    Ok(())
+}
+
+/// The weights of the best response [`Extras::best_response_for`] asks for, over the solve's
+/// combos of its player: the range's live combos at their scaled weights, 0 for the others.
+fn best_response_weights(
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+    extras: &Extras<'_>,
+    combos: &[Vec<usize>; 2],
+) -> Result<Option<(usize, Vec<f64>)>, SolveError> {
+    let Some((player, weights)) = extras.best_response_for else {
+        return Ok(None);
+    };
+    let mask = card_mask(inputs.board);
+    let (live, w) = live_combos(weights, mask, prune_of(settings, inputs, player));
+    if live.is_empty() {
+        return Err(SolveError("the best response's range is empty".into()));
+    }
+    let mut out = vec![0.0; combos[player].len()];
+    for (c, x) in live.iter().zip(&w) {
+        match combos[player].binary_search(c) {
+            Ok(i) => out[i] = *x,
+            Err(_) => {
+                return Err(SolveError(
+                    "the best response's range has combos the solve left out".into(),
+                ))
+            }
+        }
+    }
+    Ok(Some((player, out)))
 }
 
 /// [`solve_street`] with [`Extras`].
@@ -617,8 +794,18 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
     }
     let t0 = Instant::now();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
-    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
+    let (c0, w0) = live_combos_keeping(
+        inputs.weights[0],
+        mask,
+        prune_of(settings, inputs, 0),
+        extras.keep[0],
+    );
+    let (c1, w1) = live_combos_keeping(
+        inputs.weights[1],
+        mask,
+        prune_of(settings, inputs, 1),
+        extras.keep[1],
+    );
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
@@ -651,6 +838,8 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         harvest: None,
         root_values: None,
         best_response: None,
+        best_response_value: None,
+        gifts: None,
     };
     match street {
         Street::Flop => solve_flop(
@@ -761,6 +950,20 @@ fn solve_late(
         check_frozen(tree, id, probs, &out.combos)?;
         game.freeze(converted.ids[id], probs.iter().map(|&p| p as f64).collect());
     }
+    if let Some(restrict) = extras.restrict {
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, .. } = &node.kind else {
+                continue;
+            };
+            if let Some((p, rows)) = restrict(tree, id, &out.combos[*player]) {
+                let is_frozen = frozen.iter().any(|&(f, _)| f == id);
+                check_restriction(tree, id, p, &rows, &out.combos, is_frozen)?;
+                if p > 0.0 {
+                    game.restrict(converted.ids[id], p, rows);
+                }
+            }
+        }
+    }
     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
     let solution = subgame::solve_as(
@@ -831,14 +1034,44 @@ fn solve_late(
         }
         out.best_response = Some(best);
     }
+    if let Some((j, floor)) = extras.gifts {
+        let table = subgame::exploit::gift_table(&game, &solution.strategy, j, floor);
+        out.gifts = Some(
+            tree.nodes
+                .iter()
+                .enumerate()
+                .map(|(id, n)| match n.kind {
+                    Kind::Decision { .. } => table[converted.ids[id]].clone(),
+                    _ => None,
+                })
+                .collect(),
+        );
+    }
+    if let Some((j, w)) = best_response_weights(settings, inputs, extras, &out.combos)? {
+        let range = out.combos[j]
+            .iter()
+            .zip(&w)
+            .map(|(&c, &x)| (subgame_combo(c), x))
+            .collect();
+        let v = subgame::exploit::best_response_value_for(
+            &game,
+            &solution.strategy,
+            j,
+            range,
+            threads > 1,
+        )
+        .map_err(|e| SolveError(e.0))?;
+        out.best_response_value = Some(v);
+    }
     Ok(())
 }
 
-/// A flop leaf's table ([`Leaf::Table`]) from the leaf tables' node `d`: for each pair of
-/// local buckets (`global[p][local]`, each player's flop buckets; 0 the big blind, out of
-/// position on the flop) and each pair of picks (`c0` of the big blind, `c1` of the small
-/// blind, pair `c0 * choices[1] + c1`), the big blind's pot share, read a cell (all its
-/// lanes) at a time. `None` when `d` has no table.
+/// A flop leaf's table ([`Leaf::Table`]) from the leaf tables' table `d` (a decision
+/// point's [`leaf_table_key`]): for each pair of local buckets (`global[p][local]`, each
+/// player's flop buckets, or cells; 0 the big blind, out of position on the flop) and each
+/// pair of picks (`c0` of the big blind, `c1` of the small blind, pair
+/// `c0 * choices[1] + c1`), the big blind's pot share, read a cell (all its lanes) at a time.
+/// `None` when `d` has no table.
 pub fn leaf_table(
     lt: &LeafTables,
     d: u32,
@@ -862,9 +1095,10 @@ pub fn leaf_table(
     Some(q)
 }
 
-/// The in-position player's pot shares at abstract node `d` of raked tables, laid out as
-/// [`leaf_table`]: 1 less the out-of-position player's share and the rake's. `None` when the
-/// node has no table or the tables are unraked.
+/// The in-position player's pot shares at table `d` (a decision point's
+/// [`leaf_table_key`]) of raked tables, laid out as [`leaf_table`]: 1 less the
+/// out-of-position player's share and the rake's. `None` when `d` has no table or the tables
+/// are unraked.
 pub fn leaf_table_ip(
     lt: &LeafTables,
     d: u32,
@@ -974,7 +1208,9 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         }
         let table = leaf.and_then(|lt| {
             let public = PublicState::new(&node.state);
-            let d = bp.leaf_node(&public)?;
+            // The leaf's own decision point, read at its own pot: the table is its group's
+            // (or its own), in shares of the pot.
+            let d = leaf_table_key(bp, lt, bp.leaf_node(&public)?);
             let q = leaf_table(lt, d, &global, choices)?;
             if raked {
                 ip_tables[id] = leaf_table_ip(lt, d, &global, choices)?;
@@ -997,7 +1233,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         check_frozen(tree, id, probs, &out.combos)?;
         frozen_by_id[id] = Some(probs.iter().map(|&p| p as f64).collect());
     }
-    let problem = Problem {
+    let mut problem = Problem {
         tree,
         combos: out.combos.clone(),
         weights: weights.clone(),
@@ -1008,10 +1244,22 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         num_buckets,
         choices,
         frozen: frozen_by_id,
+        restricted: Vec::new(),
         net,
         rake: settings.postflop_rake(),
         ip_tables,
     };
+    if let Some(restrict) = extras.restrict {
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, .. } = &node.kind else {
+                continue;
+            };
+            if let Some((p, rows)) = restrict(tree, id, &out.combos[*player]) {
+                check_restriction(tree, id, p, &rows, &out.combos, problem.frozen[id].is_some())?;
+                problem.restrict(id, p, rows);
+            }
+        }
+    }
     let unit = tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, settings.flop_iterations)?;
     let solution = flop::solve_until(
@@ -1025,6 +1273,26 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     );
     if solution.clock_stopped && solution.iterations < extras.bound.min_iterations {
         return Err(SolveError::bound());
+    }
+    let br = best_response_weights(settings, inputs, extras, &out.combos)?;
+    if extras.gifts.is_some() || br.is_some() {
+        let sigma = flop::Sigma {
+            node: solution.strategy.clone(),
+            leaf: solution.picks.clone(),
+        };
+        if let Some((j, floor)) = extras.gifts {
+            let mut s = flop::Solver::new(&problem);
+            s.parallel = settings.flop_parallel;
+            out.gifts = Some(s.gift_table(j, &sigma, floor));
+        }
+        if let Some((j, w)) = br {
+            // The same problem with the best response's range, free at every node.
+            problem.weights[j] = w;
+            problem.restricted = Vec::new();
+            let mut s = flop::Solver::new(&problem);
+            s.parallel = settings.flop_parallel;
+            out.best_response_value = Some(s.best_response_to(j, &sigma));
+        }
     }
     out.work = solution.iterations as u64 * unit;
     out.work_capped = capped;
@@ -1086,8 +1354,18 @@ fn solve_late_street(
     let t0 = Instant::now();
     let street = inputs.start.street();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
-    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
+    let (c0, w0) = live_combos_keeping(
+        inputs.weights[0],
+        mask,
+        prune_of(settings, inputs, 0),
+        extras.keep[0],
+    );
+    let (c1, w1) = live_combos_keeping(
+        inputs.weights[1],
+        mask,
+        prune_of(settings, inputs, 1),
+        extras.keep[1],
+    );
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
@@ -1119,6 +1397,8 @@ fn solve_late_street(
         harvest: None,
         root_values: None,
         best_response: None,
+        best_response_value: None,
+        gifts: None,
     };
     solve_late(
         settings,
@@ -1198,9 +1478,13 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
             }
             let table = leaf.and_then(|lt| {
                 let public = PublicState::new(&node.state);
+                // Each reading's table ([`leaf_table_key`]): its group's for a shared
+                // blueprint's tables. The values are shares of the pot, converted at this
+                // leaf's own committed and dead chips by the solve.
                 let readings: Vec<(u32, f64)> = bp
                     .leaf_nodes_mapped(&public)
                     .into_iter()
+                    .map(|(d, w)| (leaf_table_key(bp, lt, d), w))
                     .filter(|&(d, w)| w > 0.0 && lt.node(d).is_some())
                     .collect();
                 let total: f64 = readings.iter().map(|r| r.1).sum();
@@ -1214,7 +1498,7 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
                         readings
                             .iter()
                             .map(|&(d, w)| {
-                                (w / total, lt.node(d).expect("a known node").lane(lane))
+                                (w / total, lt.node(d).expect("a known table").lane(lane))
                             })
                             .collect::<pf::Mix<'_>>()
                     })
@@ -1285,5 +1569,7 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
         harvest: None,
         root_values: None,
         best_response: None,
+        best_response_value: None,
+        gifts: None,
     })
 }

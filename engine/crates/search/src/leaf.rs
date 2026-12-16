@@ -72,7 +72,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 
 use abstract_game::tree::BettingTree;
-use abstract_game::{preflop_class, Bucketer, Next, PREFLOP_CLASSES};
+use abstract_game::{preflop_class, Bucketer, GroupMap, Next, PREFLOP_CLASSES};
 use blueprint::{Load, RakeInfo};
 use memmap2::{Advice, Mmap};
 use nlhe::{Action, Card, Config, Rake, State, Street};
@@ -80,6 +80,7 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::cards::{eval_card, mix};
+use crate::cells::CellsInfo;
 
 /// A player's choices of continuation strategy at a leaf: the blueprint, then biased toward
 /// folding, toward checking or calling, toward betting or raising.
@@ -97,6 +98,10 @@ pub const BIAS: f64 = 5.0;
 pub const PRIOR_DEALS: f64 = 3.0;
 
 const MAGIC: &[u8; 8] = b"PSLEAF1\n";
+/// The magic of a table file whose header has `groups` or `cells` (design B): a reader that
+/// predates them refuses the file rather than read group ids as decision points or cells as
+/// flop buckets (review finding 5 of #242). Every other file keeps [`MAGIC`], byte for byte.
+const MAGIC_KEYED: &[u8; 8] = b"PSLEAF2\n";
 pub(crate) const MAX_EDGES: usize = 16;
 
 /// The lane of a table with `lanes` lanes in which the small blind plays choice `sb` and
@@ -211,6 +216,134 @@ pub struct Header {
     /// ([`LeafTables::node_rake`]), and an agent plays it only at the same rake.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rake: Option<RakeInfo>,
+    /// Tables of a blueprint with shared storage (design B's E4a): one table per storage
+    /// group, `nodes` then holds group ids, and each was solved at its representative
+    /// decision point. Left out for tables keyed by decision point, as before. Part 6 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<LeafGroups>,
+    /// The cells, when they are not the blueprint's flop buckets ([`crate::cells`]); left out
+    /// when they are, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<CellsInfo>,
+}
+
+/// The tables a build makes ([`LeafGame::leaf_plan`]): `keys[i]` is table `i`'s key (the
+/// header's `nodes[i]`: a decision point, or a storage group when `groups` is set) and
+/// `solve_at[i]` the decision point its values are walked from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LeafPlan {
+    pub keys: Vec<u32>,
+    pub solve_at: Vec<u32>,
+    pub groups: Option<LeafGroups>,
+}
+
+impl LeafPlan {
+    /// A plan a table file can hold: a decision point for each key, keys distinct, and with
+    /// `groups` a representative for each table (`solve_at`; with
+    /// [`Representative::EveryMember`] the keys themselves).
+    pub fn check(&self) -> Result<(), String> {
+        if self.keys.len() != self.solve_at.len() {
+            return Err(format!(
+                "a leaf plan of {} keys solved at {} decision points",
+                self.keys.len(),
+                self.solve_at.len()
+            ));
+        }
+        let mut sorted = self.keys.clone();
+        sorted.sort_unstable();
+        if sorted.windows(2).any(|w| w[0] == w[1]) {
+            return Err("a leaf plan keys two tables alike".into());
+        }
+        if let Some(g) = &self.groups {
+            if g.representatives != self.solve_at {
+                return Err("a leaf plan's representatives are not where it solves".into());
+            }
+            if !g.keyed_by_group() && self.keys != self.solve_at {
+                return Err("tables at every member are keyed by the member they solve".into());
+            }
+        } else if self.keys != self.solve_at {
+            return Err("tables keyed by decision point are solved there".into());
+        }
+        Ok(())
+    }
+}
+
+/// How a group-keyed leaf table was made ([`Header::groups`]).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LeafGroups {
+    /// The blueprint's [`abstract_game::GroupMap::fingerprint`].
+    pub fingerprint: u64,
+    /// How each group's representative decision point was chosen.
+    pub representative: Representative,
+    /// Each table's representative decision point, in table order (beside `nodes`).
+    pub representatives: Vec<u32>,
+}
+
+impl LeafGroups {
+    /// Whether the tables are keyed by storage group (`nodes` holds group ids, a member reads
+    /// its group's table) rather than by decision point ([`Representative::EveryMember`]).
+    pub fn keyed_by_group(&self) -> bool {
+        self.representative != Representative::EveryMember
+    }
+}
+
+/// How a storage group's leaf table picks the decision point it is solved at. Its values
+/// are shares of the pot, so every member reads them at its own pot; what differs between
+/// members (the stacks behind, within one stack-to-pot band) is the representative's error,
+/// which part 6 measures and reports (an unknown-cost trade-off for Kevin, safeguard 1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Representative {
+    /// The member with the median stack-to-pot ratio at the start (turn starts for `.leaf`,
+    /// flop starts for `.pfleaf`; behind the smaller stack behind of the two seats, pot every
+    /// chip in), sorted by (ratio, node id), the one at index `(len - 1) / 2`.
+    #[default]
+    MedianSpr,
+    /// No sharing of tables: one per member, keyed by decision point and solved there, for a
+    /// blueprint with shared storage. The reference part 6's measurement of the
+    /// representative's error plays against (review finding 7 of #242); `representatives`
+    /// then equals `nodes`. The measurement's expansion of group-keyed tables
+    /// (`examples/leaf_rep.rs`, `report --expand`) is keyed the same way, each member holding
+    /// its group's table, and records each member's representative instead.
+    EveryMember,
+}
+
+/// Checks a table set against the blueprint it is read with, both ways (review finding 5 of
+/// #242): tables of a blueprint with shared storage (`map` not the identity) must record that
+/// map's fingerprint, and tables that record one must be read with that map. A permuted
+/// identity counts as shared (its group ids are not its node ids). Every reader of leaf
+/// tables for a table blueprint calls it before the first lookup (part 7).
+pub fn check_groups(header: &Header, map: Option<&GroupMap>) -> Result<(), String> {
+    let shared = map.filter(|m| !m.is_identity());
+    match (&header.groups, shared) {
+        (None, None) => Ok(()),
+        (Some(g), Some(m)) if g.fingerprint == m.fingerprint() => {
+            if g.representatives.len() != header.nodes.len() {
+                return Err(format!(
+                    "the leaf tables record {} representatives for {} tables",
+                    g.representatives.len(),
+                    header.nodes.len()
+                ));
+            }
+            Ok(())
+        }
+        (Some(g), Some(m)) => Err(format!(
+            "the leaf tables were built for storage groups {:#x}, the blueprint's are {:#x}",
+            g.fingerprint,
+            m.fingerprint()
+        )),
+        (Some(g), None) => Err(format!(
+            "the leaf tables were built for storage groups {:#x}: the blueprint has none",
+            g.fingerprint
+        )),
+        (None, Some(m)) => Err(format!(
+            "the leaf tables are keyed by decision point, but the blueprint stores by group \
+             ({:#x}): build its tables again",
+            m.fingerprint()
+        )),
+    }
 }
 
 impl Header {
@@ -786,9 +919,11 @@ fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidData, m.to_string());
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic)?;
-    if &magic != MAGIC {
-        return Err(bad("not a leaf table file"));
-    }
+    let keyed = match &magic {
+        m if m == MAGIC => false,
+        m if m == MAGIC_KEYED => true,
+        _ => return Err(bad("not a leaf table file")),
+    };
     let mut len = [0u8; 8];
     f.read_exact(&mut len)?;
     let len = u64::from_le_bytes(len);
@@ -797,12 +932,23 @@ fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     }
     let mut header = vec![0u8; len as usize];
     f.read_exact(&mut header)?;
-    Ok((serde_json::from_slice(&header)?, len))
+    let header: Header = serde_json::from_slice(&header)?;
+    if keyed != is_keyed(&header) {
+        return Err(bad(
+            "the leaf table file's magic and its header disagree on groups or cells",
+        ));
+    }
+    Ok((header, len))
+}
+
+/// Whether a header needs [`MAGIC_KEYED`].
+fn is_keyed(header: &Header) -> bool {
+    header.groups.is_some() || header.cells.is_some()
 }
 
 /// The start of a table file: the magic and the header (the values follow it).
 pub fn write_header(f: &mut impl Write, header: &Header) -> io::Result<()> {
-    f.write_all(MAGIC)?;
+    f.write_all(if is_keyed(header) { MAGIC_KEYED } else { MAGIC })?;
     let header = serde_json::to_vec(header)?;
     f.write_all(&(header.len() as u64).to_le_bytes())?;
     f.write_all(&header)
@@ -1017,6 +1163,24 @@ pub trait LeafGame: Sync {
     fn leaf_nodes(&self, start: Start) -> Vec<u32>;
     /// The cells on each side of a table at `start`.
     fn leaf_cells(&self, start: Start) -> usize;
+    /// What the tables at `start` are keyed by and where each is solved: by default a table
+    /// per decision point of [`LeafGame::leaf_nodes`], solved there (the header's `groups` left
+    /// out, as before). A blueprint with shared storage keys them by group and solves each at
+    /// a representative member (part 6 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`,
+    /// `crate::table_leaf::TableLeaves`); [`build`] and the cloud job's parts follow the plan.
+    fn leaf_plan(&self, start: Start) -> LeafPlan {
+        let nodes = self.leaf_nodes(start);
+        LeafPlan {
+            keys: nodes.clone(),
+            solve_at: nodes,
+            groups: None,
+        }
+    }
+    /// The cells, when they are not the blueprint's flop buckets ([`crate::cells`]): the
+    /// header's `cells`. By default none.
+    fn leaf_cells_info(&self) -> Option<CellsInfo> {
+        None
+    }
     /// Player 0's chips in, and the pot, at decision point `node`.
     fn committed_and_pot(&self, node: u32) -> (f64, f64);
     /// The game's big blind, in its chips (a rake in big blinds is read at it).
@@ -1088,6 +1252,12 @@ impl<G: LeafGame + Send> LeafGame for std::sync::Arc<G> {
     }
     fn leaf_cells(&self, start: Start) -> usize {
         (**self).leaf_cells(start)
+    }
+    fn leaf_plan(&self, start: Start) -> LeafPlan {
+        (**self).leaf_plan(start)
+    }
+    fn leaf_cells_info(&self) -> Option<CellsInfo> {
+        (**self).leaf_cells_info()
     }
     fn committed_and_pot(&self, node: u32) -> (f64, f64) {
         (**self).committed_and_pot(node)
@@ -1464,7 +1634,10 @@ pub fn cell_deals(count: &[u64]) -> [u64; 3] {
 }
 
 /// Builds the tables of `game` (made from `strategy`, hashed into the header) in one part,
-/// held in memory. `crate::leaf_job` builds the same tables in parts.
+/// held in memory, as its plan says ([`LeafGame::leaf_plan`]): table `i` keyed by
+/// `keys[i]` and walked from `solve_at[i]`, the header recording the plan's `groups` and the
+/// game's cells ([`LeafGame::leaf_cells_info`]); without either, as before, bit for bit.
+/// `crate::leaf_job` builds the same tables in parts.
 pub fn build<G: LeafGame + ?Sized>(
     game: &G,
     strategy: &Path,
@@ -1474,12 +1647,14 @@ pub fn build<G: LeafGame + ?Sized>(
     config
         .check_rake()
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
-    let nodes = game.leaf_nodes(config.start);
+    let plan = game.leaf_plan(config.start);
+    plan.check()
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
     let payoffs = game.payoffs(&config.rake)?;
-    let part = build_part_with(game, &payoffs, &nodes, config, &|| false, progress)
+    let part = build_part_with(game, &payoffs, &plan.solve_at, config, &|| false, progress)
         .expect("never stopped");
     let header = Header {
-        nodes: nodes.clone(),
+        nodes: plan.keys,
         buckets: game.leaf_cells(config.start),
         start: config.start,
         lanes: config.lanes,
@@ -1492,6 +1667,8 @@ pub fn build<G: LeafGame + ?Sized>(
         cell_deals: cell_deals(&part.count),
         seconds: part.seconds,
         rake: RakeInfo::of(&config.rake),
+        groups: plan.groups,
+        cells: game.leaf_cells_info(),
     };
     Ok(LeafTables::new(header, part.file_values().into_owned()))
 }
@@ -1806,6 +1983,8 @@ mod tests {
             cell_deals: [1, 2, 3],
             seconds: 0.0,
             rake: None,
+            groups: None,
+            cells: None,
         }
     }
 

@@ -10,6 +10,7 @@
     python tools/b0_arena.py blueprint:six.bps --players 6 --b0-seats 1   # B0 among five blueprints
     python tools/b0_arena.py tag --players 6 --deals 4000 --processes 4 --seed 8201 --out m.json
     python tools/b0_arena.py blueprint:six.bps --players 6 --rake 5,3,nfnd   # under rake K1
+    python tools/b0_arena.py blueprint:six.bps --players 6 --deals 500 --seed 9 --first-deal 1500  # a shard
 
 The arena plays the match: each deal twice with the seats swapped (duplicate), hands that
 end all in before the river scored by their equity, bb/100 with a standard error, all
@@ -36,6 +37,11 @@ B0's (reported). Both sides' results add up to zero in chips (without a rake).
 `--seed` + 0, 1, ..., P - 1, and pools them deal by deal (`pool_reports`): one result a
 side with its SE, the standard deviation a deal, and the deals a 2.5 SE result needs at an
 edge of 10 bb/100 (`--edge`). The parts are kept next to `--out`.
+
+`--first-deal F` plays deals F to F + deals - 1 of the match on `--seed` (one process): a
+shard, each hand the one the whole match plays (the arena's MatchConfig::first_deal). Shards
+of one seed with disjoint deals pool deal by deal (`pool_reports`) as the parts of
+`--processes` do; S1b's launch job runs its B0 arena that way (tools/s1b_launch).
 
 `--rake 5,3,nfnd` plays under rake K1 (Phase 10: 5% of each pot, at most 3 big blinds, no
 flop no drop; ROADMAP section 2.7, every promotion candidate reported once under it). Every
@@ -488,6 +494,9 @@ def main(argv=None):
     ap.add_argument("--deals", type=int, default=1000,
                     help="deals; each is played once a seat (heads-up twice, seats swapped)")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--first-deal", type=int, default=0,
+                    help="play deals FIRST to FIRST + deals - 1 of the match on --seed (a shard: shards of "
+                         "one seed pool deal by deal, pool_reports); default 0, the match from its start")
     ap.add_argument("--variant", default=None, help="with b0: JSON overrides of advice.TUNING for the opponent")
     ap.add_argument("--stack-bb", type=float, default=100.0, help="stacks in big blinds (default 100)")
     ap.add_argument("--players", type=int, default=2, help="table size, 2 to 6 (default 2)")
@@ -511,9 +520,13 @@ def main(argv=None):
         lineup(a.players, a.b0_seats)
     except ValueError as e:
         ap.error(str(e))
+    if a.first_deal < 0:
+        ap.error("--first-deal is 0 or more")
     if a.processes > 1:
         if a.log:
             ap.error("--log goes with one process")
+        if a.first_deal:
+            ap.error("--first-deal goes with one process (each shard is one process)")
         same = [a.opponent, "--stack-bb", str(a.stack_bb), "--players", str(a.players)]
         same += ["--b0-seats", str(a.b0_seats)] if a.b0_seats is not None else []
         same += ["--variant", a.variant] if a.variant else []
@@ -529,7 +542,8 @@ def main(argv=None):
         return
     other = opponent(a.opponent, json.loads(a.variant) if a.variant else None)
     report, b0 = run(other, a.deals, a.seed, a.stack_bb, a.log, players=a.players, b0_seats=a.b0_seats,
-                     duplicate=not a.plain, all_in_equity=not a.no_equity, rake=a.rake)
+                     duplicate=not a.plain, all_in_equity=not a.no_equity, rake=a.rake,
+                     **({"first_deal": a.first_deal} if a.first_deal else {}))
     print(report.summary())
     d = report.to_dict()
     players = [b0] + ([other] if isinstance(other, B0Player) else [])

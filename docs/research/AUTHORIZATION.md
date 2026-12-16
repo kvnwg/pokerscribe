@@ -19,6 +19,21 @@ sent via help@ggpoker.ca.
 | Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
 | Email 3 (account provisioning) | Received by Kevin, recorded 3 Dec 2026. Proposes provisioning Kevin's existing account into the Testing Hub and asks for his legal name and account email or username (not his password). **Not yet acted on; authenticity still unverified.** |
 
+### Environments authorized for opponent notes
+
+Opponent notes and profiles (L3, `docs/research/runs/l3/DESIGN.md`, 7.1) run only in our own
+simulator and arena, against our own bots. An environment is listed here only on written
+authorization that covers opponent notes or profiling specifically. This record authorizes
+capture, OCR, the decision engine and their measurement on designated testing accounts, which
+doesn't include opponent profiling, and material expansions of scope need additional written
+authorization (above). The table changes only when Kevin records such an authorization. It is
+mirrored by `oppmodel::env::AUTHORIZED_LIVE_ENVIRONMENTS`, and a test fails if the two differ
+(and fails closed if this heading or table is missing or can't be read). Empty: no live
+environment is authorized for opponent notes.
+
+| Environment | Authorization | Date |
+| --- | --- | --- |
+
 ### Dependency reassessment (3 Dec 2026, after the reported support confirmation)
 
 Kevin asked which dependencies are now satisfied and which genuinely remain. Split by who can
@@ -602,3 +617,6 @@ take, see the Dependency reassessment above.
     HDMI/UVC capture, OCR, the decision engine, multi-table and end-to-end testing, all validated
     in our own simulator / demo table / 247 with reproducible benchmarks.
   Status: **not operative**; this is a stable position, not a pending request.
+- 11 Dec 2026: table "Environments authorized for opponent notes" added under the status table,
+  empty (L3's rule 4 guard, `docs/research/runs/l3/DESIGN.md`, 7.1). No authorization changes;
+  status unchanged.
