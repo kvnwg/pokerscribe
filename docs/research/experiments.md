@@ -9728,6 +9728,28 @@ in `seeds.json`.
   stayed between 0.30 and 0.33, M2 (1,304,904, Sokota et al.'s schedule) reached 0.019 to 0.029
   from 1.5M decisions on. They checked that the harness runs and measured its speed; the grid
   stays as registered (PREREG section 4: revised only if every configuration diverges).
+- **2-player Kuhn** (`runs/n0/RESULTS.md`; screen in PREREG Addendum 2). Screen, 12
+  configurations x 2 seeds (1,304,201 to 1,304,224) at 2^22 decisions, 0.054 to 0.062
+  core-hours a run: every configuration flagged; all but M2 collapsed toward pure policies (P1
+  0.153 and 0.144, M5 0.185 and 0.174, the rest 0.17 to 0.66); M2 0.0465 and 0.0353, first. Gate,
+  M2 on seeds 1,304,001 to 1,304,003: at L = 2^24, 0.0064, 0.0108, 0.0126 (median 0.0108),
+  divergence in 2 of 3, 2 of 3 undertrained, so extended (2.8); at 2L, 0.0192, 0.0253, 0.0253,
+  **median 0.0253 against 0.005, divergence and cycling: fail**. 0.22 then 0.45 core-hours a
+  seed (cap 4). Recorded as (a), implementation failure.
+- **3-player Kuhn** (Addendum 3). Screen, seeds 1,304,251 to 1,304,274, 0.051 to 0.058
+  core-hours a run: every configuration flagged, all but M2 collapsed (0.21 to 1.45); M2 0.0239
+  and 0.0160, first. Gate, M2 on seeds 1,304,011 to 1,304,013: at L, 0.0209, 0.0152, 0.0128
+  (median 0.0152), divergence in all 3, 2 of 3 undertrained, extended; at 2L, 0.0119, 0.0242,
+  0.0207, **median 0.0207 against 0.01, divergence and cycling: fail**. Recorded as (a).
+- **Diagnosis of both** (2.8): not capacity (single checkpoints reach 0.0038 and 0.0064, under
+  the targets), not compute (doubling made both medians worse, at about 12% of the caps); the
+  last iterate wanders around the equilibrium at about 0.01 to 0.03, changing by up to 5 times
+  between neighbouring checkpoints at steady entropy, which fits noise from the sampled updates.
+  Without a strong proximal term (every PPO configuration, and MMD with a constant KL of 0.05)
+  the self-play iterate collapses toward pure policies.
+- **Resume** (5.0): the first screen run and the first gate run of each game were stopped by
+  SIGTERM once and resumed; the first screen run, rerun uninterrupted, matches the resumed run
+  at every checkpoint exactly (Kuhn 2p and 3p).
 
 ## Research notes (paraphrased, with sources)
 
