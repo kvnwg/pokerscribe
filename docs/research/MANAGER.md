@@ -58,7 +58,9 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   him before launch.
 - Kept tables from the judged run (119.1 GB): Kevin agreed on 15 Dec to let them go; they are
   deleted on 12 Jan 2027 as scheduled.
-- Spend unchanged, about $44.67 of the $2,000.
+- Route L's free check, training on the cloud (15 Dec, path P32, two c4a-highcpu-32 Spot, caps
+  $4.80 and $3.20): both arms reached 1,024M with no restart; Vlm about $1.06, C about $0.72,
+  plus about $0.45 to read the stage files out. **Spend about $46.90** of the $2,000.
 
 ## Earlier (13 Dec 2026)
 
