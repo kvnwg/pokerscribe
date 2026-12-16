@@ -9999,6 +9999,49 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   second container, its files intact, reruns item (v) to `claude/s1b-route-l-prep-readings-v2`.
   The results so far are kept on `claude/s1b-route-l-prep-readings-here` and, for the stopped
   run, `claude/s1b-route-l-prep-readings-v`.
+- **The free check, read once: it stops on item (v), 17 `unmet` decisions in the searcher's
+  counts** (16 Dec, $0). Item (v) under amendment 4 on the second container, 04:38 to 10:49 UTC,
+  every step exit 0 (S at the seven tables 1,168 to 4,160 s each, peaks 10.2 to 12.6 GB; S's
+  counts 2,844 s, 4.2 GB), its results on `claude/s1b-route-l-prep-readings-v2` (6c5d5a8,
+  archive sha256 b8acdea8); every S table carries the amended searcher name, the first S at
+  mixed is kept beside them unread. Put together here as `LAUNCH_CLOUD.md` writes it; the last
+  all-six `readings.sh` played nothing (19 s, exit 0); `summarize.py` read all six items once at
+  11:31 UTC: `passes` false, `stop` ["(v) the searcher's counts: unmet 17"], no problem (sizes
+  and seeds as `plan.json`'s). Results: `free_check/results/readings/` (`summary.json`).
+  - (i) Vlm minus C at the seven tables, 420,000 hands (70,000 decks): **+3.40 ± 0.63 bb/100,
+    z +5.36**; mixed +3.36 ± 1.67, stations +6.88 ± 2.64, nits +3.76 ± 0.69, tags +3.82 ± 0.94,
+    lags +3.79 ± 1.42, maniacs -1.15 ± 2.20 (z -0.52), fish247 +3.31 ± 1.32. Off the tree,
+    Vlm's share is below C's on every street: preflop 0.038% against 0.057%, flop 0.71% against
+    1.48%, turn 0.58% against 1.33%, river 0.68% against 1.38% (z of Vlm above C -4.3, -14.9,
+    -13.6, -10.3). No stop.
+  - (ii) LBR6-fcpa6, 20,000 deals: De **+1.20 ± 2.97** (upper 95% +7.02, the bar 10); LBR6 wins
+    38.4 ± 2.8 against Vlm and 37.2 ± 2.7 against C (all-in equity). No illegal action. No stop.
+  - (iii) The arena, Vlm at one seat among five C, 3,000,000 deals (18M hands for Vlm): +0.73 ±
+    0.17 bb/100 all-in equity (actual +0.70 ± 0.18, AIVAT +0.65 ± 0.12). No illegal action.
+  - (iv) BR6 (256M iterations), the mean of the six seats, each in its file's own abstract game
+    (reported only): Vlm -1.19 ± 0.43, C -0.08 ± 0.43 bb/100.
+  - (v) The leaf tables: 120,922 nodes, 20,000 deals, 16 lanes, 1,370 s, 775 MB (sha256
+    69e3b085). **S minus Vlm at the seven tables, 21,000 hands: +13.68 ± 4.45, z +3.07**;
+    mixed +17.8 ± 11.3, stations +34.6 ± 23.2, nits +3.5 ± 3.0, tags +12.1 ± 4.4, lags +15.5 ±
+    9.0, maniacs +8.3 ± 10.6, fish247 +4.0 ± 9.3. S's 38,254 decisions, none the engine could
+    not replay. **The searcher's counts** (S at one seat among five Vlm, 1,000 deals): 9,919
+    decisions, 3,590 searched, 631 multiway, 2,978 solves, `past_leaf` 25, **`unmet` 17**,
+    unsolved, fallback, pruned, work-capped and clock-stopped 0; no illegal action. `plan.json`'s
+    `count_zero` is unsolved and `unmet`, so **the rule fires**.
+  - (vi) Coverage: no stop. Played uniformly, of the 970 spots on both trees, Vlm 10 and C 18
+    (1.0% and 1.9%, z -2.0); limp lines 4 and 5 of 520; pots of four or more 0 and 0 of 174.
+  - **What `unmet` is** (`search/src/six.rs`, `Unplayed::Unmet`): a decision in a multiway round
+    where the round's solve has no entry for the hand at that node (its sampled iterations never
+    dealt the hand there), played by the base file, here Vlm. 17 is 2.7% of the multiway
+    decisions and 0.17% of all. The same searcher on R0-P had them too (`b_lab/results_n`: 25 of
+    1,256 multiway decisions in the arena, 59 of 5,078 against LBR6; `results_pf` 67 of 5,402;
+    the calibration 4 of 54); `b_lab/PREREG_N.md` reported none at its pilot sizes. This is
+    context for the decision, not a reading: the rule stands as written.
+  - **By-product, not a pre-registered figure** (safeguard 2's "anything systematic"): in the
+    counting run, S among five copies of Vlm, 6,000 hands, S makes **-35.2 ± 11.8 bb/100** (all-in
+    equity; actual -41.8 ± 14.4, AIVAT -36.8 ± 9.7), against +13.68 ± 4.45 at the seven tables.
+    The b_lab arena, S among five R, was +0.07 ± 3.67. Not judged here; noted for the decision.
+  - Stopped as the plan says: nothing run again, nothing launched.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
