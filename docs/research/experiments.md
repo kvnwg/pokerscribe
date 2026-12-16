@@ -9784,6 +9784,22 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   16 Dec by `accept.py` (32 threads on both arms): Vlm `bf905587...cb2d3` and `25b5c4dd...9a26`,
   C `ac78e072...8591` and `44833aa6...7e02` (`free_check/results/cloud/`). The readings started
   at 00:03 UTC; they get their own entry.
+- **The free check's readings: stopped at item (v)** (16 Dec, $0, two containers per amendment 3;
+  `free_check/readings.sh` at cb578435 from a worktree at 60fd112). Here, items (i), (ii), (iii),
+  (iv) and (vi): done 02:06 UTC, every step exit 0 (a container restart at 01:04 UTC cut BR6-Vlm
+  off 15 minutes in; `readings.sh` was run again at 01:05, kept the finished steps and played
+  BR6-Vlm from its start with the same seed; `steps.jsonl` shows both starts). On the second
+  container, item (v): the leaf tables done 01:25 UTC (exit 0, 1,388 s), S at the mixed table
+  done 02:06 (exit 0, 2,443 s, peak 13.7 GB), **S at the stations table failed at 02:17 after
+  662 s, exit 1**: `compare.py`'s `BrokenProcessPool`, a worker killed by a signal with nothing on
+  stderr, at a peak of 13.8 GB on a 15.7 GB container with 4 workers. That is the pre-registered
+  stop "a step fails (build, crash)" (`plan.json`, item (v)): `summarize.py` has not run and no
+  result has been read; the five S tables left and S's counts were not played. Memory is the
+  likely cause, a segfault not ruled out; the dry runs used small stand-in files, so S's memory
+  on Vlm's 1,024M file was never measured before (a gap in the dry run). The decision (take the
+  stop, or show it is memory and play the rest with fewer workers as an execution-only
+  amendment) is in #261. The results are kept on `claude/s1b-route-l-prep-readings-here` and
+  `claude/s1b-route-l-prep-readings-v`.
 - **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
   `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
   blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
