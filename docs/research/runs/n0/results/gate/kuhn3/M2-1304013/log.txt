@@ -16,3 +16,21 @@
 [kuhn3 M2 1304013] checkpoint 15 t 15,730,615 exploitability 0.0064014 entropy 0.1349 cpu 0.203 h
 [kuhn3 M2 1304013] checkpoint 16 t 16,780,578 exploitability 0.012817 entropy 0.1292 cpu 0.217 h
 /home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn3/M2-1304013: done at t 16,780,578, 0.217 CPU hours
+/home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn3/M2-1304013: resumed at t 16,780,578 (update 4329)
+[kuhn3 M2 1304013] checkpoint 17 t 17,829,396 exploitability 0.015828 entropy 0.1330 cpu 0.230 h
+[kuhn3 M2 1304013] checkpoint 18 t 18,877,251 exploitability 0.016537 entropy 0.1434 cpu 0.244 h
+[kuhn3 M2 1304013] checkpoint 19 t 19,923,952 exploitability 0.014954 entropy 0.1374 cpu 0.257 h
+[kuhn3 M2 1304013] checkpoint 20 t 20,972,249 exploitability 0.010166 entropy 0.1307 cpu 0.271 h
+[kuhn3 M2 1304013] checkpoint 21 t 22,023,918 exploitability 0.019222 entropy 0.1362 cpu 0.285 h
+[kuhn3 M2 1304013] checkpoint 22 t 23,069,322 exploitability 0.011929 entropy 0.1281 cpu 0.299 h
+[kuhn3 M2 1304013] checkpoint 23 t 24,118,940 exploitability 0.039585 entropy 0.1261 cpu 0.314 h
+[kuhn3 M2 1304013] checkpoint 24 t 25,168,488 exploitability 0.022189 entropy 0.1321 cpu 0.330 h
+[kuhn3 M2 1304013] checkpoint 25 t 26,216,712 exploitability 0.016885 entropy 0.1254 cpu 0.344 h
+[kuhn3 M2 1304013] checkpoint 26 t 27,265,631 exploitability 0.016624 entropy 0.1274 cpu 0.358 h
+[kuhn3 M2 1304013] checkpoint 27 t 28,314,718 exploitability 0.041673 entropy 0.1266 cpu 0.372 h
+[kuhn3 M2 1304013] checkpoint 28 t 29,362,023 exploitability 0.012239 entropy 0.1251 cpu 0.386 h
+[kuhn3 M2 1304013] checkpoint 29 t 30,411,881 exploitability 0.007807 entropy 0.1198 cpu 0.399 h
+[kuhn3 M2 1304013] checkpoint 30 t 31,459,056 exploitability 0.014731 entropy 0.1278 cpu 0.412 h
+[kuhn3 M2 1304013] checkpoint 31 t 32,509,157 exploitability 0.022469 entropy 0.1315 cpu 0.425 h
+[kuhn3 M2 1304013] checkpoint 32 t 33,554,533 exploitability 0.020708 entropy 0.1202 cpu 0.438 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate/kuhn3/M2-1304013: done at t 33,554,533, 0.438 CPU hours
