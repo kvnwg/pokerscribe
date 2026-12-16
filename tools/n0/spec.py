@@ -1,10 +1,10 @@
 """N0's fixed numbers (docs/research/runs/n0/PREREG.md): the games with their targets, planned
-lengths, caps and seeds (sections 2, 5, 9), and arm (a)'s twelve screen configurations with
-their schedules (section 4)."""
+lengths, caps and seeds (sections 2, 5, 9), arm (a)'s twelve screen configurations with their
+schedules (section 4), and the diagnosis's five arms D0 to D4 with their seeds (Addendum 5)."""
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, Optional
 
 
@@ -53,6 +53,9 @@ class Config:
     max_grad_norm: float = 0.5
     norm_adv: bool = True
     adam_eps: float = 1e-5
+    # Addendum 5 (the diagnosis); the defaults are the registered behaviour.
+    lr_decay_from: float = 0.0      # > 0: lr x min(1, lr_decay_from A / t), the late 1/t decay
+    magnet: str = "uniform"         # "checkpoint": the magnet is the policy as last scored
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -115,5 +118,37 @@ def kl_coef(cfg: Config, t: int, anchor: int) -> float:
     return cfg.kl * math.sqrt(floor_t(t, anchor) / anchor)
 
 
+def learning_rate(cfg: Config, t: int, anchor: int) -> float:
+    """The learning rate at t: constant, or (Addendum 5, D1 and D4) constant up to
+    lr_decay_from x A, then falling as 1/t."""
+    if cfg.lr_decay_from <= 0.0:
+        return cfg.lr
+    start = cfg.lr_decay_from * anchor
+    return cfg.lr * min(1.0, start / max(float(t), 1.0))
+
+
 def config_from_dict(d: dict) -> Config:
     return Config(**d)
+
+
+# Addendum 5: the diagnosis's arms, each M2 with one or two changes (section 5.3).
+DIAG: Dict[str, Config] = {c.name: c for c in [
+    replace(CONFIGS["M2"], name="D0"),
+    replace(CONFIGS["M2"], name="D1", lr_decay_from=1.0 / 16.0),
+    replace(CONFIGS["M2"], name="D2", episodes=4096),
+    replace(CONFIGS["M2"], name="D3", magnet="checkpoint"),
+    replace(CONFIGS["M2"], name="D4", lr_decay_from=1.0 / 16.0, magnet="checkpoint"),
+]}
+
+DIAG_ORDER = list(DIAG)
+GAME_INDEX = {"kuhn2": 0, "kuhn3": 1, "leduc2": 2, "leduc3": 3}
+DIAG_FIRST = 1304401    # n0-diagnosis in docs/research/seeds.json
+
+
+def diag_seeds(game: str, arm: str) -> tuple:
+    """Addendum 5, section 5.5: game g and arm i take 1,304,401 + 20 g + 2 i and the next."""
+    first = DIAG_FIRST + 20 * GAME_INDEX[game] + 2 * DIAG_ORDER.index(arm)
+    return (first, first + 1)
+
+
+ALL_CONFIGS: Dict[str, Config] = {**CONFIGS, **DIAG}

@@ -6,6 +6,8 @@ container restart: finished runs are skipped and the rest resume from their save
     python -m tools.n0.queue gate --game kuhn2 --config M2 --workers 3
     python -m tools.n0.queue gate --game kuhn2 --config M2 --length 33554432   # 2.8's doubling
     python -m tools.n0.queue check --game kuhn2 --config P1                     # the resume check
+    python -m tools.n0.queue diag --games kuhn2 kuhn3 leduc2 --workers 4       # Addendum 5
+    python -m tools.n0.queue diag --games kuhn2 --arms D1 --extend             # its extension
 
 - screen: the 12 configurations of section 4, 2 seeds each (section 9), length L/4, cap a
   quarter of the gate cap; the first job (P1's first seed) is stopped by SIGTERM once on purpose
@@ -14,6 +16,10 @@ container restart: finished runs are skipped and the rest resume from their save
   the first seed is stopped once on purpose and resumed.
 - check: the screen's first run again, uninterrupted, under results/check/ (a development
   check that the resumed run ends where an uninterrupted one does).
+- diag: the diagnosis of PREREG Addendum 5: arms D0 to D4 (or --arms), 2 seeds each, at each
+  game's L (or 2L with --extend, the one extension its section 5.5 allows), the game's cap,
+  under results/diagnosis/; the first job (D0, Kuhn 2p, seed 1,304,401) is stopped once on
+  purpose and resumed.
 
 Each run writes into docs/research/runs/n0/results/<kind>/<game>/<config>-<seed>/ (log.txt
 beside its files). One line a job start, stop and end goes to stdout.
@@ -29,7 +35,7 @@ import sys
 import time
 from typing import List, Optional
 
-from tools.n0.spec import CONFIGS, GAMES, ORDER, screen_seeds
+from tools.n0.spec import ALL_CONFIGS, CONFIGS, DIAG_ORDER, GAMES, ORDER, diag_seeds, screen_seeds
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESULTS = os.path.join(REPO, "docs", "research", "runs", "n0", "results")
@@ -69,6 +75,22 @@ def check_jobs(game: str, root: str = RESULTS) -> List[dict]:
     first = ORDER[0]
     s = screen_seeds(game, first)[0]
     return [job("check", game, first, s, spec.length // 4, spec.cap_hours / 4, root=root)]
+
+
+def diag_jobs(games: List[str], arms: List[str], extend: bool, interrupt_after: float,
+              root: str = RESULTS) -> List[dict]:
+    """Addendum 5's runs, game by game in the order given, arms in D0 to D4's order."""
+    jobs = []
+    for game in games:
+        spec = GAMES[game]
+        for arm in [a for a in DIAG_ORDER if a in arms]:
+            for s in diag_seeds(game, arm):
+                jobs.append(job("diagnosis", game, arm, s, spec.length * (2 if extend else 1), spec.cap_hours,
+                                anchor=spec.length, root=root))
+    first = jobs[0] if jobs else None
+    if first and not extend and (first["game"], first["config"], first["seed"]) == ("kuhn2", "D0", 1304401):
+        first["interrupt_after"] = interrupt_after
+    return jobs
 
 
 def finished(j: dict) -> bool:
@@ -162,8 +184,11 @@ class Queue:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("kind", choices=["screen", "gate", "check"])
-    ap.add_argument("--game", required=True, choices=sorted(GAMES))
+    ap.add_argument("kind", choices=["screen", "gate", "check", "diag"])
+    ap.add_argument("--game", choices=sorted(GAMES))
+    ap.add_argument("--games", nargs="+", choices=sorted(GAMES), help="diag: the games, in order")
+    ap.add_argument("--arms", nargs="+", choices=DIAG_ORDER, default=DIAG_ORDER, help="diag: the arms")
+    ap.add_argument("--extend", action="store_true", help="diag: run to 2L (Addendum 5, section 5.5)")
     ap.add_argument("--config", choices=sorted(CONFIGS))
     ap.add_argument("--length", type=int, help="gate only: a doubling of L (2.8's extension)")
     ap.add_argument("--workers", type=int, default=4)
@@ -171,6 +196,12 @@ def main(argv=None) -> int:
                     help="seconds before the deliberate SIGTERM of the first job (section 6)")
     ap.add_argument("--root", default=RESULTS)
     a = ap.parse_args(argv)
+    if a.kind == "diag":
+        if not a.games:
+            ap.error("diag needs --games")
+        return Queue(diag_jobs(a.games, a.arms, a.extend, a.interrupt_after, a.root), a.workers).run()
+    if not a.game:
+        ap.error(f"{a.kind} needs --game")
     if a.kind == "screen":
         jobs = screen_jobs(a.game, a.interrupt_after, a.root)
     elif a.kind == "gate":

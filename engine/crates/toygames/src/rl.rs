@@ -260,6 +260,153 @@ pub fn score<G: Game>(game: &G, policy: &TabularPolicy) -> Score {
     }
 }
 
+/// What one exact walk of the whole tree gives for a policy table over [`info_sets`], row by
+/// row in the rows' order (N0's diagnosis, `docs/research/runs/n0/PREREG.md`, Addendum 5).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReachValues {
+    /// The owner's own reach of each set: the product of the owner's own action probabilities
+    /// on the path to it (the same for every history of the set, by perfect recall). What a
+    /// reach-weighted average of policies weighs each set by.
+    pub own_reach: Vec<f64>,
+    /// Each set's counterfactual reach: the sum over its histories of chance's and the other
+    /// players' probabilities of reaching them.
+    pub cf_reach: Vec<f64>,
+    /// Counterfactual action values, `width` columns a row: for each legal action a, the sum
+    /// over the set's histories h of their counterfactual reach times the owner's expected
+    /// payoff after a at h, everyone playing the policy afterwards. Illegal columns are 0.
+    /// Divided by `cf_reach`, the owner's expected payoff of a given that the set is reached.
+    pub cf_values: Vec<f64>,
+}
+
+/// The legal columns of each row of `probs` (`width` a row, float64), checked as
+/// [`policy_from_columns`] checks them and renormalised; illegal columns set to 0.
+pub fn normalized_columns(
+    rows: &[InfoSetRow],
+    width: usize,
+    probs: &[f64],
+) -> Result<Vec<f64>, String> {
+    if probs.len() != rows.len() * width {
+        return Err(format!(
+            "{} probabilities for {} information sets of {width} columns",
+            probs.len(),
+            rows.len()
+        ));
+    }
+    let mut out = vec![0.0; probs.len()];
+    for (i, row) in rows.iter().enumerate() {
+        let mut sum = 0.0;
+        for &a in &row.legal {
+            let x = probs[i * width + a as usize];
+            if !x.is_finite() || x < 0.0 {
+                return Err(format!("information set {:#x}: probability {x}", row.key));
+            }
+            sum += x;
+        }
+        if sum <= 0.0 {
+            return Err(format!(
+                "information set {:#x}: the legal actions' probabilities sum to {sum}",
+                row.key
+            ));
+        }
+        for &a in &row.legal {
+            out[i * width + a as usize] = probs[i * width + a as usize] / sum;
+        }
+    }
+    Ok(out)
+}
+
+/// Own reach, counterfactual reach and counterfactual action values of every information set
+/// under the policy `probs` (a table over `rows`, as [`normalized_columns`] reads it), in one
+/// exact walk of the tree. `rows` must be [`info_sets`] of `game` (key order).
+pub fn reach_values<G: Game>(
+    game: &G,
+    rows: &[InfoSetRow],
+    width: usize,
+    probs: &[f64],
+) -> Result<ReachValues, String> {
+    let table = normalized_columns(rows, width, probs)?;
+    let keys: Vec<InfoKey> = rows.iter().map(|r| r.key).collect();
+    let n = rows.len();
+    let mut out = ReachValues {
+        own_reach: vec![f64::NAN; n],
+        cf_reach: vec![0.0; n],
+        cf_values: vec![0.0; n * width],
+    };
+    let mut own = vec![1.0; game.num_players()];
+    let mut w = RvWalk {
+        game,
+        keys: &keys,
+        width,
+        table: &table,
+        out: &mut out,
+    };
+    w.walk(&game.root(), &mut own, 1.0);
+    if let Some(i) = out.own_reach.iter().position(|x| x.is_nan()) {
+        return Err(format!(
+            "information set {:#x} was not reached by the walk",
+            keys[i]
+        ));
+    }
+    Ok(out)
+}
+
+struct RvWalk<'a, G: Game> {
+    game: &'a G,
+    keys: &'a [InfoKey],
+    width: usize,
+    table: &'a [f64],
+    out: &'a mut ReachValues,
+}
+
+impl<G: Game> RvWalk<'_, G> {
+    /// Every player's expected payoff from `s`, everyone playing the table.
+    fn walk(&mut self, s: &G::State, own: &mut [f64], chance: f64) -> Vec<f64> {
+        let players = own.len();
+        match self.game.node(s) {
+            Node::Terminal => (0..players).map(|p| self.game.utility(s, p)).collect(),
+            Node::Chance => {
+                let mut outcomes = Vec::new();
+                self.game.chance_outcomes(s, &mut outcomes);
+                let mut v = vec![0.0; players];
+                for (a, prob) in outcomes {
+                    let c = self.walk(&cfr::child(self.game, s, a), own, chance * prob);
+                    v.iter_mut().zip(&c).for_each(|(x, y)| *x += prob * y);
+                }
+                v
+            }
+            Node::Player(p) => {
+                let key = self.game.info_key(s);
+                let i = self
+                    .keys
+                    .binary_search(&key)
+                    .expect("every information set is a row");
+                self.out.own_reach[i] = own[p];
+                let cf: f64 = chance
+                    * own
+                        .iter()
+                        .enumerate()
+                        .filter(|&(j, _)| j != p)
+                        .map(|(_, x)| x)
+                        .product::<f64>();
+                self.out.cf_reach[i] += cf;
+                let mut legal = Vec::new();
+                self.game.legal_actions(s, &mut legal);
+                let mut v = vec![0.0; players];
+                let saved = own[p];
+                for a in legal {
+                    let pa = self.table[i * self.width + a as usize];
+                    own[p] = saved * pa;
+                    let c = self.walk(&cfr::child(self.game, s, a), own, chance);
+                    own[p] = saved;
+                    self.out.cf_values[i * self.width + a as usize] += cf * c[p];
+                    v.iter_mut().zip(&c).for_each(|(x, y)| *x += pa * y);
+                }
+                v
+            }
+        }
+    }
+}
+
 /// A batch of games played in lockstep, one episode each between resets. Chance is dealt by
 /// the environment's own generator, so a seed gives the same deals.
 ///
@@ -444,6 +591,93 @@ mod tests {
         let s = score(&g, &p);
         assert!((s.exploitability - 2.373611111111).abs() < 1e-9);
         assert!((s.exploitability - exploitability(&g, &UniformPolicy)).abs() < 1e-12);
+    }
+
+    /// Under the uniform policy, a player's first decisions are the sets of own reach 1, every
+    /// game passes exactly one of them (in Kuhn and Leduc everyone acts in the first round),
+    /// so their counterfactual reaches sum to 1 and their policy-weighted counterfactual
+    /// values to the player's expected payoff.
+    fn check_first_decisions<G: InfoTensor>(g: &G) {
+        let rows = info_sets(g);
+        let width = g.num_actions();
+        let probs: Vec<f64> = uniform_columns(&rows, width)
+            .iter()
+            .map(|&x| x as f64)
+            .collect();
+        let rv = reach_values(g, &rows, width, &probs).unwrap();
+        let values = cfr::expected_values(g, &UniformPolicy);
+        for p in 0..g.num_players() {
+            let (mut reach, mut value, mut first) = (0.0, 0.0, 0);
+            for (i, r) in rows.iter().enumerate() {
+                assert!(rv.own_reach[i] > 0.0 && rv.own_reach[i] <= 1.0);
+                if r.player == p && rv.own_reach[i] == 1.0 {
+                    first += 1;
+                    reach += rv.cf_reach[i];
+                    let k = r.legal.len() as f64;
+                    value += r
+                        .legal
+                        .iter()
+                        .map(|&a| rv.cf_values[i * width + a as usize] / k)
+                        .sum::<f64>();
+                }
+            }
+            assert!(first > 0);
+            assert!((reach - 1.0).abs() < 1e-12, "player {p}: {reach}");
+            assert!(
+                (value - values[p]).abs() < 1e-12,
+                "player {p}: {value} {}",
+                values[p]
+            );
+        }
+    }
+
+    #[test]
+    fn reach_values_add_up_at_the_first_decisions() {
+        check_first_decisions(&Kuhn::new(2));
+        check_first_decisions(&Kuhn::new(3));
+        check_first_decisions(&Leduc::new(2));
+    }
+
+    #[test]
+    fn reach_values_in_kuhn_by_hand() {
+        // 2-player Kuhn, player 0 always bets, player 1 uniform. Player 1 holding the king
+        // facing a bet: counterfactual reach 2 x 1/6 (player 0 holds the jack or the queen,
+        // and bets), calling wins 2, folding loses 1.
+        let g = Kuhn::new(2);
+        let rows = info_sets(&g);
+        let mut probs: Vec<f64> = uniform_columns(&rows, 2)
+            .iter()
+            .map(|&x| x as f64)
+            .collect();
+        let mut target = None;
+        for (i, r) in rows.iter().enumerate() {
+            let t = &r.tensor;
+            if r.player == 0 && t[5..].iter().all(|&x| x == 0.0) {
+                probs[2 * i] = 0.0; // pass
+                probs[2 * i + 1] = 1.0; // bet
+            }
+            // seat 1, the king (card 2), the first action a bet
+            if r.player == 1 && t[2 + 2] == 1.0 && t[5 + 1] == 1.0 {
+                target = Some(i);
+            }
+        }
+        let rv = reach_values(&g, &rows, 2, &probs).unwrap();
+        let i = target.unwrap();
+        assert!((rv.cf_reach[i] - 1.0 / 3.0).abs() < 1e-12);
+        assert!((rv.cf_values[2 * i + 1] / rv.cf_reach[i] - 2.0).abs() < 1e-12);
+        assert!((rv.cf_values[2 * i] / rv.cf_reach[i] + 1.0).abs() < 1e-12);
+        assert_eq!(rv.own_reach[i], 1.0);
+        // Player 0's sets after a pass are never reached by player 0 now.
+        for (i, r) in rows.iter().enumerate() {
+            if r.player == 0 && r.tensor[5..].iter().any(|&x| x != 0.0) {
+                assert_eq!(rv.own_reach[i], 0.0);
+            }
+        }
+        // A table of the wrong length, or a row without probability, is refused.
+        assert!(reach_values(&g, &rows, 2, &probs[1..]).is_err());
+        probs[0] = 0.0;
+        probs[1] = 0.0;
+        assert!(reach_values(&g, &rows, 2, &probs).is_err());
     }
 
     #[test]

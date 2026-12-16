@@ -14,10 +14,19 @@ with a reverse KL to the previous policy and an entropy term (Sokota et al., ICL
 Files in --out:
 - manifest.json: the game, configuration, seed, lengths, cap, git commit and versions.
 - metrics.jsonl: a "checkpoint" line at every scored checkpoint (t = 0 and every L/16
-  decisions: exploitability, NashConv, gains, values, mean entropy over information sets) and a
-  "window" line every L/128 decisions (training statistics averaged over the updates in it).
-- state.pt: everything needed to continue (networks, optimizer, every generator, counters),
-  written atomically at every scored checkpoint, every 10 minutes and on SIGTERM.
+  decisions: exploitability, NashConv, gains, values, mean entropy over information sets, and
+  the exploitability of the three reach-weighted averages of the run's policies, Addendum 5)
+  and a "window" line every L/128 decisions (training statistics averaged over the updates in
+  it).
+- state.pt: everything needed to continue (networks, optimizer, every generator, counters, the
+  averages, the moving magnet), written atomically at every scored checkpoint, every 10 minutes
+  and on SIGTERM.
+
+The diagnosis's additions (PREREG Addendum 5) change nothing for the registered
+configurations: every A/1024 decisions a snapshot (the policy at every information set and its
+own reach, no random numbers drawn) feeds the averages; a configuration may decay its learning
+rate late (`lr_decay_from`) or move its magnet to the policy at every scored checkpoint
+(`magnet`: the regularizer alpha KL(pi, rho) in place of -alpha H(pi)).
 - done.json: written when the run ends (its length reached, its cap reached, or a NaN).
 
 Exit status: 0 when the run has ended, 75 when it stopped on SIGTERM with its state saved
@@ -26,6 +35,7 @@ Exit status: 0 when the run has ended, 75 when it stopped on SIGTERM with its st
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -40,7 +50,9 @@ import numpy as np
 import torch
 from torch import nn
 
-from tools.n0.spec import GAMES, CONFIGS, Config, config_from_dict, entropy_coef, kl_coef
+from tools.n0.average import KINDS, Averages
+from tools.n0.spec import (ALL_CONFIGS, GAMES, Config, config_from_dict, entropy_coef, kl_coef,
+                           learning_rate)
 
 SAVED = 75
 NEG = -1e9
@@ -96,13 +108,17 @@ def reverse_kl(logp_new: torch.Tensor, logp_old: torch.Tensor, mask: torch.Tenso
 
 
 def losses(nets: Nets, cfg: Config, alpha: float, beta: float, obs, mask, actions, logp_old_a,
-           logp_old, returns, adv) -> Dict[str, torch.Tensor]:
+           logp_old, returns, adv, logp_magnet=None) -> Dict[str, torch.Tensor]:
     """The minibatch objective of section 4: PPO's clipped surrogate, minus alpha times the
     entropy, plus beta times the reverse KL to the rollout's policy (MMD; beta 0 for PPO),
-    plus vf_coef times half the value's squared error."""
+    plus vf_coef times half the value's squared error. With a moving magnet (Addendum 5,
+    logp_magnet the magnet's log-probabilities at the rollout), alpha times the reverse KL to
+    the magnet replaces minus alpha times the entropy (the same thing, up to a constant, for a
+    uniform magnet)."""
     logp = masked_log_probs(nets.policy(obs), mask)
     logp_a = logp.gather(1, actions[:, None]).squeeze(1)
     ratio = torch.exp(logp_a - logp_old_a)
+    adv_std = adv.detach().std() if adv.numel() > 1 else torch.zeros(())
     if cfg.norm_adv and adv.numel() > 1:
         adv = (adv - adv.mean()) / (adv.std() + 1e-8)
     surrogate = torch.min(ratio * adv, torch.clamp(ratio, 1.0 - cfg.clip, 1.0 + cfg.clip) * adv)
@@ -111,10 +127,18 @@ def losses(nets: Nets, cfg: Config, alpha: float, beta: float, obs, mask, action
     kl = reverse_kl(logp, logp_old, mask).mean()
     v = nets.value(obs).squeeze(1)
     v_loss = 0.5 * ((v - returns) ** 2).mean()
-    policy_loss = pg - alpha * ent + beta * kl
+    if logp_magnet is None:
+        policy_loss = pg - alpha * ent + beta * kl
+        kl_magnet = None
+    else:
+        kl_magnet = reverse_kl(logp, logp_magnet, mask).mean()
+        policy_loss = pg + alpha * kl_magnet + beta * kl
     total = policy_loss + cfg.vf_coef * v_loss
-    return {"total": total, "pg": pg, "entropy": ent, "kl": kl, "v_loss": v_loss,
-            "clipped": ((ratio - 1.0).abs() > cfg.clip).float().mean()}
+    out = {"total": total, "pg": pg, "entropy": ent, "kl": kl, "v_loss": v_loss,
+           "clipped": ((ratio - 1.0).abs() > cfg.clip).float().mean(), "adv_std": adv_std}
+    if kl_magnet is not None:
+        out["kl_magnet"] = kl_magnet
+    return out
 
 
 # ------------------------------------------------------------------------------ the run
@@ -167,6 +191,12 @@ class Run:
         n = self.game.num_info_sets
         self.is_obs = torch.from_numpy(np.frombuffer(tens, "<f4").reshape(n, self.dim).copy())
         self.is_mask = torch.from_numpy(np.frombuffer(masks, np.uint8).reshape(n, self.width) == 1)
+        # Addendum 5: the averages (a snapshot every A / 1024 decisions, the exponential one
+        # halving every A / 16, that is 64 snapshots) and the moving magnet (None: uniform).
+        self.snap_every = max(anchor // 1024, 1)
+        self.next_snap = 1
+        self.avg = Averages(self.is_mask.numpy(), half_life=64.0)
+        self.magnet_net: Optional[nn.Module] = None
         self.t = 0
         self.updates = 0
         self.next_ckpt = 0
@@ -199,6 +229,10 @@ class Run:
             "cpu": self.cpu_s(), "wall": self.wall_s(),
             "length": self.length, "anchor": self.anchor, "every": self.every,
             "config": self.cfg.to_dict(), "game": self.spec.key, "seed": self.seed,
+            "next_snap": self.next_snap,
+            "avg": {"count": self.avg.count, "decay": self.avg.decay,
+                    "sums": {k: torch.from_numpy(v.copy()) for k, v in self.avg.sums.items()}},
+            "magnet": None if self.magnet_net is None else self.magnet_net.state_dict(),
         }
 
     def save(self) -> None:
@@ -219,6 +253,12 @@ class Run:
         self.t, self.updates = st["t"], st["updates"]
         self.next_ckpt, self.next_window = st["next_ckpt"], st["next_window"]
         self.window = dict(st["window"])
+        self.next_snap = st["next_snap"]
+        self.avg.load({"count": st["avg"]["count"], "decay": st["avg"]["decay"],
+                       "sums": {k: v.numpy() for k, v in st["avg"]["sums"].items()}})
+        if st["magnet"] is not None:
+            self.magnet_net = self.copy_policy()
+            self.magnet_net.load_state_dict(st["magnet"])
         self.cpu_prior, self.wall_prior = st["cpu"], st["wall"]
         self.cpu0, self.wall0 = time.process_time(), time.time()
         # Lines written after the state was saved (a kill without SIGTERM) are dropped.
@@ -235,6 +275,36 @@ class Run:
         with open(self.path("metrics.jsonl"), "a") as f:
             f.write(json.dumps(row, sort_keys=True) + "\n")
 
+    # ----- the averages and the magnet (Addendum 5)
+    def copy_policy(self) -> nn.Module:
+        net = copy.deepcopy(self.nets.policy)
+        for prm in net.parameters():
+            prm.requires_grad_(False)
+        return net
+
+    def current_table(self) -> np.ndarray:
+        """The policy at every information set, float64 (sets x action columns)."""
+        with torch.no_grad():
+            logp = masked_log_probs(self.nets.policy(self.is_obs), self.is_mask)
+        return logp.double().exp().numpy()
+
+    def snapshot(self) -> None:
+        probs = self.current_table()
+        if not np.isfinite(probs).all():
+            return  # a NaN ends the run at its next check; the averages keep what they had
+        own, _, _ = self.game.walk(np.ascontiguousarray(probs, dtype="<f8").tobytes())
+        self.avg.add(probs, np.frombuffer(own, "<f8"), self.t)
+
+    def score_averages(self) -> dict:
+        out = {"avg_snapshots": self.avg.count}
+        for kind in KINDS:
+            if self.avg.count == 0:
+                out[f"avg_{kind}"] = None
+                continue
+            s = self.game.score(self.avg.policy(kind).astype("<f4").tobytes())
+            out[f"avg_{kind}"] = s["exploitability"]
+        return out
+
     # ----- scoring
     def score(self, k: int) -> dict:
         with torch.no_grad():
@@ -250,10 +320,16 @@ class Run:
                "cpu_s": round(self.cpu_s(), 3), "wall_s": round(self.wall_s(), 3),
                "entropy_info_sets": ent,
                "alpha": entropy_coef(self.cfg, self.t, self.anchor),
-               "beta": kl_coef(self.cfg, self.t, self.anchor), **s}
+               "beta": kl_coef(self.cfg, self.t, self.anchor),
+               "lr": learning_rate(self.cfg, self.t, self.anchor),
+               "magnet": "uniform" if self.magnet_net is None else "copy",
+               **s, **self.score_averages()}
         self.emit(row)
+        av = row.get("avg_linear")
         self.log(f"[{self.spec.key} {self.cfg.name} {self.seed}] checkpoint {k} t {self.t:,} "
-                 f"exploitability {row['exploitability']:.5g} entropy {ent:.4f} cpu {self.cpu_s() / 3600:.3f} h")
+                 f"exploitability {row['exploitability']:.5g} entropy {ent:.4f} "
+                 + (f"linear average {av:.5g} " if av is not None else "")
+                 + f"cpu {self.cpu_s() / 3600:.3f} h")
         return row
 
     # ----- one update
@@ -261,6 +337,7 @@ class Run:
         env, cfg = self.env, self.cfg
         env.reset()
         obs_l, mask_l, act_l, lpa_l, lp_l, val_l, env_l, pl_l = [], [], [], [], [], [], [], []
+        lpm_l = []
         payoffs = np.zeros((cfg.episodes, self.spec.players))
         while env.num_waiting:
             idx = np.asarray(env.waiting(), dtype=np.int64)
@@ -272,6 +349,8 @@ class Run:
                 logp = masked_log_probs(self.nets.policy(obs), mask)
                 a = torch.multinomial(logp.exp(), 1, generator=self.gen).squeeze(1)
                 v = self.nets.value(obs).squeeze(1)
+                if self.magnet_net is not None:
+                    lpm_l.append(masked_log_probs(self.magnet_net(obs), mask))
             for e, pay in env.step(a.tolist()):
                 payoffs[e] = pay
             obs_l.append(obs)
@@ -286,6 +365,7 @@ class Run:
         players = np.concatenate(pl_l)
         returns = torch.from_numpy((payoffs[envs, players] / self.scale).astype(np.float32))
         self.last_payoffs = payoffs
+        self.last_magnet = torch.cat(lpm_l) if lpm_l else None
         return (torch.cat(obs_l), torch.cat(mask_l), torch.cat(act_l), torch.cat(lpa_l),
                 torch.cat(lp_l), returns, torch.cat(val_l))
 
@@ -293,12 +373,16 @@ class Run:
         cfg = self.cfg
         alpha = entropy_coef(cfg, self.t, self.anchor)
         beta = kl_coef(cfg, self.t, self.anchor)
+        lr = learning_rate(cfg, self.t, self.anchor)
+        for group in self.opt.param_groups:
+            group["lr"] = lr
         obs, mask, actions, lpa_old, lp_old, returns, values = self.rollout()
+        lp_mag = self.last_magnet
         n = obs.shape[0]
         adv_all = returns - values
         with torch.no_grad():
             rollout_entropy = float(entropy(lp_old, mask).mean())
-        sums = {"pg": 0.0, "v_loss": 0.0, "clipped": 0.0, "kl_mb": 0.0}
+        sums = {"pg": 0.0, "v_loss": 0.0, "clipped": 0.0, "kl_mb": 0.0, "adv_std": 0.0, "kl_magnet": 0.0}
         gmax = {"grad_policy": 0.0, "grad_value": 0.0}
         gsum = {"grad_policy": 0.0, "grad_value": 0.0}
         steps = 0
@@ -309,7 +393,8 @@ class Run:
             perm = torch.randperm(n, generator=self.gen)
             for mb in torch.tensor_split(perm, cfg.minibatches):
                 out = losses(self.nets, cfg, alpha, beta, obs[mb], mask[mb], actions[mb], lpa_old[mb],
-                             lp_old[mb], returns[mb], adv_all[mb])
+                             lp_old[mb], returns[mb], adv_all[mb],
+                             None if lp_mag is None else lp_mag[mb])
                 self.opt.zero_grad(set_to_none=True)
                 out["total"].backward()
                 gp = float(nn.utils.clip_grad_norm_(pol_params, cfg.max_grad_norm))
@@ -322,6 +407,9 @@ class Run:
                 for key in ("pg", "v_loss", "clipped"):
                     sums[key] += float(out[key].detach())
                 sums["kl_mb"] += float(out["kl"].detach())
+                sums["adv_std"] += float(out["adv_std"])
+                if "kl_magnet" in out:
+                    sums["kl_magnet"] += float(out["kl_magnet"].detach())
                 for key, g in (("grad_policy", gp), ("grad_value", gv)):
                     gsum[key] += g
                     gmax[key] = max(gmax[key], g)
@@ -335,7 +423,8 @@ class Run:
         self.t += n
         self.updates += 1
         steps = max(steps, 1)
-        return {"decisions": n, "alpha": alpha, "beta": beta, "rollout_entropy": rollout_entropy,
+        return {"decisions": n, "alpha": alpha, "beta": beta, "lr": lr, "rollout_entropy": rollout_entropy,
+                "adv_std": sums["adv_std"] / steps, "kl_magnet": sums["kl_magnet"] / steps,
                 "pg": sums["pg"] / steps, "v_loss": sums["v_loss"] / steps,
                 "clipped": sums["clipped"] / steps, "kl_minibatch": sums["kl_mb"] / steps,
                 "kl_after": kl_after, "grad_policy_mean": gsum["grad_policy"] / steps,
@@ -347,12 +436,12 @@ class Run:
         w["updates"] = w.get("updates", 0) + 1
         w["decisions"] = w.get("decisions", 0) + u["decisions"]
         for key in ("rollout_entropy", "pg", "v_loss", "clipped", "kl_minibatch", "kl_after",
-                    "grad_policy_mean", "grad_value_mean"):
+                    "grad_policy_mean", "grad_value_mean", "adv_std", "kl_magnet"):
             w[key] = w.get(key, 0.0) + u[key]
         for key in ("grad_policy_max", "grad_value_max"):
             w[key] = max(w.get(key, 0.0), u[key])
         w["nan"] = w.get("nan", 0) + int(u["nan"])
-        w["alpha"], w["beta"] = u["alpha"], u["beta"]
+        w["alpha"], w["beta"], w["lr"] = u["alpha"], u["beta"], u["lr"]
 
     def flush_window(self) -> None:
         w = self.window
@@ -360,11 +449,11 @@ class Run:
             return
         k = w["updates"]
         row = {"kind": "window", "t": self.t, "updates": self.updates, "window_updates": k,
-               "window_decisions": w["decisions"], "alpha": w["alpha"], "beta": w["beta"],
+               "window_decisions": w["decisions"], "alpha": w["alpha"], "beta": w["beta"], "lr": w["lr"],
                "nan": w["nan"], "grad_policy_max": w["grad_policy_max"], "grad_value_max": w["grad_value_max"],
                "cpu_s": round(self.cpu_s(), 3)}
         for key in ("rollout_entropy", "pg", "v_loss", "clipped", "kl_minibatch", "kl_after",
-                    "grad_policy_mean", "grad_value_mean"):
+                    "grad_policy_mean", "grad_value_mean", "adv_std", "kl_magnet"):
             row[key] = w[key] / k
         self.emit(row)
         self.window = {}
@@ -432,9 +521,15 @@ class Run:
                     self.flush_window()
                     while self.t >= self.next_window * window_every:
                         self.next_window += 1
+                if self.t >= self.next_snap * self.snap_every:
+                    self.snapshot()
+                    while self.t >= self.next_snap * self.snap_every:
+                        self.next_snap += 1
                 if self.t >= self.next_ckpt * self.every:
                     last = self.score(self.next_ckpt)
                     self.next_ckpt += 1
+                    if self.cfg.magnet == "checkpoint" and last["exploitability"] == last["exploitability"]:
+                        self.magnet_net = self.copy_policy()
                     self.save()
                     last_save = time.time()
                     if last["exploitability"] != last["exploitability"]:
@@ -483,8 +578,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
-    ap.add_argument("--config", required=True, help="a name from tools/n0/spec.py (P1 to P6, M1 to M6) "
-                    "or a JSON file of a Config")
+    ap.add_argument("--config", required=True, help="a name from tools/n0/spec.py (P1 to P6, M1 to M6, "
+                    "D0 to D4) or a JSON file of a Config")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--length", type=int, help="planned length in decisions (default: the game's L)")
     ap.add_argument("--anchor", type=int, help="the schedules' anchor A (default: the length)")
@@ -493,8 +588,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     spec = GAMES[a.game]
-    if a.config in CONFIGS:
-        cfg = CONFIGS[a.config]
+    if a.config in ALL_CONFIGS:
+        cfg = ALL_CONFIGS[a.config]
     else:
         with open(a.config) as f:
             cfg = config_from_dict(json.load(f))
