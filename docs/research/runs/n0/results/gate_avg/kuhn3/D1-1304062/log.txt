@@ -42,3 +42,7 @@
 [kuhn3 D1 1304062] checkpoint 41 t 42,992,403 exploitability 0.0083867 entropy 0.1238 linear average 0.0063511 cpu 0.755 h
 [kuhn3 D1 1304062] checkpoint 42 t 44,040,711 exploitability 0.020565 entropy 0.1204 linear average 0.0062598 cpu 0.773 h
 [kuhn3 D1 1304062] checkpoint 43 t 45,090,939 exploitability 0.010945 entropy 0.1183 linear average 0.0062576 cpu 0.792 h
+[kuhn3 D1 1304062] checkpoint 44 t 46,139,322 exploitability 0.011964 entropy 0.1209 linear average 0.0060194 cpu 0.812 h
+[kuhn3 D1 1304062] checkpoint 45 t 47,187,227 exploitability 0.0077427 entropy 0.1194 linear average 0.0059519 cpu 0.832 h
+[kuhn3 D1 1304062] checkpoint 46 t 48,236,570 exploitability 0.014758 entropy 0.1180 linear average 0.0057417 cpu 0.849 h
+[kuhn3 D1 1304062] checkpoint 47 t 49,283,222 exploitability 0.013179 entropy 0.1167 linear average 0.0057369 cpu 0.867 h

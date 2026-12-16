@@ -1,0 +1,1 @@
+[leduc2 D0 1304072] checkpoint 0 t 0 exploitability 2.3687 entropy 0.8283 cpu 0.000 h
