@@ -28,3 +28,9 @@
 [leduc2 D0 1304072] checkpoint 27 t 113,248,377 exploitability 0.46762 entropy 0.2444 linear average 0.10403 cpu 2.204 h
 [leduc2 D0 1304072] checkpoint 28 t 117,443,177 exploitability 0.68782 entropy 0.2409 linear average 0.10294 cpu 2.282 h
 [leduc2 D0 1304072] checkpoint 29 t 121,635,296 exploitability 0.41759 entropy 0.2487 linear average 0.10281 cpu 2.360 h
+[leduc2 D0 1304072] checkpoint 30 t 125,831,563 exploitability 0.25965 entropy 0.2349 linear average 0.09994 cpu 2.437 h
+[leduc2 D0 1304072] checkpoint 31 t 130,027,135 exploitability 0.38943 entropy 0.2364 linear average 0.097524 cpu 2.514 h
+[leduc2 D0 1304072] checkpoint 32 t 134,218,534 exploitability 0.26022 entropy 0.2462 linear average 0.097696 cpu 2.591 h
+[leduc2 D0 1304072] checkpoint 33 t 138,414,994 exploitability 0.40818 entropy 0.2329 linear average 0.096239 cpu 2.670 h
+[leduc2 D0 1304072] checkpoint 34 t 142,609,226 exploitability 0.46025 entropy 0.2378 linear average 0.094819 cpu 2.746 h
+[leduc2 D0 1304072] checkpoint 35 t 146,801,338 exploitability 0.44762 entropy 0.2317 linear average 0.093056 cpu 2.821 h
