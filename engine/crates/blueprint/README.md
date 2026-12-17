@@ -181,6 +181,9 @@ exits with 0. `--resume` with no checkpoint is an error, not a fresh start.
 With `"strategies": {"first": F, "factor": K}` in `trainer.json` it also writes the strategy at
 fixed stages, `F`, `F x K`, `F x K x K`, ... and `N`, as `strategy-<iterations>.bps` in `DIR`
 (the last one is also `strategy.bps`, a hard link). A session never runs past the next stage.
+`"stage_prefix": "P"` names them `P-<iterations>.bps` instead (a plain name: letters, digits,
+`-` and `_`), so a run can keep its stage files beside another run's `strategy-*.bps` in the
+same folder (S1b Route L's job, where tools/cloud puts Mark 3's files beside the new run's).
 At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) with:
 
 - `change` and `change_from`: how far the average strategy moved since the latest earlier

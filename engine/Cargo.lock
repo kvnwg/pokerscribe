@@ -527,6 +527,7 @@ dependencies = [
  "lbr",
  "nlhe",
  "pyo3",
+ "pyo3-build-config",
  "search",
  "serde_json",
  "toygames",

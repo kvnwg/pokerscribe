@@ -9,6 +9,7 @@ are keyed, so a strategy against itself is exactly 0 and a hand replayed with it
 up to where the variants part; with several processes the comparison is the same.
 """
 import copy
+import json
 import os
 import random
 import sys
@@ -412,3 +413,94 @@ def test_a_variant_on_the_command_line(tools):
     a = "pfsearch:/x/six.bps?tables=/t/k10&read=never-all-in+near-all-in&map=1"
     assert sim.parse_variant(a) == {"agent": a}
     assert sim.agent_name({"bet_size": 0.5}) is None and sim.agent_name(None) is None
+
+
+def test_a_table_blueprints_decisions_off_its_tree_are_counted_by_street(tools, monkeypatch):
+    # S1b blueprint 2 (PLAN.md, sections 6 and 8): the share of a table blueprint's decisions
+    # off its abstract tree, by street. off_tree_note asks the strategy's reading(): no decision
+    # point is off the tree. Other strategies, and a heads-up file (reading() refuses it), get
+    # no note; count_agent adds the notes up by agent and street.
+    import types
+
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    class Reading:
+        def __init__(self, name):
+            self.name = name
+
+        def reading(self, state):
+            if "heads-up" in self.name:
+                raise ValueError("reading() is for table blueprints")
+            return (None if "off" in self.name else 7), []
+
+    monkeypatch.setattr(sim, "strategy", Reading)
+    flop, river = types.SimpleNamespace(board=[1, 2, 3]), types.SimpleNamespace(board=[1, 2, 3, 4, 5])
+    assert sim.off_tree_note("blueprint:/x/off.bps", None, flop) == ("blueprint:/x/off.bps", "flop", True)
+    assert sim.off_tree_note("blueprint:/x/on.bps", None, river) == ("blueprint:/x/on.bps", "river", False)
+    assert sim.off_tree_note("blueprint:/x/heads-up.bps", None, flop) is None
+    assert sim.off_tree_note("lbr-random", None, flop) is None
+    stats = {}
+    for note in (("b:a", "flop", True), ("b:a", "flop", False), ("b:a", "river", False), ("b:c", "preflop", True)):
+        adv = Advice("check", "CHECK", "", basis="agent")
+        adv.off_tree = note
+        sim.count_agent(stats, adv)
+    sim.count_agent(stats, Advice("check", "CHECK", "", basis="agent"))  # no note: not counted there
+    assert stats["off_tree"] == {"b:a": {"flop": [2, 1], "river": [1, 0]}, "b:c": {"preflop": [1, 1]}}
+    assert stats["agent"]["decisions"] == 5
+    assert compare.merge_off_tree(stats["off_tree"], None, {"b:a": {"flop": [3, 0]}}) == {
+        "b:a": {"flop": [5, 1], "river": [1, 0]}, "b:c": {"preflop": [1, 1]}}
+
+
+def test_the_saved_run_counts_each_strategys_decisions_by_name(tools, monkeypatch, tmp_path):
+    # S1b Route L's free check, item (v): a decision of the searcher's the engine could not
+    # replay is told apart from one of the base's. Each instruction agent_decision makes carries
+    # its strategy's name; count_agent adds the counts up by name (whichever play the hand was
+    # in), the --jobs merge adds them count by count, and compare.py --save keeps them beside
+    # their sum with the first such decisions, each naming its strategy.
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    def engine_step(h, me, name):  # agent_decision's body without the engine
+        move = "call" if h.current > h.seats[me].bet else "check"
+        if name == "lbr-call" and len(h.board) == 3:
+            return Advice(move, "X", f"{name}: on the flop", basis="agent-fallback")
+        return Advice(move, "X", name, basis="agent")
+
+    monkeypatch.setattr(sim, "_agent_decision", engine_step)
+    path = tmp_path / "saved.json"
+    monkeypatch.setattr(sys, "argv", ["compare.py", "lbr-call", "12", "--base", "lbr-check", "--tables",
+                                      "stations", "--seed", "5", "--save", str(path)])
+    compare.main()
+    t = json.load(open(path))["tables"]["stations"]
+    by = t["agent_by_name"]
+    assert set(by) == {"lbr-call", "lbr-check"}
+    assert by["lbr-check"]["decisions"] > 0 and by["lbr-check"]["unreplayable"] == 0
+    assert by["lbr-call"]["decisions"] > by["lbr-call"]["unreplayable"] > 0
+    for k in ("decisions", "unreplayable", "hand_over"):
+        assert by["lbr-call"][k] + by["lbr-check"][k] == t["agent"][k]
+    assert 0 < len(t["agent_examples"]) <= 20
+    assert all(x == "lbr-call: on the flop" for x in t["agent_examples"])
+    assert compare.merge_agent_counts(by, None, {"lbr-call": {"decisions": 2, "unreplayable": 1}}) == {
+        "lbr-call": {k: by["lbr-call"][k] + {"decisions": 2, "unreplayable": 1}.get(k, 0)
+                     for k in ("decisions", "unreplayable", "hand_over")},
+        "lbr-check": by["lbr-check"]}
+
+
+def test_the_off_tree_count_is_the_same_on_two_processes(tools, monkeypatch):
+    # The --jobs merge adds the workers' off-tree counts cell by cell (a nested dict, not a list).
+    sim, compare = tools
+    monkeypatch.setattr(sim, "off_tree_note",
+                        lambda name, state, h: (name, sim.STREETS[len(h.board)], len(h.spots) % 3 == 0))
+    agent = {"agent": "lbr-random"}
+    one = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=1)
+    two = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=2)
+    assert one[1]["off_tree"] == two[1]["off_tree"]
+    assert one[1]["agent_by_name"] == two[1]["agent_by_name"] == {
+        "lbr-random": {k: one[1]["agent"].get(k, 0) for k in ("decisions", "unreplayable", "hand_over")}}
+    cells = one[1]["off_tree"]["lbr-random"]
+    assert set(cells) <= {"preflop", "flop", "turn", "river"} and "preflop" in cells
+    assert sum(n for n, _ in cells.values()) == one[1]["agent"]["decisions"]
+    assert 0 < sum(off for _, off in cells.values()) < one[1]["agent"]["decisions"]

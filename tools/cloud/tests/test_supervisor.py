@@ -812,3 +812,34 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert tries.count("artifacts/r0s-kept-x.bps.leaf") >= 3      # the lane's, then three more
     assert remote_checkpoints(store)
     assert (mdir / "powered-off").exists()
+
+
+@pytest.mark.parametrize("works", [True, False])
+def test_a_finished_run_deletes_its_machine_or_powers_off(tmp_path, works):
+    # DELETE_WHEN_FINISHED: at a final state the machine deletes itself and its disk; if the
+    # delete fails, it powers off as before (and recover deletes it).
+    fake = fake_config(tmp_path, iterations=30)
+    deleted = tmp_path / "deleted"
+    cmd = [sys.executable, "-c", f"import sys; open(sys.argv[1], 'a').write('gone\\n'); "
+                                 f"sys.exit({0 if works else 1})", str(deleted)]
+    run_json, store, mdir = make_run(tmp_path, fake=fake, delete_when_finished=True,
+                                     self_delete=cmd)
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    assert read_json(store, STATE)["state"] == "done"
+    assert deleted.read_text() == "gone\n"
+    assert (mdir / "powered-off").exists() != works
+
+
+def test_the_self_delete_names_the_machine_and_its_zone(tmp_path, monkeypatch):
+    run_json, store, mdir = make_run(tmp_path, gcloud=["echo"], delete_when_finished=True)
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    s.session = {"instance": "ps-route-l", "zone": "us-central1-a"}
+    seen = []
+    monkeypatch.setattr(sup.subprocess, "run",
+                        lambda c, timeout: seen.append(c) or subprocess.CompletedProcess(c, 0))
+    assert s.delete_self("run done")
+    assert seen == [["echo", "compute", "instances", "delete", "ps-route-l",
+                     "--zone=us-central1-a", "--quiet"]]
+    s.session = {"instance": None, "zone": None}
+    assert not s.delete_self("run done")

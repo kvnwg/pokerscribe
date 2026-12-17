@@ -9854,6 +9854,290 @@ in `seeds.json`.
   Leduc 3p is not run (a later session; harness, seeds and target ready). About 14.2 core-hours
   of training in all, $0. `runs/n0/RESULTS.md`.
 
+## S1b Route L: the $0 prep before launch, the dry runs (15 Dec 2026)
+
+A worker for the manager, at $0 (PLAN.md section 11; branch `claude/s1b-route-l-prep`, PR #261):
+nothing launched, rented or paid. Route L is approved (Kevin, 15 Dec: `six-lean` with merged
+limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LAUNCH.md`,
+`dry_run/README.md`, `free_check/README.md`).
+
+- **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`;
+  `41387150...` after the review below and Kevin's x4 > 0):
+  section 7's stages, rules and calibration stop, A0's reading, BR6; 62 tests. Five launch
+  configs from `make_config` (`a0.json`, `route-l.json` and its waived and $100 variants) and
+  `make_config a0-local` for A0 on a machine of Kevin's own.
+- **The dry runs** (`dry_run/README.md`), on a six-test stand-in at k10: A0 and Route L under
+  the real tools/cloud supervisor (three Route L machines, SIGTERM to the whole machine in
+  training and in a reading, the second machine without the engine source, every stage read
+  through the last and BR6, a calibration stop), and A0 run directly as on the Mac (stopped,
+  restarted, nothing played twice, its rows read by Route L's reader from the bucket). Every
+  check passed.
+- **Found and fixed**: a machine without the engine source would have failed at the first
+  preemption; the leaf walk found merged-limp starts once per line, so the leaf build refused a
+  merged graph (item 3; `search/tests/merged_graph.rs`); the bindings would not have linked on
+  macOS without maturin (`engine/crates/py/build.rs`); the launch line's wording; a race in one
+  job test.
+- **The free check** (section 8): Vlm and C training at the time of writing. Its readings,
+  items (i) to (vi), are pre-registered in `free_check/plan.json` (commands, sizes, seeds, the
+  binaries', tables' and tools' sha256s, every stop rule as a number) and run by
+  `free_check/readings.sh`, read once by `summarize.py`; they get their own entry. Item (v)
+  uses a build of this branch with the leaf walk's fix (`search` `fe820e25...`). For item (v),
+  `compare.py --save` now keeps the Rust strategies' counts by name (`agent_by_name`), so a
+  decision of the searcher's the engine could not replay is told apart from the base's (test in
+  `app/tests/test_agent_seat.py`).
+- **The readings' dry run** (`DRY=1`, results outside the repository, nothing judged): every
+  step on stand-ins (Vlm's 16M and 32M stages, six-test files of 2M iterations for BR6) at
+  small sizes, twice, the second time with the final scripts: 41 steps, each exit 0,
+  `summarize.py` read them all. The leaf build on the merged 32M stage (200 deals) wrote
+  120,922 nodes' tables; the searcher at one seat among five (4 deals) searched 10 of its 39
+  decisions, 7 solves, no fallback, unsolved or `unmet`; the stop rules fired as written on the
+  small sample (De's bound at 8 deals). Found and fixed on the way: the arena's figure is in its
+  printed line, not its `--out` report; the coverage rows pair by position (12 of the 606
+  preflop spot-lines share a hand and decision with another); the dry run's big files now go
+  to its own folder; the step memory is the process group's proportional set size.
+- **CI**: `tools/s1b_bp2/tests` (62 tests, about a minute) was not in `pytest.ini`'s
+  `testpaths`, so CI had not run them; added.
+- **The configs rewritten** (`make_config.py`, nothing edited by hand): the counts above changed
+  `tools/compare.py` and `tools/simulate.py`, and main's #264 the engine folder, so the five
+  configs (`a0.json`, the four Route L ones) pinned stale sources and `LAUNCH.md` step 1 would
+  have stopped. Rewritten at 3c57276; only `build`, the engine digest and those two files'
+  sha256s changed. #264 touches the search crate only, which neither job runs, and the Python
+  change only adds counts, so the dry runs above stand.
+- **A0 on a cloud machine** (the launch brief): on 15 Dec Kevin's Mac had about 1 GB of free disk
+  and only Mark 3's 1,024M file, and A0 there needs about 16 GB (the 2,048M and 4,096M files, 5.9
+  GB each, verified in the bucket that day, plus about 3 GB of builds). `route_l/LAUNCH.md` now
+  runs A0 as decision 3's default (c4a-highcpu-64, about 1.5 hours, about $2.3, cap $4.80, a
+  small run), steps 2 to 6, the path the cloud dry run covered; the Mac path is its appendix
+  (steps M2 to M6). Route L's steps are unchanged. Mark 3's 4,096M checkpoint (the plan's
+  fallback A1 only) is not verified yet.
+- **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
+  brief's step 2 takes it); macOS itself (the container is Linux).
+- **The free check's training on cloud machines** (Kevin's decision, 15 Dec, about 05:25 UTC: his
+  waiver of safeguard 2's "$0" for this check's training only; `free_check/LAUNCH_CLOUD.md`,
+  `plan.json` amendment 1, made before any reading). Two c4a-highcpu-32 Spot machines at once,
+  one per arm, the blueprint crate's cloud trainer built on the machine (Mark 3's pipeline) on
+  the pinned specs with the machine's tables path, 32 threads (`--threads`) instead of 4 on both
+  arms. Estimate: Vlm about 2.8 hours and $2.2, C about 1.8 hours and $1.4 (about $4.7 together
+  if 30% slower); proposed caps $4.80 and $3.20 ($8.00). The stage files come back through
+  `cloud/relay.py` (xz, encrypted for this container's key; a temporary branch) and
+  `cloud/accept.py` (header and record checks). Not launched: it waits for Kevin's caps.
+  $0 dry runs, all passed (`cloud/dry_run/`): tools/cloud's dress rehearsal and a run to the end
+  with `DELETE_WHEN_FINISHED` (every stage file in the bucket before the self-delete); both
+  launchers' dry runs ($0.7904 an hour; $4.80 buys 6.1 hours, $3.20 4.0); this branch's trainer
+  against the pinned training build on one thread (the same checkpoint byte for byte); a real
+  933 MB stage file through the relay (48.4 MB encrypted, sha256 identical) and the k10 tables
+  through GitHub and back. Found and fixed on the way: a receive in the checkout that sent found
+  the commit but not its parts (the send now deletes every object it wrote); the README's turn
+  table sha256 was misquoted (`...74e333`). The container restarted at about 05:55 UTC; Vlm
+  resumed from its 05:52 checkpoint (256M stage).
+- **The cloud training's paths by quota** (the manager, 15 Dec: 72 vCPUs in all regions, a
+  request for 136 being filed; `plan.json` amendment 2, before any reading): S, the default, one
+  c4a-highcpu-64 at a time, Vlm then C (about 2.7 hours and $4.1; $5.0 if 30% slower); P, both
+  at once on two of them if the quota is 136 (about 1.6 hours, the same cost); P32, amendment 1's
+  two c4a-highcpu-32, which fit 72 too (about 2.8 hours, $3.6). Threads the machine's vCPUs, the
+  same on both arms (`accept.py` refuses a mix; three tests). The caps don't change ($4.80 and
+  $3.20). Launch dry runs of the 64-vCPU settings: $1.5133 an hour, $4.80 buys 3.2 hours and
+  $3.20 2.1, each more than twice the estimate. `LAUNCH_CLOUD.md` step 0 reads the quota in one
+  line and names the path.
+- **The readings on two containers** (the manager, 15 Dec 19:12 UTC: cut the 10 to 12 hours;
+  `plan.json` amendment 3, made 19:25 UTC before any reading): every step already keeps the
+  container's 4 cores busy, so only a second $0 container helps. `readings.sh` gains `ONLY`, the
+  items a run does (unset, all six as pre-registered); item (v), about half the time and needing
+  only Vlm's file and the reading build, goes to the second container (`ONLY=v`), the rest stays
+  here, and the results are put together before `summarize.py` reads them once. Same commands,
+  sizes, seeds, builds and threads; files go container to container through `relay.py`,
+  encrypted to the second container's own key. Estimated about 4 hours instead of about 7 (at the
+  lab runs' rates; the README's 10 to 12 kept a margin). Tests: each split checks only the
+  files and builds its items use, the default still checks them all, and every inline Python
+  program in the script compiles (12 tests, `tools/s1b_bp2/tests/test_fc_readings.py`). The
+  split's first dry run caught a bug of the change itself: indenting item (ii) under its guard
+  indented the inline Python of LBR6's illegal-action check, which then failed and read as that
+  check's stop; fixed, and the compile test fails on the broken version. The dry run of the
+  final script (stand-ins and sizes as the 15 Dec dry run's, both halves at once here, then put
+  together by `LAUNCH_CLOUD.md`'s commands): 32 steps and 9, every exit 0; the last pass with
+  all six played nothing; `summarize.py` read the 41 steps. Against the one-container dry run,
+  every result is the same (T, S, the arena, LBR6, the leaf summary, coverage) but BR6's values
+  and the leaf file's bytes, both built on 4 threads, which depends on timing (so the leaf build
+  and S stay together on one container); the stop rules fire as they did on the small sample.
+- **The free check's training on cloud machines** (paid, Kevin's $8.00: $4.80 Vlm, $3.20 C;
+  `free_check/LAUNCH_CLOUD.md`, `plan.json` amendments 1 and 2): path P32, two c4a-highcpu-32
+  Spot machines at once in us-central1, launched about 08:10 UTC on 15 Dec from checkout 0738e9a
+  on Kevin's Mac (quota line 72, 0 used). Vlm: 1,024M iterations at 220,188 a second on 32
+  threads, done 15:51 UTC, exit 0, no crash or restart, peak 9.7 GB, about $1.06. C: 1,024M at
+  328,375 a second, done 15:25 UTC, exit 0, no crash or restart, peak 3.6 GB, about $0.72. About
+  $1.78 of $8.00 in all (the manager's figures; plus reading the files out of the bucket). The
+  service account has no delete role, so the machines powered off at the end and the manager
+  removed them (step 9: no machine left). The 16M and 1,024M files came back encrypted through
+  `relay.py` (checked against the bucket by size and md5) and were accepted here at 00:03 UTC on
+  16 Dec by `accept.py` (32 threads on both arms): Vlm `bf905587...cb2d3` and `25b5c4dd...9a26`,
+  C `ac78e072...8591` and `44833aa6...7e02` (`free_check/results/cloud/`). The readings started
+  at 00:03 UTC; they get their own entry.
+- **The free check's readings: stopped at item (v)** (16 Dec, $0, two containers per amendment 3;
+  `free_check/readings.sh` at cb578435 from a worktree at 60fd112). Here, items (i), (ii), (iii),
+  (iv) and (vi): done 02:06 UTC, every step exit 0 (a container restart at 01:04 UTC cut BR6-Vlm
+  off 15 minutes in; `readings.sh` was run again at 01:05, kept the finished steps and played
+  BR6-Vlm from its start with the same seed; `steps.jsonl` shows both starts). On the second
+  container, item (v): the leaf tables done 01:25 UTC (exit 0, 1,388 s), S at the mixed table
+  done 02:06 (exit 0, 2,443 s, peak 13.7 GB), **S at the stations table failed at 02:17 after
+  662 s, exit 1**: `compare.py`'s `BrokenProcessPool`, a worker killed by a signal with nothing on
+  stderr, at a peak of 13.8 GB on a 15.7 GB container with 4 workers. That is the pre-registered
+  stop "a step fails (build, crash)" (`plan.json`, item (v)): `summarize.py` has not run and no
+  result has been read; the five S tables left and S's counts were not played. The dry runs used
+  small stand-in files, so S's memory on Vlm's 1,024M file was never measured before (a gap in
+  the dry run). **The cause, measured at $0** here (a seed outside the plan's, 7; a stand-in leaf
+  file built with the plan's sizes on another seed; `compare.py`'s output thrown away unread):
+  S at the stations table on 4 workers died the same way at about 430 s, the kernel's log
+  showing two cgroup out-of-memory kills (workers at 3.9 and 3.6 GB), memory rising steadily
+  (7.9 GB at 27 s, 13.0 at 418 s). It is the searcher's multiway cache (1,024 rounds of about
+  7 MB at k10; the search crate's README, "To do"), which S1b's launch bounds with `mcache=32`
+  (the same play bit for bit, `tests/six_multi.rs`) and the free check's search options, taken
+  from the lab's S arm, leave at its default. With `mcache=32` the same command played all
+  3,000 hands in 2,915 s, exit 0, peak 11.61 GB, level at 11.4 to 11.6 GB from about 1,500 s.
+  **Decided: amendment 4** (the manager, about 04:30 UTC; `plan.json`, 79134ff, before any
+  reading): the searcher's name gains `mcache=32`; S at mixed, saved without it, is played again
+  so the seven tables carry one searcher name (its first result kept beside it, unread); the
+  second container, its files intact, reruns item (v) to `claude/s1b-route-l-prep-readings-v2`.
+  The results so far are kept on `claude/s1b-route-l-prep-readings-here` and, for the stopped
+  run, `claude/s1b-route-l-prep-readings-v`.
+- **The free check, read once: it stops on item (v), 17 `unmet` decisions in the searcher's
+  counts** (16 Dec, $0). Item (v) under amendment 4 on the second container, 04:38 to 10:49 UTC,
+  every step exit 0 (S at the seven tables 1,168 to 4,160 s each, peaks 10.2 to 12.6 GB; S's
+  counts 2,844 s, 4.2 GB), its results on `claude/s1b-route-l-prep-readings-v2` (6c5d5a8,
+  archive sha256 b8acdea8); every S table carries the amended searcher name, the first S at
+  mixed is kept beside them unread. Put together here as `LAUNCH_CLOUD.md` writes it; the last
+  all-six `readings.sh` played nothing (19 s, exit 0); `summarize.py` read all six items once at
+  11:31 UTC: `passes` false, `stop` ["(v) the searcher's counts: unmet 17"], no problem (sizes
+  and seeds as `plan.json`'s). Results: `free_check/results/readings/` (`summary.json`).
+  - (i) Vlm minus C at the seven tables, 420,000 hands (70,000 decks): **+3.40 ± 0.63 bb/100,
+    z +5.36**; mixed +3.36 ± 1.67, stations +6.88 ± 2.64, nits +3.76 ± 0.69, tags +3.82 ± 0.94,
+    lags +3.79 ± 1.42, maniacs -1.15 ± 2.20 (z -0.52), fish247 +3.31 ± 1.32. Off the tree,
+    Vlm's share is below C's on every street: preflop 0.038% against 0.057%, flop 0.71% against
+    1.48%, turn 0.58% against 1.33%, river 0.68% against 1.38% (z of Vlm above C -4.3, -14.9,
+    -13.6, -10.3). No stop.
+  - (ii) LBR6-fcpa6, 20,000 deals: De **+1.20 ± 2.97** (upper 95% +7.02, the bar 10); LBR6 wins
+    38.4 ± 2.8 against Vlm and 37.2 ± 2.7 against C (all-in equity). No illegal action. No stop.
+  - (iii) The arena, Vlm at one seat among five C, 3,000,000 deals (18M hands for Vlm): +0.73 ±
+    0.17 bb/100 all-in equity (actual +0.70 ± 0.18, AIVAT +0.65 ± 0.12). No illegal action.
+  - (iv) BR6 (256M iterations), the mean of the six seats, each in its file's own abstract game
+    (reported only): Vlm -1.19 ± 0.43, C -0.08 ± 0.43 bb/100.
+  - (v) The leaf tables: 120,922 nodes, 20,000 deals, 16 lanes, 1,370 s, 775 MB (sha256
+    69e3b085). **S minus Vlm at the seven tables, 21,000 hands: +13.68 ± 4.45, z +3.07**;
+    mixed +17.8 ± 11.3, stations +34.6 ± 23.2, nits +3.5 ± 3.0, tags +12.1 ± 4.4, lags +15.5 ±
+    9.0, maniacs +8.3 ± 10.6, fish247 +4.0 ± 9.3. S's 38,254 decisions, none the engine could
+    not replay. **The searcher's counts** (S at one seat among five Vlm, 1,000 deals): 9,919
+    decisions, 3,590 searched, 631 multiway, 2,978 solves, `past_leaf` 25, **`unmet` 17**,
+    unsolved, fallback, pruned, work-capped and clock-stopped 0; no illegal action. `plan.json`'s
+    `count_zero` is unsolved and `unmet`, so **the rule fires**.
+  - (vi) Coverage: no stop. Played uniformly, of the 970 spots on both trees, Vlm 10 and C 18
+    (1.0% and 1.9%, z -2.0); limp lines 4 and 5 of 520; pots of four or more 0 and 0 of 174.
+  - **What `unmet` is** (`search/src/six.rs`, `Unplayed::Unmet`): a decision in a multiway round
+    where the round's solve has no entry for the hand at that node (its sampled iterations never
+    dealt the hand there), played by the base file, here Vlm. 17 is 2.7% of the multiway
+    decisions and 0.17% of all. The same searcher on R0-P had them too (`b_lab/results_n`: 25 of
+    1,256 multiway decisions in the arena, 59 of 5,078 against LBR6; `results_pf` 67 of 5,402;
+    the calibration 4 of 54); `b_lab/PREREG_N.md` reported none at its pilot sizes. This is
+    context for the decision, not a reading: the rule stands as written.
+  - **By-product, not a pre-registered figure** (safeguard 2's "anything systematic"): in the
+    counting run, S among five copies of Vlm, 6,000 hands, S makes **-35.2 ± 11.8 bb/100** (all-in
+    equity; actual -41.8 ± 14.4, AIVAT -36.8 ± 9.7), against +13.68 ± 4.45 at the seven tables.
+    The b_lab arena, S among five R, was +0.07 ± 3.67. Not judged here; noted for the decision.
+  - Stopped as the plan says: nothing run again, nothing launched.
+- **Diagnostic (c) of the free check's stop** (16 Dec, $0, 11:45 to 16:35 UTC; the manager's
+  request; no rule changed, nothing reinterpreted, not a reading). One container, Vlm's lab file
+  at k10, the readings' read rules, 4 threads; a diagnostic patch of the reading build that logs
+  every hand and searcher decision (`free_check/diag/`, its README and `results/`).
+  - **The `unmet` decisions are harmless as played**: S plays exactly Vlm's probabilities at
+    all 73 over four runs of 1,000 deals (17, 22, 22, 12); 71 on the flop, 65 in limped pots.
+    A twin with 8 times the multiway iterations played from its own solve at 59, exactly evenly
+    at 44, giving the all-in a chance at 56.
+  - **S's loss among five Vlm is real and is its multiway search.** Vlm at one seat among five
+    Vlm, 120,000 hands: -0.1 ± 1.96 (no harness bug); the diagnostic build reproduces the
+    counting run exactly; all 39,171 S decisions at S's seat with the hand's history and board.
+    Fresh seeds (1,316,011 to 3, 18,000 hands): **S -23.7 ± 6.9** (Vlm in its place on the same
+    cards +1.2 ± 4.9), **S minus Vlm -24.9 ± 7.4**; the hands where S searched a pot of three or
+    more (1,420) -391 ± 68 bb/100 of those hands, -30.8 over all; pots of two +5.9 over all;
+    limped pots -59.2 ± 12.6, raised -8.4 ± 9.2; BB the worst position (-80.6 ± 23.5).
+    **S with `multi=off`** (1,316,011): +5.6 ± 8.9 among five Vlm, -0.1 ± 9.6 against Vlm; S
+    minus S_off -35.2 ± 10.0, -34.3 of it in the 176 hands where S moved all-in after the flop.
+  - **Why**: the multiway solve starts at the round's start, keys the searcher's rows by its
+    exact hand and averages simply, so the row S plays is reached in S's own traversals only
+    when its hand is dealt and the solve's opponents take the real line. Counted at the row
+    played (D6, 205 decisions): a median of **3 regret updates in 6,976 iterations** (19 average
+    updates); none at 35 rows (all exactly even, all-in 0.21 against Vlm's 0.000), 1 to 9 at
+    109 (all-in 0.28 to 0.36), 50 or more at 14 (all-in 0.045). S took the all-in at 25% of
+    its multiway decisions. Not the cause: a rare hand in the solve's range (a median 1.43 times
+    one live combo's share), a row without average weight (counted as `unmet`: +2.2 ± 1.9),
+    too few iterations alone (the twin above).
+  - **The options** (#261, parts 4 to 6; `plan.json` unchanged): (a) take the stop, $0; (b)
+    pass the check on its other rules, then Route L as approved ($214.80 in caps, about $84
+    central, 1.5 to 4 days), the multiway loss standing for S1b; fixes, each pre-registered
+    before a rerun of item (v): (c1) `multi=off`, no code, about 4.7 h at $0 (`unmet` 0 by
+    construction); (c3) more multiway iterations, not a fix on the evidence (the 8x twin; rows
+    with 10 to 49 updates still gave the all-in 0.23), about 16 times the iterations for a
+    median of 50 updates; (c4) rows keyed by bucket, 1 to 2 days of engineering plus about
+    8.6 h of checks, untested (about 100 combos a bucket at k10, coarse; about 5 at k200); (c2)
+    a multiway solve that trains S's actual decision, 1 to 3 days plus the same checks.
+  - **Route L's training and the fix**: `plan.json`'s reading ("Any stop rule that fires: the
+    free check fails (safeguard 2): report before Route L") and PLAN.md section 8 stop Route L
+    as a whole; no clause lets the training launch on items (i), (ii) and (vi) alone, so that
+    is option (b) and Kevin's decision. Technically the training, the final reading and the
+    leaf build (two-player turn starts) run no multiway search; the searcher first matters at
+    S1b's launch (PLAN.md section 5, step 6). Recommended: (c1) and a rerun of item (v), then
+    Route L as approved, with (c2) built at $0 during the training and checked before any gate
+    uses S with a multiway search.
+- **The free check, read again under amendment 5: it passes** (16 Dec, $0; Kevin's decision
+  (c1) after diagnostic (c)). `plan.json` amendment 5, committed in f80c098 at 18:25 UTC before
+  anything ran: item (v)'s searcher is S_off, `iters=400/300/1000&min=32&multi=off` (the
+  blueprint plays every pot of three or more players), on fresh seeds (the seven tables on
+  1,316,021 + i, the counts on 1,316,028; `seeds.json`, `s1b-route-l-free-check-amendment5`).
+  Every size, build and stop rule as before; item (v)'s stopped results and the first
+  `summary.json` kept beside as `*.before-amendment5.*`, unread. A dry run at small sizes (5
+  minutes, exit 0), then `readings.sh ONLY=v` in this container, 18:32 to 23:23 UTC, every step
+  exit 0, from a clean worktree at f80c098 with the pinned `tools/s1b_bp2/read.py` (f84b88, as
+  at 60fd112, like the first reading). `summarize.py` read all six items once at 23:24 UTC:
+  **`passes` true, no stop, no problem.** Results: `free_check/results/readings/summary.json`.
+  - **(v) S_off minus Vlm at the seven tables: +4.34 ± 2.44 bb/100, z +1.78** (21,000 hands);
+    every table positive (z from +0.22 at nits to +2.43 at stations). S_off asked 36,194 times,
+    none unreplayable. Its counts at one seat among five Vlm (1,000 deals): 10,038 decisions,
+    2,805 searched, 2,291 solves, multiway 0, `unmet` 0, unsolved 0, fallback 0, past_leaf 0,
+    pruned 4, no illegal action; S_off there +10.97 ± 8.57 (all-in equity), +2.87 ± 9.87 actual.
+    The leaf tables built again from the plan's seed: 120,922 turn starts, 1,051 s.
+  - Items (i) to (iv) and (vi) read exactly as in the first reading (the same results): (i) Vlm
+    minus C +3.40 ± 0.63 (z +5.36), (ii) De +1.20 ± 2.97, (iii) Vlm at one seat among five C
+    +0.73 ± 0.17, (iv) BR6, the mean of the six seats, Vlm -1.19 ± 0.43 and C -0.08 ± 0.43,
+    (vi) no stop.
+  - With `multi=off` the multiway and `unmet` counts are 0 by construction; what this reading
+    adds is that S_off on the merged base doesn't lose to Vlm at the tables. S1b's searcher on
+    Route L's result is measured at S1b's launch; a multiway search that trains the decision S
+    plays is built separately and gets its own check before any gate uses it.
+- **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
+  `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
+  blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
+  ignored illegal actions in the exploiters' and the arena's play (S1; it now counts them and a
+  count above 0 stops the reading, exit 2); A0's memory priors held it to about 45 of 64 cores
+  (S4; now 0.8 and 1.0 GB, above the measured peaks); M4 pairs exploiter rows from two builds,
+  so both settings pin Rust 1.97.0 and the report compares them (S5); the plan's failed-reading
+  rule now says what the job does (S7); a stage record is checked against its file again (M1);
+  the calibration's speed leaves out the trainer's short first session (M2); a Python trainer's
+  next machine gets the engine source and Rust, so an early preemption can't strand the run (M3,
+  `tools/cloud/vm/startup.sh`, a plain trainer's path unchanged); each doubling reports De
+  against R+ (M6); the self-delete's permission is checked before launch (M4); MANAGER.md
+  records A0's cloud machine and the bucket after Route L (M9, M11); text items (M7, M8, M10,
+  S6, whose turn-start count the readings dry run confirmed with the fixed leaf walk: 120,922).
+  M5 accepted and stated (the per-dollar bars at the central speed). S3 (M4's no-worse form
+  continues Route L at x4 = 0) went to Kevin, who decided on 15 Dec to add x4 > 0 as M4's fourth
+  condition, with A1 the alternative when it fails (PLAN.md section 7; A1 needs Mark 3's 4,096M
+  checkpoint, not verified yet): `make_config`'s `X4_GAIN`, the reader and its tests (f2f6bde).
+  Main's #265 merged first; the five configs written again at f2f6bde (reader sha256
+  `41387150...`), and both dry runs run again at beee086 (S2): `rehearse.py` passed every step
+  (1,926 s; M4 read its five conditions, x4 > 0 among them, on the real engine); `a0_local.py`
+  passed on its second try, after a fix to the script (it unpacked the reader's `lbr6_rows` as
+  before S1; job and reader unchanged). lbr6's private peak reads 0 there: lab shards of about
+  1 s fall between the 2 s samples (0.27 GB by hand), not a gate at full scale.
+  The free check's readings run from a worktree at 60fd112, whose tools are
+  `plan.json`'s (the reader changed after that pin; `summarize.py` uses only its unchanged
+  `PAIRED_KEYS` and `cluster`).
+
 ## N0: section 2.8's diagnosis of arm (a), pre-registered (16 Dec 2026)
 
 A $0 worker session in its container (4 cores), after the registered runs failed (PR #272).

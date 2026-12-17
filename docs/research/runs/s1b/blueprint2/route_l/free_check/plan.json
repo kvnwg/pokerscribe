@@ -1,0 +1,289 @@
+{
+ "name": "s1b-route-l-free-check",
+ "plan": "docs/research/runs/s1b/blueprint2/PLAN.md, section 8 (the free check's additions, items (i) to (vi))",
+ "registered": "2026-12-15, before any reading (Vlm still training, C not started)",
+ "seeds": "s1b-blueprint2-route-l (docs/research/seeds.json)",
+ "files": {
+  "Vlm": {
+   "spec": "specs/Vlm.json",
+   "spec_sha256": "137ac39c1b65ca9246ddde4932a2ad076ed4dada76d0df4db20409d245b5ba57",
+   "strategy": "$FC/runs/Vlm/strategy-1024000000.bps",
+   "sha256": "the record train.sh wrote when the file was written (results/Vlm/train.jsonl)"
+  },
+  "C": {
+   "spec": "specs/C.json",
+   "spec_sha256": "1ac09dc43b5e6d00c00dea8815defe33585a81873d694da495beacb0ad6ce120",
+   "strategy": "$FC/runs/C/strategy-1024000000.bps",
+   "sha256": "the record train.sh wrote when the file was written (results/C/train.jsonl)"
+  },
+  "uniform_sources": "each run's 16M stage file (strategy-16000000.bps, its own record checked), zeroed by mk_uniform.py: the run's tree and menu with every probability 0"
+ },
+ "read_rules": "never-all-in+near-all-in",
+ "tables_folder": "/root/abstraction/k10",
+ "k10_sha256": {
+  "river": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+  "turn": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+  "flop": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565"
+ },
+ "binaries": {
+  "training": {
+   "commit": "c4d6f3c40d656078033db94e1980185df9027bea",
+   "note": "the trainings' build (README.md): blueprint and lbr6 in $FC/bin, the bindings in $FC/pe",
+   "blueprint": "7d1665643172e9a1485633e27702df4b3880e99f990bceb899223d8942c72608",
+   "lbr6": "26d758c7fdef528768993d3b12a5d2978cae1de40dd84db102dd5a316e05dcd8",
+   "bindings": "5da487438ea5c14fcac0375970494e54b3ac59b235b14728bd4c465c6f3babf5"
+  },
+  "reading": {
+   "commit": "7b86c0fd443a25689cb7f91af70f8d2e328eab46",
+   "note": "built for item (v) from this branch with the leaf walk's fix (b8e0e03), in a clean worktree: CARGO_TARGET_DIR=$FC/target-v cargo build --release --locked -p search --bins; PYO3_BUILD_EXTENSION_MODULE=1 CARGO_TARGET_DIR=$FC/target-v cargo build --release --locked -p py --features python; search in $FC/v/bin, the bindings (libpokerscribe_engine.so) as $FC/v/pe/pokerscribe_engine.abi3.so",
+   "search": "fe820e257bd0f1a6f98aff5de7871e6c90bc568b6564a45a4ffe807a2abe3aa3",
+   "bindings": "013984c1dbfe3c5218f6a515dd9451565daffb9e87abfe03eec03b4918b35d32"
+  }
+ },
+ "tools_sha256": {
+  "tools/compare.py": "a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507",
+  "tools/simulate.py": "2b05bdfa772ea1feef0495c1c294336ed1fb8aefbbad4de971ed229d17a2f19b",
+  "tools/shards.py": "fb407019ade298b09b9ddf40ead4c1788c9d03488a1447f19aa1a58ad7e1c48c",
+  "tools/s1b_bp2/read.py": "f84b88be18bac386213bbe2be0c05995cbd2ef8d2923fac06922799df14d10d6",
+  "docs/research/runs/s1b/r0_search/diagnosis/spots.py": "c5c92091939b25a8c741fbec1060eaf80ab2455cee2fe8ed7be988b4db731ef4",
+  "docs/research/runs/s1b/r0_search/diagnosis/reconstruct.py": "db6679790ce56fead8fa07fc3efafb63fc18d43bd98a914f178e4c81eb708c26",
+  "docs/research/runs/s1b/r0_search/diagnosis/untrained.py": "bcf0ee8d586462f1b294c2351d83d9244f13b4845e4fe17557a0cbf755e98b23",
+  "docs/research/runs/s1b/r0_search/diagnosis/allins.py": "09c3665c21c3d9a5531a30cc68516b57de9c84cffe87682e49760db5b79a5c91",
+  "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
+  "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
+  "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "1403a408e17cb89a97ab9fcdb763ce27c3d7ef834b929ce70b280362929fe85f",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "6b54028198f7bc1885893d2f675fde32646f352eb922edef3bfbde7037b50553",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
+ },
+ "items": {
+  "i": {
+   "what": "Vlm against C at the seven tuning tables (no held-out table): tools/compare.py OTHER HANDS --base BASE --tables T --seed SEED --jobs 4 --save, OTHER blueprint:Vlm?tables=K10&read=RULES&map=1, BASE the same for C, the training build's bindings",
+   "hands_a_table": 60000,
+   "seed": 1302941,
+   "seed_rule": "table i of mixed, stations, nits, tags, lags, maniacs, fish247 (from 0) on 1,302,941 + i",
+   "figure": "Vlm minus C, compare.py's 'replayed 6 times' luck-adjusted value of each hand, in bb/100; each deck of each table one unit (cluster SE); per table and pooled over the seven",
+   "off_tree": "compare.py's off_tree count (decisions where a table blueprint has no decision point and checks or calls) by strategy and street, pooled over the tables; Vlm's share against C's by a two-proportion z (pooled share)",
+   "stop": {
+    "pooled_z_below": -2.0,
+    "table_z_below": -3.0,
+    "off_tree_street_z_above": 3.0
+   }
+  },
+  "ii": {
+   "what": "LBR6-fcpa6 against Vlm and against C: lbr6 --against blueprint:F?read=RULES --play blueprint:C?read=RULES --tables K10 --settings fcpa6 --deals N --seed SEED --threads 4 --load map --out --deal-rows; one exploiter for both (its preflop is C's), on the same deals",
+   "deals": 20000,
+   "seed": 1302948,
+   "play": "C",
+   "figure": "De = what LBR6 wins against Vlm minus against C, all-in equity, deal by deal (tools/s1b_bp2/read.py's de), bb/100",
+   "stop": {
+    "de_upper_above": 10.0,
+    "also": "an illegal action (lbr6's illegal_lbr6 or illegal_opponents)"
+   }
+  },
+  "iii": {
+   "what": "the arena: blueprint table-match --strategies C?read=RULES,Vlm?read=RULES (Vlm at one seat among five C) --map on --deals N --seed SEED --tables K10 --threads 4 --out",
+   "deals": 3000000,
+   "seed": 1302949,
+   "figure": "Vlm's all-in equity figure (bb/100 a seat, SE by deal), with the actual chips and AIVAT as the arena reports them",
+   "stop": "reported only; an illegal action stops"
+  },
+  "iv": {
+   "what": "BR6 against each file: blueprint respond --strategy F --out R --iterations N --threads 4 --seed SEED --tables K10 (every seat, the lab's budget, p_lab/run.sh), then respond-value --strategy F --response R --seat k --hands H --seed VALUE_SEED + k --tables K10 for k = 0 to 5",
+   "iterations": 256000000,
+   "seed": 1302950,
+   "value_hands_a_seat": 1000000,
+   "value_seed": 1302951,
+   "figure": "BR6's value at each seat and the mean of the six (SE the root of the sum of the seats' squared SEs over 6), bb/100, in each file's own abstract game",
+   "stop": "reported only (the menus differ, so the two are not compared as a gate)"
+  },
+  "v": {
+   "what": "search on the merged base: (a) the turn-start leaf tables on Vlm: search leaf --strategy Vlm --tables K10 --deals N --lanes 16 --threads 4 --seed SEED (the reading build); (b) S against Vlm at the seven tables on item (i)'s decks: compare.py search6:Vlm?tables=K10&read=RULES&OPTIONS&leaf=Vlm.leaf&map=1 HANDS --base blueprint:Vlm?tables=K10&read=RULES&map=1 --tables T --seed 1,302,941 + i --jobs 4, the reading build's bindings; (c) the searcher's counts: search table-match --strategies Vlm?read=RULES,S (S at one seat among five Vlm) --map on --deals D --seed 1,302,949 --tables K10 --threads 4 --out",
+   "leaf_deals": 20000,
+   "leaf_seed": 1302957,
+   "lanes": 16,
+   "search_options": "iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096",
+   "search_options_from": "docs/research/runs/s1b/b_lab/PREREG_N.md, the S arm",
+   "hands_a_table": 3000,
+   "count_deals": 1000,
+   "count_seed": 1302949,
+   "figure": "S minus Vlm as in item (i); the searcher's counts (decisions, searched, multiway, fallback, unsolved, unmet, past_leaf, pruned, solves)",
+   "stop": {
+    "pooled_z_below": -2.0,
+    "count_zero": [
+     "unsolved",
+     "unmet"
+    ],
+    "also": "a failed step (the build, a crash: readings.sh stops), S never asked, a decision of S's the engine could not replay (compare.py's counts by strategy), an illegal action in the counting run"
+   }
+  },
+  "vi": {
+   "what": "coverage at spots the tables reach: the diagnosis's spot files (r0_search/diagnosis/results/spots.json, 606 spot-lines of R+'s flagged preflop moves; bet_spots.json, 364 of its bets after the flop where B0 checks or calls; hands of the judged run at the seven tables) reread by spots.py --from with each file and with its uniform twin (mk_uniform.py on its 16M file), each on its own tree (UNIFORM '-'); untrained.py on each; coverage.py for the two shares",
+   "tolerance": 0.001,
+   "groups": {
+    "limp lines": "a call before any raise on the line as Vlm's tree reads it (both spot files)",
+    "pots of four or more": "the bet spots with four or more players in"
+   },
+   "figure": "each file's share of the spots (on both trees) it plays uniformly, and McNemar's z on the same spots",
+   "stop": {
+    "groups": [
+     "limp lines",
+     "pots of four or more"
+    ],
+    "share_gap_at_least": 0.05,
+    "mcnemar_z_at_least": 2.0
+   }
+  }
+ },
+ "reading": "readings.sh runs (i) to (vi) in order after both trainings, each step once (a step that stops part way plays again from its start); summarize.py reads them once and writes results/readings/summary.json; the result goes to docs/research/experiments.md and the PR. Any stop rule that fires: the free check fails (safeguard 2): report before Route L.",
+ "dry_run": "DRY=1 on stand-ins (six-test files for BR6, the 16M and 32M Vlm stages elsewhere), small sizes, results outside the repository; nothing judged",
+ "amendments": [
+  {
+   "number": 1,
+   "made": "2026-12-15T06:10Z, before any reading (Vlm at 256M here after the container's restart; C on the second container's runner)",
+   "why": "Kevin's decision of 15 Dec 2026, through the manager: the check's training paid for on cloud machines to save time, his explicit waiver of safeguard 2's $0 for this check only. The check's content, seeds, pins and pre-registered readings stay as above.",
+   "training": {
+    "where": "two tools/cloud runs at once (s1b-bp2-fc-vlm, s1b-bp2-fc-c), each on a c4a-highcpu-32 Spot machine in us-central1, launched from Kevin's Mac by LAUNCH_CLOUD.md",
+    "trainer": "the blueprint crate's cloud mode (blueprint --config FILE --checkpoint-dir DIR --threads 32), built on the machine from the launch checkout's engine/ (TRAINER_MODE=build): the validated pipeline Mark 3 ran, with this PR's clean-up settings (TERMINATION_ACTION=DELETE, DELETE_WHEN_FINISHED)",
+    "configs": {
+     "Vlm": {
+      "file": "cloud/vlm.json",
+      "sha256": "3ccf7cd2143af8f10ca224afed119584e67dbd4020805214744a9026e28da812"
+     },
+     "C": {
+      "file": "cloud/c.json",
+      "sha256": "3f88658dedb8213d6cce891c27e82c9c7736a95c699755156fb6e702522cde31"
+     }
+    },
+    "spec": "each config's spec is the pinned specs/RUN.json (files.RUN.spec_sha256) with one change, abstraction /opt/pscloud/bundle/files/k10 (the machine's copy of the k10 tables, uploaded from the Mac and checked against k10_sha256 before the launch); until 1,024M, stage files from 16M doubling (16M and 1,024M among them), a checkpoint every 15 minutes",
+    "threads": "32 on each machine, by --threads (the one setting the trainer lets differ from its spec), instead of the spec's 4: the same for both arms, so the comparison between them keeps its footing; a run on several threads depends on timing anyway, and Route L itself trains on 64",
+    "build": "the machine's build (aarch64) can't have the training pin's sha256 (binaries.training, x86-64). Its training code is c4d6f3c's: between c4d6f3c and this branch the crates the trainer is built from (abstract_game, abstraction, arena, blueprint, cfr, eval, format, lbr, nlhe) differ only by blueprint's stage_prefix, the streamed export (off by default) and a read-only cfr accessor; and on one thread (deterministic) both x86-64 builds write the same checkpoint, byte for byte, and the same strategy (cloud/dry_run/equivalence.json). LAUNCH_CLOUD.md, step 1, checks those crates on the Mac are this commit's (51b921f).",
+    "settings": {
+     "Vlm": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm.env.example",
+      "sha256": "63718aed0750ff96df946e754edf63ccfa46264ff9dc3a386cc60ffd0115ae30",
+      "cap_usd": 4.8
+     },
+     "C": {
+      "file": "cloud/cloud-s1b-bp2-fc-c.env.example",
+      "sha256": "31374af889192e251f8610ef090fef66478e4be7ab0bf6f007a49dc6315060c7",
+      "cap_usd": 3.2
+     }
+    }
+   },
+   "files": {
+    "transport": "each run's strategy-16000000.bps, strategy-1024000000.bps and stages.jsonl, read from the bucket on Kevin's Mac and carried by cloud/relay.py (encrypted, the repo being public) on a temporary branch, received here with the private key that never leaves this container; each file's sha256 taken as it is read from the bucket, its size (and md5 when the bucket has one) checked against the bucket's",
+    "accepted_by": "cloud/accept.py: the relay's sha256, the header's iterations, the header's spec equal to the pinned spec with the machine's tables and 32 threads, the k10 tables' checksums, and stages.jsonl naming the file; then the file goes to $FC/runs/RUN/ and a 'done' line to results/cloud/RUN/train.jsonl",
+    "readings_run_as": "FC=/root/fc-cloud REC=<this folder>/results/cloud bash readings.sh, with /root/fc-cloud/{bin,pe,v} links to /root/fc's pinned builds (binaries above, checked by readings.sh as before) and /opt/pscloud/bundle/files/k10 a link to $K10 (the path the files' headers name)"
+   },
+   "both_arms_from_one_source": "both arms are read from the cloud, or both from the containers (this container's Vlm, the runner's C, as plan.json says without this amendment): never one of each. If either cloud run fails, stops for its cap or can't finish under it, the readings wait for the containers' two files.",
+   "readings": "unchanged: items (i) to (vi), their sizes, seeds, binaries and rules, read once",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay.py": "a9c7544040215a7c112e2b96480ff7d7d019d3c253ce3a69b36bd44c2d961eb8",
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py": "3cd2ee540fae771d0321baf2d406b162491abeed2c501f057a7ea4a4c13894ee",
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay_pub.pem": "77fd62c5c9edfbbdfc606f2c42da0bd294dfbb1479235436acbc089ca6a9d19f"
+   },
+   "readings_sh": "readings.sh gained REC (the records' folder; default results/, as before): its sha256 in tools_sha256 above is the new one"
+  },
+  {
+   "number": 2,
+   "made": "2026-12-15T07:40Z, before any reading (nothing launched; Vlm in the 256M stage here, C on the runner)",
+   "why": "The project's CPU quota (the manager, 15 Dec 2026): 72 vCPUs in all regions (C4A in us-central1: 136), so two 64-vCPU machines can't run at once unless a request for 136 is granted. The manager's paths: S, one c4a-highcpu-64 at a time, Vlm then C (the default); P, both at once on two c4a-highcpu-64 if the quota is at least 136. Amendment 1's two c4a-highcpu-32 at once (64 vCPUs together, inside 72) stay as path P32. LAUNCH_CLOUD.md, step 0, checks the quota and picks.",
+   "training": {
+    "machines": "S and P: c4a-highcpu-64 Spot in us-central1 (settings cloud/cloud-s1b-bp2-fc-RUN-64.env.example); P32: c4a-highcpu-32 as amendment 1. The same run names, bucket folders, trainer configs (amendment 1's sha256s), caps ($4.80 Vlm, $3.20 C) and clean-up on every path.",
+    "threads": "the machine's vCPUs: 64 on S and P, 32 on P32, by --threads as in amendment 1, and the same for both arms (never one arm on 32 and the other on 64); a run on several threads depends on timing anyway, and Route L trains on 64",
+    "settings": {
+     "Vlm-64": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm-64.env.example",
+      "sha256": "9f5ba7a811dfeceed17067c4b8d3d4885417dca71792c9b6eb15e4329aabdbdd",
+      "cap_usd": 4.8
+     },
+     "C-64": {
+      "file": "cloud/cloud-s1b-bp2-fc-c-64.env.example",
+      "sha256": "6ce230e1267085434c0acbc8dff0e75be77d0a7cbaea49c1252f8291d436c4f3",
+      "cap_usd": 3.2
+     },
+     "Vlm": {
+      "file": "cloud/cloud-s1b-bp2-fc-vlm.env.example",
+      "sha256": "61b2ede186706012731a05e96adf70ba2d9f62b33fbcea7bc7f52720d1fe3bee",
+      "cap_usd": 4.8,
+      "changed": "a comment only (the quota), from amendment 1's"
+     },
+     "C": {
+      "file": "cloud/cloud-s1b-bp2-fc-c.env.example",
+      "sha256": "e18900673ee4b775f2b7983634c28a41d1e94592c927dc67559067b48817732b",
+      "cap_usd": 3.2,
+      "changed": "a comment only (the quota), from amendment 1's"
+     }
+    }
+   },
+   "accepted_by": "cloud/accept.py as amendment 1 says, the thread count 32 or 64 (one count in both of an arm's files) and equal to the other arm's already accepted cloud files, if any",
+   "both_arms_from_one_source": "unchanged (amendment 1): both from the cloud or both from the containers",
+   "readings": "unchanged: items (i) to (vi), their sizes, seeds, binaries and rules, read once",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/accept.py": "2238ad4765cb0c30b1309d9b7f9423842f0c48349c4e14780189339bb56737b7"
+   }
+  },
+  {
+   "number": 3,
+   "made": "2026-12-15T19:25Z, before any reading (no stage file received yet: the cloud runs' files wait for Kevin's Mac to relay them)",
+   "why": "The manager's request of 15 Dec 2026 (19:12 UTC): cut the readings' wall time. On one container they take about 10 to 12 container-hours (README.md), and every step already keeps the container's 4 cores busy (compare.py --jobs 4, the Rust steps on 4 threads, respond-value on all cores), so more shards in one container gain nothing; a second $0 container does. Item (v) (the leaf tables, S at the seven tables, the searcher's counts) takes about half the time and needs only Vlm's 1,024M file and the reading build, so it moves there.",
+   "readings": "readings.sh gains ONLY, the items a run does; unset, it is all six in order, the pre-registered run step for step. This container runs ONLY=\"i ii iii iv vi\", the second ONLY=v. Each item's commands, sizes, seeds, binaries, threads and stop rules are unchanged, and each container's readings.sh checks the files and builds its items use against plan.json and results/cloud/RUN/train.jsonl, as before. The second container's results (results/readings: leaf.json, leaf-file.json, leaf.err, S-TABLE.json, .out and .err, S-count.json, .out and .err, and its steps.jsonl lines, each naming its host) are copied into this container's results/readings before summarize.py reads them all, once. If the second container fails or never starts, this container runs ONLY=v itself.",
+   "transport": "the second container makes its own key pair (cloud/relay.py new-key) and pushes only its public key; this container, once accept.py has accepted Vlm, sends Vlm's 1,024M stage file, search and the reading build's bindings with relay.py send --public-key (encrypted, as amendment 1's files); the k10 tables come from the branch claude/s1b-route-l-prep-k10 (plain, nothing secret). The repo stays public: no stage file or private key ever goes into it unencrypted.",
+   "worktree": "both containers run the readings from a worktree at 60fd112 (README.md, as before) with readings.sh and plan.json taken from this amendment's commit; every other file stays 60fd112's",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "5568ccdb728e090ef838863fa76118e3df72e0f428af9c0c111ff79a6c714f95",
+     "now": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a"
+    }
+   },
+   "unchanged": "items (i) to (vi), their sizes, seeds, binaries, threads and stop rules; summarize.py; read once"
+  },
+  {
+   "number": 4,
+   "made": "2026-12-16T04:33Z, before any reading (summarize.py has not run; no result of any item has been read), after the stop of 16 Dec 02:17 UTC",
+   "approved": "the manager, 16 Dec 2026, on PR #261 (the stop, its cause and the options are in the PR's body)",
+   "why": "Item (v)'s S at the stations table failed on the second container at 02:17 UTC (exit 1, compare.py's BrokenProcessPool after 662 s, peak 13.8 GB on a 15.7 GB container with 4 workers), the stop 'a failed step'. Measured at $0 on a seed outside this plan's (7): the same command died the same way at about 430 s, the kernel's log showing two cgroup out-of-memory kills, memory rising steadily from 7.9 to 13.0 GB. The cause is the searcher's multiway cache, which keeps 1,024 rounds of about 7 MB each at k10 (the search crate's README, 'To do'); the search options here, taken from the lab's S arm (b_lab/PREREG_N.md), leave it at that default. With mcache=32 the same command played all 3,000 hands in 2,915 s, exit 0, peak 11.61 GB.",
+   "readings": "readings.sh's searcher name gains mcache=32 (keep the last 32 multiway rounds), for S at the seven tables and S's counts; the play is bit for bit the same (a dropped round is solved again from the same inputs: the search crate's tests/six_multi.rs; S1b's launch, docs/research/runs/s1b/launch/PLAN.md, trade-off d, cost 0). mcache is not in the agent's label. An S table saved before this amendment (its saved searcher name without mcache=32: S at mixed, played at 01:25 to 02:06 UTC) is played again, so the seven tables carry one searcher name (compare.py counts S's decisions by name, and summarize.py's checks read them under one); its first result is kept beside it as S-mixed.before-amendment4.json, .out and .err, and not read. The leaf tables stand. The steps not finished (S at stations, nits, tags, lags, maniacs and fish247, then S's counts) are played on the same seeds, hands, workers (4), builds and leaf file; on the second container beside its leaf file if it still has it, else here after the leaf tables are built again from the plan's seed.",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "cb5784352c82733fe3e89339a75c36721fefd656a6b08ddad692a3699f9e8e2a",
+     "now": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef"
+    }
+   },
+   "unchanged": "items (i) to (vi), their sizes, seeds, search options, binaries, threads and stop rules; summarize.py, reduce.py and coverage.py; the results of items (i), (ii), (iii), (iv) and (vi), done before the stop",
+   "transport": "the second container sends the rerun's results to a new branch, claude/s1b-route-l-prep-readings-v2 (relay.py refuses a branch that exists, and claude/s1b-route-l-prep-readings-v keeps the stopped results as the record of the stop); this container merges readings-v2's"
+  },
+  {
+   "number": 5,
+   "made": "2026-12-16T18:25Z, after the reading of the stop (summarize.py read all six items once at 11:31 UTC on 16 Dec 2026: passes false, stop '(v) the searcher's counts: unmet 17') and after diagnostic (c) (route_l/free_check/diag/), before any rerun: nothing of this amendment has been played",
+   "approved": "Kevin's decision (c1), 16 Dec 2026, through the manager on PR #261 (the diagnostic's report, the options and their costs in its body)",
+   "why": "Diagnostic (c), at $0 and not a reading, found the stop's 17 unmet decisions harmless as played (S plays exactly Vlm's probabilities there) but a systematic loss in S's multiway search: S at one seat among five Vlm on fresh seeds -23.7 ± 6.9 bb/100, S minus Vlm in its place on the same cards -24.9 ± 7.4, the hands where S searched a pot of three or more -391 ± 68 bb/100 of those hands. The multiway solve, rooted at the round's start with rows keyed by the exact hand, gave the row S played a median of 3 regret updates in 6,976 iterations. With multi=off (the blueprint plays every pot of three or more players) S at one seat among five Vlm was +5.6 ± 8.9 and S_off minus Vlm -0.1 ± 9.6 (D4). Kevin chose to read item (v) again with that searcher; a multiway search that trains the decision S plays is built separately and gets its own pre-registered check before any gate uses it.",
+   "item_v": {
+    "searcher": "S_off: item (v)'s searcher with multi=off, the blueprint (Vlm) playing every pot of three or more players; search6:VLM?tables=K10&read=RULES&OPTIONS&leaf=VLM.leaf&map=1, the searcher name D4 played",
+    "search_options": "iters=400/300/1000&min=32&multi=off",
+    "options_note": "item (v)'s options with multi=off and without miters=, mmin= and amendment 4's mcache= (the multiway search's own settings; search6 refuses mcache= without a multiway search)",
+    "seed": 1316021,
+    "seed_note": "table i of the seven (mixed, stations, nits, tags, lags, maniacs, fish247) on 1,316,021 + i, each on its own decks; fresh, not item (i)'s decks",
+    "count_seed": 1316028,
+    "leaf": "built again here from the plan's command and seed (20,000 deals, 16 lanes, 4 threads, 1,302,957) by the reading build: the reading's file is on the second container, and a build on several threads isn't byte for byte the same. The pots of two S_off searches use it as S did"
+   },
+   "seeds": "s1b-route-l-free-check-amendment5 (docs/research/seeds.json), 1,316,021 to 1,316,040, registered with this amendment before use; S1b's part of the block has no seed left",
+   "set_aside": "item (v)'s stopped results in results/readings/ (leaf.json, leaf-file.json, leaf.err; S-TABLE.json, .out and .err for the seven tables; S-count.json, .out and .err) and summary.json are kept beside, renamed NAME.before-amendment5.EXT, and not read again; readings.sh also sets aside an S table or count saved without multi=off, and stops if the leaf file differs from its record",
+   "readings": "readings.sh with ONLY=v plays item (v) in this container (the leaf tables, S_off against Vlm at the seven tables, S_off's counts), each step once; then summarize.py reads all six items once (items (i) to (iv) and (vi) from their results of 16 Dec, unchanged) and writes summary.json. The free check passes only if no stop rule fires and summarize.py lists no problem",
+   "what_it_measures": "with multi=off S_off never searches a pot of three or more, so its multiway and unmet counts are 0 by construction (D4: 0 of each in 10,013 decisions); the information of the rerun is S_off minus Vlm at the seven tables and the rest of the counts. Route L's training, final reading and leaf build run no searcher; the searcher S1b launches on the result (PLAN.md section 5, step 6) is measured there",
+   "tools_sha256": {
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": {
+     "was": "2b06c19abb868e50b45109acc7e252c40fc930b343a8a4f6058dbeb0671b89ef",
+     "now": "1403a408e17cb89a97ab9fcdb763ce27c3d7ef834b929ce70b280362929fe85f"
+    },
+    "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": {
+     "was": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
+     "now": "6b54028198f7bc1885893d2f675fde32646f352eb922edef3bfbde7037b50553"
+    }
+   },
+   "unchanged": "items (i) to (vi) otherwise: their sizes (3,000 hands a table, 1,000 counting deals, 20,000 leaf deals at 16 lanes), Vlm's 1,024M file, k10, the read rules, the binaries (the reading build at 7b86c0f for item (v)), threads and workers (4), and every stop rule of item (v) (S_off minus Vlm pooled z below -2, count_zero unsolved and unmet, S never asked, a decision the engine could not replay, an illegal action in the counting run, a failed step); the results of items (i), (ii), (iii), (iv) and (vi) and how summarize.py reads them; reduce.py and coverage.py"
+  }
+ ]
+}

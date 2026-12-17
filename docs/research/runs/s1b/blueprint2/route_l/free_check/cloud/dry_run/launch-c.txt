@@ -1,0 +1,27 @@
+(dry run) couldn't read gs://placeholder-bucket/runs/s1b-bp2-fc-c (read state.json: ); showing it as an empty bucket, so the cost so far is not counted
+would run: gcloud storage buckets create gs://placeholder-bucket --location=us-central1 --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=0 --project placeholder-project
+(dry run) would have created bucket gs://placeholder-bucket in us-central1 (soft delete off: deleted checkpoints are not kept and billed for 7 days)
+bundle 9bd4ba31f2a6891d (build mode, 145 MB): config/c.json, engine-src.tar.gz, run.json, supervisor.py, 4 trainer file(s) under files/
+would upload /tmp/pscloud-bundle-X/config/c.json (422 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/config/c.json
+would upload /tmp/pscloud-bundle-X/engine-src.tar.gz (6414795 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/engine-src.tar.gz
+would upload /tmp/pscloud-bundle-X/files/k10/build_log.jsonl (2932 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/files/k10/build_log.jsonl
+would upload /tmp/pscloud-bundle-X/files/k10/flop.abs (1287792 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/files/k10/flop.abs
+would upload /tmp/pscloud-bundle-X/files/k10/river.abs (123158234 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/files/k10/river.abs
+would upload /tmp/pscloud-bundle-X/files/k10/turn.abs (13961780 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/files/k10/turn.abs
+would upload /tmp/pscloud-bundle-X/run.json (963 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/run.json
+would upload /tmp/pscloud-bundle-X/supervisor.py (88201 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/supervisor.py
+would upload /tmp/pscloud-bundle-X/manifest.json (614 bytes) to gs://placeholder-bucket/runs/s1b-bp2-fc-c/bundle/manifest.json
+price $0.7904/h (machine $0.7229, IP $0.0025, disk $0.0649); cap $3.20 buys about 4.0 h
+would run: gcloud beta compute instances create ps-s1b-bp2-fc-c --zone=us-central1-a --machine-type=c4a-highcpu-32 --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration=4h2m55s --image-family=debian-12-arm64 --image-project=debian-cloud --boot-disk-size=100GB --boot-disk-type=hyperdisk-balanced --boot-disk-auto-delete --scopes=storage-rw,compute-rw --labels=pscloud-run=s1b-bp2-fc-c --metadata=pscloud-run=s1b-bp2-fc-c,pscloud-store=gs://placeholder-bucket/runs/s1b-bp2-fc-c,pscloud-bundle-version=9bd4ba31f2a6891d,pscloud-budget-usd=3.20,pscloud-machine-per-hour=0.722944,pscloud-ip-per-hour=0.002500,pscloud-disk-per-hour=0.064932,pscloud-provisioning=SPOT --metadata-from-file=startup-script=/home/user/pokerscribe/tools/cloud/vm/startup.sh --preemption-notice-duration=120s --boot-disk-provisioned-iops=4000 --boot-disk-provisioned-throughput=1000 --project placeholder-project
+(dry run) would have created ps-s1b-bp2-fc-c in us-central1-a (c4a-highcpu-32, SPOT); GCE deletes it after 4h2m55s of running (the budget)
+would upload 237 bytes to gs://placeholder-bucket/runs/s1b-bp2-fc-c/launch.json
+Watch it:
+  python -m tools.cloud watch --every 60       # progress, speed, memory, cost
+  caffeinate -i python -m tools.cloud recover  # keeps it going after Spot stops
+  python -m tools.cloud logs                    # the trainer's output
+On the machine itself:
+  gcloud compute instances get-serial-port-output ps-s1b-bp2-fc-c --zone us-central1-a --project placeholder-project
+  gcloud compute ssh ps-s1b-bp2-fc-c --zone us-central1-a --project placeholder-project -- sudo journalctl -u pscloud-trainer -f
+Stop it:
+  python -m tools.cloud stop       # saves, keeps the disk and the bucket
+  python -m tools.cloud cleanup    # also deletes the machine and its disk

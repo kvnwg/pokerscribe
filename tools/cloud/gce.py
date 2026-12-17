@@ -170,17 +170,24 @@ def create_command(s, zone: str, max_run_seconds: int, metadata: dict,
         f"--zone={zone}",
         f"--machine-type={s.MACHINE_TYPE}",
         f"--provisioning-model={'SPOT' if s.spot else 'STANDARD'}",
-        # STOP keeps the disk, so a restart finds the last checkpoint even if its upload was
-        # cut off. It is also what happens at the budget backstop below.
-        "--instance-termination-action=STOP",
+        # STOP (the default) keeps the disk, so a restart finds the last checkpoint even if
+        # its upload was cut off. It is also what happens at the budget backstop below.
+        # DELETE (TERMINATION_ACTION) deletes the machine and its disk there instead, so
+        # nothing is left billing; a preempted run then resumes from the bucket.
+        f"--instance-termination-action={termination_action(s)}",
         f"--max-run-duration={duration(max_run_seconds)}",
         f"--image-family={s.IMAGE_FAMILY}",
         f"--image-project={s.IMAGE_PROJECT}",
         f"--boot-disk-size={int(s.DISK_SIZE_GB)}GB",
         f"--boot-disk-type={s.DISK_TYPE}",
+        # The default, said outright: the disk goes with the machine, whoever deletes it.
+        "--boot-disk-auto-delete",
         # Secret Manager has no narrower scope than cloud-platform: with TRAINER_SECRETS the
-        # machine's service account (settings require one) is what limits it.
-        "--scopes=" + ("cloud-platform" if getattr(s, "trainer_secrets", None) else "storage-rw"),
+        # machine's service account (settings require one) is what limits it. A machine that
+        # deletes itself at the end (DELETE_WHEN_FINISHED) needs compute-rw beside storage.
+        "--scopes=" + ("cloud-platform" if getattr(s, "trainer_secrets", None)
+                       else "storage-rw,compute-rw" if s.get("DELETE_WHEN_FINISHED")
+                       else "storage-rw"),
         f"--labels={LABEL}={s.RUN_NAME}",
         f"--metadata={metadata_arg(metadata)}",
         f"--metadata-from-file=startup-script={startup_script}",
@@ -203,9 +210,15 @@ def create_command(s, zone: str, max_run_seconds: int, metadata: dict,
     return cmd
 
 
-def set_max_run_command(name: str, zone: str, seconds: int) -> list[str]:
+def termination_action(s) -> str:
+    """TERMINATION_ACTION: STOP (the default) or DELETE."""
+    return (s.get("TERMINATION_ACTION") or "STOP").upper()
+
+
+def set_max_run_command(name: str, zone: str, seconds: int, action: str = "STOP") -> list[str]:
     return ["compute", "instances", "set-scheduling", name, f"--zone={zone}",
-            f"--max-run-duration={duration(seconds)}", "--instance-termination-action=STOP"]
+            f"--max-run-duration={duration(seconds)}", f"--instance-termination-action={action}"]
+
 
 
 def add_metadata_command(name: str, zone: str, values: dict) -> list[str]:

@@ -1,0 +1,25 @@
+{
+ "what": "the pinned training build (c4d6f3c, blueprint sha256 7d166564...) and this branch's build (as the cloud machine builds it) train the same spec on one thread (deterministic) to 400,000 iterations",
+ "spec": "the six-test stand-in of specs/Vlm.json (players 6, menu six-test, limp merged, k10, seed 1302939, threads 1)",
+ "binaries_sha256": {
+  "pinned": "7d1665643172e9a1485633e27702df4b3880e99f990bceb899223d8942c72608",
+  "this_branch_x86_64": "6e161f6ac21a3ee808c5bd9f018ac190ef2fc0e1a9dcabaaeb87df24af2e3b48"
+ },
+ "checkpoint_sha256": {
+  "pinned": "d997b8b8c5a096c3f2faa32bffea8094955d2fcff772bbbdb8fa6860b712beb6",
+  "this_branch": "d997b8b8c5a096c3f2faa32bffea8094955d2fcff772bbbdb8fa6860b712beb6"
+ },
+ "stage_file_sha256": {
+  "pinned": "fbeb3e649ac139248719e340e72d778024e36ba66072d9fd4467223490e2cb71",
+  "this_branch": "7f1fc28411a0092375b8320d568472231da11a941e4be9eca2ac4fc1d4fc15ec"
+ },
+ "header_without_train_seconds_sha256": {
+  "pinned": "74f68013732bc76e3a8a2552a5e502e232ae390ee0163d5f8dff0aa688de0ffb",
+  "this_branch": "74f68013732bc76e3a8a2552a5e502e232ae390ee0163d5f8dff0aa688de0ffb"
+ },
+ "strategy_bytes_sha256": {
+  "pinned": "65716f2ff99325dab5dce2f02dd5afff9fcbfbfb24788eb9cf59a24c26559a83",
+  "this_branch": "65716f2ff99325dab5dce2f02dd5afff9fcbfbfb24788eb9cf59a24c26559a83"
+ },
+ "result": "identical: the checkpoints byte for byte, the stage files apart from the header's train_seconds and the file's last 8 bytes (its checksum, which covers the header)"
+}

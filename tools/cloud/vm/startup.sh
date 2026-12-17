@@ -108,6 +108,31 @@ v = json.load(open(sys.argv[1])).get(sys.argv[2], "")
 print("true" if v is True else "false" if v is False else v)' "$ROOT$BUNDLE/manifest.json" "$1"
 }
 
+# A Python trainer in build mode (TRAINER_PYTHON_MODULE: tools/s1b_bp2/job.py, say) builds more
+# from the engine source with cargo (its bindings, lbr6). A machine that downloads the run's
+# trainer instead of building it gets the source and the pinned Rust here too, so a preemption
+# before the job has kept its own builds doesn't strand the run (Route L's review, M3). Only
+# that path calls this; build_trainer does the same steps for its own build.
+engine_source_and_rust() {
+  local src="$ROOT$OPT/src" tool
+  tool="$(mget rust_toolchain)"
+  fetch engine-src.tar.gz
+  rm -rf "$src"
+  mkdir -p "$src"
+  tar -xzf "$ROOT$BUNDLE/engine-src.tar.gz" -C "$src"
+  if ! command -v cc >/dev/null 2>&1; then
+    retry 3 apt_install build-essential
+  fi
+  export RUSTUP_HOME="$ROOT$OPT/rust/rustup" CARGO_HOME="$ROOT$OPT/rust/cargo"
+  export PATH="$PATH:$CARGO_HOME/bin"
+  if ! command -v cargo >/dev/null 2>&1; then
+    log "installing Rust ($tool) with rustup"
+    retry 3 sh -c "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+      | sh -s -- -y --profile minimal --no-modify-path --default-toolchain $tool"
+  fi
+  log "the engine source and Rust ($tool) for the Python trainer's own builds"
+}
+
 build_trainer() {
   local version=$1 src="$ROOT$OPT/src" bin pkg feat tool
   bin="$(mget cargo_bin)"
@@ -270,6 +295,9 @@ for n in json.load(open(sys.argv[1])).get("extra_files", []):
     log "a machine of this run already built the trainer: downloading it"
     fetch "trainer-built-$VERSION"
     mv -f "$ROOT$BUNDLE/trainer-built-$VERSION" "$ROOT$BUNDLE/trainer"
+    if [ -n "$(mget python_module)" ]; then
+      engine_source_and_rust
+    fi
   else
     build_trainer "$VERSION"
   fi
