@@ -385,7 +385,7 @@ repeat span, and reinterprets nothing: the gate runs above stay failed as record
 | --- | ---: | --- | --- | --- | ---: | --- | --- |
 | Kuhn, 2 players | 0.005 | D3 | L = 2^24 | 0.00228, 0.00396, 0.00164 | 0.00228 | cycling (seed 1,304,051) | **Fail** |
 | Kuhn, 3 players | 0.01 | D1 | 4L = 2^26 | 0.00468, 0.00460, 0.00455 | 0.00460 | none | **Pass** |
-| Leduc, 2 players | 0.10 | D0 | 4L = 2^28 | running | | | |
+| Leduc, 2 players | 0.10 | D0 | 4L = 2^28 | 0.0893, 0.0954, 0.1085 | 0.0954 | none | **Pass** |
 | Leduc, 3 players | 0.0688 | D1 | 4L = 2^29 | running | | | |
 
 ### 2-player Kuhn (target 0.005): fail, by the cycling flag
@@ -431,9 +431,28 @@ repeat span, and reinterprets nothing: the gate runs above stay failed as record
   0.128 against 0.693 at t = 0.
 - CPU 1.19 core-hours a run (projected 1.0; cap 4).
 
-### 2-player Leduc (target 0.10)
+### 2-player Leduc (target 0.10): pass, narrowly
 
-Running: seeds 1,304,071 (stopped on purpose 60 s in and resumed), 1,304,072 and 1,304,073.
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,071 (stopped and resumed) | 0.0893 | none | 0.485 | divergence, cycling | 0.101 | 0.148 | 5.37 |
+| 1,304,072 | 0.0954 | none | 0.731 | divergence, cycling | 0.103 | 0.153 | 5.01 |
+| 1,304,073 | 0.1085 | none | 0.414 | divergence | 0.0970 | 0.179 | 4.53 |
+
+- **Median 0.0954 against 0.10, no flag on the scored series: the gate passes** for 2-player
+  Leduc, arm (a), with the linear average as the measure. The margin is thin: the median is
+  4.6% under the target and one seed (1,304,073) ends above it.
+- The averages fell to R / 2 (0.099, 0.098, 0.088; 0.17 to 0.19 at R / 8), reached their lows
+  between R / 2 and 3R / 4 (0.084, 0.086, 0.083) and ended a little above them; none is
+  undertrained or stalled by 2.8's tests. Seed 1,304,073's last four checkpoints fall (0.120,
+  0.117, 0.114, 0.109), so no cycling.
+- **Above the prediction**: 6.3 expected 0.053 (the screen's ratio of 1.67 to the floor). The
+  floor at the measured τ 0.0858 chips (predicted 0.0874) is 0.0307 (`gate_avg/aqre_leduc2.json`,
+  Newton, residual 2e-11; predicted 0.0315), and the averages ended 2.9 to 3.5 times it. On
+  Leduc the noise, not the entropy floor, holds the average up, as the diagnosis found at L.
+- The last iterates stay at 0.41 to 0.73 (4 to 8 times the averages), each flagged; reported,
+  not judged. The averages' entropy is 0.29 against 0.828 at t = 0.
+- CPU 4.5 to 5.4 core-hours a run (projected 3.9; cap 40).
 
 ### 3-player Leduc (target 0.0688)
 
@@ -444,8 +463,8 @@ as Leduc 2p's runs end.
 
 - **Speed**: with four runs at a time, one core each, Kuhn 2p ran at about 13,500 decisions a
   second and Kuhn 3p at 15,700 (the first gate runs measured 18,000 to 22,000), so the Kuhn 3p
-  runs took 1.19 core-hours each against the 1.0 projected; Leduc 2p runs at about 13,000 (about
-  5.7 core-hours a run against 3.9 projected). Every run stays far inside its cap (4, 40, 100).
+  runs took 1.19 core-hours each against the 1.0 projected; Leduc 2p took 4.5 to 5.4 core-hours
+  a run against 3.9 projected. Every run stays far inside its cap (4, 40, 100).
 - **The extension's flag is named `--doublings`** in `tools/n0/queue.py`, not `--extend` as
   6.6 wrote; it does what section 5 says (each doubling is its own call, read at the last length
   reached).

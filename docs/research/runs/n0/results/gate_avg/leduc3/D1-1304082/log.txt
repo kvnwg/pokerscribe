@@ -2,3 +2,5 @@
 [leduc3 D1 1304082] checkpoint 1 t 8,394,359 exploitability 0.55903 entropy 0.3549 linear average 0.73529 cpu 0.136 h
 [leduc3 D1 1304082] checkpoint 2 t 16,779,084 exploitability 0.36304 entropy 0.2546 linear average 0.49601 cpu 0.268 h
 /home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc3/D1-1304082: resumed at t 16,779,084 (update 2399)
+[leduc3 D1 1304082] checkpoint 3 t 25,167,437 exploitability 0.32646 entropy 0.2256 linear average 0.3907 cpu 0.381 h
+[leduc3 D1 1304082] checkpoint 4 t 33,555,187 exploitability 0.26507 entropy 0.2086 linear average 0.3327 cpu 0.492 h
