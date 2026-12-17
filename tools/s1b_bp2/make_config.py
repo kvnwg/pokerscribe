@@ -6,6 +6,7 @@ config is edited by hand::
     python3 -m tools.s1b_bp2.make_config a0 OUT
     python3 -m tools.s1b_bp2.make_config a0-local OUT --tables DIR --cargo CARGO --slots N
     python3 -m tools.s1b_bp2.make_config final OUT --f FILE --f-bytes N --f-sha256 H --base R|M4096
+    python3 -m tools.s1b_bp2.make_config final-run OUT --agent L8192 [--base R]
 
 ``build`` is this checkout's commit and ``sources`` its engine folder's digest and the Python
 files' sha256s (``job.py --sources``): run it at the launch commit, with nothing uncommitted. The
@@ -25,7 +26,13 @@ The numbers, all from the plan:
 - A0 (section 6): 4,096M, 4,096M's repeat (1,302,971 + i) and 2,048M against R+; fcpa6 and
   wide-T against all three; the arena 3,000,000 deals on 1,302,970 for each candidate;
 - the final reading (section 7): F against the base, 1,302,922 + i and its repeat 1,302,929 + i,
-  fcpa6 1,302,936, wide-T 1,302,937, the arena 1,302,938.
+  fcpa6 1,302,936, wide-T 1,302,937, the arena 1,302,938;
+- the final run (sections 7 and 9; ``tools/s1b_bp2/final.py``): that reading of Route L's result
+  F (``--agent``: L4096, L8192, L16384 or L32768, the results a doubling's or the last stage's
+  stop can give) against R+, then S's leaf tables on F if F passes, as the judged run's build
+  (16,000,000 deals, 16 lanes, parts of 256 turn starts) on seed 1,302,957 (the brief of 17 Dec
+  2026; registered as the lab leaf build's), for 120,922 two-player turn starts at 200 buckets;
+  F's size and sha256 come from Route L's stage record at the run's start.
 """
 from __future__ import annotations
 
@@ -284,6 +291,54 @@ def final(f: str, f_bytes: int, f_sha: str, base: str) -> dict:
     return cfg
 
 
+FINAL_AGENTS = ("L4096", "L8192", "L16384", "L32768")
+# The leaf build (PLAN.md section 9): the judged run's (docs/research/runs/s1b/r0_search/
+# judged-build.json) on F, the turn starts counted on Route L's tree with the fixed TableLeaves.
+# disk_gb is the free disk the build's first start asks for: the dry run's measured peak
+# scaled to F (route_l/dry_run_final/README.md).
+FINAL_LEAF = {"deals": 16000000, "lanes": 16, "seed": 1302957, "part_nodes": 256,
+              "turn_starts": 120922, "buckets": 200, "disk_gb": 640}
+ROUTE_L_RUN = "s1b-bp2-route-l"
+
+
+def final_run(agent: str, base: str = "R", base_sha: Optional[str] = None) -> dict:
+    """The final run's config (``tools/s1b_bp2/final.py``): final()'s reading of F, with F's
+    size and sha256 left to Route L's stage record (checked by the job before any hand), the
+    leaf build and the search build. The base is R+ (PLAN.md section 7: Mark 3's 4,096M only if
+    A0 made it the base candidate, and A0's result of 17 Dec 2026 was 2,048M, a candidate
+    pending a repeat); M4096 needs its full sha256 (A0's s1b-bp2-files.json)."""
+    if agent not in FINAL_AGENTS:
+        raise SystemExit(f"--agent: one of {', '.join(FINAL_AGENTS)} (an M4 stop has no final "
+                         f"run)")
+    if base == "M4096" and not (base_sha and J.SHA.match(base_sha)):
+        raise SystemExit("--base M4096 takes --base-sha256 (A0's record of the file)")
+    its = int(agent[1:]) * 1_000_000
+    f = f"{PREFIX}-{its}.bps"
+    cfg = final(f, 1, "0" * 64, base)
+    cfg["files"]["F"].update(bytes=None, sha256=None)
+    if base == "M4096":
+        cfg["files"]["M4096"]["sha256"] = base_sha
+    cfg["about"] = (
+        f"Route L's final run (docs/research/runs/s1b/blueprint2/PLAN.md, sections 7 and 9; "
+        f"tools/s1b_bp2/final.py) for Route L's result {agent} ({f}): the final reading against "
+        f"the current base, read once by rule final, then S's leaf tables on F only if F becomes "
+        f"S1b's base candidate. F's size and sha256 are Route L's stage record's. Written by "
+        f"tools/s1b_bp2/make_config.py; never changed once launched.")
+    cfg["sources"] = sources(final=True)
+    cfg["route_l"] = {"run": ROUTE_L_RUN, "agent": agent, "file": f, "prefix": PREFIX,
+                      "stop_rules": ["doubling", "last"]}
+    cfg["leaf"] = dict(FINAL_LEAF)
+    cfg["leaf_sample_seconds"] = 30
+    cfg["search"] = {"package": "search", "bin": "search"}
+    # A c4a-highcpu-64 (128 GB): the page cache holds F (14.66 GB) and R+ (5.88 GB) plus a
+    # margin of 12 GB; the priors sit above A0's measured private peaks (0.15 to 0.46 GB) with
+    # room for F's larger tree, so 64 shards run at once while their peaks stay under about
+    # 1.1 GB (the gate takes 1.25 times the largest seen once it is over the prior).
+    cfg["memory"] = {"reserve_gb": 33, "sample_seconds": 10,
+                     "shard_gb": {"compare": 1.0, "lbr6": 1.2, "arena": 1.0}}
+    return cfg
+
+
 def commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
@@ -293,14 +348,26 @@ def commit() -> str:
 
 
 def sources(engine: str = os.path.join(ROOT, "engine"),
-            path: str = "/opt/pscloud/src/engine") -> dict:
+            path: str = "/opt/pscloud/src/engine", final: bool = False) -> dict:
     d = tree_digest(engine)
+    if final:
+        from tools.s1b_bp2 import final as FJ
+        python = FJ.python_sources()
+    else:
+        python = J.python_sources()
     return {"engine": {"path": path, "digest": d["digest"], "files": d["files"]},
-            "python": J.python_sources()}
+            "python": python}
 
 
 def write(cfg: dict, out: str) -> None:
-    J.check_config(cfg)
+    if "route_l" in cfg:
+        from tools.s1b_bp2 import final as FJ
+        FJ.check_final(cfg)
+        filled = json.loads(json.dumps(cfg))
+        filled["files"]["F"].update(bytes=1, sha256="0" * 64)
+        J.check_config(filled)
+    else:
+        J.check_config(cfg)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
         f.write("\n")
@@ -310,7 +377,7 @@ def write(cfg: dict, out: str) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="python3 -m tools.s1b_bp2.make_config",
                                 description=__doc__.split("\n\n")[0])
-    p.add_argument("what", choices=("route-l", "a0", "a0-local", "final"))
+    p.add_argument("what", choices=("route-l", "a0", "a0-local", "final", "final-run"))
     p.add_argument("out")
     p.add_argument("--waive-per-dollar", action="store_true",
                    help="Kevin's decision 4 (PLAN.md section 5): the curve rule keeps only "
@@ -324,7 +391,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--f", help="final: F's file name (a Route L stage file)")
     p.add_argument("--f-bytes", type=int)
     p.add_argument("--f-sha256")
-    p.add_argument("--base", help="final: R or M4096")
+    p.add_argument("--base", help="final: R or M4096; final-run: R (the default) or M4096")
+    p.add_argument("--agent", help="final-run: Route L's result, " + ", ".join(FINAL_AGENTS))
+    p.add_argument("--base-sha256", help="final-run with --base M4096: the file's sha256")
     a = p.parse_args(argv)
     if a.what == "route-l":
         cfg = route_l(a.waive_per_dollar, a.last)
@@ -334,6 +403,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not (a.tables and a.cargo and a.slots):
             p.error("a0-local takes --tables, --cargo and --slots")
         cfg = a0_local(a.tables, a.cargo, a.slots)
+    elif a.what == "final-run":
+        if not a.agent:
+            p.error("final-run takes --agent")
+        cfg = final_run(a.agent, a.base or "R", a.base_sha256)
     else:
         if not (a.f and a.f_bytes and a.f_sha256 and a.base):
             p.error("final takes --f, --f-bytes, --f-sha256 and --base")

@@ -20,10 +20,17 @@ The tests steer them through the environment:
   real trainer's first session: 1M iterations ended by a checkpoint, reported slow).
 - FAKE_SIGTERM_FILE: the trainer writes its pid there when it starts (for tests that stop it).
 - FAKE_SLEEP: seconds each compare.py, lbr6 and table-match command sleeps.
+- FAKE_UNREPLAYABLE: ``<seed>:<first>=n,...``: that compare.py shard counts n unreplayable hands.
+- ``search leaf`` (tools/s1b_bp2/final.py's leaf build): FAKE_LEAF_STARTS (default 10) turn
+  starts at FAKE_LEAF_BUCKETS (default 2) buckets, each part and the assembly sleeping
+  FAKE_LEAF_SLEEP seconds;
+  FAKE_FAIL ``leaf:<seed>:0=n`` makes it exit 3 its first n times, after its first line.
 """
 import csv
 import json
+import math
 import os
+import shutil
 import signal
 import struct
 import sys
@@ -296,12 +303,13 @@ def compare(argv):
                               + 0.5 * unit("pair", seed, tb, first + i, a, b))
                  for i in range(hands)]
     decks = [(first + i) // 6 for i in range(hands)]
+    unrep = int(table(None, "FAKE_UNREPLAYABLE").get(f"{seed}:{first}", 0))
     off = {"preflop": [hands * 2, 0], "flop": [hands, 1], "turn": [hands, 0],
            "river": [hands, 0]}
     saved = {"args": {"other": other, "base": o["base"], "hands": hands, "seed": seed,
                       "first_hand": first, "tables": tb, "save": o["save"]},
              "tables": {tb: {"diffs": resampled, "resampled": resampled, "decks": decks,
-                             "agent": {"decisions": hands, "unreplayable": 0},
+                             "agent": {"decisions": hands, "unreplayable": unrep},
                              "problems": {}, "other_problems": {},
                              "off_tree": {other: off, o["base"]: off},
                              "engine": os.path.basename(pokerscribe_engine.__file__)}}}
@@ -311,16 +319,109 @@ def compare(argv):
     return 0
 
 
+# --- search leaf --------------------------------------------------------------------------------
+
+def file_hash(path):
+    h = 1469598103934665603
+    with open(path, "rb") as f:
+        for b in f.read():
+            h = ((h ^ b) * 1099511628211) % (1 << 64)
+    return f"{h:016x}"
+
+
+def leaf_part_good(path, fp, k, size):
+    try:
+        with open(path, "rb") as f:
+            head = json.loads(f.readline())
+            body = f.read()
+    except (OSError, ValueError):
+        return False
+    return head.get("fingerprint") == fp and head.get("part") == k and len(body) == size
+
+
+def search(argv):
+    if argv[:1] != ["leaf"]:
+        print("fake search: leaf only", file=sys.stderr)
+        return 2
+    o, _ = opts(argv[1:])
+    strategy, work = o["strategy"], o["work"]
+    deals, seed, lanes = int(o["deals"]), int(o["seed"]), int(o["lanes"])
+    pn = int(o.get("part-nodes", 256))
+    starts = int(os.environ.get("FAKE_LEAF_STARTS", "10"))
+    nb = int(os.environ.get("FAKE_LEAF_BUCKETS", "2"))
+    sleep = float(os.environ.get("FAKE_LEAF_SLEEP", "0"))
+    stop = []
+    signal.signal(signal.SIGTERM, lambda *a: stop.append(1))
+    shash = file_hash(strategy)
+    fp = f"{shash}-{deals}-{seed}-{lanes}-{pn}-{nb}"
+    os.makedirs(work, exist_ok=True)
+    ck = os.path.join(work, "leaf.ckpt")
+    resume = os.path.exists(ck)
+    parts = math.ceil(starts / pn)
+    sizes = [min(pn, starts - k * pn) * nb * nb * lanes * 4 for k in range(parts)]
+    name = lambda k: os.path.join(work, f"part-{k:05d}.leafpart")  # noqa: E731
+    done = [leaf_part_good(name(k), fp, k, sizes[k]) for k in range(parts)]
+    say = lambda x: print(json.dumps(x), file=sys.stderr, flush=True)  # noqa: E731
+    say({"event": "table leaves", "leaves": starts, "players": 6})
+    say({"event": "resumed" if resume else "started", "turn_starts": starts, "buckets": nb,
+         "parts": parts, "parts_done": sum(done), "iterations": sum(done) * deals,
+         "target_iterations": parts * deals, "deals": deals, "seed": seed, "part_nodes": pn})
+    fail("leaf", seed, 0)
+    log("leaf-start", f"{sum(done)} {parts}")
+
+    def save():
+        with open(ck + ".tmp", "w") as f:
+            json.dump({"fingerprint": fp, "done": [k for k in range(parts) if done[k]]}, f)
+        os.replace(ck + ".tmp", ck)
+
+    save()
+    for k in range(parts):
+        if done[k]:
+            continue
+        time.sleep(sleep)
+        if stop:
+            save()
+            say({"event": "saved on SIGTERM", "parts_done": sum(done), "parts": parts})
+            return 75
+        body = bytes((seed + k * 7 + i) % 251 for i in range(sizes[k]))
+        tmp = os.path.join(work, f".part-{k:05d}.leafpart.tmp")
+        with open(tmp, "wb") as f:
+            f.write((json.dumps({"fingerprint": fp, "part": k}) + "\n").encode())
+            f.write(body)
+        os.replace(tmp, name(k))
+        done[k] = True
+        save()
+        log("leaf", str(k))
+        say({"iterations": sum(done) * deals, "target_iterations": parts * deals, "part": k,
+             "parts_done": sum(done), "parts": parts, "peak_resident_bytes": 1000000})
+    time.sleep(sleep)               # the assembly's time
+    out = os.path.join(work, os.path.basename(strategy) + ".leaf")
+    with open(out, "wb") as f:
+        f.write((json.dumps({"buckets": nb, "lanes": lanes, "deals": deals, "seed": seed})
+                 + "\n").encode())
+        for k in range(parts):
+            with open(name(k), "rb") as g:
+                g.readline()
+                f.write(g.read())
+    os.replace(out, strategy + ".leaf")
+    shutil.rmtree(work)
+    print(json.dumps({"nodes": list(range(starts)), "buckets": nb, "lanes": lanes,
+                      "deals": deals, "seed": seed, "strategy_hash": shash}))
+    say({"event": "done", "tables_bytes": os.path.getsize(strategy + ".leaf")})
+    return 0
+
+
 def cargo(argv):
     if argv[:1] == ["--version"]:
         print("cargo 1.0.0 (fake)")
         return 0
     os.makedirs(os.path.join("target", "release"), exist_ok=True)
-    log("cargo", "lbr6" if "lbr6" in argv else "bindings")
-    if "lbr6" in argv:
-        # The lbr6 program: a script that runs the stand-in linked as lbr6 beside this cargo.
-        dest = os.path.join("target", "release", "lbr6")
-        me = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "lbr6")
+    built = "lbr6" if "lbr6" in argv else "search" if "search" in argv else "bindings"
+    log("cargo", built)
+    if built in ("lbr6", "search"):
+        # The program: a script that runs the stand-in linked under its name beside this cargo.
+        dest = os.path.join("target", "release", built)
+        me = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), built)
         with open(dest, "w") as f:
             f.write(f"#!/bin/sh\nexec {sys.executable} {me} \"$@\"\n")
         os.chmod(dest, 0o755)
@@ -332,5 +433,5 @@ def cargo(argv):
 
 if __name__ == "__main__":
     name = os.path.basename(sys.argv[0])
-    sys.exit({"blueprint": blueprint, "lbr6": lbr6, "compare.py": compare,
+    sys.exit({"blueprint": blueprint, "lbr6": lbr6, "compare.py": compare, "search": search,
               "cargo": cargo}[name](sys.argv[1:]) or 0)
