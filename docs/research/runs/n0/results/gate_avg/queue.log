@@ -27,3 +27,5 @@
 20:12:54 SIGTERM on purpose to D1 seed 1304081 (section 6)
 20:12:56 stopped on purpose D1 seed 1304081: exit 75, state saved; resuming
 20:12:56 start gate_avg leduc3 D1 seed 1304081 (pid 4829)
+00:25:05 end gate_avg leduc2 D0 seed 1304071: done, exploitability 0.4850894539072894, 5.370 CPU h
+00:25:05 start gate_avg leduc3 D1 seed 1304082 (pid 8702)
