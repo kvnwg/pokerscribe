@@ -209,7 +209,7 @@ class Rehearsal:
         with open(os.path.join(d, "stderr"), "w") as err, open(os.path.join(d, "stdout"),
                                                                "w") as so:
             p = subprocess.Popen([str(c) for c in cmd], stdout=so, stderr=err)
-        peak = {"rss": 0, "private": 0, "disk": 0}
+        peak = {"rss": 0, "private": 0, "disk": 0, "parts": 0, "parts_bytes": 0, "count": 0}
         stop = threading.Event()
 
         def sample():
@@ -219,6 +219,16 @@ class Rehearsal:
                     peak["rss"] = max(peak["rss"], got[0])
                     peak["private"] = max(peak["private"], got[1])
                 peak["disk"] = max(peak["disk"], disk_of([work, local + ".leaf"]))
+                names = glob.glob(os.path.join(work, "part-*.leafpart"))
+                if len(names) >= peak["count"]:
+                    size = 0
+                    for n in names:
+                        try:
+                            size += os.path.getsize(n)
+                        except FileNotFoundError:
+                            pass
+                    peak.update(count=len(names), parts_bytes=size,
+                                parts=max(peak["parts"], disk_of(names)))
                 stop.wait(0.5)
 
         th = threading.Thread(target=sample, daemon=True)
@@ -243,7 +253,18 @@ class Rehearsal:
                "part_peak_resident_bytes": max(x.get("peak_resident_bytes") or 0 for x in parts),
                "strategy_bytes": os.path.getsize(strategy), "table_bytes": table,
                "table_header_bytes": table - values, "disk_peak_bytes": peak["disk"],
-               "disk_peak_to_table": peak["disk"] / table}
+               "disk_peak_to_table": peak["disk"] / table,
+               # Every part, seen whole before the assembly: their bytes over their values
+               # (the parts' headers), and the assembly's peak, the parts and the table
+               # together (assemble() streams the parts into the table, and the folder is
+               # removed only after the rename). The half-second sampling above misses most
+               # of an assembly that takes under a second at k10.
+               "parts_seen": peak["count"], "parts_bytes": peak["parts_bytes"],
+               "parts_disk_bytes": peak["parts"],
+               "part_overhead_bytes": (peak["parts_bytes"] - values) / max(peak["count"], 1),
+               "assembly_peak_bytes": peak["parts"] + table,
+               "assembly_peak_to_table": (peak["parts"] + table) / table}
+        assert peak["count"] == started["parts"], (peak["count"], started["parts"])
         os.remove(local + ".leaf")
         print(json.dumps({name: rec}), flush=True)
         return rec
@@ -465,9 +486,17 @@ class Rehearsal:
         out["table_bytes"] = table
         out["table_bytes_per_turn_start"] = table / n
         out["judged_table_check"] = {"scaled": judged_check, "measured": JUDGED["table_bytes"]}
-        build_peak = f["disk_peak_to_table"] * table
+        # The build's peak is the assembly: every part (its values and its measured header)
+        # and the table on the disk together. The parts' blocks are whole 4 KB blocks, so the
+        # bytes are the floor; the sampled peak (disk_peak_to_table) is reported, not used.
+        assert f["parts"] == -(-n // pn), f["parts"]
+        parts = n * nb * nb * lanes * 4 + f["parts"] * f["part_overhead_bytes"]
+        build_peak = parts + table
+        out["parts_bytes"] = parts
         out["build_disk_peak_bytes"] = build_peak
         out["build_disk_peak_bytes_per_turn_start"] = build_peak / n
+        out["build_disk_peak_to_table"] = build_peak / table
+        out["sampled_disk_peak_to_table_k10"] = f["disk_peak_to_table"]
         p2 = self.report["steps"].get("pass", {}).get("machine_2", {})
         if p2:
             w = p2["attempt"]["watch"]

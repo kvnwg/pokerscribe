@@ -534,3 +534,56 @@ def test_the_reader_is_the_frozen_one():
     assert sha == "41387150a60154f03e7ebf36a2dc6a70df269106355c097bb86f2b3ee5e0724f"
     assert sha in text
     assert R.rule_final.__name__ == "rule_final"
+
+
+def test_the_settings_example(tmp_path):
+    """cloud-s1b-bp2-final.env.example: it loads, names no project, bucket or account, keeps
+    Kevin's $30 cap, deletes on preemption and at the end, ships final.py, brings F's stage file
+    for its config's F (and R+ and Route L's records), uploads every name the job keeps and none
+    it doesn't, and its disk holds the build's measured peak (the config's leaf.disk_gb) with
+    what else the machine holds."""
+    import fnmatch
+    from tools.cloud import settings
+    path = os.path.join(LAUNCH, "cloud-s1b-bp2-final.env.example")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    values = settings.parse_env_file(text)
+    assert set(values) <= set(settings.SPEC)
+    assert values["PROJECT"] == "" and values["BUCKET"] == "" and values["SERVICE_ACCOUNT"] == ""
+    assert "@" not in text
+    tables = tmp_path / "k200"
+    tables.mkdir()
+    (tables / "river.abs").write_bytes(b"r")
+    filled = tmp_path / "cloud.env"
+    filled.write_text(text.replace("PROJECT=\n", "PROJECT=test-project\n")
+                      .replace("BUCKET=\n", "BUCKET=test-bucket\n")
+                      .replace("TRAINER_FILES=~/abstraction/k200", f"TRAINER_FILES={tables}"))
+    s = settings.load(str(filled), environ={})
+    assert s.problems(for_launch=False) == []
+    assert s.BUDGET_USD == 30 and s.MACHINE_TYPE == "c4a-highcpu-64"
+    assert values["TERMINATION_ACTION"] == "DELETE" and values["DELETE_WHEN_FINISHED"] == "true"
+    assert values["TRAINER_PYTHON_MODULE"] == "tools.s1b_bp2.final"
+    assert values["RUN_NAME"] == "s1b-bp2-final"
+    assert s.disk_needed_gb() <= s.DISK_SIZE_GB
+    cfg_path = values["TRAINER_CONFIG"]
+    with open(os.path.join(ROOT, cfg_path), encoding="utf-8") as f:
+        cfg = json.load(f)
+    assert cfg_path == FJ.config_for(cfg["route_l"]["agent"])
+    reuse = [x.split(":", 1) for x in values["REUSE_ARTIFACTS"].split(",")]
+    assert reuse == [[cfg["route_l"]["run"], f"{J.PREFIX}stage-*.json"],
+                     [cfg["route_l"]["run"], f"{J.PREFIX}reading-*.json"],
+                     [cfg["route_l"]["run"], cfg["files"]["F"]["file"]],
+                     ["six-lean-1", cfg["files"]["R"]["file"]]]
+    patterns = values["ARTIFACT_PATTERNS"].split(",")
+    kept = lambda n: any(fnmatch.fnmatch(n, p) for p in patterns)       # noqa: E731
+    f = cfg["files"]["F"]["file"]
+    for name in (FJ.LEAF, FJ.FINAL, FJ.SEARCH, FJ.SEARCH_BIN, J.SUMMARY,
+                 f"{FJ.MIRROR}00472.leafpart", f"{FJ.KEPT}{f}.leaf"):
+        assert kept(name), name
+    for name in (FJ.LEAF_WORK, f, f + ".leaf"):     # the work folder, F, the table itself
+        assert not kept(name), name
+    # The disk (GiB): the build's measured peak (leaf.disk_gb, checked free before the build)
+    # beside F and what the judged build's machine used with Mark 3, which is R+ (29.1 GB of
+    # its 320 GiB at the build: 314,512,465,920 bytes free).
+    used = 320 * 2 ** 30 - 314512465920 + 14.66e9
+    assert s.DISK_SIZE_GB * 2 ** 30 - used >= cfg["leaf"]["disk_gb"] * 1e9
