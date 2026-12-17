@@ -10348,6 +10348,42 @@ A worker for the manager, at $0 (PLAN.md sections 4, 7 and 9; branch
 - **Cost**: $0. About 4 core-hours of this container (the stand-ins, the k10 tables, the
   measurements, two dry runs, the tests).
 
+## S1b Route L: the final run's independent review, answered at $0 (17 Dec 2026)
+
+The manager's follow-up to the entry above (branch `claude/s1b-route-l-final`, restarted from
+main after #278): a fresh session's review (`runs/s1b/blueprint2/route_l/REVIEW_FINAL.md`, PR
+#279) found no blocker in the code and five items before launch. Each answer is in
+`LAUNCH_FINAL.md`, "The independent review". Nothing launched, rented or paid; `job.py` and
+`read.py` unchanged.
+
+- **B1, a preemption's restore**: fixed in tools/cloud rather than re-priced. A new machine
+  restored the run's artifacts one `gcloud storage cp` a file (about 4,900 reading records and
+  up to 473 parts: 1.8 to 5.2 hours of calls at A0's 1.3 to 3.8 seconds a call); it now
+  restores them in batches of up to 500 files or 64 GB, one call each, every file checked
+  against the bucket's size. Two tests; the dry run's second machine restored its 193 files in
+  one call. A preemption during the build now costs about 0.6 to 1.3 hours ($0.9 to $2.1).
+- **S1, the cost**: about **18.3 hours, $28.9 without a preemption** (was 19.1 and $30.2: the
+  boot, builds and reading take about 0.7 hours, after A0's 18 minutes, not 1.55), inside the
+  $30 cap's 19.0 hours. Step 0 asks Kevin about the cap with both figures.
+- **S2, the base**: the configs read F against R+ (section 7's literal rule; A0 ended "2,048M: a
+  candidate pending a repeat"); Kevin confirms in step 0.
+- **S3, memory**: a shard's own memory on F's tree, measured on the stand-ins (the betting trees
+  and card tables; the files are mapped and shared): 1.42 GB at most with both trees, 0.94 with
+  F's alone, 0.46 with R+'s. The priors are now compare and lbr6 2.0 GB, the arena 2.5 (were
+  1.0, 1.2 and 1.0); step 2 checks Route L's own records against them before launch (those
+  records aren't reachable from here). `dry_run_final/README.md`, section 6.
+- **S4**: step 6 downloads everything but the arena's 30 `.rows` (1.85 GB), which stay in the
+  bucket.
+- **M1 to M9**: a table rebuilt from the parts with another sha256 now prints a WARNING and
+  refuses (exit 2), the parts left for Kevin; a stopped attempt records its seconds, and the
+  summary has the parts' own summed seconds; the brief's wording (M3, M4, M7, M8), step 3's
+  scripts made one line each (M5), and no command the brief writes prints the bucket's name
+  (M9). M6 accepted (nothing needed).
+- **Tests and dry run**: `tools/s1b_bp2/tests` and `tools/cloud/tests` pass, none skipped (154 and 166, 320 in 2 m 43 s);
+  the dry run's pass and fail steps passed again on the new code (`dry_run_final/README.md`,
+  section 1).
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
