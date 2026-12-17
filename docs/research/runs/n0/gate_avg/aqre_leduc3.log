@@ -1,3 +1,4 @@
 [leduc3] tau 0.1: exploitability 0.0348823, residual 2.83e-06, 9 Newton steps, 10369 s
 [leduc3] tau 0.09: exploitability 0.0320234, residual 3.33e-01, 55 Newton steps, 14585 s
 [leduc3] tau 0.085: exploitability 0.0319103, residual 9.98e-01, 7 Newton steps, 15071 s
+[leduc3] tau 0.08: exploitability 0.0316223, residual 9.99e-01, 5 Newton steps, 15417 s
