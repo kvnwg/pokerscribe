@@ -31,6 +31,16 @@ iterate does. On both Leduc games, late learning-rate decay halves the last iter
 (2-player 0.419 to 0.158, target 0.10; 3-player, run as time allowed, 0.602 to 0.296, target
 0.0688), and nothing reaches the target in one L.
 
+**The gate on the linear average** (PREREG Addendum 6, 16 and 17 Dec 2026; below) scores each
+run's linear reach-weighted average instead of the network's current policy, one arm a game
+from the diagnosis's screen, 3 fresh seeds, read where M2's annealing puts the entropy floor
+under half the target. **3-player Kuhn passes** (median 0.00460 against 0.01) and **2-player
+Leduc passes narrowly** (0.0954 against 0.10, one seed above). **2-player Kuhn fails as
+written**: all three averages are under the target (median 0.00228), but one seed's cycles at
+its last checkpoint, the noise-floor property section 7 noted. **3-player Leduc fails**: its
+averages reach their lows at L (0.19 to 0.20, as on the screen) and then diverge, ending at a
+median of 0.341 against 0.0688. The last iterate, reported beside the average, is flagged in every seed of every game.
+
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
 
@@ -358,6 +368,154 @@ these two arms are a diagnosis, not its registered screen or gate.
 - The harness's registered configurations train exactly as on main (a regression test with
   figures from main; checked bit for bit at full size on 2^18 decisions).
 
+## The gate on the linear average (PREREG Addendum 6, 16 and 17 Dec 2026)
+
+A $0 gate worker session, after section 2.8's diagnosis (PR #274). Addendum 6 was committed
+(9ff0ab9) before any of its code or runs; its harness (6.6) is commit 1141b19. Runs started
+later record the later commit then checked out; those commits changed only documents and run
+files (each report's note), so every run used the same code. It registers a new gate of arm (a), 3 fresh seeds a game from `gate-n0`'s
+repeat span, and reinterprets nothing: the gate runs above stay failed as recorded.
+
+- **The policy scored**: each run's linear reach-weighted average (`avg_linear`), scored exactly
+  at every checkpoint. The network's own policy (the last iterate) is scored beside it and
+  reported, never judged (6.1; trade-off T11: a pass needs the run's snapshots, or a distilled
+  average, to play).
+- **One arm a game, from the screen** (6.2): Kuhn 2p D3 (moving magnet), Kuhn 3p D1 (learning
+  rate decayed as 1/t from A / 16), Leduc 2p D0 (M2), Leduc 3p D1.
+- **The read length** (6.3): where M2's own annealing puts the predicted AQRE floor at most half
+  the target: 4L on Kuhn 3p and both Leduc games; L on Kuhn 2p, whose moving magnet does not
+  have that floor as its fixed point.
+- Targets, gate (median of 3 under the target, no instability flag), section 7's flags and
+  section 5's extension rule unchanged; flags read on the scored average's own series (6.5).
+  Each game read once (`python -m tools.n0.report gate-avg --game <game>`), its report saved
+  as `gate_avg/report_<game>.md`; runs in `results/gate_avg/`.
+
+### Summary
+
+| Game | Target | Arm | Read at | Seeds' linear averages | Median | Gate flags | Result |
+| --- | ---: | --- | --- | --- | ---: | --- | --- |
+| Kuhn, 2 players | 0.005 | D3 | L = 2^24 | 0.00228, 0.00396, 0.00164 | 0.00228 | cycling (seed 1,304,051) | **Fail** |
+| Kuhn, 3 players | 0.01 | D1 | 4L = 2^26 | 0.00468, 0.00460, 0.00455 | 0.00460 | none | **Pass** |
+| Leduc, 2 players | 0.10 | D0 | 4L = 2^28 | 0.0893, 0.0954, 0.1085 | 0.0954 | none | **Pass** |
+| Leduc, 3 players | 0.0688 | D1 | 4L = 2^29 | 0.448, 0.341, 0.337 | 0.341 | divergence (all three seeds) | **Fail** |
+
+### 2-player Kuhn (target 0.005): fail, by the cycling flag
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,051 (stopped and resumed) | 0.00228 | cycling | 0.0179 | divergence | 0.00468 | 0.00378 | 0.344 |
+| 1,304,052 | 0.00396 | none | 0.0286 | divergence | 0.00552 | 0.00582 | 0.328 |
+| 1,304,053 | 0.00164 | none | 0.0304 | divergence, cycling | 0.00555 | 0.00119 | 0.344 |
+
+- All three averages are under the target (median 0.00228, under half of it), and the moving
+  magnet's averages repeat the screen's (0.0011 and 0.0020).
+- **The gate fails as written**: seed 1,304,051's average cycles at its final checkpoint. Its
+  last four checkpoints are 0.00161, 0.00258, 0.00226 and 0.00228: a range of 0.44 of their mean
+  (the bar is 0.30) with a rising slope. This is the property section 7 noted once before any
+  run ("a run already far under its target that fluctuates at its noise floor (say between
+  0.0015 and 0.0025 on Kuhn) can raise them"), and it is applied as written. Recorded as (a).
+- No extension: section 5 extends only a median above the target. The averages fell from R / 4
+  to R / 2 (0.0055 to 0.0024, 0.0060 to 0.0035, 0.0052 to 0.0017) and then flattened (0.0023,
+  0.0040, 0.0016 at R): none is undertrained or stalled.
+- The last iterates stay 8 to 18 times the averages (0.018 to 0.030), each flagged for
+  divergence. The averages' entropy is 0.25 to 0.26 against the network's 0.693 at t = 0.
+- τ at the read length 0.0405 chips; Part A's floor does not apply (moving magnet, 6.3).
+
+### 3-player Kuhn (target 0.01): pass
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,061 (stopped and resumed) | 0.00468 | none | 0.00618 | divergence | 0.00804 | 0.00302 | 1.194 |
+| 1,304,062 | 0.00460 | none | 0.0112 | divergence, cycling | 0.00801 | 0.00384 | 1.188 |
+| 1,304,063 | 0.00455 | none | 0.00475 | divergence | 0.00791 | 0.00294 | 1.187 |
+
+- **Median 0.00460 against 0.01, no flag on the scored series: the gate passes** for 3-player
+  Kuhn, arm (a), with the linear average as the measure (6.1, 6.5). The three seeds agree to
+  within 3% (0.00455 to 0.00468), and the prediction registered in 6.3 was 0.0046.
+- Every seed is still improving (2.8's undertrained, reported): 0.0112 to 0.0114 at R / 4,
+  0.0073 to 0.0074 at R / 2, 0.0046 to 0.0047 at R.
+- **The floor at the measured τ**: τ 0.0212 chips at the read length (predicted 0.0215); the
+  AQRE there scores 0.00291 (`gate_avg/aqre_kuhn3.json`, Newton, residual 4e-11; predicted
+  0.0030). The linear averages end 1.58 times it (the screen's ratio was 1.56).
+- The last iterates are 0.0062, 0.0112 and 0.0048 (two under the target), each with divergence
+  on its own series and one cycling: reported, not judged. The averages' entropy is 0.126 to
+  0.128 against 0.693 at t = 0.
+- CPU 1.19 core-hours a run (projected 1.0; cap 4).
+
+### 2-player Leduc (target 0.10): pass, narrowly
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,071 (stopped and resumed) | 0.0893 | none | 0.485 | divergence, cycling | 0.101 | 0.148 | 5.37 |
+| 1,304,072 | 0.0954 | none | 0.731 | divergence, cycling | 0.103 | 0.153 | 5.01 |
+| 1,304,073 | 0.1085 | none | 0.414 | divergence | 0.0970 | 0.179 | 4.53 |
+
+- **Median 0.0954 against 0.10, no flag on the scored series: the gate passes** for 2-player
+  Leduc, arm (a), with the linear average as the measure. The margin is thin: the median is
+  4.6% under the target and one seed (1,304,073) ends above it.
+- The averages fell to R / 2 (0.099, 0.098, 0.088; 0.17 to 0.19 at R / 8), reached their lows
+  between R / 2 and 3R / 4 (0.084, 0.086, 0.083) and ended a little above them; none is
+  undertrained or stalled by 2.8's tests. Seed 1,304,073's last four checkpoints fall (0.120,
+  0.117, 0.114, 0.109), so no cycling.
+- **Above the prediction**: 6.3 expected 0.053 (the screen's ratio of 1.67 to the floor). The
+  floor at the measured τ 0.0858 chips (predicted 0.0874) is 0.0307 (`gate_avg/aqre_leduc2.json`,
+  Newton, residual 2e-11; predicted 0.0315), and the averages ended 2.9 to 3.5 times it. On
+  Leduc the noise, not the entropy floor, holds the average up, as the diagnosis found at L.
+- The last iterates stay at 0.41 to 0.73 (4 to 8 times the averages), each flagged; reported,
+  not judged. The averages' entropy is 0.29 against 0.828 at t = 0.
+- CPU 4.5 to 5.4 core-hours a run (projected 3.9; cap 40).
+
+### 3-player Leduc (target 0.0688): fail, by divergence after L
+
+| Seed | Linear average | Its flags | Last iterate | Its flags (reported) | Uniform avg. | Exponential avg. | CPU hours |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| 1,304,081 (stopped and resumed) | 0.448 | divergence | 0.581 | divergence | 0.340 | 0.541 | 8.38 |
+| 1,304,082 | 0.341 | divergence | 0.290 | divergence | 0.298 | 0.276 | 7.74 |
+| 1,304,083 | 0.337 | divergence | 0.454 | divergence | 0.272 | 0.426 | 7.77 |
+
+- **Median 0.341 against 0.0688, divergence in all three seeds' averages: fail.** Recorded as
+  (a). No extension: the median is above the target but no seed is undertrained (all three are
+  stalled by 2.8's test, having got worse over the last two doublings).
+- **The averages turn at L.** They fall to their lows at L = R / 4 (0.187, 0.199, 0.187, where
+  the screen's D1 ended at L: 0.198 and 0.200), then rise through 2L (0.307, 0.356, 0.298) to 4L
+  (0.448, 0.341, 0.337). Trade-off T14 named this risk (4L had not been run; the screen stopped
+  at L on this game) and the flags on the scored series catch it. The last iterates drift the
+  same way: their mean over L / 2 to L is 0.27 to 0.28, over the last quarter of the run 0.32 to
+  0.59 (range 0.22 to 0.76 over the run). The updates shrink as registered (D1's learning rate
+  falls as 1/t, β grows; the KL each update moves falls from 1.2e-5 near L to 1.8e-6 near 4L),
+  so the drift is slow and steady, not a jump; the linear average, which gives the late
+  snapshots most of its weight, follows it.
+- **The floor is not what holds it up.** τ at the read length 0.0756 chips (predicted 0.0842).
+  Part A's homotopy converged at τ 0.1 (AQRE 0.0349) and failed at every point below it (0.09 to
+  0.068, residuals 0.33 to 1.0; none is reported; `gate_avg/aqre_leduc3.json`, 5.8 core-hours),
+  so the floor at 0.0756 is at most 0.0349 if it rises with τ as on every grid solved, and about
+  0.025 by estimate (Leduc 2p's AQRE at that τ times the two games' ratio at τ 0.1, 0.939).
+  The averages end 10 to 18 times that.
+- The averages' entropy is 0.16 against 0.81 at t = 0. CPU 7.7 to 8.4 core-hours a run
+  (projected 7.5; cap 100).
+
+### Deviations and checks
+
+- **Speed**: with four runs at a time, one core each, Kuhn 2p ran at about 13,500 decisions a
+  second and Kuhn 3p at 15,700 (the first gate runs measured 18,000 to 22,000), so the Kuhn 3p
+  runs took 1.19 core-hours each against the 1.0 projected; Leduc 2p took 4.5 to 5.4 core-hours
+  a run against 3.9 projected, Leduc 3p 7.7 to 8.4 against 7.5. Every run stays far inside its cap (4, 40, 100).
+- **The extension's flag is named `--doublings`** in `tools/n0/queue.py`, not `--extend` as
+  6.6 wrote; it does what section 5 says (each doubling is its own call, read at the last length
+  reached).
+- **Floors are computed after each reading** into `gate_avg/aqre_<game>.json`, so the
+  diagnosis's Part A files stay as the diagnosis left them; the report prints "not computed"
+  for them, and the floor is added below each report as a note.
+- Each game's first seed was stopped by SIGTERM 60 s in and resumed from its saved state (exit
+  75, then resumed): Kuhn 2p, Kuhn 3p, Leduc 2p and Leduc 3p.
+- **A container restart** at about 00:45 on 17 Dec ended every process (Leduc 2p seeds
+  1,304,072 and 1,304,073 near their read length, Leduc 3p 1,304,081 near half of it and
+  1,304,082 early). The queue was started again at 00:46 with the same command; each run
+  resumed from the state saved at its last scored checkpoint, the lines written after it
+  dropped (`train.py`). Runs are deterministic given their saved state (the resume checks
+  above), so the restart changes only wall time; the CPU spent between the last checkpoint and
+  the restart (under 5 minutes a run) was redone and is not in the runs' CPU figures.
+
 ## Status of the requirements (governance rule 6)
 
 | Requirement | Status |
@@ -368,7 +526,7 @@ these two arms are a diagnosis, not its registered screen or gate.
 | Deliberate stop and resume of each game's first run | completed: first screen and first gate run of Kuhn 2p, Kuhn 3p and Leduc 2p; rerun check exact on all three |
 | Kuhn 2p and 3p, 3 seeds, within 4 core-hours a seed | completed: both fail (medians 0.0253 and 0.0207) |
 | Leduc 2p, 3 seeds, within 40 core-hours a seed | completed: fails (median 0.326) |
-| Leduc 3p screen and gate | unimplemented here: a later session (target 0.0688, seeds registered, harness ready) |
+| Leduc 3p screen and gate | done in later sessions: screened in the diagnosis (D0, D1); gated on the average in Addendum 6 (fails). The registered last-iterate gate of M2 was not run |
 | The league | unimplemented (PREREG T4): N0 ran plain self-play |
 | Arms (b) and (c) | out of scope for this session |
 | OpenSpiel numeric cross-check | not done (optional); the scoring is `cfr::exploitability`, checked against OpenSpiel in Phase 3 |
@@ -378,7 +536,14 @@ these two arms are a diagnosis, not its registered screen or gate.
 | Part A, the exact floor: Kuhn 2p, Kuhn 3p, Leduc 2p | completed (14 temperatures and each arm's measured τ) |
 | Screen D0 to D4, Kuhn 2p, Kuhn 3p, Leduc 2p, extensions by the rule | completed: rules 2, 2 and 3; all (a) |
 | Leduc 3p, D0 and D1 (if time allowed), and Part A for it | completed: rule 3, (a); Part A at the two arms' τ and down the grid to τ 0.2 (matrix-free; the grid below 0.2 was stopped, unfinished, after 2 core-hours) |
-| A re-registered gate for an arm that reaches a target | not started: no last iterate reached a target (rule 1 never applied); a gate scoring an average is the project owner's decision |
+| A re-registered gate for an arm that reaches a target | done as Addendum 6, scoring the linear average (the gate session's brief set the measure) |
+| Addendum 6, committed before any of its code or runs | completed (9ff0ab9) |
+| Its harness (6.6), tests in CI | completed (1141b19; CI passes) |
+| Gate on the average, Kuhn 2p, 3 seeds | completed: fails (cycling on one seed; median 0.00228 against 0.005) |
+| Gate on the average, Kuhn 3p, 3 seeds | completed: passes (median 0.00460 against 0.01) |
+| Gate on the average, Leduc 2p, 3 seeds | completed: passes (median 0.0954 against 0.10) |
+| Gate on the average, Leduc 3p, 3 seeds | completed: fails (divergence in all three seeds; median 0.341 against 0.0688) |
+| The floor at each measured τ | Kuhn 3p and Leduc 2p completed; Leduc 3p bounded only (converged at τ 0.1, not below); not applicable to Kuhn 2p (moving magnet) |
 
 ## Cost
 
@@ -390,3 +555,9 @@ The diagnosis (16 Dec 2026), $0 in the same kind of container: 24.0 core-hours o
 (Kuhn 2p 3.96 with its extensions, Kuhn 3p 2.73, Leduc 2p 9.83, Leduc 3p 7.44), about 3.7 for
 Part A (Leduc 3p 3.2 of it, Leduc 2p 0.4, Kuhn seconds) and about 0.4 for smoke runs and
 the regression checks: about 28 core-hours.
+
+The gate on the linear average (16 and 17 Dec 2026), $0 in the same kind of container: Kuhn 2p
+1.02 core-hours (3 runs), Kuhn 3p 3.57, Leduc 2p 14.9, Leduc 3p 23.9: 43.4 core-hours of
+training (the CPU redone after the container restart, under 5 minutes a run, not included).
+The floors: seconds for Kuhn 3p, 0.12 core-hours for Leduc 2p, 5.8 for Leduc 3p's attempt; a
+smoke run and the tests, about 0.2: about 49.5 core-hours in all.

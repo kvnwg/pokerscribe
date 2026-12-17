@@ -10244,6 +10244,59 @@ committed before any run; seeds `multiway-fix-check` (1,303,601 to 1,303,610) in
 - **Cost**: $0. About 35 core-hours of matches here (8.9 hours of wall time on 4 cores), plus
   V128's 2.2 hours of training and 19 minutes of leaf tables.
 
+## N0: the gate on the linear average, pre-registered (16 and 17 Dec 2026)
+
+A $0 gate worker session in its container (4 cores), after section 2.8's diagnosis (PR #274).
+Pre-registration: `runs/n0/PREREG.md`, Addendum 6, committed (9ff0ab9) before any of its code
+or runs; harness 1141b19. Seeds: `gate-n0`'s repeat span, 1,304,051 to 1,304,083, in
+`seeds.json`. Results: `runs/n0/RESULTS.md`, "The gate on the linear average"; reports in
+`runs/n0/gate_avg/`.
+
+- **Question**: does arm (a) pass N0's gate when the policy scored is the run's linear
+  reach-weighted average (the average the diagnosis's screen chose) instead of the network's
+  current policy? A change of measure set by the session's brief and recorded as one (6.1);
+  targets, the gate (median of 3 seeds under the target, no instability flag), section 7's
+  flags and section 5's extension unchanged. The last iterate is reported, never judged.
+- **Configuration a game** (6.2, by a rule applied to the screen before any run): Kuhn 2p D3
+  (moving magnet), Kuhn 3p D1 (learning rate decayed as 1/t from A / 16), Leduc 2p D0 (M2),
+  Leduc 3p D1. **Read length** (6.3): where M2's annealing puts the predicted AQRE floor at most
+  half the target: 4L on Kuhn 3p, Leduc 2p and Leduc 3p; L on Kuhn 2p (moving magnet).
+- **Kuhn 2p** (D3, L = 2^24, seeds 1,304,051 to 1,304,053): linear averages 0.00228, 0.00396,
+  0.00164, median 0.00228 against 0.005, but seed 1,304,051's average cycles at its final
+  checkpoint (0.00161, 0.00258, 0.00226, 0.00228: range 0.44 of the mean, rising), the
+  noise-floor property section 7 noted before any run. **Fail as written**, recorded as (a);
+  no extension (the median is under the target). Last iterates 0.018 to 0.030. 0.33 to 0.34
+  core-hours a run.
+- **Kuhn 3p** (D1, 4L = 2^26, seeds 1,304,061 to 1,304,063): 0.00468, 0.00460, 0.00455, **median
+  0.00460 against 0.01, no flag: pass** (predicted 0.0046). Floor at the measured τ 0.0212:
+  0.00291. Last iterates 0.0062, 0.0112, 0.0048, each flagged (reported). 1.19 core-hours a run.
+- **Leduc 2p** (D0, 4L = 2^28, seeds 1,304,071 to 1,304,073): 0.0893, 0.0954, 0.1085, **median
+  0.0954 against 0.10, no flag: pass, by 4.6%**, one seed above the target. Predicted 0.053:
+  the averages bottomed between R / 2 and 3R / 4 (0.083 to 0.086) and ended 2.9 to 3.5 times
+  the floor at the measured τ 0.0858 (0.0307). Last iterates 0.41 to 0.73. 4.5 to 5.4
+  core-hours a run.
+- **Leduc 3p** (D1, 4L = 2^29, seeds 1,304,081 to 1,304,083): 0.448, 0.341, 0.337, **median
+  0.341 against 0.0688, divergence in all three seeds: fail**, recorded as (a); no extension
+  (no seed undertrained, all stalled). The averages reached their lows at L (0.187 to 0.199, as
+  on the screen) and rose through 2L to 4L, the last iterates drifting the same way (trade-off
+  T14's risk). The floor at the measured τ 0.0756 was not solved exactly (the homotopy converged
+  at τ 0.1, 0.0349, and failed below it); about 0.025 by estimate. 7.7 to 8.4 core-hours a run.
+- **Resume**: each game's first seed was stopped by SIGTERM 60 s in and resumed. A container
+  restart at about 00:45 on 17 Dec ended every process; the queue was started again with the
+  same command and each run resumed from its last checkpoint (deterministic, so only wall time
+  changed).
+- **Harness** (tests in CI): each average's entropy logged at every checkpoint; `gate-avg`
+  jobs in `queue.py` (`--doublings` for section 5's extension); the reading of 6.5 in
+  `report.py`. Nothing that trains changed (the registered configurations' regression test
+  passes unchanged).
+- **Reading**: with the linear average as the measure, arm (a) passes 3-player Kuhn and
+  2-player Leduc (narrowly) and fails 2-player Kuhn (by the cycling flag on one seed's average,
+  every average under the target) and 3-player Leduc (divergence past L). The last iterate,
+  reported, is flagged in every seed of every game. Each failure is (a) under 5.0.
+- **Cost**: $0. About 49.5 core-hours: 43.4 of training (Kuhn 2p 1.02, Kuhn 3p 3.57, Leduc 2p
+  14.9, Leduc 3p 23.9), 5.9 for the floors (Leduc 3p's attempt 5.8), 0.2 for a smoke run and
+  the tests.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

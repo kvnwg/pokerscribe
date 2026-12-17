@@ -641,3 +641,163 @@ B).
   run ended (D0 does not depend on the ranking; the second Leduc 3p arm, D1, was chosen after
   it). Runs are deterministic given their seeds, so only the wall time changed.
 - **Status after the runs**: `RESULTS.md`, "Status of the requirements".
+
+### Addendum 6: a gate on the linear average (16 Dec 2026, before any of its runs)
+
+Written by the gate worker session after section 2.8's diagnosis (Addendum 5; PR #274, merged),
+before any code of this addendum existed and before any of its runs. It registers a new gate run
+of arm (a), 3 fresh seeds a game. It reinterprets nothing: the gate runs of Addenda 2 to 4 stay
+failed as recorded, and the diagnosis stays a screen (2.3: a screen of 2 seeds never promotes).
+$0, this container only. Arms (b) and (c) are out of scope.
+
+#### 6.1 What changes, and what does not
+
+- **The policy scored**: the run's **linear reach-weighted average**, `avg_linear` in
+  `metrics.jsonl` (Addendum 5, 5.4): π̄(a | I) = Σ_k t_k x_k(I) π_k(a | I) / Σ_k t_k x_k(I) over
+  the run's snapshots k (one at the first update boundary at or after each multiple of A / 1024
+  decisions), t_k the decisions at snapshot k, x_k(I) the owner's own reach under π_k; a set no
+  snapshot reached plays uniformly. It is scored exactly at every scored checkpoint by the
+  gate's scorer (`ToyGame.score`, NashConv / players). It is the average the diagnosis's screen
+  chose: Addendum 5's primary, and the one that reached the target on both Kuhn games (Kuhn 2p
+  D3, Kuhn 3p D1). The network's own policy (the last iterate) is scored beside it at every
+  checkpoint and reported, never judged.
+- This changes the measure of section 1 and 5.1 (the current policy) for this gate. Addendum 5
+  left that change to the project owner; this session's brief sets it, and it is recorded here
+  as a change of measure, not as a reading of earlier runs.
+- **Unchanged**: the targets (section 2: 0.005, 0.01, 0.10, 0.0688); the gate (the median of 3
+  seeds under the target at the read length, and no instability flag); section 7's flags and
+  2.8's rules with their numbers; section 5's extension rule; the caps (4, 40 and 100
+  core-hours a run); section 4's fixed settings except where the arm below changes one; one
+  PyTorch thread a run; scored checkpoints every L / 16; saved state and resume (section 6).
+
+#### 6.2 The configuration of each game, from the diagnosis's screen
+
+Rule, applied to the screen's runs at their read lengths before any run here: the arm whose
+linear average reached the target by 5.6's conditions (both seeds under it, flags read on the
+average's own series); if none did, the arm with the lowest geometric mean of its two seeds'
+linear averages.
+
+| Game | Arm | Change from M2 | Screen's linear averages (geo. mean) | Why this arm |
+| --- | --- | --- | --- | --- |
+| Kuhn 2p | D3 | moving magnet: α(t) KL(π, ρ) in place of -α(t) H(π), ρ a frozen copy of the policy as scored at the latest checkpoint, replaced every A / 16 | 0.0011, 0.0020 at L (0.0015) | the only arm whose linear average reached 0.005 (D4's, 0.0016 and 0.0013 at 2L, cycled in one seed) |
+| Kuhn 3p | D1 | learning rate 2.5e-4 up to A / 16, then 2.5e-4 x (A / 16) / t | 0.0076, 0.0073 at 2L (0.0074) | the only arm whose linear average reached 0.01 |
+| Leduc 2p | D0 | none: M2 | 0.124, 0.119 at L (0.121) | none reached 0.10; the lowest (D1 0.149, D2 0.169, D4 0.266, D3 0.350) |
+| Leduc 3p | D1 | as on Kuhn 3p | 0.198, 0.200 at L (0.199) | none reached 0.0688; the lower of the two arms run (D0 0.291) |
+
+Every other setting is M2's (section 4): MMD, α(t) = 0.05 sqrt(A / t'), β(t) = 20 sqrt(t' / A),
+learning rate 2.5e-4, 1,024 episodes an update, 4 epochs of 4 minibatches, networks 2 x 256.
+A = L, the game's planned length (section 5), on every game, as in the screen.
+
+#### 6.3 The temperature: read where M2's annealing has put the floor under half the target
+
+Part A showed that a uniform-magnet run's iterates scatter around the logit AQRE at τ = α σ M
+chips, and the linear average carries that floor's history (it gives the second half of a run
+three quarters of its weight): on the screen the uniform-magnet arms' linear averages ended
+1.45 to 2.3 times the floor at their read lengths (Kuhn 3p D1 1.56, Leduc 2p D0 1.67; Leduc 3p
+D1 3.1). M2's schedule anneals α as t^(-1/2) with no horizon, so the floor keeps falling as a run
+goes on. No new schedule is introduced: **the read length R is set where M2's own annealing has
+put the predicted floor at most half the target**, the line 5.6 (F1) drew for "the bias does not
+hold it up".
+
+- **Uniform magnet (Kuhn 3p, Leduc 2p, Leduc 3p).** R is the first of L, 2L, 4L, ... with
+  B(1.1 τ̂(R)) ≤ target / 2, where τ̂(R) = α(R) x σM, σM the arm's value measured on the screen
+  (τ / α over the last L / 16 decisions of its read length, the mean of its two seeds),
+  α(R) = 0.05 sqrt(L / R), the factor 1.1 a margin for fresh seeds' σ, and B Part A's AQRE
+  exploitability interpolated log-log on its grid (`diagnosis/aqre_<game>.json`).
+- Leduc 3p's grid stops at τ 0.2 (below it each matrix-free point takes hours of one core); its
+  B below τ 0.17 is predicted as Leduc 2p's at the same τ times 0.92, the ratio at the two Leduc
+  3p points solved (0.927 at τ 0.1753, 0.921 at 0.1684). The ratio falls as τ falls (1.05 at
+  0.5, 1.00 at 0.3, 0.95 at 0.2), so the prediction more likely overstates the floor than
+  understates it.
+- **Moving magnet (Kuhn 2p, D3).** Its regularizer pulls toward the last copy of its own policy,
+  not toward the uniform policy, so Part A's AQRE is not its fixed point: once the magnet equals
+  the policy, the stationary condition π ∝ ρ exp(q / τ) leaves equal action values on the
+  support and no pull toward uniform (Addendum 5, 5.1 and 5.3). The screen measured it under
+  that floor: linear averages 0.0011 and 0.0020 at L, where the uniform-magnet floor at its τ
+  (0.0415) is 0.0056. R = L, the length its screen ran.
+
+| Game | σM (screen) | R | α(R) | τ̂(R) | B(τ̂) | B(1.1 τ̂), share of the target | The same at R / 2 | Expected linear average (screen's ratio x B(τ̂)) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kuhn 2p | | L = 2^24 | 0.05 | 0.0415 (measured) | not its fixed point | | | screen: 0.0015 |
+| Kuhn 3p | 0.859 | 4L = 2^26 | 0.025 | 0.0215 | 0.0030 | 0.0034, 0.34 | 2L: 0.54 | 0.0046 (target 0.01) |
+| Leduc 2p | 3.50 | 4L = 2^28 | 0.025 | 0.0874 | 0.0315 | 0.0354, 0.35 | 2L: 0.54 | 0.053 (target 0.10) |
+| Leduc 3p | 3.37 | 4L = 2^29 | 0.025 | 0.0842 | 0.028 (predicted) | 0.031, 0.46 (predicted) | 2L: 0.70 | 0.087 (target 0.0688) |
+
+The last column is a prediction, not a condition. At the read length the measured τ (5.6's
+formula) is reported with the floor at it, solved exactly by Part A's solver at its registered
+tolerance for Kuhn and Leduc 2p, and for Leduc 3p if time allows; neither is a gate condition.
+
+Runs past L continue M2's schedule unchanged: α keeps falling, β keeps growing as sqrt(t' / A),
+and D1's learning rate keeps falling as 1/t (1/64 of 2.5e-4 at 4L). The screen ran D0, D1 and D4
+to 2L on Kuhn with no flag on their averages; 4L is new (trade-off T14).
+
+#### 6.4 Seeds, lengths and caps
+
+| Game | Arm | Seeds (`gate-n0`, its repeat span) | A | R | Cap a run (5.1) | CPU a run, projected from the screen |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Kuhn 2p | D3 | 1,304,051 to 1,304,053 | 2^24 | 2^24 | 4 | 0.27 |
+| Kuhn 3p | D1 | 1,304,061 to 1,304,063 | 2^24 | 2^26 | 4 | 1.0 |
+| Leduc 2p | D0 | 1,304,071 to 1,304,073 | 2^26 | 2^28 | 40 | 3.9 |
+| Leduc 3p | D1 | 1,304,081 to 1,304,083 | 2^27 | 2^29 | 100 | 7.5 |
+
+- **Extension** (section 5, unchanged): if at R the median is above the target and at least 2
+  of the 3 seeds are undertrained (the scored average improved by at least 10% from R / 2 to R),
+  all three continue to 2R, then 4R, each doubling only if the measured CPU time projects every
+  seed within its cap; the gate is read at the last length reached. A stays L.
+- Each game's first run (its first seed) is stopped by SIGTERM 60 s in and resumed once on
+  purpose (section 6).
+- **Order**: Kuhn 2p, Kuhn 3p, Leduc 2p, then Leduc 3p as time allows, four runs at a time, one
+  thread each (about 38 core-hours in all, 12 to 13 hours of the container). If the session
+  ends before Leduc 3p's runs end, their saved states are kept for a later session to resume,
+  and Leduc 3p is not read here.
+
+#### 6.5 How it is read (fixed before any run; read once, at the read length)
+
+For each seed, E_k is the scored average's exploitability at scored checkpoint k ≥ 1 (the
+average exists from the first snapshot on).
+
+- **Pass**: the median of the 3 seeds' E at the read length is under the target, and no
+  instability flag is raised.
+- **Flags** (section 7, numbers unchanged), each read on the scored average's own checkpoint
+  series, as 5.6 read averages: **NaN** in any seed (a NaN loss, parameter or exploitability,
+  of the network or the average; a NaN ends a run as before); **divergence** in 2 of the 3
+  seeds; **cycling** at the final checkpoint of any seed; **collapse** in any seed, judged with
+  the average's own mean entropy over information sets (logged by 6.6's change) against H_0, the
+  network's at t = 0. **Stalled** and **undertrained** (2.8) on the same series at R / 4, R / 2
+  and R.
+- **Reported, not judged**: each seed's last iterate with its flags; the uniform and
+  exponential averages; τ at the read length and the floor there; CPU hours.
+- A failure is recorded as (a), under 5.0's rules. A pass is a pass of N0's gate for that game,
+  arm (a), with the average as the measure (6.1).
+
+#### 6.6 Harness changes, each with tests in CI, before any run
+
+1. `train.py`: each checkpoint row adds each average's mean entropy over information sets
+   (`avg_<kind>_entropy`), from the average's table. Nothing that trains changes; the
+   registered configurations' regression test (figures from main) passes unchanged.
+2. `spec.py`: this addendum's games, arms, seeds and read lengths (`GATE_AVG`).
+3. `queue.py`: `gate-avg` jobs (results under `results/gate_avg/<game>/<arm>-<seed>/`), each
+   game's first seed stopped once on purpose, `--extend` for section 5's doublings.
+4. `report.py`: the reading of 6.5.
+
+Smoke runs use `n0-development` seeds (1,304,930 on) and are never read as results.
+
+#### 6.7 Trade-offs (safeguard 1; $0 and a correctness rung, so none is in bb/100)
+
+| # | Trade-off | What it saves | Possible cost | How it is seen |
+| --- | --- | --- | --- | --- |
+| T11 | The gate scores an average of the run's policies, not the network | an averaging network, or more work on the last iterate | a passing policy that needs its snapshots (or a distilled average) to play; the network alone is not shown to pass | the last iterate is reported beside it at every checkpoint |
+| T12 | One arm a game, chosen from a screen of 2 seeds | a new screen | an arm the screen chose by luck | a failure is recorded as (a) |
+| T13 | R from a predicted τ (σ from the screen, a 10% margin) and, on Leduc 3p, an extrapolated floor | a solve of several core-hours a point on Leduc 3p before the runs | the floor at the measured τ above half the target | the measured τ and its floor, reported |
+| T14 | 4L on three games: past the 2L the screen ran | a new schedule | an instability past 2L | the flags on the scored series |
+
+#### 6.8 Status of this addendum's requirements (governance rule 6)
+
+| Requirement | Status at writing |
+| --- | --- |
+| This addendum, committed before any of its runs | completed when committed |
+| Harness changes with tests (6.6) | unimplemented at writing |
+| Gate runs, Kuhn 2p, Kuhn 3p, Leduc 2p, 3 seeds each | unimplemented at writing |
+| Gate runs, Leduc 3p | as time allows |
+| Exact floor at each game's measured τ (Leduc 3p as time allows) | unimplemented at writing |
+| Arms (b) and (c), the league, independent replication | out of scope |

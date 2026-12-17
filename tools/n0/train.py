@@ -15,7 +15,8 @@ Files in --out:
 - manifest.json: the game, configuration, seed, lengths, cap, git commit and versions.
 - metrics.jsonl: a "checkpoint" line at every scored checkpoint (t = 0 and every L/16
   decisions: exploitability, NashConv, gains, values, mean entropy over information sets, and
-  the exploitability of the three reach-weighted averages of the run's policies, Addendum 5)
+  the exploitability of the three reach-weighted averages of the run's policies, Addendum 5,
+  and their mean entropy over information sets, Addendum 6)
   and a "window" line every L/128 decisions (training statistics averaged over the updates in
   it).
 - state.pt: everything needed to continue (networks, optimizer, every generator, counters, the
@@ -100,6 +101,14 @@ def masked_log_probs(logits: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
 
 def entropy(logp: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     return -(logp.exp() * logp).masked_fill(~mask, 0.0).sum(-1)
+
+
+def mean_entropy(table: np.ndarray) -> float:
+    """The mean over information sets of a policy table's entropy (nats), each set weighted
+    equally: the measure the checkpoints log for the network (`entropy_info_sets`)."""
+    p = np.asarray(table, dtype=np.float64)
+    terms = np.where(p > 0.0, p * np.log(np.where(p > 0.0, p, 1.0)), 0.0)
+    return float(-terms.sum(axis=1).mean())
 
 
 def reverse_kl(logp_new: torch.Tensor, logp_old: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
@@ -296,13 +305,18 @@ class Run:
         self.avg.add(probs, np.frombuffer(own, "<f8"), self.t)
 
     def score_averages(self) -> dict:
+        """Each average's exploitability and (Addendum 6, for the collapse flag on a scored
+        average) its mean entropy over information sets, each set weighted equally."""
         out = {"avg_snapshots": self.avg.count}
         for kind in KINDS:
             if self.avg.count == 0:
                 out[f"avg_{kind}"] = None
+                out[f"avg_{kind}_entropy"] = None
                 continue
-            s = self.game.score(self.avg.policy(kind).astype("<f4").tobytes())
+            table = self.avg.policy(kind)
+            s = self.game.score(table.astype("<f4").tobytes())
             out[f"avg_{kind}"] = s["exploitability"]
+            out[f"avg_{kind}_entropy"] = mean_entropy(table)
         return out
 
     # ----- scoring
