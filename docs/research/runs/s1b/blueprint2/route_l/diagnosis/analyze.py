@@ -61,11 +61,17 @@ def per_deal(path: str) -> tuple[dict, dict, int]:
     hands = np.bincount(idx, minlength=n).astype(float)
     assert (hands > 0).all(), f"{path}: a deal without hands"
     x = f["all_in_equity"].values
+    a6 = f["a6"].values
     vals, counts = {}, {}
     for name, mask_of in CELLS.items():
         m = mask_of(f)
         vals[name] = np.bincount(idx, weights=np.where(m, x, 0.0), minlength=n) / hands
         counts[name] = int(m.sum())
+    # Reported beside the rules only: each position in A6, as the report's by_seat.
+    for pos in POSITIONS:
+        m = f["position"].values == pos
+        vals[f"a6 position {pos}"] = np.bincount(idx, weights=np.where(m, a6, 0.0), minlength=n) / hands
+        counts[f"a6 position {pos}"] = int(m.sum())
     return vals, counts, n
 
 
@@ -104,10 +110,15 @@ def main() -> int:
                 if os.path.exists(path):
                     data[(s, n, arm)] = per_deal(path)
     out = {"settings": a.settings, "absolute": {}, "differences": {}, "pooled": {}, "change": {}}
-    names = list(CELLS)
+    names = list(CELLS) + [f"a6 position {p}" for p in POSITIONS]
     for (s, n, arm), (vals, counts, nd) in sorted(data.items()):
+        all_hands = sum(counts[f"position {p}"] for p in POSITIONS)
         out["absolute"][f"{arm}_{s}-{n}M"] = {
-            c: {"figure": figure(vals[c]), "hands": counts[c]} for c in names} | {"deals": nd}
+            c: {"figure": figure(vals[c]), "hands": counts[c],
+                # bb/100 in the cell's own hands (the contribution scaled by all hands over the
+                # cell's), for description only: the cells' pots differ in size between arms.
+                "in_these": figure(vals[c] * all_hands / counts[c]) if counts[c] else None}
+            for c in names} | {"deals": nd}
     for s in seeds:
         for n in stages:
             for x, y in PAIRS:
@@ -190,7 +201,8 @@ def main() -> int:
            [f"line {l}" for l in LINES] + \
            [f"line {l} & players 3+" for l in ("limped", "limp-raised", "raised")] + \
            [f"position {p}" for p in POSITIONS] + \
-           [f"position BB & line {l}" for l in LINES] + ["position BB & players 3+"]
+           [f"position BB & line {l}" for l in LINES] + ["position BB & players 3+"] + \
+           [f"a6 position {p}" for p in POSITIONS]
     for n in stages:
         print(f"== {n}M ==")
         cols = [k for k in out["absolute"] if k.endswith(f"-{n}M")]
@@ -198,9 +210,20 @@ def main() -> int:
         for c in show:
             print(f"{c:34s} " + " ".join(f"{fmt(out['absolute'][k][c]['figure']):>20s}" for k in cols))
         print(f"{'hands':34s} " + " ".join(f"{'':>20s}" for _ in cols))
-        for c in ["players 3+", "line limped", "line limp-raised", "line limped & players 3+",
-                  "line limp-raised & players 3+"]:
+        for c in ["players 2", "players 3+", "line sb-limped", "line limped", "line limp-raised",
+                  "line raised", "line limped & players 3+", "line limp-raised & players 3+",
+                  "line raised & players 3+"]:
             print(f"  {c:32s} " + " ".join(f"{out['absolute'][k][c]['hands']:>20d}" for k in cols))
+        print(f"{'bb/100 in these hands':34s} " + " ".join(f"{'':>20s}" for _ in cols))
+        for c in ["players 2", "players 3+", "line limped & players 3+", "line limp-raised & players 3+",
+                  "line raised & players 3+", "position BB"]:
+            print(f"  {c:32s} " + " ".join(
+                f"{fmt(out['absolute'][k][c]['in_these']) if out['absolute'][k][c]['in_these'] else '':>20s}"
+                for k in cols))
+        print(f"{'A6 by seat, bb/100 in own hands':34s} " + " ".join(f"{'':>20s}" for _ in cols))
+        for p in POSITIONS:
+            c = f"a6 position {p}"
+            print(f"  {p:32s} " + " ".join(f"{fmt(out['absolute'][k][c]['in_these']):>20s}" for k in cols))
         keys = [k for k in out["differences"] if k.endswith(f" {n}M")] + \
                [k for k in out["pooled"] if k.endswith(f" {n}M")]
         print(f"\n{'difference':34s} " + " ".join(f"{k.replace(' seed ', ' s'):>20s}" for k in keys))
