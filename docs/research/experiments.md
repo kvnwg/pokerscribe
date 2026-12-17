@@ -10275,7 +10275,12 @@ or runs; harness 1141b19. Seeds: `gate-n0`'s repeat span, 1,304,051 to 1,304,083
   the averages bottomed between R / 2 and 3R / 4 (0.083 to 0.086) and ended 2.9 to 3.5 times
   the floor at the measured τ 0.0858 (0.0307). Last iterates 0.41 to 0.73. 4.5 to 5.4
   core-hours a run.
-- **Leduc 3p** (D1, 4L = 2^29, seeds 1,304,081 to 1,304,083): running.
+- **Leduc 3p** (D1, 4L = 2^29, seeds 1,304,081 to 1,304,083): 0.448, 0.341, 0.337, **median
+  0.341 against 0.0688, divergence in all three seeds: fail**, recorded as (a); no extension
+  (no seed undertrained, all stalled). The averages reached their lows at L (0.187 to 0.199, as
+  on the screen) and rose through 2L to 4L, the last iterates drifting the same way (trade-off
+  T14's risk). The floor at the measured τ 0.0756 was not solved exactly (the homotopy converged
+  at τ 0.1, 0.0349, and failed below it); about 0.025 by estimate. 7.7 to 8.4 core-hours a run.
 - **Resume**: each game's first seed was stopped by SIGTERM 60 s in and resumed. A container
   restart at about 00:45 on 17 Dec ended every process; the queue was started again with the
   same command and each run resumed from its last checkpoint (deterministic, so only wall time
@@ -10284,6 +10289,13 @@ or runs; harness 1141b19. Seeds: `gate-n0`'s repeat span, 1,304,051 to 1,304,083
   jobs in `queue.py` (`--doublings` for section 5's extension); the reading of 6.5 in
   `report.py`. Nothing that trains changed (the registered configurations' regression test
   passes unchanged).
+- **Reading**: with the linear average as the measure, arm (a) passes 3-player Kuhn and
+  2-player Leduc (narrowly) and fails 2-player Kuhn (by the cycling flag on one seed's average,
+  every average under the target) and 3-player Leduc (divergence past L). The last iterate,
+  reported, is flagged in every seed of every game. Each failure is (a) under 5.0.
+- **Cost**: $0. About 49.5 core-hours: 43.4 of training (Kuhn 2p 1.02, Kuhn 3p 3.57, Leduc 2p
+  14.9, Leduc 3p 23.9), 5.9 for the floors (Leduc 3p's attempt 5.8), 0.2 for a smoke run and
+  the tests.
 
 ## Research notes (paraphrased, with sources)
 

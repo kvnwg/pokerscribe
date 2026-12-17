@@ -62,3 +62,6 @@
 [leduc3 D1 1304082] checkpoint 60 t 503,318,361 exploitability 0.33506 entropy 0.1291 linear average 0.35678 cpu 7.215 h
 [leduc3 D1 1304082] checkpoint 61 t 511,709,945 exploitability 0.28544 entropy 0.1250 linear average 0.35231 cpu 7.343 h
 [leduc3 D1 1304082] checkpoint 62 t 520,096,417 exploitability 0.29582 entropy 0.1271 linear average 0.34709 cpu 7.476 h
+[leduc3 D1 1304082] checkpoint 63 t 528,483,325 exploitability 0.29379 entropy 0.1268 linear average 0.34401 cpu 7.607 h
+[leduc3 D1 1304082] checkpoint 64 t 536,873,423 exploitability 0.29003 entropy 0.1280 linear average 0.34099 cpu 7.739 h
+/home/user/pokerscribe/docs/research/runs/n0/results/gate_avg/leduc3/D1-1304082: done at t 536,873,423, 7.739 CPU hours
