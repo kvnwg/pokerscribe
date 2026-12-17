@@ -46,6 +46,16 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 
 ## Latest (17 Dec 2026)
 
+- **Route L ended at 4,096M by M4** (17 Dec, training done 11:30 UTC, the machine deleted 11:47,
+  about **$10.57** of $180): merged limps ahead of Mark 3 at matched iterations (x4 +4.61 ±
+  0.45) and L4096 +7.52 ± 0.71 over R+ at the tables, but both exploiter conditions fail
+  (fcpa6 De +9.27 ± 3.38, wide-T +11.89 ± 8.64 against R+) and g0 is +0.18 ± 0.47.
+  `experiments.md`, "S1b Route L: A0 and the training run". By the plan: L4096 kept and
+  reported, no BR6, A1 to Kevin as the fallback; what comes next is Kevin's decision. The final
+  run (final reading and leaf build, #278 and #280) is built and reviewed but has no F to read
+  under the plan; its cap question waits on that decision.
+- **Spend about $58** of the $2,000 (A0 $0.45, Route L $10.57).
+
 - **Route L's free check passed** (16 Dec 2026, 23:24 UTC, under `free_check/plan.json`'s
   amendment 5, Kevin's decision (c1)); the prep merged as #261.
 - **Decision 4 (Kevin, 17 Dec 2026): the per-dollar part of the curve rule is kept**, the plan's
