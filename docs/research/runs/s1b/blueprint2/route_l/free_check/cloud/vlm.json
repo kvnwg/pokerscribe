@@ -1,0 +1,27 @@
+{
+ "spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "limp": "merged",
+  "abstraction": "/opt/pscloud/bundle/files/k10",
+  "training": {
+   "seed": 1302939,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    437500,
+    17500000
+   ],
+   "dense": {}
+  }
+ },
+ "until": 1024000000,
+ "every_minutes": 15,
+ "strategies": {
+  "first": 16000000,
+  "factor": 2
+ },
+ "huge_pages": true
+}

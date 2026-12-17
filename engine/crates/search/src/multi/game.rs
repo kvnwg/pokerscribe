@@ -21,6 +21,14 @@
 //!   traverser tries all four, the others' are drawn. A chance action then seeds a rollout of
 //!   the rest of the hand (the remaining board, made-up cards for the seats folded before,
 //!   the leaf's real line dealt with them), which gives every seat's payoff.
+//! - **The multiway fix** (`docs/research/runs/s1b/multiway_fix/DESIGN.md`), both off by
+//!   default. *The focus* ([`MultiGame::with_focus`]): the searcher's seat and real hand; each
+//!   iteration gets one more traversal, the searcher's, from a root that deals it that hand
+//!   and the others from their ranges given its cards, in which only that hand's rows of the
+//!   root's round learn ([`cfr::Game::focus`]). *Bucket keys* ([`RootKeys::Bucket`],
+//!   [`MultiGame::with_bucket_keys`]): in the root's round every hand but the focused one is
+//!   known by its [`LaterHands`] number on the root's board (Mark 3's bucket), decisions and
+//!   continuation picks alike.
 //! - **Frozen decisions** (1.6). The searcher's decisions earlier in the round, when the
 //!   round is solved again, keep the strategy it played them with ([`Frozen`]): such a
 //!   decision is a chance node of the game, its action drawn from that strategy for the
@@ -45,11 +53,28 @@ const LEAF_PICK: u16 = 0x800;
 /// The draws a deal may take before the ranges are judged impossible to deal together.
 const MAX_ATTEMPTS: u32 = 100_000;
 
-/// What a hand is known by in a round after the subgame's first.
+/// What a hand is known by in a round after the subgame's first (and in the first, with
+/// [`RootKeys::Bucket`]).
 pub trait LaterHands: Sync {
-    /// The number of `hole` on `board` (4 or 5 cards): below 2^20.
+    /// The number of `hole` on `board` (3 to 5 cards): below 2^20 (below 2^19 on the root's
+    /// board with [`RootKeys::Bucket`]).
     fn hand_id(&self, hole: [Card; 2], board: &[Card]) -> u32;
 }
+
+/// How the hands of the root's round are known (the multiway fix's `mkeys`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RootKeys {
+    /// By the exact hand (the default; as before the fix).
+    #[default]
+    Exact,
+    /// By their [`LaterHands`] number on the root's board, except the focused hand
+    /// ([`MultiGame::with_focus`]), which keeps its exact rows.
+    Bucket,
+}
+
+/// The hand field of a root-round key known by its bucket ([`RootKeys::Bucket`]): this bit
+/// and the bucket (exact hands are below 1,326).
+const ROOT_BUCKET: u32 = 1 << 19;
 
 /// The exact hand in every round (lossless; for small subgames and checks).
 #[derive(Clone, Copy, Debug, Default)]
@@ -168,6 +193,9 @@ pub struct MultiState {
     pub choices: [u8; MAX_PLAYERS],
     /// At a leaf: the rollout is over and `payoffs` hold its result.
     pub ended: bool,
+    /// A focused traversal's state ([`MultiGame::with_focus`]): its deal gives the focused
+    /// seat its hand.
+    pub focus: bool,
     /// A rollout's payoff to each seat (as a terminal's, from the root).
     pub payoffs: [f64; MAX_PLAYERS],
 }
@@ -199,6 +227,11 @@ pub struct MultiGame<L> {
     frozen_at: Vec<u32>,
     /// Each frozen decision's `[combo * actions + i]`, in the node's action order.
     frozen_probs: Vec<Vec<f64>>,
+    /// The focus: the searcher's seat and real hand ([`MultiGame::with_focus`]).
+    focus: Option<(usize, u16)>,
+    /// With [`RootKeys::Bucket`]: each combo's number on the root's board (`u32::MAX` for a
+    /// combo the board blocks).
+    root_ids: Option<Vec<u32>>,
 }
 
 impl<L: LaterHands> MultiGame<L> {
@@ -271,6 +304,8 @@ impl<L: LaterHands> MultiGame<L> {
             rolled: Counter::default(),
             frozen_at: vec![u32::MAX; nodes],
             frozen_probs: Vec::new(),
+            focus: None,
+            root_ids: None,
         };
         let mut hands = [0; MAX_PLAYERS];
         if !game.try_deal(0, &mut hands) {
@@ -289,6 +324,82 @@ impl<L: LaterHands> MultiGame<L> {
 
     pub fn has_rollout(&self) -> bool {
         self.rollout.is_some()
+    }
+
+    /// The focus (the multiway fix, `mfocus=on`): `seat`'s real hand is `combo`, and each
+    /// iteration gets one more traversal, `seat`'s, dealt that hand (the others dealt from
+    /// their ranges given its cards), in which only its rows of the root's round learn
+    /// ([`cfr::Game::focus`]). Set only when `seat` decides somewhere and `combo` is live in its
+    /// range as dealt (not blocked, not under the prune) and can be dealt beside the others;
+    /// otherwise the game is returned unfocused ([`MultiGame::focus`] says which).
+    pub fn with_focus(mut self, seat: usize, combo: usize) -> MultiGame<L> {
+        let live = self
+            .ranges
+            .iter()
+            .any(|r| r.seat == seat && r.weight(combo) > 0.0);
+        if seat < MAX_PLAYERS && self.player_of[seat] != usize::MAX && live {
+            self.focus = Some((seat, combo as u16));
+            let mut hands = [0; MAX_PLAYERS];
+            if !self.try_deal_focused(0, &mut hands) {
+                self.focus = None;
+            }
+        }
+        self
+    }
+
+    /// The focused seat and hand, if any ([`MultiGame::with_focus`]).
+    pub fn focus(&self) -> Option<(usize, usize)> {
+        self.focus.map(|(s, c)| (s, c as usize))
+    }
+
+    /// Bucket keys in the root's round ([`RootKeys::Bucket`], `mkeys=bucket`): every hand but
+    /// the focused one known there by its [`LaterHands`] number on the root's board.
+    pub fn with_bucket_keys(mut self) -> MultiGame<L> {
+        let board = self.board();
+        let ids = (0..NUM_COMBOS)
+            .map(|c| {
+                let hole = combo_cards(c);
+                if self.board_mask & ((1u64 << hole[0]) | (1u64 << hole[1])) != 0 {
+                    return u32::MAX;
+                }
+                let id = self.later.hand_id(hole, board);
+                assert!(id < ROOT_BUCKET, "a root-round number past 2^19");
+                id
+            })
+            .collect();
+        self.root_ids = Some(ids);
+        self
+    }
+
+    /// How the root's round knows its hands.
+    pub fn root_keys(&self) -> RootKeys {
+        match self.root_ids {
+            Some(_) => RootKeys::Bucket,
+            None => RootKeys::Exact,
+        }
+    }
+
+    /// The hand field of `seat`'s root-round keys with `combo`: the combo, or with bucket keys
+    /// its bucket (the focused hand keeps its combo).
+    fn root_hand(&self, seat: usize, combo: usize) -> u32 {
+        match (&self.root_ids, self.focus) {
+            (_, Some((s, c))) if s == seat && c as usize == combo => combo as u32,
+            (Some(ids), _) => ROOT_BUCKET | ids[combo],
+            (None, _) => combo as u32,
+        }
+    }
+
+    /// The information key at decision `node` of the root's round of the hand `combo` (the
+    /// actor's): [`MultiGame::key`] of the combo, or of its bucket with bucket keys.
+    pub fn decision_key(&self, node: u32, combo: usize) -> InfoKey {
+        let seat = self.tree.node(node).seat as usize;
+        Self::key(node, 0, self.root_hand(seat, combo))
+    }
+
+    /// The information key of `seat`'s continuation at leaf `node` with `combo`
+    /// ([`MultiGame::pick_key`] of the combo, or of its bucket with bucket keys).
+    pub fn leaf_key(&self, node: u32, seat: usize, combo: usize) -> InfoKey {
+        Self::key(node, LEAF_PICK | seat as u16, self.root_hand(seat, combo))
     }
 
     /// The states the rollouts from this game's leaves have walked so far
@@ -475,6 +586,35 @@ impl<L: LaterHands> MultiGame<L> {
         ((node as u64) << 32) | ((later as u64) << 20) | hand as u64
     }
 
+    /// The focused deal of seed `seed` into `hands` (by seat): the focused seat its hand, the
+    /// others from their ranges given its cards and each other's (the solve's deal with that
+    /// hand fixed); false when every attempt clashed.
+    fn try_deal_focused(&self, seed: u32, hands: &mut [u16; MAX_PLAYERS]) -> bool {
+        let (seat, combo) = self.focus.expect("a focus");
+        let [a, b] = combo_cards(combo as usize);
+        let mine = (1u64 << a) | (1u64 << b);
+        let mut rng = Rng::new(mix(0x666f_6375_7365_6420 ^ seed as u64));
+        'attempt: for _ in 0..MAX_ATTEMPTS {
+            let mut used = self.board_mask | mine;
+            for r in &self.ranges {
+                if r.seat == seat {
+                    hands[seat] = combo;
+                    continue;
+                }
+                let c = r.draw(&mut rng);
+                let [a, b] = combo_cards(c as usize);
+                let m = (1u64 << a) | (1u64 << b);
+                if used & m != 0 {
+                    continue 'attempt;
+                }
+                used |= m;
+                hands[r.seat] = c;
+            }
+            return true;
+        }
+        false
+    }
+
     /// The deal of seed `seed` into `hands` (by seat); false when every attempt clashed.
     fn try_deal(&self, seed: u32, hands: &mut [u16; MAX_PLAYERS]) -> bool {
         let mut rng = Rng::new(mix(0x6d75_6c74_6964_6561 ^ seed as u64));
@@ -528,6 +668,20 @@ impl<L: LaterHands> MultiGame<L> {
         used
     }
 
+    /// Whether `s` is a decision of the focused seat in the root's round or its continuation
+    /// pick at a leaf: where a focused traversal learns.
+    fn focus_learns(&self, s: &MultiState) -> bool {
+        let Some((seat, _)) = self.focus else {
+            return false;
+        };
+        let n = self.tree.node(s.node);
+        match n.kind {
+            Kind::Decision => n.seat as usize == seat && n.street == self.root_street,
+            Kind::Leaf => !s.ended && self.picker(s) == Some(seat),
+            _ => false,
+        }
+    }
+
     /// The payoff to `seat` at terminal state `s` (or at the end of a leaf's rollout).
     pub fn seat_utility(&self, s: &MultiState, seat: usize) -> f64 {
         if s.ended {
@@ -559,6 +713,7 @@ impl<L: LaterHands> Game for MultiGame<L> {
             choices: [0; MAX_PLAYERS],
             ended: false,
             payoffs: [0.0; MAX_PLAYERS],
+            focus: false,
         }
     }
 
@@ -644,10 +799,12 @@ impl<L: LaterHands> Game for MultiGame<L> {
 
     fn apply(&self, s: &mut MultiState, action: CfrAction) {
         if !s.dealt {
-            assert!(
-                self.try_deal(action, &mut s.hands),
-                "the ranges can't be dealt together"
-            );
+            let dealt = if s.focus {
+                self.try_deal_focused(action, &mut s.hands)
+            } else {
+                self.try_deal(action, &mut s.hands)
+            };
+            assert!(dealt, "the ranges can't be dealt together");
             s.dealt = true;
             if s.board_len == 5 {
                 self.rank_all(s);
@@ -690,15 +847,28 @@ impl<L: LaterHands> Game for MultiGame<L> {
         let n = self.tree.node(s.node);
         if n.kind == Kind::Leaf {
             let seat = self.picker(s).expect("a pick to make");
-            return Self::pick_key(s.node, seat, s.hands[seat] as usize);
+            return self.leaf_key(s.node, seat, s.hands[seat] as usize);
         }
         let seat = n.seat as usize;
         let hand = if n.street == self.root_street {
-            s.hands[seat] as u32
+            self.root_hand(seat, s.hands[seat] as usize)
         } else {
             s.ids[seat]
         };
         Self::key(s.node, s.later, hand)
+    }
+
+    fn focus(&self) -> Option<(usize, MultiState)> {
+        let (seat, _) = self.focus?;
+        let root = MultiState {
+            focus: true,
+            ..self.root()
+        };
+        Some((self.player_of[seat], root))
+    }
+
+    fn focused(&self, s: &MultiState) -> bool {
+        s.focus && self.focus_learns(s)
     }
 
     fn utility(&self, s: &MultiState, player: usize) -> f64 {

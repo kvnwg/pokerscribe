@@ -277,7 +277,9 @@ training time):
 - **The calibration stop** (in the first hour, section 7) ends the run for about $2.5 if the speed
   or memory is far off the model.
 - **The fallback**: if the 4,096M reading stops Route L (merged limps shown worse than Mark 3 at
-  matched iterations), the run ends at about $16, and Route 1's A1 goes to Kevin.
+  matched iterations, or not ahead of it: x4 > 0, Kevin's decision of 15 Dec), the run ends at
+  about $16, and Route 1's A1 goes to Kevin. A1 needs Mark 3's 4,096M checkpoint, not verified
+  yet.
 - **Checkpoints and Spot**: 88 GB at about 0.8 GB/s, about 2 minutes, past Spot's 30-second
   notice. A preemption loses the time since the last timed save (at most 45 minutes) plus a
   restart, boot and checkpoint load (about 10 minutes).
@@ -544,11 +546,16 @@ memory and the first checkpoint's write time. It **stops and reports** (about $2
 - (c) LBR6-fcpa6 (20,000 deals, 1,302,968) and LBR6-wide-T (6,000 deals, 1,302,969) against
   L4096: De against R+, paired by deal with A0's readings.
 
-**Continue past 4,096M** if all three hold:
+**Continue past 4,096M** if all four hold:
 - x4 - 2.5 SE(x4) > -2.0: merged limps are not shown worse than Mark 3 at matched iterations,
   Kevin's no-worse form;
+- x4 > 0, the point estimate: merged limps ahead of Mark 3 at matched iterations (Kevin's
+  decision, 15 Dec 2026, on the independent review's S3: without it, a menu that buys nothing
+  over Mark 3's game, at 1.31 times the cost an iteration and 2.5 times the memory, would let
+  Route L go on); when it fails, A1 is the alternative;
 - De + 1.96 SE(De) < Te for both exploiters against R+ (Te 10 and 20);
-- 0.53 g0 >= 0.025 x C(D1) = 0.025 x $13.0, that is g0 >= 0.61.
+- 0.53 g0 >= 0.025 x C(D1) = 0.025 x $13.0, that is g0 >= 0.61. If Kevin waives the per-dollar
+  part (decision 4), this condition reads g0 > 0, as each doubling's reads g_k > 0.
 
 Otherwise **stop**: L4096 is kept and reported, BR6 is not run, Route L ends, and Route 1's A1
 goes to Kevin as the fallback. x4 is also reported against the crossover: "ahead" if
@@ -560,7 +567,11 @@ x4 >= 2.5 SE(x4), "no clear difference" otherwise.
 
 **Continue** to the next doubling if both hold:
 - 0.53 g_k >= 0.025 x C_next, with C_next written in the job's config: D2 $24.8, D3 $48.6, so
-  g_k >= 1.17 before D2 and >= 2.29 before D3;
+  g_k >= 1.17 before D2 and >= 2.29 before D3. These are the costs at the central speed
+  (241,000 iterations a second); the bars stay these dollars whatever the calibration measures
+  (the review's M5, accepted: a run at the calibration's floor, 141,000 a second, pays up to 1.71
+  times as much a doubling, so the rule then goes on more readily than its per-dollar logic says;
+  the calibration's speed is in the run's summary beside every reading);
 - De(s) - De(s/2) + 1.96 SE < Te for both exploiters.
 
 Else stop:
@@ -574,7 +585,9 @@ gain (under +1.3) or its dollars. The rule is a spending rule, not a promotion.
 
 **BR6** on the result (training seed 1,302,979, valuation 1,302,980 + seat, as A1 had): reported
 beside Mark 3's (+4.67 ± 0.48 and +5.29 ± 0.48, 4 Dec), never judged across the two. Their menus
-differ, and BR6's values live in each agent's own abstract game (ROADMAP 2.2).
+differ, and BR6's values live in each agent's own abstract game (ROADMAP 2.2). Its budgets are
+Mark 3's, on a game 2.41 times larger, so the same iterations give a looser lower bound: Route
+L's BR6 may read lower partly from less training of the responder, and the report says so.
 
 **The final reading (the base choice)**, after the run, at the start of the leaf build's run on
 a c4a-highcpu-64 (about 1 h, $1.7, inside that run's cap; the build follows only if F passes).
@@ -595,8 +608,11 @@ of an agent version: S1b's gate judges the searcher built on it.
 - the cap;
 - a sha256 or size mismatch refuses before any hand;
 - an unreplayable hand is reported, not dropped;
-- a reading that fails is played again from its start on its own seed, and partial outputs are
-  discarded.
+- a shard of a reading that fails is played again once from its start (each shard is fixed by
+  its seed and deal numbers); a second failure is recorded and ends the run (the job exits 2),
+  and a relaunch is Kevin's. After a preemption the next machine keeps the finished shards and
+  plays the rest, so a reading's figures are those of one uninterrupted run (the review's S7: the
+  plan now says what the job does).
 
 ## 8. The free check ($0), and the optional alpha check
 
@@ -695,6 +711,15 @@ money is spent.
 It is given the plan and the code, not this plan's conclusions about them. Its findings are
 answered in the launch brief. A0 is under $5 and 3 hours and wouldn't need one, but with
 Kevin's 10 Dec guidance its job code gets a fresh-session review too.
+
+The review of 15 Dec (`route_l/LAUNCH.md`, "The independent review") covered the final reading's
+config (`make_config final`) and the leaf walk on a merged tree (the fix and its tests), not the
+$30 run itself: that run's job (the final reading, then the leaf build) is not built yet. It
+gets its own dry run and a fresh review before launch (it is over $10), with the disk sized from
+the build's measured peak (the 310 GB above is an estimate). The two-player turn starts are
+counted with the fixed `TableLeaves`: the free check's readings dry run built the leaf tables on
+Vlm's merged 32M stage (six-lean, merged limps, 100 bb: Route L's betting tree, which the card
+buckets don't change) and wrote 120,922, the scratch walk's count.
 
 ## 10. Play time: memory and decision speed against the 10 s deadline
 

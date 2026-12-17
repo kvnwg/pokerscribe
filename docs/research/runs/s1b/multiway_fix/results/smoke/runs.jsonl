@@ -1,0 +1,11 @@
+{"run": "B-1303605", "attempt": 1, "start": "2026-12-16T21:56:55Z"}
+{"run": "B-1303605", "attempt": 1, "done": "2026-12-16T21:57:02Z", "seconds": 7}
+{"run": "S_fix-1303605", "attempt": 1, "start": "2026-12-16T21:57:02Z"}
+{"run": "S_fix-1303605", "attempt": 1, "done": "2026-12-16T21:59:52Z", "seconds": 170}
+{"run": "S-1303605", "attempt": 1, "start": "2026-12-16T21:59:52Z"}
+{"run": "S-1303605", "attempt": 1, "done": "2026-12-16T22:02:47Z", "seconds": 175}
+{"run": "S_off-1303605", "attempt": 1, "start": "2026-12-16T22:02:47Z"}
+{"run": "S_off-1303605", "attempt": 1, "done": "2026-12-16T22:04:56Z", "seconds": 129}
+{"run": "S_focus-1303605", "attempt": 1, "start": "2026-12-16T22:04:56Z"}
+{"run": "S_focus-1303605", "attempt": 1, "done": "2026-12-16T22:07:25Z", "seconds": 149}
+{"finished": "smoke", "at": "2026-12-16T22:07:25Z"}

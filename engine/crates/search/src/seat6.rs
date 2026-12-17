@@ -66,6 +66,12 @@
 //!   k10, so the default can reach about 7 GB a process over a long run; a smaller cache
 //!   solves a dropped round again, the same play bit for bit, and only takes longer. Like
 //!   `map` and `mthreads` it is not in the label.
+//! - `mfocus=off|on`: the multiway fix's focus (`docs/research/runs/s1b/multiway_fix/DESIGN.md`
+//!   2.1; [`MultiSix::focus`]): each solve also trains the searcher's real hand in a
+//!   traversal of its own (default off). Not with `adapt=on`.
+//! - `mkeys=exact|bucket`: how a solve's root round knows the hands ([`MultiSix::keys`],
+//!   DESIGN 2.2): exactly (the default), or by Mark 3's bucket on the round's board, except
+//!   the focused hand. The fix's agent S_fix is `mfocus=on&mkeys=bucket`.
 //!
 //! L3's X, opponent adaptation (`adapt=on`; `docs/research/runs/l3/DESIGN.md`, sections 3 and
 //! 9; [`crate::adapt`], [`crate::adapt_host`]), off by default: without `adapt=on` a name is
@@ -101,6 +107,7 @@ use serde_json::json;
 
 use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
+use crate::multi::RootKeys;
 use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
 use crate::solve::LeafChoice;
 use crate::table_preflop::TablePreflopSettings;
@@ -238,7 +245,7 @@ impl Named {
                         _ => return Err(format!("preflop={value}: off or two")),
                     }
                 }
-                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" | "mcache" => {
+                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" | "mcache" | "mfocus" | "mkeys" => {
                     multi.push((key, value))
                 }
                 "adapt" => {
@@ -254,7 +261,8 @@ impl Named {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-cells, read, map, iters, \
                          work, min, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
-                         mmin, mturn, mthreads, mcache, adapt (with book, env, l3, frozen, \
+                         mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
+                         l3, frozen, \
                          alias) and the preflop search's {}",
                         crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
@@ -335,6 +343,20 @@ impl Named {
                         _ => return Err(format!("mturn={value}: end or river")),
                     }
                 }
+                "mfocus" => {
+                    m.focus = match value {
+                        "off" => false,
+                        "on" => true,
+                        _ => return Err(format!("mfocus={value}: on or off")),
+                    }
+                }
+                "mkeys" => {
+                    m.keys = match value {
+                        "exact" => RootKeys::Exact,
+                        "bucket" => RootKeys::Bucket,
+                        _ => return Err(format!("mkeys={value}: exact or bucket")),
+                    }
+                }
                 "mcache" => {
                     named.multi_cache = Some(
                         number(value)
@@ -350,6 +372,11 @@ impl Named {
                         .ok_or_else(|| format!("mthreads={value}: a positive number"))?
                 }
             }
+        }
+        // L3's X reads S's multiway rounds without S's hand (`Search6::multiway_reading`).
+        if named.adapt.is_some() && matches!(named.settings.multiway, Multiway::Search(m) if m.focus)
+        {
+            return Err("mfocus=on with adapt=on: L3's X can't read a focused round yet".into());
         }
         Ok(named)
     }
@@ -399,7 +426,8 @@ impl Named {
 
     /// The name for reports: `search6:` and the file's name, then the options that change
     /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
-    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`, then the preflop search's own,
+    /// `miters`, `mwork`, `mmin`, `mturn`, `mfocus`, `mkeys`, `preflop`, then the preflop
+    /// search's own,
     /// [`TablePreflopSettings::options`], then L3's: `adapt=on`, `book`, `env`, `l3`,
     /// `frozen`, `alias`) when they aren't the defaults, in that order; no directories.
     pub fn label(&self) -> String {
@@ -458,6 +486,12 @@ impl Named {
             }
             if m.turn_leaf {
                 options.push("mturn=river".into());
+            }
+            if m.focus {
+                options.push("mfocus=on".into());
+            }
+            if m.keys == RootKeys::Bucket {
+                options.push("mkeys=bucket".into());
             }
         }
         if let Some(p) = &self.preflop {
@@ -524,7 +558,9 @@ fn streets<T>(key: &str, value: &str, one: impl Fn(&str) -> Option<T>) -> Result
 /// (the rollouts' draws not counted). With the preflop search on, its counts too
 /// ([`crate::table_preflop::PreflopCounts`], which this takes), as `preflop_` and their
 /// names (`preflop_decisions` its `preflop`), flat so that `tools/shards.py` adds them;
-/// without it, no more keys.
+/// without it, no more keys. With the multiway search on, the rows its solves were asked to
+/// play by their regret updates ([`crate::six::LimitCounts::row_updates`]), flat as
+/// `multiway_rows_0`, `_1_2`, `_3_9`, `_10_49` and `_50_plus`; without it, no more keys.
 pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_json::Value {
     let c = agent.take_counts();
     let mut r = json!({
@@ -543,6 +579,14 @@ pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_
         "blueprint_decisions": agent.bp.decisions(),
         "blueprint_off_tree_share": agent.bp.off_tree_share(),
     });
+    if matches!(agent.settings.multiway, Multiway::Search(_)) {
+        for (k, v) in ["0", "1_2", "3_9", "10_49", "50_plus"]
+            .iter()
+            .zip(c.row_updates)
+        {
+            r[format!("multiway_rows_{k}")] = json!(v);
+        }
+    }
     if let Some(pre) = &agent.preflop {
         let p = pre.take_counts();
         for (k, v) in [

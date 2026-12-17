@@ -1,0 +1,32 @@
+{
+ "what": "relay.py on a real stage file: Vlm's 16M stage (this container's training) sent encrypted from one checkout to a local bare repository and received in another",
+ "send": {
+  "label": "Vlm-16000000.bps",
+  "bytes": 933046184,
+  "sha256": "1701cedbc3c561b6fb88be217f2dc06a25a2531123d795cba1420b134cae35f8",
+  "xz_bytes": 48449828,
+  "stored_bytes": 48449856,
+  "checked_against_bucket": [],
+  "parts": 1,
+  "summary": {
+   "pushed": "test-files",
+   "commit": "df0a9c5f714a9b59662ea77c279e1c88c1691100",
+   "files": 1,
+   "parts": 1,
+   "encrypted": true,
+   "freed_bytes": 48464611
+  },
+  "seconds": 114
+ },
+ "receive": {
+  "label": "Vlm-16000000.bps",
+  "bytes": 933046184,
+  "sha256": "1701cedbc3c561b6fb88be217f2dc06a25a2531123d795cba1420b134cae35f8",
+  "source": "strategy-16000000.bps",
+  "commit": "df0a9c5f714a9b59662ea77c279e1c88c1691100",
+  "seconds": 8
+ },
+ "sha256_original": "1701cedbc3c561b6fb88be217f2dc06a25a2531123d795cba1420b134cae35f8",
+ "result": "the received file's sha256 is the original's",
+ "note": "the send shared the four cores with Vlm's training (nice 5): about 2 minutes for 933 MB; the 16M stage compresses to 48.4 MB"
+}

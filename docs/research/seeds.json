@@ -227,6 +227,14 @@
       "date": "2026-12-02"
     },
     {
+      "name": "multiway-fix-check",
+      "milestone": "search",
+      "seeds": [1303601, 1303610],
+      "use": "The multiway search's fix, option (c2) of diagnostic (c) (docs/research/runs/s1b/multiway_fix/PREREG.md, section 4): the check's three seeds 1,303,601 to 1,303,603 (every arm on each), V128's leaf tables 1,303,604, the smoke run 1,303,605; 1,303,606 to 1,303,610 held, used only if a later pre-registration asks. The base V128 is trained on 1,302,939, Vlm's own training seed (s1b-blueprint2-route-l), as a rerun of its spec, not a new use.",
+      "registered_in": "docs/research/runs/s1b/multiway_fix/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
       "name": "gate-n0",
       "milestone": "N0",
       "seeds": [1304001, 1304100],
@@ -502,6 +510,22 @@
       "use": "Design B's part 10b, the storage rule's checks (docs/research/runs/s1b/blueprint2/p10b/PREREG.md, section 8): training of the exact arms X1 1,308,031 and X2 1,308,032 and of the shared arm S 1,308,033; BR6 on the three, the response's training 1,308,034 and its valuation hands 1,308,035; LBR6-wide-T on the three, paired by deal, 1,308,036; the checkpoint-recovery lab run (one session and stopped twice, one thread) 1,308,037; the representative-scale training of design B 1,308,038; the dry run 1,308,039 (never read). 1,308,040 to 1,308,045 held for reruns of a step that could not complete. In S1b-2, the part opened for L1's s1b-bp2-l1 (1,308,001 to 1,308,030), whose milestone line this entry repeats so either can merge first.",
       "registered_in": "docs/research/runs/s1b/blueprint2/p10b/PREREG.md",
       "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-route-l-diagnostic-c",
+      "milestone": "later",
+      "seeds": [1316001, 1316020],
+      "use": "S1b Route L, diagnostic (c) of the free check's stop (docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md), at $0 and not a reading: Vlm at one seat among five Vlm through search table-match, 1,316,001 (D1); S and its paired Vlm control on fresh seeds 1,316,011 to 1,316,013 (D3), and on 1,316,011 S with multi=off (D4) and the diagnostic build's checks (D5-z, D5-w, D6). 1,316,014 to 1,316,020 held for a follow-up of this diagnostic. Registered after the runs (16 Dec 2026): the seeds were taken from this unallocated part of the block by mistake instead of S1b's own, and are kept here as used.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "s1b-route-l-free-check-amendment5",
+      "milestone": "later",
+      "seeds": [1316021, 1316040],
+      "use": "S1b Route L, the free check's item (v) again with S_off (the searcher with multi=off), plan.json amendment 5 (docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json; Kevin's decision (c1), 16 Dec 2026): S_off against Vlm at the seven training tables, table i of TUNING_TABLES on 1,316,021 + i (compare.py, each table on its own decks); the searcher's counts, S_off at one seat among five Vlm, 1,316,028. 1,316,029 to 1,316,040 held: a step of this amendment played again on fresh seeds takes them with its own entry first. Registered before any of them is used. S1b's part of the block (1,302,001 to 1,303,000) has no seed left, so they sit in the later part beside diagnostic (c)'s. The leaf tables are built again from the plan's own seed (1,302,957, s1b-blueprint2-route-l). Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json",
+      "date": "2026-12-16"
     }
   ]
 }

@@ -1311,3 +1311,26 @@ def test_format_watch_artifacts_and_memory_warning(tmp_path):
     full = dict(status, memory=dict(status["memory"], trainer_peak_bytes=125e9))
     text = "\n".join(control.format_watch(dict(sn, status=full), s))
     assert "WARNING     memory reached 93% of the machine" in text
+
+
+def test_the_machine_can_be_set_to_leave_nothing_billing(tmp_path):
+    # S1b Route L (PLAN.md section 4, "Clean-up"): the time limit deletes the machine rather than
+    # stopping it, the disk goes with the machine, and a machine that deletes itself at the end
+    # gets the compute scope for it.
+    s = make_settings(tmp_path)
+    cmd = gce.create_command(s, "us-central1-a", 90, {}, "/s.sh")
+    assert "--instance-termination-action=STOP" in cmd and "--boot-disk-auto-delete" in cmd
+    assert "--scopes=storage-rw" in cmd
+    d = make_settings(tmp_path, TERMINATION_ACTION="delete", DELETE_WHEN_FINISHED="true")
+    assert d.TERMINATION_ACTION == "DELETE" and not d.problems(for_launch=False)
+    cmd = gce.create_command(d, "us-central1-a", 90, {}, "/s.sh")
+    assert "--instance-termination-action=DELETE" in cmd and "--boot-disk-auto-delete" in cmd
+    assert "--instance-termination-action=STOP" not in cmd
+    assert "--scopes=storage-rw,compute-rw" in cmd
+    assert gce.set_max_run_command("m", "z", 90, gce.termination_action(d))[-1] == \
+        "--instance-termination-action=DELETE"
+    assert gce.set_max_run_command("m", "z", 90)[-1] == "--instance-termination-action=STOP"
+    assert control.run_config(d)["delete_when_finished"] is True
+    assert control.run_config(s)["delete_when_finished"] is False
+    bad = make_settings(tmp_path, TERMINATION_ACTION="KEEP")
+    assert "TERMINATION_ACTION must be STOP or DELETE" in bad.problems(for_launch=False)

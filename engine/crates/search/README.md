@@ -959,10 +959,37 @@ S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Sea
   | `work` (flop, turn, river) | P3a's caps, set in C1 | none |
   | `min_iterations` | 4,096 | 4,096 |
   | `batch`, `threads`, `prune` | 64, 16 in the bench, 0.001 | 64, 1, 0.001 (the answer is the same on any threads) |
+  | `focus`, `keys` | the multiway fix's (below), off | off, `RootKeys::Exact` |
 
   `take_counts` adds the decisions played from a multiway solve (`multiway`, among those
   searched), those whose information set the solve never met (`unmet`) and those past the
-  flop's leaves (`past_leaf`). Not built yet: multiway records for the timing report (S7).
+  flop's leaves (`past_leaf`), and `row_updates`: the multiway decisions a solve was asked to
+  play (played or unmet) by the regret updates of the row asked, in diagnostic (c)'s D6
+  classes (0, 1 to 2, 3 to 9, 10 to 49, 50 or more; the solves count them, which changes
+  nothing). Not built yet: multiway records for the timing report (S7).
+
+- **The multiway fix** (option (c2) of diagnostic (c), PR #261;
+  `docs/research/runs/s1b/multiway_fix/DESIGN.md`), two switches, off by default (every name
+  so far plays as before, to the bit: `tests/multi_focus.rs` holds a solve and matches with
+  `multi=average` and `multi=off` to hashes made by the code before it). Without them the row
+  the searcher plays at a multiway decision is its exact hand's, which learns only in the
+  traversals that deal it that hand: about one in 1,000 (a median of 3 regret updates in
+  6,976 flop iterations, D6).
+  - `MultiSix::focus` (`mfocus=on`; `MultiFix::focus`, `MultiGame::with_focus`): each
+    iteration of a solve gets one more traversal, the searcher's, dealt its real hand (the
+    others from their ranges given its cards), in which only that hand's rows of the root's
+    round learn (`cfr`'s focus): an importance-weighted extra estimate of the same regrets and
+    average, so the same targets, many more updates. The solve then depends on the hand: it is
+    cached with it, and so are the ranges and solves of later rounds that read it
+    (`Search6::focus_hand`). A range question (`action_prob_for_range`) asks each hand's own
+    solves, exactly what the agent plays (A6); that costs a multiway solve for each hand asked
+    at a focused round, so LBR6 against it is expensive (DESIGN 4). Not with `adapt=on`.
+  - `MultiSix::keys` (`mkeys=bucket`; `RootKeys::Bucket`, `MultiGame::with_bucket_keys`): in
+    the root's round every hand but the focused one is known by Mark 3's bucket on the board,
+    so the solve's model of the others (and of the searcher's other hands) pools a bucket's
+    combos; the focused hand keeps its exact row. Alone it is (c4), not run.
+  - S_fix is `mfocus=on&mkeys=bucket`. Cost: one more traversal an iteration, a solve about
+    (P + 1) / P as long (1.33 with three, 1.25 with four).
 
 ### Mark 4 by name (Phase 8b, S5, `seat6.rs`)
 
@@ -989,14 +1016,17 @@ comma, which separates the agents of a list):
 | `mmin=N` | the fewest iterations a capped multiway solve must reach | 4,096 |
 | `mturn=end` or `river` | where a turn of three or four ends (`river`: trade-off T5) | `end` |
 | `mthreads=N` | threads a multiway solve (the same answer on any number) | 1 |
+| `mfocus=off` or `on` | the multiway fix's focus: each multiway solve also trains the searcher's real hand in a traversal of its own (`MultiSix::focus`, above); refused with `adapt=on` | `off` |
+| `mkeys=exact` or `bucket` | how a multiway solve's root round knows the hands: exactly, or by Mark 3's bucket except the focused hand (`MultiSix::keys`); S_fix is `mfocus=on&mkeys=bucket` | `exact` |
 | `mcache=N` | the multiway rounds the agent's cache keeps, first in, first out (at least 8; `Search6::with_multi_cache`). A round's solve is kept for its re-solves, about 7 MB at k10, so the default can reach about 7 GB a process over a long run (To do, below); a smaller cache solves a dropped round again from the same inputs: the same play bit for bit (`tests/six_multi.rs`), only slower when a round is asked for again. Not in the label, like `map` and `mthreads` | 1,024 |
 | `preflop=off` or `two` | before the flop: Mark 3, or the table's preflop search of pots of two (`Search6::with_preflop`, `TablePreflopSettings::default()`, as `pfsearch:` plays; S1b's S_pf). Needs `FILE.pfleaf` (`search leaf --start flop`) | `off` |
 
 The `m` options need `multi=average` or `multi=final`. Every other setting is
 `SixSettings::gate`'s; the clock guard isn't offered (a match must repeat). Reports name it
 `search6:` and the file's name, with the options that change the play (`read`, `iters`, `work`,
-`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`, `preflop`) in
-that order, no directories.
+`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`, `mfocus`,
+`mkeys`, `preflop`) in that order, no directories. With the multiway search on, the report has
+`row_updates` flat as `multiway_rows_0`, `_1_2`, `_3_9`, `_10_49` and `_50_plus`.
 
 With `preflop=two` (`runs/s1b/b_lab/PREREG_PF.md`) every decision before the flop is the table
 preflop search's (`table_preflop.rs`, above), bit for bit: Mark 3 except in a pot of two after
@@ -1616,6 +1646,16 @@ method.
   same solves as on loaded ones, 40 hands, bit for bit.
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is
   named in the arena's errors when the file is missing or damaged, read or mapped (`?map=1`).
+- `tests/multi_focus.rs` (the multiway fix, `docs/research/runs/s1b/multiway_fix/DESIGN.md`):
+  without the switches a multiway solve and the agent's matches (`multi=average`, `multi=off`)
+  are the ones the code before the fix made, to the bit; counting the updates changes nothing
+  solved; with the focus the focused hand's row at its first decision learns every iteration
+  (257 regret updates in 256 iterations, against 1) and its rows of the round many times more,
+  the same on 1 and 3 threads; with bucket keys the other hands share their bucket's row and the
+  focused hand keeps its own; seated with the fix it plays legally, the same match whatever a
+  solve's threads, fewer rows unmet and most rows asked in the top classes; a range question
+  reads what it plays, hand by hand, in multiway rounds and the rounds after them; the name's
+  `mfocus` and `mkeys`.
 - `tests/multi.rs` (the multiway solver, Phase 8b): every action in the tree is legal and leads
   to its child's real state, an extra is only where it was made, and every ending pays what
   `nlhe` pays from the root (adding up to the root's pot); an all in on the flop runs out the

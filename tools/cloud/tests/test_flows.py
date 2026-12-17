@@ -64,6 +64,15 @@ def test_launch_dry_run_runs_nothing(tmp_path):
     for f in ("supervisor.py", "run.json", "config/train.json", "trainer", "manifest.json"):
         assert f"to gs://test-bucket/runs/hu-test/bundle/{f}" in text, f
     assert "python -m tools.cloud watch" in text
+    assert "GCE stops it after" in text and "--instance-termination-action=STOP" in text
+    # With TERMINATION_ACTION=DELETE the time limit deletes the machine, and the line says so.
+    d = make_settings(tmp_path / "delete", TERMINATION_ACTION="DELETE")
+    out.clear()
+    ctx = control.Ctx(d, gce.Gcloud(d.PROJECT, runner=no_gcloud, dry_run=True, echo=out.append),
+                      control.DryStore(d.store_url, out.append), out=out.append)
+    assert control.launch(ctx) == 0
+    text = "\n".join(out)
+    assert "GCE deletes it after" in text and "--instance-termination-action=DELETE" in text
 
 
 def dry_ctx(s, reader):
@@ -312,6 +321,34 @@ def test_recover_knows_when_to_stop(tmp_path, setup, want_rc, words):
     assert words in out[-1], out
     assert "start" not in fake.verbs()
 
+
+def test_recover_deletes_a_finished_runs_machine_with_delete_when_finished(tmp_path):
+    # The machine deletes itself at a final state; one that powered off instead still has a
+    # disk billing, so recover deletes it (S1b Route L, PLAN.md section 4, "Clean-up").
+    ctx, fake, out = make_ctx(tmp_path, DELETE_WHEN_FINISHED="true")
+    fake.add("ps-hu-test", status="TERMINATED")
+    write_json(ctx.store, STATE, {"state": "done", "detail": "finished"})
+    assert control.recover(ctx, once=True) == 0
+    assert "ps-hu-test" not in fake.instances and "start" not in fake.verbs()
+    delete = next(c for c in fake.calls if "delete" in c)
+    assert "--delete-disks=all" in delete
+    assert "DELETE_WHEN_FINISHED" in out[-1]
+    # Without the setting, a finished run's machine is left as it was.
+    ctx, fake, out = make_ctx(tmp_path / "off")
+    fake.add("ps-hu-test", status="TERMINATED")
+    write_json(ctx.store, STATE, {"state": "done", "detail": "finished"})
+    assert control.recover(ctx, once=True) == 0 and "ps-hu-test" in fake.instances
+
+
+def test_a_restart_keeps_the_time_limits_delete_action(tmp_path):
+    ctx, fake, out = make_ctx(tmp_path, BUDGET_USD="30", TERMINATION_ACTION="DELETE")
+    preempted_machine(fake)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 120, "stop_reason": "shutdown",
+                                   "cost": {"total_usd": 10.0}})
+    assert control.recover(ctx, once=True) == 0
+    sched = next(c for c in fake.calls if "set-scheduling" in c)
+    assert "--instance-termination-action=DELETE" in sched
+    assert any("GCE deletes it after" in line for line in out)
 
 def test_recover_waits_while_running(tmp_path):
     ctx, fake, out = make_ctx(tmp_path)

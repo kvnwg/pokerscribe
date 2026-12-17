@@ -1,0 +1,5138 @@
+{
+ "by_group": {
+  "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in": {
+   "spots": 134,
+   "mean probability of R+'s move": 0.131,
+   "mean probability of the all-in": 0.003,
+   "share played uniformly": 0.0
+  },
+  "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in": {
+   "spots": 123,
+   "mean probability of R+'s move": 0.261,
+   "mean probability of the all-in": 0.0,
+   "share played uniformly": 0.0
+  },
+  "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in": {
+   "spots": 46,
+   "mean probability of R+'s move": 0.251,
+   "mean probability of the all-in": 0.0,
+   "share played uniformly": 0.0
+  },
+  "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in": {
+   "spots": 40,
+   "mean probability of R+'s move": 0.226,
+   "mean probability of the all-in": 0.021,
+   "share played uniformly": 0.0
+  },
+  "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in": {
+   "spots": 18,
+   "mean probability of R+'s move": 0.395,
+   "mean probability of the all-in": 0.0,
+   "share played uniformly": 0.0
+  },
+  "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in": {
+   "spots": 3,
+   "mean probability of R+'s move": 0.219,
+   "mean probability of the all-in": 0.0,
+   "share played uniformly": 0.0
+  }
+ },
+ "rows": [
+  {
+   "table": "stations",
+   "k": 10558,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.176226443884947,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11659,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.4052033264667735,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22668,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in",
+   "move": [
+    "raise",
+    6.76,
+    "bet"
+   ],
+   "move_prob": 0.07524223697261005,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8070,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.5887388418402381,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8260,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.03706416418707561,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9722,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.5369802395666438,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14143,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    7.3,
+    "bet"
+   ],
+   "move_prob": 0.3114061188677806,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14554,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.8438391699092088,
+   "all_in_prob": 0.00010681315327687495,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15908,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    5.61,
+    "bet"
+   ],
+   "move_prob": 0.1283588921950103,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16648,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.2695353627832456,
+   "all_in_prob": 0.0015106431677729458,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17176,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.419653620202945,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17697,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.36644541084916454,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18889,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.5142748149843595,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22128,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.8170290684367132,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23452,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.27225146868085753,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25938,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.8910505836575876,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27477,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.033615625238422216,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28238,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    4.95,
+    "bet"
+   ],
+   "move_prob": 0.03813229571984436,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28377,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.10986495765621423,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29707,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.89062333104448,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29896,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.03672846570534829,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 658,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    8.25,
+    "bet"
+   ],
+   "move_prob": 0.3328603036545357,
+   "all_in_prob": 0.0008392462043183033,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1458,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.0302738994430457,
+   "all_in_prob": 0.0302738994430457,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1658,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.10012970168612192,
+   "all_in_prob": 0.10012970168612192,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1896,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.06981002517738613,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2133,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.23219653620202946,
+   "all_in_prob": 0.019623102159151598,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2614,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.10211337453269245,
+   "all_in_prob": 0.10211337453269245,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3227,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.019119554436560618,
+   "all_in_prob": 0.019119554436560618,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5200,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.96,
+    "bet"
+   ],
+   "move_prob": 0.31902037079423207,
+   "all_in_prob": 0.015243762874799725,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8377,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.26,
+    "bet"
+   ],
+   "move_prob": 0.3578240634775311,
+   "all_in_prob": 0.008545052262149997,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8736,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.04678416113527123,
+   "all_in_prob": 0.04678416113527123,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11536,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.041123064011596856,
+   "all_in_prob": 0.041123064011596856,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11551,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.004760814831769284,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11724,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.04678416113527123,
+   "all_in_prob": 0.04678416113527123,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12948,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.00030518043793392844,
+   "all_in_prob": 0.00030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13812,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.09970244907301443,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14963,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.002212558175020981,
+   "all_in_prob": 0.002212558175020981,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15216,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.25394064240482184,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15332,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.59,
+    "bet"
+   ],
+   "move_prob": 0.29962615396353093,
+   "all_in_prob": 0.00456244754711223,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15886,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.0021820401312275884,
+   "all_in_prob": 0.0021820401312275884,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15928,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.9974517433432517,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17269,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.03546196688792248,
+   "all_in_prob": 0.03546196688792248,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17744,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.00354009308003357,
+   "all_in_prob": 0.00354009308003357,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18376,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.2073243305104143,
+   "all_in_prob": 0.002212558175020981,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18998,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    8.25,
+    "bet"
+   ],
+   "move_prob": 0.3839932860303655,
+   "all_in_prob": 0.06369115739681086,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19771,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.75,
+    "bet"
+   ],
+   "move_prob": 0.35179674982833603,
+   "all_in_prob": 0.045349813076981764,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19896,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.19063096055542839,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22245,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.0,
+    "bet"
+   ],
+   "move_prob": 0.5707331960021362,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24374,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.40248722056916153,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24799,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.31114671549553674,
+   "all_in_prob": 0.011200122072175174,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25144,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0925764858472572,
+   "all_in_prob": 0.0925764858472572,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25735,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.01211566338597696,
+   "all_in_prob": 0.01211566338597696,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26267,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.63,
+    "bet"
+   ],
+   "move_prob": 0.12399481193255513,
+   "all_in_prob": 0.067353322652018,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27276,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.939635309376669,
+   "all_in_prob": 0.00015259021896696422,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27546,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.050141145952544444,
+   "all_in_prob": 0.050141145952544444,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27673,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.5,
+    "bet"
+   ],
+   "move_prob": 0.41206988632028685,
+   "all_in_prob": 0.0022888532845044634,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28031,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.000503547722590982,
+   "all_in_prob": 0.000503547722590982,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28320,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.6479743648432136,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29284,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.2955825131609064,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29488,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.26,
+    "bet"
+   ],
+   "move_prob": 0.466147859922179,
+   "all_in_prob": 0.0012054627298390174,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29939,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.18257419699397268,
+   "all_in_prob": 0.00030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 222,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.48552681773098344,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 834,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.48552681773098344,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1093,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.0015259021896696422,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1554,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.2882276646066987,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3326,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.31155870908674754,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3661,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.9786831464103151,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3943,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.13887235828183414,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4000,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.08352788586251621,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4932,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    3.0,
+    "bet"
+   ],
+   "move_prob": 0.2851148241397726,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5035,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.0,
+    "bet"
+   ],
+   "move_prob": 0.014358739604791332,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5403,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.88,
+    "bet"
+   ],
+   "move_prob": 0.16769665064469366,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5884,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.25,
+    "bet"
+   ],
+   "move_prob": 0.2594033722438392,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6153,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.11502250705729762,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10046,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.25,
+    "bet"
+   ],
+   "move_prob": 0.022018768596932938,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10810,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.88,
+    "bet"
+   ],
+   "move_prob": 0.0882734416723888,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11702,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.25,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12460,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.05607690547035935,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12725,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.3989318684672313,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12876,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.0,
+    "bet"
+   ],
+   "move_prob": 0.000976577401388571,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13212,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.31155870908674754,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14400,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.5325093461509117,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14440,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.05566491187914855,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14756,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.08433661402304113,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17380,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.2664225223163195,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17615,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.23524834058136873,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17891,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.43613336385137713,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18624,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.12262149996185244,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19134,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.13,
+    "bet"
+   ],
+   "move_prob": 0.04873731593804837,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19372,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.88,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19468,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.13,
+    "bet"
+   ],
+   "move_prob": 0.9653467612726024,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19648,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.75,
+    "bet"
+   ],
+   "move_prob": 0.5321889066910811,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19715,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.88,
+    "bet"
+   ],
+   "move_prob": 0.0002746623941405356,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19992,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.88,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20790,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.40743114366369115,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20972,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.13,
+    "bet"
+   ],
+   "move_prob": 0.2498970016021973,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21546,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.030548561837186235,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22656,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.38135347524223695,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22694,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.0027008468757152666,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22843,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.13887235828183414,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22916,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.13,
+    "bet"
+   ],
+   "move_prob": 0.2822613870450904,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23764,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.953047989623865,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25004,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    1.82,
+    "bet"
+   ],
+   "move_prob": 0.5955138475623712,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25279,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    13.17,
+    "bet"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26013,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    4.13,
+    "bet"
+   ],
+   "move_prob": 0.5597009231708248,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27550,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.00831616693369955,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28810,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in",
+   "move": [
+    "raise",
+    2.15,
+    "bet"
+   ],
+   "move_prob": 0.14686808575570307,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 113,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.8215304798962386,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 700,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.13792629892423897,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 844,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.5001602197299153,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1055,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.5466544594491493,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1183,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.005981536583504998,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1492,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    6.77,
+    "bet"
+   ],
+   "move_prob": 0.18995956359197375,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1529,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.42653543907835506,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1608,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.01390096894789044,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2025,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.00045777065690089265,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2623,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.06260776684214542,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2832,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.002746623941405356,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3012,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.16365300984206912,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3694,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.008667124437323568,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3835,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.3815060654612039,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4009,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.23,
+    "bet"
+   ],
+   "move_prob": 0.2514839398794537,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4236,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4293,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.00024414435034714275,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4689,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.0013580529488059815,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4950,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.95,
+    "bet"
+   ],
+   "move_prob": 0.9891203173876555,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5571,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.32944228274967574,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5835,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.3266803997863737,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6088,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.9991912718394751,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6107,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.01794460975051499,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6194,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.2967269398031586,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6822,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.61,
+    "bet"
+   ],
+   "move_prob": 0.33273823147936216,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6859,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7455,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.09503318837262531,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7504,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.010742351415274281,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7566,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.17735561150530252,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7598,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7650,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.2823987182421607,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7764,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.06221103227283131,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7936,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.1445029373617151,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7990,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.95,
+    "bet"
+   ],
+   "move_prob": 0.0013885709925993744,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8097,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.94,
+    "bet"
+   ],
+   "move_prob": 0.06930647745479515,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8210,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.11244373235675593,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8339,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8685,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.38324559395742736,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9061,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.650568398565652,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9288,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.2956282902265965,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9419,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9540,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.89062333104448,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10387,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.7882810711833371,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11212,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11306,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11572,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.002746623941405356,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11640,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.0002136263065537499,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11809,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.72,
+    "bet"
+   ],
+   "move_prob": 0.08599984740978103,
+   "all_in_prob": 0.00016784924086366064,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12105,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12192,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.018432898451209278,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12402,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.61,
+    "bet"
+   ],
+   "move_prob": 0.22966353856717783,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12760,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.2967269398031586,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12849,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.5069352254520485,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13105,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.7645685511558709,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13127,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.06260776684214542,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13884,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.01390096894789044,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14628,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.0002136263065537499,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14659,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    6.29,
+    "bet"
+   ],
+   "move_prob": 0.4119325551232166,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14662,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.48471808957045853,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14765,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.05546654459449149,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15299,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.6967269398031586,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15561,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.7853818570229648,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15693,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.5069352254520485,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16007,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16156,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    6.57,
+    "bet"
+   ],
+   "move_prob": 0.3764095521477073,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16214,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.89062333104448,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16360,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.2967269398031586,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16450,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.21687647821774625,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16454,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16727,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17131,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17412,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.1445029373617151,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17592,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.2465857938506142,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17628,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18453,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    7.23,
+    "bet"
+   ],
+   "move_prob": 0.40743114366369115,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18655,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.9860532539864195,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18752,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.61,
+    "bet"
+   ],
+   "move_prob": 0.8490882734416724,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18953,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.48471808957045853,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18960,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.13792629892423897,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19550,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.00019836728465705348,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19586,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20105,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.3620202944991226,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20220,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20253,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.979339284351873,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20882,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.01390096894789044,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21011,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.6075684748607614,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21062,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21102,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.7130693522545205,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21689,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.41652552071412224,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21716,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.013107499809262227,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21911,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.002746623941405356,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22395,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.3768825818265049,
+   "all_in_prob": 0.0002136263065537499,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22437,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.7853818570229648,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23135,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.1487754634927901,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23440,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.41516746776531627,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23701,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.05546654459449149,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23721,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.0002136263065537499,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23791,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.01907377737087053,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23906,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.010742351415274281,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24000,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.04161135271229114,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24154,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.9969787136644541,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24338,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.44071107042038604,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24468,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24672,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.35457389181353477,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25290,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.0,
+    "bet"
+   ],
+   "move_prob": 0.5209735255970093,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25537,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.7130693522545205,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25771,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.06221103227283131,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26052,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26386,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    3.75,
+    "bet"
+   ],
+   "move_prob": 0.9920500495918212,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26642,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.00044251163500419623,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27053,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.4835584039063096,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27121,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.95,
+    "bet"
+   ],
+   "move_prob": 0.00729381246662089,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27225,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27455,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.0028686961165789275,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27959,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.01390096894789044,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28103,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    2.31,
+    "bet"
+   ],
+   "move_prob": 0.0007782101167315176,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28128,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.5,
+    "bet"
+   ],
+   "move_prob": 0.5466544594491493,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28298,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.75,
+    "bet"
+   ],
+   "move_prob": 0.029495689326314183,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28860,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.03445487144274052,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28910,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.5,
+    "bet"
+   ],
+   "move_prob": 0.002746623941405356,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28978,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    4.25,
+    "bet"
+   ],
+   "move_prob": 0.4298924238956283,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29537,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    5.28,
+    "bet"
+   ],
+   "move_prob": 0.04448004882887007,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29724,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in",
+   "move": [
+    "raise",
+    1.98,
+    "bet"
+   ],
+   "move_prob": 0.7853818570229648,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 145,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.07389944304570077,
+   "all_in_prob": 0.002716105897611963,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 146,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0004730296787975891,
+   "all_in_prob": 0.0004730296787975891,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 214,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    96.98933013819409,
+    "all-in"
+   ],
+   "move_prob": 0.04771496147096971,
+   "all_in_prob": 0.04771496147096971,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 455,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.004760814831769284,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 506,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 657,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.19497978179598688,
+   "all_in_prob": 0.0024109254596780347,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1168,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1312,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.00473029678797589,
+   "all_in_prob": 0.00038147554741741054,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1656,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.06861982146944381,
+   "all_in_prob": 0.06861982146944381,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 1879,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.21687647821774625,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2176,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.22273594262607768,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2231,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.534905012588693,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2338,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.18,
+    "bet"
+   ],
+   "move_prob": 0.053849088273441675,
+   "all_in_prob": 0.000289921416037232,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 2940,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0032349126420996416,
+   "all_in_prob": 6.103608758678569e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3508,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.03472953383688106,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3523,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0023346303501945525,
+   "all_in_prob": 0.0023346303501945525,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3865,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    96.7035443194838,
+    "all-in"
+   ],
+   "move_prob": 0.013122758831158923,
+   "all_in_prob": 0.013122758831158923,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 3869,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.0008392462043183033,
+   "all_in_prob": 0.0008392462043183033,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4070,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.63,
+    "bet"
+   ],
+   "move_prob": 0.37550926985580224,
+   "all_in_prob": 0.013076981765468834,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4151,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.93,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4204,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.5807431143663692,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4336,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.009384298466468299,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4529,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.0,
+    "bet"
+   ],
+   "move_prob": 0.027237354085603113,
+   "all_in_prob": 0.0008087281605249104,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 4603,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0015259021896696422,
+   "all_in_prob": 0.0015259021896696422,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 5171,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0004272526131074998,
+   "all_in_prob": 0.0004272526131074998,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6063,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0020904859998474097,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6144,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6607,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.5,
+    "bet"
+   ],
+   "move_prob": 0.6651865415426871,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6827,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.12797741664759288,
+   "all_in_prob": 0.0014496070801861601,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 6984,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.797741664759289,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7116,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.11921873807888915,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7402,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.00015259021896696422,
+   "all_in_prob": 0.00015259021896696422,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 7972,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.00473029678797589,
+   "all_in_prob": 0.00038147554741741054,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8534,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 8988,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9286,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.9654535744258793,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9830,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.000503547722590982,
+   "all_in_prob": 0.000503547722590982,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 9851,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.00018310826276035706,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10384,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.2000915541313802,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10554,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.2162050812542916,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10687,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.005050736247806516,
+   "all_in_prob": 0.0002746623941405356,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 10773,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0032349126420996416,
+   "all_in_prob": 6.103608758678569e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11104,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0023346303501945525,
+   "all_in_prob": 0.0023346303501945525,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11145,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    96.0330353539536,
+    "all-in"
+   ],
+   "move_prob": 0.0003662165255207141,
+   "all_in_prob": 0.0003662165255207141,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11407,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.0016021972991531242,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11522,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 3.0518043793392844e-05,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11666,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0002746623941405356,
+   "all_in_prob": 0.0002746623941405356,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 11975,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0030518043793392844,
+   "all_in_prob": 0.0030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12019,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.3312581063553826,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12199,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0030518043793392844,
+   "all_in_prob": 0.0030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12318,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0005188067444876783,
+   "all_in_prob": 0.0005188067444876783,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12379,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.63,
+    "bet"
+   ],
+   "move_prob": 0.09376668955519951,
+   "all_in_prob": 0.0005645838101777677,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 12517,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.009002822919050888,
+   "all_in_prob": 0.009002822919050888,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 13891,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.18222323949034866,
+   "all_in_prob": 0.0001373311970702678,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14328,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.97,
+    "bet"
+   ],
+   "move_prob": 0.44405279621576255,
+   "all_in_prob": 0.00016784924086366064,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14337,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14625,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.008712901503013657,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14713,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.0,
+    "bet"
+   ],
+   "move_prob": 0.23270008392462044,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 14888,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.14602883955138476,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15331,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.75,
+    "bet"
+   ],
+   "move_prob": 0.5301441977569238,
+   "all_in_prob": 0.0029602502479591057,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15521,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.5707637140459296,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15583,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.3312581063553826,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 15789,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.9477073319600213,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16008,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16749,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.23643854428931105,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 16979,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    9.2,
+    "bet"
+   ],
+   "move_prob": 0.11616693369954986,
+   "all_in_prob": 0.005401693751430533,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17001,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.0017547875181200886,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17015,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0016174563210498208,
+   "all_in_prob": 0.0016174563210498208,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17282,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0153505760280766,
+   "all_in_prob": 0.0013580529488059815,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17453,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.008392462043183032,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17910,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.59,
+    "bet"
+   ],
+   "move_prob": 0.29962615396353093,
+   "all_in_prob": 0.00456244754711223,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17959,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0030518043793392844,
+   "all_in_prob": 0.0030518043793392844,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 17960,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.26,
+    "bet"
+   ],
+   "move_prob": 0.2635385671778439,
+   "all_in_prob": 6.103608758678569e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18016,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.005050736247806516,
+   "all_in_prob": 0.0002746623941405356,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18146,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0005951018539711605,
+   "all_in_prob": 0.0007934691386282139,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18288,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    9.45,
+    "bet"
+   ],
+   "move_prob": 0.09074540321965362,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18723,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.93,
+    "bet"
+   ],
+   "move_prob": 0.011062790875104906,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 18729,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.0017547875181200886,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19047,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.25,
+    "bet"
+   ],
+   "move_prob": 0.03776607919432364,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19404,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.35170519569695585,
+   "all_in_prob": 0.0009002822919050889,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19406,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.22452124818799116,
+   "all_in_prob": 0.0002136263065537499,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19528,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.013275349050125887,
+   "all_in_prob": 0.0003356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 19643,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.013275349050125887,
+   "all_in_prob": 0.0003356984817273213,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20191,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.00012207217517357137,
+   "all_in_prob": 0.00012207217517357137,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20775,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.75,
+    "bet"
+   ],
+   "move_prob": 0.5226214999618525,
+   "all_in_prob": 0.00016784924086366064,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 20832,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.00473029678797589,
+   "all_in_prob": 0.00038147554741741054,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21592,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.06509498741130694,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 21740,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.0004730296787975891,
+   "all_in_prob": 0.0004730296787975891,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22315,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.00025940337224383917,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22515,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.0,
+    "bet"
+   ],
+   "move_prob": 0.08366521705958647,
+   "all_in_prob": 0.002456702525368124,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22689,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.258457312886244,
+   "all_in_prob": 0.00032043945983062486,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22883,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.005722133211261158,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 22977,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.0002746623941405356,
+   "all_in_prob": 0.0002746623941405356,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 23186,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.00584420538643473,
+   "all_in_prob": 0.0024109254596780347,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24138,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.6,
+    "bet"
+   ],
+   "move_prob": 0.15490959029526208,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24359,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 1.5259021896696422e-05,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24569,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.0,
+    "bet"
+   ],
+   "move_prob": 0.5696345464255741,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 24755,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.96,
+    "bet"
+   ],
+   "move_prob": 0.7250782024872205,
+   "all_in_prob": 0.025726710917830166,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25058,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0032349126420996416,
+   "all_in_prob": 6.103608758678569e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25091,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.020630197604333562,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25124,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.0008392462043183033,
+   "all_in_prob": 0.0008392462043183033,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25462,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    97.5,
+    "all-in"
+   ],
+   "move_prob": 0.03160143434805829,
+   "all_in_prob": 0.03160143434805829,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25656,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.97,
+    "bet"
+   ],
+   "move_prob": 0.2545510032806897,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25779,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    5.25,
+    "bet"
+   ],
+   "move_prob": 0.11096360723277637,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 25987,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.0006713969634546426,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26138,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.9981994354161898,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26167,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.0021972991531242847,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26433,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.06294346532387274,
+   "all_in_prob": 0.0006561379415579462,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26526,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.0,
+    "bet"
+   ],
+   "move_prob": 0.015762569619287403,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 26671,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.0153505760280766,
+   "all_in_prob": 0.0013580529488059815,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27952,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.0017547875181200886,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 27967,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.42732890821698327,
+   "all_in_prob": 0.006149385824368658,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28029,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.75,
+    "bet"
+   ],
+   "move_prob": 0.1590600442511635,
+   "all_in_prob": 0.0014038300144960708,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28089,
+   "decision": 3,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.0014801251239795529,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28247,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.005722133211261158,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28305,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.0,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28407,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.93,
+    "bet"
+   ],
+   "move_prob": 0.5935606927595941,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28429,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    8.25,
+    "bet"
+   ],
+   "move_prob": 0.0023346303501945525,
+   "all_in_prob": 0.07711909666590372,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28471,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.013076981765468834,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28571,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.5,
+    "bet"
+   ],
+   "move_prob": 0.06294346532387274,
+   "all_in_prob": 0.0006561379415579462,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28575,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    7.75,
+    "bet"
+   ],
+   "move_prob": 0.03360036621652552,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28576,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.37,
+    "bet"
+   ],
+   "move_prob": 0.19270618753337912,
+   "all_in_prob": 3.0518043793392844e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28629,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.25,
+    "bet"
+   ],
+   "move_prob": 0.008712901503013657,
+   "all_in_prob": 9.155413138017853e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28643,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.00038147554741741054,
+   "all_in_prob": 0.00038147554741741054,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28672,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.007141222247653925,
+   "all_in_prob": 0.00016784924086366064,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 28853,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    6.75,
+    "bet"
+   ],
+   "move_prob": 0.5226214999618525,
+   "all_in_prob": 0.00016784924086366064,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29004,
+   "decision": 1,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.01211566338597696,
+   "all_in_prob": 0.01211566338597696,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29061,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.11464103150988021,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29148,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 1.5259021896696422e-05,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29263,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.02186617837796597,
+   "all_in_prob": 0.02186617837796597,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29414,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 1.5259021896696422e-05,
+   "all_in_prob": 1.5259021896696422e-05,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29419,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    2.64,
+    "bet"
+   ],
+   "move_prob": 0.2123903257801175,
+   "all_in_prob": 0.0,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29472,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    99.0,
+    "all-in"
+   ],
+   "move_prob": 0.03433279926756695,
+   "all_in_prob": 0.03433279926756695,
+   "uniform_there": false
+  },
+  {
+   "table": "stations",
+   "k": 29860,
+   "decision": 2,
+   "group": "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in",
+   "move": [
+    "raise",
+    3.3,
+    "bet"
+   ],
+   "move_prob": 0.03233386739909972,
+   "all_in_prob": 0.0006408789196612497,
+   "uniform_there": false
+  }
+ ]
+}

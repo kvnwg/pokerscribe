@@ -276,6 +276,31 @@ def test_a_python_trainer_gets_the_built_binary_as_its_engine(tmp_path):
     assert subprocess.run(["sh", "-n", str(bundle / "trainer")]).returncode == 0
 
 
+def test_a_python_trainers_next_machine_gets_the_engine_source_too(tmp_path):
+    # Route L's review, M3: a machine that downloads the run's build has the engine source (and
+    # Rust) for the job's own cargo builds; a plain trainer's next machine doesn't fetch it.
+    eng = tmp_path / "engine"
+    (eng / "crates" / "search" / "src").mkdir(parents=True)
+    (eng / "Cargo.toml").write_text("[workspace]\nmembers = [\"crates/*\"]\n")
+    (eng / "crates" / "search" / "src" / "main.rs").write_text("fn main() {}\n")
+    for module, gets in (("tools.slumbot.job", True), ("", False)):
+        run = "py" if module else "plain"
+        extra = dict(TRAINER_PYTHON_MODULE=module, TRAINER_PYTHON_PACKAGES="tools/slumbot") \
+            if module else {}
+        s = make_settings(tmp_path, TRAINER_MODE="build", TRAINER_CARGO_BIN="search",
+                          TRAINER_CARGO_PACKAGE="search", ENGINE_DIR=str(eng),
+                          RUN_NAME=f"run-{run}", **extra)
+        Sandbox(tmp_path, s, machine=f"{run}-1").publish()
+        assert Sandbox(tmp_path, s, machine=f"{run}-1").run().returncode == 0
+        box2 = Sandbox(tmp_path, s, machine=f"{run}-2")
+        p = box2.run()
+        assert p.returncode == 0, p.stderr
+        src = box2.root / "opt" / "pscloud" / "src" / "engine" / "Cargo.toml"
+        assert src.is_file() == gets
+    # One build a run: the second machines downloaded.
+    assert len((tmp_path / "cargo.log").read_text().splitlines()) == 2
+
+
 def python_trainer_settings(tmp_path, **over):
     eng = tmp_path / "engine"
     (eng / "crates" / "search" / "src").mkdir(parents=True, exist_ok=True)
