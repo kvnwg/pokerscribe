@@ -38,6 +38,19 @@ line exactly once over both machines (none built twice); all 473 parts in the bu
 in the bucket has the recorded size and sha256; machine 2 had no engine source and needed none
 (the builds came back from the bucket); a stopped machine does not end the run.
 
+**Again after the independent review** (17 Dec 2026, at dcb0673 with `rehearse_final.py`'s new
+check, committed in e9380aa): the batched restore (B1), the rebuilt table's refusal (M1), the
+stopped attempt's seconds (M2) and the configs written again. The pass and fail steps passed:
+machine 1 in 139 s, machine 2 in 120 s, the fail step in 114 s. Machine 2 restored the run's 193
+artifacts (the 64 parts, the 38 shards' records, the job's own) in one call: `restoring
+artifacts/bp2-leafpart-00000.leafpart and 192 more (119274760 bytes) from the bucket` (a batch
+holds up to 500 files or 64 GB). The script now counts those lines: every part restored, in
+ceil(N / 500) calls. The table: 774,903,981 bytes, sha256 `380a9a47...` (its header's seconds
+differ from the first runs', as below). The compare and lbr6 priors went from 1.8 to 2.0 GB after
+this run (e9380aa, the configs at 2f82d70): `make_config.py` isn't among the pinned sources, and
+this container (15 GB) runs one shard at a time under either prior, so the steps did not run a
+third time.
+
 **The table from its parts** (the case where the cap ends the run during the table's upload,
 `../LAUNCH_FINAL.md`, "Cost"): the table's header holds the parts' summed build seconds, so its
 bytes differ from one build to the next (774,903,981 in the first run, 774,903,980 in this one),
@@ -130,17 +143,18 @@ buckets (the walk is over the same tree and the same nodes; a larger file may co
 in memory traffic).
 
 **The run's cost** (`../LAUNCH_FINAL.md`, "Cost", at $1.579 an hour: c4a-highcpu-64 Spot
-$1.445888, the IP, the 700 GB disk with 4,000 IOPS and 1,000 MB/s): boot and builds about 0.55
-hours, the reading about 1.0 (1,630 shards; A0's 2,460 took about an hour), the build
-16.4, the table's sha256 0.1, the table's upload 1.1 (the judged build uploaded 117.8 GB in
-1,564 s, 75 MB/s): **about 19.1 hours, $30.2 central**, against Kevin's $30 cap, which buys
-19.0 hours (in the central case the time limit ends the run about 7 minutes before the table's
-upload ends, with every part and the table's record in the bucket). If F does not pass, about 1.6 hours and $2.5.
+$1.445888, the IP, the 700 GB disk with 4,000 IOPS and 1,000 MB/s): the boot and builds about
+0.3 hours and the reading about 0.4 (A0's whole run took 18 minutes, the independent review's
+S1), the build 16.4, the table's sha256 0.1, the table's upload 1.1 (the judged build uploaded
+117.8 GB in 1,564 s, 75 MB/s): **about 18.3 hours, $28.9 without a preemption**, inside Kevin's
+$30 cap (19.0 hours). Each preemption during the build adds about 0.6 to 1.3 hours with the
+batched restore (it was 1.55 hours for the boot, builds and reading and 19.1 hours, $30.2, before
+the review). If F does not pass, about 0.7 hours and $1.1.
 
 ## 4. The tests
 
-`tools/s1b_bp2/tests`: 153 tests, all passed, none skipped (with `tools/cloud/tests`, 317 in
-2 m 46 s here). `test_final.py` (42 tests) covers the configs as
+`tools/s1b_bp2/tests`: 154 tests, all passed, none skipped (with `tools/cloud/tests`' 166, 320
+in 2 m 43 s here, after the review's fixes). `test_final.py` (43 tests) covers the configs as
 planned and as committed, malformed configs refused, the decision on both sides (the leaf tables
 only if F passes), unreplayable hands reported, a wrong sha256 of F or R+ refused before any
 hand (and every later start refusing), Route L's records (an M4 stop, another result, two stops,
@@ -150,7 +164,11 @@ parts, a new machine after the table (takes the kept table), a new machine with 
 not the table (only the assembly runs again; the table is the recorded one), a table left
 without its record (removed before the next attempt), another config refused, the turn starts
 checked, a build failing once and twice, a shard failing twice, not enough disk, the frozen
-reader, and the settings example.
+reader, the settings example, and (after the review) a table rebuilt from the parts with another
+sha256 (WARNING, refused, nothing kept) and a stopped attempt's seconds. `tools/cloud`'s
+`test_supervisor.py` has the batched restore: a new machine puts 105 artifacts back in five
+calls bounded by count and bytes, and a short file stops the restore, the retry taking only
+what is missing.
 
 ## 5. Found and fixed on the way
 
@@ -164,9 +182,57 @@ reader, and the settings example.
 - The build's time: 16.4 hours instead of the plan's 11.4 (section 3), which puts the central
   cost just over the cap: Kevin's decision, `../LAUNCH_FINAL.md` step 0.
 
+## 6. Memory a shard (the independent review's S3)
+
+The job's memory gate starts a shard while the machine's available memory, less the running
+shards' expected peaks and the new one's, stays above `reserve_gb` (33 GB: the page cache for F
+and R+, 20.5 GB, and a margin). A shard's expected peak is the config's prior for its kind
+(`memory.shard_gb`), or 1.25 times the largest private memory the gate has seen for that kind
+when that is more: the prior is a floor for the whole reading. The priors were 1.0 (compare), 1.2
+(lbr6) and 1.0 GB (arena), from Mark 3's runs; the review asked for a check on F's tree and 2.5 GB
+for the arena, which no run has measured at 200 buckets.
+
+Route L's own done records are in the bucket and on Kevin's Mac, neither reachable from here. So
+each kind of shard ran here on the stand-ins, alone, with `MALLOC_ARENA_MAX=2` and one thread as
+the job runs them, its process sampled every 20 ms (`smaps_rollup`): F's and R+'s files are
+mapped, so their pages are the page cache's and shared between shards; what a shard holds on its
+own is its anonymous memory, the betting trees it plays and the card tables. Neither depends on
+the buckets (the k200 card tables are 138 MB against k10's 133 MB).
+
+| Shard (the reading's command, 10 buckets) | Anonymous, GB | Seconds |
+| --- | ---: | ---: |
+| compare, F against R+ (nits) | 1.417 | 10.5 |
+| lbr6 fcpa6 on F (playing R+) | 1.400 | |
+| arena, F and R+, 1,000 deals | 1.384 | 17 (2.4 of play) |
+| arena, F and R+, 3,000 deals | 1.384 | 15 (4.7 of play) |
+| lbr6 wide-T on F | 0.939 | |
+| lbr6 fcpa6 on R+ | 0.929 | |
+| lbr6 wide-T on R+ | 0.464 | |
+| arena, R+ and R+, 1,000 deals | 0.464 | 3.9 (1.5 of play) |
+
+A shard with both trees holds about 1.4 GB, with F's alone 0.94, with R+'s alone 0.46. F's tree
+also makes a shard slower: the arena plays 1.6 times slower with F than with R+ alone, 4.4 times
+with the trees' loading. The configs' priors are now compare and lbr6 2.0 GB, 1.25 times a 1.6 GB
+peak (the measured 1.42 with a margin for what Route L's records may show: the records' "private"
+includes a file page only one shard has touched), and the arena 2.5 GB (`make_config.py`,
+e9380aa). On the c4a-highcpu-64, about 45 shards run at once (fewer while the arena's 30 run),
+about 63 GB of the shards' own memory beside the 20.5 GB of files. `../LAUNCH_FINAL.md` step 2
+reads Route L's done records before launch: compare and lbr6 at most 1.60 GB, the arena at most
+2.00, or it stops.
+
+The figures the job recorded for the dry run's 38 shards ("private" 0.47 to 1.42 GB, `pss` as
+`rss`) are not these: this container ran its shards one at a time, so a strategy page a shard
+touched counted as its own, and the job samples every 10 seconds, which can miss the peak of a
+shard lasting 10 to 20. An earlier comment in `make_config.py`
+gave "A0's measured private peaks (0.15 to 0.46 GB)" as the source of the old priors; no record
+here has those figures, and the comment is replaced by this section.
+
 ## Not done here
 
-- The fresh independent review (`../PLAN.md` section 9, safeguard 4): pending.
+- Route L's own done records (S3's check against them): the bucket and Kevin's Mac aren't
+  reachable from here; `../LAUNCH_FINAL.md` step 2 checks them before launch.
+- The speed of a batched restore from the real bucket (the dry run's bucket is a local folder):
+  `../LAUNCH_FINAL.md`, "Cost", takes 75 to 250 MB/s.
 - `tools.cloud launch --dry-run` with real settings needs the project's gcloud (Kevin's Mac,
   `../LAUNCH_FINAL.md` step 3); its price and time-limit lines were computed here from the
   settings example with tools/cloud's own code ($1.5791 an hour, 18h59m54s for $30).

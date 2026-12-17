@@ -331,11 +331,18 @@ def final_run(agent: str, base: str = "R", base_sha: Optional[str] = None) -> di
     cfg["leaf_sample_seconds"] = 30
     cfg["search"] = {"package": "search", "bin": "search"}
     # A c4a-highcpu-64 (128 GB): the page cache holds F (14.66 GB) and R+ (5.88 GB) plus a
-    # margin of 12 GB; the priors sit above A0's measured private peaks (0.15 to 0.46 GB) with
-    # room for F's larger tree, so 64 shards run at once while their peaks stay under about
-    # 1.1 GB (the gate takes 1.25 times the largest seen once it is over the prior).
+    # margin of 12 GB. A shard's own memory is the betting trees it plays (the strategies are
+    # mapped and shared): measured on F's and R+'s trees (the stand-ins at k10, the same trees
+    # as at k200, whose card tables are 138 MB against k10's 133 MB), 1.38 to 1.42 GB of
+    # anonymous memory for a shard with both (compare, arena, fcpa6 on F), 0.94 GB for F's
+    # alone, 0.46 GB for R+'s (dry_run_final/README.md, "Memory a shard"). The priors are 1.25
+    # times a peak of 1.6 GB (the largest measured, with 13% more for what Route L's records may
+    # show: LAUNCH_FINAL.md step 2 checks them), and 2.5 GB for the arena, which no run has
+    # measured at k200 (the review of 17 Dec, S3). A prior is a floor (the gate takes 1.25 times
+    # the largest seen when that is more): about 45 shards run at once, fewer while the arena's
+    # 30 run.
     cfg["memory"] = {"reserve_gb": 33, "sample_seconds": 10,
-                     "shard_gb": {"compare": 1.0, "lbr6": 1.2, "arena": 1.0}}
+                     "shard_gb": {"compare": 2.0, "lbr6": 2.0, "arena": 2.5}}
     return cfg
 
 

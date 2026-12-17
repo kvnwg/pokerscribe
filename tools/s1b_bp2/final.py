@@ -41,7 +41,10 @@ not changed: Route L's running config pins its sha256.
    (an attempt ended between the two) is removed before the next attempt, which writes it
    again from the parts: the disk holds the parts and one table, not two. A new machine with
    the record but not the table (its upload cut off) does the same, and the table must come
-   out as recorded.
+   out as recorded: a table built again whose sha256 is not the recorded one is not kept, the
+   job logs a WARNING with both and refuses (the parts or F differ from the first build's;
+   Kevin decides). A stopped attempt records how long it ran, so the record's seconds count
+   every attempt (its CPU seconds count those that finished).
 5. ``s1b-bp2-summary.json``: job.py's, with Route L's facts and the leaf build.
 
 Exits as job.py's: 0 when the run ends by its rules (F read and not the candidate, or the leaf
@@ -363,13 +366,15 @@ class Job(J.Job):
                    "parts_on_disk": len(have), "parts_linked_back": linked,
                    "removed_unrecorded": stale}
         stderr = os.path.join(self.scratch, "work", "leaf", "stderr")
+        t0 = time.time()
         try:
             got = self.one("leaf", cmd, self.cores)
         except Stopped:
             self.end_watch(th, work)
             self.keep_stderr(stderr)
+            # Its elapsed time (its CPU time isn't known: the build was stopped).
             attempt.update(command=[str(x) for x in cmd], stopped=True,
-                           watch=self.watch_record())
+                           seconds=round(time.time() - t0, 1), watch=self.watch_record())
             rec["attempts"].append(attempt)
             write_json(self.dir, LEAF, rec)
             raise
@@ -420,8 +425,21 @@ class Job(J.Job):
             raise Refused(f"leaf: {rec['refused']}")
         self.say(event="step", step="leaf-sha256", state="running")
         sha = sha256_of(table)
-        if rec.get("replaced_sha256") == sha:
+        old = rec.get("replaced_sha256")
+        if old is not None and old != sha:
+            # Built again from the same parts and the same F, the table is byte for byte the
+            # first one (dry_run_final/README.md): a difference is a defect, so it is not kept.
+            rec.update(rebuilt_sha256=sha, rebuilt_bytes=os.path.getsize(table),
+                       refused=(f"the table built again from the parts has sha256 {sha}, not "
+                                f"the recorded {old}: not kept; the parts stay in the bucket; "
+                                f"Kevin decides"))
+            write_json(self.dir, LEAF, rec)
+            self.log(f"WARNING: leaf: {rec['refused']}")
+            self.summarize()
+            raise Refused(f"leaf: {rec['refused']}")
+        if old is not None:
             rec.pop("replaced_sha256")
+            rec["rebuilt"] = rec.get("rebuilt", 0) + 1
         hdr = {k: v for k, v in header.items() if k not in ("nodes", "cell_deals")}
         hdr["nodes_count"] = len(header["nodes"])
         rec.update(state="done", file=os.path.basename(table), bytes=os.path.getsize(table),
@@ -429,7 +447,8 @@ class Job(J.Job):
                    build={k: c[k] for k in ("deals", "seed", "lanes", "part_nodes")},
                    turn_starts=len(header["nodes"]),
                    seconds=sum(a.get("seconds") or 0 for a in rec["attempts"]),
-                   cpu_seconds=sum(a.get("cpu_seconds") or 0 for a in rec["attempts"]))
+                   cpu_seconds=sum(a.get("cpu_seconds") or 0 for a in rec["attempts"]),
+                   stopped_attempts=sum(1 for a in rec["attempts"] if a.get("stopped")))
         rec.pop("kept", None)
         write_json(self.dir, LEAF, rec)
         return rec
@@ -612,7 +631,10 @@ class Job(J.Job):
         leaf = read_json(self.dir, LEAF)
         if leaf is not None:
             s["leaf"] = {k: leaf.get(k) for k in ("state", "file", "bytes", "sha256", "turn_starts",
-                                                   "seconds", "cpu_seconds", "kept", "refused")}
+                                                   "seconds", "cpu_seconds", "stopped_attempts",
+                                                   "rebuilt", "kept", "refused",
+                                                   "replaced_sha256", "rebuilt_sha256")}
+            s["leaf"]["header_seconds"] = (leaf.get("header") or {}).get("seconds")
         s["final_format"] = "s1b-bp2-final/1"
         write_json(self.dir, J.SUMMARY, s)
 

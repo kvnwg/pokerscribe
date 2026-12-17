@@ -47,6 +47,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -61,6 +62,7 @@ sys.path.insert(0, REPO)
 from tools.cloud.local_test import run_config, start_supervisor, wait_for   # noqa: E402
 from tools.cloud.supervisor import (ARTIFACTS, STATE, STATUS, LocalStore,       # noqa: E402
                                     read_json)
+from tools.cloud import supervisor as SUP                                       # noqa: E402
 from tools.s1b_bp2 import final as FJ                                          # noqa: E402
 from tools.s1b_bp2 import job as J                                             # noqa: E402
 from tools.s1b_bp2 import make_config as MC                                    # noqa: E402
@@ -466,7 +468,15 @@ class Rehearsal:
         ev = [json.loads(x) for x in open(glob.glob(os.path.join(
             self.root, run, "machine-2", "logs", "trainer-*.log"))[0]) if x.startswith("{")]
         assert not [e for e in ev if e.get("event") == "reading"], "shards played again"
-        rep["machine_2"] = {"seconds": time.time() - t0, "leaf": {
+        # The artifacts came back in batched calls (the review's B1), not one call an object.
+        restore = [re.match(r".* restoring (artifacts/\S+)(?: and (\d+) more)? \((\d+) bytes\)",
+                            x) for x in open(os.path.join(self.root, run, "machine-2.supervisor.out"))
+                   if " restoring artifacts/" in x]
+        restored = sum(1 + int(m.group(2) or 0) for m in restore)
+        assert restored >= len(parts1) and len(restore) == -(-restored // SUP.RESTORE_BATCH), \
+            (len(restore), restored)
+        rep["machine_2"] = {"seconds": time.time() - t0, "restore_calls": len(restore),
+                            "restored": restored, "leaf": {
             k: leaf[k] for k in ("bytes", "sha256", "turn_starts", "seconds", "cpu_seconds")},
             "parts_linked_back": a2["parts_linked_back"], "parts": parts,
             "parts_built_here": parts - a2["watch"]["started"]["parts_done"],

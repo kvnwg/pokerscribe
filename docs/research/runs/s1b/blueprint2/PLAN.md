@@ -59,7 +59,8 @@ the first step and A1 as the fallback. Kevin's guidance of 10 Dec still applies:
     (32,768M); slow $154 to 32,768M.
   - **Proposed cap: $180.** The curve rule, not a second approval, decides where it stops.
   - Then the final reading and the leaf tables for search on the new base, in one run: central
-    $22, cap $30 (measured in its dry run, 17 Dec: central about $30.2, section 4).
+    $22, cap $30 (measured in its dry run and its review, 17 Dec: about $28.9 without a
+    preemption, $0.9 to $2.1 more for each during the build, section 4).
   - With A0 (Route 1's reading of Mark 3's 2,048M and 4,096M files, cap $4.80, a small run):
     central about **$84**, caps **$214.80** in three runs.
   - Wall time: 15 to 64 hours of training on one machine, then about 12 hours for the leaf
@@ -301,9 +302,13 @@ launch is priced in its own plan.
 
 Measured in that run's dry run (17 Dec, `route_l/dry_run_final/README.md`): a turn start of
 Route L's tree costs 1.43 times one of Mark 3's in CPU (1.44 times the nodes under it), so the
-build takes about 16.4 hours, not 11.4, and the run about 19.1: **central about $30.2** at
-$1.579 an hour, against the $30 cap, which buys 19.0 hours (Kevin's decision,
-`route_l/LAUNCH_FINAL.md` step 0). The build's disk peak is the parts and the table at once,
+build takes about 16.4 hours, not 11.4, and the run about 18.3 without a preemption: **central
+about $28.9** at $1.579 an hour, inside the $30 cap, which buys 19.0 hours (A0's measured 18
+minutes for its boot and reading, the review of 17 Dec, S1). Each Spot preemption during the
+build adds about 0.6 to 1.3 hours ($0.9 to $2.1), now that a new machine restores the run's
+files in batches (tools/cloud, the review's B1; one call a file would have cost 2.5 to 6.5
+hours). Kevin's decision on the cap, and his confirmation of R+ as the reading's base:
+`route_l/LAUNCH_FINAL.md` step 0. The build's disk peak is the parts and the table at once,
 619.1 GB (5.12 MB a turn start; the table alone 309.6 GB), so the disk is 700 GB, not 500; its
 memory about 18.5 GB.
 
@@ -725,8 +730,11 @@ config (`make_config final`) and the leaf walk on a merged tree (the fix and its
 $30 run itself. That run's job (the final reading, then the leaf build) is built
 (`tools/s1b_bp2/final.py`, 17 Dec) and its dry run done (`route_l/dry_run_final/README.md`),
 with the disk sized from the build's measured peak: 619.1 GB, the parts and the table at once
-(the 310 GB above was the table alone), on a 700 GB disk. Its fresh review (it is over $10) is
-pending; its answers go in `route_l/LAUNCH_FINAL.md` before launch. The two-player turn starts are
+(the 310 GB above was the table alone), on a 700 GB disk. Its fresh review (it is over $10,
+`route_l/REVIEW_FINAL.md`, 17 Dec) is answered in `route_l/LAUNCH_FINAL.md`, "The independent
+review": the batched restore (B1), the cost without a preemption and with one (S1), R+ as the
+base to Kevin (S2), the memory priors on F's tree (S3: compare and lbr6 2.0 GB, the arena 2.5),
+step 6's download without the arena's rows (S4), and the minor items. The two-player turn starts are
 counted with the fixed `TableLeaves`: the free check's readings dry run built the leaf tables on
 Vlm's merged 32M stage (six-lean, merged limps, 100 bb: Route L's betting tree, which the card
 buckets don't change) and wrote 120,922, the scratch walk's count.
@@ -797,7 +805,8 @@ this plan's count for merged limps.
   give), with tests and a dry run at $0 (`route_l/dry_run_final/README.md`: the job end to end
   under the real supervisor, SIGTERM and a new machine mid-build, the leaf build's disk, memory
   and time measured on Route L's tree and scaled to k200). Launch brief
-  `route_l/LAUNCH_FINAL.md`. Open: the fresh review, and Kevin's answer on the cap (step 0).
+  `route_l/LAUNCH_FINAL.md`. The fresh review is answered there; open: Kevin's answers in step
+  0 (the cap, and R+ as the base) and step 2's check of Route L's records for the priors.
 - **Not verified, for Kevin's listing at $0** (no paid action):
   - that Mark 3's run folder still holds `strategy-2048000000.bps` and
     `strategy-4096000000.bps` (`../../phase8/LAUNCH_CHECKS.md` has the listing command);
