@@ -24,6 +24,7 @@ use arena::{all_in_equity_raked, all_in_runout, AllInEquity, HandRecord, Pots, S
 use lbr::{card_mask, combo_cards, PublicState, NUM_COMBOS};
 use nlhe::{Card, Config, Deal, EvalRanker, HandRanker, State, MAX_PLAYERS};
 
+use crate::lines::LineHand;
 use crate::player::Shared;
 
 /// One deal's sums for LBR6 (over its replays).
@@ -70,6 +71,8 @@ pub struct Lbr6Scorer {
     /// `first_deal + k`.
     first_deal: u64,
     deals: Mutex<Vec<DealScore>>,
+    /// Every deal's hands for the breakdown by line, when asked for ([`Lbr6Scorer::with_lines`]).
+    lines: Option<Mutex<Vec<Vec<LineHand>>>>,
 }
 
 /// What A6 needs: the opponents' strategies by place clockwise from LBR6, and the boards an
@@ -94,6 +97,29 @@ impl Lbr6Scorer {
             lbr_agent,
             first_deal: 0,
             deals: Mutex::new(vec![DealScore::default(); deals as usize]),
+            lines: None,
+        }
+    }
+
+    /// Also keeps every hand of LBR6's for the breakdown by line (`crate::lines`).
+    pub fn with_lines(mut self) -> Lbr6Scorer {
+        let deals = self.deals.lock().expect("not poisoned").len();
+        self.lines = Some(Mutex::new(vec![Vec::new(); deals]));
+        self
+    }
+
+    /// Every deal's hands for the breakdown by line, in deal order, each deal's in replay
+    /// order (empty unless [`Lbr6Scorer::with_lines`]).
+    pub fn line_hands(&self) -> Vec<Vec<LineHand>> {
+        match &self.lines {
+            Some(lines) => {
+                let mut all = lines.lock().expect("not poisoned").clone();
+                for d in &mut all {
+                    d.sort_by_key(|h| h.replay);
+                }
+                all
+            }
+            None => Vec::new(),
         }
     }
 
@@ -146,6 +172,11 @@ impl Scorer for Lbr6Scorer {
         let k = players_at_flop(hand.state);
         d.by_players[k] += plain;
         d.hands_by_players[k] += 1;
+        drop(deals);
+        if let Some(lines) = &self.lines {
+            let h = LineHand::of(hand.deal, hand.replay, hand.state, me, plain, a6);
+            lines.lock().expect("not poisoned")[(hand.deal - self.first_deal) as usize].push(h);
+        }
     }
 }
 
