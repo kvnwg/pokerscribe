@@ -29,3 +29,9 @@
 20:12:56 start gate_avg leduc3 D1 seed 1304081 (pid 4829)
 00:25:05 end gate_avg leduc2 D0 seed 1304071: done, exploitability 0.4850894539072894, 5.370 CPU h
 00:25:05 start gate_avg leduc3 D1 seed 1304082 (pid 8702)
+00:46:20 container restarted (about 00:45, 17 Dec, every process ended); queue started again: finished runs skipped, the rest resume from their saved state
+00:46:20 5 jobs to run, 4 at a time
+00:46:20 start gate_avg leduc2 D0 seed 1304072 (pid 494)
+00:46:20 start gate_avg leduc2 D0 seed 1304073 (pid 495)
+00:46:20 start gate_avg leduc3 D1 seed 1304081 (pid 496)
+00:46:20 start gate_avg leduc3 D1 seed 1304082 (pid 497)

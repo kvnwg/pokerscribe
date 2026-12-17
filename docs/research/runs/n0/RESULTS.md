@@ -454,6 +454,13 @@ as Leduc 2p's runs end.
   for them, and the floor is added below each report as a note.
 - Each game's first seed was stopped by SIGTERM 60 s in and resumed from its saved state (exit
   75, then resumed): Kuhn 2p, Kuhn 3p, Leduc 2p and Leduc 3p.
+- **A container restart** at about 00:45 on 17 Dec ended every process (Leduc 2p seeds
+  1,304,072 and 1,304,073 near their read length, Leduc 3p 1,304,081 near half of it and
+  1,304,082 early). The queue was started again at 00:46 with the same command; each run
+  resumed from the state saved at its last scored checkpoint, the lines written after it
+  dropped (`train.py`). Runs are deterministic given their saved state (the resume checks
+  above), so the restart changes only wall time; the CPU spent between the last checkpoint and
+  the restart (under 5 minutes a run) was redone and is not in the runs' CPU figures.
 
 ## Status of the requirements (governance rule 6)
 
