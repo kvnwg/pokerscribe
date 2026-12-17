@@ -468,6 +468,53 @@ def test_a_new_machine_after_the_table_takes_the_kept_table(tmp_path):
     assert os.path.samefile(table, os.path.join(s.dir, "bp2-kept-" + F + ".leaf"))
 
 
+def test_a_new_machine_without_the_uploaded_table_writes_it_from_the_parts(tmp_path):
+    """The table recorded, its upload cut off (a preemption, the cap): a new machine has the
+    record and every part but no table. The build only puts the parts together again, and the
+    table is the recorded one, byte for byte."""
+    s = Final(str(tmp_path))
+    r = s.run(FAKE_LEAF_SLEEP="0.3", **PASS)    # a part's time, so that each is linked into D
+    assert r.returncode == 0, r.stderr
+    sha = s.read(FJ.LEAF)["sha256"]
+    s.new_machine()
+    kept = os.path.join(s.dir, FJ.KEPT + F + ".leaf")
+    os.remove(kept)                             # its upload had not ended
+    assert len(s.mirrors()) == 4
+    n = len(s.calls("leaf"))
+    r = s.run(**PASS)
+    assert r.returncode == 0, r.stderr
+    assert len(s.calls("leaf")) == n            # no part built again
+    leaf = s.read(FJ.LEAF)
+    assert leaf["state"] == "done" and leaf["sha256"] == sha and "replaced_sha256" not in leaf
+    a = leaf["attempts"][-1]
+    assert a["resumed"] and a["parts_linked_back"] == 4 and a["removed_unrecorded"] == []
+    assert os.path.samefile(os.path.join(s.dir, F + ".leaf"), kept)
+
+
+def test_a_table_without_its_record_goes_before_the_next_attempt(tmp_path):
+    """An attempt that ended after ``search leaf`` wrote the table and before the job recorded
+    it: the next attempt removes that table (and a kept copy) first, since the disk holds the
+    parts and one table, not two, and writes it again from the parts."""
+    s = Final(str(tmp_path))
+    p = s.start(FAKE_LEAF_SLEEP="0.4", **PASS)
+    assert wait_for(lambda: len(s.mirrors()) >= 1)
+    p.send_signal(signal.SIGTERM)
+    p.communicate(timeout=120)
+    assert p.returncode == 75
+    names = [F + ".leaf", FJ.KEPT + F + ".leaf"]
+    for name in names:
+        with open(os.path.join(s.dir, name), "w") as fh:
+            fh.write("an attempt's table with no record\n")
+    r = s.run(**PASS)
+    assert r.returncode == 0, r.stderr
+    assert "no record of it" in r.stderr
+    leaf = s.read(FJ.LEAF)
+    assert leaf["attempts"][-1]["removed_unrecorded"] == names and leaf["state"] == "done"
+    table = os.path.join(s.dir, names[0])
+    assert J.sha256_of(table) == leaf["sha256"]
+    assert os.path.samefile(table, os.path.join(s.dir, names[1]))
+
+
 def test_another_config_on_a_running_run_is_refused(tmp_path):
     s = Final(str(tmp_path))
     r = s.run(**FLAT)

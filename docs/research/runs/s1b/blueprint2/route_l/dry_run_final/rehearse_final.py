@@ -26,8 +26,9 @@ The steps (each checked; a failed check raises):
    ``blueprint`` and ``search`` binaries built from it, the two stand-in files.
 2. The leaf build alone (``search leaf``, the same command as the job's) on each stand-in, the
    same deals and threads, sampled every half second: turn starts, parts, CPU seconds, peak
-   resident and private memory, the table's and the parts' bytes, the disk peak. F's tree
-   against Mark 3's gives the build's time a turn start, to scale the judged build's.
+   resident and private memory, the table's and the parts' bytes, the disk peak (the parts and
+   the table together while it is assembled). Then both again at RATIO_DEALS deals: F's tree
+   against Mark 3's gives the build's CPU a turn start, to scale the judged build's time.
 3. The run that passes, machine 1: REUSE_ARTIFACTS brings R+, F and Route L's records; the job
    checks them and F's sha256, builds the bindings, lbr6 and search, plays and reads (F passes),
    starts the leaf build; SIGTERM to every process of the machine once 60 parts are in the
@@ -69,6 +70,7 @@ MARK3_RUN, ROUTE_RUN, PASS_RUN, FAIL_RUN = ("six-lean-1", "s1b-bp2-route-l-dry",
 F_FILE = "route-l-8192000000.bps"
 RP_FILE = "strategy-1024000000.bps"
 DEALS = 2000
+RATIO_DEALS = 20000     # the time ratio's run: ten times the deals, the per-start work dominant
 STOP_AFTER_PARTS = 60
 PATTERNS = ["s1b-bp2-*", "bp2-leafpart-*", "bp2-kept-*"]
 # Route L at full scale (PLAN.md sections 9 and 10; the judged build's records).
@@ -194,7 +196,21 @@ class Rehearsal:
         out["cpu_seconds_per_start_ratio_f_to_mark3_tree"] = \
             (f["cpu_seconds"] / f["turn_starts"]) / (m["cpu_seconds"] / m["turn_starts"])
 
-    def measure_one(self, name: str, strategy: str) -> dict:
+    def ratio(self) -> None:
+        """The build's CPU a turn start on F's tree over Mark 3's, at RATIO_DEALS deals (the
+        time's scale; the short runs at DEALS are dominated by less of the walk), and the
+        trees' own count: the nodes under the turn starts ("table leaves", subtree_nodes)."""
+        out = self.report["steps"].setdefault("ratio", {})
+        for name, path in (("rplus", self.rplus), ("f", self.f)):
+            if name not in out:
+                out[name] = self.measure_one(name, path, RATIO_DEALS)
+        f, m = out["f"], out["rplus"]
+        out["cpu_ratio"] = (f["cpu_seconds"] / f["turn_starts"]) / \
+            (m["cpu_seconds"] / m["turn_starts"])
+        out["node_ratio"] = (f["subtree_nodes"] / f["turn_starts"]) / \
+            (m["subtree_nodes"] / m["turn_starts"])
+
+    def measure_one(self, name: str, strategy: str, deals: int = DEALS) -> dict:
         d = os.path.join(self.root, "measure", name)
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
@@ -202,7 +218,7 @@ class Rehearsal:
         os.link(strategy, local)
         work = os.path.join(d, "work")
         cmd = [self.search, "leaf", "--strategy", local, "--tables", self.tables, "--deals",
-               DEALS, "--seed", 1302957, "--threads", self.threads, "--work", work, "--lanes",
+               deals, "--seed", 1302957, "--threads", self.threads, "--work", work, "--lanes",
                FULL["lanes"], "--part-nodes", FULL["part_nodes"]]
         print("+", " ".join(map(str, cmd)), flush=True)
         t0 = time.time()
@@ -245,7 +261,10 @@ class Rehearsal:
         starts = len(header["nodes"])
         nb = header["buckets"]
         values = starts * nb * nb * FULL["lanes"] * 4
-        rec = {"turn_starts": starts, "buckets": nb, "parts": started["parts"],
+        leaves = next(x for x in lines if x.get("event") == "table leaves")
+        rec = {"turn_starts": starts, "buckets": nb, "parts": started["parts"], "deals": deals,
+               "subtree_nodes": leaves["subtree_nodes"],
+               "part_seconds": sum(x.get("part_seconds") or 0 for x in parts),
                "seconds": time.time() - t0,
                "cpu_seconds": usage.ru_utime + usage.ru_stime,
                "maxrss_bytes": usage.ru_maxrss * 1024, "rss_peak_bytes": peak["rss"],
@@ -515,11 +534,18 @@ class Rehearsal:
         # Time: the judged build's CPU a turn start on Mark 3's tree, times F's tree's over
         # Mark 3's (measured here, the same deals and threads), at the judged run's use of 64
         # cores.
-        ratio = m["cpu_seconds_per_start_ratio_f_to_mark3_tree"]
-        cpu = JUDGED["cpu_seconds"] / JUDGED["turn_starts"] * ratio * n
+        r = self.report["steps"].get("ratio") or {}
+        ratio = r.get("cpu_ratio") or m["cpu_seconds_per_start_ratio_f_to_mark3_tree"]
         use = JUDGED["cpu_seconds"] / (JUDGED["seconds"] * FULL["cores"])
-        out["time"] = {"ratio": ratio, "cpu_seconds": cpu,
-                       "hours": cpu / (FULL["cores"] * use) / 3600,
+        hours = lambda x: JUDGED["cpu_seconds"] / JUDGED["turn_starts"] * x * n \
+            / (FULL["cores"] * use) / 3600                                   # noqa: E731
+        out["time"] = {"ratio": ratio, "ratio_deals": RATIO_DEALS if r.get("cpu_ratio") else DEALS,
+                       "cpu_seconds": JUDGED["cpu_seconds"] / JUDGED["turn_starts"] * ratio * n,
+                       "hours": hours(ratio),
+                       "ratio_short_run": m["cpu_seconds_per_start_ratio_f_to_mark3_tree"],
+                       "hours_short_run": hours(m["cpu_seconds_per_start_ratio_f_to_mark3_tree"]),
+                       "node_ratio": r.get("node_ratio"),
+                       "hours_node_ratio": hours(r["node_ratio"]) if r.get("node_ratio") else None,
                        "hours_judged_rate": JUDGED["seconds"] / JUDGED["turn_starts"] * n / 3600}
         self.report["full_scale"] = out
 
@@ -547,16 +573,18 @@ def main() -> int:
     ap.add_argument("--root", required=True)
     ap.add_argument("--tables", required=True, help="the k10 tables' folder")
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--only", choices=("measure", "pass", "fail"), action="append")
+    ap.add_argument("--only", choices=("measure", "ratio", "pass", "fail"), action="append")
     a = ap.parse_args()
     r = Rehearsal(a.root, a.tables, a.threads)
     rep_path = os.path.join(r.root, "report.json")
     if os.path.exists(rep_path):
         r.report["steps"] = json.load(open(rep_path)).get("steps", {})
     r.prepare()
-    steps = a.only or ["measure", "pass", "fail"]
+    steps = a.only or ["measure", "ratio", "pass", "fail"]
     if "measure" in steps:
         r.measure()
+    if "ratio" in steps:
+        r.ratio()
     r.runs()
     if "pass" in steps:
         r.passes()

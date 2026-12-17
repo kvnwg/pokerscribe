@@ -37,7 +37,11 @@ not changed: Route L's running config pins its sha256.
    recorded, with the build's memory (tools/s1b_r0s's sampler). A build that fails runs once
    more, going on from its parts; a second failure ends the run (exit 2). The table, ``<F>.leaf``
    in D, gets its size and sha256 in ``s1b-bp2-leaf.json`` and is linked into D as
-   ``bp2-kept-<F>.leaf``, which tools/cloud's big lane uploads.
+   ``bp2-kept-<F>.leaf``, which tools/cloud's big lane uploads. A table in D with no record
+   (an attempt ended between the two) is removed before the next attempt, which writes it
+   again from the parts: the disk holds the parts and one table, not two. A new machine with
+   the record but not the table (its upload cut off) does the same, and the table must come
+   out as recorded.
 5. ``s1b-bp2-summary.json``: job.py's, with Route L's facts and the leaf build.
 
 Exits as job.py's: 0 when the run ends by its rules (F read and not the candidate, or the leaf
@@ -322,6 +326,18 @@ class Job(J.Job):
         f, table, kept = self.leaf_names()
         work = self.path(LEAF_WORK)
         os.makedirs(work, exist_ok=True)
+        # A table in D with no record of it: an attempt that ended after ``search leaf`` wrote
+        # it and before the job recorded it, or a kept copy the record doesn't name. The build
+        # puts the table together again from its parts, so it goes first: the disk holds the
+        # parts and one table, not two (dry_run_final/README.md, the build's peak).
+        stale = []
+        for p in (table, kept):
+            if os.path.lexists(p):
+                os.remove(p)
+                stale.append(os.path.basename(p))
+        if stale:
+            self.log(f"leaf: removed {', '.join(stale)} (no record of it); the build writes "
+                     f"the table again from its parts")
         linked = self.relink(work)
         have = [n for n in os.listdir(work) if PART.match(n)]
         resuming = bool(have) or os.path.exists(os.path.join(work, LEAF_CHECKPOINT))
@@ -344,7 +360,8 @@ class Job(J.Job):
         th = threading.Thread(target=self.monitor, args=(work,), daemon=True)
         th.start()
         attempt = {"command": None, "resumed": resuming, "free_disk_bytes": usage.free,
-                   "parts_on_disk": len(have), "parts_linked_back": linked}
+                   "parts_on_disk": len(have), "parts_linked_back": linked,
+                   "removed_unrecorded": stale}
         stderr = os.path.join(self.scratch, "work", "leaf", "stderr")
         try:
             got = self.one("leaf", cmd, self.cores)
