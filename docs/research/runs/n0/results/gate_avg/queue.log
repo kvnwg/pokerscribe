@@ -38,3 +38,4 @@
 00:49:52 end gate_avg leduc2 D0 seed 1304073: done, exploitability 0.41399609340725807, 4.534 CPU h
 00:49:52 start gate_avg leduc3 D1 seed 1304083 (pid 753)
 00:56:42 end gate_avg leduc2 D0 seed 1304072: done, exploitability 0.7314992031638518, 5.011 CPU h
+04:40:43 end gate_avg leduc3 D1 seed 1304081: done, exploitability 0.5808477400712062, 8.377 CPU h
