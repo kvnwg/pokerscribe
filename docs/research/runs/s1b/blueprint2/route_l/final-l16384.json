@@ -3,7 +3,7 @@
  "kind": "readings",
  "phase": "launch",
  "about": "Route L's final run (docs/research/runs/s1b/blueprint2/PLAN.md, sections 7 and 9; tools/s1b_bp2/final.py) for Route L's result L16384 (route-l-16384000000.bps): the final reading against the current base, read once by rule final, then S's leaf tables on F only if F becomes S1b's base candidate. F's size and sha256 are Route L's stage record's. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "5e89a1be0030279d19fca273c8af64fc08aa78d5",
+ "build": "be74419e4727d153be2bcd66cb0371a98efbf568",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
@@ -104,7 +104,7 @@
    "app/vision/cards.py": "1e575b3862debccb88689100fd74f83eebdced77e1f5b4e86044109b241b1792",
    "app/vision/glyphs.py": "1026e5381088b8fbea89389b6d1549c7efd90617f73c6385be9294d9e1b71b74",
    "app/vision/ocr.py": "c5f8301469997948baff9c232a8b7f7ccd409633518b22720e3a8da811a0a75f",
-   "tools/s1b_bp2/final.py": "c454989e086f691c30566ad2a50a1a8b6c13fe9fb5c68949606df48096e668ec"
+   "tools/s1b_bp2/final.py": "e5e56eee3c1eca8ceb9cb2b904450288a635693263da8b59ea6ffa8f1a096f8a"
   }
  },
  "read": "never-all-in+near-all-in",
