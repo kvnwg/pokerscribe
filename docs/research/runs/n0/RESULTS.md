@@ -31,6 +31,15 @@ iterate does. On both Leduc games, late learning-rate decay halves the last iter
 (2-player 0.419 to 0.158, target 0.10; 3-player, run as time allowed, 0.602 to 0.296, target
 0.0688), and nothing reaches the target in one L.
 
+**The gate on the linear average** (PREREG Addendum 6, 16 and 17 Dec 2026; below) scores each
+run's linear reach-weighted average instead of the network's current policy, one arm a game
+from the diagnosis's screen, 3 fresh seeds, read where M2's annealing puts the entropy floor
+under half the target. **3-player Kuhn passes** (median 0.00460 against 0.01) and **2-player
+Leduc passes narrowly** (0.0954 against 0.10, one seed above). **2-player Kuhn fails as
+written**: all three averages are under the target (median 0.00228), but one seed's cycles at
+its last checkpoint, the noise-floor property section 7 noted. 3-player Leduc is still running.
+The last iterate, reported beside the average, is flagged in every seed of every game.
+
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
 
@@ -501,7 +510,14 @@ as Leduc 2p's runs end.
 | Part A, the exact floor: Kuhn 2p, Kuhn 3p, Leduc 2p | completed (14 temperatures and each arm's measured τ) |
 | Screen D0 to D4, Kuhn 2p, Kuhn 3p, Leduc 2p, extensions by the rule | completed: rules 2, 2 and 3; all (a) |
 | Leduc 3p, D0 and D1 (if time allowed), and Part A for it | completed: rule 3, (a); Part A at the two arms' τ and down the grid to τ 0.2 (matrix-free; the grid below 0.2 was stopped, unfinished, after 2 core-hours) |
-| A re-registered gate for an arm that reaches a target | not started: no last iterate reached a target (rule 1 never applied); a gate scoring an average is the project owner's decision |
+| A re-registered gate for an arm that reaches a target | done as Addendum 6, scoring the linear average (the gate session's brief set the measure) |
+| Addendum 6, committed before any of its code or runs | completed (9ff0ab9) |
+| Its harness (6.6), tests in CI | completed (1141b19; CI passes) |
+| Gate on the average, Kuhn 2p, 3 seeds | completed: fails (cycling on one seed; median 0.00228 against 0.005) |
+| Gate on the average, Kuhn 3p, 3 seeds | completed: passes (median 0.00460 against 0.01) |
+| Gate on the average, Leduc 2p, 3 seeds | completed: passes (median 0.0954 against 0.10) |
+| Gate on the average, Leduc 3p, 3 seeds | in progress (resumed after a container restart) |
+| The floor at each measured τ | Kuhn 3p and Leduc 2p completed; Leduc 3p in progress; not applicable to Kuhn 2p (moving magnet) |
 
 ## Cost
 
@@ -513,3 +529,7 @@ The diagnosis (16 Dec 2026), $0 in the same kind of container: 24.0 core-hours o
 (Kuhn 2p 3.96 with its extensions, Kuhn 3p 2.73, Leduc 2p 9.83, Leduc 3p 7.44), about 3.7 for
 Part A (Leduc 3p 3.2 of it, Leduc 2p 0.4, Kuhn seconds) and about 0.4 for smoke runs and
 the regression checks: about 28 core-hours.
+
+The gate on the linear average (16 and 17 Dec 2026), $0 in the same kind of container: Kuhn 2p
+1.02 core-hours (3 runs), Kuhn 3p 3.57, Leduc 2p 14.9; Leduc 3p running. The floors: seconds
+for Kuhn 3p, 0.12 core-hours for Leduc 2p.
