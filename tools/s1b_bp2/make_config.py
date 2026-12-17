@@ -336,11 +336,13 @@ def final_run(agent: str, base: str = "R", base_sha: Optional[str] = None) -> di
     # as at k200, whose card tables are 138 MB against k10's 133 MB), 1.38 to 1.42 GB of
     # anonymous memory for a shard with both (compare, arena, fcpa6 on F), 0.94 GB for F's
     # alone, 0.46 GB for R+'s (dry_run_final/README.md, "Memory a shard"). The priors are 1.25
-    # times the largest, and 2.5 GB for the arena, which no run has measured at k200 (the
-    # review of 17 Dec, S3): about 50 shards run at once until the gate has seen each kind (it
-    # takes 1.25 times the largest seen once that is over the prior).
+    # times a peak of 1.6 GB (the largest measured, with 13% more for what Route L's records may
+    # show: LAUNCH_FINAL.md step 2 checks them), and 2.5 GB for the arena, which no run has
+    # measured at k200 (the review of 17 Dec, S3). A prior is a floor (the gate takes 1.25 times
+    # the largest seen when that is more): about 45 shards run at once, fewer while the arena's
+    # 30 run.
     cfg["memory"] = {"reserve_gb": 33, "sample_seconds": 10,
-                     "shard_gb": {"compare": 1.8, "lbr6": 1.8, "arena": 2.5}}
+                     "shard_gb": {"compare": 2.0, "lbr6": 2.0, "arena": 2.5}}
     return cfg
 
 
