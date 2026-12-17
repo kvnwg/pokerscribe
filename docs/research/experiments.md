@@ -10194,6 +10194,56 @@ Pre-registration: `runs/n0/PREREG.md`, Addendum 5, committed before any diagnosi
 - **Cost**: $0. About 28 core-hours: 24.0 of training (Kuhn 2p 3.96, Kuhn 3p 2.73, Leduc 2p
   9.83, Leduc 3p 7.44), 3.7 for Part A, 0.4 for smoke runs and regression checks.
 
+## S1b: the multiway search's fix (c2), built and checked at $0 (16 Dec 2026)
+
+A $0 engine worker session in its container (4 cores), building option (c2) of diagnostic (c)
+(PR #261): a multiway search that trains the decision the searcher plays. Design:
+`runs/s1b/multiway_fix/DESIGN.md`; pre-registration: `runs/s1b/multiway_fix/PREREG.md`,
+committed before any run; seeds `multiway-fix-check` (1,303,601 to 1,303,610) in `seeds.json`.
+
+- **Cause** (confirmed in the code): the root round's rows are keyed by the exact hand, every
+  traversal deals S a hand from its range, and a row's regrets move only in its owner's
+  traversals that hold that hand: the row S plays learns in about one traversal in 1,000.
+- **Fix**: `mfocus=on` (one more traversal an iteration, S's, dealt its real hand; only that
+  hand's root-round rows learn: an importance-weighted extra estimate of the same regrets and
+  average) and `mkeys=bucket` (the root round's other hands by Mark 3's bucket; S's real hand
+  exact). S_fix is both; `mfocus=on` alone is reported. Off by default: a solve and the
+  agent's matches with `multi=average` and `multi=off` are bit for bit the code before it
+  (`search/tests/multi_focus.rs`, hashes committed first). In the tests the focused row at
+  its first decision got 257 regret updates in 256 iterations, against 1 without the focus.
+- **The check** (PREREG.md): S_fix, S, S_off and S_focus at one seat among five copies of
+  V128 (Vlm's spec trained here to 128M; the 1,024M Vlm can't be read here), each paired with
+  the base in that seat on the same cards, three seeds of 1,000 deals. Bars: R0 S minus B z
+  at most -2 (the problem shows on this base); F1 S_fix minus B at least -10 bb/100 and z
+  above -2; F2 S_fix minus S z at least +2 (judged when R0 holds); F3 S_fix minus S_off z
+  above -2; M1 more than half of S_fix's multiway rows asked with 10 or more regret updates;
+  no illegal action.
+- **Base and smoke**: V128 trained here in 2.2 hours (peak about 9.6 GB), sha256 882ba489...;
+  its leaf tables in 1,124 s after the leaf walk's fix from the merged-limp work was taken
+  (the first build stopped, "a leaf plan keys two tables alike"; noted in PREREG.md before any
+  check run). `results/files.json` has every file's sha256. Smoke (seed 1,303,605, 20 deals,
+  one block on one thread): every arm completes, nothing on stderr, no unmet decision;
+  S_fix's 16 multiway rows all in the 10 or more classes, S's 6 of 11.
+- **Result: the fix passes on V128** (read once, `runs/s1b/multiway_fix/RESULTS.md`,
+  `results/check.json`). Paired, 3,000 deals, bb/100: R0 S minus B -24.0 ± 7.4 (z -3.24; the
+  diagnostic's loss reproduces on this base); F1 S_fix minus B +10.5 ± 6.5 (z +1.62); F2 S_fix
+  minus S +34.5 ± 5.5 (z +6.29, and over +2 on each seed alone); F3 S_fix minus S_off +0.5 ±
+  3.9 (z +0.12); M1 2,976 of S_fix's 2,992 multiway rows asked had 10 or more regret updates
+  (S: 574 of 2,016, 20% with none); no illegal action in 15 runs. Reported without a bar: S_focus
+  minus S +25.2 ± 5.4; S_fix minus S_focus (the bucket keys) +9.3 ± 4.7.
+- **What it doesn't show**: a gain from searching multiway pots. S_fix and S_off are level
+  (+0.5 ± 3.9, about -7 to +8 at 95%); S_off is about 8% cheaper in wall time. No claim of
+  strength (effects under about 15 bb/100 go unseen); only V128 and copies of it; the seven
+  tables, bets off the menu, LBR6 and per-decision percentiles are owed before S_fix is the
+  searcher of a paid run.
+- **Runs**: in the pre-registered order; one interruption (a container restart during S_off on
+  1,303,601, restarted from the start with the same command after the files' sha256s were
+  checked; deterministic, so the same run). Wall time per 1,000 deals on 4 threads: S 2,700 s,
+  S_fix 2,442 (10% less, against an expected 6 to 8% more; not investigated), S_focus 2,590,
+  S_off 2,245, B 7. Peak resident 4.2 GB for S_fix, 4.8 for S.
+- **Cost**: $0. About 35 core-hours of matches here (8.9 hours of wall time on 4 cores), plus
+  V128's 2.2 hours of training and 19 minutes of leaf tables.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

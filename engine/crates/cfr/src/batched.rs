@@ -33,6 +33,17 @@
 //! sets it owns (blocks of 64 in table order), in iteration order. Each sum gets the same
 //! additions in the same order as on one thread, so the run is the same to the bit; no hash
 //! lookup is left to one thread.
+//!
+//! **The focus** (the multiway search's fix, `docs/research/runs/s1b/multiway_fix/DESIGN.md`).
+//! A game whose [`Game::focus`] names a player and a root gets one more traversal an
+//! iteration, after the players' own: that player's, from that root (the game draws what it
+//! focuses on there, the searcher's real hand). In it the player learns only where
+//! [`Game::focused`] says, its regrets as in its own traversals and its average strategy
+//! weighted by its own reach (as a lone player's), and nobody else's strategy is accumulated.
+//! A game without a focus runs as before, to the bit.
+//!
+//! **Counts** ([`BatchConfig::count_updates`]): each information set's regret and average
+//! updates (the changes applied to it), for reports; they change no sum.
 
 use std::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, Release};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize};
@@ -56,6 +67,9 @@ pub struct BatchConfig {
     /// Iteration `t` weighted by `min(t, until)` (Linear CFR up to `until`), or with `None`
     /// every iteration alike.
     pub linear_until: Option<u64>,
+    /// Count each information set's regret and average updates ([`BatchedMccfr::updates`]).
+    /// Never changes the run.
+    pub count_updates: bool,
 }
 
 impl BatchConfig {
@@ -66,6 +80,7 @@ impl BatchConfig {
             batch: 64,
             threads: 1,
             linear_until: Some(u64::MAX),
+            count_updates: false,
         }
     }
 
@@ -82,6 +97,12 @@ impl BatchConfig {
     /// Linear weighting up to iteration `until` (`None`: none).
     pub fn linear_until(mut self, until: Option<u64>) -> BatchConfig {
         self.linear_until = until;
+        self
+    }
+
+    /// Counts each information set's updates ([`BatchConfig::count_updates`]).
+    pub fn count_updates(mut self, count: bool) -> BatchConfig {
+        self.count_updates = count;
         self
     }
 
@@ -215,6 +236,10 @@ struct Store {
     table: InfoTable,
     regrets: Vec<AtomicU64>,
     sums: Vec<AtomicU64>,
+    /// With [`BatchConfig::count_updates`]: each information set's regret and average updates,
+    /// by its index in the table (else empty).
+    updates: Vec<[AtomicU64; 2]>,
+    counting: bool,
 }
 
 impl Store {
@@ -262,6 +287,11 @@ impl Store {
             let y = f64::from_bits(x.load(Relaxed)) + change.weight * v;
             x.store(y.to_bits(), Relaxed);
         }
+        if self.counting {
+            // Only the set's owner (or the thread adding the batch's new sets) adds to it.
+            let u = &self.updates[change.set as usize][!change.regret as usize];
+            u.store(u.load(Relaxed) + 1, Relaxed);
+        }
     }
 
     /// Adds the batch's new information sets to the table in iteration order (the chunks in
@@ -282,6 +312,10 @@ impl Store {
                     let slots = self.table.slots();
                     self.regrets.resize_with(slots, || AtomicU64::new(0));
                     self.sums.resize_with(slots, || AtomicU64::new(0));
+                    if self.counting {
+                        let sets = self.table.len();
+                        self.updates.resize_with(sets, Default::default);
+                    }
                 }
                 c.set = i;
             }
@@ -325,6 +359,9 @@ impl<G: Game> Walk<'_, G> {
         let root = self.game.root();
         for p in 0..self.game.num_players() {
             self.external(&root, p, &mut rng, scratch, part, weight, 1.0, 0);
+        }
+        if let Some((p, root)) = self.game.focus() {
+            self.focused(&root, p, &mut rng, scratch, part, weight, 1.0, 0);
         }
     }
 
@@ -425,6 +462,75 @@ impl<G: Game> Walk<'_, G> {
     }
 }
 
+impl<G: Game> Walk<'_, G> {
+    /// The focused traversal for `player` from `s` ([`Game::focus`]); returns the sampled
+    /// value. As [`Walk::external`], but `player` learns only where [`Game::focused`] says, its
+    /// average strategy weighted by `reach` (its own reach of `s` under its current strategy),
+    /// and the others' strategies are not accumulated.
+    #[allow(clippy::too_many_arguments)]
+    fn focused(
+        &self,
+        s: &G::State,
+        player: usize,
+        rng: &mut Rng,
+        scratch: &mut Scratch,
+        part: &mut Part,
+        weight: f64,
+        reach: f64,
+        depth: usize,
+    ) -> f64 {
+        part.nodes += 1;
+        match self.game.node(s) {
+            Node::Terminal => self.game.utility(s, player),
+            Node::Chance => {
+                let mut f = scratch.take(depth);
+                let a = self.game.sample_chance(s, rng, &mut f.chance);
+                scratch.put(depth, f);
+                let c = child(self.game, s, a);
+                self.focused(&c, player, rng, scratch, part, weight, reach, depth + 1)
+            }
+            Node::Player(q) => {
+                let mut f = scratch.take(depth);
+                self.game.legal_actions(s, &mut f.actions);
+                let n = f.actions.len();
+                let key = self.game.info_key(s);
+                let set = self.store.table.get(key).unwrap_or(UNSEEN);
+                f.probs.resize(n, 0.0);
+                self.store.current(set, &mut f.probs[..n]);
+                let v = if q == player {
+                    let learns = self.game.focused(s);
+                    if learns && reach > 0.0 {
+                        self.push(part, key, set, q, &f.probs[..n], false, weight * reach);
+                    }
+                    f.values.clear();
+                    f.values.resize(n, 0.0);
+                    let mut v = 0.0;
+                    for i in 0..n {
+                        let c = child(self.game, s, f.actions[i]);
+                        let r = reach * f.probs[i];
+                        let u = self.focused(&c, player, rng, scratch, part, weight, r, depth + 1);
+                        f.values[i] = u;
+                        v += f.probs[i] * u;
+                    }
+                    if learns {
+                        for x in f.values.iter_mut() {
+                            *x -= v;
+                        }
+                        self.push(part, key, set, q, &f.values[..n], true, weight);
+                    }
+                    v
+                } else {
+                    let i = rng.sample(&f.probs[..n]);
+                    let c = child(self.game, s, f.actions[i]);
+                    self.focused(&c, player, rng, scratch, part, weight, reach, depth + 1)
+                };
+                scratch.put(depth, f);
+                v
+            }
+        }
+    }
+}
+
 /// A barrier that spins (then yields) rather than sleeping: a batch's threads meet four
 /// times a batch, too often for a sleeping barrier's wake-up. If a thread panics, the
 /// others panic at their next wait instead of waiting forever.
@@ -499,7 +605,10 @@ where
         BatchedMccfr {
             game,
             cfg,
-            store: Store::default(),
+            store: Store {
+                counting: cfg.count_updates,
+                ..Store::default()
+            },
             iteration: 0,
             nodes_touched: 0,
         }
@@ -522,6 +631,14 @@ where
     pub fn current(&self, key: InfoKey, out: &mut [f64]) {
         let set = self.store.table.get(key).unwrap_or(UNSEEN);
         self.store.current(set, out);
+    }
+
+    /// The regret and average updates applied to the information set at `key` so far
+    /// ([`BatchConfig::count_updates`]): `None` when the run doesn't count or never met it.
+    pub fn updates(&self, key: InfoKey) -> Option<[u64; 2]> {
+        let i = self.store.table.get(key)?;
+        let u = self.store.updates.get(i as usize)?;
+        Some([u[0].load(Relaxed), u[1].load(Relaxed)])
     }
 
     /// The average strategy at `key`, uniform where it has never been met (or has no weight).

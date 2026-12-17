@@ -76,6 +76,23 @@ pub trait Game {
         scratch.last().expect("chance node without outcomes").0
     }
 
+    /// The focused traversal of [`crate::BatchedMccfr`] (the multiway search's fix,
+    /// `docs/research/runs/s1b/multiway_fix/DESIGN.md`): `Some((player, root))` runs one more
+    /// traversal an iteration, after every player's own, for `player` from `root`, a root the
+    /// game marks so that its chance nodes draw what the game focuses on (the searcher's real
+    /// hand). In it `player` learns only where [`Game::focused`] says (its regrets, and its
+    /// average strategy weighted by its own reach) and nobody else learns. `None`, the
+    /// default: no focused traversal, and every solver runs as before.
+    fn focus(&self) -> Option<(usize, Self::State)> {
+        None
+    }
+
+    /// In a focused traversal, whether the focused player learns at `state`, one of its
+    /// decisions. The default: nowhere.
+    fn focused(&self, _state: &Self::State) -> bool {
+        false
+    }
+
     /// True where negative-regret pruning must not skip actions at this
     /// player node. Pluribus never pruned on the last betting round; poker
     /// games return true there. Actions that end the game are never pruned
