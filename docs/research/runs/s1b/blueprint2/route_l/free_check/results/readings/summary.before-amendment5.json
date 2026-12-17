@@ -1,0 +1,1251 @@
+{
+ "items": {
+  "i": {
+   "pooled": {
+    "bb100": 3.3975115976190478,
+    "se": 0.6336442892544415,
+    "hands": 420000,
+    "decks": 70000,
+    "z": 5.361859414241116
+   },
+   "per_table": {
+    "mixed": {
+     "bb100": 3.3648850116666664,
+     "se": 1.6656378260234386,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 2.020178071784086,
+     "seconds": 251,
+     "hands_that_part": 8959
+    },
+    "stations": {
+     "bb100": 6.883750895,
+     "se": 2.639246303939942,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 2.6082260244993964,
+     "seconds": 484,
+     "hands_that_part": 11682
+    },
+    "nits": {
+     "bb100": 3.7622964933333334,
+     "se": 0.6898387409539587,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 5.4538782326584885,
+     "seconds": 102,
+     "hands_that_part": 8032
+    },
+    "tags": {
+     "bb100": 3.8203006633333336,
+     "se": 0.9410875552848169,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 4.059452961501688,
+     "seconds": 128,
+     "hands_that_part": 7758
+    },
+    "lags": {
+     "bb100": 3.793709553333333,
+     "se": 1.419279902778655,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 2.672981943805474,
+     "seconds": 179,
+     "hands_that_part": 7800
+    },
+    "maniacs": {
+     "bb100": -1.14939382,
+     "se": 2.1957509158579986,
+     "hands": 60000,
+     "decks": 10000,
+     "z": -0.523462753310919,
+     "seconds": 291,
+     "hands_that_part": 6753
+    },
+    "fish247": {
+     "bb100": 3.3070323866666667,
+     "se": 1.317168739674446,
+     "hands": 60000,
+     "decks": 10000,
+     "z": 2.510712778898806,
+     "seconds": 330,
+     "hands_that_part": 11782
+    }
+   },
+   "off_tree": {
+    "blueprint:/root/fc-cloud/runs/C/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1": {
+     "preflop": [
+      425618,
+      244
+     ],
+     "flop": [
+      64052,
+      947
+     ],
+     "turn": [
+      48796,
+      651
+     ],
+     "river": [
+      36366,
+      502
+     ]
+    },
+    "blueprint:/root/fc-cloud/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1": {
+     "preflop": [
+      498738,
+      190
+     ],
+     "flop": [
+      94897,
+      675
+     ],
+     "turn": [
+      69884,
+      407
+     ],
+     "river": [
+      49960,
+      340
+     ]
+    }
+   },
+   "agent_by_name": {
+    "blueprint:/root/fc-cloud/runs/C/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1": {
+     "decisions": 574832,
+     "unreplayable": 0,
+     "hand_over": 0
+    },
+    "blueprint:/root/fc-cloud/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1": {
+     "decisions": 713479,
+     "unreplayable": 0,
+     "hand_over": 0
+    }
+   },
+   "agent_examples": [],
+   "other": "blueprint:/root/fc-cloud/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+   "base": "blueprint:/root/fc-cloud/runs/C/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+   "off_tree_by_street": {
+    "preflop": {
+     "Vlm": {
+      "decisions": 498738,
+      "off": 190,
+      "share": 0.0003809615469444879
+     },
+     "C": {
+      "decisions": 425618,
+      "off": 244,
+      "share": 0.0005732840246418149
+     },
+     "z_vlm_above_c": -4.254351624161547
+    },
+    "flop": {
+     "Vlm": {
+      "decisions": 94897,
+      "off": 675,
+      "share": 0.00711297512039369
+     },
+     "C": {
+      "decisions": 64052,
+      "off": 947,
+      "share": 0.014784862299381753
+     },
+     "z_vlm_above_c": -14.927828638633684
+    },
+    "turn": {
+     "Vlm": {
+      "decisions": 69884,
+      "off": 407,
+      "share": 0.0058239368095701445
+     },
+     "C": {
+      "decisions": 48796,
+      "off": 651,
+      "share": 0.013341257480121322
+     },
+     "z_vlm_above_c": -13.55644200698432
+    },
+    "river": {
+     "Vlm": {
+      "decisions": 49960,
+      "off": 340,
+      "share": 0.0068054443554843875
+     },
+     "C": {
+      "decisions": 36366,
+      "off": 502,
+      "share": 0.013804102733322334
+     },
+     "z_vlm_above_c": -10.331089465002895
+    }
+   }
+  },
+  "ii": {
+   "de": {
+    "bb100": 1.2038899453578578,
+    "se": 2.9667260760956307,
+    "deals": 20000,
+    "upper_95": 7.018673054505294
+   },
+   "against": {
+    "Vlm": {
+     "all_in_equity": {
+      "bb100": 38.3789982762012,
+      "se": 2.7541381800864175
+     },
+     "actual": {
+      "bb100": 36.03750833333333,
+      "se": 3.0769444304770555
+     },
+     "a6": {
+      "bb100": 37.53927998550944,
+      "se": 2.286459005090623
+     },
+     "deals": 20000,
+     "seconds": 37.163471388
+    },
+    "C": {
+     "all_in_equity": {
+      "bb100": 37.175108330843344,
+      "se": 2.709100397132734
+     },
+     "actual": {
+      "bb100": 35.821441666666665,
+      "se": 2.9836454515048616
+     },
+     "a6": {
+      "bb100": 34.86050335907517,
+      "se": 2.2773022157729774
+     },
+     "deals": 20000,
+     "seconds": 26.38344007
+    }
+   }
+  },
+  "iii": {
+   "agent": "1:strategy-1024000000.bps?read=never-all-in+near-all-in",
+   "seats": 1,
+   "hands": 18000000,
+   "all_in_equity": {
+    "bb100": 0.7346048585301771,
+    "se": 0.16988314803598742
+   },
+   "actual": {
+    "bb100": 0.7038773888888868,
+    "se": 0.1804779475443269
+   },
+   "aivat": {
+    "bb_per_100": 0.6528137034933773,
+    "corrected_decisions": 28208773,
+    "minus_actual": -0.05106368539551225,
+    "minus_actual_se": 0.13974022686688456,
+    "minus_main": -0.08179115503680204,
+    "minus_main_se": 0.1181957161023498,
+    "se": 0.12140113284154673,
+    "se_ratio": 0.714615512162687,
+    "unexplained_decisions": 0,
+    "unknown_decisions": 0
+   },
+   "illegal": {
+    "0:strategy-1024000000.bps?read=never-all-in+near-all-in": 0,
+    "1:strategy-1024000000.bps?read=never-all-in+near-all-in": 0
+   },
+   "deals": 3000000,
+   "seconds": 855.237503532,
+   "off_tree": [
+    {
+     "decisions": 371306658,
+     "file": "strategy-1024000000.bps",
+     "off_tree_share": 1.5502011278235685e-05,
+     "read": "never-all-in+near-all-in"
+    },
+    {
+     "decisions": 79429780,
+     "file": "strategy-1024000000.bps",
+     "off_tree_share": 4.028715678175113e-07,
+     "read": "never-all-in+near-all-in"
+    }
+   ],
+   "peak_resident_bytes": 2264248320
+  },
+  "iv": {
+   "Vlm": {
+    "mean": {
+     "bb100": -1.1912208333333207,
+     "se": 0.43346907103209703
+    },
+    "seats": [
+     {
+      "seat": 0,
+      "bb100": 23.594296,
+      "se": 1.111298866087532,
+      "hands": 1000000,
+      "seed": 1302951
+     },
+     {
+      "seat": 1,
+      "bb100": -27.030654999999992,
+      "se": 1.1916284807253088,
+      "hands": 1000000,
+      "seed": 1302952
+     },
+     {
+      "seat": 2,
+      "bb100": -46.03915099999995,
+      "se": 1.410312647550876,
+      "hands": 1000000,
+      "seed": 1302953
+     },
+     {
+      "seat": 3,
+      "bb100": 9.828385000000003,
+      "se": 0.69842560136611,
+      "hands": 1000000,
+      "seed": 1302954
+     },
+     {
+      "seat": 4,
+      "bb100": 15.056474000000014,
+      "se": 0.8345319769010101,
+      "hands": 1000000,
+      "seed": 1302955
+     },
+     {
+      "seat": 5,
+      "bb100": 17.443326,
+      "se": 0.9674959269642562,
+      "hands": 1000000,
+      "seed": 1302956
+     }
+    ],
+    "iterations": 256000000,
+    "train_seconds": 2095.103384807,
+    "peak_resident_bytes": 5410934784,
+    "info_sets": 213125784,
+    "visited": 16650642,
+    "seed": 1302950
+   },
+   "C": {
+    "mean": {
+     "bb100": -0.07608083333333078,
+     "se": 0.4345488454984696
+    },
+    "seats": [
+     {
+      "seat": 0,
+      "bb100": 26.780623999999992,
+      "se": 1.214989101742352,
+      "hands": 1000000,
+      "seed": 1302951
+     },
+     {
+      "seat": 1,
+      "bb100": -23.40331999999999,
+      "se": 1.2239102643385715,
+      "hands": 1000000,
+      "seed": 1302952
+     },
+     {
+      "seat": 2,
+      "bb100": -45.669457999999985,
+      "se": 1.3724209019652516,
+      "hands": 1000000,
+      "seed": 1302953
+     },
+     {
+      "seat": 3,
+      "bb100": 10.112319000000008,
+      "se": 0.6533832569305116,
+      "hands": 1000000,
+      "seed": 1302954
+     },
+     {
+      "seat": 4,
+      "bb100": 14.210528999999994,
+      "se": 0.7662284762370933,
+      "hands": 1000000,
+      "seed": 1302955
+     },
+     {
+      "seat": 5,
+      "bb100": 17.512820999999995,
+      "se": 0.9624278807136911,
+      "hands": 1000000,
+      "seed": 1302956
+     }
+    ],
+    "iterations": 256000000,
+    "train_seconds": 1413.351317868,
+    "peak_resident_bytes": 1904902144,
+    "info_sets": 75470624,
+    "visited": 5785769,
+    "seed": 1302950
+   }
+  },
+  "v": {
+   "leaf": {
+    "header": {
+     "nodes": 120922,
+     "buckets": 10,
+     "lanes": 16,
+     "deals": 20000,
+     "seed": 1302957,
+     "bias": 5.0,
+     "prior_deals": 3.0,
+     "strategy": "/root/fc-v/runs/Vlm/strategy-1024000000.bps",
+     "strategy_hash": "01131d75b7d9c9c7",
+     "cell_deals": [
+      11,
+      136,
+      1368
+     ],
+     "seconds": 1369.6034708049997
+    },
+    "sha256": "69e3b0859184cd7bc057452285a7ae42e4d168095b2fa8b9f28120356027a0ff",
+    "bytes": 774904006
+   },
+   "tables": {
+    "pooled": {
+     "bb100": 13.682994166666665,
+     "se": 4.454932322989667,
+     "hands": 21000,
+     "decks": 3500,
+     "z": 3.0714258207819696
+    },
+    "per_table": {
+     "mixed": {
+      "bb100": 17.797835766666665,
+      "se": 11.27349224169598,
+      "hands": 3000,
+      "decks": 500,
+      "z": 1.578733136555489,
+      "seconds": 2216,
+      "hands_that_part": 408
+     },
+     "stations": {
+      "bb100": 34.6475424,
+      "se": 23.193249657310282,
+      "hands": 3000,
+      "decks": 500,
+      "z": 1.493863210715685,
+      "seconds": 3902,
+      "hands_that_part": 709
+     },
+     "nits": {
+      "bb100": 3.4820511666666665,
+      "se": 2.989994139413211,
+      "hands": 3000,
+      "decks": 500,
+      "z": 1.1645678902066416,
+      "seconds": 3372,
+      "hands_that_part": 347
+     },
+     "tags": {
+      "bb100": 12.085685033333334,
+      "se": 4.406179502305676,
+      "hands": 3000,
+      "decks": 500,
+      "z": 2.7428943888938497,
+      "seconds": 2415,
+      "hands_that_part": 363
+     },
+     "lags": {
+      "bb100": 15.491540100000002,
+      "se": 8.965361237709974,
+      "hands": 3000,
+      "decks": 500,
+      "z": 1.7279326163501039,
+      "seconds": 2189,
+      "hands_that_part": 343
+     },
+     "maniacs": {
+      "bb100": 8.2885217,
+      "se": 10.579558457545645,
+      "hands": 3000,
+      "decks": 500,
+      "z": 0.7834468454672028,
+      "seconds": 1165,
+      "hands_that_part": 197
+     },
+     "fish247": {
+      "bb100": 3.987783000000001,
+      "se": 9.331977814992149,
+      "hands": 3000,
+      "decks": 500,
+      "z": 0.42732452638212326,
+      "seconds": 4159,
+      "hands_that_part": 679
+     }
+    },
+    "agent_by_name": {
+     "blueprint:/root/fc-v/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1": {
+      "decisions": 31349,
+      "unreplayable": 0,
+      "hand_over": 0
+     },
+     "search6:/root/fc-v/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=/root/fc-v/runs/Vlm/strategy-1024000000.bps.leaf&map=1": {
+      "decisions": 38254,
+      "unreplayable": 0,
+      "hand_over": 0
+     }
+    },
+    "agent_examples": []
+   },
+   "counts": {
+    "arena": {
+     "agent": "1:search6:strategy-1024000000.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096",
+     "seats": 1,
+     "hands": 6000,
+     "all_in_equity": {
+      "bb100": -35.24953199314314,
+      "se": 11.775576518984055
+     },
+     "actual": {
+      "bb100": -41.78200000000001,
+      "se": 14.392325984547032
+     },
+     "aivat": {
+      "bb_per_100": -36.7897821880616,
+      "corrected_decisions": 9919,
+      "minus_actual": 4.992217811938405,
+      "minus_actual_se": 10.671509846366861,
+      "minus_main": -1.5402501949184517,
+      "minus_main_se": 7.018004908956663,
+      "se": 9.694822624050758,
+      "se_ratio": 0.8232991912048808,
+      "unexplained_decisions": 0,
+      "unknown_decisions": 0
+     },
+     "illegal": {
+      "0:strategy-1024000000.bps?read=never-all-in+near-all-in": 0,
+      "1:search6:strategy-1024000000.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096": 0
+     },
+     "deals": 1000,
+     "seconds": 2816.728925927,
+     "off_tree": [
+      {
+       "decisions": 155050,
+       "file": "strategy-1024000000.bps",
+       "off_tree_share": 0.0005417607223476298,
+       "read": "never-all-in+near-all-in"
+      }
+     ],
+     "peak_resident_bytes": 4436008960
+    },
+    "searcher": {
+     "blueprint_decisions": 6329,
+     "blueprint_off_tree_share": 0.0,
+     "clock_stopped": 0,
+     "decisions": 9919,
+     "fallback": 0,
+     "heaviest_work": 5818970010,
+     "multiway": 631,
+     "name": "search6:/root/fc-v/runs/Vlm/strategy-1024000000.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=/root/fc-v/runs/Vlm/strategy-1024000000.bps.leaf&map=1",
+     "past_leaf": 25,
+     "pruned": 0,
+     "searched": 3590,
+     "solves": 2978,
+     "unmet": 17,
+     "unsolved": 0,
+     "work_capped": 0
+    }
+   }
+  },
+  "vi": {
+   "coverage": {
+    "all": {
+     "spots": 970,
+     "on_both_trees": 970,
+     "off_tree": {
+      "Vlm": 0,
+      "C": 0
+     },
+     "uniform": {
+      "Vlm": 10,
+      "C": 18
+     },
+     "share": {
+      "Vlm": 0.010309278350515464,
+      "C": 0.018556701030927835
+     },
+     "vlm_only": 4,
+     "c_only": 12,
+     "z": -2.0,
+     "by_family": {
+      "spots": 606,
+      "bets": 364
+     }
+    },
+    "limp lines": {
+     "spots": 520,
+     "on_both_trees": 520,
+     "off_tree": {
+      "Vlm": 0,
+      "C": 0
+     },
+     "uniform": {
+      "Vlm": 4,
+      "C": 5
+     },
+     "share": {
+      "Vlm": 0.007692307692307693,
+      "C": 0.009615384615384616
+     },
+     "vlm_only": 3,
+     "c_only": 4,
+     "z": -0.378,
+     "by_family": {
+      "spots": 295,
+      "bets": 225
+     }
+    },
+    "pots of four or more": {
+     "spots": 174,
+     "on_both_trees": 174,
+     "off_tree": {
+      "Vlm": 0,
+      "C": 0
+     },
+     "uniform": {
+      "Vlm": 0,
+      "C": 0
+     },
+     "share": {
+      "Vlm": 0.0,
+      "C": 0.0
+     },
+     "vlm_only": 0,
+     "c_only": 0,
+     "z": 0.0,
+     "by_family": {
+      "spots": 0,
+      "bets": 174
+     }
+    }
+   },
+   "untrained_spots_Vlm": {
+    "all-in flag, limps read as opens, read as a 3-bet, AKo": {
+     "spots": 89,
+     "mean probability of R+'s move": 0.457,
+     "mean probability of the all-in": 0.457,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 5-bet or later, AKo": {
+     "spots": 82,
+     "mean probability of R+'s move": 0.368,
+     "mean probability of the all-in": 0.368,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 3-bet, AKo": {
+     "spots": 82,
+     "mean probability of R+'s move": 0.103,
+     "mean probability of the all-in": 0.103,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, limps read as opens, read as a 3-bet, other hands": {
+     "spots": 77,
+     "mean probability of R+'s move": 0.176,
+     "mean probability of the all-in": 0.176,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 4-bet, AKo": {
+     "spots": 59,
+     "mean probability of R+'s move": 0.072,
+     "mean probability of the all-in": 0.072,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 5-bet or later, other hands": {
+     "spots": 57,
+     "mean probability of R+'s move": 0.349,
+     "mean probability of the all-in": 0.349,
+     "share played uniformly": 0.105
+    },
+    "all-in flag, limps read as opens, read as a 4-bet, other hands": {
+     "spots": 49,
+     "mean probability of R+'s move": 0.188,
+     "mean probability of the all-in": 0.188,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, limps read as opens, read as a 5-bet or later, other hands": {
+     "spots": 43,
+     "mean probability of R+'s move": 0.165,
+     "mean probability of the all-in": 0.165,
+     "share played uniformly": 0.07
+    },
+    "all-in flag, limps read as opens, read as a 4-bet, AKo": {
+     "spots": 26,
+     "mean probability of R+'s move": 0.073,
+     "mean probability of the all-in": 0.073,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 4-bet, other hands": {
+     "spots": 20,
+     "mean probability of R+'s move": 0.295,
+     "mean probability of the all-in": 0.295,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 3-bet, other hands": {
+     "spots": 14,
+     "mean probability of R+'s move": 0.089,
+     "mean probability of the all-in": 0.089,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, limps read as opens, read as a 5-bet or later, AKo": {
+     "spots": 6,
+     "mean probability of R+'s move": 0.07,
+     "mean probability of the all-in": 0.07,
+     "share played uniformly": 0.167
+    },
+    "all-in flag, read as an open, AKo": {
+     "spots": 1,
+     "mean probability of R+'s move": 0.0,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "folded AA before the flop": {
+     "spots": 1,
+     "mean probability of R+'s move": 0.0,
+     "mean probability of the all-in": 0.571,
+     "share played uniformly": 0.0
+    }
+   },
+   "untrained_spots_C": {
+    "all-in flag, limps read as opens, read as a 3-bet, AKo": {
+     "spots": 89,
+     "mean probability of R+'s move": 0.299,
+     "mean probability of the all-in": 0.299,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 5-bet or later, AKo": {
+     "spots": 82,
+     "mean probability of R+'s move": 0.453,
+     "mean probability of the all-in": 0.453,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 3-bet, AKo": {
+     "spots": 82,
+     "mean probability of R+'s move": 0.149,
+     "mean probability of the all-in": 0.149,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, limps read as opens, read as a 3-bet, other hands": {
+     "spots": 77,
+     "mean probability of R+'s move": 0.158,
+     "mean probability of the all-in": 0.158,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 4-bet, AKo": {
+     "spots": 59,
+     "mean probability of R+'s move": 0.096,
+     "mean probability of the all-in": 0.096,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 5-bet or later, other hands": {
+     "spots": 57,
+     "mean probability of R+'s move": 0.255,
+     "mean probability of the all-in": 0.255,
+     "share played uniformly": 0.228
+    },
+    "all-in flag, limps read as opens, read as a 4-bet, other hands": {
+     "spots": 49,
+     "mean probability of R+'s move": 0.217,
+     "mean probability of the all-in": 0.217,
+     "share played uniformly": 0.02
+    },
+    "all-in flag, limps read as opens, read as a 5-bet or later, other hands": {
+     "spots": 43,
+     "mean probability of R+'s move": 0.199,
+     "mean probability of the all-in": 0.199,
+     "share played uniformly": 0.07
+    },
+    "all-in flag, limps read as opens, read as a 4-bet, AKo": {
+     "spots": 26,
+     "mean probability of R+'s move": 0.126,
+     "mean probability of the all-in": 0.126,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 4-bet, other hands": {
+     "spots": 20,
+     "mean probability of R+'s move": 0.24,
+     "mean probability of the all-in": 0.24,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as a 3-bet, other hands": {
+     "spots": 14,
+     "mean probability of R+'s move": 0.089,
+     "mean probability of the all-in": 0.089,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, limps read as opens, read as a 5-bet or later, AKo": {
+     "spots": 6,
+     "mean probability of R+'s move": 0.341,
+     "mean probability of the all-in": 0.341,
+     "share played uniformly": 0.0
+    },
+    "all-in flag, read as an open, AKo": {
+     "spots": 1,
+     "mean probability of R+'s move": 0.0,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "folded AA before the flop": {
+     "spots": 1,
+     "mean probability of R+'s move": 0.002,
+     "mean probability of the all-in": 0.428,
+     "share played uniformly": 0.0
+    }
+   },
+   "untrained_bets_Vlm": {
+    "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in": {
+     "spots": 134,
+     "mean probability of R+'s move": 0.131,
+     "mean probability of the all-in": 0.003,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in": {
+     "spots": 123,
+     "mean probability of R+'s move": 0.261,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in": {
+     "spots": 46,
+     "mean probability of R+'s move": 0.251,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in": {
+     "spots": 40,
+     "mean probability of R+'s move": 0.226,
+     "mean probability of the all-in": 0.021,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in": {
+     "spots": 18,
+     "mean probability of R+'s move": 0.395,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in": {
+     "spots": 3,
+     "mean probability of R+'s move": 0.219,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    }
+   },
+   "untrained_bets_C": {
+    "R+ bets after the flop where B0 checks or calls | weak hand | 4 or more players in": {
+     "spots": 134,
+     "mean probability of R+'s move": 0.146,
+     "mean probability of the all-in": 0.029,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | weak hand | 3 players in": {
+     "spots": 123,
+     "mean probability of R+'s move": 0.293,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | weak hand | 2 players in": {
+     "spots": 46,
+     "mean probability of R+'s move": 0.262,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 4 or more players in": {
+     "spots": 40,
+     "mean probability of R+'s move": 0.195,
+     "mean probability of the all-in": 0.036,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 3 players in": {
+     "spots": 18,
+     "mean probability of R+'s move": 0.391,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    },
+    "R+ bets after the flop where B0 checks or calls | strong hand | 2 players in": {
+     "spots": 3,
+     "mean probability of R+'s move": 0.225,
+     "mean probability of the all-in": 0.0,
+     "share played uniformly": 0.0
+    }
+   }
+  }
+ },
+ "stop": [
+  "(v) the searcher's counts: unmet 17"
+ ],
+ "problems": [],
+ "steps": [
+  {
+   "step": "T-mixed done",
+   "at": "2026-12-16T00:08:00Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 256,
+   "peak_pss_kib": 2140150
+  },
+  {
+   "step": "T-stations done",
+   "at": "2026-12-16T00:16:07Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 487,
+   "peak_pss_kib": 2451971
+  },
+  {
+   "step": "T-nits done",
+   "at": "2026-12-16T00:17:55Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 107,
+   "peak_pss_kib": 1835148
+  },
+  {
+   "step": "T-tags done",
+   "at": "2026-12-16T00:20:08Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 133,
+   "peak_pss_kib": 1868111
+  },
+  {
+   "step": "T-lags done",
+   "at": "2026-12-16T00:23:12Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 184,
+   "peak_pss_kib": 2028174
+  },
+  {
+   "step": "T-maniacs done",
+   "at": "2026-12-16T00:28:04Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 292,
+   "peak_pss_kib": 2263720
+  },
+  {
+   "step": "T-fish247 done",
+   "at": "2026-12-16T00:33:37Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 332,
+   "peak_pss_kib": 2294515
+  },
+  {
+   "step": "E-Vlm done",
+   "at": "2026-12-16T00:34:28Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 51,
+   "peak_pss_kib": 1760174
+  },
+  {
+   "step": "E-C done",
+   "at": "2026-12-16T00:35:03Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 35,
+   "peak_pss_kib": 1024806
+  },
+  {
+   "step": "A done",
+   "at": "2026-12-16T00:49:30Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 867,
+   "peak_pss_kib": 2209498
+  },
+  {
+   "step": "BR6-Vlm done",
+   "at": "2026-12-16T01:40:21Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2108,
+   "peak_pss_kib": 3950341
+  },
+  {
+   "step": "BR6-Vlm-seat0 done",
+   "at": "2026-12-16T01:40:31Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1482361
+  },
+  {
+   "step": "BR6-Vlm-seat1 done",
+   "at": "2026-12-16T01:40:41Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1477645
+  },
+  {
+   "step": "BR6-Vlm-seat2 done",
+   "at": "2026-12-16T01:40:51Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1510685
+  },
+  {
+   "step": "BR6-Vlm-seat3 done",
+   "at": "2026-12-16T01:41:01Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1518269
+  },
+  {
+   "step": "BR6-Vlm-seat4 done",
+   "at": "2026-12-16T01:41:11Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1513161
+  },
+  {
+   "step": "BR6-Vlm-seat5 done",
+   "at": "2026-12-16T01:41:21Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 1482973
+  },
+  {
+   "step": "BR6-C done",
+   "at": "2026-12-16T02:05:02Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 1421,
+   "peak_pss_kib": 1402341
+  },
+  {
+   "step": "BR6-C-seat0 done",
+   "at": "2026-12-16T02:05:07Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 10478
+  },
+  {
+   "step": "BR6-C-seat1 done",
+   "at": "2026-12-16T02:05:12Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 8142
+  },
+  {
+   "step": "BR6-C-seat2 done",
+   "at": "2026-12-16T02:05:17Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 8746
+  },
+  {
+   "step": "BR6-C-seat3 done",
+   "at": "2026-12-16T02:05:22Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 8470
+  },
+  {
+   "step": "BR6-C-seat4 done",
+   "at": "2026-12-16T02:05:27Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 7466
+  },
+  {
+   "step": "BR6-C-seat5 done",
+   "at": "2026-12-16T02:05:32Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 7522
+  },
+  {
+   "step": "vi-spots-Vlm done",
+   "at": "2026-12-16T02:05:50Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 589773
+  },
+  {
+   "step": "vi-spots-C done",
+   "at": "2026-12-16T02:05:56Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 7111
+  },
+  {
+   "step": "vi-spots-uniform-Vlm done",
+   "at": "2026-12-16T02:06:06Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 619039
+  },
+  {
+   "step": "vi-spots-uniform-C done",
+   "at": "2026-12-16T02:06:11Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 5978
+  },
+  {
+   "step": "vi-bets-Vlm done",
+   "at": "2026-12-16T02:06:21Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 638320
+  },
+  {
+   "step": "vi-bets-C done",
+   "at": "2026-12-16T02:06:26Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 6749
+  },
+  {
+   "step": "vi-bets-uniform-Vlm done",
+   "at": "2026-12-16T02:06:36Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 10,
+   "peak_pss_kib": 609599
+  },
+  {
+   "step": "vi-bets-uniform-C done",
+   "at": "2026-12-16T02:06:41Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 5,
+   "peak_pss_kib": 6986
+  },
+  {
+   "step": "readings done",
+   "at": "2026-12-16T02:06:41Z",
+   "host": "vm",
+   "only": "i ii iii iv vi"
+  },
+  {
+   "step": "leaf done",
+   "at": "2026-12-16T01:25:16Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 1388,
+   "peak_pss_kib": 2091549
+  },
+  {
+   "step": "S-mixed done",
+   "at": "2026-12-16T02:06:00Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2443,
+   "peak_pss_kib": 13735293
+  },
+  {
+   "step": "S-stations done",
+   "at": "2026-12-16T02:17:02Z",
+   "host": "vm",
+   "exit": 1,
+   "seconds": 662,
+   "peak_pss_kib": 13793302
+  },
+  {
+   "step": "STOP: S-stations failed (exit 1, /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/results/readings/S-stations.err)",
+   "at": "2026-12-16T02:17:02Z",
+   "host": "vm"
+  },
+  {
+   "step": "S-mixed done",
+   "at": "2026-12-16T05:15:14Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2222,
+   "peak_pss_kib": 11317767
+  },
+  {
+   "step": "S-stations done",
+   "at": "2026-12-16T06:20:20Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 3906,
+   "peak_pss_kib": 12347149
+  },
+  {
+   "step": "S-nits done",
+   "at": "2026-12-16T07:16:36Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 3376,
+   "peak_pss_kib": 10594949
+  },
+  {
+   "step": "S-tags done",
+   "at": "2026-12-16T07:56:55Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2419,
+   "peak_pss_kib": 10654134
+  },
+  {
+   "step": "S-lags done",
+   "at": "2026-12-16T08:33:25Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2190,
+   "peak_pss_kib": 11067885
+  },
+  {
+   "step": "S-maniacs done",
+   "at": "2026-12-16T08:52:53Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 1168,
+   "peak_pss_kib": 10159500
+  },
+  {
+   "step": "S-fish247 done",
+   "at": "2026-12-16T10:02:13Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 4160,
+   "peak_pss_kib": 12553439
+  },
+  {
+   "step": "S-count done",
+   "at": "2026-12-16T10:49:37Z",
+   "host": "vm",
+   "exit": 0,
+   "seconds": 2844,
+   "peak_pss_kib": 4196449
+  },
+  {
+   "step": "readings done",
+   "at": "2026-12-16T10:49:37Z",
+   "host": "vm",
+   "only": "v"
+  },
+  {
+   "step": "readings done",
+   "at": "2026-12-16T11:31:27Z",
+   "host": "vm",
+   "only": "i ii iii iv v vi"
+  }
+ ],
+ "passes": false
+}

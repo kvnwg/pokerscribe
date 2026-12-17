@@ -1,0 +1,1 @@
+{"command":"respond-value","response":"/root/fc-cloud/br6/C.bps","seat":5,"seconds":1.167198638,"seed":1302956,"strategy":"/root/fc-cloud/runs/C/strategy-1024000000.bps","value":{"bb_per_100":17.512820999999995,"by_seat":[[0.0,null,0],[0.0,null,0],[0.0,null,0],[0.0,null,0],[0.0,null,0],[17.512820999999995,0.9624278807136911,1000000]],"hands":1000000,"std_err":0.9624278807136911}}

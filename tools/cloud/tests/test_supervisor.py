@@ -684,6 +684,95 @@ def test_a_kept_table_in_flight_when_the_trainer_exits_goes_up_once(tmp_path):
         run.close()
 
 
+def test_a_new_machine_puts_the_artifacts_back_in_a_few_batched_calls(tmp_path, monkeypatch,
+                                                                       capsys):
+    # A sharded reading leaves thousands of small results, and a gcloud call costs a second or
+    # more: a new machine puts them back RESTORE_BATCH at a time (at most RESTORE_BATCH_BYTES a
+    # call), each batch in one get_files call, never one call an object (the review of Route
+    # L's final run, 17 Dec 2026). Each file's size is checked against the listing before it is
+    # moved into place, the disk's own version stays, restored files count as uploaded, and
+    # the hidden folder the batches land in is gone after.
+    monkeypatch.setattr(sup, "RESTORE_BATCH", 40)
+    monkeypatch.setattr(sup, "RESTORE_BATCH_BYTES", 10_000)
+    patterns = ["s1b-*", "bp2-leafpart-*"]
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=patterns)
+    small = {f"s1b-bp2-r-y-nits-{k:03d}.json": json.dumps({"shard": k}).encode()
+             for k in range(100)}
+    parts = {f"bp2-leafpart-{k:05d}.leafpart": bytes([k + 1]) * 4000 for k in range(5)}
+    for n, data in {**small, **parts}.items():
+        store.put_bytes(sup.ARTIFACTS + n, data)
+    store.put_bytes(sup.ARTIFACTS + "other.txt", b"no pattern matches it")
+    store.put_bytes(sup.ARTIFACTS + "sub/s1b-x.json", b"{}")
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    (ck / "s1b-bp2-r-y-nits-000.json").write_bytes(b"newer")
+    calls, direct, inside = [], [], []
+    get_files, get_file = s.store.inner.get_files, s.store.inner.get_file
+
+    def counted(names, folder, size=None):
+        calls.append((len(names), size))
+        inside.append(1)
+        try:
+            return get_files(names, folder, size=size)
+        finally:
+            inside.pop()
+
+    def one(name, dest, size=None):
+        if not inside:
+            direct.append(name)
+        return get_file(name, dest, size=size)
+
+    monkeypatch.setattr(s.store.inner, "get_files", counted)
+    monkeypatch.setattr(s.store.inner, "get_file", one)
+    s._init_artifacts()
+    # The parts first (two of 4,000 bytes a call under 10,000), then the 99 small files the
+    # disk lacks, 40 a call; no object fetched alone.
+    assert [n for n, _size in calls] == [2, 2, 40, 40, 20] and direct == []
+    assert calls[0][1] == 8000
+    assert s.art["restored"] == 104
+    for n, data in {**small, **parts}.items():
+        assert (ck / n).read_bytes() == (b"newer" if n.endswith("-000.json") else data)
+    assert not (ck / ".restore").exists()
+    assert not (ck / "other.txt").exists() and not (ck / "sub").exists()
+    assert [n for n, _st in s.pending_artifacts(settle=False)] == ["s1b-bp2-r-y-nits-000.json"]
+    err = capsys.readouterr().err
+    assert "restoring artifacts/bp2-leafpart-00000.leafpart and 1 more (8000 bytes) " \
+           "from the bucket" in err
+
+
+def test_a_short_file_stops_the_restore_and_the_retry_fetches_the_rest(tmp_path, monkeypatch):
+    # A batch whose file has the wrong size stops the restore with a StoreError (the boot
+    # retries it): the files moved before it stay, none is left half in place under its own
+    # name, and the next try fetches only what is missing.
+    monkeypatch.setattr(sup, "RESTORE_BATCH", 2)
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=["bp2-leafpart-*"])
+    parts = {f"bp2-leafpart-{k:05d}.leafpart": bytes([k + 1]) * 1000 for k in range(5)}
+    for n, data in parts.items():
+        store.put_bytes(sup.ARTIFACTS + n, data)
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    fetched = []
+    get_files = s.store.inner.get_files
+
+    def short_once(names, folder, size=None):
+        fetched.append([n.rsplit("/", 1)[-1] for n in names])
+        get_files(names, folder, size=size)
+        if len(fetched) == 2:
+            with open(os.path.join(folder, "bp2-leafpart-00003.leafpart"), "r+b") as f:
+                f.truncate(10)
+
+    monkeypatch.setattr(s.store.inner, "get_files", short_once)
+    with pytest.raises(sup.StoreError, match="bp2-leafpart-00003.leafpart has the wrong size"):
+        s._init_artifacts()
+    assert sorted(os.listdir(ck)) == ["bp2-leafpart-00000.leafpart",
+                                      "bp2-leafpart-00001.leafpart",
+                                      "bp2-leafpart-00002.leafpart"]
+    s._init_artifacts()
+    assert fetched[2:] == [["bp2-leafpart-00003.leafpart", "bp2-leafpart-00004.leafpart"]]
+    assert all((ck / n).read_bytes() == data for n, data in parts.items())
+    assert s.art["restored"] == 5 and not (ck / ".restore").exists()
+
+
 def test_a_version_listed_twice_goes_up_once(tmp_path, monkeypatch):
     # The caller's list of pending files may be out of date by the time it holds the lane's
     # lock (another upload sent the same version meanwhile): checkpoints, small artifacts and
@@ -812,3 +901,34 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert tries.count("artifacts/r0s-kept-x.bps.leaf") >= 3      # the lane's, then three more
     assert remote_checkpoints(store)
     assert (mdir / "powered-off").exists()
+
+
+@pytest.mark.parametrize("works", [True, False])
+def test_a_finished_run_deletes_its_machine_or_powers_off(tmp_path, works):
+    # DELETE_WHEN_FINISHED: at a final state the machine deletes itself and its disk; if the
+    # delete fails, it powers off as before (and recover deletes it).
+    fake = fake_config(tmp_path, iterations=30)
+    deleted = tmp_path / "deleted"
+    cmd = [sys.executable, "-c", f"import sys; open(sys.argv[1], 'a').write('gone\\n'); "
+                                 f"sys.exit({0 if works else 1})", str(deleted)]
+    run_json, store, mdir = make_run(tmp_path, fake=fake, delete_when_finished=True,
+                                     self_delete=cmd)
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    assert read_json(store, STATE)["state"] == "done"
+    assert deleted.read_text() == "gone\n"
+    assert (mdir / "powered-off").exists() != works
+
+
+def test_the_self_delete_names_the_machine_and_its_zone(tmp_path, monkeypatch):
+    run_json, store, mdir = make_run(tmp_path, gcloud=["echo"], delete_when_finished=True)
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    s.session = {"instance": "ps-route-l", "zone": "us-central1-a"}
+    seen = []
+    monkeypatch.setattr(sup.subprocess, "run",
+                        lambda c, timeout: seen.append(c) or subprocess.CompletedProcess(c, 0))
+    assert s.delete_self("run done")
+    assert seen == [["echo", "compute", "instances", "delete", "ps-route-l",
+                     "--zone=us-central1-a", "--quiet"]]
+    s.session = {"instance": None, "zone": None}
+    assert not s.delete_self("run done")

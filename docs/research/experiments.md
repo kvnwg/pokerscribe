@@ -9696,6 +9696,694 @@ on main at `3f1da828`. Write-up: `runs/l3/RESULTS_FC.md`; scripts `runs/l3/fc/`;
 - **Dependency for L3's next version**: blueprint 2's Route L (merged limps, a graph tree) needs
   X's range replay and restricted solves tested on that tree (`RESULTS_FC.md`).
 
+## S1b: the second blueprint's game, designed at $0 (10 Dec 2026)
+
+A worker for Manager Fred: what a richer six-max base blueprint should be, for `PLAN.md`'s routes.
+`runs/s1b/blueprint2/DESIGN.md`. $0: tree counts only, nothing trained, launched or promoted.
+- **Research**: Pluribus's shape (fine preflop, at most three sizes on the turn and river, 200
+  buckets, search after the flop; about 130B slots in our terms, 12,400 core-hours) is S_pf's;
+  six-lean's preflop is the part far coarser. Heads-up agents gained more from search than from
+  finer blueprints; card abstraction matters for exploitability.
+- **The structural finding**: each preflop line owns its postflop tree, so preflop sizes multiply
+  the game. Every preflop size LBR6-wide-T profits from (opens 2x, 5x; 3-bets of the min, 1.1
+  and 2 pots; 4-bets) makes 64.1B slots at k200 (21.8 times Mark 3) and 849,168 two-player turn
+  starts. Sharing postflop by players in, last raiser and stack-to-pot band (13 bands) counts
+  6.8B slots and 19,694 turn starts (six-lean itself: 1.05B and 6,811).
+- **Three designs**: A, Q_re's 3-bets plus a multiway flop raise on today's engine (10.3B slots,
+  r = 12 about $141); B, the rich preflop with postflop shared by band and flop 1,000 buckets
+  (7.4B slots, leaf tables 50 GB in f32, r = 12 about $157, 1.5 to 3 weeks of $0 engine work);
+  C, B with limps for everyone and the multiway raise (18.0B, about $507). B recommended,
+  after a $0 lab check (L1) of what forgetting preflop sizes costs, judged by the no-worse rule.
+- **Counter**: `engine/crates/abstract_game/examples/bp2_sizes.rs` (reproduces six-lean's counts
+  and 45,999 turn starts); counts and the cost script in `runs/s1b/blueprint2/sizes/`.
+
+## S1b design B, part 10c: L1, the lab check (the cost of forgetting), read once, passes (15 to 16 Dec 2026)
+
+The part 10c worker session (INTERFACES.md sections 3 and 8). Design B shares every postflop
+decision point's storage by (players in, last preflop raiser, stack-to-pot band of 13), so after
+the flop the strategy forgets the preflop sizes. L1 asks at lab scale whether that costs play,
+judged under Kevin's no-worse rule for a change that only saves memory. $0 in the part's
+container (4 cores, 15 GB); nothing is promoted, tuned or certified. Pre-registration
+(committed before any training, 4932f25; Amendment 1 before any reading, 154b040), scripts and
+results: `runs/s1b/blueprint2/l1/` (PREREG.md, run.sh, summarize.py, oc.py,
+results/README.md).
+
+- **Arms**: three trainings of S1b's lab configuration (`p_lab/spec.json`: six-lean, k10,
+  100bb, the 1/16 schedule, dense full average, no pruning, 4 threads): exact E1 (seed 1),
+  exact E2 (1,308,001), shared S (`spr13`, 1,308,002), each read at 64M and 256M iterations.
+- **Judged** (12 readings, all must pass), on main and fresh deals at both reads:
+  - T, the seven tuning tables at 150,000 hands a table, "replayed 6 times", pooled: passes
+    when max(x - 2.5 SE) > -2.0 over S - E1 and S - E2;
+  - F, LBR6 fcpa6 at 100,000 deals, and W, LBR6-wide-T at 6,000 deals, paired by deal on
+    all-in equity: each fails when LBR6 against S minus against the exact run it beats more is
+    at least 2.5 paired SE.
+- **Reported**:
+  - BR6 (256M iterations, 1M hands), with a flag at 2.5 combined SE above the higher exact run;
+  - the plan's tables rule (T-plan: S - E1 on 60,000 hands a table, which `oc.txt` shows
+    falsely fails an equal S 36% of the time a reading);
+  - the arena (S, and E2 as a control, at one seat among five E1);
+  - off-tree shares by street, training speed and memory, and section 6's systematic signs.
+- **Amendment 1**: merging main brought two allocations overlapping L1's first seeds, so L1
+  moved to a new S1b part, `S1b-2` (1,308,000 to 1,308,999), seeds 1,308,001 to 1,308,030.
+  The run was stopped in its first reading step, whose partial output was deleted unread. E2
+  and S were trained again; E1 (seed 1) kept its training.
+- **Result: L1 passes**, all 12 readings, and no BR6 flag. bb/100:
+
+  | Read | Deals | T: S - E1, S - E2 (max x - 2.5 SE) | F: S - H (z) | W: S - H (z) |
+  | --- | --- | --- | --- | --- |
+  | 64M | main | -0.35 ± 0.48, +0.06 ± 0.48 (-1.14) | -0.56 ± 1.40 (-0.40) | -15.92 ± 8.89 (-1.79) |
+  | 64M | fresh | -1.30 ± 0.48, -0.02 ± 0.47 (-1.20) | -1.30 ± 1.39 (-0.94) | -18.45 ± 9.27 (-1.99) |
+  | 256M | main | -0.42 ± 0.41, +0.39 ± 0.42 (-0.65) | -1.35 ± 1.28 (-1.06) | -12.90 ± 8.62 (-1.50) |
+  | 256M | fresh | +0.03 ± 0.41, +0.05 ± 0.42 (-1.00) | +1.62 ± 1.29 (+1.25) | -15.90 ± 8.70 (-1.83) |
+
+- **BR6**:
+  - E1, E2 and S at 64M: +3.42 ± 1.20, +3.84 ± 1.19, +5.02 ± 1.25;
+  - at 256M: +0.77 ± 1.10, +4.83 ± 1.10, +5.18 ± 1.18;
+  - S over the higher exact run: +1.18 ± 1.72 and +0.35 ± 1.61, against the bars 4.31 and 4.03.
+
+  BR6 winning more against S than against both exact runs at both reads is one of the
+  pre-registered systematic signs: **seen**, under the bar, and it goes to Kevin with the
+  verdict. For scale, E1 and E2 differ by 4.06 ± 1.56 at 256M. Part 10b's BR6, on three other
+  trainings, put S between its exact runs.
+
+  `summarize.py` printed "none flagged" because it implements only the first of the three signs.
+  That is a defect of the frozen script, and the README applies the signs by hand.
+- **Other signs**:
+  - 590 of 14,453,395 decisions asked at the tables couldn't be replayed (at most 50 of 428,826
+    in one run, maniacs). All are the simulator's known mismatch after an all-in for less than
+    a full raise, met by exact and shared files alike.
+  - No illegal action anywhere.
+  - No table where S loses to both exact runs below z -2.5.
+- **T-plan** fails at 64M (x - 2.5 SE -2.65 main, -3.31 fresh) and passes at 256M (-1.53,
+  -1.52). At 64M fresh, S trailed E1 by 1.30 ± 0.48 but not E2, and E2 trailed E1 by about the
+  same.
+- **Arena**: S among five E1 +1.18 ± 0.49 (64M) and +0.70 ± 0.46 (256M); E2 -0.01 and +0.26.
+- **Off-tree shares** after the flop are higher for S (256M: 12.9%, 14.2% and 15.4% against
+  10.7%, 11.9% and 13.6%) and equal before it.
+- **Memory**: S's file is 133.1 MB against 320.8 MB, 40.7% of the information sets, and its
+  trainer peaks at 1.78 GB against 3.46 GB. Iterations a second are about the same, so sharing
+  saves memory, not time.
+- **Cost**: about 26 hours of wall time; one container restart reran one unread table on its
+  own seed. $0.
+- With 10b's checks, L1 completes the storage rule's checks for design B (10b's C5 is L1's).
+
+## N0: arm (a) on Kuhn and Leduc, pre-registered (16 Dec 2026)
+
+The N0 worker session, $0 in its container (4 cores). Pre-registration: `runs/n0/PREREG.md`,
+committed before any N0 training and before the 3-player Leduc reference was measured. Seeds:
+`gate-n0` (the old `roadmap-n0` span), `n0-tabular-reference`, `n0-screen`, `n0-development`
+in `seeds.json`.
+
+- **Gate** (5.1, proposed values as written): per game, the median of 3 gate seeds'
+  exploitability (NashConv / players, exact, of the network's current policy) under 0.005 (Kuhn
+  2p), 0.01 (Kuhn 3p), 0.10 (Leduc 2p) and 5 times tabular ES-MCCFR at 10^7 iterations (Leduc
+  3p, measured first), with no instability flag (5.0's divergence, collapse and cycling rules).
+- **Arm (a)**: self-play PPO and MMD (PPO's objective with a reverse KL to the previous policy),
+  one shared network pair for every seat. A screen of 12 configurations a game (6 PPO, 6 MMD;
+  entropy constant or annealed, Sokota et al.'s schedule, two learning rates), 2 seeds each at a
+  quarter of the planned length, picks the gate configuration; the gate runs it on 3 fresh seeds.
+- **Lengths and caps**: planned 2^24 decisions (Kuhn), 2^26 (Leduc 2p), 2^27 (Leduc 3p); caps
+  4, 40 and 100 core-hours a run (5.1); 2.8's doubling extension while undertrained and within
+  the cap.
+- **This session**: the reference, the harness, Kuhn 2p and 3p, then Leduc 2p as time allows.
+  Leduc 3p, arms (b) and (c) and the league are not in this session.
+- **The 3-player Leduc reference** (PREREG section 3, Addendum 1; measured before any training):
+  plain ES-MCCFR, seeds 1,304,101 to 1,304,103, 10^7 iterations: 1.511e-2, 1.262e-2 and
+  1.377e-2 (median 1.377e-2; 10^6: 5.06e-2). **Target 0.0688.** The uniform policy: 4.2037.
+  About 70 s a seed on one thread; `runs/n0/reference/`.
+- **Development runs** (after the pre-registration, before the harness's tests; seeds from
+  `n0-development`, run folders in the session's scratch space, not results): 2-player Kuhn,
+  network 2x256, 1024 episodes an update. M3, seed 1,304,901, 2^20 decisions: 0.191 (51 s on
+  one core, so about 20,000 decisions a second). At 2^21: P1 (seed 1,304,902) collapsed to a
+  pure policy (entropy 0.001 nats, exploitability 0.333), M1 (1,304,903, constant KL 0.05)
+  stayed between 0.30 and 0.33, M2 (1,304,904, Sokota et al.'s schedule) reached 0.019 to 0.029
+  from 1.5M decisions on. They checked that the harness runs and measured its speed; the grid
+  stays as registered (PREREG section 4: revised only if every configuration diverges).
+- **2-player Kuhn** (`runs/n0/RESULTS.md`; screen in PREREG Addendum 2). Screen, 12
+  configurations x 2 seeds (1,304,201 to 1,304,224) at 2^22 decisions, 0.054 to 0.062
+  core-hours a run: every configuration flagged; all but M2 collapsed toward pure policies (P1
+  0.153 and 0.144, M5 0.185 and 0.174, the rest 0.17 to 0.66); M2 0.0465 and 0.0353, first. Gate,
+  M2 on seeds 1,304,001 to 1,304,003: at L = 2^24, 0.0064, 0.0108, 0.0126 (median 0.0108),
+  divergence in 2 of 3, 2 of 3 undertrained, so extended (2.8); at 2L, 0.0192, 0.0253, 0.0253,
+  **median 0.0253 against 0.005, divergence and cycling: fail**. 0.22 then 0.45 core-hours a
+  seed (cap 4). Recorded as (a), implementation failure.
+- **3-player Kuhn** (Addendum 3). Screen, seeds 1,304,251 to 1,304,274, 0.051 to 0.058
+  core-hours a run: every configuration flagged, all but M2 collapsed (0.21 to 1.45); M2 0.0239
+  and 0.0160, first. Gate, M2 on seeds 1,304,011 to 1,304,013: at L, 0.0209, 0.0152, 0.0128
+  (median 0.0152), divergence in all 3, 2 of 3 undertrained, extended; at 2L, 0.0119, 0.0242,
+  0.0207, **median 0.0207 against 0.01, divergence and cycling: fail**. Recorded as (a).
+- **Diagnosis of both** (2.8): not capacity (single checkpoints reach 0.0038 and 0.0064, under
+  the targets), not compute (doubling made both medians worse, at about 12% of the caps); the
+  last iterate wanders around the equilibrium at about 0.01 to 0.03, changing by up to 9 times
+  between neighbouring checkpoints while the entropy moves little, which fits noise from the
+  sampled updates.
+  Without a strong proximal term (every PPO configuration, and MMD with a constant KL of 0.05)
+  the self-play iterate collapses toward pure policies.
+- **Resume** (5.0): the first screen run and the first gate run of each game were stopped by
+  SIGTERM once and resumed; the first screen run, rerun uninterrupted, matches the resumed run
+  at every checkpoint exactly (Kuhn 2p, Kuhn 3p, Leduc 2p).
+- **2-player Leduc** (Addendum 4). Screen, seeds 1,304,301 to 1,304,324, 0.21 to 0.26
+  core-hours a run: M2 0.238 and 0.411 (first, geometric mean 0.313), then P6 0.90, P1 0.94, P2
+  1.03, M4 1.73 unflagged by the ranking rule; the other seven ranked last. Gate, M2 on seeds
+  1,304,021 to 1,304,023 at L = 2^26 (0.88 to 1.00 core-hours a seed, cap 40): 0.354, 0.326,
+  0.199, **median 0.326 against 0.10, divergence and cycling: fail**; 1 of 3 undertrained, so
+  no extension. Checkpoints from L/8 on stayed between 0.16 and 0.46 (best 0.164), changing by
+  up to 2.4 times between neighbours. Recorded as (a); capacity not ruled out, since no
+  checkpoint reached the target.
+- **Status after this session**: arm (a) as registered fails Kuhn 2p, Kuhn 3p and Leduc 2p.
+  Leduc 3p is not run (a later session; harness, seeds and target ready). About 14.2 core-hours
+  of training in all, $0. `runs/n0/RESULTS.md`.
+
+## S1b Route L: the $0 prep before launch, the dry runs (15 Dec 2026)
+
+A worker for the manager, at $0 (PLAN.md section 11; branch `claude/s1b-route-l-prep`, PR #261):
+nothing launched, rented or paid. Route L is approved (Kevin, 15 Dec: `six-lean` with merged
+limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LAUNCH.md`,
+`dry_run/README.md`, `free_check/README.md`).
+
+- **The job and the frozen reader** (`tools/s1b_bp2/job.py`, `read.py`, sha256 `f84b88be...`;
+  `41387150...` after the review below and Kevin's x4 > 0):
+  section 7's stages, rules and calibration stop, A0's reading, BR6; 62 tests. Five launch
+  configs from `make_config` (`a0.json`, `route-l.json` and its waived and $100 variants) and
+  `make_config a0-local` for A0 on a machine of Kevin's own.
+- **The dry runs** (`dry_run/README.md`), on a six-test stand-in at k10: A0 and Route L under
+  the real tools/cloud supervisor (three Route L machines, SIGTERM to the whole machine in
+  training and in a reading, the second machine without the engine source, every stage read
+  through the last and BR6, a calibration stop), and A0 run directly as on the Mac (stopped,
+  restarted, nothing played twice, its rows read by Route L's reader from the bucket). Every
+  check passed.
+- **Found and fixed**: a machine without the engine source would have failed at the first
+  preemption; the leaf walk found merged-limp starts once per line, so the leaf build refused a
+  merged graph (item 3; `search/tests/merged_graph.rs`); the bindings would not have linked on
+  macOS without maturin (`engine/crates/py/build.rs`); the launch line's wording; a race in one
+  job test.
+- **The free check** (section 8): Vlm and C training at the time of writing. Its readings,
+  items (i) to (vi), are pre-registered in `free_check/plan.json` (commands, sizes, seeds, the
+  binaries', tables' and tools' sha256s, every stop rule as a number) and run by
+  `free_check/readings.sh`, read once by `summarize.py`; they get their own entry. Item (v)
+  uses a build of this branch with the leaf walk's fix (`search` `fe820e25...`). For item (v),
+  `compare.py --save` now keeps the Rust strategies' counts by name (`agent_by_name`), so a
+  decision of the searcher's the engine could not replay is told apart from the base's (test in
+  `app/tests/test_agent_seat.py`).
+- **The readings' dry run** (`DRY=1`, results outside the repository, nothing judged): every
+  step on stand-ins (Vlm's 16M and 32M stages, six-test files of 2M iterations for BR6) at
+  small sizes, twice, the second time with the final scripts: 41 steps, each exit 0,
+  `summarize.py` read them all. The leaf build on the merged 32M stage (200 deals) wrote
+  120,922 nodes' tables; the searcher at one seat among five (4 deals) searched 10 of its 39
+  decisions, 7 solves, no fallback, unsolved or `unmet`; the stop rules fired as written on the
+  small sample (De's bound at 8 deals). Found and fixed on the way: the arena's figure is in its
+  printed line, not its `--out` report; the coverage rows pair by position (12 of the 606
+  preflop spot-lines share a hand and decision with another); the dry run's big files now go
+  to its own folder; the step memory is the process group's proportional set size.
+- **CI**: `tools/s1b_bp2/tests` (62 tests, about a minute) was not in `pytest.ini`'s
+  `testpaths`, so CI had not run them; added.
+- **The configs rewritten** (`make_config.py`, nothing edited by hand): the counts above changed
+  `tools/compare.py` and `tools/simulate.py`, and main's #264 the engine folder, so the five
+  configs (`a0.json`, the four Route L ones) pinned stale sources and `LAUNCH.md` step 1 would
+  have stopped. Rewritten at 3c57276; only `build`, the engine digest and those two files'
+  sha256s changed. #264 touches the search crate only, which neither job runs, and the Python
+  change only adds counts, so the dry runs above stand.
+- **A0 on a cloud machine** (the launch brief): on 15 Dec Kevin's Mac had about 1 GB of free disk
+  and only Mark 3's 1,024M file, and A0 there needs about 16 GB (the 2,048M and 4,096M files, 5.9
+  GB each, verified in the bucket that day, plus about 3 GB of builds). `route_l/LAUNCH.md` now
+  runs A0 as decision 3's default (c4a-highcpu-64, about 1.5 hours, about $2.3, cap $4.80, a
+  small run), steps 2 to 6, the path the cloud dry run covered; the Mac path is its appendix
+  (steps M2 to M6). Route L's steps are unchanged. Mark 3's 4,096M checkpoint (the plan's
+  fallback A1 only) is not verified yet.
+- **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
+  brief's step 2 takes it); macOS itself (the container is Linux).
+- **The free check's training on cloud machines** (Kevin's decision, 15 Dec, about 05:25 UTC: his
+  waiver of safeguard 2's "$0" for this check's training only; `free_check/LAUNCH_CLOUD.md`,
+  `plan.json` amendment 1, made before any reading). Two c4a-highcpu-32 Spot machines at once,
+  one per arm, the blueprint crate's cloud trainer built on the machine (Mark 3's pipeline) on
+  the pinned specs with the machine's tables path, 32 threads (`--threads`) instead of 4 on both
+  arms. Estimate: Vlm about 2.8 hours and $2.2, C about 1.8 hours and $1.4 (about $4.7 together
+  if 30% slower); proposed caps $4.80 and $3.20 ($8.00). The stage files come back through
+  `cloud/relay.py` (xz, encrypted for this container's key; a temporary branch) and
+  `cloud/accept.py` (header and record checks). Not launched: it waits for Kevin's caps.
+  $0 dry runs, all passed (`cloud/dry_run/`): tools/cloud's dress rehearsal and a run to the end
+  with `DELETE_WHEN_FINISHED` (every stage file in the bucket before the self-delete); both
+  launchers' dry runs ($0.7904 an hour; $4.80 buys 6.1 hours, $3.20 4.0); this branch's trainer
+  against the pinned training build on one thread (the same checkpoint byte for byte); a real
+  933 MB stage file through the relay (48.4 MB encrypted, sha256 identical) and the k10 tables
+  through GitHub and back. Found and fixed on the way: a receive in the checkout that sent found
+  the commit but not its parts (the send now deletes every object it wrote); the README's turn
+  table sha256 was misquoted (`...74e333`). The container restarted at about 05:55 UTC; Vlm
+  resumed from its 05:52 checkpoint (256M stage).
+- **The cloud training's paths by quota** (the manager, 15 Dec: 72 vCPUs in all regions, a
+  request for 136 being filed; `plan.json` amendment 2, before any reading): S, the default, one
+  c4a-highcpu-64 at a time, Vlm then C (about 2.7 hours and $4.1; $5.0 if 30% slower); P, both
+  at once on two of them if the quota is 136 (about 1.6 hours, the same cost); P32, amendment 1's
+  two c4a-highcpu-32, which fit 72 too (about 2.8 hours, $3.6). Threads the machine's vCPUs, the
+  same on both arms (`accept.py` refuses a mix; three tests). The caps don't change ($4.80 and
+  $3.20). Launch dry runs of the 64-vCPU settings: $1.5133 an hour, $4.80 buys 3.2 hours and
+  $3.20 2.1, each more than twice the estimate. `LAUNCH_CLOUD.md` step 0 reads the quota in one
+  line and names the path.
+- **The readings on two containers** (the manager, 15 Dec 19:12 UTC: cut the 10 to 12 hours;
+  `plan.json` amendment 3, made 19:25 UTC before any reading): every step already keeps the
+  container's 4 cores busy, so only a second $0 container helps. `readings.sh` gains `ONLY`, the
+  items a run does (unset, all six as pre-registered); item (v), about half the time and needing
+  only Vlm's file and the reading build, goes to the second container (`ONLY=v`), the rest stays
+  here, and the results are put together before `summarize.py` reads them once. Same commands,
+  sizes, seeds, builds and threads; files go container to container through `relay.py`,
+  encrypted to the second container's own key. Estimated about 4 hours instead of about 7 (at the
+  lab runs' rates; the README's 10 to 12 kept a margin). Tests: each split checks only the
+  files and builds its items use, the default still checks them all, and every inline Python
+  program in the script compiles (12 tests, `tools/s1b_bp2/tests/test_fc_readings.py`). The
+  split's first dry run caught a bug of the change itself: indenting item (ii) under its guard
+  indented the inline Python of LBR6's illegal-action check, which then failed and read as that
+  check's stop; fixed, and the compile test fails on the broken version. The dry run of the
+  final script (stand-ins and sizes as the 15 Dec dry run's, both halves at once here, then put
+  together by `LAUNCH_CLOUD.md`'s commands): 32 steps and 9, every exit 0; the last pass with
+  all six played nothing; `summarize.py` read the 41 steps. Against the one-container dry run,
+  every result is the same (T, S, the arena, LBR6, the leaf summary, coverage) but BR6's values
+  and the leaf file's bytes, both built on 4 threads, which depends on timing (so the leaf build
+  and S stay together on one container); the stop rules fire as they did on the small sample.
+- **The free check's training on cloud machines** (paid, Kevin's $8.00: $4.80 Vlm, $3.20 C;
+  `free_check/LAUNCH_CLOUD.md`, `plan.json` amendments 1 and 2): path P32, two c4a-highcpu-32
+  Spot machines at once in us-central1, launched about 08:10 UTC on 15 Dec from checkout 0738e9a
+  on Kevin's Mac (quota line 72, 0 used). Vlm: 1,024M iterations at 220,188 a second on 32
+  threads, done 15:51 UTC, exit 0, no crash or restart, peak 9.7 GB, about $1.06. C: 1,024M at
+  328,375 a second, done 15:25 UTC, exit 0, no crash or restart, peak 3.6 GB, about $0.72. About
+  $1.78 of $8.00 in all (the manager's figures; plus reading the files out of the bucket). The
+  service account has no delete role, so the machines powered off at the end and the manager
+  removed them (step 9: no machine left). The 16M and 1,024M files came back encrypted through
+  `relay.py` (checked against the bucket by size and md5) and were accepted here at 00:03 UTC on
+  16 Dec by `accept.py` (32 threads on both arms): Vlm `bf905587...cb2d3` and `25b5c4dd...9a26`,
+  C `ac78e072...8591` and `44833aa6...7e02` (`free_check/results/cloud/`). The readings started
+  at 00:03 UTC; they get their own entry.
+- **The free check's readings: stopped at item (v)** (16 Dec, $0, two containers per amendment 3;
+  `free_check/readings.sh` at cb578435 from a worktree at 60fd112). Here, items (i), (ii), (iii),
+  (iv) and (vi): done 02:06 UTC, every step exit 0 (a container restart at 01:04 UTC cut BR6-Vlm
+  off 15 minutes in; `readings.sh` was run again at 01:05, kept the finished steps and played
+  BR6-Vlm from its start with the same seed; `steps.jsonl` shows both starts). On the second
+  container, item (v): the leaf tables done 01:25 UTC (exit 0, 1,388 s), S at the mixed table
+  done 02:06 (exit 0, 2,443 s, peak 13.7 GB), **S at the stations table failed at 02:17 after
+  662 s, exit 1**: `compare.py`'s `BrokenProcessPool`, a worker killed by a signal with nothing on
+  stderr, at a peak of 13.8 GB on a 15.7 GB container with 4 workers. That is the pre-registered
+  stop "a step fails (build, crash)" (`plan.json`, item (v)): `summarize.py` has not run and no
+  result has been read; the five S tables left and S's counts were not played. The dry runs used
+  small stand-in files, so S's memory on Vlm's 1,024M file was never measured before (a gap in
+  the dry run). **The cause, measured at $0** here (a seed outside the plan's, 7; a stand-in leaf
+  file built with the plan's sizes on another seed; `compare.py`'s output thrown away unread):
+  S at the stations table on 4 workers died the same way at about 430 s, the kernel's log
+  showing two cgroup out-of-memory kills (workers at 3.9 and 3.6 GB), memory rising steadily
+  (7.9 GB at 27 s, 13.0 at 418 s). It is the searcher's multiway cache (1,024 rounds of about
+  7 MB at k10; the search crate's README, "To do"), which S1b's launch bounds with `mcache=32`
+  (the same play bit for bit, `tests/six_multi.rs`) and the free check's search options, taken
+  from the lab's S arm, leave at its default. With `mcache=32` the same command played all
+  3,000 hands in 2,915 s, exit 0, peak 11.61 GB, level at 11.4 to 11.6 GB from about 1,500 s.
+  **Decided: amendment 4** (the manager, about 04:30 UTC; `plan.json`, 79134ff, before any
+  reading): the searcher's name gains `mcache=32`; S at mixed, saved without it, is played again
+  so the seven tables carry one searcher name (its first result kept beside it, unread); the
+  second container, its files intact, reruns item (v) to `claude/s1b-route-l-prep-readings-v2`.
+  The results so far are kept on `claude/s1b-route-l-prep-readings-here` and, for the stopped
+  run, `claude/s1b-route-l-prep-readings-v`.
+- **The free check, read once: it stops on item (v), 17 `unmet` decisions in the searcher's
+  counts** (16 Dec, $0). Item (v) under amendment 4 on the second container, 04:38 to 10:49 UTC,
+  every step exit 0 (S at the seven tables 1,168 to 4,160 s each, peaks 10.2 to 12.6 GB; S's
+  counts 2,844 s, 4.2 GB), its results on `claude/s1b-route-l-prep-readings-v2` (6c5d5a8,
+  archive sha256 b8acdea8); every S table carries the amended searcher name, the first S at
+  mixed is kept beside them unread. Put together here as `LAUNCH_CLOUD.md` writes it; the last
+  all-six `readings.sh` played nothing (19 s, exit 0); `summarize.py` read all six items once at
+  11:31 UTC: `passes` false, `stop` ["(v) the searcher's counts: unmet 17"], no problem (sizes
+  and seeds as `plan.json`'s). Results: `free_check/results/readings/` (`summary.json`).
+  - (i) Vlm minus C at the seven tables, 420,000 hands (70,000 decks): **+3.40 ± 0.63 bb/100,
+    z +5.36**; mixed +3.36 ± 1.67, stations +6.88 ± 2.64, nits +3.76 ± 0.69, tags +3.82 ± 0.94,
+    lags +3.79 ± 1.42, maniacs -1.15 ± 2.20 (z -0.52), fish247 +3.31 ± 1.32. Off the tree,
+    Vlm's share is below C's on every street: preflop 0.038% against 0.057%, flop 0.71% against
+    1.48%, turn 0.58% against 1.33%, river 0.68% against 1.38% (z of Vlm above C -4.3, -14.9,
+    -13.6, -10.3). No stop.
+  - (ii) LBR6-fcpa6, 20,000 deals: De **+1.20 ± 2.97** (upper 95% +7.02, the bar 10); LBR6 wins
+    38.4 ± 2.8 against Vlm and 37.2 ± 2.7 against C (all-in equity). No illegal action. No stop.
+  - (iii) The arena, Vlm at one seat among five C, 3,000,000 deals (18M hands for Vlm): +0.73 ±
+    0.17 bb/100 all-in equity (actual +0.70 ± 0.18, AIVAT +0.65 ± 0.12). No illegal action.
+  - (iv) BR6 (256M iterations), the mean of the six seats, each in its file's own abstract game
+    (reported only): Vlm -1.19 ± 0.43, C -0.08 ± 0.43 bb/100.
+  - (v) The leaf tables: 120,922 nodes, 20,000 deals, 16 lanes, 1,370 s, 775 MB (sha256
+    69e3b085). **S minus Vlm at the seven tables, 21,000 hands: +13.68 ± 4.45, z +3.07**;
+    mixed +17.8 ± 11.3, stations +34.6 ± 23.2, nits +3.5 ± 3.0, tags +12.1 ± 4.4, lags +15.5 ±
+    9.0, maniacs +8.3 ± 10.6, fish247 +4.0 ± 9.3. S's 38,254 decisions, none the engine could
+    not replay. **The searcher's counts** (S at one seat among five Vlm, 1,000 deals): 9,919
+    decisions, 3,590 searched, 631 multiway, 2,978 solves, `past_leaf` 25, **`unmet` 17**,
+    unsolved, fallback, pruned, work-capped and clock-stopped 0; no illegal action. `plan.json`'s
+    `count_zero` is unsolved and `unmet`, so **the rule fires**.
+  - (vi) Coverage: no stop. Played uniformly, of the 970 spots on both trees, Vlm 10 and C 18
+    (1.0% and 1.9%, z -2.0); limp lines 4 and 5 of 520; pots of four or more 0 and 0 of 174.
+  - **What `unmet` is** (`search/src/six.rs`, `Unplayed::Unmet`): a decision in a multiway round
+    where the round's solve has no entry for the hand at that node (its sampled iterations never
+    dealt the hand there), played by the base file, here Vlm. 17 is 2.7% of the multiway
+    decisions and 0.17% of all. The same searcher on R0-P had them too (`b_lab/results_n`: 25 of
+    1,256 multiway decisions in the arena, 59 of 5,078 against LBR6; `results_pf` 67 of 5,402;
+    the calibration 4 of 54); `b_lab/PREREG_N.md` reported none at its pilot sizes. This is
+    context for the decision, not a reading: the rule stands as written.
+  - **By-product, not a pre-registered figure** (safeguard 2's "anything systematic"): in the
+    counting run, S among five copies of Vlm, 6,000 hands, S makes **-35.2 ± 11.8 bb/100** (all-in
+    equity; actual -41.8 ± 14.4, AIVAT -36.8 ± 9.7), against +13.68 ± 4.45 at the seven tables.
+    The b_lab arena, S among five R, was +0.07 ± 3.67. Not judged here; noted for the decision.
+  - Stopped as the plan says: nothing run again, nothing launched.
+- **Diagnostic (c) of the free check's stop** (16 Dec, $0, 11:45 to 16:35 UTC; the manager's
+  request; no rule changed, nothing reinterpreted, not a reading). One container, Vlm's lab file
+  at k10, the readings' read rules, 4 threads; a diagnostic patch of the reading build that logs
+  every hand and searcher decision (`free_check/diag/`, its README and `results/`).
+  - **The `unmet` decisions are harmless as played**: S plays exactly Vlm's probabilities at
+    all 73 over four runs of 1,000 deals (17, 22, 22, 12); 71 on the flop, 65 in limped pots.
+    A twin with 8 times the multiway iterations played from its own solve at 59, exactly evenly
+    at 44, giving the all-in a chance at 56.
+  - **S's loss among five Vlm is real and is its multiway search.** Vlm at one seat among five
+    Vlm, 120,000 hands: -0.1 ± 1.96 (no harness bug); the diagnostic build reproduces the
+    counting run exactly; all 39,171 S decisions at S's seat with the hand's history and board.
+    Fresh seeds (1,316,011 to 3, 18,000 hands): **S -23.7 ± 6.9** (Vlm in its place on the same
+    cards +1.2 ± 4.9), **S minus Vlm -24.9 ± 7.4**; the hands where S searched a pot of three or
+    more (1,420) -391 ± 68 bb/100 of those hands, -30.8 over all; pots of two +5.9 over all;
+    limped pots -59.2 ± 12.6, raised -8.4 ± 9.2; BB the worst position (-80.6 ± 23.5).
+    **S with `multi=off`** (1,316,011): +5.6 ± 8.9 among five Vlm, -0.1 ± 9.6 against Vlm; S
+    minus S_off -35.2 ± 10.0, -34.3 of it in the 176 hands where S moved all-in after the flop.
+  - **Why**: the multiway solve starts at the round's start, keys the searcher's rows by its
+    exact hand and averages simply, so the row S plays is reached in S's own traversals only
+    when its hand is dealt and the solve's opponents take the real line. Counted at the row
+    played (D6, 205 decisions): a median of **3 regret updates in 6,976 iterations** (19 average
+    updates); none at 35 rows (all exactly even, all-in 0.21 against Vlm's 0.000), 1 to 9 at
+    109 (all-in 0.28 to 0.36), 50 or more at 14 (all-in 0.045). S took the all-in at 25% of
+    its multiway decisions. Not the cause: a rare hand in the solve's range (a median 1.43 times
+    one live combo's share), a row without average weight (counted as `unmet`: +2.2 ± 1.9),
+    too few iterations alone (the twin above).
+  - **The options** (#261, parts 4 to 6; `plan.json` unchanged): (a) take the stop, $0; (b)
+    pass the check on its other rules, then Route L as approved ($214.80 in caps, about $84
+    central, 1.5 to 4 days), the multiway loss standing for S1b; fixes, each pre-registered
+    before a rerun of item (v): (c1) `multi=off`, no code, about 4.7 h at $0 (`unmet` 0 by
+    construction); (c3) more multiway iterations, not a fix on the evidence (the 8x twin; rows
+    with 10 to 49 updates still gave the all-in 0.23), about 16 times the iterations for a
+    median of 50 updates; (c4) rows keyed by bucket, 1 to 2 days of engineering plus about
+    8.6 h of checks, untested (about 100 combos a bucket at k10, coarse; about 5 at k200); (c2)
+    a multiway solve that trains S's actual decision, 1 to 3 days plus the same checks.
+  - **Route L's training and the fix**: `plan.json`'s reading ("Any stop rule that fires: the
+    free check fails (safeguard 2): report before Route L") and PLAN.md section 8 stop Route L
+    as a whole; no clause lets the training launch on items (i), (ii) and (vi) alone, so that
+    is option (b) and Kevin's decision. Technically the training, the final reading and the
+    leaf build (two-player turn starts) run no multiway search; the searcher first matters at
+    S1b's launch (PLAN.md section 5, step 6). Recommended: (c1) and a rerun of item (v), then
+    Route L as approved, with (c2) built at $0 during the training and checked before any gate
+    uses S with a multiway search.
+- **The free check, read again under amendment 5: it passes** (16 Dec, $0; Kevin's decision
+  (c1) after diagnostic (c)). `plan.json` amendment 5, committed in f80c098 at 18:25 UTC before
+  anything ran: item (v)'s searcher is S_off, `iters=400/300/1000&min=32&multi=off` (the
+  blueprint plays every pot of three or more players), on fresh seeds (the seven tables on
+  1,316,021 + i, the counts on 1,316,028; `seeds.json`, `s1b-route-l-free-check-amendment5`).
+  Every size, build and stop rule as before; item (v)'s stopped results and the first
+  `summary.json` kept beside as `*.before-amendment5.*`, unread. A dry run at small sizes (5
+  minutes, exit 0), then `readings.sh ONLY=v` in this container, 18:32 to 23:23 UTC, every step
+  exit 0, from a clean worktree at f80c098 with the pinned `tools/s1b_bp2/read.py` (f84b88, as
+  at 60fd112, like the first reading). `summarize.py` read all six items once at 23:24 UTC:
+  **`passes` true, no stop, no problem.** Results: `free_check/results/readings/summary.json`.
+  - **(v) S_off minus Vlm at the seven tables: +4.34 ± 2.44 bb/100, z +1.78** (21,000 hands);
+    every table positive (z from +0.22 at nits to +2.43 at stations). S_off asked 36,194 times,
+    none unreplayable. Its counts at one seat among five Vlm (1,000 deals): 10,038 decisions,
+    2,805 searched, 2,291 solves, multiway 0, `unmet` 0, unsolved 0, fallback 0, past_leaf 0,
+    pruned 4, no illegal action; S_off there +10.97 ± 8.57 (all-in equity), +2.87 ± 9.87 actual.
+    The leaf tables built again from the plan's seed: 120,922 turn starts, 1,051 s.
+  - Items (i) to (iv) and (vi) read exactly as in the first reading (the same results): (i) Vlm
+    minus C +3.40 ± 0.63 (z +5.36), (ii) De +1.20 ± 2.97, (iii) Vlm at one seat among five C
+    +0.73 ± 0.17, (iv) BR6, the mean of the six seats, Vlm -1.19 ± 0.43 and C -0.08 ± 0.43,
+    (vi) no stop.
+  - With `multi=off` the multiway and `unmet` counts are 0 by construction; what this reading
+    adds is that S_off on the merged base doesn't lose to Vlm at the tables. S1b's searcher on
+    Route L's result is measured at S1b's launch; a multiway search that trains the decision S
+    plays is built separately and gets its own check before any gate uses it.
+- **The independent review** (safeguard 4, a fresh session on 153863b, `route_l/REVIEW.md` on
+  `claude/s1b-route-l-review`; answers in `route_l/LAUNCH.md`, "The independent review"): no
+  blocking finding in the code; seven should-fix items, eleven minor. Fixed: the frozen reader
+  ignored illegal actions in the exploiters' and the arena's play (S1; it now counts them and a
+  count above 0 stops the reading, exit 2); A0's memory priors held it to about 45 of 64 cores
+  (S4; now 0.8 and 1.0 GB, above the measured peaks); M4 pairs exploiter rows from two builds,
+  so both settings pin Rust 1.97.0 and the report compares them (S5); the plan's failed-reading
+  rule now says what the job does (S7); a stage record is checked against its file again (M1);
+  the calibration's speed leaves out the trainer's short first session (M2); a Python trainer's
+  next machine gets the engine source and Rust, so an early preemption can't strand the run (M3,
+  `tools/cloud/vm/startup.sh`, a plain trainer's path unchanged); each doubling reports De
+  against R+ (M6); the self-delete's permission is checked before launch (M4); MANAGER.md
+  records A0's cloud machine and the bucket after Route L (M9, M11); text items (M7, M8, M10,
+  S6, whose turn-start count the readings dry run confirmed with the fixed leaf walk: 120,922).
+  M5 accepted and stated (the per-dollar bars at the central speed). S3 (M4's no-worse form
+  continues Route L at x4 = 0) went to Kevin, who decided on 15 Dec to add x4 > 0 as M4's fourth
+  condition, with A1 the alternative when it fails (PLAN.md section 7; A1 needs Mark 3's 4,096M
+  checkpoint, not verified yet): `make_config`'s `X4_GAIN`, the reader and its tests (f2f6bde).
+  Main's #265 merged first; the five configs written again at f2f6bde (reader sha256
+  `41387150...`), and both dry runs run again at beee086 (S2): `rehearse.py` passed every step
+  (1,926 s; M4 read its five conditions, x4 > 0 among them, on the real engine); `a0_local.py`
+  passed on its second try, after a fix to the script (it unpacked the reader's `lbr6_rows` as
+  before S1; job and reader unchanged). lbr6's private peak reads 0 there: lab shards of about
+  1 s fall between the 2 s samples (0.27 GB by hand), not a gate at full scale.
+  The free check's readings run from a worktree at 60fd112, whose tools are
+  `plan.json`'s (the reader changed after that pin; `summarize.py` uses only its unchanged
+  `PAIRED_KEYS` and `cluster`).
+
+## N0: section 2.8's diagnosis of arm (a), pre-registered (16 Dec 2026)
+
+A $0 worker session in its container (4 cores), after the registered runs failed (PR #272).
+Pre-registration: `runs/n0/PREREG.md`, Addendum 5, committed before any diagnosis run; seeds
+`n0-diagnosis` (1,304,401 to 1,304,500) in `seeds.json`. Results: `runs/n0/RESULTS.md`,
+"Section 2.8's diagnosis".
+
+- **Question**: why does M2's last iterate stay above the target (bias of its fixed point,
+  noise of the sampled updates, or length)? Targets unchanged; a screen of 2 seeds never
+  promotes.
+- **Part A, the exact floor**: M2's expected update is stationary at the logit agent QRE at
+  τ = α σ M chips. Solved exactly on the full tree (`tools/n0/aqre.py`, Newton steps along a
+  homotopy in τ: a recorded deviation from the registered damped iteration, same equation and
+  residual test) at 14 temperatures (Leduc 3p: 4, down to 0.2) and at each uniform-magnet
+  arm's measured τ. At D0's read
+  length: Kuhn 2p τ 0.0425 at L, floor 0.0058 (above the target 0.005), and τ 0.0302 at 2L,
+  floor 0.0039; Kuhn 3p τ 0.0437, floor 0.0074 (target 0.01); Leduc 2p τ 0.175, floor 0.072
+  (target 0.10); Leduc 3p τ 0.175, floor 0.0673 (target 0.0688). On Kuhn the
+  uniform-magnet runs' exponential averages end next to the floor (Kuhn 2p
+  D0 0.0064 and 0.0056 at L; Kuhn 3p D0 0.0075 and 0.0084).
+- **Screen**: M2 (D0) and four changes, 2 seeds each at L, every checkpoint scoring the last
+  iterate and reach-weighted uniform, linear (primary) and exponential averages: D1 learning
+  rate decayed as 1/t from A / 16, D2 4,096 episodes an update, D3 a moving magnet (a copy of
+  the policy at each checkpoint), D4 D1 and D3. Extended to 2L where 2.8 required it (Kuhn 2p
+  D0, D1, D4; Kuhn 3p D1).
+- **Kuhn 2p**: last iterates 0.0130 (D0, 2L), 0.0221 (D1, 2L), 0.0198 (D2), 0.0197 (D3),
+  0.0173 (D4, 2L) geometric means; none reaches 0.005. D3's linear average 0.0011 and 0.0020
+  reaches it (also D4's uniform and D1's exponential averages). **Rule 2: (a), only averages
+  reach the target.**
+- **Kuhn 3p**: last iterates 0.0194 (D0), 0.0110 (D1, 2L: 0.0114 and 0.0105, nearest to a
+  target), 0.0173 (D2), 0.0670 (D3, unstable with three players), 0.0169 (D4). D1's linear
+  average 0.0076 and 0.0073 reaches 0.01 (also D1's and D0's exponential, D4's uniform).
+  **Rule 2: (a).**
+- **Leduc 2p**: last iterates 0.419 (D0), **0.158 (D1, no flags)**, 0.235 (D2), 0.790 (D3),
+  0.409 (D4). No arm or average reaches 0.10 (best D0's exponential average, 0.101 and 0.113,
+  still falling). The moving magnet copied from a noisy iterate drifts (D3 to 0.78 and 0.80).
+  **Rule 3: (a), undertrained or mistuned** (decay 2.65 times better than D0 on the last
+  iterate; D0's linear average 3.5 times better than its last iterate).
+- **Leduc 3p** (as time allowed: D0 and Leduc 2p's first-ranked other arm, D1, 2 seeds at
+  L = 2^27, 1.85 to 1.87 core-hours a run, cap 100): last iterates 0.614 and 0.590 (D0), 0.329
+  and 0.267 (D1, 2.03 times better); best average D1's linear, 0.198 and 0.200, against 0.0688;
+  floor 0.0673 at τ 0.175 (98% of the target; the averages stopped falling at 0.27 to 0.41).
+  **Rule 3: (a), undertrained or mistuned.**
+- **Reading**: every failure is (a), with its causes measured: the entropy-regularized fixed
+  point is a material part of each target (and above it on Kuhn 2p at L), and the sampled
+  updates keep the last iterate 2 to 4 times above the average of its own policies. Only
+  averages reached a target. Whether a gate may score an average is the project owner's decision (5.1's measure);
+  a magnet that does not chase noise and decay with averaging on Leduc are the next candidates,
+  each needing its own addendum.
+- **Harness** (tests in CI): `ToyGame.walk` (own reach, counterfactual reach and action values
+  in one exact walk, tested against expected values and by hand), reach-weighted averages,
+  the AQRE solver (dense and matrix-free), arms D0 to D4 with resume tested bit for bit, the
+  registered configurations unchanged (figures from main).
+- **Cost**: $0. About 28 core-hours: 24.0 of training (Kuhn 2p 3.96, Kuhn 3p 2.73, Leduc 2p
+  9.83, Leduc 3p 7.44), 3.7 for Part A, 0.4 for smoke runs and regression checks.
+
+## S1b: the multiway search's fix (c2), built and checked at $0 (16 Dec 2026)
+
+A $0 engine worker session in its container (4 cores), building option (c2) of diagnostic (c)
+(PR #261): a multiway search that trains the decision the searcher plays. Design:
+`runs/s1b/multiway_fix/DESIGN.md`; pre-registration: `runs/s1b/multiway_fix/PREREG.md`,
+committed before any run; seeds `multiway-fix-check` (1,303,601 to 1,303,610) in `seeds.json`.
+
+- **Cause** (confirmed in the code): the root round's rows are keyed by the exact hand, every
+  traversal deals S a hand from its range, and a row's regrets move only in its owner's
+  traversals that hold that hand: the row S plays learns in about one traversal in 1,000.
+- **Fix**: `mfocus=on` (one more traversal an iteration, S's, dealt its real hand; only that
+  hand's root-round rows learn: an importance-weighted extra estimate of the same regrets and
+  average) and `mkeys=bucket` (the root round's other hands by Mark 3's bucket; S's real hand
+  exact). S_fix is both; `mfocus=on` alone is reported. Off by default: a solve and the
+  agent's matches with `multi=average` and `multi=off` are bit for bit the code before it
+  (`search/tests/multi_focus.rs`, hashes committed first). In the tests the focused row at
+  its first decision got 257 regret updates in 256 iterations, against 1 without the focus.
+- **The check** (PREREG.md): S_fix, S, S_off and S_focus at one seat among five copies of
+  V128 (Vlm's spec trained here to 128M; the 1,024M Vlm can't be read here), each paired with
+  the base in that seat on the same cards, three seeds of 1,000 deals. Bars: R0 S minus B z
+  at most -2 (the problem shows on this base); F1 S_fix minus B at least -10 bb/100 and z
+  above -2; F2 S_fix minus S z at least +2 (judged when R0 holds); F3 S_fix minus S_off z
+  above -2; M1 more than half of S_fix's multiway rows asked with 10 or more regret updates;
+  no illegal action.
+- **Base and smoke**: V128 trained here in 2.2 hours (peak about 9.6 GB), sha256 882ba489...;
+  its leaf tables in 1,124 s after the leaf walk's fix from the merged-limp work was taken
+  (the first build stopped, "a leaf plan keys two tables alike"; noted in PREREG.md before any
+  check run). `results/files.json` has every file's sha256. Smoke (seed 1,303,605, 20 deals,
+  one block on one thread): every arm completes, nothing on stderr, no unmet decision;
+  S_fix's 16 multiway rows all in the 10 or more classes, S's 6 of 11.
+- **Result: the fix passes on V128** (read once, `runs/s1b/multiway_fix/RESULTS.md`,
+  `results/check.json`). Paired, 3,000 deals, bb/100: R0 S minus B -24.0 ± 7.4 (z -3.24; the
+  diagnostic's loss reproduces on this base); F1 S_fix minus B +10.5 ± 6.5 (z +1.62); F2 S_fix
+  minus S +34.5 ± 5.5 (z +6.29, and over +2 on each seed alone); F3 S_fix minus S_off +0.5 ±
+  3.9 (z +0.12); M1 2,976 of S_fix's 2,992 multiway rows asked had 10 or more regret updates
+  (S: 574 of 2,016, 20% with none); no illegal action in 15 runs. Reported without a bar: S_focus
+  minus S +25.2 ± 5.4; S_fix minus S_focus (the bucket keys) +9.3 ± 4.7.
+- **What it doesn't show**: a gain from searching multiway pots. S_fix and S_off are level
+  (+0.5 ± 3.9, about -7 to +8 at 95%); S_off is about 8% cheaper in wall time. No claim of
+  strength (effects under about 15 bb/100 go unseen); only V128 and copies of it; the seven
+  tables, bets off the menu, LBR6 and per-decision percentiles are owed before S_fix is the
+  searcher of a paid run.
+- **Runs**: in the pre-registered order; one interruption (a container restart during S_off on
+  1,303,601, restarted from the start with the same command after the files' sha256s were
+  checked; deterministic, so the same run). Wall time per 1,000 deals on 4 threads: S 2,700 s,
+  S_fix 2,442 (10% less, against an expected 6 to 8% more; not investigated), S_focus 2,590,
+  S_off 2,245, B 7. Peak resident 4.2 GB for S_fix, 4.8 for S.
+- **Cost**: $0. About 35 core-hours of matches here (8.9 hours of wall time on 4 cores), plus
+  V128's 2.2 hours of training and 19 minutes of leaf tables.
+
+## N0: the gate on the linear average, pre-registered (16 and 17 Dec 2026)
+
+A $0 gate worker session in its container (4 cores), after section 2.8's diagnosis (PR #274).
+Pre-registration: `runs/n0/PREREG.md`, Addendum 6, committed (9ff0ab9) before any of its code
+or runs; harness 1141b19. Seeds: `gate-n0`'s repeat span, 1,304,051 to 1,304,083, in
+`seeds.json`. Results: `runs/n0/RESULTS.md`, "The gate on the linear average"; reports in
+`runs/n0/gate_avg/`.
+
+- **Question**: does arm (a) pass N0's gate when the policy scored is the run's linear
+  reach-weighted average (the average the diagnosis's screen chose) instead of the network's
+  current policy? A change of measure set by the session's brief and recorded as one (6.1);
+  targets, the gate (median of 3 seeds under the target, no instability flag), section 7's
+  flags and section 5's extension unchanged. The last iterate is reported, never judged.
+- **Configuration a game** (6.2, by a rule applied to the screen before any run): Kuhn 2p D3
+  (moving magnet), Kuhn 3p D1 (learning rate decayed as 1/t from A / 16), Leduc 2p D0 (M2),
+  Leduc 3p D1. **Read length** (6.3): where M2's annealing puts the predicted AQRE floor at most
+  half the target: 4L on Kuhn 3p, Leduc 2p and Leduc 3p; L on Kuhn 2p (moving magnet).
+- **Kuhn 2p** (D3, L = 2^24, seeds 1,304,051 to 1,304,053): linear averages 0.00228, 0.00396,
+  0.00164, median 0.00228 against 0.005, but seed 1,304,051's average cycles at its final
+  checkpoint (0.00161, 0.00258, 0.00226, 0.00228: range 0.44 of the mean, rising), the
+  noise-floor property section 7 noted before any run. **Fail as written**, recorded as (a);
+  no extension (the median is under the target). Last iterates 0.018 to 0.030. 0.33 to 0.34
+  core-hours a run.
+- **Kuhn 3p** (D1, 4L = 2^26, seeds 1,304,061 to 1,304,063): 0.00468, 0.00460, 0.00455, **median
+  0.00460 against 0.01, no flag: pass** (predicted 0.0046). Floor at the measured τ 0.0212:
+  0.00291. Last iterates 0.0062, 0.0112, 0.0048, each flagged (reported). 1.19 core-hours a run.
+- **Leduc 2p** (D0, 4L = 2^28, seeds 1,304,071 to 1,304,073): 0.0893, 0.0954, 0.1085, **median
+  0.0954 against 0.10, no flag: pass, by 4.6%**, one seed above the target. Predicted 0.053:
+  the averages bottomed between R / 2 and 3R / 4 (0.083 to 0.086) and ended 2.9 to 3.5 times
+  the floor at the measured τ 0.0858 (0.0307). Last iterates 0.41 to 0.73. 4.5 to 5.4
+  core-hours a run.
+- **Leduc 3p** (D1, 4L = 2^29, seeds 1,304,081 to 1,304,083): 0.448, 0.341, 0.337, **median
+  0.341 against 0.0688, divergence in all three seeds: fail**, recorded as (a); no extension
+  (no seed undertrained, all stalled). The averages reached their lows at L (0.187 to 0.199, as
+  on the screen) and rose through 2L to 4L, the last iterates drifting the same way (trade-off
+  T14's risk). The floor at the measured τ 0.0756 was not solved exactly (the homotopy converged
+  at τ 0.1, 0.0349, and failed below it); about 0.025 by estimate. 7.7 to 8.4 core-hours a run.
+- **Resume**: each game's first seed was stopped by SIGTERM 60 s in and resumed. A container
+  restart at about 00:45 on 17 Dec ended every process; the queue was started again with the
+  same command and each run resumed from its last checkpoint (deterministic, so only wall time
+  changed).
+- **Harness** (tests in CI): each average's entropy logged at every checkpoint; `gate-avg`
+  jobs in `queue.py` (`--doublings` for section 5's extension); the reading of 6.5 in
+  `report.py`. Nothing that trains changed (the registered configurations' regression test
+  passes unchanged).
+- **Reading**: with the linear average as the measure, arm (a) passes 3-player Kuhn and
+  2-player Leduc (narrowly) and fails 2-player Kuhn (by the cycling flag on one seed's average,
+  every average under the target) and 3-player Leduc (divergence past L). The last iterate,
+  reported, is flagged in every seed of every game. Each failure is (a) under 5.0.
+- **Cost**: $0. About 49.5 core-hours: 43.4 of training (Kuhn 2p 1.02, Kuhn 3p 3.57, Leduc 2p
+  14.9, Leduc 3p 23.9), 5.9 for the floors (Leduc 3p's attempt 5.8), 0.2 for a smoke run and
+  the tests.
+
+## S1b Route L: the final run's job and dry run, at $0 (17 Dec 2026)
+
+A worker for the manager, at $0 (PLAN.md sections 4, 7 and 9; branch
+`claude/s1b-route-l-final`): nothing launched, rented or paid. The run after Route L: section
+7's final reading of Route L's result F against R+, then S's leaf tables on F only if F passes
+(cap $30, Kevin, 15 Dec). See `runs/s1b/blueprint2/route_l/` (`LAUNCH_FINAL.md`,
+`dry_run_final/README.md`).
+
+- **The job** (`tools/s1b_bp2/final.py`, sha256 `e5e56eee...`): reads Route L's stop from its
+  records (an M4 stop, no stop or two stops refuse), checks F's and R+'s sizes and sha256s before
+  any hand, plays the final reading (y, y', LBR6-fcpa6, LBR6-wide-T, the arena, the off-tree
+  share: 1,630 shards) with `job.py`'s machinery, reads it with the frozen reader (`read.py`,
+  `41387150...`, unchanged), and only if F passes builds the leaf tables: `search leaf` (the
+  r0_search pipeline) on the merged tree with the fixed `TableLeaves`, 120,922 turn starts in 473
+  parts, seed 1,302,957. Each part goes to the bucket as it is built, so a new machine goes on
+  from them; the table's size and sha256 are recorded, and the table is kept for the upload; the
+  machine is deleted last. Stops: the cap; a mismatch refuses (exit 2); a failed shard or build
+  is retried once, then exit 2; unreplayable hands are reported. `make_config final-run` writes
+  a config for each result Route L can give (`final-l4096.json` to `final-l32768.json`), its
+  sources pinned as Route L's; `--which` picks the config from Route L's records.
+- **Tests** (`tools/s1b_bp2/tests/test_final.py`, 42; the folder's 153 and `tools/cloud/tests`'
+  164 all pass, none skipped):
+  the decision on both sides, a wrong sha256 refused before any hand, SIGTERM in the reading
+  and in the build with the restart, a new machine from the uploaded parts, the settings example
+  against the configs, and the cases in `dry_run_final/README.md` section 4.
+- **The dry run** (`dry_run_final/README.md`), on stand-ins at k10 under the real tools/cloud
+  supervisor: F passes, SIGTERM to the whole machine mid-build, a second machine with an empty
+  disk and no engine source goes on from the parts in the bucket (none built twice, no reading
+  shard played again), the table's sha256 in the bucket is the recorded one; F fails: the
+  reading only, nothing built. Every check passed.
+- **Measured for the launch** (scaled to Route L at k200, 120,922 turn starts):
+  - disk: the build's peak is the assembly, the parts and the table at once: **5.12 MB a turn
+    start, 619.1 GB** (the table 309.6 GB; the 310 GB estimate was the table alone). The disk is
+    700 GB; the job refuses to start the build with less than 640 GB free;
+  - memory: **about 18.5 GB** (F 14.66, the walk 1.20, one part's sums 2.62); the same rule
+    gives 9.04 GB for the judged build, which measured 8.37;
+  - time: a turn start of Route L's tree costs **1.431 times** one of Mark 3's in CPU (20,000
+    deals; the node ratio 1.437), so the build takes about **16.4 hours**, not the plan's 11.4,
+    and the run about 19.1: **$30.2 central** at $1.579 an hour, against the $30 cap (19.0
+    hours). Kevin's decision, `LAUNCH_FINAL.md` step 0.
+- **Found and fixed**: a table left on the disk without its record (the job ending between
+  `search leaf`'s rename and the record, then restarted on the same machine) would have been
+  assembled a second time beside it, about 930 GB on a 700 GB disk; the attempt now removes it
+  first (two tests). The first scaling read the disk's peak from a half-second sampler, which
+  misses most of a k10 assembly; the script now adds the parts' measured bytes to the table.
+- **Not done**: the fresh independent review (the run leads to more than $10); `launch
+  --dry-run` with the real settings (Kevin's Mac); the preflop leaf (`.pfleaf`) is not in this
+  run (S_pf is S1b's plan's decision; no seed is registered for it).
+- **Cost**: $0. About 4 core-hours of this container (the stand-ins, the k10 tables, the
+  measurements, two dry runs, the tests).
+
+## S1b Route L: the final run's independent review, answered at $0 (17 Dec 2026)
+
+The manager's follow-up to the entry above (branch `claude/s1b-route-l-final`, restarted from
+main after #278): a fresh session's review (`runs/s1b/blueprint2/route_l/REVIEW_FINAL.md`, PR
+#279) found no blocker in the code and five items before launch. Each answer is in
+`LAUNCH_FINAL.md`, "The independent review". Nothing launched, rented or paid; `job.py` and
+`read.py` unchanged.
+
+- **B1, a preemption's restore**: fixed in tools/cloud rather than re-priced. A new machine
+  restored the run's artifacts one `gcloud storage cp` a file (about 4,900 reading records and
+  up to 473 parts: 1.8 to 5.2 hours of calls at A0's 1.3 to 3.8 seconds a call); it now
+  restores them in batches of up to 500 files or 64 GB, one call each, every file checked
+  against the bucket's size. Two tests; the dry run's second machine restored its 193 files in
+  one call. A preemption during the build now costs about 0.6 to 1.3 hours ($0.9 to $2.1).
+- **S1, the cost**: about **18.3 hours, $28.9 without a preemption** (was 19.1 and $30.2: the
+  boot, builds and reading take about 0.7 hours, after A0's 18 minutes, not 1.55), inside the
+  $30 cap's 19.0 hours. Step 0 asks Kevin about the cap with both figures.
+- **S2, the base**: the configs read F against R+ (section 7's literal rule; A0 ended "2,048M: a
+  candidate pending a repeat"); Kevin confirms in step 0.
+- **S3, memory**: a shard's own memory on F's tree, measured on the stand-ins (the betting trees
+  and card tables; the files are mapped and shared): 1.42 GB at most with both trees, 0.94 with
+  F's alone, 0.46 with R+'s. The priors are now compare and lbr6 2.0 GB, the arena 2.5 (were
+  1.0, 1.2 and 1.0); step 2 checks Route L's own records against them before launch (those
+  records aren't reachable from here). `dry_run_final/README.md`, section 6.
+- **S4**: step 6 downloads everything but the arena's 30 `.rows` (1.85 GB), which stay in the
+  bucket.
+- **M1 to M9**: a table rebuilt from the parts with another sha256 now prints a WARNING and
+  refuses (exit 2), the parts left for Kevin; a stopped attempt records its seconds, and the
+  summary has the parts' own summed seconds; the brief's wording (M3, M4, M7, M8), step 3's
+  scripts made one line each (M5), and no command the brief writes prints the bucket's name
+  (M9). M6 accepted (nothing needed).
+- **Tests and dry run**: `tools/s1b_bp2/tests` and `tools/cloud/tests` pass, none skipped (154 and 166, 320 in 2 m 43 s);
+  the dry run's pass and fail steps passed again on the new code (`dry_run_final/README.md`,
+  section 1).
+- **Cost**: $0.
+
 ## L3: the free check under Amendment 1; the pilot, the development round and FC-T, no stop (16 and 17 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's

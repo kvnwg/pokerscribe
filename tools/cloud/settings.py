@@ -145,6 +145,19 @@ SPEC = {
     "MAX_TRAINER_CRASHES": ("int", 3, "trainer crashes restarted (with --resume) before the "
                                       "run counts as failed"),
     "POWER_OFF_WHEN_DONE": ("bool", True, "power the machine off when training finishes"),
+    # What is left billing once a run ends (S1b Route L, PLAN.md section 4, "Clean-up": a
+    # stopped machine's disk billed for 17 hours after the time limit stopped it).
+    "TERMINATION_ACTION": ("str", "STOP", "what GCE does to the machine at its time limit (the "
+                                          "budget backstop) and, on Spot, at a preemption: STOP "
+                                          "keeps the machine and its disk, which bills while "
+                                          "stopped; DELETE deletes both, and recover makes a new "
+                                          "machine that resumes from the bucket"),
+    "DELETE_WHEN_FINISHED": ("bool", False, "at a final state (done, failed, budget, stopped) "
+                                            "the machine deletes itself and its disk instead of "
+                                            "powering off (it gets the compute-rw scope, and "
+                                            "its service account needs the right to delete it; "
+                                            "if the delete fails it powers off), and recover "
+                                            "deletes a finished run's machine"),
 }
 
 # Machine types whose size is known without asking Google: (vCPUs, memory in GB). C4A comes
@@ -461,6 +474,8 @@ class Settings:
             key = "SPOT_PRICE_PER_HOUR" if prov == "SPOT" else "STANDARD_PRICE_PER_HOUR"
             if v.get(key) is None or v[key] <= 0:
                 out.append(f"{key} is not set (needed for the cost estimate and the cap)")
+        if (v.get("TERMINATION_ACTION") or "") not in ("STOP", "DELETE"):
+            out.append("TERMINATION_ACTION must be STOP or DELETE")
         if v.get("PREEMPTION_NOTICE_SECONDS") not in (0, 120):
             out.append("PREEMPTION_NOTICE_SECONDS must be 0 or 120")
         if v.get("BUDGET_USD") is None or v["BUDGET_USD"] <= 0:
@@ -691,6 +706,8 @@ def load(path: str | None = None, environ=None, require_file: bool = False) -> S
             values[key] = default
     if values.get("PROVISIONING"):
         values["PROVISIONING"] = values["PROVISIONING"].upper()
+    if values.get("TERMINATION_ACTION"):
+        values["TERMINATION_ACTION"] = values["TERMINATION_ACTION"].upper()
     return Settings(values, source=path if os.path.exists(path) else None)
 
 

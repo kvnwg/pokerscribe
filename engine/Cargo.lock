@@ -521,13 +521,16 @@ version = "0.1.0"
 dependencies = [
  "arena",
  "blueprint",
+ "cfr",
  "eval",
  "format",
  "lbr",
  "nlhe",
  "pyo3",
+ "pyo3-build-config",
  "search",
  "serde_json",
+ "toygames",
 ]
 
 [[package]]

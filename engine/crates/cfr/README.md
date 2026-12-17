@@ -2,6 +2,8 @@
 
 Counterfactual regret minimization for PokerScribe's solver-based agent (Modicum first, then
 Pluribus). The crate has no dependencies. The test games live next to it in `../toygames`.
+`../toygames/src/rl.rs` gives learners those games as tensors and scores a policy table with
+`exploitability` (N0, `tools/n0/README.md`).
 
 ## What is in it
 
@@ -222,6 +224,16 @@ depends only on the game, the seed and the batch size, never on the threads or t
   uniform; `tests/batched.rs` works a case out by hand). Weights: iteration `t` adds with `min(t, until)`
   (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
   flat throughout; the default is linear throughout). No pruning.
+- **The focus** (`Game::focus`, `Game::focused`; the multiway search's fix,
+  `docs/research/runs/s1b/multiway_fix/DESIGN.md`): a game that names a player and a root gets
+  one more traversal an iteration, after the players' own, that player's from that root (the
+  game draws there what it focuses on: the searcher's real hand). In it the player learns only
+  where `focused` says, its regrets as in its own traversals and its average weighted by its
+  own reach (as a lone player's); nobody else accumulates. Without a focus (every game so far)
+  the run is as before, to the bit (`tests/focus.rs`: a hand of a guessing game learns once
+  more an iteration and nobody else does; the same run on 1, 2, 3 and 8 threads).
+- **Counts** (`BatchConfig::count_updates`, off by default): each information set's regret and
+  average updates, read by `updates(key)`; they change no sum (`tests/focus.rs`).
 - `current(key)` and `average(key)` read one information set (uniform where never met).
 - `run_batches_while(iterations, go_on)` asks `go_on` before each batch, with the game, the
   iterations and the nodes touched so far; `false` ends the run there. The threads wait

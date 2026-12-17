@@ -72,6 +72,15 @@ BUNDLE = "bundle/"
 SMALL_ARTIFACT_BYTES = 64 * 1024 * 1024
 ARTIFACT_BATCH = 500
 
+# A new machine puts the run's artifacts back this many at a time, each batch in one
+# `gcloud storage cp` (gcloud moves its objects in parallel and checks each one's hash) and
+# each file's size checked against the listing. One call an object took a second or more each,
+# hours for the thousands of small results a sharded reading leaves (the review of Route L's
+# final run, 17 Dec 2026). A batch also stops at RESTORE_BATCH_BYTES, so a call that fails
+# sends back at most that much again; an object bigger than that comes alone.
+RESTORE_BATCH = 500
+RESTORE_BATCH_BYTES = 64 * 1000 ** 3
+
 # gcloud's time limit for a transfer: GcsStore.timeout, plus a second for each this many bytes,
 # so a big table that moves slowly but steadily is never cut off and sent again from nothing
 # (the judged build run's 117.8 GB leaf table took most of an hour to go up, 12 Dec 2026).
@@ -119,6 +128,8 @@ DEFAULTS = {
     "power_off_on_budget": True,
     "power_off_on_stop": True,
     "power_off_after_preemption": True,
+    "delete_when_finished": False,
+    "self_delete": None,
     "gce_metadata": False,
     "session_from_boot": False,
     "log_tail_bytes": 1_000_000,
@@ -226,7 +237,7 @@ class LocalStore:
             raise StoreError(f"not in the bucket: {name}")
         shutil.copyfile(src, dest)
 
-    def get_files(self, names: list[str], folder: str) -> None:
+    def get_files(self, names: list[str], folder: str, size: int | None = None) -> None:
         """Each object into ``folder`` under its own last name (as GcsStore.get_files)."""
         for name in names:
             self.get_file(name, os.path.join(folder, name.rsplit("/", 1)[-1]))
@@ -364,10 +375,12 @@ class GcsStore:
         if p.returncode:
             raise StoreError(f"download {name}: {self._err(p)}")
 
-    def get_files(self, names: list[str], folder: str) -> None:
+    def get_files(self, names: list[str], folder: str, size: int | None = None) -> None:
         """Many objects in one ``gcloud storage cp`` into ``folder``, each under its own last
-        name (gcloud checks each one's hash)."""
-        p = self._run(["cp", *[self.url(n) for n in names], folder.rstrip("/") + "/"])
+        name (gcloud checks each one's hash). ``size`` (their total in the listing, if known)
+        lengthens gcloud's time limit as for get_file."""
+        p = self._run(["cp", *[self.url(n) for n in names], folder.rstrip("/") + "/"],
+                      timeout=self._transfer_timeout(size))
         if p.returncode:
             raise StoreError(f"download of {len(names)} objects: {self._err(p)}")
 
@@ -578,6 +591,23 @@ def remote_checkpoints(store) -> list[RemoteCheckpoint]:
         if c is not None:
             out.append(c)
     return sorted(out, key=lambda c: c.seq)
+
+
+def restore_batches(todo: list[tuple[str, str, int]]) -> list[list[tuple[str, str, int]]]:
+    """(object, name, size) in order, in batches of at most RESTORE_BATCH objects and
+    RESTORE_BATCH_BYTES bytes; an object bigger than that is a batch of its own."""
+    out: list[list[tuple[str, str, int]]] = []
+    batch: list[tuple[str, str, int]] = []
+    total = 0
+    for item in todo:
+        if batch and (len(batch) >= RESTORE_BATCH or total + item[2] > RESTORE_BATCH_BYTES):
+            out.append(batch)
+            batch, total = [], 0
+        batch.append(item)
+        total += item[2]
+    if batch:
+        out.append(batch)
+    return out
 
 
 def is_temporary(name: str) -> bool:
@@ -1155,21 +1185,37 @@ class Supervisor:
         self.art["in_bucket"] = len(remote)
         have = {n for n, _st in local_artifacts(self.ckdir, patterns,
                                                  self.cfg["checkpoint_pattern"])}
+        todo = []
         for obj, size in sorted(remote.items()):
             name = obj[len(ARTIFACTS):]
             if "/" in name or name in have or is_temporary(name) \
                     or not any(fnmatch.fnmatch(name, p) for p in patterns):
                 continue
-            tmp = os.path.join(self.ckdir, f".{name}.download")
-            self.log(f"restoring {obj} ({size} bytes) from the bucket")
-            self.store.get_file(obj, tmp, size=size)
-            if os.path.getsize(tmp) != size:
-                os.unlink(tmp)
-                raise StoreError(f"download of {obj} has the wrong size")
-            os.replace(tmp, os.path.join(self.ckdir, name))
-            st = os.stat(os.path.join(self.ckdir, name))
-            self._art_uploaded[name] = file_key(st)
-            self.art["restored"] += 1
+            todo.append((obj, name, size))
+        # Each batch lands in a hidden folder on the same disk (never taken for an artifact),
+        # and each file is moved into place only once its size is the listing's: a batch that
+        # fails leaves the files moved before it, and the retry fetches the rest.
+        folder = os.path.join(self.ckdir, ".restore")
+        try:
+            for batch in restore_batches(todo):
+                shutil.rmtree(folder, ignore_errors=True)
+                os.makedirs(folder)
+                total = sum(size for _obj, _name, size in batch)
+                more = f" and {len(batch) - 1} more" if len(batch) > 1 else ""
+                self.log(f"restoring {batch[0][0]}{more} ({total} bytes) from the bucket")
+                self.store.get_files([obj for obj, _name, _size in batch], folder, size=total)
+                for obj, name, size in batch:
+                    src = os.path.join(folder, name)
+                    got = os.path.getsize(src) if os.path.isfile(src) else None
+                    if got != size:
+                        raise StoreError(f"download of {obj} has the wrong size ({got} bytes, "
+                                         f"the bucket lists {size})")
+                    dest = os.path.join(self.ckdir, name)
+                    os.replace(src, dest)
+                    self._art_uploaded[name] = file_key(os.stat(dest))
+                    self.art["restored"] += 1
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
         for name, st in local_artifacts(self.ckdir, patterns, self.cfg["checkpoint_pattern"]):
             if name not in self._art_uploaded and remote.get(ARTIFACTS + name) == st.st_size:
                 # In the bucket already, from an earlier boot of this machine.
@@ -1925,11 +1971,37 @@ class Supervisor:
         self.log(f"run {state}: {detail}")
         self.write_state(state, detail)
         self._close()
+        if self.cfg.get("delete_when_finished") and self.delete_self(f"run {state}"):
+            return 0
         flag = {"done": "power_off_when_done", "failed": "power_off_on_failure",
                 "budget": "power_off_on_budget", "stopped": "power_off_on_stop"}[state]
         if self.cfg.get(flag):
             self.power_off(f"run {state}")
         return 0
+
+    def delete_self(self, why: str) -> bool:
+        """DELETE_WHEN_FINISHED: delete this machine and its disk (``self_delete``, else gcloud
+        on the machine's name and zone from GCE's metadata), so nothing is left billing. False
+        if it can't (no name, or the command fails): the machine then powers off as before,
+        and recover deletes it."""
+        cmd = self.cfg.get("self_delete")
+        if not cmd:
+            name, zone = self.session.get("instance"), self.session.get("zone")
+            if not name or not zone:
+                self.log(f"not deleting the machine ({why}): its name or zone is unknown")
+                return False
+            cmd = list(self.cfg.get("gcloud") or ["gcloud"]) + [
+                "compute", "instances", "delete", name, f"--zone={zone}", "--quiet"]
+        self.log(f"deleting this machine and its disk: {why}")
+        try:
+            r = subprocess.run(cmd, timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            self.log(f"the delete failed: {e}")
+            return False
+        if r.returncode != 0:
+            self.log(f"the delete failed (exit {r.returncode})")
+            return False
+        return True
 
 
 def main(argv=None) -> int:

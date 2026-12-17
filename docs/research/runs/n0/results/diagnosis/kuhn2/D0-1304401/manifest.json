@@ -1,0 +1,52 @@
+{
+ "anchor": 16777216,
+ "cap_hours": 4.0,
+ "checkpoint_every": 1048576,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.05,
+  "entropy_annealed": true,
+  "episodes": 1024,
+  "epochs": 4,
+  "form": "mmd",
+  "hidden": 256,
+  "kl": 20.0,
+  "kl_annealed": true,
+  "layers": 2,
+  "lr": 0.00025,
+  "lr_decay_from": 0.0,
+  "magnet": "uniform",
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "D0",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "extensions": [
+  {
+   "at_t": 16778402,
+   "from": 16777216,
+   "git": {
+    "commit": "fee02fbb34e1541026fbb80910b5f2e7e7ebdb48",
+    "dirty": true
+   },
+   "to": 33554432
+  }
+ ],
+ "game": "kuhn2",
+ "git": {
+  "commit": "1b4a9ec37c49b23b4f826be39b4e10601d562f63",
+  "dirty": false
+ },
+ "info_sets": 12,
+ "length": 33554432,
+ "numpy": "2.5.3",
+ "players": 2,
+ "python": "3.13.18",
+ "seed": 1304401,
+ "target": 0.005,
+ "tensor_len": 11,
+ "torch": "2.15.0+cpu"
+}

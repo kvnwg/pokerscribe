@@ -17,6 +17,10 @@
 //! its leaves (four continuations a seat, rollouts); the ladder, the searcher's frozen
 //! decisions, re-solving with off-tree actions added ([`extras_for`]) and the ranges after a
 //! round ([`MultiSolve::ranges_after`]).
+//!
+//! The multiway fix ([`MultiFix`], `docs/research/runs/s1b/multiway_fix/DESIGN.md`): the
+//! searcher's real hand in a traversal of its own, and the root round's other hands by
+//! their bucket; off by default, when a solve is what it was before the fix to the bit.
 
 pub mod exact;
 pub mod game;
@@ -37,6 +41,7 @@ pub use exact::{
 };
 pub use game::{
     BucketHands, DealRange, ExactHands, Frozen, LaterHands, MultiError, MultiGame, MultiState,
+    RootKeys,
 };
 pub use ladder::{choose, ladder, Choice, Rung, MAX_DECISIONS};
 pub use rollout::{Rollout, StrategyRollout, CONTINUATIONS};
@@ -72,6 +77,18 @@ impl Default for MultiSettings {
             prune: 0.001,
         }
     }
+}
+
+/// The multiway fix's switches (`docs/research/runs/s1b/multiway_fix/DESIGN.md`); the
+/// default is none of them, a solve as before the fix.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MultiFix {
+    /// The focus (`mfocus=on`): the searcher's seat and real hand ([`MultiGame::with_focus`]).
+    pub focus: Option<(usize, usize)>,
+    /// How the root's round knows its hands (`mkeys`; [`MultiGame::with_bucket_keys`]).
+    pub keys: RootKeys,
+    /// Count each row's updates ([`MultiSolve::updates`]); changes nothing solved.
+    pub count: bool,
 }
 
 /// What a multiway subgame starts from.
@@ -158,6 +175,18 @@ impl<L: LaterHands> MultiSolve<L> {
         later: L,
         settings: &MultiSettings,
     ) -> Result<MultiSolve<L>, MultiError> {
+        MultiSolve::new_with(spot, menus, later, settings, &MultiFix::default())
+    }
+
+    /// [`MultiSolve::new`] with the multiway fix's switches `fix`. A focus whose hand can't be
+    /// focused (pruned or blocked) is dropped ([`MultiSolve::focus`] says).
+    pub fn new_with(
+        spot: &MultiSpot<'_>,
+        menus: &dyn Offers,
+        later: L,
+        settings: &MultiSettings,
+        fix: &MultiFix,
+    ) -> Result<MultiSolve<L>, MultiError> {
         let tree = MultiTree::build(spot.start, menus, spot.extras, spot.depth);
         let mut game = MultiGame::new(tree, spot.board, &spot.ranges, settings.prune, later)?
             .with_frozen(spot.frozen)?;
@@ -170,10 +199,17 @@ impl<L: LaterHands> MultiSolve<L> {
             }
             None => {}
         }
+        if fix.keys == RootKeys::Bucket {
+            game = game.with_bucket_keys();
+        }
+        if let Some((seat, combo)) = fix.focus {
+            game = game.with_focus(seat, combo);
+        }
         let cfg = BatchConfig::new(settings.seed)
             .batch(settings.batch)
             .threads(settings.threads)
-            .linear_until(settings.linear_until);
+            .linear_until(settings.linear_until)
+            .count_updates(fix.count);
         Ok(MultiSolve {
             solver: BatchedMccfr::new(game, cfg),
             work: 0,
@@ -187,9 +223,37 @@ impl<L: LaterHands> MultiSolve<L> {
         later: L,
         settings: &MultiSettings,
     ) -> Result<MultiSolve<L>, MultiError> {
-        let mut s = MultiSolve::new(spot, menus, later, settings)?;
+        MultiSolve::solve_with(spot, menus, later, settings, &MultiFix::default())
+    }
+
+    /// [`MultiSolve::new_with`] and `settings.iterations` iterations.
+    pub fn solve_with(
+        spot: &MultiSpot<'_>,
+        menus: &dyn Offers,
+        later: L,
+        settings: &MultiSettings,
+        fix: &MultiFix,
+    ) -> Result<MultiSolve<L>, MultiError> {
+        let mut s = MultiSolve::new_with(spot, menus, later, settings, fix)?;
         s.run(settings.iterations);
         Ok(s)
+    }
+
+    /// The focused seat and hand, if the solve has a focus ([`MultiFix::focus`]).
+    pub fn focus(&self) -> Option<(usize, usize)> {
+        self.game().focus()
+    }
+
+    /// The regret and average updates of `combo`'s row at decision `node` of the root's round
+    /// ([`MultiFix::count`]; `None` when the solve doesn't count or never met the row). With
+    /// bucket keys, the row of the combo's bucket (the focused hand's own row).
+    pub fn updates(&self, node: u32, combo: usize) -> Option<[u64; 2]> {
+        self.solver.updates(self.game().decision_key(node, combo))
+    }
+
+    /// [`MultiSolve::updates`] of `seat`'s continuation pick at leaf `node` with `combo`.
+    pub fn pick_updates(&self, node: u32, seat: usize, combo: usize) -> Option<[u64; 2]> {
+        self.solver.updates(self.game().leaf_key(node, seat, combo))
     }
 
     /// Runs whole batches until at least `iterations` more are done.
@@ -277,24 +341,24 @@ impl<L: LaterHands> MultiSolve<L> {
     }
 
     /// The average strategy of `combo` at decision `node` of the root's round (uniform
-    /// where it was never met).
+    /// where it was never met; with bucket keys, its bucket's row unless it is the focus).
     pub fn average(&self, node: u32, combo: usize, out: &mut [f64]) {
         self.solver
-            .average(MultiGame::<L>::key(node, 0, combo as u32), out);
+            .average(self.game().decision_key(node, combo), out);
     }
 
     /// The current strategy (regret matching) of `combo` at decision `node` of the root's
     /// round.
     pub fn current(&self, node: u32, combo: usize, out: &mut [f64]) {
         self.solver
-            .current(MultiGame::<L>::key(node, 0, combo as u32), out);
+            .current(self.game().decision_key(node, combo), out);
     }
 
     /// The average strategy of `seat`'s continuations at leaf `node` with `combo` (uniform
     /// where never met).
     pub fn pick_average(&self, node: u32, seat: usize, combo: usize, out: &mut [f64]) {
         self.solver
-            .average(MultiGame::<L>::pick_key(node, seat, combo), out);
+            .average(self.game().leaf_key(node, seat, combo), out);
     }
 
     /// The average strategy as a [`MultiPolicy`], in every round.
@@ -392,9 +456,7 @@ impl<L: LaterHands> MultiPolicy for AveragePolicy<'_, L> {
     }
 
     fn pick_probs(&self, leaf: u32, seat: usize, combo: usize, out: &mut [f64]) {
-        self.0
-            .solver
-            .average(MultiGame::<L>::pick_key(leaf, seat, combo), out)
+        self.0.pick_average(leaf, seat, combo, out)
     }
 }
 

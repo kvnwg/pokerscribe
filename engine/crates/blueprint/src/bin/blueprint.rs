@@ -925,6 +925,15 @@ struct CloudConfig<S> {
     /// Whether the solver's big arrays are marked for huge pages (`cfr::huge_pages`).
     #[serde(default = "yes")]
     huge_pages: bool,
+    /// The stage files' names, `<stage_prefix>-<iterations>.bps` (default `strategy`), so a
+    /// run can keep its stage files beside another run's in the same folder (S1b Route L's
+    /// job: Mark 3's `strategy-*.bps`, put there by tools/cloud's REUSE_ARTIFACTS).
+    #[serde(default = "strategy_prefix")]
+    stage_prefix: String,
+}
+
+fn strategy_prefix() -> String {
+    "strategy".into()
 }
 
 fn yes() -> bool {
@@ -963,8 +972,24 @@ impl Stages {
     }
 }
 
-fn stage_name(iterations: u64) -> String {
-    format!("strategy-{iterations}.bps")
+/// A stage's strategy file: `<prefix>-<iterations>.bps`.
+fn stage_file(prefix: &str, iterations: u64) -> String {
+    format!("{prefix}-{iterations}.bps")
+}
+
+/// Refuses a stage prefix that isn't a plain file name (letters, digits, `-` and `_`).
+fn check_stage_prefix(prefix: &str) -> Result<(), String> {
+    let plain = !prefix.is_empty()
+        && prefix
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if plain {
+        Ok(())
+    } else {
+        Err(format!(
+            "--config: stage_prefix {prefix:?} is not a plain name (letters, digits, - and _)"
+        ))
+    }
 }
 
 fn ten_minutes() -> f64 {
@@ -1075,11 +1100,12 @@ fn stage<S: RunSpec>(
     dir: &Path,
     stages: &[u64],
     until: u64,
+    prefix: &str,
 ) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
     let started = Instant::now();
     let export = run.export().map_err(|e| e.to_string())?;
-    let name = stage_name(at);
+    let name = stage_file(prefix, at);
     let bytes = export
         .file
         .save(&dir.join(&name))
@@ -1090,12 +1116,12 @@ fn stage<S: RunSpec>(
         .rev()
         .copied()
         .filter(|&s| s < at)
-        .find(|&s| dir.join(stage_name(s)).exists());
+        .find(|&s| dir.join(stage_file(prefix, s)).exists());
     let measured = Instant::now();
     let change = match before {
         Some(b) => {
             let earlier =
-                StrategyFile::load(&dir.join(stage_name(b))).map_err(|e| e.to_string())?;
+                StrategyFile::load(&dir.join(stage_file(prefix, b))).map_err(|e| e.to_string())?;
             let layout = run.solver.game().layout();
             Some(export.file.change_from(&earlier, &layout, &export.weights))
         }
@@ -1109,7 +1135,7 @@ fn stage<S: RunSpec>(
         "strategy_bytes": bytes,
         "export_seconds": export_seconds,
         "change": change,
-        "change_from": before.map(stage_name),
+        "change_from": before.map(|b| stage_file(prefix, b)),
         "info_sets": export.file.header.info_sets,
         "visited": export.file.header.visited,
         "from_regrets": export.from_regrets,
@@ -1159,6 +1185,7 @@ fn cloud_with<S: RunSpec>(
             );
         }
     }
+    check_stage_prefix(&config.stage_prefix)?;
     if let Some(t) = a.get("threads") {
         config.spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
@@ -1174,6 +1201,7 @@ fn cloud_with<S: RunSpec>(
     cfr::huge_pages::set_enabled(config.huge_pages);
     let until = config.until;
     let stages = config.strategies.map(|s| s.upto(until)).unwrap_or_default();
+    let prefix = config.stage_prefix.clone();
     let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
     let started_at = run.solver.iterations();
     let mut event = json!({
@@ -1194,9 +1222,9 @@ fn cloud_with<S: RunSpec>(
     // A stop that came between a stage's save and its strategy file: write the file now.
     if started_at < until
         && stages.contains(&started_at)
-        && !dir.join(stage_name(started_at)).exists()
+        && !dir.join(stage_file(&prefix, started_at)).exists()
     {
-        stage(&run, &dir, &stages, until)?;
+        stage(&run, &dir, &stages, until, &prefix)?;
     }
     // Each session trains for about `every_minutes` (and never past the next stage) and
     // ends with a save (cfr saves when a train call returns), then reports. The first one
@@ -1232,8 +1260,15 @@ fn cloud_with<S: RunSpec>(
             )?;
             return Ok(ExitCode::from(STOPPED));
         }
-        if s.to == next && s.to < until && !stages.is_empty() {
-            stage(&run, &dir, &stages, until)?;
+        // A stage file already on the disk is kept: a run resumed from an older checkpoint
+        // (one lost with a machine, the stage file put back from the bucket) passes a stage it
+        // wrote before, and that file may already have been read.
+        if s.to == next
+            && s.to < until
+            && !stages.is_empty()
+            && !dir.join(stage_file(&prefix, s.to)).exists()
+        {
+            stage(&run, &dir, &stages, until, &prefix)?;
         }
         if s.iterations_per_second > 0.0 {
             chunk = ((s.iterations_per_second * config.every_minutes * 60.0) as u64).max(1_000);
@@ -1246,10 +1281,10 @@ fn cloud_with<S: RunSpec>(
     } else {
         // The last stage is the end: its file is strategy.bps too (a hard link, so no
         // second copy on the disk).
-        if !dir.join(stage_name(until)).exists() {
-            stage(&run, &dir, &stages, until)?;
+        if !dir.join(stage_file(&prefix, until)).exists() {
+            stage(&run, &dir, &stages, until, &prefix)?;
         }
-        let last = dir.join(stage_name(until));
+        let last = dir.join(stage_file(&prefix, until));
         let _ = fs::remove_file(&path);
         if fs::hard_link(&last, &path).is_err() {
             fs::copy(&last, &path).map_err(|e| e.to_string())?;
@@ -1655,7 +1690,13 @@ mod tests {
             vec![1_000_000, 2_000_000, 4_000_000, 5_000_000]
         );
         assert_eq!(s.upto(500_000), vec![500_000]);
-        assert_eq!(stage_name(2_000_000), "strategy-2000000.bps");
+        assert_eq!(stage_file("strategy", 2_000_000), "strategy-2000000.bps");
+        assert_eq!(stage_file("route-l", 2_000_000), "route-l-2000000.bps");
+        assert!(check_stage_prefix("route-l").is_ok());
+        assert!(check_stage_prefix("strategy").is_ok());
+        for bad in ["", "../x", "a/b", "a.b", "a b"] {
+            assert!(check_stage_prefix(bad).is_err(), "{bad:?}");
+        }
     }
 
     fn args(items: &[&str]) -> Args {

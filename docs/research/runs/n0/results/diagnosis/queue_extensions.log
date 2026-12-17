@@ -1,0 +1,20 @@
+13:18:36 6 jobs to run, 2 at a time
+13:18:36 start diagnosis kuhn2 D0 seed 1304401 (pid 7969)
+13:18:36 start diagnosis kuhn2 D0 seed 1304402 (pid 7970)
+13:35:44 end diagnosis kuhn2 D0 seed 1304401: done, exploitability 0.012702923970343033, 0.481 CPU h
+13:35:44 start diagnosis kuhn2 D1 seed 1304403 (pid 8168)
+13:37:45 end diagnosis kuhn2 D0 seed 1304402: done, exploitability 0.013322820549475672, 0.514 CPU h
+13:37:45 start diagnosis kuhn2 D1 seed 1304404 (pid 8202)
+13:50:16 end diagnosis kuhn2 D1 seed 1304403: done, exploitability 0.01914163044274811, 0.489 CPU h
+13:50:16 start diagnosis kuhn2 D4 seed 1304409 (pid 8309)
+13:51:59 end diagnosis kuhn2 D1 seed 1304404: done, exploitability 0.025570761482185456, 0.477 CPU h
+13:51:59 start diagnosis kuhn2 D4 seed 1304410 (pid 8353)
+14:05:25 end diagnosis kuhn2 D4 seed 1304409: done, exploitability 0.012084476808073119, 0.485 CPU h
+14:07:20 end diagnosis kuhn2 D4 seed 1304410: done, exploitability 0.024633416812031877, 0.488 CPU h
+14:07:20 queue finished: 0 failed
+14:07:20 2 jobs to run, 2 at a time
+14:07:20 start diagnosis kuhn3 D1 seed 1304423 (pid 8479)
+14:07:20 start diagnosis kuhn3 D1 seed 1304424 (pid 8480)
+14:20:58 end diagnosis kuhn3 D1 seed 1304424: done, exploitability 0.010525364795927314, 0.459 CPU h
+14:23:49 end diagnosis kuhn3 D1 seed 1304423: done, exploitability 0.01142196721878136, 0.498 CPU h
+14:23:49 queue finished: 0 failed

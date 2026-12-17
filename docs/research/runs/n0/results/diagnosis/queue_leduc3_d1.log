@@ -1,0 +1,6 @@
+14:31:29 2 jobs to run, 2 at a time
+14:31:29 start diagnosis leduc3 D1 seed 1304463 (pid 8791)
+14:31:29 start diagnosis leduc3 D1 seed 1304464 (pid 8792)
+16:27:04 end diagnosis leduc3 D1 seed 1304463: done, exploitability 0.32913587447409093, 1.861 CPU h
+16:27:34 end diagnosis leduc3 D1 seed 1304464: done, exploitability 0.266866069506633, 1.870 CPU h
+16:27:34 queue finished: 0 failed

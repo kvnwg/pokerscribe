@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:/home/user/l1work/runs/E2/strategy-64000000.bps (6 players, 100000 deals, 600000 hands): +36.5 ± 1.2 bb/100 (all-in equity), +35.1 ± 1.5 bb/100 actual; A6 +35.9 ± 1.0 bb/100 (A6 minus all-in equity -0.7 ± 0.8 bb/100, SE ratio 0.83); 3837.6 hands/s on 4 threads (959.39 a thread)

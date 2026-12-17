@@ -21,6 +21,13 @@
 //! The subtrees of different leaves never share a node, so together they hold at most the
 //! table tree's own size.
 //!
+//! **Merged limps** ([`abstract_game::Limp::Merged`]): the tree is a graph whose limp lines
+//! meet at the flop, at one decision point per state the flop starts in (who is in and what
+//! each seat has put in). The walk to the leaves visits each decision point once: every line
+//! that meets at a point has its pot, its seats and their stacks, so the first line to reach a
+//! start finds the leaf every line would. Each leaf, and its subtree, is then found once,
+//! as a table file needs (one table a key); a tree (no merged limps) is walked as before.
+//!
 //! **Shared storage** (design B's E4a, part 6 of
 //! `docs/research/runs/s1b/blueprint2/INTERFACES.md`): a blueprint whose decision points are
 //! stored by group gets one table per group of its two-seat starts ([`LeafGame::leaf_plan`]),
@@ -159,7 +166,8 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
             multiway: 0,
         };
         if !game.tree().is_empty() {
-            out.find(0, &root);
+            let mut seen = vec![false; game.tree().len()];
+            out.find(0, &root, &mut seen);
         }
         out.leaves.sort_by_key(|l| l.node);
         out
@@ -234,8 +242,12 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
         }
     }
 
-    /// Walks the betting before the leaves' street, `state` the real hand at `id`.
-    fn find(&mut self, id: u32, state: &State) {
+    /// Walks the betting before the leaves' street, `state` the real hand at `id`, each
+    /// decision point once (`seen`: a merged tree's limp lines meet at the flop).
+    fn find(&mut self, id: u32, state: &State, seen: &mut [bool]) {
+        if std::mem::replace(&mut seen[id as usize], true) {
+            return;
+        }
         let tree = self.bp.game().tree();
         let node = *tree.node(id);
         debug_assert_eq!(state.current_player(), Some(node.player as usize));
@@ -269,7 +281,7 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
             if let TableNext::Node(next) = tree.next(id, i) {
                 let mut s = state.clone();
                 s.apply(action).expect("the tree holds legal lines");
-                self.find(next, &s);
+                self.find(next, &s, seen);
             }
         }
     }

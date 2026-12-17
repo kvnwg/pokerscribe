@@ -1,0 +1,33 @@
+{"run": "B-1303601", "attempt": 1, "start": "2026-12-16T22:08:58Z"}
+{"run": "B-1303601", "attempt": 1, "done": "2026-12-16T22:09:05Z", "seconds": 7}
+{"run": "S_fix-1303601", "attempt": 1, "start": "2026-12-16T22:09:05Z"}
+{"run": "S_fix-1303601", "attempt": 1, "done": "2026-12-16T22:50:55Z", "seconds": 2510}
+{"run": "S-1303601", "attempt": 1, "start": "2026-12-16T22:50:55Z"}
+{"run": "S-1303601", "attempt": 1, "done": "2026-12-16T23:37:29Z", "seconds": 2794}
+{"run": "S_off-1303601", "attempt": 1, "start": "2026-12-16T23:37:29Z"}
+{"run": "S_off-1303601", "attempt": 1, "interrupted": "container restart, not an error of the run; restarted from the start with the same command", "noticed": "2026-12-17T00:11:23Z"}
+{"run": "S_off-1303601", "attempt": 1, "start": "2026-12-17T00:11:23Z"}
+{"run": "S_off-1303601", "attempt": 1, "done": "2026-12-17T00:49:21Z", "seconds": 2278}
+{"run": "B-1303602", "attempt": 1, "start": "2026-12-17T00:49:21Z"}
+{"run": "B-1303602", "attempt": 1, "done": "2026-12-17T00:49:28Z", "seconds": 7}
+{"run": "S_fix-1303602", "attempt": 1, "start": "2026-12-17T00:49:28Z"}
+{"run": "S_fix-1303602", "attempt": 1, "done": "2026-12-17T01:29:01Z", "seconds": 2373}
+{"run": "S-1303602", "attempt": 1, "start": "2026-12-17T01:29:01Z"}
+{"run": "S-1303602", "attempt": 1, "done": "2026-12-17T02:12:36Z", "seconds": 2615}
+{"run": "S_off-1303602", "attempt": 1, "start": "2026-12-17T02:12:36Z"}
+{"run": "S_off-1303602", "attempt": 1, "done": "2026-12-17T02:48:35Z", "seconds": 2159}
+{"run": "B-1303603", "attempt": 1, "start": "2026-12-17T02:48:35Z"}
+{"run": "B-1303603", "attempt": 1, "done": "2026-12-17T02:48:42Z", "seconds": 7}
+{"run": "S_fix-1303603", "attempt": 1, "start": "2026-12-17T02:48:42Z"}
+{"run": "S_fix-1303603", "attempt": 1, "done": "2026-12-17T03:29:25Z", "seconds": 2443}
+{"run": "S-1303603", "attempt": 1, "start": "2026-12-17T03:29:25Z"}
+{"run": "S-1303603", "attempt": 1, "done": "2026-12-17T04:14:15Z", "seconds": 2690}
+{"run": "S_off-1303603", "attempt": 1, "start": "2026-12-17T04:14:15Z"}
+{"run": "S_off-1303603", "attempt": 1, "done": "2026-12-17T04:52:34Z", "seconds": 2299}
+{"run": "S_focus-1303601", "attempt": 1, "start": "2026-12-17T04:52:34Z"}
+{"run": "S_focus-1303601", "attempt": 1, "done": "2026-12-17T05:35:31Z", "seconds": 2577}
+{"run": "S_focus-1303602", "attempt": 1, "start": "2026-12-17T05:35:31Z"}
+{"run": "S_focus-1303602", "attempt": 1, "done": "2026-12-17T06:18:20Z", "seconds": 2569}
+{"run": "S_focus-1303603", "attempt": 1, "start": "2026-12-17T06:18:20Z"}
+{"run": "S_focus-1303603", "attempt": 1, "done": "2026-12-17T07:02:03Z", "seconds": 2623}
+{"finished": "check", "at": "2026-12-17T07:02:03Z"}

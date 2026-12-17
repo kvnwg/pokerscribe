@@ -3,6 +3,7 @@
 
 pub mod kuhn;
 pub mod leduc;
+pub mod rl;
 
 pub use kuhn::{Kuhn, KuhnState};
 pub use leduc::{Leduc, LeducState};

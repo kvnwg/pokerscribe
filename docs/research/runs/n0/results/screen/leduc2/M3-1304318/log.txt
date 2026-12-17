@@ -1,0 +1,18 @@
+[leduc2 M3 1304318] checkpoint 0 t 0 exploitability 2.3811 entropy 0.8283 cpu 0.000 h
+[leduc2 M3 1304318] checkpoint 1 t 1,049,587 exploitability 0.77515 entropy 0.2066 cpu 0.014 h
+[leduc2 M3 1304318] checkpoint 2 t 2,100,449 exploitability 0.85951 entropy 0.1466 cpu 0.028 h
+[leduc2 M3 1304318] checkpoint 3 t 3,147,972 exploitability 0.82782 entropy 0.1241 cpu 0.042 h
+[leduc2 M3 1304318] checkpoint 4 t 4,197,087 exploitability 1.0677 entropy 0.1504 cpu 0.055 h
+[leduc2 M3 1304318] checkpoint 5 t 5,243,593 exploitability 1.0295 entropy 0.1487 cpu 0.069 h
+[leduc2 M3 1304318] checkpoint 6 t 6,291,559 exploitability 0.98689 entropy 0.1324 cpu 0.083 h
+[leduc2 M3 1304318] checkpoint 7 t 7,342,103 exploitability 0.75784 entropy 0.1342 cpu 0.096 h
+[leduc2 M3 1304318] checkpoint 8 t 8,388,727 exploitability 0.94658 entropy 0.1344 cpu 0.111 h
+[leduc2 M3 1304318] checkpoint 9 t 9,437,195 exploitability 0.84649 entropy 0.1502 cpu 0.125 h
+[leduc2 M3 1304318] checkpoint 10 t 10,486,857 exploitability 1.3376 entropy 0.1804 cpu 0.141 h
+[leduc2 M3 1304318] checkpoint 11 t 11,537,186 exploitability 1.5078 entropy 0.1856 cpu 0.158 h
+[leduc2 M3 1304318] checkpoint 12 t 12,585,232 exploitability 1.0639 entropy 0.1559 cpu 0.174 h
+[leduc2 M3 1304318] checkpoint 13 t 13,633,107 exploitability 1.189 entropy 0.1291 cpu 0.189 h
+[leduc2 M3 1304318] checkpoint 14 t 14,680,477 exploitability 2.2112 entropy 0.1326 cpu 0.203 h
+[leduc2 M3 1304318] checkpoint 15 t 15,731,905 exploitability 1.1196 entropy 0.1626 cpu 0.217 h
+[leduc2 M3 1304318] checkpoint 16 t 16,780,777 exploitability 0.7457 entropy 0.1501 cpu 0.231 h
+/home/user/pokerscribe/docs/research/runs/n0/results/screen/leduc2/M3-1304318: done at t 16,780,777, 0.231 CPU hours

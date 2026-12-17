@@ -44,14 +44,48 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (15 Dec 2026)
+## Latest (17 Dec 2026)
+
+- **Route L's free check passed** (16 Dec 2026, 23:24 UTC, under `free_check/plan.json`'s
+  amendment 5, Kevin's decision (c1)); the prep merged as #261.
+- **Decision 4 (Kevin, 17 Dec 2026): the per-dollar part of the curve rule is kept**, the plan's
+  default: Route L runs `route-l.json` with `BUDGET_USD=180`.
+- **A0 done** (17 Dec 2026, 05:49 to 06:07 UTC, one c4a-highcpu-64 Spot machine in
+  us-central1-a, no preemption): 2,460 shards, no failed attempt, no warning; **about $0.45** of
+  its $4.80 cap. The job's end line: "2,048M: a candidate pending a repeat" (the figures are not
+  read here yet). R+'s sha256 checked (`0b20bc0bfff9...`); M2048 `858274c15eaf...`, M4096
+  `6941478ef58a...`. Its 7,390 result files are 3.9 GB in the bucket, not the brief's "tens of
+  MB": the 60 `s1b-bp2-r-*.rows` files (3.7 GB) are the exploiter rows Route L pairs deal by
+  deal. With Kevin's OK the Mac got everything else (7,328 files, 160 MB, `~/s1b-bp2/a0/`); the
+  rows stay in the bucket. Its service account has no delete role; the Mac's `recover` loop
+  deleted the machine, and `leftovers` then listed only the bucket.
+- **Route L launched** (17 Dec 2026, about 07:02 UTC, from Kevin's Mac; auto mode would not let
+  the manager start a $180 run, so Kevin pasted the launch). c4a-highmem-64 Spot in
+  us-central1-a, $2.3621 an hour, cap $180 (about 76 hours). Training from about 07:11 UTC; at
+  49M iterations 294,000 a second, 24.8 GB resident, the first checkpoint saved in 105 s and
+  uploaded in 642 s. The 30-minute calibration's line is to be read.
+- At launch: Mark 3's three files in the bucket at their sizes; Mark 3's checkpoints in the
+  bucket are two of 30 Nov 2026 (`00000012` and `00000013`, 8.78 GB each), so A1's 4,096M
+  checkpoint is still not verified. `~/phase8/six-lean-1` on the Mac is empty now (on 15 Dec it
+  held the 1,024M file); the Mac had 1.1 to 1.9 GB free.
+- **Spend about $47.35** of the $2,000, plus Route L while it runs. Caps approved and not yet
+  spent: Route L $180 (running), the next run (final reading and leaf tables) $30.
+
+## Earlier (15 Dec 2026)
 
 - **Route L approved** (Kevin, 15 Dec 2026): `six-lean` with merged limps, k200, at full scale
   (PLAN.md, #237). Limps go on the tree, merged. Caps: **$180** for training (the plan's stop
   rules apply; expected stop about $60 at 16,384M; early stop about $16 if merged limps are
-  shown worse at 4,096M) and **$30** for the final reading and the leaf tables. A0 runs on
-  Kevin's Mac ($0 cloud) when it reconnects. Launch only after the $0 prep (PLAN.md section 11,
-  the free check passing) and the independent fresh-session review are done and answered.
+  shown worse at 4,096M) and **$30** for the final reading and the leaf tables. A0 was to run
+  on Kevin's Mac ($0 cloud), but the Mac has about 1 GB free and only Mark 3's 1,024M file, so
+  **A0 runs on a cloud machine** (decision 3's default: c4a-highcpu-64, about 1.5 hours, about
+  $2.3, **cap $4.80**, a small run; `route_l/LAUNCH.md` steps 2 to 6, the Mac path its
+  appendix). Launch only after the $0 prep (PLAN.md section 11, the free check passing) and the
+  independent fresh-session review are done and answered.
+- **Storage after Route L** (outside the caps): the bucket keeps two 88 GB checkpoints and five
+  or six 14.7 GB stage files, about 250 to 265 GB, about $5 a month. The stage files are the next
+  run's input; the checkpoints are decided 30 days after Route L ends (the date goes here then),
+  as the judged run's tables were.
 - Route L's free check (Kevin, 15 Dec 2026): to launch sooner, its training may run on the
   cloud as a paid run (his explicit waiver of safeguard 2's "$0" for this check only; the
   check's content, seeds, pins and pre-registered readings are unchanged). The cap goes to
@@ -61,6 +95,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - Route L's free check, training on the cloud (15 Dec, path P32, two c4a-highcpu-32 Spot, caps
   $4.80 and $3.20): both arms reached 1,024M with no restart; Vlm about $1.06, C about $0.72,
   plus about $0.45 to read the stage files out. **Spend about $46.90** of the $2,000.
+- Caps approved and not yet spent: Route L $180, the next run $30, A0 $4.80 (a small run).
 
 ## Earlier (13 Dec 2026)
 

@@ -1,0 +1,77 @@
+{
+ "groups": {
+  "all": {
+   "spots": 970,
+   "on_both_trees": 970,
+   "off_tree": {
+    "Vlm": 0,
+    "C": 0
+   },
+   "uniform": {
+    "Vlm": 10,
+    "C": 18
+   },
+   "share": {
+    "Vlm": 0.010309278350515464,
+    "C": 0.018556701030927835
+   },
+   "vlm_only": 4,
+   "c_only": 12,
+   "z": -2.0,
+   "by_family": {
+    "spots": 606,
+    "bets": 364
+   }
+  },
+  "limp lines": {
+   "spots": 520,
+   "on_both_trees": 520,
+   "off_tree": {
+    "Vlm": 0,
+    "C": 0
+   },
+   "uniform": {
+    "Vlm": 4,
+    "C": 5
+   },
+   "share": {
+    "Vlm": 0.007692307692307693,
+    "C": 0.009615384615384616
+   },
+   "vlm_only": 3,
+   "c_only": 4,
+   "z": -0.378,
+   "by_family": {
+    "spots": 295,
+    "bets": 225
+   }
+  },
+  "pots of four or more": {
+   "spots": 174,
+   "on_both_trees": 174,
+   "off_tree": {
+    "Vlm": 0,
+    "C": 0
+   },
+   "uniform": {
+    "Vlm": 0,
+    "C": 0
+   },
+   "share": {
+    "Vlm": 0.0,
+    "C": 0.0
+   },
+   "vlm_only": 0,
+   "c_only": 0,
+   "z": 0.0,
+   "by_family": {
+    "spots": 0,
+    "bets": 174
+   }
+  }
+ },
+ "stop": [],
+ "tolerance": 0.001,
+ "gap": 0.05,
+ "z": 2.0
+}

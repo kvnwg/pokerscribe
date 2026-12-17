@@ -90,7 +90,7 @@ class DryStore:
     def get_file(self, name, dest):
         raise StoreError("dry run")
 
-    def get_files(self, names, folder):
+    def get_files(self, names, folder, size=None):
         raise StoreError("dry run")
 
     def list(self, prefix):
@@ -290,7 +290,8 @@ def record_unreported_boot(ctx: Ctx, inst: dict | None, status: dict | None,
 
 
 def run_seconds_left(cost: float, s: Settings) -> int:
-    """How long the machine may run before the cap: GCE stops it then (--max-run-duration)."""
+    """How long the machine may run before the cap: GCE stops or deletes it then
+    (--max-run-duration, TERMINATION_ACTION)."""
     left = float(s.BUDGET_USD) - cost
     return max(0, int(left / s.price_per_hour * 3600)) if s.price_per_hour > 0 else 0
 
@@ -482,6 +483,9 @@ def run_config(s: Settings) -> dict:
         "final_upload_seconds": float(s.FINAL_UPLOAD_SECONDS),
         "power_off": ["systemctl", "poweroff"],
         "power_off_when_done": bool(s.POWER_OFF_WHEN_DONE),
+        # DELETE_WHEN_FINISHED: at a final state the machine deletes itself and its disk (the
+        # supervisor names it and its zone from GCE's metadata), powering off if that fails.
+        "delete_when_finished": bool(s.DELETE_WHEN_FINISHED),
         "gce_metadata": True,
         "session_from_boot": True,
         "provisioning": s.PROVISIONING,
@@ -641,8 +645,9 @@ def create_machine(ctx: Ctx, cost: float, version: str, zones=None) -> str:
         cmd = gce.create_command(s, zone, seconds, instance_metadata(s, version), STARTUP_SCRIPT)
         try:
             ctx.gcloud(cmd)
+            verb = "deletes" if gce.termination_action(s) == "DELETE" else "stops"
             ctx.out(f"{done(ctx, 'created')} {s.instance_name} in {zone} ({s.MACHINE_TYPE}, "
-                    f"{s.PROVISIONING}); GCE stops it after {gce.duration(seconds)} of running "
+                    f"{s.PROVISIONING}); GCE {verb} it after {gce.duration(seconds)} of running "
                     f"(the budget)")
             return zone
         except GcloudError as e:
@@ -666,9 +671,11 @@ def start_machine(ctx: Ctx, inst: dict, cost: float) -> None:
     name, zone = inst["name"], inst["zone"]
     ctx.gcloud(gce.add_metadata_command(name, zone, {
         "pscloud-budget-usd": f"{float(s.BUDGET_USD):.2f}"}))
-    ctx.gcloud(gce.set_max_run_command(name, zone, seconds))
+    action = gce.termination_action(s)
+    ctx.gcloud(gce.set_max_run_command(name, zone, seconds, action))
     ctx.gcloud(gce.start_command(name, zone))
-    ctx.out(f"{done(ctx, 'started')} {name} in {zone}; GCE stops it after "
+    ctx.out(f"{done(ctx, 'started')} {name} in {zone}; GCE "
+            f"{'deletes' if action == 'DELETE' else 'stops'} it after "
             f"{gce.duration(seconds)} of running")
 
 
@@ -1021,6 +1028,14 @@ def recover(ctx: Ctx, once: bool = False) -> int:
             snap, why = confirmed
         try:
             if action == "finished":
+                if s.DELETE_WHEN_FINISHED and snap["instance"] is not None:
+                    # Belt and braces: the machine deletes itself at a final state; one that
+                    # couldn't (it powered off instead) still has a disk billing.
+                    inst = snap["instance"]
+                    record_unreported_boot(ctx, inst, snap["status"], snap.get("status_read"))
+                    ctx.gcloud(gce.delete_command(inst["name"], inst["zone"]))
+                    ctx.out(f"  deleted {inst['name']} in {inst['zone']} (its disk too): the "
+                            f"run is finished (DELETE_WHEN_FINISHED)")
                 return 0
             if action == "give-up":
                 return 1

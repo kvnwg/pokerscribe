@@ -1,0 +1,9 @@
+[leduc3] tau 0.1: exploitability 0.0348823, residual 2.83e-06, 9 Newton steps, 10369 s
+[leduc3] tau 0.09: exploitability 0.0320234, residual 3.33e-01, 55 Newton steps, 14585 s
+[leduc3] tau 0.085: exploitability 0.0319103, residual 9.98e-01, 7 Newton steps, 15071 s
+[leduc3] tau 0.08: exploitability 0.0316223, residual 9.99e-01, 5 Newton steps, 15417 s
+[leduc3] tau 0.077: exploitability 0.0314272, residual 9.99e-01, 7 Newton steps, 15903 s
+[leduc3] tau 0.074: exploitability 0.0312415, residual 9.99e-01, 4 Newton steps, 16178 s
+[leduc3] tau 0.071: exploitability 0.0310332, residual 1.00e+00, 5 Newton steps, 16528 s
+[leduc3] tau 0.068: exploitability 0.0250202, residual 1.00e+00, 60 Newton steps, 20814 s
+written docs/research/runs/n0/gate_avg/aqre_leduc3.json

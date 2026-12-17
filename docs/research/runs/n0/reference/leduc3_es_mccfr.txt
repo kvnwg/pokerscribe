@@ -1,0 +1,17 @@
+leduc3: uniform policy exploitability 4.203740e0 (evaluated in 0.7 s)
+leduc3 seed 1304101 iterations 10000: exploitability 9.624883e-1 | 132749 it/s | evaluated in 0.9 s
+leduc3 seed 1304101 iterations 100000: exploitability 2.620846e-1 | 132753 it/s | evaluated in 0.7 s
+leduc3 seed 1304101 iterations 1000000: exploitability 5.222988e-2 | 142239 it/s | evaluated in 0.7 s
+leduc3 seed 1304101 iterations 10000000: exploitability 1.511126e-2 | 146715 it/s | evaluated in 0.7 s
+leduc3 seed 1304102 iterations 10000: exploitability 1.021014e0 | 124939 it/s | evaluated in 0.8 s
+leduc3 seed 1304102 iterations 100000: exploitability 2.711801e-1 | 131932 it/s | evaluated in 0.7 s
+leduc3 seed 1304102 iterations 1000000: exploitability 5.062665e-2 | 140502 it/s | evaluated in 0.7 s
+leduc3 seed 1304102 iterations 10000000: exploitability 1.261772e-2 | 148539 it/s | evaluated in 0.7 s
+leduc3 seed 1304103 iterations 10000: exploitability 9.643865e-1 | 138652 it/s | evaluated in 0.7 s
+leduc3 seed 1304103 iterations 100000: exploitability 2.727876e-1 | 132979 it/s | evaluated in 0.7 s
+leduc3 seed 1304103 iterations 1000000: exploitability 5.004380e-2 | 140495 it/s | evaluated in 0.7 s
+leduc3 seed 1304103 iterations 10000000: exploitability 1.376614e-2 | 148103 it/s | evaluated in 0.7 s
+leduc3 median over 3 seeds at 10000: 9.643865e-1
+leduc3 median over 3 seeds at 100000: 2.711801e-1
+leduc3 median over 3 seeds at 1000000: 5.062665e-2
+leduc3 median over 3 seeds at 10000000: 1.376614e-2

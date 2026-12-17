@@ -1,0 +1,18 @@
+[kuhn2 M4 1304219] checkpoint 0 t 0 exploitability 0.45809 entropy 0.6931 cpu 0.000 h
+[kuhn2 M4 1304219] checkpoint 1 t 262,509 exploitability 0.22667 entropy 0.0910 cpu 0.004 h
+[kuhn2 M4 1304219] checkpoint 2 t 525,506 exploitability 0.32538 entropy 0.1281 cpu 0.008 h
+[kuhn2 M4 1304219] checkpoint 3 t 788,011 exploitability 0.33219 entropy 0.1328 cpu 0.012 h
+[kuhn2 M4 1304219] checkpoint 4 t 1,048,740 exploitability 0.32462 entropy 0.0682 cpu 0.016 h
+[kuhn2 M4 1304219] checkpoint 5 t 1,312,586 exploitability 0.20458 entropy 0.0879 cpu 0.020 h
+[kuhn2 M4 1304219] checkpoint 6 t 1,572,897 exploitability 0.27849 entropy 0.0894 cpu 0.023 h
+[kuhn2 M4 1304219] checkpoint 7 t 1,836,311 exploitability 0.3565 entropy 0.0951 cpu 0.027 h
+[kuhn2 M4 1304219] checkpoint 8 t 2,098,034 exploitability 0.33019 entropy 0.1234 cpu 0.031 h
+[kuhn2 M4 1304219] checkpoint 9 t 2,361,234 exploitability 0.20256 entropy 0.1382 cpu 0.035 h
+[kuhn2 M4 1304219] checkpoint 10 t 2,623,578 exploitability 0.22782 entropy 0.0606 cpu 0.039 h
+[kuhn2 M4 1304219] checkpoint 11 t 2,883,712 exploitability 0.25943 entropy 0.0808 cpu 0.043 h
+[kuhn2 M4 1304219] checkpoint 12 t 3,146,037 exploitability 0.30249 entropy 0.1125 cpu 0.046 h
+[kuhn2 M4 1304219] checkpoint 13 t 3,408,093 exploitability 0.40798 entropy 0.0385 cpu 0.050 h
+[kuhn2 M4 1304219] checkpoint 14 t 3,670,727 exploitability 0.41631 entropy 0.0561 cpu 0.053 h
+[kuhn2 M4 1304219] checkpoint 15 t 3,932,879 exploitability 0.41658 entropy 0.0586 cpu 0.057 h
+[kuhn2 M4 1304219] checkpoint 16 t 4,195,025 exploitability 0.41663 entropy 0.0536 cpu 0.060 h
+/home/user/pokerscribe/docs/research/runs/n0/results/screen/kuhn2/M4-1304219: done at t 4,195,025, 0.060 CPU hours

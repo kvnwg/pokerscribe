@@ -1,0 +1,45 @@
+[kuhn2] tau 1: exploitability 0.169804, residual 8.27e-08, 2 Newton steps, 0 s
+[kuhn2] tau 0.5: exploitability 0.11241, residual 5.49e-08, 2 Newton steps, 0 s
+[kuhn2] tau 0.3: exploitability 0.0689568, residual 4.00e-13, 3 Newton steps, 0 s
+[kuhn2] tau 0.2: exploitability 0.0435737, residual 4.11e-13, 3 Newton steps, 0 s
+[kuhn2] tau 0.15: exploitability 0.031169, residual 3.17e-13, 3 Newton steps, 0 s
+[kuhn2] tau 0.1: exploitability 0.018895, residual 2.34e-12, 3 Newton steps, 0 s
+[kuhn2] tau 0.07: exploitability 0.0115177, residual 3.93e-12, 3 Newton steps, 0 s
+[kuhn2] tau 0.05: exploitability 0.00720104, residual 5.48e-13, 3 Newton steps, 0 s
+[kuhn2] tau 0.035: exploitability 0.00456496, residual 1.41e-08, 2 Newton steps, 0 s
+[kuhn2] tau 0.025: exploitability 0.00313117, residual 1.85e-09, 2 Newton steps, 0 s
+[kuhn2] tau 0.017: exploitability 0.00210886, residual 5.54e-09, 2 Newton steps, 0 s
+[kuhn2] tau 0.012: exploitability 0.00148805, residual 4.46e-08, 2 Newton steps, 0 s
+[kuhn2] tau 0.008: exploitability 0.000992152, residual 6.70e-14, 3 Newton steps, 0 s
+[kuhn2] tau 0.005: exploitability 0.000620113, residual 1.96e-12, 3 Newton steps, 0 s
+written /home/user/pokerscribe/docs/research/runs/n0/diagnosis/aqre_kuhn2.json
+[kuhn3] tau 1: exploitability 0.205289, residual 7.56e-14, 3 Newton steps, 1 s
+[kuhn3] tau 0.5: exploitability 0.132034, residual 1.47e-13, 3 Newton steps, 1 s
+[kuhn3] tau 0.3: exploitability 0.0736676, residual 1.38e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.2: exploitability 0.0436684, residual 6.34e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.15: exploitability 0.0305039, residual 3.61e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.1: exploitability 0.0187685, residual 8.34e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.07: exploitability 0.0124552, residual 6.88e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.05: exploitability 0.0085866, residual 4.16e-12, 3 Newton steps, 1 s
+[kuhn3] tau 0.035: exploitability 0.00567366, residual 4.23e-12, 3 Newton steps, 2 s
+[kuhn3] tau 0.025: exploitability 0.00366754, residual 1.81e-11, 3 Newton steps, 2 s
+[kuhn3] tau 0.017: exploitability 0.00213255, residual 2.36e-11, 3 Newton steps, 2 s
+[kuhn3] tau 0.012: exploitability 0.00134466, residual 1.67e-11, 3 Newton steps, 2 s
+[kuhn3] tau 0.008: exploitability 0.000851383, residual 5.52e-12, 3 Newton steps, 2 s
+[kuhn3] tau 0.005: exploitability 0.000527471, residual 1.21e-11, 3 Newton steps, 2 s
+written /home/user/pokerscribe/docs/research/runs/n0/diagnosis/aqre_kuhn3.json
+[leduc2] tau 1: exploitability 0.456784, residual 1.77e-09, 3 Newton steps, 172 s
+[leduc2] tau 0.5: exploitability 0.224817, residual 2.48e-13, 4 Newton steps, 255 s
+[leduc2] tau 0.3: exploitability 0.129032, residual 5.08e-08, 3 Newton steps, 316 s
+[leduc2] tau 0.2: exploitability 0.0836599, residual 3.30e-13, 5 Newton steps, 373 s
+[leduc2] tau 0.15: exploitability 0.0609923, residual 2.46e-11, 4 Newton steps, 414 s
+[leduc2] tau 0.1: exploitability 0.0371476, residual 4.41e-09, 4 Newton steps, 468 s
+[leduc2] tau 0.07: exploitability 0.0240397, residual 2.48e-09, 5 Newton steps, 525 s
+[leduc2] tau 0.05: exploitability 0.0167302, residual 3.22e-08, 4 Newton steps, 574 s
+[leduc2] tau 0.035: exploitability 0.0115307, residual 7.83e-10, 4 Newton steps, 621 s
+[leduc2] tau 0.025: exploitability 0.00818267, residual 1.09e-09, 6 Newton steps, 683 s
+[leduc2] tau 0.017: exploitability 0.00556586, residual 4.91e-10, 4 Newton steps, 741 s
+[leduc2] tau 0.012: exploitability 0.00391858, residual 3.07e-12, 6 Newton steps, 796 s
+[leduc2] tau 0.008: exploitability 0.00259737, residual 2.52e-08, 4 Newton steps, 855 s
+[leduc2] tau 0.005: exploitability 0.00161975, residual 9.76e-09, 4 Newton steps, 905 s
+written /home/user/pokerscribe/docs/research/runs/n0/diagnosis/aqre_leduc2.json

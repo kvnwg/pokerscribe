@@ -210,7 +210,9 @@ How the trainer gets to the machine:
   imports (their `.py` files go into the bundle at the same paths under `python/`, tests left
   out). The built binary is installed as `/opt/pscloud/bundle/engine-bin`, and the module
   finds it in `PSCLOUD_ENGINE_BIN`. Standard library only on the machine, unless
-  `TRAINER_PYTHON_REQUIREMENTS` is set.
+  `TRAINER_PYTHON_REQUIREMENTS` is set. Every machine of such a run has the engine source
+  (`/opt/pscloud/src/engine`) and Rust, also one that downloads the run's build, since the
+  module may build more from the source (`tools/s1b_bp2/job.py` builds its bindings and lbr6).
 - `TRAINER_PYTHON_REQUIREMENTS` (optional, with `TRAINER_PYTHON_MODULE`; off when not set): a
   file of wheels pinned by version and sha256, each line `name==version --hash=sha256:<64 hex>`
   (no ranges, no options), such as `tools/valuenet/requirements-cloud.txt` (PyTorch 2.15.0's CPU
@@ -350,7 +352,8 @@ where the run is in the bucket, and which bundle version to install. At every bo
 2. downloads the bundle, once per version (a reboot of the same machine skips this), with the
    `TRAINER_FILES` under `/opt/pscloud/bundle/files/`;
 3. in build mode, installs Rust and builds the trainer, or downloads the build that an earlier
-   machine of the run saved;
+   machine of the run saved (with `TRAINER_PYTHON_MODULE`, it then unpacks the engine source and
+   installs Rust as well);
 4. writes the systemd service `pscloud-trainer` and starts it.
 
 If any step fails, the script uploads its log to `logs/`, marks the run failed, and powers the
@@ -388,12 +391,29 @@ The supervisor:
   then the big artifacts (unless the machine is going down);
 - restarts the trainer if it crashes;
 - writes the final state and powers the machine off when the run is done, failed, out of
-  budget, or stopped.
+  budget, or stopped; with `DELETE_WHEN_FINISHED=true` it deletes the machine and its disk
+  instead (below).
 
 ### Spot preemption
 
-The machine is created with `--instance-termination-action=STOP`. A preempted machine is stopped,
-not deleted, so its disk and the checkpoint the trainer saved last are kept.
+The machine is created with `--instance-termination-action=STOP` (`TERMINATION_ACTION`, the
+default). A preempted machine is stopped, not deleted, so its disk and the checkpoint the trainer
+saved last are kept.
+
+**Leaving nothing billing.** A stopped machine's disk bills until someone deletes it: the S1b
+judged build run's time limit stopped its machine, and the disk billed for 17 hours. Two
+settings close that (S1b Route L's plan, `docs/research/runs/s1b/blueprint2/PLAN.md`, section
+4, "Clean-up"):
+- `TERMINATION_ACTION=DELETE`: the time limit (the budget backstop) and, on Spot, a preemption
+  delete the machine and its disk. A preempted run then resumes on a new machine from the
+  bucket's newest checkpoint and its artifacts, as after any deletion. Every machine is created
+  with `--boot-disk-auto-delete`, so its disk goes with it whoever deletes it.
+- `DELETE_WHEN_FINISHED=true`: at a final state the supervisor deletes its own machine and disk
+  (`gcloud compute instances delete`, with the machine's name and zone from GCE's metadata)
+  instead of powering off. The machine is then created with the `compute-rw` scope beside
+  `storage-rw`, and its service account needs the right to delete it. If the delete fails, the
+  machine powers off as before, and `recover`, which deletes a finished run's machine with this
+  setting, removes it.
 
 With `PREEMPTION_NOTICE_SECONDS=120` it is also created with
 `gcloud beta compute instances create ... --preemption-notice-duration=120s`. As Google documents
@@ -409,7 +429,7 @@ the bucket's older one.
 
 | What it sees | What it does |
 |---|---|
-| the run is done, failed, budget or stopped | exits |
+| the run is done, failed, budget or stopped | exits (with `DELETE_WHEN_FINISHED=true`, first deletes the machine and its disk if they are still there) |
 | a stop was requested | exits |
 | the machine has run `SILENT_STOP_MINUTES` (default 30) since it started without a single report | looks twice more, a poll apart, and if every look agrees, stops it, marks the run failed and exits: its setup is stuck or failed without powering off (0 turns this off; a machine that reported and then went quiet is left alone, and `watch` warns about it). A `status.json` that can't be read is not "no report": see below |
 | the machine is running (or starting) | waits |
