@@ -15,9 +15,9 @@ these hold:
 - Kevin has answered step 0.
 
 Kevin's decision (15 Dec 2026, `docs/research/MANAGER.md`): this run, the final reading and the
-leaf tables, is **capped at $30**. The dry run measured the build at about 16.7 hours, not the
+leaf tables, is **capped at $30**. The dry run measured the build at about 16.4 hours, not the
 plan's 11.4 (below, "Cost"): at today's prices the $30 cap buys 19.0 hours and the central
-estimate is 19.4, so step 0 asks Kevin first. Every command is one copy-paste Terminal line
+estimate is 19.1, so step 0 asks Kevin first. Every command is one copy-paste Terminal line
 starting with `cd ~/pokerscribe && `, so each works on its own in a new Terminal window, and
 each check says what it must print: Kevin can also run the steps himself, in order.
 
@@ -29,8 +29,9 @@ they differ from this brief, the brief wins (it never raises a cap).
 ## Cost (measured in the dry run, 17 Dec 2026)
 
 The leaf build costs more a turn start on Route L's tree than on Mark 3's: 26.3 nodes under each
-two-player turn start against 18.3 (`search leaf`'s own count), and 1.465 times the CPU a turn
-start in the dry run (the same deals and threads on both trees, at 10 buckets). The plan scaled
+two-player turn start against 18.3 (`search leaf`'s own count, 1.437 times), and 1.431 times
+the CPU a turn start in the dry run (20,000 deals on both trees with the same threads, at 10
+buckets; `dry_run_final/README.md`, section 3). The plan scaled
 the judged build (4.35 hours for Mark 3's 45,999 turn starts) by the turn starts alone (11.4
 hours for 120,922). With the per-start cost as well:
 
@@ -39,22 +40,23 @@ hours for 120,922). With the per-start cost as well:
 | Boot, the Rust build of `blueprint`, the k200 tables, F (14.66 GB) and R+ (5.88 GB) put on the disk | 0.4 | A0's and Route L's launches |
 | The job's builds (bindings, lbr6, search) | 0.15 | A0's |
 | The final reading, 1,630 shards (A0 read 2,460 in about an hour) | 1.0 | `../PLAN.md` section 4 |
-| The leaf build, 473 parts of 256 turn starts | 16.8 (16.4 at the node ratio) | the judged build's CPU a turn start, times 1.465, on 64 cores at its use (0.89) |
+| The leaf build, 473 parts of 256 turn starts | 16.4 | the judged build's CPU a turn start, times 1.431, on 64 cores at its use (0.89) |
 | The table's sha256 (310 GB) | 0.1 | the disk's 1,000 MB/s |
 | The table's upload (309.6 GB) | 1.1 | the judged build's 117.8 GB in 1,564 s (75 MB/s) |
-| **In all** | **19.4** | |
+| **In all** | **19.1** | |
 
 At $1.579 an hour (c4a-highcpu-64 Spot $1.445888, the IP and the 700 GB disk) that is **about
-$30.7 central**; the cap buys 19.0 hours. If F does not pass, the run ends after the reading:
+$30.2 central**; the cap buys 19.0 hours. If F does not pass, the run ends after the reading:
 about 1.6 hours, $2.5. The parts go up during the build (5 MB/s on average), so a preemption
 loses only the part being built plus the next machine's boot and its download of the parts done
 (up to 310 GB inside the region, roughly 20 to 70 minutes). Not measured here: the per-start
 ratio at 200 buckets (the walk is the same tree, so it should hold; a larger file may make it a
 little worse), and the upload speed of a 310 GB object.
 
-**What a $30 cap does in the central case**: the build ends at about 18.3 hours, its record
+**What a $30 cap does in the central case**: the build ends at about 18.0 hours, its record
 (size, sha256, header) and all 473 parts are in the bucket by then, and the cap ends the run
-during the table's upload, about 25 minutes before its end. The table is then in the bucket as
+during the table's upload, about 7 minutes before its end (the job itself has ended by then,
+so the supervisor's 15 minutes of margin don't apply: the upload goes on to the time limit). The table is then in the bucket as
 its parts: `search leaf` on the same F with the parts in its work folder builds nothing and only
 assembles the table (minutes, on the machine that uses it), byte for byte the recorded one if
 it is given F by the same file name (`--strategy route-l-<iterations>.bps`, run from the folder
@@ -86,8 +88,8 @@ each other: nothing talks to any poker site. Read only what a step below needs f
 | Files | F from the bucket's `s1b-bp2-route-l` (and Route L's records: its readings and stage records); R+ from `six-lean-1` |
 | Run (bucket folder) | `s1b-bp2-final` (machine `ps-s1b-bp2-final`) |
 | Folder on the Mac | `~/s1b-bp2/final/` |
-| Cost | cap **$30** (or Kevin's answer in step 0); $1.579 an hour at the example's Spot price; central about $30.7 if F passes, $2.5 if not |
-| Time | about 1.6 hours if F does not pass; about 19.4 hours if it does |
+| Cost | cap **$30** (or Kevin's answer in step 0); $1.579 an hour at the example's Spot price; central about $30.2 if F passes, $2.5 if not |
+| Time | about 1.6 hours if F does not pass; about 19.1 hours if it does |
 | Shards | 1,630 (the tables 1,400, the exploiters 200, the arena 30) |
 | At the end | the machine and its disk are deleted (also at a preemption and at the time limit); the parts and the table stay in the bucket |
 
@@ -114,10 +116,10 @@ each other: nothing talks to any poker site. Read only what a step below needs f
   that hasn't allowed it.
 
 **0. Kevin's decision.** Ask Kevin, and write the answer down: "The dry run measured the leaf
-build at about 16.7 hours, not the plan's 11.4 (Route L's tree has 1.44 times Mark 3's nodes a
-turn start). The run's central cost is about $30.7 against the $30 cap, which buys 19.0 hours.
+build at about 16.4 hours, not the plan's 11.4 (Route L's tree has 1.44 times Mark 3's nodes a
+turn start). The run's central cost is about $30.2 against the $30 cap, which buys 19.0 hours.
 Keep $30 (in the central case the cap ends the run during the table's upload, with every part
-and the table's record in the bucket; a slow build ends earlier), or set a new cap (about $38.40
+and the table's record in the bucket; a slow build ends earlier), or set a new cap (about $37.75
 covers the slow case, 1.25 times the central, as the judged build's cap was)?" His figure goes
 in `BUDGET_USD` in step 3 (`30` if he keeps it). Without an answer, the run waits.
 
@@ -263,12 +265,12 @@ writes the `--settings` flag out in full.
   "price $1.5791/h (machine $1.4459, IP $0.0025, disk $0.1307)" (a little different with today's
   Spot price); and with $30 "cap $30.00 buys about 19.0 h" with "GCE deletes it after
   18h59m54s of running" (about that; with Kevin's other cap, that cap over the price). If the
-  cap buys less than 2 hours, or less than 19.4 hours when Kevin chose a new cap to cover the
+  cap buys less than 2 hours, or less than 19.1 hours when Kevin chose a new cap to cover the
   build: stop and ask Kevin. Otherwise stop and ask Kevin if anything else differs.
 
 **4. Launch.** Tell Kevin first: "Route L's final run: F (Route L's <result>) against R+ at the
 seven tables twice, with the two exploiters and the arena, about an hour after boot; if F
-passes, S's leaf tables on F, about 16.7 hours more and the table's upload. About $30.7 in all
+passes, S's leaf tables on F, about 16.4 hours more and the table's upload. About $30.2 in all
 at $1.58 an hour if F passes, $2.5 if not; capped at $<cap>."
 ```
 cd ~/pokerscribe && mkdir -p ~/s1b-bp2 && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-final.env launch
@@ -308,7 +310,7 @@ Write down the time each phase starts. Healthy:
     then `{"event":"leaf","iterations":0,"parts":473,"parts_done":0,"target_iterations":7568000000,"turn_starts":120922}`
     (**120,922** turn starts; any other count: the job stops the build and refuses), and
     `{"event":"leaf",...,"parts":473,"parts_done":N,...}` rising about one part every 2 minutes
-    (16.7 hours for 473), each followed in the supervisor's log by
+    (16.4 hours for 473), each followed in the supervisor's log by
     `uploaded artifacts/bp2-leafpart-NNNNN.leafpart (655360xxx bytes, N s)`;
 - at the build's end: `"step":"leaf-sha256"` running (minutes), `"step":"leaf-keep"` done
   (`bp2-kept-route-l-<N>000000.bps.leaf`), `"step":"leaf"` done with the table's bytes (about
