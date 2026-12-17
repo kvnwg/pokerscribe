@@ -10297,6 +10297,57 @@ or runs; harness 1141b19. Seeds: `gate-n0`'s repeat span, 1,304,051 to 1,304,083
   14.9, Leduc 3p 23.9), 5.9 for the floors (Leduc 3p's attempt 5.8), 0.2 for a smoke run and
   the tests.
 
+## S1b Route L: the final run's job and dry run, at $0 (17 Dec 2026)
+
+A worker for the manager, at $0 (PLAN.md sections 4, 7 and 9; branch
+`claude/s1b-route-l-final`): nothing launched, rented or paid. The run after Route L: section
+7's final reading of Route L's result F against R+, then S's leaf tables on F only if F passes
+(cap $30, Kevin, 15 Dec). See `runs/s1b/blueprint2/route_l/` (`LAUNCH_FINAL.md`,
+`dry_run_final/README.md`).
+
+- **The job** (`tools/s1b_bp2/final.py`, sha256 `e5e56eee...`): reads Route L's stop from its
+  records (an M4 stop, no stop or two stops refuse), checks F's and R+'s sizes and sha256s before
+  any hand, plays the final reading (y, y', LBR6-fcpa6, LBR6-wide-T, the arena, the off-tree
+  share: 1,630 shards) with `job.py`'s machinery, reads it with the frozen reader (`read.py`,
+  `41387150...`, unchanged), and only if F passes builds the leaf tables: `search leaf` (the
+  r0_search pipeline) on the merged tree with the fixed `TableLeaves`, 120,922 turn starts in 473
+  parts, seed 1,302,957. Each part goes to the bucket as it is built, so a new machine goes on
+  from them; the table's size and sha256 are recorded, and the table is kept for the upload; the
+  machine is deleted last. Stops: the cap; a mismatch refuses (exit 2); a failed shard or build
+  is retried once, then exit 2; unreplayable hands are reported. `make_config final-run` writes
+  a config for each result Route L can give (`final-l4096.json` to `final-l32768.json`), its
+  sources pinned as Route L's; `--which` picks the config from Route L's records.
+- **Tests** (`tools/s1b_bp2/tests/test_final.py`, 42; the folder's 153 and `tools/cloud/tests`'
+  164 all pass, none skipped):
+  the decision on both sides, a wrong sha256 refused before any hand, SIGTERM in the reading
+  and in the build with the restart, a new machine from the uploaded parts, the settings example
+  against the configs, and the cases in `dry_run_final/README.md` section 4.
+- **The dry run** (`dry_run_final/README.md`), on stand-ins at k10 under the real tools/cloud
+  supervisor: F passes, SIGTERM to the whole machine mid-build, a second machine with an empty
+  disk and no engine source goes on from the parts in the bucket (none built twice, no reading
+  shard played again), the table's sha256 in the bucket is the recorded one; F fails: the
+  reading only, nothing built. Every check passed.
+- **Measured for the launch** (scaled to Route L at k200, 120,922 turn starts):
+  - disk: the build's peak is the assembly, the parts and the table at once: **5.12 MB a turn
+    start, 619.1 GB** (the table 309.6 GB; the 310 GB estimate was the table alone). The disk is
+    700 GB; the job refuses to start the build with less than 640 GB free;
+  - memory: **about 18.5 GB** (F 14.66, the walk 1.20, one part's sums 2.62); the same rule
+    gives 9.04 GB for the judged build, which measured 8.37;
+  - time: a turn start of Route L's tree costs **1.431 times** one of Mark 3's in CPU (20,000
+    deals; the node ratio 1.437), so the build takes about **16.4 hours**, not the plan's 11.4,
+    and the run about 19.1: **$30.2 central** at $1.579 an hour, against the $30 cap (19.0
+    hours). Kevin's decision, `LAUNCH_FINAL.md` step 0.
+- **Found and fixed**: a table left on the disk without its record (the job ending between
+  `search leaf`'s rename and the record, then restarted on the same machine) would have been
+  assembled a second time beside it, about 930 GB on a 700 GB disk; the attempt now removes it
+  first (two tests). The first scaling read the disk's peak from a half-second sampler, which
+  misses most of a k10 assembly; the script now adds the parts' measured bytes to the table.
+- **Not done**: the fresh independent review (the run leads to more than $10); `launch
+  --dry-run` with the real settings (Kevin's Mac); the preflop leaf (`.pfleaf`) is not in this
+  run (S_pf is S1b's plan's decision; no seed is registered for it).
+- **Cost**: $0. About 4 core-hours of this container (the stand-ins, the k10 tables, the
+  measurements, two dry runs, the tests).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

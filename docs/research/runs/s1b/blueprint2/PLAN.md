@@ -59,7 +59,7 @@ the first step and A1 as the fallback. Kevin's guidance of 10 Dec still applies:
     (32,768M); slow $154 to 32,768M.
   - **Proposed cap: $180.** The curve rule, not a second approval, decides where it stops.
   - Then the final reading and the leaf tables for search on the new base, in one run: central
-    $22, cap $30.
+    $22, cap $30 (measured in its dry run, 17 Dec: central about $30.2, section 4).
   - With A0 (Route 1's reading of Mark 3's 2,048M and 4,096M files, cap $4.80, a small run):
     central about **$84**, caps **$214.80** in three runs.
   - Wall time: 15 to 64 hours of training on one machine, then about 12 hours for the leaf
@@ -298,6 +298,14 @@ with boot and uploads, on a c4a-highcpu-64 with a 500 GB disk. In all **central 
 cap $30**. The tables are 310 GB in f32 at 16 lanes (155 GB in f16); the preflop leaf for S_pf
 about 5.6 GB (scaled by two-player flop starts, 6,978 against 1,701; an estimate). S1b's own
 launch is priced in its own plan.
+
+Measured in that run's dry run (17 Dec, `route_l/dry_run_final/README.md`): a turn start of
+Route L's tree costs 1.43 times one of Mark 3's in CPU (1.44 times the nodes under it), so the
+build takes about 16.4 hours, not 11.4, and the run about 19.1: **central about $30.2** at
+$1.579 an hour, against the $30 cap, which buys 19.0 hours (Kevin's decision,
+`route_l/LAUNCH_FINAL.md` step 0). The build's disk peak is the parts and the table at once,
+619.1 GB (5.12 MB a turn start; the table alone 309.6 GB), so the disk is 700 GB, not 500; its
+memory about 18.5 GB.
 
 **Route L in all**, with A0: central about **$84** (A0 $2.4, training to 16,384M $59.8, final
 reading and leaf $22.1); slow to 32,768M about $186; caps **$4.80 + $180 + $30 = $214.80** in
@@ -714,9 +722,11 @@ Kevin's 10 Dec guidance its job code gets a fresh-session review too.
 
 The review of 15 Dec (`route_l/LAUNCH.md`, "The independent review") covered the final reading's
 config (`make_config final`) and the leaf walk on a merged tree (the fix and its tests), not the
-$30 run itself: that run's job (the final reading, then the leaf build) is not built yet. It
-gets its own dry run and a fresh review before launch (it is over $10), with the disk sized from
-the build's measured peak (the 310 GB above is an estimate). The two-player turn starts are
+$30 run itself. That run's job (the final reading, then the leaf build) is built
+(`tools/s1b_bp2/final.py`, 17 Dec) and its dry run done (`route_l/dry_run_final/README.md`),
+with the disk sized from the build's measured peak: 619.1 GB, the parts and the table at once
+(the 310 GB above was the table alone), on a 700 GB disk. Its fresh review (it is over $10) is
+pending; its answers go in `route_l/LAUNCH_FINAL.md` before launch. The two-player turn starts are
 counted with the fixed `TableLeaves`: the free check's readings dry run built the leaf tables on
 Vlm's merged 32M stage (six-lean, merged limps, 100 bb: Route L's betting tree, which the card
 buckets don't change) and wrote 120,922, the scratch walk's count.
@@ -782,6 +792,12 @@ this plan's count for merged limps.
   - its two-player turn starts, 120,922 (a scratch walk of the graph, matching `bp2_sizes` on
     the two counts it shares);
   - Q_re with merged limps, 21.55B slots (`bp2_sizes`).
+- **The final run's job** (the final reading, then the leaf build; section 4): built 17 Dec
+  (`tools/s1b_bp2/final.py`, `make_config final-run`, a config for each result Route L can
+  give), with tests and a dry run at $0 (`route_l/dry_run_final/README.md`: the job end to end
+  under the real supervisor, SIGTERM and a new machine mid-build, the leaf build's disk, memory
+  and time measured on Route L's tree and scaled to k200). Launch brief
+  `route_l/LAUNCH_FINAL.md`. Open: the fresh review, and Kevin's answer on the cap (step 0).
 - **Not verified, for Kevin's listing at $0** (no paid action):
   - that Mark 3's run folder still holds `strategy-2048000000.bps` and
     `strategy-4096000000.bps` (`../../phase8/LAUNCH_CHECKS.md` has the listing command);
@@ -812,7 +828,8 @@ this plan's count for merged limps.
   - the free check's lab trainings: Vlm 939, C 940;
   - its direct tables 941 + i, fcpa6 948, arena 949;
   - its BR6 training 950 and valuation 951 + seat;
-  - its leaf build 957;
+  - its leaf build 957, which the final run's leaf build on Route L's result also uses (the
+    manager's brief, 17 Dec);
   - 958 to 960 held.
 
 ## 13. Sources
