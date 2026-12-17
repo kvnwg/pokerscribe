@@ -10409,7 +10409,9 @@ held-out tables untouched. The other conditions are running; this entry grows wi
 - **Found in FC-T**: the change detector declared 45 changes on bots that keep one style (3.6%
   of 1,260 bot-streams of 300 hands, mostly lags and maniacs; the same rate in the development
   round). Read as reported, not as a stop: an eighth of its prior rate, and a declared change
-  lowers what X risks (the ledger is kept). Kevin may read it otherwise (`PREREG_FC.md`).
+  lowers what X risks (the ledger is kept). Kevin's decision, 17 Dec 2026: a finding, not a
+  stop (the rate about eight times below the detector's design rate; a false alarm only makes
+  X adjust less for a while). `PREREG_FC.md`.
 - **Runner**: a fish247 session needs about 6 GB (the runner had planned 4.5); the memory limit
   killed one, and the runner was restarted with 6.5 GB for it; the infrastructure also restarted
   the container once. Both times the stopped sessions played again from their first hand on the

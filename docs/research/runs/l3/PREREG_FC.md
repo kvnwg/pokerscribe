@@ -368,7 +368,10 @@ eighth of the detector's own prior (a change every 1,000 hands), and a declared 
 what X risks (each node keeps 30% of its information, so w and p fall; the ledger is kept,
 `DESIGN.md` 4.4), so a false change costs exploitation for a while, not safety. That is a
 judgment on "systematic", written here before the next condition is read; Kevin may read it
-otherwise. The chain went on to FC-B at 16:08.
+otherwise. The chain went on to FC-B at 16:08. **Kevin's decision, 17 Dec 2026: a finding, not
+a stop** (through Manager Fred), for the reasons above: the rate is about eight times below the
+detector's own design rate, and a false alarm only makes X adjust less for a while. FC-B and
+the rest go on as registered.
 
 ## The conditions
 

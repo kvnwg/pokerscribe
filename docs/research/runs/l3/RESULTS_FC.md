@@ -89,8 +89,10 @@ information, so w and p fall, while the ledger is kept), so a false change costs
 for a while, not safety. The likely cause is that the detector's four signals are not
 independent from hand to hand for a fixed bot (they depend on position and on the others'
 actions), which its Beta-Bernoulli runs assume. This judgment is written in `PREREG_FC.md`
-before the next condition is read; Kevin may read it otherwise. If it is to change, the
-detector's settings (hazard, window, threshold) are F2's, outside this check.
+before the next condition is read; Kevin may read it otherwise. **Kevin's decision, 17 Dec
+2026: a finding, not a stop**: the rate is about eight times below the detector's own design
+rate, and a false alarm only makes X adjust less for a while. If the detector is to change, its
+settings (hazard, window, threshold) are F2's, outside this check.
 
 ## Status before Amendment 1 (15 Dec 2026)
 
