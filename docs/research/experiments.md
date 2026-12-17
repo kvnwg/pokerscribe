@@ -9940,7 +9940,25 @@ committed before any run; seeds `multiway-fix-check` (1,303,601 to 1,303,610) in
   check run). `results/files.json` has every file's sha256. Smoke (seed 1,303,605, 20 deals,
   one block on one thread): every arm completes, nothing on stderr, no unmet decision;
   S_fix's 16 multiway rows all in the 10 or more classes, S's 6 of 11.
-- **Result**: pending (the check runs next).
+- **Result: the fix passes on V128** (read once, `runs/s1b/multiway_fix/RESULTS.md`,
+  `results/check.json`). Paired, 3,000 deals, bb/100: R0 S minus B -24.0 ± 7.4 (z -3.24; the
+  diagnostic's loss reproduces on this base); F1 S_fix minus B +10.5 ± 6.5 (z +1.62); F2 S_fix
+  minus S +34.5 ± 5.5 (z +6.29, and over +2 on each seed alone); F3 S_fix minus S_off +0.5 ±
+  3.9 (z +0.12); M1 2,976 of S_fix's 2,992 multiway rows asked had 10 or more regret updates
+  (S: 574 of 2,016, 20% with none); no illegal action in 15 runs. Reported without a bar: S_focus
+  minus S +25.2 ± 5.4; S_fix minus S_focus (the bucket keys) +9.3 ± 4.7.
+- **What it doesn't show**: a gain from searching multiway pots. S_fix and S_off are level
+  (+0.5 ± 3.9, about -7 to +8 at 95%); S_off is about 8% cheaper in wall time. No claim of
+  strength (effects under about 15 bb/100 go unseen); only V128 and copies of it; the seven
+  tables, bets off the menu, LBR6 and per-decision percentiles are owed before S_fix is the
+  searcher of a paid run.
+- **Runs**: in the pre-registered order; one interruption (a container restart during S_off on
+  1,303,601, restarted from the start with the same command after the files' sha256s were
+  checked; deterministic, so the same run). Wall time per 1,000 deals on 4 threads: S 2,700 s,
+  S_fix 2,442 (10% less, against an expected 6 to 8% more; not investigated), S_focus 2,590,
+  S_off 2,245, B 7. Peak resident 4.2 GB for S_fix, 4.8 for S.
+- **Cost**: $0. About 35 core-hours of matches here (8.9 hours of wall time on 4 cores), plus
+  V128's 2.2 hours of training and 19 minutes of leaf tables.
 
 ## Research notes (paraphrased, with sources)
 
