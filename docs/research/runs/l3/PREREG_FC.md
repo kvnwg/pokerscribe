@@ -7,7 +7,8 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 16 Dec 2026: the conditions are running under Amendment 1.** The check stopped on
+**Status, 17 Dec 2026: the conditions are running under Amendment 1; FC-T is done, no stop
+(its reading below the restart note), and FC-B is running.** The check stopped on
 15 Dec after the development round's first round, before `l3.json` was frozen and before any
 condition ran ("The first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose
 to count materiality's effective sample through the class hierarchy (Amendment 1, below the
@@ -318,10 +319,56 @@ machine reports) killed `t-fish247-s0` at about 5.5 GB, 105 minutes in. The runn
 120 hands), and FC-T's six stations sessions peaked at 5.79 to 6.04 GB. With two fish247
 sessions and a nits session running it would have happened again, so the runner was stopped at
 17:57 (SIGTERM; no session had failed twice, so no `.failed.json`) and restarted at 17:58 with
-fish247 at 6.5 GB, the same as stations (`SESSION_GB` in `run_fc.py`; the build, `l3.json` and every command
-unchanged). The seven finished sessions (stations s0 to s5, mixed s0) stand. The three it
-stopped (fish247 s0 and s1, nits s0) start again from their first hand on the same seeds, and
-a session's play is fixed by its seed, so the hands played are the registered ones.
+fish247 at 6.5 GB, the same as stations (`SESSION_GB` in `run_fc.py`; the build, `l3.json` and
+every command unchanged). The seven finished sessions (stations s0 to s5, mixed s0) stand. The
+three it stopped (fish247 s0 and s1, nits s0) start again from their first hand on the same
+seeds, and a session's play is fixed by its seed, so the hands played are the registered ones.
+A second interruption came at about 23:43 UTC: the infrastructure restarted the container (not
+its memory; the kernel's version changed), ending the runner and the two sessions it was
+playing, fish247 s2 and s3, about 2 h 40 min in. The runner was started again at 23:43:47 on
+the same build, `l3.json` and commands; the nine finished sessions stand and those two played
+again from their first hand on the same seeds.
+
+**FC-T's reading (17 Dec 2026; played 16 Dec 09:54 to 17 Dec 16:08 UTC; `fc/results/a1/t/`):
+no stop.** X against S at the seven training tables, six sessions of 300 decks a table on
+1,311,201 + the table's place (10,800 hands and 36 streams of 300 hands a table), `l3.json` as
+frozen (`t.l3.json`: sha256 `77f4b45d...`). Apart from the two interruptions above, every
+session finished on its first attempt; 62.9 CPU-hours. `t.json` is `read_fc.py t`'s reading,
+`t.log` the runner's log, `sessions.tar.xz` the sessions' saves and hand records. The pooled
+X - S is **+0.92 ± 0.33 bb/100** (42 sessions, x/SE +2.82, **z under t(41) +2.68**), not below
+-2: no stop. No table's deck-unit z is below -2.5 (the lowest, tags, -0.80): no stop.
+
+| | stations | fish247 | nits | tags | lags | maniacs | mixed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| X - S, bb/100 (session SE) | +1.95 (1.73) | +0.34 (0.45) | +0.00 (0.02) | -0.10 (0.06) | +0.28 (0.16) | +1.66 (1.15) | +2.32 (0.60) |
+| z on the deck-unit SE (the stop's, approximate) | +1.56 | +0.69 | +0.08 | -0.80 | +1.01 | +1.31 | +2.09 |
+| hands where X's play differs from S's, of 10,800 | 122 | 169 | 5 | 11 | 25 | 46 | 101 |
+| X's commits in its rounds | 2,585 | 3,224 | 2,189 | 2,590 | 2,557 | 1,432 | 2,746 |
+| restricted by the book (flop, turn, river) | 1,215 (339, 440, 436) | 1,635 (522, 592, 521) | 15 (12, 2, 1) | 61 (43, 13, 5) | 166 (107, 50, 9) | 143 (135, 8, 0) | 957 (481, 285, 191) |
+| the streams' second halves: rounds that mix | 40.0% | 50.4% | 1.3% | 3.8% | 11.3% | 18.6% | 31.8% |
+| D of the restricted commits, mean (max), bb | 0.37 (6.9) | 0.18 (7.7) | 0.01 (0.04) | 0.04 (0.3) | 0.15 (2.0) | 0.89 (7.6) | 0.76 (8.1) |
+| budgets at the streams' ends, summed over bots and streams, bb | +153.3 | +40.0 | +144.6 | +264.5 | +826.4 | +1,418.3 | +478.2 |
+| streams where the budget fell, of 36 | 8 | 4 | 0 | 1 | 1 | 1 | 1 |
+| changes the detector declared (5 bots, 36 streams) | 1 | 1 | 6 | 7 | 13 | 14 | 3 |
+| M1-6, the model against σ* (against the B0-like counts) | +41.9% (+10.6%) | +35.6% (+10.9%) | +19.7% (+1.3%) | +9.6% (-2.3%) | +5.7% (-1.0%) | +17.5% (-0.5%) | +18.4% (+2.7%) |
+
+The learning curve (X - S by hands into the stream, all tables, session SE): 0 to 49 hands
+0.0, 50 to 99 +0.16 (0.14), 100 to 149 +0.29 (0.40), 150 to 199 +1.15 (0.66), 200 to 249 -0.57
+(0.56), 250 to 299 +4.51 (1.63). The off-tree share is under 0.5% at every table; no hand was
+left unlearned or unreplayed, and X never fell back or skipped a solve for the clock.
+
+*The systematic problems listed under "Also reported", checked.* No budget only falls: the
+summed budgets end positive at every table, and the most falls are stations' 8 of 36 streams.
+Gifts against R and lab_t and θ̂ against R are FC-A's and FC-A2's. **The detector did fire on
+stable bots** (every bot here keeps one style; the switcher is held out and not played): 45
+declared changes in 1,260 bot-streams of 300 hands, 3.6% of them, one per 8,400 bot-hands,
+mostly at lags and maniacs (13 and 14 in 180 each); the development round had about the same
+rate (7 in 180 bot-streams). The run treats this as reported, not as a stop: the rate is an
+eighth of the detector's own prior (a change every 1,000 hands), and a declared change cuts
+what X risks (each node keeps 30% of its information, so w and p fall; the ledger is kept,
+`DESIGN.md` 4.4), so a false change costs exploitation for a while, not safety. That is a
+judgment on "systematic", written here before the next condition is read; Kevin may read it
+otherwise. The chain went on to FC-B at 16:08.
 
 ## The conditions
 
