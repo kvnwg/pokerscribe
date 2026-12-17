@@ -10384,6 +10384,61 @@ main after #278): a fresh session's review (`runs/s1b/blueprint2/route_l/REVIEW_
   section 1).
 - **Cost**: $0.
 
+## S1b Route L: A0 and the training run, read by the job (17 Dec 2026)
+
+The manager's record of both paid runs (`runs/s1b/blueprint2/route_l/LAUNCH.md`; the configs
+`a0.json` and `route-l.json`, per-dollar part kept by Kevin's decision 4 on 17 Dec). Each was
+read once by the frozen reader (`tools/s1b_bp2/read.py`, sha256 `41387150...`) on the machine;
+the figures below are copied from the job's records (`s1b-bp2-reading-r.json`,
+`s1b-bp2-reading-s4096.json`, `s1b-bp2-summary.json`), kept on Kevin's Mac and in the bucket.
+bb/100 with the paired SE; differences are candidate minus comparator.
+
+**A0** (05:49 to 06:07 UTC, one c4a-highcpu-64 Spot machine, no preemption, 2,460 shards, no
+failed attempt, about **$0.45** of its $4.80 cap). Section 6's rule:
+
+| Figure | bb/100 | Bar | Holds |
+| --- | --- | --- | --- |
+| d4, Mark 3's 4,096M minus R+ | +2.65 ± 0.60 | >= 2.5 SE | yes |
+| d4', the repeat on fresh decks | +2.46 ± 0.64 | >= 2.5 SE | yes |
+| De fcpa6 against 4,096M | +1.25 ± 2.84 (bound 6.82) | < 10 | yes |
+| De wide-T against 4,096M | +10.32 ± 6.59 (bound 23.24) | < 20 | **no** |
+| d2, Mark 3's 2,048M minus R+ | +1.73 ± 0.51 | >= 2.5 SE | yes |
+| De fcpa6 / wide-T against 2,048M | +1.19 ± 2.50 / +4.34 ± 5.81 (bounds 6.09 / 15.72) | < 10 / < 20 | yes |
+| g = d4 - d2 | +0.92 ± 0.46 | reported | |
+
+Result: **4,096M is not the base candidate** (wide-T's bound over 20); **2,048M is a candidate
+pending a repeat**; R+ stays the comparator (the configs of the final run use R+).
+
+**Route L** (machine created about 07:02 UTC; training from about 07:11; one c4a-highmem-64 Spot
+machine, no preemption, no crash). The calibration passed: 278,917 iterations a second (central
+241,000, stop under 141,000), 35.4 GB resident (stop over 110), a checkpoint in 124 s (stop over
+300). It trained to 4,096M (318,572 a second at the end, the trainer done at 11:30 UTC), read M2
+(continue) and M4, and **stopped by M4**: about **$10.57** of its $180 cap. Stage files of
+14,664,264,887 bytes at 1,024M and 2,048M and 14,664,264,888 at 4,096M, and two 88 GB
+checkpoints, are in the bucket (about 504 GB stored, about $10 a month; the checkpoints decided
+by 16 Jan 2027).
+
+| M4 condition | Figure (bb/100) | Value | Bar | Holds |
+| --- | --- | --- | --- | --- |
+| x4 - 2.5 SE, L4096 minus Mark 3's 4,096M at matched iterations | +4.61 ± 0.45 | 3.47 | > -2.0 | yes |
+| x4 > 0 (Kevin, 15 Dec) | +4.61 ± 0.45 | 4.61 | > 0 | yes ("ahead") |
+| De fcpa6 against L4096 (exploiter's winnings against L4096 minus against R+) | +9.27 ± 3.38 | 15.89 | < 10 | **no** |
+| De wide-T against L4096 | +11.89 ± 8.64 | 28.82 | < 20 | **no** |
+| 0.53 g0 >= 0.025 x $13.0 (g0 = d(4,096) - d(2,048)) | +0.18 ± 0.47 | 0.18 | >= 0.61 | **no** |
+
+Also: d(4,096), L4096 minus R+ at the seven tables, **+7.52 ± 0.71**. With the per-dollar part
+waived, M4 would still stop (both exploiter conditions fail). By section 7: **L4096 is kept and
+reported, BR6 is not run, Route L ends, and A1 goes to Kevin as the fallback** (A1 needs Mark 3's
+4,096M checkpoint, still not verified: the bucket holds Mark 3's checkpoints `00000012` and
+`00000013` of 30 Nov, 8.78 GB each). Not a promotion; nothing replaces R0-P.
+
+- **What the two readings say together** (not a rule): longer training made both blueprints
+  stronger at the tuning tables (Mark 3 +0.92 from 2,048M to 4,096M; Route L +0.18, about level)
+  while LBR6 won more against the longer-trained file in both (wide-T against Mark 3's 4,096M;
+  both exploiters against L4096). Merged limps are clearly ahead of Mark 3's game at matched
+  iterations (+4.61, z about +10).
+- **Spend**: A0 $0.45 and Route L $10.57; about **$58** of the $2,000 in all.
+
 ## L3: the free check under Amendment 1; the pilot, the development round and FC-T, no stop (16 and 17 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
