@@ -90,7 +90,7 @@ class DryStore:
     def get_file(self, name, dest):
         raise StoreError("dry run")
 
-    def get_files(self, names, folder):
+    def get_files(self, names, folder, size=None):
         raise StoreError("dry run")
 
     def list(self, prefix):

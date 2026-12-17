@@ -405,8 +405,11 @@ def search(argv):
                 f.write(g.read())
     os.replace(out, strategy + ".leaf")
     shutil.rmtree(work)
+    # As the real header, with the parts' summed build seconds (fixed here, so the table and
+    # its sha256 stay the same from one build to the next).
     print(json.dumps({"nodes": list(range(starts)), "buckets": nb, "lanes": lanes,
-                      "deals": deals, "seed": seed, "strategy_hash": shash}))
+                      "deals": deals, "seed": seed, "strategy_hash": shash,
+                      "seconds": 0.1 * parts}))
     say({"event": "done", "tables_bytes": os.path.getsize(strategy + ".leaf")})
     return 0
 

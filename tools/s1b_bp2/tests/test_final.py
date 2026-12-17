@@ -425,11 +425,17 @@ def test_sigterm_in_the_leaf_build_then_the_restart(tmp_path):
     assert 1 <= len(first) < 4
     leaf = s.read(FJ.LEAF)
     assert leaf["attempts"][-1]["stopped"] and "state" not in leaf
+    stopped = leaf["attempts"][-1]["seconds"]
+    assert stopped > 0                          # a stopped attempt's time is recorded
     r = s.run(**PASS)
     assert r.returncode == 0, r.stderr
     built = [int(x[1]) for x in s.calls("leaf")]
     assert sorted(built) == [0, 1, 2, 3] and len(built) == 4     # no part built twice
-    assert s.read(FJ.LEAF)["state"] == "done"
+    leaf = s.read(FJ.LEAF)
+    assert leaf["state"] == "done" and leaf["stopped_attempts"] == 1
+    assert leaf["seconds"] == pytest.approx(stopped + leaf["attempts"][-1]["seconds"])
+    summary = json.load(open(os.path.join(s.dir, J.SUMMARY)))["leaf"]
+    assert summary["stopped_attempts"] == 1 and summary["header_seconds"] is not None
 
 
 def test_a_new_machine_goes_on_from_the_uploaded_parts(tmp_path):
@@ -489,6 +495,39 @@ def test_a_new_machine_without_the_uploaded_table_writes_it_from_the_parts(tmp_p
     a = leaf["attempts"][-1]
     assert a["resumed"] and a["parts_linked_back"] == 4 and a["removed_unrecorded"] == []
     assert os.path.samefile(os.path.join(s.dir, F + ".leaf"), kept)
+
+
+def test_a_rebuilt_table_with_another_sha256_is_not_kept_and_refuses(tmp_path):
+    """A table built again from the parts must be the recorded one, byte for byte: one whose
+    sha256 differs (a defect: the parts or F changed) is not kept or uploaded; the job logs a
+    WARNING with both sha256s, records them, writes the summary and refuses (exit 2), and so
+    does every later start: Kevin decides."""
+    s = Final(str(tmp_path))
+    r = s.run(**PASS)
+    assert r.returncode == 0, r.stderr
+    rec = s.read(FJ.LEAF)
+    real = rec["sha256"]
+    rec["sha256"] = "0" * 64                    # as if the first build had written another table
+    with open(os.path.join(s.dir, FJ.LEAF), "w") as f:
+        json.dump(rec, f)
+    s.new_machine()
+    kept = os.path.join(s.dir, FJ.KEPT + F + ".leaf")
+    os.remove(kept)                             # its upload had not ended
+    r = s.run(**PASS)
+    assert r.returncode == 2
+    assert f"WARNING: leaf: the table built again from the parts has sha256 {real}, not the " \
+           f"recorded {'0' * 64}" in r.stderr
+    leaf = s.read(FJ.LEAF)
+    assert leaf["sha256"] == leaf["replaced_sha256"] == "0" * 64
+    assert leaf["rebuilt_sha256"] == real and "not kept" in leaf["refused"]
+    assert not os.path.lexists(kept)            # nothing for the big lane to upload
+    summary = json.load(open(os.path.join(s.dir, J.SUMMARY)))["leaf"]
+    assert summary["rebuilt_sha256"] == real and summary["replaced_sha256"] == "0" * 64
+    assert summary["refused"] == leaf["refused"]
+    n = len(s.calls("leaf"))
+    r = s.run(**PASS)
+    assert r.returncode == 2 and "not kept" in r.stderr
+    assert len(s.calls("leaf")) == n            # the next start refuses without building
 
 
 def test_a_table_without_its_record_goes_before_the_next_attempt(tmp_path):
