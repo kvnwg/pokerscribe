@@ -183,7 +183,12 @@ def table_run(root: str, grid: str, f: str) -> Optional[dict]:
         d = json.load(fh)
     cps = checkpoints(run)
     pol = os.path.join(run, f"policy-{cps[-1]['k']}.json")
-    return {"cpu_hours": d["cpu_hours"], "t": cps[-1]["t"], "hands": cps[-1]["hands"],
+    # A table checkpoint's "hands" are the hands scored for its training bb/100 since the
+    # checkpoint before (the hands without an exploring decision); the run's hands are its updates
+    # times the hands an update.
+    return {"cpu_hours": d["cpu_hours"], "t": cps[-1]["t"],
+            "hands": cps[-1]["updates"] * spec.TABLE.episodes,
+            "decisions_per_cpu_second": cps[-1]["t"] / cps[-1]["cpu_s"],
             "curve": [(c["k"], c["t"], c.get("train_bb_per_100")) for c in cps],
             "policy": os.path.basename(pol), "policy_sha256": sha256(pol)}
 

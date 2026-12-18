@@ -415,6 +415,29 @@ is reached). N0's diagnosis uses it for reach-weighted averages and the exact AQ
 resume. The encoding is in `engine/crates/toygames/src/rl.rs`; tests in
 `engine/crates/toygames/tests/rl.rs` and `tools/n0/tests/test_n0.py`.
 
+`ToyGame.es_mccfr(iterations, seed)` gives plain external-sampling MCCFR's average policy (f64
+rows in `info_sets()` order), one of ABR6's fixed Leduc strategies.
+
+## ABR6's table (S0.2)
+
+`TableEnv` is the learned exploiter ABR6's training table (`engine/crates/abr6`,
+`tools/abr6/README.md`, `docs/research/runs/s0/abr6/PREREG.md`): `episodes` six-max hands at a
+time, the learner in one seat and the frozen target in the others, played inside the engine;
+the learner picks one of a size grid's columns. `abr6_policy_probs` runs the engine's own forward
+pass of a policy file, the one the `abr6` program's evaluation plays.
+
+```python
+env = pe.TableEnv("blueprint:strategy-16000000.bps", "wide-t", 6, 100, 4096, seed)
+ended = env.reset()                                # [(hand, learner's chips)] ended already
+while env.num_waiting:
+    hands, tensors, masks = env.observe()          # one row per waiting hand
+    ended += env.step(columns)                     # one column per waiting hand
+```
+
+The grid `wide-h` (LBR6-wide-H's held-out sizes) is refused unless `gate` names a `gate-...`
+allocation of the seed registry. `rng_state()` and `set_rng_state()` save and restore the deals
+and the target's draws for resume.
+
 ## Speed
 
 On the cloud container the other crates were timed on (Intel Xeon at 2.10 GHz, one
@@ -522,4 +545,5 @@ variants part; two processes give the same comparison as one.
 | `src/agents.rs` | The Rust agents by name, the hook for a `Strategy`, and `visible_state` (what a player may see). |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |
+| `src/abr6.rs` | `TableEnv`, `abr6_policy_probs`: ABR6's training table and its policy files. |
 | `pokerscribe_engine.pyi` | Type stubs. |

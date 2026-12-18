@@ -13,14 +13,17 @@ clipped objective are N0's (tools/n0/train.py: separate policy and value network
 initialization, per-minibatch advantage normalization, gradient clipping) with no reverse KL;
 the entropy bonus and the learning rate fall linearly (tools/abr6/spec.py). The return of a
 decision is the learner's payoff at the end of its hand, divided by the game's scale; the
-advantage is the return less the value network's estimate.
+advantages are GAE's over the hand's learner decisions (gamma 1, the configuration's lambda).
+With the configuration's `explore` above 0, a hand's first exploring decision (a uniformly
+random legal column) and the decisions before it are left out of the update.
 
 Files in --out:
 - manifest.json: the target, configuration, seed, length, git commit and versions.
 - metrics.jsonl: a "checkpoint" line every --every decisions (Leduc: the learner's exact value
   in every seat and the share of the exact best response's gain; six-max: the mean training
-  payoff since the last checkpoint and the policy saved for the arena), and a "window" line every
-  eighth of that (training statistics).
+  payoff since the last checkpoint over the hands without an exploring decision, their number
+  as "hands", and the policy saved for the arena), and a "window" line every eighth of that
+  (training statistics).
 - policy-<k>.json (six-max): the policy network at checkpoint k, as engine/crates/abr6 reads it.
 - state.pt: everything needed to continue, written at every checkpoint, every 10 minutes and on
   SIGTERM (exit 75). A resumed run ends bit for bit where an uninterrupted one does (tested).
