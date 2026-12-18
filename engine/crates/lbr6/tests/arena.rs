@@ -36,7 +36,17 @@ fn play(
     let mut arena = MatchConfig::new(&vec![0; players], deals, 5).with_block(4);
     arena.threads = threads;
     arena.max_runouts = Some(500);
-    let (report, rows, _) = run(&setup, &opponents, None, &Lbr6Match { arena, a6 }).unwrap();
+    let (report, rows, _) = run(
+        &setup,
+        &opponents,
+        None,
+        &Lbr6Match {
+            arena,
+            a6,
+            by_line: false,
+        },
+    )
+    .unwrap();
     assert_eq!(report.illegal_lbr6, 0, "LBR6 played an illegal action");
     (report, rows)
 }
@@ -360,8 +370,17 @@ fn shards_put_end_to_end_are_the_whole_match_deal_for_deal() {
             .with_first_deal(first);
         arena.threads = threads;
         arena.max_runouts = Some(500);
-        let (report, rows, _) =
-            run(&setup, &opponents, None, &Lbr6Match { arena, a6: true }).unwrap();
+        let (report, rows, _) = run(
+            &setup,
+            &opponents,
+            None,
+            &Lbr6Match {
+                arena,
+                a6: true,
+                by_line: false,
+            },
+        )
+        .unwrap();
         (report, rows)
     };
     let (whole, rows) = shard(0, 17, 1);
