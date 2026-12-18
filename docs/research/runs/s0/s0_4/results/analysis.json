@@ -1,0 +1,8610 @@
+{
+ "tau": 0.02,
+ "checks": {
+  "updates": 11600,
+  "max |g local - g full game|": 4.311273560375639e-13,
+  "max |Lambda| (exact)": 6.217248937900877e-15,
+  "max Theta (exact)": 0.0,
+  "max |blueprint values, depth-limited - exact|": 3.6415315207705135e-14,
+  "max |g depth-limited - g exact|": 4.2049697057677804e-15
+ },
+ "full_depth": {
+  "violations": {
+   "P: B_NC vs dNC": 0,
+   "S1: B_cache vs dGap": 0,
+   "B_thm vs dGap": 0,
+   "B_dir vs dGap": 0
+  },
+  "verdict": "valid for full-depth"
+ },
+ "depth_limited": {
+  "updates": 496,
+  "harmful": 260,
+  "violations": 158,
+  "verdict": "not valid for our depth-limited search"
+ },
+ "tau=0.02": {
+  "kuhn3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 103,
+    "kept": 39,
+    "fa": 0,
+    "fr": 26,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.011087605915216427,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.004151583164888615,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.035180617574339795
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.4,
+    "fr_ci_harmless": [
+     0.2803996418671455,
+     0.5290210910466284
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 39,
+    "fa": 0,
+    "fr": 18,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010550262103215375,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.004548137442087104,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03268699402394791
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.3157894736842105,
+    "fr_ci_harmless": [
+     0.19905007773821803,
+     0.45242984178877177
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 103,
+    "kept": 39,
+    "fa": 0,
+    "fr": 26,
+    "viol": 52,
+    "max_excess": 0.15508773171156218,
+    "max_delta_kept": 0.011087605915216427,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.004548137442087104,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.035180617574339795
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.4,
+    "fr_ci_harmless": [
+     0.2803996418671455,
+     0.5290210910466284
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 35,
+    "fa": 0,
+    "fr": 22,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010550262103215375,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0019060433046610668,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03268699402394791
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.38596491228070173,
+    "fr_ci_harmless": [
+     0.25995468099812213,
+     0.5242515847564897
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 36,
+    "fa": 0,
+    "fr": 21,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010550262103215375,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0021486570214129725,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03268699402394791
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.3684210526315789,
+    "fr_ci_harmless": [
+     0.24446400552581105,
+     0.5065529668646334
+    ]
+   }
+  },
+  "kuhn3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 50,
+    "kept": 69,
+    "fa": 0,
+    "fr": 49,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.011089827521087184,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.003494492932383756,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07112173646419778
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.4152542372881356,
+    "fr_ci_harmless": [
+     0.325280892743935,
+     0.50958562429061
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 58,
+    "kept": 72,
+    "fa": 0,
+    "fr": 38,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010548633667039526,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0031897306793722,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06162100890391914
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.34545454545454546,
+    "fr_ci_harmless": [
+     0.2573575738809978,
+     0.4421037945118369
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 50,
+    "kept": 72,
+    "fa": 0,
+    "fr": 46,
+    "viol": 14,
+    "max_excess": 0.03501411049268857,
+    "max_delta_kept": 0.01727671018671119,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0031897306793722,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07112173646419778
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.3898305084745763,
+    "fr_ci_harmless": [
+     0.3014050888525325,
+     0.4839246281975176
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 58,
+    "kept": 60,
+    "fa": 0,
+    "fr": 50,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010548633667039526,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0015875712584469401,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06162100890391914
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.45454545454545453,
+    "fr_ci_harmless": [
+     0.3593336694637871,
+     0.5522659550768378
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 58,
+    "kept": 66,
+    "fa": 0,
+    "fr": 44,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010548633667039526,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.002372130119265322,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06162100890391914
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.4,
+    "fr_ci_harmless": [
+     0.30776296695029415,
+     0.4977613110556852
+    ]
+   }
+  },
+  "leduc3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 356,
+    "kept": 3187,
+    "fa": 0,
+    "fr": 1233,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.018021385691218986,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0005480735440653211,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.010308520151108534
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.27895927601809956,
+    "fr_ci_harmless": [
+     0.2657740080038573,
+     0.2924372044401409
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 265,
+    "kept": 4007,
+    "fa": 0,
+    "fr": 504,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01760984080609325,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0012248340069619032,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.013823860460125983
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.11172688982487253,
+    "fr_ci_harmless": [
+     0.10267643955481792,
+     0.12128333731080643
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 356,
+    "kept": 4007,
+    "fa": 49,
+    "fr": 462,
+    "viol": 1635,
+    "max_excess": 1.2231685873674625,
+    "max_delta_kept": 0.08451735573562624,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0012248340069619032,
+    "fa_rate_harmful": 0.13764044943820225,
+    "fa_ci_harmful": [
+     0.10359193697048774,
+     0.17785501300987777
+    ],
+    "fa_rate_all": 0.01025963149078727,
+    "fa_ci_all": [
+     0.007599500789631446,
+     0.01354133802653247
+    ],
+    "fr_rate_harmless": 0.10452488687782806,
+    "fr_ci_harmless": [
+     0.0956559409289896,
+     0.11392015173887798
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 265,
+    "kept": 3098,
+    "fa": 0,
+    "fr": 1413,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01760984080609325,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0004168288889324836,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.013823860460125983
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.3132343161161605,
+    "fr_ci_harmless": [
+     0.2997131887785838,
+     0.3269976211435146
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 265,
+    "kept": 3303,
+    "fa": 0,
+    "fr": 1208,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01760984080609325,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0005442794230450375,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.013823860460125983
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.2677898470405675,
+    "fr_ci_harmless": [
+     0.25491075533638663,
+     0.2809701960045755
+    ]
+   }
+  },
+  "leduc3, FD-BR, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 24,
+    "kept": 0,
+    "fa": 0,
+    "fr": 0,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.4828935494906093,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": null,
+    "fr_ci_harmless": [
+     null,
+     null
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 24,
+    "kept": 0,
+    "fa": 0,
+    "fr": 0,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.4828935494906093,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": null,
+    "fr_ci_harmless": [
+     null,
+     null
+    ]
+   }
+  },
+  "leduc3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 68,
+    "kept": 3784,
+    "fa": 0,
+    "fr": 924,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.013319989494119056,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0003021937734321995,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.052803042793640634
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.19626168224299065,
+    "fr_ci_harmless": [
+     0.18500151260862402,
+     0.20789980651333956
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 56,
+    "kept": 4355,
+    "fa": 0,
+    "fr": 365,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.012644397057006734,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0005067505707683747,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06375009666236237
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.07733050847457627,
+    "fr_ci_harmless": [
+     0.06986745567925384,
+     0.08532124988405176
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 68,
+    "kept": 4355,
+    "fa": 8,
+    "fr": 361,
+    "viol": 621,
+    "max_excess": 0.05042751640097798,
+    "max_delta_kept": 0.04981997992283027,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0005067505707683747,
+    "fa_rate_harmful": 0.11764705882352941,
+    "fa_ci_harmful": [
+     0.05218374466988088,
+     0.21871710570778025
+    ],
+    "fa_rate_all": 0.0016750418760469012,
+    "fa_ci_all": [
+     0.0007234328483710431,
+     0.003297818268754027
+    ],
+    "fr_rate_harmless": 0.07667799490229396,
+    "fr_ci_harmless": [
+     0.06923561679914311,
+     0.0846502717260339
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 56,
+    "kept": 3751,
+    "fa": 0,
+    "fr": 969,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.012644397057006734,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0002514263988509801,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06375009666236237
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.20529661016949152,
+    "fr_ci_harmless": [
+     0.1938525730784777,
+     0.21710634755751634
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 56,
+    "kept": 3931,
+    "fa": 0,
+    "fr": 789,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.012644397057006734,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.00031695195024867336,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06375009666236237
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.16716101694915253,
+    "fr_ci_harmless": [
+     0.15661893322456394,
+     0.17811653018015722
+    ]
+   }
+  },
+  "leduc3, FD-U, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 9,
+    "kept": 0,
+    "fa": 0,
+    "fr": 15,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.1296416617779461,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3362671168799426
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.7819806390894661,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 9,
+    "kept": 0,
+    "fa": 0,
+    "fr": 15,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.1296416617779461,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3362671168799426
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.7819806390894661,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 84,
+    "kept": 3,
+    "fa": 0,
+    "fr": 81,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.007130489026519388,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.004124612712368893,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04296491962956546
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9642857142857143,
+    "fr_ci_harmless": [
+     0.899157688425819,
+     0.9925734168774474
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 62,
+    "kept": 9,
+    "fa": 0,
+    "fr": 97,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0031154602941249887,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.007843765362175601,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.05776263442929075
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9150943396226415,
+    "fr_ci_harmless": [
+     0.8449350264681779,
+     0.9604387595874768
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 84,
+    "kept": 9,
+    "fa": 1,
+    "fr": 76,
+    "viol": 13,
+    "max_excess": 0.04794423884361021,
+    "max_delta_kept": 0.036713844225486625,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.007843765362175601,
+    "fa_rate_harmful": 0.011904761904761904,
+    "fa_ci_harmful": [
+     0.0003013570588402319,
+     0.06455196843204147
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.9047619047619048,
+    "fr_ci_harmless": [
+     0.8209403467172911,
+     0.9579795734571741
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 62,
+    "kept": 2,
+    "fa": 0,
+    "fr": 104,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0031154602941249887,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0007739709568728107,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.05776263442929075
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9811320754716981,
+    "fr_ci_harmless": [
+     0.9335018002057502,
+     0.9977067830376334
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 62,
+    "kept": 2,
+    "fa": 0,
+    "fr": 104,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0031154602941249887,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0007739709568728107,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.05776263442929075
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9811320754716981,
+    "fr_ci_harmless": [
+     0.9335018002057502,
+     0.9977067830376334
+    ]
+   }
+  },
+  "leduc3, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 84,
+    "kept": 21,
+    "fa": 3,
+    "fr": 66,
+    "viol": 38,
+    "max_excess": 0.12418255622015431,
+    "max_delta_kept": 0.13222219002562535,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.007108162094655561,
+    "fa_rate_harmful": 0.03571428571428571,
+    "fa_ci_harmful": [
+     0.007426583122552533,
+     0.10084231157418083
+    ],
+    "fa_rate_all": 0.017857142857142856,
+    "fa_ci_all": [
+     0.0036978207776748526,
+     0.05129706960153256
+    ],
+    "fr_rate_harmless": 0.7857142857142857,
+    "fr_ci_harmless": [
+     0.6826447599578995,
+     0.8677758462787004
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 62,
+    "kept": 55,
+    "fa": 7,
+    "fr": 58,
+    "viol": 43,
+    "max_excess": 0.11574215699999034,
+    "max_delta_kept": 0.132997749835218,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.013883353473157427,
+    "fa_rate_harmful": 0.11290322580645161,
+    "fa_ci_harmful": [
+     0.046616624372816565,
+     0.2188867865208584
+    ],
+    "fa_rate_all": 0.041666666666666664,
+    "fa_ci_all": [
+     0.01691376852937291,
+     0.08396250481086875
+    ],
+    "fr_rate_harmless": 0.5471698113207547,
+    "fr_ci_harmless": [
+     0.44753733957420416,
+     0.6440991033265346
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 84,
+    "kept": 55,
+    "fa": 21,
+    "fr": 50,
+    "viol": 78,
+    "max_excess": 0.28500569464132797,
+    "max_delta_kept": 0.24700433657851661,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.013883353473157427,
+    "fa_rate_harmful": 0.25,
+    "fa_ci_harmful": [
+     0.16189497300346956,
+     0.35641582374320324
+    ],
+    "fa_rate_all": 0.125,
+    "fa_ci_all": [
+     0.07906938666950927,
+     0.18471016609105312
+    ],
+    "fr_rate_harmless": 0.5952380952380952,
+    "fr_ci_harmless": [
+     0.4825300068480812,
+     0.7010291395193302
+    ]
+   }
+  },
+  "leduc3, DL-U, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 17,
+    "kept": 0,
+    "fa": 0,
+    "fr": 7,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.07682850792994685,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.5903836027749967,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 9,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.07682850792994685,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.6637328831200573,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-U, local certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 17,
+    "kept": 0,
+    "fa": 0,
+    "fr": 7,
+    "viol": 6,
+    "max_excess": 0.11442556153444691,
+    "max_delta_kept": null,
+    "gain_all": 0.07682850792994685,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.5903836027749967,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 9,
+    "viol": 8,
+    "max_excess": 0.11041487497716176,
+    "max_delta_kept": null,
+    "gain_all": 0.07682850792994685,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.6637328831200573,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 2,
+    "fa": 0,
+    "fr": 47,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.014737945515616885,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.0064268881189580955,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030523444853796947
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9591836734693877,
+    "fr_ci_harmless": [
+     0.8602128129775362,
+     0.9950181581650288
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 7,
+    "fa": 0,
+    "fr": 53,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010260801396035649,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.00961951110261291,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.8833333333333333,
+    "fr_ci_harmless": [
+     0.7742838468543511,
+     0.9517851581286585
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 7,
+    "fa": 2,
+    "fr": 44,
+    "viol": 27,
+    "max_excess": 0.4413952526754553,
+    "max_delta_kept": 0.03671524020798689,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.00961951110261291,
+    "fa_rate_harmful": 0.01680672268907563,
+    "fa_ci_harmful": [
+     0.002041892316239925,
+     0.059393388134476255
+    ],
+    "fa_rate_all": 0.011904761904761904,
+    "fa_ci_all": [
+     0.0014449875050285151,
+     0.042340559067220784
+    ],
+    "fr_rate_harmless": 0.8979591836734694,
+    "fr_ci_harmless": [
+     0.7777233037173732,
+     0.9660282950160444
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 0,
+    "fa": 0,
+    "fr": 60,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9403705077138325,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 0,
+    "fa": 0,
+    "fr": 60,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9403705077138325,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 10,
+    "fa": 1,
+    "fr": 40,
+    "viol": 71,
+    "max_excess": 0.8516751705242533,
+    "max_delta_kept": 0.023306304021566804,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.016251652292455118,
+    "fa_rate_harmful": 0.008403361344537815,
+    "fa_ci_harmful": [
+     0.0002127320582697138,
+     0.045931000444118214
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.8163265306122449,
+    "fr_ci_harmless": [
+     0.679778785571131,
+     0.9124096646871531
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 26,
+    "fa": 4,
+    "fr": 38,
+    "viol": 68,
+    "max_excess": 0.5001790029662974,
+    "max_delta_kept": 0.031988136581333024,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.01757715829894753,
+    "fa_rate_harmful": 0.037037037037037035,
+    "fa_ci_harmful": [
+     0.01018197372724789,
+     0.09211907275983561
+    ],
+    "fa_rate_all": 0.023809523809523808,
+    "fa_ci_all": [
+     0.006524539882497205,
+     0.05983734256901424
+    ],
+    "fr_rate_harmless": 0.6333333333333333,
+    "fr_ci_harmless": [
+     0.4989692823562918,
+     0.7540593895627139
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 26,
+    "fa": 11,
+    "fr": 34,
+    "viol": 99,
+    "max_excess": 0.9613689022541381,
+    "max_delta_kept": 0.0693390554403055,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.01757715829894753,
+    "fa_rate_harmful": 0.09243697478991597,
+    "fa_ci_harmful": [
+     0.04705216529930008,
+     0.15937705067795127
+    ],
+    "fa_rate_all": 0.06547619047619048,
+    "fa_ci_all": [
+     0.033135914463727004,
+     0.11413349217362082
+    ],
+    "fr_rate_harmless": 0.6938775510204082,
+    "fr_ci_harmless": [
+     0.5458475634947539,
+     0.8174805523541264
+    ]
+   }
+  },
+  "leduc3, DL-BR, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 21,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.14016983691091564,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.16109761521907945
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 21,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.14016983691091564,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.16109761521907945
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-BR, local certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 24,
+    "harmful": 21,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 9,
+    "max_excess": 0.576245430926626,
+    "max_delta_kept": null,
+    "gain_all": 0.14016983691091564,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.16109761521907945
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 24,
+    "harmful": 21,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 10,
+    "max_excess": 0.33984605937087653,
+    "max_delta_kept": null,
+    "gain_all": 0.14016983691091564,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.16109761521907945
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   }
+  },
+  "kuhn2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 42,
+    "kept": 2,
+    "fa": 0,
+    "fr": 4,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.013419681741714096,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.1178696603137995,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08408385494035525
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.6666666666666666,
+    "fr_ci_harmless": [
+     0.22277809550351213,
+     0.9567281317072582
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 42,
+    "kept": 0,
+    "fa": 0,
+    "fr": 6,
+    "viol": 1,
+    "max_excess": 0.06995548388628103,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08408385494035525
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.5407418735600995,
+     1.0
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   }
+  },
+  "kuhn2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 13,
+    "kept": 27,
+    "fa": 0,
+    "fr": 8,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.013419761642500527,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.01475924938622321,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.22857142857142856,
+    "fr_ci_harmless": [
+     0.10421043194781532,
+     0.40136325610731405
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 22,
+    "fa": 0,
+    "fr": 10,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00014711077851684018,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.007396901705334793,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.3125,
+    "fr_ci_harmless": [
+     0.16118472408820073,
+     0.500077581632169
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 13,
+    "kept": 22,
+    "fa": 0,
+    "fr": 13,
+    "viol": 1,
+    "max_excess": 0.01856301190927756,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.007396901705334793,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.37142857142857144,
+    "fr_ci_harmless": [
+     0.21473211811438891,
+     0.5507688358126774
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 20,
+    "fa": 0,
+    "fr": 12,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00014711077851684018,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.0025748190718682773,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.375,
+    "fr_ci_harmless": [
+     0.21100031642399308,
+     0.5630775449030729
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 20,
+    "fa": 0,
+    "fr": 12,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00014711077851684018,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.0025748190718682773,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.375,
+    "fr_ci_harmless": [
+     0.21100031642399308,
+     0.5630775449030729
+    ]
+   }
+  },
+  "leduc2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 286,
+    "kept": 137,
+    "fa": 0,
+    "fr": 137,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.014538572316373677,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0016212579545692625,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.012815354866856178
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.5,
+    "fr_ci_harmless": [
+     0.4392522487883589,
+     0.560747751211641
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 259,
+    "kept": 209,
+    "fa": 0,
+    "fr": 92,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01529652104365925,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0052072845163679115,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.014141829285951531
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.30564784053156147,
+    "fr_ci_harmless": [
+     0.2540852504199236,
+     0.36108461990998275
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 286,
+    "kept": 209,
+    "fa": 24,
+    "fr": 89,
+    "viol": 126,
+    "max_excess": 0.1155808884330305,
+    "max_delta_kept": 0.05358417996890741,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0052072845163679115,
+    "fa_rate_harmful": 0.08391608391608392,
+    "fa_ci_harmful": [
+     0.05450618440717986,
+     0.12228742276505694
+    ],
+    "fa_rate_all": 0.04285714285714286,
+    "fa_ci_all": [
+     0.027649271293757903,
+     0.06309913908438572
+    ],
+    "fr_rate_harmless": 0.3248175182481752,
+    "fr_ci_harmless": [
+     0.26970719370682006,
+     0.38376682877034163
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 259,
+    "kept": 130,
+    "fa": 0,
+    "fr": 171,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01529652104365925,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.001450289892588526,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.014141829285951531
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.5681063122923588,
+    "fr_ci_harmless": [
+     0.5100475253507983,
+     0.6248111787936206
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 259,
+    "kept": 130,
+    "fa": 0,
+    "fr": 171,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01529652104365925,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.001450289892588526,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.014141829285951531
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.5681063122923588,
+    "fr_ci_harmless": [
+     0.5100475253507983,
+     0.6248111787936206
+    ]
+   }
+  },
+  "leduc2, FD-BR, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 1,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.3329590498334283,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.025000000000000022,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 16,
+    "kept": 0,
+    "fa": 0,
+    "fr": 0,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.3329590498334283,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": null,
+    "fr_ci_harmless": [
+     null,
+     null
+    ]
+   }
+  },
+  "leduc2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 20,
+    "kept": 422,
+    "fa": 0,
+    "fr": 118,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.011219499778011288,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.005784124816356454,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1684334709830852
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.21851851851851853,
+    "fr_ci_harmless": [
+     0.18435890642147107,
+     0.25579185294706464
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 25,
+    "kept": 445,
+    "fa": 0,
+    "fr": 90,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.015960013309672005,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0018294062912450016,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.16822429906542055,
+    "fr_ci_harmless": [
+     0.13749805523891767,
+     0.20266817767925271
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 20,
+    "kept": 445,
+    "fa": 0,
+    "fr": 95,
+    "viol": 65,
+    "max_excess": 0.013906559545807662,
+    "max_delta_kept": 0.011219499778011288,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0018294062912450016,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1684334709830852
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.17592592592592593,
+    "fr_ci_harmless": [
+     0.14473210844614925,
+     0.21071466132981942
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 25,
+    "kept": 380,
+    "fa": 0,
+    "fr": 155,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.015960013309672005,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0012009898102782856,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.2897196261682243,
+    "fr_ci_harmless": [
+     0.2515983005168587,
+     0.3301821768333951
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 25,
+    "kept": 390,
+    "fa": 0,
+    "fr": 145,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.015960013309672005,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0012414284821942521,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.27102803738317754,
+    "fr_ci_harmless": [
+     0.23378234817444177,
+     0.3108246477522564
+    ]
+   }
+  },
+  "leduc2, FD-U, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 0,
+    "kept": 9,
+    "fa": 0,
+    "fr": 7,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.00025415080447263594,
+    "gain_all": 0.09079278049390047,
+    "gain_kept": 0.09156463337607657,
+    "fa_rate_harmful": null,
+    "fa_ci_harmful": [
+     null,
+     null
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 0.4375,
+    "fr_ci_harmless": [
+     0.19753414053266782,
+     0.7012231009168224
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 1,
+    "kept": 5,
+    "fa": 0,
+    "fr": 10,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.000412508896011507,
+    "gain_all": 0.09079278049390047,
+    "gain_kept": 0.009074354085526986,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.9749999999999999
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 0.6666666666666666,
+    "fr_ci_harmless": [
+     0.38380373254115396,
+     0.8817588966331191
+    ]
+   }
+  },
+  "leduc2, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 13,
+    "fa": 0,
+    "fr": 50,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.008527703819147248,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.00022995507292677617,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7936507936507936,
+    "fr_ci_harmless": [
+     0.6730266705316867,
+     0.8852977866837399
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 15,
+    "fa": 0,
+    "fr": 48,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0062816528392693055,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0017120204479113504,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7619047619047619,
+    "fr_ci_harmless": [
+     0.6378836219672017,
+     0.8601883518609403
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 15,
+    "fa": 0,
+    "fr": 48,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.008527703819147248,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0017120204479113504,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7619047619047619,
+    "fr_ci_harmless": [
+     0.6378836219672017,
+     0.8601883518609403
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 13,
+    "fa": 0,
+    "fr": 50,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0062816528392693055,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.00022995507292677617,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7936507936507936,
+    "fr_ci_harmless": [
+     0.6730266705316867,
+     0.8852977866837399
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 13,
+    "fa": 0,
+    "fr": 50,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0062816528392693055,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.00022995507292677617,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1950643229690932
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7936507936507936,
+    "fr_ci_harmless": [
+     0.6730266705316867,
+     0.8852977866837399
+    ]
+   }
+  },
+  "leduc2, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 42,
+    "fa": 5,
+    "fr": 26,
+    "viol": 16,
+    "max_excess": 0.5605419794148523,
+    "max_delta_kept": 0.04138182084865377,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.010166677437935676,
+    "fa_rate_harmful": 0.29411764705882354,
+    "fa_ci_harmful": [
+     0.10313551437031984,
+     0.5595827187543374
+    ],
+    "fa_rate_all": 0.0625,
+    "fa_ci_all": [
+     0.020603072302010167,
+     0.1398570752976384
+    ],
+    "fr_rate_harmless": 0.4126984126984127,
+    "fr_ci_harmless": [
+     0.2900596423975449,
+     0.5438231567504288
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 38,
+    "fa": 2,
+    "fr": 27,
+    "viol": 16,
+    "max_excess": 0.5605419794148565,
+    "max_delta_kept": 0.03302945862659869,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.005331138436161621,
+    "fa_rate_harmful": 0.11764705882352941,
+    "fa_ci_harmful": [
+     0.014579316840302472,
+     0.3644091621012501
+    ],
+    "fa_rate_all": 0.025,
+    "fa_ci_all": [
+     0.00304208616480968,
+     0.08740715593059176
+    ],
+    "fr_rate_harmless": 0.42857142857142855,
+    "fr_ci_harmless": [
+     0.30455434046463903,
+     0.5595290321232311
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 17,
+    "kept": 38,
+    "fa": 2,
+    "fr": 27,
+    "viol": 17,
+    "max_excess": 0.373733984860641,
+    "max_delta_kept": 0.032468905404689385,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.005331138436161621,
+    "fa_rate_harmful": 0.11764705882352941,
+    "fa_ci_harmful": [
+     0.014579316840302472,
+     0.3644091621012501
+    ],
+    "fa_rate_all": 0.025,
+    "fa_ci_all": [
+     0.00304208616480968,
+     0.08740715593059176
+    ],
+    "fr_rate_harmless": 0.42857142857142855,
+    "fr_ci_harmless": [
+     0.30455434046463903,
+     0.5595290321232311
+    ]
+   }
+  },
+  "leduc2, DL-U, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 7,
+    "kept": 2,
+    "fa": 0,
+    "fr": 7,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.008527703819147248,
+    "gain_all": 0.06783946639831044,
+    "gain_kept": 0.0006893550250751119,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.4096163972250031
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 0.7777777777777778,
+    "fr_ci_harmless": [
+     0.3999064262836881,
+     0.9718550265221018
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 8,
+    "kept": 2,
+    "fa": 0,
+    "fr": 6,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0062816528392693055,
+    "gain_all": 0.06783946639831044,
+    "gain_kept": 0.0006893550250751119,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3694166475528189
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 0.75,
+    "fr_ci_harmless": [
+     0.34914420558717596,
+     0.9681459737500557
+    ]
+   }
+  },
+  "leduc2, DL-U, local certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 7,
+    "kept": 7,
+    "fa": 3,
+    "fr": 5,
+    "viol": 8,
+    "max_excess": 0.5505275470311347,
+    "max_delta_kept": 0.032468905404689385,
+    "gain_all": 0.06783946639831044,
+    "gain_kept": 0.007882423954521166,
+    "fa_rate_harmful": 0.42857142857142855,
+    "fa_ci_harmful": [
+     0.09898827844250788,
+     0.8159484323599169
+    ],
+    "fa_rate_all": 0.1875,
+    "fa_ci_all": [
+     0.040473733905945844,
+     0.4564565462316116
+    ],
+    "fr_rate_harmless": 0.5555555555555556,
+    "fr_ci_harmless": [
+     0.21200850677886807,
+     0.8630043377348333
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 8,
+    "kept": 6,
+    "fa": 2,
+    "fr": 4,
+    "viol": 8,
+    "max_excess": 0.5505275470311384,
+    "max_delta_kept": 0.03302945862659869,
+    "gain_all": 0.06783946639831044,
+    "gain_kept": 0.01044112570921018,
+    "fa_rate_harmful": 0.25,
+    "fa_ci_harmful": [
+     0.03185402624994428,
+     0.6508557944128239
+    ],
+    "fa_rate_all": 0.125,
+    "fa_ci_all": [
+     0.015513603815413918,
+     0.38347623684926346
+    ],
+    "fr_rate_harmless": 0.5,
+    "fr_ci_harmless": [
+     0.15701277048705803,
+     0.8429872295129417
+    ]
+   }
+  },
+  "leduc2, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 6,
+    "fa": 0,
+    "fr": 34,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -4.69867832419979e-08,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 9.930826643920142e-05,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08809730287880185
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.85,
+    "fr_ci_harmless": [
+     0.701647333160424,
+     0.9428977418454738
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 43,
+    "kept": 8,
+    "fa": 0,
+    "fr": 29,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.8455283654073007e-07,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.002911009818994434,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08221112115413859
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7837837837837838,
+    "fr_ci_harmless": [
+     0.61786350822845,
+     0.901734364164551
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 8,
+    "fa": 0,
+    "fr": 32,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -4.69867832419979e-08,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.002911009818994434,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08809730287880185
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.8,
+    "fr_ci_harmless": [
+     0.6435219813207658,
+     0.909477590600009
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 43,
+    "kept": 6,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.8455283654073007e-07,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 9.930826643920142e-05,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08221112115413859
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.8378378378378378,
+    "fr_ci_harmless": [
+     0.6798629241323291,
+     0.9380742786666036
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 43,
+    "kept": 6,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.8455283654073007e-07,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 9.930826643920142e-05,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08221112115413859
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.8378378378378378,
+    "fr_ci_harmless": [
+     0.6798629241323291,
+     0.9380742786666036
+    ]
+   }
+  },
+  "leduc2, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 22,
+    "fa": 2,
+    "fr": 20,
+    "viol": 33,
+    "max_excess": 0.91995932013477,
+    "max_delta_kept": 0.06085970505850358,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.014321312874557972,
+    "fa_rate_harmful": 0.05,
+    "fa_ci_harmful": [
+     0.006113646599350892,
+     0.16919686395941702
+    ],
+    "fa_rate_all": 0.025,
+    "fa_ci_all": [
+     0.00304208616480968,
+     0.08740715593059176
+    ],
+    "fr_rate_harmless": 0.5,
+    "fr_ci_harmless": [
+     0.3380178137372355,
+     0.6619821862627646
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 43,
+    "kept": 20,
+    "fa": 0,
+    "fr": 17,
+    "viol": 33,
+    "max_excess": 0.9199593201347703,
+    "max_delta_kept": 0.00015705970794188673,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.004512085307523973,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08221112115413859
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.4594594594594595,
+    "fr_ci_harmless": [
+     0.29487312822864453,
+     0.6307804298934598
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 20,
+    "fa": 1,
+    "fr": 21,
+    "viol": 35,
+    "max_excess": 0.9216938722196625,
+    "max_delta_kept": 0.023587728511824224,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.004512085307523973,
+    "fa_rate_harmful": 0.025,
+    "fa_ci_harmful": [
+     0.000632744932049432,
+     0.13158585848276522
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.525,
+    "fr_ci_harmless": [
+     0.3612801352640628,
+     0.6848802933650133
+    ]
+   }
+  },
+  "leduc2, DL-BR, exact certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 13,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.12701132706192106,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 1,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.12701132706192106,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.025000000000000022,
+     1.0
+    ]
+   }
+  },
+  "leduc2, DL-BR, local certificate, round 1 start only": {
+   "P: B_NC vs dNC": {
+    "n": 16,
+    "harmful": 13,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 11,
+    "max_excess": 0.887545091545987,
+    "max_delta_kept": null,
+    "gain_all": 0.12701132706192106,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 16,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 1,
+    "viol": 11,
+    "max_excess": 0.8875450915459873,
+    "max_delta_kept": null,
+    "gain_all": 0.12701132706192106,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.025000000000000022,
+     1.0
+    ]
+   }
+  }
+ },
+ "tau=0.0": {
+  "kuhn3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 122,
+    "kept": 10,
+    "fa": 0,
+    "fr": 36,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.2551321093567935e-11,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.003868951163735066,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.029784160061428165
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.782608695652174,
+    "fr_ci_harmless": [
+     0.6363756413846029,
+     0.8905182998311809
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 136,
+    "kept": 13,
+    "fa": 0,
+    "fr": 19,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 3.4095387624333284e-10,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0070845419233278965,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.026759558379143365
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.59375,
+    "fr_ci_harmless": [
+     0.4064492465764765,
+     0.7630158994482565
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 122,
+    "kept": 13,
+    "fa": 0,
+    "fr": 33,
+    "viol": 52,
+    "max_excess": 0.15508773171156218,
+    "max_delta_kept": -1.2551321093567935e-11,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0070845419233278965,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.029784160061428165
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.717391304347826,
+    "fr_ci_harmless": [
+     0.5653959222157485,
+     0.8401332980750975
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 136,
+    "kept": 1,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 3.4095387624333284e-10,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 3.5363548668304307e-10,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.026759558379143365
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.96875,
+    "fr_ci_harmless": [
+     0.837829005818489,
+     0.9992091314020475
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 136,
+    "kept": 1,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 3.4095387624333284e-10,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 3.5363548668304307e-10,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.026759558379143365
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.96875,
+    "fr_ci_harmless": [
+     0.837829005818489,
+     0.9992091314020475
+    ]
+   }
+  },
+  "kuhn3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 86,
+    "kept": 10,
+    "fa": 0,
+    "fr": 72,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 5.779692002771952e-11,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0038688920160604755,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.041987015304145
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.8780487804878049,
+    "fr_ci_harmless": [
+     0.7871411731686413,
+     0.939941986994044
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 110,
+    "kept": 14,
+    "fa": 0,
+    "fr": 44,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -2.498001805406602e-16,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.007570876008813164,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.032979194032219786
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.7586206896551724,
+    "fr_ci_harmless": [
+     0.6283102838084429,
+     0.8612988000078767
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 86,
+    "kept": 14,
+    "fa": 0,
+    "fr": 68,
+    "viol": 14,
+    "max_excess": 0.03501411049268857,
+    "max_delta_kept": 5.779692002771952e-11,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.007570876008813164,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.041987015304145
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.8292682926829268,
+    "fr_ci_harmless": [
+     0.7301638101289185,
+     0.9033947197420442
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 110,
+    "kept": 1,
+    "fa": 0,
+    "fr": 57,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -2.142730437526552e-14,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": -5.7924950733879234e-11,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.032979194032219786
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9827586206896551,
+    "fr_ci_harmless": [
+     0.9076389478576254,
+     0.9995635813275812
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 110,
+    "kept": 1,
+    "fa": 0,
+    "fr": 57,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -2.142730437526552e-14,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": -5.7924950733879234e-11,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.032979194032219786
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9827586206896551,
+    "fr_ci_harmless": [
+     0.9076389478576254,
+     0.9995635813275812
+    ]
+   }
+  },
+  "leduc3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 2611,
+    "kept": 3,
+    "fa": 0,
+    "fr": 2162,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.4333981473990676e-08,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 2.3725331493160084e-08,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.001411824900424892
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.9986143187066975,
+    "fr_ci_harmless": [
+     0.9959558418333065,
+     0.9997141479920564
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 1961,
+    "kept": 2010,
+    "fa": 0,
+    "fr": 805,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 8.215650382226158e-15,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0015666060266892833,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.0018793533978954512
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.28596802841918295,
+    "fr_ci_harmless": [
+     0.2693272457861293,
+     0.3030548853578806
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 2611,
+    "kept": 2010,
+    "fa": 933,
+    "fr": 1088,
+    "viol": 1635,
+    "max_excess": 1.2231685873674625,
+    "max_delta_kept": 0.08451735573562624,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0015666060266892833,
+    "fa_rate_harmful": 0.35733435465338953,
+    "fa_ci_harmful": [
+     0.338930183729115,
+     0.3760589881416522
+    ],
+    "fa_rate_all": 0.19535175879396985,
+    "fa_ci_all": [
+     0.1841917370095162,
+     0.20688544722105512
+    ],
+    "fr_rate_harmless": 0.502540415704388,
+    "fr_ci_harmless": [
+     0.48125688370200004,
+     0.5238170616637501
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 1961,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2815,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.0018793533978954512
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9986904214962884,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 1961,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2815,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.0018793533978954512
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9986904214962884,
+     1.0
+    ]
+   }
+  },
+  "leduc3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 920,
+    "kept": 40,
+    "fa": 0,
+    "fr": 3816,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 3.2890357104520263e-15,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.00010510545077553496,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.004001623660965514
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.9896265560165975,
+    "fr_ci_harmless": [
+     0.9859008476740054,
+     0.9925790068603724
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 1191,
+    "kept": 1969,
+    "fa": 0,
+    "fr": 1616,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 7.993605777301127e-15,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0006981414686840006,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.003092504258554729
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.4507670850767085,
+    "fr_ci_harmless": [
+     0.43438574795550444,
+     0.4672287843550029
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 920,
+    "kept": 1969,
+    "fa": 250,
+    "fr": 2137,
+    "viol": 621,
+    "max_excess": 0.05042751640097798,
+    "max_delta_kept": 0.014424084069307064,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0006981414686840006,
+    "fa_rate_harmful": 0.2717391304347826,
+    "fa_ci_harmful": [
+     0.24321883757477025,
+     0.3017289710543093
+    ],
+    "fa_rate_all": 0.052345058626465664,
+    "fa_ci_all": [
+     0.04619914307968567,
+     0.05904519389443863
+    ],
+    "fr_rate_harmless": 0.554201244813278,
+    "fr_ci_harmless": [
+     0.5383469058358596,
+     0.5699733592374561
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 1191,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3585,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.003092504258554729
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9989715530765864,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 1191,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3585,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.003092504258554729
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9989715530765864,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 0,
+    "fa": 0,
+    "fr": 57,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03268699402394791
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9373325190855151,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 3,
+    "fa": 0,
+    "fr": 57,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.9539925233402755e-14,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.010740109404576205,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.95,
+    "fr_ci_harmless": [
+     0.8607567532789269,
+     0.9895676703556517
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 3,
+    "fa": 1,
+    "fr": 55,
+    "viol": 13,
+    "max_excess": 0.04794423884361021,
+    "max_delta_kept": 0.036713844225486625,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.010740109404576205,
+    "fa_rate_harmful": 0.009009009009009009,
+    "fa_ci_harmful": [
+     0.00022806235004636457,
+     0.049173418611530184
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.9649122807017544,
+    "fr_ci_harmless": [
+     0.8789293368037976,
+     0.9957221050594682
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 0,
+    "fa": 0,
+    "fr": 60,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9403705077138325,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 0,
+    "fa": 0,
+    "fr": 60,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03357955021865494
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9403705077138325,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 0,
+    "fa": 0,
+    "fr": 57,
+    "viol": 38,
+    "max_excess": 0.12418255622015431,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03268699402394791
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9373325190855151,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 108,
+    "kept": 20,
+    "fa": 3,
+    "fr": 43,
+    "viol": 43,
+    "max_excess": 0.11574215699999034,
+    "max_delta_kept": 0.011460689218434128,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0330575469953198,
+    "fa_rate_harmful": 0.027777777777777776,
+    "fa_ci_harmful": [
+     0.005765492235042942,
+     0.0790359764105823
+    ],
+    "fa_rate_all": 0.017857142857142856,
+    "fa_ci_all": [
+     0.0036978207776748526,
+     0.05129706960153256
+    ],
+    "fr_rate_harmless": 0.7166666666666667,
+    "fr_ci_harmless": [
+     0.5855639310501692,
+     0.8254947164856254
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 111,
+    "kept": 20,
+    "fa": 11,
+    "fr": 48,
+    "viol": 78,
+    "max_excess": 0.28500569464132797,
+    "max_delta_kept": 0.24700433657851661,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0330575469953198,
+    "fa_rate_harmful": 0.0990990990990991,
+    "fa_ci_harmful": [
+     0.05051642089401939,
+     0.17039968195273852
+    ],
+    "fa_rate_all": 0.06547619047619048,
+    "fa_ci_all": [
+     0.033135914463727004,
+     0.11413349217362082
+    ],
+    "fr_rate_harmless": 0.8421052631578947,
+    "fr_ci_harmless": [
+     0.7213173699312698,
+     0.9251688307994879
+    ]
+   }
+  },
+  "leduc3, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 132,
+    "kept": 0,
+    "fa": 0,
+    "fr": 36,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.027559177723458117
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.902606244085508,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 127,
+    "kept": 3,
+    "fa": 0,
+    "fr": 38,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -5.10702591327572e-15,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.011313846503826455,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.028628506134387575
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.926829268292683,
+    "fr_ci_harmless": [
+     0.8007540216233373,
+     0.9846485284665834
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 132,
+    "kept": 3,
+    "fa": 3,
+    "fr": 36,
+    "viol": 27,
+    "max_excess": 0.4413952526754553,
+    "max_delta_kept": 0.03671524020798689,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.011313846503826455,
+    "fa_rate_harmful": 0.022727272727272728,
+    "fa_ci_harmful": [
+     0.004711659031655668,
+     0.06498149536917347
+    ],
+    "fa_rate_all": 0.017857142857142856,
+    "fa_ci_all": [
+     0.0036978207776748526,
+     0.05129706960153256
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.902606244085508,
+     1.0
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 127,
+    "kept": 0,
+    "fa": 0,
+    "fr": 41,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.028628506134387575
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9139561637059714,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 127,
+    "kept": 0,
+    "fa": 0,
+    "fr": 41,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.028628506134387575
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9139561637059714,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 132,
+    "kept": 0,
+    "fa": 0,
+    "fr": 36,
+    "viol": 71,
+    "max_excess": 0.8516751705242533,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.027559177723458117
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.902606244085508,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 127,
+    "kept": 12,
+    "fa": 0,
+    "fr": 29,
+    "viol": 68,
+    "max_excess": 0.5001790029662974,
+    "max_delta_kept": -4.440892098500626e-16,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.03572805777666848,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.028628506134387575
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.7073170731707317,
+    "fr_ci_harmless": [
+     0.5446260168346369,
+     0.8387014302856921
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 132,
+    "kept": 12,
+    "fa": 9,
+    "fr": 33,
+    "viol": 99,
+    "max_excess": 0.9613689022541381,
+    "max_delta_kept": 0.060214728088506586,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.03572805777666848,
+    "fa_rate_harmful": 0.06818181818181818,
+    "fa_ci_harmful": [
+     0.031648938543888255,
+     0.1254845891944869
+    ],
+    "fa_rate_all": 0.05357142857142857,
+    "fa_ci_all": [
+     0.024785790182129563,
+     0.09925709396580609
+    ],
+    "fr_rate_harmless": 0.9166666666666666,
+    "fr_ci_harmless": [
+     0.7753102394430267,
+     0.9824735040760653
+    ]
+   }
+  },
+  "kuhn2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 1,
+    "max_excess": 0.06995548388628103,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   }
+  },
+  "kuhn2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 15,
+    "kept": 0,
+    "fa": 0,
+    "fr": 33,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.8942371899254205,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 20,
+    "kept": 2,
+    "fa": 0,
+    "fr": 26,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.018563011909277505,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.05561772803999997,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1684334709830852
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.9285714285714286,
+    "fr_ci_harmless": [
+     0.7649652268254095,
+     0.9912295032964729
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 15,
+    "kept": 2,
+    "fa": 0,
+    "fr": 31,
+    "viol": 1,
+    "max_excess": 0.01856301190927756,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.05561772803999997,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.9393939393939394,
+    "fr_ci_harmless": [
+     0.7977356874736454,
+     0.9925741622577402
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 20,
+    "kept": 0,
+    "fa": 0,
+    "fr": 28,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1684334709830852
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.8765638814997367,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 20,
+    "kept": 0,
+    "fa": 0,
+    "fr": 28,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1684334709830852
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.8765638814997367,
+     1.0
+    ]
+   }
+  },
+  "leduc2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 439,
+    "kept": 0,
+    "fa": 0,
+    "fr": 121,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.008367708667707138
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9699734227772414,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 390,
+    "kept": 83,
+    "fa": 0,
+    "fr": 87,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.0001840764458537203,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.010123907362799764,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.009414072798471358
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.5117647058823529,
+    "fr_ci_harmless": [
+     0.4340564770264468,
+     0.5890556177769259
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 439,
+    "kept": 83,
+    "fa": 51,
+    "fr": 89,
+    "viol": 126,
+    "max_excess": 0.1155808884330305,
+    "max_delta_kept": 0.05358417996890741,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.010123907362799764,
+    "fa_rate_harmful": 0.11617312072892938,
+    "fa_ci_harmful": [
+     0.0877328224897248,
+     0.14990608546341316
+    ],
+    "fa_rate_all": 0.09107142857142857,
+    "fa_ci_all": [
+     0.06856030241859054,
+     0.11800331935667896
+    ],
+    "fr_rate_harmless": 0.7355371900826446,
+    "fr_ci_harmless": [
+     0.6476392214223385,
+     0.8115522042260965
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 390,
+    "kept": 0,
+    "fa": 0,
+    "fr": 170,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.009414072798471358
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9785344450190552,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 390,
+    "kept": 0,
+    "fa": 0,
+    "fr": 170,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.009414072798471358
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9785344450190552,
+     1.0
+    ]
+   }
+  },
+  "leduc2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 105,
+    "kept": 6,
+    "fa": 0,
+    "fr": 449,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.06032915331623276,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.0345222141265053
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.9868131868131869,
+    "fr_ci_harmless": [
+     0.9715200363594327,
+     0.9951457101247907
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 163,
+    "kept": 147,
+    "fa": 0,
+    "fr": 250,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -1.3627448826325494e-07,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0041206662145803555,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.022376998493019287
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.6297229219143576,
+    "fr_ci_harmless": [
+     0.5801369350665189,
+     0.6773590408767953
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 105,
+    "kept": 147,
+    "fa": 12,
+    "fr": 320,
+    "viol": 65,
+    "max_excess": 0.013906559545807662,
+    "max_delta_kept": 0.003316368706901107,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0041206662145803555,
+    "fa_rate_harmful": 0.11428571428571428,
+    "fa_ci_harmful": [
+     0.06046746123806131,
+     0.19112585351479155
+    ],
+    "fa_rate_all": 0.02142857142857143,
+    "fa_ci_all": [
+     0.011120308727849637,
+     0.03713200301520157
+    ],
+    "fr_rate_harmless": 0.7032967032967034,
+    "fr_ci_harmless": [
+     0.6589979815532414,
+     0.7449290619537379
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 163,
+    "kept": 0,
+    "fa": 0,
+    "fr": 397,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.022376998493019287
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9907511483966795,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 163,
+    "kept": 0,
+    "fa": 0,
+    "fr": 397,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.022376998493019287
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9907511483966795,
+     1.0
+    ]
+   }
+  },
+  "leduc2, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 36,
+    "kept": 0,
+    "fa": 0,
+    "fr": 44,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09739375591449184
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9195800602364241,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 1,
+    "fa": 0,
+    "fr": 41,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.018999271346121005,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.018999271346120346,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9761904761904762,
+    "fr_ci_harmless": [
+     0.8743414428250076,
+     0.9993973766983963
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 36,
+    "kept": 1,
+    "fa": 0,
+    "fr": 43,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.1575312794362933,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.018999271346120346,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09739375591449184
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9772727272727273,
+    "fr_ci_harmless": [
+     0.8797584177936526,
+     0.9994247607866369
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 0,
+    "fa": 0,
+    "fr": 42,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9159161450596447,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 0,
+    "fa": 0,
+    "fr": 42,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9159161450596447,
+     1.0
+    ]
+   }
+  },
+  "leduc2, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 36,
+    "kept": 5,
+    "fa": 0,
+    "fr": 39,
+    "viol": 16,
+    "max_excess": 0.5605419794148523,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.01077921903938051,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09739375591449184
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.8863636363636364,
+    "fr_ci_harmless": [
+     0.7544232236844683,
+     0.9620562870607252
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 11,
+    "fa": 0,
+    "fr": 31,
+    "viol": 16,
+    "max_excess": 0.5605419794148565,
+    "max_delta_kept": -0.00025001696425852593,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.015226113910494771,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7380952380952381,
+    "fr_ci_harmless": [
+     0.5796033128823921,
+     0.8613898679115295
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 36,
+    "kept": 11,
+    "fa": 0,
+    "fr": 33,
+    "viol": 17,
+    "max_excess": 0.373733984860641,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.015226113910494771,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09739375591449184
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.75,
+    "fr_ci_harmless": [
+     0.5966195922641406,
+     0.8680725620663532
+    ]
+   }
+  },
+  "leduc2, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 42,
+    "kept": 0,
+    "fa": 0,
+    "fr": 38,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08408385494035525
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9074872385841217,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 51,
+    "kept": 1,
+    "fa": 0,
+    "fr": 28,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.019000027692110177,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.01900002769210983,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06977703074953759
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9655172413793104,
+    "fr_ci_harmless": [
+     0.8223557045112775,
+     0.99912735311642
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 42,
+    "kept": 1,
+    "fa": 0,
+    "fr": 37,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.1575321102702103,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.01900002769210983,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08408385494035525
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9736842105263158,
+    "fr_ci_harmless": [
+     0.8619009702075799,
+     0.9993339637957976
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 51,
+    "kept": 0,
+    "fa": 0,
+    "fr": 29,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06977703074953759
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.8805551309304973,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 51,
+    "kept": 0,
+    "fa": 0,
+    "fr": 29,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06977703074953759
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.8805551309304973,
+     1.0
+    ]
+   }
+  },
+  "leduc2, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 42,
+    "kept": 5,
+    "fa": 0,
+    "fr": 33,
+    "viol": 33,
+    "max_excess": 0.91995932013477,
+    "max_delta_kept": 2.220446049250313e-16,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.010780410871162828,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08408385494035525
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.868421052631579,
+    "fr_ci_harmless": [
+     0.7191361541162464,
+     0.9558625599420856
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 51,
+    "kept": 8,
+    "fa": 0,
+    "fr": 21,
+    "viol": 33,
+    "max_excess": 0.9199593201347703,
+    "max_delta_kept": -0.0002523309612608715,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.009503962774102615,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06977703074953759
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7241379310344828,
+    "fr_ci_harmless": [
+     0.5276155175699664,
+     0.8726598858977694
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 42,
+    "kept": 8,
+    "fa": 1,
+    "fr": 31,
+    "viol": 35,
+    "max_excess": 0.9216938722196625,
+    "max_delta_kept": 0.023587728511824224,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.009503962774102615,
+    "fa_rate_harmful": 0.023809523809523808,
+    "fa_ci_harmful": [
+     0.000602623301603569,
+     0.12565855717499247
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.8157894736842105,
+    "fr_ci_harmless": [
+     0.6567380056890793,
+     0.9225731481611512
+    ]
+   }
+  }
+ },
+ "tau=0.005": {
+  "kuhn3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 113,
+    "kept": 29,
+    "fa": 0,
+    "fr": 26,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0005665082057875366,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0027325777103661252,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03211785574573914
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.4727272727272727,
+    "fr_ci_harmless": [
+     0.33653433072502814,
+     0.6119585420195126
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 121,
+    "kept": 32,
+    "fa": 0,
+    "fr": 15,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003500870424602426,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0037987001888878775,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030026577222758644
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.3191489361702128,
+    "fr_ci_harmless": [
+     0.19086050766750828,
+     0.4711812572040598
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 113,
+    "kept": 32,
+    "fa": 0,
+    "fr": 23,
+    "viol": 52,
+    "max_excess": 0.15508773171156218,
+    "max_delta_kept": 0.0017381876816040809,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0037987001888878775,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03211785574573914
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.41818181818181815,
+    "fr_ci_harmless": [
+     0.2865452452489986,
+     0.5589415894230068
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 121,
+    "kept": 22,
+    "fa": 0,
+    "fr": 25,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0005830152751175252,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.00022967858190743492,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030026577222758644
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.5319148936170213,
+    "fr_ci_harmless": [
+     0.38077788979186955,
+     0.6788847314842599
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 121,
+    "kept": 25,
+    "fa": 0,
+    "fr": 22,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0017115792090907286,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0006569534583267186,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030026577222758644
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.46808510638297873,
+    "fr_ci_harmless": [
+     0.32111526851573957,
+     0.6192221102081306
+    ]
+   }
+  },
+  "kuhn3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 73,
+    "kept": 41,
+    "fa": 0,
+    "fr": 54,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0037921297903013677,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.002141645680016057,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04927706089585994
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.5684210526315789,
+    "fr_ci_harmless": [
+     0.46277150551470514,
+     0.6696870915442976
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 80,
+    "kept": 45,
+    "fa": 0,
+    "fr": 43,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003500800477141297,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0032003033464518982,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.48863636363636365,
+    "fr_ci_harmless": [
+     0.38051518818116603,
+     0.5975439211958256
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 73,
+    "kept": 45,
+    "fa": 0,
+    "fr": 50,
+    "viol": 14,
+    "max_excess": 0.03501411049268857,
+    "max_delta_kept": 0.0037921297903013677,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0032003033464518982,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04927706089585994
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.5263157894736842,
+    "fr_ci_harmless": [
+     0.421229944618577,
+     0.6297164861213831
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 80,
+    "kept": 32,
+    "fa": 0,
+    "fr": 56,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0012121324843898038,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0002598897475934986,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.6363636363636364,
+    "fr_ci_harmless": [
+     0.5269415899118282,
+     0.7363263577410915
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 80,
+    "kept": 37,
+    "fa": 0,
+    "fr": 51,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.002901655713570834,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0006752969552926566,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.5795454545454546,
+    "fr_ci_harmless": [
+     0.4695434997540462,
+     0.6840384441615301
+    ]
+   }
+  },
+  "leduc3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 950,
+    "kept": 2054,
+    "fa": 0,
+    "fr": 1772,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003926267347741069,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0002238916684695314,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.0038755017879864503
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.46314688970203866,
+    "fr_ci_harmless": [
+     0.44724925438831664,
+     0.47910087068718166
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 656,
+    "kept": 3211,
+    "fa": 0,
+    "fr": 909,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.004382322271801159,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0010737677753986572,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.005607510739617972
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.22063106796116505,
+    "fr_ci_harmless": [
+     0.20804921940217558,
+     0.2336102583705057
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 950,
+    "kept": 3211,
+    "fa": 235,
+    "fr": 850,
+    "viol": 1635,
+    "max_excess": 1.2231685873674625,
+    "max_delta_kept": 0.08451735573562624,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0010737677753986572,
+    "fa_rate_harmful": 0.24736842105263157,
+    "fa_ci_harmful": [
+     0.2202222608236164,
+     0.27609029345992586
+    ],
+    "fa_rate_all": 0.049204355108877725,
+    "fa_ci_all": [
+     0.043242646629446616,
+     0.05572452139000811
+    ],
+    "fr_rate_harmless": 0.22216414009409305,
+    "fr_ci_harmless": [
+     0.2090774263417588,
+     0.23567655480692462
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 656,
+    "kept": 1975,
+    "fa": 0,
+    "fr": 2145,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003377515773457601,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.00016571223973790264,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.005607510739617972
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.5206310679611651,
+    "fr_ci_harmless": [
+     0.5052450775906592,
+     0.5359877771058223
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 656,
+    "kept": 2106,
+    "fa": 0,
+    "fr": 2014,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003377515773457601,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.00017716971240628403,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.005607510739617972
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.4888349514563107,
+    "fr_ci_harmless": [
+     0.47346233480208033,
+     0.5042234143221658
+    ]
+   }
+  },
+  "leduc3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 159,
+    "kept": 2769,
+    "fa": 0,
+    "fr": 1848,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0028621007018312383,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0001506279632929328,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.02293343743096149
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.40025990903183883,
+    "fr_ci_harmless": [
+     0.38608588529354604,
+     0.4145602100953958
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 145,
+    "kept": 3747,
+    "fa": 0,
+    "fr": 884,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.004848293074407817,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0003963089622160014,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.025119664131802354
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.19088749730079896,
+    "fr_ci_harmless": [
+     0.17965824492870913,
+     0.20250787517901186
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 159,
+    "kept": 3747,
+    "fa": 27,
+    "fr": 897,
+    "viol": 621,
+    "max_excess": 0.05042751640097798,
+    "max_delta_kept": 0.04981997992283027,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0003963089622160014,
+    "fa_rate_harmful": 0.16981132075471697,
+    "fa_ci_harmful": [
+     0.11498962870067264,
+     0.23736525666591657
+    ],
+    "fa_rate_all": 0.005653266331658292,
+    "fa_ci_all": [
+     0.0037287455831011293,
+     0.008214623247350967
+    ],
+    "fr_rate_harmless": 0.19428200129954515,
+    "fr_ci_harmless": [
+     0.18295742343050064,
+     0.20599455729222654
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 145,
+    "kept": 2702,
+    "fa": 0,
+    "fr": 1929,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.002701083721310324,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0001074611382747064,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.025119664131802354
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.41654070395163034,
+    "fr_ci_harmless": [
+     0.4022905521743657,
+     0.43089619313961514
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 145,
+    "kept": 2844,
+    "fa": 0,
+    "fr": 1787,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.002819211019445572,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.00011671710307345404,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.025119664131802354
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.3858777801770676,
+    "fr_ci_harmless": [
+     0.3718249801495376,
+     0.4000746366722089
+    ]
+   }
+  },
+  "leduc3, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 106,
+    "kept": 0,
+    "fa": 0,
+    "fr": 62,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03420216727635064
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9422373655707093,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 4,
+    "fa": 0,
+    "fr": 71,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0018519740886275698,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.00825127580258642,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03888899853427595
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9466666666666667,
+    "fr_ci_harmless": [
+     0.8690391927215253,
+     0.9852792353408217
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 106,
+    "kept": 4,
+    "fa": 2,
+    "fr": 60,
+    "viol": 13,
+    "max_excess": 0.04794423884361021,
+    "max_delta_kept": 0.036713844225486625,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.00825127580258642,
+    "fa_rate_harmful": 0.018867924528301886,
+    "fa_ci_harmful": [
+     0.002293216962366517,
+     0.0664981997942497
+    ],
+    "fa_rate_all": 0.011904761904761904,
+    "fa_ci_all": [
+     0.0014449875050285151,
+     0.042340559067220784
+    ],
+    "fr_rate_harmless": 0.967741935483871,
+    "fr_ci_harmless": [
+     0.888280875376193,
+     0.996069242802391
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 0,
+    "fa": 0,
+    "fr": 75,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03888899853427595
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9520049359448584,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 0,
+    "fa": 0,
+    "fr": 75,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03888899853427595
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9520049359448584,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 106,
+    "kept": 7,
+    "fa": 1,
+    "fr": 56,
+    "viol": 38,
+    "max_excess": 0.12418255622015431,
+    "max_delta_kept": 0.007130489026519388,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.01856998334724373,
+    "fa_rate_harmful": 0.009433962264150943,
+    "fa_ci_harmful": [
+     0.000238818723402371,
+     0.05144307953988386
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.9032258064516129,
+    "fr_ci_harmless": [
+     0.8011696237015418,
+     0.9636504183070245
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 23,
+    "fa": 1,
+    "fr": 53,
+    "viol": 43,
+    "max_excess": 0.11574215699999034,
+    "max_delta_kept": 0.011460689218434128,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.028892386092419016,
+    "fa_rate_harmful": 0.010752688172043012,
+    "fa_ci_harmful": [
+     0.00027219744200713484,
+     0.058458164514379296
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.7066666666666667,
+    "fr_ci_harmless": [
+     0.5902166511126441,
+     0.8061907155358394
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 106,
+    "kept": 23,
+    "fa": 11,
+    "fr": 50,
+    "viol": 78,
+    "max_excess": 0.28500569464132797,
+    "max_delta_kept": 0.24700433657851661,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.028892386092419016,
+    "fa_rate_harmful": 0.10377358490566038,
+    "fa_ci_harmful": [
+     0.05295325022122954,
+     0.17809653793224733
+    ],
+    "fa_rate_all": 0.06547619047619048,
+    "fa_ci_all": [
+     0.033135914463727004,
+     0.11413349217362082
+    ],
+    "fr_rate_harmless": 0.8064516129032258,
+    "fr_ci_harmless": [
+     0.6863140483005381,
+     0.8957903707378232
+    ]
+   }
+  },
+  "leduc3, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 129,
+    "kept": 0,
+    "fa": 0,
+    "fr": 39,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.02819096974972629
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9097488990396656,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 3,
+    "fa": 0,
+    "fr": 46,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -5.10702591327572e-15,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.011313846503826455,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030523444853796947
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9387755102040817,
+    "fr_ci_harmless": [
+     0.8313410992976986,
+     0.9871915786817211
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 129,
+    "kept": 3,
+    "fa": 2,
+    "fr": 38,
+    "viol": 27,
+    "max_excess": 0.4413952526754553,
+    "max_delta_kept": 0.03671524020798689,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.011313846503826455,
+    "fa_rate_harmful": 0.015503875968992248,
+    "fa_ci_harmful": [
+     0.0018831371984284364,
+     0.05488257036959021
+    ],
+    "fa_rate_all": 0.011904761904761904,
+    "fa_ci_all": [
+     0.0014449875050285151,
+     0.042340559067220784
+    ],
+    "fr_rate_harmless": 0.9743589743589743,
+    "fr_ci_harmless": [
+     0.865236078440502,
+     0.9993510361045181
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 0,
+    "fa": 0,
+    "fr": 49,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030523444853796947
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9274807363357223,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 0,
+    "fa": 0,
+    "fr": 49,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.030523444853796947
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9274807363357223,
+     1.0
+    ]
+   }
+  },
+  "leduc3, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 129,
+    "kept": 2,
+    "fa": 0,
+    "fr": 37,
+    "viol": 71,
+    "max_excess": 0.8516751705242533,
+    "max_delta_kept": 0.0014145792243568378,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.061565209497959586,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.02819096974972629
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9487179487179487,
+    "fr_ci_harmless": [
+     0.8267552186263942,
+     0.9937280279043095
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 119,
+    "kept": 15,
+    "fa": 1,
+    "fr": 35,
+    "viol": 68,
+    "max_excess": 0.5001790029662974,
+    "max_delta_kept": 0.010260801396035649,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.028872126700163883,
+    "fa_rate_harmful": 0.008403361344537815,
+    "fa_ci_harmful": [
+     0.0002127320582697138,
+     0.045931000444118214
+    ],
+    "fa_rate_all": 0.005952380952380952,
+    "fa_ci_all": [
+     0.0001506898831405647,
+     0.03271680406288373
+    ],
+    "fr_rate_harmless": 0.7142857142857143,
+    "fr_ci_harmless": [
+     0.5673702803535063,
+     0.8341582083454187
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 129,
+    "kept": 15,
+    "fa": 9,
+    "fr": 33,
+    "viol": 99,
+    "max_excess": 0.9613689022541381,
+    "max_delta_kept": 0.060214728088506586,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.028872126700163883,
+    "fa_rate_harmful": 0.06976744186046512,
+    "fa_ci_harmful": [
+     0.03239652088264626,
+     0.12830935276871452
+    ],
+    "fa_rate_all": 0.05357142857142857,
+    "fa_ci_all": [
+     0.024785790182129563,
+     0.09925709396580609
+    ],
+    "fr_rate_harmless": 0.8461538461538461,
+    "fr_ci_harmless": [
+     0.694720075563287,
+     0.9413757371392106
+    ]
+   }
+  },
+  "kuhn2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 3,
+    "viol": 1,
+    "max_excess": 0.06995548388628103,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.2924017738212866,
+     1.0
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 46,
+    "kept": 0,
+    "fa": 0,
+    "fr": 2,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07706182705190084
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.15811388300841905,
+     1.0
+    ]
+   }
+  },
+  "kuhn2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 15,
+    "kept": 17,
+    "fa": 0,
+    "fr": 16,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.0001072045081672024,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.005356997380903696,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.48484848484848486,
+    "fr_ci_harmless": [
+     0.30796344360473227,
+     0.664555521611444
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 13,
+    "fa": 0,
+    "fr": 19,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00014711077851684018,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.008928531275342306,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.59375,
+    "fr_ci_harmless": [
+     0.4064492465764765,
+     0.7630158994482565
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 15,
+    "kept": 13,
+    "fa": 0,
+    "fr": 20,
+    "viol": 1,
+    "max_excess": 0.01856301190927756,
+    "max_delta_kept": 0.0,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.008928531275342306,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.6060606060606061,
+    "fr_ci_harmless": [
+     0.4213937213882504,
+     0.7709337616357992
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 9,
+    "fa": 0,
+    "fr": 23,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 1.0971307911333827e-06,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.0005660109513515292,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.71875,
+    "fr_ci_harmless": [
+     0.5325289003570655,
+     0.862543096704498
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 16,
+    "kept": 11,
+    "fa": 0,
+    "fr": 21,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00014711077851684018,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.0004395864090409119,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2059072142078226
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.65625,
+    "fr_ci_harmless": [
+     0.4680689637197317,
+     0.8142809082834337
+    ]
+   }
+  },
+  "leduc2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 357,
+    "kept": 45,
+    "fa": 0,
+    "fr": 158,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0035404975271308425,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0009618688103115083,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.010279793673046222
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.7783251231527094,
+    "fr_ci_harmless": [
+     0.7148563855271606,
+     0.8334756287117728
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 323,
+    "kept": 126,
+    "fa": 0,
+    "fr": 111,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003660462749858845,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.007359804398576491,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.011355711028192963
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.46835443037974683,
+    "fr_ci_harmless": [
+     0.4034646507507862,
+     0.5340455959651502
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 357,
+    "kept": 126,
+    "fa": 42,
+    "fr": 119,
+    "viol": 126,
+    "max_excess": 0.1155808884330305,
+    "max_delta_kept": 0.05358417996890741,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.007359804398576491,
+    "fa_rate_harmful": 0.11764705882352941,
+    "fa_ci_harmful": [
+     0.08611888565229128,
+     0.1556839045854732
+    ],
+    "fa_rate_all": 0.075,
+    "fa_ci_all": [
+     0.0545851758029936,
+     0.10002834937924401
+    ],
+    "fr_rate_harmless": 0.5862068965517241,
+    "fr_ci_harmless": [
+     0.5151454015008967,
+     0.6547125710620767
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 323,
+    "kept": 40,
+    "fa": 0,
+    "fr": 197,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003660462749858845,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0006078322818708593,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.011355711028192963
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.8312236286919831,
+    "fr_ci_harmless": [
+     0.7773460029903334,
+     0.8766021565041044
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 323,
+    "kept": 40,
+    "fa": 0,
+    "fr": 197,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.003660462749858845,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0006078322818708593,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.011355711028192963
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.8312236286919831,
+    "fr_ci_harmless": [
+     0.7773460029903334,
+     0.8766021565041044
+    ]
+   }
+  },
+  "leduc2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 32,
+    "kept": 221,
+    "fa": 0,
+    "fr": 307,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.004202552611699384,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.003056725292838706,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.10888116067935266
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.5814393939393939,
+    "fr_ci_harmless": [
+     0.5380554687142189,
+     0.6239066711230121
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 54,
+    "kept": 300,
+    "fa": 0,
+    "fr": 206,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.004177689180300703,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.002187127585222727,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06603151424442116
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.40711462450592883,
+    "fr_ci_harmless": [
+     0.36397102615650523,
+     0.4513498184808008
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 32,
+    "kept": 300,
+    "fa": 0,
+    "fr": 228,
+    "viol": 65,
+    "max_excess": 0.013906559545807662,
+    "max_delta_kept": 0.004202552611699384,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.002187127585222727,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.10888116067935266
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.4318181818181818,
+    "fr_ci_harmless": [
+     0.38910592797037424,
+     0.4752977743592628
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 54,
+    "kept": 176,
+    "fa": 0,
+    "fr": 330,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0037333622575106418,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0004525177387055546,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06603151424442116
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.6521739130434783,
+    "fr_ci_harmless": [
+     0.6088913115575143,
+     0.6936665300605172
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 54,
+    "kept": 182,
+    "fa": 0,
+    "fr": 324,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0037333622575106418,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0004646315725093487,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06603151424442116
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.6403162055335968,
+    "fr_ci_harmless": [
+     0.5967890887702401,
+     0.6821931876681175
+    ]
+   }
+  },
+  "leduc2, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 1,
+    "fa": 0,
+    "fr": 55,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0005245088890448724,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0003438664016200642,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9821428571428571,
+    "fr_ci_harmless": [
+     0.9044740973676595,
+     0.9995479984694793
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 2,
+    "fa": 0,
+    "fr": 54,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0008683752906652603,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.009671568873870206,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9642857142857143,
+    "fr_ci_harmless": [
+     0.8768681925420037,
+     0.9956451872589476
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 2,
+    "fa": 0,
+    "fr": 54,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0005245088890448724,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.009671568873870206,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9642857142857143,
+    "fr_ci_harmless": [
+     0.8768681925420037,
+     0.9956451872589476
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 1,
+    "fa": 0,
+    "fr": 55,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0008683752906652603,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0003438664016200642,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9821428571428571,
+    "fr_ci_harmless": [
+     0.9044740973676595,
+     0.9995479984694793
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 1,
+    "fa": 0,
+    "fr": 55,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0008683752906652603,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0003438664016200642,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9821428571428571,
+    "fr_ci_harmless": [
+     0.9044740973676595,
+     0.9995479984694793
+    ]
+   }
+  },
+  "leduc2, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 17,
+    "fa": 0,
+    "fr": 39,
+    "viol": 16,
+    "max_excess": 0.5605419794148523,
+    "max_delta_kept": 0.004749450808981981,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0055835382075913875,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.14247359772252544
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6964285714285714,
+    "fr_ci_harmless": [
+     0.559032626319282,
+     0.8122012701184653
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 25,
+    "fa": 1,
+    "fr": 32,
+    "viol": 16,
+    "max_excess": 0.5605419794148565,
+    "max_delta_kept": 0.0062816528392693055,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.006943669793392656,
+    "fa_rate_harmful": 0.041666666666666664,
+    "fa_ci_harmful": [
+     0.0010543524454697524,
+     0.21120168345697315
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.5714285714285714,
+    "fr_ci_harmless": [
+     0.43215901007128776,
+     0.7028791341289713
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 24,
+    "kept": 25,
+    "fa": 1,
+    "fr": 32,
+    "viol": 17,
+    "max_excess": 0.373733984860641,
+    "max_delta_kept": 0.008527703819147248,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.006943669793392656,
+    "fa_rate_harmful": 0.041666666666666664,
+    "fa_ci_harmful": [
+     0.0010543524454697524,
+     0.21120168345697315
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.5714285714285714,
+    "fr_ci_harmless": [
+     0.43215901007128776,
+     0.7028791341289713
+    ]
+   }
+  },
+  "leduc2, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 0,
+    "fa": 0,
+    "fr": 40,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08809730287880185
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.9119026971211981,
+     1.0
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 45,
+    "kept": 1,
+    "fa": 0,
+    "fr": 34,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.019000027692110177,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.01900002769210983,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.9714285714285714,
+    "fr_ci_harmless": [
+     0.8508279203435682,
+     0.999276895623662
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 1,
+    "fa": 0,
+    "fr": 39,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": -0.1575321102702103,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.01900002769210983,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08809730287880185
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.975,
+    "fr_ci_harmless": [
+     0.8684141415172346,
+     0.9993672550679507
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 35,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.899967564427895,
+     1.0
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 45,
+    "kept": 0,
+    "fa": 0,
+    "fr": 35,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": null,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": null,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 1.0,
+    "fr_ci_harmless": [
+     0.899967564427895,
+     1.0
+    ]
+   }
+  },
+  "leduc2, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 10,
+    "fa": 0,
+    "fr": 30,
+    "viol": 33,
+    "max_excess": 0.91995932013477,
+    "max_delta_kept": 4.63088419588864e-06,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0054649974938303396,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08809730287880185
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.75,
+    "fr_ci_harmless": [
+     0.5880380198485704,
+     0.8730852010671544
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 45,
+    "kept": 14,
+    "fa": 0,
+    "fr": 21,
+    "viol": 33,
+    "max_excess": 0.9199593201347703,
+    "max_delta_kept": 0.00015705970794188673,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.005487475095573112,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.07870510040684292
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6,
+    "fr_ci_harmless": [
+     0.42111772188209995,
+     0.7612918895466585
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 40,
+    "kept": 14,
+    "fa": 1,
+    "fr": 27,
+    "viol": 35,
+    "max_excess": 0.9216938722196625,
+    "max_delta_kept": 0.023587728511824224,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.005487475095573112,
+    "fa_rate_harmful": 0.025,
+    "fa_ci_harmful": [
+     0.000632744932049432,
+     0.13158585848276522
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.675,
+    "fr_ci_harmless": [
+     0.5087051245215524,
+     0.8142710332366496
+    ]
+   }
+  }
+ },
+ "tau=0.05": {
+  "kuhn3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 67,
+    "kept": 75,
+    "fa": 0,
+    "fr": 26,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04253054449965997,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.005300569395419798,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.053569654127096175
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.25742574257425743,
+    "fr_ci_harmless": [
+     0.17555556308326437,
+     0.35401344578151694
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 60,
+    "kept": 83,
+    "fa": 0,
+    "fr": 25,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04272104341553839,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.005786524839371377,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.059629492286167596
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.23148148148148148,
+    "fr_ci_harmless": [
+     0.15574946355284863,
+     0.3224658165540326
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 67,
+    "kept": 83,
+    "fa": 2,
+    "fr": 20,
+    "viol": 52,
+    "max_excess": 0.15508773171156218,
+    "max_delta_kept": 0.052435900305302145,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.005786524839371377,
+    "fa_rate_harmful": 0.029850746268656716,
+    "fa_ci_harmful": [
+     0.00363573072690449,
+     0.10370750764755338
+    ],
+    "fa_rate_all": 0.011904761904761904,
+    "fa_ci_all": [
+     0.0014449875050285151,
+     0.042340559067220784
+    ],
+    "fr_rate_harmless": 0.19801980198019803,
+    "fr_ci_harmless": [
+     0.12535374507754804,
+     0.2891228981950765
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 60,
+    "kept": 68,
+    "fa": 0,
+    "fr": 40,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04138361398950101,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.0030618498307131083,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.059629492286167596
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.37037037037037035,
+    "fr_ci_harmless": [
+     0.279414151749829,
+     0.4686284598042205
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 60,
+    "kept": 79,
+    "fa": 0,
+    "fr": 29,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04272104341553839,
+    "gain_all": 0.013560767447593084,
+    "gain_kept": 0.00470064841395473,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.059629492286167596
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.26851851851851855,
+    "fr_ci_harmless": [
+     0.18777631480138524,
+     0.3623676786967276
+    ]
+   }
+  },
+  "kuhn3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 19,
+    "kept": 110,
+    "fa": 0,
+    "fr": 39,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04063211817026959,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.004644499587222359,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1764669118069654
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.26174496644295303,
+    "fr_ci_harmless": [
+     0.19321607083930253,
+     0.3400004854512445
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 15,
+    "kept": 119,
+    "fa": 0,
+    "fr": 34,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04073534854760825,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0051916778712811865,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.2222222222222222,
+    "fr_ci_harmless": [
+     0.15907219825745234,
+     0.29644515037461305
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 19,
+    "kept": 119,
+    "fa": 0,
+    "fr": 30,
+    "viol": 14,
+    "max_excess": 0.03501411049268857,
+    "max_delta_kept": 0.04063211817026959,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.0051916778712811865,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.1764669118069654
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.20134228187919462,
+    "fr_ci_harmless": [
+     0.14015933994540114,
+     0.27478225214939467
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 15,
+    "kept": 104,
+    "fa": 0,
+    "fr": 49,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04073534854760825,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.00334658609007506,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.3202614379084967,
+    "fr_ci_harmless": [
+     0.24721982383393964,
+     0.40042293402666507
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 15,
+    "kept": 114,
+    "fa": 0,
+    "fr": 39,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04073534854760825,
+    "gain_all": 0.00968519458349158,
+    "gain_kept": 0.00480375880253834,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.21801936091053375
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.2549019607843137,
+    "fr_ci_harmless": [
+     0.18796464371305105,
+     0.3315836683343759
+    ]
+   }
+  },
+  "leduc3, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 203,
+    "kept": 4168,
+    "fa": 0,
+    "fr": 405,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03810179787177287,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0011648719802701641,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.01800770802490287
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.08856330636343757,
+    "fr_ci_harmless": [
+     0.08048413411254485,
+     0.09717222646366919
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 175,
+    "kept": 4469,
+    "fa": 0,
+    "fr": 132,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.046855080962237575,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0014687406694374732,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.020858695349057793
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.028689415344490328,
+    "fr_ci_harmless": [
+     0.024058301394805866,
+     0.033930794949031534
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 203,
+    "kept": 4469,
+    "fa": 12,
+    "fr": 116,
+    "viol": 1635,
+    "max_excess": 1.2231685873674625,
+    "max_delta_kept": 0.08451735573562624,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0014687406694374732,
+    "fa_rate_harmful": 0.059113300492610835,
+    "fa_ci_harmful": [
+     0.03091446855856287,
+     0.100981753634616
+    ],
+    "fa_rate_all": 0.002512562814070352,
+    "fa_ci_all": [
+     0.0012989308402471807,
+     0.0043848241145967755
+    ],
+    "fr_rate_harmless": 0.025366280341132735,
+    "fr_ci_harmless": [
+     0.021004880187914035,
+     0.030347142398475455
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 175,
+    "kept": 4077,
+    "fa": 0,
+    "fr": 524,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03817758634392515,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0009999102052484546,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.020858695349057793
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.113888285155401,
+    "fr_ci_harmless": [
+     0.10484756627699304,
+     0.12342220642696056
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 175,
+    "kept": 4269,
+    "fa": 0,
+    "fr": 332,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.046855080962237575,
+    "gain_all": 0.007894401098981782,
+    "gain_kept": 0.0012570395668052116,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.020858695349057793
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.07215822647250597,
+    "fr_ci_harmless": [
+     0.06484634840477854,
+     0.08001850633168311
+    ]
+   }
+  },
+  "leduc3, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 4776,
+    "harmful": 29,
+    "kept": 4411,
+    "fa": 0,
+    "fr": 336,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03328011121215206,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0005104363845835183,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.11944486906950263
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.07078154623973036,
+    "fr_ci_harmless": [
+     0.06364640142281414,
+     0.07844987499239967
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 4776,
+    "harmful": 25,
+    "kept": 4584,
+    "fa": 0,
+    "fr": 167,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03348404254898281,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0005642512023845436,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.035150494632708904,
+    "fr_ci_harmless": [
+     0.03009604022521358,
+     0.04078607180534116
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 4776,
+    "harmful": 29,
+    "kept": 4584,
+    "fa": 0,
+    "fr": 163,
+    "viol": 621,
+    "max_excess": 0.05042751640097798,
+    "max_delta_kept": 0.04981997992283027,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0005642512023845436,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.11944486906950263
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.034337476300821575,
+    "fr_ci_harmless": [
+     0.0293402403902715,
+     0.03991751547071304
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 4776,
+    "harmful": 25,
+    "kept": 4380,
+    "fa": 0,
+    "fr": 371,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03348404254898281,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0004317911059823259,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.07808882340559882,
+    "fr_ci_harmless": [
+     0.07061515847298239,
+     0.0860857223975044
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 4776,
+    "harmful": 25,
+    "kept": 4468,
+    "fa": 0,
+    "fr": 283,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03348404254898281,
+    "gain_all": 0.002385104142248354,
+    "gain_kept": 0.0004835217466030012,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.13718517153071236
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0007720802377160774
+    ],
+    "fr_rate_harmless": 0.05956640707219533,
+    "fr_ci_harmless": [
+     0.05300342867191077,
+     0.06667687940090902
+    ]
+   }
+  },
+  "leduc3, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 56,
+    "kept": 12,
+    "fa": 0,
+    "fr": 100,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.01671038301655782,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0025942202747660055,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06375009666236237
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.8928571428571429,
+    "fr_ci_harmless": [
+     0.8203212448713058,
+     0.9433984007003113
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 39,
+    "kept": 31,
+    "fa": 0,
+    "fr": 98,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.030237487014241282,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0058938171160925175,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09025110096033434
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.7596899224806202,
+    "fr_ci_harmless": [
+     0.6765719098203318,
+     0.8305100247714459
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 56,
+    "kept": 31,
+    "fa": 0,
+    "fr": 81,
+    "viol": 13,
+    "max_excess": 0.04794423884361021,
+    "max_delta_kept": 0.04100961427848682,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0058938171160925175,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.06375009666236237
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.7232142857142857,
+    "fr_ci_harmless": [
+     0.6306899389925986,
+     0.8035662124895504
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 39,
+    "kept": 11,
+    "fa": 0,
+    "fr": 118,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.012324271007776888,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.002633692276059505,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09025110096033434
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9147286821705426,
+    "fr_ci_harmless": [
+     0.8525482249984577,
+     0.9566625516041418
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 39,
+    "kept": 22,
+    "fa": 0,
+    "fr": 107,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.030237487014241282,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.0020607157852680752,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09025110096033434
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.8294573643410853,
+    "fr_ci_harmless": [
+     0.7532596691709843,
+     0.8899266375980703
+    ]
+   }
+  },
+  "leduc3, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 56,
+    "kept": 54,
+    "fa": 4,
+    "fr": 62,
+    "viol": 38,
+    "max_excess": 0.12418255622015431,
+    "max_delta_kept": 0.15621475262406675,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.007639322979119696,
+    "fa_rate_harmful": 0.07142857142857142,
+    "fa_ci_harmful": [
+     0.019803931508829718,
+     0.17290469813937098
+    ],
+    "fa_rate_all": 0.023809523809523808,
+    "fa_ci_all": [
+     0.006524539882497205,
+     0.05983734256901424
+    ],
+    "fr_rate_harmless": 0.5535714285714286,
+    "fr_ci_harmless": [
+     0.4566845986996728,
+     0.6475548807877729
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 39,
+    "kept": 83,
+    "fa": 12,
+    "fr": 58,
+    "viol": 43,
+    "max_excess": 0.11574215699999034,
+    "max_delta_kept": 0.13386734880316126,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.013475555008564477,
+    "fa_rate_harmful": 0.3076923076923077,
+    "fa_ci_harmful": [
+     0.17019590296469478,
+     0.47569139154168405
+    ],
+    "fa_rate_all": 0.07142857142857142,
+    "fa_ci_all": [
+     0.037450812260859334,
+     0.12144677063287213
+    ],
+    "fr_rate_harmless": 0.4496124031007752,
+    "fr_ci_harmless": [
+     0.36195809391791645,
+     0.5396324976349729
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 56,
+    "kept": 83,
+    "fa": 23,
+    "fr": 52,
+    "viol": 78,
+    "max_excess": 0.28500569464132797,
+    "max_delta_kept": 0.24700433657851661,
+    "gain_all": 0.0338095596389276,
+    "gain_kept": 0.013475555008564477,
+    "fa_rate_harmful": 0.4107142857142857,
+    "fa_ci_harmful": [
+     0.2809715243845997,
+     0.550235082598453
+    ],
+    "fa_rate_all": 0.13690476190476192,
+    "fa_ci_all": [
+     0.0888065156634317,
+     0.19831136245386216
+    ],
+    "fr_rate_harmless": 0.4642857142857143,
+    "fr_ci_harmless": [
+     0.3695282406919256,
+     0.5609784243180158
+    ]
+   }
+  },
+  "leduc3, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 4,
+    "fa": 0,
+    "fr": 71,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03545682555973273,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.004298596943910143,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03888899853427595
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9466666666666667,
+    "fr_ci_harmless": [
+     0.8690391927215253,
+     0.9852792353408217
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 88,
+    "kept": 12,
+    "fa": 0,
+    "fr": 68,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.031988136581333024,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.006210407701043593,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04105262905807891
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.85,
+    "fr_ci_harmless": [
+     0.752635888407102,
+     0.9200184386902857
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 12,
+    "fa": 0,
+    "fr": 63,
+    "viol": 27,
+    "max_excess": 0.4413952526754553,
+    "max_delta_kept": 0.047486059911074074,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.006210407701043593,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.03888899853427595
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.84,
+    "fr_ci_harmless": [
+     0.7371872689820973,
+     0.9144979728687839
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 168,
+    "harmful": 88,
+    "kept": 3,
+    "fa": 0,
+    "fr": 77,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.010260801396035649,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.004356702038601869,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04105262905807891
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.9625,
+    "fr_ci_harmless": [
+     0.8942980149834918,
+     0.9921988127342831
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 168,
+    "harmful": 88,
+    "kept": 6,
+    "fa": 0,
+    "fr": 74,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.012353059791597606,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.002693276238230966,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.04105262905807891
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.021718302138675816
+    ],
+    "fr_rate_harmless": 0.925,
+    "fr_ci_harmless": [
+     0.8438720682639291,
+     0.9719794538231585
+    ]
+   }
+  },
+  "leduc3, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 31,
+    "fa": 3,
+    "fr": 47,
+    "viol": 71,
+    "max_excess": 0.8516751705242533,
+    "max_delta_kept": 0.07289202554712175,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.012564179297026308,
+    "fa_rate_harmful": 0.03225806451612903,
+    "fa_ci_harmful": [
+     0.006702440584782338,
+     0.09138779483020246
+    ],
+    "fa_rate_all": 0.017857142857142856,
+    "fa_ci_all": [
+     0.0036978207776748526,
+     0.05129706960153256
+    ],
+    "fr_rate_harmless": 0.6266666666666667,
+    "fr_ci_harmless": [
+     0.5073046300112951,
+     0.7356980883434912
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 168,
+    "harmful": 88,
+    "kept": 54,
+    "fa": 15,
+    "fr": 41,
+    "viol": 68,
+    "max_excess": 0.5001790029662974,
+    "max_delta_kept": 0.1373912161708784,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.015517838156337489,
+    "fa_rate_harmful": 0.17045454545454544,
+    "fa_ci_harmful": [
+     0.09865978021739522,
+     0.26550899859182553
+    ],
+    "fa_rate_all": 0.08928571428571429,
+    "fa_ci_all": [
+     0.05083621986874334,
+     0.14298600851732052
+    ],
+    "fr_rate_harmless": 0.5125,
+    "fr_ci_harmless": [
+     0.39810466870318506,
+     0.6259425185555607
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 168,
+    "harmful": 93,
+    "kept": 54,
+    "fa": 20,
+    "fr": 41,
+    "viol": 99,
+    "max_excess": 0.9613689022541381,
+    "max_delta_kept": 0.18536973271415824,
+    "gain_all": 0.05236358695640193,
+    "gain_kept": 0.015517838156337489,
+    "fa_rate_harmful": 0.21505376344086022,
+    "fa_ci_harmful": [
+     0.13658638199061324,
+     0.3124055853632479
+    ],
+    "fa_rate_all": 0.11904761904761904,
+    "fa_ci_all": [
+     0.07425519665580244,
+     0.1778580773041703
+    ],
+    "fr_rate_harmless": 0.5466666666666666,
+    "fr_ci_harmless": [
+     0.42747890922208487,
+     0.662055721095341
+    ]
+   }
+  },
+  "kuhn2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 39,
+    "kept": 3,
+    "fa": 0,
+    "fr": 6,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.013419681741714096,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.0835252215661606,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09025110096033434
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.6666666666666666,
+    "fr_ci_harmless": [
+     0.2992950562085407,
+     0.9251453685803079
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 41,
+    "kept": 4,
+    "fa": 0,
+    "fr": 3,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.027407223033742684,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.07669872640107878,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08604383629402856
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.42857142857142855,
+    "fr_ci_harmless": [
+     0.09898827844250788,
+     0.8159484323599169
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 39,
+    "kept": 4,
+    "fa": 1,
+    "fr": 6,
+    "viol": 1,
+    "max_excess": 0.06995548388628103,
+    "max_delta_kept": 0.09143695651859984,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.07669872640107878,
+    "fa_rate_harmful": 0.02564102564102564,
+    "fa_ci_harmful": [
+     0.0006489638954819434,
+     0.13476392155949785
+    ],
+    "fa_rate_all": 0.020833333333333332,
+    "fa_ci_all": [
+     0.000527315253423118,
+     0.11069616059315174
+    ],
+    "fr_rate_harmless": 0.6666666666666666,
+    "fr_ci_harmless": [
+     0.2992950562085407,
+     0.9251453685803079
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 41,
+    "kept": 2,
+    "fa": 0,
+    "fr": 5,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.027407223033742684,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.014836344070882787,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08604383629402856
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.7142857142857143,
+    "fr_ci_harmless": [
+     0.29042086373734266,
+     0.9633074338239145
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 41,
+    "kept": 2,
+    "fa": 0,
+    "fr": 5,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.027407223033742684,
+    "gain_all": 0.02789445346371043,
+    "gain_kept": 0.014836344070882787,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.08604383629402856
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.7142857142857143,
+    "fr_ci_harmless": [
+     0.29042086373734266,
+     0.9633074338239145
+    ]
+   }
+  },
+  "kuhn2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 48,
+    "harmful": 12,
+    "kept": 32,
+    "fa": 0,
+    "fr": 4,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.013419761642500527,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.01824407491541567,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2646484693970509
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.1111111111111111,
+    "fr_ci_harmless": [
+     0.031116139945015164,
+     0.2606109205108291
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 48,
+    "harmful": 13,
+    "kept": 30,
+    "fa": 0,
+    "fr": 5,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02740705491967005,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.016991143480759616,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.14285714285714285,
+    "fr_ci_harmless": [
+     0.04806077840363904,
+     0.3025713516909515
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 48,
+    "harmful": 12,
+    "kept": 30,
+    "fa": 0,
+    "fr": 6,
+    "viol": 1,
+    "max_excess": 0.01856301190927756,
+    "max_delta_kept": 0.013419761642500527,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.016991143480759616,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.2646484693970509
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.16666666666666666,
+    "fr_ci_harmless": [
+     0.06372013360838588,
+     0.3281159320429179
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 48,
+    "harmful": 13,
+    "kept": 27,
+    "fa": 0,
+    "fr": 8,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02740705491967005,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.006577665688162583,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.22857142857142856,
+    "fr_ci_harmless": [
+     0.10421043194781532,
+     0.40136325610731405
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 48,
+    "harmful": 13,
+    "kept": 27,
+    "fa": 0,
+    "fr": 8,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02740705491967005,
+    "gain_all": 0.017204880501278753,
+    "gain_kept": 0.006577665688162583,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.24705263800047078
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.07397278534728025
+    ],
+    "fr_rate_harmless": 0.22857142857142856,
+    "fr_ci_harmless": [
+     0.10421043194781532,
+     0.40136325610731405
+    ]
+   }
+  },
+  "leduc2, FD-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 195,
+    "kept": 231,
+    "fa": 0,
+    "fr": 134,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.041051493325030386,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.0034130696897975914,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.018739520830286904
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.36712328767123287,
+    "fr_ci_harmless": [
+     0.3175585683259936,
+     0.41886287950251055
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 186,
+    "kept": 287,
+    "fa": 0,
+    "fr": 87,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.04230653976363774,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.005318470274851165,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.019637311263976838
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.232620320855615,
+    "fr_ci_harmless": [
+     0.19072796651845197,
+     0.27880262500030406
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 195,
+    "kept": 287,
+    "fa": 12,
+    "fr": 90,
+    "viol": 126,
+    "max_excess": 0.1155808884330305,
+    "max_delta_kept": 0.14237774172994033,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.005318470274851165,
+    "fa_rate_harmful": 0.06153846153846154,
+    "fa_ci_harmful": [
+     0.03219894585167811,
+     0.1050274005706664
+    ],
+    "fa_rate_all": 0.02142857142857143,
+    "fa_ci_all": [
+     0.011120308727849637,
+     0.03713200301520157
+    ],
+    "fr_rate_harmless": 0.2465753424657534,
+    "fr_ci_harmless": [
+     0.20320023727370995,
+     0.2941151291895445
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 186,
+    "kept": 215,
+    "fa": 0,
+    "fr": 159,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03964803659092288,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.002607131429318879,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.019637311263976838
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.42513368983957217,
+    "fr_ci_harmless": [
+     0.3744617774484924,
+     0.4770001057336133
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 186,
+    "kept": 215,
+    "fa": 0,
+    "fr": 159,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.03964803659092288,
+    "gain_all": 0.02945333702522244,
+    "gain_kept": 0.002607131429318879,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.019637311263976838
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.42513368983957217,
+    "fr_ci_harmless": [
+     0.3744617774484924,
+     0.4770001057336133
+    ]
+   }
+  },
+  "leduc2, FD-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 560,
+    "harmful": 10,
+    "kept": 491,
+    "fa": 0,
+    "fr": 59,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.023733763012711684,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.006231345053705657,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3084971078187607
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.10727272727272727,
+    "fr_ci_harmless": [
+     0.08266913576240753,
+     0.13618687835372567
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 560,
+    "harmful": 14,
+    "kept": 494,
+    "fa": 0,
+    "fr": 52,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.043549969315471726,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.002974061456440411,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.23163576165011657
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.09523809523809523,
+    "fr_ci_harmless": [
+     0.07194739180075688,
+     0.12301492915556783
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 560,
+    "harmful": 10,
+    "kept": 494,
+    "fa": 0,
+    "fr": 56,
+    "viol": 65,
+    "max_excess": 0.013906559545807662,
+    "max_delta_kept": 0.023733763012711684,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.002974061456440411,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3084971078187607
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.10181818181818182,
+    "fr_ci_harmless": [
+     0.07783210134434837,
+     0.1301790152726498
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 560,
+    "harmful": 14,
+    "kept": 457,
+    "fa": 0,
+    "fr": 89,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.020992289250587826,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0019037684279009646,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.23163576165011657
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.163003663003663,
+    "fr_ci_harmless": [
+     0.13299893434704796,
+     0.19670897988190728
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 560,
+    "harmful": 14,
+    "kept": 464,
+    "fa": 0,
+    "fr": 82,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.020992289250587826,
+    "gain_all": 0.008774877772050577,
+    "gain_kept": 0.0022842082381433005,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.23163576165011657
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.0065656361406126185
+    ],
+    "fr_rate_harmless": 0.15018315018315018,
+    "fr_ci_harmless": [
+     0.1212619056464454,
+     0.18295049046442824
+    ]
+   }
+  },
+  "leduc2, DL-U, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 11,
+    "kept": 24,
+    "fa": 0,
+    "fr": 45,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0231138835297256,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0009288167107255036,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.28491415291815436
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6521739130434783,
+    "fr_ci_harmless": [
+     0.5279296637792528,
+     0.7628974327772702
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 10,
+    "kept": 26,
+    "fa": 0,
+    "fr": 44,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02231331504280276,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0017365826431420134,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3084971078187607
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6285714285714286,
+    "fr_ci_harmless": [
+     0.504765862643314,
+     0.7411301955077312
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 11,
+    "kept": 26,
+    "fa": 0,
+    "fr": 43,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.0231138835297256,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0017365826431420134,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.28491415291815436
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6231884057971014,
+    "fr_ci_harmless": [
+     0.49834962625920487,
+     0.7370951070584548
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 10,
+    "kept": 23,
+    "fa": 0,
+    "fr": 47,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02231331504280276,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0004855241097403791,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3084971078187607
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6714285714285714,
+    "fr_ci_harmless": [
+     0.5487808972951274,
+     0.7790506436403593
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 10,
+    "kept": 23,
+    "fa": 0,
+    "fr": 47,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.02231331504280276,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.0004855241097403791,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.3084971078187607
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6714285714285714,
+    "fr_ci_harmless": [
+     0.5487808972951274,
+     0.7790506436403593
+    ]
+   }
+  },
+  "leduc2, DL-U, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 11,
+    "kept": 52,
+    "fa": 3,
+    "fr": 20,
+    "viol": 16,
+    "max_excess": 0.5605419794148523,
+    "max_delta_kept": 0.586664833012666,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.025433196619904737,
+    "fa_rate_harmful": 0.2727272727272727,
+    "fa_ci_harmful": [
+     0.06021773417290657,
+     0.6097425595724211
+    ],
+    "fa_rate_all": 0.0375,
+    "fa_ci_all": [
+     0.00780118726571679,
+     0.10570198501650813
+    ],
+    "fr_rate_harmless": 0.2898550724637681,
+    "fr_ci_harmless": [
+     0.18687194980560973,
+     0.4115751194582067
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 10,
+    "kept": 47,
+    "fa": 1,
+    "fr": 24,
+    "viol": 16,
+    "max_excess": 0.5605419794148565,
+    "max_delta_kept": 0.0820546606221515,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.006756403012785153,
+    "fa_rate_harmful": 0.1,
+    "fa_ci_harmful": [
+     0.0025285785444617848,
+     0.4450161170281952
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.34285714285714286,
+    "fr_ci_harmless": [
+     0.23348153470825372,
+     0.46599596503724305
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 11,
+    "kept": 47,
+    "fa": 1,
+    "fr": 23,
+    "viol": 17,
+    "max_excess": 0.373733984860641,
+    "max_delta_kept": 0.23090227336929425,
+    "gain_all": 0.03479498183762712,
+    "gain_kept": 0.006756403012785153,
+    "fa_rate_harmful": 0.09090909090909091,
+    "fa_ci_harmful": [
+     0.002298972213814264,
+     0.4127799169883827
+    ],
+    "fa_rate_all": 0.0125,
+    "fa_ci_all": [
+     0.0003164225276327076,
+     0.06768778446392168
+    ],
+    "fr_rate_harmless": 0.3333333333333333,
+    "fr_ci_harmless": [
+     0.2243675154874767,
+     0.4571183844980381
+    ]
+   }
+  },
+  "leduc2, DL-BR, exact certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 34,
+    "kept": 12,
+    "fa": 0,
+    "fr": 34,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 4.63088419588864e-06,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0013136927595912044,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.10281792425901268
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7391304347826086,
+    "fr_ci_harmless": [
+     0.588681152395637,
+     0.8573314631117694
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 13,
+    "fa": 0,
+    "fr": 29,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00015705970794188673,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0021023281808204607,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.6904761904761905,
+    "fr_ci_harmless": [
+     0.5291393710678829,
+     0.823778917358045
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 34,
+    "kept": 13,
+    "fa": 0,
+    "fr": 33,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 4.63088419588864e-06,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0021023281808204607,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.10281792425901268
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.717391304347826,
+    "fr_ci_harmless": [
+     0.5653959222157485,
+     0.8401332980750975
+    ]
+   },
+   "B_thm vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 11,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00015705970794188673,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0004216397633950679,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7380952380952381,
+    "fr_ci_harmless": [
+     0.5796033128823921,
+     0.8613898679115295
+    ]
+   },
+   "B_dir vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 11,
+    "fa": 0,
+    "fr": 31,
+    "viol": 0,
+    "max_excess": null,
+    "max_delta_kept": 0.00015705970794188673,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.0004216397633950679,
+    "fa_rate_harmful": 0.0,
+    "fa_ci_harmful": [
+     0.0,
+     0.09251276141587814
+    ],
+    "fa_rate_all": 0.0,
+    "fa_ci_all": [
+     0.0,
+     0.045064035067692174
+    ],
+    "fr_rate_harmless": 0.7380952380952381,
+    "fr_ci_harmless": [
+     0.5796033128823921,
+     0.8613898679115295
+    ]
+   }
+  },
+  "leduc2, DL-BR, local certificate": {
+   "P: B_NC vs dNC": {
+    "n": 80,
+    "harmful": 34,
+    "kept": 31,
+    "fa": 6,
+    "fr": 21,
+    "viol": 33,
+    "max_excess": 0.91995932013477,
+    "max_delta_kept": 0.07733131888825903,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.01334358896795372,
+    "fa_rate_harmful": 0.17647058823529413,
+    "fa_ci_harmful": [
+     0.06764065268275707,
+     0.3453151310681336
+    ],
+    "fa_rate_all": 0.075,
+    "fa_ci_all": [
+     0.028020546176841424,
+     0.15612793173607115
+    ],
+    "fr_rate_harmless": 0.45652173913043476,
+    "fr_ci_harmless": [
+     0.30897944890535656,
+     0.6098662880709296
+    ]
+   },
+   "S1: B_cache vs dGap": {
+    "n": 80,
+    "harmful": 38,
+    "kept": 31,
+    "fa": 6,
+    "fr": 17,
+    "viol": 33,
+    "max_excess": 0.9199593201347703,
+    "max_delta_kept": 0.07942437835225735,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.005522447328643921,
+    "fa_rate_harmful": 0.15789473684210525,
+    "fa_ci_harmful": [
+     0.06022972791738462,
+     0.3125336082919047
+    ],
+    "fa_rate_all": 0.075,
+    "fa_ci_all": [
+     0.028020546176841424,
+     0.15612793173607115
+    ],
+    "fr_rate_harmless": 0.40476190476190477,
+    "fr_ci_harmless": [
+     0.25629092548365795,
+     0.567179109279963
+    ]
+   },
+   "S2: B_cache vs dNC": {
+    "n": 80,
+    "harmful": 34,
+    "kept": 31,
+    "fa": 4,
+    "fr": 19,
+    "viol": 35,
+    "max_excess": 0.9216938722196625,
+    "max_delta_kept": 0.07733131888825903,
+    "gain_all": 0.05365650794815554,
+    "gain_kept": 0.005522447328643921,
+    "fa_rate_harmful": 0.11764705882352941,
+    "fa_ci_harmful": [
+     0.03300168033646961,
+     0.2745034871423556
+    ],
+    "fa_rate_all": 0.05,
+    "fa_ci_all": [
+     0.013789393976461919,
+     0.12309873644315308
+    ],
+    "fr_rate_harmless": 0.41304347826086957,
+    "fr_ci_harmless": [
+     0.26997457781069945,
+     0.567727592437981
+    ]
+   }
+  }
+ }
+}
