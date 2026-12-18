@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! s0_4 count                       # roots of every game (no blueprint, no result)
+//! s0_4 agent --game leduc3 --out DIR [--threads 4]   # the exploratory search agent
 //! s0_4 run --game leduc3 --out DIR [--threads 4] [--blueprints cfr10,cfr100] [--smoke] [--resume]
 //! ```
 //!
@@ -19,6 +20,7 @@ use std::sync::mpsc;
 use std::time::Instant;
 
 use cfr::{Cfr, InfoKey, Solver, Variant};
+use keeprevert::agent::run_agent;
 use keeprevert::blueprint::{kuhn_abstraction, leduc_abstraction, train, Blueprint};
 use keeprevert::roots::{kuhn_roots, leduc_roots, RootKind};
 use keeprevert::run::{root_task, DlSpec, Prepared, Setup};
@@ -339,6 +341,68 @@ fn completed(path: &Path) -> Vec<(Value, String)> {
         .collect()
 }
 
+fn agent<G: Toy>(game: &G, bps: Vec<Blueprint>, s: &Spec, a: &Args)
+where
+    G::State: Copy + Send + Sync,
+{
+    std::fs::create_dir_all(&a.out).unwrap();
+    let setup = Setup {
+        label: s.label,
+        iterations: s.iterations,
+        dl: s.dl,
+    };
+    let r2: Vec<PubSeq> = leduc_roots(game, None)
+        .into_iter()
+        .filter(|(_, k)| *k == RootKind::R2)
+        .map(|(p, _)| p)
+        .collect();
+    let prepared: Vec<Prepared> = std::thread::scope(|sc| {
+        let hs: Vec<_> = bps
+            .into_iter()
+            .map(|b| sc.spawn(move || Prepared::new(game, b.name, b.policy, s.dl)))
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    let tasks: Vec<(usize, usize)> = (0..prepared.len())
+        .flat_map(|b| (0..game.num_players()).map(move |seat| (b, seat)))
+        .collect();
+    let next = AtomicUsize::new(0);
+    let t = Instant::now();
+    let mut lines: Vec<(usize, usize, Value)> = Vec::new();
+    std::thread::scope(|sc| {
+        let (tx, rx) = mpsc::channel();
+        for _ in 0..a.threads {
+            let tx = tx.clone();
+            let (tasks, prepared, next, setup, r2) = (&tasks, &prepared, &next, &setup, &r2);
+            sc.spawn(move || loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= tasks.len() {
+                    break;
+                }
+                let (b, seat) = tasks[i];
+                let v = run_agent(game, setup, &prepared[b], seat, r2);
+                tx.send((b, seat, v)).unwrap();
+            });
+        }
+        drop(tx);
+        for (b, seat, v) in rx {
+            eprintln!(
+                "{} agent: {} seat {seat} done, {:.0}s",
+                s.label,
+                prepared[b].name,
+                t.elapsed().as_secs_f64()
+            );
+            lines.push((b, seat, v));
+        }
+    });
+    lines.sort_by_key(|(b, seat, _)| (*b, *seat));
+    let mut f =
+        BufWriter::new(File::create(a.out.join(format!("agent_{}.jsonl", s.label))).unwrap());
+    for (_, _, v) in &lines {
+        writeln!(f, "{v}").unwrap();
+    }
+}
+
 fn main() {
     let a = args();
     match a.cmd.as_str() {
@@ -379,6 +443,18 @@ fn main() {
                 }
             }
         }
-        c => panic!("unknown command {c:?}: count, run"),
+        "agent" => {
+            // The exploratory search agent (section 10): Leduc only, every blueprint, every seat.
+            let s = spec(&a.game);
+            let n = match a.game.as_str() {
+                "leduc2" => 2,
+                "leduc3" => 3,
+                g => panic!("the agent runs on leduc2 and leduc3, not {g}"),
+            };
+            let map = Box::new(leduc_abstraction(n as u64 + 1));
+            let bps = blueprints(|| Leduc::new(n), map, &a, &s);
+            agent(&Leduc::new(n), bps, &s, &a);
+        }
+        c => panic!("unknown command {c:?}: count, run, agent"),
     }
 }

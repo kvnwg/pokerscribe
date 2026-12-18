@@ -15,10 +15,12 @@
 //! - [`resolve`]: the updates (the paper's best-response resolver, our unsafe re-solve).
 //! - [`blueprint`]: the eight blueprints of a game.
 //! - [`roots`], [`run`]: the registered run's roots and one root's updates.
+//! - [`agent`]: the exploratory search agent at lab scale (section 10 of the pre-registration).
 //! - [`tree`]: explicit trees for the tests (the paper's examples, random games).
 //!
 //! Pre-registration: `docs/research/runs/s0/s0_4/PREREG.md`.
 
+pub mod agent;
 pub mod blueprint;
 pub mod cert;
 pub mod exact;

@@ -678,3 +678,34 @@ fn root_task_end_to_end() {
     assert_eq!(arms.len(), 4, "{arms:?}");
     let _ = KeyMap::<()>::default();
 }
+
+/// The search agent's steps telescope (Corollary 7 with Corollary 4): the rise of NashConv
+/// from the blueprint to the agent is at most the sum of its steps' exact certificates.
+#[test]
+fn agent_steps_telescope() {
+    let game = Leduc::new(2);
+    let dl = Some(DlSpec {
+        rule: LeafRule {
+            next_card: true,
+            raises: None,
+        },
+        all_pick: false,
+    });
+    let bp = Prepared::new(&game, "test", blueprint(Leduc::new(2), 5), dl);
+    let setup = Setup {
+        label: "leduc2",
+        iterations: 10,
+        dl,
+    };
+    let r2: Vec<PubSeq> = leduc_roots(&game, None)
+        .into_iter()
+        .filter(|(_, k)| *k == RootKind::R2)
+        .map(|(p, _)| p)
+        .collect();
+    for seat in 0..2 {
+        let v = crate::agent::run_agent(&game, &setup, &bp, seat, &r2);
+        let dnc = v["agent"]["nc"].as_f64().unwrap() - v["blueprint_gains"]["nc"].as_f64().unwrap();
+        assert!(dnc <= v["bound_exact"].as_f64().unwrap() + 1e-9);
+        assert!(v["round2"]["steps"].as_u64().unwrap() > 0);
+    }
+}
