@@ -121,6 +121,18 @@ impl Player for Timed {
     }
 }
 
+/// The process's CPU time so far (user and system, seconds), from /proc on Linux; None
+/// elsewhere. Clock ticks of 1/100 s, Linux's USER_HZ.
+fn cpu_seconds() -> Option<f64> {
+    let stat = fs::read_to_string("/proc/self/stat").ok()?;
+    // Fields after the command name (which may hold spaces) start after the last ')'.
+    let rest = &stat[stat.rfind(')')? + 2..];
+    let f: Vec<&str> = rest.split_whitespace().collect();
+    let utime: f64 = f.get(11)?.parse().ok()?;
+    let stime: f64 = f.get(12)?.parse().ok()?;
+    Some((utime + stime) / 100.0)
+}
+
 fn percentile(sorted: &[f64], q: f64) -> f64 {
     if sorted.is_empty() {
         return f64::NAN;
@@ -170,8 +182,10 @@ fn h2h(a: &Args) -> Result<(), String> {
     config.threads = a.num("threads", 1)?;
     config.first_deal = a.num("first-deal", 0)?;
     let start = Instant::now();
+    let cpu0 = cpu_seconds();
     let report = arena::run_match(&config, &[candidate, opponent]).map_err(|e| e.to_string())?;
     let seconds = start.elapsed().as_secs_f64();
+    let cpu = cpu_seconds().zip(cpu0).map(|(b, a)| b - a);
     let me = &report.results[0];
     let mut line = json!({
         "command": "h2h",
@@ -190,6 +204,7 @@ fn h2h(a: &Args) -> Result<(), String> {
         "opponent_illegal_actions": report.results[1].illegal_actions,
         "threads": config.threads,
         "seconds": seconds,
+        "cpu_seconds": cpu,
     });
     if a.get("latency").is_some() {
         let mut t = times.lock().unwrap().clone();
@@ -308,8 +323,10 @@ fn lbr(a: &Args) -> Result<(), String> {
             ..lbr::MatchConfig::acpc(hands, seed)
         };
         let start = Instant::now();
+        let cpu0 = cpu_seconds();
         let deals = pool.install(|| lbr_match(&counted, &config, &table));
         let seconds = start.elapsed().as_secs_f64();
+        let cpu = cpu_seconds().zip(cpu0).map(|(b, a)| b - a);
         let r = deals.result();
         let saved = match a.get("deals") {
             Some(dir) => {
@@ -344,6 +361,7 @@ fn lbr(a: &Args) -> Result<(), String> {
             "button_bb_per_100": r.button_bb_per_100,
             "big_blind_bb_per_100": r.big_blind_bb_per_100,
             "seconds": seconds,
+            "cpu_seconds": cpu,
             "threads": threads,
             "hands_per_second": r.hands as f64 / seconds,
             "decisions": decisions,

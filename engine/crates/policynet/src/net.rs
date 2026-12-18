@@ -354,17 +354,29 @@ impl Tf {
         let mut proj = vec![0.0f32; total * d];
         let mut mid = vec![0.0f32; total * self.ff];
         let mut scores = Vec::new();
-        for blk in &self.blocks {
+        // The summary token of each row after the blocks. In the last block only the summary
+        // token's output is computed: the head reads it alone, and no other token's output
+        // after the last block is used (the same function, less work).
+        let mut summ = vec![0.0f32; n * d];
+        let last = self.blocks.len().saturating_sub(1);
+        if self.blocks.is_empty() {
+            for r in 0..n {
+                summ[r * d..(r + 1) * d].copy_from_slice(&x[starts[r] * d..(starts[r] + 1) * d]);
+            }
+        }
+        for (bi, blk) in self.blocks.iter().enumerate() {
+            let first_only = bi == last;
             layer_norm(&x, &blk.ln1_w, &blk.ln1_b, &mut h);
             linear(&h, total, d, &blk.qkv_w, &blk.qkv_b, 3 * d, &mut qkv);
             for r in 0..n {
                 let (s, e) = (starts[r], starts[r + 1]);
                 let t = e - s;
+                let queries = if first_only { 1 } else { t };
                 for head in 0..self.heads {
                     let off = head * hd;
                     scores.clear();
-                    scores.resize(t * t, 0.0f32);
-                    for i in 0..t {
+                    scores.resize(queries * t, 0.0f32);
+                    for i in 0..queries {
                         let q = &qkv[(s + i) * 3 * d + off..(s + i) * 3 * d + off + hd];
                         let mut max = f32::NEG_INFINITY;
                         for j in 0..t {
@@ -392,6 +404,27 @@ impl Tf {
                     }
                 }
             }
+            if first_only {
+                // The summary rows alone: attention output, projection, feed-forward.
+                let mut a0 = vec![0.0f32; n * d];
+                for r in 0..n {
+                    a0[r * d..(r + 1) * d]
+                        .copy_from_slice(&att[starts[r] * d..(starts[r] + 1) * d]);
+                    summ[r * d..(r + 1) * d]
+                        .copy_from_slice(&x[starts[r] * d..(starts[r] + 1) * d]);
+                }
+                let mut p0 = vec![0.0f32; n * d];
+                linear(&a0, n, d, &blk.proj_w, &blk.proj_b, d, &mut p0);
+                summ.iter_mut().zip(&p0).for_each(|(a, b)| *a += b);
+                let mut h0 = vec![0.0f32; n * d];
+                layer_norm(&summ, &blk.ln2_w, &blk.ln2_b, &mut h0);
+                let mut mid0 = vec![0.0f32; n * self.ff];
+                linear(&h0, n, d, &blk.ff1_w, &blk.ff1_b, self.ff, &mut mid0);
+                mid0.iter_mut().for_each(|v| *v = gelu(*v));
+                linear(&mid0, n, self.ff, &blk.ff2_w, &blk.ff2_b, d, &mut p0);
+                summ.iter_mut().zip(&p0).for_each(|(a, b)| *a += b);
+                break;
+            }
             linear(&att, total, d, &blk.proj_w, &blk.proj_b, d, &mut proj);
             x.iter_mut().zip(&proj).for_each(|(a, b)| *a += b);
             layer_norm(&x, &blk.ln2_w, &blk.ln2_b, &mut h);
@@ -399,11 +432,6 @@ impl Tf {
             mid.iter_mut().for_each(|v| *v = gelu(*v));
             linear(&mid, total, self.ff, &blk.ff2_w, &blk.ff2_b, d, &mut proj);
             x.iter_mut().zip(&proj).for_each(|(a, b)| *a += b);
-        }
-        // The summary token of each row.
-        let mut summ = vec![0.0f32; n * d];
-        for r in 0..n {
-            summ[r * d..(r + 1) * d].copy_from_slice(&x[starts[r] * d..(starts[r] + 1) * d]);
         }
         let mut normed = vec![0.0f32; n * d];
         layer_norm(&summ, &self.lnf_w, &self.lnf_b, &mut normed);
