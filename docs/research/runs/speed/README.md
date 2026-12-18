@@ -16,11 +16,11 @@
   each deal costs 7 to 10 times as much, so the same precision costs 3.6 to 4.5 times the CPU of
   the plain figure. The real files were never timed; a small paid timing check is sized below
   (about $1, cap $3, not launched).
-- **AIVAT itself could be about 1.5 times faster with the same output to the bit**, but only by
-  changing the frozen `aivat.rs`. That is a proposal for Kevin (section 5), not made: a
+- **AIVAT itself could be 1.6 to 1.75 times faster with the same output to the bit**, but only
+  by changing the frozen `aivat.rs`. That is a proposal for Kevin (section 5), not made: a
   prototype in a scratch copy gives every report and test the same to the bit and takes the
-  AIVAT match from 9.6 to 6.1 times the plain match's time (S), 7.1 to 4.9 (M). It still
-  wouldn't make AIVAT cheaper than the plain figure on the lab files (2.5 to 2.9 times the CPU
+  AIVAT match from 9.6 to 5.5 times the plain match's time (S), 7.1 to 4.5 (M). It still
+  wouldn't make AIVAT cheaper than the plain figure on the lab files (2.3 to 2.6 times the CPU
   for the same precision).
 - No other bit-identical speed-up outside the frozen files was worth making: the plain match's
   time is the all-in equity (already shared across a deal's replays, about 22 ns a board) and
@@ -75,7 +75,7 @@ thread, the same files and seeds (`split/`):
   sampled boards (2,000 before the flop) and adds up every group of seats' shares on every
   board. Callgrind (300 deals, one thread, main): 6.77 G instructions for the match, AIVAT 90%
   of them and the showdown tables 74%. Instructions aren't time: those loops run fast, and the
-  proposal of section 5, which removes most of them, saves 37% of the time.
+  proposal of section 5, which removes most of them, saves 43% of the time (S).
 - Without AIVAT, the all-in equity is 61% (S) and 70% (M) of a lab match: these files shove
   often (9 to 15% of hands are adjusted). Per runout it is about 220 microseconds heads-up
   before the flop (10,000 sampled boards, `arena` example `equity_speed`), more with side pots,
@@ -163,20 +163,25 @@ Not made: `aivat.rs` is frozen (sha256 `aad5ab6d...`). The change is `aivat_lazy
 | Main | 32.11 s | 36.62 s |
 | Groups made when asked (step 2 alone, counted board by board) | 29.10 s | 34.81 s |
 | One set of boards a deal (1 and 2, board by board) | 25.77 s | 31.31 s |
-| **The proposal (1 and 2, with bitsets)** | **20.26 s** | **25.31 s** |
-| On over off, main then proposal | 9.6, 6.1 | 7.1, 4.9 |
-| CPU for the same precision, main then proposal | 4.5, 2.9 | 3.6, 2.5 |
+| 1 and 2, with bitsets | 20.26 s | 25.31 s |
+| **The proposal (the bitsets built without branches)** | **18.37 s** | **23.23 s** |
+| Faster than main | 1.75 times | 1.58 times |
+| On over off, main then proposal | 9.6, 5.5 | 7.1, 4.5 |
+| CPU for the same precision, main then proposal | 4.5, 2.6 | 3.6, 2.3 |
 
 Evidence that it is the same to the bit: every arena and blueprint test passes with it, the
-pinned AIVAT-on hashes above included; all twelve 100,000-deal reports of the three steps
+pinned AIVAT-on hashes above included; all sixteen 100,000-deal reports of the four steps
 (two of each arm and step) equal main's in every figure, AIVAT's included; and a check in the
 scratch copy (in the diff) compares every group's shares with the eager loop's on 600 deals
 of 3 to 6 players at each number of board cards face up, 200 of them built to tie (broadway on
 the board, low cards in hand): every share equal to the bit, 43,639 of them from three-, five-
 or six-way ties.
 
-What is left after it, on one thread (S, M): AIVAT's boards and corrections 10.3 s and 11.8 s
-(from 20.0 and 21.4), its questions 2.9 and 3.8 s, the plain match 2.7 and 4.2 s.
+What is left after it, on one thread (S, M): AIVAT's boards and corrections 8.7 s and 10.1 s
+(from 20.0 and 21.4), its questions 3.0 and 3.8 s, the plain match 2.7 and 4.2 s. In
+instructions (callgrind, 300 deals, the step before the last) the showdown work fell from 5.3 G
+to 1.8 G; building the bitsets and reading them are most of what is left, and could be
+trimmed further by whoever applies it.
 
 Kevin's decision: whether to change the frozen file this way. What it would take is his call
 too; a suggestion: the new sha256s in `ROADMAP.md` S0.1 and `variance/README.md` section 4,
@@ -204,6 +209,6 @@ machine loads the same files. Whether and when to run it is Kevin's call.
 ## Files
 
 - `timing/`: the 100,000-deal reports and logs (`<arm>-<version>-<on|off>-<rep>`; `main`, and
-  `proto1` to `proto3` for the proposal's steps).
-- `split/`: `six_max_lab profile` on one thread, main and the proposal (`proto3`).
+  `proto1` to `proto4` for the proposal's steps, `proto4` the proposal).
+- `split/`: `six_max_lab profile` on one thread, main and the proposal (`proto4`).
 - `aivat_lazy_groups.diff`: the proposal, against main's `aivat.rs` (not applied).

@@ -10692,8 +10692,8 @@ calls. N1 was not started.
   5.2 s instead of 36.6 s with merged limps), with every plain figure the same to the bit, and
   tests in CI prove it. Defaults are unchanged (AIVAT on); new plain-figure runs pass
   `--aivat off`. On these files AIVAT costs 3.6 to 4.5 times the plain figure's CPU for the same
-  precision. A bit-identical change to the frozen `aivat.rs` would make AIVAT about 1.5 times
-  faster; it is a proposal for Kevin, not made. The real files are untimed with AIVAT off: a
+  precision. A bit-identical change to the frozen `aivat.rs` would make an AIVAT match 1.6 to
+  1.75 times faster; it is a proposal for Kevin, not made. The real files are untimed with AIVAT off: a
   timing check is sized at about $1 (cap $3), not launched.
 - **Question**: where does a match's time go with AIVAT on and off; which runners read AIVAT;
   can it be left out where unused without changing any reported figure; and what else in the
@@ -10725,10 +10725,10 @@ calls. N1 was not started.
 - **Proposal for Kevin** (`runs/speed/README.md`, section 5; `aivat_lazy_groups.diff`): one set
   of boards and hand ranks a deal shared by every set of players still in, and each pot's
   shares made when asked from bitsets, summed in board order wherever rounding could depend on
-  it. Prototype in a scratch copy: every test and all twelve 100,000-deal reports equal main's
-  to the bit; 20.3 s for S (from 32.1) and 25.3 s for M (from 36.6); AIVAT's CPU for the same
-  precision 2.9 and 2.5 times the plain figure's (from 4.5 and 3.6). Whether to change the
-  frozen file is Kevin's decision.
+  it. Prototype in a scratch copy: every test and all sixteen 100,000-deal reports of its four
+  steps equal main's to the bit; 18.4 s for S (from 32.1) and 23.2 s for M (from 36.6); AIVAT's
+  CPU for the same precision 2.6 and 2.3 times the plain figure's (from 4.5 and 3.6). Whether
+  to change the frozen file is Kevin's decision.
 - **Remaining, sized**: the real-file timing pair (AIVAT on, off, and the proposal), L4096
   among L1024 and Phase 8's 1,024M file, one thread and every core, on a c4a-highcpu-64 Spot:
   about 0.6 hour, about $1, cap $3; a dry run first. Kevin's call.

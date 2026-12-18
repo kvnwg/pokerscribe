@@ -38,6 +38,6 @@ the same commands, the same lineup and seeds, 100,000 deals on 4 threads, each t
 
 On these files AIVAT costs more CPU than the deals it saves; most of it is the estimator's
 showdown tables (`../speed/README.md`, section 2). A change to the frozen `aivat.rs` that
-leaves every figure the same to the bit would bring the last column to 2.9 (S) and 2.5 (M); it
+leaves every figure the same to the bit would bring the last column to 2.6 (S) and 2.3 (M); it
 is a proposal for Kevin, not made (`../speed/README.md`, section 5). The real files are still
 untimed with AIVAT off; the timing check is sized there (section 6), about $1.
