@@ -238,7 +238,7 @@
       "name": "gate-n0",
       "milestone": "N0",
       "seeds": [1304001, 1304100],
-      "use": "N0's gate (docs/research/runs/n0/PREREG.md, section 9), the span the gates table of ROADMAP.md reserved as roadmap-n0 (section 3, \"1,304,001 on\"): gate runs Kuhn 2p 1,304,001 to 1,304,003, Kuhn 3p 1,304,011 to 1,304,013, Leduc 2p 1,304,021 to 1,304,023, Leduc 3p 1,304,031 to 1,304,033, one seed a run; fresh seeds for a repeat, only if a later pre-registration asks, 1,304,051 to 1,304,083: the gate on the linear average (PREREG Addendum 6) takes Kuhn 2p 1,304,051 to 1,304,053, Kuhn 3p 1,304,061 to 1,304,063, Leduc 2p 1,304,071 to 1,304,073, Leduc 3p 1,304,081 to 1,304,083. The rest held.",
+      "use": "N0's gate (docs/research/runs/n0/PREREG.md, section 9), the span the gates table of ROADMAP.md reserved as roadmap-n0 (section 3, \"1,304,001 on\"): gate runs Kuhn 2p 1,304,001 to 1,304,003, Kuhn 3p 1,304,011 to 1,304,013, Leduc 2p 1,304,021 to 1,304,023, Leduc 3p 1,304,031 to 1,304,033, one seed a run; fresh seeds for a repeat, only if a later pre-registration asks, 1,304,051 to 1,304,083: the gate on the linear average (PREREG Addendum 6) takes Kuhn 2p 1,304,051 to 1,304,053, Kuhn 3p 1,304,061 to 1,304,063, Leduc 2p 1,304,071 to 1,304,073, Leduc 3p 1,304,081 to 1,304,083; Addendum 7 (the fix of Kuhn 2p's cycling) takes Kuhn 2p 1,304,054 to 1,304,056. The rest held.",
       "registered_in": "docs/research/runs/n0/PREREG.md",
       "date": "2026-12-16"
     },
@@ -265,6 +265,14 @@
       "use": "N0's section 2.8 diagnosis of arm (a) (docs/research/runs/n0/PREREG.md, Addendum 5): arms D0 to D4 (index i 0 to 4), 2 seeds each, game g (Kuhn 2p 0, Kuhn 3p 1, Leduc 2p 2, Leduc 3p 3) seed 1,304,401 + 20 g + 2 i and the next: Kuhn 2p 1,304,401 to 1,304,410, Kuhn 3p 1,304,421 to 1,304,430, Leduc 2p 1,304,441 to 1,304,450, Leduc 3p 1,304,461 to 1,304,470. The rest held.",
       "registered_in": "docs/research/runs/n0/PREREG.md",
       "date": "2026-12-16"
+    },
+    {
+      "name": "n0-fix-development",
+      "milestone": "N0",
+      "seeds": [1304501, 1304600],
+      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-18"
     },
     {
       "name": "n0-development",

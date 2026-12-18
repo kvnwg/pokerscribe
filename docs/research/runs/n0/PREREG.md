@@ -801,3 +801,134 @@ Smoke runs use `n0-development` seeds (1,304,930 on) and are never read as resul
 | Gate runs, Leduc 3p | as time allows |
 | Exact floor at each game's measured τ (Leduc 3p as time allows) | unimplemented at writing |
 | Arms (b) and (c), the league, independent replication | out of scope |
+
+### Addendum 7: the fix of 2-player Kuhn's cycling (18 Dec 2026, before any of its runs)
+
+Written by the fix worker session after the gate on the linear average (Addendum 6; its
+results in `RESULTS.md`), before any run of the gate it registers. It registers one new gate
+run, 2-player Kuhn, 3 fresh seeds. It reinterprets and rescores nothing: Addendum 6's gate stays
+as recorded (Kuhn 2p fails by cycling, Leduc 3p by divergence; Kuhn 3p and Leduc 2p pass).
+$0, this container only. Arms (b) and (c) are out of scope. The development runs behind it use
+the new allocation `n0-fix-development` (1,304,501 to 1,304,600), never read as results.
+
+#### 7.1 Why 2-player Kuhn cycled: method (the magnet), not a bug
+
+- **What failed**: Addendum 6 ran D3 (the moving magnet) on Kuhn 2p. All three linear averages
+  ended under the target (0.00228, 0.00396, 0.00164), but seed 1,304,051's last four
+  checkpoints (0.00161, 0.00258, 0.00226, 0.00228) span 0.44 of their mean with a rising slope:
+  section 7's cycling flag.
+- **The cause is the magnet.** D3's regularizer pulls toward a copy of the policy taken every
+  A / 16, not toward the uniform policy. Once the copy equals the policy there is no pull left
+  (6.3: π ∝ ρ exp(q / τ) leaves equal action values on the support), so the dynamics have no
+  fixed point at the AQRE, and the network's own policy never settles: on the gate it stayed at
+  0.018 to 0.030, 8 to 18 times the averages. The linear average fell to 0.0017 to 0.0035 by
+  R / 2 and then flattened where the iterates' noise holds it. At that level a few ten
+  thousandths of a chip are 30% of the average, so the series-based cycling test, read at the
+  final checkpoint, can fail by chance; it did in one seed of three. Section 7 noted this
+  property before any run ("a run already far under its target that fluctuates at its noise
+  floor ... can raise them").
+- **Not a bug.** The averages and flags are computed as registered (their tests), and the
+  screen and the gate agree (screen 0.0011 and 0.0020 at L; gate 0.0016 to 0.0040).
+- **The uniform-magnet arms do not have this problem.** Their fixed point is the AQRE, whose
+  floor falls as α anneals, and their averages fall smoothly with it: on the screen D0 and D1
+  went from 0.0088 to 0.0096 at L to 0.0056 to 0.0059 at 2L, no flag in any seed. They had not
+  reached 0.005 at 2L because the floor there (0.0038 at the measured τ 0.0301) is too close to
+  the target; Addendum 6's 6.3 rule, which places the read where the floor is at most half the
+  target, was applied only to the uniform-magnet games.
+
+#### 7.2 The change: Kuhn 2p runs D1, read where 6.3's rule puts it
+
+- **Arm D1** (Addendum 5, 5.3): M2 with the learning rate 2.5e-4 up to A / 16, then
+  2.5e-4 x (A / 16) / t; uniform magnet. Every other setting is M2's (section 4; A = L = 2^24).
+  It is the arm that passed on 3-player Kuhn (Addendum 6: median 0.00460 against 0.01, the
+  three seeds within 3% of each other and of 6.3's prediction).
+- **Why D1 and not D0.** The screen does not separate them on Kuhn 2p (linear averages 0.0058
+  and 0.0059 against 0.0056 and 0.0057 at 2L). The read below is 8L, four times longer than any
+  run of this game so far. D0 keeps its learning rate at 2.5e-4 throughout; D1's falls as 1/t,
+  128 times lower by 8L, so its iterates' noise shrinks as the floor falls, which is the
+  condition 6.3's prediction assumes (the average follows the falling floor). D2 (4,096
+  episodes) was run only to L, and D3 and D4 are the moving magnet of 7.1.
+- **The read length, by 6.3's rule unchanged**: R is the first of L, 2L, 4L, ... with
+  B(1.1 τ̂(R)) ≤ target / 2 = 0.0025, τ̂(R) = α(R) x σM, σM = 0.850 (D1's screen: τ / α over the
+  last L / 16 of its 2L runs, 0.847 and 0.853), B Part A's AQRE exploitability for Kuhn 2p
+  interpolated log-log on its grid (`diagnosis/aqre_kuhn2.json`).
+
+| R | α(R) | τ̂(R) | B(τ̂) | B(1.1 τ̂) | Share of the target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| L = 2^24 | 0.05 | 0.0425 | 0.00581 | 0.00659 | 1.32 |
+| 2L | 0.0354 | 0.0301 | 0.00383 | 0.00427 | 0.85 |
+| 4L | 0.025 | 0.0213 | 0.00265 | 0.00292 | 0.58 |
+| **8L = 2^27** | 0.0177 | 0.0150 | 0.00186 | 0.00205 | **0.41** |
+
+So **R = 8L = 2^27 decisions**. The expected linear average, D1's screen ratio to the floor at
+2L (0.00585 / 0.00383 = 1.53) times B(τ̂(8L)), is about 0.0028 (a prediction, not a condition).
+Past 2L the run continues M2's schedule unchanged (α falls as t^(-1/2), β grows as t^(1/2), D1's
+learning rate falls as 1/t), as Addendum 6 did to 4L on the other games.
+
+- **Supporting development run** (not a result; seed 1,304,502 of `n0-fix-development`, D1,
+  Kuhn 2p, run to 8L with the gate's code): linear average 0.0092 at L, 0.0058 at 2L, 0.0048 at
+  3L and 0.0042 at 3.6L when this was written, falling at every checkpoint, no flag on its
+  series.
+
+#### 7.3 Why a change for one game is legitimate
+
+Section 8 screens each game on its own ("settings found on one game are not assumed to carry to
+another"), and Addendum 6 already chose one arm a game. This addendum changes only Kuhn 2p's
+arm, for a cause found on that game (the moving magnet's missing fixed point), and keeps every
+rule of the gate. It is not a retry of the same configuration on new seeds: D3 is not rerun,
+and nothing from Addendum 6's Kuhn 2p seeds is reused or rescored. Kuhn 3p and Leduc 2p passed
+and are not rerun. Leduc 3p's failure (divergence after L) has its own diagnosis, still running
+on development seeds when this was written; no Leduc 3p configuration is registered here, and
+one found later gets its own addendum before any of its runs.
+
+#### 7.4 Seeds, length, cap
+
+| Game | Arm | Seeds (`gate-n0`, its repeat span, unused so far) | A | R | Cap a run (5.1) | CPU a run, projected |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Kuhn 2p | D1 | 1,304,054 to 1,304,056 | 2^24 | 2^27 | 4 | 2.7 (the development run's speed) |
+
+- Scored checkpoints every L / 16 = 2^20 decisions (128 to R), saved state and resume
+  (section 6); the first seed is stopped by SIGTERM 60 s in and resumed once on purpose.
+- **Extension** (section 5, unchanged): due only if the median is above the target and at
+  least 2 of 3 seeds are undertrained at R; a doubling to 16L projects to about 5.4 core-hours,
+  over the 4-hour cap, so it would not fit and the gate would be read at R.
+
+#### 7.5 How it is read (fixed before any run; read once, at R)
+
+Exactly as Addendum 6's 6.5: the scored policy is the linear average (6.1); pass if the median
+of the 3 seeds' E at R is under 0.005 and no instability flag is raised; section 7's flags with
+their numbers, read on the average's own series (cycling at the final checkpoint of any seed,
+divergence in 2 of 3, collapse, NaN); 2.8's stalled and undertrained at R / 4, R / 2 and R. The
+last iterate, the uniform and exponential averages, τ at R with the floor there and the CPU
+hours are reported, not judged. A failure is recorded as (a). Report:
+`python -m tools.n0.report gate-a7 --game kuhn2`, saved as `gate_a7/report_kuhn2.md`.
+
+#### 7.6 Harness changes, each with tests in CI, before any run
+
+1. `spec.py`: this addendum's gate (`GATE_A7`), and `GATE_SETS`, which maps each results folder
+   (`gate_avg`, `gate_a7`) to its gate.
+2. `queue.py`: `gate-a7` jobs (results under `results/gate_a7/<game>/<arm>-<seed>/`), built as
+   Addendum 6's `gate-avg` jobs.
+3. `report.py`: `gate-a7`, read by Addendum 6's code (`gate_avg`, now given the folder); the
+   arm's magnet and τ looked up among every registered configuration.
+
+Nothing that trains changes. Addendum 6's jobs, folders and readings are unchanged (tested).
+
+#### 7.7 Trade-offs (safeguard 1; $0 and a correctness rung, so none is in bb/100)
+
+| # | Trade-off | What it saves | Possible cost | How it is seen |
+| --- | --- | --- | --- | --- |
+| T15 | D1 chosen over D0 by an argument (its falling learning rate), the screen being level between them | a new screen at 8L | the other arm would have done better | the gate itself; a failure is (a) |
+| T16 | Read at 8L, twice the longest read so far (4L) | a new schedule | an instability past 4L | the flags on the scored series; the development run to 8L |
+| T11 | As in Addendum 6: the average is scored, not the network | | | the last iterate reported |
+
+#### 7.8 Status of this addendum's requirements (governance rule 6)
+
+| Requirement | Status at writing |
+| --- | --- |
+| This addendum, committed before any of its runs | completed when committed |
+| Harness changes with tests (7.6) | completed in the same commit |
+| Gate runs, Kuhn 2p, 3 seeds | unimplemented at writing |
+| Leduc 3p: diagnosis | in progress (development seeds) |
+| Leduc 3p: a fix and its gate | not registered here; needs its own addendum |
+| Arms (b) and (c), the league, independent replication | out of scope |

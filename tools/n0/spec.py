@@ -172,3 +172,10 @@ GATE_AVG: Dict[str, GateAvg] = {g.game: g for g in [
     GateAvg("leduc3", "D1", 2 ** 29, (1304081, 1304082, 1304083)),
 ]}
 GATE_AVG_SCORED = "linear"  # the average the gate scores (Addendum 6, 6.1): avg_linear
+
+# Addendum 7: a new gate on the linear average for the games Addendum 6 failed, read as 6.5
+# reads, on fresh seeds of gate-n0, under results/gate_a7/.
+GATE_A7: Dict[str, GateAvg] = {g.game: g for g in [
+    GateAvg("kuhn2", "D1", 2 ** 27, (1304054, 1304055, 1304056)),
+]}
+GATE_SETS: Dict[str, Dict[str, GateAvg]] = {"gate_avg": GATE_AVG, "gate_a7": GATE_A7}  # results folder -> gate

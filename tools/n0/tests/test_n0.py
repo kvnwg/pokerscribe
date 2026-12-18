@@ -568,6 +568,48 @@ def test_the_gate_on_the_linear_average_is_the_addendums():
     assert cmd[cmd.index("--every") + 1] == str(2 ** 20) and cmd[cmd.index("--config") + 1] == "D1"
 
 
+def test_addendum_7s_gate_is_its_own():
+    g7 = spec.GATE_A7
+    assert {k: (v.arm, v.length) for k, v in g7.items()} == {"kuhn2": ("D1", 2 ** 27)}
+    assert g7["kuhn2"].seeds == (1304054, 1304055, 1304056)
+    assert spec.GATE_SETS == {"gate_avg": spec.GATE_AVG, "gate_a7": g7}
+    # fresh seeds of gate-n0's repeat span: none of Addendum 6's, none of the earlier gates'
+    used = [s for v in g7.values() for s in v.seeds]
+    assert len(set(used)) == len(used) and all(1304051 <= s <= 1304100 for s in used)
+    assert not set(used) & {s for v in spec.GATE_AVG.values() for s in v.seeds}
+    assert not set(used) & {s for v in spec.GAMES.values() for s in v.gate_seeds}
+    assert all(v.arm in spec.ALL_CONFIGS for v in g7.values())
+    jobs = queue.gate_avg_jobs(["kuhn2"], 0, 60.0, root="/r", which="gate_a7")
+    assert [j["out"] for j in jobs] == [f"/r/gate_a7/kuhn2/D1-{s}" for s in g7["kuhn2"].seeds]
+    assert [j["interrupt_after"] for j in jobs] == [60.0, None, None]
+    assert all((j["length"], j["anchor"], j["cap_hours"]) == (2 ** 27, 2 ** 24, 4.0) for j in jobs)
+    cmd = queue.command(jobs[0])
+    assert cmd[cmd.index("--every") + 1] == str(2 ** 20) and cmd[cmd.index("--config") + 1] == "D1"
+    # Addendum 6's jobs are unchanged by the default
+    assert queue.gate_avg_jobs(["kuhn2"], 0, 60.0, root="/r")[0]["out"] == "/r/gate_avg/kuhn2/D3-1304051"
+
+
+def test_addendum_7s_gate_is_read_as_addendum_6s(tmp_path):
+    root = str(tmp_path)
+    g = spec.GATE_A7["kuhn2"]
+    folder = lambda s: os.path.join(root, "gate_a7", "kuhn2", f"D1-{s}")  # noqa: E731
+    falling = [0.02 / (1 + i / 8) for i in range(128)]          # ends at 0.0012, under 0.005
+    assert report.gate_avg("kuhn2", root, "gate_a7")["complete"] is False
+    for s in g.seeds:
+        fake_run(folder(s), "kuhn2", "D1", s, g.length, falling)
+    # Addendum 6's folder is not read for Addendum 7, nor the other way round
+    assert report.gate_avg("kuhn2", root)["complete"] is False
+    r = report.gate_avg("kuhn2", root, "gate_a7")
+    assert r["complete"] and r["passed"] and math.isclose(r["median"], falling[-1]) and r["which"] == "gate_a7"
+    assert r["magnet"] == "uniform"
+    # cycling at the final checkpoint fails it as it failed Addendum 6's Kuhn 2p
+    fake_run(folder(g.seeds[0]), "kuhn2", "D1", g.seeds[0], g.length,
+             falling[:124] + [0.00161, 0.00258, 0.00226, 0.00228])
+    r = report.gate_avg("kuhn2", root, "gate_a7")
+    assert r["gate_flags"]["cycling"] and not r["passed"]
+    assert "(Addendum 7)" in report.gate_avg_md(r) and "Fail" in report.gate_avg_md(r)
+
+
 def test_the_averages_entropy_is_logged(tmp_path):
     from tools.n0.train import mean_entropy
     g = pe.ToyGame("leduc", 2)
