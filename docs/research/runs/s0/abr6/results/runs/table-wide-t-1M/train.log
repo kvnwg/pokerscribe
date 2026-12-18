@@ -1,0 +1,18 @@
+[campaign/table-wide-t-1M] checkpoint 0 t 0 training +0.0 bb/100 over 0 hands cpu 0.000 h
+[campaign/table-wide-t-1M] checkpoint 1 t 2,102,733 training +231.7 bb/100 over 915,093 hands cpu 0.055 h
+[campaign/table-wide-t-1M] checkpoint 2 t 4,198,239 training +443.7 bb/100 over 790,013 hands cpu 0.109 h
+[campaign/table-wide-t-1M] checkpoint 3 t 6,299,170 training +491.3 bb/100 over 780,567 hands cpu 0.162 h
+[campaign/table-wide-t-1M] checkpoint 4 t 8,396,707 training +532.6 bb/100 over 765,190 hands cpu 0.214 h
+[campaign/table-wide-t-1M] checkpoint 5 t 10,491,354 training +553.3 bb/100 over 766,157 hands cpu 0.268 h
+[campaign/table-wide-t-1M] checkpoint 6 t 12,586,726 training +574.2 bb/100 over 761,814 hands cpu 0.323 h
+[campaign/table-wide-t-1M] checkpoint 7 t 14,682,063 training +588.3 bb/100 over 757,248 hands cpu 0.376 h
+[campaign/table-wide-t-1M] checkpoint 8 t 16,782,732 training +609.7 bb/100 over 764,563 hands cpu 0.427 h
+[campaign/table-wide-t-1M] checkpoint 9 t 18,879,997 training +623.3 bb/100 over 748,671 hands cpu 0.482 h
+[campaign/table-wide-t-1M] checkpoint 10 t 20,976,931 training +638.0 bb/100 over 736,653 hands cpu 0.535 h
+[campaign/table-wide-t-1M] checkpoint 11 t 23,074,189 training +641.2 bb/100 over 741,580 hands cpu 0.589 h
+[campaign/table-wide-t-1M] checkpoint 12 t 25,172,316 training +640.2 bb/100 over 728,173 hands cpu 0.640 h
+[campaign/table-wide-t-1M] checkpoint 13 t 27,265,619 training +648.7 bb/100 over 725,129 hands cpu 0.694 h
+[campaign/table-wide-t-1M] checkpoint 14 t 29,364,846 training +666.5 bb/100 over 711,830 hands cpu 0.747 h
+[campaign/table-wide-t-1M] checkpoint 15 t 31,457,696 training +679.6 bb/100 over 708,423 hands cpu 0.801 h
+[campaign/table-wide-t-1M] checkpoint 16 t 33,558,979 training +670.9 bb/100 over 712,092 hands cpu 0.854 h
+campaign/table-wide-t-1M: done at t 33,558,979, 0.854 CPU hours

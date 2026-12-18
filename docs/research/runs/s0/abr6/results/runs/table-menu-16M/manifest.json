@@ -1,0 +1,52 @@
+{
+ "cap_hours": 100.0,
+ "checkpoint_every": 2097152,
+ "columns": 8,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.03,
+  "episodes": 4096,
+  "epochs": 4,
+  "explore": 0.1,
+  "gae_lambda": 0.9,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "T2",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "git": {
+  "commit": "5431ed6f45b07a4bfcf7f9db89c868bd6520965e",
+  "dirty": false
+ },
+ "length": 33554432,
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "seed": 1300561,
+ "target": {
+  "against": "blueprint:lab/strategy-16000000.bps",
+  "columns": [
+   "fold",
+   "check or call",
+   "menu raise 1",
+   "menu raise 2",
+   "menu raise 3",
+   "menu raise 4",
+   "menu raise 5",
+   "menu raise 6"
+  ],
+  "features": "abr6-features/1",
+  "grid": "menu",
+  "players": 6,
+  "stack_bb": 100,
+  "target": "table",
+  "tensor_len": 704
+ },
+ "tensor_len": 704,
+ "torch": "2.15.0+cpu"
+}

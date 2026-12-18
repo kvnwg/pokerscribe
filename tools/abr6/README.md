@@ -36,6 +36,7 @@ ROADMAP 2.6 holds that grid back for gates.
 | `train.py` | One run: rollouts, PPO updates, checkpoints (Leduc scored exactly; six-max policies saved), state saved every checkpoint, every 10 minutes and on SIGTERM; resumed bit for bit. |
 | `campaign.py` | The counted runs as one queue on this machine's cores, with the deliberate stop and resume. |
 | `report.py` | Reads the counted runs against PREREG's rules: the Leduc medians and verdict, the lab ranking with paired SEs from the deal rows. |
+| `diagnose.py` | Where a Leduc run falls short (exploratory): the immediate counterfactual regret at each of the learner's sets from an exact walk, by round, and the second round's raises with and without a pair. |
 | `tests/test_abr6.py` | 11 tests: the strategies and references, the Leduc environment's payoffs against the exact values, GAE's closed forms, the table's repeat and resume, the held-out grid refused, the engine's forward pass against PyTorch's, the learner beating always-call, a run stopped and resumed ending bit for bit where an uninterrupted one does, a table run's policies read by the engine. |
 
 ## Running
@@ -50,6 +51,7 @@ python -m tools.abr6.train table --against blueprint:LAB/strategy-16000000.bps \
     --grid wide-t --seed 1300561 --out RUN
 python -m tools.abr6.campaign --root OUT --lab LAB --workers 4
 python -m tools.abr6.report --root OUT --json results.json --md results.md
+python -m tools.abr6.diagnose OUT/leduc-*/ --json diagnosis.json
 ```
 
 One run uses one core (one PyTorch thread). A run stopped with SIGTERM saves and exits with 75;
