@@ -267,6 +267,14 @@
       "date": "2026-12-16"
     },
     {
+      "name": "n0-fix-development",
+      "milestone": "N0",
+      "seeds": [1304501, 1304600],
+      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
       "name": "n0-development",
       "milestone": "N0",
       "seeds": [1304901, 1304999],
