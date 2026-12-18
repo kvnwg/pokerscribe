@@ -102,7 +102,7 @@ Everything here was looked at after the verdict and changes none.
 **E-X2r itself.** Main +41.07, real chips +41.19, AIVAT +42.24: main and the real chips agree
 (-0.12 ± 0.95) and AIVAT sits above both, because the corrections it subtracts came out
 negative, mostly the action ones: own preflop -0.38 ± 0.16 (z -2.4) and others' postflop
--0.45 ± 0.17 (z -2.6); no correction alone is far out. Its repeat, E-X2 (same lineup and
+-0.45 ± 0.17 (z -2.6); no correction alone is far out. Its pair, E-X2 (same lineup and
 setting, another seed), was -0.13 ± 0.34.
 
 **A lean in every arm.** AIVAT minus main was positive in 13 of the 18 matches and pooled
@@ -128,14 +128,16 @@ unexplained or unknown. Nothing in the harness explains it.
 
 **Against the earlier evidence.** The local part of 2 Dec (lab files, edge +27): six-max
 agreement pooled +0.13 ± 0.15, the same sign, not significant. The cloud part on the real
-files: -0.041 ± 0.039 over 36M deals, but on edges of 2.6 to 7 bb/100; a lean of 0.5% to 1%
-of the edge would be 0.01 to 0.07 bb/100 there, inside its SE. So no earlier run could have
-seen a lean of this size and kind, and none contradicts it.
+files: -0.041 ± 0.039 over 36M deals, but on edges of 2.6 to 7 bb/100 (about 5.5 on
+average). If the lean scaled with the edge, it would have been about +0.03 to +0.05 there; the
+cloud part read about 2 SE below that. So the real files weigh weakly against a lean of this
+kind, without ruling it out; no earlier run could have seen it clearly.
 
 **What it would mean if real.** A bias of under 1% of the edge, toward the side that wins: a
 +5 bb/100 edge read as about +5.04. It moves a gate's z by about 1% of itself (2.50 to about
-2.52), so it could tip only a result already on the bar; with identical agents it is nothing. It is still a departure
-from what the estimator should do (exactly 0), and its cause is not known.
+2.52), so it could tip only a result already on the bar; with identical agents it is nothing.
+It is still a departure from what the estimator should do (exactly 0), and its cause is not
+known.
 
 **The repeat on fresh seeds** (`EXPLORE.md`, planned and committed at 3a1f663 before any of its
 hands; 12 more agreement matches, 4 an arm): _pending, filled in when it finishes._
@@ -146,8 +148,8 @@ In the lab, a match with AIVAT took 7.2 to 9.3 times as long as the same match w
 (100,000 deals on 4 threads, nothing else running). It needs about half the deals, so per
 unit of precision it cost about 3.6 to 4.3 times the CPU of the plain figure here. The
 approval's note that it "costs no hand or a second" meant that every arena match already
-computes it; it was never timed against the same match without it. On the
-real files a hand costs more (lookups in files 17 to 20 times bigger than these), but the
+computes it; it was never timed against the same match without it. On the real files a
+hand costs more (lookups in files 17 to 20 times bigger than these), but the
 Phase 8 gate's 245,000 hands a second with AIVAT on 64 vCPUs, about 3,800 a vCPU, is close to
 the lab's 2,900 to 3,600 a thread with it, which suggests AIVAT's work is most of the time
 there too. `../SAVINGS.md` (no AIVAT-decided run yet) expects 2.2 to 2.4 times fewer deals
@@ -180,10 +182,10 @@ Following the reading stated before the result (`PREREG.md`, section 9):
    extension nor the check is needed.
 4. **The lean, for the record.** It was seen in the control too, so it is not about limps and
    doesn't change the existing approval's terms by itself; at under 1% of the edge it could
-   tip only a gate already on its bar. If the repeat confirms it, I suggest recording it as a known open finding of
-   the frozen estimator at lab scale, and auditing AIVAT's action corrections (a code reading
-   and new tests, no change to the frozen files) before any new estimator work. That is a
-   suggestion, not a requirement of the approval.
+   tip only a gate already on its bar. If the repeat confirms it, I suggest recording it as a
+   known open finding of the frozen estimator at lab scale, and auditing AIVAT's action
+   corrections (a code reading and new tests, no change to the frozen files) before any new
+   estimator work. That is a suggestion, not a requirement of the approval.
 
 ## 8. The real-file check (sized, not launched)
 
