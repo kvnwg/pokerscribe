@@ -184,7 +184,17 @@ fn main() {
                 l.store(0, Ordering::Relaxed);
             }
         }
-        let (report, _, _) = run(&setup, &opponents, None, &Lbr6Match { arena, a6 }).unwrap();
+        let (report, _, _) = run(
+            &setup,
+            &opponents,
+            None,
+            &Lbr6Match {
+                arena,
+                a6,
+                by_line: false,
+            },
+        )
+        .unwrap();
         let lookups: Option<Vec<f64>> = counter.as_ref().map(|b| {
             b.lookups
                 .iter()

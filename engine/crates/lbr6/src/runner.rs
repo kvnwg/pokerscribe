@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::a6::{DealScore, Lbr6Scorer, A6};
 use crate::agent::{strategy_agent, Lbr6Setup, StatsSummary};
 use crate::config::Lbr6Config;
+use crate::lines::{self, ByLine, LineHand};
 use crate::opponents::Opponent;
 
 /// LBR6's approximation in multiway pots, as every report states it.
@@ -59,12 +60,14 @@ impl Figure {
     }
 }
 
-/// What a match is: the arena's settings (`lineup` is set by [`run`]) and whether A6 scores
-/// LBR6's hands.
+/// What a match is: the arena's settings (`lineup` is set by [`run`]), whether A6 scores
+/// LBR6's hands, and whether the report breaks LBR6's result down by the line the hand took
+/// before the flop (`crate::lines`; off by default, and then the report is as without it).
 #[derive(Clone, Debug)]
 pub struct Lbr6Match {
     pub arena: MatchConfig,
     pub a6: bool,
+    pub by_line: bool,
 }
 
 /// LBR6's result in the hands where `players` saw the flop (0: no flop).
@@ -119,6 +122,14 @@ pub struct Lbr6Report {
     pub by_players_at_flop: Vec<ByPlayers>,
     /// LBR6's result in each seat (the arena's figure: A6 when on, else all-in equity).
     pub by_seat: Vec<SeatResult>,
+    /// LBR6's result by the line the hand took before the flop, with the players at the flop
+    /// and with LBR6's position (`--by-line on`; left out otherwise).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by_line: Option<ByLine>,
+    /// Every hand of LBR6's for the breakdown by line, deal by deal (`--line-rows`); empty
+    /// unless `by_line`, and never in the JSON.
+    #[serde(skip)]
+    pub line_hands: Vec<LineHand>,
     /// Illegal actions by LBR6 (always 0) and by the opponents.
     pub illegal_lbr6: u64,
     pub illegal_opponents: u64,
@@ -215,7 +226,10 @@ pub fn run(
         opponents: setup.opponents.clone(),
         max_runouts: config.max_runouts,
     });
-    let scorer = Lbr6Scorer::new(plain, a6, 0, config.deals).with_first_deal(config.first_deal);
+    let mut scorer = Lbr6Scorer::new(plain, a6, 0, config.deals).with_first_deal(config.first_deal);
+    if m.by_line {
+        scorer = scorer.with_lines();
+    }
     let started = Instant::now();
     let report = run_match_scored(&config, &agents, &scorer)?;
     let seconds = started.elapsed().as_secs_f64();
@@ -267,6 +281,13 @@ pub fn run(
         .sum();
     let threads = report.timing.threads.max(1);
     let hands = report.hands;
+    let (by_line, line_hands) = if m.by_line {
+        let all = scorer.line_hands();
+        let b = lines::by_line(&all, n, bb, m.a6);
+        (Some(b), all.into_iter().flatten().collect())
+    } else {
+        (None, Vec::new())
+    };
     let out = Lbr6Report {
         settings: (*setup.config).clone(),
         against: opponents.iter().map(|o| o.name.clone()).collect(),
@@ -289,6 +310,8 @@ pub fn run(
         a6_hands: deals.iter().map(|d| d.averaged as u64).sum(),
         by_players_at_flop: by_players,
         by_seat: lbr6.by_seat.clone(),
+        by_line,
+        line_hands,
         illegal_lbr6: lbr6.illegal_actions,
         illegal_opponents,
         stats: setup.stats.summary(),
