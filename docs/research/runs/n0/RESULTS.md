@@ -58,8 +58,9 @@ flows show that moving every information set at the same pace takes the dynamics
 while sampled self-play's visit-rate pace drifts; but reweighting samples cannot buy that pace
 under a fixed learning budget, a critic learned from samples is too inaccurate at the rare
 sets, and even exact values fitted into the network evenly were slow or unstable. Exploration
-corrected back to the policy (10%) slows the average's rise after L but leaves it near 0.18,
-about 2.6 times the target. N0 stays at three games of four.
+corrected back to the policy lowers the average up to L (3%: 0.151) but the drift after L
+returns in all three runs read past L (slowly in one); they end 2.7 to 3.1 times the target.
+N0 stays at three games of four.
 
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
@@ -782,14 +783,13 @@ errors in the rare situations are a third to a half of the size of what it measu
 with the exact values supplied (a diagnostic, not a method), fitting the network at an even
 pace was slow at MMD's own step size and unstable when sped up. Reweighting the samples (by
 visit rate, with a cap, or by exploring) cannot do it under a fixed learning budget: in the
-exact dynamics it only slows everything, and the drift remains. One change helps in part:
-exploring 10% of the time with the explored play weighted back to the policy (unbiased) slows
-the linear average's rise after L (0.179 at 1.5L and 0.187 at 2L, where plain D1's three
-seeds read there were at 0.233 to 0.283 and 0.298 to 0.356), but it stays about 2.6 times the
-target, so a gate would fail.
-The last two runs, a second seed of that 10% exploration and the same
-correction at 3% (the rate of Addendum 7's biased run), are still running to 1.5L; they are
-added below when done.
+exact dynamics it only slows everything, and the drift remains. Exploring with the explored
+play weighted back to the policy (unbiased) helps in part: at 3% the linear average at L is
+0.151 (plain D1: 0.187 to 0.215), the same as Addendum 7's biased 3% run (0.149), so that
+run's gain did not come from its bias. But after L the drift returns: at 1.5L the averages
+are 0.196 (3%), 0.179 and 0.216 (10%, two seeds), against D1's 0.233 to 0.283, with last
+iterates up to 0.40 to 0.42. The lowest of them, 0.179, is 2.6 times the target, so a gate
+would fail.
 
 ### What was built (`tools/n0`, every option off by default)
 
@@ -865,11 +865,11 @@ Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Adden
 | S1 1,304,510 | 0.351 / 0.335 |  |  |  |  |  |  | 0.4375L: 0.454 / 0.264 |
 | S2 1,304,511 | 0.546 / 0.400 |  |  |  |  |  |  | 0.3125L: 0.547 / 0.379 |
 | T1 1,304,522 | 0.679 / 0.616 |  |  |  |  |  |  | 0.3125L: 0.762 / 0.612 |
-| X1 1,304,512 | 0.269 / 0.336 | 0.288 / 0.238 | 0.198 / 0.212 | 0.229 / 0.191 | 0.236 / 0.182 | 0.280 / 0.179 |  | 1.625L: 0.295 / 0.180 |
-| X1 1,304,523 |  |  |  |  |  |  |  | 0.0625L: 0.573 / 0.741 |
+| X1 1,304,512 | 0.269 / 0.336 | 0.288 / 0.238 | 0.198 / 0.212 | 0.229 / 0.191 | 0.236 / 0.182 | 0.280 / 0.179 | 0.281 / 0.187 | 2L: 0.281 / 0.187 |
+| X1 1,304,523 | 0.255 / 0.335 | 0.224 / 0.223 | 0.241 / 0.194 | 0.332 / 0.191 | 0.341 / 0.205 | 0.391 / 0.216 |  | 1.5L: 0.391 / 0.216 |
 | X2 1,304,513 | 0.361 / 0.348 |  |  |  |  |  |  | 0.4375L: 0.448 / 0.269 |
 | X3 1,304,514 |  |  |  |  |  |  |  | 0.1875L: 0.374 / 0.447 |
-| X4 1,304,524 |  |  |  |  |  |  |  | 0.0625L: 0.537 / 0.727 |
+| X4 1,304,524 | 0.287 / 0.331 | 0.191 / 0.219 | 0.229 / 0.170 | 0.249 / 0.151 | 0.366 / 0.169 | 0.400 / 0.196 |  | 1.5L: 0.400 / 0.196 |
 
 - **Set weights** (S1, ν^-0.5; S2, ν^-1 with floor 10^-4; X2, ν^-0.5 with 10% exploration):
   each worse than plain D1 at the same point (S1 0.454 / 0.264 and X2 0.448 / 0.269 at 0.44L,
@@ -877,14 +877,17 @@ Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Adden
   0.280 / 0.288 to 0.296). Weighting up a rarely visited set's few samples multiplies their
   noise, and the flows show the even pace bought this way costs the frequent sets more than it
   gives the rare ones.
-- **Corrected exploration** (X1, 10%): level with D1 to L (average 0.191 against 0.187 to
-  0.215), then nearly flat (0.182 at 1.25L, a low of 0.179 at 1.5L and 1.56L, 0.187 at 2L)
-  where every D1 seed read there rose (0.203 to 0.242 at 1.25L, 0.233 to 0.283 at 1.5L, 0.298
-  to 0.356 at 2L); the last iterate 0.24 to 0.36 after L (0.281 at 2L), against D1's 0.38 to
-  0.55. A second seed (1,304,523) is running to
-  1.5L. X3 (30%) learned more slowly (average 0.447 at 0.19L, where D1 is at 0.384 to 0.396)
-  at about half again the CPU, and was stopped. X4 (3%, E1's rate with the correction,
-  1,304,524) is running to 1.5L, to tell whether E1's lower level came from its bias.
+- **Corrected exploration** at 10% (X1, two seeds), 3% (X4) and 30% (X3). Up to L it lowers
+  the average a little at 10% (0.191 on both seeds; D1 0.187 to 0.215) and clearly at 3%
+  (0.151, the same as E1's 0.149, so E1's gain to L did not come from its bias). After L the
+  drift returns, later and more slowly than in D1: X1's first seed stayed near its low (0.179
+  at 1.5L and 1.56L) and then rose slowly (0.187 at 2L); its second seed rose from L (0.205 at
+  1.25L, 0.216 at 1.5L); X4 rose from 1.125L (0.169 at 1.25L, 0.196 at 1.5L, where E1 stayed
+  at 0.124). D1's seeds read there: 0.203 to 0.242 at 1.25L, 0.233 to 0.283 at 1.5L, 0.298 to
+  0.356 at 2L. The last iterates after L are 0.24 to 0.42 (D1 0.38 to 0.55), the highest at
+  the end of each run that rose (0.39 and 0.40 at 1.5L). X3 (30%) learned more slowly
+  (average 0.447 at 0.19L, where D1 is at 0.384 to 0.396) at about half again the CPU, and was
+  stopped.
 - **The critic form** (C1, 1,024 sets an update; C2, 4,096; C3, 4,096 with the critic's
   regression set-weighted and β a quarter): worse than D1 from the start (C1 0.44 / 0.45 at
   L / 4, 0.64 / 0.45 at L / 2; C3 diverged to 0.97). On C1's last state, at L / 2
@@ -921,9 +924,10 @@ Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Adden
 4. **Even exact values are not enough with this network fit.** Fitting the policy network to
    moving targets on a few thousand of 25,800 sets each update either crawls or swings.
 
-What corrected exploration does (slow the rise after L to a crawl) fits point 1: it raises the rare sets'
-visit rates where the low rate comes from the other players' rare actions, which narrows the
-gap in pace without changing the fixed point; it does not close it.
+What corrected exploration does in the runs (a lower level, and a drift after L that comes
+later and slower) does not show in the expected flows, where it changes almost nothing (the
+table above). Its gain is most likely less noise at the rare sets, which it visits more often,
+not a change of the expected dynamics, so it narrows the problem without removing it.
 
 ### Deviations and checks
 
@@ -951,8 +955,8 @@ and N1 was not started.
    Kevin's decision, unchanged by this work.
 2. **Whether to continue on 3-player Leduc, and how.** What the evidence points to, with what
    each would take ($0, this container):
-   - Gating corrected exploration (X1) as it is: not proposed. It slows the rise after L to a
-     crawl but its average stays near 0.18 (0.187 at 2L, rising), so the gate would fail.
+   - Gating corrected exploration as it is: not proposed. It lowers the level and delays the
+     drift, but no run ends below 2.7 times the target, and all three read past L rose.
    - A per-set value estimator that uses rare sets' samples efficiently (the flows show an even
      pace then works): a different learner for arm (a), such as a critic with per-set or
      bucketed statistics, plus a policy fit that tracks every set evenly. Several days of
@@ -1028,7 +1032,8 @@ core-hours (Kuhn 2p, 3 runs to 8L); development training on `n0-fix-development`
 about 5 to 6: about 27 core-hours in all.
 
 The sampling development (18 and 19 Dec 2026), $0 in the same kind of container: development
-training about 11.5 core-hours so far (three runs still going) on 15 runs (S1 1.06, S2 0.72, X1 3.82 so far, X1's second seed
-running, X2 1.03, X3 0.71, X4 running, C1 0.83, C2 0.56, C3 0.51, O1 0.52, O2 0.24, O3 0.50, O4
-0.59, T1 0.19, each to its last checkpoint); the exact flows, about 5; tests, the critic checks
-and smoke runs, about 0.5: about 17 core-hours so far.
+training 18.0 core-hours on 15 runs (S1 1.06, S2 0.72, X1 4.57, X1's second seed 2.98, X2 1.03,
+X3 0.71, X4 2.97, C1 0.83, C2 0.56, C3 0.51, O1 0.52, O2 0.24, O3 0.50, O4 0.59, T1 0.19, each
+to its last checkpoint; the minutes redone after the container restart not included); the
+exact flows, about 5; tests, the critic checks and smoke runs, about 0.5: about 23.5
+core-hours in all.

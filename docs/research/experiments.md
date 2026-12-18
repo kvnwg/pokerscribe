@@ -10703,11 +10703,11 @@ it to the floor. Getting that even pace from samples failed twice over: the rare
 values cannot be learned well from their few samples (a learned critic's errors there are a
 third to a half of the signal), and even with exact values supplied, refitting the network
 evenly was slow or unstable. Reweighting samples cannot help under a fixed learning budget.
-Exploring 10% of the time with the explored play corrected back to the policy slows the
-average's rise after L to a crawl but leaves it about 2.6 times the target (two last runs, a second
-seed of it and the same correction at 3%, are still running). Whether N0 may be read with
-3-player Leduc failed, and whether to try a different kind of learner, are Kevin's calls. N1
-was not started.
+Exploring with the explored play corrected back to the policy lowers the average up to L (at
+3%, 0.151, the same as Addendum 7's biased run, so its bias was not what helped), but the
+drift returns after L in all three runs read there, and they end 2.7 to 3.1 times the target.
+Whether N0 may be read with 3-player Leduc failed, and whether to try a different kind of
+learner, are Kevin's calls. N1 was not started.
 
 - **Question**: is there a sampling or update method for arm (a) under which 3-player Leduc's
   rarely reached sets learn at the frequent sets' pace with unbiased beliefs, so that the
@@ -10732,11 +10732,11 @@ was not started.
   0.42 / 0.187 to 0.215, at 1.5L 0.40 to 0.49 / 0.233 to 0.283):
   - set weights (S1, S2, X2): worse than D1 at the same point (S1 0.454 / 0.264 at 0.44L, D1
     0.197 to 0.299 / 0.240 to 0.250);
-  - corrected exploration at 10% (X1, 1,304,512): 0.229 / 0.191 at L, 0.280 / 0.179 at 1.5L,
-    0.281 / 0.187 at 2L; the average nearly flat after L (low 0.179) where D1's rises (0.298
-    to 0.356 at 2L). A second
-    seed (1,304,523) is running to 1.5L. At 30% (X3) slower; at 3% (X4, E1's rate without its
-    bias) running to 1.5L;
+  - corrected exploration: at 10% (X1), 0.229 / 0.191 at L and 0.280 / 0.179 at 1.5L on
+    1,304,512, then rising slowly to 0.281 / 0.187 at 2L; on 1,304,523, 0.332 / 0.191 at L,
+    rising to 0.391 / 0.216 at 1.5L. At 3% (X4, E1's rate without its bias), 0.249 / 0.151 at
+    L (E1 0.164 / 0.149), rising to 0.400 / 0.196 at 1.5L (E1 0.124). At 30% (X3), slower
+    from the start;
   - the critic form (C1 to C3): worse from the start (C1 0.641 / 0.450 at L / 2; C3 diverged);
     the critic's advantage errors 0.010 at frequent sets but 0.054 to 0.102 at the 25,112 sets
     visited less than once in 1,000 episodes, where true advantages average 0.12 to 0.29;
@@ -10751,9 +10751,8 @@ was not started.
   N1 may start); whether to pursue a different learner for this game (a per-set value
   estimator for arm (a), or arm (c)'s counterfactual-value learners, whose regret matching
   changes a rare set's play as fast as a frequent one's once its regrets are estimated).
-- **Cost**: $0. Development training about 11.5 core-hours so far on 15 runs (three still
-  going); exact flows about 5; tests, checks and smoke runs about 0.5: about 17 core-hours so
-  far.
+- **Cost**: $0. Development training 18.0 core-hours on 15 runs; exact flows about 5; tests,
+  checks and smoke runs about 0.5: about 23.5 core-hours in all.
 
 ## Research notes (paraphrased, with sources)
 
