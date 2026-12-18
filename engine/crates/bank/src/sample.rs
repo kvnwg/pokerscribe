@@ -87,17 +87,19 @@ pub fn sample_order(candidates: &[Spot], seed: u64) -> Vec<&Spot> {
     )
 }
 
-/// `pool` sorted by the sample order's key: a hash of each id with the seed.
+/// `pool` sorted by the sample order's key ([`order_key`]).
 pub fn by_seed(mut pool: Vec<&Spot>, seed: u64) -> Vec<&Spot> {
-    let key = |s: &Spot| {
-        let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
-        for b in s.id.bytes() {
-            h = (h ^ b as u64).wrapping_mul(0x100_0000_01B3);
-        }
-        h
-    };
-    pool.sort_by_key(|s| key(s));
+    pool.sort_by_key(|s| order_key(&s.id, seed));
     pool
+}
+
+/// The sample order's key of a spot: a hash of its id with the seed.
+pub fn order_key(id: &str, seed: u64) -> u64 {
+    let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
+    for b in id.bytes() {
+        h = (h ^ b as u64).wrapping_mul(0x100_0000_01B3);
+    }
+    h
 }
 
 /// A stratum's count after a walk: the spots the walk asked for (`per[stratum]`, or the

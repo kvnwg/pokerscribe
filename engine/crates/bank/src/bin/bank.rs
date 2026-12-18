@@ -58,7 +58,7 @@ use bank::errors::{measure, totals, Context, SpotErrors};
 use bank::harvest::{harvest, Harvest, StratumTally};
 use bank::menu::{menu_error, summarize, MenuError};
 use bank::reference::value_drift;
-use bank::sample::{by_seed, walk, walk_order, Shard};
+use bank::sample::{by_seed, order_key, walk, walk_order, Shard};
 use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -658,22 +658,75 @@ fn parse_per(text: &str) -> BTreeMap<String, usize> {
     per
 }
 
+/// The candidates of `list` in the strata of `per`, each stratum's first `keep(want)` in the
+/// sample's order only (read a line at a time, so the rest never stay in memory), with their
+/// strata. The walk visits a stratum's candidates in that order and stops at its `want`-th
+/// success, so it takes the same spots unless more than `keep(want) - want` fail.
+fn read_strata(
+    list: &str,
+    per: &BTreeMap<String, usize>,
+    seed: u64,
+    menu: &abstract_game::TableMenus,
+    keep: impl Fn(usize) -> usize,
+) -> (Vec<Spot>, HashMap<String, String>, BTreeMap<String, usize>) {
+    let mut kept: BTreeMap<String, Vec<(u64, Spot)>> = BTreeMap::new();
+    let mut seen: BTreeMap<String, usize> = BTreeMap::new();
+    let trim = |v: &mut Vec<(u64, Spot)>, n: usize| {
+        v.sort_by_key(|(k, _)| *k);
+        v.truncate(n);
+    };
+    for path in list.split(',') {
+        let f = std::fs::File::open(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for line in std::io::BufReader::new(f).lines() {
+            let line = line.unwrap_or_else(|e| fail(&e.to_string()));
+            if line.trim().is_empty() {
+                continue;
+            }
+            let s: Spot =
+                serde_json::from_str(&line).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+            let stratum = match s.replay() {
+                Ok(r) => bank::errors::attributes(&r, menu).stratum,
+                Err(e) => {
+                    eprintln!("{}: {e}", s.id);
+                    continue;
+                }
+            };
+            let Some(&want) = per.get(&stratum) else {
+                continue;
+            };
+            *seen.entry(stratum.clone()).or_default() += 1;
+            let n = keep(want);
+            let v = kept.entry(stratum).or_default();
+            v.push((order_key(&s.id, seed), s));
+            if v.len() >= 2 * n.max(1) {
+                trim(v, n);
+            }
+        }
+    }
+    let mut spots = Vec::new();
+    let mut strata = HashMap::new();
+    for (stratum, mut v) in kept {
+        trim(&mut v, keep(per[&stratum]));
+        for (_, s) in v {
+            strata.insert(s.id.clone(), stratum.clone());
+            spots.push(s);
+        }
+    }
+    (spots, strata, seen)
+}
+
 fn run_errors(a: &HashMap<String, String>) {
-    let candidates = read_candidates(get(a, "candidates"));
     let per = parse_per(get(a, "per"));
     let seed = num(a, "seed", 1u64);
     let menu_name = a.get("menu").map_or("six-lean", |s| s.as_str());
     let menu = abstract_game::TableMenus::by_name(menu_name)
         .unwrap_or_else(|| fail(&format!("--menu: no table menu {menu_name:?}")));
-    // Each candidate's stratum, once.
-    let mut strata: HashMap<String, String> = HashMap::new();
-    for s in &candidates {
-        match s.replay() {
-            Ok(r) => {
-                strata.insert(s.id.clone(), bank::errors::attributes(&r, &menu).stratum);
-            }
-            Err(e) => eprintln!("{}: {e}", s.id),
-        }
+    // Each stratum's first 3 want + 20 candidates in the order (`--keep` sets the factor).
+    let factor = num(a, "keep", 3usize);
+    let (candidates, strata, seen) =
+        read_strata(get(a, "candidates"), &per, seed, &menu, |w| factor * w + 20);
+    for (k, n) in &seen {
+        eprintln!("{k}: {n} candidates, the first {} in the order kept", factor * per[k] + 20);
     }
     let stratum_of = |s: &Spot| strata.get(&s.id).cloned().unwrap_or_default();
     let order = || by_seed(candidates.iter().collect(), seed);
