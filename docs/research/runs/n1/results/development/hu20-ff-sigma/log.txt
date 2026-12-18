@@ -1,0 +1,15 @@
+docs/research/runs/n1/results/development/hu20-ff-sigma: resumed at t 6,292,039 (update 1951)
+[hu20 D0-ff-a0.05 1305905] checkpoint 4 t 8,389,442 E 22.837 H 0.9563 cpu 0.199 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 5 t 10,487,728 E 21.408 H 0.9313 cpu 0.252 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 6 t 12,584,303 E 21.51 H 0.9209 cpu 0.304 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 7 t 14,680,476 E 22.198 H 0.9197 cpu 0.356 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 8 t 16,777,729 E 22.234 H 0.9046 cpu 0.408 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 9 t 18,876,864 E 19.767 H 0.8863 cpu 0.459 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 10 t 20,974,037 E 16.149 H 0.8807 cpu 0.511 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 11 t 23,070,687 E 18.115 H 0.8543 cpu 0.563 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 12 t 25,166,247 E 17.575 H 0.8767 cpu 0.614 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 13 t 27,264,825 E 15.013 H 0.8448 cpu 0.667 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 14 t 29,362,686 E 16.124 H 0.8433 cpu 0.719 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 15 t 31,461,050 E 15.181 H 0.8217 cpu 0.772 h
+[hu20 D0-ff-a0.05 1305905] checkpoint 16 t 33,558,374 E 16.765 H 0.8208 cpu 0.825 h
+docs/research/runs/n1/results/development/hu20-ff-sigma: done at t 33,558,374, 0.825 CPU hours

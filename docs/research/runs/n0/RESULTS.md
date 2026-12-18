@@ -60,7 +60,8 @@ under a fixed learning budget, a critic learned from samples is too inaccurate a
 sets, and even exact values fitted into the network evenly were slow or unstable. Exploration
 corrected back to the policy lowers the average up to L (3%: 0.151) but the drift after L
 returns in all three runs read past L (slowly in one); they end 2.7 to 3.1 times the target.
-N0 stays at three games of four.
+N0 stays at three games of four, which Kevin read as enough for N1 on 18 Dec 2026; arm (a) is
+unchanged, so N1 needs no rerun.
 
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
@@ -948,12 +949,14 @@ not a change of the expected dynamics, so it narrows the problem without removin
 ### What is left, and the decisions that are Kevin's
 
 N0 stands where Addendum 7 left it: three games of four pass on the linear average; 3-player
-Leduc fails (Addendum 6), recorded as (a) with the arm eligible. Nothing here changes that,
-and N1 was not started.
+Leduc fails (Addendum 6), recorded as (a) with the arm eligible. Nothing here changes that.
 
-1. **Whether N0 may be read with 3-player Leduc failed**, and so whether N1 may start: still
-   Kevin's decision, unchanged by this work.
-2. **Whether to continue on 3-player Leduc, and how.** What the evidence points to, with what
+1. **N1 needs no rerun.** Kevin decided on 18 Dec 2026 (`docs/research/MANAGER.md`) that the
+   ladder moves on to N1 with N0 read at three of four games, this fix continuing in parallel,
+   and N1 rerun if the fix changes arm (a) for two-player games. No fix was found and arm (a)
+   is unchanged (every option here is off by default), so nothing here calls for a rerun. This
+   session did not touch N1.
+2. **Whether to continue on 3-player Leduc, and how** (Kevin's decision). What the evidence points to, with what
    each would take ($0, this container):
    - Gating corrected exploration as it is: not proposed. It lowers the level and delays the
      drift, but no run ends below 2.7 times the target, and all three read past L rose.
@@ -1005,7 +1008,7 @@ and N1 was not started.
 | A fix of Leduc 3p's divergence | blocked: the sampling and update methods developed on 18 and 19 Dec 2026 do not reach the target (below); a different learner would be needed, and whether to pursue one is Kevin's decision. No Leduc 3p configuration registered or gated |
 | A sampling or update method for Leduc 3p (the brief of 18 Dec 2026) | completed as development, without a working candidate: set weights, corrected exploration and a critic form with an even-pace MMD fit, in `tools/n0` (off by default, tests in CI), checked by exact flows and 15 development runs |
 | Addendum 8 and its gate | not done: no candidate worked, so none was registered (the brief's rule) |
-| N0 on all four games | not passed: three of four (Leduc 3p fails, recorded as (a)); whether N0 may be read so, and N1 start, is Kevin's decision. N1 not started |
+| N0 on all four games | not passed: three of four (Leduc 3p fails, recorded as (a)). Kevin read N0 at three of four on 18 Dec 2026 and N1 proceeds (`docs/research/MANAGER.md`); the sampling work found no fix, so arm (a) is unchanged and N1 needs no rerun |
 
 ## Cost
 

@@ -1,0 +1,11 @@
+commit 4c996874c873e3f837ef883bcdb3e300153ab38b, started 2026-12-18T18:54:20Z, 4 cores
+kuhn2: exit 0, 1s
+kuhn3: exit 0, 2s
+leduc2: exit 0, 8s
+container restarted during leduc3 at 1200/2080 roots; resumed 2026-12-18T19:35:21Z with the same binary (built 18:53 from 4c99687; HEAD below is newer, the run path unchanged)
+commit 0818bacb7dbd2c8acdb8c79b07fe8a0441236bfc, started 2026-12-18T19:35:21Z, 4 cores
+leduc3: exit 0, 1094s
+finished 2026-12-18T19:53:35Z
+agent: commit 0818bacb7dbd2c8acdb8c79b07fe8a0441236bfc, started 2026-12-18T19:55:44Z
+agent leduc2: exit 0, 6s
+agent leduc3: exit 0, 1504s

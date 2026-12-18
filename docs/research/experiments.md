@@ -10685,6 +10685,189 @@ calls. N1 was not started.
 - **Cost**: $0. Gate 8.4 core-hours (2.6 to 3.0 a run, cap 4); development training about 13.1;
   exact flows, fits and checks about 5 to 6: about 27 core-hours in all.
 
+## Faster matches: AIVAT left out where nobody reads it, and where a match's time goes (18 Dec 2026, $0)
+
+- **In plain words**: a match read on the plain figure runs 7 to 10 times faster with AIVAT
+  left out (lab blueprints, 100,000 deals on 4 threads: 3.3 s instead of 32.1 s without limps,
+  5.2 s instead of 36.6 s with merged limps), with every plain figure the same to the bit, and
+  tests in CI prove it. Defaults are unchanged (AIVAT on); new plain-figure runs pass
+  `--aivat off`. On these files AIVAT costs 3.6 to 4.5 times the plain figure's CPU for the same
+  precision. A bit-identical change to the frozen `aivat.rs` would make an AIVAT match 1.6 to
+  1.75 times faster; it is a proposal for Kevin, not made. The real files are untimed with AIVAT off: a
+  timing check is sized at about $1 (cap $3), not launched.
+- **Question**: where does a match's time go with AIVAT on and off; which runners read AIVAT;
+  can it be left out where unused without changing any reported figure; and what else in the
+  match path can be made faster with the same output to the bit?
+- **Measured** (`runs/speed/`): S (`six-lean`) and M (`limp: merged`) lab blueprints, retrained
+  with the limps validation's commands (not byte-identical files), its timing lineup and seeds.
+  On over off: 9.6 (S) and 7.1 (M); AIVAT needs 0.469 and 0.515 of the deals. One thread,
+  20,000 deals, S then M: the plain match 2.7 and 4.2 s (all-in equity 1.7 and 3.0 s, lookups
+  1.0 and 1.2 s); AIVAT's questions to the strategies 3.0 and 3.9 s (three per decision
+  played); AIVAT's showdown tables and corrections 20.0 and 21.4 s.
+- **Who reads AIVAT** (`runs/speed/README.md`, section 3): the Phase 8 gate, the variance and
+  calibration jobs, Slumbot, the B0 arena, `blueprint_eval`, the battery, Phase 8's checks and
+  S1a's screen do; S1b's launch table-match conditions, S1b Route L's pinned job and the value
+  net harvest compute it and don't read it.
+- **Changed**: `search match --aivat on|off` (on by default); `tools/s1b_launch` takes
+  `aivat: off` on a table-match condition and `make_config --table-match-aivat off` writes it
+  (default on; using it is the manager's choice, no gate figure changes). Pinned jobs untouched
+  (`tools/s1b_bp2`, `route_l`, `s1b_b`). Profiling tools: `six_max_lab profile`, `arena`
+  example `equity_speed`. The frozen `aivat.rs` and `luck.rs` are unchanged (sha256s checked).
+- **Proof** (CI): golden hashes of every figure AIVAT-on matches report, taken on main before
+  any engine change (bots and trained table blueprints, heads-up to six-max, raked, antes,
+  uneven stacks, 1 to 4 threads), and the same matches with AIVAT off equal in every other
+  figure; the all-in equity pinned to the bit; `search match` on and off; the launch option's
+  configs, commands and reading.
+- **Other speed-ups**: none made outside the frozen files. The all-in equity is already shared
+  across a deal's replays (about 22 ns a board); a seat-side cache of the rebuilt state would
+  save about a tenth of a plain lab match at most. Both are worth measuring on the real files
+  first.
+- **Proposal for Kevin** (`runs/speed/README.md`, section 5; `aivat_lazy_groups.diff`): one set
+  of boards and hand ranks a deal shared by every set of players still in, and each pot's
+  shares made when asked from bitsets, summed in board order wherever rounding could depend on
+  it. Prototype in a scratch copy: every test and all sixteen 100,000-deal reports of its four
+  steps equal main's to the bit; 18.4 s for S (from 32.1) and 23.2 s for M (from 36.6); AIVAT's
+  CPU for the same precision 2.6 and 2.3 times the plain figure's (from 4.5 and 3.6). Whether
+  to change the frozen file is Kevin's decision.
+- **Remaining, sized**: the real-file timing pair (AIVAT on, off, and the proposal), L4096
+  among L1024 and Phase 8's 1,024M file, one thread and every core, on a c4a-highcpu-64 Spot:
+  about 0.6 hour, about $1, cap $3; a dry run first. Kevin's call.
+- **Cost**: $0.
+
+## S0.4: keep-or-revert on small games, Li and Huang's certificate (18 Dec 2026, $0)
+
+A $0 worker session in its container (4 cores). Pre-registration: `runs/s0/s0_4/PREREG.md`
+(a3bc890), committed before any code that counts; seeds `s0-4-keep-or-revert`, 1,300,831 to
+1,300,860 (eight used, for the ES-MCCFR blueprints). Code: `engine/crates/keeprevert` (tests in
+CI); the analysis `analyze.py`, committed (e237ebb) before any result was read and run once.
+Results: `runs/s0/s0_4/README.md`.
+
+In plain words: the paper's certificate, a number computed after a re-solve that is meant to cap
+how much more exploitable the whole strategy got, held on every one of 11,600 re-solves that ran
+to the end of the game, so as a keep-or-revert check it never kept a harmful update; but it threw
+away a fifth to a half of the harmless ones and kept only 10% to 50% of what re-solving gained.
+Computed the way a depth-limited search would have to compute it, inside the limited game, it
+is not a cap: opponents confined to four continuations at a leaf find too little to exploit, so
+it was broken on 158 of 496 depth-limited updates and kept 11 harmful ones. Our depth-limited
+search cannot use it.
+
+- **Question** (`ROADMAP.md`, S0.4): implement Li and Huang's certificate ("Safe Subgame
+  Resolving in Multiplayer Games", arXiv 2611.25981) from the paper, run it as keep-or-revert on
+  3-player Kuhn and 3-player Leduc (2-player controls), and count false accepts (kept although
+  exact NashConv rose by more than tau = 0.02) and false rejects, for full-depth and for our
+  depth-limited resolving.
+- **Setup**: eight blueprints a game (CFR 10, 100, 1,000; ES-MCCFR 10^4, 10^6; an abstraction;
+  5% and 20% uniform mixes); every reachable public root (Leduc: every round-2 start and the
+  round-1 states); arms FD-BR (the paper's best-response resolver), FD-U (our unsafe Linear CFR
+  re-solve, full depth), DL-U (our depth-limited re-solve of round 1: leaves at the card and
+  after the second raise, four biased continuations, exact leaf values) and DL-BR (a stress
+  arm); truth by exact whole-game NashConv. The exact certificate on every update; the local
+  one (computed in the depth-limited game) on DL-U and DL-BR.
+- **Checks**: the resolver's gain, subgame against whole game, to 4.3e-13; leak 6.2e-15; tax 0;
+  the depth-limited game's blueprint values to 3.6e-14. The paper's Examples 1 to 3 and Theorem
+  1 with Corollaries 1 to 4 on 160 random games pass in CI.
+- **Full depth: valid for full-depth** (pre-registered wording). 0 violations of B_NC against
+  Delta NC, and 0 of B_cache, B_thm and B_dir against Delta Gap, on all 11,600 updates. False
+  accepts 0 in every group (`leduc3` FD-U: 0 of 68 harmful, 95% CI of the rate [0, 0.053];
+  FD-BR 0 of 356, [0, 0.010]). False rejects: `leduc3` FD-U 924 of 4,708 harmless (0.20),
+  FD-BR 0.28; `leduc2` FD-U 0.22, FD-BR 0.50; `kuhn3` 0.40 to 0.42.
+- **Depth-limited: not valid for our depth-limited search** (pre-registered wording). The local
+  B_NC: 158 violations of 496 updates (260 harmful), largest excess 0.92 chips; false accepts
+  `leduc3` DL-U 3 of 84 harmful (0.036 [0.007, 0.101]), DL-BR 1 of 119, `leduc2` DL-U 5 of 17
+  (0.29 [0.10, 0.56]), DL-BR 2 of 40; the largest Delta NC kept 0.132 (on a blueprint at NashConv
+  0.070). The local certificate was below the exact one on every update (means 0.16 against
+  0.51 on `leduc3` DL-U). The exact certificate on the same updates: 0 violations, 3 of 168 kept
+  on `leduc3` DL-U.
+- **Why**: the bound is the opponents' deficits, their best responses inside the subgame against
+  what the blueprint promised them; in the depth-limited game those best responses are confined
+  to four continuations at each leaf, so the deficits come out far too small (for example exact
+  [0, 0.94, 1.33] against local [0, 0.16, 0.41], Delta NC 1.27). Spread over roots and
+  blueprints, not one spot.
+- **Exploratory, after the verdicts**: the share of the resolver's gain the check keeps (full
+  depth, FD-U): `leduc3` 10% (with 79% of updates kept), `leduc2` 50%, `kuhn3` 15%, `kuhn2` 48%.
+  The search agent at lab scale (one seat re-solving round 1 depth-limited and every round-2
+  start at full depth; 40 agents): on the two strongest blueprints NashConv rose on all 10 seats
+  (`leduc3` CFR 1,000: 0.070 to 0.19 to 0.29) and the best opponent's gain against it was 1.5 to
+  12 times its gain against the blueprint, for 0.01 chips or less of the seat's own; on the
+  other blueprints it lowered NashConv on 24 of 30 seats. Gated step by step at tau, it still
+  rose on all 10 strong seats (by 0.007 to 0.048: up to 192 steps a seat, each within tau, add
+  up) and kept about 40% of the seat's gain. Its rise stayed within the summed step
+  certificates on all 40 (Corollary 4 with 7). Toy games only; Phase 7's heads-up search went
+  the other way on real hands (LBR won less against it).
+- **What it means for search on the S1b blueprint**: the check stays off real hands for every
+  depth-limited solve in our search (two-player and multiway, every street before the river). Rivers, solved to the end of the hand, are the
+  only place it could apply, and only after a raked version, a check with the search's own
+  abstraction and noise, and a measure of its cost (it gave up most of the resolver's gain here;
+  an unknown cost in bb/100 goes to Kevin under the quality safeguards). The roadmap already
+  makes the check conditional on this result, so S1b's plan does not change. We never call our
+  search "safe".
+- **Kevin's decisions** (no money or gate): whether to try a river-only check (a raked lab
+  version first, $0), and whether to open a research item on a certificate valid for
+  depth-limited resolving. Neither is started. Six-max was out of scope at $0.
+- **Cost**: $0 (this container: the registered run about 45 minutes of 4 cores in two parts
+  after a container restart, resumed with the same binary, which was checked beforehand to give
+  the same output resumed or not; the exploratory agent 25 minutes).
+
+## S0.2 ABR6: a learned best response, built and checked (18 Dec 2026, $0)
+
+A $0 worker session in its container (4 cores). Pre-registration: `runs/s0/abr6/PREREG.md`,
+committed (5431ed6) with its code and tests before any counted run. Seeds
+`s0-2-abr6-correctness`, 1,300,551 to 1,300,600 (taken from the S0.2 span). Results and
+diagnosis: `runs/s0/abr6/README.md`; code `engine/crates/abr6`, `tools/abr6`.
+
+In plain words: ABR6 learns, by playing millions of hands against a frozen bot, how to beat it;
+what it wins is a floor on how beatable the bot is, and it can learn plans over several streets.
+At the table it works: on two lab blueprints it ranks the weaker file above the stronger one as
+BR6 does, and finds 3.4 and 12 times what BR6 finds on them (BR6 is limited to the files' coarse
+card buckets). The roadmap's own correctness check on 3-player Leduc fails on 2 strategies of 5:
+the network settles early on raising by its card's rank alone on the last round and never learns
+that a card pairing the board is worth raising; its exploring moves are left out of its learning
+by design, so they can't repair it. Mark 3's ranking check is sized at about $1.60, not launched.
+
+- **Method** (PREREG section 2): PPO in one seat against the frozen target, the target playing
+  the other seats inside the environment; N0's 2 x 256 tanh networks and objective; GAE 0.9;
+  exploring decisions at 0.1 (at most one a hand, left out of the update with the hand's earlier
+  decisions); entropy 0.03 and learning rate 1e-3 annealed. Leduc: N0's information-state
+  tensor, 2^24 decisions, scored exactly. Six-max: 704 features from the learner's own cards and
+  the public state only, the size grid a parameter (`wide-t`, `menu`, `fcpa`; `wide-h` refused
+  without a registered gate allocation), 2^25 decisions, evaluated on 100,000 duplicate deals by
+  all-in equity with A6 and the real chips beside it.
+- **Leduc check** (median of 3 seeds' final ratio at least 0.80 for each of 5 strategies):
+  uniform 0.984, call **0.750**, raise 0.889, dirichlet 0.952, ES-MCCFR 10^4 **0.516**: **fails**
+  (ES-MCCFR's failure was predicted from the pilots, call's was not). Reported: ES-MCCFR 10^6
+  0.167. Whether this reading is the S0.2 gate's is the manager's call; read as the gate's, ABR6
+  doesn't join the exploiter condition (ROADMAP section 3).
+- **Why** (exploratory, `tools/abr6/diagnose.py`, exact walks): nearly all the remaining regret
+  is on the second round. Against always-call all three seeds end on the same deterministic
+  policy, which never raises a jack or queen that pairs the board (raise worth 10 chips, check 2);
+  that alone is the whole shortfall. Against ES-MCCFR the largest regrets are folds with the board
+  paired on lines the learner's policy rarely plays. Candidate fixes, none registered or run: an
+  off-policy correction so explored actions are learned from, an entropy floor, longer runs.
+- **Lab ranking check** (lab `six-lean` files at 1M and 16M iterations, trained here): BR6 221.4
+  ± 4.3 and 36.1 ± 2.0 bb/100; **ABR6-wide-T 744.8 ± 5.7 and 437.2 ± 3.9, D +307.6 ± 5.8 paired
+  (z +52.6): ranks as BR6, pass**. ABR6-menu 286.2 and 226.6 (z +13.6, ranks as BR6); LBR6-wide-T
+  390.9 and 330.7 (z +3.5, ranks as BR6); LBR6 fcpa6 43.7 and 55.8 (z -3.9, reverses, as on the
+  earlier lab files). Every ABR6 training curve still rose at the end, so its values are floors.
+  A6 minus all-in equity +4.7 to +6.9 in ABR6's four matches (the pilot: -13.8 ± 6.0); all-in
+  equity decides, A6 flagged, not investigated.
+- **Deliberate stop**: one Leduc run stopped with SIGTERM after its fourth checkpoint and resumed
+  at the same decision (`interrupted.json`); a test checks resume bit for bit.
+- **Mark 3's ranking check, sized, not launched**: ABR6-wide-T on the 16M and 1,024M files, two
+  seeds each, 2^26 decisions; ABR6-menu reported; LBR6 beside it; BR6's 115.7 and 6.1 reused.
+  About 17 core-hours (14 to 26), a 16-core Spot machine for about 2.7 hours, about $1.60 ($1.45
+  to $2.10), cap $4; at 2^25 decisions $1.10 to $1.45 within 3 hours. First: ROADMAP question 36
+  (paid neural training before N3), wide-T or wide-H for it (the S0.2 row against section 2.6),
+  and a cloud job with its dry run.
+- **Tests** (CI): 10 Rust (`engine/crates/abr6/tests/env.rs`: no hidden card in the features,
+  arena and table read alike, legal grids, the held-out grid refused, repeat and resume, every
+  seat, the menu grid, the policy file, exact values against a caller and a folder); 11 Python
+  (`tools/abr6/tests`: strategies and references, the Leduc environment's payoffs, GAE, the
+  table's resume, the held-out grid refused, the engine's forward pass against PyTorch's, the
+  learner against always-call, a stopped and resumed run bit for bit, a table run's policies
+  read by the engine); the bindings' stubs test extended to `TableEnv`.
+- **Cost**: $0. Counted runs 2 hours 18 minutes on 4 cores (about 9 core-hours: table training
+  3.4, Leduc 3.3, matches, LBR6 and BR6 the rest); lab files and pilots about 3 more.
+
 ## N0: a sampling or update method for 3-player Leduc, developed at $0 (18 and 19 Dec 2026)
 
 A $0 worker session in its container (4 cores), after Addendum 7. Its brief: develop a sampling
@@ -10706,8 +10889,9 @@ evenly was slow or unstable. Reweighting samples cannot help under a fixed learn
 Exploring with the explored play corrected back to the policy lowers the average up to L (at
 3%, 0.151, the same as Addendum 7's biased run, so its bias was not what helped), but the
 drift returns after L in all three runs read there, and they end 2.7 to 3.1 times the target.
-Whether N0 may be read with 3-player Leduc failed, and whether to try a different kind of
-learner, are Kevin's calls. N1 was not started.
+Kevin had already read N0 at three of four games and moved on to N1 (18 Dec 2026), to be
+rerun only if this fix changed arm (a) for two-player games; it did not, so no rerun is
+needed. Whether to try a different kind of learner on 3-player Leduc is Kevin's call.
 
 - **Question**: is there a sampling or update method for arm (a) under which 3-player Leduc's
   rarely reached sets learn at the frequent sets' pace with unbiased beliefs, so that the
@@ -10747,10 +10931,12 @@ learner, are Kevin's calls. N1 was not started.
 - **Conclusion**: an even pace is what the exact dynamics need; the samples cannot supply rare
   sets' values well enough, and reweighting cannot supply the pace. No candidate, so no
   Addendum 8 and no gate run; nothing completed is rescored.
-- **Decisions that are Kevin's**: whether N0 may be read with 3-player Leduc failed (so whether
-  N1 may start); whether to pursue a different learner for this game (a per-set value
-  estimator for arm (a), or arm (c)'s counterfactual-value learners, whose regret matching
-  changes a rare set's play as fast as a frequent one's once its regrets are estimated).
+- **N1**: Kevin's decision of 18 Dec 2026 (N0 read at three of four games; N1 rerun if this
+  fix changed arm (a) for two-player games) holds: arm (a) is unchanged, so no rerun.
+- **Decision that is Kevin's**: whether to pursue a different learner for this game (a
+  per-set value estimator for arm (a), or arm (c)'s counterfactual-value learners, whose regret
+  matching changes a rare set's play as fast as a frequent one's once its regrets are
+  estimated).
 - **Cost**: $0. Development training 18.0 core-hours on 15 runs; exact flows about 5; tests,
   checks and smoke runs about 0.5: about 23.5 core-hours in all.
 

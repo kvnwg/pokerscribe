@@ -1,0 +1,60 @@
+{
+ "cap_hours": 100.0,
+ "checkpoint_every": 1048576,
+ "columns": 3,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.03,
+  "episodes": 4096,
+  "epochs": 4,
+  "explore": 0.1,
+  "gae_lambda": 0.9,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "L2",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "git": {
+  "commit": "a4741ad8fda62dff40d338e1242962aa48e05906",
+  "dirty": true
+ },
+ "length": 16777216,
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "seed": 1300552,
+ "target": {
+  "info_sets": 25800,
+  "reference": {
+   "br_values": [
+    3.8349361359126983,
+    4.076805693342151,
+    4.699479511133155
+   ],
+   "exploitability": 4.203740446796101,
+   "gains": [
+    3.9935491760363906,
+    4.095902915564575,
+    4.52176924878734
+   ],
+   "values": [
+    -0.15861304012369207,
+    -0.019097222222424052,
+    0.17771026234581483
+   ]
+  },
+  "strategy": "uniform",
+  "target": "leduc3",
+  "what": [
+   "uniform",
+   null
+  ]
+ },
+ "tensor_len": 61,
+ "torch": "2.15.0+cpu"
+}

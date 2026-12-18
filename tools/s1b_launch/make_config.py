@@ -416,6 +416,12 @@ class Plan:
         self.cost[name] = {"units": units, "unit": J.UNIT[kind],
                            "cpu_hours": units * cost_rate / 3600}
 
+    def aivat(self) -> Dict[str, str]:
+        """A table-match condition's AIVAT: on, as before (no key), unless
+        ``--table-match-aivat off``. Nothing here reads it (AIVAT is not for searchers), and
+        off leaves every other figure the same to the bit (docs/research/runs/speed/)."""
+        return {"aivat": "off"} if self.a.table_match_aivat == "off" else {}
+
     def fixed(self, name: str, kind: str, shards: int, per: int, rate: float,
               per_table: Optional[List[str]] = None, **fields) -> None:
         """A condition of exactly ``shards`` shards of ``per`` units (the bench's)."""
@@ -442,7 +448,7 @@ class Plan:
                    seeds={t: s + 10 + i for i, t in enumerate(tuning)}, per_table=tuning)
         self.fixed("bench-a", "b0arena", 4, 30, self.rate("b0arena"), agent="C", seed=s + 20)
         self.fixed("bench-eq", "table-match", 4, 30, self.rate("table-match"), field="M3T",
-                   agent="C", seed=s + 21)
+                   agent="C", seed=s + 21, **self.aivat())
         self.fixed("bench-fcpa6", "lbr6", 8, 15, self.rate("lbr6", settings="fcpa6"),
                    against="C", settings="fcpa6", seed=s + 22)
         self.fixed("bench-fcpa6-r0", "lbr6", 8, 15, b, against="R0L", settings="fcpa6",
@@ -493,7 +499,7 @@ class Plan:
                 if a.loo_arena:
                     self.add(f"loo{run}-{x}-a", "table-match", a.loo_arena,
                              6 * self.rate("table-match"), field=other, agent="C",
-                             seed=base + 31 + j)
+                             seed=base + 31 + j, **self.aivat())
 
     def same_deals(self, name: str, like: str, against: str, rate: float) -> None:
         """An LBR6 side on exactly the deals of condition ``like`` (paired by deal): its shards
@@ -580,7 +586,7 @@ class Plan:
                      tables=held, seeds={t: SEEDS["heldout"][run] + i for i, t in enumerate(held)},
                      per_table=held)
             self.add(f"{tag}-eq", "table-match", size["equilibrium"], self.rate("table-match"),
-                     field="M3T", agent="C", seed=SEEDS["equilibrium"][run])
+                     field="M3T", agent="C", seed=SEEDS["equilibrium"][run], **self.aivat())
             for settings, place in LBR6_PLACE.items():
                 sizes = self.exploiter_sizes(settings)
                 seed = SEEDS["lbr6"][run] + place
@@ -709,6 +715,10 @@ def main(argv=None) -> int:
     p.add_argument("--loo-hands", type=int, default=10_800, help="a table, a comparison, a run")
     p.add_argument("--loo-deals", type=int, default=12_000, help="LBR6-wide-T, a side, a run")
     p.add_argument("--loo-arena", type=int, default=0, help="deals among five C-x (0: none)")
+    p.add_argument("--table-match-aivat", choices=("on", "off"), default="on",
+                   help="AIVAT in the table-match conditions (``search table-match --aivat``): "
+                        "on, as registered, or off, the same main figure in less time. A bench "
+                        "run with it on prices an off launch high, never low")
     p.add_argument("--regression-hands", type=int, default=6_000, help="C against R0, a table")
     p.add_argument("--rake-deals", type=int, default=10_700)
     p.add_argument("--engine-src", default=os.path.join(ROOT, "engine"))

@@ -1,0 +1,6 @@
+[hu20 D0-tf-a0.006 1305908] checkpoint 0 t 0 E 59.085 H 1.1856 cpu 0.004 h
+[hu20 D0-tf-a0.006 1305908] checkpoint 1 t 1,837,703 E 12.796 H 0.6885 cpu 0.390 h
+[hu20 D0-tf-a0.006 1305908] checkpoint 2 t 3,672,749 E 10.439 H 0.5981 cpu 0.776 h
+[hu20 D0-tf-a0.006 1305908] checkpoint 3 t 5,508,183 E 11.56 H 0.5735 cpu 1.160 h
+[hu20 D0-tf-a0.006 1305908] checkpoint 4 t 7,341,793 E 12.768 H 0.6245 cpu 1.519 h
+docs/research/runs/n1/results/development/hu20-tf-valve: stopped on SIGTERM at t 7,358,191, state saved

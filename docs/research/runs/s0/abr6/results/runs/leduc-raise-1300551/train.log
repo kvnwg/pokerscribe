@@ -1,0 +1,18 @@
+[campaign/leduc-raise-1300551] checkpoint 0 t 0 ratio -0.7473 (greedy -0.6678) cpu 0.000 h
+[campaign/leduc-raise-1300551] checkpoint 1 t 1,049,257 ratio 0.8242 (greedy 0.8333) cpu 0.013 h
+[campaign/leduc-raise-1300551] checkpoint 2 t 2,104,011 ratio 0.8302 (greedy 0.8333) cpu 0.028 h
+[campaign/leduc-raise-1300551] checkpoint 3 t 3,154,028 ratio 0.8311 (greedy 0.8333) cpu 0.041 h
+[campaign/leduc-raise-1300551] checkpoint 4 t 4,203,001 ratio 0.8317 (greedy 0.8333) cpu 0.054 h
+[campaign/leduc-raise-1300551] checkpoint 5 t 5,246,807 ratio 0.8326 (greedy 0.8333) cpu 0.067 h
+[campaign/leduc-raise-1300551] checkpoint 6 t 6,293,270 ratio 0.8331 (greedy 0.8333) cpu 0.079 h
+[campaign/leduc-raise-1300551] checkpoint 7 t 7,346,599 ratio 0.8330 (greedy 0.8333) cpu 0.093 h
+[campaign/leduc-raise-1300551] checkpoint 8 t 8,390,226 ratio 0.8332 (greedy 0.8333) cpu 0.107 h
+[campaign/leduc-raise-1300551] checkpoint 9 t 9,441,613 ratio 0.8331 (greedy 0.8333) cpu 0.120 h
+[campaign/leduc-raise-1300551] checkpoint 10 t 10,491,279 ratio 0.8332 (greedy 0.8333) cpu 0.131 h
+[campaign/leduc-raise-1300551] checkpoint 11 t 11,536,395 ratio 0.8332 (greedy 0.8333) cpu 0.142 h
+[campaign/leduc-raise-1300551] checkpoint 12 t 12,589,523 ratio 0.8333 (greedy 0.8333) cpu 0.154 h
+[campaign/leduc-raise-1300551] checkpoint 13 t 13,635,708 ratio 0.8333 (greedy 0.8333) cpu 0.167 h
+[campaign/leduc-raise-1300551] checkpoint 14 t 14,680,246 ratio 0.8333 (greedy 0.8333) cpu 0.181 h
+[campaign/leduc-raise-1300551] checkpoint 15 t 15,729,513 ratio 0.8333 (greedy 0.8333) cpu 0.196 h
+[campaign/leduc-raise-1300551] checkpoint 16 t 16,784,616 ratio 0.8333 (greedy 0.8333) cpu 0.207 h
+campaign/leduc-raise-1300551: done at t 16,784,616, 0.207 CPU hours
