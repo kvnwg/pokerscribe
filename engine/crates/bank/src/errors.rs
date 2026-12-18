@@ -356,6 +356,10 @@ pub struct Context {
     pub buckets: Arc<dyn Bucketer + Send + Sync>,
     /// Measure only these errors (`bucket`, `menu`, `translation`); all when empty.
     pub only: Vec<String>,
+    /// The turn references' largest iteration count, in place of `settings.max_iterations`
+    /// on the turn (S0.3's amendment 1: full-range turns can run to 20,000 iterations, hours
+    /// a spot; the teacher error is measured exactly either way).
+    pub turn_max_iterations: Option<u32>,
 }
 
 impl Context {
@@ -698,7 +702,11 @@ pub fn measure(spot: &Spot, ctx: &Context) -> Result<(SpotErrors, Reference), St
     let board = &replay.board;
     let mut offered = Vec::new();
     ctx.menu.offer(at, &mut offered);
-    let reference = solve_with(spot, &ctx.settings, &offered)?;
+    let mut settings = ctx.settings.clone();
+    if let (Street::Turn, Some(m)) = (at.street(), ctx.turn_max_iterations) {
+        settings.max_iterations = m;
+    }
+    let reference = solve_with(spot, &settings, &offered)?;
     let ref_actions: Vec<Action> = reference
         .actions
         .iter()

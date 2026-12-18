@@ -15,6 +15,7 @@
 //! bank buckets --solved SPOTS.jsonl[,...] --tables DIR [--out RESULTS.jsonl] [--json GROUPS.json]
 //! bank errors --candidates FILE[,FILE...] --per r2-raised-on=40,... --tables DIR [--seed S] \
 //!             [--threads T] [--menu six-lean] [--only bucket,menu,translation] [--shard K/N] \
+//!             [--keep 3] [--turn-max-iterations N] [--multi-stages N,N,...] \
 //!             --out RESULTS.jsonl [--solved SPOTS.jsonl]
 //! bank errors --candidates FILE[,FILE...] --per ... [--seed S] [--menu six-lean] --list SAMPLE.jsonl
 //! bank errors --summary RESULTS.jsonl[,...] [--strata STRATA.json[,...]] [--json SUMMARY.json]
@@ -250,10 +251,20 @@ fn read_candidates(list: &str) -> Vec<Spot> {
 }
 
 fn settings(a: &HashMap<String, String>) -> Settings {
-    Settings {
+    let mut s = Settings {
         threads: num(a, "threads", 4usize),
         ..Settings::default()
+    };
+    if let Some(list) = a.get("multi-stages") {
+        s.multi_stages = list
+            .split(',')
+            .map(|x| {
+                x.parse()
+                    .unwrap_or_else(|_| fail(&format!("--multi-stages: {x:?} is not a number")))
+            })
+            .collect();
     }
+    s
 }
 
 fn run_build(a: &HashMap<String, String>) {
@@ -769,6 +780,10 @@ fn run_errors(a: &HashMap<String, String>) {
             .get("only")
             .map(|s| s.split(',').map(String::from).collect())
             .unwrap_or_default(),
+        turn_max_iterations: a.get("turn-max-iterations").map(|s| {
+            s.parse()
+                .unwrap_or_else(|_| fail(&format!("--turn-max-iterations: {s:?}")))
+        }),
     };
     let out_path = get(a, "out");
     let done: HashSet<String> = std::fs::read_to_string(out_path)

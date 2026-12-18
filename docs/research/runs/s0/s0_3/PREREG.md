@@ -285,3 +285,30 @@ s0-3-abstraction-errors` passes. The multiway solver's own seed is the bank's (1
 summary. Each stage commits `results-stageN.jsonl` (every spot's `SpotErrors`), the summary
 (`summary-stageN.txt`, `.json`) and its log; the solved spots with their references are kept
 compressed where they fit (section 9).
+
+## 13. Amendment 1 (18 Dec 2026, 21:05 UTC, before any error was read)
+
+Stage 1's first hour showed the pilot's times were too low for the widest spots: a two-player
+turn reference with full ranges (about 1,100 hands each, limped pots) can run to the bank's cap
+of 20,000 iterations, several hours a spot before its three or four students, and a three-way
+river at 128M iterations on one thread took over an hour. At that rate stage 1 alone would take
+days. Only the seconds and iteration counts of stage 1's spots were looked at (`times.py`); no
+loss of any spot has been read.
+
+- **Turn references stop at 2,000 iterations** (`bank errors --turn-max-iterations 2000`; was
+  20,000). DCFR on a turn subgame at 2,000 iterations is near its end for these menus (the pilot's
+  limped turn settled at 884). The teacher error stays the exact NashConv of what was solved, so
+  a spot where the cap binds states a larger floor, and its errors are read against it as
+  before: the cap can only move spots from resolved to not resolved, never fake a resolution.
+- **Three-way references stop at 32M iterations** (`--multi-stages 4000000,8000000,16000000,
+  32000000`; was up to 128M). The same reasoning: their NashConv and drift are stated per spot.
+  (S0's three-way references were mostly unsettled at 128M already: `runs/s0/menu_error.md`.)
+- Two-player rivers unchanged. Students run the reference's own iteration count, as before.
+- Spots of stage 1 measured before this with a reference past the new caps (one, a two-player
+  river solved by the multiway solver at 128M) are measured again under them; the others are
+  unchanged by the caps (their references stopped earlier), so they are kept.
+- The turn strata run in two shards of 2 threads, like the rivers (`run.sh`), so the four cores
+  stay busy; the figures don't depend on the split.
+- Trade-off added to section 10: larger floors on the widest turns and on three-way rivers, so
+  fewer of their errors resolve. Cost to the answer: none hidden (each spot states its floor);
+  fewer resolved spots in exactly the strata that weigh most.

@@ -114,6 +114,7 @@ fn context(buckets: Arc<dyn Bucketer + Send + Sync>, only: &[&str]) -> Context {
         menu: TableMenus::by_name("six-lean").unwrap(),
         buckets,
         only: only.iter().map(|s| s.to_string()).collect(),
+        turn_max_iterations: None,
     }
 }
 

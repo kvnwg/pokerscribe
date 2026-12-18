@@ -79,7 +79,10 @@ case "${1:-}" in
     rivers=$(cat "$HERE/stage$n.rivers.per")
     cands=$(ls "$WORK"/harvest/L?.jsonl | paste -sd, -)
     run() {
-      "$BANK" errors --candidates "$cands" --tables "$TABLES" --seed 1300837 "$@"
+      # Amendment 1 (PREREG.md, section 13): turn references at most 2,000 iterations,
+      # three-way rivers at most 32M.
+      "$BANK" errors --candidates "$cands" --tables "$TABLES" --seed 1300837 \
+        --turn-max-iterations 2000 --multi-stages 4000000,8000000,16000000,32000000 "$@"
     }
     mkdir -p "$WORK/stage$n"
     cd "$WORK/stage$n"
