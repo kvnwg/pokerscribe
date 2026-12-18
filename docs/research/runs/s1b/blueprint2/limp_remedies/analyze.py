@@ -136,6 +136,36 @@ def lbr_figures(raw: str, lab_raw: str) -> dict:
     return out
 
 
+def seat_split(raw: str, lab_raw: str) -> dict:
+    """Added after F_1's figure, not pre-registered (README says so): LBR6-fcpa6's winnings in
+    unraised limped pots with three or more players at the flop, by LBR6's seat, for every arm.
+    S has no such hands (only its small blind limps), so each figure is also Y minus S there.
+    The contribution is bb/100 over all hands, by deal; bb a hand is the cell's chips over its
+    own hands."""
+    import pandas as pd
+    out = {}
+    for arm in ["M", "E", "F", "L2", "L1", "M_nl"]:
+        for s in SEEDS:
+            path = rows(raw, lab_raw, "fcpa6", arm, s)
+            if not os.path.exists(path):
+                continue
+            f = pd.read_csv(path)
+            idx = f["deal"].values - f["deal"].values.min()
+            n = int(idx.max()) + 1
+            hands = np.bincount(idx, minlength=n).astype(float)
+            x = f["all_in_equity"].values
+            cell = (f["line"].values == "limped") & (f["players"].values >= 3)
+            per = {}
+            for pos in diag.POSITIONS:
+                m = cell & (f["position"].values == pos)
+                v = np.bincount(idx, weights=np.where(m, x, 0.0), minlength=n) / hands
+                k = int(m.sum())
+                per[pos] = {"hands": k, "contribution": figure(v),
+                            "bb_a_hand": float(x[m].sum() / k / diag.BIG_BLIND) if k else None}
+            out.setdefault(arm, {})[s] = per
+    return out
+
+
 def single_figures(raw: str, lab_raw: str, settings: str, arm_path: str, deals: int | None) -> dict:
     """One file against S_1 and M_1 of the diagnosis on the same deals (wide-T, the search arm)."""
     y = deal_values(arm_path, deals)
@@ -257,6 +287,17 @@ def main() -> int:
                       f"M-S {fmt(sf['M_minus_S'][c])}")
         else:
             print(f"\n== The search arm: not run ({rr.get('why')}) ==")
+    sp = seat_split(a.raw, a.lab_raw)
+    out["seat_split"] = sp
+    print("\n== Added after F_1's figure, not pre-registered: LBR6-fcpa6 in limped pots with 3+ at "
+          "the flop, by LBR6's seat ==")
+    print("   (hands; contribution in bb/100 over all hands; bb a hand in those hands. S has none.)")
+    for arm, per in sp.items():
+        for s, cells in per.items():
+            text = "  ".join(f"{p} {c['hands']:5d} {c['contribution'][0]:+6.2f}"
+                             + (f" ({c['bb_a_hand']:+5.1f})" if c["bb_a_hand"] is not None else "        ")
+                             for p, c in cells.items())
+            print(f"  {arm}_{s:<3} {text}")
     r = rules(t, l)
     out["rules"] = r
     print("\n== The readings (PREREG.md, section 5) ==")
