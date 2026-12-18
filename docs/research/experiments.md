@@ -10569,6 +10569,53 @@ resumed from its checkpoint; one wide-T reading rerun).
 
 **Spend**: $0; nothing is added to the project's spend.
 
+## S0.1: AIVAT for limp menus, the lab validation (18 Dec 2026, $0)
+
+Pre-registered in `runs/variance/limps/PREREG.md` (committed before any training or hand):
+AIVAT as frozen (`aivat.rs` `aad5ab6d...`, `luck.rs` `3f2d9f63...`, both checked on main at
+d8c92fd) on lab blueprints of `six-lean` at 100bb, six-max, in three arms: S (the small blind
+completes, the validated control), M (`limp: merged`, Route L's rule) and E (everyone limps,
+unmerged); trained here to 16M iterations on seeds 1,300,941 to 1,300,943; each arm plays the
+local part's six matches of 2 Dec (identical, agreement with shared randomness off and on, and
+their repeats; 15M deals in all) judged by `runs/variance/validate.py` unchanged, plus a limp
+count that each limp arm must pass (at least 5% of hands with a limp outside the small blind,
+2% reaching a flop). Seeds `s0-1-aivat-limps`, 1,300,941 to 1,300,980.
+
+**Result** (read once; `runs/variance/limps/README.md`): **S passes, M passes, E fails one
+rule.**
+
+| Arm | Rules failed | Hands with a limp outside the small blind (agreement / identical) | AIVAT minus main, agreement pooled (bb/100) | Deals AIVAT needs (of main's) | Time with AIVAT (times without) |
+| --- | ---: | --- | ---: | ---: | ---: |
+| S, small blind (control) | 0 | 0 / 0 | +0.23 ± 0.15 | 0.46 | 9.3 |
+| M, merged | 0 | 38.8% / 46.2% | +0.21 ± 0.16 | 0.50 | 8.0 |
+| E, everyone | 1: E-X2r, AIVAT minus main +1.16 ± 0.34, z +3.39 | 37.9% / 44.5% | +0.45 ± 0.16 | 0.50 | 7.2 |
+
+- **Everything else held**: identical agents within 3 SE (largest |z| 1.0); AIVAT minus the
+  real chips within 3 SE (largest z +2.49); batch z mean squares 0.60 to 1.16; 0 unexplained,
+  unknown or illegal decisions in all 18 matches. AIVAT ran on the merged-limp graph as frozen
+  (`aivat.rs` and `luck.rs` checked before training and before play; never changed).
+- **Exploratory, after the verdict**: AIVAT minus main leaned positive in all three arms, the
+  control too: pooled over the 12 agreement matches +0.29 ± 0.09 (z +3.3), over all 18 +0.24
+  ± 0.08, about 0.5% to 1% of the edges (27 to 42 bb/100); the measured agent's own postflop
+  corrections were the largest part (-0.14 ± 0.05). No cause found in the harness (the agents
+  draw from exactly the probabilities they report). The cloud part of 2 Dec, on edges of 2.6
+  to 7, could not have seen a lean of this kind. **The repeat on fresh seeds did not find it**
+  (`runs/variance/limps/EXPLORE.md`, planned before its hands; 12 more agreement matches, seeds
+  `s0-1-aivat-limps-explore`, 1,300,981 to 1,300,992): pooled +0.02 ± 0.09 (z +0.25; arms
+  +0.03, +0.05 and -0.01), under the +2 fixed beforehand, so the first run's lean is read as
+  chance plus E-X2r. A real lean of +0.29 would have put the repeat about 3 SE higher. Nothing
+  is recorded against the frozen estimator and no audit is suggested; the verdicts stand.
+- **AIVAT's cost**: a lab match with AIVAT took 7 to 9 times as long as without it, so here it
+  cost 3.6 to 4.3 times the CPU of the plain figure for the same SE. The real files were never
+  timed with AIVAT off; `runs/variance/SAVINGS.md` notes it.
+- **Recommended (Kevin's decision)**: no extension for `limp: everyone`; extend AIVAT's scope
+  to lab blueprints with `limp: merged`; not to Route L's real files on this alone: a
+  real-file check (the cloud part again on L4096, L1024 and R+, with an on/off timing pair;
+  about $1.60 to $1.90, cap $4, a small paid run; sized in the README, not launched) first,
+  when a gate on merged-limp files is planned.
+- **Cost**: $0 (about 5.5 hours of this container: training 52 minutes, matches 2 hours, the
+  exploratory repeat 1.5 hours).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

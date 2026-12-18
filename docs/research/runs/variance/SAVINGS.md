@@ -21,3 +21,9 @@ How each row is filled:
 | Date | Run | Deals | Wall-clock | Cost | Speed on / off | SE ratio | Plain needed | Plain cost | Saved |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | | (none yet) | | | | | | | | |
+
+Measured outside a deciding run (18 Dec 2026, `limps/README.md`, section 6): on the lab
+blueprints (100,000 deals, 4 threads, the same match with AIVAT on and off), the match with AIVAT
+took 7.2 to 9.3 times as long as without it, while it needed 0.46 to 0.50 of the
+deals; there it cost 3.6 to 4.3 times the CPU of the plain figure for the same SE. The real
+files were never timed with AIVAT off, so the first row here should include that timing pair.
