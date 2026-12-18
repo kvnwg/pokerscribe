@@ -9,9 +9,10 @@
   instead of 36.6 s (M, `limp: merged`). Every plain figure is the same to the bit; tests in CI
   prove it (below).
 - Every command that plays matches already had a way to leave AIVAT out except `search match`,
-  which now has `--aivat off` (and `runs::head_to_head_scored` behind it). Defaults are unchanged everywhere (AIVAT on), so every pinned or
-  running job does exactly what it did. New runs that read only the plain figure should pass
-  `--aivat off`; S1b's launch job takes it per condition (`aivat: off`).
+  which now has `--aivat off` (and `runs::head_to_head_scored` behind it). Defaults are
+  unchanged everywhere (AIVAT on), so every pinned or running job does exactly what it did.
+  New runs that read only the plain figure should pass `--aivat off`; S1b's launch job takes
+  it per condition (`aivat: off`).
 - **AIVAT costs more than it saves on these files**: it needs 0.47 to 0.52 of the deals, but
   each deal costs 7 to 10 times as much, so the same precision costs 3.6 to 4.5 times the CPU of
   the plain figure. The real files were never timed; a small paid timing check is sized below
@@ -24,7 +25,7 @@
   for the same precision).
 - No other bit-identical speed-up outside the frozen files was worth making: the plain match's
   time is the all-in equity (already shared across a deal's replays, about 22 ns a board) and
-  the strategy lookups (section 4).
+  the strategy lookups (section 4, "Not made").
 
 ## 1. What was measured
 
@@ -144,6 +145,19 @@ The proof, in CI (`cargo test --release`, `python -m pytest`):
 - At full size: the 100,000-deal reports of section 1 with AIVAT off equal the AIVAT-on ones
   in every plain figure.
 
+Not made, outside the frozen files (each would need the real files' split first):
+
+- The all-in equity: the same situation is already computed once a deal (`luck.rs`), and its
+  inner loop (a sampled board, two or more 7-card ranks) runs at about 22 ns a board. Fewer
+  boards would change the figures.
+- The blueprint seat rebuilds the table's state from the history at each lookup
+  (`seat.rs`, `visible_state`); keeping it between a seat's decisions would save at most about
+  a tenth of a plain lab match (the rebuild is about a quarter of a lookup, lookups about a
+  third of the match).
+- AIVAT's question for the action actually taken repeats the next decision's lookup; caching
+  it would save a fraction of the questions (one of the three or so a decision), in the seat
+  code but only for AIVAT-on matches.
+
 ## 5. Proposal for Kevin: AIVAT's showdown tables, the same output to the bit
 
 Not made: `aivat.rs` is frozen (sha256 `aad5ab6d...`). The change is `aivat_lazy_groups.diff`
@@ -199,11 +213,11 @@ suggests AIVAT is most of the time there too.
 The check: on one machine, `blueprint table-match --map on` with AIVAT on, then off, then on
 with the proposal's binary (timing only, never a figure that decides): L4096 among five L1024,
 and Phase 8's 1,024M file among five of itself, 20,000 deals on one thread (as S1b's shards
-run) and 300,000 deals on every core. Files already in the bucket (L4096 and L1024, 14.7 GB each; Phase 8's 1,024M,
-5.9 GB). About 0.6 hour (boot and build 20 minutes, copying and paging in the files 15, the
-matches under 10) on a c4a-highcpu-64 Spot at $1.579 an hour: **about $1, a $3 cap**. A new
-pipeline, so a dry run first; it fits the small-paid-run rule. It could also ride on the
-real-file AIVAT check of `../variance/limps/README.md` section 8 (its row T), whose
+run) and 300,000 deals on every core. Files already in the bucket (L4096 and L1024, 14.7 GB
+each; Phase 8's 1,024M, 5.9 GB). About 0.6 hour (boot and build 20 minutes, copying and
+paging in the files 15, the matches under 10) on a c4a-highcpu-64 Spot at $1.579 an hour:
+**about $1, a $3 cap**. A new pipeline, so a dry run first; it fits the small-paid-run rule.
+It could also ride on the real-file AIVAT check of `../variance/limps/README.md` section 8 (its row T), whose
 machine loads the same files. Whether and when to run it is Kevin's call.
 
 ## Files
