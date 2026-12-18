@@ -1,0 +1,4 @@
+[leduc3 D1 1304506] checkpoint 0 t 0 exploitability 4.2037 entropy 0.8104 cpu 0.000 h
+[leduc3 D1 1304506] checkpoint 1 t 8,392,351 exploitability 4.0409 entropy 0.8104 linear average 4.0906 cpu 0.102 h
+[leduc3 D1 1304506] checkpoint 2 t 16,779,502 exploitability 3.9512 entropy 0.8104 linear average 4.0084 cpu 0.198 h
+/tmp/claude-0/s/758420332188/scratchpad/n0fix/runs/leduc3/T-sgd-1304506: stopped on SIGTERM at t 16,939,027, state saved
