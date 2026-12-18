@@ -177,12 +177,14 @@ def main() -> int:
             "D3R >= 0.5 D3": D3R[0] >= 0.5 * D3[0],
             "X3(E) <= 0.5 X3(M)": X3E[0] <= 0.5 * X3M[0],
             "X3(E) >= 0.5 X3(M)": X3E[0] >= 0.5 * X3M[0],
+            "D3 z >= 2.5 (sign of the seeds aside)": z(D3) >= 2.5,
         }
         if not reproduced:
             verdict = "inconclusive at this scale (not reproduced)"
         elif d3_pos and D3R[0] >= 0.5 * D3[0] and X3E[0] <= 0.5 * X3M[0]:
             verdict = "merging is the cause"
-        elif e_excess and X3E[0] >= 0.5 * X3M[0] and not d3_pos:
+        # "D3 is not above 0 at z >= 2.5" (PREREG 4.2): z alone, whatever the seeds' signs.
+        elif e_excess and X3E[0] >= 0.5 * X3M[0] and not z(D3) >= 2.5:
             verdict = "limping itself is the cause"
         elif e_excess and d3_pos:
             verdict = "both"
@@ -225,7 +227,7 @@ def main() -> int:
             c = f"a6 position {p}"
             print(f"  {p:32s} " + " ".join(f"{fmt(out['absolute'][k][c]['in_these']):>20s}" for k in cols))
         keys = [k for k in out["differences"] if k.endswith(f" {n}M")] + \
-               [k for k in out["pooled"] if k.endswith(f" {n}M")]
+               ([k for k in out["pooled"] if k.endswith(f" {n}M")] if len(seeds) == 2 else [])
         print(f"\n{'difference':34s} " + " ".join(f"{k.replace(' seed ', ' s'):>20s}" for k in keys))
         for c in show:
             row = [out["differences"].get(k, out["pooled"].get(k)) for k in keys]
