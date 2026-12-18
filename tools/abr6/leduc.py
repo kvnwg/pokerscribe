@@ -127,7 +127,7 @@ class LeducBr:
     The seats rotate: at the k-th reset game i seats the learner at (i + k) mod players. Only
     the learner's decisions are shown (`observe`); `step` plays them and, in the same step of the
     engine's environment, draws the fixed strategy's actions in every other waiting game (numpy
-    PCG64 from the seed). Rewards are the learner's payoff in chips."""
+    PCG64 from the seed and 1). Rewards are the learner's payoff in chips."""
 
     def __init__(self, table: Table, fixed: np.ndarray, episodes: int, seed: int):
         pe = engine()
@@ -140,7 +140,9 @@ class LeducBr:
         # From the last legal column with weight on, a draw u < 1 never passes: the total is
         # set above 1 so rounding can't push a draw into a column of probability 0.
         self.cum = np.where(cum >= cum[:, -1:] - 1e-12, 2.0, cum)
-        self.gen = np.random.Generator(np.random.PCG64(seed + 1))
+        # The fixed seats' draws: numpy's PCG64 from the run's seed and 1, a stream of its own
+        # (the engine's environment and torch use the seed itself, with other generators).
+        self.gen = np.random.Generator(np.random.PCG64(np.random.SeedSequence([seed, 1])))
         self.resets = 0
         self.seat = np.zeros(episodes, dtype=np.int64)
         self.dim, self.width = table.dim, table.width

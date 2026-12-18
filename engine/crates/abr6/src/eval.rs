@@ -44,6 +44,10 @@ pub struct EvalReport {
     pub illegal_target: u64,
     pub seconds: f64,
     pub threads: usize,
+    /// Every deal's figures, in deal order (chips summed over the deal's replays); never in
+    /// the JSON (the program's `--deal-rows` writes them as LBR6's do).
+    #[serde(skip)]
+    pub per_deal: Vec<lbr6::DealScore>,
 }
 
 impl EvalReport {
@@ -154,5 +158,6 @@ pub fn evaluate(ev: &Evaluation<'_>, config: &MatchConfig) -> Result<EvalReport,
             .sum(),
         seconds,
         threads: report.timing.threads.max(1),
+        per_deal: deals,
     })
 }

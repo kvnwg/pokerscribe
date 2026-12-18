@@ -82,7 +82,7 @@ class LeducTarget:
 
     def __init__(self, strategy: str, cfg: Config, seed: int, strategies: Optional[dict] = None):
         from tools.abr6.leduc import LeducBr, Table, ratio  # noqa: PLC0415
-        strategies = strategies or {**spec.LEDUC_STRATEGIES, **spec.LEDUC_PILOT}
+        strategies = strategies or spec.leduc_strategies()
         if strategy not in strategies:
             raise ValueError(f"no Leduc strategy {strategy!r}: one of {sorted(strategies)}")
         self.strategy = strategy
@@ -153,6 +153,25 @@ class TableTarget:
                                                         "columns": self.env.column_names()}))
         out["policy"] = os.path.basename(path)
         return out
+
+
+def gae(envs: np.ndarray, values: np.ndarray, payoffs: np.ndarray, lam: float) -> np.ndarray:
+    """Generalized advantage estimation (Schulman et al., arXiv 1506.02438) with gamma 1 over
+    each hand's learner decisions, in the order they were taken (`envs[i]` the hand of
+    decision i): delta_t = V(next decision) - V(t), or the payoff - V(t) at the hand's last
+    decision; A_t = delta_t + lam A_(t+1). lam 1 gives the payoff - V(t)."""
+    adv = np.zeros(len(envs))
+    next_v: Dict[int, float] = {}
+    next_a: Dict[int, float] = {}
+    for i in range(len(envs) - 1, -1, -1):
+        e = int(envs[i])
+        if e in next_v:
+            adv[i] = next_v[e] - values[i] + lam * next_a[e]
+        else:
+            adv[i] = payoffs[e] - values[i]
+        next_v[e] = values[i]
+        next_a[e] = adv[i]
+    return adv
 
 
 def check_gate(gate: Optional[str]) -> None:
@@ -281,6 +300,9 @@ class Run:
         env = self.env
         ended_all: List = list(env.reset())
         obs_l, mask_l, act_l, lpa_l, lp_l, val_l, env_l = [], [], [], [], [], [], []
+        explore = self.cfg.explore
+        explored_at = np.full(self.cfg.episodes, -1, dtype=np.int64)
+        taken = 0
         while env.num_waiting:
             idx, obs_np, mask_np = env.observe()
             obs = torch.from_numpy(np.ascontiguousarray(obs_np, dtype=np.float32))
@@ -289,6 +311,16 @@ class Run:
                 logp = masked_log_probs(self.nets.policy(obs), mask)
                 a = torch.multinomial(logp.exp(), 1, generator=self.gen).squeeze(1)
                 v = self.nets.value(obs).squeeze(1)
+                if explore > 0.0:
+                    # Exploring decisions (PREREG section 3): at most one a hand, a uniformly
+                    # random legal action; it and the hand's earlier decisions are left out of
+                    # the update, the later ones kept.
+                    u = torch.rand(len(idx), generator=self.gen)
+                    rand = torch.multinomial(mask.float(), 1, generator=self.gen).squeeze(1)
+                    now = (u < explore).numpy() & (explored_at[idx] < 0)
+                    a = torch.where(torch.from_numpy(now), rand, a)
+                    explored_at[np.asarray(idx)[now]] = taken + np.flatnonzero(now)
+            taken += len(idx)
             ended_all += env.step(a.numpy())
             obs_l.append(obs)
             mask_l.append(mask)
@@ -305,14 +337,27 @@ class Run:
         if not seen.all():
             raise RuntimeError("an episode did not end")
         self.hands += self.cfg.episodes
+        self.taken = taken
         if self.target.kind == "table":
-            self.target.record(payoffs)
+            self.target.record(payoffs[explored_at < 0])
         if not obs_l:
             return None
         envs = np.concatenate(env_l)
         returns = torch.from_numpy((payoffs[envs] / self.scale).astype(np.float32))
-        return (torch.cat(obs_l), torch.cat(mask_l), torch.cat(act_l), torch.cat(lpa_l),
-                torch.cat(lp_l), returns, torch.cat(val_l))
+        values = torch.cat(val_l)
+        if self.cfg.gae_lambda < 1.0:
+            adv = gae(envs, values.numpy().astype(np.float64), payoffs / self.scale,
+                      self.cfg.gae_lambda)
+            adv = torch.from_numpy(adv.astype(np.float32))
+            returns = adv + values
+        batch = (torch.cat(obs_l), torch.cat(mask_l), torch.cat(act_l), torch.cat(lpa_l),
+                 torch.cat(lp_l), returns, values)
+        if explore > 0.0:
+            keep = torch.from_numpy(np.arange(len(envs)) > explored_at[envs])
+            batch = tuple(x[keep] for x in batch)
+            if len(batch[0]) == 0:
+                return None
+        return batch
 
     def update(self) -> dict:
         cfg = self.cfg
@@ -322,6 +367,7 @@ class Run:
             group["lr"] = lr
         batch = self.rollout()
         if batch is None:
+            self.t += self.taken
             self.updates += 1
             return {"decisions": 0, "alpha": alpha, "lr": lr, "nan": False}
         obs, mask, actions, lpa_old, lp_old, returns, values = batch
@@ -363,7 +409,7 @@ class Run:
             kl_after = float(reverse_kl(lp_new, lp_old, mask).mean())
         if not math.isfinite(kl_after):
             nan = True
-        self.t += n
+        self.t += self.taken
         self.updates += 1
         steps = max(steps, 1)
         return {"decisions": n, "alpha": alpha, "lr": lr, "rollout_entropy": rollout_entropy,

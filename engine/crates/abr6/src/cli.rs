@@ -17,7 +17,7 @@ pub const USAGE: &str = "\
 abr6 eval --policy FILE --against SPEC [--grid NAME] [--players N] [--deals N] [--seed S]
           [--threads T] [--a6 on|off] [--pick sample|greedy] [--stack-bb B]
           [--max-runouts N] [--load read|map] [--tables DIR] [--gate NAME] [--seeds FILE]
-          [--out FILE]
+          [--out FILE] [--deal-rows FILE]
 abr6 columns --grid NAME
 
 eval: the policy (a policy-K.json of tools/abr6/train.py) in one seat, the target SPEC (as
@@ -25,7 +25,9 @@ the lbr6 program names opponents: blueprint:FILE, fold, call, ...) in every othe
 replayed from every seat; all-in equity and A6 as LBR6's matches. --grid defaults to the one
 the policy file names. The wide-h grid (LBR6-wide-H's sizes) is held back for gates
 (ROADMAP 2.6): it needs --gate with a gate-... allocation of the seed registry (--seeds,
-default docs/research/seeds.json found from the working directory up).";
+default docs/research/seeds.json found from the working directory up). --deal-rows saves
+every deal's figures as CSV, as the lbr6 program's: deal, hands, actual, all-in equity, A6,
+hands averaged, in chips summed over the deal's replays.";
 
 fn flag_value<'a>(args: &'a [String], i: &mut usize, flag: &str) -> Result<&'a str, String> {
     *i += 1;
@@ -95,6 +97,7 @@ pub fn main_with(args: &[String]) -> Result<String, String> {
     let mut load = Load::Map;
     let mut tables: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    let mut rows: Option<PathBuf> = None;
     let mut i = 1;
     while i < args.len() {
         let flag = args[i].as_str();
@@ -130,6 +133,7 @@ pub fn main_with(args: &[String]) -> Result<String, String> {
             }
             "--tables" => tables = Some(flag_value(args, &mut i, flag)?.into()),
             "--out" => out = Some(flag_value(args, &mut i, flag)?.into()),
+            "--deal-rows" => rows = Some(flag_value(args, &mut i, flag)?.into()),
             other => return Err(format!("unknown argument {other:?}\n\n{USAGE}")),
         }
         i += 1;
@@ -200,6 +204,21 @@ pub fn main_with(args: &[String]) -> Result<String, String> {
             };
             let report = evaluate(&ev, &config).map_err(|e| e.to_string())?;
             let summary = report.summary();
+            if let Some(path) = rows {
+                let mut text = String::from("deal,hands,actual,all_in_equity,a6,averaged\n");
+                for (k, d) in report.per_deal.iter().enumerate() {
+                    text += &format!(
+                        "{},{},{},{},{},{}\n",
+                        config.first_deal + k as u64,
+                        d.hands,
+                        d.actual,
+                        d.plain,
+                        d.a6,
+                        d.averaged
+                    );
+                }
+                std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+            }
             if let Some(o) = out {
                 let json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
                 std::fs::write(&o, json + "\n").map_err(|e| format!("{}: {e}", o.display()))?;

@@ -32,6 +32,10 @@ class Config:
     max_grad_norm: float = 0.5
     norm_adv: bool = True
     adam_eps: float = 1e-5
+    gae_lambda: float = 1.0         # 1: Monte Carlo returns; below 1, GAE (gamma 1) over the
+                                    # learner's own decisions in a hand
+    explore: float = 0.0            # the chance a decision explores (a random legal action);
+                                    # it and the hand's earlier decisions are not trained on
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -53,8 +57,10 @@ def learning_rate(cfg: Config, t: int, length: int) -> float:
 
 # ------------------------------------------------------------------ the 3-player Leduc check
 
-# The learner's settings for the toy games (PREREG section 3).
-LEDUC = Config("L1")
+# The learner's settings (PREREG section 3), chosen by the pilots on pilot strategies and seeds
+# (PREREG section 7): a larger step, a larger entropy bonus and more hands an update than PPO's
+# usual defaults (Config's), advantages by GAE at lambda 0.9, and exploring decisions at 0.1.
+LEDUC = Config("L2", lr=1e-3, entropy=0.03, episodes=4096, gae_lambda=0.9, explore=0.1)
 
 # The check's length in learner decisions, and its checkpoint spacing (PREREG section 3).
 LEDUC_LENGTH = 2 ** 24
@@ -70,13 +76,20 @@ LEDUC_STRATEGIES: Dict[str, tuple] = {
     "call": ("call", None),
     "raise": ("raise", None),
     "dirichlet": ("dirichlet", 1300554),
-    "es-mccfr": ("es-mccfr", (1_000_000, 1300555)),
+    "es-mccfr": ("es-mccfr", (10_000, 1300555)),
 }
 
-# The three training seeds of every strategy (PREREG section 4).
+# Reported, never deciding (PREREG section 5): a near-equilibrium strategy, where the exact
+# best response gains so little that the ratio says little; its shortfall is reported in chips.
+LEDUC_REPORTED: Dict[str, tuple] = {
+    "es-mccfr-1e6": ("es-mccfr", (1_000_000, 1300556)),
+}
+
+# The three training seeds of every strategy (PREREG section 4); the reported strategy's run
+# uses the first.
 LEDUC_SEEDS = (1300551, 1300552, 1300553)
 
-# The pilot's strategies (never counted; PREREG section 7): the same kinds on other seeds.
+# The pilots' strategies (never counted; PREREG section 7): the same kinds on other seeds.
 LEDUC_PILOT: Dict[str, tuple] = {
     "pilot-dirichlet": ("dirichlet", 1300584),
     "pilot-es-mccfr": ("es-mccfr", (1_000_000, 1300585)),
@@ -92,11 +105,43 @@ def leduc_config(**changes) -> Config:
     return replace(LEDUC, **changes)
 
 
+def leduc_strategies() -> Dict[str, tuple]:
+    """Every Leduc strategy a run may name: the five, the reported one and the pilots'."""
+    return {**LEDUC_STRATEGIES, **LEDUC_REPORTED, **LEDUC_PILOT}
+
+
 # ---------------------------------------------------------------- the lab six-max check
 
-# The learner's settings at the table (PREREG section 3): the toy games' with more hands an
-# update (a six-max hand gives the learner about one decision, against Leduc's two or three).
-TABLE = Config("T1", episodes=4096)
+# The learner's settings at the table (PREREG section 3): the Leduc check's.
+TABLE = Config("T2", lr=1e-3, entropy=0.03, episodes=4096, gae_lambda=0.9, explore=0.1)
 
-# The lab check's length in learner decisions (PREREG section 6).
-TABLE_LENGTH = 8_000_000
+# The lab check's length in learner decisions (PREREG section 6), and its checkpoint spacing.
+TABLE_LENGTH = 2 ** 25
+TABLE_EVERY = TABLE_LENGTH // 16
+
+# The lab files (PREREG section 6): six_max_lab's six-max 100bb files, the less trained first.
+LAB_FILES = ("strategy-1000000.bps", "strategy-16000000.bps")
+LAB_PILOT_FILE = "strategy-4000000.bps"
+
+# ABR6's grids on them: wide-t (LBR6-wide-T's sizes, standing in for LBR6-wide-H's, which is
+# held back for gates) decides; menu (the file's own menu, BR6's actions) is reported.
+LAB_GRIDS = ("wide-t", "menu")
+
+# Seeds (PREREG section 8).
+TABLE_SEED = 1300561          # every ABR6 training run at the table
+EVAL_SEED = 1300571           # every ABR6 evaluation match (paired by deal across the files)
+LBR6_SEED = 1300572           # LBR6 fcpa6 and LBR6-wide-T (paired by deal across the files)
+BR6_SEED = 1300573            # BR6's MCCFR
+BR6_VALUE_SEED = 1300574      # BR6's valuation hands
+TABLE_PILOT_SEED = 1300582
+
+# The matches (PREREG section 6).
+EVAL_DEALS = 100_000
+LBR6_FCPA6_DEALS = 48_000
+LBR6_WIDE_T_DEALS = 4_800
+BR6_ITERATIONS = 64_000_000
+BR6_VALUE_HANDS = 1_000_000
+
+# Agreement (PREREG section 6): a difference between the files ranks them when it is at least
+# this many standard errors from 0.
+RANK_Z = 2.5

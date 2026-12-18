@@ -63,7 +63,7 @@ class TableEnv:
         """The learner's waiting decisions: (game indices, tensors, legal masks)."""
         idx, tens, masks = self.env.observe()
         k = len(idx)
-        obs = np.frombuffer(tens, "<f4").reshape(k, self.dim)
+        obs = np.frombuffer(tens, "<f4").reshape(k, self.dim).copy()
         mask = np.frombuffer(masks, np.uint8).reshape(k, self.width) == 1
         return np.asarray(idx, dtype=np.int64), obs, mask
 
