@@ -10,6 +10,7 @@ mod arena;
 mod cards;
 mod game;
 mod hand_eval;
+mod policynet;
 mod strategy;
 mod toy;
 
@@ -37,6 +38,8 @@ mod pokerscribe_engine {
     use crate::game::{new_hand, LegalActions, State};
     #[pymodule_export]
     use crate::hand_eval::{eval5, eval6, eval7, hand_category};
+    #[pymodule_export]
+    use crate::policynet::{pf_observations, HuEnv, PolicyNet};
     #[pymodule_export]
     use crate::strategy::Strategy;
     #[pymodule_export]

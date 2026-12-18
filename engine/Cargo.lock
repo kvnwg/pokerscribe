@@ -501,6 +501,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "policynet"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "lbr",
+ "matrixmultiply",
+ "nlhe",
+ "rayon",
+ "serde",
+ "serde_json",
+ "subgame",
+]
+
+[[package]]
 name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -519,6 +536,7 @@ dependencies = [
 name = "py"
 version = "0.1.0"
 dependencies = [
+ "abstract_game",
  "arena",
  "blueprint",
  "cfr",
@@ -526,6 +544,7 @@ dependencies = [
  "format",
  "lbr",
  "nlhe",
+ "policynet",
  "pyo3",
  "pyo3-build-config",
  "search",
