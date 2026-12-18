@@ -191,7 +191,7 @@ round 2, is at most tau). Full table: `results/agent_summary.md` (`agent_summary
   blueprints (CFR 1,000 and ES-MCCFR 10^6), NashConv rose on all 10 seats: on `leduc3` CFR 1,000
   from 0.070 to 0.19 to 0.29, and the best opponent's best-response gain against the agent was
   1.5 to 8 times its gain against the blueprint (`leduc2`: 7 to 12 times), while the agent's own
-  seat gained 0.005 to 0.010 chips. On the other six blueprints it lowered NashConv on 12 of 12
+  seat gained 0.0005 to 0.010 chips. On the other six blueprints it lowered NashConv on 12 of 12
   seats in `leduc2` and 12 of 18 in `leduc3` (the abstraction blueprint got worse on all three
   `leduc3` seats).
 - **Gating step by step softens it but does not stop it.** On the strongest blueprints the gated
