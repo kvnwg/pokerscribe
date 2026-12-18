@@ -138,6 +138,8 @@ reports the chances it drew its action with, so the arena's AIVAT corrects its c
 reach, which AIVAT uses to value the other player's actions (the blueprint does, the search
 agent doesn't: each answer would be a search). `search match` and the plan job score every
 match with AIVAT beside the main figure, the blueprint answering (`runs::head_to_head`).
+`search match --aivat off` leaves AIVAT out: every other figure of the report is the same to
+the bit (`tests/rake.rs`), in less time (`docs/research/runs/speed/`).
 
 ## How it works
 
