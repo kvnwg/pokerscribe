@@ -66,3 +66,5 @@ docs/research/runs/s1b/p_lab/results/*.tmp
 # saved training state is rebuilt by rerunning (docs/research/runs/n0/PREREG.md, section 12)
 docs/research/runs/n0/results/**/state.pt
 docs/research/runs/n0/results/**/*.tmp
+docs/research/runs/n0/sampling/**/state.pt
+docs/research/runs/n0/sampling/**/*.tmp
