@@ -124,12 +124,14 @@ class TableTarget:
     kind = "table"
 
     def __init__(self, against: str, grid: str, cfg: Config, seed: int, gate: Optional[str] = None,
-                 players: int = 6, stack_bb: int = 100):
+                 players: int = 6, stack_bb: int = 100, tables: Optional[str] = None):
         from tools.abr6.table import TableEnv  # noqa: PLC0415
         if grid == "wide-h":
             check_gate(gate)
         self.against, self.grid = against, grid
-        self.env = TableEnv(against, grid, players, stack_bb, cfg.episodes, seed, gate or "")
+        self.tables = tables
+        self.env = TableEnv(against, grid, players, stack_bb, cfg.episodes, seed, gate or "",
+                            tables)
         self.payoff_sum = 0.0
         self.payoff_n = 0
 
@@ -137,7 +139,8 @@ class TableTarget:
         e = self.env
         return {"target": "table", "against": self.against, "grid": self.grid,
                 "columns": e.column_names(), "players": e.players, "stack_bb": e.stack_bb,
-                "tensor_len": e.tensor_len, "features": e.feature_version}
+                "tensor_len": e.tensor_len, "features": e.feature_version,
+                **({"tables": self.tables} if self.tables else {})}
 
     def record(self, payoffs: np.ndarray) -> None:
         self.payoff_sum += float(payoffs.sum())
@@ -539,6 +542,8 @@ def main(argv=None) -> int:
     ap.add_argument("--grid", default="wide-t", help="table: wide-t, fcpa, menu (the target's "
                     "own menu) or wide-h (refused unless --gate names a registered gate)")
     ap.add_argument("--gate", help="table, wide-h only: the gate's allocation in docs/research/seeds.json")
+    ap.add_argument("--tables", help="table: the directory of a real-bucket file's bucket tables "
+                    "(as the lbr6 and abr6 programs take it)")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--config", help="a JSON file of a Config (default: the kind's registered one)")
     ap.add_argument("--episodes", type=int, help="overrides the configuration's episodes an update")
@@ -562,7 +567,7 @@ def main(argv=None) -> int:
     else:
         if not a.against:
             ap.error("table: --against")
-        target = TableTarget(a.against, a.grid, cfg, a.seed, a.gate)
+        target = TableTarget(a.against, a.grid, cfg, a.seed, a.gate, tables=a.tables)
         length = a.length or spec.TABLE_LENGTH
     every = a.every or max(length // 16, 1)
     run = Run(target, cfg, a.seed, length, every, a.cap_hours, a.out,

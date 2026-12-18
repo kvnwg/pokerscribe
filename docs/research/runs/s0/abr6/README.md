@@ -2,9 +2,10 @@
 
 Pre-registration: `PREREG.md` in this folder, committed (5431ed6) before any counted run. Code:
 `engine/crates/abr6` (the table, features, grids, evaluation), `tools/abr6` (the trainer, the
-campaign, the report, the diagnosis). Results: `results/`. Cost: $0: the counted runs took 2 hours 18 minutes
-of this 4-core container (about 9 core-hours), the lab files and the pilots about 3 more. Nothing here ran LBR6-wide-H's grid, trained or certified an agent, or changed
-B0, a gate or a rule.
+campaign, the report, the diagnosis). Results: `results/`. Cost: $0: the counted runs took 2
+hours 18 minutes of this 4-core container (about 9 core-hours), the lab files and the pilots
+about 3 more. Nothing here ran LBR6-wide-H's grid, trained or certified an agent, or changed B0,
+a gate or a rule.
 
 ## In plain words
 
@@ -16,18 +17,20 @@ ahead, it can learn plans that span several streets.
 than the other, ABR6 beat the weaker file by 745 bb/100 and the stronger by 437, each about 50
 minutes of training on one core. It ranked them as BR6 does, by a wide margin (z 53): the lab
 check passes. It found far more than either earlier exploiter: about 3.4 times BR6 on the weaker
-file and 12 times on the stronger one, and 1.9 and 1.3 times what LBR6-wide-T found. Even restricted to the
-files' own bet sizes it won 286 and 227 bb/100, against BR6's 221 and 36. BR6 is limited to the
-files' coarse card buckets, and ABR6 sees the real cards.
+file and 12 times on the stronger one, and 1.9 and 1.3 times what LBR6-wide-T found. Even
+restricted to the files' own bet sizes it won 286 and 227 bb/100, against BR6's 221 and 36. BR6
+is limited to the files' coarse card buckets, and ABR6 sees the real cards.
 
-**The roadmap's own correctness check on 3-player Leduc fails, 3 strategies of 5.** ABR6
+**The roadmap's own correctness check on 3-player Leduc fails: it passes on 3 strategies of
+5.** ABR6
 reached 98%, 89% and 95% of the exact best response against the uniform, always-raise and
 random-table strategies. It reached 75% against always-call and 52% against a partly trained
 CFR strategy, under the 80% bar. The CFR shortfall was predicted from the pilots; the always-call
-one was not. The cause, found after the reading, is a method problem, not a bug: the network
-settles early on "raise or not according to my card alone" on the last round, and never learns
-that a card that pairs the board is worth raising. Its exploring moves can't repair that, because
-an explored decision is left out of the learning by design. Fixes exist (section "Why call and
+one was not. The cause, found after the reading, is a method problem, not a bug. Against
+always-call the network settles early on "raise or not according to my card alone" on the last
+round and never learns that a card that pairs the board is worth raising; against the CFR
+strategy its mistakes are in spots its own play rarely reaches. Its exploring moves can't repair
+either, because an explored decision is left out of the learning by design. Fixes exist (section "Why call and
 es-mccfr fail"); none is registered or run here.
 
 **Mark 3's ranking check is sized, not launched**: about 17 core-hours, about $1.60 on a
@@ -146,8 +149,9 @@ What the table says:
   and the board. On these coarse lab buckets BR6 is a much lower floor than ABR6, so "BR6 ranks
   the files" is a statement about the files' play on their own buckets, and ABR6 agrees with it.
 - **Off the menu ABR6 finds 1.9 times LBR6-wide-T's value on the 1M file and 1.3 times on the
-  16M one**, and separates the files where LBR6-wide-T barely does (z 53 against 3.5). Both find much more off the menu than on it:
-  the files' answers to sizes off their tree are a large part of what they give away.
+  16M one**, and separates the files where LBR6-wide-T barely does (z 53 against 3.5). Both
+  find much more off the menu than on it: the files' answers to sizes off their tree are a large
+  part of what they give away.
 - **LBR6 fcpa6 reverses the ranking again** (as on the earlier lab files, `runs/s0/lbr6.md`): it
   misses most of the 1M file's weakness.
 - **Every ABR6 value is a floor that more training would raise.** The training curves still rose
@@ -155,7 +159,7 @@ What the table says:
   588, 641, 671; wide-T 16M 281, 331, 365, 419; menu 1M 113, 144, 213, 263; menu 16M 15, 85, 154,
   217), and the Leduc diagnosis says what kind of play the learner can miss.
 - **A6 leans the other way from the pilot.** A6 minus all-in equity was +4.7 ± 3.3, +6.9 ± 2.3,
-  +5.2 ± 2.3 and +6.3 ± 2.6 bb/100 in ABR6's four sampled matches (about 1 to 3% of the value);
+  +5.2 ± 2.3 and +6.3 ± 2.6 bb/100 in ABR6's four sampled matches (0.6 to 3% of the value);
   the pilot on the 4M file found -13.8 ± 6.0. LBR6's own matches: +2.4 ± 2.0, -1.3 ± 1.4,
   +1.2 ± 9.9, -0.2 ± 8.0. All-in equity decides, as registered; A6 is not a reliable second
   figure for ABR6 until this is understood (not investigated here).
@@ -211,7 +215,9 @@ a fifth of the low end.
   end (3.9 hours) doesn't; at 2^25 decisions it fits both (1.3 to 2.2 hours, $1.10 to $1.45).
 - **A cloud job and its dry run** (a new pipeline, so the dry run is mandatory): the job script
   (copy the files and bucket tables, run the campaign, copy results, delete the machine) is $0
-  work not done here.
+  work not done here. ABR6 opens a target as LBR6 does, memory-mapped, with `--tables` for a
+  file's real bucket tables (the trainer's option added after the counted runs, which didn't
+  need it); neither has opened Mark 3's file yet, so the dry run is the first check of that.
 - **Safeguard 2** (a free check before paying) is this lab check; it reports no systematic
   problem at the table, and the Leduc failure above is the known limit on what ABR6 finds.
 - At $0 instead: Kevin's Mac with the two files downloaded (about 12 GB of egress, a dollar or
