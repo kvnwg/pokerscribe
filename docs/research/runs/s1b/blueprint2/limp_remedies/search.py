@@ -1,0 +1,100 @@
+"""The search arm, Ms (PREREG.md, sections 3 and 4.5): LBR6-fcpa6 by line against M_1's file
+searched with the multiway fix (S_fix's options), through `search lbr6`.
+
+    python search.py --k10 DIR --lab DIR --raw DIR leaf     # M_1's leaf tables, seed 1,316,077
+    python search.py --k10 DIR --lab DIR --raw DIR pilot    # 10 deals on 1,316,074, timed, never read
+    python search.py --k10 DIR --lab DIR --raw DIR run      # N deals on 1,316,047 (N from the pilot)
+
+N is the largest multiple of 100, at most 2,000, whose projected wall time fits in 6 hours from
+the pilot's time a deal. Below 200 the arm is not run, and results/search/run.json says so.
+Each step's start and end go to results/steps.jsonl; the rows go to --raw.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+import readings as r
+
+SEARCH = os.path.join(r.RELEASE, "search")
+LEAF_SEED, PILOT_SEED, PILOT_DEALS = 1316077, 1316074, 10
+BUDGET_SECONDS, MOST, LEAST = 6 * 3600, 2_000, 200
+OUT = os.path.join(r.RESULTS, "search")
+
+
+def name(m1: str, k10: str) -> str:
+    return (f"search6:{m1}?tables={k10}&read={r.READ}&iters=400/300/1000&min=32&multi=average"
+            f"&miters=6976/33984/4096&mmin=4096&mcache=32&leaf={m1}.leaf&map=1&mfocus=on&mkeys=bucket")
+
+
+def lbr6(a, m1: str, s1: str, deals: int, seed: int, label: str, raw: str) -> float:
+    rows, lines = os.path.join(raw, label + ".deals.csv"), os.path.join(raw, label + ".lines.csv")
+    report = os.path.join(raw if label.startswith("pilot") else OUT, label + ".json")
+    t0 = time.time()
+    r.step(f"search {label}",
+           [SEARCH, "lbr6", "--against", name(m1, a.k10), "--settings", "fcpa6", "--play", r.blueprint(s1),
+            "--deals", deals, "--seed", seed, "--players", 6, "--threads", a.threads, "--tables", a.k10,
+            "--by-line", "on", "--out", report + ".part", "--deal-rows", rows, "--line-rows", lines],
+           report)
+    seconds = time.time() - t0
+    if os.path.exists(report + ".part"):
+        r.gzip_to(rows, rows + ".gz")
+        r.gzip_to(lines, lines + ".gz")
+        os.replace(report + ".part", report)
+    return seconds
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--k10", required=True)
+    ap.add_argument("--lab", required=True)
+    ap.add_argument("--raw", required=True)
+    ap.add_argument("--threads", default="4")
+    ap.add_argument("what", choices=("leaf", "pilot", "run"))
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    raw = os.path.join(a.raw, "search")
+    os.makedirs(raw, exist_ok=True)
+    files = r.Files(a.lab, a.lab)
+    m1, s1 = files.path("M", 1), files.path("S", 1)
+    if a.what == "leaf":
+        record = os.path.join(OUT, "leaf.json")
+        if not os.path.exists(m1 + ".leaf"):
+            t0 = time.time()
+            r.step("search leaf M_1-64M",
+                   [SEARCH, "leaf", "--strategy", m1, "--tables", a.k10, "--deals", 20000, "--lanes", 16,
+                    "--threads", a.threads, "--seed", LEAF_SEED], m1 + ".leaf")
+            json.dump({"seconds": round(time.time() - t0, 1), "leaf_sha256": r.sha256(m1 + ".leaf"),
+                       "leaf_bytes": os.path.getsize(m1 + ".leaf"), "search_sha256": r.sha256(SEARCH)},
+                      open(record, "w"), indent=1)
+        return 0
+    if not os.path.exists(m1 + ".leaf"):
+        raise SystemExit("M_1's leaf tables first (leaf)")
+    pilot = os.path.join(OUT, "pilot.json")
+    if a.what == "pilot":
+        if not os.path.exists(pilot):
+            seconds = lbr6(a, m1, s1, PILOT_DEALS, PILOT_SEED, "pilot", raw)
+            per = seconds / PILOT_DEALS
+            n = min(MOST, int(BUDGET_SECONDS / per) // 100 * 100)
+            json.dump({"deals": PILOT_DEALS, "seed": PILOT_SEED, "seconds": round(seconds, 1),
+                       "seconds_a_deal": round(per, 2), "planned_deals": n, "run": n >= LEAST},
+                      open(pilot, "w"), indent=1)
+        print(open(pilot).read())
+        return 0
+    plan = json.load(open(pilot))
+    run = os.path.join(OUT, "run.json")
+    if not plan["run"]:
+        json.dump({"run": False, "why": f"the pilot took {plan['seconds_a_deal']} s a deal: "
+                   f"{plan['planned_deals']} deals fit in 6 hours, under {LEAST}"}, open(run, "w"), indent=1)
+        return 0
+    n = plan["planned_deals"]
+    seconds = lbr6(a, m1, s1, n, r.FCPA6_SEED, "Ms_1-64M", raw)
+    json.dump({"run": True, "deals": n, "seconds": round(seconds, 1)}, open(run, "w"), indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
