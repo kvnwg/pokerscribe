@@ -158,7 +158,7 @@ jobs:
       # tools/phh/requirements.txt adds PokerKit, which test_phh_pipeline.py needs. Without it
       # that file would be skipped.
       # tools/valuenet/requirements.txt is PyTorch, which tools/valuenet's tests need (Phase 9's
-      # value networks) and tools/n0's (the neural ladder's N0 learners). Its CPU build comes
+      # value networks) and tools/n0's and tools/n1's (the neural ladder's learners). Its CPU build comes
       # from PyTorch's own index: PyPI's Linux wheel is the CUDA one, several GB.
       - name: Install the Python packages
         run: |
@@ -172,14 +172,15 @@ jobs:
       # test_solver_rust_backend.py runs the solver program subgame-solve,
       # tools/valuenet's tests run the value network program valuenet, test_battery.py runs
       # the standard battery, whose LBR6 slot is the program lbr6, test_shards.py merges
-      # shards of lbr6 and arena runs (tools/shards.py), and tools/n0's tests train and score on
-      # the module's ToyGame and ToyEnv. The first two are the builds
+      # shards of lbr6 and arena runs (tools/shards.py), tools/n0's tests train and score on
+      # the module's ToyGame and ToyEnv, and tools/n1's train on its HuEnv and score with the
+      # program policynet (matches and LBR against network mixtures). The first two are the builds
       # setup_mac.sh does when Rust is installed (Rust is already on the runner).
       - name: Build the Rust engine for the Python tests
         run: |
           rustc --version
           python -m pip install ./engine/crates/py
-          cargo build --release --locked --bin subgame-solve --bin valuenet --bin lbr6 --bin arena --manifest-path engine/Cargo.toml
+          cargo build --release --locked --bin subgame-solve --bin valuenet --bin lbr6 --bin arena --bin policynet --manifest-path engine/Cargo.toml
 
       - name: python -m pytest
         run: python -m pytest -rfEs --durations=15 --junitxml="$RUNNER_TEMP/pytest.xml"

@@ -1,0 +1,15 @@
+docs/research/runs/n1/results/development/pf20-sigma: resumed at t 6,291,892 (update 4347)
+[pf20 D1-ff-a0.05 1305903] checkpoint 4 t 8,389,084 E 0.032661 H 0.2369 cpu 0.202 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 5 t 10,486,072 E 0.030011 H 0.2275 cpu 0.256 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 6 t 12,583,695 E 0.02659 H 0.2214 cpu 0.310 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 7 t 14,680,203 E 0.023374 H 0.2133 cpu 0.365 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 8 t 16,778,014 E 0.021192 H 0.2057 cpu 0.417 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 9 t 18,875,109 E 0.01809 H 0.1935 cpu 0.472 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 10 t 20,972,775 E 0.015732 H 0.1839 cpu 0.525 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 11 t 23,069,976 E 0.013661 H 0.1757 cpu 0.579 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 12 t 25,166,306 E 0.012773 H 0.1709 cpu 0.632 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 13 t 27,263,646 E 0.011059 H 0.1640 cpu 0.686 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 14 t 29,361,060 E 0.010629 H 0.1612 cpu 0.739 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 15 t 31,458,656 E 0.010286 H 0.1580 cpu 0.795 h
+[pf20 D1-ff-a0.05 1305903] checkpoint 16 t 33,555,447 E 0.0096941 H 0.1550 cpu 0.849 h
+docs/research/runs/n1/results/development/pf20-sigma: done at t 33,555,447, 0.849 CPU hours
