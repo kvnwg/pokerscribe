@@ -333,6 +333,7 @@ are in `ROADMAP.md`, S0.1, "AIVAT approved"; in short:
 ## Files
 
 - `gate1_check.py`, `gate1_check.md`: the 11 Phase 8 gate matches, AIVAT minus main.
+- `limps/`: the separate validation for limp menus (18 Dec 2026, lab, $0): `limps/README.md`.
 - `explore.sh`, `explore/`: the exploratory runs (seeds 9101 on), their reports and
   `tools/variance.py`'s tables.
 - `local.json`, `validate.py`, `validate_local.sh`, `validation/`: the validation's local part.

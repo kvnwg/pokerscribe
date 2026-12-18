@@ -111,3 +111,45 @@ def test_a_matchs_figures_are_validate_pys(summarize):
     assert f["deals"] == 40 and f["hands"] == 120
     assert f["aivat-main"] == pytest.approx(variance.stats(aivat - main))
     assert f["ratio"] == pytest.approx((np.std(aivat, ddof=1) / np.std(main, ddof=1)) ** 2)
+
+
+@pytest.fixture(scope="module")
+def explore():
+    spec = importlib.util.spec_from_file_location("limps_explore", os.path.join(LIMPS, "explore.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def fake_report(seed, d, se, shared=False):
+    """A match report with what explore.py reads: the measured agent is index 1."""
+    other = {"index": 0, "aivat": {"minus_main": -d / 5, "minus_main_se": se / 5}}
+    agent = {"index": 1, "aivat": {"minus_main": d, "minus_main_se": se}}
+    return {"config": {"seed": seed, "shared_randomness": shared}, "results": [other, agent]}
+
+
+def test_the_repeat_reads_the_measured_agent_and_pools_by_inverse_variance(explore, tmp_path, capsys):
+    (tmp_path / "validation").mkdir()
+    (tmp_path / "explore").mkdir()
+    for arm in "SME":
+        for mid in ("X2", "X3", "X2r", "X3r"):
+            with open(tmp_path / "validation" / f"{arm}-{mid}.json", "w") as f:
+                json.dump(fake_report(1, 0.0, 0.3), f)
+    # Two repeat matches of arm S, +0.3 with SE 0.3 and +0.6 with SE 0.6: pooled by inverse
+    # variance (weights 4 to 1), 0.36 with SE 1 / sqrt(1/0.09 + 1/0.36).
+    for name, d, se, shared in (("S-R1", 0.3, 0.3, False), ("S-R2", 0.6, 0.6, True)):
+        with open(tmp_path / "explore" / f"{name}.json", "w") as f:
+            json.dump(fake_report(7, d, se, shared), f)
+    explore.main(tmp_path)
+    out = capsys.readouterr().out
+    se = 1 / math.sqrt(1 / 0.09 + 1 / 0.36)
+    assert f"| repeat, arm S | 2 | +0.360 ± {se:.3f} | {0.36 / se:+.2f} |" in out
+    assert "| S-R2 | on | 7 | +0.600 ± 0.600 | +1.00 |" in out
+    assert "| first run (agreement), all arms | 12 | +0.000 ± 0.087 | +0.00 |" in out
+    assert "no clear repeat (z below +2)" in out
+
+
+def test_the_first_runs_pooled_lean_is_the_one_the_readme_gives(explore, capsys):
+    explore.main()
+    out = capsys.readouterr().out
+    assert "| first run (agreement), all arms | 12 | +0.291 ± 0.089 | +3.27 |" in out

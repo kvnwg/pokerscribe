@@ -5,14 +5,17 @@
 Exploratory: after the verdict, it changes none.
 """
 
+import importlib.util
 import json
 import math
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from summarize import pool  # noqa: E402
+# summarize.py by its path: other run folders have a module of that name too.
+_spec = importlib.util.spec_from_file_location("limps_summarize", HERE / "summarize.py")
+_summarize = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_summarize)
+pool = _summarize.pool
 
 
 def minus_main(report: dict) -> tuple[float, float]:
@@ -26,14 +29,14 @@ def line(name: str, figures: list[tuple[float, float]]) -> str:
     return f"| {name} | {len(figures)} | {d:+.3f} ± {se:.3f} | {d / se:+.2f} |"
 
 
-def main() -> None:
+def main(here: Path = HERE) -> None:
     first = {a: [] for a in "SME"}
     for arm in "SME":
         for mid in ("X2", "X3", "X2r", "X3r"):
-            first[arm].append(minus_main(json.load(open(HERE / f"validation/{arm}-{mid}.json"))))
+            first[arm].append(minus_main(json.load(open(here / f"validation/{arm}-{mid}.json"))))
     repeat = {a: [] for a in "SME"}
     rows = []
-    for path in sorted((HERE / "explore").glob("*-R*.json")):
+    for path in sorted((here / "explore").glob("*-R*.json")):
         report = json.load(open(path))
         arm = path.stem.split("-")[0]
         d, se = minus_main(report)
