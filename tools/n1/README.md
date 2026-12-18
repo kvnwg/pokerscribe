@@ -11,6 +11,8 @@ The harness of `docs/research/runs/n1/PREREG.md`: arm (a), N0's MMD self-play
 | `flags.py` | the instability flags and 2.8's undertrained and stalled tests (section 9) |
 | `train.py` | one training run: rollouts on `pokerscribe_engine.HuEnv`, N0's objective, checkpoints scored every A / 16, state saved and resumed |
 | `queue.py` | the gate's and the screen's runs, several at a time, the first run stopped and resumed once on purpose |
+| `plan.py` | Addendum 1's numbers from the development runs (speeds, lengths, sigma M, alpha_end, the safety valve, the exploiter hand counts N_e), written to `docs/research/runs/n1/plan.json` |
+| `read.py` | the reads: push-or-fold gates, the screen, the exploiter pilot, the gate's two conditions |
 
 ```bash
 # one run
@@ -18,10 +20,18 @@ python -m tools.n1.train --game pf20 --alpha-end 0.0125 --seed 1305901 --length 
     --cap-hours 1.875 --out /tmp/pf20-dev
 python -m tools.n1.train --game hu20 --form tf --alpha-end 0.0125 --seed 1305902 --length 1048576 \
     --cap-hours 1 --out /tmp/hu20-dev --blueprint /root/n1/bp/hu20/strategy-64000000.bps
-# the registered runs (lengths, alpha_end and budgets from docs/research/runs/n1/plan.json)
-python -m tools.n1.queue pf-gate --games pf20 pf10 --workers 4
+# the registered runs (lengths, alpha_end and budgets from docs/research/runs/n1/plan.json),
+# in Addendum 1's order: the screen, then the gate with the push-or-fold gates beside it
+python -m tools.n1.plan --write
 python -m tools.n1.queue screen --workers 4
+python -m tools.n1.read screen
 python -m tools.n1.queue gate --game hu20 --form ff --workers 3
+python -m tools.n1.queue pf-gate --games pf20 pf10 --workers 1
+python -m tools.n1.read pilot --form ff
+python -m tools.n1.read pf
+python -m tools.n1.read gate-h2h --form ff
+python -m tools.n1.read gate-lbr --form ff
+python -m tools.n1.read gate --form ff
 ```
 
 The full game's checkpoints play the tabular blueprint (`blueprint train`, section 8 of the

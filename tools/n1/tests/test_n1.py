@@ -269,6 +269,16 @@ def test_the_flags():
     assert flags.gate_flags(runs[1:])["divergence"] is False
 
 
+def test_the_exploiter_hand_counts_follow_the_cpu_budget():
+    from tools.n1.plan import n_e
+    costs = {"setup_cpu_seconds": 600.0, "cpu_seconds_a_hand": {"fcpa14": 0.05, "b56_14": 0.148}}
+    # 0.05 s: 200,000 hands is 10,600 s, under 4 hours; 0.148 s: 100,000 is 15,400 s, over.
+    assert n_e(costs) == {"fcpa14": 200_000, "b56_14": 50_000}
+    # None of the four fits: the largest multiple of 100 that does (13,800 / 1.389 = 9,935).
+    costs["cpu_seconds_a_hand"] = {"fcpa14": 0.69, "b56_14": 1.389}
+    assert n_e(costs) == {"fcpa14": 20_000, "b56_14": 9_900}
+
+
 # ------------------------------------------------------------------------- training
 
 def tiny(game: str, form: str = "ff", alpha: float = 0.05):

@@ -470,3 +470,121 @@ Every run of a gate uses one commit of the harness, recorded in its manifest.
 ## Addenda
 
 Each addendum is written before the runs it governs.
+
+### Addendum 1 (18 Dec 2026): development measurements, lengths, temperatures, exploiter hand counts; corrections to the text
+
+Written after the development runs below and before any run it governs (the push-or-fold gates,
+the screen, the pilot, the gate). Every figure here comes from runs on `n1-development` seeds,
+none of them read as a result. The numbers are in `docs/research/runs/n1/plan.json`, which the
+queue and the reads take every length, α_end and budget from (`tools/n1/plan.py` computes them
+from the development runs in `results/development/`).
+
+**A1.1 Corrections to the text (what runs is what sections 5 and 6 describe; the counts in the
+text were wrong).**
+
+- The observation is **389** numbers, not 388: section 5 lists 13 state numbers (the street 4,
+  the button 1, the pot 1, the two stacks behind 2, the amount to call over the stack and over
+  the pot after calling 2, raises this street 1, the two players' chips committed 2), not 12.
+  The transformer's state token reads those 13 and the 10 hand features (23 numbers).
+- Parameters: FF 166,917 (policy) and 165,889 (value); TF 72,901 and 72,641 ("about 75,000").
+- The transformer's GELU is the tanh form (PyTorch's `approximate="tanh"`), which the Rust pass
+  computes exactly.
+- All in before the flop: the 128 boards are each drawn without repeated cards, independently
+  of each other (`arena::all_in_equity`, from a per-hand generator seeded from the run's
+  generator), not 128 distinct boards. Each board is uniform on the remaining cards, so the
+  return is still an unbiased estimate of the equity (T13 unchanged).
+- A street with more than 6 actions keeps its last 6 in the observation. On the small menu no
+  street of self-play has more than 5; only an opponent off the menu (LBR) can reach it.
+- Implementation, not a change of function: training runs the transformer packed (rows grouped
+  by their number of present tokens, only present tokens embedded, the last block computing the
+  summary token alone), tested equal to the plain masked form (outputs to 1.4e-6, gradients to
+  a relative 2e-5) and about 5 times faster; the Rust pass also skips absent tokens.
+
+**A1.2 Development runs** (all at 4 runs side by side on this container, as the read runs will
+be; one container restart stopped the first four 9 minutes in, and each resumed from its saved
+state):
+
+| Run | Seed | Game, form | α_end | A | Purpose | CPU hours | E at A |
+| --- | --- | --- | ---: | ---: | --- | ---: | ---: |
+| pf20-sigma | 1,305,903 | PF20, FF, D1 | 0.05 | 2^25 | speed, σM | 0.849 | 0.0097 bb |
+| pf10-sigma | 1,305,904 | PF10, FF, D1 | 0.05 | 2^25 | speed, σM | 0.843 | 0.0062 bb |
+| hu20-ff-sigma | 1,305,905 | HU20, FF, D0 | 0.05 | 2^25 | speed, σM | 0.825 | 16.8 bb/100 |
+| hu20-tf-sigma | 1,305,906 | HU20, TF, D0 | 0.05 | 2^22 | speed, σ (reported) | 0.925 | 18.8 bb/100 |
+| hu20-ff-valve, hu20-tf-valve | 1,305,907, 1,305,908 | HU20, FF and TF, D0 | 0.006 | the screen's A | the safety valve, to A / 4 | 1.53 (FF), 1.52 (TF), each to A / 4 | A1.4 |
+| LBR timing | 1,305,909 (deals) | the two sigma runs' mixtures at A | | 600 (FF), 300 (TF) hands a setting | N_e | 0.45 (FF), 0.99 (TF) | A1.5 |
+
+Smoke runs on 1,305,901 and 1,305,902 checked the harness only.
+
+**A1.3 Speeds and lengths (section 13).**
+
+- Push-or-fold: 39.5 million (PF20) and 39.8 million (PF10) decisions per CPU hour over the
+  whole development run (the table score at each checkpoint is negligible). 1.5 core-hours fit
+  5.9 x 10^7, so **A = 2^25 = 33,554,432 for both**, cap 1.875 CPU hours.
+- The full game, per form: r is the training speed (decisions per CPU second, the run's CPU
+  less its checkpoint matches) and e the CPU seconds of one checkpoint's two matches (20,000
+  deals each). A run of budget C fits A = r (C - 17 e), its 17 scored checkpoints included: the
+  speed "evaluation included" at the run's own size (a 1-hour development run spends a larger
+  share on its 17 checkpoints than a 6-hour run does). Rounded down to a multiple of 2^20:
+
+| Form | r (decisions a second) | e (seconds) | Screen A (C_s = 6) | Gate A (C_g = 16) |
+| --- | ---: | ---: | ---: | ---: |
+| FF | 13,007 | 23.2 | 275,775,488 (263 x 2^20) | 743,440,384 (709 x 2^20) |
+| TF | 1,391 | 18.8 | 29,360,128 (28 x 2^20) | 78,643,200 (75 x 2^20) |
+
+  Caps: 7.5 CPU hours a screen run, 20 a gate run.
+
+**A1.4 Temperatures (section 4).**
+
+- σM, the mean advantage scale in chips over the last A / 16 decisions at α_end 0.05: PF20
+  222.5, PF10 158.0, HU20 642.7 (the FF run; fixed before the development runs were read as the
+  one σM(HU20) is taken from, FF being the form the push-or-fold games train; the TF run's 644.1
+  is reported beside).
+- The floor B(τ) on section 4's grid (`plan.json`, `floor_table`; every solve's residual at
+  most 1e-9): at τ = 0.07, 0.05 and 0.035 bb, PF20 2.67, 1.39 and 0.70 mbb, PF10 3.49, 1.91 and
+  0.99 mbb.
+- **PF20: α_end 0.025** (B(1.1 x 0.025 x 2.225 bb = 0.061 bb) = 2.06 mbb; 0.035 gives 3.91 mbb,
+  over 2.5). **PF10: α_end 0.025** (B(0.043 bb) = 1.47 mbb; 0.035 gives 2.71 mbb).
+- **HU20: α_end 0.006**: 0.025 x 222.5 / 642.7 = 0.0087, rounded down onto the ladder.
+- **The safety valve** (section 4): two development runs at 0.006, FF and TF, each at its own
+  screen length, stopped once checkpoint 4 (A / 4) was scored. Neither raised a NaN or
+  section 9's collapse flag (H_k < 0.05 H_0 while E_k > 30 bb/100) at checkpoints 0 to 4: E_k
+  (bb/100) went 59.3, 10.6, 8.6, 9.3, 8.1 (FF) and 59.1, 12.8, 10.4, 11.6, 12.8 (TF), and H_k
+  from 1.18 to 0.52 (FF) and 1.19 to 0.62 (TF), about half of H_0, nowhere near 0.05 x H_0.
+  **The valve does not apply: HU20 trains at α_end 0.006.** Not read as results.
+
+**A1.5 Exploiter hand counts N_e (section 12, T8).** LBR played each form's development
+candidate (the late mixture at A of hu20-ff-sigma and hu20-tf-sigma, at α_end 0.05) on the
+deal seed 1,305,909: fcpa14 twice and then b56_14, in one process on 2 threads, 600 hands a
+setting for FF and 300 for TF, with the CPU time each setting took measured by the program
+(user and system time of the process, `cpu_seconds`). W is LBR's one-time set-up (its preflop
+equity tables, filled on first use), the first fcpa14 pass less the second; c is the CPU a hand
+once set up. Every gate and pilot LBR run is its own process, so a run of N hands is projected
+at (W + N c) / 3,600 core-hours. Section 12 picks the largest of 200,000, 100,000, 50,000 and
+20,000 projected at most 4 core-hours; it did not say what happens when 20,000 is over, which
+the transformer's costs make happen. **Fixed now: then N_e is the largest multiple of 100
+projected at most 4 core-hours** (T8's budget kept; the price is the larger Te that T8 names,
+reported). The counts of the form that wins the screen apply (Addendum 2); both are fixed here,
+before the screen.
+
+| Form | W (CPU seconds) | c, fcpa14 (CPU seconds a hand) | c, b56_14 | N_e fcpa14 (projected core-hours) | N_e b56_14 (projected core-hours) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FF | 625 | 0.148 | 1.389 | **50,000** (2.23) | **9,900** (3.99) |
+| TF | 497 | 1.075 | 8.073 | **12,900** (3.99) | **1,700** (3.95) |
+
+The per-hand standard deviations of these runs (bb a hand) give the gate's expected standard
+error of one LBR match, 100 s / sqrt(N_e) bb/100: FF 6.69 (fcpa14) and 6.41 (b56_14), so about 3.0 and 6.4 bb/100 at
+these N_e; TF 7.12 and 7.51, so about 6.3 and 18.2 bb/100. If the blueprint's spread under LBR is
+like these, Te (2.97 x SE_AA, SE_AA about 1.41 x one match's SE) would be about 13 and 27 bb/100
+for FF and 26 and 77 bb/100 for TF: **on the transformer the b56_14 condition would catch only a
+large loss of robustness.** That is T8's stated cost, larger than section 16 foresaw; it matters
+only if the transformer wins the screen, and it is said in the final report. LBR against the blueprint (the
+pilot and the incumbent's side of Δe) plays the same N_e. From these timing runs, reported and
+not read: LBR won -46.9 ± 27.3 (fcpa14) and +6.6 ± 26.2 bb/100 (b56_14) against the FF
+candidate, -87.5 ± 41.1 and +12.0 ± 43.4 against the TF one, with 39% and 67% (FF), 36% and 74%
+(TF) of the candidate's decisions after a bet off its menu.
+
+**A1.6 Run order (section 18).** The screen runs first, on all 4 cores; the push-or-fold gates
+run after it, on the core the HU20 gate's 3 runs leave free (with the pilot). Section 18 listed
+them before the screen. Nothing about any run or read changes (the runs are independent and
+each has its own seed); this only takes the push-or-fold gates off the path to the HU20 gate,
+about 3 hours.

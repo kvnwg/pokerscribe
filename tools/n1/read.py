@@ -3,7 +3,7 @@ under docs/research/runs/n1/results/ and printed:
 
     python -m tools.n1.read pf                       # 11.1: the push-or-fold gates
     python -m tools.n1.read screen                   # 10: the screen's matches and ranking
-    python -m tools.n1.read pilot --hands 20000,20000  # 12: the A/A pilot (N_e for fcpa14,b56_14)
+    python -m tools.n1.read pilot --form ff          # 12: the A/A pilot at the form's N_e (Addendum 1)
     python -m tools.n1.read gate-h2h --form ff       # 11.2, condition 1 (and the decision speed)
     python -m tools.n1.read gate-lbr --form ff       # 11.2, condition 2, for the seeds that passed 1
     python -m tools.n1.read gate --form ff           # 11.2: the gate's verdict from the two
@@ -153,20 +153,25 @@ def lbr(strategy: str, setting: str, hands: int, seed: int, threads: int, deals_
                       "--seed", str(seed), "--threads", str(threads), "--deals", deals_dir, "--label", label])[-1]
 
 
-def read_pilot(plan: dict, game: str, threads: int) -> dict:
+def n_e_of(plan: dict, game: str, form: str) -> Dict[str, int]:
+    """Addendum 1, A1.5: the exploiter hand counts of the gate's form, per setting."""
+    return plan[game]["n_e"][form]
+
+
+def read_pilot(plan: dict, game: str, form: str, threads: int) -> dict:
     path = os.path.join(RESULTS, "pilot", game, "pilot.json")
     if os.path.exists(path):
         return load(path)
     bp = plan[game]["blueprint"]
-    n_e = plan[game]["n_e"]
-    out = {}
+    n_e = n_e_of(plan, game, form)
+    out = {"form": form}
     d = os.path.join(RESULTS, "pilot", game)
     for e in SETTINGS:
         runs = [lbr("blueprint:" + bp, e, n_e[e], s, threads, d, "blueprint") for s in GAMES[game].pilot_deals]
         se_aa = math.hypot(runs[0]["std_err"], runs[1]["std_err"])
         out[e] = {"hands": n_e[e], "runs": runs, "se_aa": se_aa, "te": TE_FACTOR * se_aa,
                   "per_hand_sd": [r["std_err"] * math.sqrt(r["hands"]) for r in runs],
-                  "core_hours": [r["seconds"] * threads / 3600.0 for r in runs]}
+                  "core_hours": [r.get("cpu_seconds", r["seconds"] * threads) / 3600.0 for r in runs]}
     write(path, out)
     return out
 
@@ -207,7 +212,8 @@ def read_gate_lbr(plan: dict, game: str, form: str, threads: int, all_seeds: boo
     hh = load(os.path.join(RESULTS, "gate", game, "h2h_read.json"))
     pilot = load(os.path.join(RESULTS, "pilot", game, "pilot.json"))
     bp = plan[game]["blueprint"]
-    n_e = plan[game]["n_e"]
+    n_e = n_e_of(plan, game, form)
+    assert pilot.get("form") == form, "the pilot ran at another form's hand counts"
     d = os.path.join(RESULTS, "gate", game, "lbr")
     lbr_seed = GAMES[game].lbr_deals
     for e in SETTINGS:
@@ -271,15 +277,16 @@ def main(argv=None) -> int:
         out = read_pf(plan)
     elif a.what == "screen":
         out = read_screen(plan, a.game, a.threads)
-    elif a.what == "pilot":
-        out = read_pilot(plan, a.game, a.threads)
     elif a.what == "gate":
         out = read_gate(a.game)
     else:
         if not a.form:
             ap.error(f"{a.what} needs --form")
-        out = (read_gate_h2h if a.what == "gate-h2h" else read_gate_lbr)(plan, a.game, a.form, a.threads,
-                                                                         *([a.all_seeds] if a.what == "gate-lbr" else []))
+        if a.what == "pilot":
+            out = read_pilot(plan, a.game, a.form, a.threads)
+        else:
+                out = (read_gate_h2h if a.what == "gate-h2h" else read_gate_lbr)(
+                plan, a.game, a.form, a.threads, *([a.all_seeds] if a.what == "gate-lbr" else []))
     print(json.dumps(out, indent=1, sort_keys=True)[:20000])
     return 0
 
