@@ -1,0 +1,11 @@
+08:06:50 3 jobs to run, 3 at a time
+08:06:50 start gate_a7 kuhn2 D1 seed 1304054 (pid 6681)
+08:06:50 start gate_a7 kuhn2 D1 seed 1304055 (pid 6682)
+08:06:50 start gate_a7 kuhn2 D1 seed 1304056 (pid 6683)
+08:07:50 SIGTERM on purpose to D1 seed 1304054 (section 6)
+08:07:52 stopped on purpose D1 seed 1304054: exit 75, state saved; resuming
+08:07:52 start gate_a7 kuhn2 D1 seed 1304054 (pid 6766)
+11:35:05 end gate_a7 kuhn2 D1 seed 1304055: done, exploitability 0.016943304454527658, 2.595 CPU h
+11:43:21 end gate_a7 kuhn2 D1 seed 1304056: done, exploitability 0.018482514389048132, 2.729 CPU h
+12:02:13 end gate_a7 kuhn2 D1 seed 1304054: done, exploitability 0.022514662259869145, 3.038 CPU h
+12:02:13 queue finished: 0 failed
