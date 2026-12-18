@@ -1,0 +1,82 @@
+{
+ "title": "AIVAT for limp menus: the lab's matches, AIVAT as frozen (PREREG.md)",
+ "estimator": {
+  "engine/crates/arena/src/aivat.rs": "aad5ab6d868c57a6b0a15883cd65263ee759a40e2d4d5b358b9d3a1bea4c8d63",
+  "engine/crates/arena/src/luck.rs": "3f2d9f6393ea1d33660bed587a1befef9a822c58e1b94745551f6519d33cf715"
+ },
+ "training": {
+  "players": 6,
+  "stack_bb": 100,
+  "stages": [
+   1000000,
+   4000000,
+   16000000
+  ],
+  "threads": 4
+ },
+ "arms": {
+  "S": {
+   "menu": "six-lean",
+   "limp": "small blind (six-lean as it is; the control, validated 2 Dec 2026)",
+   "train_seed": 1300941,
+   "plan": "plan-S.json"
+  },
+  "M": {
+   "menu": "spec:limp=merged",
+   "limp": "merged (Route L's rule)",
+   "train_seed": 1300942,
+   "plan": "plan-M.json"
+  },
+  "E": {
+   "menu": "spec:limp=all",
+   "limp": "everyone, unmerged",
+   "train_seed": 1300943,
+   "plan": "plan-E.json"
+  }
+ },
+ "timing": {
+  "deals": 100000,
+  "threads": 4,
+  "lineup": "1,0,0,0,0,0",
+  "files": [
+   "strategy-4000000.bps",
+   "strategy-16000000.bps"
+  ],
+  "shared": false,
+  "seeds": {
+   "S": 1300969,
+   "M": 1300970,
+   "E": 1300971
+  }
+ },
+ "coverage": {
+  "deals": 100000,
+  "threads": 4,
+  "agreement": {
+   "files": [
+    "strategy-4000000.bps",
+    "strategy-16000000.bps"
+   ],
+   "lineup": "1,0,0,0,0,0",
+   "seeds": {
+    "S": 1300972,
+    "M": 1300973,
+    "E": 1300974
+   }
+  },
+  "identical": {
+   "files": [
+    "strategy-16000000.bps",
+    "strategy-16000000.bps"
+   ],
+   "lineup": "1,0,0,0,0,0",
+   "seeds": {
+    "S": 1300975,
+    "M": 1300976,
+    "E": 1300977
+   }
+  },
+  "limp_share_at_least": 0.05,
+  "limp_flop_share_at_least": 0.02
+ }
+}

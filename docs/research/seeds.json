@@ -432,6 +432,14 @@
       "date": "2026-12-03"
     },
     {
+      "name": "s0-1-aivat-limps",
+      "milestone": "S0",
+      "seeds": [1300941, 1300980],
+      "use": "S0.1, AIVAT's validation for limp menus at $0 (docs/research/runs/variance/limps/PREREG.md, section 5): the lab blueprints' training, arm S (limp: small blind, the control) 1,300,941, arm M (limp: merged) 1,300,942, arm E (limp: everyone) 1,300,943; the matches, arm S 1,300,951 to 1,300,956, arm M 1,300,957 to 1,300,962, arm E 1,300,963 to 1,300,968 (in each arm X1, X2, X3, X1r, X2r, X3r); the timing matches, AIVAT on and off, 1,300,969 (S), 1,300,970 (M), 1,300,971 (E); the limp counts, agreement lineup 1,300,972 to 1,300,974 and identical lineup 1,300,975 to 1,300,977 (S, M, E). 1,300,944 to 1,300,950 and 1,300,978 to 1,300,980 held for a step that could not complete (a crash, never a match that finished). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/variance/limps/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
       "name": "s1a-limps-approx",
       "milestone": "S1a",
       "seeds": [1301301, 1301400],

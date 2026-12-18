@@ -10439,6 +10439,18 @@ reported, BR6 is not run, Route L ends, and A1 goes to Kevin as the fallback** (
   iterations (+4.61, z about +10).
 - **Spend**: A0 $0.45 and Route L $10.57; about **$58** of the $2,000 in all.
 
+## S0.1: AIVAT for limp menus, the lab validation (18 Dec 2026, $0)
+
+Pre-registered in `runs/variance/limps/PREREG.md` (committed before any training or hand):
+AIVAT as frozen (`aivat.rs` `aad5ab6d...`, `luck.rs` `3f2d9f63...`, both checked on main at
+d8c92fd) on lab blueprints of `six-lean` at 100bb, six-max, in three arms: S (the small blind
+completes, the validated control), M (`limp: merged`, Route L's rule) and E (everyone limps,
+unmerged); trained here to 16M iterations on seeds 1,300,941 to 1,300,943; each arm plays the
+local part's six matches of 2 Dec (identical, agreement with shared randomness off and on, and
+their repeats; 15M deals in all) judged by `runs/variance/validate.py` unchanged, plus a limp
+count that each limp arm must pass (at least 5% of hands with a limp outside the small blind,
+2% reaching a flop). Seeds `s0-1-aivat-limps`, 1,300,941 to 1,300,980. Result: below, once run.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

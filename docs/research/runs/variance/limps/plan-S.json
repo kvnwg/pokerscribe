@@ -1,0 +1,12 @@
+{
+ "title": "AIVAT for limp menus, arm S (six-max, 100bb, limp: small blind (six-lean as it is; the control, validated 2 Dec 2026)), AIVAT as frozen",
+ "matches": [
+  {"id": "S-X1", "kind": "identical", "players": 6, "files": ["S/strategy-16000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 500000, "seed": 1300951},
+  {"id": "S-X2", "kind": "agreement", "players": 6, "files": ["S/strategy-4000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 1000000, "seed": 1300952},
+  {"id": "S-X3", "kind": "agreement", "players": 6, "files": ["S/strategy-4000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": true, "deals": 1000000, "seed": 1300953},
+  {"id": "S-X1r", "kind": "identical", "players": 6, "files": ["S/strategy-16000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 500000, "seed": 1300954},
+  {"id": "S-X2r", "kind": "agreement", "players": 6, "files": ["S/strategy-4000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 1000000, "seed": 1300955},
+  {"id": "S-X3r", "kind": "agreement", "players": 6, "files": ["S/strategy-4000000.bps", "S/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": true, "deals": 1000000, "seed": 1300956}
+ ],
+ "pairs": [["S-X2", "S-X2r"], ["S-X3", "S-X3r"]]
+}

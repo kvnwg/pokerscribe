@@ -9,7 +9,10 @@
 //!     --stages 1000000,4000000 [--threads 4] [--seed 1] [--stack-bb 100] [--menu six-lean]
 //! cargo run --release -p blueprint --example six_max_lab -- match --files A,B \
 //!     [--lineup 1,0,0,0,0,0] --deals N --seed S [--threads T] [--out FILE] [--rows FILE] \
-//!     [--stack-bb 100] [--shared-randomness on|off]
+//!     [--stack-bb 100] [--shared-randomness on|off] [--aivat on|off]
+//! cargo run --release -p blueprint --example six_max_lab -- coverage --files A,B \
+//!     [--lineup 1,0,0,0,0,0] --deals N --seed S [--threads T] [--stack-bb 100] \
+//!     [--shared-randomness on|off]
 //! cargo run --release -p blueprint --example six_max_lab -- respond --file A \
 //!     --stages N,N,... [--threads T] [--seed S] [--value-hands N] [--value-seed S] \
 //!     [--seat K] [--out DIR]
@@ -19,7 +22,13 @@
 //! DIR. `match` seats the files as `blueprint table-match` does (the agent at each place of
 //! the lineup, by index into `--files`; by default the second file among five of the
 //! first), duplicate with all-in equity and AIVAT, and prints the report; `--rows` saves
-//! every hand of the agent at the lineup's first place for `tools/variance.py`.
+//! every hand of the agent at the lineup's first place for `tools/variance.py`. `--aivat off`
+//! plays the same match without AIVAT (no rows), to time what AIVAT costs.
+//!
+//! `coverage` plays the deals of `match` (same seats, seeds and options) without AIVAT and
+//! counts the situations limps make ([`Limps`]): hands with a limp the small-blind rule
+//! doesn't allow, how many of them reach the flop (in a `limp: merged` game, where the limp
+//! lines meet), how many are raised after the limp, and so on. It changes no score.
 //!
 //! `respond` trains BR6 (`blueprint::respond`, Phase 8's exploiter) against a lab file, as
 //! `blueprint respond` does against a real one: at each stage of iterations it measures what
@@ -28,6 +37,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -62,8 +72,10 @@ impl Bucketer for Category {
     }
 }
 
-/// The largest tree accepted (six-lean at 100bb has 6.9M decision points).
-const MAX_DECISIONS: usize = 1 << 24;
+/// The largest tree accepted. `six-lean` at 100bb has 6.9M decision points; with limps,
+/// `spec:limp=merged` has 16.7M and `spec:limp=all` 50.4M (the AIVAT validation for limp
+/// menus, `docs/research/runs/variance/limps/`). A larger cap changes no smaller game.
+const MAX_DECISIONS: usize = 1 << 26;
 
 fn args() -> (String, HashMap<String, String>) {
     let mut it = std::env::args().skip(1);
@@ -194,7 +206,17 @@ fn respond(a: &HashMap<String, String>) {
     }
 }
 
-fn play(a: &HashMap<String, String>) {
+/// The files seated as `match` and `coverage` seat them, the lineup, and the match's config
+/// (AIVAT on when `aivat`).
+fn seated(
+    a: &HashMap<String, String>,
+    aivat: bool,
+) -> (
+    Vec<PathBuf>,
+    Vec<arena::Agent>,
+    Vec<usize>,
+    arena::MatchConfig,
+) {
     let files: Vec<PathBuf> = a
         .get("files")
         .expect("--files A,B")
@@ -217,10 +239,27 @@ fn play(a: &HashMap<String, String>) {
         .collect();
     let deals = num(a, "deals", 10_000u64);
     let seed = num(a, "seed", 1u64);
-    let mut config = arena::MatchConfig::new(&lineup, deals, seed).with_aivat();
+    let mut config = arena::MatchConfig::new(&lineup, deals, seed);
+    if aivat {
+        config = config.with_aivat();
+    }
     config.threads = num(a, "threads", 0usize);
     config.stack = num(a, "stack-bb", 100u32) * config.big_blind;
     config.shared_randomness = a.get("shared-randomness").is_some_and(|v| v == "on");
+    (files, agents, lineup, config)
+}
+
+fn play(a: &HashMap<String, String>) {
+    let aivat = match a.get("aivat").map_or("on", |s| s.as_str()) {
+        "on" => true,
+        "off" => false,
+        other => panic!("--aivat: on or off, not {other:?}"),
+    };
+    assert!(
+        aivat || !a.contains_key("rows"),
+        "--rows needs AIVAT (--aivat on)"
+    );
+    let (files, agents, lineup, config) = seated(a, aivat);
     let started = Instant::now();
     let report = match a.get("rows") {
         None => arena::run_match(&config, &agents).unwrap(),
@@ -238,12 +277,220 @@ fn play(a: &HashMap<String, String>) {
     eprintln!("{:.1} s", started.elapsed().as_secs_f64());
 }
 
+/// What limps did in one hand, read from its moves ([`Limps::of`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Limps {
+    /// A seat other than the small blind called the big blind before anyone raised: a limp
+    /// the small-blind rule doesn't allow.
+    limp: bool,
+    /// The small blind completed before anyone raised (the limp every menu allows).
+    complete: bool,
+    /// Someone raised after a limp of either kind.
+    raised_after_limp: bool,
+    /// Someone acted on the flop: with `limp`, the hand reached a flop start that
+    /// `limp: merged` shares (`abstract_game::table::Line::merges_at`).
+    flop: bool,
+    /// Players who had not folded when the preflop betting ended (0 if no flop was played).
+    at_flop: usize,
+}
+
+impl Limps {
+    /// Reads `moves` (a hand's history) at a table whose small blind sits at `small_blind`.
+    fn of(moves: &[nlhe::Move], players: usize, small_blind: usize) -> Limps {
+        let mut out = Limps::default();
+        let mut raised = false;
+        let mut folded = 0usize;
+        for m in moves {
+            if m.street != nlhe::Street::Preflop {
+                if !out.flop {
+                    out.flop = true;
+                    out.at_flop = players - folded;
+                }
+                continue;
+            }
+            match m.action {
+                nlhe::Action::Call if !raised => {
+                    if m.seat as usize == small_blind {
+                        out.complete = true;
+                    } else {
+                        out.limp = true;
+                    }
+                }
+                nlhe::Action::RaiseTo(_) => {
+                    out.raised_after_limp |= out.limp || out.complete;
+                    raised = true;
+                }
+                nlhe::Action::Fold => folded += 1,
+                _ => {}
+            }
+        }
+        out
+    }
+}
+
+/// Counts of [`Limps`] over every hand of a match (a scorer that changes no score).
+#[derive(Default)]
+struct LimpCounter {
+    hands: AtomicU64,
+    limp: AtomicU64,
+    limp_flop: AtomicU64,
+    limp_raised: AtomicU64,
+    complete_only: AtomicU64,
+    flop: AtomicU64,
+    multiway_flop: AtomicU64,
+    limp_multiway_flop: AtomicU64,
+}
+
+impl arena::Scorer for LimpCounter {
+    fn name(&self) -> String {
+        "actual chips (counting limps)".to_string()
+    }
+
+    fn score(&self, hand: &arena::HandRecord<'_>, _scores: &mut [f64]) {
+        let state = hand.state;
+        let l = Limps::of(
+            state.history(),
+            state.num_players(),
+            state.small_blind_seat(),
+        );
+        let add = |c: &AtomicU64, yes: bool| {
+            if yes {
+                c.fetch_add(1, Ordering::Relaxed);
+            }
+        };
+        add(&self.hands, true);
+        add(&self.limp, l.limp);
+        add(&self.limp_flop, l.limp && l.flop);
+        add(&self.limp_raised, l.limp && l.raised_after_limp);
+        add(&self.complete_only, l.complete && !l.limp);
+        add(&self.flop, l.flop);
+        add(&self.multiway_flop, l.flop && l.at_flop >= 3);
+        add(&self.limp_multiway_flop, l.limp && l.flop && l.at_flop >= 3);
+    }
+}
+
+fn coverage(a: &HashMap<String, String>) {
+    let (files, agents, lineup, config) = seated(a, false);
+    let counter = LimpCounter::default();
+    let started = Instant::now();
+    arena::run_match_scored(&config, &agents, &counter).unwrap();
+    let get = |c: &AtomicU64| c.load(Ordering::Relaxed);
+    let hands = get(&counter.hands);
+    let share = |c: &AtomicU64| get(c) as f64 / hands as f64;
+    println!(
+        "{}",
+        json!({"files": files, "lineup": lineup, "deals": config.deals, "seed": config.seed,
+            "shared_randomness": config.shared_randomness, "hands": hands,
+            "counts": {"limp": get(&counter.limp), "limp_flop": get(&counter.limp_flop),
+                "limp_raised": get(&counter.limp_raised),
+                "complete_only": get(&counter.complete_only), "flop": get(&counter.flop),
+                "multiway_flop": get(&counter.multiway_flop),
+                "limp_multiway_flop": get(&counter.limp_multiway_flop)},
+            "shares": {"limp": share(&counter.limp), "limp_flop": share(&counter.limp_flop),
+                "limp_raised": share(&counter.limp_raised),
+                "complete_only": share(&counter.complete_only), "flop": share(&counter.flop),
+                "multiway_flop": share(&counter.multiway_flop),
+                "limp_multiway_flop": share(&counter.limp_multiway_flop)},
+            "seconds": started.elapsed().as_secs_f64()})
+    );
+}
+
 fn main() {
     let (cmd, a) = args();
     match cmd.as_str() {
         "train" => train(&a),
         "match" => play(&a),
+        "coverage" => coverage(&a),
         "respond" => respond(&a),
-        other => panic!("unknown command {other:?}: train, match or respond"),
+        other => panic!("unknown command {other:?}: train, match, coverage or respond"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Limps;
+    use nlhe::{Action, Move, Street};
+
+    // Six seats, button 0: the small blind is seat 1, the big blind seat 2, then 3, 4, 5, 0.
+    fn mv(street: Street, seat: u8, action: Action) -> Move {
+        Move {
+            street,
+            seat,
+            action,
+            added: 0,
+        }
+    }
+
+    #[test]
+    fn a_raise_first_in_is_no_limp() {
+        let p = Street::Preflop;
+        let moves = [
+            mv(p, 3, Action::RaiseTo(250)),
+            mv(p, 4, Action::Fold),
+            mv(p, 5, Action::Fold),
+            mv(p, 0, Action::Fold),
+            mv(p, 1, Action::Fold),
+            mv(p, 2, Action::Call),
+            mv(Street::Flop, 2, Action::Check),
+        ];
+        let l = Limps::of(&moves, 6, 1);
+        assert_eq!(
+            l,
+            Limps {
+                flop: true,
+                at_flop: 2,
+                ..Limps::default()
+            }
+        );
+    }
+
+    #[test]
+    fn a_limp_then_a_raise_and_a_multiway_flop() {
+        let p = Street::Preflop;
+        let moves = [
+            mv(p, 3, Action::Call),
+            mv(p, 4, Action::Call),
+            mv(p, 5, Action::RaiseTo(500)),
+            mv(p, 0, Action::Fold),
+            mv(p, 1, Action::Fold),
+            mv(p, 2, Action::Fold),
+            mv(p, 3, Action::Call),
+            mv(p, 4, Action::Call),
+            mv(Street::Flop, 3, Action::Check),
+        ];
+        let l = Limps::of(&moves, 6, 1);
+        assert!(l.limp && !l.complete && l.raised_after_limp && l.flop);
+        assert_eq!(l.at_flop, 3);
+    }
+
+    #[test]
+    fn the_small_blinds_complete_is_not_a_limp() {
+        let p = Street::Preflop;
+        let moves = [
+            mv(p, 3, Action::Fold),
+            mv(p, 4, Action::Fold),
+            mv(p, 5, Action::Fold),
+            mv(p, 0, Action::Fold),
+            mv(p, 1, Action::Call),
+            mv(p, 2, Action::Check),
+            mv(Street::Flop, 1, Action::Check),
+        ];
+        let l = Limps::of(&moves, 6, 1);
+        assert!(!l.limp && l.complete && !l.raised_after_limp && l.flop);
+        assert_eq!(l.at_flop, 2);
+    }
+
+    #[test]
+    fn a_call_of_a_raise_is_not_a_limp_and_all_in_preflop_sees_no_flop() {
+        let p = Street::Preflop;
+        let moves = [
+            mv(p, 3, Action::RaiseTo(10_000)),
+            mv(p, 4, Action::Call),
+            mv(p, 5, Action::Fold),
+            mv(p, 0, Action::Fold),
+            mv(p, 1, Action::Fold),
+            mv(p, 2, Action::Fold),
+        ];
+        assert_eq!(Limps::of(&moves, 6, 1), Limps::default());
     }
 }
