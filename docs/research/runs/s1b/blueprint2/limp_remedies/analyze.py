@@ -273,6 +273,15 @@ def main() -> int:
         for c in SHOW:
             print(f"  {c:28s} M_nl-S {fmt(w['minus_S'][c])}   M_nl-M {fmt(w['minus_M'][c])}   "
                   f"M-S {fmt(w['M_minus_S'][c])}")
+    wt = os.path.join(a.raw, "widet", "L2_1-64M.lines.csv.gz")
+    if os.path.exists(wt):
+        w = single_figures(a.raw, a.lab_raw, "widet", wt, None)
+        out["widet_L2"] = w
+        print(f"\n== Added after L2's fcpa6 figures, not pre-registered: LBR6-wide-T against L2_1, "
+              f"{w['deals']} deals ==")
+        for c in SHOW:
+            print(f"  {c:28s} L2-S {fmt(w['minus_S'][c])}   L2-M {fmt(w['minus_M'][c])}   "
+                  f"M-S {fmt(w['M_minus_S'][c])}")
     run = os.path.join(RESULTS, "search", "run.json")
     if os.path.exists(run):
         rr = json.load(open(run))

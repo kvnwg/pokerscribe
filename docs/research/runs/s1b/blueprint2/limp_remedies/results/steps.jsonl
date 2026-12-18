@@ -53,3 +53,4 @@
 {"step": "fcpa6 L2_2-64M", "exit": 0, "seconds": 428.0, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/rem/runs/L2_2/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +36.3 \u00b1 1.2 bb/100 (all-in equity), +36.1 \u00b1 1.5 bb/100 actual; A6 +35.8 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.5 \u00b1 0.8 bb/100, SE ratio 0.82); 1424.3 hands/s on 4 threads (356.08 a thread)\n", "stderr_tail": "", "at": "2026-12-18T20:29:59Z"}
 {"step": "self L2_2-64M", "start": true, "at": "2026-12-18T20:30:00Z"}
 {"step": "self L2_2-64M", "exit": 0, "seconds": 3.6, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T20:30:03Z"}
+{"step": "wide-t L2_1-64M", "start": true, "at": "2026-12-18T20:32:09Z"}

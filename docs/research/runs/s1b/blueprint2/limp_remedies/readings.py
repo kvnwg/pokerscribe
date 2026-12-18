@@ -10,6 +10,7 @@
 - fcpa6: LBR6-fcpa6 by line against each arm at 64M, its preflop S of the same seed, 100,000
   deals on 1,316,047. M_nl is `no-own-limp:` M.
 - widet: LBR6-wide-T against M_nl_1, 6,000 deals on 1,316,048.
+- widet-l2: the same against L2_1 (added after L2's fcpa6 figures, not pre-registered).
 - self: examples/preflop_lines on F, L2 and L1, 50,000 deals on 1,316,049.
 
 S, M and E are the diagnosis's files (--lab, checked against its train.jsonl); F, L2 and L1
@@ -239,6 +240,13 @@ def main() -> int:
     if "widet" in what and "M_nl" in arms and 1 in seeds:
         name = "M_nl_1-64M"
         lbr6(name, "wide-t", against("M_nl", files.path("M_nl", 1)), None, WIDET_DEALS, WIDET_SEED,
+             a.k10, os.path.join(a.raw, "widet"), os.path.join(RESULTS, "widet", name + ".json"), a.threads)
+    if "widet-l2" in what:
+        # Added after L2's fcpa6 figures, not pre-registered: fcpa6's exploiter plays S's preflop,
+        # so it never limps from UTG or HJ, nor makes the third limp L2's tree leaves off.
+        # wide-T limps from every seat. Same deals as the diagnosis's wide-T rows (4.3).
+        name = "L2_1-64M"
+        lbr6(name, "wide-t", against("L2", files.path("L2", 1)), None, WIDET_DEALS, WIDET_SEED,
              a.k10, os.path.join(a.raw, "widet"), os.path.join(RESULTS, "widet", name + ".json"), a.threads)
     if "self" in what:
         for seed in seeds:
