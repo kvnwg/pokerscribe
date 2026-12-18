@@ -174,7 +174,10 @@ Following the reading stated before the result (`PREREG.md`, section 9):
    gate); the lean of section 5, whose cause is unknown; and the cost of section 6, which on
    these figures may cancel the saving and is cheapest to measure in the same run. Route L has
    ended (M4), so nothing waits on this now: the check is worth running when a gate on
-   merged-limp files is planned, and could be that gate's first step.
+   merged-limp files is planned, and could be that gate's first step. Whether limps outside
+   the small blind stay at all is Kevin's open decision after the limped-pot diagnosis
+   (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`); if they go, neither this extension nor the
+   check is needed.
 4. **The lean, for the record.** It was seen in the control too, so it is not about limps and
    doesn't change the existing approval's terms by itself; at under 1% of the edge it can't
    flip a gate. If the repeat confirms it, I suggest recording it as a known open finding of
