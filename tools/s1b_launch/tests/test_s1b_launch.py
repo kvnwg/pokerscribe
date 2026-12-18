@@ -355,6 +355,8 @@ def tiny_config(tmp):
     lambda c: c["conditions"]["g-f-c"].update(settings="wide"),
     lambda c: c["conditions"]["lat"].update(shards=2),
     lambda c: c["conditions"]["g-eq"].pop("field"),
+    lambda c: c["conditions"]["g-eq"].update(aivat="no"),
+    lambda c: c["conditions"]["g-eq"].update(aivat=False),
     lambda c: c["conditions"]["rake"].update(seed="1302501"),
     lambda c: c["run"].append("g-arena-999"),
     lambda c: c["run"].append(c["run"][0]),
@@ -639,6 +641,42 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     for p in R.files(g, gate, "g-wt-c", "json"):
         with open(p) as f:
             assert json.load(f)["plays"] is None
+
+
+def test_table_match_aivat_off_is_opt_in_and_changes_only_the_aivat(setup):
+    """--table-match-aivat off: the table-match conditions gain ``aivat: off`` and their
+    shards ``--aivat off``; nothing else in the config changes, and by default nothing does at
+    all (every command as before). The reading's main figure is unchanged; its AIVAT, not
+    computed, reads None rather than the rows' zeros."""
+    on = setup.config("bench")
+    off = setup.config("bench", "S", "--table-match-aivat", "off")
+    eq = sorted(c for c, v in on["conditions"].items() if v["kind"] == "table-match")
+    assert eq == ["bench-eq"]
+    assert all("aivat" not in v for v in on["conditions"].values())
+    for c in eq:
+        assert off["conditions"][c].pop("aivat") == "off"
+    assert off == on
+    off = setup.config("bench", "S", "--table-match-aivat", "off")
+
+    for cfg, folder in ((on, "B-on"), (off, "B-off")):
+        r = setup.run(cfg, folder)
+        assert r.returncode == 0, r.stderr
+    figures = {}
+    for cfg, folder in ((on, "B-on"), (off, "B-off")):
+        b = os.path.join(setup.tmp, folder)
+        for name in cfg["run"]:
+            cmd = J.read_json(b, f"{J.PREFIX}{name}.done.json")["command"]
+            tm = J.condition_of(cfg, name) in eq
+            assert ("--aivat" in cmd) == (tm and cfg is off), (name, cmd)
+            if "--aivat" in cmd:
+                assert cmd[cmd.index("--aivat") + 1] == "off" and cmd[0].endswith("search")
+                assert cmd[1] == "table-match"
+        figures[folder] = R.merged(b, cfg, "bench-eq")
+    a, b = figures["B-on"], figures["B-off"]
+    assert a["aivat"]["se"] is not None and b["aivat"] is None
+    assert {k: v for k, v in a.items() if k != "aivat"} == \
+        {k: v for k, v in b.items() if k != "aivat"}
+    assert R.figure_of(a, "table-match") == R.figure_of(b, "table-match")
 
 
 def test_the_gate_in_two_launches_reads_as_the_whole_gate(setup, monkeypatch, capsys):

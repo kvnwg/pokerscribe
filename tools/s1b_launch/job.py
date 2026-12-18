@@ -337,6 +337,7 @@ def check_config(cfg: dict) -> None:
             need(c["shards"] == 1 and c.get("fallback"), f"{cond}: one shard, with a fallback")
         if k == "table-match":
             need(c.get("field") and c.get("agent"), f"{cond}: a field and an agent")
+            need(c.get("aivat", "on") in ("on", "off"), f"{cond}: aivat is on or off")
     need(all(isinstance(s, int) and s > 0 for s in seeds), "every seed is a positive whole number")
     names = shard_names(cfg)
     need(len(names) == len(set(names)), "two shards share a name")
@@ -814,6 +815,11 @@ class Job:
                    "--deals", c["deals"], "--first-deal", k * c["deals"], "--seed", c["seed"],
                    "--tables", tdir, "--threads", 1, "--rows", "{work}/result.rows",
                    "--out", "{work}/result.json"]
+            if c.get("aivat", "on") == "off":
+                # The gate reads only the main figure (read.py, figure_of): AIVAT left out
+                # leaves every other figure the same to the bit, in less time
+                # (docs/research/runs/speed/README.md).
+                cmd += ["--aivat", "off"]
             files = {"json": "{work}/result.json", "rows": "{work}/result.rows",
                      "out": "{work}/stdout"}
         elif kind == "lbr6":
