@@ -60,17 +60,25 @@ class Block(nn.Module):
         self.ff1 = nn.Linear(d, ff)
         self.ff2 = nn.Linear(ff, d)
 
-    def forward(self, x: torch.Tensor, pad: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, pad: torch.Tensor = None, first_only: bool = False) -> torch.Tensor:
+        """x: (batch, tokens, d). pad marks absent tokens (None: every token present). With
+        first_only, only the first token's output is computed (the last block: the head reads
+        the summary token alone, and no other token's output is used)."""
         b, t, d = x.shape
         hd = d // self.heads
         q, k, v = self.qkv(self.ln1(x)).split(d, dim=-1)
-        q = q.view(b, t, self.heads, hd).transpose(1, 2)
-        k = k.view(b, t, self.heads, hd).transpose(1, 2)
-        v = v.view(b, t, self.heads, hd).transpose(1, 2)
+        if first_only:
+            q, x, tq = q[:, :1], x[:, :1], 1
+        else:
+            tq = t
+        q = q.reshape(b, tq, self.heads, hd).transpose(1, 2)
+        k = k.reshape(b, t, self.heads, hd).transpose(1, 2)
+        v = v.reshape(b, t, self.heads, hd).transpose(1, 2)
         scores = (q @ k.transpose(-1, -2)) / math.sqrt(hd)
-        scores = scores.masked_fill(pad[:, None, None, :], float("-inf"))
+        if pad is not None:
+            scores = scores.masked_fill(pad[:, None, None, :], float("-inf"))
         att = torch.softmax(scores, dim=-1) @ v
-        x = x + self.proj(att.transpose(1, 2).reshape(b, t, d))
+        x = x + self.proj(att.transpose(1, 2).reshape(b, tq, d))
         return x + self.ff2(nn.functional.gelu(self.ff1(self.ln2(x)), approximate="tanh"))
 
 
@@ -91,23 +99,81 @@ class Transformer(nn.Module):
         self.blocks = nn.ModuleList([Block(d, heads, ff) for _ in range(blocks)])
         self.ln_f = nn.LayerNorm(d)
         self.out = nn.Linear(d, out)
+        self.packed = True  # False: the plain masked form (the same function; tests compare)
         nn.init.orthogonal_(self.out.weight, out_gain)
         nn.init.zeros_(self.out.bias)
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        if not self.packed:
+            return self.forward_masked(obs)
+        # Packed: the same function without the absent tokens. Rows are sorted by their number
+        # of present tokens; each row's present tokens are moved to the front in their order
+        # (the summary first); rows with the same number run together, so no token is padding.
+        # Attention has no positions beyond the slot embeddings already added, so the order of
+        # the tokens changes nothing, and only the summary token's output is computed in the
+        # last block. The rows go back to their order at the end.
+        b, d = obs.shape[0], self.d
+        present = self.present(obs)
+        count = present.sum(1)
+        order = torch.argsort(count, stable=True)
+        obs, present, count = obs[order], present[order], count[order]
+        cards = obs[:, :HAND_AT].view(b, CARD_SLOTS, CARD_F)
+        acts = obs[:, ACTIONS_AT:STATE_AT].view(b, ACTION_SLOTS, ACTION_F)
+        state_in = torch.cat([obs[:, STATE_AT:], obs[:, HAND_AT:ACTIONS_AT]], dim=1)
+        pc, pa = present[:, 2:2 + CARD_SLOTS], present[:, 2 + CARD_SLOTS:]
+        slot_c = torch.arange(CARD_SLOTS).expand(b, CARD_SLOTS)[pc]
+        slot_a = torch.arange(ACTION_SLOTS).expand(b, ACTION_SLOTS)[pa]
+        n_c, n_a = len(slot_c), len(slot_a)
+        # Every present token once, embedded: summaries, states, cards, actions (row-major).
+        flat = torch.cat([self.summary.expand(b, d), self.state(state_in),
+                          self.card(cards[pc]) + self.card_slot[slot_c],
+                          self.action(acts[pa]) + self.action_slot[slot_a]])
+        # Where each row's present tokens sit in flat, in slot order (absent: -1).
+        src = torch.full((b, 2 + CARD_SLOTS + ACTION_SLOTS), -1, dtype=torch.long)
+        rows = torch.arange(b)
+        src[:, 0], src[:, 1] = rows, b + rows
+        src[:, 2:2 + CARD_SLOTS][pc] = 2 * b + torch.arange(n_c)
+        src[:, 2 + CARD_SLOTS:][pa] = 2 * b + n_c + torch.arange(n_a)
+        within = torch.argsort((~present).to(torch.uint8), dim=1, stable=True)
+        src = src.gather(1, within)
+        sizes = torch.bincount(count).tolist()
+        outs = []
+        at = 0
+        for n_tok, r in enumerate(sizes):
+            if r == 0:
+                continue
+            x = flat[src[at:at + r, :n_tok].reshape(-1)].view(r, n_tok, d)
+            at += r
+            for i, blk in enumerate(self.blocks):
+                x = blk(x, None, first_only=(i == len(self.blocks) - 1))
+            outs.append(x[:, 0])
+        summary = torch.cat(outs)[torch.argsort(order)]
+        return self.out(self.ln_f(summary))
+
+    def present(self, obs: torch.Tensor) -> torch.Tensor:
+        b = obs.shape[0]
+        cards = obs[:, :HAND_AT].view(b, CARD_SLOTS, CARD_F)
+        acts = obs[:, ACTIONS_AT:STATE_AT].view(b, ACTION_SLOTS, ACTION_F)
+        return torch.cat([torch.ones(b, 2, dtype=torch.bool, device=obs.device),
+                          cards[:, :, CARD_F - 1] > 0, acts[:, :, 0] > 0], dim=1)
+
+    def tokens(self, obs: torch.Tensor) -> torch.Tensor:
+        """(batch, 33, d): summary, state, the 7 card slots, the 24 action slots."""
         b = obs.shape[0]
         cards = obs[:, :HAND_AT].view(b, CARD_SLOTS, CARD_F)
         acts = obs[:, ACTIONS_AT:STATE_AT].view(b, ACTION_SLOTS, ACTION_F)
         state_in = torch.cat([obs[:, STATE_AT:], obs[:, HAND_AT:ACTIONS_AT]], dim=1)
-        tok = torch.cat([
+        return torch.cat([
             self.summary.expand(b, 1, self.d),
             self.state(state_in)[:, None, :],
             self.card(cards) + self.card_slot,
             self.action(acts) + self.action_slot,
         ], dim=1)
-        present = torch.cat([torch.ones(b, 2, dtype=torch.bool, device=obs.device),
-                             cards[:, :, CARD_F - 1] > 0, acts[:, :, 0] > 0], dim=1)
-        pad = ~present
+
+    def forward_masked(self, obs: torch.Tensor) -> torch.Tensor:
+        """The plain form: every slot a token, absent ones masked out of attention."""
+        tok = self.tokens(obs)
+        pad = ~self.present(obs)
         for blk in self.blocks:
             tok = blk(tok, pad)
         return self.out(self.ln_f(tok[:, 0]))

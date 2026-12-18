@@ -153,6 +153,26 @@ def test_the_transformer_ignores_absent_tokens():
     assert sum(p.numel() for p in pol.parameters()) == 72_901
 
 
+def test_the_packed_transformer_is_the_plain_masked_one():
+    """Training runs the transformer packed (rows grouped by their number of present tokens,
+    no padding, the last block on the summary token only); it is the same function, with the
+    same gradients, as the plain masked form."""
+    pol = randomised("tf", 9)
+    _, obs, _, _ = observations("hu20", 128, 10)
+    x = torch.from_numpy(obs)
+    outs, grads = [], []
+    for packed in (False, True):
+        pol.packed = packed
+        pol.zero_grad()
+        y = pol(x)
+        y.pow(2).sum().backward()
+        outs.append(y.detach())
+        grads.append([p.grad.clone() for p in pol.parameters()])
+    assert torch.allclose(outs[0], outs[1], atol=1e-5)
+    for a, b in zip(*grads):
+        assert (a - b).abs().max() <= 1e-4 * a.abs().max().clamp_min(1e-6)
+
+
 # ------------------------------------------------------------------------- push-or-fold
 
 def test_the_push_or_fold_scorer_is_the_app_solvers():
