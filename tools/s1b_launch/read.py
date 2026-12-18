@@ -245,7 +245,10 @@ def merged(results: str, cfg: dict, cond: str, minus: Optional[str] = None) -> d
         return S.merge_lbr6(sorted(rows, key=first_deal), files(results, cfg, cond, "json"),
                             sorted(other, key=first_deal))
     if kind == "table-match":
-        return S.merge_arena(files(results, cfg, cond, "rows"))
+        m = S.merge_arena(files(results, cfg, cond, "rows"))
+        if cfg["conditions"][cond].get("aivat", "on") == "off":
+            m["aivat"] = None  # not computed: the rows' zeros are no figure
+        return m
     if kind == "b0arena":
         import b0_arena
         reports = []
