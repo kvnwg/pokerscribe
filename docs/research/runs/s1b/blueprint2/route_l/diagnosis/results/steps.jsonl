@@ -31,3 +31,26 @@
 {"step": "self E_1-64M", "start": true, "at": "2026-12-18T01:08:31Z"}
 {"step": "self E_1-64M", "exit": 0, "seconds": 21.2, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:08:52Z"}
 {"step": "fcpa6 S_2-32M", "start": true, "at": "2026-12-18T05:41:01Z"}
+{"step": "fcpa6 S_2-32M", "exit": 0, "seconds": 206.7, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/S_2/strategy-32000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +32.1 \u00b1 1.2 bb/100 (all-in equity), +32.0 \u00b1 1.5 bb/100 actual; A6 +33.3 \u00b1 1.0 bb/100 (A6 minus all-in equity +1.2 \u00b1 0.8 bb/100, SE ratio 0.83); 3013.1 hands/s on 4 threads (753.26 a thread)\n", "stderr_tail": "", "at": "2026-12-18T05:44:28Z"}
+{"step": "fcpa6 M_2-32M", "start": true, "at": "2026-12-18T05:44:28Z"}
+{"step": "fcpa6 M_2-32M", "exit": 0, "seconds": 291.1, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/M_2/strategy-32000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +39.3 \u00b1 1.2 bb/100 (all-in equity), +39.1 \u00b1 1.7 bb/100 actual; A6 +39.4 \u00b1 1.0 bb/100 (A6 minus all-in equity +0.1 \u00b1 0.8 bb/100, SE ratio 0.82); 2159.2 hands/s on 4 threads (539.80 a thread)\n", "stderr_tail": "", "at": "2026-12-18T05:49:19Z"}
+{"step": "fcpa6 E_2-32M", "start": true, "at": "2026-12-18T05:49:20Z"}
+{"step": "fcpa6 E_2-32M", "exit": 0, "seconds": 322.1, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/E_2/strategy-32000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +40.2 \u00b1 1.3 bb/100 (all-in equity), +40.7 \u00b1 1.7 bb/100 actual; A6 +39.6 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.6 \u00b1 0.8 bb/100, SE ratio 0.82); 2046.3 hands/s on 4 threads (511.57 a thread)\n", "stderr_tail": "", "at": "2026-12-18T05:54:42Z"}
+{"step": "fcpa6 S_2-64M", "start": true, "at": "2026-12-18T05:54:42Z"}
+{"step": "fcpa6 S_2-64M", "exit": 0, "seconds": 191.8, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/S_2/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +33.4 \u00b1 1.2 bb/100 (all-in equity), +32.8 \u00b1 1.4 bb/100 actual; A6 +33.1 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.2 \u00b1 0.8 bb/100, SE ratio 0.83); 3249.0 hands/s on 4 threads (812.24 a thread)\n", "stderr_tail": "", "at": "2026-12-18T05:57:54Z"}
+{"step": "fcpa6 M_2-64M", "start": true, "at": "2026-12-18T05:57:55Z"}
+{"step": "fcpa6 M_2-64M", "exit": 0, "seconds": 297.5, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/M_2/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +41.0 \u00b1 1.2 bb/100 (all-in equity), +41.4 \u00b1 1.6 bb/100 actual; A6 +40.3 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.6 \u00b1 0.8 bb/100, SE ratio 0.83); 2121.0 hands/s on 4 threads (530.24 a thread)\n", "stderr_tail": "", "at": "2026-12-18T06:02:52Z"}
+{"step": "fcpa6 E_2-64M", "start": true, "at": "2026-12-18T06:02:53Z"}
+{"step": "fcpa6 E_2-64M", "exit": 0, "seconds": 303.0, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/E_2/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +42.1 \u00b1 1.2 bb/100 (all-in equity), +41.2 \u00b1 1.5 bb/100 actual; A6 +41.7 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.3 \u00b1 0.8 bb/100, SE ratio 0.83); 2177.3 hands/s on 4 threads (544.33 a thread)\n", "stderr_tail": "", "at": "2026-12-18T06:07:56Z"}
+{"step": "self S_2-32M", "start": true, "at": "2026-12-18T06:07:56Z"}
+{"step": "self S_2-32M", "exit": 0, "seconds": 3.4, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:08:00Z"}
+{"step": "self M_2-32M", "start": true, "at": "2026-12-18T06:08:00Z"}
+{"step": "self M_2-32M", "exit": 0, "seconds": 9.0, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:08:09Z"}
+{"step": "self E_2-32M", "start": true, "at": "2026-12-18T06:08:09Z"}
+{"step": "self E_2-32M", "exit": 0, "seconds": 22.4, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:08:31Z"}
+{"step": "self S_2-64M", "start": true, "at": "2026-12-18T06:08:31Z"}
+{"step": "self S_2-64M", "exit": 0, "seconds": 3.3, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:08:34Z"}
+{"step": "self M_2-64M", "start": true, "at": "2026-12-18T06:08:34Z"}
+{"step": "self M_2-64M", "exit": 0, "seconds": 8.9, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:08:43Z"}
+{"step": "self E_2-64M", "start": true, "at": "2026-12-18T06:08:43Z"}
+{"step": "self E_2-64M", "exit": 0, "seconds": 22.4, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T06:09:06Z"}
