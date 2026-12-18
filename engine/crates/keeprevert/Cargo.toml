@@ -1,0 +1,15 @@
+[package]
+name = "keeprevert"
+version = "0.1.0"
+edition = "2021"
+description = "S0.4: Li and Huang's post-hoc certificate for multiplayer subgame resolving (arXiv 2611.25981), run as keep-or-revert on Kuhn and Leduc against exact NashConv, full-depth and depth-limited as our search resolves."
+publish = false
+
+[dependencies]
+cfr = { path = "../cfr" }
+toygames = { path = "../toygames" }
+serde_json = "1"
+
+[[bin]]
+name = "s0_4"
+path = "src/bin/s0_4.rs"

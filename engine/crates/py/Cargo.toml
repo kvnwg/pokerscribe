@@ -20,6 +20,7 @@ python = ["dep:pyo3", "dep:pyo3-build-config"]
 
 [dependencies]
 abr6 = { path = "../abr6" }
+abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
@@ -27,6 +28,7 @@ eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+policynet = { path = "../policynet" }
 search = { path = "../search" }
 serde_json = "1"
 toygames = { path = "../toygames" }

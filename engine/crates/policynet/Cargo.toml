@@ -1,0 +1,23 @@
+[package]
+name = "policynet"
+version = "0.1.0"
+edition = "2021"
+description = "N1's policy networks on heads-up short-stack No-Limit Hold'em: the observation, the training environment, a Rust forward pass, and the mixture agent for LBR and the arena (docs/research/runs/n1/PREREG.md)."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+lbr = { path = "../lbr" }
+matrixmultiply = "0.3"
+nlhe = { path = "../nlhe", features = ["eval"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subgame = { path = "../subgame" }
+
+[[bin]]
+name = "policynet"
+path = "src/bin/policynet.rs"

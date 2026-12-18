@@ -7,6 +7,9 @@ Python bindings for three crates of the engine, built with PyO3 and maturin:
 - the match arena (`arena`): matches between Rust agents and Python agents, with duplicate
   deals, the all-in luck adjustment and bb/100 with a standard error. B0 plays Rust agents
   this way (`tools/b0_arena.py`, below).
+- the neural ladder's games (`policynet`): `HuEnv`, heads-up short-stack hands side by side for
+  training, `PolicyNet`, the Rust forward pass of a trained network, and `pf_observations`
+  (`tools/n1`, `engine/crates/policynet/README.md`).
 
 This is the link between the Python app and the Rust core. Nothing in the app uses the
 module yet, and the app runs without it.
