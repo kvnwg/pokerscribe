@@ -217,8 +217,8 @@ run) and 300,000 deals on every core. Files already in the bucket (L4096 and L10
 each; Phase 8's 1,024M, 5.9 GB). About 0.6 hour (boot and build 20 minutes, copying and
 paging in the files 15, the matches under 10) on a c4a-highcpu-64 Spot at $1.579 an hour:
 **about $1, a $3 cap**. A new pipeline, so a dry run first; it fits the small-paid-run rule.
-It could also ride on the real-file AIVAT check of `../variance/limps/README.md` section 8 (its row T), whose
-machine loads the same files. Whether and when to run it is Kevin's call.
+It could also ride on the real-file AIVAT check of `../variance/limps/README.md` section 8
+(its row T), whose machine loads the same files. Whether and when to run it is Kevin's call.
 
 ## Files
 
