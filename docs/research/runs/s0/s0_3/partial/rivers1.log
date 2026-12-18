@@ -1,0 +1,85 @@
+r2-3bet-off: 341 candidates, the first 86 in the order kept
+r2-3bet-on: 435 candidates, the first 86 in the order kept
+r2-limped-off: 192 candidates, the first 86 in the order kept
+r2-limped-on: 1271 candidates, the first 86 in the order kept
+r2-raised-off: 471 candidates, the first 86 in the order kept
+r2-raised-on: 1265 candidates, the first 86 in the order kept
+r3-3bet-off: 49 candidates, the first 35 in the order kept
+r3-3bet-on: 64 candidates, the first 35 in the order kept
+r3-limped-off: 90 candidates, the first 35 in the order kept
+r3-limped-on: 270 candidates, the first 35 in the order kept
+r3-raised-off: 59 candidates, the first 35 in the order kept
+r3-raised-on: 173 candidates, the first 35 in the order kept
+   387.4 s  r2-limped-on  on-tree-r2-1300833-93856-10   387.4 s  floor 0.035%  bucket 0.062%  menu 0.389%  translation -
+   390.5 s  r2-raised-on  off-tree-r2-1300834-8725-13     3.1 s  floor 0.103%  bucket 0.025%  menu 0.002%  translation -
+   675.0 s  r2-limped-on  on-tree-r2-1300833-12792-10   284.6 s  floor 0.224%  bucket 0.046%  menu 0.121%  translation -
+   694.7 s  r2-raised-on  off-tree-r2-1300835-5305-14    19.7 s  floor 0.089%  bucket 0.283%  menu 0.067%  translation -
+   694.8 s  r2-3bet-off  off-tree-r2-1300832-45841-16     0.1 s  floor 0.036%  bucket 0.011%  menu 0.006%  translation mark3 0.018% route-l 0.018%
+   747.5 s  r2-3bet-on  off-tree-r2-1300833-189674-11    52.7 s  floor 0.096%  bucket 0.099%  menu 0.061%  translation -
+   796.6 s  r2-raised-on  on-tree-r2-1300833-10862-15    49.0 s  floor 0.069%  bucket 0.004%  menu 0.017%  translation -
+  1091.5 s  r2-limped-on  on-tree-r2-1300833-53235-10   294.9 s  floor 0.082%  bucket 0.101%  menu 0.085%  translation -
+  1823.2 s  r2-3bet-off  off-tree-r2-1300832-135725-17   731.7 s  floor 4.627%  bucket 0.268%  menu 0.054%  translation mark3 0.927% route-l 0.230%
+  1824.9 s  r2-limped-off  on-tree-r2-1300836-54022-11     1.7 s  floor 0.061%  bucket 0.001%  menu 0.001%  translation mark3 0.001% route-l 0.001%
+  1999.6 s  r2-raised-off  on-tree-r2-1300835-10517-15   174.7 s  floor 0.846%  bucket 0.114%  menu 0.010%  translation mark3 0.001% route-l 0.001%
+  2285.5 s  r2-limped-on  on-tree-r2-1300833-46307-10   285.9 s  floor 0.072%  bucket 0.161%  menu 0.046%  translation -
+  2389.8 s  r2-raised-on  on-tree-r2-1300836-50671-11   104.3 s  floor 0.122%  bucket 0.567%  menu 0.010%  translation -
+r2-3bet-off: 341 candidates, the first 86 in the order kept
+r2-3bet-on: 435 candidates, the first 86 in the order kept
+r2-limped-off: 192 candidates, the first 86 in the order kept
+r2-limped-on: 1271 candidates, the first 86 in the order kept
+r2-raised-off: 471 candidates, the first 86 in the order kept
+r2-raised-on: 1265 candidates, the first 86 in the order kept
+r3-3bet-off: 49 candidates, the first 35 in the order kept
+r3-3bet-on: 64 candidates, the first 35 in the order kept
+r3-limped-off: 90 candidates, the first 35 in the order kept
+r3-limped-on: 270 candidates, the first 35 in the order kept
+r3-raised-off: 59 candidates, the first 35 in the order kept
+r3-raised-on: 173 candidates, the first 35 in the order kept
+   253.0 s  r2-3bet-off  off-tree-r2-1300832-135725-17   253.0 s  floor 3.966%  bucket 0.323%  menu 0.108%  translation mark3 0.979% route-l 0.279%
+  1045.2 s  r3-raised-off  on-tree-r3-1300833-132758-13   792.2 s  floor 7.804%  bucket 0.647%  menu 0.163%  translation mark3 0.151% route-l 0.151%
+  1045.2 s  r2-raised-on  off-tree-r2-1300834-47670-15     0.0 s  floor 0.065%  bucket 0.020%  menu 0.006%  translation -
+  1050.0 s  r2-raised-on  on-tree-r2-1300836-20148-13     4.9 s  floor 0.093%  bucket 0.205%  menu 0.000%  translation -
+  1050.2 s  r2-raised-on  on-tree-r2-1300836-118051-13     0.2 s  floor 0.039%  bucket 0.002%  menu 0.002%  translation -
+  2366.5 s  r3-limped-on  on-tree-r3-1300833-112835-12  1316.3 s  floor 81.935%  bucket 0.342%  menu 1.018%  translation -
+  2399.8 s  r2-limped-on  on-tree-r2-1300836-29974-12    33.4 s  floor 0.422%  bucket 0.040%  menu 0.000%  translation -
+  2417.1 s  r2-limped-on  on-tree-r2-1300833-39647-15    17.3 s  floor 0.130%  bucket 0.508%  menu 0.000%  translation -
+  2609.9 s  r2-raised-off  on-tree-r2-1300835-181886-12   192.8 s  floor 0.079%  bucket 0.068%  menu 0.198%  translation mark3 0.063% route-l 0.063%
+  2704.2 s  r2-3bet-on  on-tree-r2-1300832-105751-11    94.3 s  floor 0.161%  bucket 0.054%  menu 0.078%  translation -
+  2704.6 s  r2-raised-on  on-tree-r2-1300836-190516-14     0.4 s  floor 0.093%  bucket 0.007%  menu 0.005%  translation -
+  2715.8 s  r2-3bet-on  on-tree-r2-1300832-174173-11    11.2 s  floor 0.034%  bucket 0.000%  menu 0.000%  translation -
+  2821.0 s  r2-limped-on  on-tree-r2-1300832-132768-11   105.2 s  floor 0.355%  bucket 0.028%  menu 0.001%  translation -
+  2821.0 s  r2-raised-on  off-tree-r2-1300834-125846-14     0.0 s  floor 0.004%  bucket 0.004%  menu 0.004%  translation -
+  2837.8 s  r2-raised-on  on-tree-r2-1300836-101490-11    16.8 s  floor 0.153%  bucket 0.212%  menu 0.000%  translation -
+  3816.6 s  r3-limped-on  on-tree-r3-1300833-44436-13   978.8 s  floor 31.920%  bucket 0.707%  menu 0.602%  translation -
+  4204.3 s  r2-limped-on  on-tree-r2-1300833-25521-10   387.6 s  floor 0.102%  bucket 0.029%  menu 0.134%  translation -
+  4234.4 s  r2-3bet-off  off-tree-r2-1300835-173659-14    30.1 s  floor 0.164%  bucket 0.067%  menu 0.023%  translation mark3 0.530% route-l 0.530%
+  4321.6 s  r2-raised-on  on-tree-r2-1300836-18272-10    87.2 s  floor 0.063%  bucket 0.542%  menu 0.001%  translation -
+  4481.7 s  r2-limped-off  on-tree-r2-1300832-35848-12   160.2 s  floor 0.441%  bucket 0.077%  menu 0.091%  translation mark3 1.920% route-l 1.920%
+  4534.4 s  r3-3bet-off  off-tree-r3-1300835-152731-26    52.6 s  floor 0.096%  bucket 0.008%  menu 0.008%  translation mark3 2.470% route-l 2.470%
+  4536.5 s  r2-limped-on  on-tree-r2-1300833-59265-14     2.1 s  floor 0.074%  bucket 0.011%  menu 0.000%  translation -
+  4869.6 s  r2-limped-on  on-tree-r2-1300833-25903-10   333.1 s  floor 0.132%  bucket 0.099%  menu 0.097%  translation -
+  4916.8 s  r2-raised-off  off-tree-r2-1300832-23765-15    47.2 s  floor 0.070%  bucket 0.175%  menu 0.000%  translation mark3 0.196% route-l 0.196%
+  4973.3 s  r2-raised-off  on-tree-r2-1300832-149685-12    56.5 s  floor 0.302%  bucket 0.075%  menu 0.002%  translation mark3 0.175% route-l 0.175%
+  5468.2 s  r3-limped-off  on-tree-r3-1300833-89369-23   495.0 s  floor 5.164%  bucket 0.045%  menu 0.105%  translation mark3 0.350% route-l 0.178%
+  5492.9 s  r2-3bet-on  off-tree-r2-1300833-27120-13    24.6 s  floor 0.281%  bucket 0.043%  menu 0.013%  translation -
+  5496.2 s  r2-limped-on  on-tree-r2-1300836-95516-12     3.4 s  floor 0.026%  bucket 0.005%  menu 0.007%  translation -
+  5955.5 s  r2-raised-off  on-tree-r2-1300835-143257-15   459.3 s  floor 1.710%  bucket 0.012%  menu 0.001%  translation mark3 0.005% route-l 0.005%
+  5967.0 s  r2-3bet-on  off-tree-r2-1300835-64946-15    11.6 s  floor 0.325%  bucket 0.013%  menu 0.028%  translation -
+  6262.4 s  r3-raised-on  off-tree-r3-1300832-92834-17   295.4 s  floor 0.153%  bucket 0.034%  menu 0.001%  translation -
+  6275.5 s  r2-raised-off  on-tree-r2-1300833-163863-13    13.1 s  floor 0.066%  bucket 0.396%  menu 0.000%  translation mark3 0.013% route-l 0.013%
+  6275.5 s  r2-3bet-on  on-tree-r2-1300834-172886-12     0.0 s  floor 0.007%  bucket 0.007%  menu 0.007%  translation -
+  6563.6 s  r2-raised-off  off-tree-r2-1300832-141513-18   288.1 s  floor 5.559%  bucket 0.255%  menu 0.460%  translation mark3 1.298% route-l 1.298%
+  6563.6 s  r2-3bet-on  off-tree-r2-1300833-141149-15     0.0 s  floor 0.056%  bucket 0.003%  menu 0.001%  translation -
+  6618.6 s  r2-raised-off  off-tree-r2-1300835-158599-18    55.0 s  floor 2.058%  bucket 0.097%  menu 0.001%  translation mark3 3.459% route-l 3.459%
+  6942.2 s  r3-raised-off  off-tree-r3-1300832-167025-19   323.7 s  floor 0.367%  bucket 0.005%  menu 0.004%  translation mark3 1.333% route-l 1.333%
+  8198.1 s  r3-raised-on  on-tree-r3-1300833-180256-14  1255.9 s  floor 9.725%  bucket 0.744%  menu 0.916%  translation -
+  8219.3 s  r2-3bet-off  off-tree-r2-1300835-63492-18    21.2 s  floor 0.371%  bucket 0.007%  menu 0.017%  translation mark3 0.235% route-l 0.235%
+  8380.0 s  r2-limped-off  on-tree-r2-1300836-196512-11   160.7 s  floor 0.192%  bucket 0.365%  menu 0.001%  translation mark3 0.026% route-l 0.026%
+  8818.6 s  r3-limped-off  all-in-read-r3-1300833-128851-15   438.6 s  floor 6.862%  bucket 0.240%  menu 1.084%  translation mark3 1.074% route-l 1.074%
+  9150.2 s  r3-3bet-on  off-tree-r3-1300835-193511-20   331.6 s  floor 0.444%  bucket 0.053%  menu 0.009%  translation -
+  9165.8 s  r2-3bet-on  off-tree-r2-1300835-87961-15    15.6 s  floor 0.135%  bucket 0.096%  menu 0.063%  translation -
+  9170.5 s  r2-3bet-on  off-tree-r2-1300833-128-17     4.7 s  floor 0.095%  bucket 0.065%  menu 0.001%  translation -
+  9300.2 s  r2-limped-off  on-tree-r2-1300832-68351-12   129.7 s  floor 0.499%  bucket 0.039%  menu 0.000%  translation mark3 0.741% route-l 0.741%
+  9352.8 s  r2-3bet-on  off-tree-r2-1300835-131487-16    52.6 s  floor 0.068%  bucket 0.065%  menu 0.016%  translation -
+  9429.7 s  r2-raised-off  off-tree-r2-1300835-55603-13    76.9 s  floor 0.309%  bucket 0.066%  menu 0.000%  translation mark3 0.040% route-l 0.040%
+  9501.0 s  r2-3bet-on  off-tree-r2-1300835-166577-18    71.3 s  floor 1.548%  bucket 0.177%  menu 0.013%  translation -
