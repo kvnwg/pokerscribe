@@ -60,6 +60,11 @@ impl KuhnState {
         self.cards[player]
     }
 
+    /// Cards dealt so far (betting starts once every player has one).
+    pub fn dealt(&self) -> usize {
+        self.dealt as usize
+    }
+
     /// Whether `player` put a bet in at any point.
     fn did_bet(&self, player: usize, n: usize) -> bool {
         (0..self.len as usize).any(|i| i % n == player && self.bets & (1 << i) != 0)
