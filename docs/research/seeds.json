@@ -283,12 +283,44 @@
       "date": "2026-12-16"
     },
     {
-      "name": "roadmap-n1-n1b-n2",
+      "name": "gate-n1",
       "milestone": "N1",
-      "seeds": [1305001, 1305100],
-      "use": "N1, N1b and N2: correctness, and at N1 the architecture comparison (a screen); sections 5.2 to 5.4. Reserved by the gates table of ROADMAP.md (section 3, \"1,305,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "seeds": [1305001, 1305040],
+      "use": "N1's gates (docs/research/runs/n1/PREREG.md, section 15): training seeds of the PF20, PF10, HU20 and HU10 gate runs (1,305,001 to 1,305,012), the gate's head-to-head deals (1,305,021, 1,305,022), its LBR deals (1,305,023, 1,305,024), the exploiter pilot's deals (1,305,025 to 1,305,028), and fresh seeds for a repeat (1,305,029 to 1,305,040). Was the first 40 of roadmap-n1-n1b-n2 (approved by Kevin on 2 Dec 2026), renamed by the pre-registration as that allocation asked.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "roadmap-n1b-n2",
+      "milestone": "N1",
+      "seeds": [1305041, 1305100],
+      "use": "N1b and N2: correctness; sections 5.3 and 5.4. The rest of roadmap-n1-n1b-n2 (reserved by the gates table of ROADMAP.md, section 3, \"1,305,001 on\", approved by Kevin on 2 Dec 2026) after N1's pre-registration took 1,305,001 to 1,305,040 as gate-n1. Not a pre-registration: each gate's pre-registration fixes its seeds inside this span and renames them gate-... then.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "n1-screen",
+      "milestone": "N1",
+      "seeds": [1305201, 1305220],
+      "use": "N1's architecture comparison (docs/research/runs/n1/PREREG.md, sections 10 and 15): training seeds of the HU20 screen runs (FF 1,305,201 and 1,305,202, TF 1,305,203 and 1,305,204) and the screen's head-to-head deals (1,305,211). A screen: never a gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-checkpoint",
+      "milestone": "N1",
+      "seeds": [1305301, 1305310],
+      "use": "N1's checkpoint deals (docs/research/runs/n1/PREREG.md, section 9): the fixed head-to-head deals against the tabular blueprint at every scored checkpoint of a full-game run (HU20 1,305,301, HU10 1,305,302), the measure the instability flags read.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-development",
+      "milestone": "N1",
+      "seeds": [1305901, 1305999],
+      "use": "N1 harness development (docs/research/runs/n1/PREREG.md, section 15): smoke runs, speeds, the advantage scale that sets the temperature, the uninterrupted resume check, development candidates for timing LBR; never a screen or gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
     },
     {
       "name": "roadmap-n3",
