@@ -1,2 +1,9 @@
 [leduc3 X1 1304523] checkpoint 0 t 0 exploitability 4.2102 entropy 0.8104 cpu 0.000 h
 [leduc3 X1 1304523] checkpoint 1 t 8,389,752 exploitability 0.5725 entropy 0.3574 linear average 0.74109 cpu 0.127 h
+[leduc3 X1 1304523] checkpoint 2 t 16,779,353 exploitability 0.3816 entropy 0.2579 linear average 0.50431 cpu 0.247 h
+[leduc3 X1 1304523] checkpoint 3 t 25,171,951 exploitability 0.30096 entropy 0.2298 linear average 0.39525 cpu 0.364 h
+[leduc3 X1 1304523] checkpoint 4 t 33,560,760 exploitability 0.25502 entropy 0.2084 linear average 0.33485 cpu 0.481 h
+/home/user/pokerscribe/docs/research/runs/n0/sampling/runs/leduc3/X1-1304523: resumed at t 33,560,760 (update 4881)
+[leduc3 X1 1304523] checkpoint 5 t 41,945,580 exploitability 0.22512 entropy 0.1816 linear average 0.29327 cpu 0.610 h
+[leduc3 X1 1304523] checkpoint 6 t 50,337,449 exploitability 0.24702 entropy 0.1743 linear average 0.26275 cpu 0.735 h
+[leduc3 X1 1304523] checkpoint 7 t 58,723,725 exploitability 0.22501 entropy 0.1648 linear average 0.2407 cpu 0.862 h

@@ -58,7 +58,7 @@ flows show that moving every information set at the same pace takes the dynamics
 while sampled self-play's visit-rate pace drifts; but reweighting samples cannot buy that pace
 under a fixed learning budget, a critic learned from samples is too inaccurate at the rare
 sets, and even exact values fitted into the network evenly were slow or unstable. Exploration
-corrected back to the policy (10%) stops the average rising after L but leaves it near 0.18,
+corrected back to the policy (10%) slows the average's rise after L but leaves it near 0.18,
 about 2.6 times the target. N0 stays at three games of four.
 
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
@@ -783,9 +783,10 @@ with the exact values supplied (a diagnostic, not a method), fitting the network
 pace was slow at MMD's own step size and unstable when sped up. Reweighting the samples (by
 visit rate, with a cap, or by exploring) cannot do it under a fixed learning budget: in the
 exact dynamics it only slows everything, and the drift remains. One change helps in part:
-exploring 10% of the time with the explored play weighted back to the policy (unbiased) stops
-the linear average from rising after L (0.179 at 1.5L, where plain D1's three seeds read there
-were at 0.233 to 0.283), but it stays about 2.6 times the target, so a gate would fail.
+exploring 10% of the time with the explored play weighted back to the policy (unbiased) slows
+the linear average's rise after L (0.179 at 1.5L and 0.187 at 2L, where plain D1's three
+seeds read there were at 0.233 to 0.283 and 0.298 to 0.356), but it stays about 2.6 times the
+target, so a gate would fail.
 The last two runs, a second seed of that 10% exploration and the same
 correction at 3% (the rate of Addendum 7's biased run), are still running to 1.5L; they are
 added below when done.
@@ -877,9 +878,10 @@ Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Adden
   noise, and the flows show the even pace bought this way costs the frequent sets more than it
   gives the rare ones.
 - **Corrected exploration** (X1, 10%): level with D1 to L (average 0.191 against 0.187 to
-  0.215), then flat (0.182 at 1.25L, 0.179 at 1.5L and 1.56L; running to 2L) where every D1
-  seed read there rose (0.203 to 0.242 at 1.25L, 0.233 to 0.283 at 1.5L); the last iterate
-  0.24 to 0.33 after L, against D1's 0.38 to 0.55. A second seed (1,304,523) is running to
+  0.215), then nearly flat (0.182 at 1.25L, a low of 0.179 at 1.5L and 1.56L, 0.187 at 2L)
+  where every D1 seed read there rose (0.203 to 0.242 at 1.25L, 0.233 to 0.283 at 1.5L, 0.298
+  to 0.356 at 2L); the last iterate 0.24 to 0.36 after L (0.281 at 2L), against D1's 0.38 to
+  0.55. A second seed (1,304,523) is running to
   1.5L. X3 (30%) learned more slowly (average 0.447 at 0.19L, where D1 is at 0.384 to 0.396)
   at about half again the CPU, and was stopped. X4 (3%, E1's rate with the correction,
   1,304,524) is running to 1.5L, to tell whether E1's lower level came from its bias.
@@ -919,7 +921,7 @@ Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Adden
 4. **Even exact values are not enough with this network fit.** Fitting the policy network to
    moving targets on a few thousand of 25,800 sets each update either crawls or swings.
 
-What corrected exploration does (stop the rise after L) fits point 1: it raises the rare sets'
+What corrected exploration does (slow the rise after L to a crawl) fits point 1: it raises the rare sets'
 visit rates where the low rate comes from the other players' rare actions, which narrows the
 gap in pace without changing the fixed point; it does not close it.
 
@@ -931,6 +933,10 @@ gap in pace without changing the fixed point; it does not close it.
 - **Runs stopped early by design**: each development run was stopped (SIGTERM, state saved)
   once it was clearly behind D1 at the same point, to free its core; the furthest checkpoint of
   each is in the table.
+- **A container restart** (about 21:00 UTC, 18 Dec) killed the three runs then going (X1 at
+  1.81L, X1's second seed and X4 at L / 4). Each was started again with the same command and
+  resumed from its state saved at its last checkpoint (the harness drops metric lines written
+  after that save), so the work since then, a few minutes a run, was done twice.
 - **The registered configurations are unchanged**: the new options are absent from their
   dictionaries, saved states and manifests (tested); no gate code or reading changed.
 - **No OpenSpiel run**: every check is against the repository's exact scorer and walk.
@@ -945,8 +951,8 @@ and N1 was not started.
    Kevin's decision, unchanged by this work.
 2. **Whether to continue on 3-player Leduc, and how.** What the evidence points to, with what
    each would take ($0, this container):
-   - Gating corrected exploration (X1) as it is: not proposed. It removes the rise after L but
-     its average plateaus near 0.18, so the gate would fail.
+   - Gating corrected exploration (X1) as it is: not proposed. It slows the rise after L to a
+     crawl but its average stays near 0.18 (0.187 at 2L, rising), so the gate would fail.
    - A per-set value estimator that uses rare sets' samples efficiently (the flows show an even
      pace then works): a different learner for arm (a), such as a critic with per-set or
      bucketed statistics, plus a policy fit that tracks every set evenly. Several days of

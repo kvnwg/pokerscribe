@@ -10703,8 +10703,8 @@ it to the floor. Getting that even pace from samples failed twice over: the rare
 values cannot be learned well from their few samples (a learned critic's errors there are a
 third to a half of the signal), and even with exact values supplied, refitting the network
 evenly was slow or unstable. Reweighting samples cannot help under a fixed learning budget.
-Exploring 10% of the time with the explored play corrected back to the policy stops the
-average from rising after L but leaves it about 2.6 times the target (two last runs, a second
+Exploring 10% of the time with the explored play corrected back to the policy slows the
+average's rise after L to a crawl but leaves it about 2.6 times the target (two last runs, a second
 seed of it and the same correction at 3%, are still running). Whether N0 may be read with
 3-player Leduc failed, and whether to try a different kind of learner, are Kevin's calls. N1
 was not started.
@@ -10733,7 +10733,8 @@ was not started.
   - set weights (S1, S2, X2): worse than D1 at the same point (S1 0.454 / 0.264 at 0.44L, D1
     0.197 to 0.299 / 0.240 to 0.250);
   - corrected exploration at 10% (X1, 1,304,512): 0.229 / 0.191 at L, 0.280 / 0.179 at 1.5L,
-    0.326 / 0.179 at 1.56L (running to 2L); the average flat after L where D1's rises. A second
+    0.281 / 0.187 at 2L; the average nearly flat after L (low 0.179) where D1's rises (0.298
+    to 0.356 at 2L). A second
     seed (1,304,523) is running to 1.5L. At 30% (X3) slower; at 3% (X4, E1's rate without its
     bias) running to 1.5L;
   - the critic form (C1 to C3): worse from the start (C1 0.641 / 0.450 at L / 2; C3 diverged);
