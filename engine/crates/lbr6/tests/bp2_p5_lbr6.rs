@@ -173,7 +173,11 @@ fn lbr6(config: &Lbr6Config, bp: TableBlueprint<Category>, players: usize, deals
     arena.stack = 100 * STACK_BB;
     arena.threads = 2;
     arena.max_runouts = Some(200);
-    let m = Lbr6Match { arena, a6: true };
+    let m = Lbr6Match {
+        arena,
+        a6: true,
+        by_line: false,
+    };
     let plays = config.plays().then_some("made up");
     let (report, rows, _) = run(&setup, &opponents, plays, &m).unwrap();
     assert_eq!(report.illegal_lbr6, 0, "LBR6 played an illegal action");

@@ -42,6 +42,7 @@ pub mod bots;
 pub mod cli;
 pub mod config;
 pub mod lab;
+pub mod lines;
 pub mod opponents;
 pub mod player;
 pub mod runner;
@@ -58,6 +59,7 @@ pub use config::{
     bets_fcpa, bets_wide, bets_wide_h, bets_wide_h_preflop, bets_wide_preflop, Bet, Equity,
     Lbr6Config, StreetPolicy,
 };
+pub use lines::{by_line, preflop_line, ByLine, LineCell, LineHand, PreflopLine, LINES};
 pub use opponents::{opponent, Opponent};
 pub use player::{draw_action, form_pots, raise_targets, Evaluation, Lbr6, Shared};
 pub use runner::{run, ByPlayers, Figure, Lbr6Match, Lbr6Report, APPROXIMATION};

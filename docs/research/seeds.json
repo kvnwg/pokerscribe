@@ -542,6 +542,14 @@
       "use": "S1b Route L, the free check's item (v) again with S_off (the searcher with multi=off), plan.json amendment 5 (docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json; Kevin's decision (c1), 16 Dec 2026): S_off against Vlm at the seven training tables, table i of TUNING_TABLES on 1,316,021 + i (compare.py, each table on its own decks); the searcher's counts, S_off at one seat among five Vlm, 1,316,028. 1,316,029 to 1,316,040 held: a step of this amendment played again on fresh seeds takes them with its own entry first. Registered before any of them is used. S1b's part of the block (1,302,001 to 1,303,000) has no seed left, so they sit in the later part beside diagnostic (c)'s. The leaf tables are built again from the plan's own seed (1,302,957, s1b-blueprint2-route-l). Read once.",
       "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json",
       "date": "2026-12-16"
+    },
+    {
+      "name": "s1b-route-l-limp-diagnosis",
+      "milestone": "later",
+      "seeds": [1316041, 1316060],
+      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read). 1,316,050 to 1,316,058 and 1,316,060 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md",
+      "date": "2026-12-17"
     }
   ]
 }

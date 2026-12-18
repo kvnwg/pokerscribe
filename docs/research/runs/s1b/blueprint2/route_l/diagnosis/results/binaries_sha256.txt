@@ -1,0 +1,5 @@
+# Binaries the diagnosis ran (cargo build --release in engine/, built from this branch on 17 Dec 2026)
+6e161f6ac21a3ee808c5bd9f018ac190ef2fc0e1a9dcabaaeb87df24af2e3b48  engine/target/release/blueprint
+821d936f7e940917a549c7cc034f292e7ae5383fce69a526d114383016759f78  engine/target/release/lbr6
+1f76f876bdd99c76e45ff3fd60216b8245279f6b2acf70d2865b9a500c80c072  engine/target/release/examples/preflop_lines
+b5c2aeef04bd208290e6fe24374386819d1a995073676f1f6f1dbcb5d35c0339  engine/target/release/examples/limp_merge_lines

@@ -47,7 +47,8 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
      [--first-deal K] [--rotation R] [--seed N] [--threads N] [--stack-bb N] [--a6 on|off]
      [--max-runouts N]
      [--preflop-boards N] [--flop-boards N] [--rake PCT,CAP[,nfnd]] [--load read|map]
-     [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE]
+     [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE] [--by-line on|off]
+     [--line-rows FILE]
 
   --against SPEC     The opponents: one for every seat, or one per place clockwise from LBR6.
                      blueprint:FILE[?read=RULES] (a table strategy file; a lab file needs
@@ -88,7 +89,13 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
   --block N          Deals a thread plays in a row (default 32).
   --out FILE         Save the report as JSON.
   --deal-rows FILE   Save every deal's figures as CSV (deal, hands, actual, all-in equity,
-                     A6, hands averaged), in chips summed over the deal's replays.";
+                     A6, hands averaged), in chips summed over the deal's replays.
+  --by-line on|off   Break LBR6's result down by the line the hand took before the flop
+                     (no-flop, sb-limped, limped, limp-raised, raised), alone, with the
+                     players at the flop and with LBR6's position: the report's by_line
+                     (default off: the report is then as without the flag).
+  --line-rows FILE   Save every hand of LBR6's as CSV (deal, replay, position, line, players
+                     at the flop, all-in equity, A6), in chips. Turns --by-line on.";
 
 pub fn usage(problem: &str) -> ExitCode {
     eprintln!("{problem}\n\n{USAGE}");
@@ -117,6 +124,8 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let mut block = arena::DEFAULT_BLOCK;
     let mut out: Option<PathBuf> = None;
     let mut rows: Option<PathBuf> = None;
+    let mut by_line = false;
+    let mut line_rows: Option<PathBuf> = None;
 
     let mut args = args.into_iter();
     while let Some(flag) = args.next() {
@@ -168,6 +177,14 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
             "--block" => block = number!(u64),
             "--out" => out = Some(PathBuf::from(value)),
             "--deal-rows" => rows = Some(PathBuf::from(value)),
+            "--by-line" => {
+                by_line = match value.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return usage("--by-line on or off"),
+                }
+            }
+            "--line-rows" => line_rows = Some(PathBuf::from(value)),
             _ => return usage(&format!("unknown flag {flag}")),
         }
     }
@@ -253,6 +270,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let m = Lbr6Match {
         arena: arena_config,
         a6,
+        by_line: by_line || line_rows.is_some(),
     };
     let (report, per_deal, _) = match run(&setup, &opponents, plays_name.as_deref(), &m) {
         Ok(r) => r,
@@ -284,6 +302,18 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
                 d.a6,
                 d.averaged
             );
+        }
+        if let Err(e) = std::fs::write(&path, text) {
+            eprintln!("{}: {e}", path.display());
+            return ExitCode::FAILURE;
+        }
+    }
+    if let Some(path) = line_rows {
+        let mut text = String::from(crate::LineHand::HEADER);
+        text.push('\n');
+        for h in &report.line_hands {
+            text += &h.row(players);
+            text.push('\n');
         }
         if let Err(e) = std::fs::write(&path, text) {
             eprintln!("{}: {e}", path.display());
