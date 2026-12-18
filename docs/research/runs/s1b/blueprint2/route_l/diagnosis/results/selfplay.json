@@ -1,0 +1,1082 @@
+{
+ "E_1-32M": {
+  "flop_share": 0.64374,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0763,
+    "three_or_more_share_of_hands": 0.00968,
+    "three_or_more_share_of_line": 0.12686762778505897
+   },
+   "limped": {
+    "share": 0.27138,
+    "three_or_more_share_of_hands": 0.10632,
+    "three_or_more_share_of_line": 0.3917753703294274
+   },
+   "no-flop": {
+    "share": 0.35626,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.25356,
+    "three_or_more_share_of_hands": 0.0292,
+    "three_or_more_share_of_line": 0.11516011989272756
+   },
+   "sb-limped": {
+    "share": 0.0425,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18611,
+    "behind_limp": 0.0,
+    "behind_raise": 0.1567352640911289,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 14550,
+    "behind_limp": 0.0868041237113402,
+    "behind_raise": 0.09175257731958762,
+    "first_in_chances": 19181,
+    "first_in_limp": 0.17126322923726606,
+    "first_in_raise": 0.33825139460924875,
+    "limps_per_hand": 0.09096
+   },
+   "CO": {
+    "behind_chances": 10116,
+    "behind_limp": 0.0579280347963622,
+    "behind_raise": 0.05950968762356663,
+    "first_in_chances": 29719,
+    "first_in_limp": 0.16945388472021267,
+    "first_in_raise": 0.1851340893031394,
+    "limps_per_hand": 0.11244
+   },
+   "HJ": {
+    "behind_chances": 5110,
+    "behind_limp": 0.04970645792563601,
+    "behind_raise": 0.04559686888454012,
+    "first_in_chances": 40086,
+    "first_in_limp": 0.13069400788305144,
+    "first_in_raise": 0.12792496133313377,
+    "limps_per_hand": 0.10986
+   },
+   "SB": {
+    "behind_chances": 16500,
+    "behind_limp": 0.2696363636363636,
+    "behind_raise": 0.08824242424242425,
+    "first_in_chances": 9408,
+    "first_in_limp": 0.3791454081632653,
+    "first_in_raise": 0.25616496598639454,
+    "limps_per_hand": 0.16032
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.1022,
+    "first_in_raise": 0.09608,
+    "limps_per_hand": 0.1022
+   }
+  },
+  "three_or_more_share_of_flops": 0.2255569018547861,
+  "three_or_more_share_of_hands": 0.1452
+ },
+ "E_1-64M": {
+  "flop_share": 0.6546,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.08904,
+    "three_or_more_share_of_hands": 0.01154,
+    "three_or_more_share_of_line": 0.12960467205750226
+   },
+   "limped": {
+    "share": 0.2679,
+    "three_or_more_share_of_hands": 0.12046,
+    "three_or_more_share_of_line": 0.44964539007092197
+   },
+   "no-flop": {
+    "share": 0.3454,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.25858,
+    "three_or_more_share_of_hands": 0.0281,
+    "three_or_more_share_of_line": 0.10867043081444815
+   },
+   "sb-limped": {
+    "share": 0.03908,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18091,
+    "behind_limp": 0.0,
+    "behind_raise": 0.1515670775523741,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 15044,
+    "behind_limp": 0.09106620579633076,
+    "behind_raise": 0.11306833289018878,
+    "first_in_chances": 18577,
+    "first_in_limp": 0.1472250632502557,
+    "first_in_raise": 0.3554933519944017,
+    "limps_per_hand": 0.0821
+   },
+   "CO": {
+    "behind_chances": 11165,
+    "behind_limp": 0.05821764442454098,
+    "behind_raise": 0.07451858486341245,
+    "first_in_chances": 28842,
+    "first_in_limp": 0.1633381873656473,
+    "first_in_raise": 0.19256639622772345,
+    "limps_per_hand": 0.10722
+   },
+   "HJ": {
+    "behind_chances": 5673,
+    "behind_limp": 0.04688877137317116,
+    "behind_raise": 0.053939714436805924,
+    "first_in_chances": 39490,
+    "first_in_limp": 0.1468219802481641,
+    "first_in_raise": 0.12281590276019246,
+    "limps_per_hand": 0.12128
+   },
+   "SB": {
+    "behind_chances": 16078,
+    "behind_limp": 0.30681676825475807,
+    "behind_raise": 0.0808558278392835,
+    "first_in_chances": 9238,
+    "first_in_limp": 0.35862740852998487,
+    "first_in_raise": 0.2696471097640182,
+    "limps_per_hand": 0.16492
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.11346,
+    "first_in_raise": 0.09674,
+    "limps_per_hand": 0.11346
+   }
+  },
+  "three_or_more_share_of_flops": 0.24457684081882064,
+  "three_or_more_share_of_hands": 0.1601
+ },
+ "E_2-32M": {
+  "flop_share": 0.6497,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.07462,
+    "three_or_more_share_of_hands": 0.01068,
+    "three_or_more_share_of_line": 0.1431251675154114
+   },
+   "limped": {
+    "share": 0.27666,
+    "three_or_more_share_of_hands": 0.1108,
+    "three_or_more_share_of_line": 0.40049157811031594
+   },
+   "no-flop": {
+    "share": 0.3503,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.2558,
+    "three_or_more_share_of_hands": 0.02946,
+    "three_or_more_share_of_line": 0.11516810007818608
+   },
+   "sb-limped": {
+    "share": 0.04262,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18980,
+    "behind_limp": 0.0,
+    "behind_raise": 0.1589041095890411,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 14776,
+    "behind_limp": 0.08615322144017325,
+    "behind_raise": 0.08886031402273958,
+    "first_in_chances": 19123,
+    "first_in_limp": 0.1718872561836532,
+    "first_in_raise": 0.32724990848716207,
+    "limps_per_hand": 0.0912
+   },
+   "CO": {
+    "behind_chances": 10389,
+    "behind_limp": 0.05178554240061604,
+    "behind_raise": 0.061218596592549815,
+    "first_in_chances": 29568,
+    "first_in_limp": 0.16987959956709955,
+    "first_in_raise": 0.18337391774891776,
+    "limps_per_hand": 0.11122
+   },
+   "HJ": {
+    "behind_chances": 4852,
+    "behind_limp": 0.055441055234954656,
+    "behind_raise": 0.03792250618301731,
+    "first_in_chances": 40154,
+    "first_in_limp": 0.14247646560741148,
+    "first_in_raise": 0.12115853962245356,
+    "limps_per_hand": 0.1198
+   },
+   "SB": {
+    "behind_chances": 16750,
+    "behind_limp": 0.2786865671641791,
+    "behind_raise": 0.08644776119402985,
+    "first_in_chances": 9578,
+    "first_in_limp": 0.3840050114846523,
+    "first_in_raise": 0.2563165587805387,
+    "limps_per_hand": 0.16692
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.09704,
+    "first_in_raise": 0.09988,
+    "limps_per_hand": 0.09704
+   }
+  },
+  "three_or_more_share_of_flops": 0.23232261043558566,
+  "three_or_more_share_of_hands": 0.15094
+ },
+ "E_2-64M": {
+  "flop_share": 0.65808,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0909,
+    "three_or_more_share_of_hands": 0.01206,
+    "three_or_more_share_of_line": 0.13267326732673268
+   },
+   "limped": {
+    "share": 0.27124,
+    "three_or_more_share_of_hands": 0.12248,
+    "three_or_more_share_of_line": 0.4515558177259991
+   },
+   "no-flop": {
+    "share": 0.34192,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.25814,
+    "three_or_more_share_of_hands": 0.02708,
+    "three_or_more_share_of_line": 0.10490431548771985
+   },
+   "sb-limped": {
+    "share": 0.0378,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18361,
+    "behind_limp": 0.0,
+    "behind_raise": 0.15843363651217254,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 15430,
+    "behind_limp": 0.08606610499027868,
+    "behind_raise": 0.1171095268956578,
+    "first_in_chances": 18567,
+    "first_in_limp": 0.1458501642699413,
+    "first_in_raise": 0.35595411213443207,
+    "limps_per_hand": 0.08072
+   },
+   "CO": {
+    "behind_chances": 11244,
+    "behind_limp": 0.055318392031305584,
+    "behind_raise": 0.07372821060120953,
+    "first_in_chances": 28914,
+    "first_in_limp": 0.1734453897765788,
+    "first_in_raise": 0.18440893684720205,
+    "limps_per_hand": 0.11274
+   },
+   "HJ": {
+    "behind_chances": 5681,
+    "behind_limp": 0.049991198732617495,
+    "behind_raise": 0.05104735081851787,
+    "first_in_chances": 39478,
+    "first_in_limp": 0.14825979026293126,
+    "first_in_raise": 0.11933228633669385,
+    "limps_per_hand": 0.12274
+   },
+   "SB": {
+    "behind_chances": 16331,
+    "behind_limp": 0.3105749800991978,
+    "behind_raise": 0.08670626416018615,
+    "first_in_chances": 9250,
+    "first_in_limp": 0.37254054054054053,
+    "first_in_raise": 0.24637837837837837,
+    "limps_per_hand": 0.17036
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.11362,
+    "first_in_raise": 0.09682,
+    "limps_per_hand": 0.11362
+   }
+  },
+  "three_or_more_share_of_flops": 0.24559324094335036,
+  "three_or_more_share_of_hands": 0.16162
+ },
+ "M_1-32M": {
+  "flop_share": 0.65344,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.08066,
+    "three_or_more_share_of_hands": 0.01092,
+    "three_or_more_share_of_line": 0.13538308951152989
+   },
+   "limped": {
+    "share": 0.28652,
+    "three_or_more_share_of_hands": 0.11472,
+    "three_or_more_share_of_line": 0.4003908976685746
+   },
+   "no-flop": {
+    "share": 0.34656,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.2429,
+    "three_or_more_share_of_hands": 0.02688,
+    "three_or_more_share_of_line": 0.1106628242074928
+   },
+   "sb-limped": {
+    "share": 0.04336,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 19658,
+    "behind_limp": 0.0,
+    "behind_raise": 0.1609522840573812,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 15165,
+    "behind_limp": 0.07952522255192879,
+    "behind_raise": 0.09403231124299373,
+    "first_in_chances": 19115,
+    "first_in_limp": 0.19534397070363588,
+    "first_in_raise": 0.310279884907141,
+    "limps_per_hand": 0.0988
+   },
+   "CO": {
+    "behind_chances": 10406,
+    "behind_limp": 0.05496828752642706,
+    "behind_raise": 0.05794733807418797,
+    "first_in_chances": 29553,
+    "first_in_limp": 0.18143674077081853,
+    "first_in_raise": 0.17175921226271446,
+    "limps_per_hand": 0.11868
+   },
+   "HJ": {
+    "behind_chances": 5091,
+    "behind_limp": 0.05028481634256531,
+    "behind_raise": 0.05008839127872716,
+    "first_in_chances": 40042,
+    "first_in_limp": 0.1391039408620948,
+    "first_in_raise": 0.12284601168772788,
+    "limps_per_hand": 0.11652
+   },
+   "SB": {
+    "behind_chances": 17473,
+    "behind_limp": 0.2878727179076289,
+    "behind_raise": 0.08853659932467235,
+    "first_in_chances": 9450,
+    "first_in_limp": 0.3949206349206349,
+    "first_in_raise": 0.24095238095238095,
+    "limps_per_hand": 0.17524
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.10182,
+    "first_in_raise": 0.09734,
+    "limps_per_hand": 0.10182
+   }
+  },
+  "three_or_more_share_of_flops": 0.23341087169441724,
+  "three_or_more_share_of_hands": 0.15252
+ },
+ "M_1-64M": {
+  "flop_share": 0.65192,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0903,
+    "three_or_more_share_of_hands": 0.01128,
+    "three_or_more_share_of_line": 0.12491694352159469
+   },
+   "limped": {
+    "share": 0.26454,
+    "three_or_more_share_of_hands": 0.1172,
+    "three_or_more_share_of_line": 0.4430331896877599
+   },
+   "no-flop": {
+    "share": 0.34808,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.2585,
+    "three_or_more_share_of_hands": 0.02804,
+    "three_or_more_share_of_line": 0.10847195357833656
+   },
+   "sb-limped": {
+    "share": 0.03858,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18063,
+    "behind_limp": 0.0,
+    "behind_raise": 0.16093672147483806,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 14962,
+    "behind_limp": 0.07592567838524261,
+    "behind_raise": 0.12277770351557278,
+    "first_in_chances": 18600,
+    "first_in_limp": 0.1578494623655914,
+    "first_in_raise": 0.35037634408602153,
+    "limps_per_hand": 0.08144
+   },
+   "CO": {
+    "behind_chances": 10721,
+    "behind_limp": 0.056804402574386716,
+    "behind_raise": 0.06874358735192612,
+    "first_in_chances": 28837,
+    "first_in_limp": 0.17262544647501474,
+    "first_in_raise": 0.18236987203939384,
+    "limps_per_hand": 0.11174
+   },
+   "HJ": {
+    "behind_chances": 5476,
+    "behind_limp": 0.04419284149013879,
+    "behind_raise": 0.05588020452885318,
+    "first_in_chances": 39326,
+    "first_in_limp": 0.14115343538625846,
+    "first_in_raise": 0.1255657834511519,
+    "limps_per_hand": 0.11586
+   },
+   "SB": {
+    "behind_chances": 16061,
+    "behind_limp": 0.31299420957599156,
+    "behind_raise": 0.08878650146317166,
+    "first_in_chances": 9147,
+    "first_in_limp": 0.37476768339346234,
+    "first_in_raise": 0.24412375642287087,
+    "limps_per_hand": 0.1691
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.10952,
+    "first_in_raise": 0.10396,
+    "limps_per_hand": 0.10952
+   }
+  },
+  "three_or_more_share_of_flops": 0.2400908086881826,
+  "three_or_more_share_of_hands": 0.15652
+ },
+ "M_2-32M": {
+  "flop_share": 0.64722,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.07812,
+    "three_or_more_share_of_hands": 0.01126,
+    "three_or_more_share_of_line": 0.14413722478238608
+   },
+   "limped": {
+    "share": 0.27908,
+    "three_or_more_share_of_hands": 0.1147,
+    "three_or_more_share_of_line": 0.4109932635803354
+   },
+   "no-flop": {
+    "share": 0.35278,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.24678,
+    "three_or_more_share_of_hands": 0.02864,
+    "three_or_more_share_of_line": 0.11605478563903071
+   },
+   "sb-limped": {
+    "share": 0.04324,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 19051,
+    "behind_limp": 0.0,
+    "behind_raise": 0.15406015432260775,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 14981,
+    "behind_limp": 0.07956745210600094,
+    "behind_raise": 0.09218343234764034,
+    "first_in_chances": 19338,
+    "first_in_limp": 0.1678560347502327,
+    "first_in_raise": 0.3363843210259593,
+    "limps_per_hand": 0.08876
+   },
+   "CO": {
+    "behind_chances": 10488,
+    "behind_limp": 0.057875667429443174,
+    "behind_raise": 0.06254767353165523,
+    "first_in_chances": 29924,
+    "first_in_limp": 0.17206924207993585,
+    "first_in_raise": 0.18169362384707927,
+    "limps_per_hand": 0.11512
+   },
+   "HJ": {
+    "behind_chances": 5195,
+    "behind_limp": 0.05043310875842156,
+    "behind_raise": 0.04831568816169394,
+    "first_in_chances": 40399,
+    "first_in_limp": 0.13723111958216788,
+    "first_in_raise": 0.1220574766702146,
+    "limps_per_hand": 0.11612
+   },
+   "SB": {
+    "behind_chances": 16846,
+    "behind_limp": 0.29276979698444733,
+    "behind_raise": 0.08464917487830939,
+    "first_in_chances": 9587,
+    "first_in_limp": 0.378742046521331,
+    "first_in_raise": 0.25534578074475855,
+    "limps_per_hand": 0.17126
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.1039,
+    "first_in_raise": 0.08812,
+    "limps_per_hand": 0.1039
+   }
+  },
+  "three_or_more_share_of_flops": 0.23886777293655945,
+  "three_or_more_share_of_hands": 0.1546
+ },
+ "M_2-64M": {
+  "flop_share": 0.65558,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.09098,
+    "three_or_more_share_of_hands": 0.01146,
+    "three_or_more_share_of_line": 0.1259617498351286
+   },
+   "limped": {
+    "share": 0.27204,
+    "three_or_more_share_of_hands": 0.12556,
+    "three_or_more_share_of_line": 0.4615497720923394
+   },
+   "no-flop": {
+    "share": 0.34442,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.25354,
+    "three_or_more_share_of_hands": 0.02802,
+    "three_or_more_share_of_line": 0.11051510609765718
+   },
+   "sb-limped": {
+    "share": 0.03902,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 18427,
+    "behind_limp": 0.0,
+    "behind_raise": 0.15596678786563195,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 15377,
+    "behind_limp": 0.08337126877804513,
+    "behind_raise": 0.11900890941015803,
+    "first_in_chances": 18672,
+    "first_in_limp": 0.15065338474721507,
+    "first_in_raise": 0.36032562125107115,
+    "limps_per_hand": 0.0819
+   },
+   "CO": {
+    "behind_chances": 11131,
+    "behind_limp": 0.053633995148683854,
+    "behind_raise": 0.07699218399065673,
+    "first_in_chances": 29025,
+    "first_in_limp": 0.1758139534883721,
+    "first_in_raise": 0.18087855297157623,
+    "limps_per_hand": 0.114
+   },
+   "HJ": {
+    "behind_chances": 5650,
+    "behind_limp": 0.04566371681415929,
+    "behind_raise": 0.05345132743362832,
+    "first_in_chances": 39562,
+    "first_in_limp": 0.14617562307264548,
+    "first_in_raise": 0.12016581568171478,
+    "limps_per_hand": 0.12082
+   },
+   "SB": {
+    "behind_chances": 16360,
+    "behind_limp": 0.32487775061124696,
+    "behind_raise": 0.08551344743276283,
+    "first_in_chances": 9131,
+    "first_in_limp": 0.379586025626985,
+    "first_in_raise": 0.2522177198554375,
+    "limps_per_hand": 0.17562
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.113,
+    "first_in_raise": 0.09576,
+    "limps_per_hand": 0.113
+   }
+  },
+  "three_or_more_share_of_flops": 0.2517465450440831,
+  "three_or_more_share_of_hands": 0.16504
+ },
+ "S_1-32M": {
+  "flop_share": 0.45752,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "limped": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "no-flop": {
+    "share": 0.54248,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.40428,
+    "three_or_more_share_of_hands": 0.04012,
+    "three_or_more_share_of_line": 0.09923815177599683
+   },
+   "sb-limped": {
+    "share": 0.05324,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 4706,
+    "behind_limp": 0.0,
+    "behind_raise": 0.43433914152146197,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 23130,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.45157803718115,
+    "limps_per_hand": 0.0
+   },
+   "CO": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 32789,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.29458049955777854,
+    "limps_per_hand": 0.0
+   },
+   "HJ": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 41745,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.21454066355252127,
+    "limps_per_hand": 0.0
+   },
+   "SB": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 12685,
+    "first_in_limp": 0.37098935750886874,
+    "first_in_raise": 0.2636184469846275,
+    "limps_per_hand": 0.09412
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.1651,
+    "limps_per_hand": 0.0
+   }
+  },
+  "three_or_more_share_of_flops": 0.08769015562161217,
+  "three_or_more_share_of_hands": 0.04012
+ },
+ "S_1-64M": {
+  "flop_share": 0.46366,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "limped": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "no-flop": {
+    "share": 0.53634,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.412,
+    "three_or_more_share_of_hands": 0.03864,
+    "three_or_more_share_of_line": 0.09378640776699029
+   },
+   "sb-limped": {
+    "share": 0.05166,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 4668,
+    "behind_limp": 0.0,
+    "behind_raise": 0.4466580976863753,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 22815,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.4489151873767258,
+    "limps_per_hand": 0.0
+   },
+   "CO": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 32565,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.2994011976047904,
+    "limps_per_hand": 0.0
+   },
+   "HJ": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 41682,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.21872750827695409,
+    "limps_per_hand": 0.0
+   },
+   "SB": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 12573,
+    "first_in_limp": 0.371271772846576,
+    "first_in_raise": 0.253877356239561,
+    "limps_per_hand": 0.09336
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.16636,
+    "limps_per_hand": 0.0
+   }
+  },
+  "three_or_more_share_of_flops": 0.08333692792132166,
+  "three_or_more_share_of_hands": 0.03864
+ },
+ "S_2-32M": {
+  "flop_share": 0.45572,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "limped": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "no-flop": {
+    "share": 0.54428,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.39772,
+    "three_or_more_share_of_hands": 0.04096,
+    "three_or_more_share_of_line": 0.10298702604847632
+   },
+   "sb-limped": {
+    "share": 0.058,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 4953,
+    "behind_limp": 0.0,
+    "behind_raise": 0.41449626488996566,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 23408,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.4452323991797676,
+    "limps_per_hand": 0.0
+   },
+   "CO": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 32812,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.2866024625137145,
+    "limps_per_hand": 0.0
+   },
+   "HJ": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 41774,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.2145353569205726,
+    "limps_per_hand": 0.0
+   },
+   "SB": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 12986,
+    "first_in_limp": 0.381410750038503,
+    "first_in_raise": 0.2578931156630217,
+    "limps_per_hand": 0.09906
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.16452,
+    "limps_per_hand": 0.0
+   }
+  },
+  "three_or_more_share_of_flops": 0.08987975072412885,
+  "three_or_more_share_of_hands": 0.04096
+ },
+ "S_2-64M": {
+  "flop_share": 0.45954,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": {
+   "limp-raised": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "limped": {
+    "share": 0.0,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": null
+   },
+   "no-flop": {
+    "share": 0.54046,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   },
+   "raised": {
+    "share": 0.4068,
+    "three_or_more_share_of_hands": 0.03724,
+    "three_or_more_share_of_line": 0.09154375614552605
+   },
+   "sb-limped": {
+    "share": 0.05274,
+    "three_or_more_share_of_hands": 0.0,
+    "three_or_more_share_of_line": 0.0
+   }
+  },
+  "positions": {
+   "BB": {
+    "behind_chances": 4601,
+    "behind_limp": 0.0,
+    "behind_raise": 0.4268637252771137,
+    "first_in_chances": 0,
+    "first_in_limp": null,
+    "first_in_raise": null,
+    "limps_per_hand": 0.0
+   },
+   "BTN": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 22647,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.45794144919856933,
+    "limps_per_hand": 0.0
+   },
+   "CO": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 32340,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.299721706864564,
+    "limps_per_hand": 0.0
+   },
+   "HJ": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 41512,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.2209481595683176,
+    "limps_per_hand": 0.0
+   },
+   "SB": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 12276,
+    "first_in_limp": 0.3747963506028022,
+    "first_in_raise": 0.25741283805799936,
+    "limps_per_hand": 0.09202
+   },
+   "UTG": {
+    "behind_chances": 0,
+    "behind_limp": null,
+    "behind_raise": null,
+    "first_in_chances": 50000,
+    "first_in_limp": 0.0,
+    "first_in_raise": 0.16976,
+    "limps_per_hand": 0.0
+   }
+  },
+  "three_or_more_share_of_flops": 0.08103755929842886,
+  "three_or_more_share_of_hands": 0.03724
+ }
+}

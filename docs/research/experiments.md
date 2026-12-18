@@ -10439,6 +10439,183 @@ reported, BR6 is not run, Route L ends, and A1 goes to Kevin as the fallback** (
   iterations (+4.61, z about +10).
 - **Spend**: A0 $0.45 and Route L $10.57; about **$58** of the $2,000 in all.
 
+## S1b Route L: the limped-pot diagnosis, at $0 (17 and 18 Dec 2026)
+
+Why both LBR6 exploiters gain more against L4096 than against R+, most of all in flops of three
+or more players. The candidates: merging, limping itself, LBR6's multiway approximation, or
+training length. A diagnosis, not a gate: nothing promotes, stops or changes an agent, B0, a gate
+or a rule.
+
+Files: `runs/s1b/blueprint2/route_l/diagnosis/`. Its `README.md` has every table; `PREREG.md` was
+committed before any run. Everything ran in one cloud session's container (4 cores, 15 GB):
+**$0**.
+
+**The manager's first look at Route L**, bb/100 with L4096 minus R+, and M4096 minus R+ in
+brackets:
+
+- **fcpa6**, 40 shards of 500 deals:
+  - actual +10.57 ± 3.38 (+2.34 ± 3.72);
+  - hand over before the flop +1.74 ± 0.19 (−0.04 ± 0.18);
+  - 2 at the flop −2.37 ± 3.09 (−0.37 ± 3.22);
+  - 3 at the flop +8.59 ± 1.40 (+1.82 ± 1.25), on 13,596 hands against R+'s 5,151;
+  - 4 at the flop +1.04 ± 0.54, on 1,204 hands against 160;
+  - by seat, BB +58.2 ± 11.1 (+2.6 ± 9.3); other seats within noise (HJ +10.1 ± 6.3);
+  - LBR6's postflop decisions with 1, 2 or 3 opponents left: 44,867 / 8,156 / 804 against
+    L4096, and 44,240 / 3,973 / 125 against R+.
+- **wide-T**, 60 shards of 100 deals:
+  - actual +5.66 ± 9.92 (+9.00 ± 6.59);
+  - 3 at the flop +15.84 ± 3.73 (+3.66 ± 2.68);
+  - hand over before the flop −11.44 ± 2.33;
+  - 2 at the flop +6.46 ± 8.06;
+  - UTG +34.9 ± 16.0, BB +21.2 ± 21.5.
+
+The raw shards are not in the repository, so the full-scale readings could not be broken down by
+preflop line.
+
+**What ran.** Three lab trees on R+'s menu (`six-lean`, 100bb, k10, index layout, no pruning)
+that differ only in who may limp:
+
+- **S**: the small blind only;
+- **M**: `limp: merged`, Route L's rule;
+- **E**: `limp: everyone`, every limp line its own tree.
+
+Each arm was trained twice, to 32M and to 64M. The readings:
+
+- **LBR6-fcpa6**, against all 12 files: 100,000 deals, the same for every file; the exploiter's
+  preflop is S of the same seed and stage; all-in equity; broken down by players at the flop,
+  position and preflop line with the new `lbr6 --by-line`.
+- **LBR6-wide-T**, against the three seed-1 files at 64M: 6,000 deals.
+- **Self-play counts**, all 12 files.
+
+A count made before any run: **`Limp::Merged` never merges an unraised limped pot** (30 flop
+starts, 30 lines). It merges only `limp-raised` lines.
+
+**The rules** (`PREREG.md`, 4.2; fcpa6 at 64M, two seeds pooled; bb/100 over all hands, paired by
+deal):
+
+| Figure | Pooled | z | Seed 1 / seed 2 |
+| --- | --- | --- | --- |
+| X3(M), M minus S, 3+ at the flop | +7.25 ± 0.58 | +12.6 | +7.03 / +7.47 |
+| X3(E), E minus S, 3+ at the flop | +7.43 ± 0.57 | +13.0 | +6.28 / +8.57 |
+| D3, M minus E, 3+ at the flop | −0.18 ± 0.59 | −0.3 | +0.74 / −1.10 |
+| D3R, D3's `limp-raised` part | +0.11 ± 0.26 | +0.4 | +0.33 / −0.11 |
+| X3L(M), X3R(M): `limped` and `limp-raised` parts | +7.09 ± 0.29, +1.61 ± 0.19 | | |
+
+Read as written:
+
+- Reproduced at lab scale: **yes**.
+- "Merging" and "both": **no**, since D3 is not above 0.
+- "Limping itself": **yes**. X3(E) is above 0 at z >= 2.5 in both seeds and 1.02 times X3(M),
+  and D3 is not above 0.
+
+Verdict: **limping itself is the cause.**
+
+**Where it sits**, M minus S at 64M, pooled:
+
+- total +7.51 ± 1.00;
+- no flop +2.28;
+- 2 at the flop −2.02;
+- 3+ at the flop +7.25, of which:
+  - 98% in unraised `limped` pots, which the merge never touches;
+  - 22% in `limp-raised` pots;
+  - −20% in raised pots;
+- LBR6 in the BB +4.90 ± 0.56, of which `limped` pots give +5.56 ± 0.29.
+
+E minus S is close to M minus S in every cell; the largest gap is the big blind's, 1.24 ± 0.55
+more for E. M minus E is nowhere above 0 at two SE except no-flop hands (+0.19 ± 0.08).
+
+It is a **frequency effect**:
+
+- In self-play, M and E limp first in 11 to 17% of the time from UTG to the button, and the small
+  blind over-limps about 31% of the time behind limpers.
+- They see a flop with three or more players in 16% of hands, against S's 4%; 12 points of that
+  come from unraised limped pots.
+- LBR6 wins less per hand in limped multiway pots (74 to 86 bb/100 in those hands) than in raised
+  multiway pots (167 to 201), but meets them three times as often.
+
+wide-T (seed 1, reported only) puts its extra in `limp-raised` pots, because it raises behind
+limpers: +7.24 ± 1.97 for M and +9.27 ± 2.18 for E with 3+ at the flop. Even in those merged
+lines, M is no worse than E (−2.03 ± 2.73).
+
+**The other causes:**
+
+- **Training length (c)** does not remove it.
+  - 32M to 64M, paired: X3(M) +0.66 ± 0.69, X3(E) +1.09 ± 0.70.
+  - A1, the crossover's wide-T (Vlm minus C, three trainings), 64M to 2,048M: the 3+ part grows
+    +6.53, +13.47, +15.87, +16.24, +17.24 while the total closes from −27.39 to −7.56. Vlm's
+    multiway hands grow from 7,177 to 9,809; C's stay about 4,100.
+  - A2, Route L's free check (fcpa6, 1,024M, unpaired): 3+ +5.59 ± 2.03, BB +24.16 ± 10.63 in
+    its own hands.
+  - The lab's BB figure is about +29 in its own hands; Route L's was +58.2 ± 11.1.
+- **LBR6's multiway approximation (b)** cannot create a gain. Every figure is what a real
+  strategy won against the file, so a lower bound on a best response. Stated, not tested.
+
+**What follows:**
+
+- **Section 7's fix options for merging do not apply.** Unmerging limp lines costs 1.35 to 2.94
+  times the merged tree's slots and would not remove the excess: E, with nothing merged, has it
+  in full.
+- **What is left is Kevin's.** Route L's limps raise LBR6's take in limped multiway pots, mostly
+  from the big blind, while Route L is ahead of Mark 3 at the tuning tables (x4 +4.61 ± 0.45).
+  Whether to keep limps from seats other than the small blind under the exploiter condition is
+  his decision. So is whether to read L4096 and R+ by line at full scale, which needs their files
+  and compute.
+- **Lab scale**: k10 and 64M against Route L's k200 and 4,096M. The signature has the same shape;
+  the size at full scale is Route L's own reading.
+
+**Timings**: training 10.2 hours on 4 cores, peak 10.1 GB (E at 64M). Readings: fcpa6 1.1 hours
+for 12 files, wide-T 1.2 hours for 3, self-play under 3 minutes. One container restart (S_2
+resumed from its checkpoint; one wide-T reading rerun).
+
+**Spend**: $0; nothing is added to the project's spend.
+
+## S0.1: AIVAT for limp menus, the lab validation (18 Dec 2026, $0)
+
+Pre-registered in `runs/variance/limps/PREREG.md` (committed before any training or hand):
+AIVAT as frozen (`aivat.rs` `aad5ab6d...`, `luck.rs` `3f2d9f63...`, both checked on main at
+d8c92fd) on lab blueprints of `six-lean` at 100bb, six-max, in three arms: S (the small blind
+completes, the validated control), M (`limp: merged`, Route L's rule) and E (everyone limps,
+unmerged); trained here to 16M iterations on seeds 1,300,941 to 1,300,943; each arm plays the
+local part's six matches of 2 Dec (identical, agreement with shared randomness off and on, and
+their repeats; 15M deals in all) judged by `runs/variance/validate.py` unchanged, plus a limp
+count that each limp arm must pass (at least 5% of hands with a limp outside the small blind,
+2% reaching a flop). Seeds `s0-1-aivat-limps`, 1,300,941 to 1,300,980.
+
+**Result** (read once; `runs/variance/limps/README.md`): **S passes, M passes, E fails one
+rule.**
+
+| Arm | Rules failed | Hands with a limp outside the small blind (agreement / identical) | AIVAT minus main, agreement pooled (bb/100) | Deals AIVAT needs (of main's) | Time with AIVAT (times without) |
+| --- | ---: | --- | ---: | ---: | ---: |
+| S, small blind (control) | 0 | 0 / 0 | +0.23 ± 0.15 | 0.46 | 9.3 |
+| M, merged | 0 | 38.8% / 46.2% | +0.21 ± 0.16 | 0.50 | 8.0 |
+| E, everyone | 1: E-X2r, AIVAT minus main +1.16 ± 0.34, z +3.39 | 37.9% / 44.5% | +0.45 ± 0.16 | 0.50 | 7.2 |
+
+- **Everything else held**: identical agents within 3 SE (largest |z| 1.0); AIVAT minus the
+  real chips within 3 SE (largest z +2.49); batch z mean squares 0.60 to 1.16; 0 unexplained,
+  unknown or illegal decisions in all 18 matches. AIVAT ran on the merged-limp graph as frozen
+  (`aivat.rs` and `luck.rs` checked before training and before play; never changed).
+- **Exploratory, after the verdict**: AIVAT minus main leaned positive in all three arms, the
+  control too: pooled over the 12 agreement matches +0.29 ± 0.09 (z +3.3), over all 18 +0.24
+  ± 0.08, about 0.5% to 1% of the edges (27 to 42 bb/100); the measured agent's own postflop
+  corrections were the largest part (-0.14 ± 0.05). No cause found in the harness (the agents
+  draw from exactly the probabilities they report). The cloud part of 2 Dec, on edges of 2.6
+  to 7, could not have seen a lean of this kind. **The repeat on fresh seeds did not find it**
+  (`runs/variance/limps/EXPLORE.md`, planned before its hands; 12 more agreement matches, seeds
+  `s0-1-aivat-limps-explore`, 1,300,981 to 1,300,992): pooled +0.02 ± 0.09 (z +0.25; arms
+  +0.03, +0.05 and -0.01), under the +2 fixed beforehand, so the first run's lean is read as
+  chance plus E-X2r. A real lean of +0.29 would have put the repeat about 3 SE higher. Nothing
+  is recorded against the frozen estimator and no audit is suggested; the verdicts stand.
+- **AIVAT's cost**: a lab match with AIVAT took 7 to 9 times as long as without it, so here it
+  cost 3.6 to 4.3 times the CPU of the plain figure for the same SE. The real files were never
+  timed with AIVAT off; `runs/variance/SAVINGS.md` notes it.
+- **Recommended (Kevin's decision)**: no extension for `limp: everyone`; extend AIVAT's scope
+  to lab blueprints with `limp: merged`; not to Route L's real files on this alone: a
+  real-file check (the cloud part again on L4096, L1024 and R+, with an on/off timing pair;
+  about $1.60 to $1.90, cap $4, a small paid run; sized in the README, not launched) first,
+  when a gate on merged-limp files is planned.
+- **Cost**: $0 (about 5.5 hours of this container: training 52 minutes, matches 2 hours, the
+  exploratory repeat 1.5 hours).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

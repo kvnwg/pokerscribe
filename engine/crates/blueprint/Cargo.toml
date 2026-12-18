@@ -31,3 +31,8 @@ path = "src/bin/blueprint.rs"
 eval = { path = "../eval" }
 # examples/play_bench.rs: --evict (posix_fadvise) for a cold start on Linux.
 libc = "0.2"
+
+# The lab's limp classifier (`coverage`) has unit tests: run them with the crate's.
+[[example]]
+name = "six_max_lab"
+test = true

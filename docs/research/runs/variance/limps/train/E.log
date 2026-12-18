@@ -1,0 +1,4 @@
+{"arm":"E","menu":"spec:limp=all","seed":1300943,"threads":4,"commit":"96b3a3b4cac9453d4366d454d32d8321efde8241","binary_sha256":"56c21407b72077ce6910f6204bf47b57a8d9bf49db6dc98109bc8471ad818fc0","started":"2026-12-18T06:30:57Z"}
+{"file":"/home/user/lab/E/strategy-1000000.bps","peak_resident_bytes":5170266112,"seconds":53.011375894,"stage":1000000}
+{"file":"/home/user/lab/E/strategy-4000000.bps","peak_resident_bytes":6197444608,"seconds":255.359021631,"stage":4000000}
+{"file":"/home/user/lab/E/strategy-16000000.bps","peak_resident_bytes":6682013696,"seconds":1192.234543323,"stage":16000000}

@@ -133,6 +133,19 @@ all in), in chips: where LBR6-wide's extra sizes find what fcpa doesn't (ROADMAP
 error, `bank::menu`).
 `--deal-rows` saves every deal's figures as CSV.
 
+`--by-line on` (off by default; the report is unchanged without it) adds `by_line`: LBR6's
+winnings split by the preflop line of the hand it played (`src/lines.rs`): no flop, sb-limped
+(only the small blind completed and the big blind checked), limped (someone other than the
+small blind called the big blind and nobody raised), limp-raised (a limp, then a raise) and
+raised (raised with no limp before it). Each line's contribution is in bb/100 over all hands,
+with its SE over deals, so the lines add up to the total; the same by players at the flop and
+by LBR6's seat. `--line-rows FILE` (implies `--by-line on`) saves one CSV row a hand LBR6
+played (deal, replay, position, line, players at the flop, all-in equity, A6). Added for the
+Route L limped-pot diagnosis (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`).
+`examples/preflop_lines.rs` plays a blueprint against itself (no LBR6) and counts how often each
+seat limps or raises first in or behind limpers, and how often each line reaches a flop of 2 to
+6 players: the strategy's own preflop lines, for the same diagnosis.
+
 A long run can be played in shards: `--first-deal K --deals N` plays deals K to K + N - 1 of the
 seed's run, each the deal the whole run plays there, and its deal rows carry the deals' own
 numbers, so the shards' rows put end to end are the whole run's (`tests/arena.rs`). The report
@@ -148,6 +161,8 @@ shards hold every deal once and recomputes the report's figures from their rows 
 | `tests/heads_up.rs` (2) | Heads-up LBR6 equals `lbr` to 1e-9 (values, actions, ranges), 300 hands each, deep stacks and short stacks with a rake |
 | `tests/hidden.rs` | Other hidden cards and other future boards change no decision, value or range, bit for bit. LBR6 as an arena agent is also in S0-min 1's shared test, `search/tests/hidden_info.rs` |
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
+| `src/lines.rs` (7) | The preflop line of a hand: every kind, the small blind completing, a limp then a raise, the big blind's check not a limp, cells adding up by line, by players and by seat |
+| `tests/by_line.rs` (2) | `--by-line` off by default: the report and deal rows the same as before, no `by_line` key. On: the lines, players and seats add up to the total (all-in equity and A6), seats match `by_seat`, one row a hand, no flop exactly when no players at the flop |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
 | `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report; against L3's X, frozen (one instance a place, S's deal rows) and learning (`--rotation`, its report under `l3`) |
 
