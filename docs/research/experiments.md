@@ -10616,6 +10616,75 @@ rule.**
 - **Cost**: $0 (about 5.5 hours of this container: training 52 minutes, matches 2 hours, the
   exploratory repeat 1.5 hours).
 
+## N0: fixing 2-player Kuhn's cycling and diagnosing 3-player Leduc's divergence (18 Dec 2026)
+
+A $0 worker session in its container (4 cores), after the gate on the linear average.
+Pre-registration: `runs/n0/PREREG.md`, Addendum 7, committed (51070a5) with its harness and
+tests before any of its runs. Seeds: `gate-n0`'s unused repeat span for the gate (1,304,054 to
+1,304,056); a new allocation, `n0-fix-development` (1,304,501 to 1,304,600), for development
+runs, never read as results. Results: `runs/n0/RESULTS.md`, "Fixing 2-player Kuhn's cycling
+and diagnosing 3-player Leduc's divergence"; scripts and logs in `runs/n0/fix/`.
+
+In plain words: 2-player Kuhn now passes. It had failed because the arm gated on it pulls
+the policy toward a recent copy of itself, which leaves nothing for training to settle on, so the
+average wobbled at a tiny level and the wobble test tripped by chance in one seed. With the arm
+that passed 3-player Kuhn, trained 8 times longer as Addendum 6's own rule asks, all three fresh
+seeds end at 0.0026 to 0.0028 against the 0.005 target, as predicted (0.0028).
+
+3-player Leduc has no bug: the training environment, the scoring, the network's size and the
+method's exact dynamics all check out. It fails because sampled self-play learns each situation
+at the rate it is visited, and the situations a best-responding opponent steers into are reached
+in at most one game in 100 to one in 10,000, the common ones in about one in four. The common
+ones settle first, tuned to the rare ones' unsettled play, and that combination gets more
+exploitable as training goes on. A fix needs a different sampling method for the arm, not yet
+tested; whether to build one, and whether N0 can be read with this game failed, are Kevin's
+calls. N1 was not started.
+
+- **Question**: why did Addendum 6's gate cycle on 2-player Kuhn and diverge on 3-player Leduc;
+  which part is method and which implementation; and does a registered change fix them?
+- **Kuhn 2p, cause (method: the magnet)**: D3's moving magnet pulls toward a recent copy of the
+  policy, not toward uniform, so its dynamics have no fixed point at the AQRE; its iterates stay
+  at 0.018 to 0.030 and its linear average flattens at their noise floor (0.0016 to 0.0040),
+  where the series-based cycling test can fail by chance (it did in one seed of three).
+- **Kuhn 2p, change (Addendum 7)**: the uniform-magnet arm D1 (as on 3-player Kuhn), read at 8L
+  = 2^27 by Addendum 6's own read-length rule (the AQRE floor at 1.1 times the predicted τ at
+  most half the target: 0.41 of it at 8L, 0.58 at 4L); prediction 0.0028. Legitimate for one
+  game: section 8 screens each game on its own and Addendum 6 already chose an arm a game.
+- **Kuhn 2p, gate** (D1, 8L = 2^27, seeds 1,304,054 to 1,304,056): linear averages 0.00270,
+  0.00262, 0.00279, **median 0.00270 against 0.005, no flag on the scored series: pass**. 1.42
+  to 1.50 times the floor at the measured τ (0.00185 at τ 0.01494). Last iterates 0.017 to
+  0.023, each flagged (reported, not judged). 2.6 to 3.0 core-hours a run (cap 4).
+- **Leduc 3p, no bug**: the environment plays the scorer's game (8 million games against the
+  exact tree); M2's exact dynamics converge to Part A's floor (0.0637 at τ 0.168), also from the
+  network's own policy at L / 2; the 2 x 256 network fits the floor when every set is weighted
+  equally (0.0626).
+- **Leduc 3p, cause (method: how sampled self-play spreads its updates)**: a set moves in
+  proportion to how often self-play visits it. The network's excess regret sits in sets the
+  owner reaches often and the others rarely lead to (counterfactual reach 10^-4 to 10^-2: 8 to
+  150 times the AQRE's regret), the lines a best response steers into, while the frequently
+  reached sets settle at the AQRE's level by L. Once settled they are tuned against the rare
+  sets' unsettled play, and that pairing is more exploitable: in the exact flow, letting only
+  the frequent sets follow a lower τ raises exploitability from 0.064 to 0.084 (the full flow
+  falls to 0.036). Holding α at L (a fork, same seed) changes nothing (linear averages 0.257
+  and 0.259 at 1.44L), so the annealing is not the trigger.
+- **Leduc 3p, tries toward a fix** (development seeds): equal weight per set in each minibatch
+  (no change to 3L / 8: the problem sets are visited less than once a minibatch); exploration at
+  3% with the action reweighted (linear average 0.149 at L and 0.124 at 1.5L, against plain D1's
+  0.187 to 0.215 and 0.233 to 0.283; flat at 1.5L while its last iterate drifted up, so the turn
+  is delayed, not removed, and 1.8 times the target); an average magnet (collapsed or stalled on
+  Kuhn 3p); a tabular policy (too slow at the network's learning rate to separate causes).
+- **Leduc 3p, no change registered**: a fix needs the rarely led-to sets to learn at the
+  frequent sets' pace with their beliefs unbiased, a change of arm (a)'s sampling method with
+  no tested candidate; whether to develop one, and whether N0 may be read with 3-player Leduc
+  failed, are the project owner's decisions.
+- **N0 now**: three games of four pass on the linear average (Kuhn 2p by Addendum 7, Kuhn 3p and
+  Leduc 2p by Addendum 6); Leduc 3p fails (Addendum 6), recorded as (a) with the arm eligible.
+  N1 not started.
+- **Harness** (tests in CI): `gate-a7` jobs and readings (`tools/n0`), Addendum 6's unchanged.
+  Nothing that trains changed.
+- **Cost**: $0. Gate 8.4 core-hours (2.6 to 3.0 a run, cap 4); development training about 13.1;
+  exact flows, fits and checks about 5 to 6: about 27 core-hours in all.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

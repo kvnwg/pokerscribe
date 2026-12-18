@@ -26,13 +26,13 @@ line a checkpoint for the training runs).
 
 | Seed | Run |
 | --- | --- |
-| 1,304,501 | Leduc 3p, D1 (tables at every checkpoint), paused at 1.44L to free a core for the gate; the fork from its state at L with α held (`--hold-alpha-from`), stopped at 1.5L; also the `distill.py` initialization |
-| 1,304,502 | Kuhn 2p, D1, the supporting run of Addendum 7, 7.2 (paused at 3.6L to free a core for the gate) |
+| 1,304,501 | Leduc 3p, D1 (tables at every checkpoint), paused at 1.44L to free a core for the gate and stopped there; the fork from its state at L with α held (`--hold-alpha-from`), stopped at 1.5L; also the `distill.py` initialization |
+| 1,304,502 | Kuhn 2p, D1, the supporting run of Addendum 7, 7.2 (paused at 3.6L to free a core for the gate, then resumed); done at 8L, linear average 0.00280 |
 | 1,304,503 | Kuhn 3p, the average magnet A1 and A2 (`average_magnet.md`) |
 | 1,304,504 | Kuhn 2p, `tabular.py` smoke runs |
 | 1,304,505, 1,304,506 | Leduc 3p, `tabular.py` with Adam and with plain gradient steps (stopped at L / 8) |
 | 1,304,507 | Leduc 3p, D1 with `--set-weight 1` (stopped at 3L / 8) |
 | 1,304,508 | 40,000-decision checks that `--set-weight 0` and `--explore 0` reproduce train.py exactly |
-| 1,304,509 | Leduc 3p, D1 with `--explore 0.03` |
+| 1,304,509 | Leduc 3p, D1 with `--explore 0.03` to L (`dev_l3_E1_1304509.log`), then continued from its state at L (`--fork`) to 1.5L, stopped there (`dev_l3_E1c_1304509.log`) |
 
 The rest of the block is held.

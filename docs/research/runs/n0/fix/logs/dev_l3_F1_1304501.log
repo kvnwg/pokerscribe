@@ -1,0 +1,10 @@
+/tmp/claude-0/s/758420332188/scratchpad/n0fix/runs/leduc3/F1-1304501: resumed at t 134,219,554 (update 20651)
+[leduc3 D1 1304501] checkpoint 17 t 142,606,768 exploitability 0.28675 entropy 0.1486 linear average 0.22 cpu 2.597 h
+[leduc3 D1 1304501] checkpoint 18 t 150,999,129 exploitability 0.36107 entropy 0.1474 linear average 0.2249 cpu 2.749 h
+[leduc3 D1 1304501] checkpoint 19 t 159,384,176 exploitability 0.32711 entropy 0.1473 linear average 0.23091 cpu 2.898 h
+[leduc3 D1 1304501] checkpoint 20 t 167,773,767 exploitability 0.48705 entropy 0.1470 linear average 0.23744 cpu 3.045 h
+[leduc3 D1 1304501] checkpoint 21 t 176,166,097 exploitability 0.42157 entropy 0.1470 linear average 0.24389 cpu 3.200 h
+[leduc3 D1 1304501] checkpoint 22 t 184,554,561 exploitability 0.51087 entropy 0.1434 linear average 0.24938 cpu 3.355 h
+[leduc3 D1 1304501] checkpoint 23 t 192,942,288 exploitability 0.52195 entropy 0.1460 linear average 0.25697 cpu 3.510 h
+[leduc3 D1 1304501] checkpoint 24 t 201,330,973 exploitability 0.48443 entropy 0.1474 linear average 0.26702 cpu 3.661 h
+/tmp/claude-0/s/758420332188/scratchpad/n0fix/runs/leduc3/F1-1304501: stopped on SIGTERM at t 203,718,476, state saved
