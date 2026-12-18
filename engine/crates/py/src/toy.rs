@@ -183,6 +183,38 @@ impl ToyGame {
         ))
     }
 
+    /// The average policy of plain external-sampling MCCFR (`cfr::Mccfr`, one thread, no
+    /// linear weighting or pruning: the "ES-MCCFR" rows of the cfr README and N0's tabular
+    /// reference) after `iterations` from `seed`, as float64 bytes in the order of
+    /// `info_sets()`, num_actions a row, illegal columns 0. A set the solver never indexed is
+    /// uniform (`cfr::TabularPolicy`'s rule). ABR6's Leduc check reads it as one of its
+    /// fixed strategies (docs/research/runs/s0/abr6/PREREG.md).
+    fn es_mccfr<'py>(
+        &self,
+        py: Python<'py>,
+        iterations: u64,
+        seed: u64,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        use cfr::{Mccfr, MccfrConfig, Policy, Sampling, Solver};
+        let width = self.num_actions();
+        let policy = with_game!(self.kind, g => {
+            let mut es = Mccfr::new(g, MccfrConfig::new(Sampling::External, seed));
+            es.run(iterations);
+            es.average_policy()
+        });
+        let mut out = vec![0.0f64; self.rows.len() * width];
+        let mut p = Vec::new();
+        for (i, r) in self.rows.iter().enumerate() {
+            p.clear();
+            p.resize(r.legal.len(), 0.0);
+            policy.action_probs(r.key, &mut p);
+            for (&a, &x) in r.legal.iter().zip(&p) {
+                out[i * width + a as usize] = x;
+            }
+        }
+        Ok(PyBytes::new(py, &f64_bytes(&out)))
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "ToyGame({:?}, {}): {} information sets",

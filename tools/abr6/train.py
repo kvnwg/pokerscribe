@@ -1,0 +1,525 @@
+"""ABR6's learner (docs/research/runs/s0/abr6/PREREG.md, section 3): PPO in one seat against a
+frozen target, saved and resumed like N0's runs and the tools/cloud jobs.
+
+    python -m tools.abr6.train leduc --strategy es-mccfr --seed 1300551 \\
+        --out docs/research/runs/s0/abr6/leduc/es-mccfr-1300551
+    python -m tools.abr6.train table --against blueprint:LAB/strategy-1000000.bps \\
+        --grid wide-t --seed 1300561 --length 8000000 --out RUN
+
+One run, one seed, one PyTorch thread. The target is frozen: its seats are played by its own
+strategy inside the environment (Leduc: tools/abr6/leduc.py; six-max: the engine's TableEnv,
+engine/crates/abr6), and only the learner's decisions reach the network. The networks and the
+clipped objective are N0's (tools/n0/train.py: separate policy and value networks, orthogonal
+initialization, per-minibatch advantage normalization, gradient clipping) with no reverse KL;
+the entropy bonus and the learning rate fall linearly (tools/abr6/spec.py). The return of a
+decision is the learner's payoff at the end of its hand, divided by the game's scale; the
+advantage is the return less the value network's estimate.
+
+Files in --out:
+- manifest.json: the target, configuration, seed, length, git commit and versions.
+- metrics.jsonl: a "checkpoint" line every --every decisions (Leduc: the learner's exact value
+  in every seat and the share of the exact best response's gain; six-max: the mean training
+  payoff since the last checkpoint and the policy saved for the arena), and a "window" line every
+  eighth of that (training statistics).
+- policy-<k>.json (six-max): the policy network at checkpoint k, as engine/crates/abr6 reads it.
+- state.pt: everything needed to continue, written at every checkpoint, every 10 minutes and on
+  SIGTERM (exit 75). A resumed run ends bit for bit where an uninterrupted one does (tested).
+- done.json when the run ends.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import platform
+import signal
+import sys
+import time
+from typing import Dict, List, Optional
+
+import numpy as np
+import torch
+from torch import nn
+
+from tools.abr6 import spec
+from tools.abr6.spec import Config, config_from_dict, entropy_coef, learning_rate
+from tools.n0.train import Nets, entropy, git_commit, losses, masked_log_probs, reverse_kl, write_json
+
+SAVED = 75
+SAVE_EVERY_S = 600.0
+
+
+def engine():
+    import pokerscribe_engine as pe  # noqa: PLC0415
+    return pe
+
+
+# ------------------------------------------------------------------------- the policy file
+
+def policy_json(policy: nn.Sequential, meta: dict) -> dict:
+    """The policy network as engine/crates/abr6 reads it (`Mlp::from_json`): dense layers in
+    order, each `rows` x `cols` weights (row-major, out x in) and biases, tanh between them,
+    none after the last."""
+    layers = []
+    for m in policy:
+        if isinstance(m, nn.Linear):
+            w = m.weight.detach().double().numpy()
+            layers.append({"rows": int(w.shape[0]), "cols": int(w.shape[1]),
+                           "weights": [float(x) for x in w.reshape(-1)],
+                           "bias": [float(x) for x in m.bias.detach().double().numpy()]})
+        elif not isinstance(m, nn.Tanh):
+            raise ValueError(f"a layer the engine doesn't read: {m}")
+    return {"format": "pokerscribe-abr6-policy/1", "activation": "tanh", "layers": layers, **meta}
+
+
+# ------------------------------------------------------------------------------- targets
+
+class LeducTarget:
+    """3-player Leduc against a fixed table, scored exactly at each checkpoint."""
+
+    kind = "leduc"
+
+    def __init__(self, strategy: str, cfg: Config, seed: int, strategies: Optional[dict] = None):
+        from tools.abr6.leduc import LeducBr, Table, ratio  # noqa: PLC0415
+        strategies = strategies or {**spec.LEDUC_STRATEGIES, **spec.LEDUC_PILOT}
+        if strategy not in strategies:
+            raise ValueError(f"no Leduc strategy {strategy!r}: one of {sorted(strategies)}")
+        self.strategy = strategy
+        self.what = strategies[strategy]
+        self.table = Table("leduc", 3)
+        self.fixed = self.table.strategy(*self.what)
+        self.ref = self.table.reference(self.fixed)
+        self.env = LeducBr(self.table, self.fixed, cfg.episodes, seed)
+        self._ratio = ratio
+        self.is_obs = torch.from_numpy(self.table.obs)
+        self.is_mask = torch.from_numpy(self.table.mask)
+
+    def describe(self) -> dict:
+        return {"target": "leduc3", "strategy": self.strategy, "what": list(self.what) if
+                isinstance(self.what, tuple) else self.what, "reference": self.ref,
+                "info_sets": self.table.n}
+
+    def score(self, run: "Run", k: int) -> dict:
+        with torch.no_grad():
+            logp = masked_log_probs(run.nets.policy(self.is_obs), self.is_mask)
+            probs = logp.double().exp().numpy()
+            ent = float(entropy(logp, self.is_mask).double().mean())
+        if not np.isfinite(probs).all():
+            return {"values": None, "ratio": float("nan"), "entropy_info_sets": ent}
+        a = self.table.learner_values(probs, self.fixed)
+        greedy = np.zeros_like(probs)
+        greedy[np.arange(len(probs)), np.where(self.table.mask, probs, -1.0).argmax(1)] = 1.0
+        ag = self.table.learner_values(greedy, self.fixed)
+        return {"values": a, "ratio": self._ratio(a, self.ref), "greedy_values": ag,
+                "greedy_ratio": self._ratio(ag, self.ref), "entropy_info_sets": ent}
+
+
+class TableTarget:
+    """Six-max against a table strategy (a blueprint file), through the engine's TableEnv."""
+
+    kind = "table"
+
+    def __init__(self, against: str, grid: str, cfg: Config, seed: int, gate: Optional[str] = None,
+                 players: int = 6, stack_bb: int = 100):
+        from tools.abr6.table import TableEnv  # noqa: PLC0415
+        if grid == "wide-h":
+            check_gate(gate)
+        self.against, self.grid = against, grid
+        self.env = TableEnv(against, grid, players, stack_bb, cfg.episodes, seed, gate or "")
+        self.payoff_sum = 0.0
+        self.payoff_n = 0
+
+    def describe(self) -> dict:
+        e = self.env
+        return {"target": "table", "against": self.against, "grid": self.grid,
+                "columns": e.column_names(), "players": e.players, "stack_bb": e.stack_bb,
+                "tensor_len": e.tensor_len, "features": e.feature_version}
+
+    def record(self, payoffs: np.ndarray) -> None:
+        self.payoff_sum += float(payoffs.sum())
+        self.payoff_n += len(payoffs)
+
+    def score(self, run: "Run", k: int) -> dict:
+        mean = self.payoff_sum / max(self.payoff_n, 1)
+        bb = self.env.big_blind
+        out = {"hands": self.payoff_n, "train_bb_per_100": 100.0 * mean / bb}
+        self.payoff_sum, self.payoff_n = 0.0, 0
+        path = run.path(f"policy-{k}.json")
+        write_json(path, policy_json(run.nets.policy, {"against": self.against, "grid": self.grid,
+                                                        "checkpoint": k, "t": run.t,
+                                                        "tensor_len": self.env.tensor_len,
+                                                        "features": self.env.feature_version,
+                                                        "columns": self.env.column_names()}))
+        out["policy"] = os.path.basename(path)
+        return out
+
+
+def check_gate(gate: Optional[str]) -> None:
+    """LBR6-wide-H's grid is held back for gates (ROADMAP 2.6): ABR6 trains on it only for a
+    gate registered beforehand in the seed registry, a `gate-...` allocation."""
+    import tools.seeds as seeds  # noqa: PLC0415
+    if not gate or not gate.startswith("gate-"):
+        raise SystemExit("the wide-h grid is LBR6-wide-H's, held back for gates (ROADMAP 2.6): "
+                         "name the gate's registered allocation with --gate gate-...")
+    names = {a["name"] for a in seeds.load()["allocations"]}
+    if gate not in names:
+        raise SystemExit(f"{gate}: no such allocation in docs/research/seeds.json")
+
+
+# ------------------------------------------------------------------------------- the run
+
+class Run:
+    """One training run, fresh or resumed from --out/state.pt."""
+
+    def __init__(self, target, cfg: Config, seed: int, length: int, every: int, cap_hours: float,
+                 out: str, log=print):
+        self.target = target
+        self.env = target.env
+        self.cfg = cfg
+        self.seed = seed
+        self.length = length
+        self.every = every
+        self.cap_s = cap_hours * 3600.0
+        self.out = out
+        self.log = log
+        torch.set_num_threads(1)
+        torch.manual_seed(seed)
+        self.dim, self.width = self.env.dim, self.env.width
+        self.scale = self.env.scale
+        self.nets = Nets(self.dim, self.width, cfg)
+        self.opt = torch.optim.Adam(self.nets.parameters(), lr=cfg.lr, eps=cfg.adam_eps)
+        self.gen = torch.Generator().manual_seed(seed)
+        self.t = 0
+        self.hands = 0
+        self.updates = 0
+        self.next_ckpt = 0
+        self.next_window = 0
+        self.window: Dict[str, float] = {}
+        self.cpu_prior = 0.0
+        self.wall_prior = 0.0
+        self.cpu0 = time.process_time()
+        self.wall0 = time.time()
+        self.stop = False
+
+    def cpu_s(self) -> float:
+        return self.cpu_prior + (time.process_time() - self.cpu0)
+
+    def wall_s(self) -> float:
+        return self.wall_prior + (time.time() - self.wall0)
+
+    def path(self, name: str) -> str:
+        return os.path.join(self.out, name)
+
+    # ----- state
+    def state(self) -> dict:
+        st = {"nets": self.nets.state_dict(), "opt": self.opt.state_dict(),
+              "gen": self.gen.get_state(), "torch_rng": torch.get_rng_state(),
+              "env": self.env.state(), "t": self.t, "hands": self.hands, "updates": self.updates,
+              "next_ckpt": self.next_ckpt, "next_window": self.next_window,
+              "window": dict(self.window), "cpu": self.cpu_s(), "wall": self.wall_s(),
+              "length": self.length, "every": self.every, "config": self.cfg.to_dict(),
+              "seed": self.seed, "target": self.target.describe()}
+        if self.target.kind == "table":
+            st["payoff"] = [self.target.payoff_sum, self.target.payoff_n]
+        return st
+
+    def save(self) -> None:
+        tmp = self.path("state.pt.tmp")
+        torch.save(self.state(), tmp)
+        os.replace(tmp, self.path("state.pt"))
+
+    def load(self, st: dict) -> None:
+        if st["seed"] != self.seed or st["config"] != self.cfg.to_dict() or \
+                st["target"] != json.loads(json.dumps(self.target.describe())):
+            raise ValueError(f"{self.out}: the saved state is another run's")
+        if st["length"] != self.length or st["every"] != self.every:
+            raise ValueError(f"{self.out}: the saved state has another length or checkpoint spacing")
+        self.nets.load_state_dict(st["nets"])
+        self.opt.load_state_dict(st["opt"])
+        self.gen.set_state(st["gen"])
+        torch.set_rng_state(st["torch_rng"])
+        self.env.load(st["env"])
+        self.t, self.hands, self.updates = st["t"], st["hands"], st["updates"]
+        self.next_ckpt, self.next_window = st["next_ckpt"], st["next_window"]
+        self.window = dict(st["window"])
+        if self.target.kind == "table":
+            self.target.payoff_sum, self.target.payoff_n = st["payoff"]
+        self.cpu_prior, self.wall_prior = st["cpu"], st["wall"]
+        self.cpu0, self.wall0 = time.process_time(), time.time()
+        mpath = self.path("metrics.jsonl")
+        if os.path.exists(mpath):
+            with open(mpath) as f:
+                lines = [ln for ln in f if ln.strip() and json.loads(ln)["t"] <= self.t]
+            tmp = mpath + ".tmp"
+            with open(tmp, "w") as f:
+                f.writelines(lines)
+            os.replace(tmp, mpath)
+
+    def emit(self, row: dict) -> None:
+        with open(self.path("metrics.jsonl"), "a") as f:
+            f.write(json.dumps(row, sort_keys=True) + "\n")
+
+    # ----- scoring
+    def score(self, k: int) -> dict:
+        s = self.target.score(self, k)
+        row = {"kind": "checkpoint", "k": k, "t": self.t, "hands": self.hands,
+               "updates": self.updates, "cpu_s": round(self.cpu_s(), 3),
+               "wall_s": round(self.wall_s(), 3),
+               "alpha": entropy_coef(self.cfg, self.t, self.length),
+               "lr": learning_rate(self.cfg, self.t, self.length), **s}
+        self.emit(row)
+        if self.target.kind == "leduc":
+            what = f"ratio {row['ratio']:.4f} (greedy {row.get('greedy_ratio', float('nan')):.4f})"
+        else:
+            what = f"training {row['train_bb_per_100']:+.1f} bb/100 over {row['hands']:,} hands"
+        self.log(f"[{self.out}] checkpoint {k} t {self.t:,} {what} cpu {self.cpu_s() / 3600:.3f} h")
+        return row
+
+    # ----- one update
+    def rollout(self):
+        env = self.env
+        ended_all: List = list(env.reset())
+        obs_l, mask_l, act_l, lpa_l, lp_l, val_l, env_l = [], [], [], [], [], [], []
+        while env.num_waiting:
+            idx, obs_np, mask_np = env.observe()
+            obs = torch.from_numpy(np.ascontiguousarray(obs_np, dtype=np.float32))
+            mask = torch.from_numpy(np.ascontiguousarray(mask_np, dtype=bool))
+            with torch.no_grad():
+                logp = masked_log_probs(self.nets.policy(obs), mask)
+                a = torch.multinomial(logp.exp(), 1, generator=self.gen).squeeze(1)
+                v = self.nets.value(obs).squeeze(1)
+            ended_all += env.step(a.numpy())
+            obs_l.append(obs)
+            mask_l.append(mask)
+            act_l.append(a)
+            lpa_l.append(logp.gather(1, a[:, None]).squeeze(1))
+            lp_l.append(logp)
+            val_l.append(v)
+            env_l.append(np.asarray(idx, dtype=np.int64))
+        payoffs = np.zeros(self.cfg.episodes)
+        seen = np.zeros(self.cfg.episodes, dtype=bool)
+        for e, pay in ended_all:
+            payoffs[e] = pay
+            seen[e] = True
+        if not seen.all():
+            raise RuntimeError("an episode did not end")
+        self.hands += self.cfg.episodes
+        if self.target.kind == "table":
+            self.target.record(payoffs)
+        if not obs_l:
+            return None
+        envs = np.concatenate(env_l)
+        returns = torch.from_numpy((payoffs[envs] / self.scale).astype(np.float32))
+        return (torch.cat(obs_l), torch.cat(mask_l), torch.cat(act_l), torch.cat(lpa_l),
+                torch.cat(lp_l), returns, torch.cat(val_l))
+
+    def update(self) -> dict:
+        cfg = self.cfg
+        alpha = entropy_coef(cfg, self.t, self.length)
+        lr = learning_rate(cfg, self.t, self.length)
+        for group in self.opt.param_groups:
+            group["lr"] = lr
+        batch = self.rollout()
+        if batch is None:
+            self.updates += 1
+            return {"decisions": 0, "alpha": alpha, "lr": lr, "nan": False}
+        obs, mask, actions, lpa_old, lp_old, returns, values = batch
+        n = obs.shape[0]
+        adv_all = returns - values
+        with torch.no_grad():
+            rollout_entropy = float(entropy(lp_old, mask).mean())
+        sums = {"pg": 0.0, "v_loss": 0.0, "clipped": 0.0, "kl_mb": 0.0}
+        gmax = {"grad_policy": 0.0, "grad_value": 0.0}
+        steps = 0
+        nan = False
+        pol_params = list(self.nets.policy.parameters())
+        val_params = list(self.nets.value.parameters())
+        for _ in range(cfg.epochs):
+            perm = torch.randperm(n, generator=self.gen)
+            for mb in torch.tensor_split(perm, cfg.minibatches):
+                if len(mb) == 0:
+                    continue
+                out = losses(self.nets, cfg, alpha, 0.0, obs[mb], mask[mb], actions[mb],
+                             lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb])
+                self.opt.zero_grad(set_to_none=True)
+                out["total"].backward()
+                gp = float(nn.utils.clip_grad_norm_(pol_params, cfg.max_grad_norm))
+                gv = float(nn.utils.clip_grad_norm_(val_params, cfg.max_grad_norm))
+                if not (math.isfinite(gp) and math.isfinite(gv) and math.isfinite(float(out["total"].detach()))):
+                    nan = True
+                    break
+                self.opt.step()
+                steps += 1
+                for key in ("pg", "v_loss", "clipped"):
+                    sums[key] += float(out[key].detach())
+                sums["kl_mb"] += float(out["kl"].detach())
+                gmax["grad_policy"] = max(gmax["grad_policy"], gp)
+                gmax["grad_value"] = max(gmax["grad_value"], gv)
+            if nan:
+                break
+        with torch.no_grad():
+            lp_new = masked_log_probs(self.nets.policy(obs), mask)
+            kl_after = float(reverse_kl(lp_new, lp_old, mask).mean())
+        if not math.isfinite(kl_after):
+            nan = True
+        self.t += n
+        self.updates += 1
+        steps = max(steps, 1)
+        return {"decisions": n, "alpha": alpha, "lr": lr, "rollout_entropy": rollout_entropy,
+                "pg": sums["pg"] / steps, "v_loss": sums["v_loss"] / steps,
+                "clipped": sums["clipped"] / steps, "kl_minibatch": sums["kl_mb"] / steps,
+                "kl_after": kl_after, "grad_policy_max": gmax["grad_policy"],
+                "grad_value_max": gmax["grad_value"], "return_mean": float(returns.mean()),
+                "nan": nan}
+
+    def add_window(self, u: dict) -> None:
+        w = self.window
+        if u["decisions"] == 0:
+            return
+        w["updates"] = w.get("updates", 0) + 1
+        w["decisions"] = w.get("decisions", 0) + u["decisions"]
+        for key in ("rollout_entropy", "pg", "v_loss", "clipped", "kl_minibatch", "kl_after",
+                    "return_mean"):
+            w[key] = w.get(key, 0.0) + u[key]
+        for key in ("grad_policy_max", "grad_value_max"):
+            w[key] = max(w.get(key, 0.0), u[key])
+        w["nan"] = w.get("nan", 0) + int(u["nan"])
+        w["alpha"], w["lr"] = u["alpha"], u["lr"]
+
+    def flush_window(self) -> None:
+        w = self.window
+        if not w:
+            return
+        k = w["updates"]
+        row = {"kind": "window", "t": self.t, "hands": self.hands, "updates": self.updates,
+               "window_updates": k, "window_decisions": w["decisions"], "alpha": w["alpha"],
+               "lr": w["lr"], "nan": w["nan"], "grad_policy_max": w["grad_policy_max"],
+               "grad_value_max": w["grad_value_max"], "cpu_s": round(self.cpu_s(), 3)}
+        for key in ("rollout_entropy", "pg", "v_loss", "clipped", "kl_minibatch", "kl_after",
+                    "return_mean"):
+            row[key] = w[key] / k
+        self.emit(row)
+        self.window = {}
+
+    # ----- the loop
+    def manifest(self) -> dict:
+        return {"target": self.target.describe(), "config": self.cfg.to_dict(), "seed": self.seed,
+                "length": self.length, "checkpoint_every": self.every,
+                "cap_hours": self.cap_s / 3600.0, "git": git_commit(), "torch": torch.__version__,
+                "numpy": np.__version__, "python": platform.python_version(),
+                "engine": engine().__version__, "tensor_len": self.dim, "columns": self.width}
+
+    def train(self) -> int:
+        os.makedirs(self.out, exist_ok=True)
+        if os.path.exists(self.path("done.json")):
+            self.log(f"{self.out}: already ended")
+            return 0
+        if os.path.exists(self.path("state.pt")):
+            self.load(torch.load(self.path("state.pt"), weights_only=False))
+            self.log(f"{self.out}: resumed at t {self.t:,} (update {self.updates})")
+        else:
+            write_json(self.path("manifest.json"), self.manifest())
+            self.score(0)
+            self.next_ckpt = 1
+            self.next_window = 1
+            self.save()
+        previous = signal.signal(signal.SIGTERM, self._on_term)
+        try:
+            last_save = time.time()
+            window_every = max(self.every // 8, 1)
+            last = None
+            while self.t < self.length:
+                if self.cpu_s() >= self.cap_s:
+                    last = self.score(self.next_ckpt)
+                    return self._end("cap", last)
+                u = self.update()
+                self.add_window(u)
+                if u["nan"]:
+                    last = self.score(self.next_ckpt)
+                    return self._end("nan", last)
+                if self.t >= self.next_window * window_every:
+                    self.flush_window()
+                    while self.t >= self.next_window * window_every:
+                        self.next_window += 1
+                if self.t >= self.next_ckpt * self.every:
+                    last = self.score(self.next_ckpt)
+                    self.next_ckpt += 1
+                    self.save()
+                    last_save = time.time()
+                elif time.time() - last_save > SAVE_EVERY_S:
+                    self.save()
+                    last_save = time.time()
+                if self.stop:
+                    self.save()
+                    self.log(f"{self.out}: stopped on SIGTERM at t {self.t:,}, state saved")
+                    return SAVED
+            return self._end("done", last)
+        finally:
+            signal.signal(signal.SIGTERM, previous)
+
+    def _end(self, status: str, last: Optional[dict]) -> int:
+        self.flush_window()
+        self.save()
+        done = {"status": status, "t": self.t, "hands": self.hands, "updates": self.updates,
+                "length": self.length, "cpu_hours": self.cpu_s() / 3600.0,
+                "wall_hours": self.wall_s() / 3600.0, "final": last}
+        write_json(self.path("done.json"), done)
+        self.log(f"{self.out}: {status} at t {self.t:,}, {done['cpu_hours']:.3f} CPU hours")
+        return 0
+
+    def _on_term(self, signum, frame) -> None:
+        self.stop = True
+
+
+def read_metrics(out: str) -> List[dict]:
+    path = os.path.join(out, "metrics.jsonl")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(ln) for ln in f if ln.strip()]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("kind", choices=["leduc", "table"])
+    ap.add_argument("--strategy", help="leduc: a name from tools/abr6/spec.py")
+    ap.add_argument("--against", help="table: the target, as the lbr6 program names it "
+                    "(blueprint:FILE)")
+    ap.add_argument("--grid", default="wide-t", help="table: wide-t, fcpa, menu (the target's "
+                    "own menu) or wide-h (refused unless --gate names a registered gate)")
+    ap.add_argument("--gate", help="table, wide-h only: the gate's allocation in docs/research/seeds.json")
+    ap.add_argument("--seed", required=True, type=int)
+    ap.add_argument("--config", help="a JSON file of a Config (default: the kind's registered one)")
+    ap.add_argument("--episodes", type=int, help="overrides the configuration's episodes an update")
+    ap.add_argument("--length", type=int, help="learner decisions (default: the registered length)")
+    ap.add_argument("--every", type=int, help="decisions between checkpoints (default: length / 16)")
+    ap.add_argument("--cap-hours", type=float, default=100.0)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    if a.config:
+        with open(a.config) as f:
+            cfg = config_from_dict(json.load(f))
+    else:
+        cfg = spec.LEDUC if a.kind == "leduc" else spec.TABLE
+    if a.episodes:
+        cfg = spec.replace(cfg, episodes=a.episodes)
+    if a.kind == "leduc":
+        if not a.strategy:
+            ap.error("leduc: --strategy")
+        target = LeducTarget(a.strategy, cfg, a.seed)
+        length = a.length or spec.LEDUC_LENGTH
+    else:
+        if not a.against:
+            ap.error("table: --against")
+        target = TableTarget(a.against, a.grid, cfg, a.seed, a.gate)
+        length = a.length or spec.TABLE_LENGTH
+    every = a.every or max(length // 16, 1)
+    run = Run(target, cfg, a.seed, length, every, a.cap_hours, a.out,
+              log=lambda s: print(s, flush=True))
+    return run.train()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

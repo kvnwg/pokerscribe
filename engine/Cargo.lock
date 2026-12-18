@@ -3,6 +3,22 @@
 version = 4
 
 [[package]]
+name = "abr6"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "cfr",
+ "eval",
+ "lbr",
+ "lbr6",
+ "nlhe",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "abstract_game"
 version = "0.1.0"
 dependencies = [
@@ -519,6 +535,7 @@ dependencies = [
 name = "py"
 version = "0.1.0"
 dependencies = [
+ "abr6",
  "arena",
  "blueprint",
  "cfr",

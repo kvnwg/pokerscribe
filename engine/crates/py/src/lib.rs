@@ -5,6 +5,7 @@
 //! in the workspace need neither PyO3 nor Python. See README.md for the build and the API.
 #![cfg(feature = "python")]
 
+mod abr6;
 mod agents;
 mod arena;
 mod cards;
@@ -29,6 +30,8 @@ mod toy;
 /// with rank 0 = two ... 12 = ace and suit 0..3 = c, d, h, s. Chips are whole numbers.
 #[pyo3::pymodule]
 mod pokerscribe_engine {
+    #[pymodule_export]
+    use crate::abr6::{abr6_policy_probs, TableEnv};
     #[pymodule_export]
     use crate::arena::{agents, run_match, MatchReport, View};
     #[pymodule_export]

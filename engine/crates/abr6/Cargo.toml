@@ -1,0 +1,22 @@
+[package]
+name = "abr6"
+version = "0.1.0"
+edition = "2021"
+description = "ABR6: a learned best response (Timbers et al. 2022) at a No-Limit Hold'em table of 2 to 6 players. The environment the learner trains in, the observation it reads, its action grids, its policy network's forward pass and its evaluation match in the arena."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+cfr = { path = "../cfr" }
+eval = { path = "../eval" }
+lbr = { path = "../lbr" }
+lbr6 = { path = "../lbr6" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "abr6"
+path = "src/bin/abr6.rs"
