@@ -31,6 +31,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   mergeable, conflicts or fails. On waking, the manager acts on it, then relaunches the watcher
   before ending the turn. An hourly scheduled check-in into the manager session, when allowed,
   backs it up: it lists child sessions and answers anything waiting.
+- **Act on the recommendation; don't ask for free work** (Kevin, 18 Dec 2026: "why are u
+  asking me instead of just doing what u reccomend"). Free work ($0) that changes no gate, rule,
+  B0 or money is started on the manager's recommendation without asking Kevin first, and
+  reported after. Kevin is still asked before any spending beyond the pre-authorized small runs,
+  any change to a gate, rule or B0, rule 4, and anything that can't be undone. Put the go-ahead
+  in each new worker's first brief: workers may not start new work on a manager message alone.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
