@@ -5,11 +5,13 @@
 //! in the workspace need neither PyO3 nor Python. See README.md for the build and the API.
 #![cfg(feature = "python")]
 
+mod abr6;
 mod agents;
 mod arena;
 mod cards;
 mod game;
 mod hand_eval;
+mod policynet;
 mod strategy;
 mod toy;
 
@@ -30,6 +32,8 @@ mod toy;
 #[pyo3::pymodule]
 mod pokerscribe_engine {
     #[pymodule_export]
+    use crate::abr6::{abr6_policy_probs, TableEnv};
+    #[pymodule_export]
     use crate::arena::{agents, run_match, MatchReport, View};
     #[pymodule_export]
     use crate::cards::{card_index, card_string};
@@ -37,6 +41,8 @@ mod pokerscribe_engine {
     use crate::game::{new_hand, LegalActions, State};
     #[pymodule_export]
     use crate::hand_eval::{eval5, eval6, eval7, hand_category};
+    #[pymodule_export]
+    use crate::policynet::{pf_observations, HuEnv, PolicyNet};
     #[pymodule_export]
     use crate::strategy::Strategy;
     #[pymodule_export]

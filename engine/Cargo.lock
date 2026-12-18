@@ -3,6 +3,22 @@
 version = 4
 
 [[package]]
+name = "abr6"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "cfr",
+ "eval",
+ "lbr",
+ "lbr6",
+ "nlhe",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "abstract_game"
 version = "0.1.0"
 dependencies = [
@@ -356,6 +372,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "keeprevert"
+version = "0.1.0"
+dependencies = [
+ "cfr",
+ "serde_json",
+ "toygames",
+]
+
+[[package]]
 name = "lbr"
 version = "0.1.0"
 dependencies = [
@@ -501,6 +526,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "policynet"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "lbr",
+ "matrixmultiply",
+ "nlhe",
+ "rayon",
+ "serde",
+ "serde_json",
+ "subgame",
+]
+
+[[package]]
 name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -519,6 +561,8 @@ dependencies = [
 name = "py"
 version = "0.1.0"
 dependencies = [
+ "abr6",
+ "abstract_game",
  "arena",
  "blueprint",
  "cfr",
@@ -526,6 +570,7 @@ dependencies = [
  "format",
  "lbr",
  "nlhe",
+ "policynet",
  "pyo3",
  "pyo3-build-config",
  "search",

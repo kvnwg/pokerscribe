@@ -1,0 +1,18 @@
+[campaign/leduc-es-mccfr-1300551] checkpoint 0 t 0 ratio -1.2625 (greedy -1.0659) cpu 0.001 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 1 t 1,050,617 ratio 0.3828 (greedy 0.4171) cpu 0.014 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 2 t 2,101,429 ratio 0.4357 (greedy 0.4545) cpu 0.027 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 3 t 3,147,204 ratio 0.4273 (greedy 0.4455) cpu 0.040 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 4 t 4,197,133 ratio 0.4344 (greedy 0.4566) cpu 0.052 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 5 t 5,244,169 ratio 0.4464 (greedy 0.4583) cpu 0.064 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 6 t 6,295,373 ratio 0.4762 (greedy 0.4895) cpu 0.078 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 7 t 7,341,726 ratio 0.4748 (greedy 0.4854) cpu 0.091 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 8 t 8,394,732 ratio 0.4967 (greedy 0.5043) cpu 0.106 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 9 t 9,443,309 ratio 0.4983 (greedy 0.5045) cpu 0.119 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 10 t 10,490,679 ratio 0.4975 (greedy 0.5047) cpu 0.131 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 11 t 11,537,458 ratio 0.5073 (greedy 0.5130) cpu 0.144 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 12 t 12,585,648 ratio 0.5072 (greedy 0.5117) cpu 0.158 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 13 t 13,633,256 ratio 0.5077 (greedy 0.5110) cpu 0.170 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 14 t 14,687,656 ratio 0.5116 (greedy 0.5161) cpu 0.182 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 15 t 15,733,692 ratio 0.5143 (greedy 0.5184) cpu 0.195 h
+[campaign/leduc-es-mccfr-1300551] checkpoint 16 t 16,779,357 ratio 0.5157 (greedy 0.5184) cpu 0.208 h
+campaign/leduc-es-mccfr-1300551: done at t 16,779,357, 0.208 CPU hours

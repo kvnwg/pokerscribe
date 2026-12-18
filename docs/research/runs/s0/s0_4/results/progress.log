@@ -1,0 +1,110 @@
+kuhn2: trained in 0.5s
+kuhn2: prepared 8 blueprints in 0.0s
+kuhn2: resuming, 0 roots done, 32 to run
+kuhn2: 32/32 roots, 0s
+kuhn2: done in 0s
+kuhn3: trained in 1.5s
+kuhn3: prepared 8 blueprints in 0.0s
+kuhn3: resuming, 0 roots done, 96 to run
+kuhn3: 50/96 roots, 0s
+kuhn3: 96/96 roots, 1s
+kuhn3: done in 1s
+leduc2: trained in 3.1s
+leduc2: prepared 8 blueprints in 0.0s
+leduc2: resuming, 0 roots done, 288 to run
+leduc2: 50/288 roots, 3s
+leduc2: 100/288 roots, 3s
+leduc2: 150/288 roots, 4s
+leduc2: 200/288 roots, 4s
+leduc2: 250/288 roots, 4s
+leduc2: 288/288 roots, 5s
+leduc2: done in 5s
+leduc3: trained in 274.5s
+leduc3: prepared 8 blueprints in 4.6s
+leduc3: resuming, 0 roots done, 2080 to run
+leduc3: 50/2080 roots, 616s
+leduc3: 100/2080 roots, 1111s
+leduc3: 150/2080 roots, 1165s
+leduc3: 200/2080 roots, 1212s
+leduc3: 250/2080 roots, 1259s
+leduc3: 300/2080 roots, 1307s
+leduc3: 350/2080 roots, 1356s
+leduc3: 400/2080 roots, 1405s
+leduc3: 450/2080 roots, 1452s
+leduc3: 500/2080 roots, 1500s
+leduc3: 550/2080 roots, 1545s
+leduc3: 600/2080 roots, 1593s
+leduc3: 650/2080 roots, 1641s
+leduc3: 700/2080 roots, 1685s
+leduc3: 750/2080 roots, 1729s
+leduc3: 800/2080 roots, 1775s
+leduc3: 850/2080 roots, 1820s
+leduc3: 900/2080 roots, 1868s
+leduc3: 950/2080 roots, 1914s
+leduc3: 1000/2080 roots, 1959s
+leduc3: 1050/2080 roots, 2004s
+leduc3: 1100/2080 roots, 2050s
+leduc3: 1150/2080 roots, 2095s
+leduc3: 1200/2080 roots, 2136s
+leduc3: trained in 276.9s
+leduc3: prepared 8 blueprints in 4.5s
+leduc3: resuming, 1222 roots done, 858 to run
+leduc3: 50/858 roots, 44s
+leduc3: 100/858 roots, 87s
+leduc3: 150/858 roots, 136s
+leduc3: 200/858 roots, 183s
+leduc3: 250/858 roots, 228s
+leduc3: 300/858 roots, 273s
+leduc3: 350/858 roots, 321s
+leduc3: 400/858 roots, 372s
+leduc3: 450/858 roots, 418s
+leduc3: 500/858 roots, 465s
+leduc3: 550/858 roots, 512s
+leduc3: 600/858 roots, 559s
+leduc3: 650/858 roots, 611s
+leduc3: 700/858 roots, 660s
+leduc3: 750/858 roots, 707s
+leduc3: 800/858 roots, 755s
+leduc3: 850/858 roots, 803s
+leduc3: 858/858 roots, 812s
+leduc3: done in 812s
+leduc2 agent: cfr100 seat 0 done, 0s
+leduc2 agent: cfr10 seat 0 done, 1s
+leduc2 agent: cfr10 seat 1 done, 1s
+leduc2 agent: cfr100 seat 1 done, 1s
+leduc2 agent: cfr1000 seat 0 done, 1s
+leduc2 agent: cfr1000 seat 1 done, 1s
+leduc2 agent: es1e6 seat 0 done, 1s
+leduc2 agent: es1e4 seat 0 done, 2s
+leduc2 agent: es1e4 seat 1 done, 2s
+leduc2 agent: es1e6 seat 1 done, 2s
+leduc2 agent: mix5 seat 0 done, 2s
+leduc2 agent: mix5 seat 1 done, 2s
+leduc2 agent: abs1000 seat 0 done, 2s
+leduc2 agent: abs1000 seat 1 done, 2s
+leduc2 agent: mix20 seat 0 done, 3s
+leduc2 agent: mix20 seat 1 done, 3s
+leduc3 agent: cfr10 seat 0 done, 189s
+leduc3 agent: cfr10 seat 2 done, 194s
+leduc3 agent: cfr10 seat 1 done, 198s
+leduc3 agent: cfr100 seat 0 done, 216s
+leduc3 agent: cfr1000 seat 0 done, 405s
+leduc3 agent: cfr100 seat 1 done, 411s
+leduc3 agent: cfr100 seat 2 done, 412s
+leduc3 agent: cfr1000 seat 1 done, 429s
+leduc3 agent: es1e4 seat 0 done, 565s
+leduc3 agent: es1e4 seat 1 done, 572s
+leduc3 agent: es1e4 seat 2 done, 599s
+leduc3 agent: cfr1000 seat 2 done, 614s
+leduc3 agent: es1e6 seat 0 done, 751s
+leduc3 agent: es1e6 seat 1 done, 763s
+leduc3 agent: es1e6 seat 2 done, 797s
+leduc3 agent: abs1000 seat 0 done, 797s
+leduc3 agent: abs1000 seat 2 done, 952s
+leduc3 agent: abs1000 seat 1 done, 952s
+leduc3 agent: mix5 seat 0 done, 1012s
+leduc3 agent: mix5 seat 1 done, 1019s
+leduc3 agent: mix20 seat 0 done, 1158s
+leduc3 agent: mix5 seat 2 done, 1174s
+leduc3 agent: mix20 seat 1 done, 1204s
+leduc3 agent: mix20 seat 2 done, 1228s

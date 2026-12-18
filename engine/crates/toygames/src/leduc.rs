@@ -103,6 +103,21 @@ impl LeducState {
         self.round
     }
 
+    /// Private cards dealt so far (betting starts once every player has one).
+    pub fn private_cards_dealt(&self) -> usize {
+        self.dealt as usize
+    }
+
+    /// Whether `player` has folded.
+    pub fn folded(&self, player: usize) -> bool {
+        self.folded[player]
+    }
+
+    /// Raises so far in the current round (the round's next one once round 1 is over).
+    pub fn raises(&self) -> u8 {
+        self.num_raises
+    }
+
     /// The player to act (at a player node).
     pub fn current(&self) -> usize {
         debug_assert!(self.cur >= 0, "a chance node has no player to act");

@@ -1,0 +1,18 @@
+[leduc3 D1 1304509] checkpoint 0 t 0 exploitability 4.1956 entropy 0.8104 cpu 0.000 h
+[leduc3 D1 1304509] checkpoint 1 t 8,389,313 exploitability 0.59561 entropy 0.3635 linear average 0.75679 cpu 0.147 h
+[leduc3 D1 1304509] checkpoint 2 t 16,778,251 exploitability 0.37561 entropy 0.2623 linear average 0.51289 cpu 0.300 h
+[leduc3 D1 1304509] checkpoint 3 t 25,169,374 exploitability 0.31202 entropy 0.2247 linear average 0.40707 cpu 0.461 h
+[leduc3 D1 1304509] checkpoint 4 t 33,560,402 exploitability 0.28065 entropy 0.2031 linear average 0.34528 cpu 0.626 h
+[leduc3 D1 1304509] checkpoint 5 t 41,948,425 exploitability 0.22262 entropy 0.1985 linear average 0.29744 cpu 0.800 h
+[leduc3 D1 1304509] checkpoint 6 t 50,336,996 exploitability 0.23203 entropy 0.1872 linear average 0.26372 cpu 0.978 h
+[leduc3 D1 1304509] checkpoint 7 t 58,722,638 exploitability 0.22115 entropy 0.1813 linear average 0.2381 cpu 1.152 h
+[leduc3 D1 1304509] checkpoint 8 t 67,109,473 exploitability 0.21198 entropy 0.1734 linear average 0.21824 cpu 1.313 h
+[leduc3 D1 1304509] checkpoint 9 t 75,501,647 exploitability 0.18427 entropy 0.1685 linear average 0.20479 cpu 1.465 h
+[leduc3 D1 1304509] checkpoint 10 t 83,887,071 exploitability 0.18327 entropy 0.1666 linear average 0.19303 cpu 1.614 h
+[leduc3 D1 1304509] checkpoint 11 t 92,278,743 exploitability 0.17075 entropy 0.1610 linear average 0.18329 cpu 1.767 h
+[leduc3 D1 1304509] checkpoint 12 t 100,667,435 exploitability 0.18717 entropy 0.1616 linear average 0.17374 cpu 1.928 h
+[leduc3 D1 1304509] checkpoint 13 t 109,053,625 exploitability 0.15773 entropy 0.1580 linear average 0.16639 cpu 2.102 h
+[leduc3 D1 1304509] checkpoint 14 t 117,445,713 exploitability 0.17791 entropy 0.1539 linear average 0.16035 cpu 2.265 h
+[leduc3 D1 1304509] checkpoint 15 t 125,833,311 exploitability 0.14619 entropy 0.1558 linear average 0.15533 cpu 2.432 h
+[leduc3 D1 1304509] checkpoint 16 t 134,219,906 exploitability 0.16442 entropy 0.1525 linear average 0.14858 cpu 2.592 h
+/tmp/claude-0/s/758420332188/scratchpad/n0fix/runs/leduc3/E1-1304509: done at t 134,219,906, 2.593 CPU hours

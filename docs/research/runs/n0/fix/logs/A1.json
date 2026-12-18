@@ -1,0 +1,1 @@
+{"name": "A1", "form": "mmd", "entropy": 0.05, "entropy_annealed": false, "kl": 20.0, "kl_annealed": true, "lr": 0.00025, "lr_decay_from": 0.0625, "magnet": "average"}

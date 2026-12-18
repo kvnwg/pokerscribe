@@ -307,6 +307,28 @@ impl Menus {
             out,
         );
     }
+
+    /// [`Menus::actions`]'s actions at `state`, appended to `actions`, and beside each its
+    /// [`ActionLabel`], appended to `labels`: fold, check and call are themselves; a raise is
+    /// labelled by the sizes of [`Menus::sizes`] (for the street and the raises so far) that
+    /// land on its amount, bit `i` for the `i`-th size, plus [`ActionLabel::ALL_IN`] when it
+    /// puts the actor all in. The same walk as `actions`, so the two agree action for action
+    /// (N1's network reads a raise's column from its label: `engine/crates/policynet`).
+    pub fn labelled_actions(
+        &self,
+        state: &State,
+        actions: &mut Vec<Action>,
+        labels: &mut Vec<ActionLabel>,
+    ) {
+        let limp = state.street() == Street::Preflop && state.history().is_empty();
+        offer_labelled(
+            state,
+            self.sizes(state.street(), raises_this_street(state)),
+            self.limp || !limp,
+            actions,
+            labels,
+        );
+    }
 }
 
 /// The actions for the player to act in `state` with `sizes` as the raises on offer,
@@ -692,6 +714,41 @@ mod tests {
                 let mut next = s.clone();
                 next.apply(a).unwrap();
                 stack.push(next);
+            }
+        }
+    }
+
+    /// `Menus::labelled_actions` gives `Menus::actions`'s actions, in order, with one label
+    /// each, at every state of the push-or-fold and small trees (the limp rule included).
+    #[test]
+    fn labelled_actions_are_the_menus_actions() {
+        for (menus, stack_bb) in [(Menus::push_fold(), 20), (Menus::small(), 10)] {
+            for button in 0..2 {
+                let config = nlhe::Config::new(&[stack_bb * 100; 2], 50, 100, 0, button).unwrap();
+                let root = State::from_seed(&config, 9 + button as u64);
+                let mut states = 0;
+                every_state(&root, &menus, |s| {
+                    let (mut acts, mut labels) = (Vec::new(), Vec::new());
+                    menus.labelled_actions(s, &mut acts, &mut labels);
+                    assert_eq!(acts, actions(&menus, s));
+                    assert_eq!(acts.len(), labels.len());
+                    for (a, l) in acts.iter().zip(&labels) {
+                        match (a, l) {
+                            (Action::Fold, ActionLabel::Fold)
+                            | (Action::Check, ActionLabel::Check)
+                            | (Action::Call, ActionLabel::Call) => {}
+                            (Action::RaiseTo(to), ActionLabel::Raise(mask)) => {
+                                let seat = s.current_player().unwrap();
+                                let all_in = *to == s.stacks()[seat] + s.bets()[seat];
+                                assert_eq!(mask & ActionLabel::ALL_IN != 0, all_in);
+                                assert_ne!(mask & !ActionLabel::ALL_IN, 0);
+                            }
+                            other => panic!("{other:?}"),
+                        }
+                    }
+                    states += 1;
+                });
+                assert!(states > 3);
             }
         }
     }
