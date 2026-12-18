@@ -31,6 +31,8 @@ def main():
     ap.add_argument("--set-weight", type=float, default=0.0)
     ap.add_argument("--floor", type=float, default=0.0)
     ap.add_argument("--ceiling", type=float, default=0.0)
+    ap.add_argument("--trembling", action="store_true",
+                    help="with --explore: q from the explored play mu (values and beliefs), uncorrected")
     ap.add_argument("--h", type=float, default=1.0)
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--every", type=int, default=10)
@@ -53,8 +55,10 @@ def main():
         own, cf, v = walk(p)
         nu_pi = own * cf
         if a.explore > 0.0:
-            own_m, cf_m, _ = walk((1.0 - a.explore) * p + a.explore * uni)
+            own_m, cf_m, v_m = walk((1.0 - a.explore) * p + a.explore * uni)
             nu = own_m * cf_m
+            if a.trembling:  # the values and beliefs of the explored play itself (no correction)
+                cf, v = cf_m, v_m
         else:
             nu = nu_pi
         w = nu.copy()

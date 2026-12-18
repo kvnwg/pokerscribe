@@ -727,7 +727,9 @@ class Run:
         1. The critic: Q(I, a) is regressed on the sampled decisions, each with target
            rho_post G and weight omega (the exploration weights of rollout_sampled), so that it
            estimates pi's action values with pi's beliefs (exactly so for a fixed policy:
-           tests, the explored values).
+           tests, the explored values). With set weights (set_weight > 0) each sample's
+           weight is also multiplied by its set's, so the critic learns the sets at a more even
+           pace; they weight nothing else in this form.
         2. sigma, the scale the temperature is read in (alpha sigma M, as for the surrogate):
            the standard deviation of the sampled advantages rho_act rho_post (G - V), V =
            sum_a pi(a) Q(I, a).
@@ -740,8 +742,7 @@ class Run:
         for opt in (self.opt, self.qopt):
             for group in opt.param_groups:
                 group["lr"] = lr
-        (obs, mask, actions, _, lp_old, returns, values), _, _, fac = self.rollout_sampled()
-        omega = torch.from_numpy(self.last_omega.astype(np.float32))
+        (obs, mask, actions, _, lp_old, returns, values), omega, _, fac = self.rollout_sampled()
         target_q = torch.from_numpy(self.last_post.astype(np.float32)) * returns
         adv = fac * (returns - values)
         sigma = float(adv.std()) + 1e-8

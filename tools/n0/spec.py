@@ -68,7 +68,8 @@ class Config:
     # update it is fitted, on policy_sets information sets drawn uniformly from those seen so
     # far, to MMD's step in logit space computed from a learned action-value network (the
     # critic), which is trained on the sampled decisions with their exploration weights. Every
-    # set then moves at the same pace, whatever its visit rate (train.py, critic_update).
+    # set then moves at the same pace, whatever its visit rate (train.py, critic_update). In
+    # this form the set weights weight the critic's regression instead of the policy terms.
     set_weight: float = 0.0
     count_halflife: float = 256.0
     count_floor: float = 0.0
