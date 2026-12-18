@@ -19,6 +19,7 @@ doctest = false
 python = ["dep:pyo3", "dep:pyo3-build-config"]
 
 [dependencies]
+abr6 = { path = "../abr6" }
 abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }

@@ -10808,6 +10808,66 @@ search cannot use it.
   after a container restart, resumed with the same binary, which was checked beforehand to give
   the same output resumed or not; the exploratory agent 25 minutes).
 
+## S0.2 ABR6: a learned best response, built and checked (18 Dec 2026, $0)
+
+A $0 worker session in its container (4 cores). Pre-registration: `runs/s0/abr6/PREREG.md`,
+committed (5431ed6) with its code and tests before any counted run. Seeds
+`s0-2-abr6-correctness`, 1,300,551 to 1,300,600 (taken from the S0.2 span). Results and
+diagnosis: `runs/s0/abr6/README.md`; code `engine/crates/abr6`, `tools/abr6`.
+
+In plain words: ABR6 learns, by playing millions of hands against a frozen bot, how to beat it;
+what it wins is a floor on how beatable the bot is, and it can learn plans over several streets.
+At the table it works: on two lab blueprints it ranks the weaker file above the stronger one as
+BR6 does, and finds 3.4 and 12 times what BR6 finds on them (BR6 is limited to the files' coarse
+card buckets). The roadmap's own correctness check on 3-player Leduc fails on 2 strategies of 5:
+the network settles early on raising by its card's rank alone on the last round and never learns
+that a card pairing the board is worth raising; its exploring moves are left out of its learning
+by design, so they can't repair it. Mark 3's ranking check is sized at about $1.60, not launched.
+
+- **Method** (PREREG section 2): PPO in one seat against the frozen target, the target playing
+  the other seats inside the environment; N0's 2 x 256 tanh networks and objective; GAE 0.9;
+  exploring decisions at 0.1 (at most one a hand, left out of the update with the hand's earlier
+  decisions); entropy 0.03 and learning rate 1e-3 annealed. Leduc: N0's information-state
+  tensor, 2^24 decisions, scored exactly. Six-max: 704 features from the learner's own cards and
+  the public state only, the size grid a parameter (`wide-t`, `menu`, `fcpa`; `wide-h` refused
+  without a registered gate allocation), 2^25 decisions, evaluated on 100,000 duplicate deals by
+  all-in equity with A6 and the real chips beside it.
+- **Leduc check** (median of 3 seeds' final ratio at least 0.80 for each of 5 strategies):
+  uniform 0.984, call **0.750**, raise 0.889, dirichlet 0.952, ES-MCCFR 10^4 **0.516**: **fails**
+  (ES-MCCFR's failure was predicted from the pilots, call's was not). Reported: ES-MCCFR 10^6
+  0.167. Whether this reading is the S0.2 gate's is the manager's call; read as the gate's, ABR6
+  doesn't join the exploiter condition (ROADMAP section 3).
+- **Why** (exploratory, `tools/abr6/diagnose.py`, exact walks): nearly all the remaining regret
+  is on the second round. Against always-call all three seeds end on the same deterministic
+  policy, which never raises a jack or queen that pairs the board (raise worth 10 chips, check 2);
+  that alone is the whole shortfall. Against ES-MCCFR the largest regrets are folds with the board
+  paired on lines the learner's policy rarely plays. Candidate fixes, none registered or run: an
+  off-policy correction so explored actions are learned from, an entropy floor, longer runs.
+- **Lab ranking check** (lab `six-lean` files at 1M and 16M iterations, trained here): BR6 221.4
+  ± 4.3 and 36.1 ± 2.0 bb/100; **ABR6-wide-T 744.8 ± 5.7 and 437.2 ± 3.9, D +307.6 ± 5.8 paired
+  (z +52.6): ranks as BR6, pass**. ABR6-menu 286.2 and 226.6 (z +13.6, ranks as BR6); LBR6-wide-T
+  390.9 and 330.7 (z +3.5, ranks as BR6); LBR6 fcpa6 43.7 and 55.8 (z -3.9, reverses, as on the
+  earlier lab files). Every ABR6 training curve still rose at the end, so its values are floors.
+  A6 minus all-in equity +4.7 to +6.9 in ABR6's four matches (the pilot: -13.8 ± 6.0); all-in
+  equity decides, A6 flagged, not investigated.
+- **Deliberate stop**: one Leduc run stopped with SIGTERM after its fourth checkpoint and resumed
+  at the same decision (`interrupted.json`); a test checks resume bit for bit.
+- **Mark 3's ranking check, sized, not launched**: ABR6-wide-T on the 16M and 1,024M files, two
+  seeds each, 2^26 decisions; ABR6-menu reported; LBR6 beside it; BR6's 115.7 and 6.1 reused.
+  About 17 core-hours (14 to 26), a 16-core Spot machine for about 2.7 hours, about $1.60 ($1.45
+  to $2.10), cap $4; at 2^25 decisions $1.10 to $1.45 within 3 hours. First: ROADMAP question 36
+  (paid neural training before N3), wide-T or wide-H for it (the S0.2 row against section 2.6),
+  and a cloud job with its dry run.
+- **Tests** (CI): 10 Rust (`engine/crates/abr6/tests/env.rs`: no hidden card in the features,
+  arena and table read alike, legal grids, the held-out grid refused, repeat and resume, every
+  seat, the menu grid, the policy file, exact values against a caller and a folder); 11 Python
+  (`tools/abr6/tests`: strategies and references, the Leduc environment's payoffs, GAE, the
+  table's resume, the held-out grid refused, the engine's forward pass against PyTorch's, the
+  learner against always-call, a stopped and resumed run bit for bit, a table run's policies
+  read by the engine); the bindings' stubs test extended to `TableEnv`.
+- **Cost**: $0. Counted runs 2 hours 18 minutes on 4 cores (about 9 core-hours: table training
+  3.4, Leduc 3.3, matches, LBR6 and BR6 the rest); lab files and pilots about 3 more.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

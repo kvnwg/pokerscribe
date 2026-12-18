@@ -77,10 +77,18 @@
     {
       "name": "roadmap-s0-2-exploiters",
       "milestone": "S0",
-      "seeds": [1300501, 1300600],
-      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "seeds": [1300501, 1300550],
+      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Narrowed on 18 Dec 2026 to its first 50 seeds: 1,300,551 to 1,300,600 went to s0-2-abr6-correctness.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s0-2-abr6-correctness",
+      "milestone": "S0",
+      "seeds": [1300551, 1300600],
+      "use": "S0.2 ABR6's correctness checks at $0 (docs/research/runs/s0/abr6/PREREG.md, section 8): the 3-player Leduc check's training seeds 1,300,551 to 1,300,553, its Dirichlet strategy 1,300,554, its ES-MCCFR strategy 1,300,555 and the reported near-equilibrium strategy 1,300,556; the lab six-max check's ABR6 training 1,300,561, ABR6 evaluation matches 1,300,571, LBR6 fcpa6 and LBR6-wide-T 1,300,572, BR6's MCCFR 1,300,573 and its valuation 1,300,574; pilots (never counted) 1,300,581 to 1,300,590 (training 1,300,581 and 1,300,582, pilot strategies 1,300,584 to 1,300,586). The rest held for reruns. Not a gate-... allocation: a gate allocation unlocks the held-out grid in ABR6's tools, and nothing here runs it. Registered before the counted runs; the pilots' seeds were used before this entry was written, as the pre-registration says.",
+      "registered_in": "docs/research/runs/s0/abr6/PREREG.md",
+      "date": "2026-12-18"
     },
     {
       "name": "roadmap-s0-3-ev-loss",

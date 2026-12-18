@@ -48,7 +48,7 @@ def test_the_type_stubs_name_what_the_module_has():
 
     public = {n for n in dir(pe) if not n.startswith("_") and n != "pokerscribe_engine"} | {"__version__"}
     assert names(stub.body) - {"Card", "Cards", "Answer", "Agent"} == public
-    for cls in (pe.State, pe.LegalActions, pe.View, pe.MatchReport, pe.ToyGame, pe.ToyEnv, pe.HuEnv, pe.PolicyNet):
+    for cls in (pe.State, pe.LegalActions, pe.View, pe.MatchReport, pe.ToyGame, pe.ToyEnv, pe.TableEnv, pe.HuEnv, pe.PolicyNet):
         node = next(n for n in stub.body if isinstance(n, ast.ClassDef) and n.name == cls.__name__)
         assert {n for n in names(node.body) if not n.startswith("_")} == {n for n in dir(cls) if not n.startswith("_")}
 

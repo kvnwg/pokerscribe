@@ -571,6 +571,26 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
     }
 
+    /// The real actions of the decision point that answers for the seat to act at `public`
+    /// (the node's menu turned into real chips as play turns it, each real action once, in
+    /// the menu's order); `None` where the blueprint has no decision point there and checks
+    /// or calls. ABR6's `menu` grid (`engine/crates/abr6`) lets its learner choose among the
+    /// target's own menu this way, as BR6 does inside the abstract game. Reads only.
+    pub fn menu_actions(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
+        let place = self.place(public);
+        let (at, abs, _) = self.answering(&place, public)?;
+        let n = self.layout.node_actions(at);
+        let mut actions = [Action::Fold; MAX_ACTIONS];
+        self.real_actions(at, abs, &place.real, &mut actions[..n]);
+        let mut out: Vec<Action> = Vec::with_capacity(n);
+        for a in &actions[..n] {
+            if !out.contains(a) {
+                out.push(*a);
+            }
+        }
+        Some(out)
+    }
+
     /// Off the tree with [`ReadRules::last_node`], the decision point whose strategy the
     /// seat to act plays (the last where it acted on the tree); `None` on the tree, without
     /// the rule, or for a seat that never acted on the tree. For diagnostics and tests.
