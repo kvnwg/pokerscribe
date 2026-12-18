@@ -71,8 +71,9 @@ case "${1:-}" in
     python3 "$HERE/times.py" turns.jsonl,rivers.jsonl > "$HERE/pilot/times.txt"
     ;;
   stage)
-    # The turn strata on 2 threads, the river strata in two shards of 1 thread, then the
-    # merge run (it measures only what takes a failed spot's place). PREREG.md, section 9.
+    # The turn strata in two shards of 2 threads, the river strata in two shards of 1 thread,
+    # then the merge runs (they measure only what takes a failed spot's place). Started again,
+    # each run skips the spots already in its output. PREREG.md, section 9.
     n=${2:?stage number}
     turns=$(cat "$HERE/stage$n.turns.per")
     rivers=$(cat "$HERE/stage$n.rivers.per")
@@ -82,19 +83,21 @@ case "${1:-}" in
     }
     mkdir -p "$WORK/stage$n"
     cd "$WORK/stage$n"
-    run --per "$turns" --threads 2 --out turns.jsonl --solved turns.solved.jsonl \
-      >> turns.log 2>&1 &
     for k in 0 1; do
+      run --per "$turns" --threads 2 --shard $k/2 --out turns$k.jsonl \
+        --solved turns$k.solved.jsonl >> turns$k.log 2>&1 &
       run --per "$rivers" --threads 1 --shard $k/2 --out rivers$k.jsonl \
         --solved rivers$k.solved.jsonl >> rivers$k.log 2>&1 &
     done
     wait
-    cat rivers0.jsonl rivers1.jsonl > rivers.jsonl
-    cat rivers0.solved.jsonl rivers1.solved.jsonl > rivers.solved.jsonl
-    run --per "$rivers" --threads 2 --out rivers.jsonl --solved rivers.solved.jsonl >> merge.log 2>&1
-    run --per "$turns" --threads 2 --out turns.jsonl --solved turns.solved.jsonl >> merge.log 2>&1
+    for kind in turns rivers; do
+      python3 "$HERE/dedup.py" $kind.jsonl ${kind}0.jsonl ${kind}1.jsonl
+      python3 "$HERE/dedup.py" $kind.solved.jsonl ${kind}0.solved.jsonl ${kind}1.solved.jsonl
+    done
+    run --per "$rivers" --threads 4 --out rivers.jsonl --solved rivers.solved.jsonl >> merge.log 2>&1
+    run --per "$turns" --threads 4 --out turns.jsonl --solved turns.solved.jsonl >> merge.log 2>&1
     cat turns.jsonl rivers.jsonl > "$HERE/results-stage$n.jsonl"
-    cat turns.log rivers0.log rivers1.log merge.log > "$HERE/stage$n.log"
+    cat turns*.log rivers*.log merge.log > "$HERE/stage$n.log"
     ;;
   summary)
     n=${2:?stage number}
