@@ -7,7 +7,7 @@
 //! depth-limited game with its leaf values (the local certificate, what a depth-limited search
 //! could compute at run time).
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 use cfr::{child, Game, Node, Policy};
 
@@ -143,13 +143,13 @@ pub fn entry_sets<G: Game, P: Policy + ?Sized>(
     starts: &[Start<G::State>],
     ev0: &[Vec<f64>],
     q: usize,
-) -> HashMap<u32, EntrySet> {
+) -> BTreeMap<u32, EntrySet> {
     let roots: Vec<(G::State, f64)> = starts
         .iter()
         .map(|s| (s.state.clone(), s.weight(Some(q))))
         .collect();
     let br = restricted_br(game, sigma1, q, &roots, |_| true);
-    let mut sets: HashMap<u32, EntrySet> = HashMap::new();
+    let mut sets: BTreeMap<u32, EntrySet> = BTreeMap::new();
     for ((s, v), e) in starts.iter().zip(&br.values).zip(ev0) {
         let w = s.weight(Some(q));
         let set = sets.entry(s.private[q]).or_default();

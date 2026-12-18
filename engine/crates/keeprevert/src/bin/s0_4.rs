@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! s0_4 count                       # roots of every game (no blueprint, no result)
-//! s0_4 run --game leduc3 --out DIR [--threads 4] [--blueprints cfr10,cfr100] [--smoke]
+//! s0_4 run --game leduc3 --out DIR [--threads 4] [--blueprints cfr10,cfr100] [--smoke] [--resume]
 //! ```
 //!
 //! `run` trains the game's blueprints, then re-solves every registered root of each, writing
@@ -10,6 +10,7 @@
 //! `--smoke` uses one blueprint outside the registered ones (vanilla CFR, 50 iterations), for
 //! completion and timing only (section 9, step 3).
 
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
@@ -33,6 +34,7 @@ struct Args {
     threads: usize,
     blueprints: Option<Vec<String>>,
     smoke: bool,
+    resume: bool,
 }
 
 fn args() -> Args {
@@ -44,6 +46,7 @@ fn args() -> Args {
         threads: std::thread::available_parallelism().map_or(1, |n| n.get()),
         blueprints: None,
         smoke: false,
+        resume: false,
     };
     while let Some(flag) = it.next() {
         match flag.as_str() {
@@ -60,6 +63,7 @@ fn args() -> Args {
                 )
             }
             "--smoke" => a.smoke = true,
+            "--resume" => a.resume = true,
             f => panic!("unknown flag {f}"),
         }
     }
@@ -212,12 +216,39 @@ fn run_game<G: Toy>(
             }
         }
     }
+    let path = a.out.join(format!("{}.jsonl", s.label));
+    // With --resume, the roots a cut-off run completed are kept and not run again (every
+    // quantity is deterministic, so they would come out the same). Kept as written, so the
+    // file comes out byte for byte as one uninterrupted run's.
+    let mut all: Vec<(Value, String)> = if a.resume {
+        completed(&path)
+    } else {
+        Vec::new()
+    };
+    let done: HashSet<(String, String)> = all
+        .iter()
+        .map(|(v, _)| v)
+        .filter(|v| v["type"] == "root")
+        .map(|v| {
+            (
+                v["blueprint"].as_str().unwrap().to_string(),
+                v["root"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    tasks.retain(|(b, r, _)| !done.contains(&(prepared[*b].name.to_string(), game.name(r))));
+    if a.resume {
+        eprintln!(
+            "{}: resuming, {} roots done, {} to run",
+            s.label,
+            done.len(),
+            tasks.len()
+        );
+    }
     let total = tasks.len();
     let next = AtomicUsize::new(0);
-    let path = a.out.join(format!("{}.jsonl", s.label));
     let (tx, rx) = mpsc::channel::<(Value, Vec<Value>)>();
     let t = Instant::now();
-    let mut all: Vec<Value> = Vec::new();
     std::thread::scope(|sc| {
         for _ in 0..a.threads {
             let tx = tx.clone();
@@ -234,6 +265,10 @@ fn run_game<G: Toy>(
         }
         drop(tx);
         let mut f = BufWriter::new(File::create(&path).unwrap());
+        for (_, l) in &all {
+            writeln!(f, "{l}").unwrap();
+        }
+        f.flush().unwrap();
         let mut done = 0;
         for (summary, lines) in rx {
             writeln!(f, "{summary}").unwrap();
@@ -241,8 +276,12 @@ fn run_game<G: Toy>(
                 writeln!(f, "{l}").unwrap();
             }
             f.flush().unwrap();
-            all.push(summary);
-            all.extend(lines);
+            let text = summary.to_string();
+            all.push((summary, text));
+            all.extend(lines.into_iter().map(|l| {
+                let text = l.to_string();
+                (l, text)
+            }));
             done += 1;
             if done % 50 == 0 || done == total {
                 eprintln!(
@@ -264,16 +303,40 @@ fn run_game<G: Toy>(
             v["arm"].as_str().unwrap_or("").to_string(),
         )
     };
-    all.sort_by_key(key);
-    write_lines(&path, &all);
+    all.sort_by_key(|(v, _)| key(v));
+    let mut f = BufWriter::new(File::create(&path).unwrap());
+    for (_, l) in &all {
+        writeln!(f, "{l}").unwrap();
+    }
     eprintln!("{}: done in {:.0}s", s.label, t.elapsed().as_secs_f64());
 }
 
-fn write_lines(path: &Path, lines: &[Value]) {
-    let mut f = BufWriter::new(File::create(path).unwrap());
-    for l in lines {
-        writeln!(f, "{l}").unwrap();
+/// The lines of every root a cut-off run wrote in full (its summary and as many update lines
+/// as the summary counts); a root cut off mid-write is dropped and runs again.
+fn completed(path: &Path) -> Vec<(Value, String)> {
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    let lines: Vec<(Value, String)> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok().map(|v| (v, l.to_string())))
+        .collect();
+    let key = |v: &Value| (v["blueprint"].to_string(), v["root"].to_string());
+    let mut counts: HashMap<(String, String), u64> = HashMap::new();
+    for (v, _) in lines.iter().filter(|(v, _)| v["type"] == "update") {
+        *counts.entry(key(v)).or_default() += 1;
     }
+    let whole: HashSet<(String, String)> = lines
+        .iter()
+        .map(|(v, _)| v)
+        .filter(|v| v["type"] == "root")
+        .filter(|v| v["updates"].as_u64() == Some(counts.get(&key(v)).copied().unwrap_or(0)))
+        .map(key)
+        .collect();
+    lines
+        .into_iter()
+        .filter(|(v, _)| whole.contains(&key(v)))
+        .collect()
 }
 
 fn main() {

@@ -282,6 +282,7 @@ where
             lines.push(line);
         }
     }
+    summary["updates"] = json!(lines.len());
     (summary, lines)
 }
 
