@@ -618,6 +618,7 @@ class Run:
         envs = np.concatenate(env_l)
         players = np.concatenate(pl_l)
         sets = np.concatenate(set_l)
+        self.last_sets = sets
         returns = torch.from_numpy((payoffs[envs, players] / self.scale).astype(np.float32))
         self.last_payoffs = payoffs
         self.last_magnet = None

@@ -18,6 +18,26 @@ from tools.n0.train import centered, entropy, masked_log_probs, mmd_logit_target
 class Oracle(train.Run):
     refresh = 4
 
+    tabular = 0.0  # > 0: per-set sample means instead of the exact values, half-life in updates
+
+    def table_q(self, obs, actions, returns, omega, post, sets):
+        """Each (set, action)'s running mean of rho_post G with weight omega (the corrected
+        returns of rollout_sampled), forgetting with half-life `tabular` updates: an ideal
+        sample-average critic, with no network."""
+        if not hasattr(self, "_num"):
+            self._num = np.zeros(self.is_mask.shape)
+            self._den = np.zeros(self.is_mask.shape)
+        d = 0.5 ** (1.0 / self.tabular)
+        self._num *= d
+        self._den *= d
+        np.add.at(self._num, (sets, actions), omega * post * returns)
+        np.add.at(self._den, (sets, actions), omega)
+        q = np.where(self._den > 0, self._num / np.maximum(self._den, 1e-300), 0.0)
+        # an action never sampled at a set takes the set's mean over its sampled actions
+        seen = self._den > 0
+        fill = np.where(seen.any(1), (q * seen).sum(1) / np.maximum(seen.sum(1), 1), 0.0)
+        return torch.from_numpy(np.where(seen, q, fill[:, None]).astype(np.float32))
+
     def exact_q(self):
         if getattr(self, "_q_at", -1) >= 0 and self.updates - self._q_at < self.refresh:
             return self._q
@@ -38,7 +58,11 @@ class Oracle(train.Run):
         adv = fac * (returns - values)
         sigma = float(adv.std()) + 1e-8
         n = obs.shape[0]
-        qt = self.exact_q()
+        if self.tabular > 0.0:
+            qt = self.table_q(obs, actions.numpy(), returns.numpy().astype(np.float64), self.last_omega,
+                              self.last_post, self.last_sets)
+        else:
+            qt = self.exact_q()
         seen = np.flatnonzero(self.set_stats.seen)
         draw = torch.from_numpy(seen)[torch.randint(len(seen), (cfg.policy_sets,), generator=self.gen)]
         s_obs, s_mask = self.is_obs[draw], self.is_mask[draw]
@@ -76,7 +100,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("config"); ap.add_argument("seed", type=int); ap.add_argument("length", type=int); ap.add_argument("out")
 ap.add_argument("--game", default="leduc3"); ap.add_argument("--anchor", type=int, default=2 ** 27)
 ap.add_argument("--refresh", type=int, default=4)
+ap.add_argument("--tabular", type=float, default=0.0, help="half-life (updates) of the sample-mean critic; 0: exact")
 a = ap.parse_args()
+Oracle.tabular = a.tabular
 cfg = config_from_dict({k: v for k, v in json.load(open(a.config)).items()})
 Oracle.refresh = a.refresh
 os.makedirs(a.out, exist_ok=True)
