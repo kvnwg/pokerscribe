@@ -356,6 +356,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "keeprevert"
+version = "0.1.0"
+dependencies = [
+ "cfr",
+ "serde_json",
+ "toygames",
+]
+
+[[package]]
 name = "lbr"
 version = "0.1.0"
 dependencies = [

@@ -106,6 +106,12 @@ impl<G: Game> Cfr<G> {
         &self.regret
     }
 
+    /// Average-strategy sums, flat, laid out by [`Cfr::table`] (unnormalized: an
+    /// information set whose sums are all 0 was never reached by its owner).
+    pub fn strategy_sums(&self) -> &[f64] {
+        &self.strategy_sum
+    }
+
     /// The strategy the next iteration will play.
     pub fn current_policy(&self) -> TabularPolicy {
         TabularPolicy::from_weights(&self.table, &self.current)

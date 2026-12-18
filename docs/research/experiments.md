@@ -10734,6 +10734,80 @@ calls. N1 was not started.
   about 0.6 hour, about $1, cap $3; a dry run first. Kevin's call.
 - **Cost**: $0.
 
+## S0.4: keep-or-revert on small games, Li and Huang's certificate (18 Dec 2026, $0)
+
+A $0 worker session in its container (4 cores). Pre-registration: `runs/s0/s0_4/PREREG.md`
+(a3bc890), committed before any code that counts; seeds `s0-4-keep-or-revert`, 1,300,831 to
+1,300,860 (eight used, for the ES-MCCFR blueprints). Code: `engine/crates/keeprevert` (tests in
+CI); the analysis `analyze.py`, committed (e237ebb) before any result was read and run once.
+Results: `runs/s0/s0_4/README.md`.
+
+In plain words: the paper's certificate, a number computed after a re-solve that is meant to cap
+how much more exploitable the whole strategy got, held on every one of 11,600 re-solves that ran
+to the end of the game, so as a keep-or-revert check it never kept a harmful update; but it threw
+away a fifth to a half of the harmless ones and kept only 10% to 50% of what re-solving gained.
+Computed the way a depth-limited search would have to compute it, inside the limited game, it
+is not a cap: opponents confined to four continuations at a leaf find too little to exploit, so
+it was broken on 158 of 496 depth-limited updates and kept 11 harmful ones. Our depth-limited
+search cannot use it.
+
+- **Question** (`ROADMAP.md`, S0.4): implement Li and Huang's certificate ("Safe Subgame
+  Resolving in Multiplayer Games", arXiv 2611.25981) from the paper, run it as keep-or-revert on
+  3-player Kuhn and 3-player Leduc (2-player controls), and count false accepts (kept although
+  exact NashConv rose by more than tau = 0.02) and false rejects, for full-depth and for our
+  depth-limited resolving.
+- **Setup**: eight blueprints a game (CFR 10, 100, 1,000; ES-MCCFR 10^4, 10^6; an abstraction;
+  5% and 20% uniform mixes); every reachable public root (Leduc: every round-2 start and the
+  round-1 states); arms FD-BR (the paper's best-response resolver), FD-U (our unsafe Linear CFR
+  re-solve, full depth), DL-U (our depth-limited re-solve of round 1: leaves at the card and
+  after the second raise, four biased continuations, exact leaf values) and DL-BR (a stress
+  arm); truth by exact whole-game NashConv. The exact certificate on every update; the local
+  one (computed in the depth-limited game) on DL-U and DL-BR.
+- **Checks**: the resolver's gain, subgame against whole game, to 4.3e-13; leak 6.2e-15; tax 0;
+  the depth-limited game's blueprint values to 3.6e-14. The paper's Examples 1 to 3 and Theorem
+  1 with Corollaries 1 to 4 on 160 random games pass in CI.
+- **Full depth: valid for full-depth** (pre-registered wording). 0 violations of B_NC against
+  Delta NC, and 0 of B_cache, B_thm and B_dir against Delta Gap, on all 11,600 updates. False
+  accepts 0 in every group (`leduc3` FD-U: 0 of 68 harmful, 95% CI of the rate [0, 0.053];
+  FD-BR 0 of 356, [0, 0.010]). False rejects: `leduc3` FD-U 924 of 4,708 harmless (0.20),
+  FD-BR 0.28; `leduc2` FD-U 0.22, FD-BR 0.50; `kuhn3` 0.40 to 0.42.
+- **Depth-limited: not valid for our depth-limited search** (pre-registered wording). The local
+  B_NC: 158 violations of 496 updates (260 harmful), largest excess 0.92 chips; false accepts
+  `leduc3` DL-U 3 of 84 harmful (0.036 [0.007, 0.101]), DL-BR 1 of 119, `leduc2` DL-U 5 of 17
+  (0.29 [0.10, 0.56]), DL-BR 2 of 40; the largest Delta NC kept 0.132 (on a blueprint at NashConv
+  0.070). The local certificate was below the exact one on every update (means 0.16 against
+  0.51 on `leduc3` DL-U). The exact certificate on the same updates: 0 violations, 3 of 168 kept
+  on `leduc3` DL-U.
+- **Why**: the bound is the opponents' deficits, their best responses inside the subgame against
+  what the blueprint promised them; in the depth-limited game those best responses are confined
+  to four continuations at each leaf, so the deficits come out far too small (for example exact
+  [0, 0.94, 1.33] against local [0, 0.16, 0.41], Delta NC 1.27). Spread over roots and
+  blueprints, not one spot.
+- **Exploratory, after the verdicts**: the share of the resolver's gain the check keeps (full
+  depth, FD-U): `leduc3` 10% (with 79% of updates kept), `leduc2` 50%, `kuhn3` 15%, `kuhn2` 48%.
+  The search agent at lab scale (one seat re-solving round 1 depth-limited and every round-2
+  start at full depth; 40 agents): on the two strongest blueprints NashConv rose on all 10 seats
+  (`leduc3` CFR 1,000: 0.070 to 0.19 to 0.29) and the best opponent's gain against it was 1.5 to
+  12 times its gain against the blueprint, for 0.01 chips or less of the seat's own; on the
+  other blueprints it lowered NashConv on 24 of 30 seats. Gated step by step at tau, it still
+  rose on all 10 strong seats (by 0.007 to 0.048: up to 192 steps a seat, each within tau, add
+  up) and kept about 40% of the seat's gain. Its rise stayed within the summed step
+  certificates on all 40 (Corollary 4 with 7). Toy games only; Phase 7's heads-up search went
+  the other way on real hands (LBR won less against it).
+- **What it means for search on the S1b blueprint**: the check stays off real hands for every
+  depth-limited solve in our search (two-player and multiway, every street before the river). Rivers, solved to the end of the hand, are the
+  only place it could apply, and only after a raked version, a check with the search's own
+  abstraction and noise, and a measure of its cost (it gave up most of the resolver's gain here;
+  an unknown cost in bb/100 goes to Kevin under the quality safeguards). The roadmap already
+  makes the check conditional on this result, so S1b's plan does not change. We never call our
+  search "safe".
+- **Kevin's decisions** (no money or gate): whether to try a river-only check (a raked lab
+  version first, $0), and whether to open a research item on a certificate valid for
+  depth-limited resolving. Neither is started. Six-max was out of scope at $0.
+- **Cost**: $0 (this container: the registered run about 45 minutes of 4 cores in two parts
+  after a container restart, resumed with the same binary, which was checked beforehand to give
+  the same output resumed or not; the exploratory agent 25 minutes).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

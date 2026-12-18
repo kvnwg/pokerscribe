@@ -456,6 +456,14 @@
       "date": "2026-12-18"
     },
     {
+      "name": "s0-4-keep-or-revert",
+      "milestone": "S0",
+      "seeds": [1300831, 1300860],
+      "use": "S0.4, keep-or-revert on small games at $0 (docs/research/runs/s0/s0_4/PREREG.md, section 8): the ES-MCCFR blueprints es1e4 and es1e6 of kuhn3 1,300,831 and 1,300,832, of leduc3 1,300,833 and 1,300,834, of kuhn2 1,300,835 and 1,300,836, of leduc2 1,300,837 and 1,300,838. 1,300,839 to 1,300,860 held for a rerun of a step that could not complete. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_4/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
       "name": "s1a-limps-approx",
       "milestone": "S1a",
       "seeds": [1301301, 1301400],
