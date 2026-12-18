@@ -1,0 +1,7 @@
+[leduc3 S2 1304511] checkpoint 0 t 0 exploitability 4.2032 entropy 0.8104 cpu 0.000 h
+[leduc3 S2 1304511] checkpoint 1 t 8,395,782 exploitability 0.64888 entropy 0.3202 linear average 0.66874 cpu 0.139 h
+[leduc3 S2 1304511] checkpoint 2 t 16,778,421 exploitability 0.53748 entropy 0.2486 linear average 0.5248 cpu 0.296 h
+[leduc3 S2 1304511] checkpoint 3 t 25,172,128 exploitability 0.47123 entropy 0.2136 linear average 0.44428 cpu 0.445 h
+[leduc3 S2 1304511] checkpoint 4 t 33,560,704 exploitability 0.5455 entropy 0.1846 linear average 0.39971 cpu 0.579 h
+[leduc3 S2 1304511] checkpoint 5 t 41,944,759 exploitability 0.5469 entropy 0.1739 linear average 0.3788 cpu 0.716 h
+/home/user/pokerscribe/docs/research/runs/n0/sampling/runs/leduc3/S2-1304511: stopped on SIGTERM at t 46,006,641, state saved

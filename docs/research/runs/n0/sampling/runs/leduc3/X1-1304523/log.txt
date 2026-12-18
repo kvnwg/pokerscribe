@@ -1,0 +1,1 @@
+[leduc3 X1 1304523] checkpoint 0 t 0 exploitability 4.2102 entropy 0.8104 cpu 0.000 h
