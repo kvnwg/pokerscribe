@@ -78,6 +78,17 @@ impl Shard {
 /// with the seed. A spot's place among the others depends on its id and the seed only, so
 /// leaving candidates out keeps the order of the rest.
 pub fn sample_order(candidates: &[Spot], seed: u64) -> Vec<&Spot> {
+    by_seed(
+        candidates
+            .iter()
+            .filter(|s| s.class == Class::OnTree && s.menu.is_some())
+            .collect(),
+        seed,
+    )
+}
+
+/// `pool` sorted by the sample order's key: a hash of each id with the seed.
+pub fn by_seed(mut pool: Vec<&Spot>, seed: u64) -> Vec<&Spot> {
     let key = |s: &Spot| {
         let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
         for b in s.id.bytes() {
@@ -85,10 +96,6 @@ pub fn sample_order(candidates: &[Spot], seed: u64) -> Vec<&Spot> {
         }
         h
     };
-    let mut pool: Vec<&Spot> = candidates
-        .iter()
-        .filter(|s| s.class == Class::OnTree && s.menu.is_some())
-        .collect();
     pool.sort_by_key(|s| key(s));
     pool
 }
@@ -110,6 +117,27 @@ pub fn walk<'a>(
     seed: u64,
     shard: Option<Shard>,
     done: &HashSet<String>,
+    solve: impl FnMut(&'a Spot) -> bool,
+) -> BTreeMap<String, Count> {
+    walk_order(
+        sample_order(candidates, seed),
+        |s| stratum(s),
+        per,
+        shard,
+        done,
+        solve,
+    )
+}
+
+/// [`walk`] over any `order`, each spot in the stratum `stratum_of` gives it (the
+/// abstraction errors' sample, `bank errors`: every candidate of a uniform harvest, by
+/// `crate::errors::Attributes::stratum`).
+pub fn walk_order<'a>(
+    order: Vec<&'a Spot>,
+    stratum_of: impl Fn(&Spot) -> String,
+    per: &BTreeMap<String, usize>,
+    shard: Option<Shard>,
+    done: &HashSet<String>,
     mut solve: impl FnMut(&'a Spot) -> bool,
 ) -> BTreeMap<String, Count> {
     let mut counts: BTreeMap<String, Count> = per
@@ -121,8 +149,8 @@ pub fn walk<'a>(
         .collect();
     // Each stratum's next place in the order.
     let mut place: BTreeMap<String, usize> = BTreeMap::new();
-    for spot in sample_order(candidates, seed) {
-        let key = stratum(spot);
+    for spot in order {
+        let key = stratum_of(spot);
         let Some(&want) = per.get(&key) else {
             continue;
         };

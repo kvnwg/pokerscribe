@@ -20,11 +20,17 @@
 //!   and every bot action before the turn is tallied against the blueprint's menu there
 //!   ([`MenuTally`]): on it, off it (with how far from the nearest menu size), or where the
 //!   abstract game no longer follows the hand.
+//! - **For the abstraction errors** (`crate::errors`, ROADMAP S0.3): with `uniform` set, the
+//!   candidates are one in `uniform` of all the blueprint's turn and river decisions, whatever
+//!   their class (a decision off its tree not facing a bet is [`Class::OffTree`] too), in
+//!   place of the classes' picks; and every decision of the blueprint on the turn or the river
+//!   is tallied by its stratum (`crate::errors::Attributes::stratum`, against the menu
+//!   `strata_menu` names) for the strata's frequencies ([`StratumTally`]).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use abstract_game::{table_root_with_ante, Bucketer};
+use abstract_game::{table_root_with_ante, Bucketer, TableMenus};
 use blueprint::TableBlueprint;
 use lbr::{card_mask, combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, Deal, Rng, State, Street};
@@ -46,6 +52,12 @@ pub struct Harvest {
     /// Keep one in this many of the blueprint's other turn and river decisions on its tree
     /// ([`Class::OnTree`]); 0 keeps none.
     pub sample: u64,
+    /// Keep one in this many of all the blueprint's turn and river decisions that a reference
+    /// can solve, in place of the classes' picks; 0 picks by class.
+    pub uniform: u64,
+    /// The menu (`TableMenus::by_name`) whose sizes tell a bet on it from one off it in
+    /// [`Counts::strata`]; none tallies no strata.
+    pub strata_menu: Option<String>,
 }
 
 impl Default for Harvest {
@@ -57,6 +69,8 @@ impl Default for Harvest {
             hands: 1000,
             first: 0,
             sample: 0,
+            uniform: 0,
+            strata_menu: None,
         }
     }
 }
@@ -76,6 +90,18 @@ pub struct Counts {
     pub empty_range: u64,
     /// The bots' actions before the turn against the blueprint's menu, by kind and size.
     pub menu: BTreeMap<String, MenuTally>,
+    /// Every turn and river decision of the blueprint by stratum (with `strata_menu`).
+    pub strata: BTreeMap<String, StratumTally>,
+}
+
+/// The blueprint's turn and river decisions of one stratum.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StratumTally {
+    pub decisions: u64,
+    /// Those a reference can solve.
+    pub solvable: u64,
+    /// Those kept as candidates.
+    pub kept: u64,
 }
 
 /// Bot actions of one kind and size against the blueprint's menu at the moment they were
@@ -250,6 +276,10 @@ pub fn harvest<B: Bucketer + Sync>(
     assert_eq!(bots.len(), n - 1, "a bot for every other seat");
     let stack = config.stack_bb * 100;
     let root = table_root_with_ante(n, config.stack_bb, 0).expect("a table root");
+    let strata_menu = config
+        .strata_menu
+        .as_ref()
+        .map(|name| TableMenus::by_name(name).unwrap_or_else(|| panic!("no table menu {name:?}")));
     let mut counts = Counts::default();
     for hand in config.first..config.first + config.hands {
         counts.hands += 1;
@@ -285,9 +315,28 @@ pub fn harvest<B: Bucketer + Sync>(
             let public = PublicState::new(&state);
             if seat == me && state.street() >= Street::Turn {
                 counts.late_decisions += 1;
-                let sampled = config.sample > 0
-                    && mix(hand_seed ^ (state.history().len() as u64) << 32) % config.sample == 0;
-                if let Some(class) = classify(agent, &root, &state, &states, sampled) {
+                let salt = (state.history().len() as u64) << 32;
+                let sampled = config.sample > 0 && mix(hand_seed ^ salt) % config.sample == 0;
+                let uniform = config.uniform > 0
+                    && mix(hand_seed ^ salt ^ 0xA076_1D64_78BD_642F) % config.uniform == 0;
+                let tally = strata_menu.as_ref().map(|menu| {
+                    let a = crate::errors::attributes_in_play(&states, &state, menu);
+                    let t = counts.strata.entry(a.stratum).or_default();
+                    t.decisions += 1;
+                    if solvable(&state) {
+                        t.solvable += 1;
+                    }
+                    t
+                });
+                let class = if config.uniform > 0 {
+                    uniform.then(|| {
+                        classify(agent, &root, &state, &states, true).unwrap_or(Class::OffTree)
+                    })
+                } else {
+                    classify(agent, &root, &state, &states, sampled)
+                };
+                let mut kept = false;
+                if let Some(class) = class {
                     let spot = candidate(
                         agent,
                         agent_name,
@@ -303,11 +352,15 @@ pub fn harvest<B: Bucketer + Sync>(
                     match spot {
                         Some(Ok(s)) => {
                             counts.kept[class as usize] += 1;
+                            kept = true;
                             found(s);
                         }
                         Some(Err(())) => counts.empty_range += 1,
                         None => counts.unsolvable[class as usize] += 1,
                     }
+                }
+                if let (Some(t), true) = (tally, kept) {
+                    t.kept += 1;
                 }
             }
             probs.clear();
@@ -507,7 +560,8 @@ fn note(class: Class, state: &State) -> String {
     let street = format!("{:?}", state.street()).to_lowercase();
     let what = match class {
         Class::AllInRead => "facing a bet or raise read as the menu's all-in (not all in)",
-        Class::OffTree => "off its tree facing a bet",
+        Class::OffTree if to_call > 0 => "off its tree facing a bet",
+        Class::OffTree => "off its tree, not facing a bet (a uniform pick)",
         Class::LimpRead => "on its tree after a limp read as an open",
         Class::OnTree => "on its tree (sampled for the menu error)",
     };

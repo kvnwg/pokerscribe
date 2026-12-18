@@ -3,6 +3,7 @@
 //! ```text
 //! bank harvest --agent FILE --hands N [--seed S] [--first F] [--bots tag,mixed,tag,mixed,random]
 //!              [--tables DIR] [--sample N] [--classes on-tree,...] [--tally TALLY.json]
+//!              [--uniform N] [--strata STRATA.json] [--strata-menu six-lean]
 //!              --out CANDIDATES.jsonl
 //! bank build --candidates FILE[,FILE...] --quotas all-in-read:r2=8,... [--tries N] [--threads T] --out DIR
 //! bank solve --spot FILE
@@ -12,6 +13,11 @@
 //! bank menu --candidates FILE[,FILE...] --per ... [--seed S] --list SAMPLE.jsonl
 //! bank menu --summary RESULTS.jsonl[,...]
 //! bank buckets --solved SPOTS.jsonl[,...] --tables DIR [--out RESULTS.jsonl] [--json GROUPS.json]
+//! bank errors --candidates FILE[,FILE...] --per r2-raised-on=40,... --tables DIR [--seed S] \
+//!             [--threads T] [--menu six-lean] [--only bucket,menu,translation] [--shard K/N] \
+//!             --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//! bank errors --candidates FILE[,FILE...] --per ... [--seed S] [--menu six-lean] --list SAMPLE.jsonl
+//! bank errors --summary RESULTS.jsonl[,...] [--strata STRATA.json[,...]] [--json SUMMARY.json]
 //! ```
 //!
 //! `harvest` plays a table blueprint (a lab file with its `lab.json`, or a real one with its
@@ -32,6 +38,13 @@
 //! `buckets` reads the spots `menu` solved (its `--solved` file) and prints the card-bucket
 //! error by group (`bank::bucket`), with the blueprint's tables (`--tables`), and the check
 //! that the recorded play agrees inside every bucket.
+//! `harvest --uniform N` keeps one in N of all the blueprint's turn and river decisions a
+//! reference can solve, whatever their class, and `--strata` writes every such decision's
+//! count by stratum (`bank::errors::Attributes::stratum`, against `--strata-menu`) with the
+//! hands played. `errors` measures ROADMAP S0.3's three abstraction errors
+//! (`bank::errors`) on a sample of candidates by stratum, as `menu` walks its sample (the same
+//! order, shards, appending and skipping); `--list` writes the sample and solves nothing;
+//! `--summary` prints each error by stratum, and in bb/100 with the harvests' strata files.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, Write};
@@ -41,10 +54,11 @@ use std::time::Instant;
 
 use bank::bank::{build, load, parse_quotas, save, street_letter};
 use bank::bucket::{bucket_error, BucketError};
-use bank::harvest::{harvest, Harvest};
+use bank::errors::{measure, totals, Context, SpotErrors};
+use bank::harvest::{harvest, Harvest, StratumTally};
 use bank::menu::{menu_error, summarize, MenuError};
 use bank::reference::value_drift;
-use bank::sample::{walk, Shard};
+use bank::sample::{by_seed, walk, walk_order, Shard};
 use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -102,7 +116,9 @@ fn main() {
         "menu" if a.contains_key("summary") => run_menu_summary(&a),
         "menu" => run_menu(&a),
         "buckets" => run_buckets(&a),
-        _ => fail("a command: harvest, build, solve, check, menu or buckets"),
+        "errors" if a.contains_key("summary") => run_errors_summary(&a),
+        "errors" => run_errors(&a),
+        _ => fail("a command: harvest, build, solve, check, menu, buckets or errors"),
     }
 }
 
@@ -113,6 +129,12 @@ fn run_harvest(a: &HashMap<String, String>) {
         seed: num(a, "seed", 1u64),
         first: num(a, "first", 0u64),
         sample: num(a, "sample", 0u64),
+        uniform: num(a, "uniform", 0u64),
+        strata_menu: (a.contains_key("uniform") || a.contains_key("strata")).then(|| {
+            a.get("strata-menu")
+                .map_or("six-lean", |s| s.as_str())
+                .to_string()
+        }),
         ..Harvest::default()
     };
     let bots: Vec<(String, Arc<dyn Strategy>)> = a
@@ -185,6 +207,31 @@ fn run_harvest(a: &HashMap<String, String>) {
         let text = serde_json::to_string_pretty(&counts.menu).expect("a tally serializes");
         std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
     }
+    if let Some(path) = a.get("strata") {
+        let strata = StrataFile {
+            agent: name.clone(),
+            seed: config.seed,
+            first: config.first,
+            hands: counts.hands,
+            late_decisions: counts.late_decisions,
+            menu: config.strata_menu.clone().unwrap_or_default(),
+            strata: counts.strata.clone(),
+        };
+        let text = serde_json::to_string_pretty(&strata).expect("strata serialize");
+        std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
+    }
+}
+
+/// A harvest's decisions by stratum (`harvest --strata`).
+#[derive(serde::Serialize, serde::Deserialize)]
+struct StrataFile {
+    agent: String,
+    seed: u64,
+    first: u64,
+    hands: u64,
+    late_decisions: u64,
+    menu: String,
+    strata: BTreeMap<String, StratumTally>,
 }
 
 fn read_candidates(list: &str) -> Vec<Spot> {
@@ -593,5 +640,268 @@ fn run_buckets(a: &HashMap<String, String>) {
         fail(&format!(
             "{mismatch} buckets where the recorded play differs: these tables are not the blueprint's"
         ));
+    }
+}
+
+fn parse_per(text: &str) -> BTreeMap<String, usize> {
+    let mut per = BTreeMap::new();
+    for item in text.split(',') {
+        let (k, v) = item
+            .split_once('=')
+            .unwrap_or_else(|| fail(&format!("--per: {item:?} is not STRATUM=N")));
+        per.insert(
+            k.to_string(),
+            v.parse()
+                .unwrap_or_else(|_| fail(&format!("--per: {v:?} is not a number"))),
+        );
+    }
+    per
+}
+
+fn run_errors(a: &HashMap<String, String>) {
+    let candidates = read_candidates(get(a, "candidates"));
+    let per = parse_per(get(a, "per"));
+    let seed = num(a, "seed", 1u64);
+    let menu_name = a.get("menu").map_or("six-lean", |s| s.as_str());
+    let menu = abstract_game::TableMenus::by_name(menu_name)
+        .unwrap_or_else(|| fail(&format!("--menu: no table menu {menu_name:?}")));
+    // Each candidate's stratum, once.
+    let mut strata: HashMap<String, String> = HashMap::new();
+    for s in &candidates {
+        match s.replay() {
+            Ok(r) => {
+                strata.insert(s.id.clone(), bank::errors::attributes(&r, &menu).stratum);
+            }
+            Err(e) => eprintln!("{}: {e}", s.id),
+        }
+    }
+    let stratum_of = |s: &Spot| strata.get(&s.id).cloned().unwrap_or_default();
+    let order = || by_seed(candidates.iter().collect(), seed);
+    let shard = a
+        .get("shard")
+        .map(|s| Shard::parse(s).unwrap_or_else(|e| fail(&e)));
+    if let Some(path) = a.get("list") {
+        if shard.is_some() {
+            fail("--list takes the whole sample: shard K of N is its places i % N == K");
+        }
+        let mut text = String::new();
+        let mut places: BTreeMap<String, usize> = BTreeMap::new();
+        let counts = walk_order(order(), stratum_of, &per, None, &HashSet::new(), |spot| {
+            let key = stratum_of(spot);
+            let place = places.entry(key.clone()).or_default();
+            let line = serde_json::json!({
+                "stratum": key,
+                "place": *place,
+                "id": spot.id,
+                "hands": spot.ranges.iter().map(|r| r.weights.len()).collect::<Vec<_>>(),
+            });
+            *place += 1;
+            text += &format!("{line}\n");
+            true
+        });
+        std::fs::write(path, text).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for (stratum, c) in &counts {
+            eprintln!("{stratum}: {} of {}", c.have, c.want);
+        }
+        return;
+    }
+    let tables = PathBuf::from(get(a, "tables"));
+    let buckets = blueprint::Buckets::load(&tables)
+        .unwrap_or_else(|e| fail(&format!("{}: {e}", tables.display())));
+    let ctx = Context {
+        settings: settings(a),
+        menu,
+        buckets: Arc::new(buckets),
+        only: a
+            .get("only")
+            .map(|s| s.split(',').map(String::from).collect())
+            .unwrap_or_default(),
+    };
+    let out_path = get(a, "out");
+    let done: HashSet<String> = std::fs::read_to_string(out_path)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            serde_json::from_str::<SpotErrors>(l)
+                .unwrap_or_else(|e| fail(&format!("{out_path}: {e}")))
+                .id
+        })
+        .collect();
+    let open = |p: &str| {
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(p)
+            .unwrap_or_else(|e| fail(&format!("{p}: {e}")))
+    };
+    let mut out = open(out_path);
+    let mut solved_out = a.get("solved").map(|p| open(p));
+    let t0 = Instant::now();
+    let pct = |s: &Option<bank::errors::Student>| {
+        s.as_ref()
+            .map_or("-".to_string(), |x| format!("{:.3}%", 100.0 * x.loss))
+    };
+    let counts = walk_order(
+        order(),
+        stratum_of,
+        &per,
+        shard,
+        &done,
+        |spot| match measure(spot, &ctx) {
+            Ok((e, reference)) => {
+                let t = e.translation.as_ref().map_or("-".to_string(), |t| {
+                    t.rules
+                        .iter()
+                        .map(|(k, r)| format!("{k} {:.3}%", 100.0 * r.loss))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                });
+                eprintln!(
+                    "{:>8.1} s  {}  {}  {:>6.1} s  floor {:.3}%  bucket {}  menu {}  translation {}",
+                    t0.elapsed().as_secs_f64(),
+                    e.attributes.stratum,
+                    e.id,
+                    e.seconds,
+                    100.0 * e.floor(),
+                    pct(&e.bucket),
+                    pct(&e.menu),
+                    t
+                );
+                let line = serde_json::to_string(&e).expect("serializes");
+                writeln!(out, "{line}").expect("written");
+                out.flush().expect("flushed");
+                if let Some(f) = solved_out.as_mut() {
+                    let mut s = spot.clone();
+                    s.reference = Some(reference);
+                    let line = serde_json::to_string(&s).expect("serializes");
+                    writeln!(f, "{line}").expect("written");
+                    f.flush().expect("flushed");
+                }
+                true
+            }
+            Err(e) => {
+                eprintln!(
+                    "{:>8.1} s  {}  failed: {e}",
+                    t0.elapsed().as_secs_f64(),
+                    spot.id
+                );
+                false
+            }
+        },
+    );
+    let whose = shard.map_or(String::new(), |s| {
+        format!(" (shard {}/{}'s share)", s.index, s.count)
+    });
+    for (stratum, c) in &counts {
+        eprintln!("{stratum}: {} of {}{whose}", c.have, c.want);
+    }
+}
+
+fn run_errors_summary(a: &HashMap<String, String>) {
+    let mut results: Vec<SpotErrors> = Vec::new();
+    let mut seen = HashSet::new();
+    for path in get(a, "summary").split(',') {
+        let text = std::fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for l in text.lines().filter(|l| !l.trim().is_empty()) {
+            let e: SpotErrors =
+                serde_json::from_str(l).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+            if seen.insert(e.id.clone()) {
+                results.push(e);
+            }
+        }
+    }
+    let per_100 = a.get("strata").map(|list| {
+        let mut hands = 0u64;
+        let mut decisions: BTreeMap<String, u64> = BTreeMap::new();
+        for path in list.split(',') {
+            let text =
+                std::fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+            let f: StrataFile =
+                serde_json::from_str(&text).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+            hands += f.hands;
+            for (k, t) in f.strata {
+                *decisions.entry(k).or_default() += t.decisions;
+            }
+        }
+        let per: BTreeMap<String, f64> = decisions
+            .into_iter()
+            .map(|(k, d)| (k, 100.0 * d as f64 / hands as f64))
+            .collect();
+        per
+    });
+    let strata = bank::errors::summarize(&results, per_100.as_ref());
+    let pm = |m: &bank::errors::Mean, scale: f64, digits: usize| {
+        format!(
+            "{:.*} ± {:.*}",
+            digits,
+            scale * m.mean,
+            digits,
+            scale * m.se
+        )
+    };
+    println!(
+        "{} spots; % of the pot (mean ± SE over spots), resolved spots / spots, the floor's mean",
+        results.len()
+    );
+    for s in &strata {
+        println!(
+            "\n{}: {} spots, pot {:.1}bb, teacher error {:.3}%, drift {:.3}%, reference's own loss {:.3}%{}",
+            s.stratum,
+            s.spots,
+            s.pot_bb.mean,
+            100.0 * s.teacher_error.mean,
+            100.0 * s.value_drift.mean,
+            100.0 * s.reference_loss.mean,
+            s.per_100
+                .map_or(String::new(), |f| format!(", {f:.3} decisions a 100 hands"))
+        );
+        for (name, e) in &s.errors {
+            println!(
+                "  {name:<20} {}%  {} bb  resolved {}/{}  floor {:.3}%  change {:.3}%{}{}",
+                pm(&e.share, 100.0, 3),
+                pm(&e.bb, 1.0, 3),
+                e.resolved,
+                e.share.n,
+                100.0 * e.floor.mean,
+                100.0 * e.change.mean,
+                if e.mean_resolved {
+                    "  (mean resolved)"
+                } else {
+                    ""
+                },
+                e.bb_per_100
+                    .map_or(String::new(), |b| format!("  {} bb/100", pm(&b, 1.0, 4)))
+            );
+        }
+        for (name, d) in &s.pairs {
+            println!(
+                "  {name:<34} {} bb{}",
+                pm(d, 1.0, 3),
+                s.pairs_per_100
+                    .get(name)
+                    .map_or(String::new(), |b| format!("  {} bb/100", pm(b, 1.0, 4)))
+            );
+        }
+        println!(
+            "  bounds: bucket {:.3}%, menu {:.3}%",
+            100.0 * s.bucket_bound.mean,
+            100.0 * s.menu_bound.mean
+        );
+    }
+    let total = totals(&strata);
+    if !total.is_empty() {
+        println!("\nbb/100 over the strata measured:");
+        for (name, t) in &total {
+            println!("  {name:<34} {} ({} spots)", pm(t, 1.0, 4), t.n);
+        }
+    }
+    if let Some(path) = a.get("json") {
+        let v = serde_json::json!({"spots": results.len(), "strata": strata, "totals": total});
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(&v).expect("serializes") + "\n",
+        )
+        .unwrap_or_else(|e| fail(&format!("{path}: {e}")));
     }
 }
