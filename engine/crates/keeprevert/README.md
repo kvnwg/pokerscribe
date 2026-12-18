@@ -21,10 +21,12 @@ AGPL solver.
 | `resolve` | The updates: the paper's best-response resolver and our unsafe re-solve (Linear CFR on the subgame, every player learning, root measure from the blueprint's ranges, 0.1% range prune). |
 | `blueprint` | The eight blueprints of a game: vanilla CFR 10, 100, 1,000; ES-MCCFR 10^4, 10^6; CFR 1,000 on a card abstraction, lifted; CFR 1,000 mixed with 5% and 20% uniform. |
 | `roots`, `run` | The registered roots and one root's updates, each judged by the truth, with its exact certificate and, for the depth-limited arms, its local one. |
+| `agent` | The exploratory search agent (pre-registration, section 10; no verdict): one seat re-solves round 1 depth-limited from its start and every round-2 start at full depth on the ranges round 1 as played gives; each step's certificate, their sum (Corollary 4 telescopes), and the same agent gated step by step at tau. |
 | `tree` | Explicit trees for the tests: the paper's Examples 1, 2 and 3, and random games with private types and public actions. |
 
 The binary `s0_4` runs it: `s0_4 count` lists the roots, `s0_4 run --game leduc3 --out DIR`
-trains the blueprints and writes one JSON line a root and one an update.
+trains the blueprints and writes one JSON line a root and one an update (`--resume` keeps the
+roots already complete), `s0_4 agent --game leduc3 --out DIR` runs the exploratory agent.
 
 ## Tests
 
@@ -38,3 +40,5 @@ trains the blueprints and writes one JSON line a root and one an update.
 - the walks against `cfr::eval`; the depth-limited game's leaf values against a plain walk of
   each continuation, and its values with every pick on the blueprint against the real game's;
 - one root of the run end to end on 2-player Leduc with a blueprint outside the registered ones.
+- the agent's steps telescope: its whole rise of NashConv stays within the sum of its steps'
+  exact certificates, on 2-player Leduc with a blueprint outside the registered ones.
