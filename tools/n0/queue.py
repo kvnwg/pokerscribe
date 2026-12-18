@@ -10,6 +10,7 @@ container restart: finished runs are skipped and the rest resume from their save
     python -m tools.n0.queue diag --games kuhn2 --arms D1 --extend             # its extension
     python -m tools.n0.queue gate-avg --games kuhn2 kuhn3 leduc2 leduc3 --workers 4   # Addendum 6
     python -m tools.n0.queue gate-avg --games kuhn3 --doublings 1                   # its extension
+    python -m tools.n0.queue gate-a7 --games kuhn2 --workers 3                       # Addendum 7
 
 - screen: the 12 configurations of section 4, 2 seeds each (section 9), length L/4, cap a
   quarter of the gate cap; the first job (P1's first seed) is stopped by SIGTERM once on purpose
@@ -25,6 +26,8 @@ container restart: finished runs are skipped and the rest resume from their save
 - gate-avg: the gate on the linear average of PREREG Addendum 6: each game's arm on its 3 seeds
   at its read length R (or R x 2^doublings, section 5's extension), anchor L, the game's cap,
   under results/gate_avg/; each game's first seed is stopped once on purpose and resumed.
+- gate-a7: Addendum 7's gate, read as Addendum 6's, on its games, arms, read lengths and fresh
+  seeds, under results/gate_a7/ (--doublings as for gate-avg).
 
 Each run writes into docs/research/runs/n0/results/<kind>/<game>/<config>-<seed>/ (log.txt
 beside its files). One line a job start, stop and end goes to stdout.
@@ -40,7 +43,7 @@ import sys
 import time
 from typing import List, Optional
 
-from tools.n0.spec import (CONFIGS, DIAG_ORDER, GAMES, GATE_AVG, ORDER, diag_seeds,
+from tools.n0.spec import (CONFIGS, DIAG_ORDER, GAMES, GATE_SETS, ORDER, diag_seeds,
                            screen_seeds)
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -99,15 +102,17 @@ def diag_jobs(games: List[str], arms: List[str], extend: bool, interrupt_after: 
     return jobs
 
 
-def gate_avg_jobs(games: List[str], doublings: int, interrupt_after: float, root: str = RESULTS) -> List[dict]:
-    """Addendum 6's runs, game by game in the order given: the game's arm on its 3 seeds at its
-    read length times 2^doublings, the schedules anchored at the game's L. Each game's first
-    seed is stopped once on purpose (section 6), not in an extension."""
+def gate_avg_jobs(games: List[str], doublings: int, interrupt_after: float, root: str = RESULTS,
+                  which: str = "gate_avg") -> List[dict]:
+    """Addendum 6's runs (which "gate_avg") or Addendum 7's ("gate_a7"), game by game in the
+    order given: the game's arm on its 3 seeds at its read length times 2^doublings, the
+    schedules anchored at the game's L, under results/<which>/. Each game's first seed is
+    stopped once on purpose (section 6), not in an extension."""
     jobs = []
     for game in games:
-        spec, g = GAMES[game], GATE_AVG[game]
+        spec, g = GAMES[game], GATE_SETS[which][game]
         for i, s in enumerate(g.seeds):
-            jobs.append(job("gate_avg", game, g.arm, s, g.length * 2 ** doublings, spec.cap_hours,
+            jobs.append(job(which, game, g.arm, s, g.length * 2 ** doublings, spec.cap_hours,
                             interrupt_after=interrupt_after if (i == 0 and doublings == 0) else None,
                             anchor=spec.length, root=root))
     return jobs
@@ -204,13 +209,13 @@ class Queue:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("kind", choices=["screen", "gate", "check", "diag", "gate-avg"])
+    ap.add_argument("kind", choices=["screen", "gate", "check", "diag", "gate-avg", "gate-a7"])
     ap.add_argument("--game", choices=sorted(GAMES))
-    ap.add_argument("--games", nargs="+", choices=sorted(GAMES), help="diag, gate-avg: the games, in order")
+    ap.add_argument("--games", nargs="+", choices=sorted(GAMES), help="diag, gate-avg, gate-a7: the games, in order")
     ap.add_argument("--arms", nargs="+", choices=DIAG_ORDER, default=DIAG_ORDER, help="diag: the arms")
     ap.add_argument("--extend", action="store_true", help="diag: run to 2L (Addendum 5, section 5.5)")
     ap.add_argument("--doublings", type=int, default=0,
-                    help="gate-avg: run to R x 2^doublings (section 5's extension)")
+                    help="gate-avg, gate-a7: run to R x 2^doublings (section 5's extension)")
     ap.add_argument("--config", choices=sorted(CONFIGS))
     ap.add_argument("--length", type=int, help="gate only: a doubling of L (2.8's extension)")
     ap.add_argument("--workers", type=int, default=4)
@@ -222,10 +227,14 @@ def main(argv=None) -> int:
         if not a.games:
             ap.error("diag needs --games")
         return Queue(diag_jobs(a.games, a.arms, a.extend, a.interrupt_after, a.root), a.workers).run()
-    if a.kind == "gate-avg":
+    if a.kind in ("gate-avg", "gate-a7"):
         if not a.games:
-            ap.error("gate-avg needs --games")
-        return Queue(gate_avg_jobs(a.games, a.doublings, a.interrupt_after, a.root), a.workers).run()
+            ap.error(f"{a.kind} needs --games")
+        which = a.kind.replace("-", "_")
+        missing = [g for g in a.games if g not in GATE_SETS[which]]
+        if missing:
+            ap.error(f"{a.kind} has no gate for {', '.join(missing)}")
+        return Queue(gate_avg_jobs(a.games, a.doublings, a.interrupt_after, a.root, which), a.workers).run()
     if not a.game:
         ap.error(f"{a.kind} needs --game")
     if a.kind == "screen":
