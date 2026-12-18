@@ -68,3 +68,4 @@ docs/research/runs/n0/results/**/state.pt
 docs/research/runs/n0/results/**/*.tmp
 docs/research/runs/n0/sampling/**/state.pt
 docs/research/runs/n0/sampling/**/*.tmp
+docs/research/runs/n0/sampling/flows/*.npy

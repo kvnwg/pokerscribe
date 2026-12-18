@@ -817,3 +817,88 @@ def test_a_run_with_the_sampling_options_resumes_bit_for_bit(tmp_path):
     for k in ("visits", "rho_sum", "rho_cnt"):
         assert torch.equal(sa["set_stats"][k], sb["set_stats"][k])
     assert sa["set_stats"]["updates"] == sb["set_stats"]["updates"] > 0
+
+
+def test_the_logit_target_is_mmds_closed_form_step():
+    """mmd_logit_target is argmax <pi, adv / sigma> + alpha H(pi) - beta KL(pi, pi_old): pi_old
+    to the power beta / (alpha + beta) times exp(adv / (sigma (alpha + beta))), normalized; its
+    logits are centered over the legal actions; with beta 0 it is the AQRE's softmax at alpha."""
+    from tools.n0.train import centered, mmd_logit_target
+    g = torch.Generator().manual_seed(5)
+    mask = torch.tensor([[True, True, True], [True, False, True], [False, True, True]])
+    logits = torch.randn(3, 3, generator=g, dtype=torch.float64)
+    lp_old = masked_log_probs(logits, mask)
+    adv = torch.randn(3, 3, generator=g, dtype=torch.float64).masked_fill(~mask, 0.0)
+    sigma, alpha, beta = 0.3, 0.07, 12.0
+    z = mmd_logit_target(adv, sigma, alpha, beta, lp_old, mask)
+    pi = masked_log_probs(z, mask).exp()
+    want = (lp_old.exp() ** (beta / (alpha + beta)) * torch.exp(adv / (sigma * (alpha + beta)))).masked_fill(~mask, 0.0)
+    want = want / want.sum(-1, keepdim=True)
+    assert torch.allclose(pi, want, atol=1e-12)
+    assert torch.allclose(z.sum(-1), torch.zeros(3, dtype=torch.float64), atol=1e-12)
+    assert torch.all(z[~mask] == 0.0)
+    # the objective is larger at the target than at nearby policies
+    def objective(p):
+        lp = torch.log(p.clamp_min(1e-300)).masked_fill(~mask, 0.0)
+        return ((p * adv / sigma).sum(-1) - alpha * (p * lp).sum(-1) - beta * (p * (lp - lp_old.masked_fill(~mask, 0.0))).sum(-1))
+    best = objective(pi)
+    for _ in range(20):
+        other = masked_log_probs(z + 0.05 * torch.randn(3, 3, generator=g, dtype=torch.float64), mask).exp()
+        assert torch.all(objective(other) <= best + 1e-12)
+    aqre = masked_log_probs(mmd_logit_target(adv, sigma, alpha, 0.0, lp_old, mask), mask)
+    assert torch.allclose(aqre, masked_log_probs(centered(adv / (alpha * sigma), mask), mask), atol=1e-12)
+
+
+def test_the_critic_update_trains_the_critic_and_draws_sets_uniformly(tmp_path):
+    """The critic form: the rollout's values are the critic's, sum_a pi(a) Q(I, a); the critic
+    learns pi's action values on Kuhn 2p (a fixed policy, the policy step switched off); the
+    sets for the policy step are drawn among those seen."""
+    cfg = tiny(name="c", update="critic", explore=0.2, episodes=1024, policy_sets=256, lr=1e-3)
+    r = Run("kuhn2", cfg, 8, 10 ** 7, 10 ** 7, 10 ** 6, 1.0, str(tmp_path), log=lambda s: None)
+    (obs, mask, _, _, lp, _, values), _, _, _ = r.rollout_sampled()
+    with torch.no_grad():
+        want = (lp.exp() * r.qnet(obs)).masked_fill(~mask, 0.0).sum(-1)
+    assert torch.allclose(values, want)
+    assert r.set_stats.seen.sum() == len(r.set_keys)  # 2-player Kuhn: every set in one batch
+    with torch.no_grad():
+        probs = masked_log_probs(r.nets.policy(r.is_obs), r.is_mask).double().exp().numpy()
+    _, cf, v = r.game.walk(np.ascontiguousarray(probs).tobytes())
+    cf = np.frombuffer(cf, "<f8")
+    q = np.frombuffer(v, "<f8").reshape(len(cf), -1) / np.maximum(cf, 1e-300)[:, None] / r.scale
+    r.opt.step = lambda *a, **k: None  # the policy stays fixed
+    for lr in [1e-3] * 150 + [3e-4] * 150 + [1e-4] * 150:
+        r.critic_update(0.05, 10.0, lr)
+    with torch.no_grad():
+        est = r.qnet(r.is_obs).double().numpy()
+    err = np.abs(est - q)[r.is_mask.numpy()]
+    assert err.mean() < 0.02 and err.max() < 0.08, (err.mean(), err.max())
+    with torch.no_grad():
+        assert np.allclose(masked_log_probs(r.nets.policy(r.is_obs), r.is_mask).double().exp().numpy(), probs)
+
+
+def test_a_run_with_the_critic_update_resumes_bit_for_bit(tmp_path):
+    L, every = 24_000, 4_000
+    cfg = tiny(name="cx", update="critic", explore=0.1, policy_sets=64, lr_decay_from=0.25)
+    a = Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "a"), log=lambda s: None)
+    assert a.train() == 0
+    b = Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None)
+    real, calls = b.update, {"n": 0}
+
+    def update_then_stop():
+        out = real()
+        calls["n"] += 1
+        if calls["n"] == 70:
+            b.stop = True
+        return out
+    b.update = update_then_stop
+    assert b.train() == 75
+    assert Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None).train() == 0
+    ra, rb = read_metrics(str(tmp_path / "a")), read_metrics(str(tmp_path / "b"))
+    assert strip(ra) == strip(rb)
+    ws = [r for r in ra if r["kind"] == "window"]
+    assert all(w["s_target_step_max"] > 0 and w["s_sets_seen"] > 0.9 for w in ws[3:])
+    sa = torch.load(tmp_path / "a" / "state.pt", weights_only=True)
+    sb = torch.load(tmp_path / "b" / "state.pt", weights_only=True)
+    for k in sa["qnet"]:
+        assert torch.equal(sa["qnet"][k], sb["qnet"][k])
+    assert torch.equal(sa["set_stats"]["seen"], sb["set_stats"]["seen"])

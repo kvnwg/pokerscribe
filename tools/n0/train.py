@@ -116,6 +116,24 @@ def reverse_kl(logp_new: torch.Tensor, logp_old: torch.Tensor, mask: torch.Tenso
     return (logp_new.exp() * (logp_new - logp_old)).masked_fill(~mask, 0.0).sum(-1)
 
 
+def centered(x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """x minus its mean over each row's legal columns; 0 on the illegal ones. Softmax logits
+    are defined up to a constant a row: these are the logits with that constant removed."""
+    xm = x.masked_fill(~mask, 0.0)
+    mean = xm.sum(-1, keepdim=True) / mask.sum(-1, keepdim=True).clamp_min(1)
+    return (xm - mean).masked_fill(~mask, 0.0)
+
+
+def mmd_logit_target(adv: torch.Tensor, sigma: float, alpha: float, beta: float, logp_old: torch.Tensor,
+                     mask: torch.Tensor) -> torch.Tensor:
+    """MMD's step (Sokota et al., the closed form for a uniform magnet) in centered logits:
+    argmax_pi <pi, adv / sigma> + alpha H(pi) - beta KL(pi, pi_old) is
+    softmax((adv / sigma + beta log pi_old) / (alpha + beta)). Its fixed point, pi =
+    softmax(adv / (alpha sigma)), is the logit AQRE at tau = alpha sigma (in the advantage's
+    units), as the surrogate update's is."""
+    return centered((adv / sigma + beta * logp_old.masked_fill(~mask, 0.0)) / (alpha + beta), mask)
+
+
 def losses(nets: Nets, cfg: Config, alpha: float, beta: float, obs, mask, actions, logp_old_a,
            logp_old, returns, adv, logp_magnet=None, weights=None,
            value_weights=None) -> Dict[str, torch.Tensor]:
@@ -247,10 +265,12 @@ class SetStats:
         self.rho_decay = 0.5 ** (1.0 / cfg.belief_halflife)
         self.floor = cfg.count_floor
         self.gamma = cfg.set_weight
+        self.seen = np.zeros(n, dtype=bool)
 
     def count(self, sets: np.ndarray, episodes: int) -> None:
         self.visits *= self.decay
         self.visits += np.bincount(sets, minlength=len(self.visits))
+        self.seen[sets] = True
         self.updates += 1
 
     def rate(self) -> np.ndarray:
@@ -274,13 +294,15 @@ class SetStats:
     def state(self) -> dict:
         return {"visits": torch.from_numpy(self.visits.copy()), "updates": self.updates,
                 "rho_sum": torch.from_numpy(self.rho_sum.copy()),
-                "rho_cnt": torch.from_numpy(self.rho_cnt.copy())}
+                "rho_cnt": torch.from_numpy(self.rho_cnt.copy()),
+                "seen": torch.from_numpy(self.seen.copy())}
 
     def load(self, st: dict) -> None:
         self.visits = st["visits"].numpy().astype(np.float64)
         self.updates = int(st["updates"])
         self.rho_sum = st["rho_sum"].numpy().astype(np.float64)
         self.rho_cnt = st["rho_cnt"].numpy().astype(np.float64)
+        self.seen = st["seen"].numpy().astype(bool) if "seen" in st else self.visits > 0.0
 
 
 # ------------------------------------------------------------------------------ the run
@@ -343,6 +365,13 @@ class Run:
         # set, found by its key, and the running statistics kept per set.
         self.set_keys = np.asarray(self.game.info_sets()[0], dtype=np.uint64)
         self.set_stats = SetStats(n, cfg)
+        # The critic update (spec.Config.update): the action-value network and its optimizer.
+        self.qnet: Optional[nn.Module] = None
+        if cfg.update == "critic":
+            self.qnet = mlp(self.dim, cfg.hidden, cfg.layers, self.width, 1.0)
+            self.qopt = torch.optim.Adam(self.qnet.parameters(), lr=cfg.lr, eps=cfg.adam_eps)
+        elif cfg.update != "surrogate":
+            raise ValueError(f"unknown update {cfg.update!r}")
         self.t = 0
         self.updates = 0
         self.next_ckpt = 0
@@ -380,6 +409,7 @@ class Run:
                     "sums": {k: torch.from_numpy(v.copy()) for k, v in self.avg.sums.items()}},
             "magnet": None if self.magnet_net is None else self.magnet_net.state_dict(),
             **({"set_stats": self.set_stats.state()} if self.cfg.sampled else {}),
+            **({"qnet": self.qnet.state_dict(), "qopt": self.qopt.state_dict()} if self.qnet is not None else {}),
         }
 
     def save(self) -> None:
@@ -408,6 +438,9 @@ class Run:
             self.magnet_net.load_state_dict(st["magnet"])
         if self.cfg.sampled:
             self.set_stats.load(st["set_stats"])
+        if self.qnet is not None:
+            self.qnet.load_state_dict(st["qnet"])
+            self.qopt.load_state_dict(st["qopt"])
         self.cpu_prior, self.wall_prior = st["cpu"], st["wall"]
         self.cpu0, self.wall0 = time.process_time(), time.time()
         # Lines written after the state was saved (a kill without SIGTERM) are dropped.
@@ -563,7 +596,10 @@ class Run:
                                  - torch.log(mu.gather(1, a[:, None]).squeeze(1))).numpy())
                 else:
                     a = torch.multinomial(logp.exp(), 1, generator=self.gen).squeeze(1)
-                v = self.nets.value(obs).squeeze(1)
+                if self.qnet is None:
+                    v = self.nets.value(obs).squeeze(1)
+                else:  # the critic's value of the set under pi
+                    v = (logp.exp() * self.qnet(obs)).masked_fill(~mask, 0.0).sum(-1)
             for e, pay in env.step(a.tolist()):
                 payoffs[e] = pay
             obs_l.append(obs)
@@ -591,6 +627,8 @@ class Run:
         vw = None
         fac = np.ones(len(sets))
         info = {}
+        self.last_omega = np.ones(len(sets))
+        self.last_post = np.ones(len(sets))
         if eps > 0.0:
             pre, act, post = exploration_ratios(envs, np.concatenate(pos_l), players, np.concatenate(lr_l))
             norm = stats.beliefs(sets, pre)
@@ -598,6 +636,7 @@ class Run:
             pw = pw * omega
             fac = act * post
             vw = omega * act * post
+            self.last_omega, self.last_post = omega, post
             info = {"omega_max": float(omega.max()), "post_zero": float((post < 0.05).mean()),
                     "act_max": float(act.max())}
         if cfg.set_weight > 0.0:
@@ -619,6 +658,8 @@ class Run:
         for group in self.opt.param_groups:
             group["lr"] = lr
         pw = vw = None
+        if cfg.update == "critic":
+            return self.critic_update(alpha, beta, lr)
         if cfg.sampled:
             (obs, mask, actions, lpa_old, lp_old, returns, values), pw, vw, fac = self.rollout_sampled()
             adv_all = fac * (returns - values)
@@ -679,6 +720,102 @@ class Run:
                 "grad_value_mean": gsum["grad_value"] / steps, "grad_policy_max": gmax["grad_policy"],
                 "grad_value_max": gmax["grad_value"], "nan": nan,
                 **({f"s_{k}": v for k, v in self.last_sampling.items()} if cfg.sampled else {})}
+
+    def critic_update(self, alpha: float, beta: float, lr: float) -> dict:
+        """One update of the critic form (spec.Config.update "critic").
+
+        1. The critic: Q(I, a) is regressed on the sampled decisions, each with target
+           rho_post G and weight omega (the exploration weights of rollout_sampled), so that it
+           estimates pi's action values with pi's beliefs (exactly so for a fixed policy:
+           tests, the explored values).
+        2. sigma, the scale the temperature is read in (alpha sigma M, as for the surrogate):
+           the standard deviation of the sampled advantages rho_act rho_post (G - V), V =
+           sum_a pi(a) Q(I, a).
+        3. The policy: policy_sets information sets drawn uniformly from those seen so far; for
+           each, MMD's step from the critic's advantages (mmd_logit_target); the policy network
+           is fitted to it by squared error on centered logits, epochs x minibatches Adam steps.
+           A logit moves by its action's advantage, whatever the action's probability, and every
+           set at the same pace, whatever its visit rate."""
+        cfg = self.cfg
+        for opt in (self.opt, self.qopt):
+            for group in opt.param_groups:
+                group["lr"] = lr
+        (obs, mask, actions, _, lp_old, returns, values), _, _, fac = self.rollout_sampled()
+        omega = torch.from_numpy(self.last_omega.astype(np.float32))
+        target_q = torch.from_numpy(self.last_post.astype(np.float32)) * returns
+        adv = fac * (returns - values)
+        sigma = float(adv.std()) + 1e-8
+        n = obs.shape[0]
+        with torch.no_grad():
+            rollout_entropy = float(entropy(lp_old, mask).mean())
+        q_params = list(self.qnet.parameters())
+        pol_params = list(self.nets.policy.parameters())
+        nan = False
+        q_sum, q_steps, gq_sum, gq_max = 0.0, 0, 0.0, 0.0
+        for _ in range(cfg.epochs):
+            perm = torch.randperm(n, generator=self.gen)
+            for mb in torch.tensor_split(perm, cfg.minibatches):
+                q_a = self.qnet(obs[mb]).gather(1, actions[mb][:, None]).squeeze(1)
+                w = omega[mb] / omega[mb].mean().clamp_min(1e-12)
+                q_loss = 0.5 * (w * (q_a - target_q[mb]) ** 2).mean()
+                self.qopt.zero_grad(set_to_none=True)
+                q_loss.backward()
+                g = float(nn.utils.clip_grad_norm_(q_params, cfg.max_grad_norm))
+                if not (math.isfinite(g) and math.isfinite(float(q_loss.detach()))):
+                    nan = True
+                    break
+                self.qopt.step()
+                q_sum += float(q_loss.detach())
+                gq_sum += g
+                gq_max = max(gq_max, g)
+                q_steps += 1
+            if nan:
+                break
+        seen = np.flatnonzero(self.set_stats.seen)
+        draw = torch.from_numpy(seen)[torch.randint(len(seen), (cfg.policy_sets,), generator=self.gen)]
+        s_obs, s_mask = self.is_obs[draw], self.is_mask[draw]
+        with torch.no_grad():
+            s_lp = masked_log_probs(self.nets.policy(s_obs), s_mask)
+            q = self.qnet(s_obs)
+            s_adv = (q - (s_lp.exp() * q).masked_fill(~s_mask, 0.0).sum(-1, keepdim=True)).masked_fill(~s_mask, 0.0)
+            target = mmd_logit_target(s_adv, sigma, alpha, beta, s_lp, s_mask)
+            step = float((target - centered(s_lp, s_mask)).abs().max())
+        p_sum, p_steps, gp_sum, gp_max = 0.0, 0, 0.0, 0.0
+        for _ in range(cfg.epochs):
+            if nan:
+                break
+            perm = torch.randperm(cfg.policy_sets, generator=self.gen)
+            for mb in torch.tensor_split(perm, cfg.minibatches):
+                z = centered(self.nets.policy(s_obs[mb]), s_mask[mb])
+                p_loss = 0.5 * ((z - target[mb]) ** 2).sum(-1).mean()
+                self.opt.zero_grad(set_to_none=True)
+                p_loss.backward()
+                g = float(nn.utils.clip_grad_norm_(pol_params, cfg.max_grad_norm))
+                if not (math.isfinite(g) and math.isfinite(float(p_loss.detach()))):
+                    nan = True
+                    break
+                self.opt.step()
+                p_sum += float(p_loss.detach())
+                gp_sum += g
+                gp_max = max(gp_max, g)
+                p_steps += 1
+        with torch.no_grad():
+            lp_new = masked_log_probs(self.nets.policy(obs), mask)
+            kl_after = float(reverse_kl(lp_new, lp_old, mask).mean())
+            s_new = masked_log_probs(self.nets.policy(s_obs), s_mask)
+            kl_sets = float(reverse_kl(s_new, s_lp, s_mask).mean())
+        if not math.isfinite(kl_after):
+            nan = True
+        self.t += n
+        self.updates += 1
+        info = dict(self.last_sampling)
+        info.update({"target_step_max": step, "sets_seen": float(len(seen)) / len(self.set_keys)})
+        return {"decisions": n, "alpha": alpha, "beta": beta, "lr": lr, "rollout_entropy": rollout_entropy,
+                "adv_std": sigma, "kl_magnet": 0.0, "pg": p_sum / max(p_steps, 1),
+                "v_loss": q_sum / max(q_steps, 1), "clipped": 0.0, "kl_minibatch": kl_sets,
+                "kl_after": kl_after, "grad_policy_mean": gp_sum / max(p_steps, 1),
+                "grad_value_mean": gq_sum / max(q_steps, 1), "grad_policy_max": gp_max,
+                "grad_value_max": gq_max, "nan": nan, **{f"s_{k}": v for k, v in info.items()}}
 
     def add_window(self, u: dict) -> None:
         w = self.window
