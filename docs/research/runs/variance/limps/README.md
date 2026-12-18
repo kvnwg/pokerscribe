@@ -133,8 +133,8 @@ of the edge would be 0.01 to 0.07 bb/100 there, inside its SE. So no earlier run
 seen a lean of this size and kind, and none contradicts it.
 
 **What it would mean if real.** A bias of under 1% of the edge, toward the side that wins: a
-+5 bb/100 edge read as about +5.04. At the gates' 2.5 SE bars that changes no decision the plain
-figure would not also make, and with identical agents it is nothing. It is still a departure
++5 bb/100 edge read as about +5.04. It moves a gate's z by about 1% of itself (2.50 to about
+2.52), so it could tip only a result already on the bar; with identical agents it is nothing. It is still a departure
 from what the estimator should do (exactly 0), and its cause is not known.
 
 **The repeat on fresh seeds** (`EXPLORE.md`, planned and committed at 3a1f663 before any of its
@@ -176,11 +176,11 @@ Following the reading stated before the result (`PREREG.md`, section 9):
    ended (M4), so nothing waits on this now: the check is worth running when a gate on
    merged-limp files is planned, and could be that gate's first step. Whether limps outside
    the small blind stay at all is Kevin's open decision after the limped-pot diagnosis
-   (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`); if they go, neither this extension nor the
-   check is needed.
+   (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`); if they go, neither this
+   extension nor the check is needed.
 4. **The lean, for the record.** It was seen in the control too, so it is not about limps and
-   doesn't change the existing approval's terms by itself; at under 1% of the edge it can't
-   flip a gate. If the repeat confirms it, I suggest recording it as a known open finding of
+   doesn't change the existing approval's terms by itself; at under 1% of the edge it could
+   tip only a gate already on its bar. If the repeat confirms it, I suggest recording it as a known open finding of
    the frozen estimator at lab scale, and auditing AIVAT's action corrections (a code reading
    and new tests, no change to the frozen files) before any new estimator work. That is a
    suggestion, not a requirement of the approval.
