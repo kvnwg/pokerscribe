@@ -10599,8 +10599,12 @@ rule.**
   ± 0.08, about 0.5% to 1% of the edges (27 to 42 bb/100); the measured agent's own postflop
   corrections were the largest part (-0.14 ± 0.05). No cause found in the harness (the agents
   draw from exactly the probabilities they report). The cloud part of 2 Dec, on edges of 2.6
-  to 7, could not have seen a lean of this kind. A repeat on fresh seeds
-  (`runs/variance/limps/EXPLORE.md`, seeds `s0-1-aivat-limps-explore`): _pending_.
+  to 7, could not have seen a lean of this kind. **The repeat on fresh seeds did not find it**
+  (`runs/variance/limps/EXPLORE.md`, planned before its hands; 12 more agreement matches, seeds
+  `s0-1-aivat-limps-explore`, 1,300,981 to 1,300,992): pooled +0.02 ± 0.09 (z +0.25; arms
+  +0.03, +0.05 and -0.01), under the +2 fixed beforehand, so the first run's lean is read as
+  chance plus E-X2r. A real lean of +0.29 would have put the repeat about 3 SE higher. Nothing
+  is recorded against the frozen estimator and no audit is suggested; the verdicts stand.
 - **AIVAT's cost**: a lab match with AIVAT took 7 to 9 times as long as without it, so here it
   cost 3.6 to 4.3 times the CPU of the plain figure for the same SE. The real files were never
   timed with AIVAT off; `runs/variance/SAVINGS.md` notes it.
@@ -10609,7 +10613,8 @@ rule.**
   real-file check (the cloud part again on L4096, L1024 and R+, with an on/off timing pair;
   about $1.60 to $1.90, cap $4, a small paid run; sized in the README, not launched) first,
   when a gate on merged-limp files is planned.
-- **Cost**: $0 (about 4 hours of this container: training 52 minutes, matches 2 hours).
+- **Cost**: $0 (about 5.5 hours of this container: training 52 minutes, matches 2 hours, the
+  exploratory repeat 1.5 hours).
 
 ## Research notes (paraphrased, with sources)
 

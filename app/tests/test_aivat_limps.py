@@ -149,7 +149,13 @@ def test_the_repeat_reads_the_measured_agent_and_pools_by_inverse_variance(explo
     assert "no clear repeat (z below +2)" in out
 
 
-def test_the_first_runs_pooled_lean_is_the_one_the_readme_gives(explore, capsys):
+def test_the_pooled_figures_are_the_ones_the_readme_gives(explore, capsys):
     explore.main()
     out = capsys.readouterr().out
     assert "| first run (agreement), all arms | 12 | +0.291 ± 0.089 | +3.27 |" in out
+    assert "| repeat, all arms | 12 | +0.022 ± 0.089 | +0.25 |" in out
+    assert "| both, all arms | 24 | +0.157 ± 0.063 | +2.49 |" in out
+    assert out.rstrip().endswith("no clear repeat (z below +2).")
+    readme = (explore.HERE / "README.md").read_text()
+    for figure in ("+0.29 ± 0.09", "+0.02 ± 0.09", "+0.16 ± 0.06"):
+        assert figure in readme

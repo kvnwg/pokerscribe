@@ -27,10 +27,11 @@ What the estimator was: `engine/crates/arena/src/aivat.rs` sha256 `aad5ab6d...8c
 ran on the merged-limp graph as frozen: it never reads the abstract tree, only the agents'
 probabilities and answers, and every match had 0 unexplained and 0 unknown decisions.
 
-**Also found** (section 5): AIVAT minus main leaned positive in all three arms, the control
-included, about 0.2 to 0.4 bb/100 on edges of 27 to 42 bb/100; and in the lab a match with AIVAT
-took 7 to 9 times as long as without it (section 6), so here it cost more CPU than the deals
-it saved.
+**Also found** (sections 5 and 6): AIVAT minus main leaned positive in all three arms, the
+control included, about 0.2 to 0.4 bb/100 on edges of 27 to 42 bb/100; a repeat on fresh seeds,
+planned before its hands, did not find it again (+0.02 ± 0.09, z +0.25), so by the reading
+fixed beforehand it was chance plus E-X2r. And in the lab a match with AIVAT took 7 to 9 times
+as long as without it, so here it cost more CPU than the deals it saved.
 
 ## 2. What was run
 
@@ -133,14 +134,33 @@ average). If the lean scaled with the edge, it would have been about +0.03 to +0
 cloud part read about 2 SE below that. So the real files weigh weakly against a lean of this
 kind, without ruling it out; no earlier run could have seen it clearly.
 
-**What it would mean if real.** A bias of under 1% of the edge, toward the side that wins: a
+**What it would have meant if real** (written before the repeat). A bias of under 1% of the edge, toward the side that wins: a
 +5 bb/100 edge read as about +5.04. It moves a gate's z by about 1% of itself (2.50 to about
 2.52), so it could tip only a result already on the bar; with identical agents it is nothing.
-It is still a departure from what the estimator should do (exactly 0), and its cause is not
-known.
+It would still have been a departure from what the estimator should do (exactly 0).
 
-**The repeat on fresh seeds** (`EXPLORE.md`, planned and committed at 3a1f663 before any of its
-hands; 12 more agreement matches, 4 an arm): _pending, filled in when it finishes._
+**The repeat on fresh seeds: no clear repeat.** Planned and committed (`EXPLORE.md`, 3a1f663)
+before any of its hands, with its reading fixed: 12 more agreement matches, 4 an arm (16M among
+five 4M, 1,000,000 deals each, shared randomness off, on, off, on; seeds 1,300,981 to
+1,300,992, registered as `s0-1-aivat-limps-explore`), the same files, binary and estimator
+(hashes checked by `explore.sh` before the first hand). Played 09:03 to 10:34 UTC, about 7.5
+minutes a match. From `explore/result.md` (bb/100, AIVAT minus main, inverse variance):
+
+| Pooled | Matches | Repeat | First run | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Arm S | 4 + 4 | +0.03 ± 0.15 (z +0.21) | +0.23 ± 0.15 (+1.60) | +0.13 ± 0.10 (+1.28) |
+| Arm M | 4 + 4 | +0.05 ± 0.16 (+0.30) | +0.21 ± 0.16 (+1.30) | +0.13 ± 0.11 (+1.14) |
+| Arm E | 4 + 4 | -0.01 ± 0.16 (-0.09) | +0.45 ± 0.16 (+2.80) | +0.21 ± 0.11 (+1.91) |
+| All arms | 12 + 12 | **+0.02 ± 0.09 (z +0.25)** | +0.29 ± 0.09 (+3.27) | +0.16 ± 0.06 (+2.49) |
+
+No repeat match was beyond 1.6 SE (largest M-R3, +0.54 ± 0.35). The reading fixed beforehand
+was a pooled z of +2 or more for a repeat; it came to +0.25, so **no clear repeat**, and the
+first run's lean is read as chance plus E-X2r. Two remarks beside that reading: a real lean of
+the first run's size (+0.29) would have put the repeat about 3 SE above where it landed, so the
+repeat rules out a lean that large; and the first run without E-X2r was still +0.23 ± 0.09
+(z +2.5), so E-X2r wasn't all of it, which fits a pooling chosen after seeing the results. The
+"both" column mixes that selected run with the clean one and is reported only because the plan
+said it would be; the repeat alone is the clean read. Nothing here changes a verdict.
 
 ## 6. AIVAT's cost
 
@@ -172,20 +192,18 @@ Following the reading stated before the result (`PREREG.md`, section 9):
    figure beside it), as arm M passed every rule with limps in 39% to 46% of its hands.
 3. **Route L's real files: not on this alone.** A gate on a real merged-limp file (L4096 or a
    successor) should not decide on AIVAT until the real-file check of section 8 passes, for
-   three reasons: the precedent of 2 Dec (the lab part let the cloud part go ahead, not a
-   gate); the lean of section 5, whose cause is unknown; and the cost of section 6, which on
-   these figures may cancel the saving and is cheapest to measure in the same run. Route L has
+   two reasons: the precedent of 2 Dec (the lab part let the cloud part go ahead, not a
+   gate); and the cost of section 6, which on these figures may cancel the saving and is
+   cheapest to measure in the same run. The check would also read the bias on the real files
+   directly, at a precision (bound 0.3 bb/100) the lab can't reach. Route L has
    ended (M4), so nothing waits on this now: the check is worth running when a gate on
    merged-limp files is planned, and could be that gate's first step. Whether limps outside
    the small blind stay at all is Kevin's open decision after the limped-pot diagnosis
    (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`); if they go, neither this
    extension nor the check is needed.
-4. **The lean, for the record.** It was seen in the control too, so it is not about limps and
-   doesn't change the existing approval's terms by itself; at under 1% of the edge it could
-   tip only a gate already on its bar. If the repeat confirms it, I suggest recording it as a
-   known open finding of the frozen estimator at lab scale, and auditing AIVAT's action
-   corrections (a code reading and new tests, no change to the frozen files) before any new
-   estimator work. That is a suggestion, not a requirement of the approval.
+4. **The lean: nothing to do.** It was seen in the control too, so it was never about limps,
+   and the repeat on fresh seeds didn't find it (+0.02 ± 0.09). No finding against the frozen
+   estimator is recorded and no audit is suggested; E-X2r stays E's failure as read.
 
 ## 8. The real-file check (sized, not launched)
 
@@ -226,7 +244,6 @@ covers what the lab didn't: a merged-limp file among files whose menu has no lim
 - Whether to approve the extension of item 7.2 (lab blueprints, `limp: merged`).
 - Whether and when to fund the real-file check (about $2, cap $4) before a gate on
   merged-limp files decides on AIVAT, or to judge the lab enough.
-- How to treat the lean of section 5 (a recorded open finding; an audit or not).
 
 ## Files
 
@@ -236,6 +253,7 @@ covers what the lab didn't: a merged-limp file among files whose menu has no lim
   repo).
 - `validation/`: each match's report and log, and `runs.jsonl`; `coverage/`, `timing/`.
 - `result-S.md`, `result-M.md`, `result-E.md`: the rules; `summary.md`: the reported figures.
-- `EXPLORE.md`, `explore.sh`, `explore.py`, `explore/`: the exploratory repeat.
+- `EXPLORE.md`, `explore.sh`, `explore.py`, `explore/`: the exploratory repeat (each match's
+  report and log, `runs.jsonl`, and `result.md`, the output of `explore.py`).
 - Tests: `app/tests/test_aivat_limps.py`; the limp classifier's tests in
   `engine/crates/blueprint/examples/six_max_lab.rs`.
