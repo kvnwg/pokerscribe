@@ -440,6 +440,14 @@
       "date": "2026-12-18"
     },
     {
+      "name": "s0-1-aivat-limps-explore",
+      "milestone": "S0",
+      "seeds": [1300981, 1300996],
+      "use": "S0.1, AIVAT for limp menus, the exploratory repeat after the verdict (docs/research/runs/variance/limps/EXPLORE.md): 12 agreement matches on the lab files, arm S 1,300,981 to 1,300,984, arm M 1,300,985 to 1,300,988, arm E 1,300,989 to 1,300,992 (in each arm shared randomness off, on, off, on). 1,300,993 to 1,300,996 held for a match that crashed (never one that finished). Registered before any of them is used; changes no verdict.",
+      "registered_in": "docs/research/runs/variance/limps/EXPLORE.md",
+      "date": "2026-12-18"
+    },
+    {
       "name": "s1a-limps-approx",
       "milestone": "S1a",
       "seeds": [1301301, 1301400],
