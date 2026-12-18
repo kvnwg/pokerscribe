@@ -17,3 +17,16 @@
 {"step": "widet M_1-64M", "exit": 0, "seconds": 1283.9, "stdout_tail": "LBR6 wide-t against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/M_1/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 6000 deals, 36000 hands): +272.0 \u00b1 9.5 bb/100 (all-in equity), +268.8 \u00b1 11.2 bb/100 actual; A6 +279.0 \u00b1 7.7 bb/100 (A6 minus all-in equity +7.0 \u00b1 5.4 bb/100, SE ratio 0.81); 28.2 hands/s on 4 threads (7.05 a thread)\n", "stderr_tail": "", "at": "2026-12-18T00:23:44Z"}
 {"step": "widet E_1-64M", "start": true, "at": "2026-12-18T00:23:44Z"}
 {"step": "widet E_1-64M", "start": true, "at": "2026-12-18T00:40:07Z"}
+{"step": "widet E_1-64M", "exit": 0, "seconds": 1656.3, "stdout_tail": "LBR6 wide-t against blueprint:/tmp/claude-0/s/249526125236/scratchpad/lab/runs/E_1/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 6000 deals, 36000 hands): +282.9 \u00b1 9.5 bb/100 (all-in equity), +279.0 \u00b1 11.7 bb/100 actual; A6 +291.4 \u00b1 7.6 bb/100 (A6 minus all-in equity +8.4 \u00b1 5.5 bb/100, SE ratio 0.79); 22.0 hands/s on 4 threads (5.51 a thread)\n", "stderr_tail": "", "at": "2026-12-18T01:07:43Z"}
+{"step": "self S_1-32M", "start": true, "at": "2026-12-18T01:07:43Z"}
+{"step": "self S_1-32M", "exit": 0, "seconds": 3.6, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:07:47Z"}
+{"step": "self M_1-32M", "start": true, "at": "2026-12-18T01:07:47Z"}
+{"step": "self M_1-32M", "exit": 0, "seconds": 9.1, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:07:56Z"}
+{"step": "self E_1-32M", "start": true, "at": "2026-12-18T01:07:56Z"}
+{"step": "self E_1-32M", "exit": 0, "seconds": 21.3, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:08:17Z"}
+{"step": "self S_1-64M", "start": true, "at": "2026-12-18T01:08:17Z"}
+{"step": "self S_1-64M", "exit": 0, "seconds": 3.5, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:08:21Z"}
+{"step": "self M_1-64M", "start": true, "at": "2026-12-18T01:08:21Z"}
+{"step": "self M_1-64M", "exit": 0, "seconds": 10.3, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:08:31Z"}
+{"step": "self E_1-64M", "start": true, "at": "2026-12-18T01:08:31Z"}
+{"step": "self E_1-64M", "exit": 0, "seconds": 21.2, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-18T01:08:52Z"}
