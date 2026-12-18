@@ -1,0 +1,8 @@
+[hu20 D0-ff-a0.006 1305201] checkpoint 0 t 0 E 58.848 H 1.1834 cpu 0.005 h
+/home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/ff-1305201: stopped on SIGTERM at t 467,821, state saved
+/home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/ff-1305201: resumed at t 467,821 (update 152)
+[hu20 D0-ff-a0.006 1305201] checkpoint 1 t 17,237,358 E 12.756 H 0.6085 cpu 0.392 h
+[hu20 D0-ff-a0.006 1305201] checkpoint 2 t 34,473,198 E 11.614 H 0.6001 cpu 0.765 h
+[hu20 D0-ff-a0.006 1305201] checkpoint 3 t 51,709,512 E 9.9626 H 0.5172 cpu 1.135 h
+[hu20 D0-ff-a0.006 1305201] checkpoint 4 t 68,947,676 E 8.4069 H 0.5050 cpu 1.509 h
+[hu20 D0-ff-a0.006 1305201] checkpoint 5 t 86,181,827 E 9.8675 H 0.4924 cpu 1.889 h
