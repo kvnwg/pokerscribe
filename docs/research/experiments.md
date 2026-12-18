@@ -10685,6 +10685,55 @@ calls. N1 was not started.
 - **Cost**: $0. Gate 8.4 core-hours (2.6 to 3.0 a run, cap 4); development training about 13.1;
   exact flows, fits and checks about 5 to 6: about 27 core-hours in all.
 
+## Faster matches: AIVAT left out where nobody reads it, and where a match's time goes (18 Dec 2026, $0)
+
+- **In plain words**: a match read on the plain figure runs 7 to 10 times faster with AIVAT
+  left out (lab blueprints, 100,000 deals on 4 threads: 3.3 s instead of 32.1 s without limps,
+  5.2 s instead of 36.6 s with merged limps), with every plain figure the same to the bit, and
+  tests in CI prove it. Defaults are unchanged (AIVAT on); new plain-figure runs pass
+  `--aivat off`. On these files AIVAT costs 3.6 to 4.5 times the plain figure's CPU for the same
+  precision. A bit-identical change to the frozen `aivat.rs` would make AIVAT about 1.5 times
+  faster; it is a proposal for Kevin, not made. The real files are untimed with AIVAT off: a
+  timing check is sized at about $1 (cap $3), not launched.
+- **Question**: where does a match's time go with AIVAT on and off; which runners read AIVAT;
+  can it be left out where unused without changing any reported figure; and what else in the
+  match path can be made faster with the same output to the bit?
+- **Measured** (`runs/speed/`): S (`six-lean`) and M (`limp: merged`) lab blueprints, retrained
+  with the limps validation's commands (not byte-identical files), its timing lineup and seeds.
+  On over off: 9.6 (S) and 7.1 (M); AIVAT needs 0.469 and 0.515 of the deals. One thread,
+  20,000 deals, S then M: the plain match 2.7 and 4.2 s (all-in equity 1.7 and 3.0 s, lookups
+  1.0 and 1.2 s); AIVAT's questions to the strategies 3.0 and 3.9 s (three per decision
+  played); AIVAT's showdown tables and corrections 20.0 and 21.4 s.
+- **Who reads AIVAT** (`runs/speed/README.md`, section 3): the Phase 8 gate, the variance and
+  calibration jobs, Slumbot, the B0 arena, `blueprint_eval`, the battery, Phase 8's checks and
+  S1a's screen do; S1b's launch table-match conditions, S1b Route L's pinned job and the value
+  net harvest compute it and don't read it.
+- **Changed**: `search match --aivat on|off` (on by default); `tools/s1b_launch` takes
+  `aivat: off` on a table-match condition and `make_config --table-match-aivat off` writes it
+  (default on; using it is the manager's choice, no gate figure changes). Pinned jobs untouched
+  (`tools/s1b_bp2`, `route_l`, `s1b_b`). Profiling tools: `six_max_lab profile`, `arena`
+  example `equity_speed`. The frozen `aivat.rs` and `luck.rs` are unchanged (sha256s checked).
+- **Proof** (CI): golden hashes of every figure AIVAT-on matches report, taken on main before
+  any engine change (bots and trained table blueprints, heads-up to six-max, raked, antes,
+  uneven stacks, 1 to 4 threads), and the same matches with AIVAT off equal in every other
+  figure; the all-in equity pinned to the bit; `search match` on and off; the launch option's
+  configs, commands and reading.
+- **Other speed-ups**: none made outside the frozen files. The all-in equity is already shared
+  across a deal's replays (about 22 ns a board); a seat-side cache of the rebuilt state would
+  save about a tenth of a plain lab match at most. Both are worth measuring on the real files
+  first.
+- **Proposal for Kevin** (`runs/speed/README.md`, section 5; `aivat_lazy_groups.diff`): one set
+  of boards and hand ranks a deal shared by every set of players still in, and each pot's
+  shares made when asked from bitsets, summed in board order wherever rounding could depend on
+  it. Prototype in a scratch copy: every test and all twelve 100,000-deal reports equal main's
+  to the bit; 20.3 s for S (from 32.1) and 25.3 s for M (from 36.6); AIVAT's CPU for the same
+  precision 2.9 and 2.5 times the plain figure's (from 4.5 and 3.6). Whether to change the
+  frozen file is Kevin's decision.
+- **Remaining, sized**: the real-file timing pair (AIVAT on, off, and the proposal), L4096
+  among L1024 and Phase 8's 1,024M file, one thread and every core, on a c4a-highcpu-64 Spot:
+  about 0.6 hour, about $1, cap $3; a dry run first. Kevin's call.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -27,3 +27,17 @@ blueprints (100,000 deals, 4 threads, the same match with AIVAT on and off), the
 took 7.2 to 9.3 times as long as without it, while it needed 0.46 to 0.50 of the
 deals; there it cost 3.6 to 4.3 times the CPU of the plain figure for the same SE. The real
 files were never timed with AIVAT off, so the first row here should include that timing pair.
+
+Timed again on 18 Dec 2026 (`../speed/README.md`, section 1), lab blueprints retrained with
+the same commands, the same lineup and seeds, 100,000 deals on 4 threads, each timing twice:
+
+| Lab files | AIVAT off | AIVAT on | On over off | AIVAT SE over plain | Deals needed | CPU for the same SE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S (`six-lean`) | 3.34 s | 32.11 s | 9.6 | 0.685 | 0.469 | 4.5 |
+| M (`limp: merged`) | 5.18 s | 36.62 s | 7.1 | 0.717 | 0.515 | 3.6 |
+
+On these files AIVAT costs more CPU than the deals it saves; most of it is the estimator's
+showdown tables (`../speed/README.md`, section 2). A change to the frozen `aivat.rs` that
+leaves every figure the same to the bit would bring the last column to 2.9 (S) and 2.5 (M); it
+is a proposal for Kevin, not made (`../speed/README.md`, section 5). The real files are still
+untimed with AIVAT off; the timing check is sized there (section 6), about $1.
