@@ -10685,6 +10685,75 @@ calls. N1 was not started.
 - **Cost**: $0. Gate 8.4 core-hours (2.6 to 3.0 a run, cap 4); development training about 13.1;
   exact flows, fits and checks about 5 to 6: about 27 core-hours in all.
 
+## N0: a sampling or update method for 3-player Leduc, developed at $0 (18 and 19 Dec 2026)
+
+A $0 worker session in its container (4 cores), after Addendum 7. Its brief: develop a sampling
+or update method for arm (a) that lets 3-player Leduc's rarely reached information sets learn
+at the frequent sets' pace with unbiased beliefs, check it with the exact tools, and register
+and gate a candidate that works (Addendum 8); otherwise write up what was tried. Development
+seeds: `n0-fix-development` 1,304,510 to 1,304,524, never read as results. Results:
+`runs/n0/RESULTS.md`, "A sampling or update method for 3-player Leduc"; code options in
+`tools/n0` (off by default), scripts, flows and logs in `runs/n0/sampling/`.
+
+In plain words: no method reached the target, so nothing was registered or gated and N0 stays
+at three games of four. Exact calculations confirm the cause Addendum 7 found and show what
+would fix it: sampled self-play moves each situation at the rate it comes up, and that alone
+makes a trained policy more exploitable, while moving every situation at the same pace takes
+it to the floor. Getting that even pace from samples failed twice over: the rare situations'
+values cannot be learned well from their few samples (a learned critic's errors there are a
+third to a half of the signal), and even with exact values supplied, refitting the network
+evenly was slow or unstable. Reweighting samples cannot help under a fixed learning budget.
+Exploring 10% of the time with the explored play corrected back to the policy stops the
+average from rising after L but leaves it about 2.6 times the target (two last runs, a second
+seed of it and the same correction at 3%, are still running). Whether N0 may be read with
+3-player Leduc failed, and whether to try a different kind of learner, are Kevin's calls. N1
+was not started.
+
+- **Question**: is there a sampling or update method for arm (a) under which 3-player Leduc's
+  rarely reached sets learn at the frequent sets' pace with unbiased beliefs, so that the
+  linear average reaches 0.0688?
+- **Built** (`tools/n0`, every option off by default; the registered configurations, states
+  and readings unchanged, tested; 46 tests pass): per-set weights of the policy terms by
+  visit rate (`set_weight`, `count_floor`); exploration with every seat playing (1 - ε) π + ε
+  uniform, its beliefs corrected per set and its action values by the ratios of the action
+  and every later one (`explore`; checked against the exact walk on 3-player Kuhn: mean |z|
+  0.40 against 11 uncorrected); and a critic form (`update: "critic"`): an action-value network
+  trained on the samples, and the policy network fitted each update, on sets drawn uniformly,
+  to MMD's closed-form step, which moves every set at the same pace.
+- **Exact flows** (`sampling/flow.py`; no sampling, no network; from a development run's policy
+  at 0.47L, exploitability 0.409, at its τ 0.287, floor 0.122): sampled self-play's expected
+  dynamics rise to 0.417 with seat 1's gain rising from 0.563 to 0.607, the drift of the runs;
+  the same with every set at the same pace falls to 0.146 by time 2 and to the floor by time
+  34. Set weights (ν^-0.5 to ν^-1), caps on the visit rate (10^-2, 10^-3) and corrected
+  exploration only slow the dynamics under a fixed budget; seat 1 still rises (0.565 to 0.582).
+  The kind of exploration Addendum 7's E1 used raises exploitability in expectation (0.424 at
+  3%, 0.444 at 10%).
+- **Development runs** (3-player Leduc, last iterate / linear average; plain D1 at L 0.27 to
+  0.42 / 0.187 to 0.215, at 1.5L 0.40 to 0.49 / 0.233 to 0.283):
+  - set weights (S1, S2, X2): worse than D1 at the same point (S1 0.454 / 0.264 at 0.44L, D1
+    0.197 to 0.299 / 0.240 to 0.250);
+  - corrected exploration at 10% (X1, 1,304,512): 0.229 / 0.191 at L, 0.280 / 0.179 at 1.5L,
+    0.326 / 0.179 at 1.56L (running to 2L); the average flat after L where D1's rises. A second
+    seed (1,304,523) is running to 1.5L. At 30% (X3) slower; at 3% (X4, E1's rate without its
+    bias) running to 1.5L;
+  - the critic form (C1 to C3): worse from the start (C1 0.641 / 0.450 at L / 2; C3 diverged);
+    the critic's advantage errors 0.010 at frequent sets but 0.054 to 0.102 at the 25,112 sets
+    visited less than once in 1,000 episodes, where true advantages average 0.12 to 0.29;
+  - exact values in place of the critic (O1 to O4, diagnostics, not methods): steady but slow
+    (O1 0.394 at 0.56L), unstable when sped up (O3 0.33 then 0.62), noisy at a constant
+    learning rate (O4 0.37 to 0.45); per-set sample means of the corrected returns (T1) worse
+    (0.76 at 0.31L).
+- **Conclusion**: an even pace is what the exact dynamics need; the samples cannot supply rare
+  sets' values well enough, and reweighting cannot supply the pace. No candidate, so no
+  Addendum 8 and no gate run; nothing completed is rescored.
+- **Decisions that are Kevin's**: whether N0 may be read with 3-player Leduc failed (so whether
+  N1 may start); whether to pursue a different learner for this game (a per-set value
+  estimator for arm (a), or arm (c)'s counterfactual-value learners, whose regret matching
+  changes a rare set's play as fast as a frequent one's once its regrets are estimated).
+- **Cost**: $0. Development training about 11.5 core-hours so far on 15 runs (three still
+  going); exact flows about 5; tests, checks and smoke runs about 0.5: about 17 core-hours so
+  far.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

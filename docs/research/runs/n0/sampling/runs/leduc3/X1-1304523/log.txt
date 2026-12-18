@@ -1,1 +1,2 @@
 [leduc3 X1 1304523] checkpoint 0 t 0 exploitability 4.2102 entropy 0.8104 cpu 0.000 h
+[leduc3 X1 1304523] checkpoint 1 t 8,389,752 exploitability 0.5725 entropy 0.3574 linear average 0.74109 cpu 0.127 h

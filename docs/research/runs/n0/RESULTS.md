@@ -52,6 +52,15 @@ four), and the common ones settle against the rare ones' unsettled play, which g
 needs a change of arm (a)'s sampling method, Kevin's decision. **N0 stands at three games of
 four**, 3-player Leduc failed as (a).
 
+**A sampling or update method for 3-player Leduc** (18 and 19 Dec 2026; below): developed and
+checked at $0, with no candidate reaching the target, so no Addendum 8 and no gate. Exact
+flows show that moving every information set at the same pace takes the dynamics to the floor
+while sampled self-play's visit-rate pace drifts; but reweighting samples cannot buy that pace
+under a fixed learning budget, a critic learned from samples is too inaccurate at the rare
+sets, and even exact values fitted into the network evenly were slow or unstable. Exploration
+corrected back to the policy (10%) stops the average rising after L but leaves it near 0.18,
+about 2.6 times the target. N0 stays at three games of four.
+
 M2 is MMD with Sokota et al.'s schedule: entropy α(t) = 0.05 sqrt(A / t), reverse KL to the
 previous policy β(t) = 20 sqrt(t / A), learning rate 2.5e-4, A = L.
 
@@ -746,6 +755,209 @@ that result, so no Leduc 3p gate was run, and N1 was not started.
    start. Section 5.1's gate is per game; the roadmap does not say whether a rung with one game
    failed as (a) is cleared.
 
+## A sampling or update method for 3-player Leduc (18 and 19 Dec 2026)
+
+A $0 worker session in its container (4 cores), after Addendum 7. Its brief: develop and test
+a sampling or update method for arm (a) that lets 3-player Leduc's rarely reached information
+sets learn at the frequent sets' pace with unbiased beliefs; check a candidate with the exact
+tools before any gate; register one that works as Addendum 8, committed before its gate, and
+gate it; otherwise write up what was tried and why it failed, in about two days. Development
+runs use `n0-fix-development` seeds 1,304,510 to 1,304,524; code, scripts and logs are in
+`sampling/` (`sampling/README.md`). Nothing earlier is rescored.
+
+### Summary
+
+**No method reached the target, so there is no Addendum 8 and no gate run.** N0 stays at three
+games of four.
+
+In plain words: sampled self-play moves each situation in proportion to how often it comes up.
+Exact calculations (no sampling, no network) show that this alone drives 3-player Leduc's
+drift. Started from a trained network's policy, the expected dynamics of sampled self-play get
+more exploitable over time, in the same seat the real runs do, while the same dynamics with
+every situation moving at the same pace go straight to the floor (that temperature's exact
+equilibrium). So the fix is clear in principle: equal pace. Doing it from samples needs good
+value estimates in situations that come up once in 1,000 games or less (most of the 25,800),
+and a network that can be moved on all of them evenly. Neither held here. A learned critic's
+errors in the rare situations are a third to a half of the size of what it measures, and even
+with the exact values supplied (a diagnostic, not a method), fitting the network at an even
+pace was slow at MMD's own step size and unstable when sped up. Reweighting the samples (by
+visit rate, with a cap, or by exploring) cannot do it under a fixed learning budget: in the
+exact dynamics it only slows everything, and the drift remains. One change helps in part:
+exploring 10% of the time with the explored play weighted back to the policy (unbiased) stops
+the linear average from rising after L (0.179 at 1.5L, where plain D1's three seeds read there
+were at 0.233 to 0.283), but it stays about 2.6 times the target, so a gate would fail.
+The last two runs, a second seed of that 10% exploration and the same
+correction at 3% (the rate of Addendum 7's biased run), are still running to 1.5L; they are
+added below when done.
+
+### What was built (`tools/n0`, every option off by default)
+
+The registered configurations, their saved states and their readings are unchanged (tested);
+46 tests pass.
+
+- **Set weights** (`set_weight`, `count_floor`): each sample's policy terms weighted by
+  max(ν(I), floor)^-γ, ν(I) its set's visits an episode from a running count. A weight that is
+  constant over a set scales the set's whole update, so it changes how fast the set moves, not
+  where it settles.
+- **Corrected exploration** (`explore`): every seat plays μ = (1 - ε) π + ε uniform. For a
+  decision at I, the product of π / μ over the other players' earlier actions (the beliefs at
+  I) is divided by its running mean at I, so the set keeps exploration's extra visits but has
+  π's beliefs; the advantage is weighted by π / μ for the action and every later one, so it
+  estimates π's own action values. Checked against the exact walk on 3-player Kuhn (91
+  set-action pairs: mean |z| 0.40, largest 2.40; without the correction, mean 11 and largest
+  142) and in CI.
+- **The critic form** (`update: "critic"`): an action-value network trained on the sampled
+  decisions with those weights; each update the policy network is fitted, on 1,024 (or 4,096)
+  sets drawn uniformly from those seen, to MMD's closed-form step in logit space, softmax((A /
+  σ + β log π_old) / (α + β)), whose fixed point is the same AQRE. Every set moves at the same
+  pace, and a logit moves by its action's advantage, whatever the action's probability.
+
+### The exact dynamics
+
+`sampling/flow.py` integrates the expected dynamics of the sampled updates on the full tree
+(RK4, no sampling, no network). "Reach-weighted policy gradient" is what sampled self-play does
+in expectation: each set moves in proportion to its visit rate, each logit in proportion to its
+action's probability. Rates are scaled to the on-policy total, a fixed learning budget, so
+times compare across rows. Started from the network policy of a development run at 0.47L
+(S1, exploitability 0.409; seat gains 0.381, 0.563, 0.284), at that run's τ (0.287; the AQRE
+there scores 0.122):
+
+| Dynamics | Exploitability (time) | Seat 1's gain | What it shows |
+| --- | --- | ---: | --- |
+| Reach-weighted policy gradient (sampled self-play) | 0.409, 0.417 (120), 0.415 (200) | 0.563 to 0.607 | the drift is in the expected dynamics, in the seat that rises in the runs |
+| Mirror descent, every set at the same pace (MMD's own flow) | 0.146 (2), 0.123 (10), 0.122 (34) | 0.563 to 0.125 | equal pace goes straight to the floor |
+| Mirror descent weighted by visit rate | 0.409, 0.425 (140) | 0.563 to 0.610 | the logit form alone does not fix it: the pace does |
+| The same with 10% corrected exploration | 0.408 (5), 0.409 (10) | 0.563 to 0.577 | exploration raises rare sets' visit rates a little; seat 1 still rises (stopped at time 10) |
+| Policy gradient, set weights ν^-0.5, ν^-0.75, ν^-1 | 0.4096, 0.4087, 0.4096 (200) | 0.582, 0.570, 0.566 | under a fixed budget, weights only slow everything; seat 1 still rises |
+| Visit rate capped at 10^-2 or 10^-3 (mirror descent), 10^-3 (gradient) | 0.407, 0.408, 0.409 (25) | 0.572, 0.568, 0.565 | the same |
+| Policy gradient on the explored play's values and beliefs (Addendum 7's E1, which reweighted only the action), 3% and 10% | 0.424, 0.444 (150) | 0.610, 0.614 | E1's kind of exploration does not help in expectation either |
+
+From Part A's AQRE at τ 0.168 run at τ 0.1, the reach-weighted gradient falls slowly (0.0637 to
+0.0623 by time 200), with corrected exploration of 0, 10% or 30% alike (0.0628, 0.0627 and
+0.0626 at time 40): near the floor the dynamics are stable; the drift comes from where the
+network's training takes them. From the uniform policy at τ 0.168, exploration changes nothing
+early (1.325 with 10% and 1.380 with 30% at time 1,000, against 1.321 without, from Addendum
+7's `fix/logs/l3_pgflow_0.168.log`).
+
+### Development runs (3-player Leduc, last iterate / linear average)
+
+D1 plus the option named; L = 2^27; references: plain D1 on six seeds (the development run of
+Addendum 7, the diagnosis's two to L, Addendum 6's gate's three to 4L) and Addendum 7's
+3% exploration with only the action reweighted (E1, biased). Development seeds, never results.
+
+| Run | 0.25L | 0.5L | 0.75L | 1L | 1.25L | 1.5L | 2L | Furthest checkpoint |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D1 1,304,501 (fix/) | 0.289 / 0.336 | 0.239 / 0.239 | 0.230 / 0.210 | 0.417 / 0.215 | 0.442 / 0.237 |  |  | 1.4375L: 0.427 / 0.259 |
+| E1 1,304,509, 3% uncorrected (fix/) | 0.281 / 0.345 | 0.212 / 0.218 | 0.187 / 0.174 | 0.164 / 0.149 | 0.161 / 0.131 | 0.202 / 0.124 |  | 1.5L: 0.202 / 0.124 |
+| D1 1,304,463 (diagnosis) | 0.285 / 0.334 | 0.229 / 0.237 | 0.252 / 0.207 | 0.329 / 0.198 |  |  |  | 1L: 0.329 / 0.198 |
+| D1 1,304,464 (diagnosis) | 0.274 / 0.338 | 0.217 / 0.237 | 0.246 / 0.200 | 0.267 / 0.200 |  |  |  | 1L: 0.267 / 0.200 |
+| D1 1,304,081 (gate_avg) | 0.282 / 0.329 | 0.220 / 0.231 | 0.232 / 0.200 | 0.281 / 0.187 | 0.544 / 0.203 | 0.462 / 0.233 | 0.554 / 0.307 | 4L: 0.581 / 0.448 |
+| D1 1,304,082 (gate_avg) | 0.265 / 0.333 | 0.243 / 0.231 | 0.239 / 0.200 | 0.376 / 0.206 | 0.376 / 0.242 | 0.490 / 0.283 | 0.502 / 0.356 | 4L: 0.290 / 0.341 |
+| D1 1,304,083 (gate_avg) | 0.292 / 0.326 | 0.223 / 0.226 | 0.268 / 0.195 | 0.326 / 0.189 | 0.449 / 0.218 | 0.401 / 0.248 | 0.410 / 0.298 | 4L: 0.454 / 0.337 |
+| C1 1,304,515 | 0.440 / 0.448 | 0.641 / 0.450 |  |  |  |  |  | 0.5L: 0.641 / 0.450 |
+| C2 1,304,516 | 0.459 / 0.436 |  |  |  |  |  |  | 0.25L: 0.459 / 0.436 |
+| C3 1,304,519 | 0.966 / 0.651 |  |  |  |  |  |  | 0.25L: 0.966 / 0.651 |
+| O1 1,304,517 | 0.474 / 0.575 | 0.419 / 0.473 |  |  |  |  |  | 0.5625L: 0.394 / 0.453 |
+| O2 1,304,518 |  |  |  |  |  |  |  | 0.1875L: 0.466 / 0.592 |
+| O3 1,304,520 | 0.389 / 0.517 |  |  |  |  |  |  | 0.375L: 0.619 / 0.430 |
+| O4 1,304,521 | 0.499 / 0.575 | 0.368 / 0.433 |  |  |  |  |  | 0.625L: 0.448 / 0.398 |
+| S1 1,304,510 | 0.351 / 0.335 |  |  |  |  |  |  | 0.4375L: 0.454 / 0.264 |
+| S2 1,304,511 | 0.546 / 0.400 |  |  |  |  |  |  | 0.3125L: 0.547 / 0.379 |
+| T1 1,304,522 | 0.679 / 0.616 |  |  |  |  |  |  | 0.3125L: 0.762 / 0.612 |
+| X1 1,304,512 | 0.269 / 0.336 | 0.288 / 0.238 | 0.198 / 0.212 | 0.229 / 0.191 | 0.236 / 0.182 | 0.280 / 0.179 |  | 1.625L: 0.295 / 0.180 |
+| X1 1,304,523 |  |  |  |  |  |  |  | 0.0625L: 0.573 / 0.741 |
+| X2 1,304,513 | 0.361 / 0.348 |  |  |  |  |  |  | 0.4375L: 0.448 / 0.269 |
+| X3 1,304,514 |  |  |  |  |  |  |  | 0.1875L: 0.374 / 0.447 |
+| X4 1,304,524 |  |  |  |  |  |  |  | 0.0625L: 0.537 / 0.727 |
+
+- **Set weights** (S1, ν^-0.5; S2, ν^-1 with floor 10^-4; X2, ν^-0.5 with 10% exploration):
+  each worse than plain D1 at the same point (S1 0.454 / 0.264 and X2 0.448 / 0.269 at 0.44L,
+  where D1 is at 0.197 to 0.299 / 0.240 to 0.250; S2 0.547 / 0.379 at 0.31L against 0.249 to
+  0.280 / 0.288 to 0.296). Weighting up a rarely visited set's few samples multiplies their
+  noise, and the flows show the even pace bought this way costs the frequent sets more than it
+  gives the rare ones.
+- **Corrected exploration** (X1, 10%): level with D1 to L (average 0.191 against 0.187 to
+  0.215), then flat (0.182 at 1.25L, 0.179 at 1.5L and 1.56L; running to 2L) where every D1
+  seed read there rose (0.203 to 0.242 at 1.25L, 0.233 to 0.283 at 1.5L); the last iterate
+  0.24 to 0.33 after L, against D1's 0.38 to 0.55. A second seed (1,304,523) is running to
+  1.5L. X3 (30%) learned more slowly (average 0.447 at 0.19L, where D1 is at 0.384 to 0.396)
+  at about half again the CPU, and was stopped. X4 (3%, E1's rate with the correction,
+  1,304,524) is running to 1.5L, to tell whether E1's lower level came from its bias.
+- **The critic form** (C1, 1,024 sets an update; C2, 4,096; C3, 4,096 with the critic's
+  regression set-weighted and β a quarter): worse than D1 from the start (C1 0.44 / 0.45 at
+  L / 4, 0.64 / 0.45 at L / 2; C3 diverged to 0.97). On C1's last state, at L / 2
+  (`critic_check.py`, `checks/critic_check_C1_0.5L.log`; a check at 0.31L gave much the same),
+  the critic's advantage errors (mean, in the units of the normalized advantage) are 0.010 to
+  0.011 for sets visited more than once in 100 episodes, 0.029 between 10^-3 and 10^-2, and
+  0.054, 0.079 and 0.102 in the three bins below 10^-3 (25,112 of the 25,800 sets), where the
+  true advantages average 0.12, 0.19 and 0.29: the critic, a regression on the same samples,
+  also learns each set at its visit rate. Weighting its regression by 1/ν (C3) made it diverge.
+- **Exact values in place of the critic** (oracle diagnostics O1 to O4, `oracle.py`; not a
+  method): the policy improves steadily at MMD's step size but slowly (O1's last iterate: 0.79,
+  0.62, 0.52 and 0.47 at L / 16 to L / 4, 0.42 at L / 2, 0.39 at 0.56L; D1's is 0.22 to 0.24
+  at L / 2), barely faster at four times the sets and a quarter of β (O2: 0.466 at 0.19L
+  against O1's 0.519), unstable at that pace with a constant learning rate (O3: 0.33 at
+  0.31L, then 0.62), and noisy at the original pace with a constant learning rate (O4: 0.37 to
+  0.45 from L / 2). Per-set sample means of the corrected returns in place of the exact values
+  (T1, an ideal sample-average critic with no network) did worse (0.68 at L / 4, 0.76 at 0.31L). So
+  even exact values do not give the flow's result: fitting one network to a fresh draw of a few
+  thousand sets each update, with targets that move, is a second barrier.
+
+### Why it fails, as far as these tries show
+
+1. **The drift is in the expected dynamics.** Sampled self-play's update, averaged over its
+   samples, moves each set at its visit rate; from where training takes the network, that
+   makes the policy more exploitable in exact arithmetic (first row above). The diagnosis of
+   Addendum 7 is confirmed without noise or a network.
+2. **Reweighting samples cannot buy an even pace.** The learning budget an update has is
+   fixed (Adam scales the step); weighting rare sets up takes it from the frequent ones and
+   multiplies the rare ones' noise. In the flows every reweighting only slowed the dynamics,
+   with the drift still there; in the runs every one did worse than D1.
+3. **An even pace needs per-set values, and those are the hard part.** Rare sets get few
+   samples, so a critic trained on samples is poor exactly there (errors a third to a half
+   of the signal), and the MMD step built on it wanders.
+4. **Even exact values are not enough with this network fit.** Fitting the policy network to
+   moving targets on a few thousand of 25,800 sets each update either crawls or swings.
+
+What corrected exploration does (stop the rise after L) fits point 1: it raises the rare sets'
+visit rates where the low rate comes from the other players' rare actions, which narrows the
+gap in pace without changing the fixed point; it does not close it.
+
+### Deviations and checks
+
+- **Development seeds**: 1,304,510 to 1,304,524 of `n0-fix-development` (listed in
+  `sampling/README.md`; `seeds.json` updated), plus 1,304,999 of `n0-development` for smoke runs.
+  No gate or screen seed was used.
+- **Runs stopped early by design**: each development run was stopped (SIGTERM, state saved)
+  once it was clearly behind D1 at the same point, to free its core; the furthest checkpoint of
+  each is in the table.
+- **The registered configurations are unchanged**: the new options are absent from their
+  dictionaries, saved states and manifests (tested); no gate code or reading changed.
+- **No OpenSpiel run**: every check is against the repository's exact scorer and walk.
+
+### What is left, and the decisions that are Kevin's
+
+N0 stands where Addendum 7 left it: three games of four pass on the linear average; 3-player
+Leduc fails (Addendum 6), recorded as (a) with the arm eligible. Nothing here changes that,
+and N1 was not started.
+
+1. **Whether N0 may be read with 3-player Leduc failed**, and so whether N1 may start: still
+   Kevin's decision, unchanged by this work.
+2. **Whether to continue on 3-player Leduc, and how.** What the evidence points to, with what
+   each would take ($0, this container):
+   - Gating corrected exploration (X1) as it is: not proposed. It removes the rise after L but
+     its average plateaus near 0.18, so the gate would fail.
+   - A per-set value estimator that uses rare sets' samples efficiently (the flows show an even
+     pace then works): a different learner for arm (a), such as a critic with per-set or
+     bucketed statistics, plus a policy fit that tracks every set evenly. Several days of
+     development with no assurance; whether its No-Limit version would exist (buckets of an
+     abstraction) is itself a question.
+   - Arm (c), counterfactual-value learning (Deep CFR or ESCHER): regret matching's play at a
+     set depends on the ratio of its regrets, not their size, so a rarely visited set changes
+     its play as fast as a frequent one once its regrets are estimated. That is the property
+     this work found missing; arm (c) is "low priority, small rungs only" by Kevin's decision
+     (5.0), and N0's small games are such rungs.
+
 ## Status of the requirements (governance rule 6)
 
 | Requirement | Status |
@@ -780,7 +992,9 @@ that result, so no Leduc 3p gate was run, and N1 was not started.
 | Addendum 7 (the Kuhn 2p change), committed before any of its runs | completed (51070a5), with new development seeds (`n0-fix-development`) and the gate's seeds in `seeds.json` |
 | Its harness (`gate-a7` jobs and readings), tests in CI | completed (51070a5; Addendum 6's readings unchanged; CI passes) |
 | Gate of Addendum 7, Kuhn 2p, 3 fresh seeds | completed: passes (median 0.00270 against 0.005, no flag) |
-| A fix of Leduc 3p's divergence | blocked: needs a change of arm (a)'s sampling method, untested; whether to develop one is Kevin's decision. No Leduc 3p configuration registered or gated |
+| A fix of Leduc 3p's divergence | blocked: the sampling and update methods developed on 18 and 19 Dec 2026 do not reach the target (below); a different learner would be needed, and whether to pursue one is Kevin's decision. No Leduc 3p configuration registered or gated |
+| A sampling or update method for Leduc 3p (the brief of 18 Dec 2026) | completed as development, without a working candidate: set weights, corrected exploration and a critic form with an even-pace MMD fit, in `tools/n0` (off by default, tests in CI), checked by exact flows and 15 development runs |
+| Addendum 8 and its gate | not done: no candidate worked, so none was registered (the brief's rule) |
 | N0 on all four games | not passed: three of four (Leduc 3p fails, recorded as (a)); whether N0 may be read so, and N1 start, is Kevin's decision. N1 not started |
 
 ## Cost
@@ -806,3 +1020,9 @@ core-hours (Kuhn 2p, 3 runs to 8L); development training on `n0-fix-development`
 0.40; Kuhn 2p D1 to 8L 2.71; Kuhn 3p average magnet 0.31; smoke and equivalence checks about
 0.1); the exact flows, the distillation fits, the environment check and the regret analyses,
 about 5 to 6: about 27 core-hours in all.
+
+The sampling development (18 and 19 Dec 2026), $0 in the same kind of container: development
+training about 11.5 core-hours so far (three runs still going) on 15 runs (S1 1.06, S2 0.72, X1 3.82 so far, X1's second seed
+running, X2 1.03, X3 0.71, X4 running, C1 0.83, C2 0.56, C3 0.51, O1 0.52, O2 0.24, O3 0.50, O4
+0.59, T1 0.19, each to its last checkpoint); the exact flows, about 5; tests, the critic checks
+and smoke runs, about 0.5: about 17 core-hours so far.
