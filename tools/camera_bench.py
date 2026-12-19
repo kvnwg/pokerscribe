@@ -55,6 +55,11 @@ indicators) and overall, and paired camera against mss field by field.
 
 Nothing here changes the reader or compensates for the camera inside it; the straightened source
 is a capture-side mapping, reported apart from the cropped one.
+
+For photos that can't carry the marker frame (247 Free Poker, or any photo taken without it), the
+free-form path is tools/camera_photo_bench.py: a manual ground-truth label per image
+(tools/camera_labels.py) places the screen and the seats instead of the markers, and the same
+unchanged reader and scorer are used.
 """
 from __future__ import annotations
 
