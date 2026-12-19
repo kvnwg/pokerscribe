@@ -11167,8 +11167,13 @@ nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316
   be measured by today's exploiters. Best buys in order: the 2,048M repeat; a full-scale split of
   Route L's +4.61 by seat and line from x4's files (says whether L2 can keep it); more exploiter
   deals (Kevin's 6,000-deal setting); then the S against L2 run.
-- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; Route L's x4 files for the
-  split; the full-scale caps once the other lanes report.
+- **The x4 split's script** (`x4_split.py`, rules fixed in `PREREG.md` amendment 2): replays each
+  x4 hand exactly as the run played it, finds where L4096 and Mark 3 part and who limped, checks
+  both recorded results hand by hand, and splits the +4.61 into what L2's tree keeps and what it
+  loses. Tested on synthetic rows, a compare.py round trip, and 240 hands of two lab files (every
+  hand reproduced; figures not read). The manager runs it on Kevin's Mac, where the files are.
+- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; the full-scale caps once
+  the other lanes report.
 - **Spend**: $0.
 
 ## Research notes (paraphrased, with sources)

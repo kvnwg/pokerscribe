@@ -127,3 +127,14 @@ cap.
 Item 7's planned repeat (`FALLBACK.md`, section 4; not launched) reserves 1,316,324 to 1,316,330:
 table i of the seven tuning tables on 1,316,324 + i. They are used only if Kevin launches it.
 1,316,331 to 1,316,360 stay held for items 8 and 10.
+
+## Amendment 2 (19 Dec 2026, before any x4 row exists)
+
+Item 9's step 2, Route L's x4 split, is fixed in `x4_split.py`'s notes ("THE SPLIT"), committed
+before the replay runs: each hand's recorded replayed-6 figure goes whole to the first decision
+where L4096 and Mark 3's 4,096M part; the parts are `part`, `tree`, `group` and `who` as
+written there; L2's share is kept / (kept + lost) over the limp groups. It reads Route L's
+existing x4 shards (seed 1,302,961 and the next six, Route L's allocation): no new hands, no
+new seeds. The script's round-trip test uses this lane's dry-run seed, 1,316,323, on rule-engine
+variants or lab files, and its figures are never read. The split is a diagnosis: it changes no
+agent, rule or gate.

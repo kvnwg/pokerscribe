@@ -83,6 +83,12 @@ answer changes item 8's expected value more than any lab run can. Needs: x4's sh
 replay of its decks with per-hand lines (the files are on Kevin's Mac and in the bucket; an
 administrative dependency, recorded once here).
 
+**The script is ready** (`x4_split.py`; the README's last section says how to run it). It plays
+each recorded hand again, exactly as the run did, to find where the two files part and who
+limped, and checks both recorded results hand by hand. Its split rules are fixed in its notes and
+in `PREREG.md`, amendment 2. The manager runs it on Kevin's Mac, where the files are; about 0.6
+to 1.5 hours on 8 processes, $0.
+
 **Step 3 in detail.** By item 7's model, a file with a true wide-T excess of 10 (Mark 3 at
 4,096M, Route L at 4,096M) passes at 6,000 deals with P about 0.33 and at 24,000 with P about
 0.86; L2 at 4,096M on fcpa6 (estimated true excess about +5: Mark 3's +1.25 plus 0.47 of Route
