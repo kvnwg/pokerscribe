@@ -423,7 +423,10 @@ pub enum LimpRule {
     Everyone,
     /// [`Limp::Limited`]: the seats (a bit per seat, button 0) that may limp, and how many
     /// limpers a hand may have. A prototype (`docs/research/runs/phase8b/s1a/LIMP_ALTERNATIVES.md`).
-    Limited { seats: u8, most: u8 },
+    Limited {
+        seats: u8,
+        most: u8,
+    },
     /// [`Limp::Merged`]: anyone may limp, and limp lines share one postflop tree per flop
     /// start. A prototype, as `Limited`.
     Merged,
@@ -487,7 +490,12 @@ impl LimpRule {
                 for name in names.split('+') {
                     seats |= match name {
                         "all" => ALL_SEATS,
-                        _ => 1 << SEAT_NAMES.iter().position(|&n| n == name).ok_or_else(unknown)?,
+                        _ => {
+                            1 << SEAT_NAMES
+                                .iter()
+                                .position(|&n| n == name)
+                                .ok_or_else(unknown)?
+                        }
                     };
                 }
                 if seats == 0 || most == 0 {
@@ -632,7 +640,9 @@ mod tests {
         let text = r#"{"warmup": 10, "threshold": -10000.0, "probability": 0.95}"#;
         let plain: PruneSettings = serde_json::from_str(text).unwrap();
         assert!(!plain.importance_weighted);
-        assert!(!serde_json::to_string(&plain).unwrap().contains("importance"));
+        assert!(!serde_json::to_string(&plain)
+            .unwrap()
+            .contains("importance"));
         let training = Training {
             pruning: Some(plain),
             ..Training::default()
@@ -644,7 +654,10 @@ mod tests {
         };
         let text = serde_json::to_string(&weighted).unwrap();
         assert!(text.contains(r#""importance_weighted":true"#), "{text}");
-        assert_eq!(serde_json::from_str::<PruneSettings>(&text).unwrap(), weighted);
+        assert_eq!(
+            serde_json::from_str::<PruneSettings>(&text).unwrap(),
+            weighted
+        );
         let training = Training {
             pruning: Some(weighted),
             ..Training::default()
@@ -820,7 +833,13 @@ mod tests {
         assert_eq!(TableSpec::from_json(&text).unwrap(), limps);
         let menus = limps.menus().unwrap();
         assert_eq!(menus.limp, Limp::Everyone);
-        assert_eq!(TableMenus { limp: Limp::SmallBlind, ..menus.clone() }, own);
+        assert_eq!(
+            TableMenus {
+                limp: Limp::SmallBlind,
+                ..menus.clone()
+            },
+            own
+        );
         assert!(describe_table_menus(&menus).ends_with("limp: everyone"));
         let nobody = TableSpec {
             limp: Some(LimpRule::Nobody),
@@ -895,7 +914,13 @@ mod tests {
             assert_eq!(TableSpec::from_json(&json).unwrap(), spec);
             assert_eq!(spec.menus().unwrap().limp, Limp::from(rule));
         }
-        for bad in ["limited:all", "limited:btn:0", "limited:dealer:1", "limited::1", "first"] {
+        for bad in [
+            "limited:all",
+            "limited:btn:0",
+            "limited:dealer:1",
+            "limited::1",
+            "first",
+        ] {
             assert!(LimpRule::parse(bad).is_err(), "{bad}");
         }
         let menus = TableSpec {

@@ -107,6 +107,7 @@ fn bet_name(bet: &Bet) -> String {
         Bet::Pot(f) => format!("pot {f}"),
         Bet::MinRaise => "min".into(),
         Bet::OpenBb(x) => format!("to {x}bb"),
+        Bet::BetPot(f) => format!("bet {f}"),
         Bet::AllIn => "all-in".into(),
     }
 }

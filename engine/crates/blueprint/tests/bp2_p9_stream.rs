@@ -206,7 +206,10 @@ fn the_binary_streams_the_files_it_writes_in_memory() {
                 assert_eq!(on[key], off[key], "{name}: {key}");
             }
             assert_eq!(on["streamed"], serde_json::json!(true));
-            assert!(off.get("streamed").is_none(), "lines without it are as before");
+            assert!(
+                off.get("streamed").is_none(),
+                "lines without it are as before"
+            );
         }
         assert!(lines[1][0]["change"].is_null());
         assert!(lines[1][1]["change"].as_f64().unwrap() > 0.0, "{name}");
@@ -229,7 +232,10 @@ fn the_binary_streams_the_files_it_writes_in_memory() {
                 streamed,
             ])
             .unwrap();
-            assert_eq!(line[0]["streamed"].as_bool(), (streamed == "on").then_some(true));
+            assert_eq!(
+                line[0]["streamed"].as_bool(),
+                (streamed == "on").then_some(true)
+            );
         }
         let bytes = std::fs::read(out("on")).unwrap();
         assert_eq!(bytes, std::fs::read(out("off")).unwrap(), "{name}");
