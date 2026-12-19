@@ -1,0 +1,28 @@
+{
+ "files_sha256": {
+  "S_1-64M": "ee3ed1fa674d0eb0b63c087e8d094e07e3f09377d4b277f19137cfdcd8da7b5d",
+  "R-64M": "f6211cb548cedfa8a9fc5c734b97241d9665bbdc4953049068bfd70d058504b0"
+ },
+ "table": "mixed",
+ "hands": 6000,
+ "seed": 1316119,
+ "runs": {
+  "crossover": {
+   "exit": 0,
+   "seconds": 79.4,
+   "last_line": "ALL       difference  -20.1 \u00b1 17.2  luck-adjusted   -3.8 \u00b1 12.8  replayed 6 times   +0.1 \u00b1  6.5 bb/100 over 6000 hands, duplicate (79s)",
+   "stderr_tail": ""
+  },
+  "this": {
+   "exit": 0,
+   "seconds": 81.8,
+   "last_line": "ALL       difference  -20.1 \u00b1 17.2  luck-adjusted   -3.8 \u00b1 12.8  replayed 6 times   +0.1 \u00b1  6.5 bb/100 over 6000 hands, duplicate (82s)",
+   "stderr_tail": ""
+  }
+ },
+ "equal": {
+  "resampled": true,
+  "decks": true
+ },
+ "pass": true
+}
