@@ -614,6 +614,14 @@
       "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
       "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-review-mechanism",
+      "milestone": "later",
+      "seeds": [1316161, 1316200],
+      "use": "S1b limp review, items 2 and 3 (mechanism decomposition; stress tests of excluded limp lines), at $0 (docs/research/runs/s1b/limp_review/mechanism/PREREG.md): training S_3 1,316,161, M_3 1,316,162, L2_3 1,316,163 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M; new replicates of the diagnosis's and the remedies' files); 1,316,164 to 1,316,166 held for second replicates (S_4, M_4, L2_4); the line-forced LBR6 readings 1,316,167; LBR6-fcpa6 by line against the new files and the restricted exploiters (preflop-only, postflop-only) 1,316,168; LBR6-wide-T against the new files 1,316,169; self-play counts 1,316,170; line frequencies at the seven tuning tables, table i of TUNING_TABLES on 1,316,171 + i (1,316,171 to 1,316,177); B0's line frequencies 1,316,178; the translation audit's random deals 1,316,179; the stack-depth and off-menu-size stress readings 1,316,180; dry runs 1,316,199 and 1,316,200 (never read). 1,316,181 to 1,316,198 held for reruns. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/mechanism/PREREG.md",
+      "date": "2026-12-19"
     }
   ]
 }
