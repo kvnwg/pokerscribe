@@ -17,9 +17,9 @@ pe = pytest.importorskip("pokerscribe_engine", reason="the Rust engine module is
 from tools.abr6 import spec  # noqa: E402
 from tools.abr6.leduc import LeducBr, Table, ratio  # noqa: E402
 from tools.abr6.table import TableEnv, policy_probs  # noqa: E402
-from tools.abr6.train import (LeducTarget, Run, TableTarget, check_gate, gae,  # noqa: E402
-                              policy_json, read_metrics)
-from tools.n0.train import Nets, masked_log_probs  # noqa: E402
+from tools.abr6.train import (LeducTarget, Run, TableTarget, check_gate, fix_losses,  # noqa: E402
+                              gae, policy_json, read_metrics)
+from tools.n0.train import Nets, losses, masked_log_probs  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -178,9 +178,15 @@ def strip(rows):
     return [{k: v for k, v in r.items() if k not in keep} for r in rows]
 
 
-@pytest.mark.parametrize("gae_lambda", [1.0, 0.9])
-def test_a_run_stopped_and_resumed_ends_where_an_uninterrupted_one_does(tmp_path, gae_lambda):
-    cfg = spec.replace(tiny_leduc(), gae_lambda=gae_lambda)
+FIX_OPTIONS = {"explore_learn": True, "explore_floor": 1.0, "explore_floor_down": 0.0,
+               "explore_floor_end": 1.0}
+
+
+@pytest.mark.parametrize("changes", [{"gae_lambda": 1.0}, {"gae_lambda": 0.9},
+                                     {"gae_lambda": 0.9, **FIX_OPTIONS}],
+                         ids=["gae-1", "gae-0.9", "fix"])
+def test_a_run_stopped_and_resumed_ends_where_an_uninterrupted_one_does(tmp_path, changes):
+    cfg = spec.replace(tiny_leduc(), **changes)
     L, every = 60_000, 15_000
     strategies = {"call": ("call", None)}
 
@@ -236,3 +242,85 @@ def test_a_table_run_writes_policies_the_engine_reads(tmp_path):
         want = masked_log_probs(run.nets.policy(torch.from_numpy(obs.copy())),
                                 torch.from_numpy(mask.copy())).double().exp().numpy()
     assert np.abs(policy_probs(last, obs, mask) - want).max() < 1e-5
+
+
+# ----------------------------------------------------------------------- the fix (PREREG_FIX)
+
+def test_the_fix_is_off_in_the_registered_learners_and_its_schedules():
+    for cfg in (spec.LEDUC, spec.TABLE):
+        assert not cfg.explore_learn and cfg.entropy_floor == 0.0
+        for t in (0, 1_000, 8_000_000, 2 ** 24, 2 ** 25):
+            assert spec.entropy_coef(cfg, t, 2 ** 24) == cfg.entropy * max(0.0, 1.0 - t / 2 ** 24)
+    fix = spec.LEDUC_FIX
+    assert fix.explore_learn and spec.TABLE_FIX == spec.replace(fix, name="T3")
+    # Everything else is L2's.
+    assert {k: v for k, v in fix.to_dict().items() if k not in FIX_OPTIONS and k != "name"} == \
+        {k: v for k, v in spec.LEDUC.to_dict().items() if k not in FIX_OPTIONS and k != "name"}
+    assert [spec.explore_floor(fix, t, 100) for t in (0, 25, 100, 150)] == [1.0, 0.75, 0.0, 0.0]
+    floored = spec.replace(spec.LEDUC, entropy_floor=0.01)
+    assert spec.entropy_coef(floored, 0, 100) == 0.03 and spec.entropy_coef(floored, 90, 100) == 0.01
+
+
+def fix_batch():
+    torch.manual_seed(3)
+    cfg = spec.replace(spec.LEDUC_FIX, hidden=8)
+    nets = Nets(4, 3, cfg)
+    obs = torch.randn(5, 4)
+    mask = torch.ones(5, 3, dtype=torch.bool)
+    mask[1, 0] = False
+    with torch.no_grad():
+        lp = masked_log_probs(nets.policy(obs), mask)
+    actions = torch.tensor([0, 1, 2, 0, 2])
+    lpa = lp.gather(1, actions[:, None]).squeeze(1)
+    returns = torch.tensor([0.3, -0.2, 0.1, 0.0, 0.5])
+    return cfg, nets, obs, mask, actions, lpa, lp, returns
+
+
+def test_the_fix_loss_on_policy_decisions_is_n0s():
+    cfg, nets, obs, mask, actions, lpa, lp, returns = fix_batch()
+    adv = torch.tensor([1.0, -1.0, 0.5, -0.2, 0.3])
+    want = losses(nets, cfg, 0.02, 0.0, obs, mask, actions, lpa, lp, returns, adv)
+    got = fix_losses(nets, cfg, 0.02, obs, mask, actions, lpa, lp, returns, adv,
+                     torch.full((5,), 0.01), torch.ones(5, dtype=torch.bool), 1.0)
+    for key in ("total", "pg", "entropy", "v_loss", "kl"):
+        assert torch.allclose(want[key], got[key], atol=1e-7), key
+
+
+@pytest.mark.parametrize("adv_x,isr_x,floor_up,weight", [
+    (2.0, 0.01, 1.0, 1.0),      # an abandoned action that did better: the floor
+    (2.0, 0.01, 0.25, 0.25),
+    (2.0, 0.6, 0.25, 0.6),      # above the floor: the importance weight
+    (-2.0, 0.01, 1.0, 0.01),    # one that did worse: the importance weight, however low
+    (-2.0, 2.5, 1.0, 1.0),      # never above 1
+])
+def test_an_explored_decision_weighs_the_floor_above_0_and_its_importance_weight_below(
+        adv_x, isr_x, floor_up, weight):
+    cfg, nets, obs, mask, actions, lpa, lp, returns = fix_batch()
+    adv_on = torch.tensor([1.0, -1.0, 0.5, -0.2])
+    on = torch.tensor([True, True, True, True, False])
+    alone = fix_losses(nets, cfg, 0.02, obs[:4], mask[:4], actions[:4], lpa[:4], lp[:4],
+                       returns[:4], adv_on, torch.ones(4), torch.ones(4, dtype=torch.bool),
+                       floor_up)
+    both = fix_losses(nets, cfg, 0.02, obs, mask, actions, lpa, lp, returns,
+                      torch.cat([adv_on, torch.tensor([adv_x])]),
+                      torch.tensor([1.0, 1.0, 1.0, 1.0, isr_x]), on, floor_up)
+    # The explored decision adds w times its normalized advantage (its ratio is 1 before a
+    # step) to the on-policy decisions' surrogate sum, and changes nothing else.
+    norm = (adv_x - adv_on.mean()) / (adv_on.std() + 1e-8)
+    w = -(both["pg"] - alone["pg"]) * 4 / norm
+    assert abs(float(w.detach()) - weight) < 1e-5
+    for key in ("entropy", "v_loss", "kl"):
+        assert torch.equal(alone[key], both[key]), key
+
+
+def test_the_fixed_learner_raises_a_pair_against_always_call():
+    """Against always-call L2 settles on raising by rank alone on the second round (0.750 in
+    every counted run); learning from the exploring decision finds the pair's raise."""
+    cfg = spec.replace(spec.LEDUC_FIX, name="tiny", hidden=32, episodes=256)
+    target = LeducTarget("call", cfg, 43, strategies={"call": ("call", None)})
+    length = 400_000
+    run = Run(target, cfg, 43, length, length, 1.0, "/nonexistent", log=quiet)
+    while run.t < length:
+        run.update()
+    last = target.score(run, 1)
+    assert last["ratio"] > 0.9 and last["greedy_ratio"] > 0.9, last

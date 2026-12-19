@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 0 t 0 ratio -1.3270 (greedy -1.0629) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 1 t 265,383 ratio 0.0964 (greedy 0.2874) cpu 0.005 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 2 t 529,190 ratio 0.1763 (greedy 0.3359) cpu 0.009 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 3 t 788,371 ratio 0.2359 (greedy 0.3643) cpu 0.012 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 4 t 1,049,427 ratio 0.2410 (greedy 0.4173) cpu 0.016 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 5 t 1,317,630 ratio 0.3057 (greedy 0.4345) cpu 0.020 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 6 t 1,573,833 ratio 0.3877 (greedy 0.5730) cpu 0.024 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 7 t 1,835,305 ratio 0.4461 (greedy 0.5918) cpu 0.028 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 8 t 2,097,890 ratio 0.4890 (greedy 0.6065) cpu 0.031 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 9 t 2,366,525 ratio 0.5103 (greedy 0.6569) cpu 0.035 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 10 t 2,630,062 ratio 0.5325 (greedy 0.6557) cpu 0.039 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 11 t 2,884,842 ratio 0.5554 (greedy 0.6874) cpu 0.043 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 12 t 3,152,496 ratio 0.5681 (greedy 0.7139) cpu 0.047 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 13 t 3,414,082 ratio 0.5640 (greedy 0.7326) cpu 0.050 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 14 t 3,676,191 ratio 0.5742 (greedy 0.7481) cpu 0.054 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 15 t 3,939,251 ratio 0.5703 (greedy 0.7137) cpu 0.058 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 16 t 4,203,314 ratio 0.5821 (greedy 0.7362) cpu 0.062 h
+/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-pilot-es-mccfr-1e4-1300562-4194304: done at t 4,203,314, 0.062 CPU hours

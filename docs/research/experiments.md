@@ -10835,8 +10835,11 @@ by design, so they can't repair it. Mark 3's ranking check is sized at about $1.
 - **Leduc check** (median of 3 seeds' final ratio at least 0.80 for each of 5 strategies):
   uniform 0.984, call **0.750**, raise 0.889, dirichlet 0.952, ES-MCCFR 10^4 **0.516**: **fails**
   (ES-MCCFR's failure was predicted from the pilots, call's was not). Reported: ES-MCCFR 10^6
-  0.167. Whether this reading is the S0.2 gate's is the manager's call; read as the gate's, ABR6
-  doesn't join the exploiter condition (ROADMAP section 3).
+  0.167. **The manager's decision** (PREREG section 1 left it to the manager; recorded 19 Dec
+  2026): this reading counts as the S0.2 gate's, so ABR6 does not join the exploiter condition at
+  S1b's gate (ROADMAP section 3) until a registered fix passes the same check. Mark 3's paid
+  ranking check, question 36 and wide-T or wide-H wait until then. The fix: the entry "S0.2
+  ABR6's fix" below, `runs/s0/abr6/PREREG_FIX.md`.
 - **Why** (exploratory, `tools/abr6/diagnose.py`, exact walks): nearly all the remaining regret
   is on the second round. Against always-call all three seeds end on the same deterministic
   policy, which never raises a jack or queen that pairs the board (raise worth 10 chips, check 2);
@@ -11059,6 +11062,77 @@ Kevin's two open decisions from the diagnosis stay his.
   passes untouched.
 - **Cost**: $0, a cloud session's container (4 cores): about 1.4 hours (both test suites
   53 minutes, training 22, matches 7).
+
+## S0.2 ABR6's fix: learning from the exploring moves passes the Leduc check (19 Dec 2026, $0)
+
+A $0 worker session in its container (4 cores), after the manager decided that ABR6's failed
+Leduc reading (the entry "S0.2 ABR6" above) is the S0.2 gate's. Pre-registration:
+`runs/s0/abr6/PREREG_FIX.md`, committed (2d7993d) before any counted run, after a screen on
+development seeds. Seeds: from `s0-2-abr6-correctness` (development 1,300,562 to 1,300,567;
+counted 1,300,591 to 1,300,598). Results: `runs/s0/abr6/README.md`, "The fix"; `results-fix/`.
+
+In plain words: the original learner gave up early on moves that looked bad, such as raising a
+jack that pairs the board, and its exploring moves never taught it otherwise because they were
+left out of its learning. The fix learns from them: an exploring move that did better than
+expected is learned at full weight early in the run, and that extra weight falls to nothing by
+its end. On fresh seeds it now reaches 89% to 99.8% of the exact best response on all five
+strategies, against a bar of 80%, so the check passes. It still ranks the lab files as BR6
+does, and at six-max it finds about what the original learner finds.
+
+- **Method** (PREREG_FIX section 2): L3 = L2 plus the exploring decision in the policy's clipped
+  surrogate, with weight w = clip(pi_old(a) / mu(a), f, 1) when its normalized advantage is
+  above 0 and min(pi_old(a) / mu(a), 1) when not, the floor f falling from 1 to 0 over the run.
+  The exploring decision stays out of the value loss, the entropy term and the normalization;
+  the on-policy part is L2's. T3 is the same at the table. Code: `tools/abr6` (`Config`
+  options, `train.fix_losses`, `fix.py`); with the options off, L2 and T2 run bit for bit as
+  before.
+- **Screen** (never counted; 2^22 decisions unless said; call, pilot ES-MCCFR 10^4, pilot
+  Dirichlet):
+  - L2: 0.775, 0.482 and 0.902.
+  - The unbiased truncated importance weight: 0.750, 0.476 and 0.904. An abandoned action's
+    gradient vanishes, and the weight with it.
+  - Weight 1 on both signs: 0.909, 0.308 and NaN. Worse actions' logits are driven down without
+    end.
+  - Entropy floors 0.01 and 0.03: no change.
+  - Floor 1 above 0 only: 0.950, 0.582 (greedy 0.736) and 0.876. The sampled policy stays soft.
+  - Annealed to 0 (L3): 0.996, 0.547 and 0.903; at 2^24 against pilot ES-MCCFR, 0.883 against
+    L2's 0.535.
+  - On the five counted strategies with development seeds, before the pre-registration: 0.993,
+    0.998, 0.964, 0.976, and 0.884 and 0.895.
+  - Arm 3 (longer runs) was not needed.
+- **Counted Leduc check** (PREREG section 5's rule, unchanged; the same five strategies,
+  regenerated bit for bit; seeds 1,300,591 to 1,300,593; 2^24 decisions): uniform **0.994**,
+  call **0.998**, raise **0.964**, dirichlet **0.975**, es-mccfr **0.890**: **passes**.
+  - Reported: es-mccfr-1e6 0.172 (was 0.167).
+  - The diagnosis: against always-call the immediate regret fell from 3.43 to under 0.02, and a
+    card pairing the board is now raised. Against es-mccfr it fell from about 10.5 to 1.8.
+  - ES-MCCFR's curves were still rising at the end.
+  - 3.2 CPU hours for the 16 runs.
+- **Lab ranking rerun** (new lab files by the same recipe, sha256s in PREREG_FIX):
+  - BR6 224.2 ± 4.4 and 37.6 ± 2.1 bb/100.
+  - **ABR6-wide-T (T3) 740.8 ± 5.8 and 427.6 ± 3.7, D +313.2 ± 5.9 (z +53.2): ranks as BR6,
+    passes.**
+  - T2 beside it: D +292.9 ± 5.7. T3 - T2 paired by deal: +11.6 ± 3.3 bb/100 (1M) and
+    -8.7 ± 2.5 (16M); greedy +28.8 ± 3.3 and +1.3 ± 2.5. About even at the table.
+  - ABR6-menu (T3): D +52.5 ± 4.4. LBR6-wide-T: D +77.3 ± 17.4. LBR6 fcpa6 reverses again
+    (-10.7 ± 3.2).
+  - Every training curve still rose at the end.
+  - A6 minus all-in equity within 1.4 SE of 0 in all twelve ABR6 matches.
+- **What follows.** By the manager's decision ABR6's Leduc condition is met with the fix, and
+  T3 is ABR6's table learner. Mark 3's paid ranking check (the condition's other half),
+  question 36 and wide-T or wide-H are for Kevin and the manager; T3 trains at T2's speed, so
+  the README's sizing holds.
+- **Tests** (CI, `tools/abr6/tests`, now 14 tests in 20 cases):
+  - the fix is off in L2 and T2, and its schedules;
+  - the fix's loss on on-policy decisions is N0's;
+  - the explored weight in five cases;
+  - a run with the fix stopped and resumed bit for bit;
+  - the fixed learner raises a pair against always-call (0.99 where L2 reaches 0.74).
+- **Cost**: $0.
+  - The counted runs: 3 hours 11 minutes on 4 cores (Leduc 3.2 CPU hours; lab training 5.3,
+    its matches, LBR6 and BR6 about 1.5).
+  - The screen and the table pilot: about 3.4 CPU hours.
+  - The lab files: 11 minutes.
 
 ## Research notes (paraphrased, with sources)
 

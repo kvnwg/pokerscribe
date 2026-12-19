@@ -15,7 +15,10 @@ the entropy bonus and the learning rate fall linearly (tools/abr6/spec.py). The 
 decision is the learner's payoff at the end of its hand, divided by the game's scale; the
 advantages are GAE's over the hand's learner decisions (gamma 1, the configuration's lambda).
 With the configuration's `explore` above 0, a hand's first exploring decision (a uniformly
-random legal column) and the decisions before it are left out of the update.
+random legal column) and the decisions before it are left out of the update. The fix's options
+(docs/research/runs/s0/abr6/PREREG_FIX.md, off in L2 and T2): with `explore_learn` the exploring
+decision itself enters the policy's surrogate (`fix_losses`), and `entropy_floor` keeps the
+entropy bonus from falling below a floor.
 
 Files in --out:
 - manifest.json: the target, configuration, seed, length, git commit and versions.
@@ -161,6 +164,48 @@ class TableTarget:
         return out
 
 
+def fix_losses(nets: Nets, cfg: Config, alpha: float, obs, mask, actions, logp_old_a, logp_old,
+               returns, adv, isr, onpol, floor_up: float) -> Dict[str, torch.Tensor]:
+    """The fix's minibatch objective (PREREG_FIX section 2): N0's PPO objective (tools/n0/
+    train.py, `losses`, no reverse KL) over the on-policy decisions, plus each explored
+    decision's clipped surrogate times its weight. `onpol` marks the on-policy decisions, which
+    weigh 1; an explored decision weighs w = clip(isr, floor, 1), isr = pi_old(a) / mu(a), the
+    floor `floor_up` (spec.explore_floor at the update) when its normalized advantage is above
+    0 and explore_floor_down when it is not. With a floor of 0 the weight is the truncated importance weight (unbiased while
+    pi_old(a) <= mu(a)); a floor above 0 keeps an abandoned action's surrogate alive.
+
+    The advantages are normalized by the on-policy decisions' mean and SD, and the surrogate
+    terms' sum is divided by the on-policy decisions' count, so the on-policy part is exactly
+    `losses`'s on those decisions; the entropy term and the value loss are over the on-policy
+    decisions only (an explored decision's return is its action's, not the policy's)."""
+    logp = masked_log_probs(nets.policy(obs), mask)
+    logp_a = logp.gather(1, actions[:, None]).squeeze(1)
+    ratio = torch.exp(logp_a - logp_old_a)
+    n_on = int(onpol.sum())
+    a_on = adv[onpol]
+    adv_std = a_on.detach().std() if n_on > 1 else torch.zeros(())
+    if cfg.norm_adv and n_on > 1:
+        adv = (adv - a_on.mean()) / (a_on.std() + 1e-8)
+    surrogate = torch.min(ratio * adv, torch.clamp(ratio, 1.0 - cfg.clip, 1.0 + cfg.clip) * adv)
+    down = cfg.explore_floor if cfg.explore_floor_down is None else cfg.explore_floor_down
+    w = torch.where(adv > 0, isr.clamp(min=floor_up, max=1.0),
+                    isr.clamp(min=down, max=1.0))
+    weight = torch.where(onpol, torch.ones_like(w), w).detach()
+    pg = -(weight * surrogate).sum() / max(n_on, 1)
+    zero = torch.zeros(())
+    if n_on:
+        ent = entropy(logp[onpol], mask[onpol]).mean()
+        kl = reverse_kl(logp[onpol], logp_old[onpol], mask[onpol]).mean()
+        v = nets.value(obs[onpol]).squeeze(1)
+        v_loss = 0.5 * ((v - returns[onpol]) ** 2).mean()
+        clipped = ((ratio[onpol] - 1.0).abs() > cfg.clip).float().mean()
+    else:
+        ent, kl, v_loss, clipped = zero, zero, zero, zero
+    total = pg - alpha * ent + cfg.vf_coef * v_loss
+    return {"total": total, "pg": pg, "entropy": ent, "kl": kl, "v_loss": v_loss,
+            "clipped": clipped, "adv_std": adv_std}
+
+
 def gae(envs: np.ndarray, values: np.ndarray, payoffs: np.ndarray, lam: float) -> np.ndarray:
     """Generalized advantage estimation (Schulman et al., arXiv 1506.02438) with gamma 1 over
     each hand's learner decisions, in the order they were taken (`envs[i]` the hand of
@@ -208,6 +253,12 @@ class Run:
         self.cap_s = cap_hours * 3600.0
         self.out = out
         self.log = log
+        if cfg.explore_learn and not cfg.explore > 0.0:
+            raise ValueError("explore_learn needs exploring decisions (explore above 0)")
+        for floor in (cfg.explore_floor, cfg.explore_floor_down):
+            if floor is not None and not 0.0 <= floor <= 1.0:
+                raise ValueError("explore_floor and explore_floor_down are a weight's lower "
+                                 "clips, in [0, 1]")
         torch.set_num_threads(1)
         torch.manual_seed(seed)
         self.dim, self.width = self.env.dim, self.env.width
@@ -359,7 +410,18 @@ class Run:
         batch = (torch.cat(obs_l), torch.cat(mask_l), torch.cat(act_l), torch.cat(lpa_l),
                  torch.cat(lp_l), returns, values)
         if explore > 0.0:
-            keep = torch.from_numpy(np.arange(len(envs)) > explored_at[envs])
+            pos = np.arange(len(envs))
+            keep_np = pos > explored_at[envs]
+            if self.cfg.explore_learn:
+                # The fix (PREREG_FIX section 2): the exploring decision is kept as well, with
+                # pi_old(a) / mu(a), mu(a) = 1 / legal, for its weight (fix_losses).
+                explored = pos == explored_at[envs]
+                keep_np = keep_np | explored
+                legal = batch[1].sum(1).double()
+                isr = (batch[3].double().exp() * legal).float()
+                isr = torch.where(torch.from_numpy(explored), isr, torch.ones_like(isr))
+                batch = batch + (isr, torch.from_numpy(~explored))
+            keep = torch.from_numpy(keep_np)
             batch = tuple(x[keep] for x in batch)
             if len(batch[0]) == 0:
                 return None
@@ -376,11 +438,19 @@ class Run:
             self.t += self.taken
             self.updates += 1
             return {"decisions": 0, "alpha": alpha, "lr": lr, "nan": False}
-        obs, mask, actions, lpa_old, lp_old, returns, values = batch
+        fix = cfg.explore_learn
+        floor_up = spec.explore_floor(cfg, self.t, self.length)
+        if fix:
+            obs, mask, actions, lpa_old, lp_old, returns, values, isr, onpol = batch
+        else:
+            obs, mask, actions, lpa_old, lp_old, returns, values = batch
         n = obs.shape[0]
         adv_all = returns - values
         with torch.no_grad():
-            rollout_entropy = float(entropy(lp_old, mask).mean())
+            if fix:
+                rollout_entropy = float(entropy(lp_old[onpol], mask[onpol]).mean())
+            else:
+                rollout_entropy = float(entropy(lp_old, mask).mean())
         sums = {"pg": 0.0, "v_loss": 0.0, "clipped": 0.0, "kl_mb": 0.0}
         gmax = {"grad_policy": 0.0, "grad_value": 0.0}
         steps = 0
@@ -392,8 +462,13 @@ class Run:
             for mb in torch.tensor_split(perm, cfg.minibatches):
                 if len(mb) == 0:
                     continue
-                out = losses(self.nets, cfg, alpha, 0.0, obs[mb], mask[mb], actions[mb],
-                             lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb])
+                if fix:
+                    out = fix_losses(self.nets, cfg, alpha, obs[mb], mask[mb], actions[mb],
+                                     lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb],
+                                     isr[mb], onpol[mb], floor_up)
+                else:
+                    out = losses(self.nets, cfg, alpha, 0.0, obs[mb], mask[mb], actions[mb],
+                                 lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb])
                 self.opt.zero_grad(set_to_none=True)
                 out["total"].backward()
                 gp = float(nn.utils.clip_grad_norm_(pol_params, cfg.max_grad_norm))
@@ -412,18 +487,27 @@ class Run:
                 break
         with torch.no_grad():
             lp_new = masked_log_probs(self.nets.policy(obs), mask)
-            kl_after = float(reverse_kl(lp_new, lp_old, mask).mean())
+            if fix:
+                kl_after = float(reverse_kl(lp_new[onpol], lp_old[onpol], mask[onpol]).mean())
+            else:
+                kl_after = float(reverse_kl(lp_new, lp_old, mask).mean())
         if not math.isfinite(kl_after):
             nan = True
         self.t += self.taken
         self.updates += 1
         steps = max(steps, 1)
-        return {"decisions": n, "alpha": alpha, "lr": lr, "rollout_entropy": rollout_entropy,
-                "pg": sums["pg"] / steps, "v_loss": sums["v_loss"] / steps,
-                "clipped": sums["clipped"] / steps, "kl_minibatch": sums["kl_mb"] / steps,
-                "kl_after": kl_after, "grad_policy_max": gmax["grad_policy"],
-                "grad_value_max": gmax["grad_value"], "return_mean": float(returns.mean()),
-                "nan": nan}
+        u = {"decisions": n, "alpha": alpha, "lr": lr, "rollout_entropy": rollout_entropy,
+             "pg": sums["pg"] / steps, "v_loss": sums["v_loss"] / steps,
+             "clipped": sums["clipped"] / steps, "kl_minibatch": sums["kl_mb"] / steps,
+             "kl_after": kl_after, "grad_policy_max": gmax["grad_policy"],
+             "grad_value_max": gmax["grad_value"],
+             "return_mean": float(returns[onpol].mean() if fix else returns.mean()), "nan": nan}
+        if fix:
+            off = ~onpol
+            u["explored"] = int(off.sum())
+            u["explore_weight_sum"] = float(isr[off].clamp(max=1.0).sum())
+            u["explore_floor"] = floor_up
+        return u
 
     def add_window(self, u: dict) -> None:
         w = self.window
@@ -438,6 +522,10 @@ class Run:
             w[key] = max(w.get(key, 0.0), u[key])
         w["nan"] = w.get("nan", 0) + int(u["nan"])
         w["alpha"], w["lr"] = u["alpha"], u["lr"]
+        if "explored" in u:
+            w["explored"] = w.get("explored", 0) + u["explored"]
+            w["explore_weight_sum"] = w.get("explore_weight_sum", 0.0) + u["explore_weight_sum"]
+            w["explore_floor"] = u["explore_floor"]
 
     def flush_window(self) -> None:
         w = self.window
@@ -451,6 +539,10 @@ class Run:
         for key in ("rollout_entropy", "pg", "v_loss", "clipped", "kl_minibatch", "kl_after",
                     "return_mean"):
             row[key] = w[key] / k
+        if "explored" in w:
+            row["explored"] = w["explored"]
+            row["explore_weight_mean"] = w["explore_weight_sum"] / max(w["explored"], 1)
+            row["explore_floor"] = w["explore_floor"]
         self.emit(row)
         self.window = {}
 

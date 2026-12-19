@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 0 t 0 training +0.0 bb/100 over 0 hands cpu 0.000 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 1 t 2,102,677 training +133.9 bb/100 over 910,827 hands cpu 0.053 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 2 t 4,201,627 training +240.1 bb/100 over 825,620 hands cpu 0.103 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 3 t 6,293,981 training +265.1 bb/100 over 822,525 hands cpu 0.154 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 4 t 8,391,213 training +280.2 bb/100 over 809,602 hands cpu 0.205 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 5 t 10,490,328 training +302.5 bb/100 over 828,748 hands cpu 0.258 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 6 t 12,585,562 training +323.7 bb/100 over 796,485 hands cpu 0.309 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 7 t 14,681,255 training +330.6 bb/100 over 788,675 hands cpu 0.360 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 8 t 16,780,381 training +342.0 bb/100 over 784,208 hands cpu 0.411 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 9 t 18,881,209 training +353.8 bb/100 over 780,288 hands cpu 0.463 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 10 t 20,979,241 training +356.2 bb/100 over 760,118 hands cpu 0.515 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 11 t 23,076,348 training +371.1 bb/100 over 706,653 hands cpu 0.565 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 12 t 25,175,514 training +385.5 bb/100 over 698,973 hands cpu 0.616 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 13 t 27,267,299 training +403.7 bb/100 over 686,092 hands cpu 0.666 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 14 t 29,362,475 training +399.0 bb/100 over 666,916 hands cpu 0.716 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 15 t 31,465,544 training +423.6 bb/100 over 673,518 hands cpu 0.767 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M] checkpoint 16 t 33,563,478 training +411.7 bb/100 over 665,979 hands cpu 0.818 h
+/tmp/claude-0/s/326286996754/scratchpad/counted/t2-table-wide-t-16M: done at t 33,563,478, 0.818 CPU hours
