@@ -8,3 +8,8 @@
 [hu20 D0-tf-a0.006 1305203] checkpoint 7 t 12,848,415 E 11.393 H 0.4743 cpu 2.693 h
 [hu20 D0-tf-a0.006 1305203] checkpoint 8 t 14,681,962 E 8.4768 H 0.4302 cpu 3.060 h
 /home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/tf-1305203: resumed at t 14,681,962 (update 3504)
+[hu20 D0-tf-a0.006 1305203] checkpoint 9 t 16,517,542 E 10.088 H 0.4647 cpu 3.422 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 10 t 18,352,481 E 8.9714 H 0.4805 cpu 3.797 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 11 t 20,186,408 E 6.3529 H 0.5221 cpu 4.155 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 12 t 22,022,426 E 8.0039 H 0.5058 cpu 4.518 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 13 t 23,855,957 E 6.9408 H 0.4837 cpu 4.885 h
