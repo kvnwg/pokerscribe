@@ -1,5 +1,9 @@
 # S0.2 ABR6: a learned best response, built and checked at $0 (18 Dec 2026)
 
+**Update, 19 Dec 2026: a registered fix passes both checks** (section "The fix" below;
+pre-registration `PREREG_FIX.md`, results `results-fix/`). The sections after it describe the
+original learner, L2 and T2, as it was read on 18 Dec.
+
 Pre-registration: `PREREG.md` in this folder, committed (5431ed6) before any counted run. Code:
 `engine/crates/abr6` (the table, features, grids, evaluation), `tools/abr6` (the trainer, the
 campaign, the report, the diagnosis). Results: `results/`. Cost: $0: the counted runs took 2
@@ -33,6 +37,13 @@ strategy its mistakes are in spots its own play rarely reaches. Its exploring mo
 either, because an explored decision is left out of the learning by design. Fixes exist (section "Why call and
 es-mccfr fail"); none is registered or run here.
 
+**A registered fix passes (19 Dec 2026).** The fixed learner (L3, and T3 at the table) also
+learns from its exploring moves. An explored move that did better than the policy expected is
+learned at full weight early in the run, and that weight falls to the plain importance weight by
+the end. On fresh seeds it reached 99%, 99.8%, 96%, 98% and 89% of the exact best response on
+the same five strategies (bar 80% on each), so the check now passes. It still ranks the lab
+files as BR6 does (z 53), and at the table it finds about what the original learner finds.
+
 **Mark 3's ranking check is sized, not launched**: about 17 core-hours, about $1.60 on a
 16-core Spot machine in under 3 hours at the central speed (cap $4). Two decisions come first,
 both Kevin's: whether ABR6's paid training may run before N3 (ROADMAP question 36), and whether
@@ -45,6 +56,8 @@ section 2.6).
 | --- | --- | --- | --- |
 | Leduc (the roadmap's S0.2 condition) | every one of 5 strategies: median of 3 seeds' final ratio at least 0.80 | uniform 0.984, call 0.750, raise 0.889, dirichlet 0.952, es-mccfr 0.516 | **fail** (call and es-mccfr) |
 | Lab ranking (a $0 stand-in for Mark 3's) | ABR6-wide-T's D = X(1M) - X(16M) has BR6's sign at 2.5 SE or more | D +307.6 ± 5.8 (z +52.6); BR6's +185.3 ± 4.8 | **pass** |
+| **The fix (L3)**: Leduc, the same rule (PREREG_FIX section 5) | the same five strategies, fresh seeds | uniform 0.994, call 0.998, raise 0.964, dirichlet 0.975, es-mccfr 0.890 | **pass** |
+| **The fix (T3)**: lab ranking, the same rule, new lab files (PREREG_FIX section 7) | as above | D +313.2 ± 5.9 (z +53.2); BR6's +186.6 ± 4.8 | **pass** |
 
 **The manager's decision (recorded 19 Dec 2026).** PREREG section 1 left it to the manager
 whether this Leduc reading counts as the S0.2 gate's. The manager decided that it does: ABR6 has
@@ -52,6 +65,142 @@ not passed its check, so by ROADMAP section 3 it does not join the exploiter con
 gate until a registered fix passes the same check. The fix is pre-registered in `PREREG_FIX.md`
 and read in "The fix" below. Mark 3's paid ranking check, ROADMAP question 36 (ABR6's paid
 training before N3) and the wide-T or wide-H question all wait until ABR6 passes.
+
+## The fix (19 Dec 2026)
+
+Pre-registration `PREREG_FIX.md`, committed (2d7993d) before any counted run, after a screen on
+development seeds. Code: the `Config` options `explore_learn`, `explore_floor`,
+`explore_floor_down`, `explore_floor_end` and `entropy_floor` (`tools/abr6/spec.py`, off in L2
+and T2, which run bit for bit as before), `train.fix_losses`, and `tools/abr6/fix.py` (the
+screen, the counted campaign and its report). Results: `results-fix/`. Cost: $0: the counted
+runs took about 3 hours 10 minutes of this 4-core container (Leduc 3.2 CPU hours; the lab
+rerun's six trainings 5.3 and its matches, LBR6 and BR6 about 1.5). The screen and the table
+pilot took about 3.4 CPU hours, and the lab files 11 minutes.
+
+**The learner L3** is L2 with one change: a hand's exploring decision now enters the policy's
+clipped surrogate. Its advantage is its GAE advantage, and its term is multiplied by a weight
+w that stays fixed during the step:
+
+- w = clip(pi_old(a) / mu(a), f, 1) when its normalized advantage is above 0;
+- w = min(pi_old(a) / mu(a), 1) when it is not.
+
+Here mu(a) = 1 / (legal actions), and the floor f falls linearly from 1 to 0 over the run. The
+exploring decisions stay out of the value loss, the entropy term and the advantages'
+normalization, and the on-policy part of the update is L2's. T3 is the same at the table.
+PREREG_FIX section 2 has the details and the reasons for each piece.
+
+### The screen (development seeds, never counted; PREREG_FIX section 3)
+
+| Arm (each a change to L2) | call | pilot ES-MCCFR 10^4 | pilot Dirichlet |
+| --- | ---: | ---: | ---: |
+| none (L2) | 0.775 | 0.482 | 0.902 |
+| explored learned, unbiased (truncated importance weight) | 0.750 | 0.476 | 0.904 |
+| explored learned, weight 1 on both signs | 0.909 | 0.308 | NaN |
+| entropy floor 0.01 / 0.03 | 0.775 / 0.747 | 0.484 / 0.470 | 0.906 / 0.905 |
+| explored learned, floor 1 above 0 only | 0.950 | 0.582 (greedy 0.736) | 0.876 |
+| **explored learned, floor 1 above 0 only, falling to 0 (L3)** | **0.996** | 0.547 | 0.903 |
+
+These are at 2^22 decisions, seed 1,300,562. At the registered 2^24, against pilot ES-MCCFR
+(seed 1,300,563), L2 reached 0.535 and L3 0.883. What the screen showed:
+
+- An unbiased correction can't fix the failure. The policy gradient on an abandoned action's
+  logit is pi(a) (Q(a) - V), which vanishes with pi(a), and the importance weight vanishes
+  with it.
+- A floor on worse actions as well drives their logits down without end.
+- A constant floor keeps the sampled policy soft.
+- The entropy floor never acts where it matters.
+
+On the five counted strategies with development seeds 1,300,564 and 1,300,565, L3 reached
+0.993, 0.998, 0.964, 0.976, and 0.884 and 0.895 before the pre-registration. A table pilot on the
+4M pilot file (2^22 decisions, 20,000 deals) found T3 - T2 = -17.7 ± 5.9 bb/100 there, with no
+NaN and no illegal action.
+
+### The counted Leduc check (PREREG_FIX section 5)
+
+L3, 2^24 decisions, the five strategies regenerated bit for bit (their references identical to
+the original runs' manifests), training seeds 1,300,591 to 1,300,593:
+
+| Strategy | Ratio by seed | Median | Greedy median | Original median | Shortfall (chips, 3 seats) |
+| --- | --- | ---: | ---: | ---: | --- |
+| uniform | 0.994, 0.992, 0.994 | **0.994** | 0.998 | 0.984 | 0.07 to 0.09 of 12.61 |
+| call | 0.998, 0.998, 0.998 | **0.998** | 1.000 | 0.750 | 0.012 to 0.014 of 6.86 (was 1.714) |
+| raise | 0.964, 0.963, 0.964 | **0.964** | 0.965 | 0.889 | 0.33 to 0.34 of 9.26 |
+| dirichlet | 0.975, 0.975, 0.977 | **0.975** | 0.982 | 0.952 | 0.31 to 0.33 of 13.40 |
+| es-mccfr (10^4) | 0.890, 0.904, 0.884 | **0.890** | 0.913 | 0.516 | 0.27 to 0.33 of 2.86 (was 1.33 to 1.46) |
+| es-mccfr-1e6 (reported) | 0.172 | | 0.295 | 0.167 | 0.115 of 0.139 (was 0.116) |
+
+**The check passes: every median is at least 0.80.**
+
+- **Curves.** Ratio at checkpoints 1, 4, 7, 10, 13 and 16:
+  - uniform 0.91 to 0.99;
+  - call 0.94 to 0.998, no longer stuck at 0.75;
+  - raise 0.87 to 0.96;
+  - dirichlet 0.87 to 0.98;
+  - es-mccfr 0.27 to 0.33 at the first, then 0.69 to 0.73, ending 0.88 to 0.90 and still
+    rising (+0.02 to +0.03 over the last three checkpoints).
+- **The diagnosis** (`results-fix/diagnosis.json`, as for the original): against always-call,
+  the summed immediate regret is 0.016 to 0.019, against 3.43. When the card pairs the board
+  and raising is better, the learner raises with chance 1.00, against 0.5 before. Against
+  es-mccfr the regret fell from 10.0 to 10.9 to 1.79 to 1.87, and against Dirichlet from 2.6 to
+  2.9 to 1.61 to 1.63.
+- **Near equilibrium (es-mccfr-1e6) nothing changed.** The best response gains 0.139 chips
+  there; L3 still misses 0.115 of it. As PREREG said, the ratio says little there.
+- **Cost.** 0.19 to 0.21 CPU hours a run, L2's.
+
+### The lab ranking rerun (PREREG_FIX section 7)
+
+New lab files by the same recipe; the originals weren't kept and can't be regenerated bit for
+bit, so the sha256s are in PREREG_FIX section 7. T3 and T2 trained 2^25 decisions with seed
+1,300,594 and were evaluated on 100,000 deals with seed 1,300,595. LBR6 used seed 1,300,596;
+BR6 used 64M iterations with seeds 1,300,597 and 1,300,598.
+
+| Exploiter (bb/100, all-in equity) | 1M file | 16M file | D = 1M - 16M | z | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| BR6 (the reference) | 224.2 ± 4.4 | 37.6 ± 2.1 | +186.6 ± 4.8 | +38.6 | |
+| **ABR6-wide-T, T3 (decides)** | **740.8 ± 5.8** | **427.6 ± 3.7** | **+313.2 ± 5.9** | **+53.2** | **ranks as BR6** |
+| ABR6-wide-T, T3, greedy | 769.4 ± 5.8 | 448.3 ± 3.7 | +321.1 ± 5.9 | +54.4 | ranks as BR6 |
+| ABR6-menu, T3 | 284.4 ± 3.1 | 231.9 ± 3.7 | +52.5 ± 4.4 | +12.0 | ranks as BR6 |
+| ABR6-wide-T, T2 (the original learner) | 729.2 ± 5.5 | 436.3 ± 3.7 | +292.9 ± 5.7 | +51.6 | ranks as BR6 |
+| LBR6 fcpa6 (48,000 deals) | 47.8 ± 2.6 | 58.5 ± 1.9 | -10.7 ± 3.2 | -3.4 | reverses |
+| LBR6-wide-T (4,800 deals) | 394.5 ± 15.8 | 317.2 ± 12.7 | +77.3 ± 17.4 | +4.4 | ranks as BR6 |
+
+**The lab check passes again.** The new files read close to the original ones: BR6 224.2 and
+37.6 against 221.4 and 36.1, and LBR6 fcpa6 reverses them again.
+
+- **T3 against T2 at the table, paired by deal.**
+  - Sampled: +11.6 ± 3.3 bb/100 on the 1M file and -8.7 ± 2.5 on the 16M file.
+  - Greedy: +28.8 ± 3.3 and +1.3 ± 2.5.
+
+  So at 2^25 decisions the fix neither helps nor costs much at six-max: within about 2% either
+  way. The 2^22 pilot's -17.7 has narrowed. At six-max the features already hold the hand's
+  category and strength, so the Leduc failure's "pairs the board" interaction was never one the
+  table learner had to find by itself.
+- **The curves still rose at the end of every run**, so the values are still floors. Training
+  bb/100 at checkpoints 4, 8, 12 and 16:
+
+  | Run | 4 | 8 | 12 | 16 |
+  | --- | ---: | ---: | ---: | ---: |
+  | T3 wide-T 1M | 433 | 523 | 606 | 682 |
+  | T3 wide-T 16M | 213 | 286 | 371 | 417 |
+  | T2 wide-T 1M | 521 | 612 | 645 | 684 |
+  | T2 wide-T 16M | 280 | 342 | 386 | 412 |
+
+  T3 starts slower and catches up.
+- **A6 minus all-in equity** was -3.0 to +2.2 bb/100 in the eight T3 matches and -1.6 to +0.7
+  in T2's four, all within 1.4 SE of 0. The original's +4.7 to +6.9 did not repeat on these
+  files and seeds.
+- **Illegal actions**: 0 in every match. Training 0.88 to 0.91 CPU hours a run; evaluation 62
+  to 79 s a match on 4 threads; BR6 136 and 192 s, 1.9 GB.
+
+**What this means.**
+
+- **The gate.** By the manager's decision, ABR6's Leduc condition is now met with the fixed
+  learner, and T3 replaces T2 as ABR6's table learner.
+- **What waits on Kevin and the manager.** The other half of the gate's ABR6 condition, Mark 3's
+  paid ranking check (sized below for T2's speed, which T3 matches), and ROADMAP question 36.
+  Whether the Mark 3 check uses LBR6-wide-H's sizes or wide-T's is theirs too.
+- **The remaining limit.** At six-max both learners' values are floors, with curves still
+  rising at 2^25 decisions.
 
 ## The Leduc check
 
@@ -274,6 +423,8 @@ python -m tools.abr6.diagnose OUT/leduc-*/ --json diagnosis.json
 | File | What |
 | --- | --- |
 | `PREREG.md` | The pre-registration. |
+| `PREREG_FIX.md` | The fix's pre-registration (19 Dec 2026). |
+| `results-fix/` | The fix: the counted Leduc runs (`runs/leduc-*`), the lab rerun's training runs (`runs/table-*`, `runs/t2-table-*`), matches, LBR6 and BR6, `results.json` and `results.md` (`python -m tools.abr6.fix report`), `diagnosis.json`, `sha256.txt` (deal rows and final policies, not committed), and `screen/` (every screen run's checkpoints and configuration, `screen.json`, the table pilot). |
 | `results/results.json`, `results/results.md` | The report: every run's final values and curve, the verdicts, the lab table with paired SEs. |
 | `results/diagnosis.json` | The Leduc diagnosis (exploratory). |
 | `results/runs/<run>/` | Each training run's manifest, done.json, checkpoint rows and log; `interrupted.json` for the deliberate stop. |
