@@ -749,6 +749,52 @@ mod tests {
         }
     }
 
+    /// [`Size::Iso`] raises over the limpers before the flop (not the small blind's
+    /// complete), and is `Times` everywhere else.
+    #[test]
+    fn isolation_raises_grow_with_the_limpers() {
+        use Size::*;
+        let mut menus = TableMenus::by_name("six-lean").unwrap();
+        menus.limp = Limp::Everyone;
+        for lists in [&mut menus.heads_up, &mut menus.multiway] {
+            lists[0][0] = vec![Iso(2.5, 1.5), AllIn];
+        }
+        let raises = |state: &State| -> Vec<Chips> {
+            let mut out = Vec::new();
+            menus.actions(state, &mut out);
+            out.iter()
+                .filter_map(|a| match a {
+                    Action::RaiseTo(to) => Some(*to),
+                    _ => None,
+                })
+                .collect()
+        };
+        let mut state = table_root(6, 100).unwrap();
+        // UTG opens to 2.5 big blinds, as six-lean.
+        assert_eq!(raises(&state), vec![250, 10_000]);
+        state.apply(Action::Call).unwrap(); // UTG limps
+        assert_eq!(raises(&state), vec![400, 10_000]);
+        state.apply(Action::Call).unwrap(); // HJ limps
+        assert_eq!(raises(&state), vec![550, 10_000]);
+        state.apply(Action::Call).unwrap(); // CO limps
+        assert_eq!(raises(&state), vec![700, 10_000]);
+        state.apply(Action::Fold).unwrap(); // the button folds
+        state.apply(Action::Call).unwrap(); // the small blind completes: not counted
+        assert_eq!(raises(&state), vec![700, 10_000]);
+        state.apply(Action::RaiseTo(700)).unwrap(); // the big blind isolates
+                                                    // A 3-bet is Times(3.0) as before; Iso at a raise is Times.
+        assert_eq!(crate::menu::isolated_limpers(&state), 0);
+        assert_eq!(raises(&state), vec![2_100, 10_000]);
+        // The small blind alone completing counts no limper.
+        let mut sb = table_root(6, 100).unwrap();
+        for _ in 0..4 {
+            sb.apply(Action::Fold).unwrap();
+        }
+        sb.apply(Action::Call).unwrap();
+        assert_eq!(crate::menu::isolated_limpers(&sb), 0);
+        assert_eq!(raises(&sb), vec![250, 10_000]);
+    }
+
     fn small_table(limp: Limp) -> TableMenus {
         use Size::*;
         TableMenus {
