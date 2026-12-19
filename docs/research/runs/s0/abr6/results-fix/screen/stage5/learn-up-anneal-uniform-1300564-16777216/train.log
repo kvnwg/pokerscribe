@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 0 t 0 ratio 0.0005 (greedy 0.3935) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 1 t 1,052,245 ratio 0.9043 (greedy 0.9512) cpu 0.015 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 2 t 2,106,349 ratio 0.9256 (greedy 0.9692) cpu 0.028 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 3 t 3,153,812 ratio 0.9356 (greedy 0.9763) cpu 0.042 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 4 t 4,194,787 ratio 0.9444 (greedy 0.9861) cpu 0.055 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 5 t 5,244,938 ratio 0.9530 (greedy 0.9860) cpu 0.069 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 6 t 6,291,669 ratio 0.9610 (greedy 0.9896) cpu 0.082 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 7 t 7,342,016 ratio 0.9671 (greedy 0.9913) cpu 0.095 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 8 t 8,395,804 ratio 0.9690 (greedy 0.9946) cpu 0.109 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 9 t 9,446,075 ratio 0.9739 (greedy 0.9953) cpu 0.122 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 10 t 10,487,675 ratio 0.9797 (greedy 0.9958) cpu 0.136 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 11 t 11,537,820 ratio 0.9815 (greedy 0.9968) cpu 0.149 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 12 t 12,587,164 ratio 0.9841 (greedy 0.9971) cpu 0.163 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 13 t 13,638,639 ratio 0.9875 (greedy 0.9960) cpu 0.176 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 14 t 14,680,095 ratio 0.9901 (greedy 0.9973) cpu 0.189 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 15 t 15,730,829 ratio 0.9919 (greedy 0.9973) cpu 0.203 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216] checkpoint 16 t 16,782,741 ratio 0.9931 (greedy 0.9976) cpu 0.215 h
+/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-uniform-1300564-16777216: done at t 16,782,741, 0.215 CPU hours

@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 0 t 0 ratio 0.0004 (greedy 0.1895) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 1 t 1,052,115 ratio 0.9072 (greedy 0.9571) cpu 0.014 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 2 t 2,097,430 ratio 0.9211 (greedy 0.9712) cpu 0.026 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 3 t 3,155,127 ratio 0.9392 (greedy 0.9820) cpu 0.039 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 4 t 4,203,562 ratio 0.9541 (greedy 0.9905) cpu 0.052 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 5 t 5,244,185 ratio 0.9554 (greedy 0.9840) cpu 0.065 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 6 t 6,292,973 ratio 0.9576 (greedy 0.9919) cpu 0.078 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 7 t 7,341,104 ratio 0.9611 (greedy 0.9891) cpu 0.090 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 8 t 8,398,156 ratio 0.9688 (greedy 0.9919) cpu 0.104 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 9 t 9,444,536 ratio 0.9715 (greedy 0.9935) cpu 0.117 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 10 t 10,493,204 ratio 0.9753 (greedy 0.9946) cpu 0.130 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 11 t 11,534,621 ratio 0.9774 (greedy 0.9942) cpu 0.143 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 12 t 12,583,881 ratio 0.9823 (greedy 0.9952) cpu 0.157 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 13 t 13,632,759 ratio 0.9869 (greedy 0.9967) cpu 0.171 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 14 t 14,682,600 ratio 0.9889 (greedy 0.9966) cpu 0.185 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 15 t 15,730,719 ratio 0.9920 (greedy 0.9977) cpu 0.197 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591] checkpoint 16 t 16,780,918 ratio 0.9936 (greedy 0.9982) cpu 0.210 h
+/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-uniform-1300591: done at t 16,780,918, 0.210 CPU hours

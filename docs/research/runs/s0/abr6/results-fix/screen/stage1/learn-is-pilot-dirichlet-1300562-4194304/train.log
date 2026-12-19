@@ -1,0 +1,18 @@
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 0 t 0 ratio -0.0457 (greedy -0.1345) cpu 0.001 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 1 t 269,855 ratio 0.8016 (greedy 0.8474) cpu 0.005 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 2 t 534,029 ratio 0.8435 (greedy 0.8634) cpu 0.009 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 3 t 787,697 ratio 0.8623 (greedy 0.8791) cpu 0.012 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 4 t 1,053,893 ratio 0.8761 (greedy 0.8926) cpu 0.016 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 5 t 1,321,081 ratio 0.8854 (greedy 0.8983) cpu 0.020 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 6 t 1,577,848 ratio 0.8933 (greedy 0.9018) cpu 0.024 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 7 t 1,845,031 ratio 0.8955 (greedy 0.9026) cpu 0.028 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 8 t 2,100,931 ratio 0.8984 (greedy 0.9035) cpu 0.031 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 9 t 2,367,324 ratio 0.8984 (greedy 0.9028) cpu 0.035 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 10 t 2,623,906 ratio 0.8992 (greedy 0.9058) cpu 0.039 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 11 t 2,891,532 ratio 0.9003 (greedy 0.9058) cpu 0.043 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 12 t 3,148,105 ratio 0.8997 (greedy 0.9041) cpu 0.046 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 13 t 3,415,642 ratio 0.9021 (greedy 0.9065) cpu 0.051 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 14 t 3,672,601 ratio 0.9007 (greedy 0.9063) cpu 0.054 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 15 t 3,939,895 ratio 0.9021 (greedy 0.9068) cpu 0.058 h
+[/screen1/learn-is-pilot-dirichlet-1300562-4194304] checkpoint 16 t 4,196,449 ratio 0.9038 (greedy 0.9096) cpu 0.062 h
+/screen1/learn-is-pilot-dirichlet-1300562-4194304: done at t 4,196,449, 0.062 CPU hours

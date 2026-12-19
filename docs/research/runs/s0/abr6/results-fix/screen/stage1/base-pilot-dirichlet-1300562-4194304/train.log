@@ -1,0 +1,18 @@
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 0 t 0 ratio -0.0457 (greedy -0.1345) cpu 0.001 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 1 t 270,445 ratio 0.7993 (greedy 0.8165) cpu 0.005 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 2 t 524,754 ratio 0.8392 (greedy 0.8710) cpu 0.009 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 3 t 790,770 ratio 0.8624 (greedy 0.8804) cpu 0.013 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 4 t 1,057,445 ratio 0.8700 (greedy 0.8836) cpu 0.017 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 5 t 1,313,063 ratio 0.8842 (greedy 0.8961) cpu 0.021 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 6 t 1,580,418 ratio 0.8901 (greedy 0.8994) cpu 0.025 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 7 t 1,836,830 ratio 0.8924 (greedy 0.9007) cpu 0.029 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 8 t 2,104,280 ratio 0.8960 (greedy 0.9032) cpu 0.032 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 9 t 2,360,783 ratio 0.8960 (greedy 0.9044) cpu 0.036 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 10 t 2,627,596 ratio 0.8981 (greedy 0.9056) cpu 0.040 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 11 t 2,884,120 ratio 0.8958 (greedy 0.9031) cpu 0.044 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 12 t 3,151,088 ratio 0.8948 (greedy 0.9010) cpu 0.048 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 13 t 3,417,532 ratio 0.8987 (greedy 0.9020) cpu 0.052 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 14 t 3,673,837 ratio 0.8999 (greedy 0.9042) cpu 0.055 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 15 t 3,939,823 ratio 0.9012 (greedy 0.9052) cpu 0.059 h
+[/screen1/base-pilot-dirichlet-1300562-4194304] checkpoint 16 t 4,195,671 ratio 0.9019 (greedy 0.9065) cpu 0.063 h
+/screen1/base-pilot-dirichlet-1300562-4194304: done at t 4,195,671, 0.063 CPU hours

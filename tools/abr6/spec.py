@@ -11,7 +11,7 @@ so the policy can end deterministic, as a best response may.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
-from typing import Dict
+from typing import Dict, Optional
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,19 @@ class Config:
                                     # learner's own decisions in a hand
     explore: float = 0.0            # the chance a decision explores (a random legal action);
                                     # it and the hand's earlier decisions are not trained on
+    # The fix's options (docs/research/runs/s0/abr6/PREREG_FIX.md); their defaults are the
+    # registered L2 and T2, which run exactly as before.
+    explore_learn: bool = False     # True: a hand's exploring decision also enters the policy's
+                                    # clipped surrogate, with its GAE advantage, weighted by
+                                    # w = clip(pi_old(a) / mu(a), floor, 1), mu(a) = 1 / (legal
+                                    # actions); it stays out of the value loss, the entropy term
+                                    # and the advantages' normalization
+    explore_floor: float = 1.0      # w's lower clip when the (normalized) advantage is above 0
+    explore_floor_down: Optional[float] = None  # w's lower clip when it is 0 or below
+                                    # (None: explore_floor's)
+    explore_floor_end: float = 0.0  # above 0: explore_floor falls linearly to 0 at this share
+                                    # of the run's length, 0 after (0: it stays constant)
+    entropy_floor: float = 0.0      # the entropy bonus never falls below this
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -46,8 +59,16 @@ def config_from_dict(d: dict) -> Config:
 
 
 def entropy_coef(cfg: Config, t: int, length: int) -> float:
-    """alpha(t) = alpha_0 (1 - t / L), 0 from L on."""
-    return cfg.entropy * max(0.0, 1.0 - t / float(length))
+    """alpha(t) = alpha_0 (1 - t / L), 0 from L on; never below the configuration's floor."""
+    alpha = cfg.entropy * max(0.0, 1.0 - t / float(length))
+    return max(alpha, cfg.entropy_floor) if cfg.entropy_floor > 0.0 else alpha
+
+
+def explore_floor(cfg: Config, t: int, length: int) -> float:
+    """The explored weight's lower clip where the advantage is above 0, at decision t."""
+    if cfg.explore_floor_end <= 0.0:
+        return cfg.explore_floor
+    return cfg.explore_floor * max(0.0, 1.0 - t / (cfg.explore_floor_end * float(length)))
 
 
 def learning_rate(cfg: Config, t: int, length: int) -> float:
@@ -101,6 +122,14 @@ LEDUC_PILOT_SEEDS = (1300581, 1300582)
 LEDUC_PASS_RATIO = 0.80
 
 
+# The fix's learner (docs/research/runs/s0/abr6/PREREG_FIX.md): L2 with the exploring decision
+# learned from (the asymmetric weight, its floor falling from 1 to 0 over the run). Chosen by the
+# screen on development seeds (PREREG_FIX section 3).
+LEDUC_FIX = Config("L3", lr=1e-3, entropy=0.03, episodes=4096, gae_lambda=0.9, explore=0.1,
+                   explore_learn=True, explore_floor=1.0, explore_floor_down=0.0,
+                   explore_floor_end=1.0)
+
+
 def leduc_config(**changes) -> Config:
     return replace(LEDUC, **changes)
 
@@ -126,6 +155,19 @@ LAB_PILOT_FILE = "strategy-4000000.bps"
 # ABR6's grids on them: wide-t (LBR6-wide-T's sizes, standing in for LBR6-wide-H's, which is
 # held back for gates) decides; menu (the file's own menu, BR6's actions) is reported.
 LAB_GRIDS = ("wide-t", "menu")
+
+# The fix's learner at the table (PREREG_FIX): L3's settings, as T2 is L2's.
+TABLE_FIX = replace(LEDUC_FIX, name="T3")
+
+# The fix's counted seeds (PREREG_FIX section 6), from the allocation's seeds held for reruns:
+# the Leduc check's training seeds (the reported strategy's run uses the first), and the lab
+# rerun's ABR6 training, ABR6 evaluation, LBR6, BR6 MCCFR and BR6 valuation seeds.
+FIX_LEDUC_SEEDS = (1300591, 1300592, 1300593)
+FIX_TABLE_SEED = 1300594
+FIX_EVAL_SEED = 1300595
+FIX_LBR6_SEED = 1300596
+FIX_BR6_SEED = 1300597
+FIX_BR6_VALUE_SEED = 1300598
 
 # Seeds (PREREG section 8).
 TABLE_SEED = 1300561          # every ABR6 training run at the table

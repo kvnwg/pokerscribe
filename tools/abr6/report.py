@@ -77,20 +77,22 @@ def leduc_run(root: str, name: str, seed: int) -> Optional[dict]:
     return out
 
 
-def leduc(root: str) -> dict:
+def leduc(root: str, seeds=spec.LEDUC_SEEDS) -> dict:
+    """The Leduc check's reading over the training seeds (the original check's by default; the
+    fix's are spec.FIX_LEDUC_SEEDS)."""
     runs = {}
     verdicts = {}
     for name in spec.LEDUC_STRATEGIES:
-        rs = [leduc_run(root, name, s) for s in spec.LEDUC_SEEDS]
+        rs = [leduc_run(root, name, s) for s in seeds]
         runs[name] = [r for r in rs if r]
-        if len(runs[name]) == len(spec.LEDUC_SEEDS):
+        if len(runs[name]) == len(seeds):
             med = statistics.median(r["ratio"] for r in runs[name])
             verdicts[name] = {"median_ratio": med, "pass": med >= spec.LEDUC_PASS_RATIO,
                               "median_greedy_ratio": statistics.median(
                                   r["greedy_ratio"] for r in runs[name])}
     reported = {}
     for name in spec.LEDUC_REPORTED:
-        r = leduc_run(root, name, spec.LEDUC_SEEDS[0])
+        r = leduc_run(root, name, seeds[0])
         if r:
             reported[name] = r
     complete = len(verdicts) == len(spec.LEDUC_STRATEGIES)

@@ -1,0 +1,63 @@
+{
+ "cap_hours": 100.0,
+ "checkpoint_every": 262144,
+ "columns": 3,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.03,
+  "entropy_floor": 0.01,
+  "episodes": 4096,
+  "epochs": 4,
+  "explore": 0.1,
+  "explore_floor": 1.0,
+  "explore_learn": false,
+  "gae_lambda": 0.9,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "floor-0.01",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "git": {
+  "commit": "cfc3671c3957e6c50d653993a082f1b569a9c24d",
+  "dirty": false
+ },
+ "length": 4194304,
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "seed": 1300562,
+ "target": {
+  "info_sets": 25800,
+  "reference": {
+   "br_values": [
+    4.348730363087243,
+    4.076258706855785,
+    4.612115299822
+   ],
+   "exploitability": 4.345701456588323,
+   "gains": [
+    4.449592560536381,
+    4.169705087032956,
+    4.417806722195633
+   ],
+   "values": [
+    -0.1008621974491381,
+    -0.09344638017717169,
+    0.1943085776263676
+   ]
+  },
+  "strategy": "pilot-dirichlet",
+  "target": "leduc3",
+  "what": [
+   "dirichlet",
+   1300584
+  ]
+ },
+ "tensor_len": 61,
+ "torch": "2.15.0+cpu"
+}

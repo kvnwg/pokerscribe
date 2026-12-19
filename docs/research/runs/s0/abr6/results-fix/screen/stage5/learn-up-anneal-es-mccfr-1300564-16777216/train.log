@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 0 t 0 ratio -1.2642 (greedy -1.6250) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 1 t 1,049,824 ratio 0.2978 (greedy 0.4408) cpu 0.014 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 2 t 2,097,920 ratio 0.4218 (greedy 0.5608) cpu 0.027 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 3 t 3,153,984 ratio 0.6577 (greedy 0.7498) cpu 0.039 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 4 t 4,196,192 ratio 0.7097 (greedy 0.7977) cpu 0.051 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 5 t 5,251,481 ratio 0.7382 (greedy 0.8180) cpu 0.063 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 6 t 6,294,551 ratio 0.7588 (greedy 0.8415) cpu 0.076 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 7 t 7,345,893 ratio 0.7801 (greedy 0.8512) cpu 0.088 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 8 t 8,393,103 ratio 0.8055 (greedy 0.8690) cpu 0.101 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 9 t 9,443,150 ratio 0.8160 (greedy 0.8680) cpu 0.114 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 10 t 10,488,664 ratio 0.8337 (greedy 0.8795) cpu 0.128 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 11 t 11,538,592 ratio 0.8391 (greedy 0.8846) cpu 0.140 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 12 t 12,587,349 ratio 0.8487 (greedy 0.8822) cpu 0.153 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 13 t 13,633,464 ratio 0.8562 (greedy 0.8953) cpu 0.165 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 14 t 14,680,719 ratio 0.8725 (greedy 0.8986) cpu 0.177 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 15 t 15,736,750 ratio 0.8797 (greedy 0.9027) cpu 0.190 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216] checkpoint 16 t 16,786,165 ratio 0.8840 (greedy 0.9052) cpu 0.202 h
+/tmp/claude-0/s/326286996754/scratchpad/screen5/learn-up-anneal-es-mccfr-1300564-16777216: done at t 16,786,165, 0.202 CPU hours
