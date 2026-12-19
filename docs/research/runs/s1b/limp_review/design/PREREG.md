@@ -121,3 +121,9 @@ Items 8 and 9 are design and arithmetic on published figures (section 1). Item 8
 finalized after the other lanes report. Item 10, the synthesis, is written when the manager says
 the lanes are in. Neither changes a rule or a gate; anything paid goes to Kevin as a plan with a
 cap.
+
+## Amendment 1 (19 Dec 2026, before any use of these seeds)
+
+Item 7's planned repeat (`FALLBACK.md`, section 4; not launched) reserves 1,316,324 to 1,316,330:
+table i of the seven tuning tables on 1,316,324 + i. They are used only if Kevin launches it.
+1,316,331 to 1,316,360 stay held for items 8 and 10.
