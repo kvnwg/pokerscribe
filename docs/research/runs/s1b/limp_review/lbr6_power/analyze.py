@@ -79,6 +79,8 @@ def fmt(f: list | None) -> str:
 
 
 def inverse_variance(figs: list) -> list:
+    if any(f[1] <= 0 for f in figs):  # an exact figure (identical files): it alone counts
+        return list(next(f for f in figs if f[1] <= 0))
     w = [1 / f[1] ** 2 for f in figs]
     m = sum(wi * f[0] for wi, f in zip(w, figs)) / sum(w)
     return [m, math.sqrt(1 / sum(w))]

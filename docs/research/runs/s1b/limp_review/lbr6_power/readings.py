@@ -165,25 +165,31 @@ def run_local(a) -> None:
     if os.path.exists(plan_path):
         plan = json.load(open(plan_path))
     else:
-        walls = {}
+        # The projection is the start-up (a one-deal run: loading the file and the tables)
+        # plus the pilot's time a deal beyond it, for each file; the slowest file decides.
+        walls, starts, projected = {}, {}, {}
+        pilot_dir = os.path.join(a.raw, "pilot")
+        os.makedirs(pilot_dir, exist_ok=True)
         for f in FILES:
-            pilot_dir = os.path.join(a.raw, "pilot")
-            os.makedirs(pilot_dir, exist_ok=True)
-            out = os.path.join(pilot_dir, f"fcpa-all-{f}.json")
-            if os.path.exists(out):
-                os.remove(out)
-            walls[f] = step(f"pilot fcpa-all {f}",
-                            [LBR6, "--against", spec(strategy(a.work, f)), "--settings",
-                             "fcpa-all", "--deals", PILOT_DEALS, "--seed", PILOT_SEED,
-                             "--players", 6, "--threads", a.threads, "--tables", a.k10,
-                             "--out", out], out + ".never")
-        worst = max(walls.values()) / PILOT_DEALS
-        if worst * FCPA6_DEALS <= LOCAL_CAP_SECONDS:
+            for n, into in ((1, starts), (PILOT_DEALS, walls)):
+                out = os.path.join(pilot_dir, f"fcpa-all-{f}-{n}.json")
+                into[f] = step(f"pilot fcpa-all {f} {n} deals",
+                               [LBR6, "--against", spec(strategy(a.work, f)), "--settings",
+                                "fcpa-all", "--deals", n, "--seed", PILOT_SEED, "--players", 6,
+                                "--threads", a.threads, "--tables", a.k10, "--out", out],
+                               out + ".never")
+            per = max(walls[f] - starts[f], 0.0) / max(PILOT_DEALS - 1, 1)
+            projected[f] = (starts[f], per)
+        start = max(v[0] for v in projected.values())
+        per = max(v[1] for v in projected.values())
+        if start + per * FCPA6_DEALS <= LOCAL_CAP_SECONDS:
             deals = FCPA6_DEALS
         else:
-            deals = int(LOCAL_CAP_SECONDS / worst) // 10_000 * 10_000
-        plan = {"pilot_seconds": walls, "seconds_a_deal_worst": worst,
-                "deals": deals if deals >= 20_000 else 0}
+            step_ = FCPA6_DEALS // 10  # 10,000
+            deals = int((LOCAL_CAP_SECONDS - start) / per) // step_ * step_
+        plan = {"pilot_seconds": walls, "start_seconds": starts,
+                "seconds_a_deal_worst": per, "projected_seconds_at_full": start + per * FCPA6_DEALS,
+                "deals": deals if deals >= FCPA6_DEALS // 5 else 0}  # at least 20,000
         with open(plan_path, "w") as fh:
             json.dump(plan, fh, indent=1)
             fh.write("\n")
@@ -236,8 +242,11 @@ def run_abr6(a) -> None:
         log({"step": f"abr6 train {f}", "exit": code, "seconds": round(time.time() - t0, 1)})
     for f in FILES:
         out = os.path.join(root, f"train-{f}")
-        policy = os.path.join(out, "policy-16.json")
-        if not os.path.exists(policy):
+        # the last checkpoint (policy-16.json at the registered length and every)
+        ks = [int(x[7:-5]) for x in os.listdir(out) if x.startswith("policy-") and x.endswith(".json")] \
+            if os.path.exists(os.path.join(out, "done.json")) else []
+        policy = os.path.join(out, f"policy-{max(ks)}.json") if ks else ""
+        if not policy:
             log({"step": f"abr6 eval {f}", "skipped": "no final policy (not done by the cap)"})
             continue
         if time.time() > deadline:
@@ -254,6 +263,7 @@ def run_abr6(a) -> None:
             gzip_to(rows, rows + ".gz")
             os.replace(report + ".part", report)
             shutil.copy(os.path.join(out, "done.json"), os.path.join(RESULTS, "abr6", f + ".train.json"))
+            log({"step": f"abr6 eval {f}", "policy": os.path.basename(policy)})
 
 
 def run_mix(a) -> None:
@@ -263,7 +273,7 @@ def run_mix(a) -> None:
             seats = [s] * 5
             seats[place - 1] = spec(strategy(a.work, y))
             lbr6(a, "mix", f"{y}-at-{place}", ",".join(seats), "fcpa6", FCPA6_DEALS, FCPA6_SEED,
-                 play=s, lines=False)
+                 play=s)
 
 
 def main() -> int:
@@ -287,7 +297,7 @@ def main() -> int:
         WIDET_DEALS, WIDET_SEED = 12, 1316232
         ABR6_SEEDS = {f: 1316233 for f in FILES}
         ABR6_EVAL_DEALS, ABR6_EVAL_SEED = 300, 1316234
-        ABR6_LENGTH, ABR6_EVERY = 2 ** 12, 2 ** 8
+        ABR6_LENGTH, ABR6_EVERY = 2 ** 15, 2 ** 13
         SELF_DEALS, SELF_SEED = 300, 1316235
         PILOT_DEALS = 20
         os.makedirs(RESULTS, exist_ok=True)
