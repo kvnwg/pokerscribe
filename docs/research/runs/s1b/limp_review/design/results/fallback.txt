@@ -23,6 +23,8 @@
   - true De  7.00: P(pass) 0.55
   - true De 10.32: P(pass) 0.35
   - true De 15.00: P(pass) 0.12
+- With item 6's planning SD for Mark 3's files, A0's 4,096M (510 a deal, SE 6.58): true 0 P 0.86, true 7 P 0.51, true 10 P 0.33, true 15 P 0.11
+- With item 6's planning SD for limped files, Route L's L4096 (669 a deal, SE 8.64): true 0 P 0.64, true 7 P 0.32, true 10 P 0.21, true 15 P 0.08
 - If both files had the same true De (7.0, the precision-weighted mean), each passes with P 0.56; with the readings' correlation 0.56, one passes and the other fails with P about 0.43.
 
 ## 4. The lab's trend of LBR6-wide-T with training (crossover, C, 3 runs, k10)
@@ -41,7 +43,16 @@
 
 ## 6. Pass probabilities with more deals (item 9; the gate formula and Te unchanged)
 
-- wide-T, true De 10 (Mark 3 or Route L at 4,096M): 6,000 deals, SE 6.60, P(pass) 0.33
-- wide-T, true De 10 (Mark 3 or Route L at 4,096M): 24,000 deals, SE 3.30, P(pass) 0.86
-- fcpa6, L2 at 4,096M, true De about 5.0 (Mark 3's +1.25 plus 0.47 of Route L's limp part): 20,000 deals, SE 3.10, P(pass) 0.36
-- fcpa6, L2 at 4,096M, true De about 5.0 (Mark 3's +1.25 plus 0.47 of Route L's limp part): 80,000 deals, SE 1.55, P(pass) 0.90
+Item 6's model and planning figures (results/power.txt of the lbr6_power lane).
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 6,000 deals, SE 6.58, P(pass) 0.33
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 22,000 deals, SE 3.44, P(pass) 0.83
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 24,000 deals, SE 3.29, P(pass) 0.86
+- wide-T, Route L's L4096 (exists), true De 10: 6,000 deals, SE 8.64, P(pass) 0.21
+- wide-T, Route L's L4096 (exists), true De 10: 22,000 deals, SE 4.51, P(pass) 0.60
+- wide-T, Route L's L4096 (exists), true De 10: 24,000 deals, SE 4.32, P(pass) 0.64
+- wide-T, a fresh L2 training, true mean De 10: 6,000 deals, SE 8.64, P(pass) 0.24
+- wide-T, a fresh L2 training, true mean De 10: 22,000 deals, SE 4.51, P(pass) 0.57
+- wide-T, a fresh L2 training, true mean De 10: 24,000 deals, SE 4.32, P(pass) 0.59
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 20,000 deals, SE 3.38, P(pass) 0.35
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 80,000 deals, SE 1.69, P(pass) 0.71
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 100,000 deals, SE 1.51, P(pass) 0.75

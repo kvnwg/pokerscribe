@@ -70,6 +70,10 @@ cut = TE_W - Z95 * se
 print(f"- With SE {se:.1f}, a file passes when its reading is below {cut:.1f}.")
 for true in (0.0, 4.34, 7.0, 10.32, 15.0):
     print(f"  - true De {true:5.2f}: P(pass) {phi((cut - true) / se):.2f}")
+for sd_, what in ((510.0, "Mark 3's files, A0's 4,096M"), (669.0, "limped files, Route L's L4096")):
+    se_ = sd_ / sqrt(6000)
+    print(f"- With item 6's planning SD for {what} ({sd_:.0f} a deal, SE {se_:.2f}): "
+          + ", ".join(f"true {t:g} P {phi((TE_W - Z95 * se_ - t) / se_):.2f}" for t in (0.0, 7.0, 10.0, 15.0)))
 # Both readings from one common true De (the precision-weighted mean), correlation rho:
 # P(one passes and the other fails), by the bivariate normal at the median (arcsine rule) as a check.
 wm = (w4 / sw4 ** 2 + w2 / sw2 ** 2) / (1 / sw4 ** 2 + 1 / sw2 ** 2)
@@ -102,11 +106,23 @@ print(f"- f4 {f4:+.2f} +/- {sf4:.2f}, f2 {f2:+.2f} +/- {sf2:.2f}: flat. The drif
       "the menu, not in the menu's own lines.")
 
 section("6. Pass probabilities with more deals (item 9; the gate formula and Te unchanged)")
-for name, true, se1, te, n1, mult in (
-        ("wide-T, true De 10 (Mark 3 or Route L at 4,096M)", 10.0, 6.6, TE_W, 6000, 4),
-        ("fcpa6, L2 at 4,096M, true De about "
-         f"{1.25 + (3.52 / 7.51) * (9.27 - 1.25):.1f} (Mark 3's +1.25 plus 0.47 of Route L's limp part)",
-         1.25 + (3.52 / 7.51) * (9.27 - 1.25), 3.1, TE_F, 20000, 4)):
-    for m in (1, mult):
-        se_m = se1 / sqrt(m)
-        print(f"- {name}: {n1 * m:,} deals, SE {se_m:.2f}, P(pass) {phi((te - Z95 * se_m - true) / se_m):.2f}")
+# Item 6's model and planning figures (lbr6_power lane, results/power.txt, commit 31d0344):
+# P(pass) = Phi((Te - 1.96 SE - mu) / sqrt(SE^2 + tau^2)), SE = SD / sqrt(deals); tau, the
+# spread between trainings, only for a file not trained yet. SD per deal: wide-T 510 for Mark
+# 3's files (A0's 4,096M), 669 for limped files (Route L's L4096); fcpa6 478 (Route L's, the
+# limp candidate). tau: wide-T 5.04, fcpa6 2.52 (item 6's planning taus).
+SD_W_MARK3, SD_W_LIMP, SD_F_LIMP, TAU_W, TAU_F = 510.0, 669.0, 478.0, 5.04, 2.52
+MU_L2_F = 1.25 + (3.52 / 7.51) * (9.27 - 1.25)  # Mark 3's +1.25 plus 0.47 of Route L's limp part
+print("Item 6's model and planning figures (results/power.txt of the lbr6_power lane).")
+for name, mu, sd, tau, te, deals in (
+        ("wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10", 10.0, SD_W_MARK3, 0.0, TE_W,
+         (6000, 22000, 24000)),
+        ("wide-T, Route L's L4096 (exists), true De 10", 10.0, SD_W_LIMP, 0.0, TE_W, (6000, 22000, 24000)),
+        ("wide-T, a fresh L2 training, true mean De 10", 10.0, SD_W_LIMP, TAU_W, TE_W, (6000, 22000, 24000)),
+        (f"fcpa6, a fresh L2 training at 4,096M, true mean De about {MU_L2_F:.1f}", MU_L2_F, SD_F_LIMP, TAU_F,
+         TE_F, (20000, 80000, 100000))):
+    for n in deals:
+        se_n = sd / sqrt(n)
+        print(f"- {name}: {n:,} deals, SE {se_n:.2f}, P(pass) "
+              f"{phi((te - Z95 * se_n - mu) / sqrt(se_n ** 2 + tau ** 2)):.2f}")
+

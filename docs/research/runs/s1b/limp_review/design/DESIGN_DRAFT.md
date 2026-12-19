@@ -61,11 +61,18 @@ stated as an interpolation.
 | **x(Y - S)**: Y against S directly, the seven tuning tables, duplicate deals, replayed 6 times | 60,000 hands a table | 60,000 | 120,000, then a repeat on fresh decks |
 | Each against R+ (anchor) | 60,000 | 60,000 | 60,000 |
 | M against S (reference) | 60,000 | 60,000 | 120,000 |
-| LBR6-fcpa6 De against R+, `--by-line` | 20,000 deals | 20,000 | **80,000** (Kevin's decision; A0's size 20,000) |
-| LBR6-wide-T De against R+, `--by-line` | 6,000 | 6,000 | **24,000** (Kevin's decision; A0's size 6,000) |
+| LBR6-fcpa6 De against R+, `--by-line` | 20,000 deals | 20,000 | **100,000** (item 6's cheapest design; Kevin's decision; A0's size 20,000) |
+| LBR6-wide-T De against R+, `--by-line` | 6,000 | 6,000 | **22,000** (item 6's cheapest design; Kevin's decision; A0's size 6,000) |
 | Self-play counts (limp rates, 3+ flops) | yes | yes | yes |
 | ABR6 | reported only, if S0.2's gate has passed by launch | | |
 | BR6 | | | on the selected file, reported (1.4 hours) |
+
+**Sizes and item 6.** The 4,096M exploiter deal counts are item 6's cheapest design (the
+lbr6_power lane's `results/power.txt`, section 7: whole-gate pass probability 0.80 at its planning
+scenario). Item 6 sizes the promotion gate's own strength reads at 150,000 hands a table; x(Y - S)
+here selects between arms and is not that gate, so it stays at 120,000 (its SE, about 0.45, enters
+SE_arch below). Taking 150,000 for it too would add about $0.2. All of these go to Kevin with item
+6's tables.
 
 **Breakdowns**, every strength figure: per table; per agent seat; per preflop line (no flop,
 `sb-limped`, `limped`, `limp-raised`, `raised`); players at the flop; hands where a bot limped

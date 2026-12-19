@@ -62,7 +62,7 @@ Spent so far: about $58 of $2,000. Money is not the constraint; evidence is.
 | --- | --- | --- | --- | --- |
 | 1 | **The 2,048M repeat** (item 7) | $0.3 to $0.6, cap $2 | +1.7 over R+ for the base, P about 0.9 at 120,000 hands | exploiters already passed |
 | 2 | **Where Route L's +4.61 comes from**, by seat and line, at full scale | $0 on Kevin's Mac, or about $1 to $2 on a c4a-highcpu-64 | no strength itself; decides whether L2 or a remedy can keep it | below |
-| 3 | **More deals in the exploiter readings** (wide-T 24,000, fcpa6 80,000) | under $2 a reading set | unlocks files the 6,000-deal reading fails by noise | Kevin's decision: 6,000 deals is his margin-20 setting (3 Dec) |
+| 3 | **More deals in the exploiter readings** (item 6's cheapest design: fcpa6 100,000, wide-T 22,000) | about $1.20 a gate's readings (item 6) | unlocks files the 6,000-deal reading fails by noise | Kevin's decision: 6,000 deals is his margin-20 setting (3 Dec) |
 | 4 | **S against L2 at full scale** (item 8), one seed each, to 4,096M | about $15 to $25; $40 with a second seed | L2 over S about +1.5 to +3.5 if it keeps half to most of M's +4.61 | worth it after 2 and 3 |
 | 5 | A1: Mark 3 on to 8,192M | $13 to $25 a doubling | about +0.9 a doubling, shrinking | meets the same wide-T drift; checkpoint not verified |
 | 6 | Q_re at full scale | about $300 | about +1 | `PLAN.md`: 0.004 bb/100 a dollar |
@@ -89,13 +89,21 @@ limped, and checks both recorded results hand by hand. Its split rules are fixed
 in `PREREG.md`, amendment 2. The manager runs it on Kevin's Mac, where the files are; about 0.6
 to 1.5 hours on 8 processes, $0.
 
-**Step 3 in detail.** By item 7's model, a file with a true wide-T excess of 10 (Mark 3 at
-4,096M, Route L at 4,096M) passes at 6,000 deals with P about 0.33 and at 24,000 with P about
-0.86; L2 at 4,096M on fcpa6 (estimated true excess about +5: Mark 3's +1.25 plus 0.47 of Route
-L's limp part) passes at 20,000 deals with P about 0.36 and at 80,000 with P about 0.90. The gate
-formula (De + 1.96 SE < Te) and Te stay as they are; only the number of deals changes, which sets
-the SE. The 6,000-deal count is a decision of 3 Dec tied to the margin of 20, so it is Kevin's.
-Item 6's lane is computing these properly.
+**Step 3 in detail.** On item 6's model and planning figures (the lbr6_power lane's
+`results/power.txt`; `fallback.py`, section 6, recomputes these with them), a file with a true
+wide-T excess of 10 passes:
+
+- Mark 3's 4,096M (SD 510 a deal): 0.33 at 6,000 deals, 0.83 at 22,000;
+- a limped file such as L4096 (SD 669): 0.21 at 6,000, 0.60 at 22,000;
+- a fresh L2 training (SD 669, and the spread between trainings): 0.24 at 6,000, 0.57 at 22,000.
+
+L2 at 4,096M on fcpa6 (estimated true excess about +5: Mark 3's +1.25 plus 0.47 of Route L's limp
+part; SD 478 and the spread between trainings) passes with P 0.35 at 20,000 deals and 0.75 at
+100,000. Item 6's cheapest design with a whole-gate pass probability of 0.80 at its planning
+scenario is fcpa6 100,000 deals, wide-T 22,000 and strength 150,000 hands a table a read, about
+$1.20 of reading. The gate formula (De + 1.96 SE < Te) and Te stay as they are; only the number
+of deals changes, which sets the SE. The 6,000-deal count is a decision of 3 Dec tied to the
+margin of 20, so it is Kevin's; the deal counts go to him with item 6's tables.
 
 ## 3. What would buy more strength than any limp rule
 

@@ -24,8 +24,10 @@ data was taken.
   exploiter (fcpa6) did not move at all. So training longer makes the file stronger at the tables
   (+0.92 ± 0.46 from 2,048M to 4,096M) while off-menu sizes find a little more.
 - **What this means for any longer file**: at 6,000 deals, a file whose true wide-T excess is
-  about 10 passes only about a third of the time. Any blueprint trained to 4,096M or beyond, limps
-  or not, will meet this.
+  about 10 passes only about a third of the time if it is one of Mark 3's (0.33), and about a
+  fifth of the time if it has limps (0.21), whose readings are noisier (item 6's planning figures,
+  the lbr6_power lane's `results/power.txt`). Any blueprint trained to 4,096M or beyond, limps or
+  not, will meet this.
 
 ## 1. The 2,048M status, from the records
 
@@ -95,7 +97,7 @@ All three files (R+, 2,048M, 4,096M) come from one training run, Mark 3.
 | Evaluation noise | **the main cause of the split** | The paired gap between the two files is +5.98, with an SE of 4.5 to 6.6 (the deal-level correlation, 0.79 to 0.90, is solved from the published SEs; the rows themselves are on Kevin's Mac and in the bucket). z +0.9 to +1.3. If both files had the same true excess (7.0, the precision-weighted mean), one would pass and the other fail about 43% of the time. |
 | Real deterioration | **probably a real drift, of moderate size** | The lab's control (six-lean, three runs) rose under LBR6-wide-T from 307 to 323 bb/100 between 64M and 256M (+8 a doubling), then more slowly (+4 a doubling to 2,048M). Full scale's 1,024M to 4,096M sits around lab 56M to 223M on the crossover's mapping (t1). That slope predicts +8 at 2,048M and +16 at 4,096M; A0 measured +4.3 and +10.3, each within one SE below, and fits about +5 a doubling. fcpa6 is flat (+1.19, +1.25), so the drift is in the sizes off the menu. The crossover found the same split by street: most of what wide-T wins over fcpa is preflop sizes (C: 98.6 of 202 at 1,024M). |
 | Training variance | **not the cause of the split; a limit on generalizing** | Both files are one run, so seed-to-seed variance cannot separate them. It does mean another seed's 4,096M could pass or fail: the crossover's arm means over three runs (SE 1 to 5) imply a run-to-run sd of the wide-T figure of about 2 to 9 bb/100, its evaluation noise included. |
-| Something else: the reading's power | **the reason the noise decides** | At 6,000 deals (SE about 6.2), a file passes only if its reading is below about 7.8. A file with a true excess of 0 passes 90% of the time; 7, 55%; 10, 35%; 15, 12%. With drift of about +5 a doubling, this gate fails most files trained two or more doublings past R+, whatever their tree. Item 6's lane (power) is measuring this; it is stated here because it changes how to read A0. |
+| Something else: the reading's power | **the reason the noise decides** | At 6,000 deals (SE about 6.2), a file passes only if its reading is below about 7.8. A file with a true excess of 0 passes 90% of the time; 7, 55%; 10, 35%; 15, 12%. On item 6's planning figures (the same model; SE 6.6 for Mark 3's files): 86%, 51%, 33%, 11%; for limped files (SE 8.6): 64%, 32%, 21%, 8%. With drift of about +5 a doubling, this gate fails most files trained two or more doublings past R+, whatever their tree. Item 6's tables are the reference for deal counts; this row is stated because it changes how to read A0. |
 
 **The strongest explanation**: a real but moderate rise in off-menu (mostly preflop)
 exploitability as the abstract strategy sharpens with training, read through an exploiter
