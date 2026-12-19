@@ -86,8 +86,11 @@ fn expected_labels(menus: &TableMenus, state: &State, actions: &[Action]) -> Vec
             let pot_after_call = (state.pot() + max_bet - state.bets()[seat]) as f64;
             let target = match size {
                 Size::Pot(share) => max_bet as f64 + share * pot_after_call,
-                Size::Times(_) if max_bet == 0 => return None,
+                Size::Times(_) | Size::Iso(..) if max_bet == 0 => return None,
                 Size::Times(times) => times * max_bet as f64,
+                Size::Iso(times, per) => {
+                    (times + per * abstract_game::isolated_limpers(state) as f64) * max_bet as f64
+                }
                 Size::AllIn => r.max_to as f64,
                 Size::MinRaise => r.min_to as f64,
             };
