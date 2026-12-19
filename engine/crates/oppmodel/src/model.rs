@@ -484,6 +484,29 @@ pub struct Evidence {
     pub n_eff: f64,
 }
 
+/// A class's effective sample counted through the hierarchy (`docs/research/runs/l3/
+/// PREREG_FC.md`, Amendment 1): `counts[l]` is the player's decayed decision count at the
+/// class's level-`l` node (L0 first; each decision counts at every node of its path, so the
+/// counts fall down the path) and `n0` the model's prior strength. `E_0 = N_0` and
+/// `E_l = N_l + H(E_{l-1} - N_l)` with `H(x) = x n0 / (x + n0)` for `x > 0`, else 0: the
+/// parent's evidence from outside the class reaches the class only through the parent's mean,
+/// a prior spread away, so it is worth at most `n0` decisions there (`1/H = 1/x + 1/n0`, the
+/// Gaussian rule with `n0` as one decision's variance over τ²). Returns the last level's `E`.
+/// With one level it is that level's count; `E` never falls below the class's own count nor
+/// rises above `N_0` (for counts that fall down the path), and never falls when a count rises.
+pub fn hierarchical_n_eff(counts: &[f64], n0: f64) -> f64 {
+    let Some((&first, rest)) = counts.split_first() else {
+        return 0.0;
+    };
+    let mut e = first.max(0.0);
+    for &n in rest {
+        let n = n.max(0.0);
+        let outside = e - n;
+        e = n + if outside > 0.0 && n0 > 0.0 { outside * n0 / (outside + n0) } else { 0.0 };
+    }
+    e
+}
+
 /// One decision of the real hand, as a range adjustment needs it: the actions on offer, σ*
 /// by bucket (`buckets x actions`) and each bucket's place in the player's range.
 #[derive(Clone, Copy, Debug)]
@@ -607,15 +630,16 @@ impl PlayerModel {
     /// The evidence at a class, as L3's materiality reads it (`docs/research/runs/l3/DESIGN.md`,
     /// 5.3): the posterior mean and standard deviation of each feature at the class
     /// ([`PlayerModel::class_posterior`], image terms left out), and the effective sample of
-    /// the class's L4 node (the class without the board's texture and the size faced) brought
-    /// to now, as the notes count a node's evidence.
+    /// the class's L4 node (the class without the board's texture and the size faced) counted
+    /// through the hierarchy ([`hierarchical_n_eff`], `PREREG_FC.md` Amendment 1), from each
+    /// level's decayed count brought to now. The notes keep each node's own count.
     pub fn evidence(&self, path: &ClassPath) -> Evidence {
         let (mean, cov) = self.class_posterior(path);
-        let node = &self.dense[path.dense[DENSE_LEVELS - 1] as usize];
+        let counts: [f64; DENSE_LEVELS] = std::array::from_fn(|l| self.n_now(&self.dense[path.dense[l] as usize]) as f64);
         Evidence {
             mean,
             sd: std::array::from_fn(|f| cov[f][f].max(0.0).sqrt()),
-            n_eff: self.n_now(node) as f64,
+            n_eff: hierarchical_n_eff(&counts, self.n0 as f64),
         }
     }
 
@@ -850,6 +874,101 @@ mod tests {
         let r = m.read(&s.path(Format::HeadsUp));
         assert_eq!(r.theta, [0.5, 0.0, 0.0, 0.0, 0.0, -0.25]);
         assert_eq!(r.w, 0.0);
+    }
+
+    /// `hierarchical_n_eff` (`PREREG_FC.md`, Amendment 1): the closed form on a worked path,
+    /// and the properties the amendment lists.
+    #[test]
+    fn the_hierarchical_count_has_the_amendments_properties() {
+        let n0 = 20.0;
+        let h = |x: f64| if x > 0.0 { x * n0 / (x + n0) } else { 0.0 };
+        // A worked path, by hand: E = 600, 100 + H(500), 40 + H(E1 - 40), 20 + H(E2 - 20), 5 + H(E3 - 5).
+        let counts = [600.0, 100.0, 40.0, 20.0, 5.0];
+        let mut want = counts[0];
+        for &n in &counts[1..] {
+            want = n + h(want - n);
+        }
+        let got = hierarchical_n_eff(&counts, n0);
+        assert!((got - want).abs() < 1e-12 && (got - 16.0).abs() < 1.0, "{got} {want}");
+        // One level: its count; nothing from outside: the class's own count.
+        assert_eq!(hierarchical_n_eff(&[7.5], n0), 7.5);
+        assert_eq!(hierarchical_n_eff(&[12.0; 5], n0), 12.0);
+        assert_eq!(hierarchical_n_eff(&[0.0; 5], n0), 0.0);
+        assert_eq!(hierarchical_n_eff(&[], n0), 0.0);
+        // No decision below L0: 20, 10, 6.7, 5.0 as N_0 grows, never 10 at L4.
+        for (levels, limit) in [(2, 20.0), (3, 10.0), (4, 20.0 / 3.0), (5, 5.0)] {
+            let mut c = vec![0.0; levels];
+            c[0] = 1e12;
+            let e = hierarchical_n_eff(&c, n0);
+            assert!((e - limit).abs() < 1e-6 && e <= limit, "{levels} levels: {e}");
+        }
+        // No decision of its own: 10 exactly when the L3 parent's E is 20.
+        assert!((hierarchical_n_eff(&[20.0, 20.0, 20.0, 20.0, 0.0], n0) - 10.0).abs() < 1e-12);
+        assert!(hierarchical_n_eff(&[19.9, 19.9, 19.9, 19.9, 0.0], n0) < 10.0);
+        assert!(hierarchical_n_eff(&[1e6, 300.0, 80.0, 25.0, 0.0], n0) >= 10.0);
+        // Bounds and monotonicity on random falling paths.
+        let mut rng = 3u64;
+        let mut next = || {
+            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (rng >> 11) as f64 / (1u64 << 53) as f64
+        };
+        for _ in 0..2_000 {
+            let mut c = [0.0f64; 5];
+            c[0] = 1_000.0 * next();
+            for l in 1..5 {
+                c[l] = c[l - 1] * next();
+            }
+            let e = hierarchical_n_eff(&c, n0);
+            assert!(c[4] <= e + 1e-9 && e <= c[0] + 1e-9, "{c:?} {e}");
+            for l in 0..5 {
+                let mut up = c;
+                let room = if l == 0 { 100.0 } else { c[l - 1] - c[l] };
+                up[l] += room * next();
+                assert!(hierarchical_n_eff(&up, n0) >= e - 1e-9, "{c:?} -> {up:?}");
+            }
+        }
+    }
+
+    /// `PlayerModel::evidence` counts the path's decayed counts through the hierarchy; an L5
+    /// node changes nothing in the count, and the notes' nodes keep their own counts.
+    #[test]
+    fn evidence_counts_the_path_through_the_hierarchy() {
+        let cfg = ModelConfig::default();
+        let mut m = PlayerModel::new(Format::SixMax, &cfg, [0.0; FEATURES]);
+        let s = crate::class::Situation {
+            street: 3,
+            facing: crate::class::Facing::Bet,
+            pot_type: 1,
+            multiway: false,
+            position: 2,
+            depth: 1,
+            texture: 3,
+            size: 1,
+        };
+        let path = s.path(Format::SixMax);
+        assert!(path.l5.is_some());
+        let counts = [400.0f32, 90.0, 35.0, 18.0, 3.0];
+        m.hands = 50;
+        for (l, &n) in counts.iter().enumerate() {
+            let node = &mut m.dense[path.dense[l] as usize];
+            node.n_eff = n;
+            node.decisions = n as u32;
+            node.last_hand = 50;
+        }
+        let want = hierarchical_n_eff(&counts.map(|x| x as f64), cfg.n0);
+        let e = m.evidence(&path);
+        assert!((e.n_eff - want).abs() < 1e-4 && e.n_eff > 10.0 && e.n_eff > counts[4] as f64, "{e:?} {want}");
+        assert_eq!(m.dense[path.dense[4] as usize].n_eff, 3.0);
+        // Forgetting: every count brought to now before the hierarchy, as `n_now` does.
+        m.hands = 50 + 700;
+        let g = (cfg.rho().ln() * 700.0).exp();
+        let decayed = counts.map(|x| x as f64 * g);
+        let e = m.evidence(&path);
+        assert!((e.n_eff - hierarchical_n_eff(&decayed, cfg.n0)).abs() < 1e-3, "{e:?}");
+        // The L5 node's own count is not read.
+        let slot = m.l5.get_or_insert(path.l5.unwrap(), Node::empty(750));
+        m.l5.nodes[slot].n_eff = 500.0;
+        assert!((m.evidence(&path).n_eff - e.n_eff).abs() < 1e-12);
     }
 
     /// One node, scalar-like: evidence `(j, h)` on each number; the posterior of y given a

@@ -19,6 +19,7 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | L3: heads-up updates unchanged by the readings (the store and every update's numbers hash to the value pinned on the code before, exact on the CI runner's glibc, within tolerances elsewhere); one reading of one action is a plain decision; copies of one reading learn what the plain decision learns; the likelihood with parts is the brute-force sum over hands and parts; the parts' gradient and Hessian are the finite differences | Pass (`tests/readings.rs`, `src/update.rs` tests). |
 | L3: Observer6 on a trained three-seat table (240 hands with raises of any size, every observer and opponent): every decision kept, off the tree or forced; the parts' likelihood under σ* is the blueprint's own for every hand (readings renormalized over those with two actions or more, the action's weights, the stored strategy at the raw bucket); a decision read one way is F2's plain decision; the combos are the hands not ruled out by the cards seen, the shown hand exactly at a forced showdown; every hand goes into a six-max store without a skip | Pass (`tests/observe6.rs`). |
 | L3: the model's rows on the same table (60 hands): at θ = 0 the probability of the action taken (`tilted_probs`) and the rows at a node with a raise added off the menu (`node_rows`) are the floored blueprint's as the blueprint reads them; at any θ each row sums to 1; the evidence at a class is the prior's on an empty model and has a sample and a smaller spread after hands | Pass (`tests/observe6.rs`). |
+| L3: the effective sample counted through the hierarchy (`PREREG_FC.md`, Amendment 1): the closed form on a worked path; one level gives its count; nothing from outside gives the class's own count; with nothing below L0 the limit is 20, 10, 6.7, 5.0 by level; a class with no decision of its own reaches 10 exactly when its L3 parent's count is 20; on 2,000 random paths the count lies between the class's own and the player's and never falls when a count rises; `evidence` reads the path's decayed counts and not the L5 node's | Pass (`src/model.rs` tests). |
 | L3: rule 4's guards (only our own environments; the authorized list equals `AUTHORIZATION.md`'s table, empty) and the book (round trip to the byte, atomic save, every refusal) | Pass (`src/env.rs`, `src/book.rs` tests). |
 
 ## Use
@@ -232,7 +233,11 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
   (`node_rows`: σ* over every reading of the state, each tree action read as the mapping
   reads it, an action added off the menu given only the floor's share, floored and tilted).
   `PlayerModel::evidence` gives what L3's materiality reads at a class: the posterior mean
-  and spread of each feature and the effective sample of the class's L4 node.
+  and spread of each feature and the effective sample of the class's L4 node, counted
+  through the hierarchy (`hierarchical_n_eff`, 16 Dec 2026, `docs/research/runs/l3/PREREG_FC.md`
+  Amendment 1): from L0 down, each level's own count plus its parent's evidence from outside
+  the class worth x n0 / (x + n0), so a sparse class under a watched parent counts what the
+  parent has seen, at most n0 decisions a level. The notes keep each node's own count.
 - **The book** (`book.rs`; DESIGN 6): one file holding the store, the opponents' ids, each
   one's safety ledger (the gifts, the risk and the budget, the shadow ledger) and counters,
   the environment and σ*'s identity, with a checksum, saved atomically and refused on load

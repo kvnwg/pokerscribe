@@ -1233,3 +1233,48 @@ fn x_reads_s_s_multiway_rounds_by_its_solve_as_s_does() {
     println!("{decisions} decisions: {multi} from S's multiway solves, {after} after a round read by one, {played} in X's rounds");
     assert!(multi > 0 && after > 0 && played > 0, "the test met S's multiway search and X's rounds after it");
 }
+
+/// Materiality's effective sample is counted through the class hierarchy (`PREREG_FC.md`,
+/// Amendment 1). With a book of 100 hands of the station, some of its classes after the flop
+/// hold few decisions of their own; the count of each is at least the class's own and at most
+/// the player's, some are under `n_eff_min` on their own and pass it on their parents'
+/// evidence, are material there, and X restricts the station's nodes in its commits.
+#[test]
+fn a_sparse_class_under_a_watched_parent_counts_its_parents_evidence() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let book = station_book(&bp, 100);
+    let model = book.store().snapshot(book.player("sim:station").unwrap());
+    let cfg = L3Config::default();
+    let rho = ModelConfig::default().rho();
+    let now = |n: &oppmodel::Node| n.n_eff as f64 * rho.powi(model.hands.saturating_sub(n.last_hand) as i32);
+    let x = x_agent(&bp, &leaf, settings(), book, cfg.clone(), true);
+    let hands = 12;
+    let mut rng = Rng::new(9);
+    let (mut classes, mut sparse_material, mut restricted) = (0, 0, 0);
+    for seed in 300..300 + hands {
+        let state = play(seed, &mut rng, |st, rng| {
+            if let Some(round) = x.decide_round(&PublicState::new(st)) {
+                restricted += round.segments.iter().map(|s| s.restricted).sum::<usize>();
+            }
+            sample(&x, st, rng)
+        });
+        let mut replay = hand(seed);
+        for m in state.history() {
+            if replay.current_player() == Some(1) && replay.street() != Street::Preflop {
+                let path = oppmodel::situation_of(&replay, Format::SixMax).path(Format::SixMax);
+                let e = model.evidence(&path);
+                let own = now(&model.dense[path.dense[4] as usize]);
+                let player = now(&model.dense[path.dense[0] as usize]);
+                assert!(e.n_eff >= own - 1e-6 && e.n_eff <= player + 1e-3, "{e:?}: own {own}, player {player}");
+                classes += 1;
+                if own < cfg.n_eff_min && e.n_eff >= cfg.n_eff_min && cfg.materiality(&e) > 0.0 {
+                    sparse_material += 1;
+                }
+            }
+            replay.apply(m.action).unwrap();
+        }
+    }
+    println!("station decisions after the flop {classes}, sparse and material {sparse_material}, j's nodes restricted {restricted}");
+    assert!(classes > 0 && sparse_material > 0 && restricted > 0);
+}

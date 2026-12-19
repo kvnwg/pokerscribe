@@ -40,7 +40,7 @@ pub use class::{ClassPath, Facing, Format, Situation, FEATURES};
 pub use config::{ModelConfig, NoteConfig};
 pub use count::CountModel;
 pub use env::{EnvError, Environment};
-pub use model::{ClassRead, Evidence, Node, PlayerModel, Spot};
+pub use model::{hierarchical_n_eff, ClassRead, Evidence, Node, PlayerModel, Spot};
 pub use notes::{notes, page, Confidence, Note, NoteKey};
 pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs, Part, Reading};
 pub use observe::{situation_of, Observer};

@@ -1,0 +1,49 @@
+{
+ "stations": {
+  "x_minus_s": -0.6188169007134086,
+  "se_session": 0.9566123498502426,
+  "hands": 3600,
+  "hands_differ": 70
+ },
+ "fish247": {
+  "x_minus_s": -1.5658999798265092,
+  "se_session": 1.9073361642129036,
+  "hands": 3600,
+  "hands_differ": 100
+ },
+ "nits": {
+  "x_minus_s": 0.0,
+  "se_session": 0.0,
+  "hands": 3600,
+  "hands_differ": 0
+ },
+ "tags": {
+  "x_minus_s": -0.00995370370370371,
+  "se_session": 0.009953703703703711,
+  "hands": 3600,
+  "hands_differ": 1
+ },
+ "lags": {
+  "x_minus_s": -0.4052419013689841,
+  "se_session": 0.33736334180453764,
+  "hands": 3600,
+  "hands_differ": 14
+ },
+ "maniacs": {
+  "x_minus_s": -0.4378107253416166,
+  "se_session": 0.6224791228277906,
+  "hands": 3600,
+  "hands_differ": 21
+ },
+ "mixed": {
+  "x_minus_s": 2.2682766904060587,
+  "se_session": 3.056242520201006,
+  "hands": 3600,
+  "hands_differ": 73
+ },
+ "pooled": {
+  "x_minus_s": -0.10992093150688054,
+  "se_session": 0.49886163167695025,
+  "sessions": 14
+ }
+}
