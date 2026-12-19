@@ -1,0 +1,16 @@
+   Compiling blueprint v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/blueprint)
+    Finished `release` profile [optimized] target(s) in 27.48s
+     Running tests/aivat_opt_in.rs (target/release/deps/aivat_opt_in-739c9eeb1abf9909)
+
+running 1 test
+hashes: [
+    0x66548000cbbbb10d,
+    0x6ea22d111073b4e6,
+    0x602f65949e587cc1,
+    0x7c1490fc8908bae9,
+    0x8b0f0b09be98b248,
+]
+test aivat_on_is_unchanged_to_the_bit_and_off_changes_no_plain_figure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+

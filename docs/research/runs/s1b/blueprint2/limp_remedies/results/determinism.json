@@ -1,0 +1,22 @@
+{
+ "binary_sha256": "cfdd8fae13515b6c29f363cbce7057cca8c56210e725a9ed4ad32693a2dc72cb",
+ "checks": {
+  "S_1-64M deals": {
+   "rows": 100000,
+   "equal": true
+  },
+  "S_1-64M lines": {
+   "rows": 600000,
+   "equal": true
+  },
+  "S_1-64M-first200 deals": {
+   "rows": 200,
+   "equal": true
+  },
+  "S_1-64M-first200 lines": {
+   "rows": 1200,
+   "equal": true
+  }
+ },
+ "pass": true
+}

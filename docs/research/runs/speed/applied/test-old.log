@@ -1,0 +1,2356 @@
+ Downloading crates ...
+  Downloaded anstyle v1.0.14
+  Downloaded alloca v0.4.0
+  Downloaded same-file v1.0.6
+  Downloaded plotters-backend v0.3.7
+  Downloaded plotters-svg v0.3.7
+  Downloaded cfg-if v1.0.5
+  Downloaded ciborium-io v0.2.2
+  Downloaded page_size v0.6.0
+  Downloaded rawpointer v0.2.1
+  Downloaded criterion-plot v0.8.2
+  Downloaded walkdir v2.5.1
+  Downloaded ciborium-ll v0.2.2
+  Downloaded clap_lex v1.1.2
+  Downloaded shlex v2.0.1
+  Downloaded cast v0.3.0
+  Downloaded tinytemplate v1.2.1
+  Downloaded anes v0.1.6
+  Downloaded autocfg v1.5.1
+  Downloaded oorandom v11.1.5
+  Downloaded find-msvc-tools v0.1.16
+  Downloaded ciborium v0.2.2
+  Downloaded clap v4.6.10
+  Downloaded half v2.7.1
+  Downloaded matrixmultiply v0.3.11
+  Downloaded num-traits v0.2.19
+  Downloaded plotters v0.3.7
+  Downloaded criterion v0.8.2
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded itertools v0.13.0
+  Downloaded cc v1.12.0
+  Downloaded clap_builder v4.6.10
+  Downloaded regex v1.13.2
+  Downloaded aho-corasick v1.1.5
+  Downloaded syn v2.0.119
+  Downloaded zerocopy v0.8.66
+  Downloaded regex-syntax v0.8.12
+  Downloaded regex-automata v0.4.19
+warning: output filename collision at /tmp/claude-0/s/870062704169/scratchpad/old/engine/target/release/examples/speed
+  |
+  = note: the example target `speed` in package `lbr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr6)` has the same output filename as the example target `speed` in package `arena v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/arena)`
+  = note: this may become a hard error in the future; see <https://github.com/rust-lang/cargo/issues/6313>
+  = help: consider changing their names to be unique or compiling them separately
+warning: output filename collision at /tmp/claude-0/s/870062704169/scratchpad/old/engine/target/release/examples/speed.dwp
+  |
+  = note: the example target `speed` in package `lbr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr6)` has the same output filename as the example target `speed` in package `arena v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/arena)`
+  = note: this may become a hard error in the future; see <https://github.com/rust-lang/cargo/issues/6313>
+  = help: consider changing their names to be unique or compiling them separately
+warning: output filename collision at /tmp/claude-0/s/870062704169/scratchpad/old/engine/target/release/examples/speed
+  |
+  = note: the example target `speed` in package `valuenet v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/valuenet)` has the same output filename as the example target `speed` in package `lbr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr6)`
+  = note: this may become a hard error in the future; see <https://github.com/rust-lang/cargo/issues/6313>
+  = help: consider changing their names to be unique or compiling them separately
+warning: output filename collision at /tmp/claude-0/s/870062704169/scratchpad/old/engine/target/release/examples/speed.dwp
+  |
+  = note: the example target `speed` in package `valuenet v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/valuenet)` has the same output filename as the example target `speed` in package `lbr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr6)`
+  = note: this may become a hard error in the future; see <https://github.com/rust-lang/cargo/issues/6313>
+  = help: consider changing their names to be unique or compiling them separately
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling either v1.19.0
+   Compiling serde v1.0.229
+   Compiling rayon v1.12.0
+   Compiling autocfg v1.5.1
+   Compiling matrixmultiply v0.3.11
+   Compiling syn v3.0.10
+   Compiling rawpointer v0.2.1
+   Compiling lbr v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr)
+   Compiling toygames v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/toygames)
+   Compiling serde_json v1.0.154
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy v0.8.66
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling cfg-if v1.0.5
+   Compiling clap_lex v1.1.2
+   Compiling plotters-backend v0.3.7
+   Compiling regex-syntax v0.8.12
+   Compiling alloca v0.4.0
+   Compiling anstyle v1.0.14
+   Compiling format v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/format)
+   Compiling abstraction v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/abstraction)
+   Compiling arena v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/arena)
+   Compiling subgame v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/subgame)
+   Compiling blueprint v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/blueprint)
+   Compiling lbr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/lbr6)
+   Compiling oppmodel v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/oppmodel)
+   Compiling valuenet v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/valuenet)
+   Compiling search v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/search)
+   Compiling zerocopy-derive v0.8.66
+   Compiling ciborium-io v0.2.2
+   Compiling regex-automata v0.4.19
+   Compiling clap_builder v4.6.10
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling bank v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/bank)
+   Compiling plotters-svg v0.3.7
+   Compiling itertools v0.13.0
+   Compiling cast v0.3.0
+   Compiling same-file v1.0.6
+   Compiling walkdir v2.5.1
+   Compiling criterion-plot v0.8.2
+   Compiling plotters v0.3.7
+   Compiling ciborium v0.2.2
+   Compiling clap v4.6.10
+   Compiling regex v1.13.2
+   Compiling tinytemplate v1.2.1
+   Compiling page_size v0.6.0
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling abr6 v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/abr6)
+   Compiling criterion v0.8.2
+   Compiling policynet v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/policynet)
+   Compiling keeprevert v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/keeprevert)
+   Compiling eval v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/eval)
+   Compiling cfr v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/cfr)
+   Compiling abstract_game v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/abstract_game)
+   Compiling nlhe v0.1.0 (/tmp/claude-0/s/870062704169/scratchpad/old/engine/crates/nlhe)
+    Finished `release` profile [optimized] target(s) in 9m 50s
+     Running unittests src/lib.rs (target/release/deps/abr6-491a3a810e49321e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/abr6.rs (target/release/deps/abr6-9c634430b01acac9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env.rs (target/release/deps/env-cfbbd8e5e50277e6)
+
+running 10 tests
+test size_grids_offer_legal_distinct_actions ... ok
+test raising_against_a_folder_wins_the_blinds ... ok
+test the_held_out_grid_needs_a_registered_gate ... ok
+test the_learner_sits_in_every_seat ... ok
+test the_arena_agent_reads_what_the_table_reads ... ok
+test the_network_file_is_read_as_written ... ok
+test the_features_see_no_hidden_card ... ok
+test the_table_repeats_exactly_and_resumes_from_its_saved_generator ... ok
+test checking_down_against_a_caller_is_exactly_even ... ok
+test the_menu_grid_offers_the_targets_own_raises ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/release/deps/abstract_game-786b8a5806b3ef33)
+
+running 69 tests
+test bucket::tests::a_board_of_two_cards_panics - should panic ... ok
+test bucket::tests::hand_strength_by_hand ... ok
+test bucket::tests::lossless_ignores_suit_names_and_card_order ... ok
+test bucket::tests::equity_bands ... ok
+test bucket::tests::lossless_separates_hands_that_differ ... ok
+test bucket::tests::suit_permutations_are_the_24 ... ok
+test bucket::tests::the_169_starting_hands ... ok
+test mapping::tests::a_coin_flip_at_the_midpoint ... ok
+test mapping::tests::exact_sizes_map_to_themselves ... ok
+test mapping::tests::hand_worked_examples ... ok
+test mapping::tests::keeps_the_break_even_calling_frequency ... ok
+test mapping::tests::monotone ... ok
+test mapping::tests::no_jump_at_a_menu_size ... ok
+test mapping::tests::outside_the_menu ... ok
+test mapping::tests::robust_to_small_changes ... ok
+test mapping::tests::sizes_out_of_order_panic - should panic ... ok
+test menu::tests::a_raise_over_a_limp_uses_the_opening_sizes ... ok
+test menu::tests::a_size_below_the_minimum_bet_becomes_the_minimum_bet ... ok
+test menu::tests::bad_sizes_are_rejected ... ok
+test menu::tests::labelled_actions_are_the_menus_actions ... ok
+test menu::tests::labels_need_a_bit_for_the_all_in - should panic ... ok
+test menu::tests::levels_and_empty_menus ... ok
+test menu::tests::min_raise_is_the_smallest_legal_raise ... ok
+test menu::tests::pot_fraction_inverts_the_pot_size ... ok
+test menu::tests::push_or_fold ... ok
+test menu::tests::sizes_that_land_on_the_same_amount_are_offered_once ... ok
+test menu::tests::standard_menu_after_the_flop ... ok
+test menu::tests::standard_menu_before_the_flop ... ok
+test menu::tests::the_labelled_offer_is_the_offer ... ok
+test menu_spec::tests::a_menu_with_no_text_is_refused_not_changed ... ok
+test menu_spec::tests::every_limp_rule_survives_its_text ... ok
+test menu_spec::tests::limp_rules ... ok
+test menu_spec::tests::numbers_are_digits_and_a_point ... ok
+test menu_spec::tests::numbers_survive_their_text_exactly ... ok
+test menu_spec::tests::opens_by_seat ... ok
+test menu_spec::tests::sizes_read_as_the_counter_reads_them ... ok
+test menu_spec::tests::the_designs_offer_what_the_design_says ... ok
+test menu_spec::tests::the_text_has_every_key_in_order ... ok
+test ranker::tests::cards_are_numbered_the_same_way ... ok
+test bucket::tests::preflop_strength_matches_sampled_showdowns ... ok
+test share::tests::a_built_map_is_an_assignment_with_its_rule_s_record ... ok
+test share::tests::a_tree_of_other_menus_is_refused - should panic ... ok
+test share::tests::an_assignment_keeps_its_shapes ... ok
+test share::tests::bands_count_the_edges_below_the_ratio ... ok
+test share::tests::merged_trees_are_refused ... ok
+test size::tests::a_two_big_blind_game_by_hand ... ok
+test size::tests::counting_agrees_with_the_built_tree ... ok
+test size::tests::more_sizes_and_deeper_stacks_make_bigger_trees ... ok
+test size::tests::push_or_fold_by_hand ... ok
+test table::tests::heads_up_counts_match_the_heads_up_counter ... ok
+test table::tests::limps_are_offered_as_the_rule_says ... ok
+test bucket::tests::lossless_counts_by_burnside ... ok
+test table::tests::opens_by_seat_replace_the_first_raise_only ... ok
+test table::tests::street_starts_are_counted_once ... ok
+test table::tests::more_players_and_limps_make_bigger_trees ... ok
+test ranker::tests::same_order_as_the_brute_force_ranker ... ok
+test table::tests::the_step_3b_menus_add_preflop_sizes_to_six_lean ... ok
+test table_game::tests::chance_is_uniform_and_keys_are_private ... ok
+test table_game::tests::hands_pay_what_nlhe_pays ... ok
+test table::tests::the_memo_counts_what_a_full_walk_counts ... ok
+test table_game::tests::the_tree_is_the_count ... ok
+test table_game::tests::it_trains_on_several_threads ... ok
+test table_game::tests::winnings_split_like_nlhe ... ok
+test tree::tests::push_or_fold_has_two_decision_points ... ok
+test tree::tests::the_big_blind_acts_first_after_the_flop ... ok
+test tree::tests::the_tree_does_not_depend_on_the_cards ... ok
+test tree::tests::payoffs_are_what_nlhe_pays_for_real_hands ... ok
+test bucket::tests::lossless_flop_ids_counted_one_by_one ... ok
+test table::tests::the_named_menus_have_the_sizes_the_plan_quotes ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.63s
+
+     Running tests/bp2_p1_menus.rs (target/release/deps/bp2_p1_menus-e6fa1723c2c84005)
+
+running 4 tests
+test bad_text_is_refused ... ok
+test the_design_s_menus_are_known_by_name_and_by_text ... ok
+test every_named_menu_survives_its_text ... ok
+test designs_a_and_b_have_the_counter_s_sizes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.75s
+
+     Running tests/bp2_p2_groups.rs (target/release/deps/bp2_p2_groups-09b80bb73fd796d7)
+
+running 10 tests
+test design_b_shared_by_13_bands_has_at_least_the_counter_s_groups ... ignored, design B's full tree, about 6 GB: set BP2_FULL_B=1
+test hand_built_states_offer_what_the_cases_say ... ok
+test labels_at_hand_built_states ... ok
+test a_shared_game_has_its_groups_and_merged_trees_are_refused ... ok
+test groups_follow_the_rule_at_three_seats ... ok
+test three_seat_maps_are_pinned ... ok
+test two_preflop_lines_of_one_class_share_their_flop ... ok
+test the_oracle_agrees_with_the_trees ... ok
+test groups_follow_the_rule_at_six_seats ... ok
+test six_lean_shared_by_13_bands_has_at_least_the_counter_s_groups ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.61s
+
+     Running tests/game.rs (target/release/deps/game-88c9266337fa9d0b)
+
+running 10 tests
+test a_player_knows_only_their_own_cards_and_the_board_so_far ... ok
+test chance_deals_nine_cards_one_at_a_time ... ok
+test no_pruning_on_the_river ... ok
+test off_menu_raises_map_to_their_neighbours ... ok
+test sampled_cards_are_new_and_evenly_spread ... ok
+test sizes_and_limits ... ok
+test the_game_can_be_shared_between_threads ... ok
+test an_information_set_is_a_decision_point_and_a_bucket ... ok
+test mccfr_trains_on_several_threads_with_integer_regrets ... ok
+test mccfr_trains_a_game_with_every_street ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+
+     Running tests/legal.rs (target/release/deps/legal-3067b8485d5944b5)
+
+running 4 tests
+test a_tree_rebuilt_at_another_rake_is_the_raked_games_tree ... ok
+test menus_are_legal_at_any_real_state ... ok
+test every_offered_action_is_legal_in_nlhe ... ok
+test random_hands_are_legal_and_pay_what_nlhe_pays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+     Running tests/no_alloc.rs (target/release/deps/no_alloc-f7dfd60d635cb7aa)
+
+running 3 tests
+test the_lossless_bucketer_and_the_game_do_not_allocate ... ok
+test push_or_fold_trains_without_allocating ... ok
+test a_game_with_every_street_trains_without_allocating ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/push_fold.rs (target/release/deps/push_fold-a5c065db5eb46cdb)
+
+running 4 tests
+test report ... ignored, a report, not a check: run with --ignored --nocapture
+test the_game_is_push_or_fold ... ok
+test the_reference_is_the_python_solution ... ok
+test trained_push_or_fold_matches_the_python_solver ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.29s
+
+     Running unittests src/lib.rs (target/release/deps/abstraction-14012e63138ab4a8)
+
+running 26 tests
+test emd::tests::exact_matches_small_cases_by_hand ... ok
+test emd::tests::neighbours_start_with_the_bucket_itself ... ok
+test emd::tests::greedy_is_zero_for_the_same_histogram_and_leaves_the_scratch_clean ... ok
+test emd::tests::shortest_paths_restore_the_triangle_inequality ... ok
+test equity::tests::a_royal_flush_on_the_board_ties_everyone ... ok
+test equity::tests::small_deck_denominator ... ok
+test isomorphism::tests::choose_is_pascal ... ok
+test isomorphism::tests::preflop_names_and_combos ... ok
+test isomorphism::tests::squeeze_and_expand_undo_each_other ... ok
+test emd::tests::line_distance_equals_the_exact_distance ... ok
+test kmeans::tests::fewer_distinct_points_than_buckets ... ok
+test kmeans::tests::finds_well_separated_blobs ... ok
+test emd::tests::greedy_is_between_the_lower_bound_and_twice_sanity ... ok
+test kmeans::tests::histograms_cluster_by_kind_and_the_draw_stands_apart ... ok
+test equity::tests::matches_one_at_a_time_counting ... ok
+test kmeans::tests::weights_pull_the_centre ... ok
+test rng::tests::same_seed_same_numbers ... ok
+test table::tests::another_format_version_is_refused ... ok
+test kmeans::tests::bounds_never_change_the_nearest_centre ... ok
+test table::tests::damage_is_noticed ... ok
+test table::tests::saves_and_loads_a_file ... ok
+test xxh64::tests::matches_the_reference_implementation ... ok
+test xxh64::tests::pieces_give_the_same_hash_as_one_call ... ok
+test kmeans::tests::full_comparisons_is_each_runs_own_while_other_runs_go_on ... ok
+test kmeans::tests::same_seed_same_buckets_with_one_thread_or_many ... ok
+test table::tests::bytes_round_trip_narrow_and_wide ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/bin/abstraction-build.rs (target/release/deps/abstraction_build-c4f0db26d5f1be5c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/isomorphism.rs (target/release/deps/isomorphism-e6d6ec254e247cc1)
+
+running 11 tests
+test every_river_deal_maps_to_a_canonical_hand ... ignored, 2.8 billion deals
+test every_turn_deal_maps_to_a_canonical_hand ... ignored, 305 million deals
+test canonical_hand_counts ... ok
+test hole_cards_and_board_are_kept_apart ... ok
+test counts_for_other_deals ... ok
+test river_round_trip ... ignored, slow in a debug build
+test relabelled_hands_share_an_index ... ok
+test turn_round_trip ... ignored, slow in a debug build
+test preflop_and_flop_round_trip ... ok
+test every_flop_deal_maps_to_a_canonical_hand ... ok
+test small_deck_counts_match_brute_force ... ok
+
+test result: ok. 7 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 4.77s
+
+     Running tests/mixed.rs (target/release/deps/mixed-c040b14d309b5add)
+
+running 3 tests
+test a_flop_of_more_than_256_buckets_over_a_smaller_turn_loads_with_its_own_count_and_chains ... ok
+test a_set_whose_tables_were_not_built_over_each_other_does_not_chain ... ok
+test the_tool_builds_a_mixed_directory_over_another ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+
+     Running tests/pipeline.rs (target/release/deps/pipeline-08f1379d0a64ff09)
+
+running 6 tests
+test fixture_tables_rebuild_exactly ... ok
+test the_other_methods_build_too ... ok
+test river_buckets_follow_equity ... ok
+test tables_save_load_and_look_up ... ok
+test same_seed_same_tables_whatever_the_thread_count ... ok
+test turn_and_flop_buckets_follow_equity_and_potential ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.74s
+
+     Running tests/real_deck.rs (target/release/deps/real_deck-eef72a9aeda94444)
+
+running 2 tests
+test built_tables_pass_the_checks ... ignored, needs built tables: set ABSTRACTION_TABLES to their directory
+test real_river_table_groups_hands_sensibly ... ignored, builds the real river table: about a minute in a release build
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/arena-cb37f474b6da6818)
+
+running 1 test
+test latency::guard::tests::the_end_of_a_hand_carries_its_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/arena.rs (target/release/deps/arena-d892ade24809f495)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/latency.rs (target/release/deps/latency-d6a717307b4dc3bd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/aivat.rs (target/release/deps/aivat-04929b56caaab29b)
+
+running 11 tests
+test a_bet_still_to_be_answered_is_valued_as_the_rule_says ... ok
+test a_card_correction_averages_zero_over_every_card_that_can_come ... ok
+test aivat_repeats_on_any_number_of_threads_and_saves_to_json ... ok
+test chances_that_cannot_be_right_are_not_used_and_are_counted ... ok
+test aivat_is_a_scorer_too_and_its_scores_add_up_to_zero ... ok
+test the_check_down_value_on_the_river_pays_like_the_engine ... ok
+test the_deal_correction_averages_zero ... ok
+test the_flop_correction_averages_zero_and_the_sample_before_it_has_no_bias ... ok
+test answers_narrow_aivat_and_wrong_answers_do_no_harm ... ok
+test aivat_agrees_with_the_main_figure_and_narrows_it ... ok
+test identical_agents_give_zero_with_aivat ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+     Running tests/aivat_opt_in.rs (target/release/deps/aivat_opt_in-3c00a45eb78d2c72)
+
+running 1 test
+test aivat_on_is_unchanged_to_the_bit_and_off_changes_no_plain_figure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests/equity.rs (target/release/deps/equity-5e5776c016ec5e9c)
+
+running 9 tests
+test no_adjustment_without_cards_to_come ... ok
+test folded_cards_are_out_of_the_deck ... ok
+test blinds_that_put_everyone_all_in_count_as_a_runout ... ok
+test sampled_equity_is_close_repeatable_and_seeded ... ok
+test pots_pay_every_showdown_like_the_engine ... ok
+test the_scorer_leaves_other_hands_alone_and_reuses_a_deal ... ok
+test preflop_equity_over_every_board ... ok
+test the_eval_ranker_orders_hands_like_the_brute_force_one ... ok
+test all_in_equity_equals_replaying_every_board ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/equity_golden.rs (target/release/deps/equity_golden-8c790fc9b6309fac)
+
+running 1 test
+test all_in_equity_is_unchanged_to_the_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/latency.rs (target/release/deps/latency-866ac0b81b5717f9)
+
+running 15 tests
+test a_bad_point_is_refused ... ok
+test a_fast_agent_decides_itself ... ok
+test a_panicking_agent_falls_back_for_good ... ok
+test a_set_rebuilds_every_state_and_survives_a_file ... ok
+test actions_round_trip ... ok
+test an_illegal_answer_falls_back ... ok
+test a_stateless_agent_s_rows_are_unchanged_behind_the_guard ... ok
+test a_stuck_agent_never_holds_up_the_caller ... ok
+test guarded_plays_the_same_as_unguarded_when_in_time ... ok
+test nearest_rank_percentiles ... ok
+test the_hard_set_is_the_slowest ... ok
+test every_start_and_end_of_a_hand_reaches_a_slow_agent_once_in_order ... ok
+test the_report_counts_fallbacks_and_violations ... ok
+test a_late_agent_is_replaced_before_the_deadline ... ok
+test every_row_carries_the_action_played ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+     Running tests/matches.rs (target/release/deps/matches-cf35597dcf48f22c)
+
+running 21 tests
+test a_player_sees_its_own_cards_and_only_public_things ... ok
+test all_in_equity_alone_cuts_the_standard_error_and_keeps_the_mean ... ok
+test a_custom_scorer_is_the_hook_for_aivat ... ok
+test any_mix_of_agents_visits_every_seat ... ok
+test bad_settings_are_refused ... ok
+test an_illegal_action_becomes_a_check_or_a_fold_and_is_counted ... ok
+test heads_up_duplicate_plays_each_deal_twice_with_the_seats_swapped ... ok
+test duplicate_and_all_in_equity_cut_the_standard_error ... ok
+test a_better_bot_beats_a_worse_one ... ok
+test pick_follows_the_weights ... ok
+test plain_play_moves_the_lineup_one_seat_a_deal ... ok
+test players_can_be_structs_or_closures ... ok
+test six_max_duplicate_seats_b_in_every_seat_in_turn ... ok
+test identical_agents_without_randomness_give_exactly_zero_in_duplicate ... ok
+test the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits ... ok
+test the_report_saves_to_json_and_loads_back ... ok
+test a_fixed_rotation_plays_the_duplicate_match_s_hands_at_that_rotation ... ok
+test the_report_adds_up ... ok
+test the_same_seed_gives_the_same_result ... ok
+test identical_agents_give_zero_within_the_standard_error ... ok
+test the_test_bots_only_make_legal_actions ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests/rake.rs (target/release/deps/rake-20d8bcd2b4be9929)
+
+running 11 tests
+test drawn_stacks_are_the_same_in_every_rotation_of_a_deal ... ok
+test aivat_never_rakes_an_uncalled_bet ... ok
+test drawn_stacks_change_by_deal_and_repeat_in_its_replays ... ok
+test identical_agents_tie_under_rake_and_each_pays_half ... ok
+test no_rake_and_equal_stacks_leave_the_match_and_its_json_as_they_were ... ok
+test raked_all_in_equity_equals_replaying_every_board ... ok
+test seats_keep_their_own_stacks ... ok
+test raked_pots_pay_every_showdown_like_the_engine ... ok
+test stack_and_rake_settings_are_checked ... ok
+test aivat_values_pay_the_rake ... ok
+test a_raked_match_is_net_of_the_rake_and_adds_up ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/rows.rs (target/release/deps/rows-d658e7b8445bbf07)
+
+running 2 tests
+test rows_need_an_agent_in_the_lineup_and_save_as_described ... ok
+test rows_add_up_to_the_report_and_aivat_to_its_parts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/shards.rs (target/release/deps/shards-e6f5f56be11aa70f)
+
+running 1 test
+test shards_put_end_to_end_are_the_whole_match_row_for_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/unchanged.rs (target/release/deps/unchanged-afecf021e0a66282)
+
+running 1 test
+test default_matches_are_unchanged_to_the_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running unittests src/lib.rs (target/release/deps/bank-9eef1749e45d3126)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bank.rs (target/release/deps/bank-7cb105aef6dd3287)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bank.rs (target/release/deps/bank-9b4c2d441f469945)
+
+running 6 tests
+test references_are_consistent ... ok
+test the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance ... ok
+test every_spot_replays_to_its_decision_with_the_ranges_of_the_seats_in_the_hand ... ok
+test calling_off_the_tree_is_scored_as_the_recorded_play ... ok
+test the_quickest_turn_and_three_way_spot_of_each_class_solve_again ... ignored
+test the_quickest_two_player_river_spot_of_each_class_solves_again_to_its_values ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/bucket.rs (target/release/deps/bucket-e98f44059454fefa)
+
+running 3 tests
+test only_the_menus_actions_count ... ok
+test the_bucket_error_is_what_the_tie_costs_by_the_values ... ok
+test the_check_finds_tables_that_are_not_the_recorded_plays ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.02s
+
+     Running tests/keys.rs (target/release/deps/keys-95a5e2192a2bcf07)
+
+running 2 tests
+test texassolvers_answers_lose_under_the_references_error_plus_a_fifth_of_a_percent ... ok
+test planted_mistakes_are_measured_within_ten_percent_of_their_exact_loss ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.29s
+
+     Running tests/menu.rs (target/release/deps/menu-08bd0ccff61a59f2)
+
+running 2 tests
+test a_menu_with_every_action_of_the_reference_costs_nothing ... ok
+test the_menu_error_is_the_value_the_reference_finds_off_the_menu ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.46s
+
+     Running tests/sample.rs (target/release/deps/sample-c96df45543bbb8c2)
+
+running 3 tests
+test a_shard_takes_its_places ... ok
+test merged_shards_are_the_unsharded_sample ... ok
+test the_command_merges_shards_to_the_unsharded_run ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.91s
+
+     Running tests/values.rs (target/release/deps/values-f14ac161dc232542)
+
+running 5 tests
+test three_way_river_facing_an_all_in ... ok
+test an_agent_is_scored_hand_by_hand ... ok
+test two_player_river_facing_an_all_in ... ok
+test two_player_turn_facing_an_all_in ... ok
+test raises_are_read_onto_the_reference ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.69s
+
+     Running unittests src/lib.rs (target/release/deps/blueprint-a6cc3f4641f06ff1)
+
+running 20 tests
+test file::tests::quantized_numbers_sum_to_one ... ok
+test post::tests::purification_keeps_the_most_likely_and_splits_ties ... ok
+test post::tests::the_command_line_names_parse ... ok
+test post::tests::the_most_likely_action_is_always_kept ... ok
+test post::tests::thresholding_drops_rare_actions_and_renormalizes ... ok
+test post::tests::unreached_sets_stay_uniform ... ok
+test probs::tests::load_names ... ok
+test probs::tests::a_read_past_the_end_panics - should panic ... ok
+test probs::tests::unaligned_and_aligned_mappings_read_the_same_numbers ... ok
+test spec::tests::a_spec_survives_json ... ok
+test spec::tests::a_table_spec_survives_json_and_names_its_menu ... ok
+test spec::tests::antes_and_the_rake_are_in_the_game_and_only_then_in_the_json ... ok
+test spec::tests::every_named_menu_is_valid ... ok
+test spec::tests::importance_weighting_is_written_only_when_asked_for ... ok
+test spec::tests::restricted_limp_rules_are_named_and_read_back ... ok
+test spec::tests::the_limp_rule_is_off_by_default_and_only_then_out_of_the_json ... ok
+test stream::tests::what_cannot_be_written_in_layout_order_is_refused_before_anything_is_written ... ok
+test matches::tests::the_same_numbers_as_lbr_and_a_paired_difference ... ok
+test stream::tests::any_spans_and_windows_write_the_in_memory_file_and_the_change_is_change_from_s ... ok
+test buckets::tests::a_mixed_set_s_record_has_each_street_s_count ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running unittests src/bin/blueprint.rs (target/release/deps/blueprint-1c03c61da17b0893)
+
+running 4 tests
+test tests::stages_grow_by_the_factor_and_end_at_the_end ... ok
+test tests::table_menus_and_players_are_read ... ok
+test tests::size_counts_storage_groups_for_shared_storage ... ok
+test tests::size_of_a_table_game_counts_it_and_its_memory ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/aivat_opt_in.rs (target/release/deps/aivat_opt_in-fb26a5c0378cb691)
+
+running 1 test
+test aivat_on_is_unchanged_to_the_bit_and_off_changes_no_plain_figure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/bp2_golden.rs (target/release/deps/bp2_golden-211e1e8479db42a6)
+
+running 3 tests
+test unshared_play_and_response_are_as_on_main ... ok
+test unshared_files_are_as_on_main ... ok
+test six_lean_s_tree_is_as_on_main ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/bp2_p0_groups.rs (target/release/deps/bp2_p0_groups-2b0a1152ec2ca5fa)
+
+running 6 tests
+test a_group_map_is_for_its_own_tree ... ok
+test a_spec_reads_and_writes_its_share_rule ... ok
+test an_unshared_game_has_a_group_per_decision_point ... ok
+test a_shared_game_keys_by_group_and_its_file_records_the_groups ... ok
+test a_group_s_block_has_its_street_s_buckets ... ok
+test a_permuted_identity_trains_as_the_unshared_game_does ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/bp2_p1_spec.rs (target/release/deps/bp2_p1_spec-74691778ba57843e)
+
+running 2 tests
+test a_spec_names_its_menu_by_text ... ok
+test a_menu_by_text_is_the_named_menu ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bp2_p3_dense.rs (target/release/deps/bp2_p3_dense-aecb9cd19bd24519)
+
+running 10 tests
+test a_run_is_resumed_only_with_its_spec_s_share ... ok
+test a_fresh_run_s_record_follows_its_game ... ok
+test a_shared_dense_run_stopped_and_resumed_is_the_run_in_one_session ... ok
+test a_map_changed_between_stop_and_resume_is_refused ... ok
+test a_shared_layout_has_each_street_s_buckets_and_trains_as_the_index ... ok
+test the_dense_layout_of_a_shared_game_has_a_group_per_storage_group ... ok
+test the_trainer_records_and_checks_the_groups_on_built_tables ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test a_shared_run_s_memory_counts_groups ... ok
+test a_shared_game_trains_dense_as_on_the_index ... ok
+test a_permuted_identity_trains_dense_as_the_unshared_game_does ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/bp2_p4_file.rs (target/release/deps/bp2_p4_file-1ffc20027275b900)
+
+running 8 tests
+test part4::a_file_whose_format_and_groups_disagree_is_refused_by_every_reader ... ok
+test br6_against_a_permuted_identity_is_br6_against_the_unshared_file ... ok
+test part4::br6_against_a_shared_file_trains_an_exact_responder ... ok
+test part4::post_processing_a_shared_file_rounds_each_group_once ... ok
+test a_permuted_identity_s_file_holds_the_unshared_strategy ... ok
+test part4::a_permuted_identity_s_change_is_the_unshared_one ... ok
+test unshared_files_stay_format_1_and_shared_ones_are_format_2 ... ok
+test part4::post_processing_a_permuted_identity_is_post_processing_the_unshared_file ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/bp2_p5_play.rs (target/release/deps/bp2_p5_play-b56d8307653e484d)
+
+running 8 tests
+test a_permuted_identity_answers_alike_with_every_read_rule ... ok
+test a_shared_file_answers_as_its_expansion ... ok
+test a_permuted_identity_answers_as_the_unshared_blueprint ... ok
+test a_permuted_identity_answers_alike_with_uneven_buckets_and_limp_hu ... ok
+test members_of_a_group_read_one_strategy ... ok
+test a_shared_file_answers_as_its_expansion_with_uneven_buckets ... ok
+test a_permuted_identity_answers_alike_when_every_seat_may_limp ... ok
+test a_shared_file_answers_as_its_expansion_with_either_limp_rule ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+     Running tests/bp2_p9_stream.rs (target/release/deps/bp2_p9_stream-4bc315c36cc44f1c)
+
+running 2 tests
+test the_binary_streams_the_files_it_writes_in_memory ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_streamed_file_is_the_in_memory_file_byte_for_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/dense.rs (target/release/deps/dense-f8e057c130d0e759)
+
+running 6 tests
+test on_built_tables_at_full_size_the_dense_run_is_the_index_run ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_trainer_runs_the_dense_layout_on_built_tables ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_first_versions_snapshot_settings_are_refused_and_its_files_still_load ... ok
+test on_one_thread_the_dense_run_is_the_index_run_bit_for_bit ... ok
+test a_dense_run_stopped_and_resumed_is_the_run_in_one_session ... ok
+test with_k200s_bucket_count_the_dense_run_is_the_index_run_bit_for_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests/file.rs (target/release/deps/file-54963a1a73731652)
+
+running 4 tests
+test loading_a_file_refuses_what_reading_its_bytes_refuses ... ok
+test the_file_and_the_change_are_the_same_on_any_number_of_threads ... ok
+test the_change_between_two_strategies ... ok
+test the_file_holds_the_average_strategy ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/lbr.rs (target/release/deps/lbr-74bd0043562b6791)
+
+running 1 test
+test training_lowers_what_lbr_wins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/limp_alternatives.rs (target/release/deps/limp_alternatives-49e0d91dc9bcee8d)
+
+running 3 tests
+test merged_limp_lines_meet_at_each_flop_start_and_other_lines_are_the_menus_own ... ok
+test a_merged_tree_trains_and_play_follows_it ... ok
+test restricted_limp_trees_offer_a_limp_exactly_where_the_rule_allows_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/limps.rs (target/release/deps/limps-7e7db28ee5aefa17)
+
+running 4 tests
+test a_table_run_with_limps_trains_saves_and_plays_them ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test every_seat_may_limp_and_hands_without_a_limp_are_the_menus_own_tree ... ok
+test play_reads_a_limp_as_the_limp_and_plays_the_stored_strategy ... ok
+test the_dense_layout_trains_it_as_the_index_does_where_the_algorithm_is_the_same ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/limps_approx.rs (target/release/deps/limps_approx-3ccf2d9301f16f6c)
+
+running 5 tests
+test the_limp_hu_rule_is_named_and_off_by_default ... ok
+test route_names_are_checked ... ok
+test limp_hu_changes_nothing_on_a_tree_with_limps ... ok
+test the_router_asks_the_patch_exactly_in_limped_pots_within_its_scope ... ok
+test limp_hu_reads_a_heads_up_limped_pot_as_the_trees_own_and_changes_nothing_else ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/mapped.rs (target/release/deps/mapped-070c1c8c4444b416)
+
+running 5 tests
+test a_file_replaced_while_mapped_keeps_its_old_numbers ... ok
+test a_mapped_file_for_another_game_is_refused ... ok
+test mapping_a_file_refuses_what_loading_it_refuses ... ok
+test a_mapped_table_file_plays_as_a_read_one_bit_for_bit ... ok
+test a_mapped_heads_up_file_plays_as_a_read_one_bit_for_bit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/mapped_readings.rs (target/release/deps/mapped_readings-e636924cf5f35e55)
+
+running 1 test
+test mapped_readings_are_the_mapped_decision_points_kept_apart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/play.rs (target/release/deps/play-f7bbffc80860d512)
+
+running 8 tests
+test every_reading_of_an_off_menu_raise_and_the_reading_averaged_over_the_draw ... ok
+test bets_between_two_menu_sizes_follow_the_pseudo_harmonic_mapping ... ok
+test a_range_update_reads_an_off_menu_raise_as_the_blueprint_does ... ok
+test the_menu_edge_an_action_is_read_as_is_the_one_the_history_takes ... ok
+test when_the_abstract_hand_is_over_the_blueprint_checks_or_calls ... ok
+test on_the_menu_the_blueprint_plays_the_stored_strategy ... ok
+test off_the_menu_every_answer_is_legal_and_consistent ... ok
+test small_bets_can_be_read_as_a_check_or_call ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.54s
+
+     Running tests/post.rs (target/release/deps/post-65072b404bd3f49c)
+
+running 4 tests
+test files_as_trained_have_no_post_field ... ok
+test the_same_bytes_on_any_number_of_threads_and_a_playable_file ... ok
+test purification_plays_the_most_likely_action ... ok
+test thresholding_drops_every_rare_action_and_nothing_else ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/rake.rs (target/release/deps/rake-19ade65629f937f2)
+
+running 6 tests
+test a_strategy_trained_with_an_ante_plays_only_at_its_ante_unless_asked ... ok
+test a_raked_strategy_plays_only_at_its_rake_unless_asked ... ok
+test the_gate_measures_at_the_specs_rake_and_refuses_an_ante ... ok
+test a_heads_up_file_records_its_ante_and_rake ... ok
+test a_table_file_records_its_ante_and_rake ... ok
+test files_and_specs_without_a_rake_are_byte_for_byte_as_before ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/read_rules.rs (target/release/deps/read_rules-a907c1bf37c0e62a)
+
+running 7 tests
+test a_real_all_in_of_any_size_is_still_the_menus_all_in ... ok
+test a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_with_near_all_in ... ok
+test last_node_plays_the_seats_last_decision_point_off_the_tree_and_nothing_else_changes ... ok
+test rules_are_named_and_split_from_a_file_name ... ok
+test near_all_in_changes_the_reading_only_where_a_raise_commits_the_raiser ... ok
+test never_all_in_leaves_the_blueprints_own_play_alone ... ok
+test never_all_in_changes_the_reading_only_where_a_raise_was_read_as_all_in ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/respond.rs (target/release/deps/respond-1d18fa2d4385bb83)
+
+running 2 tests
+test the_response_game_draws_seats_and_the_files_actions ... ok
+test a_response_beats_the_strategy_it_answers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/table_arena.rs (target/release/deps/table_arena-dc6e9d3fef6ffd83)
+
+running 3 tests
+test six_max_aivat_has_no_bias_on_table_blueprints_at_scale ... ignored, slow: about 2.5 minutes on 4 cores
+test the_seat_module_plays_as_the_bindings_seat ... ok
+test a_table_blueprint_plays_six_max_in_the_arena ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+     Running tests/table_file.rs (target/release/deps/table_file-a33117ea52cabdd6)
+
+running 2 tests
+test heads_up_headers_are_unchanged ... ok
+test a_table_file_holds_the_average_strategy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/table_match.rs (target/release/deps/table_match-dd82cab44fe92e8f)
+
+running 3 tests
+test the_flags_read_as_blueprint_table_match_read_them ... ok
+test other_seats_play_beside_each_other_as_files_do ... ok
+test shards_put_end_to_end_are_the_whole_match ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/table_play.rs (target/release/deps/table_play-ec2b254681cc770c)
+
+running 7 tests
+test a_limp_where_the_tree_has_none_is_the_smallest_open ... ok
+test on_the_menu_it_plays_the_stored_strategy_from_any_button ... ok
+test off_the_menu_every_answer_is_legal_and_the_same_both_ways ... ok
+test the_reading_gives_the_abstract_move_taken_for_each_real_one ... ok
+test the_range_reading_is_exact_on_the_menu_and_the_mapping_average_off_it ... ok
+test every_reading_of_a_line_comes_with_the_draws_probability ... ok
+test raises_between_two_sizes_follow_the_mapping ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/tables.rs (target/release/deps/tables-20fa1144c1ee4a01)
+
+running 10 tests
+test a_gate_plan_trains_in_stages_measures_and_resumes ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test a_run_trains_resumes_saves_and_plays ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test a_table_run_resumes_to_the_same_strategy ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test latency_times_table_files_with_and_without_read_rules ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test table_match_plays_strategy_files_in_the_arena ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_cloud_trainer_keeps_the_contract ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_cloud_trainer_names_its_stages_with_a_prefix ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_cloud_trainer_trains_a_table ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_cloud_trainer_writes_strategies_at_stages ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test small_deck_tables_are_described_and_refused ... ok
+
+test result: ok. 1 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/six_max_lab.rs (target/release/examples/six_max_lab-8d5273c135c51247)
+
+running 4 tests
+test tests::a_call_of_a_raise_is_not_a_limp_and_all_in_preflop_sees_no_flop ... ok
+test tests::a_limp_then_a_raise_and_a_multiway_flop ... ok
+test tests::the_small_blinds_complete_is_not_a_limp ... ok
+test tests::a_raise_first_in_is_no_limp ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/cfr-808fd16b7e7aac26)
+
+running 17 tests
+test checkpoint::tests::the_temporary_file_sits_next_to_the_checkpoint ... ok
+test checkpoint::tests::the_checksum_does_not_depend_on_how_the_bytes_arrive ... ok
+test dense::tests::a_member_outside_its_group_is_refused - should panic ... ok
+test huge_pages::tests::only_whole_huge_pages_are_marked ... ok
+test huge_pages::tests::small_arrays_are_left_alone ... ok
+test rng::tests::a_saved_state_continues_the_stream_and_threads_get_their_own ... ok
+test dense::tests::groups_follow_each_other_and_never_straddle_a_segment ... ok
+test rng::tests::deterministic_and_roughly_uniform ... ok
+test shared::tests::a_table_sized_ahead_does_not_grow ... ok
+test store::tests::a_dump_crosses_segments_and_loads_back ... ok
+test store::tests::an_information_set_never_straddles_two_segments ... ok
+test store::tests::float_regrets_match_plain_regret_matching ... ok
+test store::tests::integer_regrets_round_scale_and_stop_at_the_floor ... ok
+test store::tests::slots_map_to_segments_that_double ... ok
+test shared::tests::threads_adding_the_same_keys_agree_on_every_slot ... ok
+test shared::tests::keys_keep_their_slots_while_shards_grow ... ok
+test shared::tests::a_restored_table_is_the_size_growing_to_it_gives ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/batched.rs (target/release/deps/batched-c06a5d0081397fc9)
+
+running 9 tests
+test a_lone_player_accumulates_its_own_average_weighted_by_its_reach ... ok
+test a_run_stopped_between_batches_is_a_run_of_the_iterations_it_reached ... ok
+test runs_are_the_ones_s3a_made ... ok
+test the_current_and_average_strategies_are_uniform_where_never_met ... ok
+test the_seed_and_the_batch_size_make_the_run ... ok
+test batches_of_one_converge_on_two_player_kuhn_as_plain_external_sampling_does ... ok
+test a_run_is_the_same_bit_for_bit_on_any_number_of_threads ... ok
+test batches_of_64_converge_with_the_lag_they_cost ... ok
+test three_player_kuhn_nash_conv_falls ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.68s
+
+     Running tests/checkpoint.rs (target/release/deps/checkpoint-f138b3d84585de61)
+
+running 5 tests
+test a_save_that_dies_half_way_leaves_the_last_checkpoint_whole ... ok
+test damaged_checkpoints_are_refused ... ok
+test a_run_on_several_threads_is_saved_whole_and_can_change_its_thread_count ... ok
+test a_resumed_run_ends_where_the_uninterrupted_one_does ... ok
+test training_with_saves_on_a_timer_is_the_same_run ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/dense.rs (target/release/deps/dense-83c86a91a1ee0a79)
+
+running 6 tests
+test memory_is_the_layouts ... ok
+test a_checkpoint_is_refused_by_the_other_layout_and_by_another_layout ... ok
+test the_average_policy_is_the_current_one_where_no_sums_are_kept ... ok
+test a_dense_run_resumes_bit_for_bit ... ok
+test where_the_algorithm_is_the_same_the_run_is_the_same ... ok
+test threads_share_the_dense_arrays_and_converge ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+
+     Running tests/dense_memory.rs (target/release/deps/dense_memory-aab3d0df159c8800)
+
+running 1 test
+test sets_never_reached_take_no_memory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.79s
+
+     Running tests/dense_sets.rs (target/release/deps/dense_sets-77d63a87c6b7d9c9)
+
+running 3 tests
+test the_index_is_refused - should panic ... ok
+test groups_outside_the_layout_are_refused - should panic ... ok
+test every_set_of_the_groups_in_layout_order_with_its_numbers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/determinism.rs (target/release/deps/determinism-86e752dd0bebbd2d)
+
+running 2 tests
+test for_each_set_gives_the_same_numbers_as_the_copies ... ok
+test same_seed_same_run_different_seed_different_run ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/focus.rs (target/release/deps/focus-edc009cc5db6be0b)
+
+running 3 tests
+test counting_changes_no_sum ... ok
+test the_focused_hand_learns_once_more_an_iteration_and_nobody_else_learns_there ... ok
+test a_focused_run_is_the_same_bit_for_bit_on_any_number_of_threads ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden.rs (target/release/deps/golden-7f049a89ef96a923)
+
+running 1 test
+test one_thread_with_float_regrets_is_the_run_it_always_was ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/huge_pages.rs (target/release/deps/huge_pages-85da46530a1aeb13)
+
+running 1 test
+test big_arrays_are_marked_and_the_switch_turns_it_off ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/kuhn2.rs (target/release/deps/kuhn2-24854e48845255e1)
+
+running 11 tests
+test cfr_plus ... ok
+test discounted_cfr ... ok
+test custom_discounted_cfr ... ok
+test linear_cfr ... ok
+test external_sampling ... ok
+test external_sampling_linear ... ok
+test pruning_skips_work ... ok
+test regret_floor_holds ... ok
+test vanilla_cfr ... ok
+test external_sampling_pruning ... ok
+test outcome_sampling ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.44s
+
+     Running tests/kuhn3.rs (target/release/deps/kuhn3-48fb059115203750)
+
+running 5 tests
+test full_width_cfr_three_players ... ok
+test quick_external_sampling_nash_conv_falls ... ok
+test external_sampling_linear_nash_conv_falls ... ok
+test external_sampling_nash_conv_falls ... ok
+test outcome_sampling_nash_conv_falls ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s
+
+     Running tests/leduc_openspiel.rs (target/release/deps/leduc_openspiel-de6f2bf26c753f31)
+
+running 3 tests
+test same_game_as_openspiel ... ok
+test vanilla_cfr_matches_openspiel ... ok
+test fast_variants_reach_openspiel_equilibrium_value ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+     Running tests/no_alloc.rs (target/release/deps/no_alloc-657bcc36c6e100e0)
+
+running 2 tests
+test full_width_iterations_do_not_allocate ... ok
+test mccfr_iterations_do_not_allocate_once_the_table_is_full ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/parallel.rs (target/release/deps/parallel-d8ee63026e157fca)
+
+running 6 tests
+test integer_regrets_take_half_the_regret_memory ... ok
+test one_thread_is_the_same_run_however_it_is_asked_for ... ok
+test outcome_sampling_runs_on_one_thread_only - should panic ... ok
+test four_threads_with_integer_regrets_converge_on_leduc ... ok
+test integer_regrets_pass_the_gates_of_the_float_ones ... ok
+test four_threads_converge_on_leduc ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.06s
+
+     Running tests/pruning.rs (target/release/deps/pruning-e07e49cfc1aa6c21)
+
+running 6 tests
+test importance_weighting_is_off_unless_asked_for ... ok
+test importance_weighting_needs_pruning - should panic ... ok
+test importance_weighting_counts_each_traversal_once ... ok
+test importance_weighting_changes_nothing_where_it_boosts_nothing ... ok
+test importance_weighted_pruning_converges_where_plain_pruning_froze ... ok
+test plain_pruning_converges_on_leduc_on_seed_1 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.96s
+
+     Running tests/sigterm.rs (target/release/deps/sigterm-13e75485ba77dedc)
+
+running 1 test
+test sigterm_stops_the_run_which_saves_and_resumes_to_the_same_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src/lib.rs (target/release/deps/eval-a875374511eb4ce6)
+
+running 3 tests
+test tests::category_ranges ... ok
+test tests::card_round_trip ... ok
+test tests::known_hands ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exhaustive.rs (target/release/deps/exhaustive-cde5056424ab61ca)
+
+running 5 tests
+test every_six_card_hand_matches_best_subset ... ignored, slow: 20,358,520 hands; run with --release -- --ignored
+test seven_card_category_counts ... ignored, slow: 133,784,560 hands; run with --release -- --ignored
+test input_order_does_not_matter ... ok
+test random_six_and_seven_card_hands_match_best_subset ... ok
+test five_card_hands_have_7462_ranks_in_naive_order ... ok
+
+test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/pokerkit.rs (target/release/deps/pokerkit-c3c5ac5a776a5d27)
+
+running 1 test
+test one_million_showdowns_match_pokerkit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/release/deps/format-67c7468e8bd35954)
+
+running 4 tests
+test tests::a_rake_reads_and_writes_as_text ... ok
+test tests::k1_in_chips_at_any_blinds ... ok
+test tests::formats_survive_json ... ok
+test tests::payouts_and_levels ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/keeprevert-59b76f5c276dab4d)
+
+running 13 tests
+test tests::abstractions_merge_the_registered_cards ... ok
+test tests::example1_activation ... ok
+test tests::example2_cross_opponent_transfer ... ok
+test tests::example3_leak_case ... ok
+test tests::example3_self_harm_case ... ok
+test tests::agent_steps_telescope ... ok
+test tests::root_task_end_to_end ... ok
+test tests::roots_are_the_registered_ones ... ok
+test tests::unsafe_solve_converges_and_prunes ... ok
+test tests::walks_match_cfr_eval ... ok
+test tests::theorem_on_random_games ... ok
+test tests::blueprints_train ... ok
+test tests::depth_limited_game_is_exact_on_the_blueprint ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running unittests src/bin/s0_4.rs (target/release/deps/s0_4-6caf8838152dc7fd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/lbr-b63b8727061a0181)
+
+running 9 tests
+test chumps::tests::pot_raise_is_the_usual_size ... ok
+test config::tests::rounds_before_the_first_are_check_or_call ... ok
+test config::tests::the_56_bets_are_the_papers ... ok
+test equity::tests::binomials ... ok
+test range::tests::indices_and_cards_round_trip ... ok
+test equity::tests::classes_cover_169_and_renaming_suits_gives_the_class_hand ... ok
+test range::tests::removing_cards_leaves_the_hands_without_them ... ok
+test chumps::tests::distributions_are_legal_and_complete ... ok
+test ranker::tests::agrees_with_the_brute_force_ranker_on_who_wins ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/chumps.rs (target/release/deps/chumps-ae2305e08962cb2c)
+
+running 8 tests
+test always_fold_loses_exactly_three_quarters_of_a_big_blind ... ok
+test paper_table_2 ... ignored, 100,000 hands per cell; run with --release -- --ignored
+test paper_table_2_rounds_1_to_4 ... ignored, builds the exact preflop table; run with --release -- --ignored
+test half_call_half_raise ... ok
+test the_same_seed_gives_the_same_match_on_any_number_of_cores ... ok
+test uniform_random ... ok
+test always_call ... ok
+test always_raise ... ok
+
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+     Running tests/decisions.rs (target/release/deps/decisions-40ab01a952460535)
+
+running 6 tests
+test a_beaten_hand_checks_when_it_is_free_and_folds_when_it_is_not ... ok
+test bayes_rule_by_hand ... ok
+test facing_a_bet_it_calls_folds_or_raises_by_the_numbers ... ok
+test unequal_stacks_count_only_the_chips_that_can_be_matched ... ok
+test action_values_are_the_papers_formula ... ok
+test the_board_removes_hands_and_an_impossible_action_changes_nothing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perfect_play.rs (target/release/deps/perfect_play-70b9f46f62b9b227)
+
+running 4 tests
+test akq_game_lbr_wins_from_every_mistake ... ok
+test akq_game_lbr_wins_exactly_nothing_from_the_solution ... ok
+test one_big_blind_stacks_lbr_wins_exactly_nothing ... ok
+test solved_river_spot_lbr_cannot_beat_the_solution ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/rake.rs (target/release/deps/rake-e453390770072e85)
+
+running 4 tests
+test action_values_take_out_the_rake_of_the_pot_each_line_ends_with ... ok
+test a_fold_before_the_flop_pays_nothing_with_no_flop_no_drop ... ok
+test always_fold_pays_the_rake_on_what_it_gives_up ... ok
+test without_a_rake_matches_are_unchanged_to_the_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/win_probability.rs (target/release/deps/win_probability-dd02faa6276ff21b)
+
+running 6 tests
+test exact_preflop_table_matches_enumeration ... ignored, slow in a debug build; run with --release -- --ignored
+test small_ranges_by_hand ... ok
+test the_river_case_worked_out_on_paper ... ok
+test random_small_ranges_on_every_street ... ok
+test sampled_preflop_is_close_to_exact ... ok
+test every_hand_on_the_turn_and_river ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/release/deps/lbr6-63f53763a4aa71f9)
+
+running 10 tests
+test lines::tests::a_hand_over_before_the_flop_has_no_line ... ok
+test lines::tests::a_limp_from_another_seat_is_limped_and_the_big_blinds_check_is_not_one ... ok
+test lines::tests::a_raise_after_a_limp_is_limp_raised_and_an_open_is_raised ... ok
+test lines::tests::the_cells_add_up_to_the_total ... ok
+test lines::tests::the_line_ignores_what_happens_after_the_flop ... ok
+test lines::tests::the_small_blinds_complete_alone_is_sb_limped ... ok
+test lines::tests::positions_count_from_the_button ... ok
+test opponents::tests::a_blueprint_opponent_takes_read_rules_and_refuses_unknown_ones ... ok
+test showdown::tests::two_opponents_on_one_board_is_the_product ... ok
+test showdown::tests::exact_river_codes_match_a_direct_comparison ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/lbr6.rs (target/release/deps/lbr6-cf64724e7b36fc6e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arena.rs (target/release/deps/arena-8dd0365c88d609a8)
+
+running 12 tests
+test a_small_bluff_is_counted_over_fcpa ... ok
+test a_match_repeats_exactly_on_any_number_of_threads ... ok
+test always_call_pays_exactly_what_lbr6_expects_heads_up ... ok
+test always_fold_gives_up_the_blinds ... ok
+test a_partial_overfolder_loses_what_lbr6_expects ... ok
+test a6_has_no_bias ... ok
+test an_overfolder_loses_the_pot_every_hand ... ok
+test shards_put_end_to_end_are_the_whole_match_deal_for_deal ... ok
+test the_held_out_grid_is_only_described ... ok
+test checking_down_with_always_call_is_even ... ok
+test any_arena_agent_through_its_agent_interface ... ok
+test always_call_multiway_pays_about_what_lbr6_expects ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.22s
+
+     Running tests/bp2_p5_lbr6.rs (target/release/deps/bp2_p5_lbr6-db1542ee9a2cf6e4)
+
+running 2 tests
+test lbr6_values_a_shared_file_as_its_expansion ... ok
+test lbr6_values_a_permuted_identity_as_the_unshared_file ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/by_line.rs (target/release/deps/by_line-1405c1b78447c6b0)
+
+running 2 tests
+test the_cells_add_up_to_the_reports_figures ... ok
+test off_by_default_the_report_and_deal_rows_are_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.97s
+
+     Running tests/exact.rs (target/release/deps/exact-d730a0c3efa93f30)
+
+running 6 tests
+test heads_up_river_last_to_act ... ok
+test three_players_river_with_side_pots ... ok
+test three_players_turn_board_by_board ... ok
+test four_players_river_facing_a_bet_in_the_middle ... ok
+test five_players_river_first_to_act ... ok
+test heads_up_turn_checked_down ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/heads_up.rs (target/release/deps/heads_up-b9a620780ed289b4)
+
+running 2 tests
+test lbr6_is_lbr_heads_up ... ok
+test lbr6_is_lbr_heads_up_with_short_stacks_and_a_rake ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running tests/hidden.rs (target/release/deps/hidden-662b4ce29540482d)
+
+running 1 test
+test hidden_cards_change_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running unittests src/lib.rs (target/release/deps/nlhe-258b8bf9a91af50f)
+
+running 3 tests
+test rake::tests::a_split_is_proportional_with_the_odd_chips_from_the_main_pot ... ok
+test rake::tests::a_rake_larger_than_the_pots_is_refused - should panic ... ok
+test rake::tests::the_rate_rounds_down_and_the_cap_holds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eval_ranker.rs (target/release/deps/eval_ranker-32b7abb4ac21f6cf)
+
+running 3 tests
+test eval_ranker_refuses_a_card_that_is_not_a_card - should panic ... ok
+test eval_ranker_values_are_the_eval_crates ... ok
+test agrees_with_brute_force_on_100_000_random_showdowns ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/pokerkit_fixtures.rs (target/release/deps/pokerkit_fixtures-210421b129bc05a4)
+
+running 4 tests
+test every_pokerkit_hand_matches_with_the_eval_ranker ... ok
+test every_hand_matches_with_the_button_anywhere_with_the_eval_ranker ... ok
+test every_pokerkit_hand_matches ... ok
+test every_hand_matches_with_the_button_anywhere ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/rake.rs (target/release/deps/rake-6352e5afcba944ea)
+
+running 8 tests
+test a_fold_after_the_flop_pays_the_rake_from_the_called_pot ... ok
+test antes_and_folded_chips_are_raked_with_the_rest ... ok
+test a_pot_formed_again_without_a_dead_hand_pays_the_rake_of_both ... ok
+test no_rake_pays_exactly_as_before ... ok
+test no_flop_no_drop ... ok
+test the_cap_holds_and_a_split_pot_shares_the_rake ... ok
+test side_pots_pay_the_rake_in_proportion ... ok
+test random_hands_pay_the_rake_as_the_rule_says ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+
+     Running tests/rules.rs (target/release/deps/rules-c97539a6bf720353)
+
+running 22 tests
+test ante_dead_money_and_short_antes ... ok
+test bad_deals_are_refused ... ok
+test checker_cannot_raise_an_all_in_bet_below_the_big_blind ... ok
+test heads_up_button_posts_small_blind_and_acts_first_preflop_only ... ok
+test everyone_all_in_from_the_blinds_runs_out ... ok
+test folding_is_not_offered_when_checking_is_free ... ok
+test limper_cannot_reraise_a_short_all_in ... ok
+test minimum_raise_is_the_last_full_raise ... ok
+test no_raise_when_nobody_can_answer ... ok
+test odd_chips_go_to_the_first_winner_after_the_button ... ok
+test history_survives_long_hands_and_clones ... ok
+test ranker_orders_hands ... ok
+test seeded_deals_are_deterministic ... ok
+test short_all_in_raise_does_not_reopen_for_the_raiser ... ok
+test short_all_ins_that_add_up_to_a_full_raise_reopen ... ok
+test side_pots ... ok
+test six_max_order ... ok
+test state_is_small ... ok
+test uncalled_bet_goes_back ... ok
+test another_deal_in_the_same_betting_is_the_betting_replayed_with_it ... ok
+test ranker_counts_every_five_card_hand ... ok
+test random_hands_keep_every_chip ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src/lib.rs (target/release/deps/oppmodel-420582df87bba3ca)
+
+running 29 tests
+test book::tests::ids_outside_the_namespace_are_refused ... ok
+test changes::tests::a_stable_player_is_not_called_changed_and_a_switch_is_caught ... ok
+test class::tests::bands ... ok
+test class::tests::every_path_is_inside_its_level_and_labels_round_trip ... ok
+test class::tests::sizes_match_the_plan ... ok
+test class::tests::textures ... ok
+test env::tests::books_open_only_between_our_environments ... ok
+test env::tests::ids_stay_in_their_namespace ... ok
+test env::tests::our_environments_are_accepted_and_live_ones_refused ... ok
+test env::tests::the_constant_is_the_authorization_records_table ... ok
+test env::tests::the_record_reader_fails_closed ... ok
+test linalg::tests::cholesky_solves_and_inverts ... ok
+test linalg::tests::clamp_removes_negative_eigenvalues_only ... ok
+test linalg::tests::packed_indices_cover_the_triangle_once ... ok
+test linalg::tests::the_affine_map_and_the_solver_agree_with_plain_arithmetic ... ok
+test model::tests::absorb_and_decay_match_the_closed_form ... ok
+test model::tests::an_empty_model_reads_the_population_with_no_confidence ... ok
+test model::tests::evidence_at_a_leaf_gives_the_one_level_posterior ... ok
+test model::tests::the_hash_table_finds_what_it_holds ... ok
+test notes::tests::a_bluffing_or_trapping_note_never_quotes_hands_shown_that_read_the_other_way ... ok
+test tilt::tests::gradient_and_covariance_match_finite_differences ... ok
+test tilt::tests::signs_read_as_the_plan_says ... ok
+test tilt::tests::strength_places ... ok
+test tilt::tests::zero_theta_is_the_floored_solid_strategy ... ok
+test update::tests::one_part_is_the_plain_terms_shifted_by_its_weight ... ok
+test update::tests::part_terms_are_the_derivatives_of_the_mixture ... ok
+test book::tests::a_book_round_trips_to_the_byte ... ok
+test book::tests::a_book_saves_atomically_and_loads ... ok
+test book::tests::bad_books_are_refused_with_the_reason ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/bin/oppmodel/main.rs (target/release/deps/oppmodel-c5f257a14e259a55)
+
+running 2 tests
+test tests::the_bench_names_every_bound_a_point_exceeds ... ok
+test simbots::tests::percentiles_and_strength_match_the_simulator ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/observe6.rs (target/release/deps/observe6-f9bcbc48544afaab)
+
+running 2 tests
+test model_rows_are_the_floored_blueprint_at_theta_zero ... ok
+test observer6_reads_every_decision_as_the_blueprint_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/readings.rs (target/release/deps/readings-8d2415f1f7026497)
+
+running 4 tests
+test one_reading_of_one_action_is_a_plain_decision ... ok
+test the_likelihood_with_parts_is_the_sum_over_hands_and_parts ... ok
+test heads_up_updates_are_unchanged ... ok
+test copies_of_one_reading_learn_what_the_plain_decision_learns ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/recover.rs (target/release/deps/recover-d760fbf2847db770)
+
+running 4 tests
+test snapshots_hold_still_and_the_file_round_trips ... ok
+test the_model_predicts_a_deviating_player_better_than_solid_play ... ok
+test a_solid_player_deviates_by_nothing ... ok
+test a_known_tilt_is_recovered ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running unittests src/lib.rs (target/release/deps/policynet-f8507b143e003c25)
+
+running 10 tests
+test encode::tests::categories_and_preflop_strength ... ok
+test encode::tests::the_layout_adds_up ... ok
+test encode::tests::rows_replay_and_observations_do_not_depend_on_hidden_cards ... ok
+test env::tests::hands_end_zero_sum_and_replay_from_the_generator_state ... ok
+test env::tests::the_all_in_equity_is_the_mean_over_runouts ... ok
+test encode::tests::the_standard_form_ignores_suit_names_and_order ... ok
+test game::tests::the_columns_are_the_menus_actions ... ok
+test net::tests::batches_and_split_layers_agree_with_single_rows ... ok
+test encode::tests::strengths_on_a_board_are_hand_strength ... ok
+test mixture::tests::the_range_query_is_the_reach_weighted_average ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running unittests src/bin/policynet.rs (target/release/deps/policynet-8881e3d287ce8713)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/search-e9cb9479553f9532)
+
+running 62 tests
+test cells::tests::a_record_of_another_count_is_refused - should panic ... ok
+test cells::tests::cells_are_the_cell_table_s_flop_buckets_whatever_the_blueprint_s_counts ... ok
+test floor::tests::a_hand_the_model_dropped_is_back_at_its_share ... ok
+test floor::tests::an_empty_range_is_left_alone_and_bad_floors_are_refused ... ok
+test floor::tests::the_floor_keeps_the_mass_and_lifts_every_live_combo ... ok
+test floor::tests::pruned_first_a_range_solves_whole_as_it_solved_pruned ... ok
+test equity::tests::equity_against_plain_enumeration ... ok
+test cells::tests::tables_for_another_deck_are_not_cells ... ok
+test flop::tests::a_frozen_node_keeps_its_strategy ... ok
+test flop::tests::a_raked_flop_takes_the_rake_of_the_called_pot_from_the_winner ... ok
+test flop::tests::a_pick_that_changes_nothing_is_the_same_as_no_pick ... ok
+test flop::tests::a_raked_flop_solves_to_a_small_nash_conv ... ok
+test flop::tests::a_restricted_flop_converges_in_the_restricted_game ... ok
+test flop::tests::at_p_one_our_flop_strategy_is_a_best_response_to_the_model ... ok
+test flop::tests::a_solve_can_play_the_last_iteration ... ok
+test flop::tests::exploitability_falls_to_the_target ... ok
+test flop::tests::leaf_tables_of_the_equity_give_the_checked_down_values ... ok
+test flop::tests::a_player_picks_the_continuation_that_pays_it_most ... ok
+test flop::tests::our_flop_value_against_the_model_and_exploitability_rise_with_p ... ok
+test flop::tests::flop_gifts_match_perturbations_of_the_strategy ... ok
+test flop::tests::restricted_and_frozen_nodes_together_on_the_flop ... ok
+test flop::tests::the_harvest_keeps_any_iteration_with_the_same_chance ... ok
+test flop::tests::raked_tables_of_the_raked_equity_give_the_raked_check_downs ... ok
+test flop::tests::a_restriction_at_p_zero_is_the_old_flop_solve_bit_for_bit ... ok
+test leaf::tests::a_float_rounds_to_the_nearest_half_ties_to_even ... ok
+test leaf::tests::a_rounded_share_is_within_its_bound ... ok
+test leaf::tests::bias_multiplies_and_renormalizes ... ok
+test leaf::tests::every_half_float_comes_back_exactly ... ok
+test leaf::tests::lanes_bias_the_right_player ... ok
+test leaf::tests::lanes_sit_side_by_side_and_the_file_is_as_before ... ok
+test leaf::tests::shrink_keeps_full_cells_and_fills_empty_ones ... ok
+test leaf_job::tests::a_part_damaged_after_it_was_written_stops_the_table_file ... ok
+test netdata::tests::o1_reads_the_paired_difference_of_f_and_lane_0 ... ok
+test plan_job::tests::a_plan_that_cannot_be_played_is_refused ... ok
+test plan_job::tests::a_variant_is_compared_on_the_gate_measure ... ok
+test plan_job::tests::aivat_pools_beside_the_plain_figure_and_decides ... ok
+test plan_job::tests::an_agents_range_floor_reads_and_is_checked ... ok
+test plan_job::tests::chunks_pool_by_deals ... ok
+test plan_job::tests::n_comes_from_the_pilots_aivat_sd ... ok
+test plan_job::tests::the_bounds_name_the_streets_over ... ok
+test plan_job::tests::the_layout_check_plays_the_gate_runs_first_steps_again ... ok
+test plan_job::tests::the_registered_plan_reads ... ok
+test plan_job::tests::the_size_rule_rounds_up_within_its_limits ... ok
+test preflop::tests::a_frozen_node_keeps_its_strategy ... ok
+test preflop::tests::a_mix_of_tables_is_the_table_of_the_mixed_shares ... ok
+test flop::tests::the_small_flops_solve_as_a_table_per_pair_did_bit_for_bit ... ok
+test preflop::tests::a_player_picks_the_continuation_that_pays_it_most ... ok
+test preflop::tests::a_tables_dead_chips_are_part_of_the_pot_at_every_end ... ok
+test flop::tests::picks_neither_player_sees_are_a_simultaneous_game ... ok
+test preflop::tests::a_solved_table_pot_shares_out_the_whole_pot ... ok
+test preflop::tests::sums_over_starting_hands_are_the_sums_over_combos ... ok
+test preflop::tests::push_or_fold_matches_the_python_solver ... ok
+test preflop::tests::values_count_from_a_mid_street_root ... ok
+test serve::tests::a_slumbot_hand_replays_on_its_table ... ok
+test serve::tests::actions_read_and_write_both_ways ... ok
+test serve::tests::all_in_equity_is_the_arenas_and_null_without_an_all_in ... ok
+test street::tests::a_river_tree_converts_and_solves ... ok
+test preflop::tests::exploitability_falls_to_the_target_the_same_on_any_threads ... ok
+test street::tests::raises_within_the_tolerance_are_read_and_extras_extend_the_tree ... ok
+test street::tests::a_turn_tree_deals_every_river ... ok
+test preflop::tests::the_class_tables_count_every_pair_and_hold_the_exact_equity ... ok
+test flop::tests::the_pairs_side_by_side_solve_as_a_table_per_pair_did_bit_for_bit ... ok
+
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.92s
+
+     Running unittests src/bin/search.rs (target/release/deps/search-786c527623a94eb8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapt.rs (target/release/deps/adapt-054a959cadd60b9d)
+
+running 13 tests
+test a_new_stream_is_a_fresh_object_and_the_generation_only_grows ... ok
+test scoring_reads_only_and_observe_models_learns_the_models_alone ... ok
+test queries_are_pure ... ok
+test ids_by_place_play_and_learn_as_ids_by_seat ... ok
+test the_constants_and_the_options_version_1_does_not_build ... ok
+test kappa_plays_one_solve_a_commit_s_at_no_budget_and_x_at_a_full_one has been running for over 60 seconds
+test the_answer_is_the_behavioural_mixture_and_our_range_follows_it ... ok
+test the_clock_skips_x_s_solve_and_counts_it ... ok
+test kappa_plays_one_solve_a_commit_s_at_no_budget_and_x_at_a_full_one ... ok
+test the_model_s_range_for_j_is_s_s_at_w_zero_and_keeps_what_sigma_never_plays ... ok
+test x_reads_s_s_multiway_rounds_by_its_solve_as_s_does ... ok
+test where_nothing_is_material_x_plays_s_bit_for_bit has been running for over 60 seconds
+test where_nothing_is_material_x_plays_s_bit_for_bit ... ok
+test x_learns_only_what_its_seat_saw ... ok
+test with_no_budget_x_mixes_only_where_it_is_no_more_exploitable has been running for over 60 seconds
+test with_no_budget_x_mixes_only_where_it_is_no_more_exploitable ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 161.66s
+
+     Running tests/adapt_host.rs (target/release/deps/adapt_host-ea6f2c5a71772789)
+
+running 4 tests
+test arena_ids_name_each_place_s_agent_without_directories ... ok
+test the_simulator_s_ids_name_x_s_seat_once_and_the_others_in_its_namespace ... ok
+test the_l3_file_takes_the_defaults_and_refuses_what_it_doesn_t_know ... ok
+test the_repository_s_l3_file_loads ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent.rs (target/release/deps/agent-b550d7277d402ba6)
+
+running 17 tests
+test a_range_floor_outside_zero_to_one_is_refused - should panic ... ok
+test a_flop_leaf_reads_its_cells_as_the_lanes_did ... ok
+test an_off_tree_bet_is_added_and_the_street_solved_again_with_the_earlier_decision_fixed ... ok
+test a_range_floor_mixes_the_street_start_range_back_into_the_opponents_only ... ok
+test leaf_tables_are_the_same_on_any_number_of_threads_and_in_range ... ok
+test sixteen_lanes_hold_the_seven_bit_for_bit ... ok
+test the_agent_plays_legal_actions_and_keeps_its_hand_in_its_range ... ok
+test the_leaf_job_stops_goes_on_and_gives_the_one_piece_tables ... ok
+test leaf_tables_in_parts_are_the_sequential_build_bit_for_bit ... ok
+test the_plan_job_plays_no_match_over_the_bound ... ok
+test the_same_public_state_gets_the_same_answer ... ok
+test the_server_answers_as_the_agent_plays ... ok
+test two_copies_of_the_agent_on_shared_randomness_cancel_deal_by_deal ... ok
+test both_players_pick_on_sixteen_lane_tables ... ok
+test the_agent_plays_on_tables_held_in_f16 ... ok
+test with_a_range_floor_an_off_model_opponents_real_hand_keeps_weight ... ok
+test the_plan_job_plays_every_step_stops_and_goes_on ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 45.35s
+
+     Running tests/bp2_golden.rs (target/release/deps/bp2_golden-113679588c3f4aa3)
+
+running 2 tests
+test a_written_leaf_file_is_as_on_main ... ok
+test unshared_leaf_tables_and_a_flop_solve_are_as_on_main ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/bp2_p0_leaf.rs (target/release/deps/bp2_p0_leaf-9cabade74c44ae40)
+
+running 2 tests
+test keyed_tables_have_their_own_magic ... ok
+test tables_and_blueprint_agree_on_storage_both_ways ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bp2_p6_job.rs (target/release/deps/bp2_p6_job-80716068c7f7cce8)
+
+running 8 tests
+test a_plan_a_file_cannot_hold_is_refused ... ok
+test a_flop_start_takes_no_cells - should panic ... ok
+test a_coarse_plan_solves_each_group_at_one_of_its_starts ... ok
+test an_arc_plans_as_the_leaves_do ... ok
+test cells_are_for_turn_starts ... ok
+test an_unshared_blueprint_is_planned_as_before ... ok
+test the_job_records_its_cells ... ok
+test the_job_s_parts_are_the_one_piece_build_of_the_plan ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/bp2_p6_leaf.rs (target/release/deps/bp2_p6_leaf-86a35320865e12b5)
+
+running 4 tests
+test a_shared_group_is_solved_at_its_median_stack_to_pot_member ... ok
+test tables_at_every_member_are_the_unshared_tables ... ok
+test cells_index_the_tables ... ok
+test a_permuted_identity_s_tables_are_the_unshared_tables_keyed_by_group ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/bp2_p7_read.rs (target/release/deps/bp2_p7_read-6b515fa06d07d7d1)
+
+running 10 tests
+test a_search6_name_s_leaf_cells_must_be_the_tables_own ... ignored, needs built tables: set BLUEPRINT_TABLES (and BLUEPRINT_OTHER_TABLES)
+test a_search6_name_s_leaf_cells_are_read_and_a_missing_folder_is_refused ... ok
+test a_preflop_solve_reads_group_keyed_tables_as_node_keyed_ones ... ok
+test the_heads_up_agent_refuses_tables_with_groups_or_cells ... ok
+test tables_and_blueprint_must_agree_on_storage ... ok
+test the_preflop_search_refuses_tables_it_cannot_read ... ok
+test tables_with_cells_are_read_through_the_cells ... ok
+test a_flop_solve_reads_group_keyed_tables_as_node_keyed_ones ... ok
+test the_six_max_agent_reads_tables_with_cells_through_its_cells ... ok
+test the_value_data_reads_group_keyed_tables_as_node_keyed_ones ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/bp2_p8_tables.rs (target/release/deps/bp2_p8_tables-dabe3d26463ae22c)
+
+running 2 tests
+test mixed_tables_load_with_their_counts_and_chain_to_their_cells ... ignored, needs built tables: set BP2_MIXED_TABLES and BP2_CELL_TABLES
+test the_mixed_directory_is_one_set_over_k200_s_turn_and_river ... ignored, needs built tables: set BP2_MIXED_TABLES and BP2_CELL_TABLES
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/census.rs (target/release/deps/census-3d631558a7277b25)
+
+running 2 tests
+test decisions_count_by_round_and_the_players_at_its_start ... ok
+test the_census_scorer_records_every_hand_and_changes_no_figure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/cloud_job.rs (target/release/deps/cloud_job-78d69ed243cad588)
+
+running 4 tests
+test a_table_strategy_file_s_leaf_tables_build_through_the_job_and_search_leaf ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_leaf_job_keeps_the_cloud_trainer_contract ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_plan_job_keeps_the_cloud_trainer_contract ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test value_networks_and_the_data_job_keep_the_command_line_contract ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hidden_info.rs (target/release/deps/hidden_info-39cbb5f98a81c483)
+
+running 9 tests
+test a_heads_up_blueprint_sees_only_its_own_cards_on_every_seat_path ... ok
+test lbr6_sees_only_its_own_cards ... ok
+test lbr_sees_only_its_own_cards ... ok
+test the_arenas_bots_see_only_their_own_cards_and_act_legally ... ok
+test the_check_catches_a_player_that_sees_the_opponents_cards - should panic ... ok
+test table_blueprints_see_only_their_own_cards ... ok
+test strategies_asked_at_the_real_state_see_only_their_own_cards ... ok
+test the_search_agent_sees_only_its_own_cards ... ok
+test search_serve_answers_from_the_seats_cards_and_the_board_dealt ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.26s
+
+     Running tests/l3_hooks.rs (target/release/deps/l3_hooks-dca79fc66bcb96a4)
+
+running 6 tests
+test a_restriction_that_does_not_fit_is_an_error ... ok
+test kept_combos_join_the_solve_at_their_weights ... ok
+test at_p_one_the_restricted_rows_are_the_fixed_ones ... ok
+test the_two_best_responses_give_the_solve_s_measure ... ok
+test a_restricted_solve_is_measured_against_the_reference_range ... ok
+test defaults_and_p_zero_are_the_plain_solve_bit_for_bit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.98s
+
+     Running tests/latency.rs (target/release/deps/latency-de35c4961326d6a8)
+
+running 1 test
+test search_behind_the_guard ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.63s
+
+     Running tests/mapped.rs (target/release/deps/mapped-d4221d1651eb22f7)
+
+running 4 tests
+test mapping_leaf_tables_refuses_what_loading_refuses ... ok
+test mapped_leaf_tables_hold_the_loaded_values_bit_for_bit ... ok
+test the_agent_plays_the_same_on_mapped_files_bit_for_bit ... ok
+test the_agent_plays_the_same_at_a_raked_table_on_mapped_files ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.93s
+
+     Running tests/merged_graph.rs (target/release/deps/merged_graph-cec07ca652a6c0e8)
+
+running 3 tests
+test each_start_is_found_once_and_its_walk_is_the_real_games_from_every_line_that_meets_there ... ok
+test the_search_agent_reads_merged_limp_lines_as_the_blueprint_and_plays_legal_hands ... ok
+test the_build_in_parts_is_the_reference_bit_for_bit_at_turn_and_flop_starts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+
+     Running tests/multi.rs (target/release/deps/multi-77b471f18c8b0953)
+
+running 10 tests
+test later_cards_come_from_the_rest_of_the_deck_and_key_the_information_sets ... ok
+test an_all_in_before_the_river_deals_the_cards_still_to_come ... ok
+test the_exact_walk_is_subgame_s_on_two_players ... ok
+test the_deal_is_the_ranges_joint_distribution ... ok
+test the_tree_is_the_real_betting ... ok
+test a_solve_is_the_same_on_any_number_of_threads ... ok
+test the_exact_walk_is_the_brute_force_on_three_players ... ok
+test a_lone_decider_s_average_strategy_is_its_answer ... ok
+test three_player_nash_conv_falls_on_a_river ... ok
+test two_players_agree_with_subgame ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.47s
+
+     Running tests/multi_focus.rs (target/release/deps/multi_focus-754f68ad7af545d6)
+
+running 8 tests
+test counting_the_updates_changes_nothing_solved ... ok
+test the_names_options_set_the_fix ... ok
+test a_solve_without_the_switches_is_the_one_before_them ... ok
+test the_row_the_searcher_plays_learns_with_the_focus ... ok
+test with_bucket_keys_the_other_hands_share_their_buckets_row ... ok
+test the_agent_without_the_switches_plays_the_match_it_played_before ... ok
+test the_fixed_agent_plays_legally_repeats_and_plays_trained_rows ... ok
+test what_a_range_question_reads_of_s_fix_is_what_it_plays ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.25s
+
+     Running tests/multi_leaves.rs (target/release/deps/multi_leaves-aaeeaccc1788da5b)
+
+running 6 tests
+test picks_are_simultaneous_and_the_rollout_pays_every_chip ... ok
+test the_continuations_bias_the_strategy_as_phase_7s_leaves_do ... ok
+test the_depth_rule_stops_where_the_plan_says ... ok
+test rollouts_match_the_exact_rest_of_the_hand ... ok
+test a_solve_with_leaves_is_the_same_on_any_number_of_threads ... ok
+test a_seat_learns_the_continuation_that_pays_it_most ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/multi_limit.rs (target/release/deps/multi_limit-4f7d4fd030fe9a02)
+
+running 6 tests
+test a_run_stopped_under_its_minimum_is_not_to_be_played ... ok
+test the_clock_guard_stops_in_time ... ok
+test the_work_counts_the_solvers_states_and_the_rollouts ... ok
+test a_work_cap_stops_at_the_first_batch_that_reaches_it_the_same_on_any_threads ... ok
+test with_nothing_to_stop_it_a_bounded_run_is_a_plain_run_to_the_bit ... ok
+test the_clock_guard_keeps_room_for_three_batches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running tests/multi_limited.rs (target/release/deps/multi_limited-1a2f9965e6d7c50c)
+
+running 3 tests
+test the_limited_walk_is_the_mean_of_the_game_s_playouts ... ok
+test the_limited_walk_is_a_brute_force_s ... ok
+test nash_conv_in_the_depth_limited_game_falls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.26s
+
+     Running tests/multi_resolve.rs (target/release/deps/multi_resolve-9bc869c752e45351)
+
+running 9 tests
+test a_range_with_no_weight_left_is_kept ... ok
+test a_tree_finds_each_decision_by_its_path ... ok
+test a_flop_round_s_ranges_follow_its_solve_through_the_leaves ... ok
+test an_off_tree_bet_is_added_and_the_round_solved_again ... ok
+test the_ladder_is_the_plans ... ok
+test the_engine_counts_the_plans_subgames ... ok
+test the_widest_rung_that_fits_is_chosen ... ok
+test a_frozen_decision_plays_its_strategy_and_nobody_learns_there ... ok
+test a_frozen_check_is_the_subgame_after_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+     Running tests/multi_turn.rs (target/release/deps/multi_turn-832a2ad6b2acb547)
+
+running 3 tests
+test from_the_turn_the_best_responses_are_the_brute_force_s ... ok
+test from_the_turn_the_exact_walk_is_the_game_deal_by_deal ... ok
+test three_player_nash_conv_falls_on_a_turn ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.56s
+
+     Running tests/phase9.rs (target/release/deps/phase9-1979619561b4903f)
+
+running 6 tests
+test a_turn_solves_best_responses_add_up_to_its_exploitability ... ok
+test a_harvest_chunk_is_the_same_bytes_whatever_the_block_and_the_threads ... ok
+test the_harvest_is_the_same_on_any_threads_changes_nothing_and_rebuilds ... ok
+test with_the_default_settings_every_decision_is_mains_bit_for_bit ... ok
+test the_agent_with_a_network_at_the_flops_leaves_plays_legal_actions ... ok
+test a_depth_limited_solve_with_exact_values_at_its_leaves_reaches_the_full_solves_value ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.00s
+
+     Running tests/preflop.rs (target/release/deps/preflop-3df20602b75309a1)
+
+running 14 tests
+test an_agent_loaded_with_the_preflop_search_on_needs_its_tables ... ok
+test an_off_tree_reraise_is_solved_again_with_the_earlier_decision_fixed ... ok
+test a_range_floor_lifts_the_opponents_range_at_the_preflop_root_and_the_flop ... ok
+test both_players_pick_on_sixteen_lane_preflop_tables ... ok
+test an_off_menu_open_is_searched_from_the_raise ... ok
+test the_flop_ranges_are_the_root_ranges_times_the_last_solve ... ok
+test on_menu_raises_are_not_searched ... ok
+test the_leaf_job_builds_the_preflop_tables ... ok
+test the_hand_held_stays_in_its_range_through_a_searched_preflop ... ok
+test the_bench_against_the_rescaled_opponent_at_scale_1_is_the_bench_against_the_blueprint ... ok
+test the_preflop_leaf_tables_are_the_same_on_any_threads_in_parts_and_in_range ... ok
+test off_by_default_nothing_changes ... ok
+test the_same_public_state_gets_the_same_answer_on_any_threads ... ok
+test the_paired_match_differs_only_where_the_opponent_raises_off_the_menu ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.38s
+
+     Running tests/rake.rs (target/release/deps/rake-00399b40c39a77aa)
+
+running 11 tests
+test bench_and_pair_refuse_a_rake ... ok
+test raked_solve_summaries_report_nash_conv_beside_its_half ... ok
+test the_in_position_leaf_values_leave_out_the_rake ... ok
+test matches_and_lbr_at_a_raked_table ... ok
+test the_plan_and_value_data_jobs_refuse_a_raked_or_anted_blueprint ... ok
+test raked_leaf_tables_take_the_rake_from_the_pot ... ok
+test what_has_no_raked_values_is_refused ... ok
+test the_raked_leaf_job_gives_the_one_piece_tables ... ok
+test without_a_rake_search_is_unchanged_to_the_bit ... ok
+test raked_leaf_tables_in_parts_are_the_sequential_build_bit_for_bit ... ok
+test the_search_agent_plays_at_a_raked_table ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.83s
+
+     Running tests/seat6.rs (target/release/deps/seat6-f70146ae284c1de8)
+
+running 14 tests
+test a_bare_file_is_the_gate_agent ... ok
+test bad_names_are_refused ... ok
+test every_option_sets_what_it_names_in_any_order ... ok
+test l3_s_options_need_adapt_on_and_are_strictly_parsed ... ok
+test search_lbr6_plays_the_table_preflop_search_by_name ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test search_table_match_and_lbr6_play_l3_s_x_by_name ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test search_table_match_and_lbr6_play_search6_by_name ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test search_table_match_and_lbr6_play_search6_with_the_preflop_search_by_name ... ignored, needs built tables: set BLUEPRINT_TABLES to their directory
+test the_hooks_answer_only_search6_names ... ok
+test the_leaf_options_are_off_unless_named_and_change_only_what_they_name ... ok
+test the_multiway_cache_is_bounded_only_when_named_and_is_not_in_the_label ... ok
+test the_multiway_search_is_off_unless_named_and_its_options_need_it ... ok
+test the_preflop_search_is_off_unless_named ... ok
+test the_latency_harness_reads_x_s_ids_by_seat ... ok
+
+test result: ok. 10 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/six.rs (target/release/deps/six-624b4ce07eadfa61)
+
+running 15 tests
+test a_solve_a_range_query_runs_is_counted_once ... ok
+test an_off_menu_bet_is_added_and_the_round_solved_again ... ok
+test loading_needs_the_leaf_tables_and_no_preflop_search ... ok
+test a_pot_of_two_is_solved_as_s2_solves_it_with_the_plans_ranges ... ok
+test r0s_read_rules_reach_mark_3s_play_every_range_and_the_solve ... ok
+test a_work_cap_cuts_a_solve_to_the_iterations_it_pays_for ... ok
+test the_cache_key_names_every_seats_stack ... ok
+test seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly ... ok
+test the_clock_guard_falls_back_when_no_time_is_left_and_is_free_otherwise ... ok
+test under_the_minimum_mark_3_plays_the_round_and_the_range_follows_it ... ok
+test a_work_cap_cuts_a_turn_solve_too ... ok
+test the_leaf_choice_and_values_reach_the_solve_and_16_lanes_serve_the_opponents_choice ... ok
+test what_lbr6_reads_of_it_is_what_it_plays_hand_by_hand ... ok
+test mark_3_plays_before_the_flop_and_in_pots_of_three_or_more ... ok
+test with_no_limit_every_searched_decision_is_counted_and_none_is_cut ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.91s
+
+     Running tests/six_multi.rs (target/release/deps/six_multi-dfaa85b61c7a5c93)
+
+running 15 tests
+test a_hand_the_solve_never_met_is_played_by_mark_3 ... ok
+test a_multiway_solve_a_range_query_runs_is_counted_once ... ok
+test a_round_is_solved_once_for_every_hand_and_decision_in_it ... ok
+test a_multiway_round_is_solved_as_the_multiway_solver_solves_it ... ok
+test mark_3_plays_the_multiway_rounds_unless_asked ... ok
+test past_the_flops_second_raise_mark_3_plays ... ok
+test an_off_tree_bet_is_added_and_the_round_solved_again_on_the_same_rung ... ok
+test the_next_rounds_ranges_follow_the_rounds_last_solve ... ok
+test the_turns_depth_switch_ends_a_turn_of_three_at_the_rivers_card ... ok
+test under_the_minimum_mark_3_plays_the_round_and_the_ranges_follow_it ... ok
+test v2_plays_and_freezes_the_final_iteration ... ok
+test in_the_latency_harness_it_is_timed_and_its_counts_reported ... ok
+test seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly ... ok
+test a_smaller_multiway_cache_plays_the_same_match_bit_for_bit ... ok
+test what_lbr6_reads_of_it_is_what_it_plays_hand_by_hand ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.91s
+
+     Running tests/six_preflop.rs (target/release/deps/six_preflop-e8f36871dbd22054)
+
+running 5 tests
+test the_heads_up_preflop_search_is_refused_pointing_at_this_one - should panic ... ok
+test only_preflop_leaf_tables_are_taken ... ok
+test its_own_preflop_actions_are_read_by_what_it_played ... ok
+test what_lbr6_reads_of_it_is_what_it_plays_hand_by_hand ... ok
+test before_the_flop_it_is_the_table_preflop_search_and_after_it_the_searcher ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.44s
+
+     Running tests/table.rs (target/release/deps/table-c44916c48b6b41fd)
+
+running 10 tests
+test a_round_root_has_the_players_in_acting_order_and_the_dead_chips ... ok
+test in_a_pot_between_the_blinds_the_small_blind_is_out_of_position ... ok
+test players_all_in_stay_in_the_pot_and_out_of_the_deciders ... ok
+test round_roots_agree_with_the_real_hand_at_random ... ok
+test the_census_counts_streets_by_players_and_f_and_m ... ok
+test an_update_multiplies_by_the_model_and_keeps_what_nothing_explains ... ok
+test the_subgame_follows_the_plan_by_round_and_players ... ok
+test replayed_ranges_are_the_updates_in_order_with_the_board_removed ... ok
+test a_floor_on_replayed_ranges_lifts_the_floored_seats_only ... ok
+test the_range_check_counts_real_hands_and_times_pots_of_two ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/table_leaf.rs (target/release/deps/table_leaf-88a2d2b986686bc8)
+
+running 3 tests
+test the_leaves_are_the_turn_starts_with_two_seats_in_and_their_walk_is_the_real_game_s ... ok
+test the_build_in_parts_is_the_reference_bit_for_bit ... ok
+test a_flop_solve_at_a_table_values_its_leaves_from_the_tables ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/table_pot.rs (target/release/deps/table_pot-f58ee6efc5457e59)
+
+running 5 tests
+test a_pot_of_three_is_not_a_pot_of_two - should panic ... ok
+test the_pot_seats_are_the_two_still_in_out_of_position_first ... ok
+test a_table_blueprint_s_menus_build_a_legal_tree_that_solves ... ok
+test dead_chips_solve_as_the_same_pot_heads_up ... ok
+test a_pot_between_the_blinds_solves_as_phase_7_s ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.00s
+
+     Running tests/table_preflop.rs (target/release/deps/table_preflop-392b94054aed4a15)
+
+running 11 tests
+test a_range_floor_lifts_the_other_seats_range_at_the_root_only ... ok
+test off_menu_by_measures_sizes_in_chips ... ok
+test search_lbr6_reads_pfsearch_names_as_the_bindings_do ... ok
+test search_lbr6_takes_pfsearch_names_and_refuses_what_it_cant_play ... ok
+test a_searched_decision_starts_from_the_real_pot_with_the_blueprints_ranges ... ok
+test the_preflop_leaf_tables_are_the_named_file ... ok
+test an_action_off_the_solves_tree_is_solved_again_with_the_earlier_decision_fixed ... ok
+test the_preflop_options_of_a_name_set_the_search_and_nothing_else ... ok
+test the_dead_chips_are_in_the_pot_the_preflop_solve_plays_for ... ok
+test the_root_is_the_later_of_a_pot_of_two_and_the_first_action_off_the_menu ... ok
+test off_it_is_the_blueprint_and_on_it_searches_only_where_the_rule_says ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/valuedata.rs (target/release/deps/valuedata-ed911f4d9d9f7c8f)
+
+running 4 tests
+test the_registered_data_job_reads ... ok
+test random_ranges_follow_a_strength_order ... ok
+test the_mean_of_sampled_card_labels_is_the_exact_average_over_turn_cards ... ok
+test the_data_job_stops_goes_on_and_writes_the_same_files_on_any_threads ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.83s
+
+     Running unittests src/lib.rs (target/release/deps/subgame-26319a9f72c48a3c)
+
+running 54 tests
+test cards::tests::combos_are_spelled_higher_rank_first_then_s_h_d_c ... ok
+test cards::tests::bad_cards_and_combos_are_refused ... ok
+test cards::tests::the_deck_is_dealt_in_format_order ... ok
+test cfr::restriction::an_honest_best_response_ignores_the_restriction ... ok
+test cfr::restriction::a_warm_start_into_a_restricted_game ... ok
+test cfr::restriction::bad_restrictions_are_refused ... ok
+test cfr::restriction::our_value_against_the_model_and_our_exploitability_rise_with_p ... ok
+test cfr::restriction::restricted_and_frozen_nodes_together ... ok
+test cfr::restriction::the_restricted_measures_without_restrictions_are_the_plain_ones ... ok
+test cfr::restriction::at_p_one_our_strategy_is_a_best_response_to_the_model ... ok
+test cfr::tests::a_warm_start_maps_nodes_by_their_actions ... ok
+test cfr::tests::a_warm_start_of_no_iterations_is_the_cold_solve ... ok
+test cfr::restriction::a_restricted_solve_converges_in_the_restricted_game ... ok
+test cfr::tests::a_warm_start_plays_or_averages_its_strategy ... ok
+test cfr::tests::methods_are_read_by_name_with_their_parameters ... ok
+test cfr::restriction::a_restriction_at_p_zero_is_the_old_solve_bit_for_bit ... ok
+test cfr::tests::a_warm_start_from_a_good_strategy_needs_fewer_iterations ... ok
+test cfr::tests::the_default_discounts_are_the_old_ones_bit_for_bit ... ok
+test cfr::tests::floored_rules_hold_no_negative_regret_and_predictive_ones_play_on_the_prediction ... ok
+test expected::tests::checks_count_action_kinds_per_combo ... ok
+test expected::tests::search_finds_a_match_anywhere ... ok
+test expected::tests::the_patterns_of_the_trivial_spots ... ok
+test expected::tests::unsupported_patterns_are_errors ... ok
+test game::tests::a_turn_runout_drops_the_combos_that_hold_the_river_card ... ok
+test game::tests::deals_that_share_a_card_get_no_weight ... ok
+test game::tests::every_terminal_matches_the_pair_by_pair_sum ... ok
+test cfr::tests::reading_back_the_matched_strategy_changes_no_bit_in_a_restricted_game ... ok
+test game::tests::ranges_that_always_clash_are_refused ... ok
+test game::tests::without_a_rake_terminal_values_are_the_same_bits ... ok
+test gz::tests::a_small_file_made_by_python_gzip_is_read ... ok
+test gz::tests::a_stored_block_is_read ... ok
+test gz::tests::crc32_of_a_known_string ... ok
+test pyfmt::tests::canonical_json_matches_json_dumps ... ok
+test pyfmt::tests::floats_print_as_python_repr ... ok
+test pyfmt::tests::rounding_matches_python_round ... ok
+test pyfmt::tests::the_quick_rounding_and_printing_agree_with_the_exact_ones ... ok
+test rake::tests::a_rake_is_read_and_written ... ok
+test rake::tests::the_amount_is_the_rate_rounded_down_and_capped ... ok
+test result::tests::a_result_line_is_read_in_the_nodes_action_order ... ok
+test result::tests::timestamps_are_utc_dates ... ok
+test sha256::tests::known_digests ... ok
+test sha256::tests::pieces_give_the_whole_s_digest ... ok
+test spot::tests::a_spot_is_read ... ok
+test spot::tests::a_turn_spot_needs_river_sizes ... ok
+test spot::tests::bad_spots_are_refused_with_a_reason ... ok
+test tree::tests::a_turn_spot_deals_every_river_card ... ok
+test tree::tests::amounts_print_like_the_format ... ok
+test tree::tests::max_raises_and_the_min_raise_rule ... ok
+test tree::tests::sizes_at_or_over_the_stack_merge_into_the_all_in ... ok
+test tree::tests::sizes_follow_the_format_example ... ok
+test tree::tests::terminals_know_what_was_put_in ... ok
+test cfr::tests::the_solver_gives_the_numbers_it_gave_before_it_kept_the_matched_strategy ... ok
+test cfr::tests::reading_back_the_matched_strategy_changes_no_bit ... ok
+test game::tests::raked_terminals_match_the_pair_by_pair_sum_and_pay_the_rake ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.69s
+
+     Running unittests src/bin/subgame-solve.rs (target/release/deps/subgame_solve-9a9a20b1a299178a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/answer_keys.rs (target/release/deps/answer_keys-3e1e70e8acbcda00)
+
+running 22 tests
+test a_solve_repeats_exactly_and_stops_on_each_limit ... ok
+test a_turn_solve_is_the_same_on_one_thread_and_on_many ... ok
+test every_spot_is_read_and_hashes_as_its_answer_key_says ... ok
+test every_method_passes_the_gate_on_the_river ... ok
+test our_exploitability_of_texassolvers_river_answers_is_texassolvers ... ok
+test our_exploitability_of_texassolvers_turn_answers_is_recorded_and_explained ... ok
+test report ... ignored, prints the README tables; run by name with --ignored --nocapture
+test river_decisions_take_under_400_ms_at_p95 ... ok
+test river_spots_solve_under_half_a_percent_with_texassolvers_values ... ok
+test river_trees_match_app_solver ... ok
+test river_trees_match_the_answer_keys ... ok
+test river_values_match_the_phase_2_solver ... ok
+test the_binary_prints_to_stdout_without_out_and_stops_on_max_iterations ... ok
+test the_binary_refuses_a_bad_spot_with_a_clear_message ... ok
+test the_binary_writes_a_result_for_the_spot ... ok
+test trivial_spots_pass_their_expected_checks ... ok
+test turn_spots_solve_under_half_a_percent_with_texassolvers_values ... ok
+test turn_trees_match_the_answer_keys ... ok
+test turn_values_match_deal_by_deal_enumeration ... ok
+test f32_storage_passes_the_gate_on_any_threads ... ok
+test a_warm_start_passes_the_gate ... ok
+test every_method_passes_the_gate_on_the_turn_on_any_threads ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.17s
+
+     Running tests/best_response.rs (target/release/deps/best_response-694a646055679046)
+
+running 3 tests
+test a_frozen_decision_of_the_player_is_refused ... ok
+test a_left_out_river_hand_gets_its_brute_force_best_response ... ok
+test a_left_out_turn_hand_gets_its_brute_force_best_response ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/closed_form.rs (target/release/deps/closed_form-fa7676cfee7ac0fa)
+
+running 3 tests
+test the_closed_form_answer_cannot_be_exploited ... ok
+test the_solver_finds_the_closed_form_answer ... ok
+test a_solve_can_hand_back_the_last_iteration ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gifts.rs (target/release/deps/gifts-b4ca244f28916565)
+
+running 3 tests
+test river_gifts_match_brute_force_and_average_to_zero ... ok
+test a_best_response_for_the_games_own_range_is_best_response_value ... ok
+test turn_gifts_match_brute_force_and_average_to_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rake.rs (target/release/deps/rake-9a6b828f30bf5207)
+
+running 7 tests
+test a_raked_result_records_the_rake_and_nash_conv ... ok
+test nash_conv_is_the_sum_of_both_players_gains ... ok
+test the_binary_solves_a_raked_spot_and_refuses_a_bad_rake ... ok
+test without_a_rake_solves_are_the_same_bits ... ok
+test raked_river_spots_reach_half_a_percent_as_nash_conv ... ok
+test raked_values_match_deal_by_deal_enumeration ... ok
+test raked_turn_spots_reach_two_percent_as_nash_conv ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.55s
+
+     Running tests/search_hooks.rs (target/release/deps/search_hooks-62a6dda1e5987495)
+
+running 3 tests
+test a_frozen_node_keeps_its_strategy_and_the_best_response_follows_it ... ok
+test each_combos_root_value_adds_up_to_the_strategy_value_and_the_pot ... ok
+test a_tree_rebuilt_from_its_parts_solves_the_same ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (target/release/deps/toygames-44ace6050404631e)
+
+running 11 tests
+test kuhn::tests::payoffs ... ok
+test leduc::tests::showdown_and_fold ... ok
+test leduc::tests::split_pot ... ok
+test kuhn::tests::three_player_tree ... ok
+test kuhn::tests::two_player_tree ... ok
+test rl::tests::bad_probabilities_are_refused ... ok
+test rl::tests::reach_values_in_kuhn_by_hand ... ok
+test rl::tests::tensor_sizes ... ok
+test leduc::tests::two_player_tree_matches_openspiel_size ... ok
+test rl::tests::reach_values_add_up_at_the_first_decisions ... ok
+test rl::tests::uniform_scores_as_cfr_does ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restricted.rs (target/release/deps/restricted-f5d7361e318e73e5)
+
+running 6 tests
+test p_zero_is_plain_cfr_to_the_bit ... ok
+test p_one_is_a_best_response_to_the_model ... ok
+test the_coin_game_is_well_formed ... ok
+test restricted_cfr_matches_the_explicit_construction_vanilla ... ok
+test restricted_cfr_matches_the_explicit_construction_dcfr ... ok
+test restricted_cfr_matches_with_one_p_everywhere ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+
+     Running tests/rl.rs (target/release/deps/rl-f8aae1f3b4a95aaa)
+
+running 5 tests
+test a_seed_gives_the_same_deals_and_the_state_restores ... ok
+test illegal_actions_are_refused_and_change_nothing ... ok
+test a_known_equilibrium_scores_near_zero ... ok
+test every_information_set_once_with_its_own_tensor ... ok
+test random_play_matches_the_exact_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running unittests src/lib.rs (target/release/deps/valuenet-7791b64f9dbfd416)
+
+running 9 tests
+test suits::tests::combos_number_as_lbr_does ... ok
+test suits::tests::each_renaming_moves_every_combo_to_a_different_one ... ok
+test suits::tests::every_renaming_of_a_state_has_the_same_standard_naming ... ok
+test npy::tests::arrays_read_back_as_written_with_a_header_numpy_reads ... ok
+test tests::every_renaming_of_an_example_gives_the_same_training_row ... ok
+test tests::the_forward_pass_is_the_plain_sum_on_any_threads ... ok
+test tests::a_saved_network_loads_as_it_was_and_a_damaged_one_is_refused ... ok
+test tests::the_two_players_weighted_values_add_up_to_zero ... ok
+test tests::all_24_renamings_of_a_state_give_the_same_values ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/bin/valuenet.rs (target/release/deps/valuenet-660daf500dd7bc5b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests abr6
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests abstract_game
+
+running 1 test
+test crates/abstract_game/src/lib.rs - (line 12) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+   Doc-tests abstraction
+
+running 1 test
+test crates/abstraction/src/lib.rs - (line 10) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+
+   Doc-tests arena
+
+running 1 test
+test crates/arena/src/lib.rs - (line 4) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+   Doc-tests bank
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests blueprint
+
+running 1 test
+test crates/blueprint/src/lib.rs - (line 20) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests cfr
+
+running 1 test
+test crates/cfr/src/checkpoint.rs - checkpoint::Mccfr<G>::train (line 694) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests eval
+
+running 1 test
+test crates/eval/src/lib.rs - (line 3) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 1.75s; merged doctests compilation took 1.75s
+   Doc-tests format
+
+running 1 test
+test crates/format/src/lib.rs - (line 12) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+   Doc-tests keeprevert
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lbr
+
+running 1 test
+test crates/lbr/src/lib.rs - (line 10) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+
+   Doc-tests lbr6
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nlhe
+
+running 2 tests
+test crates/nlhe/src/lib.rs - (line 3) ... ok
+test crates/nlhe/src/lib.rs - (line 19) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+   Doc-tests oppmodel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests policynet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests search
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests subgame
+
+running 1 test
+test crates/subgame/src/lib.rs - (line 11) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toygames
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests valuenet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
