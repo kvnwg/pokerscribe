@@ -1,0 +1,22 @@
+{"args": {"game": "leduc3", "tau": 0.2866, "form": "pg", "explore": 0.0, "set_weight": 1.0, "floor": 1e-05, "h": 0.5, "steps": 400, "every": 20, "init": "flows/S1_047.npy", "save": null}}
+{"k": 0, "time": 0.0, "res": 1.0, "expl": 0.4093835530542061, "gains": [0.3813, 0.5631, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11439, "s": 2}
+{"k": 20, "time": 10.0, "res": 1.0, "expl": 0.40938605061279226, "gains": [0.3812, 0.5633, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11438, "s": 20}
+{"k": 40, "time": 20.0, "res": 1.0, "expl": 0.4094000549662821, "gains": [0.3811, 0.5634, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11439, "s": 35}
+{"k": 60, "time": 30.0, "res": 1.0, "expl": 0.4094142917344225, "gains": [0.3809, 0.5636, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11440, "s": 49}
+{"k": 80, "time": 40.0, "res": 1.0, "expl": 0.40942742981171637, "gains": [0.3808, 0.5638, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11441, "s": 63}
+{"k": 100, "time": 50.0, "res": 1.0, "expl": 0.40943956421228694, "gains": [0.3806, 0.564, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11439, "s": 78}
+{"k": 120, "time": 60.0, "res": 1.0, "expl": 0.4094512935370657, "gains": [0.3805, 0.5641, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11439, "s": 93}
+{"k": 140, "time": 70.0, "res": 1.0, "expl": 0.4094631175512545, "gains": [0.3803, 0.5643, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11438, "s": 108}
+{"k": 160, "time": 80.0, "res": 1.0, "expl": 0.4094744133916015, "gains": [0.3802, 0.5645, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11441, "s": 125}
+{"k": 180, "time": 90.0, "res": 1.0, "expl": 0.4094851368682937, "gains": [0.38, 0.5647, 0.2837], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11442, "s": 141}
+{"k": 200, "time": 100.0, "res": 1.0, "expl": 0.40949481061676285, "gains": [0.3799, 0.5648, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11442, "s": 155}
+{"k": 220, "time": 110.0, "res": 1.0, "expl": 0.4095056265372157, "gains": [0.3798, 0.565, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11442, "s": 172}
+{"k": 240, "time": 120.0, "res": 1.0, "expl": 0.4095157946932848, "gains": [0.3796, 0.5652, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11443, "s": 187}
+{"k": 260, "time": 130.0, "res": 1.0, "expl": 0.4095259344855057, "gains": [0.3795, 0.5653, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11444, "s": 202}
+{"k": 280, "time": 140.0, "res": 1.0, "expl": 0.4095356998120167, "gains": [0.3793, 0.5655, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11444, "s": 217}
+{"k": 300, "time": 150.0, "res": 1.0, "expl": 0.4095446734815411, "gains": [0.3792, 0.5656, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11443, "s": 235}
+{"k": 320, "time": 160.0, "res": 1.0, "expl": 0.40955395410545997, "gains": [0.3791, 0.5658, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11443, "s": 253}
+{"k": 340, "time": 170.0, "res": 1.0, "expl": 0.40956343370536236, "gains": [0.3789, 0.566, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11443, "s": 268}
+{"k": 360, "time": 180.0, "res": 1.0, "expl": 0.40957213575386847, "gains": [0.3788, 0.5661, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11444, "s": 285}
+{"k": 380, "time": 190.0, "res": 1.0, "expl": 0.40957971598142534, "gains": [0.3786, 0.5663, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11446, "s": 301}
+{"k": 400, "time": 200.0, "res": 1.0, "expl": 0.4095875667421036, "gains": [0.3785, 0.5664, 0.2838], "rate_share_under_1e-3": 1.0, "sets_rate_under_1e-4": 11447, "s": 316}

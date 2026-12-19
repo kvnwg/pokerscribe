@@ -172,7 +172,9 @@ def table_match(o):
         for d in range(first, first + deals):
             for rot in range(6):
                 v = float(chips(seed, d * 6 + rot, agents[1]))
-                f.write(struct.pack("<5d", d, rot, v, v + 7.0, v - 3.0))
+                # --aivat off: the arena writes 0 in the aivat column (no estimate).
+                a = 0.0 if o.get("aivat") == "off" else v - 3.0
+                f.write(struct.pack("<5d", d, rot, v, v + 7.0, a))
     write_json(o["out"], {"agents": agents, "deals": deals, "results": [{"bb100": 0.0}],
                           "timing": {"seconds": 0.01, "threads": int(o["threads"])}})
 

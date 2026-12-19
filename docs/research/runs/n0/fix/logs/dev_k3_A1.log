@@ -1,0 +1,10 @@
+[kuhn3 A1 1304503] checkpoint 0 t 0 exploitability 0.68801 entropy 0.6931 cpu 0.000 h
+[kuhn3 A1 1304503] checkpoint 1 t 1,052,438 exploitability 0.27089 entropy 0.0685 linear average 0.20038 cpu 0.019 h
+[kuhn3 A1 1304503] checkpoint 2 t 2,098,851 exploitability 0.24565 entropy 0.0572 linear average 0.2052 cpu 0.039 h
+[kuhn3 A1 1304503] checkpoint 3 t 3,147,286 exploitability 0.43418 entropy 0.0749 linear average 0.24348 cpu 0.058 h
+[kuhn3 A1 1304503] checkpoint 4 t 4,196,142 exploitability 0.59762 entropy 0.0358 linear average 0.34258 cpu 0.079 h
+[kuhn3 A1 1304503] checkpoint 5 t 5,245,091 exploitability 0.56053 entropy 0.0329 linear average 0.41573 cpu 0.097 h
+[kuhn3 A1 1304503] checkpoint 6 t 6,294,204 exploitability 0.55884 entropy 0.0390 linear average 0.4506 cpu 0.115 h
+[kuhn3 A1 1304503] checkpoint 7 t 7,341,560 exploitability 0.53329 entropy 0.0608 linear average 0.47111 cpu 0.135 h
+[kuhn3 A1 1304503] checkpoint 8 t 8,389,674 exploitability 0.73442 entropy 0.0497 linear average 0.49549 cpu 0.155 h
+/tmp/claude-0/s/758420332188/scratchpad/n0fix/runs/kuhn3/A1-1304503: stopped on SIGTERM at t 8,598,938, state saved

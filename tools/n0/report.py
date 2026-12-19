@@ -5,6 +5,7 @@
     python -m tools.n0.report check --game kuhn2      # the resume check: equal to the bit?
     python -m tools.n0.report diag --game kuhn2       # Addendum 5: the arms, findings, diagnosis
     python -m tools.n0.report gate-avg --game kuhn2   # Addendum 6: the gate on the linear average
+    python -m tools.n0.report gate-a7 --game kuhn2    # Addendum 7's gate, read the same way
 
 Markdown on stdout; --json for the numbers.
 """
@@ -21,8 +22,8 @@ from typing import Dict, List, Optional
 from tools.n0 import flags
 from tools.n0.average import KINDS
 from tools.n0.queue import RESULTS, check_jobs
-from tools.n0.spec import (DIAG, DIAG_ORDER, GAMES, GATE_AVG, GATE_AVG_SCORED, ORDER, diag_seeds,
-                           entropy_coef, screen_seeds)
+from tools.n0.spec import (ALL_CONFIGS, DIAG, DIAG_ORDER, GAMES, GATE_AVG_SCORED, GATE_SETS, ORDER,
+                           diag_seeds, entropy_coef, screen_seeds)
 from tools.n0.train import read_metrics
 
 AQRE = os.path.join(os.path.dirname(RESULTS), "diagnosis")
@@ -131,7 +132,7 @@ def tau_eff(run: dict, length: int) -> Optional[float]:
     """Section 5.6: alpha at the read length x the mean sigma over the updates of the last
     L / 16 decisions x M (sigma logged per update, averaged per window)."""
     spec = GAMES[run["manifest"]["game"]]
-    cfg = DIAG[run["manifest"]["config"]["name"]]
+    cfg = ALL_CONFIGS[run["manifest"]["config"]["name"]]
     every = run["manifest"]["checkpoint_every"]
     ws = [w for w in run["windows"] if "adv_std" in w and w["t"] > length - every and w["t"] <= run["done"]["t"]]
     if not ws:
@@ -311,14 +312,15 @@ def scored_flags(run: dict, target: float, kind: str = GATE_AVG_SCORED) -> Dict[
             "cycles": flags.cycles(E)}
 
 
-def gate_avg(game: str, root: str = RESULTS) -> dict:
-    """Addendum 6, 6.5: the median of the 3 seeds' linear average at the read length, the
-    flags on its series, 2.8's rules, section 5's extension; the rest reported."""
-    spec, g = GAMES[game], GATE_AVG[game]
-    folder = os.path.join(root, "gate_avg", game)
+def gate_avg(game: str, root: str = RESULTS, which: str = "gate_avg") -> dict:
+    """Addendum 6, 6.5 (which "gate_avg"), or Addendum 7's gate read the same way ("gate_a7"):
+    the median of the 3 seeds' linear average at the read length, the flags on its series,
+    2.8's rules, section 5's extension; the rest reported."""
+    spec, g = GAMES[game], GATE_SETS[which][game]
+    folder = os.path.join(root, which, game)
     runs = [load(os.path.join(folder, f"{g.arm}-{s}")) for s in g.seeds]
     if any(r is None for r in runs):
-        return {"game": game, "arm": g.arm, "complete": False,
+        return {"game": game, "arm": g.arm, "which": which, "complete": False,
                 "ended": [r is not None for r in runs]}
     target = spec.target
     length = min(r["done"]["length"] for r in runs)
@@ -331,7 +333,7 @@ def gate_avg(game: str, root: str = RESULTS) -> dict:
     med = statistics.median(finals)
     undertrained = sum(bool(p["undertrained"]) for p in prog)
     cpu = [r["done"]["cpu_hours"] for r in runs]
-    out = {"game": game, "arm": g.arm, "complete": True, "target": target, "seeds": list(g.seeds),
+    out = {"game": game, "arm": g.arm, "which": which, "complete": True, "target": target, "seeds": list(g.seeds),
            "length": length, "read_length": g.length, "anchor": runs[0]["manifest"]["anchor"],
            "scored": f"avg_{GATE_AVG_SCORED}", "final": finals, "median": med, "flags": fl, "gate_flags": gf,
            "progress": prog, "passed": bool(med < target and not any(gf.values())),
@@ -347,14 +349,15 @@ def gate_avg(game: str, root: str = RESULTS) -> dict:
     out["tau"] = sum(taus) / len(taus) if all(t is not None for t in taus) else None
     p = aqre_floor(game, out["tau"])
     out["floor"] = None if p is None else p["exploitability"]
-    out["magnet"] = DIAG[g.arm].magnet
+    out["magnet"] = ALL_CONFIGS[g.arm].magnet
     return out
 
 
 def gate_avg_md(r: dict) -> str:
+    name = "Gate on the linear average" + (" (Addendum 7)" if r.get("which") == "gate_a7" else "")
     if not r.get("complete"):
-        return f"Gate on the linear average, {r['game']} ({r['arm']}): incomplete, runs ended {r.get('ended')}"
-    lines = [f"Gate on the linear average, {r['game']}, arm {r['arm']}, read at {r['length']:,} decisions "
+        return f"{name}, {r['game']} ({r['arm']}): incomplete, runs ended {r.get('ended')}"
+    lines = [f"{name}, {r['game']}, arm {r['arm']}, read at {r['length']:,} decisions "
              f"(R {r['read_length']:,}, A {r['anchor']:,}; target {r['target']})", "",
              "| Seed | Linear average | Flags (scored) | Undertrained | Stalled | Last iterate | Its flags (reported) | "
              "Uniform | Exponential | Status | CPU hours | Stopped and resumed |",
@@ -422,7 +425,7 @@ def gate_md(r: dict) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("kind", choices=["screen", "gate", "check", "diag", "gate-avg"])
+    ap.add_argument("kind", choices=["screen", "gate", "check", "diag", "gate-avg", "gate-a7"])
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
     ap.add_argument("--config")
     ap.add_argument("--root", default=RESULTS)
@@ -437,8 +440,8 @@ def main(argv=None) -> int:
     elif a.kind == "diag":
         r = diagnose(a.game, a.root)
         text = diag_md(r)
-    elif a.kind == "gate-avg":
-        r = gate_avg(a.game, a.root)
+    elif a.kind in ("gate-avg", "gate-a7"):
+        r = gate_avg(a.game, a.root, a.kind.replace("-", "_"))
         text = gate_avg_md(r)
     else:
         r = check(a.game, a.root)

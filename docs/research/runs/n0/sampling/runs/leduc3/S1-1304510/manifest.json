@@ -1,0 +1,42 @@
+{
+ "anchor": 134217728,
+ "cap_hours": 100.0,
+ "checkpoint_every": 8388608,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.05,
+  "entropy_annealed": true,
+  "episodes": 1024,
+  "epochs": 4,
+  "form": "mmd",
+  "hidden": 256,
+  "kl": 20.0,
+  "kl_annealed": true,
+  "layers": 2,
+  "lr": 0.00025,
+  "lr_decay_from": 0.0625,
+  "magnet": "uniform",
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "S1",
+  "norm_adv": true,
+  "set_weight": 0.5,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "game": "leduc3",
+ "git": {
+  "commit": "d4ca1f4e9b1f583d4d711ac78582ab1dc61b89c0",
+  "dirty": true
+ },
+ "info_sets": 25800,
+ "length": 268435456,
+ "numpy": "2.5.3",
+ "players": 3,
+ "python": "3.13.18",
+ "seed": 1304510,
+ "target": 0.0688,
+ "tensor_len": 61,
+ "torch": "2.15.0+cpu"
+}

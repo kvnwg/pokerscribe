@@ -1,0 +1,19 @@
+6 players [1:strategy-16000000.bps 0:strategy-4000000.bps 0:strategy-4000000.bps 0:strategy-4000000.bps 0:strategy-4000000.bps 0:strategy-4000000.bps], blinds 50/100, stacks 10000, seed 1300969
+100000 deals x 6 = 600000 hands, duplicate, scored as all-in equity (at most 10000 boards) (55017 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+0:strategy-4000000.bps     5      -5.79     0.27   -21.4       0.61         0
+  BTN                    +17.69     2.66
+  SB                     -55.17     2.93
+  BB                    -101.13     3.02
+  UTG                    +42.76     2.29
+  HJ                     +35.83     2.25
+  CO                     +25.27     2.32
+1:strategy-16000000.bps     1     +28.96     1.36   +21.4       3.04         0
+  BTN                    +52.80     3.89
+  SB                      -3.01     4.32
+  BB                     -48.94     4.74
+  UTG                    +63.07     3.23
+  HJ                     +55.29     3.28
+  CO                     +54.52     3.37
+4.53 s, 132368 hands/s on 4 threads
+4.5 s

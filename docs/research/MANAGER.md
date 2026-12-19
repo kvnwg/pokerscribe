@@ -31,6 +31,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   mergeable, conflicts or fails. On waking, the manager acts on it, then relaunches the watcher
   before ending the turn. An hourly scheduled check-in into the manager session, when allowed,
   backs it up: it lists child sessions and answers anything waiting.
+- **Act on the recommendation; don't ask for free work** (Kevin, 18 Dec 2026: "why are u
+  asking me instead of just doing what u reccomend"). Free work ($0) that changes no gate, rule,
+  B0 or money is started on the manager's recommendation without asking Kevin first, and
+  reported after. Kevin is still asked before any spending beyond the pre-authorized small runs,
+  any change to a gate, rule or B0, rule 4, and anything that can't be undone. Put the go-ahead
+  in each new worker's first brief: workers may not start new work on a manager message alone.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
@@ -44,7 +50,64 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (17 Dec 2026)
+## Latest (18 Dec 2026, evening ET)
+
+- **Kevin's decision (18 Dec 2026, evening ET)**: apply the AIVAT speed-up
+  (`docs/research/runs/speed/aivat_lazy_groups.diff`, #291) to the frozen
+  `engine/crates/arena/src/aivat.rs` now, on evidence that every output stays identical to the
+  bit; a worker applies it and reruns the identity checks before merging. Pre-registrations
+  written after it cite the new sha256; completed and running ones keep the old.
+- **Merged today**: #291 (faster matches: `--aivat off`, 7 to 10 times faster plain matches),
+  #289 (S0.4: the Li and Huang certificate holds at full depth but not for our depth-limited
+  search, so it stays off; S1b's plan unchanged), #287 (N1's pre-registration and harness; its
+  screen runs on), #290 (ABR6: the lab ranking passes, 3-player Leduc fails 3 of 5; the manager
+  reads that as the S0.2 gate, so ABR6 does not join the exploiter condition until a registered
+  fix passes), #293 (N0's 3-player Leduc sampling fix: no method reached the target; N0 stays
+  at three of four, N1 needs no rerun; the manager recommends parking a different learner until
+  the ladder reaches multiway games).
+- **Weekly usage limit**: at its warning level until Tue 22 Dec 18:00 UTC. The spot bank (S0.3,
+  #292) and N1 are paused until then; both had been sleep-polling every 10 minutes in one long
+  turn, so workers are told to wait in the background instead. The ABR6 fix starts then in a
+  fresh session (the old worker wouldn't start it on a manager message).
+- **Seed clash**: S0.3's allocation overlapped S0.4's (both took 1,300,831 onward from the same
+  main; both used 1,300,831 to 1,300,836). S0.4 merged first, so S0.3 moves to a fresh block and
+  reruns its training, harvests and stage 1; the registry test stays as is. New briefs assign
+  each worker its seed block.
+
+## Earlier (18 Dec 2026)
+
+- **Route L's exploiter gap explained** (#282, $0): limping itself, not merging. Lab trees with
+  merged limps (M) and with every limp unmerged (E) both give LBR6 about +7.3 bb/100 more than
+  the small-blind-only tree (S) in flops of three or more (z +12.6 and +13.0); M minus E -0.18 ±
+  0.59. 98% of it is in unraised limped pots, which `Limp::Merged` never merges; limping trees
+  see 3+ player flops in 16% of hands against 4%; LBR6 in the big blind takes most of it; more
+  training does not remove it. Unmerging would not fix it. Open for Kevin, after the remedies
+  below: whether limps outside the small blind stay, and whether to pay for a full-scale LBR6 by
+  line on L4096 and R+.
+- **Limp remedies at lab scale** (#284, running, $0, the same worker): does limping make the
+  lab trees stronger at the tuning tables, two or three restricted limp rules (strength and
+  LBR6 by line), and search in limped multiway pots if feasible.
+- **AIVAT for limp menus** (#283, $0): the control (S) and `limp: merged` (M) pass every rule;
+  `limp: everyone` (E) fails one (E-X2r, z +3.39). Recommendation for Kevin, held until the
+  limps decision: extend AIVAT's scope to lab blueprints with `limp: merged`; a real-file check
+  (sized in `runs/variance/limps/README.md`, section 8) before any gate on a real merged-limp
+  file decides on it. Also found: in the lab a match with AIVAT takes 7 to 9 times as long as
+  without it, so per unit of precision it cost 3.6 to 4.3 times the plain figure's CPU; the
+  first AIVAT-decided run times it on and off, and plain-figure matches may be paying for AIVAT
+  they don't use (`--aivat off`). Not measured on real files yet.
+- **N0** (#285, $0): 2-player Kuhn passes (Addendum 7, the uniform-magnet arm read at 8L); three
+  of four games pass. 3-player Leduc fails with no bug: sampled self-play learns rarely reached
+  sets too slowly. A new worker develops a sampling fix (`claude/n0-leduc3p-sampling`, about 2
+  days, $0).
+- **Kevin's decisions (18 Dec 2026)**: the L3 change detector firing on stable bots (3.6% of
+  FC-T's streams) is recorded as a finding, not a stop (17 Dec); the neural ladder moves on to
+  N1 with N0 read at three of four games, 3-player Leduc's fix continuing in parallel, and N1
+  rerun if that fix changes arm (a) for two-player games.
+- **Running** (all $0): L3 FC-B (#271, 13 of 28 sessions on 18 Dec), limp remedies (#284), the
+  3-player Leduc sampling fix, N1 (`claude/n1-heads-up-short-stacks`).
+- **Spend unchanged at about $58** of the $2,000.
+
+## Earlier (17 Dec 2026)
 
 - **Route L ended at 4,096M by M4** (17 Dec, training done 11:30 UTC, the machine deleted 11:47,
   about **$10.57** of $180): merged limps ahead of Mark 3 at matched iterations (x4 +4.61 ±

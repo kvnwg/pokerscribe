@@ -1,0 +1,31 @@
+{
+ "game": "kuhn2",
+ "target": 0.005,
+ "tolerance": 1e-07,
+ "start": 10.0,
+ "factor": 1.1,
+ "fd_eps": 1e-05,
+ "method": "dense",
+ "walks": 3613,
+ "seconds": 0.1,
+ "points": [
+  {
+   "tau": 0.01493917503089122,
+   "residual": 1.7009460062666903e-08,
+   "newton_steps": 2,
+   "inactive_sets": 0,
+   "converged": true,
+   "exploitability": 0.0018525656209121555,
+   "nash_conv": 0.003705131241824311,
+   "gains": [
+    0.0024666235603865994,
+    0.0012385076814377116
+   ],
+   "values": [
+    -0.05553629423514836,
+    0.05553629423514836
+   ],
+   "entropy_info_sets": 0.2619349082013281
+  }
+ ]
+}

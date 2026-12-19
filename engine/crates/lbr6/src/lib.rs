@@ -43,6 +43,7 @@ pub mod cli;
 pub mod config;
 pub mod lab;
 pub mod lines;
+pub mod no_own_limp;
 pub mod opponents;
 pub mod player;
 pub mod runner;
@@ -60,6 +61,7 @@ pub use config::{
     Lbr6Config, StreetPolicy,
 };
 pub use lines::{by_line, preflop_line, ByLine, LineCell, LineHand, PreflopLine, LINES};
+pub use no_own_limp::NoOwnLimp;
 pub use opponents::{opponent, Opponent};
 pub use player::{draw_action, form_pots, raise_targets, Evaluation, Lbr6, Shared};
 pub use runner::{run, ByPlayers, Figure, Lbr6Match, Lbr6Report, APPROXIMATION};

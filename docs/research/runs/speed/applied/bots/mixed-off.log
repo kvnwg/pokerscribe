@@ -1,0 +1,19 @@
+6 players [mixed-loose mixed mixed mixed mixed mixed], blinds 50/100, stacks 10000, seed 1
+10000 deals x 6 = 60000 hands, duplicate, scored as all-in equity (at most 10000 boards) (16944 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+mixed              5     +46.95     3.10   +15.1       4.77         0
+  BTN                    +69.69    21.11
+  SB                      -5.59    20.63
+  BB                     -67.14    29.15
+  UTG                    +74.45    20.12
+  HJ                    +123.01    20.82
+  CO                     +87.26    20.73
+mixed-loose        1    -234.73    15.52   -15.1      23.83         0
+  BTN                   -156.43    42.39
+  SB                    -260.81    41.89
+  BB                    -425.42    47.60
+  UTG                   -229.88    41.23
+  HJ                    -140.87    41.06
+  CO                    -194.95    41.92
+1.19 s, 50480 hands/s on 1 threads
+saved mixed-off.json
