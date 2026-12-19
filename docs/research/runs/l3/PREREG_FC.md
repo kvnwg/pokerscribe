@@ -7,8 +7,8 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 17 Dec 2026: the conditions are running under Amendment 1; FC-T is done, no stop
-(its reading below the restart note), and FC-B is running.** The check stopped on
+**Status, 19 Dec 2026: the conditions are running under Amendment 1; FC-T is done, no stop,
+and FC-B is done, reported (their readings below the restart note); FC-E1 is running.** The check stopped on
 15 Dec after the development round's first round, before `l3.json` was frozen and before any
 condition ran ("The first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose
 to count materiality's effective sample through the class hierarchy (Amendment 1, below the
@@ -372,6 +372,50 @@ otherwise. The chain went on to FC-B at 16:08. **Kevin's decision, 17 Dec 2026: 
 a stop** (through Manager Fred), for the reasons above: the rate is about eight times below the
 detector's own design rate, and a false alarm only makes X adjust less for a while. FC-B and
 the rest go on as registered.
+
+**FC-B's reading (19 Dec 2026; played 17 Dec 16:08 to 19 Dec 01:59 UTC; `fc/results/a1/b/`):
+reported.** X against B0 (`compare.py '{}' --base X --sessions 300`) and S against B0 at the
+seven training tables, two sessions of 300 decks a table on 1,311,211 + the table's place
+(3,600 hands a table in each arm, X learning in 12 streams of 300 hands; the two arms on the
+same deals), `l3.json` as frozen (`b.l3.json`). `b.json` is `read_fc.py b`'s reading (base -
+other, the session the unit), `b.log` the runner's log, `sessions.tar.xz` the sessions' saves.
+Apart from two container restarts (below), every session finished on its first attempt; 72.6
+CPU-hours.
+
+| | stations | fish247 | nits | tags | lags | maniacs | mixed | pooled (14 sessions) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| X - B0, bb/100 (session SE) | -69.93 (2.87) | -26.93 (12.68) | +10.49 (3.86) | +10.49 (0.29) | -6.29 (3.73) | +5.44 (7.04) | -3.41 (1.91) | -11.45 (7.60) |
+| S - B0 | -69.31 (3.83) | -25.36 (10.77) | +10.49 (3.86) | +10.50 (0.30) | -5.88 (3.39) | +5.88 (6.42) | -5.68 (4.97) | -11.34 (7.48) |
+| X - S on these deals, hand by hand (descriptive) | -0.62 (0.96) | -1.57 (1.91) | 0.00 (0) | -0.01 (0.01) | -0.41 (0.34) | -0.44 (0.62) | +2.27 (3.06) | -0.11 (0.50) |
+| hands whose value differs between the arms, of 3,600 | 70 | 100 | 0 | 1 | 14 | 21 | 73 | 279 |
+
+- *X - B0 is S - B0 to within X - S*: pooled -11.45 against -11.34. Their difference, X - S on
+  FC-B's deals, is -0.11 ± 0.50 bb/100, within 1.7 SE of FC-T's +0.92 ± 0.33 (other deals, six
+  sessions a table). `read_fc.py b` prints the two arms only (its docstring names their
+  difference "beside", the code doesn't print it), so `b_difference.py`, written after the
+  reading, computes it from the same saves, hand by hand with the session the unit:
+  descriptive, not a registered reading. At nits X's play never differed from S's.
+- *B0 against the lab bot*: B0 beats S and X by about 70 bb/100 at stations and 26 at fish247,
+  and loses to them by about 10.5 at nits and tags. This is B0's exploitation of the calling
+  stations, seen before at full scale (`experiments.md`: S1b.0, Mark 3's S - B0 at stations
+  -51.25 ± 7.13; S1b's plan, B0 wins +111.2 raw at stations where the blueprint loses).
+  Reported, never judged (`DESIGN.md` 12).
+- *Problems counted*: S's preflop all-ins 100bb deep with weak or medium hands, 161 in each arm
+  (0.64% of hands; FC-T 506 in 75,600, 0.67%), from S_pf's preflop play, which X doesn't
+  change. No fallback, unreplayable hand or failed session.
+- *Cost*: 72.6 CPU-hours (X's arm 41.0, S's 31.6) against the pilot's 16. compare.py's
+  registered six plays replay each hand where the two agents part ways, from the split, for
+  both; X or S and B0 part ways in 23.3% of the hands (18% at maniacs to 32% at stations and
+  fish247), X and S in FC-T in 0.6%. The pilot timed X against S, so its projection left these
+  replays out. Nothing was changed: the procedure is as registered, at $0.
+- *Two container restarts, no effect on what is played*: the infrastructure restarted the
+  container at about 00:33 UTC on 18 Dec (b-x-fish247-s1 about 2 h 50 min in, b-s-stations-s0
+  about 50 min) and at about 22:54 (b-s-nits-s1 2 h 46 min, b-s-lags-s1 47 min,
+  b-s-maniacs-s1 2 min). Both times the runner was started again at FC-B on the same build,
+  `l3.json` and commands; the finished sessions stood and the stopped ones played again from
+  their first hand on the same seeds. The lost play (about 7.4 hours) is not in the 72.6.
+
+The chain went on to FC-E1 at 01:59 UTC on 19 Dec.
 
 ## The conditions
 

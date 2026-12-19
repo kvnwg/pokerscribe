@@ -10569,7 +10569,7 @@ resumed from its checkpoint; one wide-T reading rerun).
 
 **Spend**: $0; nothing is added to the project's spend.
 
-## L3: the free check under Amendment 1; the pilot, the development round and FC-T, no stop (16 and 17 Dec 2026)
+## L3: the free check under Amendment 1; the pilot, the development round, FC-T (no stop) and FC-B (16 to 19 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
 n_eff counted through the class hierarchy, `n_eff_min` kept at 10) at $0 in the worker's
@@ -10597,10 +10597,20 @@ held-out tables untouched. The other conditions are running; this entry grows wi
   lowers what X risks (the ledger is kept). Kevin's decision, 17 Dec 2026: a finding, not a
   stop (the rate about eight times below the detector's design rate; a false alarm only makes
   X adjust less for a while). `PREREG_FC.md`.
+- **FC-B** (17 Dec 16:08 to 19 Dec 01:59; 72.6 CPU-hours): reported. X - B0 and S - B0 at the
+  seven training tables, 3,600 hands a table each, on the same deals: **X - B0 -11.45 ± 7.60,
+  S - B0 -11.34 ± 7.48 bb/100 pooled** (14 sessions each); stations -69.9 and -69.3, fish247
+  -26.9 and -25.4, nits +10.5 and +10.5, tags +10.5 and +10.5, lags -6.3 and -5.9, maniacs +5.4
+  and +5.9, mixed -3.4 and -5.7. X - S on these deals -0.11 ± 0.50 (descriptive,
+  `b_difference.py`). B0's edge at stations is its exploitation of the calling stations, as at
+  full scale. Reported, never judged.
 - **Runner**: a fish247 session needs about 6 GB (the runner had planned 4.5); the memory limit
-  killed one, and the runner was restarted with 6.5 GB for it; the infrastructure also restarted
-  the container once. Both times the stopped sessions played again from their first hand on the
-  same seeds; nothing played changed.
+  killed one, and the runner was restarted with 6.5 GB for it; the infrastructure restarted the
+  container once in FC-T and twice in FC-B. Each time the stopped sessions played again from
+  their first hand on the same seeds; nothing played changed. FC-B took 72.6 CPU-hours against
+  the pilot's 16: compare.py's registered six plays replay the hands where the agents part
+  ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
+  time.
 
 ## Research notes (paraphrased, with sources)
 

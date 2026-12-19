@@ -38,7 +38,8 @@ Nothing else changed: the sizes, seeds, rules, conditions and `l3.json`. Results
 | The pilot | completed: passed |
 | The development round | completed: no change; `l3.json` frozen (sha256 `77f4b45d...`) |
 | FC-T | completed: no stop (below) |
-| FC-B, FC-E1, FC-E2, FC-A, FC-M, FC-A2 (with its training), FC-S, FC-K | in progress: running in the registered order from 17 Dec 16:08 UTC |
+| FC-B | completed: reported (below) |
+| FC-E1, FC-E2, FC-A, FC-M, FC-A2 (with its training), FC-S, FC-K | in progress: running in the registered order; FC-E1 from 19 Dec 01:59 UTC |
 
 **The pilot** (16 Dec, 02:34 to 03:29 UTC): passed. S_pf's old rows played again equal the
 archived ones byte for byte, X frozen and empty equals S on all three hosts, and nothing fell
@@ -93,6 +94,31 @@ before the next condition is read; Kevin may read it otherwise. **Kevin's decisi
 2026: a finding, not a stop**: the rate is about eight times below the detector's own design
 rate, and a false alarm only makes X adjust less for a while. If the detector is to change, its
 settings (hazard, window, threshold) are F2's, outside this check.
+
+**FC-B** (17 Dec 16:08 to 19 Dec 01:59 UTC; `fc/results/a1/b/`): reported. X against B0 and S
+against B0 at the seven training tables, 3,600 hands a table in each arm (two sessions of 300
+decks), the two arms on the same deals; 72.6 CPU-hours. Reported, never judged.
+
+| | stations | fish247 | nits | tags | lags | maniacs | mixed | pooled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| X - B0, bb/100 (session SE) | -69.93 (2.87) | -26.93 (12.68) | +10.49 (3.86) | +10.49 (0.29) | -6.29 (3.73) | +5.44 (7.04) | -3.41 (1.91) | -11.45 (7.60) |
+| S - B0 | -69.31 (3.83) | -25.36 (10.77) | +10.49 (3.86) | +10.50 (0.30) | -5.88 (3.39) | +5.88 (6.42) | -5.68 (4.97) | -11.34 (7.48) |
+| X - S on these deals (descriptive) | -0.62 (0.96) | -1.57 (1.91) | 0.00 (0) | -0.01 (0.01) | -0.41 (0.34) | -0.44 (0.62) | +2.27 (3.06) | -0.11 (0.50) |
+
+X - B0 equals S - B0 to within X - S, which on these deals is -0.11 ± 0.50 bb/100 (within 1.7
+SE of FC-T's +0.92 ± 0.33): in streams of 300 hands X's adaptation moves its result against B0
+by less than the noise. B0 beats the lab bot by about 70 bb/100 at stations and 26 at fish247
+and loses to it by about 10.5 at nits and tags, B0's exploitation of the calling stations seen
+before at full scale (S1b.0: Mark 3's S - B0 at stations -51.25 ± 7.13). The descriptive X - S
+row is `b_difference.py`'s, written after the reading: `read_fc.py b`'s docstring names the
+difference but its code prints only the two arms. The only problems counted are S's preflop
+all-ins 100bb deep, 161 in each arm (FC-T's rate), from S_pf's preflop play.
+
+FC-B cost 72.6 CPU-hours against the pilot's 16: compare.py's registered six plays replay each
+hand where the two agents part ways, and X or S and B0 part ways in 23.3% of hands (X and S in
+FC-T, 0.6%); the pilot timed X against S. The infrastructure restarted the container twice (18
+Dec at about 00:33 and 22:54 UTC); the stopped sessions played again from their first hand on
+the same seeds, so nothing played changed (`PREREG_FC.md`, "FC-B's reading").
 
 ## Status before Amendment 1 (15 Dec 2026)
 

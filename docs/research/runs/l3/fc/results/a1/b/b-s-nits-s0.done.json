@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/tools/compare.py",
+  "{}",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "--tables",
+  "nits",
+  "--seed",
+  "1311213",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/b-s-nits-s0/result.json"
+ ],
+ "cpu_seconds": 12035.788794,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "b-s-nits-s0.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "b-s-nits-s0.json": "2cdba0e3271f417eb585ddbb21edffd6e64fb0e187839942b1012c5308462267",
+  "b-s-nits-s0.out": "e7aa286c8d88a44767568ca0521affd68d83928c100f4152f1000cc45e55cf8f"
+ },
+ "name": "b-s-nits-s0",
+ "peak_bytes": 2408841216,
+ "seconds": 12118.132665179
+}
