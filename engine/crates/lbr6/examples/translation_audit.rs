@@ -3,8 +3,11 @@
 //!
 //! ```text
 //! cargo run --release -p lbr6 --example translation_audit -- --file NAME=FILE [--file ...] \
-//!     [--stack-bb 100] [--ranges on] --out OUT.json
+//!     [--stack-bb 100] [--read RULES] [--ranges on] [--sequences FILE] --out OUT.json
 //! ```
+//!
+//! `--read` sets the play-time read rules (`blueprint::ReadRules`, written as a spec's `read=`
+//! writes them; default `none`); the readings the audit explains must be read with the same.
 //!
 //! **The audit.** A catalogue of preflop betting sequences at a table of six (button seat 0)
 //! covers the limp lines: every pattern of open-limps, limps behind, folds and the small
@@ -29,7 +32,7 @@
 
 use std::path::PathBuf;
 
-use blueprint::{Load, TableBlueprint};
+use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Deal, State, Street};
 use serde_json::{json, Value};
@@ -443,6 +446,7 @@ fn main() {
     let mut with_ranges = false;
     let mut out_path: Option<PathBuf> = None;
     let mut sequences: Option<PathBuf> = None;
+    let mut rules = ReadRules::default();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
     while i < args.len() {
@@ -456,6 +460,7 @@ fn main() {
             "--ranges" => with_ranges = value == "on",
             "--out" => out_path = Some(PathBuf::from(value)),
             "--sequences" => sequences = Some(PathBuf::from(value)),
+            "--read" => rules = ReadRules::parse(&value).expect("--read RULES"),
             other => panic!("unknown argument {other}"),
         }
         i += 2;
@@ -471,10 +476,13 @@ fn main() {
     };
     let mut result = serde_json::Map::new();
     result.insert("stack_bb".into(), json!(stack_bb));
+    result.insert("read".into(), json!(rules.name()));
     result.insert("sequences".into(), json!(cat.len()));
     let mut per_file = serde_json::Map::new();
     for (name, path) in &files {
-        let bp = TableBlueprint::open(path, None, Load::Read).expect("a table strategy file");
+        let bp = TableBlueprint::open(path, None, Load::Read)
+            .expect("a table strategy file")
+            .with_read_rules(rules);
         let seqs: Vec<Value> = cat.iter().map(|q| audit(&bp, q, stack_bb)).collect();
         let mut f = json!({"file": path.display().to_string(), "sequences": seqs});
         if with_ranges {

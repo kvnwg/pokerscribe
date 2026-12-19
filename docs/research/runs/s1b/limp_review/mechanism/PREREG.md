@@ -31,10 +31,15 @@ figures come from I1's run on the real files.
 - M reads every catalogued unraised limp line exactly.
 - L2 loses its tree in one unraised line, CO and the button limping and the small blind
   completing (the third limper), as F and L1 did.
-- In all three, about 37% of the catalogued raised lines (isolation raises and re-raises) leave
-  the tree at the flop, each because a raise was read as `six-lean`'s all-in (the only
-  preflop isolation sizes are 2.5 times and all in). After the flop, the multiway menu's only
-  raise is all in.
+- With no read rules, about 37% of the catalogued raised lines (isolation raises and re-raises)
+  leave the tree at the flop, each because a raise was read as `six-lean`'s all-in. With the
+  readings' rules (`never-all-in+near-all-in`, section 4) every catalogued raised line stays on
+  the tree in all three: a raise that isn't all in is read as the menu's other raise. After the
+  flop those rules do not help in multiway pots: the first bet's menu is half the pot (two thirds
+  on the turn and river) and all in, so a pot-size bet is read as half the pot, and the only
+  raise is all in, so every raise is read as all in.
+- (Amended before any reading, 19 Dec 2026: the first registration stated the 37% without naming
+  the read rules; the audit tool gained `--read` to run with the readings' rules.)
 
 Hypotheses (each is read by a rule in section 6):
 
@@ -64,7 +69,10 @@ aggregated reports in the repository (`by_line`, `by_players`, `by_position`) ar
 
 All LBR6 readings are lbr6 at 6 players, 100bb unless said, all-in equity, `--by-line on`,
 `--line-rows` with `--row-detail on` (LBR6's cards and the preflop moves), 4 threads. Y is the arm
-read; "S" in a `--play` is S_3.
+read; "S" in a `--play` is S_3. Every blueprint is read with `read=never-all-in+near-all-in`, as
+in the diagnosis and the remedies (whose reports item 2 pools with these), in every seat it
+plays, the tables' (I9, I10) included. I1 and I2 use the same rules; I1 is also run with `none`
+as a contrast, reported only.
 
 | Id | What | Against | `--play` / settings | Deals, seed |
 | --- | --- | --- | --- | --- |
@@ -105,7 +113,7 @@ before any raise.
 | L07 | `complete-1` | the small blind completes behind one limper | M, L2 |
 | L08 | `complete-2` | the small blind completes behind two or more | M |
 | L09 | `bbcheck` | the big blind checks behind limpers | M, L2 (S has no such pot) |
-| L10 | `iso-4` | an isolation raise to 4bb | read between 2.5x and all in by every tree |
+| L10 | `iso-4` | an isolation raise to 4bb | read as the menu's raise that isn't all in by every tree |
 | L11 | `iso-8` | an isolation raise to 8bb | as L10 |
 | L12 | `limp-utg+call` | UTG limps, then calls a raise | M |
 | L13 | `limp-utg+raise-3` | UTG limp-reraises to 3 times | M (the size is mapped) |
