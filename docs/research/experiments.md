@@ -10868,6 +10868,78 @@ by design, so they can't repair it. Mark 3's ranking check is sized at about $1.
 - **Cost**: $0. Counted runs 2 hours 18 minutes on 4 cores (about 9 core-hours: table training
   3.4, Leduc 3.3, matches, LBR6 and BR6 the rest); lab files and pilots about 3 more.
 
+## N0: a sampling or update method for 3-player Leduc, developed at $0 (18 and 19 Dec 2026)
+
+A $0 worker session in its container (4 cores), after Addendum 7. Its brief: develop a sampling
+or update method for arm (a) that lets 3-player Leduc's rarely reached information sets learn
+at the frequent sets' pace with unbiased beliefs, check it with the exact tools, and register
+and gate a candidate that works (Addendum 8); otherwise write up what was tried. Development
+seeds: `n0-fix-development` 1,304,510 to 1,304,524, never read as results. Results:
+`runs/n0/RESULTS.md`, "A sampling or update method for 3-player Leduc"; code options in
+`tools/n0` (off by default), scripts, flows and logs in `runs/n0/sampling/`.
+
+In plain words: no method reached the target, so nothing was registered or gated and N0 stays
+at three games of four. Exact calculations confirm the cause Addendum 7 found and show what
+would fix it: sampled self-play moves each situation at the rate it comes up, and that alone
+makes a trained policy more exploitable, while moving every situation at the same pace takes
+it to the floor. Getting that even pace from samples failed twice over: the rare situations'
+values cannot be learned well from their few samples (a learned critic's errors there are a
+third to a half of the signal), and even with exact values supplied, refitting the network
+evenly was slow or unstable. Reweighting samples cannot help under a fixed learning budget.
+Exploring with the explored play corrected back to the policy lowers the average up to L (at
+3%, 0.151, the same as Addendum 7's biased run, so its bias was not what helped), but the
+drift returns after L in all three runs read there, and they end 2.7 to 3.1 times the target.
+Kevin had already read N0 at three of four games and moved on to N1 (18 Dec 2026), to be
+rerun only if this fix changed arm (a) for two-player games; it did not, so no rerun is
+needed. Whether to try a different kind of learner on 3-player Leduc is Kevin's call.
+
+- **Question**: is there a sampling or update method for arm (a) under which 3-player Leduc's
+  rarely reached sets learn at the frequent sets' pace with unbiased beliefs, so that the
+  linear average reaches 0.0688?
+- **Built** (`tools/n0`, every option off by default; the registered configurations, states
+  and readings unchanged, tested; 46 tests pass): per-set weights of the policy terms by
+  visit rate (`set_weight`, `count_floor`); exploration with every seat playing (1 - ε) π + ε
+  uniform, its beliefs corrected per set and its action values by the ratios of the action
+  and every later one (`explore`; checked against the exact walk on 3-player Kuhn: mean |z|
+  0.40 against 11 uncorrected); and a critic form (`update: "critic"`): an action-value network
+  trained on the samples, and the policy network fitted each update, on sets drawn uniformly,
+  to MMD's closed-form step, which moves every set at the same pace.
+- **Exact flows** (`sampling/flow.py`; no sampling, no network; from a development run's policy
+  at 0.47L, exploitability 0.409, at its τ 0.287, floor 0.122): sampled self-play's expected
+  dynamics rise to 0.417 with seat 1's gain rising from 0.563 to 0.607, the drift of the runs;
+  the same with every set at the same pace falls to 0.146 by time 2 and to the floor by time
+  34. Set weights (ν^-0.5 to ν^-1), caps on the visit rate (10^-2, 10^-3) and corrected
+  exploration only slow the dynamics under a fixed budget; seat 1 still rises (0.565 to 0.582).
+  The kind of exploration Addendum 7's E1 used raises exploitability in expectation (0.424 at
+  3%, 0.444 at 10%).
+- **Development runs** (3-player Leduc, last iterate / linear average; plain D1 at L 0.27 to
+  0.42 / 0.187 to 0.215, at 1.5L 0.40 to 0.49 / 0.233 to 0.283):
+  - set weights (S1, S2, X2): worse than D1 at the same point (S1 0.454 / 0.264 at 0.44L, D1
+    0.197 to 0.299 / 0.240 to 0.250);
+  - corrected exploration: at 10% (X1), 0.229 / 0.191 at L and 0.280 / 0.179 at 1.5L on
+    1,304,512, then rising slowly to 0.281 / 0.187 at 2L; on 1,304,523, 0.332 / 0.191 at L,
+    rising to 0.391 / 0.216 at 1.5L. At 3% (X4, E1's rate without its bias), 0.249 / 0.151 at
+    L (E1 0.164 / 0.149), rising to 0.400 / 0.196 at 1.5L (E1 0.124). At 30% (X3), slower
+    from the start;
+  - the critic form (C1 to C3): worse from the start (C1 0.641 / 0.450 at L / 2; C3 diverged);
+    the critic's advantage errors 0.010 at frequent sets but 0.054 to 0.102 at the 25,112 sets
+    visited less than once in 1,000 episodes, where true advantages average 0.12 to 0.29;
+  - exact values in place of the critic (O1 to O4, diagnostics, not methods): steady but slow
+    (O1 0.394 at 0.56L), unstable when sped up (O3 0.33 then 0.62), noisy at a constant
+    learning rate (O4 0.37 to 0.45); per-set sample means of the corrected returns (T1) worse
+    (0.76 at 0.31L).
+- **Conclusion**: an even pace is what the exact dynamics need; the samples cannot supply rare
+  sets' values well enough, and reweighting cannot supply the pace. No candidate, so no
+  Addendum 8 and no gate run; nothing completed is rescored.
+- **N1**: Kevin's decision of 18 Dec 2026 (N0 read at three of four games; N1 rerun if this
+  fix changed arm (a) for two-player games) holds: arm (a) is unchanged, so no rerun.
+- **Decision that is Kevin's**: whether to pursue a different learner for this game (a
+  per-set value estimator for arm (a), or arm (c)'s counterfactual-value learners, whose regret
+  matching changes a rare set's play as fast as a frequent one's once its regrets are
+  estimated).
+- **Cost**: $0. Development training 18.0 core-hours on 15 runs; exact flows about 5; tests,
+  checks and smoke runs about 0.5: about 23.5 core-hours in all.
+
 ## S1b limps: remedies at lab scale, at $0 (18 Dec 2026)
 
 The manager's follow-up to the limped-pot diagnosis: is there a limp rule, or a play-time remedy,

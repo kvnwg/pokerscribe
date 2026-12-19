@@ -1,0 +1,22 @@
+{
+ "adam_eps": 1e-05,
+ "clip": 0.2,
+ "entropy": 0.05,
+ "entropy_annealed": true,
+ "episodes": 1024,
+ "epochs": 4,
+ "form": "mmd",
+ "hidden": 256,
+ "kl": 20.0,
+ "kl_annealed": true,
+ "layers": 2,
+ "lr": 0.00025,
+ "lr_decay_from": 0.0625,
+ "magnet": "uniform",
+ "max_grad_norm": 0.5,
+ "minibatches": 4,
+ "name": "S1",
+ "norm_adv": true,
+ "set_weight": 0.5,
+ "vf_coef": 0.5
+}

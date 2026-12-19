@@ -1,0 +1,12 @@
+[leduc3 O4 1304521] checkpoint 0 t 0 exploitability 4.193 entropy 0.8104 cpu 0.000 h
+[leduc3 O4 1304521] checkpoint 1 t 8,395,524 exploitability 0.8162 entropy 0.4880 linear average 0.95646 cpu 0.066 h
+[leduc3 O4 1304521] checkpoint 2 t 16,779,209 exploitability 0.60536 entropy 0.3807 linear average 0.74531 cpu 0.128 h
+[leduc3 O4 1304521] checkpoint 3 t 25,168,676 exploitability 0.52654 entropy 0.3168 linear average 0.63945 cpu 0.197 h
+[leduc3 O4 1304521] checkpoint 4 t 33,557,065 exploitability 0.49933 entropy 0.2876 linear average 0.57459 cpu 0.255 h
+[leduc3 O4 1304521] checkpoint 5 t 41,945,029 exploitability 0.40729 entropy 0.2496 linear average 0.52392 cpu 0.310 h
+[leduc3 O4 1304521] checkpoint 6 t 50,338,266 exploitability 0.38696 entropy 0.2327 linear average 0.48698 cpu 0.365 h
+[leduc3 O4 1304521] checkpoint 7 t 58,720,355 exploitability 0.38114 entropy 0.2274 linear average 0.45717 cpu 0.419 h
+[leduc3 O4 1304521] checkpoint 8 t 67,112,146 exploitability 0.36834 entropy 0.2076 linear average 0.43317 cpu 0.474 h
+[leduc3 O4 1304521] checkpoint 9 t 75,500,848 exploitability 0.41588 entropy 0.1989 linear average 0.41442 cpu 0.530 h
+[leduc3 O4 1304521] checkpoint 10 t 83,887,699 exploitability 0.44832 entropy 0.1887 linear average 0.39788 cpu 0.588 h
+docs/research/runs/n0/sampling/runs/leduc3/O4-1304521: stopped on SIGTERM at t 85,102,010, state saved
