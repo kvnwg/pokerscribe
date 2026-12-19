@@ -11060,7 +11060,6 @@ Kevin's two open decisions from the diagnosis stay his.
 - **Cost**: $0, a cloud session's container (4 cores): about 1.4 hours (both test suites
   53 minutes, training 22, matches 7).
 
-
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
