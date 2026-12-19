@@ -330,6 +330,35 @@ are in `ROADMAP.md`, S0.1, "AIVAT approved"; in short:
   first;
 - the savings are measured on every run that uses it (`SAVINGS.md`).
 
+### Addendum, 18 Dec 2026: the faster `aivat.rs`, the same output to the bit
+
+Kevin approved (18 Dec 2026, evening ET) replacing the frozen `aivat.rs` with the version of
+`../speed/README.md`, section 5 (`../speed/aivat_lazy_groups.diff`), applied in PR #296. It
+changes how the showdown tables are computed (one set of boards a deal and street for every set
+of players still in; a group of seats' shares made when a pot asks for it), not what they are:
+every figure is the same to the bit.
+
+- `engine/crates/arena/src/aivat.rs` sha256 is now
+  `bb41ce68744361ec365f6aef8dad690c0c51482a1aae1635b5112805aff46d72` (the one above until
+  PR #296).
+- `engine/crates/arena/src/luck.rs` is unchanged:
+  `3f2d9f6393ea1d33660bed587a1befef9a822c58e1b94745551f6519d33cf715`.
+
+The evidence (`../speed/applied/`, $0, a cloud session's container, main's file against the new
+one): `cargo test --release` in `engine/` passes on both (1,084 tests on main's file, the same
+1,084 and the tie-share check on the new one), the pinned AIVAT-on hashes included (bots and small
+trained blueprints, heads-up to six-max, raked, antes, one to four threads); the 100,000-deal
+AIVAT-on reports on the lab blueprints S and M equal main's in all 129 figures, and every hand's
+AIVAT score and corrections (600,000 hands an arm) have the same sha256; two six-max bot matches
+give equal reports; and 43,639 shares from three-, five- or six-way ties equal the old loop's to
+the bit.
+
+So the validation above, and the limps validation (`limps/`), carry over to the new file
+unchanged: it gives the same estimate on every hand. Pre-registrations written after this cite
+the new hash. Completed and running experiments keep the old one (their commits pin the file):
+`limps/PREREG.md`, `limps/limps.json` and `limps/run.sh` stay as they are, so `run.sh`
+reproduces that run only at its own commit. The validation files of this folder stay unchanged.
+
 ## Files
 
 - `gate1_check.py`, `gate1_check.md`: the 11 Phase 8 gate matches, AIVAT minus main.

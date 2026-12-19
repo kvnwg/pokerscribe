@@ -1,0 +1,9 @@
+100,000-deal reports, AIVAT on, 4 threads (timing/, rows/):
+  S: 6 reports against S-old-on-1, 129 figures each: all equal; seconds old 32.32, 32.27, new 18.54, 18.36; old over new 1.751
+  M: 6 reports against M-old-on-1, 129 figures each: all equal; seconds old 36.91, 36.76, new 22.88, 22.87; old over new 1.610
+  S rows (600,000 hands of the 16M file, every AIVAT score and correction): same sha256 eb455ab72f1cb928...
+  M rows (600,000 hands of the 16M file, every AIVAT score and correction): same sha256 9a9c116712351c02...
+Six-max bots, one thread (bots/):
+  tag-loose against five tag, 20,000 deals: all equal; hands a second without AIVAT 421,768, with AIVAT old 7,392, new 37,973 (5.14 times); AIVAT a hand old 133 us, new 24 us
+  mixed-loose against five mixed, 10,000 deals: all equal; hands a second without AIVAT 50,480, with AIVAT old 3,457, new 4,844 (1.40 times); AIVAT a hand old 269 us, new 187 us
+IDENTICAL

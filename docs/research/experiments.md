@@ -11032,6 +11032,34 @@ Kevin's two open decisions from the diagnosis stay his.
 
 **Spend**: $0; nothing is added to the project's spend.
 
+## AIVAT's faster showdown tables applied, the same output to the bit (18 Dec 2026, $0)
+
+- **In plain words**: Kevin approved (18 Dec 2026) replacing the frozen `aivat.rs` with the
+  bit-identical speed-up proposed in "Faster matches" above (`runs/speed/README.md`, section 5).
+  It is applied (PR #296), every figure is again shown the same to the bit, and an AIVAT match on
+  the lab blueprints is 1.75 (S) and 1.61 (M) times faster. The variance validation carries over;
+  new pre-registrations cite the new hash.
+- **What changed**: `engine/crates/arena/src/aivat.rs` only, its code exactly
+  `runs/speed/aivat_lazy_groups.diff`'s (comments, whitespace and a test module's name aside,
+  `runs/speed/applied/same_code.py`). sha256 `aad5ab6d...8c63` became
+  `bb41ce68744361ec365f6aef8dad690c0c51482a1aae1635b5112805aff46d72`; `luck.rs` unchanged
+  (`3f2d9f63...f715`). No B0, gate or rule changed; no seeds used.
+- **Identity, main's file against the new one** (`runs/speed/applied/`): `cargo test --release`
+  in `engine/` 1,084 passed on main's file, 1,085 on the new one (the tie-share check added),
+  none failed, the pinned AIVAT-on hashes the same; the lab blueprints S and M retrained with
+  the limps commands, and the timing lineup's 100,000-deal AIVAT-on reports (six an arm) equal
+  in all 129 figures, every hand's AIVAT score and corrections (600,000 hands an arm) with the
+  same sha256; two six-max bot matches equal; 43,639 shares from three-, five- or six-way ties
+  equal to the old loop's to the bit.
+- **Timing** (the same deals, 4 threads, two repeats each, alternating): S 32.3 s to 18.5 s,
+  M 36.8 s to 22.9 s. Six-max bots on one thread: 5.1 times faster (`tag`), 1.4 (`mixed`).
+- **Records**: `runs/variance/README.md` section 4 and `ROADMAP.md` S0.1 "AIVAT approved", an
+  addendum each. The only pre-registration citing the old hash is `runs/variance/limps/PREREG.md`
+  (completed 18 Dec 2026); it and its files stay unchanged, and `app/tests/test_aivat_limps.py`
+  passes untouched.
+- **Cost**: $0, a cloud session's container (4 cores): about 1.4 hours (both test suites
+  53 minutes, training 22, matches 7).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

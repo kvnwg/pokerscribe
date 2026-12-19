@@ -417,6 +417,16 @@ street and shared by the replays; the answers of known strategies cost the rest.
 search agent (about 1.4 s a hand on 4 threads) it is nothing; for the test bots it is most of
 the time.
 
+Since 18 Dec 2026 (Kevin approved, PR #296) the showdowns cost less and every figure is the
+same to the bit: the boards still to come, and every seat's rank on each, are worked out once a
+deal and street for every set of players still in, and a group of seats' shares only when a pot
+asks for it (`docs/research/runs/speed/README.md`, section 5). The table above was measured
+before it, on another machine. Measured again in a cloud session's container, one thread,
+before and after: `tag-loose` against 5 `tag`, six-max, 7,400 hands a second with AIVAT before,
+38,000 after (AIVAT 133 µs a hand before, 24 µs after; 422,000 without AIVAT); `mixed-loose`
+against 5 `mixed`, 3,460 before, 4,840 after (269 µs, 187 µs; 50,500 without). On the six-max
+lab blueprints (4 threads) an AIVAT match is 1.75 and 1.61 times faster.
+
 **Choices made on pilots, then frozen.** Valuing bets as called, taken back or by the minimum
 defense frequency, and the answers: `docs/research/experiments.md`, "Phase 7: AIVAT in the
 arena", with the checks that show it unbiased (pre-registered there before they ran).
