@@ -10876,8 +10876,8 @@ pots? Not a gate: nothing promotes, stops or changes an agent, B0, a gate or a r
 tables were not used.
 
 Files: `runs/s1b/blueprint2/limp_remedies/`. Its `README.md` has every table; `PREREG.md` was
-committed before any run. Seeds: `s1b-limp-remedies` in `seeds.json`, 1,316,061 to 1,316,100. Everything ran
-in one cloud session's container (4 cores, 15 GB): **$0**.
+committed before any run. Seeds: `s1b-limp-remedies` in `seeds.json`, 1,316,061 to
+1,316,100. Everything ran in one cloud session's container (4 cores, 15 GB): **$0**.
 
 **Arms**, on the diagnosis's lab recipe (`six-lean`, 100bb, k10, 64M, two trainings an arm). The
 size is the k200 tree's, in multiples of S's:
@@ -10929,7 +10929,12 @@ players.
   the failure S1a recorded for F; the tables do not show it.
 - **M_nl does not.** Its fcpa6 figure is low by construction, and it loses −2.60 ± 0.61 to M at
   the tables (z −4.2).
-- **The search arm**: EXP_SEARCH
+- **The search arm was not run, by the rule.** Its 10-deal pilot on four cores had not finished
+  after 7,168 s, at least 717 s a deal, so at most 30 deals fit in six hours against the 200
+  needed. LBR6 asks the searching opponent for its strategy over a range, and with the fix's
+  focused solves that is one multiway solve per hand asked (about 1,000 per searched multiway
+  decision). The multiway fix's `DESIGN.md`, section 4, foresaw this; the pre-registration missed
+  it.
 
 **Options for Kevin** (the README's last section):
 
@@ -10940,16 +10945,18 @@ players.
    M beats S.
 3. **F or L1 only with a new reading for the limps they leave off.** None is built.
 4. **M_nl is not an option.**
-5. EXP_SEARCH_OPTION
+5. **Search on M's file is untested.** Reading it needs a cheaper exploiter for search agents or a
+   paid reading.
 
 Kevin's two open decisions from the diagnosis stay his.
 
 **Timings**:
 
 - Training: 15.0 hours wall for six runs, sharing four cores with the readings; peak 3.9 GB.
-- Readings: tables 4.1 hours, fcpa6 1.1, wide-T 0.9, M_1's leaf tables 0.7. EXP_SEARCH_TIME
-- One container restart. It lost the search pilot, which had run its 10 deals on one core for
-  at least 15 minutes; it was rerun on four.
+- Readings: tables 4.1 hours, fcpa6 1.1, wide-T 0.9, M_1's leaf tables 0.7; the two search
+  pilots about 3.3, neither finished.
+- One container restart, at about 23:41 UTC. It stopped the first search pilot, which had run
+  its 10 deals on one core for 77 minutes without finishing; the pilot was rerun on four cores.
 
 **Spend**: $0; nothing is added to the project's spend.
 

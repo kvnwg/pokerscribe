@@ -46,7 +46,11 @@ because at lab scale limps give no strength to keep.
 - **M_nl costs strength.** M_nl is M's file with its own limps removed at play time. It scores
   −2.60 ± 0.61 against M at the tables (z −4.2), and −2.61 ± 1.25 against S. Its fcpa6 figure
   (+3.27 ± 0.96 over S) is low by construction, as the pre-registration said.
-- **The search arm.** SEARCH_SUMMARY
+- **The search arm could not be read here.** LBR6 asks the searching agent for its strategy over
+  a whole range at each of its decisions. In M's limped multiway pots each of those queries is a
+  multiway solve. The pilot's 10 deals had not finished after two hours, so at most 30 deals would
+  fit in the six-hour budget, against the 200 the pre-registration needs. By its rule the arm was
+  not run (section 6).
 
 ## Options for Kevin
 
@@ -66,7 +70,7 @@ Lab scale (k10, 64M), two trainings an arm unless said; bb/100.
 | L1: CO, BTN and SB, one limper | −0.39 ± 1.21 | +23.49 ± 1.13 | +24.17 ± 0.80 | 1.03 |
 | F: anyone, first in only | −0.32 ± 1.25 | +59.67 ± 1.38 | +60.96 ± 1.12 | 2.16 |
 | M_nl: M's file, never limping itself | −2.61 ± 1.25 | +3.27 ± 0.96 (by construction) | +2.35 ± 0.52 | 2.49 |
-| SEARCH_ROW |
+| Ms: M's file, searched | not played (PREREG 4.1) | not read (section 6) | | 2.49 + leaf tables |
 
 At full scale, only M is measured: L4096 against Mark 3, +4.61 ± 0.45 at the tables (x4).
 
@@ -89,10 +93,12 @@ The options, with their trade-offs:
      14% first-in limps in M. A bot's limp from those seats is read as the smallest open, as S
      reads it today.
 3. **F or L1 only with a new reading for the limps they leave off**, such as an extra limper
-   read as folded with his chip left in the pot. Without one, they are the most exploitable trees
+   read as folded with its chip left in the pot. Without one, they are the most exploitable trees
    here. No such reading is built.
 4. **M_nl is not an option.** It loses 2.6 against M with the same tree.
-5. **SEARCH_OPTION**
+5. **Search on M's file is untested here.** Reading it needs LBR6 against a searching agent in
+   limped multiway pots, at 12 minutes a deal or more in this container. It needs either a
+   cheaper exploiter for search agents or a paid reading. That is a separate decision.
 
 Kevin's two open decisions from the diagnosis stay his: whether to keep limps from seats other
 than the small blind, and whether to pay for a breakdown of L4096 and R+ by line at full scale.
@@ -126,7 +132,8 @@ L2 is a third choice between those two: limps kept from three seats only, at abo
 - **LBR6-wide-T**: against M_nl_1 (4.3) and, added after L2's fcpa6 figures, L2_1. 6,000 deals
   on 1,316,048, the same deals as the diagnosis's wide-T rows against S_1 and M_1.
 - **Self-play (4.4)**: 50,000 deals on 1,316,049.
-- **The search arm (4.5)**: SEARCH_METHOD
+- **The search arm (4.5)**: LBR6-fcpa6 against Ms on the first N deals of 1,316,047, N from a
+  10-deal pilot on 1,316,074; not run (section 6).
 
 **The determinism check passed** (section 2). The rebuilt lbr6 read S_1 again on the
 diagnosis's command. Its 100,000-deal rows and its 200-deal prefix equal the diagnosis's exactly
@@ -176,9 +183,9 @@ as the smallest open. The other arm's are counted in the hands it played differe
 | Seed 1 | 599 | 4,898 | 4,822 | 6,373 | 2,048 | 2,750 | 0 |
 | Seed 2 | 601 | 5,043 | 4,977 | 6,200 | 2,100 | 2,945 | 0 |
 
-**Why M_nl loses.** M_nl takes M's limps away and spreads their weight over folding and raising
-in proportion. M's other actions were trained on the assumption that it limps those hands. The
-result is a strategy that is neither M nor S.
+**Why M_nl loses** (a likely reason, not tested). M_nl takes M's limps away and spreads their
+weight over folding and raising in proportion. M's other actions were trained on the assumption
+that it limps those hands, so the result is a strategy that is neither M nor S.
 
 ## 3. Exploitability: LBR6-fcpa6 by line
 
@@ -229,7 +236,7 @@ contribution is in bb/100 over all hands; the bb a hand is over those hands only
 | L2_1 | BB | 5,514 | +2.13 | +2.3 |
 | L2_1 | SB | 2,096 | +0.88 | +2.5 |
 
-Seed 2 repeats every row within a few bb a hand (`results/analysis.txt`).
+Seed 2 repeats every row within 5 bb a hand (`results/analysis.txt`).
 
 - **What it means.** F's limped pots with three players at the flop arise only when LBR6 has
   called behind F's limp. LBR6's preflop is S's, which has no limps outside the small blind and
@@ -261,12 +268,46 @@ Seed 2 repeats every row within a few bb a hand (`results/analysis.txt`).
 These are the means of the two seeds; each seed is within two points of them.
 
 - L2 cuts the hands that reach a flop with three or more players from 16% (M) to 9.5%.
-- F and L1 limp more often than M from the seats they allow, because nobody may limp behind
-  them.
+- F and L1 limp more often than M from the seats they allow; on their trees nobody may limp
+  behind them.
 
 ## 6. The search arm (4.5)
 
-SEARCH_SECTION
+**Not run, by the pre-registered rule.** N had to be at least 200 deals within six hours, and
+the pilot showed at most 30 fit.
+
+- **M_1's leaf tables were built.** Seed 1,316,077, 20,000 deals, 775 MB, 2,680 s beside the
+  training (`results/search/leaf.json`).
+- **The first pilot** started at 22:23 UTC on 18 Dec, with the training done. It ran on one core:
+  `search lbr6` gives each thread 32 deals in a row, so 10 deals fall to a single thread. It was
+  still running, unfinished, when the container restarted at about 23:41 UTC (no end is logged
+  in `results/steps.jsonl`).
+- **The second pilot** ran on the four cores, as section 4.5 says, with `--block 3`. It started
+  at 23:43 UTC and was stopped unfinished after 7,168 s (`results/search/pilot.json`).
+  - Two workers finished their deals in 37 and 81 seconds of CPU.
+  - The other two were each still inside one hand after 7,141 seconds.
+  - Their stacks (gdb) show where the time goes. LBR6 asks the searching opponent for its
+    action probabilities over its range (`action_prob_for_range`). Each such query runs the
+    multiway search (`search::multi`, `cfr::batched::Walk`) with S_fix's iteration counts, and its
+    rollouts read M's table.
+- **The arithmetic.** At 716.8 seconds a deal or more, six hours hold at most 30 deals, under 200.
+  So `results/search/run.json` records the arm as not run.
+- **This cost was foreseen** in the multiway fix's `DESIGN.md`, section 4, and the
+  pre-registration missed it. With `mfocus=on`, a multiway solve is focused on the searcher's own
+  hand. A range question therefore asks each hand's own solve: about 1,000 solves for each
+  searched multiway decision LBR6 asks about. That design note says the cost goes to the manager
+  and Kevin before LBR6 is run on S_fix. Here five seats search, and M sees three or more players
+  at the flop four times as often as S.
+- **What would make it feasible** (not built, not pre-registered):
+  - a solve focused on the whole range, which the fix avoids on purpose (`DESIGN.md`, 2.1);
+  - or an exploiter that asks a search agent about the hand it holds only.
+  Either changes what is measured, so it needs its own validation first.
+
+Two changes were made to `search.py` after the first pilot, neither touching anything read:
+
+- the pilot's `--block 3`;
+- the run in shards of 500 deals with `--first-deal`, so a restart loses one shard. The shards
+  were never used.
 
 ## 7. Limits
 
@@ -295,6 +336,7 @@ SEARCH_SECTION
 - Training: 15.0 hours wall for the six runs, sharing four cores with the readings; peak
   3.9 GB (F at 64M).
 - Readings: tables 4.1 hours, fcpa6 1.1 hours, wide-T 0.9 hours, M_1's leaf tables 0.7 hours,
-  self-play under a minute. SEARCH_TIME
+  self-play under a minute. The two search pilots ran about 3 hours 15 minutes in all, with
+  nothing else running, and neither finished.
 
 **Spend**: $0. Nothing is added to the project's spend.
