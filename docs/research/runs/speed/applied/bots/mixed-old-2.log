@@ -1,0 +1,22 @@
+6 players [mixed-loose mixed mixed mixed mixed mixed], blinds 50/100, stacks 10000, seed 1
+10000 deals x 6 = 60000 hands, duplicate, scored as all-in equity (at most 10000 boards) (16944 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+mixed              5     +46.95     3.10   +15.1       4.77         0
+  AIVAT                  +44.44     2.45   +18.1   SE x 0.790, minus the above -2.50 +- 2.17
+  BTN                    +69.69    21.11
+  SB                      -5.59    20.63
+  BB                     -67.14    29.15
+  UTG                    +74.45    20.12
+  HJ                    +123.01    20.82
+  CO                     +87.26    20.73
+mixed-loose        1    -234.73    15.52   -15.1      23.83         0
+  AIVAT                 -222.21    12.26   -18.1   SE x 0.790, minus the above +12.51 +- 10.83
+  BTN                   -156.43    42.39
+  SB                    -260.81    41.89
+  BB                    -425.42    47.60
+  UTG                   -229.88    41.23
+  HJ                    -140.87    41.06
+  CO                    -194.95    41.92
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: mixed 620473 of 620473, mixed-loose 147682 of 147682
+17.28 s, 3471 hands/s on 1 threads
+saved mixed-old-2.json

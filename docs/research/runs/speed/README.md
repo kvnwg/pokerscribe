@@ -22,7 +22,8 @@
   prototype in a scratch copy gives every report and test the same to the bit and takes the
   AIVAT match from 9.6 to 5.5 times the plain match's time (S), 7.1 to 4.5 (M). It still
   wouldn't make AIVAT cheaper than the plain figure on the lab files (2.3 to 2.6 times the CPU
-  for the same precision).
+  for the same precision). **Applied:** Kevin approved it on 18 Dec 2026, and PR #296 made it,
+  with every figure again shown the same to the bit (section 5, "Applied").
 - No other bit-identical speed-up outside the frozen files was worth making: the plain match's
   time is the all-in equity (already shared across a deal's replays, about 22 ns a board) and
   the strategy lookups (section 4, "Not made").
@@ -160,6 +161,38 @@ Not made, outside the frozen files (each would need the real files' split first)
 
 ## 5. Proposal for Kevin: AIVAT's showdown tables, the same output to the bit
 
+**Applied (Kevin approved, 18 Dec 2026; PR #296).** `aivat_lazy_groups.diff` is now `aivat.rs` (sha256
+`bb41ce68744361ec365f6aef8dad690c0c51482a1aae1635b5112805aff46d72`; `luck.rs` unchanged), its
+code exactly the diff's: only the prototype's comments were rewritten, rustfmt's whitespace and
+trailing commas added, and the check's test module renamed `shared_boards`
+(`applied/same_code.py`). The identity evidence was run again on the committed file against
+main's (`applied/`, `applied/compare.py`, whose output is `applied/compare.txt`):
+
+- `cargo test --release` in `engine/`: 1,084 passed with main's file, 1,085 with the new one
+  (the tie-share check added), none failed; the pinned AIVAT-on hashes of
+  `arena/tests/aivat_opt_in.rs` and `blueprint/tests/aivat_opt_in.rs` printed the same on both
+  (`applied/optin-*.log`).
+- The lab blueprints S and M retrained with the limps commands (not byte-identical to the limps
+  validation's files, `applied/lab.sha256`), the timing lineup of section 1 with AIVAT on: six
+  reports an arm (two of each version, and one more of each saving every hand) all equal in
+  every figure (129 a report), and the 600,000 hands' rows (real chips, main, AIVAT and every
+  correction) with the same sha256 for both versions.
+- Six-max bots on one thread (`tag-loose` against five `tag`; `mixed-loose` against five
+  `mixed`): equal reports.
+- The tie-share check: 43,639 shares from three-, five- or six-way ties, equal to the old loop's
+  to the bit (`applied/tie-new.log`).
+
+Timing, the same deals, 4 threads, nothing else running, alternating versions:
+
+| 100,000 deals, AIVAT on | S | M |
+| --- | ---: | ---: |
+| Main's `aivat.rs` | 32.32 s, 32.27 s | 36.91 s, 36.76 s |
+| The new one | 18.54 s, 18.36 s | 22.88 s, 22.87 s |
+| Faster | **1.75 times** | **1.61 times** |
+
+On the six-max bots (one thread), where AIVAT is nearly all the time: 5.1 times faster for
+`tag` (AIVAT a hand 133 to 24 µs) and 1.4 times for `mixed` (269 to 187 µs).
+
 Not made: `aivat.rs` is frozen (sha256 `aad5ab6d...`). The change is `aivat_lazy_groups.diff`
 (against main's `aivat.rs`), tried only in a scratch copy:
 
@@ -225,4 +258,6 @@ It could also ride on the real-file AIVAT check of `../variance/limps/README.md`
 - `timing/`: the 100,000-deal reports and logs (`<arm>-<version>-<on|off>-<rep>`; `main`, and
   `proto1` to `proto4` for the proposal's steps, `proto4` the proposal).
 - `split/`: `six_max_lab profile` on one thread, main and the proposal (`proto4`).
-- `aivat_lazy_groups.diff`: the proposal, against main's `aivat.rs` (not applied).
+- `aivat_lazy_groups.diff`: the proposal, against main's `aivat.rs` (applied in PR #296).
+- `applied/`: the identity evidence and timing of PR #296 (`run.sh`, `compare.py`,
+  `same_code.py`, the reports, logs and test output).
