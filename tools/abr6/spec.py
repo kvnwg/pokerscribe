@@ -122,6 +122,14 @@ LEDUC_PILOT_SEEDS = (1300581, 1300582)
 LEDUC_PASS_RATIO = 0.80
 
 
+# The fix's learner (docs/research/runs/s0/abr6/PREREG_FIX.md): L2 with the exploring decision
+# learned from (the asymmetric weight, its floor falling from 1 to 0 over the run). Chosen by the
+# screen on development seeds (PREREG_FIX section 3).
+LEDUC_FIX = Config("L3", lr=1e-3, entropy=0.03, episodes=4096, gae_lambda=0.9, explore=0.1,
+                   explore_learn=True, explore_floor=1.0, explore_floor_down=0.0,
+                   explore_floor_end=1.0)
+
+
 def leduc_config(**changes) -> Config:
     return replace(LEDUC, **changes)
 
@@ -147,6 +155,19 @@ LAB_PILOT_FILE = "strategy-4000000.bps"
 # ABR6's grids on them: wide-t (LBR6-wide-T's sizes, standing in for LBR6-wide-H's, which is
 # held back for gates) decides; menu (the file's own menu, BR6's actions) is reported.
 LAB_GRIDS = ("wide-t", "menu")
+
+# The fix's learner at the table (PREREG_FIX): L3's settings, as T2 is L2's.
+TABLE_FIX = replace(LEDUC_FIX, name="T3")
+
+# The fix's counted seeds (PREREG_FIX section 6), from the allocation's seeds held for reruns:
+# the Leduc check's training seeds (the reported strategy's run uses the first), and the lab
+# rerun's ABR6 training, ABR6 evaluation, LBR6, BR6 MCCFR and BR6 valuation seeds.
+FIX_LEDUC_SEEDS = (1300591, 1300592, 1300593)
+FIX_TABLE_SEED = 1300594
+FIX_EVAL_SEED = 1300595
+FIX_LBR6_SEED = 1300596
+FIX_BR6_SEED = 1300597
+FIX_BR6_VALUE_SEED = 1300598
 
 # Seeds (PREREG section 8).
 TABLE_SEED = 1300561          # every ABR6 training run at the table

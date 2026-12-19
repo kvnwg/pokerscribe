@@ -1,26 +1,30 @@
 """ABR6's fix (docs/research/runs/s0/abr6/PREREG_FIX.md): the screen of candidate arms on
 development seeds (never counted), the counted Leduc runs, and their reading.
 
-    python -m tools.abr6.fix screen --root OUT --stage 1 [--workers 4]
-    python -m tools.abr6.fix leduc --root OUT [--workers 4]
+    python -m tools.abr6.fix screen --root OUT --stage 1 [--workers 4]   # never counted
+    python -m tools.abr6.fix summary --root OUT                         # a screen's runs
+    python -m tools.abr6.fix leduc --root OUT [--workers 4]             # the counted check
+    python -m tools.abr6.fix lab --root OUT --lab LAB [--workers 4]     # the lab rerun
     python -m tools.abr6.fix report --root OUT [--json results.json] [--md results.md]
 
 Every run is tools/abr6/train.py with a configuration file written into OUT; the queue is
-tools/abr6/campaign.py's (a job is skipped when its done.json is there).
+tools/abr6/campaign.py's (a job is skipped when its result is there). The counted runs are named
+as the original campaign names them, so tools/abr6/report.py reads them (with the fix's seeds);
+the lab rerun adds T2's wide-t runs on the same files and seeds (`t2-` names), reported beside.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
-import statistics
 import sys
 import time
 from dataclasses import replace
 from typing import Dict, List
 
-from tools.abr6 import spec
-from tools.abr6.campaign import Job, run
+from tools.abr6 import report, spec
+from tools.abr6.campaign import BIN, Job, lab_name, run
 
 # ------------------------------------------------------------------------- the arms
 
@@ -61,8 +65,11 @@ STAGES = {
         ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
     3: (("learn-up-anneal", "learn-up-anneal-half"),
         ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
-    # arm 3 (length): the registered length and four times it against pilot ES-MCCFR 10^4
+    # arm 3 (length): the registered length against pilot ES-MCCFR 10^4
     4: (("base", "learn-up-anneal"), ("pilot-es-mccfr-1e4",), DEV_SEEDS[1:2], 2 ** 24),
+    # the chosen arm on the five strategies at the registered length (development seeds)
+    5: (("learn-up-anneal",), tuple(spec.LEDUC_STRATEGIES), DEV_SEEDS[2:3], 2 ** 24),
+    6: (("learn-up-anneal",), ("es-mccfr", "pilot-dirichlet"), DEV_SEEDS[3:4], 2 ** 24),
 }
 
 
@@ -88,6 +95,122 @@ def stage_jobs(root: str, stage: int) -> List[Job]:
     arms, strategies, seeds, length = STAGES[stage]
     return [leduc_job(root, ARMS[a], s, seed, length)
             for a in arms for s in strategies for seed in seeds]
+
+
+# --------------------------------------------------------------------- the counted runs
+
+def counted_leduc_jobs(root: str) -> List[Job]:
+    """The check (PREREG_FIX section 5): L3 on the five strategies x the fix's three seeds, and
+    the reported strategy on the first, at the registered length."""
+    conf = config_file(root, spec.LEDUC_FIX)
+    runs = [(n, s) for n in spec.LEDUC_STRATEGIES for s in spec.FIX_LEDUC_SEEDS]
+    runs += [(n, spec.FIX_LEDUC_SEEDS[0]) for n in spec.LEDUC_REPORTED]
+    jobs = []
+    for name, seed in runs:
+        out = os.path.join(root, f"leduc-{name}-{seed}")
+        jobs.append(Job(f"leduc-{name}-{seed}", [
+            sys.executable, "-m", "tools.abr6.train", "leduc", "--strategy", name,
+            "--seed", str(seed), "--length", str(spec.LEDUC_LENGTH), "--every",
+            str(spec.LEDUC_EVERY), "--config", conf, "--out", out], os.path.join(out, "done.json")))
+    return jobs
+
+
+def counted_lab_jobs(root: str, lab: str, threads: int) -> List[Job]:
+    """The lab rerun (PREREG_FIX section 7): T3 on both files with wide-t (decides) and menu,
+    T2 with wide-t beside it (reported), each final policy evaluated sampled and greedy, LBR6
+    fcpa6 and LBR6-wide-T, BR6; the original's names (campaign.lab_jobs), the fix's seeds."""
+    jobs = []
+    t3, t2 = config_file(root, spec.TABLE_FIX), config_file(root, spec.TABLE)
+    for f in spec.LAB_FILES:
+        target = f"blueprint:{os.path.join(lab, f)}"
+        trainings = [("", g, t3) for g in spec.LAB_GRIDS] + [("t2-", "wide-t", t2)]
+        for prefix, g, conf in trainings:
+            name = f"{prefix}table-{g}-{lab_name(f)}"
+            out = os.path.join(root, name)
+            jobs.append(Job(name, [
+                sys.executable, "-m", "tools.abr6.train", "table", "--against", target, "--grid",
+                g, "--seed", str(spec.FIX_TABLE_SEED), "--length", str(spec.TABLE_LENGTH),
+                "--every", str(spec.TABLE_EVERY), "--config", conf, "--out", out],
+                os.path.join(out, "done.json")))
+            for pick in ("sample", "greedy"):
+                ev = os.path.join(root, f"{prefix}eval-{g}-{lab_name(f)}-{pick}")
+                jobs.append(Job(os.path.basename(ev), [
+                    os.path.join(BIN, "abr6"), "eval", "--policy",
+                    os.path.join(out, "policy-16.json"), "--against", target, "--grid", g,
+                    "--deals", str(spec.EVAL_DEALS), "--seed", str(spec.FIX_EVAL_SEED),
+                    "--threads", str(threads), "--pick", pick, "--out", ev + ".json",
+                    "--deal-rows", ev + ".csv"], ev + ".json", after=[name], threads=threads))
+        for settings, deals in (("fcpa6", spec.LBR6_FCPA6_DEALS),
+                                ("wide-t", spec.LBR6_WIDE_T_DEALS)):
+            o = os.path.join(root, f"lbr6-{settings}-{lab_name(f)}")
+            jobs.append(Job(os.path.basename(o), [
+                os.path.join(BIN, "lbr6"), "--against", target, "--settings", settings,
+                "--deals", str(deals), "--seed", str(spec.FIX_LBR6_SEED), "--threads",
+                str(threads), "--out", o + ".json", "--deal-rows", o + ".csv"], o + ".json",
+                threads=threads))
+        o = os.path.join(root, f"br6-{lab_name(f)}.jsonl")
+        jobs.append(Job(f"br6-{lab_name(f)}", [
+            os.path.join(BIN, "examples", "six_max_lab"), "respond", "--file",
+            os.path.join(lab, f), "--stages", str(spec.BR6_ITERATIONS), "--threads", str(threads),
+            "--seed", str(spec.FIX_BR6_SEED), "--value-hands", str(spec.BR6_VALUE_HANDS),
+            "--value-seed", str(spec.FIX_BR6_VALUE_SEED)], o, threads=threads))
+    # The training runs first (one core each), then the matches.
+    return [j for j in jobs if "table-" in j.name] + [j for j in jobs if "table-" not in j.name]
+
+
+def t2_beside(root: str) -> dict:
+    """T2's wide-t runs beside T3's on the same files and deals (reported): each file's values
+    and T3 - T2, paired by deal."""
+    out = {}
+    for pick in ("sample", "greedy"):
+        for f in report.FILES:
+            a = os.path.join(root, f"eval-wide-t-{f}-{pick}.csv")
+            b = os.path.join(root, f"t2-eval-wide-t-{f}-{pick}.csv")
+            if os.path.exists(a) and os.path.exists(b):
+                p = report.paired(a, b, "all_in_equity")
+                out[f"{f} {pick}"] = {"T3": p["1M"], "T2": p["16M"], "T3 - T2": p["D"],
+                                      "correlation": p["correlation"]}
+        c = [os.path.join(root, f"t2-eval-wide-t-{f}-{pick}.csv") for f in report.FILES]
+        if all(os.path.exists(x) for x in c):
+            p = report.paired(c[0], c[1], "all_in_equity")
+            out[f"T2 D {pick}"] = {"1M": p["1M"], "16M": p["16M"], "D": p["D"],
+                                   "z": p["D"][0] / p["D"][1] if p["D"][1] else math.nan}
+    out["training"] = {f"t2-wide-t-{f}": t2_training(root, f) for f in report.FILES}
+    return out
+
+
+def t2_training(root: str, f: str):
+    run_dir = os.path.join(root, f"t2-table-wide-t-{f}")
+    if not os.path.exists(os.path.join(run_dir, "done.json")):
+        return None
+    cps = report.checkpoints(run_dir)
+    return {"curve": [(c["k"], c["t"], c.get("train_bb_per_100")) for c in cps]}
+
+
+def fix_report(root: str) -> dict:
+    return {"leduc": report.leduc(root, spec.FIX_LEDUC_SEEDS), "lab": report.lab(root),
+            "t2_beside": t2_beside(root)}
+
+
+def fix_markdown(res: dict) -> str:
+    md = report.markdown(res)
+    T = res["t2_beside"]
+    rows = ["\n## T2 beside T3 (wide-t, reported)\n", "| Match | T3 | T2 | T3 - T2 (paired) |",
+            "| --- | ---: | ---: | ---: |"]
+    for k, x in T.items():
+        if k.startswith("1M") or k.startswith("16M"):
+            rows.append(f"| {k} | {report.fmt(*x['T3'])} | {report.fmt(*x['T2'])} | "
+                        f"{report.fmt(*x['T3 - T2'])} |")
+    for k in ("T2 D sample", "T2 D greedy"):
+        if k in T:
+            x = T[k]
+            rows.append(f"\n{k}: 1M {report.fmt(*x['1M'])}, 16M {report.fmt(*x['16M'])}, "
+                        f"D {report.fmt(*x['D'])} (z {x['z']:.1f}).")
+    for k, t in T["training"].items():
+        if t:
+            rows.append(f"\n{k} training bb/100 by checkpoint: " + ", ".join(
+                f"{c[2]:.0f}" for c in t["curve"] if c[2] is not None))
+    return md + "\n".join(rows) + "\n"
 
 
 # ------------------------------------------------------------------------- reading
@@ -127,8 +250,31 @@ def main(argv=None) -> int:
     r = sub.add_parser("summary")
     r.add_argument("--root", required=True)
     r.add_argument("--json")
+    c = sub.add_parser("leduc")
+    c.add_argument("--root", required=True)
+    c.add_argument("--workers", type=int, default=4)
+    b = sub.add_parser("lab")
+    b.add_argument("--root", required=True)
+    b.add_argument("--lab", required=True, help="the directory of the lab files")
+    b.add_argument("--workers", type=int, default=4)
+    p = sub.add_parser("report")
+    p.add_argument("--root", required=True)
+    p.add_argument("--json")
+    p.add_argument("--md")
     a = ap.parse_args(argv)
     os.makedirs(a.root, exist_ok=True)
+    if a.cmd == "report":
+        res = fix_report(a.root)
+        md = fix_markdown(res)
+        print(md)
+        if a.json:
+            with open(a.json, "w") as f:
+                json.dump(res, f, indent=1)
+                f.write("\n")
+        if a.md:
+            with open(a.md, "w") as f:
+                f.write(md)
+        return 0
     if a.cmd == "summary":
         rows = summarize(a.root)
         for x in rows:
@@ -145,7 +291,13 @@ def main(argv=None) -> int:
         print(line, flush=True)
         with open(os.path.join(a.root, "campaign.log"), "a") as f:
             f.write(line + "\n")
-    return run(stage_jobs(a.root, a.stage), a.workers, a.root, log)
+    if a.cmd == "leduc":
+        jobs = counted_leduc_jobs(a.root)
+    elif a.cmd == "lab":
+        jobs = counted_lab_jobs(a.root, a.lab, a.workers)
+    else:
+        jobs = stage_jobs(a.root, a.stage)
+    return run(jobs, a.workers, a.root, log)
 
 
 if __name__ == "__main__":
