@@ -13,3 +13,7 @@
 [hu20 D0-tf-a0.006 1305203] checkpoint 11 t 20,186,408 E 6.3529 H 0.5221 cpu 4.155 h
 [hu20 D0-tf-a0.006 1305203] checkpoint 12 t 22,022,426 E 8.0039 H 0.5058 cpu 4.518 h
 [hu20 D0-tf-a0.006 1305203] checkpoint 13 t 23,855,957 E 6.9408 H 0.4837 cpu 4.885 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 14 t 25,691,293 E 6.3432 H 0.4678 cpu 5.253 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 15 t 27,526,536 E 8.39 H 0.4386 cpu 5.625 h
+[hu20 D0-tf-a0.006 1305203] checkpoint 16 t 29,362,864 E 8.8225 H 0.4519 cpu 5.998 h
+/home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/tf-1305203: done at t 29,362,864, 5.998 CPU hours
