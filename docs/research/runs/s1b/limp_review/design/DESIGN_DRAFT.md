@@ -18,8 +18,12 @@ and every cap goes to Kevin. The co-training benchmark is in `BENCH.md`.
   arm runs only if the first gap is ambiguous.
 - **The exploiter readings need more deals than A0's**, or both arms will likely fail them at
   4,096M for reasons unrelated to limps (item 7). That is Kevin's decision.
-- **Cost**: about $3 if the first half hour stops it; about $20 to $25 expected; at most about
-  $70 with replication and the winner trained on to 16,384M. A remedy arm adds about half.
+- **Train the arms one stage at a time on one machine**, not both at once: the benchmark found
+  no compute saving from training together, and interleaving needs half the memory (`BENCH.md`).
+- **Cost** (`BENCH.md`, section 4): $1.6 if the first half hour stops it, $3.7 at a futility
+  stop at 1,024M; **about $23 expected** for the comparison (with a second seed 0.4 of the
+  time), $38.5 with the winner trained on to 16,384M; at most about $62, or $84 with a remedy
+  arm.
 
 ## 1. Arms
 
@@ -96,7 +100,7 @@ The SE here is the evaluation SE of the two files, as the rules define for a fil
 **The architecture conclusion** (which tree to keep training), kept apart from the file:
 
 - SE_arch = sqrt(SE_eval² + 2 sigma_t²), with sigma_t, one arm's training spread, from the
-  crossover (about 0.4 to 0.8 bb/100 at lab; `BENCH.md` has the arithmetic) until a replicate
+  crossover (about 0.1 to 0.8 bb/100 at lab; `BENCH.md`, section 3) until a replicate
   measures it at full scale.
 - **Replicate** (a second seed for S and Y, to 4,096M, the same readings) if the first gap is
   ambiguous: 0 < x(Y - S) < 2 SE_arch, or an exploiter bound within one SE of its Te.
@@ -136,9 +140,28 @@ agent.
 
 The last row's cost is unknown, so by safeguard 1 it goes to Kevin before adoption.
 
-## 6. Cost (64 vCPUs, Spot, us-central1, `PLAN.md`'s prices: c4a-highcpu-64 $1.60 an hour, c4a-highmem-64 $2.42)
+## 6. Machine, schedule and cost
 
-See `BENCH.md`, section 4, for the arithmetic; filled in from the benchmark.
+**One c4a-highcpu-64 (128 GB), Spot, the arms interleaved stage by stage**: S to 1,024M, then
+L2 (and the remedy arm) to 1,024M, read M1; each on to 2,048M, read M2; to 4,096M, read M4. Each
+arm saves its checkpoint and stage file and stops; the next resumes from its own checkpoint. The
+benchmark (`BENCH.md`) found training two arms at once no cheaper in compute (efficiency 1.046
+and 1.072 against the ±5% band), with memory that adds, so interleaving gets the same matched
+readings on the cheaper machine. About six switches to 4,096M, 0.2 hours in all.
+
+| `cost.py`, $1.60 an hour | Central | Slow |
+| --- | ---: | ---: |
+| S and L2, one seed each, to 4,096M, every reading, BR6 | **$17.5** (10.9 h) | $24.4 (15.3 h) |
+| A second seed each (only if ambiguous) | +$13.7 | +$18.8 |
+| The selected arm on to 16,384M | +$15.5 | +$19.1 |
+
+- **Minimum** $1.6 (calibration stop), $3.7 (futility at 1,024M).
+- **Expected** $23.0 for the comparison; $38.5 with the continuation.
+- **Maximum** $62.4; $84.0 with a remedy arm.
+- **Suggested caps**, each to Kevin: the comparison **$45** ($65 with a remedy arm); the
+  continuation **$25**.
+- **Storage**: stage files 5.9 GB (S) and about 6.2 GB (L2) a stage; checkpoints 35 to 37 GB
+  each, kept until Kevin decides, about $0.02 a GB a month.
 
 ## 7. Before any launch (the safeguards)
 
@@ -147,5 +170,6 @@ See `BENCH.md`, section 4, for the arithmetic; filled in from the benchmark.
   problem, stop and report before spending.
 - **Independent review** (safeguard 4): the run is over $10, so a fresh session reviews the plan
   and the job code; findings answered before launch.
-- **Dry run**: the job is new (two arms, matched stages), so a local dry run at k10 is mandatory.
+- **Dry run**: the job is new (interleaved arms, matched stages), so a local dry run at k10 is
+  mandatory, including a resume of each arm from its checkpoint after the other has run.
 - **Each cap to Kevin.**

@@ -11134,6 +11134,43 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, design lane: the Mark 3 fallback, the full-scale design, the budget (19 Dec 2026, $0)
+
+Items 7, 8 (draft) and 9 of the limp review Kevin asked for on 19 Dec; item 10 (the synthesis)
+waits for the other lanes. `runs/s1b/limp_review/design/` (`PREREG.md` first, then
+`FALLBACK.md`, `BENCH.md`, `DESIGN_DRAFT.md`, `ALTERNATIVES.md`). One container, no cloud spend,
+nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316,321 to 1,316,360.
+
+- **Item 7, the fallback** (re-using published figures; `fallback.py`):
+  - Mark 3's 2,048M is still "a candidate pending a repeat". The repeat is the cheapest stronger
+    fallback by far: $0.3 to $0.6 (cap $2), pass probability about 0.7 at A0's 60,000 hands a
+    table, about 0.9 at 120,000. Planned for Kevin, not launched.
+  - 4,096M failing wide-T while 2,048M passed is mostly evaluation noise: the paired gap is
+    +5.98 with an SE of 4.5 to 6.6 (z +0.9 to +1.3); with equal true excess, a split like this
+    happens about 43% of the time. Under it, probably a real drift of off-menu exploitability with
+    training (the lab control +8 a doubling early, A0 fits about +5; fcpa6 flat). Training
+    variance cannot separate two files of one run. At 6,000 deals a file with a true excess of 10
+    passes wide-T with P about 0.33.
+- **Item 8, the benchmark** (pre-registered, read once): two k10 dense arms (S, L2) trained
+  together on 2 threads each against alone on 4: efficiency 1.046 and 1.072, **no measurable
+  difference** (band ±5%); makespan 0.97; oversubscribed 0.945 to 0.965. Memory adds (nothing
+  shared). rho(L2) 1.13 to 1.22 at lab, about 1.09 at full scale by Route L's shrink. Phase 2's
+  first start failed after training (the copy deleted the file the trainer compares with); fixed
+  and rerun before any reading.
+- **Item 8, the draft design**: fresh S and L2 (and a remedy arm if item 5 finds one) at k200,
+  dense, unpruned, identical but for limps, interleaved stage by stage on one c4a-highcpu-64,
+  read at 1,024M, 2,048M and 4,096M on the same decks, Route L's files as the M reference;
+  futility-only interim stops; one seed each, a second only if the gap is ambiguous. Cost:
+  $1.6 minimum, about $23 expected ($38.5 with the winner on to 16,384M), $62 maximum ($84 with a
+  remedy arm); suggested caps $45 and $25.
+- **Item 9**: limps mostly expose weak multiway play; search would keep their strength but can't
+  be measured by today's exploiters. Best buys in order: the 2,048M repeat; a full-scale split of
+  Route L's +4.61 by seat and line from x4's files (says whether L2 can keep it); more exploiter
+  deals (Kevin's 6,000-deal setting); then the S against L2 run.
+- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; Route L's x4 files for the
+  split; the full-scale caps once the other lanes report.
+- **Spend**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
