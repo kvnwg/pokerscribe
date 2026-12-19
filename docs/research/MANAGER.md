@@ -50,7 +50,31 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (18 Dec 2026)
+## Latest (18 Dec 2026, evening ET)
+
+- **Kevin's decision (18 Dec 2026, evening ET)**: apply the AIVAT speed-up
+  (`docs/research/runs/speed/aivat_lazy_groups.diff`, #291) to the frozen
+  `engine/crates/arena/src/aivat.rs` now, on evidence that every output stays identical to the
+  bit; a worker applies it and reruns the identity checks before merging. Pre-registrations
+  written after it cite the new sha256; completed and running ones keep the old.
+- **Merged today**: #291 (faster matches: `--aivat off`, 7 to 10 times faster plain matches),
+  #289 (S0.4: the Li and Huang certificate holds at full depth but not for our depth-limited
+  search, so it stays off; S1b's plan unchanged), #287 (N1's pre-registration and harness; its
+  screen runs on), #290 (ABR6: the lab ranking passes, 3-player Leduc fails 3 of 5; the manager
+  reads that as the S0.2 gate, so ABR6 does not join the exploiter condition until a registered
+  fix passes), #293 (N0's 3-player Leduc sampling fix: no method reached the target; N0 stays
+  at three of four, N1 needs no rerun; the manager recommends parking a different learner until
+  the ladder reaches multiway games).
+- **Weekly usage limit**: at its warning level until Tue 22 Dec 18:00 UTC. The spot bank (S0.3,
+  #292) and N1 are paused until then; both had been sleep-polling every 10 minutes in one long
+  turn, so workers are told to wait in the background instead. The ABR6 fix starts then in a
+  fresh session (the old worker wouldn't start it on a manager message).
+- **Seed clash**: S0.3's allocation overlapped S0.4's (both took 1,300,831 onward from the same
+  main; both used 1,300,831 to 1,300,836). S0.4 merged first, so S0.3 moves to a fresh block and
+  reruns its training, harvests and stage 1; the registry test stays as is. New briefs assign
+  each worker its seed block.
+
+## Earlier (18 Dec 2026)
 
 - **Route L's exploiter gap explained** (#282, $0): limping itself, not merging. Lab trees with
   merged limps (M) and with every limp unmerged (E) both give LBR6 about +7.3 bb/100 more than
