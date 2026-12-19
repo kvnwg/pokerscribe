@@ -10835,8 +10835,11 @@ by design, so they can't repair it. Mark 3's ranking check is sized at about $1.
 - **Leduc check** (median of 3 seeds' final ratio at least 0.80 for each of 5 strategies):
   uniform 0.984, call **0.750**, raise 0.889, dirichlet 0.952, ES-MCCFR 10^4 **0.516**: **fails**
   (ES-MCCFR's failure was predicted from the pilots, call's was not). Reported: ES-MCCFR 10^6
-  0.167. Whether this reading is the S0.2 gate's is the manager's call; read as the gate's, ABR6
-  doesn't join the exploiter condition (ROADMAP section 3).
+  0.167. **The manager's decision** (PREREG section 1 left it to the manager; recorded 19 Dec
+  2026): this reading counts as the S0.2 gate's, so ABR6 does not join the exploiter condition at
+  S1b's gate (ROADMAP section 3) until a registered fix passes the same check. Mark 3's paid
+  ranking check, question 36 and wide-T or wide-H wait until then. The fix: the entry "S0.2
+  ABR6's fix" below, `runs/s0/abr6/PREREG_FIX.md`.
 - **Why** (exploratory, `tools/abr6/diagnose.py`, exact walks): nearly all the remaining regret
   is on the second round. Against always-call all three seeds end on the same deterministic
   policy, which never raises a jack or queen that pairs the board (raise worth 10 chips, check 2);

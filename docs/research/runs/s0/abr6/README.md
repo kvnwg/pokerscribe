@@ -46,9 +46,12 @@ section 2.6).
 | Leduc (the roadmap's S0.2 condition) | every one of 5 strategies: median of 3 seeds' final ratio at least 0.80 | uniform 0.984, call 0.750, raise 0.889, dirichlet 0.952, es-mccfr 0.516 | **fail** (call and es-mccfr) |
 | Lab ranking (a $0 stand-in for Mark 3's) | ABR6-wide-T's D = X(1M) - X(16M) has BR6's sign at 2.5 SE or more | D +307.6 ± 5.8 (z +52.6); BR6's +185.3 ± 4.8 | **pass** |
 
-Whether the Leduc reading counts as the S0.2 gate's is the manager's call (PREREG section 1).
-Read as the gate's, ABR6 has not passed its check, so by ROADMAP section 3 it doesn't join the
-exploiter condition at S1b's gate.
+**The manager's decision (recorded 19 Dec 2026).** PREREG section 1 left it to the manager
+whether this Leduc reading counts as the S0.2 gate's. The manager decided that it does: ABR6 has
+not passed its check, so by ROADMAP section 3 it does not join the exploiter condition at S1b's
+gate until a registered fix passes the same check. The fix is pre-registered in `PREREG_FIX.md`
+and read in "The fix" below. Mark 3's paid ranking check, ROADMAP question 36 (ABR6's paid
+training before N3) and the wide-T or wide-H question all wait until ABR6 passes.
 
 ## The Leduc check
 

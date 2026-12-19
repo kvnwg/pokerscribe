@@ -36,6 +36,15 @@ class Config:
                                     # learner's own decisions in a hand
     explore: float = 0.0            # the chance a decision explores (a random legal action);
                                     # it and the hand's earlier decisions are not trained on
+    # The fix's options (docs/research/runs/s0/abr6/PREREG_FIX.md); their defaults are the
+    # registered L2 and T2, which run exactly as before.
+    explore_learn: bool = False     # True: a hand's exploring decision also enters the policy's
+                                    # clipped surrogate, with its GAE advantage, weighted by
+                                    # w = clip(pi_old(a) / mu(a), explore_floor, 1), mu(a) =
+                                    # 1 / (legal actions); it stays out of the value loss, the
+                                    # entropy term and the advantages' normalization
+    explore_floor: float = 1.0      # w's lower clip (1: every explored decision weighs 1)
+    entropy_floor: float = 0.0      # the entropy bonus never falls below this
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -46,8 +55,9 @@ def config_from_dict(d: dict) -> Config:
 
 
 def entropy_coef(cfg: Config, t: int, length: int) -> float:
-    """alpha(t) = alpha_0 (1 - t / L), 0 from L on."""
-    return cfg.entropy * max(0.0, 1.0 - t / float(length))
+    """alpha(t) = alpha_0 (1 - t / L), 0 from L on; never below the configuration's floor."""
+    alpha = cfg.entropy * max(0.0, 1.0 - t / float(length))
+    return max(alpha, cfg.entropy_floor) if cfg.entropy_floor > 0.0 else alpha
 
 
 def learning_rate(cfg: Config, t: int, length: int) -> float:
