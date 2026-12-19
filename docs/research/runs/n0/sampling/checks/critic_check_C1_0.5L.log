@@ -1,0 +1,14 @@
+runs/leduc3/C1-1304515 at 0.507A, exploitability 0.6582, alpha 0.0707 sigma 0.1742 (tau 0.3204 chips on Leduc 3p)
+  nu bin             sets  adv err mean (normalized)  adv err max   |true adv| mean
+  [0e+00, 1e-05)   16441        0.1023              0.8186        0.2910
+  [1e-05, 1e-04)    5412        0.0786              0.8515        0.1911
+  [1e-04, 1e-03)    3259        0.0542              0.5895        0.1194
+  [1e-03, 1e-02)     584        0.0294              0.2566        0.0543
+  [1e-02, 1e-01)      96        0.0112              0.0466        0.0592
+  [1e-01, 2e+00)       8        0.0096              0.0119        0.0137
+  softmax(true adv / tau): exploitability 2.7998
+  softmax(critic adv / tau): exploitability 0.6898
+
+real	0m9.069s
+user	0m8.717s
+sys	0m0.388s

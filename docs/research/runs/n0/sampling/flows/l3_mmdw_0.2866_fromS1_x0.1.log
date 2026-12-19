@@ -1,0 +1,4 @@
+{"args": {"game": "leduc3", "tau": 0.2866, "form": "mmdw", "explore": 0.1, "set_weight": 0.0, "floor": 0.0, "h": 0.2, "steps": 1000, "every": 25, "init": "flows/S1_047.npy", "save": null}}
+{"k": 0, "time": 0.0, "res": 1.0, "expl": 0.4093835530542061, "gains": [0.3813, 0.5631, 0.2837], "rate_share_under_1e-3": 0.2524, "sets_rate_under_1e-4": 21124, "s": 2}
+{"k": 25, "time": 5.0, "res": 1.0, "expl": 0.4078353533068146, "gains": [0.3716, 0.5696, 0.2823], "rate_share_under_1e-3": 0.2507, "sets_rate_under_1e-4": 21166, "s": 45}
+{"k": 50, "time": 10.0, "res": 1.0, "expl": 0.4087038556028247, "gains": [0.3639, 0.5773, 0.2849], "rate_share_under_1e-3": 0.2495, "sets_rate_under_1e-4": 21175, "s": 85}
