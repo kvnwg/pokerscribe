@@ -48,7 +48,7 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
      [--max-runouts N]
      [--preflop-boards N] [--flop-boards N] [--rake PCT,CAP[,nfnd]] [--load read|map]
      [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE] [--by-line on|off]
-     [--line-rows FILE]
+     [--line-rows FILE] [--decision-rows FILE]
 
   --against SPEC     The opponents: one for every seat, or one per place clockwise from LBR6.
                      blueprint:FILE[?read=RULES] (a table strategy file; a lab file needs
@@ -95,7 +95,13 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      players at the flop and with LBR6's position: the report's by_line
                      (default off: the report is then as without the flag).
   --line-rows FILE   Save every hand of LBR6's as CSV (deal, replay, position, line, players
-                     at the flop, all-in equity, A6), in chips. Turns --by-line on.";
+                     at the flop, all-in equity, A6), in chips. Turns --by-line on.
+  --decision-rows FILE
+                     Save every local decision of LBR6's as CSV: its street, opponents in,
+                     the hand's line, the values of the action taken, of check or call and
+                     of the best option, the chips in at the decision, and what it realized
+                     (the final net plus those chips, real and all-in equity), in chips.
+                     A diagnostic (src/decisions.rs); every other output is unchanged.";
 
 pub fn usage(problem: &str) -> ExitCode {
     eprintln!("{problem}\n\n{USAGE}");
@@ -126,6 +132,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let mut rows: Option<PathBuf> = None;
     let mut by_line = false;
     let mut line_rows: Option<PathBuf> = None;
+    let mut decision_rows: Option<PathBuf> = None;
 
     let mut args = args.into_iter();
     while let Some(flag) = args.next() {
@@ -185,6 +192,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
                 }
             }
             "--line-rows" => line_rows = Some(PathBuf::from(value)),
+            "--decision-rows" => decision_rows = Some(PathBuf::from(value)),
             _ => return usage(&format!("unknown flag {flag}")),
         }
     }
@@ -252,11 +260,14 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let plays_name = config
         .plays()
         .then(|| play.clone().unwrap_or_else(|| opponents[0].name.clone()));
-    let setup = Lbr6Setup::new(
+    let mut setup = Lbr6Setup::new(
         config,
         opponents.iter().map(|o| o.strategy.clone()).collect(),
         play_strategy,
     );
+    if decision_rows.is_some() {
+        setup = setup.with_decision_rows();
+    }
     let mut arena_config = MatchConfig::new(&vec![0; players], deals, seed)
         .with_block(block)
         .with_first_deal(first_deal);
@@ -302,6 +313,18 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
                 d.a6,
                 d.averaged
             );
+        }
+        if let Err(e) = std::fs::write(&path, text) {
+            eprintln!("{}: {e}", path.display());
+            return ExitCode::FAILURE;
+        }
+    }
+    if let Some(path) = decision_rows {
+        let mut text = String::from(crate::DecisionRow::HEADER);
+        text.push('\n');
+        for r in &report.decision_rows {
+            text += &r.row(players);
+            text.push('\n');
         }
         if let Err(e) = std::fs::write(&path, text) {
             eprintln!("{}: {e}", path.display());

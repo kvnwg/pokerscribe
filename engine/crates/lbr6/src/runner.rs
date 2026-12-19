@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::a6::{DealScore, Lbr6Scorer, A6};
 use crate::agent::{strategy_agent, Lbr6Setup, StatsSummary};
 use crate::config::Lbr6Config;
+use crate::decisions::DecisionRow;
 use crate::lines::{self, ByLine, LineHand};
 use crate::opponents::Opponent;
 
@@ -130,6 +131,10 @@ pub struct Lbr6Report {
     /// unless `by_line`, and never in the JSON.
     #[serde(skip)]
     pub line_hands: Vec<LineHand>,
+    /// Every local decision of LBR6's with what it realized (`--decision-rows`,
+    /// `crate::decisions`); empty unless the setup keeps them, and never in the JSON.
+    #[serde(skip)]
+    pub decision_rows: Vec<DecisionRow>,
     /// Illegal actions by LBR6 (always 0) and by the opponents.
     pub illegal_lbr6: u64,
     pub illegal_opponents: u64,
@@ -230,6 +235,9 @@ pub fn run(
     if m.by_line {
         scorer = scorer.with_lines();
     }
+    if setup.decision_rows {
+        scorer = scorer.with_decisions();
+    }
     let started = Instant::now();
     let report = run_match_scored(&config, &agents, &scorer)?;
     let seconds = started.elapsed().as_secs_f64();
@@ -312,6 +320,7 @@ pub fn run(
         by_seat: lbr6.by_seat.clone(),
         by_line,
         line_hands,
+        decision_rows: scorer.decision_rows(),
         illegal_lbr6: lbr6.illegal_actions,
         illegal_opponents,
         stats: setup.stats.summary(),
