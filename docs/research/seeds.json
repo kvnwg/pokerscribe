@@ -614,6 +614,14 @@
       "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
       "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-review-design",
+      "milestone": "later",
+      "seeds": [1316321, 1316360],
+      "use": "S1b limp review, the design lane at $0 (docs/research/runs/s1b/limp_review/design/PREREG.md, section 4): the co-training benchmark's trainings S_b 1,316,321 and L2_b 1,316,322 (six-lean with the small blind's complete only and with limited:co+btn+sb:2, k10, dense, to 16M and from there to about 24M); the dry run 1,316,323 (deleted, never read). 1,316,324 to 1,316,360 held for items 8 and 10, each named in an amendment of that PREREG.md before use. Registered before any use.",
+      "registered_in": "docs/research/runs/s1b/limp_review/design/PREREG.md",
+      "date": "2026-12-19"
     }
   ]
 }
