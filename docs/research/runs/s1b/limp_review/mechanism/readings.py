@@ -2,6 +2,10 @@
 
     python readings.py --k10 DIR --work DIR --raw DIR [--threads 4] [--wait]
     python readings.py --k10 DIR --dry DIR [--threads 4]
+    python readings.py --k10 DIR --work DIR --raw DIR --rep 4 [--wait]
+
+--rep 4 reads the second replicates (S_4, M_4, L2_4; PREREG.md, section 8) with the same steps and
+seeds, reports under results/rep4/.
 
 --dry tests the pipeline on DIR's 300,000-iteration files (DIR/{S,L2,M}/strategy-300000.bps): 40
 deals a step on 1,316,199 (self-play 200 on 1,316,200), the tables' steps left out (seven
@@ -126,7 +130,7 @@ class Files:
                 self.paths[arm] = os.path.join(work, arm, "strategy-300000.bps")
             return
         pins = {}
-        path = os.path.join(RESULTS, "train.jsonl")
+        path = os.path.join(HERE, "results", "train.jsonl")
         for line in open(path):
             d = json.loads(line)
             if d.get("exit") == 0 and "strategy_sha256" in d:
@@ -245,7 +249,13 @@ def main() -> int:
     ap.add_argument("--threads", default="4")
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--dry")
+    ap.add_argument("--rep", type=int, default=3)
     a = ap.parse_args()
+    if a.rep != 3:
+        global RESULTS
+        RESULTS = os.path.join(HERE, "results", f"rep{a.rep}")
+        for arm in ARMS:
+            FILES[arm] = f"{arm}_{a.rep}"
     if a.dry:
         dry(a)
     os.makedirs(RESULTS, exist_ok=True)
