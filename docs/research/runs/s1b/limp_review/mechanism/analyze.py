@@ -244,6 +244,7 @@ def audit_summary(path: str) -> dict:
     for arm, f in d["files"].items():
         classes = Counter()
         flagged = []
+        failing = Counter()
         for q in f["sequences"]:
             k = read_class(q)
             classes[k] += 1
@@ -251,8 +252,10 @@ def audit_summary(path: str) -> dict:
                 c = consistent(q)
                 if not all(c.values()):
                     flagged.append({"sequence": q["name"], "check": c})
+                    failing.update(name for name, ok in c.items() if not ok)
         out["files"][arm] = {"classes": dict(classes), "exact_but_inconsistent": flagged[:20],
                              "exact_but_inconsistent_count": len(flagged),
+                             "failing_checks": dict(failing),
                              "off_the_tree": [q["name"] for q in f["sequences"]
                                               if read_class(q) == "off the tree"][:40]}
     return out
@@ -602,7 +605,7 @@ def reports(res: dict, txt: list, raw: str) -> None:
     for name, a in out["audits"].items():
         for arm, f in a["files"].items():
             txt.append(f"  audit {name} {arm}: {f['classes']}; exact but inconsistent "
-                       f"{f['exact_but_inconsistent_count']}")
+                       f"{f['exact_but_inconsistent_count']} {f['failing_checks']}")
 
 
 def main() -> int:
