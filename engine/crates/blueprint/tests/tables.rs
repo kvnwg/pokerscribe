@@ -797,8 +797,7 @@ fn the_cloud_trainer_names_its_stages_with_a_prefix() {
     );
     let three = lines(&third);
     assert_eq!(three[0]["iterations"].as_u64(), Some(200_000));
-    let stages: Vec<&serde_json::Value> =
-        three.iter().filter(|v| v["event"] == "stage").collect();
+    let stages: Vec<&serde_json::Value> = three.iter().filter(|v| v["event"] == "stage").collect();
     assert_eq!(stages.len(), 1);
     assert_eq!(stages[0]["strategy"], "route-l-800000.bps");
     assert_eq!(stages[0]["change_from"], "route-l-400000.bps");
@@ -941,7 +940,11 @@ fn table_match_plays_strategy_files_in_the_arena() {
     assert_eq!(line["strategies"][0].as_str().unwrap(), ruled);
     let results = line["report"]["results"].as_array().unwrap();
     let agent = |k: usize| results[k]["agent"].as_str().unwrap().to_string();
-    assert!(agent(0).ends_with("strategy-200000.bps?read=never-all-in"), "{}", agent(0));
+    assert!(
+        agent(0).ends_with("strategy-200000.bps?read=never-all-in"),
+        "{}",
+        agent(0)
+    );
     assert!(agent(1).ends_with("strategy-200000.bps"), "{}", agent(1));
     for r in results {
         assert_eq!(r["illegal_actions"], 0, "{r}");

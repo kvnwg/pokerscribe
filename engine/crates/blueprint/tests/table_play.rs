@@ -483,7 +483,11 @@ fn every_reading_of_a_line_comes_with_the_draws_probability() {
             }
         }
         if rules == ReadRules::default() {
-            assert!(branching > 40, "{branching} of {} lines read two ways", states.len());
+            assert!(
+                branching > 40,
+                "{branching} of {} lines read two ways",
+                states.len()
+            );
         } else {
             // This menu has one size besides all in at every node: with the all-in out of
             // the mapping, no raise is between two sizes.

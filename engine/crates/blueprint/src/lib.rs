@@ -72,11 +72,11 @@ pub use play::{Blueprint, SmallBets};
 pub use post::{PostProcess, PostStats};
 pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
+pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
     LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, MENU_NAMES,
 };
-pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use stream::{export_streamed, StreamedExport};
 pub use table_play::{commits, MappedReading, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
 pub use train::{
