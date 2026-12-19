@@ -10940,6 +10940,98 @@ needed. Whether to try a different kind of learner on 3-player Leduc is Kevin's 
 - **Cost**: $0. Development training 18.0 core-hours on 15 runs; exact flows about 5; tests,
   checks and smoke runs about 0.5: about 23.5 core-hours in all.
 
+## S1b limps: remedies at lab scale, at $0 (18 Dec 2026)
+
+The manager's follow-up to the limped-pot diagnosis: is there a limp rule, or a play-time remedy,
+that keeps the strength limps give while removing the extra exploitability in limped multiway
+pots? Not a gate: nothing promotes, stops or changes an agent, B0, a gate or a rule. The held-out
+tables were not used.
+
+Files: `runs/s1b/blueprint2/limp_remedies/`. Its `README.md` has every table; `PREREG.md` was
+committed before any run. Seeds: `s1b-limp-remedies` in `seeds.json`, 1,316,061 to
+1,316,100. Everything ran in one cloud session's container (4 cores, 15 GB): **$0**.
+
+**Arms**, on the diagnosis's lab recipe (`six-lean`, 100bb, k10, 64M, two trainings an arm). The
+size is the k200 tree's, in multiples of S's:
+
+- **S, M, E**: the diagnosis's files, reused;
+- **F**: anyone may limp, first in only (2.16);
+- **L2**: the cutoff, the button and the small blind, two limpers at most (1.05);
+- **L1**: the same seats, one limper (1.03);
+- **M_nl**: M's file with its own limps removed at play time, through the new `no-own-limp:`
+  opponent in `lbr6` (2.49);
+- **Ms**: M_1's file with depth-limited search, S_fix's options from the multiway fix.
+
+**Readings**:
+
+- strength at the seven tuning tables, against S of the same seed (`limp_tables.py`, 12,006
+  hands a table, replayed 6 times);
+- LBR6-fcpa6 by line, on the diagnosis's 100,000 deals;
+- self-play counts;
+- LBR6-wide-T against M_nl_1 and, added after L2's fcpa6 figures, L2_1.
+
+A determinism check first: the rebuilt lbr6 reproduced the diagnosis's S_1 rows exactly.
+
+**Results**, pooled over two seeds, bb/100. Strength is Y minus S at the tables. Exploitability
+is LBR6-fcpa6 against Y minus against S: the total, and the part from flops of three or more
+players.
+
+| Arm | Strength | Exploitability, total | 3+ | Size |
+| --- | ---: | ---: | ---: | ---: |
+| M | −0.00 ± 1.28 | +7.51 ± 1.00 | +7.25 ± 0.58 | 2.49 |
+| E | +1.76 ± 1.26 | +6.75 ± 1.00 | +7.43 ± 0.57 | 7.32 |
+| F | −0.32 ± 1.25 | +59.67 ± 1.38 | +60.96 ± 1.12 | 2.16 |
+| L2 | −1.30 ± 1.21 | +3.52 ± 0.97 | +3.23 ± 0.53 | 1.05 |
+| L1 | −0.39 ± 1.21 | +23.49 ± 1.13 | +24.17 ± 0.80 | 1.03 |
+| M_nl | −2.61 ± 1.25 | +3.27 ± 0.96 | +2.35 ± 0.52 | 2.49 |
+
+**The pre-registered readings**, as written:
+
+- **R1: M does not beat S at lab scale** (z 0.0), nor E (z 1.4). The lab does not reproduce the
+  full-scale strength (L4096 against Mark 3, +4.61 ± 0.45), so "keeps M's strength" means only
+  "not measurably worse than M".
+- **L2 answers the question at lab scale.**
+  - Its 3+ figure is 0.45 times M's: L2 minus M is −4.02 ± 0.59, z −6.8.
+  - It is not measurably weaker than M at the tables: −1.30 ± 1.37, z −0.95.
+  - wide-T, added and read on seed 1 only, finds no large hole: +4.59 ± 3.92 over S in 3+
+    flops, against M's +7.76 ± 4.31.
+- **F and L1 do not.** They leave the limp behind a limp off their trees. A blueprint reads that
+  over-limp as the raise above the limp, and LBR6, whose preflop calls behind the limp, wins
+  about 40 to 54 bb a hand in those pots. A seat split added after F_1's figure shows it. This is
+  the failure S1a recorded for F; the tables do not show it.
+- **M_nl does not.** Its fcpa6 figure is low by construction, and it loses −2.60 ± 0.61 to M at
+  the tables (z −4.2).
+- **The search arm was not run, by the rule.** Its 10-deal pilot on four cores had not finished
+  after 7,168 s, at least 717 s a deal, so at most 30 deals fit in six hours against the 200
+  needed. LBR6 asks the searching opponent for its strategy over a range, and with the fix's
+  focused solves that is one multiway solve per hand asked (about 1,000 per searched multiway
+  decision). The multiway fix's `DESIGN.md`, section 4, foresaw this; the pre-registration missed
+  it.
+
+**Options for Kevin** (the README's last section):
+
+1. **Keep M.** Its full-scale strength is measured; it costs the limped multiway excess and 2.49
+   times S's tree.
+2. **L2 for the next blueprint.** It removes more than half the excess at 1.05 times S's tree.
+   Whether it keeps M's full-scale strength is unknown here and needs a paid run at a scale where
+   M beats S.
+3. **F or L1 only with a new reading for the limps they leave off.** None is built.
+4. **M_nl is not an option.**
+5. **Search on M's file is untested.** Reading it needs a cheaper exploiter for search agents or a
+   paid reading.
+
+Kevin's two open decisions from the diagnosis stay his.
+
+**Timings**:
+
+- Training: 15.0 hours wall for six runs, sharing four cores with the readings; peak 3.9 GB.
+- Readings: tables 4.1 hours, fcpa6 1.1, wide-T 0.9, M_1's leaf tables 0.7; the two search
+  pilots about 3.3, neither finished.
+- One container restart, at about 23:41 UTC. It stopped the first search pilot, which had run
+  its 10 deals on one core for 77 minutes without finishing; the pilot was rerun on four cores.
+
+**Spend**: $0; nothing is added to the project's spend.
+
 ## AIVAT's faster showdown tables applied, the same output to the bit (18 Dec 2026, $0)
 
 - **In plain words**: Kevin approved (18 Dec 2026) replacing the frozen `aivat.rs` with the
@@ -10967,6 +11059,7 @@ needed. Whether to try a different kind of learner on 3-player Leduc is Kevin's 
   passes untouched.
 - **Cost**: $0, a cloud session's container (4 cores): about 1.4 hours (both test suites
   53 minutes, training 22, matches 7).
+
 
 ## Research notes (paraphrased, with sources)
 
