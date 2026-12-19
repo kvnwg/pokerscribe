@@ -445,6 +445,26 @@ and logs. Every shard finished on its first attempt; 28.2 CPU-hours.
 
 The chain went on to FC-E2 at 11:29 UTC.
 
+**FC-E2's (b) arm couldn't start (19 Dec 2026; written before (b) is played).** At 15:31 UTC
+every (b) shard failed at its start, twice: "the book was built with other L3 constants". A
+book records the L3 constants it was built with (the bait books: FC-T's, under `l3.json`,
+safety measured), and X refuses a book recorded with constants other than its own
+(`search::adapt::Adapt::new`; `tests/adapt.rs` checks the refusal), safety included. (b) plays
+a copy of `l3.json` with safety off, so it could never open the bait book. The pilot didn't
+play (b) with a bait book, and "built" for FC-E2 below missed this. (a) is not affected: its
+30 shards play as registered, and its stop rule is read as written.
+
+*The fix, in the runner only* (the binary, the bindings, `l3.json`, the seeds and every (a)
+command unchanged): (b) opens a copy of the bait book whose header records no L3 constants
+(`run_fc.py`'s `unbound_copy`; `app/tests/test_l3.py` checks it keeps every other byte of the
+header and the store, and rewrites only the checksum). X opening a book that records none
+takes its own, so (b) plays the bait book's model and profiles under the safety-off file, as
+registered. Nothing (b) measures changes: the model store's constants are checked on their
+own (`model_config`, unchanged), and the L3 constants shape only the ledger, which X with
+safety off never reads (λ is 1). The 30 failed shards' `.failed.json` are kept in the results
+(`e2/failed-b/`), and the step is started again: the (a) shards done stand, and (b)'s 30 shards
+play on their registered deals.
+
 ## The conditions
 
 | | Measure | Size (proposed; the pilot may shrink it) | Reading |
