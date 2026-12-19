@@ -2,7 +2,7 @@
 
 Item 1 of the independent review of the limp decision, asked for by the manager on 19 Dec 2026
 for Kevin ("Begin all useful $0 work autonomously"). It runs at $0 in one cloud session's
-container (4 cores, 15 GB) and, for seed 3, in a second worker's container by section 14. No
+container (4 cores, 15 GB) and, for seeds 3 and 4, in two helpers' containers by section 14. No
 cloud spend, no `tools/cloud` launch. This file, the specs, the driver (`length/run.py`) and the
 seeds are committed and pushed on `claude/limp-training-length` before any reading. It is not a
 gate: nothing here promotes, stops or changes an agent, B0, a gate or a rule. The held-out
@@ -44,7 +44,7 @@ Kevin's rule for the review: an architecture is not dropped because its curve ma
 | Memory layout | dense | index | dense |
 | Code | cbec4065 | `main` of 17 Dec 2026 | `main` at 8a988ba (this branch's base) |
 | Iterations read | 64M, 256M, 512M, 1,024M, 2,048M | 64M | 64M, 128M, 256M, 512M |
-| Runs an arm | 3 | 2 | 2 here, a third from the second worker |
+| Runs an arm | 3 | 2 | 2 here, 2 more from the helpers (seeds 3 and 4) |
 | Reference | R: C's spec on one thread, seed 1,302,890, 64M | S of the same seed and length | both |
 | Table metric | `compare.py X 60000 --base R`, the seven tuning tables on 1,302,891 + i, "replayed 6 times", pooled over tables with each deck one unit | `limp_tables.py Y S`, 12,006 hands a table on 1,316,067 + i, the same pooling | both, section 6 |
 
@@ -90,7 +90,8 @@ the remedy study's figures on new seeds and the crossover's layout (section 9, r
 | --- | --- | --- |
 | S_1, M_1, L2_1 | none, `merged`, `limited:co+btn+sb:2` | 1,316,101, 1,316,102, 1,316,103 |
 | S_2, M_2, L2_2 | the same | 1,316,104, 1,316,105, 1,316,106 |
-| S_3, M_3, L2_3 (the second worker) | the same | 1,316,107, 1,316,108, 1,316,109 |
+| S_3, M_3, L2_3 (helper, seed 3) | the same | 1,316,107, 1,316,108, 1,316,109 |
+| S_4, M_4, L2_4 (helper, seed 4) | the same | 1,316,150, 1,316,151, 1,316,152 |
 | R | none, **one thread** | 1,302,890 (the crossover's) |
 
 Sizes at k10 (`blueprint size`): S 75.5M information sets, 160.4M slots; M 213.1M and 466.5M
@@ -158,8 +159,9 @@ tables' summaries and the deck sums (`reduce_tables.py`) are committed.
 ## 8. Statistics
 
 Seeds are independent trainings, so the spread of a figure over seeds holds the training noise.
-"With training noise" below means that spread is in the SE. Until seed 3 arrives n = 2 and the
-figures are reported as preliminary; the reading of section 9 is at n = 3 where seed 3 is in.
+"With training noise" below means that spread is in the SE. Until the helpers' seeds arrive
+n = 2 and the figures are reported as preliminary; the reading of section 9 uses every seed in
+at that rung (n = 4 at 256M if all arrive; at 512M seeds 1, 3 and 4, and 2 if time allows).
 
 **8.1 Tab (against S).** For arm a in {M, L2}, seed k, rung r: d_ak(r), `limp_tables.py`'s pooled
 "replayed 6 times" figure (bb/100), with its evaluation SE e_ak(r) (decks the units). L2 minus M
@@ -168,10 +170,11 @@ is taken deck by deck within a seed (the remedy study's `T_minus_M`). Over the n
 - the mean D(r);
 - the evaluation covariance c_jk of two seeds' figures: the seeds share decks, so their
   evaluation errors correlate. ρ is measured from seeds 1 and 2's per-deck values here, and
-  c_jk = ρ e_j e_k is used for every pair (for pairs with seed 3 too);
+  c_jk = ρ e_j e_k is used for every pair (for pairs with seeds 3 and 4 too);
 - **SE with training noise**: SE² = s²/n + c̄, s² the sample variance of the n figures and c̄ the
   mean c_jk over pairs j ≠ k (the unbiased estimate when every figure has the same evaluation
-  error); 95% interval with t on n − 1 degrees of freedom (12.71 at n = 2, 4.30 at n = 3);
+  error); 95% interval with t on n − 1 degrees of freedom (12.71 at n = 2, 4.30 at n = 3,
+  3.18 at n = 4);
 - the evaluation-only SE beside, √(Σ_jk c_jk) / n with c_kk = e_k²;
 - σ_T of the figure by the method of moments, √max(s² − mean e² + c̄, 0), reported;
 - **the change** between two rungs: each seed's own d_ak(r2) − d_ak(r1) (same decks, same S
@@ -188,7 +191,8 @@ log2 r; σ_T by the method of moments. Contrasts: M − S, L2 − S, L2 − M.
 
 - **Pooled with the crossover** if check 7.3 passes: its C_a, C_b, C_c join S's runs and Vlm_a,
   Vlm_b, Vlm_c join M's (same game, recipe, layout, reference, command and decks). Then L2 − S
-  has 3 + 6 runs (7 degrees of freedom) and M − S 6 + 6. This is the primary R figure when
+  has 4 + 7 runs with all four seeds (9 degrees of freedom) and M − S 7 + 7. This is the
+  primary R figure when
   allowed; this study's runs alone are reported beside.
 - If 7.3 fails, this study's runs only, and the crossover's figures beside.
 
@@ -202,11 +206,12 @@ three or more players by LBR6's seat. Also L2 − M by deal, and LBR6's absolute
 **8.4 Self.** The share of hands that reach a flop of three or more players, overall and in
 limped pots, for each arm, seed and rung; the mean over seeds with their spread. Descriptive.
 
-**8.5 Seed 3.** The second worker commits, for seed 3, the same reports and summaries, and
-`length/results/figures-seed3.json`, which `analyze.py --figures 3` writes from its local rows
-(every 8.1 and 8.3 figure of seed 3 with its evaluation SE). The pooled reading takes seed 3 from
-those files. It waits for seed 3 until 12 hours after this container's last 512M reading; a
-rung missing then is reported at n = 2 and can be added later under the same rules.
+**8.5 Seeds 3 and 4.** Each helper commits, for its seed k, the same reports and summaries,
+and `length/results/figures-seedk.json`, which `analyze.py --figures k` writes from its local
+rows (every 8.1 and 8.3 figure of that seed with its evaluation SE). The pooled reading takes
+seeds 3 and 4 from those files. It waits for them until 12 hours after this container's seed 1
+512M reading; a rung missing then is reported with the seeds that are in, and can be added later
+under the same rules.
 
 ## 9. The reading (fixed), by `analyze.py`
 
@@ -293,7 +298,8 @@ runs only if both seeds reach 512M with their readings before 22 Dec 2026 at 00:
 - R trains on one thread alongside everything else (about 3 to 4 hours).
 - Then `run.py ladder --plan 1:256,2:256,1:512,2:512`, the brief's priority: seed 1 rung by rung
   to 256M (train S_1, M_1, L2_1 to 64M, read 64M; to 128M, read; to 256M, read), seed 2 the
-  same, then seed 1 to 512M and read, then seed 2. R readings catch up after each rung once R has
+  same, then seed 1 to 512M and read. Seed 2 to 512M comes last and is an extra: the helpers'
+  seeds 3 and 4 carry 512M with seed 1 (the manager's split of 19 Dec). R readings catch up after each rung once R has
   passed check 7.2. Check 7.3 runs once S_1 at 64M and R are both there.
 - Rates at 4 threads, dense (the crossover's and this dry run's): S about 25,000 iterations a
   second, L2 near S's, M about 14,000. Training to 256M about 11 hours a seed, to 512M about 11
@@ -302,35 +308,49 @@ runs only if both seeds reach 512M with their readings before 22 Dec 2026 at 00:
 - Disk: checkpoints 1.9, 5.6 and 2.0 GB a seed (S, M, L2), strategy files 0.32, 0.93 and
   0.34 GB a rung; about 33 GB in all, with 48 GB free.
 
-## 14. Seed 3: the second worker's steps
+## 14. Seeds 3 and 4: the helpers' steps
 
-On branch `claude/limp-training-length-seed3`, made from this branch at or after this file's
-commit, in a container with 4 cores and 15 GB, from the repository's root:
+Each helper works on its own branch, made from this branch at or after this section's commit, in
+a container with 4 cores and 15 GB, from the repository's root. Its seed k and tag:
+
+| Helper | Branch | k | Tag | Training seeds (S_k, M_k, L2_k) | Dry run | Reruns |
+| --- | --- | --- | --- | --- | --- | --- |
+| Seed 3 | `claude/limp-training-length-seed3` | 3 | `seed3` | 1,316,107 to 1,316,109 | 1,316,140 | 1,316,141 to 1,316,149 |
+| Seed 4 | `claude/limp-training-length-seed4` | 4 | `seed4` | 1,316,150 to 1,316,152 | 1,316,153 | 1,316,154 to 1,316,160 |
+
+The reading seeds are the same for every seed on purpose (section 6: Tab 1,316,110 + i, F
+1,316,117, Self 1,316,118, R the crossover's 1,302,891 + i), so every seed's figures share decks
+and deals and pair with each other's. The specs carry the training seeds (`length/specs/`).
 
 ```
 SP=<your scratch folder>; L=docs/research/runs/s1b/blueprint2/limp_remedies/length
+K=3; TAG=seed3                                   # the seed-4 helper: K=4; TAG=seed4
 (cd engine && cargo build --release --locked -p blueprint -p lbr6 -p abstraction --bins \
    && cargo build --release --locked -p lbr6 --example preflop_lines)
 python3 -m pip install ./engine/crates/py
 engine/target/release/abstraction-build build --out $SP/k10 --buckets 10
 python3 $L/run.py check --k10 $SP/k10            # k10 must match; binaries: record any difference
-python3 $L/run.py dry --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag seed3
-nohup python3 $L/run.py r --k10 $SP/k10 --work $SP/runs --tag seed3 > $SP/r.log 2>&1 &
-nohup python3 $L/run.py ladder --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag seed3 \
-   --plan 3:256,3:512 > $SP/ladder.log 2>&1 &
+python3 $L/run.py dry --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag $TAG
+nohup python3 $L/run.py r --k10 $SP/k10 --work $SP/runs --tag $TAG > $SP/r.log 2>&1 &
+nohup python3 $L/run.py ladder --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag $TAG \
+   --plan $K:256,$K:512 > $SP/ladder.log 2>&1 &
 ```
 
-- Seeds: S_3, M_3, L2_3 on 1,316,107 to 1,316,109 (their specs); the dry run on 1,316,140;
-  every reading on the seeds of section 6 (the same decks and deals as seeds 1 and 2). Reruns,
-  if a step must be repeated from scratch, on 1,316,141 to 1,316,149, recorded in the PR.
+- Rungs: 64M, 128M, 256M, then 512M, each read as section 6 says (the driver does it).
 - Waiting: one background wait that exits when the job ends, never a foreground sleep-poll.
   A restart loses nothing: rerun the same `r` and `ladder` commands (they resume). If R is
-  still training when the ladder ends, rerun `ladder` once R reports ready.
-- Push, after each rung's readings: `length/results/` files with `seed3` or `_3` in their names
-  (the `-seed3.jsonl` logs, `tables/*_3-*`, `fcpa6/*_3-*`, `self/*_3-*`, `R/*_3/`), and, once
-  `analyze.py` is on this branch, `python3 $L/analyze.py --figures 3 --raw $SP/raw` and its
-  `results/figures-seed3.json`. Nothing else is changed. A draft PR is optional; do not merge.
-- Skip `run.py equiv` and section 12; they run here only.
+  still training when the ladder ends, rerun `ladder` once R reports ready (it then reads R).
+- **Results folder**: `docs/research/runs/s1b/blueprint2/limp_remedies/length/results/`, only
+  the files of your seed and tag, all small:
+  - `train-$TAG.jsonl`, `R-$TAG.jsonl`, `steps-$TAG.jsonl` (and the dry run's `-dry` logs);
+  - `tables/M_$K-*.json`, `tables/L2_$K-*.json`, `fcpa6/{S,M,L2}_$K-*.json`,
+    `self/{S,M,L2}_$K-*.json`, `R/{S,M,L2}_$K/`;
+  - `figures-seed$K.json`, from `python3 $L/analyze.py --figures $K --raw $SP/raw` after each
+    rung's readings.
+  Commit and push these after each rung. Nothing else is changed; the per-hand rows stay in
+  `$SP/raw`. A draft PR is optional; do not merge. Report a failed step in the branch's
+  `steps-$TAG.jsonl` as the driver logs it.
+- Skip `run.py equiv` and section 12; they run in this container only.
 
 ## 15. Seeds (`docs/research/seeds.json`, allocation `s1b-limp-length`)
 
@@ -338,7 +358,7 @@ nohup python3 $L/run.py ladder --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag
 | --- | --- |
 | 1,316,101 to 1,316,103 | S_1, M_1, L2_1 |
 | 1,316,104 to 1,316,106 | S_2, M_2, L2_2 |
-| 1,316,107 to 1,316,109 | S_3, M_3, L2_3 (second worker) |
+| 1,316,107 to 1,316,109 | S_3, M_3, L2_3 (helper, seed 3) |
 | 1,316,110 to 1,316,116 | Tab, table i on 1,316,110 + i |
 | 1,316,117 | F (LBR6-fcpa6) |
 | 1,316,118 | Self |
@@ -347,9 +367,11 @@ nohup python3 $L/run.py ladder --k10 $SP/k10 --work $SP/runs --raw $SP/raw --tag
 | 1,316,121 to 1,316,123 | O1: S_k5, M_k5, L2_k5 |
 | 1,316,124 | this container's dry run (never read) |
 | 1,316,125 to 1,316,139 | held for reruns here |
-| 1,316,140 | the second worker's dry run (never read) |
-| 1,316,141 to 1,316,149 | the second worker's reruns |
-| 1,316,150 to 1,316,160 | held for further seeds (seed 4 on 150 to 152, seed 5 on 153 to 155) |
+| 1,316,140 | the seed-3 helper's dry run (never read) |
+| 1,316,141 to 1,316,149 | the seed-3 helper's reruns |
+| 1,316,150 to 1,316,152 | S_4, M_4, L2_4 (helper, seed 4) |
+| 1,316,153 | the seed-4 helper's dry run (never read) |
+| 1,316,154 to 1,316,160 | the seed-4 helper's reruns |
 
 Reused on purpose: R's 1,302,890 and the R reading's decks 1,302,891 + i, both the crossover's,
 so every R figure here pairs with its runs deck by deck.
@@ -360,4 +382,11 @@ so every R figure here pairs with its runs deck by deck.
 - `length/run.py`: the driver. `length/plan.json`: R's checkpoint sha256s and the binaries'.
 - `length/analyze.py` (committed before any reading is opened, check 7.5).
 - `length/results/`: `train-TAG.jsonl`, `R-TAG.jsonl`, `steps-TAG.jsonl`, `tables/`, `R/`,
-  `fcpa6/`, `self/`, `equivalence.json`, `figures-seed3.json`, and the analysis.
+  `fcpa6/`, `self/`, `equivalence.json`, `figures-seed3.json`, `figures-seed4.json`, and the
+  analysis.
+
+## 17. Changes after the first commit (all before any reading existed)
+
+- 19 Dec, about 19:00 UTC: seed 4 added (a second helper, the manager's message of 18:49 UTC),
+  on the seeds held for it; the split moved to seeds 1 and 2 to 256M and seed 1 to 512M here,
+  seeds 3 and 4 to 512M in the helpers' containers, seed 2 to 512M last as an extra.
