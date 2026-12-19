@@ -20,7 +20,8 @@
   the Welch guard, per-run changes and slopes, sigma_T); the crossover's C and Vlm runs pooled
   with S and M when results/equivalence.json passes.
 - **Self** (8.4): the self-play shares, the mean over seeds and their spread.
-- Seed 3's figures come from results/figures-seed3.json when its rows are not in --raw.
+- Seeds 3 and 4 come from results/figures-seed3.json and figures-seed4.json when their rows
+  are not in --raw (the helpers' containers).
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ diag = _load("diagnosis_analyze", os.path.join(BP2, "route_l", "diagnosis", "ana
 M = 1_000_000
 RUNGS = [64 * M, 128 * M, 256 * M, 512 * M]
 R_RUNGS = [64 * M, 256 * M, 512 * M]
-SEEDS = [1, 2, 3]
+SEEDS = [1, 2, 3, 4]
 XO_RUNS = {"S": ["C_a", "C_b", "C_c"], "M": ["Vlm_a", "Vlm_b", "Vlm_c"]}
 EDGE = 2.0
 HEAD = "players 3+"

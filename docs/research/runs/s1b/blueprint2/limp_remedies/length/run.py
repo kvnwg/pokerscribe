@@ -67,7 +67,7 @@ FCPA6_DEALS, FCPA6_SEED = 100_000, 1316117
 SELF_DEALS, SELF_SEED = 50_000, 1316118
 EQUIV_HANDS, EQUIV_SEED, EQUIV_TABLE = 6_000, 1316119, "mixed"
 WIDET_DEALS, WIDET_SEED = 6_000, 1316120
-DRY_SEED = {"main": 1316124, "seed3": 1316140}
+DRY_SEED = {"main": 1316124, "seed3": 1316140, "seed4": 1316153}
 EVERY_MINUTES = "15"
 
 
@@ -324,7 +324,7 @@ class Ctx:
         """Every reading against R whose run and rung are trained, once R has passed its check."""
         if not self.r_ready():
             return
-        for seed in (1, 2, 3):
+        for seed in (1, 2, 3, 4):
             for rung in R_RUNGS:
                 for arm in ARMS:
                     if self.pinned(f"{arm}_{seed}", rung) and os.path.exists(self.strategy(f"{arm}_{seed}", rung)):
