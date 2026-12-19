@@ -1,0 +1,442 @@
+{
+ "seed": 3,
+ "Tab": {
+  "level|M|64M": [
+   0.30690278604759175,
+   1.8428304039060595
+  ],
+  "level|L2|64M": [
+   2.0633162812396275,
+   1.71138827765421
+  ],
+  "level|L2-M|64M": [
+   1.7564134951920367,
+   1.9770112710654963
+  ]
+ },
+ "F": {
+  "total": {
+   "level|S|64M": [
+    32.23754339798299,
+    1.206483360357029
+   ],
+   "level|M|64M": [
+    10.664962090529029,
+    1.405528586418527
+   ],
+   "level|L2|64M": [
+    4.329892599202202,
+    1.3645733752353386
+   ],
+   "level|L2-M|64M": [
+    -6.335069491326826,
+    1.4008984936339124
+   ]
+  },
+  "players 2": {
+   "level|S|64M": [
+    24.517039808844345,
+    1.0946402368372414
+   ],
+   "level|M|64M": [
+    1.076641193056056,
+    1.2378201516247413
+   ],
+   "level|L2|64M": [
+    -0.24088410430980978,
+    1.2114535213680107
+   ],
+   "level|L2-M|64M": [
+    -1.3175252973658662,
+    1.2059396787216536
+   ]
+  },
+  "players 3+": {
+   "level|S|64M": [
+    7.746593589138639,
+    0.5620384646830128
+   ],
+   "level|M|64M": [
+    7.6786975641396396,
+    0.8078482153490776
+   ],
+   "level|L2|64M": [
+    3.519701703512012,
+    0.7502645590131319
+   ],
+   "level|L2-M|64M": [
+    -4.158995860627627,
+    0.8386231267814307
+   ]
+  },
+  "line sb-limped": {
+   "level|S|64M": [
+    1.549791041041041,
+    0.18028750848903366
+   ],
+   "level|M|64M": [
+    -0.18605442942942937,
+    0.1834949596758443
+   ],
+   "level|L2|64M": [
+    -0.36725450450450453,
+    0.1844513573881088
+   ],
+   "level|L2-M|64M": [
+    -0.181200075075075,
+    0.17643615243478727
+   ]
+  },
+  "line limped": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    8.202922672672672,
+    0.4811795146632214
+   ],
+   "level|L2|64M": [
+    4.061078128128129,
+    0.3422041141752547
+   ],
+   "level|L2-M|64M": [
+    -4.141844544544544,
+    0.5297445373336508
+   ]
+  },
+  "line limp-raised": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    4.471558685340841,
+    0.46800964660808647
+   ],
+   "level|L2|64M": [
+    1.433197288597097,
+    0.2962121065707213
+   ],
+   "level|L2-M|64M": [
+    -3.0383613967437437,
+    0.5099807763147649
+   ]
+  },
+  "line raised": {
+   "level|S|64M": [
+    30.713842356941942,
+    1.196402968372395
+   ],
+   "level|M|64M": [
+    -3.7330881713883888,
+    1.3313480806294233
+   ],
+   "level|L2|64M": [
+    -1.8482033130185185,
+    1.3247358242209188
+   ],
+   "level|L2-M|64M": [
+    1.8848848583698699,
+    1.274232654721336
+   ]
+  },
+  "line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    7.533258454704705,
+    0.393530645963799
+   ],
+   "level|L2|64M": [
+    3.82514533033033,
+    0.29060661649955566
+   ],
+   "level|L2-M|64M": [
+    -3.708113124374375,
+    0.44313151613266194
+   ]
+  },
+  "line limp-raised & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    1.1299941109009008,
+    0.2686005870683531
+   ],
+   "level|L2|64M": [
+    0.2927147585380381,
+    0.1525674455765714
+   ],
+   "level|L2-M|64M": [
+    -0.8372793523628629,
+    0.2995663835896829
+   ]
+  },
+  "line raised & players 3+": {
+   "level|S|64M": [
+    7.746593589138639,
+    0.5620384646830128
+   ],
+   "level|M|64M": [
+    -0.9845550014659662,
+    0.6889870444850711
+   ],
+   "level|L2|64M": [
+    -0.5981583853563568,
+    0.6948502914786276
+   ],
+   "level|L2-M|64M": [
+    0.3863966161096097,
+    0.67276185169847
+   ]
+  },
+  "position BB": {
+   "level|S|64M": [
+    2.405615165561559,
+    0.7304625095773768
+   ],
+   "level|M|64M": [
+    7.311239328239739,
+    0.7896534677128975
+   ],
+   "level|L2|64M": [
+    1.2135389954434435,
+    0.7395468411060537
+   ],
+   "level|L2-M|64M": [
+    -6.097700332796297,
+    0.7788224995436531
+   ]
+  },
+  "position BB & players 3+": {
+   "level|S|64M": [
+    1.6751388851781783,
+    0.2938899834306216
+   ],
+   "level|M|64M": [
+    3.636610498216717,
+    0.4526833149088223
+   ],
+   "level|L2|64M": [
+    1.0144762144879877,
+    0.3874516021325292
+   ],
+   "level|L2-M|64M": [
+    -2.622134283728729,
+    0.46531434853086595
+   ]
+  },
+  "seat BTN & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    1.523713813813814,
+    0.1478472431716296
+   ],
+   "level|L2|64M": [
+    0.8120235735735737,
+    0.10385858490795226
+   ],
+   "level|L2-M|64M": [
+    -0.7116902402402402,
+    0.16088690621048418
+   ]
+  },
+  "seat SB & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    1.037456373873874,
+    0.16667027828591094
+   ],
+   "level|L2|64M": [
+    1.3375023873873875,
+    0.19513494955011604
+   ],
+   "level|L2-M|64M": [
+    0.30004601351351345,
+    0.22903546622455387
+   ]
+  },
+  "seat BB & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    4.034021388888889,
+    0.30042799860324504
+   ],
+   "level|L2|64M": [
+    1.6756193693693693,
+    0.19217403348210144
+   ],
+   "level|L2-M|64M": [
+    -2.3584020195195197,
+    0.32088897110271797
+   ]
+  },
+  "seat UTG & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    0.0,
+    0.0
+   ],
+   "level|L2|64M": [
+    0.0,
+    0.0
+   ],
+   "level|L2-M|64M": [
+    0.0,
+    0.0
+   ]
+  },
+  "seat HJ & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    0.2654216866866867,
+    0.0700563696567051
+   ],
+   "level|L2|64M": [
+    0.0,
+    0.0
+   ],
+   "level|L2-M|64M": [
+    -0.2654216866866867,
+    0.0700563696567051
+   ]
+  },
+  "seat CO & line limped & players 3+": {
+   "level|S|64M": [
+    0.0,
+    0.0
+   ],
+   "level|M|64M": [
+    0.6726451914414414,
+    0.10420036008087895
+   ],
+   "level|L2|64M": [
+    0.0,
+    0.0
+   ],
+   "level|L2-M|64M": [
+    -0.6726451914414414,
+    0.10420036008087895
+   ]
+  }
+ },
+ "Self": {
+  "S": {
+   "64M": {
+    "three_or_more_share_of_hands": 0.03862,
+    "three_or_more_share_of_flops": 0.08219469629251266,
+    "limped_share_of_hands": 0.0,
+    "limped_three_or_more_share_of_hands": 0.0,
+    "limps_per_hand": 0.08866
+   }
+  },
+  "M": {
+   "64M": {
+    "three_or_more_share_of_hands": 0.15686,
+    "three_or_more_share_of_flops": 0.23946629213483145,
+    "limped_share_of_hands": 0.26668,
+    "limped_three_or_more_share_of_hands": 0.1187,
+    "limps_per_hand": 0.58562
+   }
+  },
+  "L2": {
+   "64M": {
+    "three_or_more_share_of_hands": 0.0967,
+    "three_or_more_share_of_flops": 0.1734653607433717,
+    "limped_share_of_hands": 0.12288,
+    "limped_three_or_more_share_of_hands": 0.05594,
+    "limps_per_hand": 0.31946
+   }
+  }
+ },
+ "F_hands": {
+  "S|64M": {
+   "total": 600000,
+   "players 2": 254574,
+   "players 3+": 23942,
+   "line sb-limped": 29390,
+   "line limped": 0,
+   "line limp-raised": 0,
+   "line raised": 249126,
+   "line limped & players 3+": 0,
+   "line limp-raised & players 3+": 0,
+   "line raised & players 3+": 23942,
+   "position BB": 100000,
+   "position BB & players 3+": 4020,
+   "seat BTN & line limped & players 3+": 0,
+   "seat SB & line limped & players 3+": 0,
+   "seat BB & line limped & players 3+": 0,
+   "seat UTG & line limped & players 3+": 0,
+   "seat HJ & line limped & players 3+": 0,
+   "seat CO & line limped & players 3+": 0
+  },
+  "M|64M": {
+   "total": 600000,
+   "players 2": 298000,
+   "players 3+": 76328,
+   "line sb-limped": 23570,
+   "line limped": 136563,
+   "line limp-raised": 41744,
+   "line raised": 172451,
+   "line limped & players 3+": 53861,
+   "line limp-raised & players 3+": 4804,
+   "line raised & players 3+": 17663,
+   "position BB": 100000,
+   "position BB & players 3+": 15397,
+   "seat BTN & line limped & players 3+": 10412,
+   "seat SB & line limped & players 3+": 5363,
+   "seat BB & line limped & players 3+": 12021,
+   "seat UTG & line limped & players 3+": 8579,
+   "seat HJ & line limped & players 3+": 8483,
+   "seat CO & line limped & players 3+": 9003
+  },
+  "L2|64M": {
+   "total": 600000,
+   "players 2": 272898,
+   "players 3+": 49813,
+   "line sb-limped": 25804,
+   "line limped": 62255,
+   "line limp-raised": 21309,
+   "line raised": 213343,
+   "line limped & players 3+": 25308,
+   "line limp-raised & players 3+": 2639,
+   "line raised & players 3+": 21866,
+   "position BB": 100000,
+   "position BB & players 3+": 9716,
+   "seat BTN & line limped & players 3+": 3875,
+   "seat SB & line limped & players 3+": 2307,
+   "seat BB & line limped & players 3+": 5794,
+   "seat UTG & line limped & players 3+": 5538,
+   "seat HJ & line limped & players 3+": 5602,
+   "seat CO & line limped & players 3+": 2192
+  }
+ },
+ "rungs": {
+  "Tab": [
+   "64M"
+  ],
+  "F": [
+   "64M"
+  ]
+ }
+}
