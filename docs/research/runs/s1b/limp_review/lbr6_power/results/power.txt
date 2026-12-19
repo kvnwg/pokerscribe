@@ -1,0 +1,136 @@
+# Item 6: the S1b gate's power (PREREG.md, section 5)
+
+## 1. SD per deal (exploiters, paired) and per sqrt(hand a table) (strength)
+
+- fcpa6: SE 3.38 at 20,000 -> SD 478  (Route L, De against L4096 (experiments.md, 17 Dec))
+- fcpa6: SE 2.84 at 20,000 -> SD 402  (A0, De against Mark 3's 4,096M)
+- fcpa6: SE 2.5 at 20,000 -> SD 354  (A0, De against Mark 3's 2,048M)
+- fcpa6: SE 1.0 at 100,000 -> SD 447  (lab, M - S pooled over 2 seeds (diagnosis), so x sqrt(2) a seed)
+- wide-t: SE 8.64 at 6,000 -> SD 669  (Route L, De against L4096)
+- wide-t: SE 6.59 at 6,000 -> SD 510  (A0, De against Mark 3's 4,096M)
+- wide-t: SE 5.81 at 6,000 -> SD 450  (A0, De against Mark 3's 2,048M)
+- wide-t: SE 9.49 at 6,000 -> SD 735  (lab, M_1 - S_1 (diagnosis, seed 1))
+- wide-t: SE 8.68 at 6,000 -> SD 672  (lab, L2_1 - S_1 (remedies))
+- strength: SE 0.45 at 120,000 -> SD 156  (Route L x4, L4096 - Mark 3's 4,096M)
+- strength: SE 0.71 at 60,000 -> SD 174  (Route L d, L4096 - R+)
+- strength: SE 0.6 at 60,000 -> SD 147  (A0 d4, Mark 3's 4,096M - R+)
+- strength: SE 0.64 at 60,000 -> SD 157  (A0 d4', the repeat on fresh decks)
+- strength: SE 0.51 at 60,000 -> SD 125  (A0 d2, Mark 3's 2,048M - R+)
+
+Planning SDs (Route L's, the limp candidate): fcpa6 478, wide-T 669, strength 156; the alternative (A0's 4,096M; strength d's): 402, 510, 174.
+
+## 2. Training-seed SD (tau)
+
+- crossover, strength: within-arm sd 0.66 (80% upper 0.76, 24 df; an upper bound on tau: the runs share decks)
+- crossover, wide-t: within-arm sd 5.04 (80% upper 5.81, 24 df; an upper bound on tau: the runs share decks)
+- lab fcpa6 excess M - S: between-replicate sd 0.15, evaluation SE 1.42, tau 0.00 (80% upper 0.00), 2 replicates
+- lab fcpa6 excess L2 - S: between-replicate sd 0.90, evaluation SE 1.37, tau 0.00 (80% upper 3.56), 2 replicates
+- lab fcpa6 excess E - S: between-replicate sd 2.77, evaluation SE 1.41, tau 2.39 (80% upper 11.71), 2 replicates
+
+Planning tau (the candidate's training alone): strength 0.66, wide-T 5.04 (both the crossover's within-arm sd, an upper bound), fcpa6 2.52 (the largest 80% upper bound of M - S and L2 - S, 3.56, over sqrt(2); the point estimates are 0).
+
+## 3. The external review's claims
+
+- C1 (43% at +4, 20,000 deals): 0.427 with Route L's SE; 0.561 with A0's; 0.441 with tau.
+- C2 (fcpa6 about 50,000 deals, 80% at +4): 49,817 with Route L's SD; 35,171 with A0's.
+- C3 (wide-T about 36,000 at +10, 55,000 at +12): 35,156 and 54,931 with Route L's SD; 20,452 and 31,957 with A0's.
+- C4 (strength about 110,000 hands a table, twice, at +2; each read at power 0.894, expected z 3.75):
+  - 85,449 with Route L x4, L4096 - Mark 3's 4,096M's SE
+  - 106,357 with Route L d, L4096 - R+'s SE
+  - 75,955 with A0 d4, Mark 3's 4,096M - R+'s SE
+  - 86,419 with A0 d4', the repeat on fresh decks's SE
+  - 54,877 with A0 d2, Mark 3's 2,048M - R+'s SE
+
+## 4. One condition: P(pass) at the deals given (planning SD; tau 0 / planning tau)
+
+### fcpa6 (Te 10, SD 478, tau 2.52)
+
+| true Delta | 20,000 | 35,000 | 50,000 | 75,000 | 100,000 | 150,000 | limit, N to infinity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| +0 | 0.84 / 0.79 | 0.97 / 0.92 | 1.00 / 0.96 | 1.00 / 0.98 | 1.00 / 0.99 | 1.00 / 1.00 | 1.00 |
+| +2 | 0.66 / 0.63 | 0.88 / 0.80 | 0.96 / 0.88 | 1.00 / 0.93 | 1.00 / 0.96 | 1.00 / 0.98 | 1.00 |
+| +4 | 0.43 / 0.44 | 0.65 / 0.61 | 0.80 / 0.71 | 0.93 / 0.80 | 0.98 / 0.85 | 1.00 / 0.90 | 0.99 |
+| +6 | 0.22 / 0.27 | 0.35 / 0.39 | 0.46 / 0.48 | 0.63 / 0.57 | 0.75 / 0.64 | 0.90 / 0.71 | 0.94 |
+| +8 | 0.09 / 0.14 | 0.12 / 0.20 | 0.15 / 0.25 | 0.21 / 0.32 | 0.26 / 0.37 | 0.37 / 0.44 | 0.79 |
+
+Te / SE at the gate's deals: 2.96 (ROADMAP 2.2 sizes Te >= 3.6 SE for four exploiter conditions at a 20% family-wise false-fail rate: that needs 29,612 deals)
+
+### wide-t (Te 20, SD 669, tau 5.04)
+
+| true Delta | 6,000 | 12,000 | 24,000 | 36,000 | 55,000 | 80,000 | limit, N to infinity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| +0 | 0.64 / 0.62 | 0.91 / 0.84 | 1.00 / 0.96 | 1.00 / 0.98 | 1.00 / 0.99 | 1.00 / 1.00 | 1.00 |
+| +5 | 0.41 / 0.42 | 0.69 / 0.65 | 0.93 / 0.84 | 0.99 / 0.91 | 1.00 / 0.95 | 1.00 / 0.97 | 1.00 |
+| +10 | 0.21 / 0.24 | 0.37 / 0.40 | 0.64 / 0.59 | 0.81 / 0.69 | 0.94 / 0.78 | 0.99 / 0.83 | 0.98 |
+| +12 | 0.15 / 0.19 | 0.26 / 0.31 | 0.46 / 0.47 | 0.62 / 0.57 | 0.80 / 0.66 | 0.92 / 0.73 | 0.94 |
+| +15 | 0.08 / 0.12 | 0.13 / 0.19 | 0.21 / 0.30 | 0.29 / 0.38 | 0.42 / 0.46 | 0.56 / 0.53 | 0.84 |
+
+Te / SE at the gate's deals: 2.31 (ROADMAP 2.2 sizes Te >= 3.6 SE for four exploiter conditions at a 20% family-wise false-fail rate: that needs 14,512 deals)
+
+### strength (z >= 2.5 on the primary and on the repeat; tau 0 / planning tau)
+
+| true edge | 60,000 | 85,000 | 110,000 | 120,000 | 150,000 | 200,000 |
+| --- | --- | --- | --- | --- | --- | --- |
+| +1 | 0.03 / 0.13 | 0.07 / 0.21 | 0.13 / 0.28 | 0.15 / 0.31 | 0.24 / 0.38 | 0.41 / 0.46 |
+| +1.5 | 0.20 / 0.30 | 0.38 / 0.43 | 0.57 / 0.53 | 0.64 / 0.56 | 0.79 / 0.64 | 0.93 / 0.73 |
+| +2 | 0.55 / 0.53 | 0.80 / 0.68 | 0.92 / 0.77 | 0.95 / 0.79 | 0.99 / 0.85 | 1.00 / 0.90 |
+| +3 | 0.97 / 0.89 | 1.00 / 0.96 | 1.00 / 0.98 | 1.00 / 0.98 | 1.00 / 0.99 | 1.00 / 1.00 |
+| +4.6 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+
+### strength, group-sequential (rule 1: four equal looks, Nmax 1.02 N; tau planning)
+
+| true edge | N a table | fixed, both reads | sequential | expected hands, share of fixed | with futility | expected share |
+| --- | --- | --- | --- | --- | --- | --- |
+| +0 | 85,000 | 0.019 | 0.019 | 0.54 (fixed 0.53) | 0.019 | 0.40 |
+| +0 | 120,000 | 0.034 | 0.034 | 0.54 (fixed 0.54) | 0.034 | 0.41 |
+| +1 | 85,000 | 0.211 | 0.214 | 0.64 (fixed 0.67) | 0.213 | 0.59 |
+| +1 | 120,000 | 0.309 | 0.312 | 0.66 (fixed 0.72) | 0.312 | 0.61 |
+| +2 | 85,000 | 0.677 | 0.681 | 0.71 (fixed 0.89) | 0.680 | 0.70 |
+| +2 | 120,000 | 0.794 | 0.797 | 0.68 (fixed 0.93) | 0.797 | 0.68 |
+| +3 | 85,000 | 0.956 | 0.957 | 0.62 (fixed 0.99) | 0.957 | 0.62 |
+| +3 | 120,000 | 0.983 | 0.984 | 0.56 (fixed 1.00) | 0.984 | 0.56 |
+| +4.6 | 85,000 | 1.000 | 1.000 | 0.47 (fixed 1.00) | 1.000 | 0.47 |
+| +4.6 | 120,000 | 1.000 | 1.000 | 0.40 (fixed 1.00) | 1.000 | 0.40 |
+
+## 5. Family-wise
+
+- An equally robust candidate (Delta 0) at fcpa6 20,000 and wide-T 6,000 deals fails fcpa6 0.212, wide-T 0.380, either 0.511 (tau planning).
+- An equally robust candidate (Delta 0) at fcpa6 50,000 and wide-T 36,000 deals fails fcpa6 0.039, wide-T 0.017, either 0.055 (tau planning).
+- An equally robust candidate (Delta 0) at fcpa6 75,000 and wide-T 50,000 deals fails fcpa6 0.016, wide-T 0.008, either 0.024 (tau planning).
+- 1 candidate(s), each exactly at Te: at least one passes fcpa6 0.058, wide-T 0.045 (each condition alone; with tau)
+- 2 candidate(s), each exactly at Te: at least one passes fcpa6 0.113, wide-T 0.088 (each condition alone; with tau)
+- 3 candidate(s), each exactly at Te: at least one passes fcpa6 0.164, wide-T 0.130 (each condition alone; with tau)
+- 5 candidate(s), each exactly at Te: at least one passes fcpa6 0.258, wide-T 0.207 (each condition alone; with tau)
+- Winner's curse: the best of 2 equal candidates by strength reads 0.56 SE high on its screen; the fresh-deck repeat is not biased by the pick.
+- Winner's curse: the best of 3 equal candidates by strength reads 0.85 SE high on its screen; the fresh-deck repeat is not biased by the pick.
+- Winner's curse: the best of 5 equal candidates by strength reads 1.17 SE high on its screen; the fresh-deck repeat is not biased by the pick.
+
+## 6. The whole gate: P(all pass) for one fresh training
+
+Strength +2 on the primary and repeat (fixed N), fcpa6 and wide-T as given; rho -1 / 0 / +1.
+
+| scenario (fcpa6 Delta, wide-T Delta, strength) | today's 20,000 / 6,000 / 120,000 | 50,000 / 36,000 / 120,000 | 75,000 / 50,000 / 120,000 |
+| --- | --- | --- | --- |
+| +0, +0, +2 | 0.36 / 0.39 / 0.48 | 0.74 / 0.75 / 0.78 | 0.77 / 0.78 / 0.79 |
+| +2, +5, +2 | 0.19 / 0.21 / 0.29 | 0.62 / 0.63 / 0.73 | 0.69 / 0.70 / 0.77 |
+| +4, +10, +2 | 0.07 / 0.08 / 0.14 | 0.38 / 0.39 / 0.55 | 0.49 / 0.48 / 0.64 |
+| +0, +0, +4.6 | 0.52 / 0.49 / 0.52 | 0.95 / 0.94 / 0.95 | 0.98 / 0.98 / 0.98 |
+| +4, +10, +4.6 | 0.15 / 0.11 / 0.15 | 0.58 / 0.49 / 0.58 | 0.69 / 0.61 / 0.69 |
+| +7.5, +1.6, +4.6 | 0.12 / 0.09 / 0.12 | 0.31 / 0.30 / 0.30 | 0.38 / 0.38 / 0.38 |
+
+## 7. Cost, and the cheapest design at the planning scenario (Delta 0, 0; strength +2)
+
+Core-seconds a unit (lab, this container's class of machine): fcpa6 0.0184 a deal, wide-T 1.060 a deal, strength 0.0595 a hand a table; $ at 1.579 an hour for 64 vCPUs (the remedies' lab readings).
+A0's whole reading (3 strength comparisons at 60,000 hands a table, 3 fcpa6 at 20,000 and 3 wide-T at 6,000 deals, 2 arena matches) took 18 minutes on 64 vCPUs, about $0.47: at these rates it would take 26.4 core-hours against A0's 19.2, so full-scale rates are about the lab's (factor 0.73).
+
+- Today's design (20,000 / 6,000 / 120,000): P 0.388, $0.78 of reading.
+- Cheapest with P >= 0.80 (rho 0): fcpa6 100,000 deals, wide-T 22,000 deals, strength 150,000 hands a table a read; P 0.801; $1.20 of reading (the candidate's and the incumbent's exploiter readings, both strength reads).
+  - the same design at rho -1: 0.796
+  - the same design at rho +1: 0.832
+  - one more point of whole-gate power through fcpa6: $0.020
+  - one more point of whole-gate power through wide-t: $0.041
+  - one more point of whole-gate power through strength: $0.045
+- +2 strength, Delta 0: limit of P as every N grows: 0.999
+- +4.6, Delta 0: limit of P as every N grows: 1.000
+- +2, fcpa6 +4, wide-T +10: limit of P as every N grows: 0.966
+- For scale: Route L's training to 4,096M cost about $10.57; one full-scale training to 16,384M about $60 (PLAN.md). The reading is about 18% of a 4,096M training even at 100,000 / 50,000 / 200,000.
