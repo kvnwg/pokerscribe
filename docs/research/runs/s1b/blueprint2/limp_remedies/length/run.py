@@ -389,6 +389,15 @@ def cmd_dry(a) -> int:
     c.suffix = "-dry"
     out = os.path.join(c.raw, "reports")
     os.makedirs(out, exist_ok=True)
+    if a.r_only:
+        # The R reading's path alone, once R has passed its check: R against itself, 60 hands a
+        # table, no training (so no second dense run beside the ladder's). Never read.
+        if not c.r_ready():
+            raise SystemExit("R is not ready")
+        c.work = os.path.dirname(c.work)
+        c.vs_r("R", 0, 64 * M, hands=60, out_root=os.path.join(out, "R"), run="R")
+        print(f"dry run of the R reading done; reports in {out}/R, never read")
+        return 0
     runs = {arm: f"{arm}_1-dry" for arm in ARMS}
     for until in (1 * M, 2 * M):
         for arm in ARMS:
@@ -502,6 +511,7 @@ def main() -> int:
     ap.add_argument("--old-pe")
     ap.add_argument("--what", default="widet")
     ap.add_argument("--k5")
+    ap.add_argument("--r-only", action="store_true", help="dry: the R reading's path alone")
     a = ap.parse_args()
     return {"check": cmd_check, "r": cmd_r, "dry": cmd_dry, "ladder": cmd_ladder, "equiv": cmd_equiv,
             "optional": cmd_optional}[a.command](a)
