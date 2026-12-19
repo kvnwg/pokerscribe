@@ -1,0 +1,58 @@
+
+## 1. The strength repeat d2' (bar: d2' >= 2.5 SE on fresh decks)
+
+- 60,000 hands a table, as A0: SE about 0.51, bar 1.27. P(pass): (a) 0.81, (b) 0.74, (c) 0.69 [estimate +1.63 +/- 0.50]
+- 120,000 hands a table: SE about 0.36, bar 0.90. P(pass): (a) 0.99, (b) 0.91, (c) 0.88 [estimate +1.63 +/- 0.50]
+- if the repeat's SE is 0.60 (as d4's): (b) 0.61
+
+## 2. The wide-T split: 4,096M fails, 2,048M passes
+
+- Bounds: 4,096M 23.24, 2,048M 15.73 (Te 20).
+- One file's wide-T SE at 6,000 deals: about 10.1. Deal-level correlation solved from the published SEs: 4,096M with R+ 0.79, 2,048M with R+ 0.83.
+- The paired difference w4 - w2 (4,096M against 2,048M on the same deals), by the correlation r42 of the two files' deal results:
+  - r42 0.79: +5.98 +/- 6.59, z +0.91
+  - r42 0.81: +5.98 +/- 6.21, z +0.96
+  - r42 0.90: +5.98 +/- 4.52, z +1.32
+- The correlation of the two De readings (both subtract the same R+ rows), r42 = 0.83: 0.56.
+
+## 3. How often a file passes wide-T at 6,000 deals, by its true De
+
+- With SE 6.2, a file passes when its reading is below 7.8.
+  - true De  0.00: P(pass) 0.90
+  - true De  4.34: P(pass) 0.71
+  - true De  7.00: P(pass) 0.55
+  - true De 10.32: P(pass) 0.35
+  - true De 15.00: P(pass) 0.12
+- With item 6's planning SD for Mark 3's files, A0's 4,096M (510 a deal, SE 6.58): true 0 P 0.86, true 7 P 0.51, true 10 P 0.33, true 15 P 0.11
+- With item 6's planning SD for limped files, Route L's L4096 (669 a deal, SE 8.64): true 0 P 0.64, true 7 P 0.32, true 10 P 0.21, true 15 P 0.08
+- If both files had the same true De (7.0, the precision-weighted mean), each passes with P 0.56; with the readings' correlation 0.56, one passes and the other fails with P about 0.43.
+
+## 4. The lab's trend of LBR6-wide-T with training (crossover, C, 3 runs, k10)
+
+- C's A6: 64M 307, 256M 323, 512M 327, 1024M 333, 2048M 335 (bb/100; SE about 2 to 3 an arm mean).
+- 64M to 256M: +8.0 a doubling; 256M to 2,048M: +4.0 a doubling.
+- full 1,024M is about lab 56M on t1 (18.4 N)
+- full 2,048M is about lab 111M on t1 (18.4 N)
+- full 4,096M is about lab 223M on t1 (18.4 N)
+- If full scale follows the lab's 64M-to-256M slope (it sits there on t1), De relative to R+ (1,024M) would be about +8.0 at 2,048M and +16.0 at 4,096M. Measured +4.34 +/- 5.81 and +10.32 +/- 6.59: z -0.63 and -0.86.
+- Pooled slope from A0 (De a doubling past R+, weighted): +5.0
+
+## 5. fcpa6 at the same files
+
+- f4 +1.25 +/- 2.84, f2 +1.19 +/- 2.50: flat. The drift is in the sizes off the menu, not in the menu's own lines.
+
+## 6. Pass probabilities with more deals (item 9; the gate formula and Te unchanged)
+
+Item 6's model and planning figures (results/power.txt of the lbr6_power lane).
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 6,000 deals, SE 6.58, P(pass) 0.33
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 22,000 deals, SE 3.44, P(pass) 0.83
+- wide-T, Mark 3's 4,096M (the file exists: tau 0), true De 10: 24,000 deals, SE 3.29, P(pass) 0.86
+- wide-T, Route L's L4096 (exists), true De 10: 6,000 deals, SE 8.64, P(pass) 0.21
+- wide-T, Route L's L4096 (exists), true De 10: 22,000 deals, SE 4.51, P(pass) 0.60
+- wide-T, Route L's L4096 (exists), true De 10: 24,000 deals, SE 4.32, P(pass) 0.64
+- wide-T, a fresh L2 training, true mean De 10: 6,000 deals, SE 8.64, P(pass) 0.24
+- wide-T, a fresh L2 training, true mean De 10: 22,000 deals, SE 4.51, P(pass) 0.57
+- wide-T, a fresh L2 training, true mean De 10: 24,000 deals, SE 4.32, P(pass) 0.59
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 20,000 deals, SE 3.38, P(pass) 0.35
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 80,000 deals, SE 1.69, P(pass) 0.71
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 100,000 deals, SE 1.51, P(pass) 0.75
