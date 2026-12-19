@@ -74,7 +74,7 @@ def run_set(step: str, jobs, k10: str, log: str, rep: int | None = None) -> list
     rows = []
     for arm, d, threads, until, p, t0 in procs:
         line = finish(p, t0)
-        line.update({"step": step, "rep": rep, "arm": arm, "threads": threads, "to": until,
+        line.update({"attempt": 2 if step != "phase1" else 1, "step": step, "rep": rep, "arm": arm, "threads": threads, "to": until,
                      "together": len(jobs), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         rows.append(line)
     after = os.times()
@@ -124,10 +124,9 @@ def phase2(a) -> None:
             d = os.path.join(a.work, "q", arm)
             if os.path.exists(d):
                 shutil.rmtree(d)
+            # The 16M strategy file stays: the trainer measures the change from it at the end.
+            # (The first start deleted it and failed after training; see BENCH.md.)
             shutil.copytree(os.path.join(a.work, "base", arm), d)
-            for name in os.listdir(d):
-                if name.startswith("strategy-"):
-                    os.remove(os.path.join(d, name))
             jobs.append((arm, d, threads, inc[arm]))
         run_set(q, jobs, a.k10, log, rep)
     shutil.rmtree(os.path.join(a.work, "q"), ignore_errors=True)

@@ -1,0 +1,12 @@
+## Phase 1 (warm-up, 4 threads, alone)
+
+- S_b to 8M: 29,741 it/s, 276 s, peak 2.97 GB, strategy 0.321 GB
+- S_b to 16M: 26,392 it/s, 310 s, peak 3.35 GB, strategy 0.321 GB
+- L2_b to 8M: 27,115 it/s, 302 s, peak 3.15 GB, strategy 0.337 GB
+- L2_b to 16M: 23,277 it/s, 350 s, peak 3.53 GB, strategy 0.337 GB
+- rho_lab(L2) = v(S)/v(L2), 8M to 16M: 1.134
+
+## Phase 2 (each from the 16M folders)
+
+| Step | Round | Arm | Threads | it/s | Wall s | Makespan s | Peak GB | Longest save s | Export s |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

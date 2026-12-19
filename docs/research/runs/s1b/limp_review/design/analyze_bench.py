@@ -19,7 +19,9 @@ GB = 1e9
 def main() -> None:
     rows = [json.loads(t) for t in open(os.path.join(HERE, "results", "bench.jsonl"))]
     p1 = [r for r in rows if r["step"] == "phase1"]
-    p2 = [r for r in rows if r["step"] != "phase1"]
+    failed = [r for r in rows if r.get("exit") != 0]
+    rows = [r for r in rows if r.get("exit") == 0]
+    p2 = [r for r in rows if r["step"] != "phase1" and r.get("attempt", 1) == 2]
     print("## Phase 1 (warm-up, 4 threads, alone)\n")
     for r in p1:
         s = r["train"]["session"]
@@ -28,6 +30,7 @@ def main() -> None:
               f"strategy {r['train']['strategy_bytes'] / GB:.3f} GB")
     v1 = {r["arm"]: r["train"]["session"]["iterations_per_second"] for r in p1 if r["to"] == 16_000_000}
     print(f"- rho_lab(L2) = v(S)/v(L2), 8M to 16M: {v1['S_b'] / v1['L2_b']:.3f}")
+    print(f"- failed sessions, left out: {[(r['step'], r['arm'], r['at']) for r in failed]}")
     if not p2:
         return
     by = {}
