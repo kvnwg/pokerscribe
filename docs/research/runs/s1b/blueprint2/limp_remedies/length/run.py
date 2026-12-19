@@ -98,6 +98,7 @@ class Ctx:
         self.a = a
         self.k10 = os.path.abspath(a.k10)
         self.work = os.path.abspath(getattr(a, "work", None) or ".")
+        self.r_work = self.work   # R stays here when the dry run moves self.work
         self.raw = os.path.abspath(getattr(a, "raw", None) or ".")
         self.tag = getattr(a, "tag", "main")
         self.suffix = ""          # "-dry" in the dry run: its own training and step logs
@@ -124,7 +125,7 @@ class Ctx:
         return path
 
     def strategy(self, run: str, until: int) -> str:
-        return os.path.join(self.work, run, f"strategy-{until}.bps")
+        return os.path.join(self.r_work if run == "R" else self.work, run, f"strategy-{until}.bps")
 
     def pinned(self, run: str, until: int) -> str | None:
         for name in (f"train-{self.tag}{self.suffix}.jsonl", f"R-{self.tag}.jsonl"):
@@ -394,7 +395,6 @@ def cmd_dry(a) -> int:
         # table, no training (so no second dense run beside the ladder's). Never read.
         if not c.r_ready():
             raise SystemExit("R is not ready")
-        c.work = os.path.dirname(c.work)
         c.vs_r("R", 0, 64 * M, hands=60, out_root=os.path.join(out, "R"), run="R")
         print(f"dry run of the R reading done; reports in {out}/R, never read")
         return 0
