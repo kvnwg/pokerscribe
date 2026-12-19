@@ -1,0 +1,9 @@
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 0 t 0 ratio -0.0457 (greedy -0.1345) cpu 0.001 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 1 t 269,428 ratio 0.8034 (greedy 0.8195) cpu 0.005 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 2 t 525,042 ratio 0.8398 (greedy 0.8538) cpu 0.012 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 3 t 792,685 ratio 0.8644 (greedy 0.8627) cpu 0.019 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 4 t 1,050,258 ratio 0.8690 (greedy 0.8705) cpu 0.023 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 5 t 1,317,997 ratio 0.8736 (greedy 0.8758) cpu 0.027 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 6 t 1,574,987 ratio 0.8728 (greedy 0.8737) cpu 0.031 h
+[/screen1/learn-w1-pilot-dirichlet-1300562-4194304] checkpoint 7 t 1,682,144 ratio 0.8728 (greedy 0.8735) cpu 0.033 h
+/screen1/learn-w1-pilot-dirichlet-1300562-4194304: nan at t 1,682,144, 0.033 CPU hours

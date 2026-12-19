@@ -1,0 +1,65 @@
+{
+ "cap_hours": 100.0,
+ "checkpoint_every": 1048576,
+ "columns": 3,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.03,
+  "entropy_floor": 0.0,
+  "episodes": 4096,
+  "epochs": 4,
+  "explore": 0.1,
+  "explore_floor": 1.0,
+  "explore_floor_down": 0.0,
+  "explore_floor_end": 1.0,
+  "explore_learn": true,
+  "gae_lambda": 0.9,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "L3",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "git": {
+  "commit": "2d7993d3adee3f6a80dc5c5523aad9192fe2ce1b",
+  "dirty": false
+ },
+ "length": 16777216,
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "seed": 1300591,
+ "target": {
+  "info_sets": 25800,
+  "reference": {
+   "br_values": [
+    4.019020382527064,
+    4.479964072189353,
+    4.898605189441108
+   ],
+   "exploitability": 4.465863214719175,
+   "gains": [
+    4.385068389464159,
+    4.3111939547291875,
+    4.701327299964177
+   ],
+   "values": [
+    -0.36604800693709594,
+    0.16877011746016565,
+    0.1972778894769308
+   ]
+  },
+  "strategy": "dirichlet",
+  "target": "leduc3",
+  "what": [
+   "dirichlet",
+   1300554
+  ]
+ },
+ "tensor_len": 61,
+ "torch": "2.15.0+cpu"
+}

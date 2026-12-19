@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 0 t 0 ratio -0.0457 (greedy -0.1345) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 1 t 269,309 ratio 0.8119 (greedy 0.8405) cpu 0.005 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 2 t 533,660 ratio 0.8443 (greedy 0.8709) cpu 0.010 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 3 t 788,110 ratio 0.8571 (greedy 0.8823) cpu 0.013 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 4 t 1,055,062 ratio 0.8667 (greedy 0.8871) cpu 0.017 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 5 t 1,311,408 ratio 0.8758 (greedy 0.8986) cpu 0.021 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 6 t 1,578,208 ratio 0.8809 (greedy 0.9045) cpu 0.025 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 7 t 1,845,143 ratio 0.8850 (greedy 0.9042) cpu 0.029 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 8 t 2,101,421 ratio 0.8835 (greedy 0.9057) cpu 0.033 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 9 t 2,368,413 ratio 0.8890 (greedy 0.9070) cpu 0.037 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 10 t 2,624,938 ratio 0.8920 (greedy 0.9070) cpu 0.041 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 11 t 2,892,274 ratio 0.8935 (greedy 0.9082) cpu 0.045 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 12 t 3,148,481 ratio 0.8955 (greedy 0.9079) cpu 0.048 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 13 t 3,415,623 ratio 0.8992 (greedy 0.9120) cpu 0.052 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 14 t 3,673,436 ratio 0.8994 (greedy 0.9154) cpu 0.056 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 15 t 3,942,094 ratio 0.9011 (greedy 0.9177) cpu 0.060 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304] checkpoint 16 t 4,199,605 ratio 0.9013 (greedy 0.9160) cpu 0.064 h
+/tmp/claude-0/s/326286996754/scratchpad/screen2/learn-up-0.25-pilot-dirichlet-1300562-4194304: done at t 4,199,605, 0.064 CPU hours

@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 0 t 0 ratio -1.3270 (greedy -1.0629) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 1 t 265,485 ratio 0.1401 (greedy 0.2954) cpu 0.005 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 2 t 528,169 ratio 0.2565 (greedy 0.3928) cpu 0.009 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 3 t 793,285 ratio 0.3338 (greedy 0.4556) cpu 0.013 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 4 t 1,052,785 ratio 0.3712 (greedy 0.4591) cpu 0.016 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 5 t 1,311,142 ratio 0.3978 (greedy 0.4664) cpu 0.020 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 6 t 1,578,717 ratio 0.4188 (greedy 0.4713) cpu 0.024 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 7 t 1,837,439 ratio 0.4373 (greedy 0.4709) cpu 0.028 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 8 t 2,104,635 ratio 0.4576 (greedy 0.4742) cpu 0.032 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 9 t 2,364,511 ratio 0.4701 (greedy 0.4819) cpu 0.036 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 10 t 2,624,063 ratio 0.4712 (greedy 0.4831) cpu 0.040 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 11 t 2,883,638 ratio 0.4795 (greedy 0.4889) cpu 0.044 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 12 t 3,152,192 ratio 0.4863 (greedy 0.4949) cpu 0.047 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 13 t 3,411,090 ratio 0.4897 (greedy 0.5014) cpu 0.051 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 14 t 3,678,670 ratio 0.4905 (greedy 0.4952) cpu 0.055 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 15 t 3,938,112 ratio 0.4919 (greedy 0.5035) cpu 0.059 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 16 t 4,197,147 ratio 0.4938 (greedy 0.5043) cpu 0.064 h
+/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-pilot-es-mccfr-1e4-1300562-4194304: done at t 4,197,147, 0.064 CPU hours
