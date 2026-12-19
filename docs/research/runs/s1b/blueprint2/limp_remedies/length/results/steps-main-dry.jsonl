@@ -1,0 +1,28 @@
+{"step": "train S_1-dry 1M", "start": true, "at": "2026-12-19T17:54:32Z"}
+{"step": "train S_1-dry 1M", "exit": 0, "seconds": 46.0, "at": "2026-12-19T17:55:19Z"}
+{"step": "train M_1-dry 1M", "start": true, "at": "2026-12-19T17:55:19Z"}
+{"step": "train M_1-dry 1M", "exit": 0, "seconds": 75.3, "at": "2026-12-19T17:56:35Z"}
+{"step": "train L2_1-dry 1M", "start": true, "at": "2026-12-19T17:56:35Z"}
+{"step": "train L2_1-dry 1M", "exit": 0, "seconds": 50.4, "at": "2026-12-19T17:57:26Z"}
+{"step": "train S_1-dry 2M", "start": true, "at": "2026-12-19T17:57:26Z"}
+{"step": "train S_1-dry 2M", "exit": 0, "seconds": 54.0, "at": "2026-12-19T17:58:20Z"}
+{"step": "train M_1-dry 2M", "start": true, "at": "2026-12-19T17:58:20Z"}
+{"step": "train M_1-dry 2M", "exit": 0, "seconds": 89.6, "at": "2026-12-19T17:59:50Z"}
+{"step": "train L2_1-dry 2M", "start": true, "at": "2026-12-19T17:59:50Z"}
+{"step": "train L2_1-dry 2M", "exit": 0, "seconds": 61.7, "at": "2026-12-19T18:00:52Z"}
+{"step": "self S_0-2M", "start": true, "at": "2026-12-19T18:00:53Z"}
+{"step": "self S_0-2M", "exit": 0, "seconds": 3.8, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T18:00:56Z"}
+{"step": "fcpa6 S_0-2M", "start": true, "at": "2026-12-19T18:00:57Z"}
+{"step": "fcpa6 S_0-2M", "exit": 0, "seconds": 8.5, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/len/runs/dry/S_1-dry/strategy-2000000.bps?read=never-all-in+near-all-in (6 players, 200 deals, 1200 hands): +17.0 \u00b1 34.3 bb/100 (all-in equity), +31.4 \u00b1 75.8 bb/100 actual; A6 +0.1 \u00b1 29.3 bb/100 (A6 minus all-in equity -16.8 \u00b1 23.5 bb/100, SE ratio 0.86); 1380.7 hands/s on 4 threads (345.18 a thread)\n", "stderr_tail": "", "at": "2026-12-19T18:01:06Z"}
+{"step": "self M_0-2M", "start": true, "at": "2026-12-19T18:01:06Z"}
+{"step": "self M_0-2M", "exit": 0, "seconds": 10.8, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T18:01:17Z"}
+{"step": "fcpa6 M_0-2M", "start": true, "at": "2026-12-19T18:01:18Z"}
+{"step": "fcpa6 M_0-2M", "exit": 0, "seconds": 16.8, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/len/runs/dry/M_1-dry/strategy-2000000.bps?read=never-all-in+near-all-in (6 players, 200 deals, 1200 hands): +17.4 \u00b1 40.6 bb/100 (all-in equity), +44.6 \u00b1 100.8 bb/100 actual; A6 +21.9 \u00b1 27.2 bb/100 (A6 minus all-in equity +4.5 \u00b1 33.5 bb/100, SE ratio 0.67); 1040.4 hands/s on 4 threads (260.09 a thread)\n", "stderr_tail": "", "at": "2026-12-19T18:01:35Z"}
+{"step": "self L2_0-2M", "start": true, "at": "2026-12-19T18:01:36Z"}
+{"step": "self L2_0-2M", "exit": 0, "seconds": 3.6, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T18:01:39Z"}
+{"step": "fcpa6 L2_0-2M", "start": true, "at": "2026-12-19T18:01:40Z"}
+{"step": "fcpa6 L2_0-2M", "exit": 0, "seconds": 10.0, "stdout_tail": "LBR6 fcpa6 against blueprint:/tmp/claude-0/s/249526125236/scratchpad/len/runs/dry/L2_1-dry/strategy-2000000.bps?read=never-all-in+near-all-in (6 players, 200 deals, 1200 hands): -12.0 \u00b1 31.6 bb/100 (all-in equity), -116.1 \u00b1 80.5 bb/100 actual; A6 -26.5 \u00b1 27.9 bb/100 (A6 minus all-in equity -14.5 \u00b1 18.3 bb/100, SE ratio 0.88); 1026.2 hands/s on 4 threads (256.54 a thread)\n", "stderr_tail": "", "at": "2026-12-19T18:01:50Z"}
+{"step": "tables M_0-2M", "start": true, "at": "2026-12-19T18:01:51Z"}
+{"step": "tables M_0-2M", "exit": 0, "seconds": 33.3, "stdout_tail": "  none replayed 6: -65.01 \u00b1 44.66 bb/100 | A (limp before us,  0.0%):  +0.00 \u00b1 0.00 | B: -65.01 \u00b1 44.66 | 13/60 differ, 1s\nlags      none replayed 6: -53.76 \u00b1 81.53 bb/100 | A (limp before us, 11.7%): -36.33 \u00b1 36.33 | B: -17.43 \u00b1 51.68 | 17/60 differ, 2s\nmaniacs   none replayed 6: -133.07 \u00b1 93.07 bb/100 | A (limp before us, 25.0%): -13.31 \u00b1 17.62 | B: -119.76 \u00b1 93.31 | 22/60 differ, 6s\nfish247   none replayed 6: -19.48 \u00b1 29.64 bb/100 | A (limp before us, 46.7%):  -3.32 \u00b1 9.85 | B: -16.16 \u00b1 28.16 | 15/60 differ, 2s\nPOOLED    none replayed 6: -62.27 \u00b1 36.50 | A -32.00 \u00b1 29.54 | B -30.28 \u00b1 19.75\n", "stderr_tail": "", "at": "2026-12-19T18:02:24Z"}
+{"step": "tables L2_0-2M", "start": true, "at": "2026-12-19T18:02:25Z"}
+{"step": "tables L2_0-2M", "exit": 0, "seconds": 20.3, "stdout_tail": "none replayed 6: +28.60 \u00b1 31.91 bb/100 | A (limp before us,  0.0%):  +0.00 \u00b1 0.00 | B: +28.60 \u00b1 31.91 | 13/60 differ, 1s\nlags      none replayed 6: -170.49 \u00b1 157.31 bb/100 | A (limp before us, 11.7%): -81.19 \u00b1 81.19 | B: -89.30 \u00b1 136.24 | 13/60 differ, 3s\nmaniacs   none replayed 6: +65.87 \u00b1 103.14 bb/100 | A (limp before us, 25.0%): -24.22 \u00b1 60.81 | B: +90.09 \u00b1 80.34 | 20/60 differ, 3s\nfish247   none replayed 6: -55.40 \u00b1 69.77 bb/100 | A (limp before us, 46.7%):  -8.84 \u00b1 7.61 | B: -46.56 \u00b1 70.01 | 12/60 differ, 1s\nPOOLED    none replayed 6: -50.36 \u00b1 36.43 | A -26.49 \u00b1 22.28 | B -23.87 \u00b1 28.59\n", "stderr_tail": "", "at": "2026-12-19T18:02:45Z"}
