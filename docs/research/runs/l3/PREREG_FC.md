@@ -7,8 +7,9 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 19 Dec 2026: the conditions are running under Amendment 1; FC-T is done, no stop,
-and FC-B is done, reported (their readings below the restart note); FC-E1 is running.** The check stopped on
+**Status, 19 Dec 2026: the conditions are running under Amendment 1; FC-T and FC-E1 are done,
+no stop, and FC-B is done, reported (their readings below the restart note); FC-E2 is
+running.** The check stopped on
 15 Dec after the development round's first round, before `l3.json` was frozen and before any
 condition ran ("The first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose
 to count materiality's effective sample through the class hierarchy (Amendment 1, below the
@@ -416,6 +417,33 @@ CPU-hours.
   their first hand on the same seeds. The lost play (about 7.4 hours) is not in the 72.6.
 
 The chain went on to FC-E1 at 01:59 UTC on 19 Dec.
+
+**FC-E1's reading (19 Dec 2026; played 01:59 to 11:29 UTC; `fc/results/a1/e1/`): no stop.**
+LBR6-wide-T against a learning X minus against S_pf, 2,400 deals in 20 shards of 120, each
+shard's six rotations six streams (`search lbr6 --rotation R`), a deal's six hands paired with
+S_pf's six replays of it (the old rows, 1,301,536; the pilot replayed `es-000.csv` byte for
+byte on this build). `l3.json` as frozen (`e1.l3.json`: sha256 `77f4b45d...`). `e1.json` is
+`read_fc.py e1`'s reading, `e1.log` the runner's log, `shards.tar.xz` the shards' rows, reports
+and logs. Every shard finished on its first attempt; 28.2 CPU-hours.
+
+| LBR6-wide-T wins, bb/100 (deal SE) | all-in equity (judged) | actual | A6 |
+| --- | --- | --- | --- |
+| against S_pf | +49.98 (16.67) | +63.14 (20.43) | +43.86 (14.20) |
+| against X, learning | +50.67 (17.17) | +68.19 (21.04) | +37.67 (14.44) |
+| Δ, paired by deal | **+0.69 (6.69)** | +5.05 (7.70) | -6.19 (6.24) |
+
+- *The rule*: stop if Δ + 1.96 SE ≥ 20 (Te, provisional). Δ + 1.96 SE is +13.8: no stop.
+  LBR6-wide-T wins no more against a learning X than against S_pf within the noise.
+- *X against the exploiter*: 14,510 decisions in X's pots of two, 3,351 of them mixed (23.1%);
+  28,853 of 60,327 commits (47.8%) met a material node of LBR6's and X solved them itself; no
+  fallback, no unsolved round, no solve skipped for the clock, 17 decisions out of the solve
+  (pruned); 81,834 decisions played as S (before the flop, multiway, or with no profile).
+  So X did adapt to LBR6 within its 120-deal streams, and the exploiter did not gain from it.
+- *Cost*: 28.2 CPU-hours against the pilot's 13.5. The pilot's streams of 10 hands restricted
+  nothing, so it timed X at S's cost; X's own solves where a class is material are the rest
+  (the pilot's note, "Mixing").
+
+The chain went on to FC-E2 at 11:29 UTC.
 
 ## The conditions
 

@@ -11060,7 +11060,7 @@ Kevin's two open decisions from the diagnosis stay his.
 - **Cost**: $0, a cloud session's container (4 cores): about 1.4 hours (both test suites
   53 minutes, training 22, matches 7).
 
-## L3: the free check under Amendment 1; the pilot, the development round, FC-T (no stop) and FC-B (16 to 19 Dec 2026)
+## L3: the free check under Amendment 1; the pilot, the development round, FC-T and FC-E1 (no stop) and FC-B (16 to 19 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
 n_eff counted through the class hierarchy, `n_eff_min` kept at 10) at $0 in the worker's
@@ -11095,6 +11095,11 @@ held-out tables untouched. The other conditions are running; this entry grows wi
   and +5.9, mixed -3.4 and -5.7. X - S on these deals -0.11 ± 0.50 (descriptive,
   `b_difference.py`). B0's edge at stations is its exploitation of the calling stations, as at
   full scale. Reported, never judged.
+- **FC-E1** (19 Dec 01:59 to 11:29; 28.2 CPU-hours): no stop. LBR6-wide-T against a learning
+  X minus against S_pf, 2,400 deals paired with S_pf's old rows: **Δ +0.69 ± 6.69 bb/100**
+  (all-in equity; +50.67 against X, +49.98 against S_pf); the stop needs Δ + 1.96 SE ≥ 20, it
+  is +13.8. X restricted 47.8% of its commits against LBR6 and mixed in 23.1% of its decisions
+  in pots of two; no fallback or clock skip.
 - **Runner**: a fish247 session needs about 6 GB (the runner had planned 4.5); the memory limit
   killed one, and the runner was restarted with 6.5 GB for it; the infrastructure restarted the
   container once in FC-T and twice in FC-B. Each time the stopped sessions played again from

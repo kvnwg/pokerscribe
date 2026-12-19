@@ -39,7 +39,8 @@ Nothing else changed: the sizes, seeds, rules, conditions and `l3.json`. Results
 | The development round | completed: no change; `l3.json` frozen (sha256 `77f4b45d...`) |
 | FC-T | completed: no stop (below) |
 | FC-B | completed: reported (below) |
-| FC-E1, FC-E2, FC-A, FC-M, FC-A2 (with its training), FC-S, FC-K | in progress: running in the registered order; FC-E1 from 19 Dec 01:59 UTC |
+| FC-E1 | completed: no stop (below) |
+| FC-E2, FC-A, FC-M, FC-A2 (with its training), FC-S, FC-K | in progress: running in the registered order; FC-E2 from 19 Dec 11:29 UTC |
 
 **The pilot** (16 Dec, 02:34 to 03:29 UTC): passed. S_pf's old rows played again equal the
 archived ones byte for byte, X frozen and empty equals S on all three hosts, and nothing fell
@@ -119,6 +120,15 @@ hand where the two agents part ways, and X or S and B0 part ways in 23.3% of han
 FC-T, 0.6%); the pilot timed X against S. The infrastructure restarted the container twice (18
 Dec at about 00:33 and 22:54 UTC); the stopped sessions played again from their first hand on
 the same seeds, so nothing played changed (`PREREG_FC.md`, "FC-B's reading").
+
+**FC-E1** (19 Dec 01:59 to 11:29 UTC; `fc/results/a1/e1/`): no stop. LBR6-wide-T against a
+learning X minus against S_pf, 2,400 deals paired with S_pf's old rows, X learning in each
+shard's six rotations (streams of 120 deals); 28.2 CPU-hours. LBR6-wide-T wins +50.67 ± 17.17
+bb/100 against X and +49.98 ± 16.67 against S_pf: **Δ +0.69 ± 6.69** (all-in equity, judged;
+actual +5.05 ± 7.70, A6 -6.19 ± 6.24 beside). The stop needs Δ + 1.96 SE ≥ 20; it is +13.8.
+X adapted to the exploiter (47.8% of its commits met a material node of LBR6's and were solved
+by X; 23.1% of its decisions in pots of two mixed) and the exploiter gained nothing from it
+within the noise. No fallback, unsolved round or clock skip.
 
 ## Status before Amendment 1 (15 Dec 2026)
 
