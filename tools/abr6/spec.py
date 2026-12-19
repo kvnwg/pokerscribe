@@ -46,6 +46,8 @@ class Config:
     explore_floor: float = 1.0      # w's lower clip when the (normalized) advantage is above 0
     explore_floor_down: Optional[float] = None  # w's lower clip when it is 0 or below
                                     # (None: explore_floor's)
+    explore_floor_end: float = 0.0  # above 0: explore_floor falls linearly to 0 at this share
+                                    # of the run's length, 0 after (0: it stays constant)
     entropy_floor: float = 0.0      # the entropy bonus never falls below this
 
     def to_dict(self) -> dict:
@@ -60,6 +62,13 @@ def entropy_coef(cfg: Config, t: int, length: int) -> float:
     """alpha(t) = alpha_0 (1 - t / L), 0 from L on; never below the configuration's floor."""
     alpha = cfg.entropy * max(0.0, 1.0 - t / float(length))
     return max(alpha, cfg.entropy_floor) if cfg.entropy_floor > 0.0 else alpha
+
+
+def explore_floor(cfg: Config, t: int, length: int) -> float:
+    """The explored weight's lower clip where the advantage is above 0, at decision t."""
+    if cfg.explore_floor_end <= 0.0:
+        return cfg.explore_floor
+    return cfg.explore_floor * max(0.0, 1.0 - t / (cfg.explore_floor_end * float(length)))
 
 
 def learning_rate(cfg: Config, t: int, length: int) -> float:

@@ -37,6 +37,13 @@ ARMS: Dict[str, spec.Config] = {
                         explore_floor_down=0.0),
     "learn-up-0.25": replace(spec.LEDUC, name="learn-up-0.25", explore_learn=True,
                              explore_floor=0.25, explore_floor_down=0.0),
+    # the floor annealed (stage 2: a constant floor of 1 learns more but keeps mass on worse
+    # actions): to 0 at the run's end, or at its middle
+    "learn-up-anneal": replace(spec.LEDUC, name="learn-up-anneal", explore_learn=True,
+                               explore_floor=1.0, explore_floor_down=0.0, explore_floor_end=1.0),
+    "learn-up-anneal-half": replace(spec.LEDUC, name="learn-up-anneal-half", explore_learn=True,
+                                    explore_floor=1.0, explore_floor_down=0.0,
+                                    explore_floor_end=0.5),
     # arm 2: an entropy floor
     "floor-0.01": replace(spec.LEDUC, name="floor-0.01", entropy_floor=0.01),
     "floor-0.03": replace(spec.LEDUC, name="floor-0.03", entropy_floor=0.03),
@@ -52,6 +59,10 @@ STAGES = {
         ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
     2: (("learn-up", "learn-up-0.25"),
         ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
+    3: (("learn-up-anneal", "learn-up-anneal-half"),
+        ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
+    # arm 3 (length): the registered length and four times it against pilot ES-MCCFR 10^4
+    4: (("base", "learn-up-anneal"), ("pilot-es-mccfr-1e4",), DEV_SEEDS[1:2], 2 ** 24),
 }
 
 

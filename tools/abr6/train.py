@@ -165,13 +165,13 @@ class TableTarget:
 
 
 def fix_losses(nets: Nets, cfg: Config, alpha: float, obs, mask, actions, logp_old_a, logp_old,
-               returns, adv, isr, onpol) -> Dict[str, torch.Tensor]:
+               returns, adv, isr, onpol, floor_up: float) -> Dict[str, torch.Tensor]:
     """The fix's minibatch objective (PREREG_FIX section 2): N0's PPO objective (tools/n0/
     train.py, `losses`, no reverse KL) over the on-policy decisions, plus each explored
     decision's clipped surrogate times its weight. `onpol` marks the on-policy decisions, which
     weigh 1; an explored decision weighs w = clip(isr, floor, 1), isr = pi_old(a) / mu(a), the
-    floor explore_floor when its normalized advantage is above 0 and explore_floor_down when it
-    is not. With a floor of 0 the weight is the truncated importance weight (unbiased while
+    floor `floor_up` (spec.explore_floor at the update) when its normalized advantage is above
+    0 and explore_floor_down when it is not. With a floor of 0 the weight is the truncated importance weight (unbiased while
     pi_old(a) <= mu(a)); a floor above 0 keeps an abandoned action's surrogate alive.
 
     The advantages are normalized by the on-policy decisions' mean and SD, and the surrogate
@@ -188,7 +188,7 @@ def fix_losses(nets: Nets, cfg: Config, alpha: float, obs, mask, actions, logp_o
         adv = (adv - a_on.mean()) / (a_on.std() + 1e-8)
     surrogate = torch.min(ratio * adv, torch.clamp(ratio, 1.0 - cfg.clip, 1.0 + cfg.clip) * adv)
     down = cfg.explore_floor if cfg.explore_floor_down is None else cfg.explore_floor_down
-    w = torch.where(adv > 0, isr.clamp(min=cfg.explore_floor, max=1.0),
+    w = torch.where(adv > 0, isr.clamp(min=floor_up, max=1.0),
                     isr.clamp(min=down, max=1.0))
     weight = torch.where(onpol, torch.ones_like(w), w).detach()
     pg = -(weight * surrogate).sum() / max(n_on, 1)
@@ -439,6 +439,7 @@ class Run:
             self.updates += 1
             return {"decisions": 0, "alpha": alpha, "lr": lr, "nan": False}
         fix = cfg.explore_learn
+        floor_up = spec.explore_floor(cfg, self.t, self.length)
         if fix:
             obs, mask, actions, lpa_old, lp_old, returns, values, isr, onpol = batch
         else:
@@ -464,7 +465,7 @@ class Run:
                 if fix:
                     out = fix_losses(self.nets, cfg, alpha, obs[mb], mask[mb], actions[mb],
                                      lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb],
-                                     isr[mb], onpol[mb])
+                                     isr[mb], onpol[mb], floor_up)
                 else:
                     out = losses(self.nets, cfg, alpha, 0.0, obs[mb], mask[mb], actions[mb],
                                  lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb])
@@ -505,6 +506,7 @@ class Run:
             off = ~onpol
             u["explored"] = int(off.sum())
             u["explore_weight_sum"] = float(isr[off].clamp(max=1.0).sum())
+            u["explore_floor"] = floor_up
         return u
 
     def add_window(self, u: dict) -> None:
@@ -523,6 +525,7 @@ class Run:
         if "explored" in u:
             w["explored"] = w.get("explored", 0) + u["explored"]
             w["explore_weight_sum"] = w.get("explore_weight_sum", 0.0) + u["explore_weight_sum"]
+            w["explore_floor"] = u["explore_floor"]
 
     def flush_window(self) -> None:
         w = self.window
@@ -539,6 +542,7 @@ class Run:
         if "explored" in w:
             row["explored"] = w["explored"]
             row["explore_weight_mean"] = w["explore_weight_sum"] / max(w["explored"], 1)
+            row["explore_floor"] = w["explore_floor"]
         self.emit(row)
         self.window = {}
 
