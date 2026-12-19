@@ -1,0 +1,7 @@
+{"step": "self S_a", "start": true, "at": "2026-12-19T23:08:54Z"}
+{"step": "self S_a", "exit": 0, "seconds": 2.6, "cpu_seconds": 3.1, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T23:08:56Z"}
+{"step": "self M_a", "start": true, "at": "2026-12-19T23:08:56Z"}
+{"step": "self M_a", "exit": 0, "seconds": 7.0, "cpu_seconds": 7.6, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T23:09:03Z"}
+{"step": "self L2_a", "start": true, "at": "2026-12-19T23:09:03Z"}
+{"step": "self L2_a", "exit": 0, "seconds": 2.6, "cpu_seconds": 3.2, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-19T23:09:06Z"}
+{"step": "matrix PS_a-S_a", "start": true, "at": "2026-12-19T23:09:06Z"}
