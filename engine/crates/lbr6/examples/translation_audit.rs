@@ -21,6 +21,10 @@
 //! completing, checking) and raising at the limp spots, for each of the 169 starting hands
 //! (the mean over its combinations), read from `action_probs`.
 //!
+//! **Observed sequences** (`--sequences FILE`): instead of the catalogue, each line of FILE is
+//! a preflop sequence as `lbr6 --row-detail` writes it (`UTG:c/HJ:r4.5/...`), walked the same
+//! way (the button at seat 0).
+//!
 //! Output: one JSON object (`files`, each with `sequences` and `ranges`).
 
 use std::path::PathBuf;
@@ -209,6 +213,27 @@ fn catalogue(stack_bb: u32) -> Vec<Seq> {
         }
     }
     out
+}
+
+/// A sequence as `lbr6 --row-detail` writes it, the button at seat 0.
+fn parse_sequence(text: &str) -> Option<Seq> {
+    let mut moves = Vec::new();
+    for tok in text.split('/') {
+        let (_pos, act) = tok.split_once(':')?;
+        moves.push(match act {
+            "f" => Action::Fold,
+            "x" => Action::Check,
+            "c" => Action::Call,
+            r => {
+                let bb: f64 = r.strip_prefix('r')?.parse().ok()?;
+                Action::RaiseTo((bb * BB as f64).round() as u32)
+            }
+        });
+    }
+    Some(Seq {
+        name: text.to_string(),
+        moves,
+    })
 }
 
 fn kind(a: Action) -> &'static str {
@@ -417,6 +442,7 @@ fn main() {
     let mut stack_bb = 100u32;
     let mut with_ranges = false;
     let mut out_path: Option<PathBuf> = None;
+    let mut sequences: Option<PathBuf> = None;
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
     while i < args.len() {
@@ -429,11 +455,20 @@ fn main() {
             "--stack-bb" => stack_bb = value.parse().expect("--stack-bb N"),
             "--ranges" => with_ranges = value == "on",
             "--out" => out_path = Some(PathBuf::from(value)),
+            "--sequences" => sequences = Some(PathBuf::from(value)),
             other => panic!("unknown argument {other}"),
         }
         i += 2;
     }
-    let cat = catalogue(stack_bb);
+    let cat = match &sequences {
+        None => catalogue(stack_bb),
+        Some(path) => std::fs::read_to_string(path)
+            .expect("the sequences")
+            .lines()
+            .filter(|l| !l.trim().is_empty())
+            .map(|l| parse_sequence(l.trim()).expect("a sequence"))
+            .collect(),
+    };
     let mut result = serde_json::Map::new();
     result.insert("stack_bb".into(), json!(stack_bb));
     result.insert("sequences".into(), json!(cat.len()));
