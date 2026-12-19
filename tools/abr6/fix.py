@@ -31,6 +31,12 @@ ARMS: Dict[str, spec.Config] = {
     # arm 1: the exploring decision learned from, weight w = clip(pi_old / mu, floor, 1)
     "learn-w1": replace(spec.LEDUC, name="learn-w1", explore_learn=True, explore_floor=1.0),
     "learn-is": replace(spec.LEDUC, name="learn-is", explore_learn=True, explore_floor=0.0),
+    # arm 1, asymmetric: the floor only where the explored action did better than the policy's
+    # value (stage 1: a floor on worse actions drives abandoned logits down without end)
+    "learn-up": replace(spec.LEDUC, name="learn-up", explore_learn=True, explore_floor=1.0,
+                        explore_floor_down=0.0),
+    "learn-up-0.25": replace(spec.LEDUC, name="learn-up-0.25", explore_learn=True,
+                             explore_floor=0.25, explore_floor_down=0.0),
     # arm 2: an entropy floor
     "floor-0.01": replace(spec.LEDUC, name="floor-0.01", entropy_floor=0.01),
     "floor-0.03": replace(spec.LEDUC, name="floor-0.03", entropy_floor=0.03),
@@ -43,6 +49,8 @@ DEV_SEEDS = (1300562, 1300563, 1300564, 1300565, 1300566, 1300567, 1300568, 1300
 # The screen's stages: (arms, strategies, seeds, length).
 STAGES = {
     1: (("base", "learn-w1", "learn-is", "floor-0.01", "floor-0.03"),
+        ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
+    2: (("learn-up", "learn-up-0.25"),
         ("call", "pilot-es-mccfr-1e4", "pilot-dirichlet"), DEV_SEEDS[:1], 2 ** 22),
 }
 

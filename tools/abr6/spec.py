@@ -11,7 +11,7 @@ so the policy can end deterministic, as a best response may.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
-from typing import Dict
+from typing import Dict, Optional
 
 
 @dataclass(frozen=True)
@@ -40,10 +40,12 @@ class Config:
     # registered L2 and T2, which run exactly as before.
     explore_learn: bool = False     # True: a hand's exploring decision also enters the policy's
                                     # clipped surrogate, with its GAE advantage, weighted by
-                                    # w = clip(pi_old(a) / mu(a), explore_floor, 1), mu(a) =
-                                    # 1 / (legal actions); it stays out of the value loss, the
-                                    # entropy term and the advantages' normalization
-    explore_floor: float = 1.0      # w's lower clip (1: every explored decision weighs 1)
+                                    # w = clip(pi_old(a) / mu(a), floor, 1), mu(a) = 1 / (legal
+                                    # actions); it stays out of the value loss, the entropy term
+                                    # and the advantages' normalization
+    explore_floor: float = 1.0      # w's lower clip when the (normalized) advantage is above 0
+    explore_floor_down: Optional[float] = None  # w's lower clip when it is 0 or below
+                                    # (None: explore_floor's)
     entropy_floor: float = 0.0      # the entropy bonus never falls below this
 
     def to_dict(self) -> dict:

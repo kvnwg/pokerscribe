@@ -165,11 +165,14 @@ class TableTarget:
 
 
 def fix_losses(nets: Nets, cfg: Config, alpha: float, obs, mask, actions, logp_old_a, logp_old,
-               returns, adv, weight, onpol) -> Dict[str, torch.Tensor]:
+               returns, adv, isr, onpol) -> Dict[str, torch.Tensor]:
     """The fix's minibatch objective (PREREG_FIX section 2): N0's PPO objective (tools/n0/
     train.py, `losses`, no reverse KL) over the on-policy decisions, plus each explored
-    decision's clipped surrogate times its weight. `onpol` marks the on-policy decisions;
-    `weight` is 1 on them and w = clip(pi_old(a) / mu(a), floor, 1) on the explored ones.
+    decision's clipped surrogate times its weight. `onpol` marks the on-policy decisions, which
+    weigh 1; an explored decision weighs w = clip(isr, floor, 1), isr = pi_old(a) / mu(a), the
+    floor explore_floor when its normalized advantage is above 0 and explore_floor_down when it
+    is not. With a floor of 0 the weight is the truncated importance weight (unbiased while
+    pi_old(a) <= mu(a)); a floor above 0 keeps an abandoned action's surrogate alive.
 
     The advantages are normalized by the on-policy decisions' mean and SD, and the surrogate
     terms' sum is divided by the on-policy decisions' count, so the on-policy part is exactly
@@ -184,6 +187,10 @@ def fix_losses(nets: Nets, cfg: Config, alpha: float, obs, mask, actions, logp_o
     if cfg.norm_adv and n_on > 1:
         adv = (adv - a_on.mean()) / (a_on.std() + 1e-8)
     surrogate = torch.min(ratio * adv, torch.clamp(ratio, 1.0 - cfg.clip, 1.0 + cfg.clip) * adv)
+    down = cfg.explore_floor if cfg.explore_floor_down is None else cfg.explore_floor_down
+    w = torch.where(adv > 0, isr.clamp(min=cfg.explore_floor, max=1.0),
+                    isr.clamp(min=down, max=1.0))
+    weight = torch.where(onpol, torch.ones_like(w), w).detach()
     pg = -(weight * surrogate).sum() / max(n_on, 1)
     zero = torch.zeros(())
     if n_on:
@@ -248,8 +255,10 @@ class Run:
         self.log = log
         if cfg.explore_learn and not cfg.explore > 0.0:
             raise ValueError("explore_learn needs exploring decisions (explore above 0)")
-        if not 0.0 <= cfg.explore_floor <= 1.0:
-            raise ValueError("explore_floor is a weight's lower clip, in [0, 1]")
+        for floor in (cfg.explore_floor, cfg.explore_floor_down):
+            if floor is not None and not 0.0 <= floor <= 1.0:
+                raise ValueError("explore_floor and explore_floor_down are a weight's lower "
+                                 "clips, in [0, 1]")
         torch.set_num_threads(1)
         torch.manual_seed(seed)
         self.dim, self.width = self.env.dim, self.env.width
@@ -404,15 +413,14 @@ class Run:
             pos = np.arange(len(envs))
             keep_np = pos > explored_at[envs]
             if self.cfg.explore_learn:
-                # The fix (PREREG_FIX section 2): the exploring decision is kept as well, its
-                # surrogate weighted by w = clip(pi_old(a) / mu(a), floor, 1), mu(a) = 1 / legal.
+                # The fix (PREREG_FIX section 2): the exploring decision is kept as well, with
+                # pi_old(a) / mu(a), mu(a) = 1 / legal, for its weight (fix_losses).
                 explored = pos == explored_at[envs]
                 keep_np = keep_np | explored
                 legal = batch[1].sum(1).double()
-                w = torch.clamp(batch[3].double().exp() * legal, min=self.cfg.explore_floor,
-                                max=1.0).float()
-                w = torch.where(torch.from_numpy(explored), w, torch.ones_like(w))
-                batch = batch + (w, torch.from_numpy(~explored))
+                isr = (batch[3].double().exp() * legal).float()
+                isr = torch.where(torch.from_numpy(explored), isr, torch.ones_like(isr))
+                batch = batch + (isr, torch.from_numpy(~explored))
             keep = torch.from_numpy(keep_np)
             batch = tuple(x[keep] for x in batch)
             if len(batch[0]) == 0:
@@ -432,7 +440,7 @@ class Run:
             return {"decisions": 0, "alpha": alpha, "lr": lr, "nan": False}
         fix = cfg.explore_learn
         if fix:
-            obs, mask, actions, lpa_old, lp_old, returns, values, weight, onpol = batch
+            obs, mask, actions, lpa_old, lp_old, returns, values, isr, onpol = batch
         else:
             obs, mask, actions, lpa_old, lp_old, returns, values = batch
         n = obs.shape[0]
@@ -456,7 +464,7 @@ class Run:
                 if fix:
                     out = fix_losses(self.nets, cfg, alpha, obs[mb], mask[mb], actions[mb],
                                      lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb],
-                                     weight[mb], onpol[mb])
+                                     isr[mb], onpol[mb])
                 else:
                     out = losses(self.nets, cfg, alpha, 0.0, obs[mb], mask[mb], actions[mb],
                                  lpa_old[mb], lp_old[mb], returns[mb], adv_all[mb])
@@ -496,7 +504,7 @@ class Run:
         if fix:
             off = ~onpol
             u["explored"] = int(off.sum())
-            u["explore_weight_sum"] = float(weight[off].sum())
+            u["explore_weight_sum"] = float(isr[off].clamp(max=1.0).sum())
         return u
 
     def add_window(self, u: dict) -> None:
