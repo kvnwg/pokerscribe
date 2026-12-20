@@ -152,10 +152,12 @@ def main() -> int:
     m = {(p, t): load(a.raw, "matrix", f"P{p}-{t}") for p in FILES for t in FILES}
     loc = {t: load(a.raw, "local", t) for t in FILES}
     wt = {t: load(a.raw, "widet", t) for t in FILES}
-    ab = {}
+    ab, ab2 = {}, {}
     for t in FILES:
         p = os.path.join(a.raw, "abr6", t + ".deals.csv.gz")
         ab[t] = per_deal_rows(p) if os.path.exists(p) else None
+        p = os.path.join(a.raw, "abr6", t + "-2.deals.csv.gz")  # the second seed (reported)
+        ab2[t] = per_deal_rows(p) if os.path.exists(p) else None
 
     pr("# Limp review, item 4: the readings (bb/100, all-in equity, SE over deals)\n")
     pr("## W: each exploiter's winnings against each file\n")
@@ -172,6 +174,9 @@ def main() -> int:
     for t, v in ab.items():
         if v is not None:
             out["W"][f"ABR6 vs {t}"] = {"total": fig(v)}
+    for t, v in ab2.items():
+        if v is not None:
+            out["W"][f"ABR6 seed 2 vs {t}"] = {"total": fig(v)}
     for k, v in out["W"].items():
         pr(f"- {k:24s} total {fmt(v['total'])}" + (
             f"; 3+ {fmt(v['players 3+'])}; limped 3+ {fmt(v['line limped & players 3+'])}"
@@ -194,6 +199,8 @@ def main() -> int:
             d["wide-T"] = diff(wt[y], wt["S_a"])
         if ab["S_a"] is not None and ab[y] is not None:
             d["ABR6"] = {"total": fig(ab[y] - ab["S_a"])}
+        if ab2["S_a"] is not None and ab2[y] is not None:  # reported; rule B uses the first seed
+            d["ABR6 seed 2"] = {"total": fig(ab2[y] - ab2["S_a"])}
         out["Delta"][y] = d
         for e, v in d.items():
             line = f"- {y} {e:8s} total {fmt(v['total'])}"

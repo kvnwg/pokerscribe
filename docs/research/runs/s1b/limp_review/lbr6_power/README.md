@@ -170,6 +170,22 @@ against Y. The audit asks where the slack differs.
 
 (Filled in from `results/analysis.txt` once the readings are in.)
 
+## Decisions made during the run, each before the figures it touches were read
+
+- The fcpa-all pilot (R2) projects the start-up (a one-deal run) plus the pilot's time a deal
+  beyond it; counting the start-up 500 times would have cut the reading below 100,000 deals. Fixed
+  in the dry run on the pilot seeds, before any reading. It projected 1.45 hours a file; all three
+  ran at 100,000 deals (1.07 to 1.11 hours each).
+- ABR6 is evaluated at its last checkpoint (`policy-16.json` at the registered length, as
+  planned).
+- R0 to R4 ended at 04:57 UTC on 20 Dec, 10 hours after the first training's start, so the
+  optional parts ran: R6, and a second ABR6 training per file (1,316,210 to 1,316,212, evaluated
+  on the same 100,000 deals). Rule B uses the first seed's ABR6 figure, as R4 defines it; the
+  second is reported beside it as a replicate. Fixed before any ABR6 figure was read.
+- The second S training (1,316,204) was not run: the pre-registration names no reading for it.
+- R1 and R5 were looked at once after R1 finished (01:15 UTC), before R2 to R4 ended. Nothing in
+  the later readings or the rules depended on them.
+
 ## Files
 
 - `PREREG.md`: the pre-registration. `specs/`, `train.py`: the three lab files (k10, 64M).

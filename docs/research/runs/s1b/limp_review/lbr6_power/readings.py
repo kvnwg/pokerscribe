@@ -45,6 +45,7 @@ FILES = ["S_a", "M_a", "L2_a"]
 FCPA6_DEALS, FCPA6_SEED = 100_000, 1316205
 WIDET_DEALS, WIDET_SEED = 12_000, 1316206
 ABR6_SEEDS = {"S_a": 1316207, "M_a": 1316208, "L2_a": 1316209}
+ABR6_SEEDS2 = {"S_a": 1316210, "M_a": 1316211, "L2_a": 1316212}
 ABR6_EVAL_DEALS, ABR6_EVAL_SEED = 100_000, 1316213
 ABR6_LENGTH, ABR6_EVERY = 2 ** 25, 2 ** 21
 ABR6_CAP_HOURS = 4.0
@@ -204,13 +205,17 @@ def run_widet(a) -> None:
         lbr6(a, "widet", f, spec(strategy(a.work, f)), "wide-t", WIDET_DEALS, WIDET_SEED)
 
 
-def run_abr6(a) -> None:
+def run_abr6(a, second: bool = False) -> None:
+    """R4; with second, the second seed per file (1,316,210 to 1,316,212), the same evaluation
+    deals, its own 4-hour cap, reported beside the first (rule B uses the first)."""
+    x = "-2" if second else ""
+    seeds = ABR6_SEEDS2 if second else ABR6_SEEDS
     sys.path.insert(0, REPO)
     from tools.abr6 import fix, spec as abr6_spec
     root = os.path.join(a.raw, "abr6")
     os.makedirs(root, exist_ok=True)
     conf = fix.config_file(root, abr6_spec.TABLE_FIX)
-    started_path = os.path.join(RESULTS, "abr6", "started.json")
+    started_path = os.path.join(RESULTS, "abr6", f"started{x}.json")
     if not os.path.exists(started_path):
         with open(started_path, "w") as fh:
             json.dump({"started": time.time()}, fh)
@@ -220,15 +225,15 @@ def run_abr6(a) -> None:
     env = dict(os.environ, PYTHONPATH=REPO, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     procs = {}
     for f in FILES:
-        out = os.path.join(root, f"train-{f}")
+        out = os.path.join(root, f"train{x}-{f}")
         if os.path.exists(os.path.join(out, "done.json")):
             continue
         cap = max((deadline - time.time()) / 3600, 0.01)
         cmd = [sys.executable, "-m", "tools.abr6.train", "table", "--against",
                spec(strategy(a.work, f)), "--grid", "wide-t", "--tables", a.k10, "--seed",
-               ABR6_SEEDS[f], "--length", ABR6_LENGTH, "--every", ABR6_EVERY, "--config", conf,
+               seeds[f], "--length", ABR6_LENGTH, "--every", ABR6_EVERY, "--config", conf,
                "--cap-hours", f"{cap:.3f}", "--out", out]
-        log({"step": f"abr6 train {f}", "start": True})
+        log({"step": f"abr6 train{x} {f}", "start": True})
         procs[f] = (subprocess.Popen([str(c) for c in cmd], cwd=REPO, env=env,
                                      stdout=open(out + ".log", "w"), stderr=subprocess.STDOUT),
                     time.time())
@@ -239,22 +244,22 @@ def run_abr6(a) -> None:
         except subprocess.TimeoutExpired:
             p.kill()
             code = "killed at the cap"
-        log({"step": f"abr6 train {f}", "exit": code, "seconds": round(time.time() - t0, 1)})
+        log({"step": f"abr6 train{x} {f}", "exit": code, "seconds": round(time.time() - t0, 1)})
     for f in FILES:
-        out = os.path.join(root, f"train-{f}")
+        out = os.path.join(root, f"train{x}-{f}")
         # the last checkpoint (policy-16.json at the registered length and every)
         ks = [int(x[7:-5]) for x in os.listdir(out) if x.startswith("policy-") and x.endswith(".json")] \
             if os.path.exists(os.path.join(out, "done.json")) else []
         policy = os.path.join(out, f"policy-{max(ks)}.json") if ks else ""
         if not policy:
-            log({"step": f"abr6 eval {f}", "skipped": "no final policy (not done by the cap)"})
+            log({"step": f"abr6 eval{x} {f}", "skipped": "no final policy (not done by the cap)"})
             continue
         if time.time() > deadline:
-            log({"step": f"abr6 eval {f}", "skipped": "past the cap"})
+            log({"step": f"abr6 eval{x} {f}", "skipped": "past the cap"})
             continue
-        report = os.path.join(RESULTS, "abr6", f + ".json")
-        rows = os.path.join(a.raw, "abr6", f + ".deals.csv")
-        step(f"abr6 eval {f}", [ABR6, "eval", "--policy", policy, "--against",
+        report = os.path.join(RESULTS, "abr6", f + x + ".json")
+        rows = os.path.join(a.raw, "abr6", f + x + ".deals.csv")
+        step(f"abr6 eval{x} {f}", [ABR6, "eval", "--policy", policy, "--against",
                                 spec(strategy(a.work, f)), "--grid", "wide-t", "--deals",
                                 ABR6_EVAL_DEALS, "--seed", ABR6_EVAL_SEED, "--threads", a.threads,
                                 "--pick", "sample", "--tables", a.k10, "--out", report + ".part",
@@ -262,8 +267,8 @@ def run_abr6(a) -> None:
         if os.path.exists(report + ".part"):
             gzip_to(rows, rows + ".gz")
             os.replace(report + ".part", report)
-            shutil.copy(os.path.join(out, "done.json"), os.path.join(RESULTS, "abr6", f + ".train.json"))
-            log({"step": f"abr6 eval {f}", "policy": os.path.basename(policy)})
+            shutil.copy(os.path.join(out, "done.json"), os.path.join(RESULTS, "abr6", f + x + ".train.json"))
+            log({"step": f"abr6 eval{x} {f}", "policy": os.path.basename(policy)})
 
 
 def run_mix(a) -> None:
@@ -301,7 +306,7 @@ def main() -> int:
         SELF_DEALS, SELF_SEED = 300, 1316235
         PILOT_DEALS = 20
         os.makedirs(RESULTS, exist_ok=True)
-    for d in ("self", "matrix", "local", "widet", "abr6", "mix"):
+    for d in ("self", "matrix", "local", "widet", "abr6", "mix"):  # abr6-2 shares abr6/
         os.makedirs(os.path.join(RESULTS, d), exist_ok=True)
         os.makedirs(os.path.join(a.raw, d), exist_ok=True)
     pins = trained()
@@ -313,7 +318,8 @@ def main() -> int:
         if sha256(path) != want:
             raise SystemExit(f"{path}: sha256 differs from train.jsonl")
     order = [("self", run_self), ("matrix", run_matrix), ("local", run_local),
-             ("widet", run_widet), ("abr6", run_abr6), ("mix", run_mix)]
+             ("widet", run_widet), ("abr6", run_abr6), ("mix", run_mix),
+             ("abr6-2", lambda a: run_abr6(a, second=True))]
     for key, fn in order:
         if key in what:
             fn(a)
