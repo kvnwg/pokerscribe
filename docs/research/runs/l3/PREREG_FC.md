@@ -465,6 +465,14 @@ safety off never reads (λ is 1). The 30 failed shards' `.failed.json` are kept 
 (`e2/failed-b/`), and the step is started again: the (a) shards done stand, and (b)'s 30 shards
 play on their registered deals.
 
+*Checked before (b) is played (20 Dec, 00:34 UTC)*: the (a) arm ended at 00:33 with its 30
+shards done and the step stopped on (b)'s failures, as the runner does. On the registered
+binary (`search` sha256 `357bc986...`, `build.json`'s) and the runner with `unbound_copy`, (b)'s
+registered command for deal 0 at each of the three baits, with the copy as the book, ran to the
+end: X reports safety off and frozen, and the bait book's ledgers (298 hands) loaded. The
+copies' sha256s: stations `b307fe3c...`, nits `a200c41f...`, maniacs `31fce7fe...` (the bait
+books' own: `92e30d41...`, `fcd5f3be...`, `e61713a6...`).
+
 ## The conditions
 
 | | Measure | Size (proposed; the pilot may shrink it) | Reading |
