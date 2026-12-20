@@ -569,6 +569,41 @@ def item3(raw: str, res: dict, txt: list) -> None:
             f"{row['unexpected_rows']}")
 
 
+def tables_paired(raw: str, res: dict, txt: list) -> None:
+    """I9: T(Y) - S at the tuning tables (replayed 6 times), split by the lines the bots took in
+    S's hand (its preflop sequence), each line's contribution to the table's bb/100 with the deck
+    clustered SE, pooled over the seven tables as limp_tables.py pools (mean, SE sqrt(sum)/7)."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import compare  # noqa: E402
+    out = {}
+    for arm in ("L2", "M"):
+        d = json.load(open(os.path.join(raw, "i9", f"{arm}-vs-S.json")))
+        per = {"total": d["pooled"]["replayed6"], "lines": {}}
+        for ln in list(R.LINES.values()) + ["any"]:
+            figs, hands = [], 0
+            for table, t in d["tables"].items():
+                ph = t["per_hand"]
+                units = [(table, k) for k in ph["decks"]]
+                keep = []
+                for tag in ph["tags"]:
+                    ms = moves(tag["preflop"])
+                    seats = {p for p, _, _ in ms if p != tag["pos"]}
+                    names = list(R.LINES.values()) if ln == "any" else [ln]
+                    keep.append(any(took(n, ms, p) for n in names for p in seats))
+                vals = [v if k else 0.0 for v, k in zip(ph["resampled"], keep)]
+                figs.append(compare.summary(vals, units))
+                hands += sum(keep)
+            k = len(figs)
+            per["lines"][ln] = {"hands": hands, "contribution": [sum(f[0] for f in figs) / k,
+                                                                 math.sqrt(sum(f[1] ** 2 for f in figs)) / k]}
+        out[arm] = per
+    res["tables_paired"] = out
+    txt.append("I9: T(Y) - S at the tuning tables, bb/100, by the lines the bots took in S's hand")
+    for arm, per in out.items():
+        txt.append(f"  {arm}: total {fmt(per['total'])}; " + "; ".join(
+            f"{ln} {v['hands']} {fmt(v['contribution'])}" for ln, v in per["lines"].items()))
+
+
 # ---------------------------------------------------------------- the rest
 
 def reports(res: dict, txt: list, raw: str) -> None:
@@ -612,7 +647,7 @@ def main() -> int:
     global RES
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True)
-    ap.add_argument("--what", default="item3,item2,other")
+    ap.add_argument("--what", default="item3,item2,other,tables")
     ap.add_argument("--out-name", default="analysis")
     ap.add_argument("--results", default=RES)
     a = ap.parse_args()
@@ -625,6 +660,8 @@ def main() -> int:
         item2(a.raw, res, txt)
     if "other" in what:
         reports(res, txt, a.raw)
+    if "tables" in what:
+        tables_paired(a.raw, res, txt)
     with open(os.path.join(RES, a.out_name + ".json"), "w") as f:
         json.dump(res, f, indent=1, default=float)
     with open(os.path.join(RES, a.out_name + ".txt"), "w") as f:

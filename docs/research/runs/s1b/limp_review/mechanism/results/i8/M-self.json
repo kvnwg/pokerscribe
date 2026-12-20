@@ -1,0 +1,237 @@
+{
+  "by_players_at_flop": [
+    17161,
+    0,
+    24998,
+    7498,
+    332,
+    11,
+    0
+  ],
+  "by_position": [
+    {
+      "behind_limpers": {
+        "chances": 14970,
+        "fold": 11992,
+        "fold_rate": 0.8010688042752171,
+        "limp": 1180,
+        "limp_rate": 0.0788243152972612,
+        "raise": 1798,
+        "raise_rate": 0.12010688042752171
+      },
+      "first_in": {
+        "chances": 18871,
+        "fold": 9230,
+        "fold_rate": 0.4891102750251709,
+        "limp": 3020,
+        "limp_rate": 0.16003391447194107,
+        "raise": 6621,
+        "raise_rate": 0.35085581050288805
+      },
+      "limps_per_hand": 0.084,
+      "position": "BTN"
+    },
+    {
+      "behind_limpers": {
+        "chances": 16192,
+        "fold": 9695,
+        "fold_rate": 0.5987524703557312,
+        "limp": 5064,
+        "limp_rate": 0.31274703557312256,
+        "raise": 1433,
+        "raise_rate": 0.08850049407114624
+      },
+      "first_in": {
+        "chances": 9230,
+        "fold": 3303,
+        "fold_rate": 0.3578548212351029,
+        "limp": 3579,
+        "limp_rate": 0.3877573131094258,
+        "raise": 2348,
+        "raise_rate": 0.2543878656554713
+      },
+      "limps_per_hand": 0.17286,
+      "position": "SB"
+    },
+    {
+      "behind_limpers": {
+        "chances": 18338,
+        "fold": 0,
+        "fold_rate": 0.0,
+        "limp": 0,
+        "limp_rate": 0.0,
+        "raise": 2853,
+        "raise_rate": 0.15557857999781874
+      },
+      "first_in": {
+        "chances": 0,
+        "fold": 0,
+        "fold_rate": null,
+        "limp": 0,
+        "limp_rate": null,
+        "raise": 0,
+        "raise_rate": null
+      },
+      "limps_per_hand": 0.0,
+      "position": "BB"
+    },
+    {
+      "behind_limpers": {
+        "chances": 0,
+        "fold": 0,
+        "fold_rate": null,
+        "limp": 0,
+        "limp_rate": null,
+        "raise": 0,
+        "raise_rate": null
+      },
+      "first_in": {
+        "chances": 50000,
+        "fold": 39841,
+        "fold_rate": 0.79682,
+        "limp": 5267,
+        "limp_rate": 0.10534,
+        "raise": 4892,
+        "raise_rate": 0.09784
+      },
+      "limps_per_hand": 0.10534,
+      "position": "UTG"
+    },
+    {
+      "behind_limpers": {
+        "chances": 5267,
+        "fold": 4779,
+        "fold_rate": 0.9073476362255554,
+        "limp": 242,
+        "limp_rate": 0.045946459084868045,
+        "raise": 246,
+        "raise_rate": 0.04670590468957661
+      },
+      "first_in": {
+        "chances": 39841,
+        "fold": 29273,
+        "fold_rate": 0.7347456138149143,
+        "limp": 5859,
+        "limp_rate": 0.147059561757988,
+        "raise": 4709,
+        "raise_rate": 0.11819482442709771
+      },
+      "limps_per_hand": 0.12202,
+      "position": "HJ"
+    },
+    {
+      "behind_limpers": {
+        "chances": 10880,
+        "fold": 9458,
+        "fold_rate": 0.8693014705882353,
+        "limp": 570,
+        "limp_rate": 0.05238970588235294,
+        "raise": 852,
+        "raise_rate": 0.07830882352941176
+      },
+      "first_in": {
+        "chances": 29273,
+        "fold": 18871,
+        "fold_rate": 0.6446554845762307,
+        "limp": 4942,
+        "limp_rate": 0.16882451405732243,
+        "raise": 5460,
+        "raise_rate": 0.1865200013664469
+      },
+      "limps_per_hand": 0.11024,
+      "position": "CO"
+    }
+  ],
+  "deals": 50000,
+  "flops": 32839,
+  "hands": 50000,
+  "illegal": 0,
+  "lines": [
+    {
+      "by_players_at_flop": [
+        17161,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hands": 17161,
+      "line": "no-flop",
+      "share": 0.34322,
+      "three_or_more": 0,
+      "three_or_more_share_of_line": 0.0
+    },
+    {
+      "by_players_at_flop": [
+        0,
+        0,
+        2040,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hands": 2040,
+      "line": "sb-limped",
+      "share": 0.0408,
+      "three_or_more": 0,
+      "three_or_more_share_of_line": 0.0
+    },
+    {
+      "by_players_at_flop": [
+        0,
+        0,
+        7509,
+        5717,
+        215,
+        4,
+        0
+      ],
+      "hands": 13445,
+      "line": "limped",
+      "share": 0.2689,
+      "three_or_more": 5936,
+      "three_or_more_share_of_line": 0.44150241725548534
+    },
+    {
+      "by_players_at_flop": [
+        0,
+        0,
+        3885,
+        511,
+        33,
+        3,
+        0
+      ],
+      "hands": 4432,
+      "line": "limp-raised",
+      "share": 0.08864,
+      "three_or_more": 547,
+      "three_or_more_share_of_line": 0.12342057761732853
+    },
+    {
+      "by_players_at_flop": [
+        0,
+        0,
+        11564,
+        1270,
+        84,
+        4,
+        0
+      ],
+      "hands": 12922,
+      "line": "raised",
+      "share": 0.25844,
+      "three_or_more": 1358,
+      "three_or_more_share_of_line": 0.10509209100758396
+    }
+  ],
+  "seconds": 0.175077451,
+  "seed": 1316170,
+  "strategy": "blueprint:/home/user/work/train/M_3/strategy-64000000.bps?read=never-all-in+near-all-in",
+  "three_or_more": 7841,
+  "three_or_more_share_of_flops": 0.23877097353756205,
+  "three_or_more_share_of_hands": 0.15682
+}
