@@ -205,9 +205,17 @@ def took(line: str, ms: list, pos: str) -> bool:
 
 # ---------------------------------------------------------------- the audit
 
+def load_json(path: str):
+    """A report, or its gzipped copy (the observed audit is kept gzipped)."""
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        with gzip.open(path + ".gz", "rt") as g:
+            return json.load(g)
+    return json.load(open(path))
+
+
 def audit_index(path: str) -> dict:
     """arm -> sequence -> the audit's entry."""
-    d = json.load(open(path))
+    d = load_json(path)
     return {arm: {q["name"]: q for q in f["sequences"]} for arm, f in d["files"].items()}
 
 
@@ -239,7 +247,7 @@ def consistent(q: dict) -> dict:
 
 
 def audit_summary(path: str) -> dict:
-    d = json.load(open(path))
+    d = load_json(path)
     out = {"read": d.get("read"), "stack_bb": d.get("stack_bb"), "files": {}}
     for arm, f in d["files"].items():
         classes = Counter()
