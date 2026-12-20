@@ -11134,6 +11134,50 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 and 20 Dec 2026, $0)
+
+Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
+weakness or only avoid it?) and 3 (every limp line a tree leaves out, for S, M and L2). Not a
+gate: nothing promotes, stops or changes an agent, B0, a gate or a rule. The held-out tables
+were not used.
+
+Files: `runs/s1b/limp_review/mechanism/`. Its `README.md` has every table; `PREREG.md` was pushed
+before any reading (amended once before any reading to name the read rules). Seeds:
+`s1b-limp-review-mechanism` in `seeds.json`, 1,316,161 to 1,316,200 (a dry test before
+registration also used 1,316,201 to 1,316,205, never read; disclosed in the README). One new
+training an arm at lab scale (S_3, M_3, L2_3; k10, 64M), the diagnosis's and the remedies' reports
+for seeds 1 and 2. Everything ran in one cloud session's container: **$0**.
+
+New tools: `force:LINE:SPEC` in `lbr6` (a seat that takes a given limp line with every hand,
+`src/force.rs`), the `play6`, `fca6` and `menu6` settings, `--row-detail` (hole cards and the
+preflop moves in the line rows), and `examples/translation_audit.rs` (walks preflop sequences
+through a tree and compares the abstract hand with the real one).
+
+**Results.**
+
+- **L2 avoids, it doesn't fix (H1 holds).** In `limped` pots with three or more at the flop, the
+  exploiter's gain a hand against L2 equals M's: in the big blind +2.00 ± 0.13 against +1.83 ±
+  0.09 bb a hand, three seeds pooled. L2 reaches those pots in 3.7% of LBR6's hands, M in 9.2%;
+  the frequency accounts for all of M's extra excess there.
+- **The loss per hand is mostly bet sizes.** Held to the multiway menu's own sizes, LBR6 keeps
+  0.29 (L2) and 0.42 (M) of its `limped` 3+ edge. Heads-up limp-raised pots add a translation
+  cost: an isolation raise of 3.3 to 3.7bb is read as 2.5bb, and those hands carry +4.58 (M) and
+  +2.31 (L2) bb/100. Playing the arm's own preflop, LBR6 gains 2.2 (M) to 4.1 (L2) times more:
+  the errors are postflop, in the agent's own limped pots.
+- **Excluded lines.** S's reading of other players' limps as opens costs at most 1.65 bb per
+  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's one
+  tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 bb per
+  occurrence taken with every hand, in 0.17% of LBR6's hands (registered worst case +2.07 ± 0.57
+  bb/100). 8bb isolation raises over the agent's own limp cost M +19.9 and L2 +12.6 bb/100
+  against the exploiter (on the tree, resized). No line is material at the tuning tables, and
+  none is catastrophic by the registered measure (H3 not supported as registered).
+- **No translation bug** in any tree: every exact reading of 255 catalogued and 44,810 observed
+  sequences keeps players, seat to act, pot, contributions and stacks equal to the real game.
+- Deeper stacks enlarge the limped multiway excess (200bb: L2 +5.17, M +10.73 bb/100, against
+  +2.49 and +8.42 at 100bb on the same deals).
+
+Lab scale only; the second replicates (S_4, M_4, L2_4) are in the README's section 9.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
