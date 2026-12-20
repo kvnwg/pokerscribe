@@ -1,6 +1,7 @@
 """The mechanism review's figures (PREREG.md, section 6), from readings.py's reports and rows.
 
-    python analyze.py --raw DIR [--results DIR] [--what item3,item2,other] [--out-name analysis]
+    python analyze.py --raw DIR [--results DIR] [--what item3,item2,other,tables] [--out-name analysis]
+        [--seed 4 --pool 3=results/analysis.json]
 
 Writes results/analysis.json and results/analysis.txt. Units: bb/100 over all of LBR6's hands
 with the SE over deals (each deal's chips over its hands, as the diagnosis's analyze.py), all-in
@@ -31,6 +32,8 @@ LINE_NAMES = ["no-flop", "sb-limped", "limped", "limp-raised", "raised"]
 RANKS = "23456789TJQKA"
 ARMS = R.ARMS
 RES = os.path.join(HERE, "results")
+SEED = 3  # this run's replicate (--seed); EXTRA: other replicates' f_c, pooled in item 2 (--pool)
+EXTRA: list = []
 
 
 # ---------------------------------------------------------------- rows
@@ -338,11 +341,13 @@ def item2(raw: str, res: dict, txt: list) -> None:
                 f = e["hands"] / hands_total
                 se = e["contribution"][1] / (100 * f) if f else float("nan")
                 per.append({"seed": int(s), "f": f, "c": [e["bb_a_hand"], se]})
-            e3 = out["f_c"][arm][f"limped 3+ {pos}"]
-            per.append({"seed": 3, "f": e3["f"], "c": e3["c"]})
-            mean = sum(p["c"][0] for p in per) / 3
-            se = math.sqrt(sum(p["c"][1] ** 2 for p in per)) / 3
-            cells_c[pos] = {"per_seed": per, "c": [mean, se], "f": sum(p["f"] for p in per) / 3}
+            for seed, fc in [(SEED, out["f_c"])] + EXTRA:
+                e3 = fc[arm][f"limped 3+ {pos}"]
+                per.append({"seed": seed, "f": e3["f"], "c": e3["c"]})
+            k = len(per)
+            mean = sum(p["c"][0] for p in per) / k
+            se = math.sqrt(sum(p["c"][1] ** 2 for p in per)) / k
+            cells_c[pos] = {"per_seed": per, "c": [mean, se], "f": sum(p["f"] for p in per) / k}
         out["pooled_c"][arm] = cells_c
     bm, bl = out["pooled_c"]["M"]["BB"], out["pooled_c"]["L2"]["BB"]
     diff = [bl["c"][0] - bm["c"][0], math.sqrt(bl["c"][1] ** 2 + bm["c"][1] ** 2)]
@@ -658,8 +663,16 @@ def main() -> int:
     ap.add_argument("--what", default="item3,item2,other,tables")
     ap.add_argument("--out-name", default="analysis")
     ap.add_argument("--results", default=RES)
+    ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--pool", action="append", default=[],
+                    help="SEED=analysis.json of another replicate, pooled in item 2's loss a hand")
     a = ap.parse_args()
+    global SEED
     RES = a.results
+    SEED = a.seed
+    for item in a.pool:
+        seed, path = item.split("=", 1)
+        EXTRA.append((int(seed), json.load(open(path))["item2"]["f_c"]))
     res, txt = {}, []
     what = a.what.split(",")
     if "item3" in what:
