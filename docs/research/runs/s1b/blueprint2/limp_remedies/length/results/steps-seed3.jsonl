@@ -28,3 +28,7 @@
 {"step": "read seed 3 64M", "done": true, "at": "2026-12-19T22:22:07Z"}
 {"step": "train S_3 128M", "start": true, "at": "2026-12-19T22:22:07Z"}
 {"step": "train R 64M", "exit": 0, "seconds": 6200.9, "at": "2026-12-19T22:26:22Z"}
+{"step": "train S_3 128M", "exit": 0, "seconds": 2280.6, "at": "2026-12-19T23:00:08Z"}
+{"step": "train M_3 128M", "start": true, "at": "2026-12-19T23:00:08Z"}
+{"step": "train M_3 128M", "exit": 0, "seconds": 3269.0, "at": "2026-12-19T23:54:38Z"}
+{"step": "train L2_3 128M", "start": true, "at": "2026-12-19T23:54:38Z"}
