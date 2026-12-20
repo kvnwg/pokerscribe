@@ -93,3 +93,5 @@
 {"step": "fcpa6 L2_4-128M", "exit": 0, "seconds": 169.1, "stdout_tail": "LBR6 fcpa6 against blueprint:/home/user/limp4/runs/L2_4/strategy-128000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +36.5 \u00b1 1.2 bb/100 (all-in equity), +35.6 \u00b1 1.4 bb/100 actual; A6 +36.4 \u00b1 1.0 bb/100 (A6 minus all-in equity -0.1 \u00b1 0.8 bb/100, SE ratio 0.82); 3662.7 hands/s on 4 threads (915.68 a thread)\n", "stderr_tail": "", "at": "2026-12-20T02:35:20Z"}
 {"step": "read seed 4 128M", "done": true, "at": "2026-12-20T02:35:22Z"}
 {"step": "train S_4 256M", "start": true, "at": "2026-12-20T02:35:22Z"}
+{"step": "train S_4 256M", "exit": 0, "seconds": 4340.7, "at": "2026-12-20T03:47:43Z"}
+{"step": "train M_4 256M", "start": true, "at": "2026-12-20T03:47:43Z"}
