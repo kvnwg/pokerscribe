@@ -11165,12 +11165,12 @@ through a tree and compares the abstract hand with the real one).
   +2.31 (L2) bb/100. Playing the arm's own preflop, LBR6 gains 2.2 (M) to 4.1 (L2) times more:
   the errors are postflop, in the agent's own limped pots.
 - **Excluded lines.** S's reading of other players' limps as opens costs at most 1.65 bb per
-  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's one
-  tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 bb per
+  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's
+  one tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 bb per
   occurrence taken with every hand, in 0.17% of LBR6's hands (registered worst case +2.07 ± 0.57
-  bb/100). 8bb isolation raises over the agent's own limp cost M +19.9 and L2 +12.6 bb/100
-  against the exploiter (on the tree, resized). No line is material at the tuning tables, and
-  none is catastrophic by the registered measure (H3 not supported as registered).
+  bb/100). 8bb isolation raises over the agent's own limp cost M +19.9 and L2 +12.6 bb/100 against
+  the exploiter (on the tree, resized). No line is material at the tuning tables, and none is
+  catastrophic by the registered measure (H3 not supported as registered).
 - **No translation bug** in any tree: every exact reading of 255 catalogued and 44,810 observed
   sequences keeps players, seat to act, pot, contributions and stacks equal to the real game.
 - Deeper stacks enlarge the limped multiway excess (200bb: L2 +5.17, M +10.73 bb/100, against
