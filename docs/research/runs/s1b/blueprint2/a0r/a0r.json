@@ -3,7 +3,7 @@
  "kind": "readings",
  "phase": "launch",
  "about": "A0's pending repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables on fresh decks. Read once, rule a0r. Written by tools/s1b_bp2/make_config.py; never changed once launched.",
- "build": "6929dbe7c3396b80a3770f8f592e4376f0b573cd",
+ "build": "04b918e6682180b925488f3cd045c65651525c09",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
@@ -198,7 +198,7 @@
    "kind": "compare",
    "other": "M2048",
    "base": "R",
-   "hands": 120000,
+   "hands": 150000,
    "seed": 1316441,
    "shard_hands": 600
   }

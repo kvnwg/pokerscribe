@@ -280,7 +280,7 @@ def shrink(cfg):
         for c in st["conditions"].values():
             if c["kind"] == "compare":
                 n, k = sizes["compare"]
-                c.update(hands=2 * n if c["hands"] == 120000 else n, shard_hands=k)
+                c.update(hands=2 * n if c["hands"] >= 120000 else n, shard_hands=k)
             else:
                 n, k = sizes[c["settings"] if c["kind"] == "lbr6" else "arena"]
                 c.update(deals=n, shard_deals=k)
