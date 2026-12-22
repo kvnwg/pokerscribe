@@ -240,6 +240,9 @@ That is S's preflop being exploited, which e1 cannot do.
   (C / Delta_e1 -0.98 and -0.52). The strongest exploiter by the pre-registered rule is ABR6 (it
   wins +421 bb/100 on average against these files; wide-T +288, fcpa-all +97, fcpa6 +37 to +40):
   Delta_ABR6 / Delta_e1 = -1.79 for M_a (the sign reverses) and +1.60 for L2_a.
+- Ordering. LBR6-fcpa6 (e1) ranks M_a > L2_a > S_a (+38.9, +38.1, +33.2); ABR6 ranks L2_a > S_a
+  > M_a (+429.9, +422.1, +411.7; the second seed +429.0, +424.6, +418.0), wide-T S_a > L2_a > M_a.
+  The orderings do not match: only L2_a's gap over S_a has the same sign under fcpa6 and ABR6.
 
 **R5, calibration (realized minus LBR6's estimate of the action it took, chips a decision, SE
 clustered by deal).** The pattern is the same against every file. On the flop LBR6 realizes more
