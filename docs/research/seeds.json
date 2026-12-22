@@ -622,6 +622,14 @@
       "use": "S1b limp review, items 4 and 6 (docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md, section 2): training S_a 1,316,201, M_a 1,316,202, L2_a 1,316,203 (k10, 64M; 1,316,204 held for a second S); LBR6 fcpa6, fcpa-all and mixed-population deals 1,316,205; LBR6-wide-T 1,316,206; ABR6 training 1,316,207 to 1,316,212; ABR6 evaluation 1,316,213; self-play counts 1,316,215; the power Monte Carlo 1,316,216; 1,316,214 and 1,316,217 to 1,316,229 held for reruns; pilots, dry runs and tests 1,316,230 to 1,316,240 (timed, deleted, never read). Registered before any of them is used.",
       "registered_in": "docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md",
       "date": "2026-12-19"
+    },
+    {
+      "name": "s1b-a0-2048-repeat",
+      "milestone": "later",
+      "seeds": [1316441, 1316450],
+      "use": "A0's pending strength repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables, table i of TUNING_TABLES on 1,316,441 + i (1,316,441 to 1,316,447), 150,000 hands a table. 1,316,448 to 1,316,450 held. 1,316,101 to 1,316,360 are the limp review's lanes' and 1,316,401 to 1,316,440 S0.3's, registered on their own branches. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/a0r/PREREG.md",
+      "date": "2026-12-22"
     }
   ]
 }

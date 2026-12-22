@@ -4,6 +4,7 @@ config is edited by hand::
 
     python3 -m tools.s1b_bp2.make_config route-l OUT [--waive-per-dollar] [--last 16384]
     python3 -m tools.s1b_bp2.make_config a0 OUT
+    python3 -m tools.s1b_bp2.make_config a0r OUT
     python3 -m tools.s1b_bp2.make_config a0-local OUT --tables DIR --cargo CARGO --slots N
     python3 -m tools.s1b_bp2.make_config final OUT --f FILE --f-bytes N --f-sha256 H --base R|M4096
     python3 -m tools.s1b_bp2.make_config final-run OUT --agent L8192 [--base R]
@@ -25,6 +26,8 @@ The numbers, all from the plan:
   Te 10 and 20, 2.5 SE, 1.96 SE, -2.0, 0.53, 0.025, C(D1) $13.0, D2 $24.8, D3 $48.6;
 - A0 (section 6): 4,096M, 4,096M's repeat (1,302,971 + i) and 2,048M against R+; fcpa6 and
   wide-T against all three; the arena 3,000,000 deals on 1,302,970 for each candidate;
+- A0's pending repeat (``a0r``; Kevin, 22 Dec 2026; docs/research/runs/s1b/blueprint2/a0r): 2,048M
+  against R+ on fresh decks, 1,316,441 + i, 150,000 hands a table, and nothing else;
 - the final reading (section 7): F against the base, 1,302,922 + i and its repeat 1,302,929 + i,
   fcpa6 1,302,936, wide-T 1,302,937, the arena 1,302,938;
 - the final run (sections 7 and 9; ``tools/s1b_bp2/final.py``): that reading of Route L's result
@@ -239,6 +242,23 @@ def a0() -> dict:
     return cfg
 
 
+def a0r() -> dict:
+    """The strength repeat A0 left 2,048M pending: one comparison on fresh decks."""
+    cfg = a0()
+    cfg.update({
+        "about": ("A0's pending repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 "
+                  "Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables on fresh "
+                  "decks. Read once, rule a0r. Written by tools/s1b_bp2/make_config.py; never "
+                  "changed once launched."),
+        "files": {k: dict(MARK3[k]) for k in ("R", "M2048")},
+        "agents": {k: MARK3[k]["file"] for k in ("R", "M2048")},
+        "candidates": ["M2048"], "rule": "a0r",
+        "conditions": {"d2r": compare("M2048", "R", 150000, 1316441)},
+    })
+    cfg["sources"]["python"][J.REPEAT_FILE] = J.sha256_of(os.path.join(ROOT, J.REPEAT_FILE))
+    return cfg
+
+
 def a0_local(tables: str, cargo: str, slots: int, engine: str = os.path.join(ROOT, "engine"),
              library: Optional[str] = None) -> dict:
     """A0 on a machine of Kevin's own (decision 3; MANAGER.md, 15 Dec 2026: "A0 runs on Kevin's
@@ -384,7 +404,8 @@ def write(cfg: dict, out: str) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="python3 -m tools.s1b_bp2.make_config",
                                 description=__doc__.split("\n\n")[0])
-    p.add_argument("what", choices=("route-l", "a0", "a0-local", "final", "final-run"))
+    p.add_argument("what", choices=("route-l", "a0", "a0r", "a0-local", "final",
+                                    "final-run"))
     p.add_argument("out")
     p.add_argument("--waive-per-dollar", action="store_true",
                    help="Kevin's decision 4 (PLAN.md section 5): the curve rule keeps only "
@@ -406,6 +427,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg = route_l(a.waive_per_dollar, a.last)
     elif a.what == "a0":
         cfg = a0()
+    elif a.what == "a0r":
+        cfg = a0r()
     elif a.what == "a0-local":
         if not (a.tables and a.cargo and a.slots):
             p.error("a0-local takes --tables, --cargo and --slots")
