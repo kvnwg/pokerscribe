@@ -95,3 +95,6 @@
 {"step": "train S_3 256M", "start": true, "at": "2026-12-20T02:41:06Z"}
 {"step": "train S_3 256M", "exit": 0, "seconds": 4222.3, "at": "2026-12-20T03:51:28Z"}
 {"step": "train M_3 256M", "start": true, "at": "2026-12-20T03:51:28Z"}
+{"step": "train M_3 256M", "exit": 0, "seconds": 6354.6, "at": "2026-12-20T05:37:24Z"}
+{"step": "train L2_3 256M", "start": true, "at": "2026-12-20T05:37:24Z"}
+{"step": "R S_3 256M mixed", "start": true, "at": "2026-12-22T18:05:35Z"}
