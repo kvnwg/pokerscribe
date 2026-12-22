@@ -59,6 +59,9 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   +2.40 against the 2.5 bar. R+ stays the comparator, so its leaf tables in the bucket still fit the
   base. Nearly all of the gain is at one table (stations). `experiments.md`.
 - **Spend about $58.3** of the $2,000.
+- **Mark 3's 4,096M on fresh deals at the new sizes**: Kevin approved the $3 cap on 22 Dec
+  (`runs/s1b/blueprint2/m4r/`), launching from his Mac; no engine merge until its machine is up.
+- **Waiting for Kevin** (22 Dec): four proposed gate changes (`GATE_PROPOSALS_2026-12-22.md`, none adopted).
 - **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
   judged searcher ran a multiway setting later found defective, so the finished agent's strength is
   open; S_off is the baseline searcher from now on. Limp decision: L2 at full scale is held.
