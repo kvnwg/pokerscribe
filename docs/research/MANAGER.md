@@ -10,7 +10,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   don't merge them. Small decisions are the manager's; crucial ones are Kevin's: money beyond what
   he approved, changing B0 beyond bug fixes, gates or rules in `README.md`, rule 4, anything that
   can't be undone.
-- Sessions are titled "Phase X - N". Model Opus 5.5, never Fable. Effort (28 Nov 2026): xhigh
+- Sessions are titled "Phase X - N". Model Opus 5.6 (Kevin, 22 Dec 2026), never
+  Fable. Effort (28 Nov 2026): xhigh
   for solver and engine code and experiment design, high for normal coding, medium for write-ups,
   docs and routine checks.
 - **Before approving any paid launch** (Kevin, 1 Dec 2026, after Phase 8's G4): check the four

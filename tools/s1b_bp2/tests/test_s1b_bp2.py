@@ -31,7 +31,7 @@ M4 = "strategy-4096000000"
 
 @functools.lru_cache(maxsize=None)
 def planned(what):
-    return json.dumps(MC.route_l() if what == "route-l" else MC.a0())
+    return json.dumps({"route-l": MC.route_l, "a0": MC.a0, "a0r": MC.a0r}[what]())
 
 
 def plan(what):
@@ -166,6 +166,23 @@ def test_a0s_config_is_the_plan():
                for i in range(7 if x["kind"] == "compare" else 1))
 
 
+def test_the_repeats_config_is_a0s_2048_comparison_on_fresh_decks():
+    cfg, a0 = plan("a0r"), plan("a0")
+    J.check_config(cfg)
+    assert cfg["rule"] == "a0r" and cfg["candidates"] == ["M2048"] and cfg["reference"] == "R"
+    assert cfg["conditions"] == {"d2r": dict(a0["conditions"]["d2"], hands=120000, seed=1316441)}
+    assert cfg["files"] == {k: a0["files"][k] for k in ("R", "M2048")}
+    lo, hi = seeds("s1b-a0-2048-repeat")
+    assert lo <= 1316441 and 1316441 + len(cfg["tables_run"]) - 1 <= hi
+    assert cfg["sources"]["python"].pop(J.REPEAT_FILE) == J.sha256_of(
+        os.path.join(ROOT, J.REPEAT_FILE))
+    with pytest.raises(J.Refused):
+        J.check_config(cfg)
+    for k in ("about", "files", "agents", "candidates", "rule", "conditions"):
+        cfg.pop(k), a0.pop(k)
+    assert cfg == a0          # the tables, read, rules, slots and memory are A0's
+
+
 def test_a0_on_a_machine_of_kevins_own_is_a0s_reading(tmp_path):
     """A0 on the Mac (decision 3): a0.json's reading, conditions, seeds and files, with the
     machine's paths, cargo and cores; the job's config check passes."""
@@ -196,6 +213,7 @@ LAUNCH = os.path.join(ROOT, "docs", "research", "runs", "s1b", "blueprint2", "ro
 
 @pytest.mark.parametrize("name, made", [
     ("a0.json", lambda: MC.a0()),
+    ("../a0r/a0r.json", lambda: MC.a0r()),
     ("route-l.json", lambda: MC.route_l()),
     ("route-l-waived.json", lambda: MC.route_l(True)),
     ("route-l-to16384.json", lambda: MC.route_l(last=16384)),
@@ -434,6 +452,30 @@ def test_a0_end_to_end(a0_dir):
     r = s.run()
     assert r.returncode == 0, r.stderr
     assert len(s.calls()) == n
+
+
+def test_the_repeat_end_to_end(tmp_path):
+    s = Setup(str(tmp_path), "a0r")
+    r = s.run(FAKE_EDGE="strategy-2048000000>strategy-1024000000=0.03")
+    assert r.returncode == 0, r.stderr
+    assert len(done_names(s.dir)) == 2 * 4 and all(n.startswith("r-d2r-")
+                                                   for n in done_names(s.dir))
+    out = s.summary()
+    assert out["complete"] and out["outcome"]["end"] == "read"
+    o = s.reading("r")["outcome"]
+    assert o["rule"] == "a0r" and o["base"]["candidate"] == "M2048"
+    assert not s.calls("lbr6")
+
+
+@pytest.mark.parametrize("bb100, candidate", [(1.3, "M2048"), (1.25, "M2048"), (1.2, None),
+                                              (-1.3, None)])
+def test_the_repeats_rule(bb100, candidate):
+    from tools.s1b_bp2 import repeat
+    cfg = plan("a0r")
+    st = repeat.R.stage_of(cfg, "r")
+    o = repeat.rule_a0r(cfg, st, {"d2r": {"pooled": {"bb100": bb100, "se": 0.5}}})
+    assert o["base"]["candidate"] == candidate
+    assert [c["holds"] for c in o["conditions_2048"]] == [candidate is not None]
 
 
 def test_a_changed_candidate_file_is_refused_at_the_next_start(a0_dir):

@@ -268,7 +268,7 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
 - **Phase 9 Stage 1**: O1 passed (z -4.81); Stages 2 and 3 stay paused. `runs/phase9/README.md`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
-Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
+Sessions: Opus 5.6 (Kevin, 22 Dec 2026), never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
 experiment design, high for normal coding, medium for write-ups, docs and routine checks.
 
 ## Reader work

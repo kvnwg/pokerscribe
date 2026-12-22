@@ -614,6 +614,14 @@
       "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
       "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-a0-2048-repeat",
+      "milestone": "later",
+      "seeds": [1316441, 1316450],
+      "use": "A0's pending strength repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables, table i of TUNING_TABLES on 1,316,441 + i (1,316,441 to 1,316,447), 120,000 hands a table. 1,316,448 to 1,316,450 held. 1,316,101 to 1,316,360 are the limp review's lanes' and 1,316,401 to 1,316,440 S0.3's, registered on their own branches. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/a0r/PREREG.md",
+      "date": "2026-12-22"
     }
   ]
 }
