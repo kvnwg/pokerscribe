@@ -1,7 +1,7 @@
 {
  "format": "s1b-sc/1",
  "phase": "launch",
- "build": "6c1204c374373c6281114e97ef3e672ae8d282f0",
+ "build": "44fa957e1db42314049519517c0ee2dbb861b268",
  "about": "The searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md). Written by tools/s1b_sc/make_config.py; never changed once launched.",
  "sources": {
   "engine": {
@@ -16,7 +16,7 @@
    "tools/luck.py": "e40894e458c0a6ca52cb3a53d3d9668dddd75e838275fe88d8a858b1da8448fa",
    "tools/shards.py": "fb407019ade298b09b9ddf40ead4c1788c9d03488a1447f19aa1a58ad7e1c48c",
    "tools/s1b_sc/job.py": "f4d37a31ba7482ed5aa1d25027780685358195d63c68e83eb0da3ab7097df473",
-   "tools/s1b_sc/read.py": "a181732619744eec42d6063b23a2f66056b445c8e751d658d716d80714325a2d",
+   "tools/s1b_sc/read.py": "fb209a1ed66c8900c46c4878f60d47c65d3d802eb7f88caa5a0dd6570697e069",
    "tools/s1b_r0s/job.py": "479a397c1300eeebbfb996b4161ce5918002c10acffd7ed16170c5dc2c5c0a08",
    "tools/s1b_b/job.py": "0f361b0c5bb0bc71ec90f99314d7dd2eb700ef813b28f43da6b95f5a6524d2df",
    "app/__init__.py": "d5f90f694522f5ff4e5cb259b61b623d367f6cb4161c44fa701ba36004c7ac95",

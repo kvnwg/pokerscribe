@@ -266,8 +266,12 @@ def verdict(da=0.0, dt=0.0, off=(3.0, 3.0), fix=(3.0, 3.0), wide=(-50.0, 5.0), f
     ({"off": (9.0, -2.0)}, "S_off", "loses", "no searcher"),
     ({"off": (2.49, 2.49)}, "S_off", "no gain shown", "no searcher"),
     ({"da": 3.0, "fix": (-2.5, 4.0)}, "S_fix", "loses", "no searcher"),
-    ({"wide": (10.2, 5.0)}, "S_off", "gains", "none goes forward"),      # 10.2 + 9.8 = Te
-    ({"fcpa": (0.21, 5.0)}, "S_off", "gains", "none goes forward"),
+    ({"wide": (10.2, 5.0)}, "S_off", "gains", "wide-t wins more"),       # 10.2 + 9.8 = Te
+    ({"wide": (9.7, 5.0)}, "S_off", "gains", "S_off goes forward"),
+    ({"wide": (9.0, 9.0)}, "S_off", "gains", "only once wide-t"),
+    ({"fcpa": (0.21, 5.0)}, "S_off", "gains", "only once fcpa6"),
+    ({"fcpa": (9.0, 0.4), "wide": (0.0, 11.0)}, "S_off", "gains", "only once wide-t"),
+    ({"fcpa": (30.0, 5.0), "wide": (0.0, 11.0)}, "S_off", "gains", "fcpa6 wins more"),
     ({"fcpa": (0.19, 5.0)}, "S_off", "gains", "S_off goes forward"),
 ])
 def test_the_rule(kw, setting, gain, says):

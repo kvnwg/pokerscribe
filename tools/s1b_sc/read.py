@@ -21,10 +21,12 @@ tables; then, for the arm X chosen, A_X and T_X, X minus R+ in the arena and at 
 1. X = S_fix if one of Da, Dt has z >= 2.5 and the other z > -2; otherwise X = S_off.
 2. X ``loses`` if A_X or T_X has z <= -2. Else X ``gains`` if one of them has z >= 2.5. Else
    ``no gain shown``.
-3. The exploiters, on S_off: De (what LBR6 wins from S_off minus from R+) + 1.96 SE < Te for
-   wide-T (20) and fcpa6 (10).
-4. Outcome: X goes forward if it gains and both exploiters pass; with X = S_fix the outcome says
-   that S_fix's own exploiter reading is owed (LBR6 can't afford it). Everything else is reported.
+3. The exploiters, on S_off (De: what LBR6 wins from S_off minus from R+), wide-T (Te 20) and
+   fcpa6 (Te 10): one ``passes`` if De + 1.96 SE < Te, ``fails`` if it doesn't and
+   De - 1.96 SE > 0, and is open otherwise.
+4. Outcome: X goes forward if it gains and both exploiters pass. If one fails, nothing does. If
+   one is open, X waits for that reading on more deals. With X = S_fix the outcome says that
+   S_fix's own exploiter reading is owed (LBR6 can't afford it). Everything else is reported.
 Standard library only.
 """
 from __future__ import annotations
@@ -252,12 +254,17 @@ def rule(f: dict, r: dict) -> dict:
     for s, te in r["te"].items():
         d = f.get(f"De {s} on S_off") or {}
         top = d["bb100"] + r["z95"] * d["se"] if d.get("se") is not None else None
-        ex[s] = {"top": top, "te": te, "passes": top is not None and top < te}
-    ok = all(v["passes"] for v in ex.values())
+        ex[s] = {"top": top, "te": te, "passes": top is not None and top < te,
+                 "fails": top is not None and d["bb100"] - r["z95"] * d["se"] > 0}
+    failed = [s for s, v in ex.items() if v["fails"] and not v["passes"]]
+    owed = [s for s, v in ex.items() if not v["passes"]]
     if gain != "gains":
         outcome = f"{x}: {gain}; no searcher goes forward"
-    elif not ok:
-        outcome = f"{x} gains, but S_off fails or lacks an exploiter reading; none goes forward"
+    elif failed:
+        outcome = f"{x} gains, but {' and '.join(failed)} wins more from S_off; none goes forward"
+    elif owed:
+        outcome = (f"{x} gains; it goes forward only once {' and '.join(owed)} on S_off is read "
+                   "under its Te on more deals")
     else:
         outcome = f"{x} goes forward" + ("; its own exploiter reading is owed" if fix else "")
     return {"setting": x, "gain": gain, "exploiters": ex, "outcome": outcome}

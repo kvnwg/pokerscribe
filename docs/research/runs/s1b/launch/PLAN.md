@@ -67,6 +67,15 @@ and nowhere fixed below.
 
 ## The agents
 
+> **Correction, 22 Dec 2026: C must not launch as this table writes it.** C's multiway setting
+> (`multi=average` with 6976/33984/4096 and exact-hand keys) is defective: a median of 3 regret updates
+> for the played hand, and 24.0 ± 7.4 bb/100 lost among copies of its blueprint
+> (`../multiway_fix/RESULTS.md`, 17 Dec; diagnosis in `../blueprint2/route_l/free_check/diag/`). The
+> same goes for CN and CP, which keep that setting, and for S_pf. `make_config --searcher S|S_pf`
+> still writes it, so no config from it may be launched until C is replaced by the setting that
+> `../searcher_check/PLAN.md` chooses (S_off, `multi=off`, or S_fix, `mcache=32&mfocus=on&mkeys=bucket`)
+> and this plan's exploiter budget is redone for it. The rest of this plan stands as written.
+
 `make_config.agents()`. Every searcher plays on Mark 3 (`strategy-1024000000.bps`, 5,881,958,696
 bytes, sha256 `0b20bc0b...75817445`) with its k200 tables and Mark 3's leaf tables
 (`<Mark 3>.leaf`, 16M deals, seed 1,301,831, 16 lanes: r0_search's build, so C is bit for bit
