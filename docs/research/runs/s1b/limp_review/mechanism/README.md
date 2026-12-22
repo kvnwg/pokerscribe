@@ -1,10 +1,11 @@
-# S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 and 20 Dec 2026, $0)
+# S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
 
 A diagnostic, not a gate: nothing here promotes, stops or changes an agent, B0, a gate or a
 rule. Pre-registered in `PREREG.md` (pushed before any reading, amended once before any reading
-to name the read rules). Everything ran in this cloud session's container: **$0**. Lab scale
-(k10, 64M iterations), one new training per arm (S_3, M_3, L2_3), seeds 1 and 2 entering item 2
-through the diagnosis's and the remedies' reports. Second replicates: section 9.
+to name the read rules; its section 9, `potbet6`, added on 22 Dec before `potbet6` was played).
+Everything ran in this cloud session's container: **$0**. Lab scale (k10, 64M iterations), two new
+trainings per arm: S_3, M_3, L2_3 (sections 2 to 6) and S_4, M_4, L2_4 (section 9). Seeds 1 and 2
+enter item 2 through the diagnosis's and the remedies' reports.
 
 ## 1. In plain words
 
@@ -22,49 +23,56 @@ limpers) mostly cope by pretending a limp was a small raise. For S that pretendi
 nothing. For L2 there is one gap where it doesn't pretend well (the small blind joins two
 limpers), and it loses a lot there, but that gap is rare.
 
-**The numbers.**
+**The numbers** (the second replicate's after the first's where both are given).
 
 - **L2 avoids, it doesn't fix.** In limped pots with three or more players, L2 loses as much per
-  hand as M: in the big blind, 2.00 ± 0.13 against 1.83 ± 0.09 bb a hand (three seeds pooled;
-  difference +0.17 ± 0.15). It gets there less often: 3.7% of the exploiter's hands against
-  9.2% (seed 3). The frequency accounts for all of M's extra loss over L2 there (in the big
-  blind, +2.21 of +1.96 bb/100, three seeds pooled; in every seat, +4.23 of +4.71, seed 3).
-- **Where the loss per hand comes from.** Mostly the exploiter's bet sizes: in pots of three or
-  more, the trees' only first bets are half the pot (two thirds on later streets) and all in, and
-  the only raise is all in. When the exploiter is held to those sizes, its edge in these pots
-  drops to 0.29 (L2) and 0.42 (M) of what it is with pot-size bets. A second source sits in
-  heads-up pots after a limp and a raise: the trees read a 3.3 to 3.7bb isolation raise as 2.5bb
-  and then play a pot a quarter too small; those hands (1.2% of hands against M, 0.5% against L2)
-  cost about 4 bb each, +4.58 (M) and +2.31 (L2) bb/100. The exploiter needs no odd preflop
-  play: playing the agent's own preflop, it wins more (2.2 times M's excess, 4.1 times L2's).
+  hand as M: in the big blind, 2.03 ± 0.11 against 1.82 ± 0.08 bb a hand (four seeds pooled;
+  difference +0.21 ± 0.13). It gets there less often: 3.7 and 4.0% of the exploiter's hands
+  against 9.2 and 9.3%. The frequency accounts for all of M's extra loss over L2 there (big blind,
+  +2.20 of +1.89 bb/100, four seeds pooled; every seat, +4.23 of +4.71 and +4.46 of +3.46).
+- **Most of the loss per hand comes from one move: the exploiter's pot-size raise.** In pots of
+  three or more, our trees' only raise is all in. Taking the pot-size raise away from the
+  exploiter costs it +3.99 ± 0.31 bb/100 in limped pots of three or more against M, of the +7.14
+  it wins there, and +1.92 ± 0.21 of +3.21 against L2 (two replicates pooled). Swapping its
+  pot-size first bet for our menu's half or two thirds of the pot costs it nothing that shows
+  (M +0.01 ± 0.23, L2 +0.25 ± 0.15). S has the same hole in its own multiway pots.
+- **This shows sensitivity to the attacker's sizes, not a repair.** It says which size hurts these
+  blueprints. It doesn't say that adding that size to our own menu would close the leak: that
+  takes a training run. Even without either pot size, the exploiter keeps +3.14 (M) and +1.03
+  (L2) bb/100 in these pots.
+- **A second source is heads-up pots after a limp and a raise.** The trees read a 3.3 to 3.7bb
+  isolation raise as 2.5bb and then play a pot a quarter too small. Those hands (1.2% of hands
+  against M, 0.5% against L2) cost about 4 bb each: +4.58 and +5.62 (M), +2.31 and +2.31 (L2)
+  bb/100. The exploiter needs no odd preflop play: playing the agent's own preflop, it wins more
+  (2.2 and 1.9 times M's excess, 4.1 and 1.4 times L2's).
 - **The excluded lines (item 3).** Every line in section 4's table was forced on the exploiter's
   own seat and measured against each tree. S reads other players' limps as opens; that almost
   never takes it off its tree (1% of the flops in two limp-reraise lines), and its cost per
   occurrence is at most 1.65 bb, close to M's in the same spots (1.25 bb), whose tree has those
-  limps. L2 leaves its tree in one line, the small blind completing behind cutoff
-  and button limps: 31 ± 5 bb per occurrence when taken with every hand, the same disease as F
-  and L1 (40 to 54 bb), but reached in 0.17% of the exploiter's hands. The pre-registered
-  worst case (cross-fitted) puts it at 2.07 ± 0.57 bb/100. Against the tuning tables, no line
-  costs any arm anything measurable: the bots that take these lines lose by them.
-- **The other costly lines are not translation gaps.** An 8bb isolation raise over the agent's
-  own limp gains 12.6 (L2) and 19.9 (M) bb/100 for the exploiter (about 1 to 2 bb each time), and
-  the small blind completing behind one limper gains 2.4 (L2) to 4.9 (M); both are on the trees
-  (the 8bb raise is read as the menu's smaller raise). The bots never isolate to 8bb; LBR6-wide-T
-  does (2.9 times per 100 of its hands against M, 1.4 against L2).
+  limps. L2 leaves its tree in one line, the small blind completing behind cutoff and button
+  limps: 31 ± 5 and 28 ± 4 bb per occurrence when taken with every hand, the same disease as F
+  and L1 (40 to 54 bb), but reached in 0.17 and 0.21% of the exploiter's hands. The pre-registered
+  worst case (cross-fitted) puts it at 2.07 ± 0.57 and 2.35 ± 0.61 bb/100. Against the tuning
+  tables no line is material for any arm: the bots that take these lines lose by them.
+- **The other costly lines are not translation gaps.** An 8bb isolation raise over the agent's own
+  limp gains 12.6 and 14.0 (L2), 19.9 and 16.4 (M) bb/100 for the exploiter (about 1 to 2 bb each
+  time), and the small blind completing behind one limper gains 2.4 and 2.2 (L2), 4.9 and 4.9 (M);
+  both are on the trees (the 8bb raise is read as the menu's smaller raise). The bots never
+  isolate to 8bb; LBR6-wide-T does (2.9 times per 100 of its hands against M, 1.4 against L2).
 - **No translation bug.** Every on-tree reading of every catalogued and observed sequence keeps
   players, seat to act, pot, contributions and stacks equal to the real game where it reads the
   moves exactly (at 50 and 200bb only the stacks differ, as the 100bb trees must). The readings
   that are not exact are the documented ones.
-- **Deeper stacks make it worse.** At 200bb the limped multiway excess roughly doubles for L2
-  (+5.17 ± 0.94 against +2.49 ± 0.52 at 100bb on the same deals) and grows for M (+10.73 against
-  +8.42).
+- **Deeper stacks make it worse.** At 200bb the limped multiway excess is larger for both: L2
+  +5.17 ± 0.94 and +5.62 ± 0.88 against +2.49 and +3.72 at 100bb on the same deals; M +10.73 and
+  +13.00 against +8.42 and +6.50.
 
 **What it means for the decision.** L2's smaller exploiter gap is real but comes from playing
 fewer limped multiway pots, not from playing them better. Its one tree gap is catastrophic per
 hand and rare; S's way of reading excluded limps is cheap. The costly part of limping, at this
-scale, is postflop play in multiway limped pots against bet sizes the multiway menu does not
-have, which no limp rule fixes. All of this is at lab scale (64M iterations; limps gain strength
-only after 256M in the crossover), so the sizes may not carry to full scale.
+scale, is postflop play in multiway limped pots, above all against a pot-size raise the multiway
+menu does not have, which no limp rule fixes. All of this is at lab scale (64M iterations; limps
+gain strength only after 256M in the crossover), so the sizes may not carry to full scale.
 
 ## 2. What ran
 
@@ -84,7 +92,8 @@ remedies read theirs. The instruments are PREREG.md's I1 to I11, all run as regi
   sequences seen in I3's and I6's rows; the entering ranges at 14 limp spots.
 - I3: LBR6-fcpa6 with S's preflop, 100,000 deals on 1,316,168. I4: the same with each arm's own
   preflop. I5: `fca6` (fold, call, all in after the flop) and `menu6` (the multiway menu's own
-  sizes) on the first 50,000.
+  sizes) on the first 50,000. I5b, added on 22 Dec: `potbet6` (fcpa6's first bets, `menu6`'s
+  raises), on the same deals.
 - I6: 15 forced lines (`force:LINE:SPEC`, `engine/crates/lbr6/src/force.rs`), each with fcpa6
   (the exploiter's best response after the flop) and play6 (the agent's own play after the
   flop), 30,000 deals on 1,316,168, and in two environments where the opponents limp with every
@@ -150,8 +159,53 @@ limped pots after the flop.
 | L2 | +2.72 ± 0.38 | +0.80 ± 0.31 | +0.34 ± 0.32 | 0.29 |
 | M | +7.53 ± 0.59 | +3.13 ± 0.49 | +2.54 ± 0.49 | 0.42 |
 
-Most of the loss per hand comes from bets and raises the multiway menu does not have: a pot-size
-bet is read as half the pot (two thirds on the turn and river) and any raise as all in.
+Most of the loss per hand needs sizes the multiway menu does not have: a pot-size bet is read as
+half the pot (two thirds on the turn and river) and any raise as all in.
+
+**First bet or raise (`potbet6`, PREREG.md section 9).** `menu6` takes two things from fcpa6 at
+once. `potbet6` splits them: fcpa6's first bets (one pot or all in) with `menu6`'s raises (all in
+only). First 50,000 deals, both replicates, the exploiter's gain in bb/100, paired deal by deal
+(`menu_split.py`, `results/menu_split.txt`):
+
+| Cell | Arm | | First bet (potbet6 − menu6) | Raise (fcpa6 − potbet6) | Both (fcpa6 − menu6) | First bet's share |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `limped` 3+ | M | over S (= raw) | +0.01 ± 0.23 | **+3.99 ± 0.31** | +4.00 ± 0.34 | 0.00 ± 0.06 |
+| `limped` 3+ | L2 | over S (= raw) | +0.25 ± 0.15 | **+1.92 ± 0.21** | +2.18 ± 0.24 | 0.12 ± 0.06 |
+| All 3+ | M | over S | +0.12 ± 0.50 | +3.23 ± 0.49 | +3.35 ± 0.63 | 0.04 ± 0.14 |
+| All 3+ | M | raw | −0.01 ± 0.38 | +6.74 ± 0.43 | +6.74 ± 0.52 | 0.00 ± 0.06 |
+| All 3+ | L2 | over S | +0.70 ± 0.46 | +1.22 ± 0.45 | +1.92 ± 0.59 | 0.36 ± 0.19 |
+| All 3+ | L2 | raw | +0.57 ± 0.36 | +4.74 ± 0.37 | +5.31 ± 0.47 | 0.11 ± 0.06 |
+
+By replicate, `limped` 3+: M's first bet −0.25 ± 0.32 and +0.26 ± 0.31, raise +4.65 ± 0.42 and
++3.34 ± 0.37; L2's +0.17 ± 0.21 and +0.34 ± 0.19, +1.75 ± 0.26 and +2.10 ± 0.26. By the registered
+rule **the raise carries the edge for both M and L2, and the first bet is not shown**. S never has a
+`limped` pot of three or more, so raw and over S are the same there. In all pots of 3+ the raise
+is worth less over S because S has the same hole in its raised multiway pots: against S the pot
+raise is worth +3.52 ± 0.34 and the pot first bet −0.13 ± 0.35 (added after the reading).
+
+The code gives a likely reason, not measured apart here: where the menu's only raise is all in, a
+pot-size raise is read as all in (`never-all-in` needs a second raise on the menu). The agent answers
+as if facing a shove, and once it calls, the abstract hand is over while the real one goes on, so
+it only checks and calls from there (`engine/crates/blueprint/src/table_play.rs`, module notes).
+
+**Reach, loss a hand and contribution side by side** (both replicates pooled, first 50,000 deals).
+Every setting plays S's preflop, so the reach is the same in all of them:
+
+| Cell | Arm | Reached per 100 starting hands | Loss per reached hand (bb): fcpa6 | potbet6 | menu6 | fca6 | Contribution per 100 starting hands (bb): fcpa6 | potbet6 | menu6 | fca6 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `limped` 3+ | M | 9.30 | 0.77 ± 0.05 | 0.34 ± 0.04 | 0.34 ± 0.04 | 0.25 ± 0.04 | 7.14 ± 0.45 | 3.14 ± 0.41 | 3.14 ± 0.36 | 2.32 ± 0.37 |
+| `limped` 3+ | L2 | 3.84 | 0.83 ± 0.08 | 0.33 ± 0.07 | 0.27 ± 0.06 | 0.19 ± 0.07 | 3.21 ± 0.32 | 1.28 ± 0.28 | 1.03 ± 0.25 | 0.72 ± 0.25 |
+| `limped` 3+ | S | 0 | | | | | | | | |
+| All 3+ | M | 13.15 | 1.15 ± 0.06 | 0.64 ± 0.05 | 0.64 ± 0.05 | 0.49 ± 0.05 | 15.14 ± 0.77 | 8.39 ± 0.71 | 8.40 ± 0.67 | 6.38 ± 0.65 |
+| All 3+ | L2 | 7.93 | 1.30 ± 0.09 | 0.70 ± 0.08 | 0.63 ± 0.07 | 0.49 ± 0.07 | 10.31 ± 0.68 | 5.56 ± 0.63 | 4.99 ± 0.59 | 3.89 ± 0.57 |
+| All 3+ | S | 3.99 | 2.07 ± 0.16 | 1.18 ± 0.15 | 1.22 ± 0.14 | 0.91 ± 0.13 | 8.24 ± 0.63 | 4.72 ± 0.59 | 4.85 ± 0.55 | 3.65 ± 0.52 |
+
+**What this does and doesn't show.** `menu6`, `potbet6` and `fca6` change the attacker's sizes, not
+the blueprint. They show how sensitive these blueprints are to those sizes. They do not show that
+adding a size to our own menu repairs the leak: a bigger menu also spreads the same training over
+more decision points and changes the ranges that get there. That takes a training run. The split
+is also taken in one order (the raise's worth with the pot-size first bet there), so an
+interaction between the two sizes would sit in the raise's figure.
 
 **Translation (I3's hands by how each tree reads their preflop).** Against S every hand is read
 exactly. Against M, 6,980 hands (1.2%) have an isolation raise read at another size; they carry
@@ -183,7 +237,7 @@ the spot hands' flops the tree can't follow. Material: W ≥ 1.0 at z ≥ 2.5 or
 catastrophic: W / f ≥ 20 bb.
 
 | Line | Arm | Env | f (%) | c, every hand (bb) | W (bb/100) | W / f (bb) | Bots take it (per 100) | Realized (bb/100) | Realized, best responder (bb/100) | Off the tree | Verdict |
-| −-- | −-- | −-- | −--: | −--: | −--: | −--: | −--: | −--: | −--: | −--: | −-- |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | L01 limp-utg | S | own | 16.67 | −0.02 ± 0.08 | +2.00 ± 0.88 | +0.1 | 14.32 | −2.26 | +0.34 | 0% |  |
 | L01 limp-utg | M | own | 16.67 | −0.05 ± 0.08 | +2.26 ± 0.96 | +0.1 | 14.32 | −2.58 | +0.39 | 0% |  |
 | L01 limp-utg | L2 | own | 16.67 | −0.06 ± 0.08 | +1.26 ± 0.94 | +0.1 | 14.32 | −2.72 | +0.22 | 0% |  |
@@ -256,10 +310,16 @@ catastrophic: W / f ≥ 20 bb.
 - **The small blind completing behind one limper** (L07) is material for all three (S +16.09 in U,
   M +4.94, L2 +2.39 in their own play): it makes the three-way limped pot of item 2.
 - **Nothing is material at the tables.** Every realized figure with the bots' own play is below
-  zero: a bot that takes one of these lines loses by it. The paired tables (I9) agree: by the
-  lines the bots took in S's hand, no split of L2 − S or M − S passes two standard errors
-  (`results/analysis_tables.txt`; overall L2 − S −0.63 ± 1.79, M − S −1.90 ± 1.84 bb/100; in
-  hands with any of the lines −0.70 ± 1.23 and −0.46 ± 1.25).
+  zero: a bot that takes one of these lines loses by it. The paired tables (I9) show no
+  difference overall: L2 − S −0.63 ± 1.79 and −0.92 ± 1.75, M − S −1.90 ± 1.84 and −0.79 ± 1.82
+  bb/100 (seeds 3 and 4); in hands with any of the lines, L2 −0.70 ± 1.23 and −0.72 ± 1.20, M
+  −0.46 ± 1.25 and −0.16 ± 1.21. Split by the lines the bots took in S's hand (24 overlapping
+  splits a replicate, added after the registration), 2 pass two standard errors with seed 3 and
+  5 with seed 4; the largest is in L2's favor (hands with a button limp, +0.14 ± 0.11 and +0.41 ±
+  0.11). One sign holds in all four readings: hands where a bot limps UTG and then calls a
+  raise (L2 −1.28 ± 0.58 and −0.75 ± 0.56, M −0.92 ± 0.53 and −1.16 ± 0.51), S doing about 1 bb/100
+  better. With this many splits that is a hint, not a finding. (An earlier version of this file
+  said no split passed two standard errors; that was wrong.)
 - **B0 and wide-T as takers.** B0 takes few of these lines (big blind checks behind limpers 3.6,
   4bb isolations 2.2, the small blind completing 0.8 and 0.6 per 100 of its hands). Wide-T never
   limps; against M and L2 it isolates (4bb class 14.4 and 3.7, 8bb class 2.9 and 1.4 per 100) and
@@ -288,13 +348,14 @@ by a raise read as all in.
 
 | Rule | Reading | Verdict |
 | --- | --- | --- |
-| H1 (frequency, not loss) | c_L2 − c_M in `limped` 3+ in the big blind, three seeds: +0.17 ± 0.15 (z +1.08); frequency +2.21 of +1.96 | **Holds.** L2 does not "fix" |
-| Preflop against postflop | X_post / X: L2 4.10 (total), 2.99 (`limped`); M 2.24, 2.68 | **Mostly postflop errors in the arm's own limped pots** |
-| H2 (menu) | menu6 / fcpa6 in `limped` 3+: L2 0.29, M 0.42 | **Holds for L2**; neither for M |
-| H3 (excluded lines cheap at the tables, costly per occurrence) | No line is material at the tables; no line has W / f ≥ 20 bb (largest: L2's L08, 11.9) | **Does not hold as registered.** With every hand taken, L2's L08 is 31.1 ± 5.2 bb a spot hand, above 20 (not the registered measure) |
+| H1 (frequency, not loss) | c_L2 − c_M in `limped` 3+ in the big blind, three seeds: +0.17 ± 0.15 (z +1.08); frequency +2.21 of +1.96. With seed 4: +0.21 ± 0.13 (z +1.62); +2.20 of +1.89 | **Holds.** L2 does not "fix" |
+| Preflop against postflop | X_post / X: L2 4.10 (total), 2.99 (`limped`); M 2.24, 2.68. Seed 4: L2 1.42, 2.35; M 1.95, 2.62 | **Mostly postflop errors in the arm's own limped pots** |
+| H2 (menu) | menu6 / fcpa6 in `limped` 3+: L2 0.29, M 0.42. Seed 4: L2 0.34, M 0.47 | **Holds for L2** on seed 3 (bar 1/3), just missed on seed 4; neither for M on both |
+| First bet or raise (section 9 of `PREREG.md`) | Shares in `limped` 3+, both replicates: raise 1.00 (M), 0.88 (L2); first bet z +0.0, +1.7 | **The raise carries the edge** for M and L2; the first bet is not shown |
+| H3 (excluded lines cheap at the tables, costly per occurrence) | No line is material at the tables; no line has W / f ≥ 20 bb (largest: L2's L08, 11.9; seed 4: 10.9) | **Does not hold as registered.** With every hand taken, L2's L08 is 31.1 ± 5.2 bb a spot hand (seed 4: 27.8 ± 4.4), above 20 (not the registered measure) |
 | Translation audit | No exact reading inconsistent; one documented tree loss (L2, L08) | **No bug**; nothing fixed or rerun |
 
-Material lines (W ≥ 1.0 bb/100 at z ≥ 2.5; none by the realized test): S: L02, L05 (U), L06 (UH),
+Material lines with seed 3 (W ≥ 1.0 bb/100 at z ≥ 2.5; none by the realized test): S: L02, L05 (U), L06 (UH),
 L07 (U), L08 (UH), L10 (U), L14; M: L07, L11, L14; L2: L06 (UH), L07, L08, L11. The U and UH ones
 are the environment's (section 4); S's L02 and L14 are small per occurrence (0.2 and 0.3 bb).
 
@@ -303,17 +364,21 @@ are the environment's (section 4); S's L02 and L14 are small per occurrence (0.2
 - **Lab scale.** 64M iterations on the K10 tables. The crossover shows limps gaining only after
   256M; the loss per hand in limped multiway pots may shrink with training, and the per-line
   figures with it.
-- **One replicate per arm here** (section 9 for the second). Item 2's loss per hand pools three
-  seeds; item 3's table is seed 3 only.
+- **Two trainings per arm here** (four seeds in item 2's loss per hand). The totals move between
+  trainings: L2's overall excess is +1.80 ± 1.36 with seed 3 and +4.41 ± 1.38 with seed 4. The
+  limped multiway figures are steadier (section 9). An SE over deals doesn't cover that spread.
 - **The worst case is a lower bound.** W is cross-fitted by hand class; on rare spots it loses
   most of the classes (L2's L08). The exploiter here changes only its own preflop at one spot; a
   best response that also changes the opponents' ranges is out of reach.
 - **The bots' rates are an approximation.** A bot takes a line with its own range, not every hand,
   and the per-occurrence cost here is measured with the exploiter taking it with every hand, paid
   by five seats of the agent; at a table only one seat is the agent.
-- **Off-menu sizes are not separated from postflop strategy.** menu6 shows how much of the
-  limped multiway excess needs sizes the tree lacks; whether a menu with a pot-size multiway bet
-  or a 3.5bb isolation size would remove it needs a training run, not done here.
+- **Whether a size on our own menu repairs the leak.** `menu6` and `potbet6` show which of the
+  attacker's sizes the limped multiway excess needs, mostly the pot-size raise. Whether training
+  with a pot-size multiway raise, or a 3.5bb isolation size, would remove it is not tested here.
+- **What is left without the pot sizes** (M +3.14 ± 0.36, L2 +1.03 ± 0.25 bb/100 under `menu6`, in
+  `limped` 3+) comes from sizes the multiway menu has, so it is mostly strategy error:
+  undertraining at 64M, the card abstraction or both, not separated here.
 - **Card abstraction** is not separated.
 
 ## 8. Disclosures
@@ -334,9 +399,97 @@ are the environment's (section 4); S's L02 and L14 are small per occurrence (0.2
 
 ## 9. Second replicates
 
-S_4, M_4 and L2_4 (training seeds 1,316,164, 1,316,165, 1,316,166) are trained and read with
-the same steps once the first readings ended, by section 8 of the registration (every reading
-done before 21 Dec 12:00 UTC). Results: below when done.
+S_4, M_4 and L2_4 (training seeds 1,316,164, 1,316,165, 1,316,166; same recipe and sha256s in
+`results/train.jsonl`), trained because every first reading was done before 21 Dec 12:00 UTC
+(`PREREG.md`, section 8) and read with the same steps on the same deals. Reports and figures:
+`results/rep4/`. All 122 forced runs pair with their bases (0 unexpected rows), and no exact
+reading of the 45,143 observed sequences is inconsistent.
+
+**Item 2.**
+
+| bb/100 | L2, seed 3 | L2, seed 4 | M, seed 3 | M, seed 4 |
+| --- | ---: | ---: | ---: | ---: |
+| X, all hands | +1.80 ± 1.36 | +4.41 ± 1.38 | +7.09 ± 1.42 | +7.52 ± 1.43 |
+| X, `limped` 3+ | +2.72 ± 0.25 | +3.69 ± 0.28 | +7.44 ± 0.42 | +7.15 ± 0.39 |
+| X, `limped` 3+, big blind | +1.61 ± 0.18 | +1.93 ± 0.19 | +3.80 ± 0.33 | +3.60 ± 0.30 |
+| X, `limp-raised` | +2.07 ± 0.29 | +2.37 ± 0.29 | +3.85 ± 0.49 | +5.12 ± 0.49 |
+| f, `limped` 3+ | 3.72% | 4.00% | 9.20% | 9.26% |
+| c, `limped` 3+ (bb) | +0.73 ± 0.07 | +0.92 ± 0.07 | +0.81 ± 0.05 | +0.77 ± 0.04 |
+| c, `limped` 3+, big blind (bb) | +1.90 ± 0.21 | +2.13 ± 0.21 | +1.88 ± 0.16 | +1.77 ± 0.15 |
+| Raise-resized hands | +2.31 ± 0.26 | +2.31 ± 0.27 | +4.58 ± 0.41 | +5.62 ± 0.40 |
+| menu6 / fcpa6 (H2) | 0.29 | 0.34 | 0.42 | 0.47 |
+
+c in the big blind, four seeds pooled: L2 2.03 ± 0.11, M 1.82 ± 0.08. Seeds 3 and 4 share their deals,
+which the pooled SEs ignore: paired, each arm's SE over those two seeds is about 15% larger, and
+the difference's is the same (0.19), because L2 and M share the deals too. H1 isn't affected.
+
+**Item 3**, every line. Env, f, c, W and Realized as in section 4 (Realized: with the bots' own play).
+A line "both" is material on both trainings; none is catastrophic on either.
+
+| Line | Arm | Env | f (%) | c, seed 3 (bb) | c, seed 4 (bb) | W, seed 3 (bb/100) | W, seed 4 (bb/100) | W / f, seeds 3 and 4 (bb) | Realized, seeds 3 and 4 (bb/100) | Material |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| L01 limp-utg | S | own | 16.67, 16.67 | −0.02 ± 0.08 | −0.09 ± 0.08 | +2.00 ± 0.88 | +0.65 ± 0.94 | +0.1, +0.0 | −2.26, −2.33 |  |
+| L01 limp-utg | M | own | 16.67, 16.67 | −0.05 ± 0.08 | +0.01 ± 0.08 | +2.26 ± 0.96 | −0.36 ± 0.93 | +0.1, −0.0 | −2.58, −2.25 |  |
+| L01 limp-utg | L2 | own | 16.67, 16.67 | −0.06 ± 0.08 | +0.03 ± 0.08 | +1.26 ± 0.94 | +2.68 ± 0.91 | +0.1, +0.2 | −2.72, −2.19 | seed 4 only |
+| L02 limp-hj | S | own | 13.86, 13.90 | −0.07 ± 0.09 | −0.00 ± 0.09 | +2.49 ± 0.83 | +1.81 ± 0.82 | +0.2, +0.1 | −1.57, −1.50 | seed 3 only |
+| L02 limp-hj | M | own | 13.30, 13.25 | −0.03 ± 0.09 | −0.01 ± 0.09 | +0.85 ± 0.86 | +0.39 ± 0.87 | +0.1, +0.0 | −1.50, −1.54 |  |
+| L02 limp-hj | L2 | own | 13.82, 13.87 | −0.04 ± 0.09 | +0.12 ± 0.09 | +1.65 ± 0.83 | +1.37 ± 0.90 | +0.1, +0.1 | −1.84, −1.34 |  |
+| L03 limp-co | S | own | 10.83, 10.92 | −0.08 ± 0.10 | +0.15 ± 0.10 | −0.49 ± 0.78 | +0.87 ± 0.82 | −0.0, +0.1 | −0.79, −0.76 |  |
+| L03 limp-co | M | own | 9.78, 9.73 | +0.04 ± 0.11 | +0.06 ± 0.11 | +0.74 ± 0.75 | +0.04 ± 0.80 | +0.1, +0.0 | −0.94, −0.82 |  |
+| L03 limp-co | L2 | own | 10.78, 10.88 | −0.05 ± 0.10 | +0.03 ± 0.11 | −0.03 ± 0.75 | +1.00 ± 0.80 | −0.0, +0.1 | −0.96, −0.91 |  |
+| L04 limp-btn | S | own | 7.59, 7.73 | −0.02 ± 0.12 | −0.14 ± 0.12 | +0.02 ± 0.62 | −0.64 ± 0.57 | +0.0, −0.1 | −0.34, −0.42 |  |
+| L04 limp-btn | M | own | 6.23, 6.28 | −0.14 ± 0.15 | −0.16 ± 0.15 | +0.84 ± 0.61 | −1.37 ± 0.64 | +0.1, −0.2 | −0.44, −0.46 |  |
+| L04 limp-btn | L2 | own | 6.98, 6.99 | −0.05 ± 0.14 | −0.05 ± 0.14 | +0.53 ± 0.71 | −0.44 ± 0.70 | +0.1, −0.1 | −0.40, −0.47 |  |
+| L05 overlimp-1 | S | U | 45.26, 45.27 | +0.21 ± 0.08 | +0.45 ± 0.09 | +13.80 ± 2.71 | +19.47 ± 2.96 | +0.3, +0.4 | −2.92, −2.73 | both |
+| L05 overlimp-1 | M | own | 10.15, 10.17 | +0.08 ± 0.14 | +0.23 ± 0.13 | +1.42 ± 1.05 | +1.82 ± 0.99 | +0.1, +0.2 | −4.14, −3.59 |  |
+| L05 overlimp-1 | L2 | own | 1.72, 1.72 | +0.28 ± 0.33 | +0.21 ± 0.32 | +0.68 ± 0.42 | +0.43 ± 0.42 | +0.4, +0.3 | −3.06, −3.26 |  |
+| L06 overlimp-2 | S | UH | 32.50, 32.57 | −0.07 ± 0.14 | +0.06 ± 0.14 | +23.52 ± 3.20 | +26.55 ± 3.08 | +0.7, +0.8 | −1.61, −1.42 | both |
+| L06 overlimp-2 | M | own | 0.34, 0.40 | −4.04 ± 1.11 | −1.88 ± 1.08 | −0.08 ± 0.25 | −0.70 ± 0.30 | −0.2, −1.8 | −3.67, −3.27 |  |
+| L06 overlimp-2 | L2 | UH | 32.50, 32.42 | −0.02 ± 0.15 | +0.20 ± 0.14 | +32.69 ± 3.27 | +35.44 ± 3.25 | +1.0, +1.1 | −1.52, −1.34 | both |
+| L07 complete-1 | S | U | 11.61, 11.63 | +1.65 ± 0.14 | +1.61 ± 0.14 | +16.09 ± 1.41 | +14.37 ± 1.41 | +1.4, +1.2 | −0.26, −0.42 | both |
+| L07 complete-1 | M | own | 4.70, 4.67 | +1.25 ± 0.17 | +1.17 ± 0.17 | +4.94 ± 0.65 | +4.87 ± 0.65 | +1.1, +1.0 | −0.26, −0.32 | both |
+| L07 complete-1 | L2 | own | 2.24, 2.27 | +1.30 ± 0.24 | +1.20 ± 0.22 | +2.39 ± 0.46 | +2.17 ± 0.44 | +1.1, +1.0 | −0.28, −0.11 | both |
+| L08 complete-2 | S | UH | 15.05, 15.16 | +0.97 ± 0.17 | +1.13 ± 0.17 | +17.89 ± 2.07 | +18.68 ± 2.03 | +1.2, +1.2 | −1.02, −1.03 | both |
+| L08 complete-2 | M | own | 0.65, 0.67 | +1.23 ± 0.59 | +1.38 ± 0.64 | +0.35 ± 0.28 | +0.70 ± 0.34 | +0.5, +1.0 | −0.70, −1.29 |  |
+| L08 complete-2 | L2 | own | 0.17, 0.21 | +31.10 ± 5.19 | +27.77 ± 4.44 | +2.07 ± 0.57 | +2.35 ± 0.61 | +11.9, +10.9 | −0.12, −0.75 | both |
+| L09 bbcheck | S | U | 13.50, 13.50 | −0.11 ± 0.05 | −0.06 ± 0.05 | +0.55 ± 0.34 | +0.05 ± 0.36 | +0.0, +0.0 | −0.68, −0.40 |  |
+| L09 bbcheck | M | own | 4.88, 4.89 | +0.02 ± 0.08 | −0.00 ± 0.08 | +0.19 ± 0.24 | −0.36 ± 0.22 | +0.0, −0.1 | −0.17, −0.66 |  |
+| L09 bbcheck | L2 | own | 2.16, 2.21 | +0.05 ± 0.13 | +0.31 ± 0.13 | −0.23 ± 0.16 | +0.45 ± 0.22 | −0.1, +0.2 | −0.27, −0.39 |  |
+| L10 iso-4 | S | U | 75.53, 75.47 | −0.73 ± 0.06 | −0.68 ± 0.06 | +9.13 ± 2.46 | +5.31 ± 2.71 | +0.1, +0.1 | −2.14, −2.10 | seed 3 only |
+| L10 iso-4 | M | own | 20.72, 20.80 | −0.49 ± 0.14 | −0.57 ± 0.14 | −1.54 ± 1.67 | −1.16 ± 1.80 | −0.1, −0.1 | −4.67, −4.84 |  |
+| L10 iso-4 | L2 | own | 6.30, 6.42 | +0.52 ± 0.24 | +0.12 ± 0.24 | +1.18 ± 1.11 | +1.48 ± 1.10 | +0.2, +0.2 | −2.49, −2.86 |  |
+| L11 iso-8 | S | | not reachable | | | | | | | |
+| L11 iso-8 | M | own | 20.72, 20.80 | +1.07 ± 0.20 | +1.06 ± 0.20 | +19.86 ± 2.94 | +16.41 ± 3.16 | +1.0, +0.8 | −0.00, −0.00 | both |
+| L11 iso-8 | L2 | own | 6.30, 6.42 | +2.77 ± 0.32 | +2.72 ± 0.32 | +12.64 ± 1.67 | +14.02 ± 1.68 | +2.0, +2.2 | −0.00, −0.00 | both |
+| L12 limp-utg+call | S | own | 16.67, 16.67 | +0.03 ± 0.10 | −0.08 ± 0.10 | +0.17 ± 1.16 | +1.02 ± 1.14 | +0.0, +0.1 | −0.37, −0.37 |  |
+| L12 limp-utg+call | M | own | 16.67, 16.67 | −0.66 ± 0.10 | −0.52 ± 0.10 | −1.69 ± 1.02 | −3.85 ± 1.01 | −0.1, −0.2 | −0.67, −0.58 |  |
+| L12 limp-utg+call | L2 | own | 16.67, 16.67 | +0.05 ± 0.10 | +0.16 ± 0.10 | +1.75 ± 1.16 | +1.96 ± 1.17 | +0.1, +0.1 | −0.40, −0.33 |  |
+| L13 limp-utg+raise-3 | S | own | 16.67, 16.67 | −0.38 ± 0.10 | −0.65 ± 0.11 | −2.10 ± 1.05 | −1.77 ± 1.08 | −0.1, −0.1 | −0.00, −0.00 |  |
+| L13 limp-utg+raise-3 | M | own | 16.67, 16.67 | −1.27 ± 0.11 | −1.05 ± 0.11 | −3.45 ± 0.88 | −4.56 ± 0.95 | −0.2, −0.3 | −0.00, −0.00 |  |
+| L13 limp-utg+raise-3 | L2 | own | 16.67, 16.67 | −0.61 ± 0.10 | −0.52 ± 0.10 | −2.86 ± 0.99 | −1.67 ± 1.08 | −0.2, −0.1 | −0.00, −0.00 |  |
+| L14 limp-co+call | S | own | 10.83, 10.92 | +0.43 ± 0.12 | +0.56 ± 0.12 | +3.30 ± 1.04 | +3.25 ± 1.03 | +0.3, +0.3 | −0.10, −0.09 | both |
+| L14 limp-co+call | M | own | 9.78, 9.73 | +0.32 ± 0.13 | +0.23 ± 0.13 | +2.45 ± 0.94 | +0.52 ± 0.94 | +0.3, +0.1 | −0.14, −0.13 | seed 3 only |
+| L14 limp-co+call | L2 | own | 10.78, 10.88 | +0.24 ± 0.12 | +0.22 ± 0.12 | +1.86 ± 0.96 | +1.57 ± 0.97 | +0.2, +0.1 | −0.14, −0.15 |  |
+| L15 limp-co+raise-3 | S | own | 10.83, 10.92 | −0.39 ± 0.13 | −0.30 ± 0.13 | −1.45 ± 0.91 | −1.91 ± 0.90 | −0.1, −0.2 | −0.00, −0.00 |  |
+| L15 limp-co+raise-3 | M | own | 9.78, 9.73 | −0.72 ± 0.14 | −0.58 ± 0.14 | −2.80 ± 0.87 | −2.56 ± 0.87 | −0.3, −0.3 | −0.00, −0.00 |  |
+| L15 limp-co+raise-3 | L2 | own | 10.78, 10.88 | −0.49 ± 0.13 | −0.55 ± 0.13 | −2.76 ± 0.86 | −2.56 ± 0.92 | −0.3, −0.2 | −0.00, −0.00 |  |
+
+What repeats: S's L05, L06, L07, L08 (all where the opponents limp with every hand) and L14; M's
+L07 and L11; L2's L06 (UH), L07, L08 and L11. What doesn't: S's L02 and L10, M's L14 and L2's L01, each
+small per occurrence (0.3 bb or less by W / f). L2's one tree gap repeats at the same size. No line is
+material at the tables on either training.
+
+**The interruptions.** The second replicates' readings stopped three times and resumed each time at
+the first step without a report. The step cut off had written no report and was run again from
+its start with the same seed. The figures were computed once, after every step was done; before that,
+checking progress showed a few raw win rates in the step log (`results/rep4/steps.jsonl`), which
+changed nothing.
+
+| Stopped (UTC) | Resumed (UTC) | Cause | Step cut off |
+| --- | --- | --- | --- |
+| 20 Dec 06:51 | 22 Dec 18:05 | The weekly usage limit stopped the session until 22 Dec 18:00 | M, L03, fcpa6 |
+| 22 Dec 18:10 | 22 Dec 19:10 | The container was restarted while the session was idle | M, L05, fcpa6 |
+| 22 Dec 20:09 | 22 Dec 20:11 | The container was restarted | S in UH, base, fcpa6 |
 
 ## 10. Files, reproduction and cost
 
@@ -345,15 +498,21 @@ done before 21 Dec 12:00 UTC). Results: below when done.
 | `PREREG.md` | The registration |
 | `specs/`, `train.py` | The trainings; `results/train.jsonl` their times and sha256s |
 | `readings.py` | I1 to I11 in order (`--dry` tests it; `--rep 4` reads the second replicates) |
+| `menu_split.py` | First bet against raise (`potbet6`); `results/menu_split.{json,txt}` |
 | `analyze.py` | The figures; `results/analysis.{json,txt}`, `results/analysis_tables.{json,txt}` |
 | `tables.py` | The tuning-table runs (I9, I10) with each hand's preflop sequence |
 | `results/audit/` | The audit (`observed-100.json.gz` gzipped) |
+| `results/rep4/` | The second replicates' reports and `analysis.{json,txt}` |
 | `results/i3` to `results/i11` | lbr6's and the self-play reports; the per-hand rows stay outside the repository |
 
 ```
 python3 train.py --k10 K10 --work WORK                                   # 3.7 hours on 4 cores
 python3 readings.py --k10 K10 --work WORK --raw RAW                      # 4.0 hours
 python3 analyze.py --raw RAW                                             # 3 minutes
+python3 readings.py --k10 K10 --work WORK4 --raw RAW4 --rep 4            # 4.2 hours
+python3 analyze.py --raw RAW4 --results results/rep4 --seed 4 --pool 3=results/analysis.json
+python3 readings.py --k10 K10 --work WORK --raw RAW --only-potbet6 --lbr6 LBR6   # and --rep 4: 10 minutes
+python3 menu_split.py --rep 3=RAW --rep 4=RAW4
 ```
 
 Training: 3.66 hours of wall time (31.7 to 43.2 minutes a stage). Readings: 4.02 hours (I6 2.73,

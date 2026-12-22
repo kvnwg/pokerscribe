@@ -56,11 +56,12 @@ def share(part: np.ndarray, total: np.ndarray) -> list:
 
 
 def split(per: dict, cell: str) -> dict:
-    """The parts for M and L2, raw and over S; per[(arm, setting, cell)] is chips a hand per deal."""
+    """The parts for M and L2, raw and over S, and for S raw (added after the reading, where S has
+    such pots); per[(arm, setting, cell)] is chips a hand per deal."""
     out = {}
-    for arm in ("M", "L2"):
+    for arm in ("M", "L2", "S"):
         out[arm] = {}
-        for how in ("over S", "raw"):
+        for how in ("over S", "raw") if arm != "S" else ("raw",) if cell == "all 3+" else ():
             def v(setting):
                 x = per[arm, setting, cell]
                 return x - per["S", setting, cell] if how == "over S" else x
@@ -121,9 +122,8 @@ def main() -> int:
         res["replicates"][rep] = e
         for cell in CELLS:
             txt.append(f"REPLICATE {rep}, {cell} (bb/100, first {a.deals} deals)")
-            for arm in ("M", "L2"):
-                for how in ("over S", "raw"):
-                    s = e[cell]["split"][arm][how]
+            for arm in ("M", "L2", "S"):
+                for how, s in e[cell]["split"][arm].items():
                     txt.append(f"  {arm} {how}: first bet {fmt(s['first bet'])} (z {z(s['first bet']):+.1f}), raise "
                                f"{fmt(s['raise'])} (z {z(s['raise']):+.1f}), both {fmt(s['both'])}; share of the first "
                                f"bet {fmt(s['share of first bet'])}")

@@ -416,7 +416,7 @@ def item2(raw: str, res: dict, txt: list) -> None:
         txt.append(f"  f, c {arm}: limped 3+ f {100 * e2['f']:.2f}% c {fmt(e2['c'])} bb | BB f "
                    f"{100 * e['f']:.2f}% c {fmt(e['c'])} bb")
     for cell, d in out["decomposition"].items():
-        txt.append(f"  M - L2 in {cell} (seed 3): {d['difference']:+.2f} = frequency {d['frequency_part']:+.2f}"
+        txt.append(f"  M - L2 in {cell} (seed {SEED}): {d['difference']:+.2f} = frequency {d['frequency_part']:+.2f}"
                    f" + loss {d['loss_part']:+.2f}; swaps fL2*cM {d['swap_fL2_cM']:+.2f}, "
                    f"fM*cL2 {d['swap_fM_cL2']:+.2f}")
     h = out["H1"]
