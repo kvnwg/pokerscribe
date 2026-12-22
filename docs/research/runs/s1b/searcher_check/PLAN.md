@@ -21,6 +21,9 @@ throughout, ± one standard error. The run's sizes, seeds and rule are fixed in
 - **It promotes nothing.** A searcher that goes forward becomes candidate C of S1b's launch
   (`../launch/PLAN.md`), whose gate and fresh-seed repeat stay as registered. The judged reading stands
   as it was read; this run is reported beside it.
+- **If the base changes.** Mark 3's 4,096M file is being tested against R+ (`../blueprint2/m4r/`). If it
+  becomes the base candidate, this check still says which multiway setting the searcher should use;
+  it no longer gives the final agent's strength, which needs leaf tables built on that file.
 
 ## The arms
 
@@ -109,20 +112,65 @@ tables: above what this size detects, not a $15 version.
    **S_off**: simpler, cheaper, and the one the exploiters can read.
 2. **Gain.** X **loses** if X minus R+ has z ≤ -2 in the arena or at the tables; otherwise it **gains**
    if one of the two has z ≥ 2.5; otherwise no gain is shown.
-3. **Exploiters**, on S_off. De is what LBR6 wins from S_off minus what it wins from R+. An exploiter
-   **passes** if De + 1.96 SE < Te (wide-T 20, fcpa6 10), **fails** if it doesn't pass and
-   De - 1.96 SE > 0, and is **open** otherwise.
-4. **Forward.** X goes forward if it gains and both exploiters pass.
+3. **Exploiters**, on S_off: a screen for a collapse, not a proof of robustness. De is what LBR6 wins
+   from S_off minus what it wins from R+. An exploiter **passes** if De + 1.96 SE < Te (wide-T 20,
+   fcpa6 10), **fails** if it doesn't pass and De - 1.96 SE > 0, and is **open** otherwise. One that
+   is missing, or whose SE is still above its Te when the cap stops the run, is **not read**.
+4. **Forward.** X goes forward if it gains, both exploiters are read and neither fails. Forward means
+   to S1b's gate, which decides robustness at its own sizes; an open exploiter is named in the
+   outcome and in the report.
 
 With no true effect anywhere, step 2 shows a gain about 1.2% of the time (two readings, one-sided
 0.62% each); choosing X from the same data adds a little, which S1b's gate on fresh seeds covers. The
 rule is read once, after the run ends or its cap stops it. There are no looks.
 
+**Why a screen.** Step 4 first asked both exploiters to pass. At these sizes that can hardly happen: a
+searcher LBR6 wins nothing more from (De 0) passes wide-T 29% of the time and fcpa6 38%, so both
+11%. Making both reachable (90% each at De 0) takes 16,100 wide-T and 23,200 fcpa6 deals, about $11.4
+instead of $2.5, to answer a question S1b's gate asks again of candidate C at its own sizes before
+anything is promoted. So this run chooses the setting and shows the gain, and LBR6 looks for a
+collapse. The change was made on 22 Dec, before the free check was read.
+
+**What each outcome's chance is** (`outcomes.py`, 20,000 simulated runs a row through the real rule, with
+the SDs above; the last column is the rule as first written):
+
+| Truth (bb/100) | True De, both exploiters | S_off forward | S_fix forward | Gains, stopped by an exploiter | No gain shown, or loses | Forward if both had to pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| No searcher gains anything | +0 | 1.0% | 0.3% | 0.0% | 99% | 0.2% |
+|  | +10 | 0.7% | 0.2% | 0.6% | 99% | 0.0% |
+|  | +20 | 0.0% | 0.0% | 1.4% | 99% | 0% |
+| S_off +3 at the tables, 0 in the arena | +0 | 89% | 1.0% | 4.6% | 4.9% | 11% |
+|  | +10 | 53% | 0.6% | 42% | 4.8% | 0.3% |
+|  | +20 | 5.9% | 0.1% | 89% | 5.0% | 0% |
+| S_off +3 at the tables, +5 in the arena | +0 | 93% | 1.2% | 5.0% | 1.1% | 11% |
+|  | +10 | 54% | 0.7% | 44% | 1.2% | 0.2% |
+|  | +20 | 6.4% | 0.1% | 92% | 1.2% | 0% |
+| The lab's figures: S_off +4.3 and +10, S_fix 0.5 better in the arena | +0 | 93% | 2.2% | 4.8% | 0% | 11% |
+|  | +10 | 54% | 1.3% | 44% | 0% | 0.2% |
+|  | +20 | 6.0% | 0.2% | 94% | 0% | 0% |
+| S_off +3 and +5, S_fix 5 better in both | +0 | 0.0% | 95% | 5.1% | 0% | 11% |
+|  | +10 | 0.1% | 56% | 44% | 0% | 0.3% |
+|  | +20 | 0% | 6.5% | 93% | 0% | 0% |
+
+**What the screen sees.** It fails an exploiter from the estimate given, which is above the exploiter's
+limit in both cases:
+
+| Screen | SE | Fails from an estimate of | Chance it fails at a true De of 0 | +10 | +20 | +30 | +40 | +60 | Caught 80% of the time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | 
+| wide-t, 3,000 deals | 14.3 | +28 | 2.5% | 10% | 29% | 56% | 80% | 99% | +40 |
+| fcpa6, 6,000 deals | 6.1 | +12 | 2.5% | 38% | 91% | 100% | 100% | 100% | +17 |
+
+It catches a large weakness (4 times in 5 at the De in the last column). It can miss a
+moderate one: a De between fcpa6's limit of 10 and about +17, or wide-T's 20 and about +40, can go
+forward and be found by S1b's gate, at the cost of that gate's run. And at a true De of +10, inside
+wide-T's limit but at fcpa6's, it stops a searcher that gains nearly half the time.
+
 | Outcome | What it changes |
 | --- | --- |
 | S_off goes forward | C in `../launch/PLAN.md` becomes S_off; pots of three or more are the blueprint's, so further multiway search work needs a new lab reason |
 | S_fix goes forward | C becomes S_fix, and `../launch/PLAN.md`'s exploiter budget must first be replanned: its own exploiter reading is owed |
-| X gains, an exploiter is open | C waits for that reading on more deals (a new plan and a cap) |
+| X gains, an exploiter is open | as the two rows above; the open one is named, and S1b's gate reads it at its own size |
+| X gains, an exploiter is not read (the cap stopped it too early) | C waits for that reading on more deals (a new plan and a cap) |
 | X gains, an exploiter fails | no launch with a searcher; the cause is looked for at $0 first |
 | No gain shown, or X loses | no searcher on Mark 3 goes to S1b's launch; the money goes to the blueprint (`../blueprint2/`), and search is read again on the next one only after a lab gain |
 | The judged S is above S_off at the tables | reported under the first answer only: the bots pay for S's all-ins in pots of three or more, and among copies the same setting lost 24. S goes nowhere |
@@ -153,8 +201,8 @@ Proposed cap: **$28** (`BUDGET_USD`, marked not approved), which buys 12.0 hours
 exploiters to 2,000 and 4,000 (about $10 central). Every interval grows by 1.2 to 1.4. It would
 still see a gain the size of the judged one. It would lose: a small S_off gain at the tables (a true
 +3 is read at 2.5 SE about 74% of the time, against 97%), any S_fix minus S_off under about
-6.5 in the arena, and fcpa6's chance to pass at a De near 0. The likely answer would be "S_off, no
-gain shown", which costs a second run.
+6.5 in the arena, and part of the screen (80% caught at a De of +49 for wide-T and +21 for fcpa6,
+against +40 and +17). The likely answer would be "S_off, no gain shown", which costs a second run.
 
 If the cap stops the run, every condition stops at about the same share (the order interleaves them),
 and the rule is read on that.
@@ -169,7 +217,7 @@ and the rule is read on that.
 | S_pf left out | $3 to $5 | at most about 0.35 (97.5%) | the judged run, S_pf minus S |
 | No fresh arena reading of S | about $1 | none: S can't go forward | the lab's -24.0 ± 7.4 |
 | Judged decks reused, not fresh ones | $5.60 | none if the replays match; a chance good draw on these decks stays in every arm | S1b's gate on fresh seeds |
-| 3,000 and 6,000 LBR6 deals, not the gate's 43,000 and 47,000 | about $25 | none here: an open reading doesn't pass | the gate's own size |
+| 3,000 and 6,000 LBR6 deals, a screen, not the formal sizes of 22 Dec (22,000 wide-T, 100,000 fcpa6: `CLAUDE.md`) | about $29 | a moderate weakness can go forward unseen: a De up to about +17 (fcpa6) or +40 (wide-T) slips past at least 1 time in 5. Nothing is promoted on it | S1b's gate at its own sizes, before any promotion |
 
 2. **Free check.** `free_check/README.md`: the same job and reader in miniature on a lab file, every
    arm, at $0. In progress.
