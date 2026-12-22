@@ -128,3 +128,22 @@
 {"step": "read seed 4 64M", "done": true, "at": "2026-12-22T19:28:55Z"}
 {"step": "read seed 4 128M", "done": true, "at": "2026-12-22T19:29:06Z"}
 {"step": "train L2_4 256M", "start": true, "at": "2026-12-22T19:29:06Z"}
+{"step": "train L2_4 256M", "exit": 0, "seconds": 1691.8, "at": "2026-12-22T19:57:18Z"}
+{"step": "self S_4-256M", "start": true, "at": "2026-12-22T19:57:18Z"}
+{"step": "self S_4-256M", "exit": 0, "seconds": 2.9, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-22T19:57:21Z"}
+{"step": "self M_4-256M", "start": true, "at": "2026-12-22T19:57:22Z"}
+{"step": "self M_4-256M", "exit": 0, "seconds": 10.5, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-22T19:57:33Z"}
+{"step": "self L2_4-256M", "start": true, "at": "2026-12-22T19:57:33Z"}
+{"step": "self L2_4-256M", "exit": 0, "seconds": 4.1, "stdout_tail": "", "stderr_tail": "", "at": "2026-12-22T19:57:37Z"}
+{"step": "tables M_4-256M", "start": true, "at": "2026-12-22T19:57:39Z"}
+{"step": "tables M_4-256M", "exit": 0, "seconds": 466.8, "stdout_tail": "played 6:  +6.13 \u00b1 2.27 bb/100 | A (limp before us,  6.4%):  +0.38 \u00b1 0.36 | B:  +5.75 \u00b1 2.24 | 1799/12006 differ, 27s\nlags      none replayed 6:  +5.06 \u00b1 3.33 bb/100 | A (limp before us, 11.9%):  +1.56 \u00b1 0.92 | B:  +3.50 \u00b1 3.18 | 1634/12006 differ, 39s\nmaniacs   none replayed 6:  -4.03 \u00b1 5.34 bb/100 | A (limp before us, 18.9%):  +1.17 \u00b1 2.61 | B:  -5.20 \u00b1 4.68 | 1554/12006 differ, 89s\nfish247   none replayed 6:  +1.38 \u00b1 3.66 bb/100 | A (limp before us, 51.0%):  +4.60 \u00b1 2.95 | B:  -3.22 \u00b1 2.15 | 2442/12006 differ, 72s\nPOOLED    none replayed 6:  -0.90 \u00b1 1.55 | A  +0.13 \u00b1 0.98 | B  -1.03 \u00b1 1.18\n", "stderr_tail": "", "at": "2026-12-22T20:05:25Z"}
+{"step": "tables L2_4-256M", "start": true, "at": "2026-12-22T20:05:26Z"}
+{"step": "tables L2_4-256M", "exit": 0, "seconds": 313.2, "stdout_tail": "played 6:  +2.32 \u00b1 2.29 bb/100 | A (limp before us,  6.4%):  +0.90 \u00b1 0.70 | B:  +1.42 \u00b1 2.17 | 1172/12006 differ, 22s\nlags      none replayed 6:  -2.76 \u00b1 3.18 bb/100 | A (limp before us, 11.9%):  -0.38 \u00b1 0.67 | B:  -2.37 \u00b1 3.11 | 1054/12006 differ, 33s\nmaniacs   none replayed 6:  -3.04 \u00b1 5.04 bb/100 | A (limp before us, 18.9%):  -1.16 \u00b1 2.39 | B:  -1.88 \u00b1 4.45 | 1006/12006 differ, 61s\nfish247   none replayed 6:  +3.01 \u00b1 3.54 bb/100 | A (limp before us, 51.0%):  +3.70 \u00b1 3.18 | B:  -0.69 \u00b1 1.59 | 1557/12006 differ, 56s\nPOOLED    none replayed 6:  +0.84 \u00b1 1.52 | A  +1.18 \u00b1 1.05 | B  -0.34 \u00b1 1.10\n", "stderr_tail": "", "at": "2026-12-22T20:10:39Z"}
+{"step": "fcpa6 S_4-256M", "start": true, "at": "2026-12-22T20:10:40Z"}
+{"step": "fcpa6 S_4-256M", "exit": 0, "seconds": 138.9, "stdout_tail": "LBR6 fcpa6 against blueprint:/home/user/limp4/runs/S_4/strategy-256000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +33.5 \u00b1 1.2 bb/100 (all-in equity), +33.6 \u00b1 1.4 bb/100 actual; A6 +34.4 \u00b1 1.0 bb/100 (A6 minus all-in equity +0.9 \u00b1 0.8 bb/100, SE ratio 0.84); 4479.5 hands/s on 4 threads (1119.87 a thread)\n", "stderr_tail": "", "at": "2026-12-22T20:12:59Z"}
+{"step": "fcpa6 M_4-256M", "start": true, "at": "2026-12-22T20:13:01Z"}
+{"step": "fcpa6 M_4-256M", "exit": 0, "seconds": 203.9, "stdout_tail": "LBR6 fcpa6 against blueprint:/home/user/limp4/runs/M_4/strategy-256000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +40.8 \u00b1 1.2 bb/100 (all-in equity), +40.1 \u00b1 1.4 bb/100 actual; A6 +41.3 \u00b1 1.0 bb/100 (A6 minus all-in equity +0.5 \u00b1 0.8 bb/100, SE ratio 0.83); 3080.4 hands/s on 4 threads (770.09 a thread)\n", "stderr_tail": "", "at": "2026-12-22T20:16:24Z"}
+{"step": "fcpa6 L2_4-256M", "start": true, "at": "2026-12-22T20:16:25Z"}
+{"step": "fcpa6 L2_4-256M", "exit": 0, "seconds": 161.7, "stdout_tail": "LBR6 fcpa6 against blueprint:/home/user/limp4/runs/L2_4/strategy-256000000.bps?read=never-all-in+near-all-in (6 players, 100000 deals, 600000 hands): +36.3 \u00b1 1.2 bb/100 (all-in equity), +35.2 \u00b1 1.4 bb/100 actual; A6 +37.0 \u00b1 1.0 bb/100 (A6 minus all-in equity +0.7 \u00b1 0.8 bb/100, SE ratio 0.83); 3832.8 hands/s on 4 threads (958.19 a thread)\n", "stderr_tail": "", "at": "2026-12-22T20:19:07Z"}
+{"step": "R L2_4 256M mixed", "start": true, "at": "2026-12-22T20:19:11Z"}
+{"step": "R L2_4 256M mixed", "start": true, "at": "2026-12-22T20:21:18Z"}
