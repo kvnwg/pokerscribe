@@ -1,0 +1,18 @@
+6,976 iterations against a solve of 16 times as many ("long"); distance: mean total variation.
+deal 11 exact | opponents' rows: median 0 updates, 100% under 10, largest raise 0.231 (long 0.222), distance 0.424 | own row: 6998 updates
+deal 11 k10   | opponents' rows: median 38 updates, 22% under 10, largest raise 0.131 (long 0.222), distance 0.396 | own row: 6997 updates
+deal 11 k200  | opponents' rows: median 2 updates, 93% under 10, largest raise 0.249 (long 0.222), distance 0.404 | own row: 6999 updates
+deal 12 exact | opponents' rows: median 0 updates, 100% under 10, largest raise 0.234 (long 0.230), distance 0.424 | own row: 7001 updates
+deal 12 k10   | opponents' rows: median 35 updates, 15% under 10, largest raise 0.168 (long 0.230), distance 0.382 | own row: 6998 updates
+deal 12 k200  | opponents' rows: median 2 updates, 93% under 10, largest raise 0.256 (long 0.230), distance 0.405 | own row: 7004 updates
+deal 13 exact | opponents' rows: median 0 updates, 100% under 10, largest raise 0.235 (long 0.245), distance 0.419 | own row: 6994 updates
+deal 13 k10   | opponents' rows: median 32 updates, 19% under 10, largest raise 0.169 (long 0.245), distance 0.413 | own row: 6997 updates
+deal 13 k200  | opponents' rows: median 2 updates, 93% under 10, largest raise 0.273 (long 0.245), distance 0.411 | own row: 6991 updates
+deal 14 exact | opponents' rows: median 0 updates, 100% under 10, largest raise 0.238 (long 0.233), distance 0.427 | own row: 7007 updates
+deal 14 k10   | opponents' rows: median 34 updates, 16% under 10, largest raise 0.168 (long 0.233), distance 0.393 | own row: 6991 updates
+deal 14 k200  | opponents' rows: median 2 updates, 93% under 10, largest raise 0.257 (long 0.233), distance 0.407 | own row: 6991 updates
+
+Deal 11 once more, against 64 times as many (an earlier run of the same probe):
+deal 11 exact | largest raise 0.231 (long 0.161), distance 0.486
+deal 11 k200  | largest raise 0.249 (long 0.161), distance 0.440
+deal 11 k10   | largest raise 0.131 (long 0.161), distance 0.310
