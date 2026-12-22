@@ -1,0 +1,3494 @@
+[
+ {
+  "run": "leduc-call-1300591",
+  "strategy": "call",
+  "regret": 0.015769479690283947,
+  "regret_by_round": {
+   "first": 0.007067223051079055,
+   "second": 0.008702256639204892
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 192,
+    "p_raise": 0.0005919763934794482
+   },
+   "no pair, raise better": {
+    "sets": 96,
+    "p_raise": 0.9996218289072433
+   },
+   "pair, raise better": {
+    "sets": 48,
+    "p_raise": 0.9996735892745637
+   }
+  },
+  "top": [
+   {
+    "regret": 0.00039741821412447864,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9954,
+     0.0046
+    ],
+    "values_given_set": [
+     0.0,
+     0.7985,
+     0.1117
+    ]
+   },
+   {
+    "regret": 0.0003749010695786176,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9956,
+     0.0044
+    ],
+    "values_given_set": [
+     0.0,
+     0.7987,
+     0.112
+    ]
+   },
+   {
+    "regret": 0.0003599345005815685,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "J",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9975,
+     0.0025
+    ],
+    "values_given_set": [
+     0.0,
+     0.5704,
+     -0.5727
+    ]
+   },
+   {
+    "regret": 0.0003541387380044253,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "J",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9975,
+     0.0025
+    ],
+    "values_given_set": [
+     0.0,
+     0.5704,
+     -0.573
+    ]
+   },
+   {
+    "regret": 0.00035312169131880566,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "Q",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9959,
+     0.0041
+    ],
+    "values_given_set": [
+     0.0,
+     0.7986,
+     0.112
+    ]
+   },
+   {
+    "regret": 0.0003429069246957961,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9976,
+     0.0024
+    ],
+    "values_given_set": [
+     0.0,
+     0.5703,
+     -0.5731
+    ]
+   },
+   {
+    "regret": 0.0003393151827219415,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.996,
+     0.004
+    ],
+    "values_given_set": [
+     0.0,
+     0.7986,
+     0.1115
+    ]
+   },
+   {
+    "regret": 0.00033427104195254964,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "Q",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9961,
+     0.0039
+    ],
+    "values_given_set": [
+     0.0,
+     0.7987,
+     0.1122
+    ]
+   },
+   {
+    "regret": 0.0003250079939814965,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9962,
+     0.0038
+    ],
+    "values_given_set": [
+     0.0,
+     0.7988,
+     0.1119
+    ]
+   },
+   {
+    "regret": 0.0003125559459092875,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "J",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9978,
+     0.0022
+    ],
+    "values_given_set": [
+     0.0,
+     0.5705,
+     -0.573
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-call-1300592",
+  "strategy": "call",
+  "regret": 0.018675475824805353,
+  "regret_by_round": {
+   "first": 0.008441080686962352,
+   "second": 0.010234395137843001
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 192,
+    "p_raise": 0.0005789146281175688
+   },
+   "no pair, raise better": {
+    "sets": 96,
+    "p_raise": 0.9994361954877624
+   },
+   "pair, raise better": {
+    "sets": 48,
+    "p_raise": 0.9994957135849963
+   }
+  },
+  "top": [
+   {
+    "regret": 0.0005185502412736881,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "J",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9964,
+     0.0036
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5738
+    ]
+   },
+   {
+    "regret": 0.0004861476102685225,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "J",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9966,
+     0.0034
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5736
+    ]
+   },
+   {
+    "regret": 0.0004317755770936321,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.997,
+     0.003
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5735
+    ]
+   },
+   {
+    "regret": 0.00041316040144327715,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "J",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9971,
+     0.0029
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5738
+    ]
+   },
+   {
+    "regret": 0.00040085763280321707,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9972,
+     0.0028
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5735
+    ]
+   },
+   {
+    "regret": 0.00039499882046421797,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "J",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9972,
+     0.0028
+    ],
+    "values_given_set": [
+     0.0,
+     0.5699,
+     -0.5737
+    ]
+   },
+   {
+    "regret": 0.00038643298954797733,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9955,
+     0.0045
+    ],
+    "values_given_set": [
+     0.0,
+     0.7986,
+     0.1131
+    ]
+   },
+   {
+    "regret": 0.00037817512101445683,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "Q",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9956,
+     0.0044
+    ],
+    "values_given_set": [
+     0.0,
+     0.7983,
+     0.113
+    ]
+   },
+   {
+    "regret": 0.00037688959663995103,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "A",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.0019,
+     0.9981
+    ],
+    "values_given_set": [
+     0.0,
+     3.9991,
+     5.5987
+    ]
+   },
+   {
+    "regret": 0.0003738533369631314,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9956,
+     0.0044
+    ],
+    "values_given_set": [
+     0.0,
+     0.7986,
+     0.1131
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-call-1300593",
+  "strategy": "call",
+  "regret": 0.01777852804216548,
+  "regret_by_round": {
+   "first": 0.00957785432044582,
+   "second": 0.008200673721719662
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 192,
+    "p_raise": 0.0006365039326715585
+   },
+   "no pair, raise better": {
+    "sets": 96,
+    "p_raise": 0.9996376675759843
+   },
+   "pair, raise better": {
+    "sets": 48,
+    "p_raise": 0.9996954285275896
+   }
+  },
+  "top": [
+   {
+    "regret": 0.0006066716625633961,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "K",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.0213,
+     0.9787
+    ],
+    "values_given_set": [
+     0.0,
+     1.9412,
+     2.169
+    ]
+   },
+   {
+    "regret": 0.0005862118223193269,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "K",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.0206,
+     0.9794
+    ],
+    "values_given_set": [
+     0.0,
+     1.9415,
+     2.1694
+    ]
+   },
+   {
+    "regret": 0.0004805031829084039,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9944,
+     0.0056
+    ],
+    "values_given_set": [
+     0.0,
+     0.7982,
+     0.1125
+    ]
+   },
+   {
+    "regret": 0.00046376063201215845,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "Q",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9946,
+     0.0054
+    ],
+    "values_given_set": [
+     0.0,
+     0.7981,
+     0.1131
+    ]
+   },
+   {
+    "regret": 0.0004560373536198481,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9947,
+     0.0053
+    ],
+    "values_given_set": [
+     0.0,
+     0.7983,
+     0.113
+    ]
+   },
+   {
+    "regret": 0.0004549004679893498,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "K",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.016,
+     0.984
+    ],
+    "values_given_set": [
+     0.0,
+     1.9417,
+     2.1695
+    ]
+   },
+   {
+    "regret": 0.0004543514110325608,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 1,
+    "card": "K",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.016,
+     0.984
+    ],
+    "values_given_set": [
+     0.0,
+     1.9413,
+     2.169
+    ]
+   },
+   {
+    "regret": 0.00045403287133644055,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "K",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.016,
+     0.984
+    ],
+    "values_given_set": [
+     0.0,
+     1.941,
+     2.1687
+    ]
+   },
+   {
+    "regret": 0.0004371662087656186,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9949,
+     0.0051
+    ],
+    "values_given_set": [
+     0.0,
+     0.7985,
+     0.1129
+    ]
+   },
+   {
+    "regret": 0.0004223765927367229,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 2,
+    "card": "Q",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9951,
+     0.0049
+    ],
+    "values_given_set": [
+     0.0,
+     0.7984,
+     0.1132
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-dirichlet-1300591",
+  "strategy": "dirichlet",
+  "regret": 1.6255104897609076,
+  "regret_by_round": {
+   "first": 0.045177386637363405,
+   "second": 1.5803331031235441
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 7065,
+    "p_raise": 0.12268474804632139
+   },
+   "no pair, raise better": {
+    "sets": 14823,
+    "p_raise": 0.8188789038697997
+   },
+   "pair, check or call better": {
+    "sets": 2138,
+    "p_raise": 0.10883115987833913
+   },
+   "pair, raise better": {
+    "sets": 1510,
+    "p_raise": 0.9785145987093051
+   }
+  },
+  "top": [
+   {
+    "regret": 0.01114020955804089,
+    "own_reach": 0.006236926387033469,
+    "cf_reach": 0.003101034984931134,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.9377,
+     0.0623
+    ],
+    "values_given_set": [
+     0.0,
+     11.8786,
+     15.7097
+    ]
+   },
+   {
+    "regret": 0.009157292094062346,
+    "own_reach": 0.011302611408491085,
+    "cf_reach": 0.002630479204000792,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.0054,
+     0.9946
+    ],
+    "values_given_set": [
+     0.0,
+     9.9976,
+     6.4975
+    ]
+   },
+   {
+    "regret": 0.008324769077475046,
+    "own_reach": 0.006236926387033469,
+    "cf_reach": 0.0030310392997397796,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.0131,
+     0.9869
+    ],
+    "values_given_set": [
+     0.0,
+     9.5628,
+     6.7798
+    ]
+   },
+   {
+    "regret": 0.0072407834950869695,
+    "own_reach": 0.007620399587224395,
+    "cf_reach": 0.00350013219172628,
+    "seat": 0,
+    "card": "K",
+    "board": "Q",
+    "betting": "rrfc/",
+    "probs": [
+     0.0,
+     0.8223,
+     0.1777
+    ],
+    "values_given_set": [
+     0.0,
+     1.7794,
+     4.2953
+    ]
+   },
+   {
+    "regret": 0.0061251740184593145,
+    "own_reach": 0.0028644563570251534,
+    "cf_reach": 0.001937829176748697,
+    "seat": 0,
+    "card": "Q",
+    "board": "J",
+    "betting": "rcf/",
+    "probs": [
+     0.0,
+     0.075,
+     0.925
+    ],
+    "values_given_set": [
+     0.0,
+     -1.9176,
+     -5.3349
+    ]
+   },
+   {
+    "regret": 0.005947932261911736,
+    "own_reach": 0.0001907118252762973,
+    "cf_reach": 0.0015585759464494184,
+    "seat": 0,
+    "card": "J",
+    "board": "K",
+    "betting": "rrfc/cr",
+    "probs": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -8.8718,
+     -8.8163
+    ]
+   },
+   {
+    "regret": 0.005879780619538567,
+    "own_reach": 1.2731734763988645e-06,
+    "cf_reach": 0.0008973706577412963,
+    "seat": 0,
+    "card": "Q",
+    "board": "K",
+    "betting": "rfc/rr",
+    "probs": [
+     0.9234,
+     0.0766,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     0.0954,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.00568202261978432,
+    "own_reach": 1.7442300372364899e-06,
+    "cf_reach": 0.0007864992797002614,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "rfc/rr",
+    "probs": [
+     0.9411,
+     0.0589,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     0.6766,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.005208216793841314,
+    "own_reach": 0.0012396243774030551,
+    "cf_reach": 0.0037033411896926303,
+    "seat": 1,
+    "card": "A",
+    "board": "J",
+    "betting": "rrcf/",
+    "probs": [
+     0.0,
+     0.438,
+     0.562
+    ],
+    "values_given_set": [
+     0.0,
+     9.4875,
+     6.985
+    ]
+   },
+   {
+    "regret": 0.005185680735850141,
+    "own_reach": 7.836534671040488e-07,
+    "cf_reach": 0.0007202118479950455,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "rfc/rr",
+    "probs": [
+     0.9506,
+     0.0494,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     0.574,
+     0.0
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-dirichlet-1300592",
+  "strategy": "dirichlet",
+  "regret": 1.6178171629168885,
+  "regret_by_round": {
+   "first": 0.033718837343693187,
+   "second": 1.5840983255731953
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 7067,
+    "p_raise": 0.13848931302474304
+   },
+   "no pair, raise better": {
+    "sets": 14821,
+    "p_raise": 0.821443926500344
+   },
+   "pair, check or call better": {
+    "sets": 2138,
+    "p_raise": 0.10818150468191555
+   },
+   "pair, raise better": {
+    "sets": 1510,
+    "p_raise": 0.9846650015170184
+   }
+  },
+  "top": [
+   {
+    "regret": 0.00885418712104483,
+    "own_reach": 0.003790098135875995,
+    "cf_reach": 0.002630479204000792,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.0389,
+     0.9611
+    ],
+    "values_given_set": [
+     0.0,
+     9.9997,
+     6.4976
+    ]
+   },
+   {
+    "regret": 0.008617224871984802,
+    "own_reach": 0.003959680555311685,
+    "cf_reach": 0.0021410115234797625,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "rrcf/",
+    "probs": [
+     0.0,
+     0.0512,
+     0.9488
+    ],
+    "values_given_set": [
+     0.0,
+     7.5727,
+     3.3305
+    ]
+   },
+   {
+    "regret": 0.008094157882956435,
+    "own_reach": 0.005025858379457068,
+    "cf_reach": 0.0030310392997397796,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.0411,
+     0.9589
+    ],
+    "values_given_set": [
+     0.0,
+     9.5648,
+     6.7798
+    ]
+   },
+   {
+    "regret": 0.007599510400051392,
+    "own_reach": 0.007849573070635935,
+    "cf_reach": 0.0024628559880214636,
+    "seat": 0,
+    "card": "Q",
+    "board": "Q",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.0497,
+     0.9503
+    ],
+    "values_given_set": [
+     0.0,
+     16.144,
+     12.8969
+    ]
+   },
+   {
+    "regret": 0.006383904147622553,
+    "own_reach": 0.003959680555311685,
+    "cf_reach": 0.001680014778602613,
+    "seat": 1,
+    "card": "K",
+    "board": "Q",
+    "betting": "rrfc/c",
+    "probs": [
+     0.0,
+     0.0033,
+     0.9967
+    ],
+    "values_given_set": [
+     0.0,
+     -3.7508,
+     -7.5635
+    ]
+   },
+   {
+    "regret": 0.005947935346754084,
+    "own_reach": 0.00020975415046301562,
+    "cf_reach": 0.0015585759464494184,
+    "seat": 0,
+    "card": "J",
+    "board": "K",
+    "betting": "rrfc/cr",
+    "probs": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -8.8718,
+     -8.8163
+    ]
+   },
+   {
+    "regret": 0.00578814815008621,
+    "own_reach": 0.0026650672382630357,
+    "cf_reach": 0.0015629387561384308,
+    "seat": 1,
+    "card": "K",
+    "board": "Q",
+    "betting": "rrfc/c",
+    "probs": [
+     0.0,
+     0.0036,
+     0.9964
+    ],
+    "values_given_set": [
+     0.0,
+     -3.7074,
+     -7.4242
+    ]
+   },
+   {
+    "regret": 0.005362493415235196,
+    "own_reach": 0.006770939008857278,
+    "cf_reach": 0.0025607291901316503,
+    "seat": 0,
+    "card": "J",
+    "board": "K",
+    "betting": "rrfc/",
+    "probs": [
+     0.0,
+     0.9959,
+     0.0041
+    ],
+    "values_given_set": [
+     0.0,
+     -5.5494,
+     -3.4466
+    ]
+   },
+   {
+    "regret": 0.005302407129486059,
+    "own_reach": 0.003959680555311685,
+    "cf_reach": 0.0028281630469826203,
+    "seat": 1,
+    "card": "K",
+    "board": "J",
+    "betting": "rrcf/",
+    "probs": [
+     0.0,
+     0.3549,
+     0.6451
+    ],
+    "values_given_set": [
+     0.0,
+     3.9319,
+     1.0258
+    ]
+   },
+   {
+    "regret": 0.005066422694046793,
+    "own_reach": 0.003790098135875995,
+    "cf_reach": 0.002503176251986927,
+    "seat": 0,
+    "card": "K",
+    "board": "Q",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.2411,
+     0.7589
+    ],
+    "values_given_set": [
+     0.0,
+     0.5672,
+     -2.0997
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-dirichlet-1300593",
+  "strategy": "dirichlet",
+  "regret": 1.6088494098593917,
+  "regret_by_round": {
+   "first": 0.037344466646554324,
+   "second": 1.5715049432128374
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 7060,
+    "p_raise": 0.11960490772255497
+   },
+   "no pair, raise better": {
+    "sets": 14828,
+    "p_raise": 0.8220427695027755
+   },
+   "pair, check or call better": {
+    "sets": 2139,
+    "p_raise": 0.08882586950801578
+   },
+   "pair, raise better": {
+    "sets": 1509,
+    "p_raise": 0.9808290295654011
+   }
+  },
+  "top": [
+   {
+    "regret": 0.010248931876541488,
+    "own_reach": 0.003916669848245375,
+    "cf_reach": 0.003608473334184981,
+    "seat": 0,
+    "card": "Q",
+    "board": "K",
+    "betting": "crfc/",
+    "probs": [
+     0.0,
+     0.9437,
+     0.0563
+    ],
+    "values_given_set": [
+     0.0,
+     1.923,
+     4.9327
+    ]
+   },
+   {
+    "regret": 0.007995122837559612,
+    "own_reach": 0.002351970727441185,
+    "cf_reach": 0.003101034984931134,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.6733,
+     0.3267
+    ],
+    "values_given_set": [
+     0.0,
+     11.8807,
+     15.7097
+    ]
+   },
+   {
+    "regret": 0.0075556164880772134,
+    "own_reach": 0.004476346596426948,
+    "cf_reach": 0.0029185374490018844,
+    "seat": 0,
+    "card": "Q",
+    "board": "K",
+    "betting": "rrfc/",
+    "probs": [
+     0.0,
+     0.9218,
+     0.0782
+    ],
+    "values_given_set": [
+     0.0,
+     -0.9954,
+     1.8131
+    ]
+   },
+   {
+    "regret": 0.007344349240713201,
+    "own_reach": 0.003535601303140239,
+    "cf_reach": 0.003628749539743958,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "rrfc/",
+    "probs": [
+     0.0,
+     0.1785,
+     0.8215
+    ],
+    "values_given_set": [
+     0.0,
+     -1.0752,
+     -3.539
+    ]
+   },
+   {
+    "regret": 0.007136745858890596,
+    "own_reach": 0.008387063875569412,
+    "cf_reach": 0.0028041698061676756,
+    "seat": 0,
+    "card": "Q",
+    "board": "K",
+    "betting": "crfc/",
+    "probs": [
+     0.0,
+     0.8963,
+     0.1037
+    ],
+    "values_given_set": [
+     0.0,
+     2.5311,
+     5.3707
+    ]
+   },
+   {
+    "regret": 0.007062970485983862,
+    "own_reach": 0.005546024202540742,
+    "cf_reach": 0.00350013219172628,
+    "seat": 0,
+    "card": "Q",
+    "board": "K",
+    "betting": "rrfc/",
+    "probs": [
+     0.0,
+     0.9413,
+     0.0587
+    ],
+    "values_given_set": [
+     0.0,
+     -0.4053,
+     1.7386
+    ]
+   },
+   {
+    "regret": 0.006983280780420056,
+    "own_reach": 0.004465386677227536,
+    "cf_reach": 0.0024628559880214636,
+    "seat": 0,
+    "card": "Q",
+    "board": "Q",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.1185,
+     0.8815
+    ],
+    "values_given_set": [
+     0.0,
+     16.1126,
+     12.8959
+    ]
+   },
+   {
+    "regret": 0.006267990817793168,
+    "own_reach": 1.0,
+    "cf_reach": 0.053482530667154374,
+    "seat": 1,
+    "card": "A",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9209,
+     0.0791
+    ],
+    "values_given_set": [
+     0.0,
+     7.046,
+     7.1732
+    ]
+   },
+   {
+    "regret": 0.006148883917843166,
+    "own_reach": 0.004999336798619193,
+    "cf_reach": 0.001680014778602613,
+    "seat": 1,
+    "card": "K",
+    "board": "Q",
+    "betting": "rrfc/c",
+    "probs": [
+     0.0,
+     0.04,
+     0.96
+    ],
+    "values_given_set": [
+     0.0,
+     -3.7508,
+     -7.5635
+    ]
+   },
+   {
+    "regret": 0.0059479101824792815,
+    "own_reach": 1.5838053174438848e-05,
+    "cf_reach": 0.0015585759464494184,
+    "seat": 0,
+    "card": "J",
+    "board": "K",
+    "betting": "rrfc/cr",
+    "probs": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -8.8718,
+     -8.8163
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-es-mccfr-1300591",
+  "strategy": "es-mccfr",
+  "regret": 1.7918291879628134,
+  "regret_by_round": {
+   "first": 0.06424633265753517,
+   "second": 1.7275828553052783
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6920,
+    "p_raise": 0.05684431214772709
+   },
+   "no pair, raise better": {
+    "sets": 14966,
+    "p_raise": 0.5180267259830958
+   },
+   "pair, check or call better": {
+    "sets": 2108,
+    "p_raise": 0.11741415432678905
+   },
+   "pair, raise better": {
+    "sets": 1540,
+    "p_raise": 0.9890351861553401
+   }
+  },
+  "top": [
+   {
+    "regret": 0.012876262851972858,
+    "own_reach": 9.818899101912543e-05,
+    "cf_reach": 0.002383924272986171,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfc/rr",
+    "probs": [
+     0.9701,
+     0.0299,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     -1.4323,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.012493839705043419,
+    "own_reach": 7.421496865443545e-05,
+    "cf_reach": 0.0023418476824138192,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfc/rr",
+    "probs": [
+     0.9709,
+     0.0291,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     -1.5049,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.00993620539753316,
+    "own_reach": 8.223687153810917e-05,
+    "cf_reach": 0.0017469012807018376,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.0929,
+     0.0226,
+     0.8845
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.8949,
+     -11.3566
+    ]
+   },
+   {
+    "regret": 0.009496978091292867,
+    "own_reach": 0.00016765007349004004,
+    "cf_reach": 0.0018938974196930779,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.0581,
+     0.011,
+     0.9309
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.3892,
+     -10.3586
+    ]
+   },
+   {
+    "regret": 0.008628713495985412,
+    "own_reach": 4.612189698971586e-05,
+    "cf_reach": 0.0022385873779442074,
+    "seat": 1,
+    "card": "K",
+    "board": "J",
+    "betting": "ccrfrc/cr",
+    "probs": [
+     0.9989,
+     0.0,
+     0.001
+    ],
+    "values_given_set": [
+     -5.0,
+     -4.9655,
+     -1.1416
+    ]
+   },
+   {
+    "regret": 0.007857962267329597,
+    "own_reach": 5.684113366930141e-05,
+    "cf_reach": 0.0024692605224929574,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfrc/cr",
+    "probs": [
+     0.3107,
+     0.0004,
+     0.689
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.2148,
+     -9.6177
+    ]
+   },
+   {
+    "regret": 0.0077018541785901645,
+    "own_reach": 0.004806501646493758,
+    "cf_reach": 0.0049037527690570445,
+    "seat": 1,
+    "card": "Q",
+    "board": "Q",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.0022,
+     0.9978
+    ],
+    "values_given_set": [
+     0.0,
+     10.194,
+     8.62
+    ]
+   },
+   {
+    "regret": 0.007634152533509579,
+    "own_reach": 6.099905457383305e-05,
+    "cf_reach": 0.0022733544995227357,
+    "seat": 1,
+    "card": "Q",
+    "board": "J",
+    "betting": "ccrfrc/cr",
+    "probs": [
+     0.9918,
+     0.0,
+     0.0082
+    ],
+    "values_given_set": [
+     -5.0,
+     -8.2693,
+     -1.6141
+    ]
+   },
+   {
+    "regret": 0.00748450528735997,
+    "own_reach": 3.3036331127382004e-08,
+    "cf_reach": 0.0018691356183209748,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/rr",
+    "probs": [
+     0.9968,
+     0.0032,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     -4.9829,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.007115043738527192,
+    "own_reach": 6.178975654760794e-05,
+    "cf_reach": 0.0021443919025598062,
+    "seat": 1,
+    "card": "Q",
+    "board": "K",
+    "betting": "ccrfrc/cr",
+    "probs": [
+     0.9993,
+     0.0001,
+     0.0006
+    ],
+    "values_given_set": [
+     -5.0,
+     -8.4853,
+     -1.6807
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-es-mccfr-1300592",
+  "strategy": "es-mccfr",
+  "regret": 1.7921858343963577,
+  "regret_by_round": {
+   "first": 0.04926633316867235,
+   "second": 1.7429195012276852
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6921,
+    "p_raise": 0.045889271781968714
+   },
+   "no pair, raise better": {
+    "sets": 14965,
+    "p_raise": 0.5212350679381926
+   },
+   "pair, check or call better": {
+    "sets": 2110,
+    "p_raise": 0.1135232162601201
+   },
+   "pair, raise better": {
+    "sets": 1538,
+    "p_raise": 0.9915226730668109
+   }
+  },
+  "top": [
+   {
+    "regret": 0.013014597872078955,
+    "own_reach": 6.721754526833345e-05,
+    "cf_reach": 0.004711570928332795,
+    "seat": 1,
+    "card": "J",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.0847,
+     0.9153
+    ],
+    "values_given_set": [
+     0.0,
+     -3.0646,
+     -6.0826
+    ]
+   },
+   {
+    "regret": 0.01260620529540219,
+    "own_reach": 3.5924475135828255e-05,
+    "cf_reach": 0.00417285063892242,
+    "seat": 1,
+    "card": "J",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.1191,
+     0.8809
+    ],
+    "values_given_set": [
+     0.0,
+     -3.0642,
+     -6.4936
+    ]
+   },
+   {
+    "regret": 0.011896357373883268,
+    "own_reach": 1.2334791233517749e-05,
+    "cf_reach": 0.004463209975302601,
+    "seat": 1,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.1878,
+     0.8122
+    ],
+    "values_given_set": [
+     0.0,
+     -2.9815,
+     -6.2632
+    ]
+   },
+   {
+    "regret": 0.011363570105358047,
+    "own_reach": 8.106463171546752e-06,
+    "cf_reach": 0.0024692605224929574,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfrc/cr",
+    "probs": [
+     0.0034,
+     0.0001,
+     0.9966
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.2148,
+     -9.6177
+    ]
+   },
+   {
+    "regret": 0.010901943016769264,
+    "own_reach": 2.2573089416559168e-05,
+    "cf_reach": 0.0017469012807018376,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.0171,
+     0.002,
+     0.9809
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.8949,
+     -11.3566
+    ]
+   },
+   {
+    "regret": 0.010302641812425864,
+    "own_reach": 0.003971222645107637,
+    "cf_reach": 0.04037349379968972,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "ccr",
+    "probs": [
+     0.9967,
+     0.0028,
+     0.0005
+    ],
+    "values_given_set": [
+     -1.0,
+     -0.7444,
+     -1.4783
+    ]
+   },
+   {
+    "regret": 0.009968223633677371,
+    "own_reach": 2.7239311574840087e-05,
+    "cf_reach": 0.0018938974196930779,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.0171,
+     0.0012,
+     0.9817
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.3892,
+     -10.3586
+    ]
+   },
+   {
+    "regret": 0.009926980513541486,
+    "own_reach": 0.0006358869171986162,
+    "cf_reach": 0.0023418476824138192,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfc/rr",
+    "probs": [
+     0.7714,
+     0.2286,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     -1.5049,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.009728772262953869,
+    "own_reach": 1.561267971379654e-05,
+    "cf_reach": 0.004416858568419375,
+    "seat": 1,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.2337,
+     0.7663
+    ],
+    "values_given_set": [
+     0.0,
+     -3.0228,
+     -5.8972
+    ]
+   },
+   {
+    "regret": 0.009404080160914216,
+    "own_reach": 3.186066828313943e-05,
+    "cf_reach": 0.0036299494282844968,
+    "seat": 0,
+    "card": "Q",
+    "board": "J",
+    "betting": "crfc/",
+    "probs": [
+     0.0,
+     0.2487,
+     0.7513
+    ],
+    "values_given_set": [
+     0.0,
+     -2.9785,
+     -6.4269
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-es-mccfr-1300593",
+  "strategy": "es-mccfr",
+  "regret": 1.8667351583101262,
+  "regret_by_round": {
+   "first": 0.08164394246704708,
+   "second": 1.7850912158430792
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6937,
+    "p_raise": 0.05872004281825789
+   },
+   "no pair, raise better": {
+    "sets": 14949,
+    "p_raise": 0.5307497504067359
+   },
+   "pair, check or call better": {
+    "sets": 2109,
+    "p_raise": 0.13303444368339268
+   },
+   "pair, raise better": {
+    "sets": 1539,
+    "p_raise": 0.9933923754771123
+   }
+  },
+  "top": [
+   {
+    "regret": 0.015309576082691857,
+    "own_reach": 1.0,
+    "cf_reach": 0.030109879796643667,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cr",
+    "probs": [
+     0.9338,
+     0.0504,
+     0.0158
+    ],
+    "values_given_set": [
+     -1.0,
+     -0.4672,
+     -1.1581
+    ]
+   },
+   {
+    "regret": 0.014145149125687314,
+    "own_reach": 5.666922363622501e-06,
+    "cf_reach": 0.004711570928332795,
+    "seat": 1,
+    "card": "J",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.0233,
+     0.9767
+    ],
+    "values_given_set": [
+     0.0,
+     -3.0088,
+     -6.0827
+    ]
+   },
+   {
+    "regret": 0.013944950885506287,
+    "own_reach": 1.7974610376488289e-06,
+    "cf_reach": 0.00417285063892242,
+    "seat": 1,
+    "card": "J",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.0405,
+     0.9595
+    ],
+    "values_given_set": [
+     0.0,
+     -3.011,
+     -6.4938
+    ]
+   },
+   {
+    "regret": 0.010624000657601822,
+    "own_reach": 1.2997066206601993e-05,
+    "cf_reach": 0.0017469012807018376,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.043,
+     0.0005,
+     0.9565
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.8949,
+     -11.3566
+    ]
+   },
+   {
+    "regret": 0.01032192211053563,
+    "own_reach": 0.0001182723762244249,
+    "cf_reach": 0.002383924272986171,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfc/rr",
+    "probs": [
+     0.7777,
+     0.2223,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     -1.4323,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.010286370864233514,
+    "own_reach": 6.284719728274516e-05,
+    "cf_reach": 0.0023418476824138192,
+    "seat": 1,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrfc/rr",
+    "probs": [
+     0.7993,
+     0.2007,
+     0.0
+    ],
+    "values_given_set": [
+     -7.0,
+     -1.5049,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.009734576639533471,
+    "own_reach": 1.9400131690460962e-05,
+    "cf_reach": 0.0018938974196930779,
+    "seat": 0,
+    "card": "K",
+    "board": "A",
+    "betting": "ccrrfc/cr",
+    "probs": [
+     0.0405,
+     0.0005,
+     0.959
+    ],
+    "values_given_set": [
+     -5.0,
+     -7.3892,
+     -10.3586
+    ]
+   },
+   {
+    "regret": 0.009421771922406674,
+    "own_reach": 0.00017317596941208782,
+    "cf_reach": 0.004463209975302601,
+    "seat": 1,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrfc/",
+    "probs": [
+     0.0,
+     0.364,
+     0.636
+    ],
+    "values_given_set": [
+     0.0,
+     -2.9443,
+     -6.2632
+    ]
+   },
+   {
+    "regret": 0.009062311230186245,
+    "own_reach": 0.008466759944123983,
+    "cf_reach": 0.04037349379968972,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "ccr",
+    "probs": [
+     0.928,
+     0.071,
+     0.001
+    ],
+    "values_given_set": [
+     -1.0,
+     -0.7589,
+     -1.4916
+    ]
+   },
+   {
+    "regret": 0.00814269222772068,
+    "own_reach": 2.2951734865110852e-05,
+    "cf_reach": 0.0033832652638002827,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "crfc/",
+    "probs": [
+     0.0,
+     0.2362,
+     0.7638
+    ],
+    "values_given_set": [
+     0.0,
+     -2.5567,
+     -5.7079
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-es-mccfr-1e6-1300591",
+  "strategy": "es-mccfr-1e6",
+  "regret": 1.122916381230594,
+  "regret_by_round": {
+   "first": 0.046670074155701465,
+   "second": 1.0762463070748924
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 8431,
+    "p_raise": 0.033138287579685385
+   },
+   "no pair, raise better": {
+    "sets": 13457,
+    "p_raise": 0.31057784236493396
+   },
+   "pair, check or call better": {
+    "sets": 2150,
+    "p_raise": 0.316423654302951
+   },
+   "pair, raise better": {
+    "sets": 1498,
+    "p_raise": 0.9800713773044514
+   }
+  },
+  "top": [
+   {
+    "regret": 0.015531911385275366,
+    "own_reach": 2.2967108066841637e-05,
+    "cf_reach": 0.004133243045424033,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.9614,
+     0.0386
+    ],
+    "values_given_set": [
+     0.0,
+     -4.7494,
+     -0.8409
+    ]
+   },
+   {
+    "regret": 0.014885153117549201,
+    "own_reach": 6.299234856652387e-06,
+    "cf_reach": 0.005422432682118341,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrrfc/",
+    "probs": [
+     0.0,
+     0.911,
+     0.089
+    ],
+    "values_given_set": [
+     0.0,
+     -3.5933,
+     -0.58
+    ]
+   },
+   {
+    "regret": 0.014691989532854308,
+    "own_reach": 2.2967108066841637e-05,
+    "cf_reach": 0.004163495892782523,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.9513,
+     0.0487
+    ],
+    "values_given_set": [
+     0.0,
+     -4.7633,
+     -1.0537
+    ]
+   },
+   {
+    "regret": 0.013995264892189737,
+    "own_reach": 6.299234856652387e-06,
+    "cf_reach": 0.005421408475747385,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrrfc/",
+    "probs": [
+     0.0,
+     0.9185,
+     0.0815
+    ],
+    "values_given_set": [
+     0.0,
+     -3.2286,
+     -0.4179
+    ]
+   },
+   {
+    "regret": 0.013829844981750113,
+    "own_reach": 5.779689597866938e-06,
+    "cf_reach": 0.004354184750129631,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.9903,
+     0.0097
+    ],
+    "values_given_set": [
+     0.0,
+     -3.9051,
+     -0.6979
+    ]
+   },
+   {
+    "regret": 0.013731240193305797,
+    "own_reach": 1.5385071794983057e-05,
+    "cf_reach": 0.00408024362452134,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.877,
+     0.123
+    ],
+    "values_given_set": [
+     0.0,
+     -4.8476,
+     -1.0104
+    ]
+   },
+   {
+    "regret": 0.013323611908354049,
+    "own_reach": 1.5385071794983057e-05,
+    "cf_reach": 0.0041105906523774115,
+    "seat": 0,
+    "card": "J",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.8591,
+     0.1409
+    ],
+    "values_given_set": [
+     0.0,
+     -4.8619,
+     -1.089
+    ]
+   },
+   {
+    "regret": 0.013092130602444343,
+    "own_reach": 5.9415319657409535e-06,
+    "cf_reach": 0.00524080170352406,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrrfc/",
+    "probs": [
+     0.0,
+     0.8787,
+     0.1213
+    ],
+    "values_given_set": [
+     0.0,
+     -3.3107,
+     -0.4678
+    ]
+   },
+   {
+    "regret": 0.01302180111378453,
+    "own_reach": 5.779689597866938e-06,
+    "cf_reach": 0.004385161033253893,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "crfrc/",
+    "probs": [
+     0.0,
+     0.988,
+     0.012
+    ],
+    "values_given_set": [
+     0.0,
+     -3.8894,
+     -0.8839
+    ]
+   },
+   {
+    "regret": 0.0127792586385614,
+    "own_reach": 5.9415319657409535e-06,
+    "cf_reach": 0.005241800109165572,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccrrfc/",
+    "probs": [
+     0.0,
+     0.828,
+     0.172
+    ],
+    "values_given_set": [
+     0.0,
+     -3.5769,
+     -0.6325
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-raise-1300591",
+  "strategy": "raise",
+  "regret": 11.557156787464836,
+  "regret_by_round": {
+   "first": 0.00268976141569853,
+   "second": 11.554467026049137
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 261,
+    "p_raise": 0.15996386765187784
+   },
+   "no pair, raise better": {
+    "sets": 267,
+    "p_raise": 0.0020669796082990323
+   },
+   "pair, check or call better": {
+    "sets": 77,
+    "p_raise": 0.2770390289528343
+   },
+   "pair, raise better": {
+    "sets": 11,
+    "p_raise": 0.01807107858117207
+   }
+  },
+  "top": [
+   {
+    "regret": 0.624999864709864,
+    "own_reach": 5.221836185127027e-19,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249997876300145,
+    "own_reach": 1.2197761402043817e-19,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.624999780937562,
+    "own_reach": 1.2847062827351552e-19,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249997212331528,
+    "own_reach": 1.3176899655262022e-18,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.624999579052673,
+    "own_reach": 1.8280634685465625e-10,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249995766233075,
+    "own_reach": 5.151928202916732e-13,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249995697870248,
+    "own_reach": 8.248341143428423e-13,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249994890672539,
+    "own_reach": 1.9172593046597145e-10,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.5535714316264988,
+    "own_reach": 6.755958307326327e-12,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   },
+   {
+    "regret": 0.5535714305554912,
+    "own_reach": 9.876901637709115e-12,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-raise-1300592",
+  "strategy": "raise",
+  "regret": 11.937658367192018,
+  "regret_by_round": {
+   "first": 0.011715736147473246,
+   "second": 11.925942631044546
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 248,
+    "p_raise": 0.0687240243841164
+   },
+   "no pair, raise better": {
+    "sets": 280,
+    "p_raise": 0.024883843111062492
+   },
+   "pair, check or call better": {
+    "sets": 72,
+    "p_raise": 0.08918409440385074
+   },
+   "pair, raise better": {
+    "sets": 16,
+    "p_raise": 0.38566666952713413
+   }
+  },
+  "top": [
+   {
+    "regret": 0.624999997813949,
+    "own_reach": 8.434899734481769e-10,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999965793337,
+    "own_reach": 5.1189641592887924e-18,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999955564526,
+    "own_reach": 3.7244363463809164e-17,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999933902246,
+    "own_reach": 2.4067722007079188e-09,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999929212192,
+    "own_reach": 5.813428527567931e-12,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999891006806,
+    "own_reach": 1.898580513660383e-17,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999830288929,
+    "own_reach": 2.8687704728349276e-16,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999813908664,
+    "own_reach": 2.2483283134030247e-11,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.5535714310973732,
+    "own_reach": 1.3405763873619829e-08,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   },
+   {
+    "regret": 0.5535714310632404,
+    "own_reach": 1.0952510078715878e-09,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-raise-1300593",
+  "strategy": "raise",
+  "regret": 11.876323500029883,
+  "regret_by_round": {
+   "first": 0.10368100565989187,
+   "second": 11.772642494369991
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 261,
+    "p_raise": 0.04924128779831234
+   },
+   "no pair, raise better": {
+    "sets": 267,
+    "p_raise": 0.05421727790764248
+   },
+   "pair, check or call better": {
+    "sets": 73,
+    "p_raise": 0.053618992891952426
+   },
+   "pair, raise better": {
+    "sets": 15,
+    "p_raise": 0.5579242806061543
+   }
+  },
+  "top": [
+   {
+    "regret": 0.6249999999846845,
+    "own_reach": 4.11029523708528e-21,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999999791305,
+    "own_reach": 1.14064406935806e-19,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999999724143,
+    "own_reach": 6.4580819368178504e-21,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999999622868,
+    "own_reach": 3.193405070248734e-19,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/rcrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.624999999305949,
+    "own_reach": 1.5215590356807678e-14,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.624999999196289,
+    "own_reach": 1.0786904143830277e-10,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999989140528,
+    "own_reach": 1.2566980675478013e-10,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "crrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.6249999988130097,
+    "own_reach": 2.1207595924280772e-14,
+    "cf_reach": 0.017857142857142856,
+    "seat": 0,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/rrc",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -9.0,
+     26.0,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.5535714285903574,
+    "own_reach": 2.6492880552232434e-09,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rcrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   },
+   {
+    "regret": 0.553571428586301,
+    "own_reach": 6.897625456101005e-11,
+    "cf_reach": 0.017857142857142856,
+    "seat": 1,
+    "card": "J",
+    "board": "J",
+    "betting": "rrcc/r",
+    "probs": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -9.0,
+     26.0
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-uniform-1300591",
+  "strategy": "uniform",
+  "regret": 0.2844843573851613,
+  "regret_by_round": {
+   "first": 0.026806893709744213,
+   "second": 0.2576774636754171
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6256,
+    "p_raise": 0.019248679366682245
+   },
+   "no pair, raise better": {
+    "sets": 15632,
+    "p_raise": 0.8211301420419049
+   },
+   "pair, check or call better": {
+    "sets": 2016,
+    "p_raise": 0.0
+   },
+   "pair, raise better": {
+    "sets": 1632,
+    "p_raise": 0.9597444266333046
+   }
+  },
+  "top": [
+   {
+    "regret": 0.0015966849093649038,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.8915,
+     0.1085
+    ],
+    "values_given_set": [
+     0.0,
+     2.2404,
+     2.005
+    ]
+   },
+   {
+    "regret": 0.0014585138564934264,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.9009,
+     0.0991
+    ],
+    "values_given_set": [
+     0.0,
+     2.2419,
+     2.0064
+    ]
+   },
+   {
+    "regret": 0.001180081573973273,
+    "own_reach": 0.003678159414835595,
+    "cf_reach": 0.0011160714285714285,
+    "seat": 2,
+    "card": "K",
+    "board": "Q",
+    "betting": "ccc/cc",
+    "probs": [
+     0.0,
+     0.0138,
+     0.9862
+    ],
+    "values_given_set": [
+     0.0,
+     -0.6,
+     -1.6722
+    ]
+   },
+   {
+    "regret": 0.0011776059981421336,
+    "own_reach": 0.0038807022166008802,
+    "cf_reach": 0.0011160714285714285,
+    "seat": 2,
+    "card": "K",
+    "board": "Q",
+    "betting": "ccc/cc",
+    "probs": [
+     0.0,
+     0.0159,
+     0.9841
+    ],
+    "values_given_set": [
+     0.0,
+     -0.6,
+     -1.6722
+    ]
+   },
+   {
+    "regret": 0.001174594219288137,
+    "own_reach": 0.003678159414835595,
+    "cf_reach": 0.0011160714285714285,
+    "seat": 2,
+    "card": "K",
+    "board": "Q",
+    "betting": "ccc/cc",
+    "probs": [
+     0.0,
+     0.0184,
+     0.9816
+    ],
+    "values_given_set": [
+     0.0,
+     -0.6,
+     -1.6722
+    ]
+   },
+   {
+    "regret": 0.0011722827610808108,
+    "own_reach": 0.0038807022166008802,
+    "cf_reach": 0.0011160714285714285,
+    "seat": 2,
+    "card": "K",
+    "board": "Q",
+    "betting": "ccc/cc",
+    "probs": [
+     0.0,
+     0.0204,
+     0.9796
+    ],
+    "values_given_set": [
+     0.0,
+     -0.6,
+     -1.6722
+    ]
+   },
+   {
+    "regret": 0.0011339844358150691,
+    "own_reach": 0.0017034396037098488,
+    "cf_reach": 0.0004960317460317458,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccc/rcr",
+    "probs": [
+     0.8821,
+     0.1179,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -2.4083,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.0011313591556223307,
+    "own_reach": 0.0013520160494830795,
+    "cf_reach": 0.0004960317460317458,
+    "seat": 0,
+    "card": "Q",
+    "board": "A",
+    "betting": "ccc/rcr",
+    "probs": [
+     0.8801,
+     0.1199,
+     0.0
+    ],
+    "values_given_set": [
+     -5.0,
+     -2.4083,
+     0.0
+    ]
+   },
+   {
+    "regret": 0.0011129121870757106,
+    "own_reach": 0.0015495555448147434,
+    "cf_reach": 0.0007440476190476194,
+    "seat": 2,
+    "card": "Q",
+    "board": "J",
+    "betting": "rcc/cr",
+    "probs": [
+     0.0797,
+     0.0001,
+     0.9202
+    ],
+    "values_given_set": [
+     -3.0,
+     -6.5377,
+     -4.625
+    ]
+   },
+   {
+    "regret": 0.0011096653574709746,
+    "own_reach": 0.003678159414835595,
+    "cf_reach": 0.0011160714285714285,
+    "seat": 2,
+    "card": "K",
+    "board": "J",
+    "betting": "ccc/cc",
+    "probs": [
+     0.0,
+     0.0225,
+     0.9775
+    ],
+    "values_given_set": [
+     0.0,
+     -0.6,
+     -1.6171
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-uniform-1300592",
+  "strategy": "uniform",
+  "regret": 0.26400130261591553,
+  "regret_by_round": {
+   "first": 0.036269646734716325,
+   "second": 0.2277316558811992
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6256,
+    "p_raise": 0.03811111446931871
+   },
+   "no pair, raise better": {
+    "sets": 15632,
+    "p_raise": 0.8198047480814475
+   },
+   "pair, check or call better": {
+    "sets": 2016,
+    "p_raise": 0.0
+   },
+   "pair, raise better": {
+    "sets": 1632,
+    "p_raise": 0.9565006170812551
+   }
+  },
+  "top": [
+   {
+    "regret": 0.003036698469454091,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.792,
+     0.208
+    ],
+    "values_given_set": [
+     0.0,
+     2.2429,
+     2.0093
+    ]
+   },
+   {
+    "regret": 0.00224543644226588,
+    "own_reach": 0.9758626022537891,
+    "cf_reach": 0.020833333333333315,
+    "seat": 0,
+    "card": "A",
+    "board": null,
+    "betting": "crc",
+    "probs": [
+     0.0,
+     0.8594,
+     0.1406
+    ],
+    "values_given_set": [
+     -1.0,
+     8.2703,
+     8.3957
+    ]
+   },
+   {
+    "regret": 0.0019793256418684235,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "A",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.0858,
+     0.9142
+    ],
+    "values_given_set": [
+     0.0,
+     7.1875,
+     7.5566
+    ]
+   },
+   {
+    "regret": 0.0018617608657713336,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "A",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.0807,
+     0.9193
+    ],
+    "values_given_set": [
+     0.0,
+     7.1878,
+     7.5568
+    ]
+   },
+   {
+    "regret": 0.0018532308767203465,
+    "own_reach": 0.9823630871901667,
+    "cf_reach": 0.020833333333333315,
+    "seat": 0,
+    "card": "A",
+    "board": null,
+    "betting": "crc",
+    "probs": [
+     0.0,
+     0.7901,
+     0.2099
+    ],
+    "values_given_set": [
+     -1.0,
+     8.2834,
+     8.396
+    ]
+   },
+   {
+    "regret": 0.001621276042197639,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.9787,
+     0.0213
+    ],
+    "values_given_set": [
+     0.0,
+     2.4874,
+     1.8781
+    ]
+   },
+   {
+    "regret": 0.0015677529196917867,
+    "own_reach": 0.9699684795257709,
+    "cf_reach": 0.004464285714285714,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "ccc/",
+    "probs": [
+     0.0,
+     0.8708,
+     0.1292
+    ],
+    "values_given_set": [
+     0.0,
+     9.8186,
+     10.2219
+    ]
+   },
+   {
+    "regret": 0.0013654566211285801,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "Q",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.982,
+     0.018
+    ],
+    "values_given_set": [
+     0.0,
+     2.4916,
+     1.8859
+    ]
+   },
+   {
+    "regret": 0.0012780333393886956,
+    "own_reach": 1.0,
+    "cf_reach": 0.12500000000000008,
+    "seat": 0,
+    "card": "K",
+    "board": null,
+    "betting": "",
+    "probs": [
+     0.0,
+     0.97,
+     0.03
+    ],
+    "values_given_set": [
+     0.0,
+     4.5709,
+     4.2304
+    ]
+   },
+   {
+    "regret": 0.0012517879247844997,
+    "own_reach": 0.024137397746208867,
+    "cf_reach": 0.0029761904761904778,
+    "seat": 0,
+    "card": "A",
+    "board": "Q",
+    "betting": "rrcc/",
+    "probs": [
+     0.0,
+     0.3748,
+     0.6252
+    ],
+    "values_given_set": [
+     0.0,
+     9.5338,
+     8.8611
+    ]
+   }
+  ]
+ },
+ {
+  "run": "leduc-uniform-1300593",
+  "strategy": "uniform",
+  "regret": 0.2781642315620222,
+  "regret_by_round": {
+   "first": 0.028117626005910317,
+   "second": 0.25004660555611186
+  },
+  "second_round_raise": {
+   "no pair, check or call better": {
+    "sets": 6256,
+    "p_raise": 0.015731557065907113
+   },
+   "no pair, raise better": {
+    "sets": 15632,
+    "p_raise": 0.831257651121328
+   },
+   "pair, check or call better": {
+    "sets": 2016,
+    "p_raise": 0.0
+   },
+   "pair, raise better": {
+    "sets": 1632,
+    "p_raise": 0.9230377226357226
+   }
+  },
+  "top": [
+   {
+    "regret": 0.0022832863135447135,
+    "own_reach": 1.0,
+    "cf_reach": 0.06250000000000004,
+    "seat": 1,
+    "card": "Q",
+    "board": null,
+    "betting": "c",
+    "probs": [
+     0.0,
+     0.8418,
+     0.1582
+    ],
+    "values_given_set": [
+     0.0,
+     2.2505,
+     2.0196
+    ]
+   },
+   {
+    "regret": 0.0017700171366881387,
+    "own_reach": 0.9849709466372583,
+    "cf_reach": 0.004464285714285714,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "ccc/",
+    "probs": [
+     0.0,
+     0.982,
+     0.018
+    ],
+    "values_given_set": [
+     0.0,
+     9.8185,
+     10.2222
+    ]
+   },
+   {
+    "regret": 0.0017058707472602172,
+    "own_reach": 0.9904217014341343,
+    "cf_reach": 0.004464285714285714,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "ccc/",
+    "probs": [
+     0.0,
+     0.974,
+     0.026
+    ],
+    "values_given_set": [
+     0.0,
+     9.8299,
+     10.2222
+    ]
+   },
+   {
+    "regret": 0.0012912412505559738,
+    "own_reach": 0.015029053362741768,
+    "cf_reach": 0.001984126984126983,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "rfc/",
+    "probs": [
+     0.0,
+     0.6505,
+     0.3495
+    ],
+    "values_given_set": [
+     0.0,
+     6.9996,
+     8.0
+    ]
+   },
+   {
+    "regret": 0.0012317418808307085,
+    "own_reach": 0.02023685160533564,
+    "cf_reach": 0.002232142857142857,
+    "seat": 1,
+    "card": "K",
+    "board": "K",
+    "betting": "ccc/c",
+    "probs": [
+     0.0,
+     0.191,
+     0.809
+    ],
+    "values_given_set": [
+     0.0,
+     7.3327,
+     10.222
+    ]
+   },
+   {
+    "regret": 0.0012079028016152744,
+    "own_reach": 1.0,
+    "cf_reach": 0.03125000000000002,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9452,
+     0.0548
+    ],
+    "values_given_set": [
+     0.0,
+     0.872,
+     0.1667
+    ]
+   },
+   {
+    "regret": 0.0011875518498393085,
+    "own_reach": 1.0,
+    "cf_reach": 0.03125000000000002,
+    "seat": 2,
+    "card": "J",
+    "board": null,
+    "betting": "cc",
+    "probs": [
+     0.0,
+     0.9463,
+     0.0537
+    ],
+    "values_given_set": [
+     0.0,
+     0.8712,
+     0.1632
+    ]
+   },
+   {
+    "regret": 0.00117118439853214,
+    "own_reach": 0.03270116449883638,
+    "cf_reach": 0.0029761904761904778,
+    "seat": 0,
+    "card": "A",
+    "board": "K",
+    "betting": "rrcc/",
+    "probs": [
+     0.0,
+     0.4154,
+     0.5846
+    ],
+    "values_given_set": [
+     0.0,
+     9.5343,
+     8.8611
+    ]
+   },
+   {
+    "regret": 0.0011662892084385937,
+    "own_reach": 0.9678244297635492,
+    "cf_reach": 0.004464285714285714,
+    "seat": 0,
+    "card": "A",
+    "board": "A",
+    "betting": "ccc/",
+    "probs": [
+     0.0,
+     0.6688,
+     0.3312
+    ],
+    "values_given_set": [
+     0.0,
+     9.8316,
+     10.2222
+    ]
+   },
+   {
+    "regret": 0.001146057164320563,
+    "own_reach": 0.006910373226079914,
+    "cf_reach": 0.0029761904761904778,
+    "seat": 0,
+    "card": "K",
+    "board": "K",
+    "betting": "crcc/",
+    "probs": [
+     0.0,
+     0.9867,
+     0.0133
+    ],
+    "values_given_set": [
+     0.0,
+     13.832,
+     14.2222
+    ]
+   }
+  ]
+ }
+]

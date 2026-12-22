@@ -1,0 +1,18 @@
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 0 t 0 ratio -0.0003 (greedy -0.0542) cpu 0.000 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 1 t 262,144 ratio 0.7453 (greedy 0.7500) cpu 0.004 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 2 t 524,288 ratio 0.7445 (greedy 0.7500) cpu 0.007 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 3 t 786,432 ratio 0.7480 (greedy 0.7500) cpu 0.010 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 4 t 1,048,576 ratio 0.7446 (greedy 0.7500) cpu 0.013 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 5 t 1,310,720 ratio 0.7341 (greedy 0.7500) cpu 0.016 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 6 t 1,572,864 ratio 0.7470 (greedy 0.7500) cpu 0.019 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 7 t 1,835,008 ratio 0.7454 (greedy 0.7500) cpu 0.022 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 8 t 2,097,152 ratio 0.7475 (greedy 0.7500) cpu 0.025 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 9 t 2,359,296 ratio 0.7475 (greedy 0.7500) cpu 0.028 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 10 t 2,621,440 ratio 0.7466 (greedy 0.7500) cpu 0.031 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 11 t 2,883,584 ratio 0.7470 (greedy 0.7500) cpu 0.035 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 12 t 3,145,728 ratio 0.7476 (greedy 0.7500) cpu 0.038 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 13 t 3,407,872 ratio 0.7472 (greedy 0.7500) cpu 0.041 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 14 t 3,670,016 ratio 0.7495 (greedy 0.7500) cpu 0.045 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 15 t 3,932,160 ratio 0.7492 (greedy 0.7500) cpu 0.048 h
+[/screen1/floor-0.03-call-1300562-4194304] checkpoint 16 t 4,194,304 ratio 0.7472 (greedy 0.7500) cpu 0.051 h
+/screen1/floor-0.03-call-1300562-4194304: done at t 4,194,304, 0.051 CPU hours

@@ -1,0 +1,5 @@
+[leduc3 O2 1304518] checkpoint 0 t 0 exploitability 4.198 entropy 0.8104 cpu 0.000 h
+[leduc3 O2 1304518] checkpoint 1 t 8,395,364 exploitability 0.77846 entropy 0.4788 linear average 0.94406 cpu 0.081 h
+[leduc3 O2 1304518] checkpoint 2 t 16,777,645 exploitability 0.57126 entropy 0.3624 linear average 0.70627 cpu 0.160 h
+[leduc3 O2 1304518] checkpoint 3 t 25,170,266 exploitability 0.46564 entropy 0.2937 linear average 0.59153 cpu 0.242 h
+docs/research/runs/n0/sampling/runs/leduc3/O2-1304518: stopped on SIGTERM at t 28,645,375, state saved

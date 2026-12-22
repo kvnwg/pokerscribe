@@ -37,7 +37,7 @@ case "${1:-}" in
   train)
     build
     "$ROOT/engine/target/release/examples/six_max_lab" train --out "$LAB" --menu spec:limp=merged \
-      --stages 1000000,4000000,16000000 --threads 3 --seed 1300831
+      --stages 1000000,4000000,16000000 --threads 3 --seed 1316401
     (cd "$LAB" && sha256sum strategy-16000000.bps lab.json)
     # Training on several threads doesn't repeat bit for bit: PREREG.md, section 2, has the
     # sha256 of the file the harvests played.
@@ -48,23 +48,25 @@ case "${1:-}" in
     for bots in tag,mixed,tag,mixed,random mixed,mixed,mixed,mixed,mixed tag,mixed,raise,tag,mixed \
                 tag,mixed,minraise,tag,mixed tag,tag,tag,tag,tag; do
       i=$((i+1))
-      "$BANK" harvest --agent "$LAB/strategy-16000000.bps" --hands 200000 --seed $((1300831+i)) \
+      "$BANK" harvest --agent "$LAB/strategy-16000000.bps" --hands 200000 --seed $((1316401+i)) \
         --bots $bots --uniform 10 --strata "$WORK/harvest/L$i.strata.json" \
         --out "$WORK/harvest/L$i.jsonl" 2>&1 | tee "$WORK/harvest/L$i.log"
     done
     cp "$WORK"/harvest/L*.strata.json "$WORK"/harvest/L*.log "$HERE/harvest/"
     ;;
   pilot)
+    # Set aside with its old seeds (PREREG.md, section 14); if run again, on 1,316,408 and
+    # 1,316,409 (held).
     mkdir -p "$WORK/pilot"
     cd "$WORK/pilot"
-    "$BANK" harvest --agent "$LAB/strategy-16000000.bps" --hands 40000 --seed 1300838 \
+    "$BANK" harvest --agent "$LAB/strategy-16000000.bps" --hands 40000 --seed 1316408 \
       --bots tag,mixed,tag,mixed,random --uniform 10 --strata P.strata.json --out P.jsonl
     T=t2-limped-on=2,t2-limped-off=2,t2-raised-on=2,t2-raised-off=2,t2-3bet-on=2,t2-3bet-off=2
     R=r2-limped-on=2,r3-limped-on=1,r2-limped-off=2,r3-limped-off=1,r2-raised-on=2,r3-raised-on=1
     R=$R,r2-raised-off=2,r3-raised-off=1,r2-3bet-on=2,r3-3bet-on=1,r2-3bet-off=2,r3-3bet-off=1
-    "$BANK" errors --candidates P.jsonl --per $T --tables "$TABLES" --seed 1300839 --threads 2 \
+    "$BANK" errors --candidates P.jsonl --per $T --tables "$TABLES" --seed 1316409 --threads 2 \
       --out turns.jsonl > turns.log 2>&1 &
-    "$BANK" errors --candidates P.jsonl --per $R --tables "$TABLES" --seed 1300839 --threads 2 \
+    "$BANK" errors --candidates P.jsonl --per $R --tables "$TABLES" --seed 1316409 --threads 2 \
       --out rivers.jsonl > rivers.log 2>&1
     wait
     # Seconds only: never a loss.
@@ -81,7 +83,7 @@ case "${1:-}" in
     run() {
       # Amendment 1 (PREREG.md, section 13): turn references at most 2,000 iterations,
       # three-way rivers at most 32M.
-      "$BANK" errors --candidates "$cands" --tables "$TABLES" --seed 1300837 \
+      "$BANK" errors --candidates "$cands" --tables "$TABLES" --seed 1316407 \
         --turn-max-iterations 2000 --multi-stages 4000000,8000000,16000000,32000000 "$@"
     }
     mkdir -p "$WORK/stage$n"

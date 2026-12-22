@@ -1,0 +1,27 @@
+start 2026-12-19T01:24:59Z old=768a612e7121cc094fcffb816506fb5cc5f11057 new_aivat=bb41ce68744361ec365f6aef8dad690c0c51482a1aae1635b5112805aff46d72 old_aivat=aad5ab6d868c57a6b0a15883cd65263ee759a40e2d4d5b358b9d3a1bea4c8d63
+build-old rc=0 25s 2026-12-19T01:25:24Z
+build-new rc=0 26s 2026-12-19T01:25:50Z
+4641a7f5503538ebfced175ef3b63d950a1976b0f75d96db7bd0fb3e3a12f5ba  /tmp/claude-0/s/870062704169/scratchpad/evidence/bin/six_max_lab-new
+f36f139c54b0185ed636e848445101a38bbecdb551bbd290cc5ab9b9a831c902  /tmp/claude-0/s/870062704169/scratchpad/evidence/bin/six_max_lab-old
+test-old rc=0 1580s 2026-12-19T01:52:10Z
+optin-arena-old rc=0 9s 2026-12-19T01:52:19Z
+optin-blueprint-old rc=0 28s 2026-12-19T01:52:47Z
+test-new rc=0 1594s 2026-12-19T02:19:21Z
+optin-arena-new rc=0 11s 2026-12-19T02:19:32Z
+optin-blueprint-new rc=0 30s 2026-12-19T02:20:02Z
+tie-new rc=0 9s 2026-12-19T02:20:11Z
+train-S rc=0 518s 2026-12-19T02:28:49Z
+train-M rc=0 794s 2026-12-19T02:42:03Z
+match-S-old-1 rc=0 37s 2026-12-19T02:42:42Z
+match-S-new-1 rc=0 22s 2026-12-19T02:43:04Z
+match-S-old-2 rc=0 37s 2026-12-19T02:43:41Z
+match-S-new-2 rc=0 23s 2026-12-19T02:44:04Z
+rows-S-old rc=0 37s 2026-12-19T02:44:41Z
+rows-S-new rc=0 22s 2026-12-19T02:45:03Z
+match-M-old-1 rc=0 50s 2026-12-19T02:45:53Z
+match-M-new-1 rc=0 35s 2026-12-19T02:46:28Z
+match-M-old-2 rc=0 49s 2026-12-19T02:47:17Z
+match-M-new-2 rc=0 35s 2026-12-19T02:47:52Z
+rows-M-old rc=0 50s 2026-12-19T02:48:42Z
+rows-M-new rc=0 36s 2026-12-19T02:49:18Z
+done 2026-12-19T02:49:18Z

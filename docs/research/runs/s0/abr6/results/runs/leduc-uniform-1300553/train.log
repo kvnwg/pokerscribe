@@ -1,0 +1,18 @@
+[campaign/leduc-uniform-1300553] checkpoint 0 t 0 ratio 0.0002 (greedy 0.0414) cpu 0.001 h
+[campaign/leduc-uniform-1300553] checkpoint 1 t 1,049,557 ratio 0.9422 (greedy 0.9537) cpu 0.013 h
+[campaign/leduc-uniform-1300553] checkpoint 2 t 2,101,674 ratio 0.9459 (greedy 0.9579) cpu 0.027 h
+[campaign/leduc-uniform-1300553] checkpoint 3 t 3,152,286 ratio 0.9560 (greedy 0.9675) cpu 0.041 h
+[campaign/leduc-uniform-1300553] checkpoint 4 t 4,197,110 ratio 0.9606 (greedy 0.9708) cpu 0.055 h
+[campaign/leduc-uniform-1300553] checkpoint 5 t 5,252,868 ratio 0.9661 (greedy 0.9770) cpu 0.067 h
+[campaign/leduc-uniform-1300553] checkpoint 6 t 6,297,719 ratio 0.9674 (greedy 0.9753) cpu 0.080 h
+[campaign/leduc-uniform-1300553] checkpoint 7 t 7,340,819 ratio 0.9750 (greedy 0.9805) cpu 0.094 h
+[campaign/leduc-uniform-1300553] checkpoint 8 t 8,392,853 ratio 0.9735 (greedy 0.9769) cpu 0.107 h
+[campaign/leduc-uniform-1300553] checkpoint 9 t 9,445,861 ratio 0.9813 (greedy 0.9847) cpu 0.119 h
+[campaign/leduc-uniform-1300553] checkpoint 10 t 10,489,009 ratio 0.9791 (greedy 0.9824) cpu 0.132 h
+[campaign/leduc-uniform-1300553] checkpoint 11 t 11,535,868 ratio 0.9797 (greedy 0.9819) cpu 0.144 h
+[campaign/leduc-uniform-1300553] checkpoint 12 t 12,592,957 ratio 0.9788 (greedy 0.9810) cpu 0.159 h
+[campaign/leduc-uniform-1300553] checkpoint 13 t 13,638,765 ratio 0.9794 (greedy 0.9815) cpu 0.172 h
+[campaign/leduc-uniform-1300553] checkpoint 14 t 14,680,944 ratio 0.9788 (greedy 0.9809) cpu 0.187 h
+[campaign/leduc-uniform-1300553] checkpoint 15 t 15,735,250 ratio 0.9827 (greedy 0.9840) cpu 0.201 h
+[campaign/leduc-uniform-1300553] checkpoint 16 t 16,779,943 ratio 0.9829 (greedy 0.9839) cpu 0.215 h
+campaign/leduc-uniform-1300553: done at t 16,779,943, 0.215 CPU hours

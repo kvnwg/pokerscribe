@@ -1,0 +1,22 @@
+6 players [tag-loose tag tag tag tag tag], blinds 50/100, stacks 10000, seed 1
+20000 deals x 6 = 120000 hands, duplicate, scored as all-in equity (at most 10000 boards) (1085 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+tag                5      -0.48     0.22    -2.2       0.44         0
+  AIVAT                   -0.44     0.19    -2.3   SE x 0.893, minus the above +0.04 +- 0.05
+  BTN                    +33.24     4.47
+  SB                     -33.39     3.84
+  BB                     -34.82     4.63
+  UTG                     +5.73     3.35
+  HJ                     +12.75     3.43
+  CO                     +13.61     3.82
+tag-loose          1      +2.40     1.09    +2.2       2.18         0
+  AIVAT                   +2.22     0.97    +2.3   SE x 0.893, minus the above -0.18 +- 0.24
+  BTN                    +34.33     5.10
+  SB                     -26.26     4.71
+  BB                     -33.09     5.25
+  UTG                     +8.76     3.96
+  HJ                     +13.83     4.01
+  CO                     +16.81     4.50
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: tag 0 of 619157, tag-loose 0 of 128060
+16.26 s, 7382 hands/s on 1 threads
+saved tag-old-2.json

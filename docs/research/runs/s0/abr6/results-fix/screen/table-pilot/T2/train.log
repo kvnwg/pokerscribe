@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 0 t 0 training +0.0 bb/100 over 0 hands cpu 0.000 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 1 t 264,883 training -112.3 bb/100 over 139,298 hands cpu 0.006 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 2 t 529,600 training +68.0 bb/100 over 122,810 hands cpu 0.013 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 3 t 792,455 training +153.1 bb/100 over 119,032 hands cpu 0.020 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 4 t 1,049,493 training +225.1 bb/100 over 111,286 hands cpu 0.026 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 5 t 1,318,605 training +282.8 bb/100 over 110,324 hands cpu 0.032 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 6 t 1,572,955 training +318.0 bb/100 over 99,381 hands cpu 0.038 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 7 t 1,842,950 training +312.3 bb/100 over 106,224 hands cpu 0.045 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 8 t 2,098,366 training +350.8 bb/100 over 99,299 hands cpu 0.051 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 9 t 2,366,083 training +340.5 bb/100 over 106,343 hands cpu 0.058 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 10 t 2,628,154 training +353.0 bb/100 over 102,744 hands cpu 0.064 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 11 t 2,890,566 training +365.7 bb/100 over 102,802 hands cpu 0.071 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 12 t 3,148,596 training +391.2 bb/100 over 98,966 hands cpu 0.078 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 13 t 3,415,846 training +368.4 bb/100 over 102,225 hands cpu 0.085 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 14 t 3,672,401 training +408.3 bb/100 over 99,256 hands cpu 0.091 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 15 t 3,934,431 training +398.2 bb/100 over 103,048 hands cpu 0.098 h
+[/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2] checkpoint 16 t 4,197,210 training +381.2 bb/100 over 102,841 hands cpu 0.104 h
+/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2: done at t 4,197,210, 0.104 CPU hours

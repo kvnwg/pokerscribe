@@ -57,9 +57,45 @@ class Config:
     # Addendum 5 (the diagnosis); the defaults are the registered behaviour.
     lr_decay_from: float = 0.0      # > 0: lr x min(1, lr_decay_from A / t), the late 1/t decay
     magnet: str = "uniform"         # "checkpoint": the magnet is the policy as last scored
+    # The sampling development of 18 Dec 2026 (docs/research/runs/n0/sampling/); the defaults
+    # are the registered behaviour. set_weight > 0 weights each sample's policy terms by
+    # max(nu(I), count_floor)^(-set_weight), nu(I) its information set's visits an episode
+    # (a running count, half-life count_halflife updates). explore > 0 plays every seat's
+    # actions from (1 - explore) pi + explore uniform, with the beliefs, the action and the
+    # play after it weighted back to pi (importance weights, the belief part normalized per
+    # information set by its running mean, half-life belief_halflife updates).
+    # update "critic": the policy is not trained on the sampled decisions' surrogate; each
+    # update it is fitted, on policy_sets information sets drawn uniformly from those seen so
+    # far, to MMD's step in logit space computed from a learned action-value network (the
+    # critic), which is trained on the sampled decisions with their exploration weights. Every
+    # set then moves at the same pace, whatever its visit rate (train.py, critic_update). In
+    # this form the set weights weight the critic's regression instead of the policy terms.
+    set_weight: float = 0.0
+    count_halflife: float = 256.0
+    count_floor: float = 0.0
+    explore: float = 0.0
+    belief_halflife: float = 64.0
+    update: str = "surrogate"
+    policy_sets: int = 1024
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        # Configurations that use none of the sampling options keep the dictionary they had
+        # before them, so their saved states, manifests and readings are unchanged.
+        for key, default in SAMPLING_DEFAULTS.items():
+            if d[key] == default:
+                del d[key]
+        return d
+
+    @property
+    def sampled(self) -> bool:
+        """Whether the run needs each sample's information set (set weights, exploration or
+        the critic update)."""
+        return self.set_weight > 0.0 or self.explore > 0.0 or self.update != "surrogate"
+
+
+SAMPLING_DEFAULTS = {"set_weight": 0.0, "count_halflife": 256.0, "count_floor": 0.0, "explore": 0.0,
+                     "belief_halflife": 64.0, "update": "surrogate", "policy_sets": 1024}
 
 
 def _ppo(name, entropy, annealed, lr):

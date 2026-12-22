@@ -272,7 +272,7 @@ Each choice that saves time at a possible cost to the answer, with its direction
 Coverage of the opponents: the five lineups of the training set's bots, which bet sizes off
 `six-lean` often (the `off` strata), on every street; no development or sealed opponent.
 
-## 11. Seeds
+## 11. Seeds (superseded by section 14: the block moved to 1,316,401 to 1,316,440)
 
 `docs/research/seeds.json`, `s0-3-abstraction-errors`, 1,300,831 to 1,300,850: training 1,300,831;
 harvests 1,300,832 to 1,300,836; the order 1,300,837; the pilot 1,300,838 (harvest) and 1,300,839
@@ -312,3 +312,34 @@ loss of any spot has been read.
 - Trade-off added to section 10: larger floors on the widest turns and on three-way rivers, so
   fewer of their errors resolve. Cost to the answer: none hidden (each spot states its floor);
   fewer resolved spots in exactly the strata that weigh most.
+
+## 14. Amendment 2 (22 Dec 2026, before anything ran on the new seeds): the seed clash
+
+**The clash.** This study's block, 1,300,831 to 1,300,850 (registered 18 Dec), overlaps
+`s0-4-keep-or-revert`, 1,300,831 to 1,300,860, which S0.4 registered the same day and merged
+first (#289). Both used 1,300,831 to 1,300,836: S0.4 for its small-game blueprints, this study
+for the lab stand-in's training (1,300,831) and the five harvests (1,300,832 to 1,300,836). The
+registry's tests found it once both entries met on this branch (six failures on #292); the
+manager assigned the fresh block 1,316,401 to 1,316,440 (19 Dec). The tests are unchanged: the
+fix is the new block.
+
+**Set aside.** Every result produced on the old seeds is set aside, never read again or pooled:
+the lab file trained on 1,300,831, the five harvests and their counts by stratum (section 4's
+frequencies), the timing pilot (its spots came from the old lab file), and stage 1 as far as it
+had run (about 110 river and 9 turn spots, never summarized; six turn spots' log lines were seen,
+README, "Changes"). Their files are kept in `set_aside/` as the record, outside every reading.
+What stays: the design (strata, quotas, references, the three measurements, the rule), the
+pilot's seconds as the reason for amendment 1's caps and the stage quotas (design choices, not
+results), and amendment 1 itself.
+
+**The new seed map** (`docs/research/seeds.json`, `s0-3-abstraction-errors`, milestone `later`,
+where the block lies): training 1,316,401; harvests 1,316,402 to 1,316,406 (one a lineup, in
+section 3's order); the sample's order 1,316,407; 1,316,408 to 1,316,440 held (a pilot, if one
+were run again, 1,316,408 and 1,316,409). `python tools/seeds.py check 1316401 1316440 --use
+s0-3-abstraction-errors` passes.
+
+**What runs again**, in one chain with nothing else changed (`run.sh train`, `harvest`,
+`stage 1`, `summary 1`): the lab stand-in trained on the new seed (same game, stages and
+threads), the five harvests (the frequencies of section 4 come from them now: the summary's
+weights read their `harvest/L?.strata.json`), and stage 1 under amendment 1's caps. The k200
+tables are Route L's, byte for byte, and are not seeded.

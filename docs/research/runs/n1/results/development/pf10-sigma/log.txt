@@ -1,0 +1,15 @@
+docs/research/runs/n1/results/development/pf10-sigma: resumed at t 6,292,962 (update 3926)
+[pf10 D1-ff-a0.05 1305904] checkpoint 4 t 8,389,709 E 0.018898 H 0.2339 cpu 0.199 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 5 t 10,486,839 E 0.016638 H 0.2219 cpu 0.253 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 6 t 12,583,793 E 0.014348 H 0.2112 cpu 0.307 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 7 t 14,680,226 E 0.01358 H 0.2069 cpu 0.361 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 8 t 16,778,167 E 0.012588 H 0.1989 cpu 0.414 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 9 t 18,875,034 E 0.011442 H 0.1906 cpu 0.468 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 10 t 20,972,399 E 0.010219 H 0.1816 cpu 0.520 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 11 t 23,068,737 E 0.0093752 H 0.1742 cpu 0.573 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 12 t 25,166,406 E 0.008574 H 0.1683 cpu 0.627 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 13 t 27,263,393 E 0.0078258 H 0.1619 cpu 0.680 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 14 t 29,361,331 E 0.0073838 H 0.1577 cpu 0.735 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 15 t 31,458,728 E 0.0066179 H 0.1507 cpu 0.789 h
+[pf10 D1-ff-a0.05 1305904] checkpoint 16 t 33,555,212 E 0.0062117 H 0.1465 cpu 0.843 h
+docs/research/runs/n1/results/development/pf10-sigma: done at t 33,555,212, 0.843 CPU hours

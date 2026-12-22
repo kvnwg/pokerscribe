@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 0 t 0 ratio -0.0003 (greedy -0.0542) cpu 0.000 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 1 t 262,144 ratio 0.7414 (greedy 0.8000) cpu 0.004 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 2 t 524,288 ratio 0.9547 (greedy 1.0000) cpu 0.007 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 3 t 786,432 ratio 0.9659 (greedy 1.0000) cpu 0.011 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 4 t 1,048,576 ratio 0.9698 (greedy 1.0000) cpu 0.014 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 5 t 1,310,720 ratio 0.9753 (greedy 1.0000) cpu 0.018 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 6 t 1,572,864 ratio 0.9832 (greedy 1.0000) cpu 0.022 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 7 t 1,835,008 ratio 0.9885 (greedy 1.0000) cpu 0.025 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 8 t 2,097,152 ratio 0.9958 (greedy 1.0000) cpu 0.029 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 9 t 2,359,296 ratio 0.9983 (greedy 1.0000) cpu 0.032 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 10 t 2,621,440 ratio 0.9990 (greedy 1.0000) cpu 0.035 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 11 t 2,883,584 ratio 0.9994 (greedy 1.0000) cpu 0.039 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 12 t 3,145,728 ratio 0.9995 (greedy 1.0000) cpu 0.042 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 13 t 3,407,872 ratio 0.9995 (greedy 1.0000) cpu 0.045 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 14 t 3,670,016 ratio 0.9997 (greedy 1.0000) cpu 0.049 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 15 t 3,932,160 ratio 0.9997 (greedy 1.0000) cpu 0.053 h
+[/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304] checkpoint 16 t 4,194,304 ratio 0.9998 (greedy 1.0000) cpu 0.057 h
+/tmp/claude-0/s/326286996754/scratchpad/screen3/learn-up-anneal-half-call-1300562-4194304: done at t 4,194,304, 0.057 CPU hours

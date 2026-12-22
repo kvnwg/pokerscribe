@@ -49,18 +49,17 @@ looked at), and recorded in the pre-registration or the commits:
 - **Shards**: the turn strata run in two shards of 2 threads, like the rivers (amendment 1); the
   merge runs fill any failed spot's place. Every solve gives the same answer on any number of
   threads, so the figures don't depend on the split.
-- **Seen early**: at 23:36 UTC on 18 Dec, checking the turn shards' logs (which print each spot's
-  losses as it ends), I saw the lines of six turn spots before the stage ended. Nothing in the
-  run, the sample or the rule was changed after that.
+- **Seen early, first run**: at 23:36 UTC on 18 Dec, checking the turn shards' logs (which print
+  each spot's losses as it ends), I saw the lines of six turn spots before the stage ended. That
+  run is set aside (amendment 2); nothing in the design was changed after it.
+- **Amendment 2** (`PREREG.md`, section 14): the seed clash with S0.4; the block moved to
+  1,316,401 to 1,316,440 and the training, the harvests and stage 1 ran again on it.
 
-## Status (18 Dec 2026, 23:45 UTC): paused mid stage 1
+## Status (22 Dec 2026): rerun on the new seeds
 
-Paused at the manager's request until 22 Dec. Stage 1's four processes were left running.
-`partial/` holds what they had measured by the pause (about 93 river and 8 turn spots of 198):
-a snapshot kept in case the container is reclaimed, not a reading. Next: let stage 1 finish (or
-restart `run.sh stage 1`, which skips the spots already in its outputs once `partial/` is copied
-back as the work files), then `run.sh summary 1`, `groups.py`, this README and the
-`experiments.md` entry, and the real-file run sized for Kevin.
+The first run's seeds clashed with S0.4's (`PREREG.md`, section 14): everything it produced is
+in `set_aside/`, never read again. The lab training, the harvests and stage 1 run again on
+1,316,401 to 1,316,407, in one chain.
 
 ## Reproduce
 

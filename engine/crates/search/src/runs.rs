@@ -98,9 +98,40 @@ pub fn head_to_head_raked(
     shared_randomness: bool,
     rake: format::Rake,
 ) -> Result<MatchReport, String> {
+    head_to_head_scored(
+        a,
+        b,
+        stack,
+        deals,
+        seed,
+        threads,
+        shared_randomness,
+        rake,
+        true,
+    )
+}
+
+/// [`head_to_head_raked`], with AIVAT beside the main figure only when `aivat` (`search
+/// match --aivat off`): without it the report's `aivat` entries are `null`, every other
+/// figure is the same to the bit, and the match takes less time (docs/research/runs/speed/).
+#[allow(clippy::too_many_arguments)]
+pub fn head_to_head_scored(
+    a: Side<'_>,
+    b: Side<'_>,
+    stack: u32,
+    deals: u64,
+    seed: u64,
+    threads: usize,
+    shared_randomness: bool,
+    rake: format::Rake,
+    aivat: bool,
+) -> Result<MatchReport, String> {
     let mut config = heads_up(stack, deals, seed, threads);
     config.shared_randomness = shared_randomness;
     config.rake = rake;
+    if !aivat {
+        config.aivat = None;
+    }
     play(a, b, &config)
 }
 

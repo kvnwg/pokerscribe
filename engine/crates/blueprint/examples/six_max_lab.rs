@@ -16,6 +16,9 @@
 //! cargo run --release -p blueprint --example six_max_lab -- respond --file A \
 //!     --stages N,N,... [--threads T] [--seed S] [--value-hands N] [--value-seed S] \
 //!     [--seat K] [--out DIR]
+//! cargo run --release -p blueprint --example six_max_lab -- profile --files A,B \
+//!     [--lineup 1,0,0,0,0,0] --deals N --seed S [--threads 1] [--stack-bb 100] \
+//!     [--shared-randomness on|off]
 //! ```
 //!
 //! `train` writes `strategy-<iterations>.bps` at each stage and `lab.json` (the game) in
@@ -29,6 +32,12 @@
 //! counts the situations limps make ([`Limps`]): hands with a limp the small-blind rule
 //! doesn't allow, how many of them reach the flop (in a `limp: merged` game, where the limp
 //! lines meet), how many are raised after the limp, and so on. It changes no score.
+//!
+//! `profile` plays the deals of `match` three times (docs/research/runs/speed/): with real
+//! chips and no AIVAT, with all-in equity and no AIVAT, and with both (`match`'s default),
+//! timing each and, inside each, the strategies' answers to the decisions played and to
+//! AIVAT's questions; it prints one line of JSON with the split and checks that the three
+//! plain figures agree where they must (AIVAT changes none).
 //!
 //! `respond` trains BR6 (`blueprint::respond`, Phase 8's exploiter) against a lab file, as
 //! `blueprint respond` does against a real one: at each stage of iterations it measures what
@@ -395,6 +404,180 @@ fn coverage(a: &HashMap<String, String>) {
     );
 }
 
+/// Time spent in a player's answers, summed over every seat and thread ([`profile`]).
+#[derive(Default)]
+struct Clock {
+    act_ns: AtomicU64,
+    acts: AtomicU64,
+    ask_ns: AtomicU64,
+    asks: AtomicU64,
+}
+
+/// A player whose answers are timed: the decisions it plays ([`arena::Player::act`]) and
+/// AIVAT's questions ([`arena::Player::chances_at`]). It plays as the player it wraps.
+struct Timed {
+    inner: Box<dyn arena::Player>,
+    clock: Arc<Clock>,
+}
+
+impl arena::Player for Timed {
+    fn act(&mut self, view: &arena::View<'_>) -> nlhe::Action {
+        let t = Instant::now();
+        let a = self.inner.act(view);
+        self.clock
+            .act_ns
+            .fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        self.clock.acts.fetch_add(1, Ordering::Relaxed);
+        a
+    }
+
+    fn begin_hand(&mut self, view: &arena::View<'_>) {
+        self.inner.begin_hand(view)
+    }
+
+    fn end_hand(&mut self, view: &arena::View<'_>) {
+        self.inner.end_hand(view)
+    }
+
+    fn probabilities(&self) -> Option<&[(nlhe::Action, f64)]> {
+        self.inner.probabilities()
+    }
+
+    fn chances_at(&self, view: &arena::View<'_>, out: &mut Vec<(nlhe::Action, f64)>) -> bool {
+        let t = Instant::now();
+        let known = self.inner.chances_at(view, out);
+        self.clock
+            .ask_ns
+            .fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        self.clock.asks.fetch_add(1, Ordering::Relaxed);
+        known
+    }
+}
+
+/// All-in equity ([`arena::AllInEquity`], the scores unchanged) counting the hands it scores:
+/// every hand, and the all-in runouts by the board cards face up (0, 3 or 4) and by the
+/// players still in (2, or 3 and more).
+struct CountedEquity {
+    equity: arena::AllInEquity,
+    hands: AtomicU64,
+    runouts: [[AtomicU64; 2]; 3],
+}
+
+impl arena::Scorer for CountedEquity {
+    fn name(&self) -> String {
+        self.equity.name()
+    }
+
+    fn score(&self, hand: &arena::HandRecord<'_>, scores: &mut [f64]) {
+        self.hands.fetch_add(1, Ordering::Relaxed);
+        if let Some(known) = arena::all_in_runout(hand.state) {
+            let street = match known {
+                0 => 0,
+                3 => 1,
+                _ => 2,
+            };
+            let many = (hand.state.active_mask().count_ones() > 2) as usize;
+            self.runouts[street][many].fetch_add(1, Ordering::Relaxed);
+        }
+        self.equity.score(hand, scores)
+    }
+}
+
+fn profile(a: &HashMap<String, String>) {
+    let mut a = a.clone();
+    a.entry("threads".into()).or_insert_with(|| "1".into());
+    let (files, agents, lineup, base) = seated(&a, false);
+    let mut runs = Vec::new();
+    let mut plain = Vec::new();
+    // All-in runouts, [two players, three or more] for each street.
+    let mut runouts = json!(null);
+    for (label, equity, aivat) in [
+        ("chips", false, false),
+        ("equity", true, false),
+        ("equity_aivat", true, true),
+    ] {
+        let clock = Arc::new(Clock::default());
+        let timed: Vec<arena::Agent> = agents
+            .iter()
+            .map(|agent| {
+                let (agent, clock) = (agent.clone(), Arc::clone(&clock));
+                arena::Agent::new(agent.name().to_string(), move || {
+                    Box::new(Timed {
+                        inner: agent.player(),
+                        clock: Arc::clone(&clock),
+                    }) as Box<dyn arena::Player>
+                })
+            })
+            .collect();
+        let mut config = base.clone();
+        config.all_in_equity = equity;
+        if aivat {
+            config = config.with_aivat();
+        }
+        let counted = CountedEquity {
+            equity: arena::AllInEquity {
+                max_runouts: config.max_runouts,
+            },
+            hands: AtomicU64::new(0),
+            runouts: Default::default(),
+        };
+        let started = Instant::now();
+        let report = if equity {
+            arena::run_match_scored(&config, &timed, &counted).unwrap()
+        } else {
+            arena::run_match(&config, &timed).unwrap()
+        };
+        let seconds = started.elapsed().as_secs_f64();
+        if equity && !aivat {
+            let get = |c: &AtomicU64| c.load(Ordering::Relaxed);
+            let r = &counted.runouts;
+            runouts = json!({"hands": get(&counted.hands),
+                "preflop": [get(&r[0][0]), get(&r[0][1])], "flop": [get(&r[1][0]), get(&r[1][1])],
+                "turn": [get(&r[2][0]), get(&r[2][1])]});
+        }
+        let get = |c: &AtomicU64| c.load(Ordering::Relaxed);
+        let ns = |c: &AtomicU64| get(c) as f64 * 1e-9;
+        // The plain figures, to check AIVAT changes none of them.
+        let mut v = serde_json::to_value(&report).unwrap();
+        let o = v.as_object_mut().unwrap();
+        for key in ["timing", "aivat_scoring", "scoring"] {
+            o.remove(key);
+        }
+        for key in ["aivat", "all_in_equity"] {
+            o["config"].as_object_mut().unwrap().remove(key);
+        }
+        for r in o["results"].as_array_mut().unwrap() {
+            r.as_object_mut().unwrap().remove("aivat");
+        }
+        plain.push((label, v));
+        runs.push(json!({"run": label, "seconds": seconds,
+            "hands_per_second": report.timing.hands_per_second, "threads": report.timing.threads,
+            "act_seconds": ns(&clock.act_ns), "acts": get(&clock.acts),
+            "ask_seconds": ns(&clock.ask_ns), "asks": get(&clock.asks)}));
+    }
+    // AIVAT changes no plain figure: the last two runs agree but for AIVAT's own fields.
+    assert_eq!(plain[1].1, plain[2].1, "AIVAT changed a plain figure");
+    let s = |k: usize, f: &str| runs[k][f].as_f64().unwrap();
+    let threads = s(0, "threads");
+    // Thread-seconds: wall-clock times threads (1 thread: the CPU time).
+    let cpu = |k: usize| s(k, "seconds") * threads;
+    let split = json!({
+        "lookups_played": s(2, "act_seconds"),
+        "rest_of_play": cpu(0) - s(0, "act_seconds"),
+        "all_in_equity": cpu(1) - cpu(0) - (s(1, "act_seconds") - s(0, "act_seconds")),
+        "aivat_questions": s(2, "ask_seconds"),
+        "aivat_boards_and_corrections":
+            cpu(2) - cpu(1) - s(2, "ask_seconds") - (s(2, "act_seconds") - s(1, "act_seconds")),
+        "aivat_on_over_off": s(2, "seconds") / s(1, "seconds"),
+    });
+    println!(
+        "{}",
+        json!({"files": files, "lineup": lineup, "deals": base.deals, "seed": base.seed,
+            "shared_randomness": base.shared_randomness, "hands": base.hands(),
+            "runs": runs, "split_seconds": split, "all_in_runouts": runouts})
+    );
+}
+
 fn main() {
     let (cmd, a) = args();
     match cmd.as_str() {
@@ -402,7 +585,8 @@ fn main() {
         "match" => play(&a),
         "coverage" => coverage(&a),
         "respond" => respond(&a),
-        other => panic!("unknown command {other:?}: train, match, coverage or respond"),
+        "profile" => profile(&a),
+        other => panic!("unknown command {other:?}: train, match, coverage, respond or profile"),
     }
 }
 

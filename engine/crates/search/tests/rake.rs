@@ -831,6 +831,27 @@ fn matches_and_lbr_at_a_raked_table() {
     .unwrap();
     assert_eq!(plain.results, none.results);
     assert!(none.rake.is_none());
+    // AIVAT off (`search match --aivat off`, docs/research/runs/speed/): every figure but
+    // AIVAT's is the same, to the bit.
+    let off = runs::head_to_head_scored(
+        side("a"),
+        side("b"),
+        2_000,
+        30,
+        5,
+        2,
+        false,
+        format::Rake::NONE,
+        false,
+    )
+    .unwrap();
+    assert!(off.aivat_scoring.is_none() && none.aivat_scoring.is_some());
+    for (on, off) in none.results.iter().zip(&off.results) {
+        assert!(on.aivat.is_some() && off.aivat.is_none());
+        let mut on = on.clone();
+        on.aivat = None;
+        assert_eq!(on, *off);
+    }
     // At K1 the house takes chips, and the two seats' results add up to minus that.
     let k1 = runs::head_to_head_raked(
         side("a"),

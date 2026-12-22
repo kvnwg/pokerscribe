@@ -4,7 +4,7 @@
 //! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--start turn|flop] [--part-nodes K] [--work DIR] [--threads T]
 //!                [--cells DIR]
 //! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search]
-//!                [--shared-randomness 0|1] [--out FILE]
+//!                [--shared-randomness 0|1] [--aivat on|off] [--out FILE]
 //!                [--b-NAME V ...]      (side B's settings and --leaf, against search)
 //! search lbr     --strategy F --agent search|blueprint --setting fcpa14|b56_14 --hands N --seed S --out FILE
 //! search compare FILE_A FILE_B
@@ -75,7 +75,8 @@
 //! these settings, each `--b-NAME V` replacing `--NAME` (`--b-leaf FILE` its own tables,
 //! `--b-leaf-values f16` its own values). In `match`, `--shared-randomness 1` gives both seats
 //! the same random numbers in a deal's two plays, so two close versions of an agent are
-//! compared on the same draws.
+//! compared on the same draws. `match --aivat off` leaves AIVAT out (on by default): the
+//! report's other figures are the same to the bit, and it takes less time.
 //!
 //! `leaf`, `match` and `lbr` take `--rake none|PERCENT,CAP[,nfnd]` (Phase 10), the table's
 //! rake in big blinds (`5,3,nfnd` is K1: 5%, at most 3 big blinds, no flop no drop; none by
@@ -795,6 +796,11 @@ fn head_to_head(opts: &HashMap<String, String>) {
         .cloned()
         .unwrap_or_else(|| "blueprint".into());
     let shared_randomness = get(opts, "shared-randomness", 0u32) != 0;
+    let aivat = match opts.get("aivat").map(String::as_str) {
+        None | Some("on") => true,
+        Some("off") => false,
+        Some(other) => panic!("--aivat: on or off, not {other:?}"),
+    };
     // One blueprint, shared by the search agent and the opponent (a 200bb file is 0.5 GB).
     let bp = Arc::new(load_blueprint(opts, &strategy));
     let stack = stack_of(&bp);
@@ -814,7 +820,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         against.clone()
     };
     let t0 = Instant::now();
-    let report = runs::head_to_head_raked(
+    let report = runs::head_to_head_scored(
         runs::Side {
             name: "search",
             strategy: Arc::new(searcher),
@@ -831,6 +837,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         threads,
         shared_randomness,
         table_rake(opts),
+        aivat,
     )
     .expect("the match runs");
     eprintln!("{} s", t0.elapsed().as_secs_f64());

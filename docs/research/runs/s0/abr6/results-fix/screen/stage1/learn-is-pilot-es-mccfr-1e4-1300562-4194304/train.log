@@ -1,0 +1,18 @@
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 0 t 0 ratio -1.3270 (greedy -1.0629) cpu 0.001 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 1 t 263,983 ratio 0.2498 (greedy 0.3107) cpu 0.005 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 2 t 531,842 ratio 0.3454 (greedy 0.3525) cpu 0.009 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 3 t 786,886 ratio 0.3707 (greedy 0.3911) cpu 0.013 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 4 t 1,052,540 ratio 0.3845 (greedy 0.4089) cpu 0.016 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 5 t 1,313,797 ratio 0.4030 (greedy 0.4164) cpu 0.020 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 6 t 1,578,037 ratio 0.4052 (greedy 0.4143) cpu 0.024 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 7 t 1,843,191 ratio 0.4246 (greedy 0.4405) cpu 0.028 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 8 t 2,100,188 ratio 0.4179 (greedy 0.4279) cpu 0.032 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 9 t 2,367,082 ratio 0.4441 (greedy 0.4507) cpu 0.036 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 10 t 2,627,640 ratio 0.4514 (greedy 0.4588) cpu 0.040 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 11 t 2,889,698 ratio 0.4630 (greedy 0.4703) cpu 0.043 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 12 t 3,152,466 ratio 0.4639 (greedy 0.4697) cpu 0.047 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 13 t 3,414,938 ratio 0.4735 (greedy 0.4802) cpu 0.052 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 14 t 3,676,997 ratio 0.4734 (greedy 0.4823) cpu 0.056 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 15 t 3,939,440 ratio 0.4718 (greedy 0.4781) cpu 0.060 h
+[/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304] checkpoint 16 t 4,201,483 ratio 0.4764 (greedy 0.4809) cpu 0.064 h
+/screen1/learn-is-pilot-es-mccfr-1e4-1300562-4194304: done at t 4,201,483, 0.064 CPU hours

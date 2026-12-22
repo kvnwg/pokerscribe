@@ -11,6 +11,8 @@
 //! - `overfold:<fold>[:<threshold>]`: [`crate::Overfold`] (threshold 0.75 by default).
 //! - `agent:<name>`: one of the arena's built-in agents (`tag`, `tag-loose`, `mixed`, ...)
 //!   read through its agent interface ([`crate::AgentStrategy`]).
+//! - `no-own-limp:<spec>`: the opponent `<spec>` names, never limping itself
+//!   ([`crate::no_own_limp`]: the limp remedies' play-time switch).
 //!
 //! B0 (`tools/b0_arena.py`) is an arena agent in Python: the same adapter reads it once it is
 //! handed over from the bindings, at a cost that rules out a full reading for now (README.md,
@@ -54,6 +56,16 @@ impl Opponent {
 
 /// The opponent `spec` names (module docs).
 pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
+    if let Some(rest) = spec.strip_prefix(crate::no_own_limp::PREFIX) {
+        let inner = opponent(rest, tables, load)?;
+        if inner.seat.is_some() {
+            return Err(format!(
+                "{spec}: an opponent with a seat of its own can't be switched"
+            ));
+        }
+        let strategy: Shared = Arc::new(crate::NoOwnLimp::new(inner.strategy));
+        return Ok(Opponent::new(spec, strategy));
+    }
     let strategy: Shared = if let Some(rest) = spec.strip_prefix("blueprint:") {
         let (path, rules) = ReadRules::split(rest)?;
         let path = Path::new(path);
@@ -128,5 +140,22 @@ mod tests {
             let e = err(spec);
             assert!(e.starts_with("/no/such/dir/six.bps: "), "{e}");
         }
+    }
+
+    #[test]
+    fn no_own_limp_wraps_the_opponent_it_names() {
+        let o = opponent("no-own-limp:call", None, Load::Read).unwrap();
+        assert_eq!(o.name, "no-own-limp:call");
+        assert!(o.seat.is_none());
+        // The name inside is read as any other, errors included.
+        let e = opponent(
+            "no-own-limp:blueprint:/no/such/dir/six.bps?read=never-all-in",
+            None,
+            Load::Read,
+        )
+        .err()
+        .unwrap();
+        assert!(e.starts_with("/no/such/dir/six.bps: "), "{e}");
+        assert!(opponent("no-own-limp:nobody", None, Load::Read).is_err());
     }
 }

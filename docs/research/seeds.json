@@ -77,10 +77,18 @@
     {
       "name": "roadmap-s0-2-exploiters",
       "milestone": "S0",
-      "seeds": [1300501, 1300600],
-      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "seeds": [1300501, 1300550],
+      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Narrowed on 18 Dec 2026 to its first 50 seeds: 1,300,551 to 1,300,600 went to s0-2-abr6-correctness.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s0-2-abr6-correctness",
+      "milestone": "S0",
+      "seeds": [1300551, 1300600],
+      "use": "S0.2 ABR6's correctness checks at $0 (docs/research/runs/s0/abr6/PREREG.md, section 8): the 3-player Leduc check's training seeds 1,300,551 to 1,300,553, its Dirichlet strategy 1,300,554, its ES-MCCFR strategy 1,300,555 and the reported near-equilibrium strategy 1,300,556; the lab six-max check's ABR6 training 1,300,561, ABR6 evaluation matches 1,300,571, LBR6 fcpa6 and LBR6-wide-T 1,300,572, BR6's MCCFR 1,300,573 and its valuation 1,300,574; pilots (never counted) 1,300,581 to 1,300,590 (training 1,300,581 and 1,300,582, pilot strategies 1,300,584 to 1,300,586). The fix (docs/research/runs/s0/abr6/PREREG_FIX.md, section 6; 19 Dec 2026): development and screening, never counted, 1,300,562 to 1,300,570 and 1,300,575 to 1,300,580 (used: 1,300,562 to 1,300,565 the screen, 1,300,566 and 1,300,567 the table pilot); counted, 1,300,591 to 1,300,593 the Leduc check's training seeds, 1,300,594 the lab rerun's ABR6 training, 1,300,595 its ABR6 evaluation, 1,300,596 its LBR6, 1,300,597 and 1,300,598 its BR6 MCCFR and valuation, 1,300,599 and 1,300,600 held. Not a gate-... allocation: a gate allocation unlocks the held-out grid in ABR6's tools, and nothing here runs it. Registered before the counted runs; the pilots' seeds were used before this entry was written, as the pre-registration says.",
+      "registered_in": "docs/research/runs/s0/abr6/PREREG.md",
+      "date": "2026-12-18"
     },
     {
       "name": "roadmap-s0-3-ev-loss",
@@ -270,7 +278,7 @@
       "name": "n0-fix-development",
       "milestone": "N0",
       "seeds": [1304501, 1304600],
-      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed. The rest held.",
+      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed (1,304,501 to 1,304,509); the sampling development of 18 and 19 Dec 2026 (docs/research/runs/n0/sampling/README.md) lists its own (1,304,510 to 1,304,524). The rest held.",
       "registered_in": "docs/research/runs/n0/PREREG.md",
       "date": "2026-12-18"
     },
@@ -283,12 +291,44 @@
       "date": "2026-12-16"
     },
     {
-      "name": "roadmap-n1-n1b-n2",
+      "name": "gate-n1",
       "milestone": "N1",
-      "seeds": [1305001, 1305100],
-      "use": "N1, N1b and N2: correctness, and at N1 the architecture comparison (a screen); sections 5.2 to 5.4. Reserved by the gates table of ROADMAP.md (section 3, \"1,305,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "seeds": [1305001, 1305040],
+      "use": "N1's gates (docs/research/runs/n1/PREREG.md, section 15): training seeds of the PF20, PF10, HU20 and HU10 gate runs (1,305,001 to 1,305,012), the gate's head-to-head deals (1,305,021, 1,305,022), its LBR deals (1,305,023, 1,305,024), the exploiter pilot's deals (1,305,025 to 1,305,028), and fresh seeds for a repeat (1,305,029 to 1,305,040). Was the first 40 of roadmap-n1-n1b-n2 (approved by Kevin on 2 Dec 2026), renamed by the pre-registration as that allocation asked.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "roadmap-n1b-n2",
+      "milestone": "N1",
+      "seeds": [1305041, 1305100],
+      "use": "N1b and N2: correctness; sections 5.3 and 5.4. The rest of roadmap-n1-n1b-n2 (reserved by the gates table of ROADMAP.md, section 3, \"1,305,001 on\", approved by Kevin on 2 Dec 2026) after N1's pre-registration took 1,305,001 to 1,305,040 as gate-n1. Not a pre-registration: each gate's pre-registration fixes its seeds inside this span and renames them gate-... then.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "n1-screen",
+      "milestone": "N1",
+      "seeds": [1305201, 1305220],
+      "use": "N1's architecture comparison (docs/research/runs/n1/PREREG.md, sections 10 and 15): training seeds of the HU20 screen runs (FF 1,305,201 and 1,305,202, TF 1,305,203 and 1,305,204) and the screen's head-to-head deals (1,305,211). A screen: never a gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-checkpoint",
+      "milestone": "N1",
+      "seeds": [1305301, 1305310],
+      "use": "N1's checkpoint deals (docs/research/runs/n1/PREREG.md, section 9): the fixed head-to-head deals against the tabular blueprint at every scored checkpoint of a full-game run (HU20 1,305,301, HU10 1,305,302), the measure the instability flags read.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-development",
+      "milestone": "N1",
+      "seeds": [1305901, 1305999],
+      "use": "N1 harness development (docs/research/runs/n1/PREREG.md, section 15): smoke runs, speeds, the advantage scale that sets the temperature, the uninterrupted resume check, development candidates for timing LBR; never a screen or gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
     },
     {
       "name": "roadmap-n3",
@@ -456,6 +496,14 @@
       "date": "2026-12-18"
     },
     {
+      "name": "s0-4-keep-or-revert",
+      "milestone": "S0",
+      "seeds": [1300831, 1300860],
+      "use": "S0.4, keep-or-revert on small games at $0 (docs/research/runs/s0/s0_4/PREREG.md, section 8): the ES-MCCFR blueprints es1e4 and es1e6 of kuhn3 1,300,831 and 1,300,832, of leduc3 1,300,833 and 1,300,834, of kuhn2 1,300,835 and 1,300,836, of leduc2 1,300,837 and 1,300,838. 1,300,839 to 1,300,860 held for a rerun of a step that could not complete. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_4/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
       "name": "s1a-limps-approx",
       "milestone": "S1a",
       "seeds": [1301301, 1301400],
@@ -555,16 +603,24 @@
       "name": "s1b-route-l-limp-diagnosis",
       "milestone": "later",
       "seeds": [1316041, 1316060],
-      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read). 1,316,050 to 1,316,058 and 1,316,060 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
+      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read); the dry run and the memory check 1,316,060 (deleted, never read; recorded in the diagnosis's README.md, this line corrected on 18 Dec 2026, it had listed 1,316,060 as held). 1,316,050 to 1,316,058 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
       "registered_in": "docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md",
       "date": "2026-12-17"
     },
     {
       "name": "s0-3-abstraction-errors",
-      "milestone": "S0",
-      "seeds": [1300831, 1300850],
-      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md): 1,300,831 trains the lab stand-in (six_max_lab, spec:limp=merged, 16M); the harvests of the five training-set lineups 1,300,832 to 1,300,836, in the order of runs/s0/spot_bank.md; the sample's order 1,300,837; the timing pilot's harvest 1,300,838 and order 1,300,839 (times only, its figures never read, its spots never in the sample); 1,300,840 to 1,300,850 held for reruns and more lineups. Registered before any of them is used.",
+      "milestone": "later",
+      "seeds": [1316401, 1316440],
+      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md, sections 11 and 14). Moved here on 22 Dec 2026 from 1,300,831 to 1,300,850, which overlapped s0-4-keep-or-revert (1,300,831 to 1,300,860); every result on the old seeds is set aside, never read again or pooled. 1,316,401 trains the lab stand-in; 1,316,402 to 1,316,406 the five harvests, one a lineup; 1,316,407 the sample's order; 1,316,408 to 1,316,440 held. Registered before any of them is used.",
       "registered_in": "docs/research/runs/s0/s0_3/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-limp-remedies",
+      "milestone": "later",
+      "seeds": [1316061, 1316100],
+      "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
     }
   ]

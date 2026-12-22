@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 0 t 0 ratio -0.7473 (greedy -0.0829) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 1 t 1,052,923 ratio 0.8683 (greedy 0.8889) cpu 0.013 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 2 t 2,101,053 ratio 0.9324 (greedy 0.9537) cpu 0.025 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 3 t 3,149,781 ratio 0.9398 (greedy 0.9421) cpu 0.037 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 4 t 4,199,968 ratio 0.9486 (greedy 0.9653) cpu 0.049 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 5 t 5,250,683 ratio 0.9477 (greedy 0.9595) cpu 0.060 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 6 t 6,295,931 ratio 0.9519 (greedy 0.9653) cpu 0.072 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 7 t 7,343,631 ratio 0.9495 (greedy 0.9595) cpu 0.084 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 8 t 8,389,627 ratio 0.9555 (greedy 0.9653) cpu 0.096 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 9 t 9,441,843 ratio 0.9554 (greedy 0.9653) cpu 0.108 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 10 t 10,492,352 ratio 0.9554 (greedy 0.9653) cpu 0.119 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 11 t 11,537,107 ratio 0.9588 (greedy 0.9653) cpu 0.131 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 12 t 12,589,465 ratio 0.9578 (greedy 0.9653) cpu 0.143 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 13 t 13,639,219 ratio 0.9619 (greedy 0.9653) cpu 0.154 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 14 t 14,687,875 ratio 0.9627 (greedy 0.9653) cpu 0.166 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 15 t 15,733,517 ratio 0.9634 (greedy 0.9653) cpu 0.177 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591] checkpoint 16 t 16,777,313 ratio 0.9639 (greedy 0.9653) cpu 0.189 h
+/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-raise-1300591: done at t 16,777,313, 0.189 CPU hours
