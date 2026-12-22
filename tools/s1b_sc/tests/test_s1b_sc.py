@@ -134,7 +134,7 @@ def test_end_to_end_and_the_figures(lab):
     sd = (sum(v * v for v in x) / 15) ** 0.5
     assert f["S_off - R+, arena"]["se"] == pytest.approx(sd / 4)
     assert got["counts"]["S_off"] == {"searched": 16} and "S_off" in got["speed"]
-    assert got["rule"]["exploiters"]["wide-t"]["passes"]
+    assert got["rule"]["exploiters"]["wide-t"]["state"] == "passes"
     lo, hi = f["S_off - R+, arena"]["ci95"]
     assert (lo + hi) / 2 == pytest.approx(8) and hi - lo == pytest.approx(2 * 1.96 * sd / 4)
     a = got["answers"]
@@ -276,9 +276,15 @@ def verdict(da=0.0, dt=0.0, off=(3.0, 3.0), fix=(3.0, 3.0), wide=(-50.0, 5.0), f
     ({"da": 3.0, "fix": (-2.5, 4.0)}, "S_fix", "loses", "no searcher"),
     ({"wide": (10.2, 5.0)}, "S_off", "gains", "wide-t wins more"),       # 10.2 + 9.8 = Te
     ({"wide": (9.7, 5.0)}, "S_off", "gains", "S_off goes forward"),
-    ({"wide": (9.0, 9.0)}, "S_off", "gains", "only once wide-t"),
-    ({"fcpa": (0.21, 5.0)}, "S_off", "gains", "only once fcpa6"),
-    ({"fcpa": (9.0, 0.4), "wide": (0.0, 11.0)}, "S_off", "gains", "only once wide-t"),
+    ({"wide": (9.0, 9.0)}, "S_off", "gains", "decides robustness; open here: wide-t"),
+    ({"fcpa": (0.21, 5.0)}, "S_off", "gains", "open here: fcpa6"),
+    ({"fcpa": (0.0, 6.0), "wide": (0.0, 14.0)}, "S_off", "gains", "open here: wide-t and fcpa6"),
+    ({"wide": (28.1, 14.3)}, "S_off", "gains", "wide-t wins more"),      # 28.1 - 28.03 > 0
+    ({"wide": (27.9, 14.3)}, "S_off", "gains", "open here: wide-t"),
+    ({"wide": (-60.0, 20.1)}, "S_off", "gains", "only once wide-t on S_off is read"),
+    ({"fcpa": (30.0, 10.1)}, "S_off", "gains", "only once fcpa6 on S_off is read"),
+    ({"fcpa": (None, None)}, "S_off", "gains", "only once fcpa6 on S_off is read"),
+    ({"fcpa": (30.0, 5.0), "wide": (None, None)}, "S_off", "gains", "fcpa6 wins more"),
     ({"fcpa": (30.0, 5.0), "wide": (0.0, 11.0)}, "S_off", "gains", "fcpa6 wins more"),
     ({"fcpa": (0.19, 5.0)}, "S_off", "gains", "S_off goes forward"),
 ])
