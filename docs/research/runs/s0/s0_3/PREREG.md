@@ -343,3 +343,8 @@ s0-3-abstraction-errors` passes.
 threads), the five harvests (the frequencies of section 4 come from them now: the summary's
 weights read their `harvest/L?.strata.json`), and stage 1 under amendment 1's caps. The k200
 tables are Route L's, byte for byte, and are not seeded.
+
+The rerun's lab file (22 Dec, 18:07 to 18:30 UTC): `strategy-16000000.bps` sha256
+`b67ae0f152c2d56087b31c2212b08d25b8680f4c440ed9900d9870aa98ac3b21`, `lab.json`
+`990a8b3d9ede18f2cf4afd359edfc8bef5aa9b6d0eefc4db33bc8fd490984f1d`; the five harvests in
+`harvest/` (counts by stratum and logs); stage 1 started at 18:32 UTC.
