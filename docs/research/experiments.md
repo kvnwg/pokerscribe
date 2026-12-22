@@ -11157,6 +11157,36 @@ does, and at six-max it finds about what the original learner finds.
   reads keep the power and cut the expected hands by about a quarter at +2.
 - Cost: $0 (this container; about 4 hours of training and 11 hours of readings on 4 cores).
 
+## Mark 3's 2,048M strength repeat: did not repeat (22 Dec 2026, about $0.30)
+
+A0's pending repeat (`runs/s1b/blueprint2/a0r/PREREG.md`; Kevin, 22 Dec, cap $2). Mark 3's 2,048M file
+against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (seeds 1,316,441 to
+1,316,447), read once by rule `a0r` on the machine. bb/100, 2,048M minus R+.
+
+- **Result: +0.79 ± 0.33, z +2.40, under the 2.5 SE bar.** 2,048M did not repeat; **R+ stays the
+  comparator**. A near miss is a miss: no extension and no second reading.
+- By table, with A0's reading (17 Dec, 60,000 hands a table) beside it:
+
+| Table | This repeat | A0's d2 |
+| --- | --- | --- |
+| mixed | +0.80 ± 0.75 | +0.67 ± 1.15 |
+| stations | **+5.39 ± 1.60** | **+10.14 ± 2.37** |
+| nits | -0.49 ± 0.31 | -0.21 ± 0.60 |
+| tags | +0.23 ± 0.45 | +0.40 ± 0.66 |
+| lags | -0.08 ± 0.67 | +2.15 ± 1.09 |
+| maniacs | -0.83 ± 0.99 | -2.61 ± 1.61 |
+| fish247 | +0.49 ± 0.64 | +1.61 ± 0.99 |
+| **Pooled** | **+0.79 ± 0.33** | **+1.73 ± 0.51** |
+
+- **Not a rule, noted:** nearly all of the pooled gain is one table, stations (+0.77 of +0.79 here); the
+  other six add up to about nothing. A0's 4,096M readings lean the same way: stations +13.6 ± 2.9 and
+  +10.5 ± 3.2, about 73% and 61% of their pooled gains. More training of this game shows mostly
+  against bots that call too much.
+- **Checks**: both files' sha256s are A0's; 4 of 3,040,031 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, about 12 minutes, **about $0.30** at the last report. The
+  first launch command was cut off while uploading, before any machine existed. The machine is
+  deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -54,8 +54,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 ## Latest (22 Dec 2026)
 
 - **Kevin's decisions**: larger formal tests (fcpa6 100,000, wide-T 22,000, strength 150,000 hands a
-  table; thresholds unchanged, prospective only; `CLAUDE.md`, ground rules); the 2,048M repeat, cap $2
-  (`runs/s1b/blueprint2/a0r/`, waiting for his Mac); sessions on Opus 5.6; N1's gate chain.
+  table; thresholds unchanged, prospective only; `CLAUDE.md`, ground rules); the 2,048M repeat, cap $2; sessions on Opus 5.6; N1's gate chain.
+- **The 2,048M repeat failed narrowly** (22 Dec, 20:16 to 20:28 UTC, about $0.30): +0.79 ± 0.33, z
+  +2.40 against the 2.5 bar. R+ stays the comparator, so its leaf tables in the bucket still fit the
+  base. Nearly all of the gain is at one table (stations). `experiments.md`.
+- **Spend about $58.3** of the $2,000.
 - **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
   judged searcher ran a multiway setting later found defective, so the finished agent's strength is
   open; S_off is the baseline searcher from now on. Limp decision: L2 at full scale is held.
