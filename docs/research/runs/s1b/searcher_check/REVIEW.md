@@ -5,9 +5,15 @@ Read: `PLAN.md`, `LAUNCH.md`, `REVIEW_LIST.md`, the launch config, the settings 
 bb/100, ± one standard error. "De" is what an exploiter wins from S_off minus what it wins from R+.
 Backing scripts and outputs: `review/`.
 
+**Version reviewed:** `5ae04f9`. I read `3a0d438` first and formed my view on it. The branch had moved by
+the time I finished, making LBR6 a screen instead of a bar. I re-read the plan, code and tests and
+redid the numbers.
+That change answers two of my earlier points (both exploiters could hardly ever pass; the trade-off
+table cited old sizes). Findings 1 to 4 are unaffected by it.
+
 **Verdict: don't launch yet.** The job, reader, pins and costs hold up. Two things block: a rule that lets
 winnings from bots outweigh a loss among copies (finding 1), and a free check that isn't there
-(finding 2). A split at the same price answers the question better (finding 5).
+(finding 2). A split at the same price answers more (finding 5).
 
 | # | Finding | Mark |
 | --- | --- | --- |
@@ -15,19 +21,18 @@ winnings from bots outweigh a loss among copies (finding 1), and a free check th
 | 2 | The free check has no results | **blocks launch** |
 | 3 | The plan omits that search already read "falls short" against B0 | **fix before launch** |
 | 4 | At Mark 3's 200 buckets, S_fix is not the searcher the lab validated | **fix before launch** |
-| 5 | The exploiters are too small to pass a sound S_off; the money is in the wrong place | **fix before launch** |
+| 5 | $5 goes to a reading that can only veto, while the exploiter screen is weak | **fix before launch** |
 | 6 | The arena's expected effects come from another game; the closest lab run read 0 | **fix before launch** |
-| 7 | "Open" and "forward" both need leaf tables that are deleted on 12 Jan | **fix before launch** |
-| 8 | The formal sizes of 22 Dec aren't priced for a searching agent | note |
-| 9 | Smaller points | note |
+| 7 | "Forward" and "not read" need leaf tables that are deleted on 12 Jan | **fix before launch** |
+| 8 | Smaller points | note |
 
 ## Findings
 
 ### 1. The rule lets bots outweigh copies (blocks launch)
 
 **What is wrong.** Step 1 takes S_fix if Dt has z ≥ 2.5 and Da only stays above -2
-(`tools/s1b_sc/read.py:244`). Step 2 passes a searcher the same way on X minus R+
-(`read.py:246` to 252). At the planned sizes z > -2 allows a measured loss among copies of 2.8 (Da)
+(`tools/s1b_sc/read.py:245`). Step 2 passes a searcher the same way on X minus R+
+(`read.py:247` to 253). At the planned sizes z > -2 allows a measured loss among copies of 2.8 (Da)
 or 3.9 (S_off minus R+). So a gain at the bot tables buys a loss in general strength, which is the
 "one score" the plan says it never makes (`PLAN.md`, "The three answers"), and the shape S's defect
 had: +8.7 from bots, -24 among copies.
@@ -38,27 +43,29 @@ pairing. In each row De is -50 (wide-T) and -10 (fcpa6):
 | Truth | What the rule does |
 | --- | --- |
 | S_fix is +5 from bots and **-2 among copies**, against S_off | chooses S_fix **71%** of the time |
-| the same with -4 among copies | chooses S_fix 19% |
-| S_off is +3 from bots and **-3 among copies**, against R+ | sends a searcher forward **60%** |
-| the same with -5 among copies | sends a searcher forward 26% |
+| the same with -4 among copies | chooses S_fix 18% |
+| S_off is +3 from bots and **-3 among copies**, against R+ | sends a searcher forward **66%** |
+| the same with -5 among copies | sends a searcher forward 28% |
 
-A defect as large as the lab's (-24) is caught every time. The mild version isn't.
+A defect as large as the lab's (-24) is caught every time. The mild version isn't. The plan's own table
+of chances (`outcomes.py`) has no row where a searcher loses among copies, so it doesn't show this.
 
 **Cost.** 2 to 4 bb/100 among copies, over the 2 bb/100 line of safeguard 1 and not in the plan's
 trade-off table. S1b's equilibrium condition (one seat among five Mark 3, `../launch/PLAN.md:132`)
 would probably catch it, after about $41 for C1.
 
-**Fix.** Choose S_fix only by the arena: Da z ≥ 2.5 and Dt z > -2. Count a table gain in step 2 only if
-the arena's point estimate is at least 0. The -3 row then drops from 60% to 6%. The price: a searcher
-that gains 3 from bots and nothing among copies goes forward 49% of the time instead of 86%. If that
+**Fix.** Choose S_fix only by the arena: Da z ≥ 2.5 and Dt z > -2 (under
+finding 5's split, S_fix's tables are read afterwards). Count a table gain in step 2 only if the arena's
+point estimate is at least 0. The -3 row then drops from 66% to 6%. The price: a searcher
+that gains 3 from bots and nothing among copies goes forward 49% of the time instead of 95%. If that
 is too strict, the size of loss the rule can miss goes in the trade-off table for Kevin.
 
 ### 2. The free check has no results (blocks launch)
 
-**What is wrong.** Safeguard 2 needs it before the money. `PLAN.md:174` says "In progress" and links
+**What is wrong.** Safeguard 2 needs it before the money. `PLAN.md:222` says "In progress" and links
 `free_check/README.md`, which isn't on the branch. The dry run can't stand in: no arm reached a searched
 decision in its arena or speed run (`dry_run/README.md`, part 1). The SDs of Dt and of S_off minus
-the judged S are also "an estimate; the free check measures it" (`PLAN.md:91`, 92).
+the judged S are also "an estimate; the free check measures it" (`PLAN.md:94`, 95).
 
 **Cost.** Up to $28 on a pipeline whose arena and speed run haven't yet been shown to search.
 
@@ -70,7 +77,7 @@ a k10 lab file can't show finding 4.
 
 **What is wrong.** "In short" quotes S minus R+ at +8.72 and not the same run's S minus B0, **-5.91 ±
 1.55**, recorded as "falls short" of the +1.5 bar (`docs/research/MANAGER.md:192` to 194). I
-recomputed both from the raw shards. `PLAN.md:123` then says S_off forward means it becomes S1b's C.
+recomputed both from the raw shards. `PLAN.md:170` then says S_off forward means it becomes S1b's C.
 
 **Evidence.**
 - S_off is expected near +3 over R+ at these tables (`PLAN.md`, "What each size can see"), and R+ reads
@@ -121,9 +128,9 @@ The plan calls the arm "the lab's fix" and never mentions the difference.
 not Mark 3's buckets, and only flop roots. The turn gets about five times the iterations. That the
 same happens on Mark 3 is suspected, not measured.
 
-**Cost.** If S_fix lands near S_focus, about 9 bb/100 among copies on the lab's game. The likelier cost is a wrong
-conclusion: a flat S_fix would be read as "further multiway search work needs a new lab reason"
-(`PLAN.md:123`) when the setting was undertrained. That is about $8 of the run spent on an arm that
+**Cost.** If S_fix lands near S_focus, about 9 bb/100 among copies on the lab's game. The likelier cost
+is a wrong conclusion: a flat S_fix would be read as "further multiway search work needs a new lab reason"
+(`PLAN.md:170`) when the setting was undertrained. That is about $8 of the run spent on an arm that
 can't answer.
 
 **Fix.** Either run the probe at $0 on real k200 buckets and publish the counts with a bar (as the
@@ -131,29 +138,34 @@ fix's own M1: more than half the rows at 10 or more), or change S_fix so its poo
 and check that in the lab first. Otherwise drop S_fix here. Whichever it is, say that a flat S_fix says
 nothing about multiway search in general.
 
-### 5. The exploiters are too small, and the money is in the wrong place (fix before launch)
+### 5. $5 goes to the wrong reading (fix before launch)
 
-**What is wrong.** A searcher exactly as hard to exploit as R+ (De 0) passes wide-T 29% of the time and
-fcpa6 38%. The plan and `REVIEW_LIST.md` point 3 mention only fcpa6. With the lab's expected gain and
-De 0, the outcome is **"open" 84%, forward 10%, a false exploiter fail 5%**.
+**What is wrong.** S_fix's games at the bot tables cost about $5. Once finding 1 is fixed they can't
+choose S_fix, only veto it. The exploiter screen, the only look at robustness, gets $2.5 and is weak: it
+catches a true De 4 times in 5 only from +40 (wide-T) and +17 (fcpa6), well over the limits of 20 and 10.
+The plan says so itself.
 
-How likely De 0 is can't be said: no fcpa6 reading of any searcher exists. The one wide-T reading (the
-lab's S, De -170 ± 7) says wide-T passes easily if S_off keeps most of that. fcpa6 is the weak one: at
-De -170 and 0 the run still ends "open" 59% of the time.
+**Evidence.** With the lab's gain, a searcher that wide-T wins 30 more from goes forward 42% of the
+time. One that fcpa6 wins 15 more from goes forward 30%.
 
-**Cost.** A second plan, cap and run, probably after the leaf tables are gone (finding 7).
+**Cost.** S1b's gate reads the exploiters last, after about $41 of strength conditions, in a gate of
+$168 or more. A weakness missed here is found there.
 
-**Fix.** S_fix's tables cost about $5 and serve only the route finding 1 removes. Split A below keeps
-S_fix where its defect showed, in the arena, at the same price:
+**Fix.** Keep S_fix where its defect showed, in the arena, and move the table money:
 
-| Split | S_fix | wide-T, fcpa6 deals | Pass at De 0 (each) | Central, high |
+| Split | S_fix | wide-T, fcpa6 deals | De caught 4 times in 5 | Central, high |
 | --- | --- | --- | --- | --- |
-| As planned | tables and arena | 3,000, 6,000 | 0.29, 0.38 | $19.07, $25.84 |
-| **A, recommended** | arena only | 9,000, 14,000 | 0.68, 0.71 | $18.11, $25.92 |
-| B, if finding 4 drops S_fix | none | 12,000, 17,300 | 0.80, 0.80 | $17.21, $24.57 |
+| As planned | tables and arena | 3,000, 6,000 | +40, +17 | $19.07, $25.84 |
+| **A, recommended** | arena only | 9,000, 14,000 | +23, +11 | $18.11, $25.92 |
+| B, if finding 4 drops S_fix | none | 12,000, 17,300 | +20, +10 | $17.21, $24.57 |
 
-With the lab gain and De 0, forward rises from 10% to 47% (A) or 63% (B). At De -50 and -10 it rises
-from 89% to 98%. If S_fix wins the arena under A, its tables and exploiters are owed in a plan of its own.
+Under A those two exploitable searchers go forward under 5% of the time. A searcher level with R+ (De 0)
+passes each exploiter 68% and 71% of the time, against 29% and 38%.
+
+One side effect needs a change to the screen. At larger sizes, "fails" (De - 1.96 SE > 0) also stops
+more searchers that are inside the limits: at De +10 and +5, 40% under A against 22% now. Asking a fail to
+have its estimate at or over Te as well brings that to 20%, and A still catches +27 and +13. If S_fix wins
+the arena under A, its tables and exploiters are owed in a plan of its own.
 
 ### 6. The arena's effects come from another game (fix before launch)
 
@@ -171,29 +183,27 @@ multiway decisions per 1,000 hands beside Da.
 
 ### 7. The next step needs tables that are about to go (fix before launch)
 
-**What is wrong.** The kept leaf tables go on 12 Jan 2027 (`docs/research/MANAGER.md:184`). "Open" needs
-more S_off deals on them, and "forward" needs them for S1b's launch, which reuses them in every step
-(`../launch/PLAN.md:49`). `PLAN.md` gives the date only as this run's deadline.
+**What is wrong.** The kept leaf tables go on 12 Jan 2027 (`docs/research/MANAGER.md:184`). "Forward" needs
+them for S1b's launch, which reuses them in every step (`../launch/PLAN.md:49`), and "not read" needs
+them for more deals. `PLAN.md` gives the date only as this run's deadline.
 
 **Cost.** About $10 to build them again, against about $2.40 a month to keep them.
 
-**Fix.** Add to the outcome table: on "open" or "forward", ask Kevin before 12 Jan to keep them for a
-stated time. If Mark 3's 4,096M file (`../blueprint2/m4r/PREREG.md`) replaces R+ as the base, they are
-the wrong tables anyway. Say which way each case goes.
+**Fix.** Add to the outcome table: on "forward" or "not read", ask Kevin before 12 Jan to keep them for a
+stated time. The new "If the base changes" note covers the other case: if the 4,096M file replaces R+,
+these are the wrong tables and can go.
 
-### 8. The formal sizes aren't priced (note)
+### 8. Smaller points (notes)
 
-CLAUDE.md's sizes of 22 Dec (fcpa6 100,000, wide-T 22,000) ask a searching agent's plan to price them
-from its own pilot. The trade-off table still compares with the older 43,000 and 47,000 (`PLAN.md:172`).
-At this plan's rates S_off's side is about 528 and 196 core-hours, **$22.7 and $8.4** a reading. State
-that this run is a screen, and that its measured rates will price the formal test.
-
-### 9. Smaller points (notes)
-
+- **The formal sizes** of 22 Dec are now cited, but CLAUDE.md asks a searching agent's plan to price them
+  from its own pilot. At this plan's rates S_off's side is about **$22.7** (fcpa6, 100,000 deals) and
+  **$8.4** (wide-T, 22,000) a reading. Say that this run's measured rates will price them.
+- **"Not read"** starts at SE over Te, so a cap stop before about 51% of wide-T's deals (37% of fcpa6's)
+  gives no screen at all. The high case is inside the cap, so this is unlikely.
 - **S_fix's cost.** 0.90 of S's time comes from a k10 lab where pooled rows make smaller tables. At
   k200 it may be 1.1 to 1.2 of S (suspected), up to about $1.4 more at the tables. Inside the cap.
 - **fcpa6's SD of 470** comes from pairs of blueprints. A searcher against a blueprint may be wider.
-- **"Two months of code changes"** (`PLAN.md:74`): the judged run was 12 to 13 Dec, ten days ago.
+- **"Two months of code changes"** (`PLAN.md:77`): the judged run was 12 to 13 Dec, ten days ago.
 - **The 14 replays** are 1,680 hands. A change in S's play that touches under about 0.2% of hands would
   usually slip through. Its effect on the judged differences would be small.
 - **A false gain** is about 1.4%, not 1.2%, once the choice of X is included. That is acceptable.
@@ -204,20 +214,21 @@ that this run is a screen, and that its measured rates will price the formal tes
 
 - **Tables**: strength. They are the seven tuning tables' rule bots.
 - **Arena**: strength against other strategies. The opponents are copies sharing S_off's menu.
-- **Exploiters**: that S_off is hard to exploit. LBR6 is a lower bound, at one seat, and an "open" S_off
-  at 3,000 and 6,000 deals has hardly been tested.
+- **Exploiters**: that S_off is hard to exploit. LBR6 is a lower bound, at one seat, and the screen
+  misses moderate weaknesses (finding 5).
 
 ## Checked and found sound
 
 Verified by running or recomputing:
-- The config is what `make_config` writes, and all 28 tests of `tools/s1b_sc` pass here.
+- The config is what `make_config` writes, and all 34 tests of `tools/s1b_sc` pass here.
 - The judged archive's sha256 matches. From its raw shards: S minus R+ +8.72 ± 1.23, S minus B0 -5.91 ±
   1.55, S_pf minus S -0.75 ± 0.56, as reported.
 - `read.judged_units` on the real archive, with the judged run's own 14 shards standing in for the
   replays: 14 of 14 match, and it returns the same two figures.
 - The lab's arena figures and SDs recomputed from the rows, and the plan's SEs from them.
 - A stopped run: cut at 50%, 70% or 90% of the cost, the interleaved conditions stop at equal shares.
-- The cost table, line by line, from its stated rates.
+- The cost table, line by line, from its stated rates. The plan's new table of chances agrees with my own
+  simulation where the two overlap.
 
 Verified by reading:
 - The arms are what the plan says: S's string equals the judged run's, S_off is the blueprint in pots of
