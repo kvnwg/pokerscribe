@@ -2,3 +2,5 @@
 /home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305007: stopped on SIGTERM at t 498,005, state saved
 /home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305007: resumed at t 498,005 (update 159)
 /home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305007: resumed at t 44,677,033 (update 11095)
+[hu20 D0-ff-a0.006 1305007] checkpoint 1 t 46,466,175 E 11.123 H 0.6417 cpu 1.058 h
+[hu20 D0-ff-a0.006 1305007] checkpoint 2 t 92,930,121 E 11.354 H 0.4093 cpu 2.086 h

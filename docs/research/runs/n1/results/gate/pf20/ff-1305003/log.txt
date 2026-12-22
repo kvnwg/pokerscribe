@@ -1,0 +1,9 @@
+[pf20 D1-ff-a0.025 1305003] checkpoint 0 t 0 E 0.84778 H 0.6931 cpu 0.000 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 1 t 2,098,344 E 0.028546 H 0.2120 cpu 0.055 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 2 t 4,195,415 E 0.018946 H 0.1948 cpu 0.112 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 3 t 6,292,363 E 0.014333 H 0.1739 cpu 0.168 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 4 t 8,389,517 E 0.011165 H 0.1572 cpu 0.224 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 5 t 10,486,935 E 0.010963 H 0.1527 cpu 0.280 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 6 t 12,583,420 E 0.0094003 H 0.1494 cpu 0.336 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 7 t 14,681,402 E 0.0084783 H 0.1410 cpu 0.395 h
+[pf20 D1-ff-a0.025 1305003] checkpoint 8 t 16,778,261 E 0.0078488 H 0.1373 cpu 0.452 h
