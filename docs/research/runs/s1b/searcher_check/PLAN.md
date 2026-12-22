@@ -67,7 +67,7 @@ be one. **The check that makes it valid:** the engine and `compare.py` have chan
 build (`d0a6d568`), so the run first plays S's first 240 hands a table again (14 shards). Only if all
 14 equal the judged shards value by value does the reader give any figure that uses the judged S or
 B0. If one differs, S_off and S_fix against R+ still stand (their R+ side is fresh), and the judged
-figure is only quoted, unpaired. In progress: the judged build against today's on a small file.
+figure is only quoted, unpaired. On a small lab file today's code and the judged run's give the same values to the bit, 294 of 294 hands (`dry_run/README.md`).
 
 **S as judged gets no new reading.** The replays are the one place it plays: 1,680 hands, about
 1 core-hour, **$0.05**, priced apart in the cost table. They are needed because without them a
