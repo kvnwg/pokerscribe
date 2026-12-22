@@ -51,7 +51,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-sc.env launch
 ```
 
-**5. Watch over Spot stops**, in its own window, until it says the run finished (about 8.4 hours).
+**5. Watch over Spot stops**, in its own window, until it says the run finished (about 8.1 hours).
 
 ```bash
 cd ~/pokerscribe && mkdir -p ~/s1b-sc && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-sc.env recover 2>&1 | tee -a ~/s1b-sc/recover.log

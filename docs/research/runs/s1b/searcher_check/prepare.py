@@ -43,11 +43,13 @@ def result(folder: str) -> str:
     with open(os.path.join(folder, "read.json"), "w", encoding="utf-8") as f:
         json.dump(got, f, indent=1)
     lines = []
-    for k, v in got["figures"].items():
-        if v["se"] is not None:
-            lines.append(f"{k}: {v['bb100']:+.2f} ± {v['se']:.2f}, z "
-                         + (f"{v['z']:+.2f}" if v["z"] is not None else "-")
-                         + f" ({v['units']:,} units)")
+    for name, labels in got["answers"].items():
+        lines.append(f"{name}:")
+        for k in labels:
+            v = got["figures"][k]
+            if v["se"] is not None:
+                lines.append(f"  {k}: {v['bb100']:+.2f}, 95% {v['ci95'][0]:+.1f} to "
+                             f"{v['ci95'][1]:+.1f} (SE {v['se']:.2f}, {v['units']:,} units)")
     short = {k: v for k, v in got["shards"].items() if len(v["read"]) < v["planned"]}
     lines += [f"replays of the judged S: {got.get('replays_of_the_judged_S')}",
               f"conditions not whole: {short or 'none'}", f"outcome: {got['rule']['outcome']}"]

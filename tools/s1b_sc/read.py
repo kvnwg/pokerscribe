@@ -182,7 +182,7 @@ def figure(xs: List[float], scale: float = 1.0) -> dict:
     sd = math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1))
     se = sd / math.sqrt(n)
     return {"bb100": m * scale, "se": se * scale, "z": m / se if se else None, "units": n,
-            "sd": sd * scale}
+            "sd": sd * scale, "ci95": [(m - 1.96 * se) * scale, (m + 1.96 * se) * scale]}
 
 
 def flat(t: Dict[str, dict]) -> dict:
@@ -270,6 +270,20 @@ def rule(f: dict, r: dict) -> dict:
     return {"setting": x, "gain": gain, "exploiters": ex, "outcome": outcome}
 
 
+# The three answers, reported apart and never added up (PLAN.md, "The three answers").
+ANSWERS = {
+    "winnings at the seven bot tables": (
+        "S_off - R+, tables", "S_fix - R+, tables", "Dt = S_fix - S_off, tables",
+        "judged S - R+, tables", "S_off - judged S, tables", "S_fix - judged S, tables",
+        "S_off - B0, tables", "S_fix - B0, tables"),
+    "general strength, one seat among five R+": (
+        "S_off - R+, arena", "S_fix - R+, arena", "Da = S_fix - S_off, arena"),
+    "robustness, what LBR6 wins from S_off": (
+        "wide-t against S_off", "fcpa6 against S_off", "De wide-t on S_off",
+        "De fcpa6 on S_off", "wide-t against R", "fcpa6 against R"),
+}
+
+
 def read(cfg: dict, results: str) -> dict:
     conds = cfg["conditions"]
     reads = {k: prefix(cfg, results, k) for k in conds}
@@ -332,6 +346,7 @@ def read(cfg: dict, results: str) -> dict:
             if sig != base[1]:
                 raise ReadError(f"{s}: the two sides' exploiters differ")
             f[f"De {s} on {x}"] = figure(minus(units, base[0]))
+    out["answers"] = {k: [x for x in v if x in f] for k, v in ANSWERS.items()}
     out["rule"] = rule(f, cfg["rules"])
     return out
 

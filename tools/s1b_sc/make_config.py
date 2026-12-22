@@ -40,6 +40,7 @@ def conditions(size: dict, seeds: dict, judged: bool) -> Dict[str, dict]:
     s, big = size["shard"], size["shard_r"]
     out = {}
     if judged:
+        # Not a reading of S: 14 of the judged run's shards again, to see that they repeat.
         out["e"] = compare("S", 240, 120, first=True)
     for key, agent in (("vo", "S_off"), ("vf", "S_fix")):
         out[key] = {"kind": "speed", "agent": agent, "deals": size["speed"],
@@ -56,7 +57,8 @@ def conditions(size: dict, seeds: dict, judged: bool) -> Dict[str, dict]:
         out["ts"] = compare("S", size["hands"], s["hands"])
     out["ao"] = deals("arena", "S_off", size["arena"], s["arena"], seeds["arena"], field="R")
     out["af"] = deals("arena", "S_fix", size["arena"], s["arena"], seeds["arena"], field="R")
-    out["as"] = deals("arena", "S", size["arena_s"], s["arena"], seeds["arena"], field="R")
+    if size.get("arena_s"):          # S as judged in the arena: the dry run only (PLAN.md)
+        out["as"] = deals("arena", "S", size["arena_s"], s["arena"], seeds["arena"], field="R")
     out["wo"] = deals("lbr6", "S_off", size["wide-t"], s["wide-t"], seeds["wide-t"],
                       settings="wide-t")
     out["fo"] = deals("lbr6", "S_off", size["fcpa6"], s["fcpa6"], seeds["fcpa6"],
@@ -65,11 +67,11 @@ def conditions(size: dict, seeds: dict, judged: bool) -> Dict[str, dict]:
 
 
 SIZES = {
-    "launch": {"hands": 30000, "arena": 24000, "arena_s": 8000, "wide-t": 3000, "fcpa6": 6000,
+    "launch": {"hands": 30000, "arena": 24000, "wide-t": 3000, "fcpa6": 6000,
                "speed": 300,
                "shard": {"hands": 240, "arena": 100, "wide-t": 25, "fcpa6": 50},
                "shard_r": {"arena": 4000, "wide-t": 500, "fcpa6": 1000}},
-    "free-check": {"hands": 480, "arena": 500, "arena_s": 500, "wide-t": 120, "fcpa6": 200,
+    "free-check": {"hands": 480, "arena": 500, "wide-t": 120, "fcpa6": 200,
                    "speed": 60,
                    "shard": {"hands": 60, "arena": 25, "wide-t": 10, "fcpa6": 20},
                    "shard_r": {"arena": 500, "wide-t": 60, "fcpa6": 100}},

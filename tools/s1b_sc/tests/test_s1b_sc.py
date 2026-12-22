@@ -25,6 +25,9 @@ def test_the_launch_config_is_the_plan():
     cfg = R.load(LAUNCH)
     J.check_config(cfg)
     want = M.make("launch", cfg["build"])
+    # No fresh reading of S as judged: only the 14 shards that show it still plays the same.
+    assert [k for k, c in cfg["conditions"].items() if c["agent"] == "S"] == ["e"]
+    assert len(J.shard_names(cfg, "e")) == 14
     # sources are the launch commit's; LAUNCH.md's first step checks them against main.
     assert {k: v for k, v in cfg.items() if k != "sources"} \
         == {k: v for k, v in want.items() if k != "sources"}
@@ -132,6 +135,11 @@ def test_end_to_end_and_the_figures(lab):
     assert f["S_off - R+, arena"]["se"] == pytest.approx(sd / 4)
     assert got["counts"]["S_off"] == {"searched": 16} and "S_off" in got["speed"]
     assert got["rule"]["exploiters"]["wide-t"]["passes"]
+    lo, hi = f["S_off - R+, arena"]["ci95"]
+    assert (lo + hi) / 2 == pytest.approx(8) and hi - lo == pytest.approx(2 * 1.96 * sd / 4)
+    a = got["answers"]
+    assert [len(v) for v in a.values()] == [3, 3, 6]
+    assert a["robustness, what LBR6 wins from S_off"][0] == "wide-t against S_off"
     # A restart keeps everything; another config on the run is refused.
     before = os.stat(d / "s1b-sc-ao-000.done.json").st_mtime_ns
     assert start() == 0
