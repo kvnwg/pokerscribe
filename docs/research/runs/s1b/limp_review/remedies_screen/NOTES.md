@@ -32,3 +32,7 @@
   result shows that the exploiter needs those sizes. It does not show that a pot raise on our
   menu fixes the leak: say that only if MW and SW show it. End with the cheapest $0 follow-up
   that would separate what is still mixed together, with its cost in container hours.
+- **22 Dec 2026, a container restart.** The container was restarted at 20:10 UTC, for a reason not
+  known here. S_2 had its 64M file and all its own readings; M_2 was in its first stage. No reading
+  was running. train.py and readings.py were restarted unchanged minutes later and M_2 resumed from
+  its 20:06 checkpoint. Lost: a few minutes of M_2's training.
