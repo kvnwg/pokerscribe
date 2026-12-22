@@ -11134,6 +11134,59 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, items 4 and 6: the LBR6 audit and the gate's power (19 to 22 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/lbr6_power/` (PREREG.md committed before any reading; seeds
+1,316,201 to 1,316,240). Three new lab files (k10, 64M): S_a, M_a (limps from every seat), L2_a
+(limits limps to CO, BTN, SB, two a pot). No gate, rule, B0 or LBR6 gate changed.
+
+- **Item 4, verdict "both" for M_a and L2_a.** The fcpa6 excess over S is a real local weakness in
+  limped flops of three or more (M_a +6.34 ± 0.40 of e1's +5.77 ± 1.43; L2_a +3.47 ± 0.29 of +4.89
+  ± 1.38): twice as large when LBR6 plays the target's own preflop (e2 +11.45 ± 1.54, +7.42 ±
+  1.48), found by fcpa-all and pooled wide-T in the same flops, unchanged with one limper among four
+  S (R6), and LBR6's estimate errors (new `lbr6 --decision-rows`) are the same against S. As
+  overall exploitability it is one-sided: fcpa6 plays the incumbent's preflop, and exploiters with
+  their own preflop find S's preflop much weaker and M no more exploitable (wide-T -29.86 ± 6.60,
+  ABR6 -10.33 ± 4.20); L2_a unresolved (wide-T -6.86 ± 6.33, ABR6 +7.85 ± 3.81).
+- **Item 6.** The external review's four claims are correct on their own assumptions. With the
+  repository's SDs and the training spread, a candidate as robust as the incumbent fails at least
+  one exploiter condition with chance 0.49 at today's 20,000 / 6,000 deals; the whole gate passes
+  a +2 bb/100 file with no robustness loss with chance 0.37 to 0.47. 100,000 fcpa6, 22,000 wide-T
+  and 150,000 strength hands a table give 0.81 for about $0.99 of reading a gate (the design lane's
+  choice; the grid's cheapest, 90,000 / 34,000 / 130,000, is 5 cents less). Sequential strength
+  reads keep the power and cut the expected hands by about a quarter at +2.
+- Cost: $0 (this container; about 4 hours of training and 11 hours of readings on 4 cores).
+
+## Mark 3's 2,048M strength repeat: did not repeat (22 Dec 2026, about $0.30)
+
+A0's pending repeat (`runs/s1b/blueprint2/a0r/PREREG.md`; Kevin, 22 Dec, cap $2). Mark 3's 2,048M file
+against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (seeds 1,316,441 to
+1,316,447), read once by rule `a0r` on the machine. bb/100, 2,048M minus R+.
+
+- **Result: +0.79 ± 0.33, z +2.40, under the 2.5 SE bar.** 2,048M did not repeat; **R+ stays the
+  comparator**. A near miss is a miss: no extension and no second reading.
+- By table, with A0's reading (17 Dec, 60,000 hands a table) beside it:
+
+| Table | This repeat | A0's d2 |
+| --- | --- | --- |
+| mixed | +0.80 ± 0.75 | +0.67 ± 1.15 |
+| stations | **+5.39 ± 1.60** | **+10.14 ± 2.37** |
+| nits | -0.49 ± 0.31 | -0.21 ± 0.60 |
+| tags | +0.23 ± 0.45 | +0.40 ± 0.66 |
+| lags | -0.08 ± 0.67 | +2.15 ± 1.09 |
+| maniacs | -0.83 ± 0.99 | -2.61 ± 1.61 |
+| fish247 | +0.49 ± 0.64 | +1.61 ± 0.99 |
+| **Pooled** | **+0.79 ± 0.33** | **+1.73 ± 0.51** |
+
+- **Not a rule, noted:** nearly all of the pooled gain is one table, stations (+0.77 of +0.79 here); the
+  other six add up to about nothing. A0's 4,096M readings lean the same way: stations +13.6 ± 2.9 and
+  +10.5 ± 3.2, about 73% and 61% of their pooled gains. More training of this game shows mostly
+  against bots that call too much.
+- **Checks**: both files' sha256s are A0's; 4 of 3,040,031 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, about 12 minutes, **about $0.30** at the last report. The
+  first launch command was cut off while uploading, before any machine existed. The machine is
+  deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

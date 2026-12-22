@@ -10,7 +10,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   don't merge them. Small decisions are the manager's; crucial ones are Kevin's: money beyond what
   he approved, changing B0 beyond bug fixes, gates or rules in `README.md`, rule 4, anything that
   can't be undone.
-- Sessions are titled "Phase X - N". Model Opus 5.5, never Fable. Effort (28 Nov 2026): xhigh
+- Sessions are titled "Phase X - N". Model Opus 5.6 (Kevin, 22 Dec 2026), never
+  Fable. Effort (28 Nov 2026): xhigh
   for solver and engine code and experiment design, high for normal coding, medium for write-ups,
   docs and routine checks.
 - **Before approving any paid launch** (Kevin, 1 Dec 2026, after Phase 8's G4): check the four
@@ -50,7 +51,23 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (18 Dec 2026, evening ET)
+## Latest (22 Dec 2026)
+
+- **Kevin's decisions**: larger formal tests (fcpa6 100,000, wide-T 22,000, strength 150,000 hands a
+  table; thresholds unchanged, prospective only; `CLAUDE.md`, ground rules); the 2,048M repeat, cap $2; sessions on Opus 5.6; N1's gate chain.
+- **The 2,048M repeat failed narrowly** (22 Dec, 20:16 to 20:28 UTC, about $0.30): +0.79 ± 0.33, z
+  +2.40 against the 2.5 bar. R+ stays the comparator, so its leaf tables in the bucket still fit the
+  base. Nearly all of the gain is at one table (stations). `experiments.md`.
+- **Spend about $58.3** of the $2,000.
+- **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
+  judged searcher ran a multiway setting later found defective, so the finished agent's strength is
+  open; S_off is the baseline searcher from now on. Limp decision: L2 at full scale is held.
+- **Running** (all $0): the limp review's lanes (#297 to #303), the searcher check's plan and prep
+  (`claude/searcher-check`), S0.3 (#292), L3's free check (#271), N1 (#305).
+- The weekly usage limit ran out on 20 Dec and stopped every session for about 2.5 days: few workers
+  at once, and usage is checked at every heartbeat.
+
+## Earlier (18 Dec 2026, evening ET)
 
 - **Kevin's decision (18 Dec 2026, evening ET)**: apply the AIVAT speed-up
   (`docs/research/runs/speed/aivat_lazy_groups.diff`, #291) to the frozen
