@@ -1,0 +1,3 @@
+[pf20 D1-ff-a0.025 1305001] checkpoint 0 t 0 E 0.84834 H 0.6931 cpu 0.000 h
+/home/user/pokerscribe/docs/research/runs/n1/results/gate/pf20/ff-1305001: stopped on SIGTERM at t 615,089, state saved
+/home/user/pokerscribe/docs/research/runs/n1/results/gate/pf20/ff-1305001: resumed at t 615,089 (update 418)
