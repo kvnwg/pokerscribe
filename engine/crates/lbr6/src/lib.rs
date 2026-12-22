@@ -41,6 +41,7 @@ pub mod agent_strategy;
 pub mod bots;
 pub mod cli;
 pub mod config;
+pub mod decisions;
 pub mod lab;
 pub mod lines;
 pub mod no_own_limp;
@@ -60,6 +61,7 @@ pub use config::{
     bets_fcpa, bets_wide, bets_wide_h, bets_wide_h_preflop, bets_wide_preflop, Bet, Equity,
     Lbr6Config, StreetPolicy,
 };
+pub use decisions::DecisionRow;
 pub use lines::{by_line, preflop_line, ByLine, LineCell, LineHand, PreflopLine, LINES};
 pub use no_own_limp::NoOwnLimp;
 pub use opponents::{opponent, Opponent};

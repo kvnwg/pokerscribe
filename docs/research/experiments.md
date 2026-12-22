@@ -11134,6 +11134,29 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, items 4 and 6: the LBR6 audit and the gate's power (19 to 22 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/lbr6_power/` (PREREG.md committed before any reading; seeds
+1,316,201 to 1,316,240). Three new lab files (k10, 64M): S_a, M_a (limps from every seat), L2_a
+(limits limps to CO, BTN, SB, two a pot). No gate, rule, B0 or LBR6 gate changed.
+
+- **Item 4, verdict "both" for M_a and L2_a.** The fcpa6 excess over S is a real local weakness in
+  limped flops of three or more (M_a +6.34 ± 0.40 of e1's +5.77 ± 1.43; L2_a +3.47 ± 0.29 of +4.89
+  ± 1.38): twice as large when LBR6 plays the target's own preflop (e2 +11.45 ± 1.54, +7.42 ±
+  1.48), found by fcpa-all and pooled wide-T in the same flops, unchanged with one limper among four
+  S (R6), and LBR6's estimate errors (new `lbr6 --decision-rows`) are the same against S. As
+  overall exploitability it is one-sided: fcpa6 plays the incumbent's preflop, and exploiters with
+  their own preflop find S's preflop much weaker and M no more exploitable (wide-T -29.86 ± 6.60,
+  ABR6 -10.33 ± 4.20); L2_a unresolved (wide-T -6.86 ± 6.33, ABR6 +7.85 ± 3.81).
+- **Item 6.** The external review's four claims are correct on their own assumptions. With the
+  repository's SDs and the training spread, a candidate as robust as the incumbent fails at least
+  one exploiter condition with chance 0.49 at today's 20,000 / 6,000 deals; the whole gate passes
+  a +2 bb/100 file with no robustness loss with chance 0.37 to 0.47. 100,000 fcpa6, 22,000 wide-T
+  and 150,000 strength hands a table give 0.81 for about $0.99 of reading a gate (the design lane's
+  choice; the grid's cheapest, 90,000 / 34,000 / 130,000, is 5 cents less). Sequential strength
+  reads keep the power and cut the expected hands by about a quarter at +2.
+- Cost: $0 (this container; about 4 hours of training and 11 hours of readings on 4 cores).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

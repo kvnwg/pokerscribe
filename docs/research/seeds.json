@@ -614,6 +614,14 @@
       "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
       "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-review-lbr6-power",
+      "milestone": "later",
+      "seeds": [1316201, 1316240],
+      "use": "S1b limp review, items 4 and 6 (docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md, section 2): training S_a 1,316,201, M_a 1,316,202, L2_a 1,316,203 (k10, 64M; 1,316,204 held for a second S); LBR6 fcpa6, fcpa-all and mixed-population deals 1,316,205; LBR6-wide-T 1,316,206; ABR6 training 1,316,207 to 1,316,212; ABR6 evaluation 1,316,213; self-play counts 1,316,215; the power Monte Carlo 1,316,216; 1,316,214 and 1,316,217 to 1,316,229 held for reruns; pilots, dry runs and tests 1,316,230 to 1,316,240 (timed, deleted, never read). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md",
+      "date": "2026-12-19"
     }
   ]
 }

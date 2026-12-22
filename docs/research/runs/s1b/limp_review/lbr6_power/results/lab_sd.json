@@ -1,0 +1,47 @@
+{
+ "sd": {
+  "fcpa6 lab M - S (e1)": {
+   "sd": 452.75155670055807,
+   "what": "100,000 deals, paired"
+  },
+  "wide-t lab M - S": {
+   "sd": 723.3839731276806,
+   "what": "12,000 deals, paired"
+  },
+  "fcpa6 lab L2 - S (e1)": {
+   "sd": 435.32132445423093,
+   "what": "100,000 deals, paired"
+  },
+  "wide-t lab L2 - S": {
+   "sd": 693.0671473789595,
+   "what": "12,000 deals, paired"
+  },
+  "fcpa6 lab W(S_a) alone": {
+   "sd": 389.6301652655108,
+   "what": "one reading"
+  },
+  "fcpa6 lab W(M_a) alone": {
+   "sd": 391.8927004930795,
+   "what": "one reading"
+  },
+  "fcpa6 lab W(L2_a) alone": {
+   "sd": 393.53223164815915,
+   "what": "one reading"
+  }
+ },
+ "replicates": {
+  "M": [
+   5.773347115276777,
+   1.431726133360632
+  ],
+  "L2": [
+   4.889459517130131,
+   1.3766068993165252
+  ]
+ },
+ "cost": {
+  "fcpa6": 0.008288,
+  "wide-t": 0.40919999999999995,
+  "source": "this lane's readings' CPU seconds (fcpa6 with line and decision rows, wide-T); the remedies' strength reads"
+ }
+}
