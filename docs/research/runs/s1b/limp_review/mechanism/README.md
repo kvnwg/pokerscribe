@@ -380,6 +380,9 @@ are the environment's (section 4); S's L02 and L14 are small per occurrence (0.2
   `limped` 3+) comes from sizes the multiway menu has, so it is mostly strategy error:
   undertraining at 64M, the card abstraction or both, not separated here.
 - **Card abstraction** is not separated.
+- **These figures are one-sided.** fcpa6 plays S's preflop, so it can't show S's own preflop
+  weakness. Item 4 (`../lbr6_power/`) finds the same limped multiway weakness with three other lab
+  files, and that exploiters with their own preflop find S weaker than M before the flop.
 
 ## 8. Disclosures
 
@@ -388,7 +391,9 @@ are the environment's (section 4); S's L02 and L14 are small per occurrence (0.2
   The audit tool gained `--read`.
 - **Seeds outside the block.** Before registration, a dry test of `tables.py` used seeds 1,316,199
   to 1,316,205 (table i on seed + i, 12 to 60 hands a table, dry files, never read); 1,316,201 to
-  1,316,205 lie outside this review's block (unallocated). The driver's dry run left the tables
+  1,316,205 lie outside this review's block (unallocated then, now in `lbr6_power`'s, which
+  uses them for trainings and for lbr6's deals; the dry test ran the Python table simulator, whose
+  deals are its own, so no figure there shares a deal with it). The driver's dry run left the tables
   out so no other seed was used.
 - **Added after the registration, reported beside the registered figures:** the paired tables
   split by line (I9's per-line table), the rate of L2's exact off-tree sequence at the tables and

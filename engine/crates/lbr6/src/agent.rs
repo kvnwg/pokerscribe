@@ -20,6 +20,7 @@ use nlhe::{Action, Card, Deal, State, Street, MAX_PLAYERS};
 use serde::Serialize;
 
 use crate::config::{Bet, Lbr6Config, StreetPolicy};
+use crate::decisions;
 use crate::player::{raise_targets, Evaluation, Lbr6, Shared};
 
 /// Counters shared by every LBR6 player of a match.
@@ -191,6 +192,8 @@ pub struct Lbr6Setup {
     pub opponents: Vec<Shared>,
     pub play: Option<Shared>,
     pub stats: Arc<Stats>,
+    /// Keep each local decision for `--decision-rows` (`crate::decisions`; off by default).
+    pub decision_rows: bool,
 }
 
 impl Lbr6Setup {
@@ -207,7 +210,15 @@ impl Lbr6Setup {
             opponents,
             play,
             stats: Arc::new(Stats::default()),
+            decision_rows: false,
         }
+    }
+
+    /// The same setup keeping each local decision for `--decision-rows`
+    /// (`crate::decisions`). It changes no decision and no figure.
+    pub fn with_decision_rows(mut self) -> Lbr6Setup {
+        self.decision_rows = true;
+        self
     }
 
     /// The strategy of each seat for LBR6 at `me` at a table of `n` (`None` at `me`).
@@ -267,6 +278,9 @@ impl Lbr6Player {
 impl Player for Lbr6Player {
     fn begin_hand(&mut self, view: &View<'_>) {
         self.start(view);
+        if self.setup.decision_rows {
+            decisions::clear();
+        }
     }
 
     fn end_hand(&mut self, _view: &View<'_>) {
@@ -333,6 +347,24 @@ impl Player for Lbr6Player {
                 stats
                     .chosen_value_milli
                     .fetch_add((chosen * 1000.0).round() as i64, Ordering::Relaxed);
+                if self.setup.decision_rows && !e.options.is_empty() {
+                    let legal = state.legal_actions();
+                    let best = e
+                        .options
+                        .iter()
+                        .map(|o| o.1)
+                        .fold(if legal.fold { 0.0 } else { f64::NEG_INFINITY }, f64::max);
+                    decisions::push(decisions::Pending {
+                        index: view.history().len(),
+                        street: view.street(),
+                        opponents_in: e.opponents_in,
+                        action: e.action,
+                        chosen,
+                        passive: e.options[0].1,
+                        best,
+                        committed: state.committed()[view.seat()],
+                    });
+                }
                 if !e.options.is_empty() {
                     let (value, over) = over_fcpa(&state, &e);
                     let label = size_label(&state, bets, e.action);
