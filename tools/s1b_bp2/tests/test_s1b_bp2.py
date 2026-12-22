@@ -170,7 +170,7 @@ def test_the_repeats_config_is_a0s_2048_comparison_on_fresh_decks():
     cfg, a0 = plan("a0r"), plan("a0")
     J.check_config(cfg)
     assert cfg["rule"] == "a0r" and cfg["candidates"] == ["M2048"] and cfg["reference"] == "R"
-    assert cfg["conditions"] == {"d2r": dict(a0["conditions"]["d2"], hands=120000, seed=1316441)}
+    assert cfg["conditions"] == {"d2r": dict(a0["conditions"]["d2"], hands=150000, seed=1316441)}
     assert cfg["files"] == {k: a0["files"][k] for k in ("R", "M2048")}
     lo, hi = seeds("s1b-a0-2048-repeat")
     assert lo <= 1316441 and 1316441 + len(cfg["tables_run"]) - 1 <= hi

@@ -102,6 +102,14 @@ Communication expectations (Kevin, 3 Dec 2026):
   (case B, `docs/research/EVALUATION.md`) each run is read on a fixed number of deals and only
   the looks over runs stop early; using both at once needs the combined error rate calibrated
   by simulation first.
+- Sizes of formal promotion tests (Kevin, 22 Dec 2026): LBR6-fcpa6 100,000 deals (was 20,000),
+  LBR6-wide-T 22,000 (was 6,000), strength 150,000 hands a table (was 120,000), for every formal
+  promotion test launched from then on. Every pass threshold is unchanged, historical results and
+  decisions stand, the repeat on fresh deals is still required, and smaller tests stay allowed for
+  debugging and screening. Why: a truly better file (+2, no robustness loss) passes the whole gate
+  with chance 0.81 instead of 0.41, for about $0.30 more
+  (`docs/research/runs/s1b/limp_review/lbr6_power/`, measured on blueprints; a plan that tests a
+  searching agent prices these sizes from its own pilot).
 - Plain bug fixes (a misread, folding when checking is free) need a regression test, not a simulation.
 - Recorded human or Pluribus actions are observations, never labels of correct play.
 - The `TUNING` dict rule applies only to the frozen rule engine: new options for it go in `TUNING`

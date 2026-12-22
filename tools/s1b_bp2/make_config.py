@@ -27,7 +27,7 @@ The numbers, all from the plan:
 - A0 (section 6): 4,096M, 4,096M's repeat (1,302,971 + i) and 2,048M against R+; fcpa6 and
   wide-T against all three; the arena 3,000,000 deals on 1,302,970 for each candidate;
 - A0's pending repeat (``a0r``; Kevin, 22 Dec 2026; docs/research/runs/s1b/blueprint2/a0r): 2,048M
-  against R+ on fresh decks, 1,316,441 + i, 120,000 hands a table, and nothing else;
+  against R+ on fresh decks, 1,316,441 + i, 150,000 hands a table, and nothing else;
 - the final reading (section 7): F against the base, 1,302,922 + i and its repeat 1,302,929 + i,
   fcpa6 1,302,936, wide-T 1,302,937, the arena 1,302,938;
 - the final run (sections 7 and 9; ``tools/s1b_bp2/final.py``): that reading of Route L's result
@@ -253,7 +253,7 @@ def a0r() -> dict:
         "files": {k: dict(MARK3[k]) for k in ("R", "M2048")},
         "agents": {k: MARK3[k]["file"] for k in ("R", "M2048")},
         "candidates": ["M2048"], "rule": "a0r",
-        "conditions": {"d2r": compare("M2048", "R", 120000, 1316441)},
+        "conditions": {"d2r": compare("M2048", "R", 150000, 1316441)},
     })
     cfg["sources"]["python"][J.REPEAT_FILE] = J.sha256_of(os.path.join(ROOT, J.REPEAT_FILE))
     return cfg
