@@ -588,3 +588,30 @@ run after it, on the core the HU20 gate's 3 runs leave free (with the pilot). Se
 them before the screen. Nothing about any run or read changes (the runs are independent and
 each has its own seed); this only takes the push-or-fold gates off the path to the HU20 gate,
 about 3 hours.
+
+### Addendum 2 (22 Dec 2026): the screen's read; the gate's form
+
+Written after the screen's read (section 10) and before any gate run. The four screen runs each
+reached their A within the 6 core-hour budget (FF 5.84 and 5.84 CPU hours for 275.8 million
+decisions; TF 6.00 and 6.03 for 29.4 million), the first stopped and resumed once on purpose
+(section 14), all four stopped once more by a container restart and resumed from their saved
+states. Each run's late mixture at A played 100,000 deals duplicate against the HU20 blueprint
+on the screen's deal seed 1,305,211 (`results/screen/hu20/screen_read.json`):
+
+| Form | Seed | Mixture (bb/100) | Last iterate (bb/100) | Flags | 2.8 at A |
+| --- | --- | ---: | ---: | --- | --- |
+| FF | 1,305,201 | -7.06 ± 0.84 | -8.26 | none | undertrained |
+| FF | 1,305,202 | -8.35 ± 0.85 | -5.81 | none | |
+| TF | 1,305,203 | -11.00 ± 0.88 | -11.44 | none | |
+| TF | 1,305,204 | -7.81 ± 0.85 | -7.28 | none | undertrained |
+
+Neither form's two runs both raised a NaN or a collapse; the means are -7.71 (FF) and -9.41
+(TF). **The FF form goes to the gate** (section 10's rule). A screen, never quoted as the gate's
+result; the transformer stays an option for N1b and N2 (5.0). With FF, Addendum 1's exploiter
+hand counts are **N_e = 50,000 (fcpa14) and 9,900 (b56_14)**; the transformer's small b56_14
+count (A1.5) does not arise.
+
+Schedule (A1.6): the gate's 3 runs on 3 cores (FF, A = 743,440,384, cap 20 CPU hours, the first
+seed stopped and resumed once); on the fourth core the pilot (section 12, one thread) and then
+the push-or-fold gates. The gate's head-to-head and exploiter reads start only after Addendum 3
+(Te from the pilot) is committed.
