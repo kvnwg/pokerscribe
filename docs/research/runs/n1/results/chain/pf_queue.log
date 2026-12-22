@@ -3,3 +3,5 @@
 19:47:10 SIGTERM on purpose to gate pf20 ff seed 1305001 (section 14)
 19:47:11 stopped on purpose gate pf20 ff seed 1305001: exit 75, state saved; resuming
 19:47:11 start gate pf20 ff seed 1305001 (pid 1534)
+20:00:37 6 jobs to run, 1 at a time
+20:00:37 start gate pf20 ff seed 1305001 (pid 489)

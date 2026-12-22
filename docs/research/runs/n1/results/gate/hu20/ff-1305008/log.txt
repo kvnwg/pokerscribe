@@ -1,1 +1,2 @@
 [hu20 D0-ff-a0.006 1305008] checkpoint 0 t 0 E 59.498 H 1.1848 cpu 0.005 h
+/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305008: resumed at t 44,846,933 (update 11061)

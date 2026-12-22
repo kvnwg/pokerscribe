@@ -5,3 +5,7 @@
 18:59:46 SIGTERM on purpose to gate hu20 ff seed 1305007 (section 14)
 18:59:47 stopped on purpose gate hu20 ff seed 1305007: exit 75, state saved; resuming
 18:59:47 start gate hu20 ff seed 1305007 (pid 854)
+20:00:36 3 jobs to run, 3 at a time
+20:00:36 start gate hu20 ff seed 1305007 (pid 472)
+20:00:36 start gate hu20 ff seed 1305008 (pid 473)
+20:00:36 start gate hu20 ff seed 1305009 (pid 474)
