@@ -276,7 +276,11 @@ def main() -> int:
            f"{v['replicates']} replicates")
     # A replicate of Y - S has two trainings in it; the gate's incumbent is a fixed file, so
     # only the candidate's training counts: tau / sqrt(2) when the two arms vary alike.
-    pair = max(v["upper80"] for k, v in reps.items() if k.startswith(("M", "L2")))
+    # With this lane's replicate (PREREG 5.1: three replicates of M - S and of L2 - S), those
+    # figures are the input; before it, the two-replicate ones.
+    use = [k for k in reps if k.startswith(("M", "L2")) and "with this lane" in k] or \
+        [k for k in reps if k.startswith(("M", "L2"))]
+    pair = max(reps[k]["upper80"] for k in use)
     taus = {"strength": ct["strength"]["sd"], "wide-t": ct["wide-t"]["sd"],
             "fcpa6": pair / math.sqrt(2)}
     pr(f"\nPlanning tau (the candidate's training alone): strength {taus['strength']:.2f}, wide-T "
