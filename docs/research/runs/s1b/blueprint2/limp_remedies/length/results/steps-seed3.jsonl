@@ -167,3 +167,10 @@
 {"step": "read seed 3 128M", "done": true, "at": "2026-12-22T20:43:36Z"}
 {"step": "read seed 3 256M", "done": true, "at": "2026-12-22T20:43:46Z"}
 {"step": "train S_3 512M", "start": true, "at": "2026-12-22T20:43:46Z"}
+{"step": "read seed 3 64M", "done": true, "at": "2026-12-22T22:18:00Z"}
+{"step": "read seed 3 128M", "done": true, "at": "2026-12-22T22:18:11Z"}
+{"step": "read seed 3 256M", "done": true, "at": "2026-12-22T22:18:20Z"}
+{"step": "read seed 3 64M", "done": true, "at": "2026-12-22T22:18:29Z"}
+{"step": "read seed 3 128M", "done": true, "at": "2026-12-22T22:18:37Z"}
+{"step": "read seed 3 256M", "done": true, "at": "2026-12-22T22:18:45Z"}
+{"step": "train S_3 512M", "start": true, "at": "2026-12-22T22:18:45Z"}
