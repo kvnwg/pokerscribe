@@ -10,3 +10,17 @@
   deleted 13.5M file. The queue stopped there (second line of results/train.jsonl). Fixed at
   21:30 UTC by pointing latest.txt at the 32M file and restarting train.py; S_1 resumed from its
   32M checkpoint. About two hours of container time lost. Nothing read.
+- **20 to 22 Dec 2026, the usage stop.** The weekly Claude usage limit stopped this session on
+  20 Dec at about 06:30 UTC. The training queue and the readings loop kept running until the
+  container was reclaimed, between 07:27 UTC (L2W_1's last checkpoint, 20 minutes into its 32M to
+  64M stage) and 07:47 UTC. By then S_1, M_1, L2_1, MW_1, MI_1 and SW_1 had their 64M files and
+  every seed-1 reading except L2W_1's had landed; no reading was cut short (no partial report,
+  the last step logged ended with exit 0). The scratchpad survived the restart: K10, every
+  strategy file, the checkpoints and the raw rows. On 22 Dec at 18:12 UTC train.py and
+  readings.py were restarted unchanged; L2W_1 resumed from its 07:27 checkpoint and the queue goes
+  on as section 8 of PREREG.md says. Binaries checked against results/binaries_sha256.txt.
+  Gap: about 60 hours, no data lost.
+- **A glimpse, 22 Dec.** While checking what survived, printing the last lines of
+  results/steps.jsonl showed the stdout tail of the SW_1 table reading (one line of its replayed
+  figure). Nothing has been analyzed; every rule was fixed in PREREG.md before any reading, and
+  nothing was rerun or chosen because of it. Later checks print step names and exit codes only.
