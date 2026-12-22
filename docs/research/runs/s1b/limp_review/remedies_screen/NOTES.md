@@ -16,11 +16,19 @@
   64M stage) and 07:47 UTC. By then S_1, M_1, L2_1, MW_1, MI_1 and SW_1 had their 64M files and
   every seed-1 reading except L2W_1's had landed; no reading was cut short (no partial report,
   the last step logged ended with exit 0). The scratchpad survived the restart: K10, every
-  strategy file, the checkpoints and the raw rows. On 22 Dec at 18:12 UTC train.py and
+  strategy file, the checkpoints and the raw rows. On 22 Dec at 18:07 UTC train.py and
   readings.py were restarted unchanged; L2W_1 resumed from its 07:27 checkpoint and the queue goes
   on as section 8 of PREREG.md says. Binaries checked against results/binaries_sha256.txt.
-  Gap: about 60 hours, no data lost.
+  Gap: about 59 hours. Lost: L2W_1's work after its 07:27 checkpoint (under 20 minutes). After the
+  restart the readings loop found only L2W_1's readings missing for seed 1.
 - **A glimpse, 22 Dec.** While checking what survived, printing the last lines of
   results/steps.jsonl showed the stdout tail of the SW_1 table reading (one line of its replayed
   figure). Nothing has been analyzed; every rule was fixed in PREREG.md before any reading, and
   nothing was rerun or chosen because of it. Later checks print step names and exit codes only.
+- **For the README, asked by the manager on 22 Dec (no new runs, no change to PREREG.md or the
+  queue).** A short section on what this screen can and cannot tell apart as the cause of the
+  multiway limped leak: (a) sizes missing from our multiway menu, (b) translation of off-menu
+  bets, (c) too few training visits to those pots, (d) card buckets. The mechanism lane's menu6
+  result shows that the exploiter needs those sizes. It does not show that a pot raise on our
+  menu fixes the leak: say that only if MW and SW show it. End with the cheapest $0 follow-up
+  that would separate what is still mixed together, with its cost in container hours.
