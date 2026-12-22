@@ -1,0 +1,1 @@
+[hu20 D0-ff-a0.006 1305009] checkpoint 0 t 0 E 59.166 H 1.1860 cpu 0.005 h
