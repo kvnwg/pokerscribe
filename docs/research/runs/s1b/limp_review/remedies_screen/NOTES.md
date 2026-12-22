@@ -36,3 +36,10 @@
   known here. S_2 had its 64M file and all its own readings; M_2 was in its first stage. No reading
   was running. train.py and readings.py were restarted unchanged minutes later and M_2 resumed from
   its 20:06 checkpoint. Lost: a few minutes of M_2's training.
+- **From the manager on 22 Dec, for the write-up (no change to the registered arms or rules).** The
+  mechanism lane (#303) split LBR6's pot size by use with `potbet6`. In limped pots of three or
+  more the pot-size first bet adds +0.01 ± 0.23 (M) and +0.25 ± 0.15 (L2); the pot-size raise adds
+  +3.99 ± 0.31 (M) and +1.92 ± 0.21 (L2). So the raise is the suspect, and it is what MW, SW and
+  L2W train against. Check these figures against #303 before quoting them. Say plainly whether
+  training the raise closes that gap, and keep "sensitive to the attacker's raise" apart from
+  "adding the raise repairs it". This arrived before any figure here was analyzed.
