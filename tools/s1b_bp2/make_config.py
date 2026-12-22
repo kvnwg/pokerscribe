@@ -5,6 +5,7 @@ config is edited by hand::
     python3 -m tools.s1b_bp2.make_config route-l OUT [--waive-per-dollar] [--last 16384]
     python3 -m tools.s1b_bp2.make_config a0 OUT
     python3 -m tools.s1b_bp2.make_config a0r OUT
+    python3 -m tools.s1b_bp2.make_config m4r OUT
     python3 -m tools.s1b_bp2.make_config a0-local OUT --tables DIR --cargo CARGO --slots N
     python3 -m tools.s1b_bp2.make_config final OUT --f FILE --f-bytes N --f-sha256 H --base R|M4096
     python3 -m tools.s1b_bp2.make_config final-run OUT --agent L8192 [--base R]
@@ -28,6 +29,9 @@ The numbers, all from the plan:
   wide-T against all three; the arena 3,000,000 deals on 1,302,970 for each candidate;
 - A0's pending repeat (``a0r``; Kevin, 22 Dec 2026; docs/research/runs/s1b/blueprint2/a0r): 2,048M
   against R+ on fresh decks, 1,316,441 + i, 150,000 hands a table, and nothing else;
+- Mark 3's 4,096M on fresh deals at the new formal sizes (``m4r``;
+  docs/research/runs/s1b/blueprint2/m4r): rule ``final`` against R+, 1,316,481 + i and its repeat
+  1,316,488 + i, fcpa6 1,316,495 and wide-T 1,316,496.
 - the final reading (section 7): F against the base, 1,302,922 + i and its repeat 1,302,929 + i,
   fcpa6 1,302,936, wide-T 1,302,937, the arena 1,302,938;
 - the final run (sections 7 and 9; ``tools/s1b_bp2/final.py``): that reading of Route L's result
@@ -259,6 +263,34 @@ def a0r() -> dict:
     return cfg
 
 
+# A0's record of Mark 3's 4,096M file (s1b-bp2-files.json, 17 Dec 2026).
+M4096_SHA = "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+
+
+def m4r() -> dict:
+    """Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026, read by
+    the frozen reader's rule ``final``: strength, its repeat and both exploiters."""
+    cfg = a0()
+    files = {k: dict(MARK3[k]) for k in ("R", "M4096")}
+    files["M4096"]["sha256"] = M4096_SHA
+    cfg.update({
+        "about": ("Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec "
+                  "2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md). Read once, rule final. "
+                  "Written by tools/s1b_bp2/make_config.py; never changed once launched."),
+        "files": files, "agents": {k: v["file"] for k, v in files.items()},
+        "candidates": ["M4096"], "rule": "final",
+        "conditions": {
+            "y": compare("M4096", "R", 150000, 1316481),
+            "y2": compare("M4096", "R", 150000, 1316488),
+            "ff": lbr6("fcpa6", "M4096", 100000, 1316495),
+            "fb": lbr6("fcpa6", "R", 100000, 1316495),
+            "wf": lbr6("wide-t", "M4096", 22000, 1316496),
+            "wb": lbr6("wide-t", "R", 22000, 1316496),
+        },
+    })
+    return cfg
+
+
 def a0_local(tables: str, cargo: str, slots: int, engine: str = os.path.join(ROOT, "engine"),
              library: Optional[str] = None) -> dict:
     """A0 on a machine of Kevin's own (decision 3; MANAGER.md, 15 Dec 2026: "A0 runs on Kevin's
@@ -404,7 +436,7 @@ def write(cfg: dict, out: str) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="python3 -m tools.s1b_bp2.make_config",
                                 description=__doc__.split("\n\n")[0])
-    p.add_argument("what", choices=("route-l", "a0", "a0r", "a0-local", "final",
+    p.add_argument("what", choices=("route-l", "a0", "a0r", "m4r", "a0-local", "final",
                                     "final-run"))
     p.add_argument("out")
     p.add_argument("--waive-per-dollar", action="store_true",
@@ -429,6 +461,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg = a0()
     elif a.what == "a0r":
         cfg = a0r()
+    elif a.what == "m4r":
+        cfg = m4r()
     elif a.what == "a0-local":
         if not (a.tables and a.cargo and a.slots):
             p.error("a0-local takes --tables, --cargo and --slots")
