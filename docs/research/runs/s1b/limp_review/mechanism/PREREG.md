@@ -208,3 +208,48 @@ read). The rest held for reruns.
 - Lab scale (k10, 64M) only. The crossover shows limps gain strength only after 256M; the
   exploitability figures here may not carry to full scale.
 - No new gate, rule, B0 or LBR6 gate changes; fca6, menu6, play6 and force are diagnostics.
+
+## 9. Addition, 22 Dec 2026: which part of the menu carries the edge (`potbet6`)
+
+Committed and pushed before any `potbet6` hand is played. Asked for by the manager session after an
+outside review: `menu6` takes two things from fcpa6 at once, the pot-size **first bet** (half or two
+thirds of the pot instead) and the pot-size **raise** (all in only instead), while the remedies
+screen's B2 trains only a pot-size raise. A diagnostic like the rest: H1 to H3, their verdicts and
+every reading above stand as registered.
+
+**What is already known.** Replicate 3's I3 and I5 were read on 20 Dec (`limped` 3+, first 50,000
+deals, over S: L2 fcpa6 +2.72, `menu6` +0.80; M +7.53, +3.13). Replicate 4's I3 and I5 haven't been
+run. `potbet6` hasn't been played on either.
+
+**Setting.** `potbet6` (`engine/crates/lbr6/src/config.rs`): the given strategy before the flop, as
+fcpa6 and `menu6`; on every later street a first bet of one pot or all in, and a raise only all in.
+Its first bets are fcpa6's and its raises are `menu6`'s (unit test
+`potbet6_has_fcpa6s_first_bets_and_menu6s_raises`).
+
+**Reading I5b.** As I5: each Y, `--play` S, the first 50,000 deals of 1,316,168, by line, for
+replicate 3 and for replicate 4 (each with its own S). Its binary is built apart, so that replicate
+4's other readings keep the one they started with; on the dry seed 1,316,199 the two binaries must
+give the same rows for fcpa6 and `menu6` before `potbet6` is run.
+
+**Figures** (`menu_split.py`), in `limped` 3+ and in all pots of 3+, for M and L2, raw (against Y)
+and over S (against Y minus against S of the same replicate), paired deal by deal, all-in equity:
+
+- first bet = `potbet6` - `menu6`: what the pot-size first bet is worth, with all-in raises only;
+- raise = fcpa6 - `potbet6`: what the pot-size raise is worth, with the pot-size first bet there;
+- their sum, fcpa6 - `menu6`, and each one's share of it;
+- for every setting side by side: hands reached per 100 dealt to LBR6, loss a reached hand (bb) and
+  the contribution in bb per 100 starting hands (their product).
+
+All settings play the same preflop strategy, so every hand has the same line and number of players
+in all of them; the script checks that and stops if not. Replicates are reported apart and pooled
+as the mean of the two per deal (they share the deals, so the SE is over deals of that mean; it
+doesn't cover the spread between training seeds).
+
+**Reading rule**, pooled, over S, in `limped` 3+, for each of M and L2: the part "carries the edge"
+if its share of the sum is at least 2/3; otherwise "both". A part with z below 2.5 is called not
+shown, whatever its share.
+
+**Limits known now.** The split is taken in one order: the fourth cell (`menu6`'s first bets with a
+pot-size raise) isn't read, so an interaction between the two sizes goes to the raise. All of these
+settings change the attacker's sizes only. They say which sizes hurt these blueprints, not what
+adding a size to our own menu would repair; that takes a training run.

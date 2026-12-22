@@ -3,9 +3,12 @@
     python readings.py --k10 DIR --work DIR --raw DIR [--threads 4] [--wait]
     python readings.py --k10 DIR --dry DIR [--threads 4]
     python readings.py --k10 DIR --work DIR --raw DIR --rep 4 [--wait]
+    python readings.py --k10 DIR --work DIR --raw DIR [--rep 4] --only-potbet6 --lbr6 PROGRAM
 
 --rep 4 reads the second replicates (S_4, M_4, L2_4; PREREG.md, section 8) with the same steps and
 seeds, reports under results/rep4/.
+
+--only-potbet6 runs I5b alone (PREREG.md, section 9) with the lbr6 program given.
 
 --dry tests the pipeline on DIR's 300,000-iteration files (DIR/{S,L2,M}/strategy-300000.bps): 40
 deals a step on 1,316,199 (self-play 200 on 1,316,200), the tables' steps left out (seven
@@ -250,9 +253,13 @@ def main() -> int:
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--dry")
     ap.add_argument("--rep", type=int, default=3)
+    ap.add_argument("--only-potbet6", action="store_true")
+    ap.add_argument("--lbr6")
     a = ap.parse_args()
+    global RESULTS, LBR6
+    if a.lbr6:
+        LBR6 = a.lbr6
     if a.rep != 3:
-        global RESULTS
         RESULTS = os.path.join(HERE, "results", f"rep{a.rep}")
         for arm in ARMS:
             FILES[arm] = f"{arm}_{a.rep}"
@@ -265,6 +272,12 @@ def main() -> int:
     f = Files(a.work, dry=bool(a.dry))
     log({"step": "files", "sha256": {arm: sha256(p) for arm, p in f.paths.items()},
          "binaries": {os.path.basename(b): sha256(b) for b in (LBR6, AUDIT, SELF)}})
+
+    if a.only_potbet6:
+        for arm in ARMS:
+            lbr6(a, "i5", f"{arm}-potbet6", "potbet6", f.spec(arm), f.spec("S"), DEALS_I5, SEED_LBR)
+        log({"step": "potbet6 done"})
+        return 0
 
     # I1 and I2.
     audit(a, f, "catalogue-100", 100, READ, ranges=True)

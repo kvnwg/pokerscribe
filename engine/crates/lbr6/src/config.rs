@@ -16,7 +16,8 @@ pub enum Bet {
     /// blinds. Not offered elsewhere.
     OpenBb(f64),
     /// After the flop, with nobody having bet on the street: a bet of this fraction of the
-    /// pot. Not offered as a raise, nor before the flop (`menu6`'s bets, the limp review).
+    /// pot. Not offered as a raise, nor before the flop (`menu6`'s and `potbet6`'s bets, the
+    /// limp review).
     BetPot(f64),
     /// The whole stack.
     AllIn,
@@ -212,10 +213,11 @@ impl Lbr6Config {
     /// river, then fcpa), `fc-all` (fold or call on every street). For the limp review
     /// (`docs/research/runs/s1b/limp_review/mechanism/`): `play6` (the given strategy on
     /// every street: no local decision, a seat that plays it, ranges still tracked), `fca6`
-    /// (as `fcpa6` without the pot-sized bet: after the flop fold, check or call, or all in)
-    /// and `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
+    /// (as `fcpa6` without the pot-sized bet: after the flop fold, check or call, or all in),
+    /// `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
     /// pot and all in: a first bet of half the pot on the flop or two thirds on the turn and
-    /// river, or all in; a raise only all in).
+    /// river, or all in; a raise only all in) and `potbet6` (between the two: `fcpa6`'s first
+    /// bets, one pot or all in, with `menu6`'s raises, all in only).
     pub fn named(name: &str) -> Option<Lbr6Config> {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),
@@ -240,6 +242,11 @@ impl Lbr6Config {
                 vec![Bet::BetPot(0.5), Bet::AllIn],
                 vec![Bet::BetPot(0.66), Bet::AllIn],
                 vec![Bet::BetPot(0.66), Bet::AllIn],
+            ]),
+            "potbet6" => Lbr6Config::post_grid([
+                vec![Bet::BetPot(1.0), Bet::AllIn],
+                vec![Bet::BetPot(1.0), Bet::AllIn],
+                vec![Bet::BetPot(1.0), Bet::AllIn],
             ]),
             _ => return None,
         };
