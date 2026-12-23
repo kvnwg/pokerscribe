@@ -110,7 +110,20 @@ readings' own errors.
 
 ## The free check
 
-@@FREE@@
+The whole job ran on a free container again after the review's fixes, with small files and practice seeds
+(`engine/crates/exam/README.md`, "What was measured"). It was sound:
+
+| Row | Reading | Refused by |
+| --- | --- | --- |
+| Known reading | -12.3146 ± 6.2478, the same to the last digit | |
+| `likeliest` | BR6 +389.5 ± 1.3, fcpa6 +25.0 ± 4.2 | BR6, and fcpa6 too |
+| `cut` | BR6 +8.9 ± 1.1, fcpa6 +2.3 ± 2.5 | BR6 only |
+| `thinker`, on a file with 200 card groups | -11.6 ± 1.2 against the stranger, +24.9 ± 1.2 among copies | The strangers' own limit |
+| `big-pot` | -8.5 ± 1.7 | The limit among strong files |
+| `twin` | 0.00 ± 0.00 at all five tables | |
+
+Nobody made an illegal move. After that `main` was merged once more (the trainer's third part and the council's first):
+@@MERGED@@ It doesn't show how fast the full files play, or that R+'s rows come out as the small files' do.
 
 ## Time and money
 
@@ -165,4 +178,21 @@ For some agents one thing more: **the attackers can't read an agent with memory*
 at "not yet" and can never be adopted. For a searcher or an agent with memory ABR6 was meant to take BR6's place, once
 it has passed its own check on Mark 3. Both are the owner's to decide before the council's exam.
 
-@@ANSWERS@@
+## The review, answered line by line
+
+`REVIEW.md` (pull request #332), 23 December 2026. Its program that attacks the reader (`review/break_reader.py`) ran
+again on the changed reader, 2,000 times a case, with the trial's three strong files.
+
+| Finding | Answer |
+| --- | --- |
+| **1. A loss to strangers can hide in the average** | **Fixed.** The strangers have a limit of their own: -0.75, a searcher -3, against today's best and against R+. Both versions of the review that got through (99% and 98%) are now adopted 0% of the time. The first one is a test. The price is as the review says: better at the weak tables and equal among strangers is adopted 84% of the time with one stranger |
+| **2. Two words typed by hand loosen the rule** | **Fixed, and nothing is typed any more.** The kind comes from the agent's name, and a config that names one is refused. The job reads each file's betting tree from the file itself: `br6` may hold a sentence only if the tree differs from R+'s. The page always has a BR6 line. Also closed: a version with another "today's best" or "fixed file" in its row, and a "stranger" on R+'s card tables |
+| **3. An exam that never says yes would pass** | **Fixed**, in the pass rule above: `r4` must get "adopt", `likeliest` must also fail fcpa6, and `twin` is really played and must read exactly 0. A second failure goes to the owner. The second look has its own cap of $2 and the same strong files |
+| **4. The `thinker` row is too small** | **Fixed.** 3,000 sessions a test, against R+, the stranger and the three weak kinds. It must be refused by the strangers' own limit |
+| **5. BR6 is only shown a hole of 250** | **Fixed.** `cut` is a row of every exam. What happens if BR6 lets it through is written down above, with the longer training and its cost. What stands in for BR6 when the tree changes is in "Trade-offs" |
+| **6. Approved parts are missing** | **Listed**, in "Before the exam decides about a version", nothing dropped |
+| **7. The trade-offs have no price** | **Added**: a figure or "unknown" in every line. No version is adopted before two full-size strangers are in: the page can't say it. The council is in the list too |
+| **8. Launch steps** | **Done.** `trial.json` is written again. Route L's rule about names on the screen is at the top of `LAUNCH.md` |
+| **9. No healthy twin for `big-pot`** | @@HEALTHY@@ |
+| 9. The stranger is trained again each time | **Fixed.** The trial trains it once. Its file stays in the bucket, and later exams ask for it by its sha256 (`LAUNCH.md`, step 9) |
+| 9. An average hides a loss to one strong file | Not a limit, as the review says. The page now also names the table under "Why" |

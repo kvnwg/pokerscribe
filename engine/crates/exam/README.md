@@ -110,28 +110,33 @@ All on practice seeds and small files (10 card groups, trained for 2 and 8 minut
 about 42 among strong files, 42 against `formula`, 50 against `amateur`, 47 against `learned`. So 15,000
 sessions a strong file and 18,000 a kind of weak table give an error of about 0.20 a question and test.
 
-**The bad versions.** Each is caught, and by the check it is there for:
+**The bad versions** in the small whole run. Each is refused, and by the check it is there for:
 
-| Bad version | Checked by | Reading | Limit |
+| Bad version | Refused by | Reading | Limit |
 | --- | --- | --- | --- |
-| `likeliest` | BR6 (5M iterations) | +376 ± 1.4 | 5 |
-| `thinker` | Strangers | +28.1 ± 3.8 among copies, +1.6 ± 3.6 against the stranger | z 2 against strangers |
-| `big-pot` | Strong files | -9.3 ± 2.1 (240 sessions) | lower bound above -3, a searcher's |
+| `likeliest` | BR6 (10M iterations) | +389.5 ± 1.3 | 5 |
+| `cut` | BR6 | +8.9 ± 1.1 | 5 |
+| `thinker`, on a file with 200 card groups | The strangers' own limit | -11.6 ± 1.2 against the stranger, +24.9 ± 1.2 among copies | lower bound above -0.75 |
+| `big-pot` | The limit among strong files | -8.5 ± 1.7 (240 sessions) | lower bound above -3, a searcher's |
 
-- **The thinking step needs a base with fine card groups to be shown up.** On these small files it keeps
-  a little from strangers: +3.5 ± 1.9 here on 800 sessions, +4.0 ± 2.6 in the audit. On a file with
-  all 200 groups the audit read -6.4 ± 2.9. So the small run keeps this row short (100 sessions a
-  test): it shows that the check works, not how big the loss is. The rented machine uses R+, with 200
-  groups.
+- **Only BR6 sees `cut`.** fcpa6 wins +2.3 ± 2.5 more from it, and wide-T's 400 deals say nothing (+48 ± 18).
+- **How large the hole in `cut` looks depends on BR6's training**: @@CUT@@
+- **The thinking step loses to strangers only on a file with fine card groups.** On a 200-group file (an hour of
+  training) it read -8.0 ± 1.4 against another stranger too (seed 1,316,616), and the audit's X31 -6.4 ± 2.9. At the weak
+  tables there it won from `formula` (+10.3 ± 1.2) and `learned` (+6.9 ± 1.5) and lost to `amateur` (-4.8 ± 1.4). On a file with
+  10 groups it keeps a little from strangers: +3.5 ± 1.9 here on 800 sessions, +4.0 ± 2.6 in the audit.
+- **`big-pot`'s healthy twin**: @@HEALTHY@@
 - **The small run's wide-T says little.** Its 400 deals read +91 ± 32 for the longer-trained file. On
   3,000 other deals it was +24 ± 12.
-- **The whole run took 41 minutes**: building 4, preparing 8, the known reading half a minute, the
-  tables 23 (18 of them the big-pot row), the attackers 3, BR6 3.
+- **The whole run took 45 minutes**: building 2, preparing 6, the known reading half a minute, the
+  tables 28 (17 of them the big-pot row), the attackers 4, BR6 5. Everything on the page was as it must be:
+  `twin` read exactly 0 at all five tables, and nobody made an illegal move.
 
 ### On a free container
 
 The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
-It takes about 50 minutes on 4 cores, 10 of them for the files, and 6 GB of disk. Seeds: the table below. Never a judging seed.
+It takes about 45 minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+disk. Seeds: the table below. Never a judging seed.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
 
@@ -143,6 +148,12 @@ The card tables, and one training read after 2 minutes (`one.bps`) and after 8 (
 
 ```bash
 P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
+```
+
+The file with 200 card groups, for the thinking step's row:
+
+```bash
+$P/abstraction-build build --out $D/files/k200 --buckets 200 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k200#" $A/spec-k10.json > $D/wide.json && $P/examples/vec_lab train --spec $D/wide.json --rows $D/rows200.bin --out $D/out --wall 3600 --threads 4 --linear 20000,800000 --seed 5 --name wide && ln $D/out/wide-3600.bps $D/files/wide.bps
 ```
 
 The known reading: play `lbr6`, built from an older commit, against both files (fcpa6, 4,000 deals, seed

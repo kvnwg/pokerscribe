@@ -74,7 +74,7 @@ def check_rows(fixed: str, stranger: str, *, think: int, search: int, twin: int 
     ``bad``, and the fixed file under a second name reads exactly 0, or the exam has failed. The bad
     ones sit only the tables their check needs."""
     alone = {"best": fixed, "pool": [], "weak": [], "sessions": {"strong": 2, "weak": 2}}
-    no = {"attack": "not asked of this row", "br6": "not asked of this row"}
+    no = {"attack": "this row doesn't need it", "br6": "this row doesn't need it"}
     return {
         "likeliest": {"agent": "likeliest", "bad": "br6", "attack": True, "br6": True, **alone,
                       "about": "The fixed file, playing only its likeliest move."},
