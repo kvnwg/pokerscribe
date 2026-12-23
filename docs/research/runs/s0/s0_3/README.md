@@ -1,6 +1,7 @@
 # S0.3: the spot bank grown and the three abstraction errors (stage 1 read 23 Dec 2026, $0)
 
-**In plain words** (stage 1, 198 spots; stage 2, 492 spots, is running):
+**In plain words** (stage 1, 198 spots). Paused there on 23 Dec 2026 by Kevin's decision, stage 2
+unread; how to go on: `../SPOT_BANK_PARKED.md`.
 
 - On the turn and river, reading an opponent's odd bet size as a size the agent knows costs the
   most: **0.97 ± 0.26 bb/100**. Too few bet sizes of its own costs 0.50 ± 0.14, and grouping
@@ -83,14 +84,15 @@ separated; card buckets are behind translation.**
 | facing a bet off the menu | 99 | 0.18 ± 0.08 | 0.38 ± 0.14 | 0.97 ± 0.26 | **translation dominates** |
 
 The groups overlap and there are thirteen of them at 2 SE each, so one false "dominates" among them
-would not be surprising. Stage 2's new spots test the three (`PREREG.md`, section 15).
+would not be surprising. Stage 2's new spots would test the three (`PREREG.md`, section 15).
 
 **By stratum**, only three means are resolved (mean minus 2 SE over the floor): translation in
 3-bet pots, off the menu, on the river (1.03 ± 0.24% of the pot) and the turn (1.10 ± 0.47%), and
 the menu on the turn in raised pots, off the menu (0.53 ± 0.12%). Every other stratum's mean is
 **not resolved**: in particular no error on a three-way river, whose floors are 4% to 32% of the pot.
 
-**Remarks, found after the reading** (no part of the rule; the new spots test them):
+**Remarks, found after the reading** (no part of the rule; not tested yet, stage 2's new spots
+would):
 
 - **Who sits at the table decides the translation error.** The table with the random bot gives 0.52
   of the 0.97, the one with the minimum-raise bot 0.42; the three others under 0.03
@@ -163,8 +165,8 @@ A turn spot held up to 6 GB here, so 128 GB takes about 20 at a time on 3 cores 
 assume one core there is worth one here (not measured; 30% either way) and 70% of the
 machine in use, as here. The pipeline would be new, so a dry run comes first.
 
-- **Recommendation**: don't buy it now. Stage 2 is free and answers the open part (translation
-  against the menu); the real file is worth its price only if the next training run's choice comes
+- **Recommendation**: don't buy it now. Finishing stage 2 is free and may answer the open part
+  (translation against the menu); the real file is worth its price only if the next training run's choice comes
   down to buckets against sizes on the turn and river, and then the 2,000-spot size is the one that
   can decide.
 
@@ -208,6 +210,13 @@ missing spots were started at 03:12 with the same command and seeds, which skips
 Each spot is solved on its own and none was cut short into a result, so the gap costs time, not
 figures. It ended at **14:38 UTC on 23 Dec**: 11 h 26 min from the restart, no further gap (a
 heartbeat every minute), no failed spot.
+
+## Stage 2, stopped unread
+
+It started on 23 Dec at 14:40 UTC and was stopped at 16:02 when Kevin paused the spot bank, with 60
+of its 294 new spots measured (`parked/results-stage2-part.jsonl`: 47 two-player rivers, 9 three-way, 4 turns) and no
+figure of theirs read. `run.sh unpark` puts the candidates and the finished spots back, and `stage 2`
+goes on from them; checked on 23 Dec: the same 492 spots in the same order, the 258 done skipped.
 
 ## Reproduce
 

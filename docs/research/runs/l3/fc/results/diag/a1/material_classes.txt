@@ -1,0 +1,69 @@
+sign ramp (0.8, 0.95)
+book@hands: bots, decisions a bot in seen classes, share with n_eff>=10, share material, mean m where material, by feature
+exact-long@1000: 5 bots, 372.4, 96.4%, 43.8%, 0.35, aggression 43%, folding 21%, bluffing 8%, trapping 5%, size 22%, size tell 0%
+exact-long@10000: 5 bots, 3874.0, 99.9%, 65.8%, 0.55, aggression 27%, folding 7%, bluffing 11%, trapping 7%, size 43%, size tell 5%
+exact-long@3000: 5 bots, 1181.6, 99.1%, 54.0%, 0.46, aggression 35%, folding 11%, bluffing 15%, trapping 6%, size 34%, size tell 0%
+exact-short@100: 30 bots, 40.0, 19.3%, 3.4%, 0.20, aggression 38%, folding 0%, bluffing 20%, trapping 0%, size 42%, size tell 0%
+exact-short@200: 30 bots, 77.7, 51.4%, 15.6%, 0.36, aggression 47%, folding 8%, bluffing 15%, trapping 3%, size 26%, size tell 0%
+exact-short@405: 30 bots, 156.4, 75.9%, 24.1%, 0.35, aggression 43%, folding 18%, bluffing 8%, trapping 2%, size 24%, size tell 4%
+floor0.002-long@1000: 5 bots, 372.4, 96.4%, 24.0%, 0.40, aggression 13%, folding 30%, bluffing 9%, trapping 13%, size 30%, size tell 5%
+floor0.002-long@10000: 5 bots, 3874.0, 99.9%, 43.9%, 0.39, aggression 21%, folding 14%, bluffing 14%, trapping 11%, size 31%, size tell 9%
+floor0.002-long@3000: 5 bots, 1181.6, 99.1%, 41.0%, 0.40, aggression 23%, folding 21%, bluffing 22%, trapping 17%, size 12%, size tell 6%
+floor0.002-short@100: 30 bots, 40.0, 19.3%, 4.2%, 0.16, aggression 36%, folding 16%, bluffing 16%, trapping 0%, size 32%, size tell 0%
+floor0.002-short@200: 30 bots, 77.7, 51.4%, 16.9%, 0.33, aggression 38%, folding 13%, bluffing 14%, trapping 2%, size 33%, size tell 0%
+floor0.002-short@405: 30 bots, 156.4, 75.9%, 25.1%, 0.31, aggression 36%, folding 13%, bluffing 12%, trapping 9%, size 26%, size tell 5%
+floor1e6-long@1000: 5 bots, 372.4, 96.4%, 25.2%, 0.40, aggression 10%, folding 25%, bluffing 8%, trapping 13%, size 34%, size tell 10%
+floor1e6-long@10000: 5 bots, 3874.0, 99.9%, 43.4%, 0.41, aggression 18%, folding 15%, bluffing 13%, trapping 12%, size 33%, size tell 10%
+floor1e6-long@3000: 5 bots, 1181.6, 99.1%, 42.4%, 0.41, aggression 18%, folding 21%, bluffing 21%, trapping 16%, size 11%, size tell 12%
+floor1e6-short@100: 30 bots, 40.0, 19.3%, 3.6%, 0.20, aggression 41%, folding 18%, bluffing 18%, trapping 0%, size 22%, size tell 0%
+floor1e6-short@200: 30 bots, 77.7, 51.4%, 16.6%, 0.33, aggression 39%, folding 13%, bluffing 13%, trapping 2%, size 33%, size tell 0%
+floor1e6-short@405: 30 bots, 156.4, 75.9%, 26.5%, 0.31, aggression 34%, folding 12%, bluffing 16%, trapping 9%, size 25%, size tell 4%
+maniacs@300: 60 bots, 62.7, 37.3%, 34.3%, 0.69, aggression 37%, folding 8%, bluffing 7%, trapping 3%, size 46%, size tell 0%
+nits@300: 60 bots, 50.7, 20.9%, 20.9%, 1.00, aggression 98%, folding 2%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+stations@300: 60 bots, 119.1, 89.3%, 89.3%, 1.00, aggression 100%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+sign ramp (0.9, 0.98)
+book@hands: bots, decisions a bot in seen classes, share with n_eff>=10, share material, mean m where material, by feature
+exact-long@1000: 5 bots, 372.4, 96.4%, 5.7%, 0.47, aggression 3%, folding 61%, bluffing 0%, trapping 0%, size 36%, size tell 0%
+exact-long@10000: 5 bots, 3874.0, 99.9%, 25.7%, 0.42, aggression 35%, folding 9%, bluffing 7%, trapping 0%, size 49%, size tell 0%
+exact-long@3000: 5 bots, 1181.6, 99.1%, 16.4%, 0.35, aggression 58%, folding 12%, bluffing 8%, trapping 0%, size 23%, size tell 0%
+exact-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+exact-short@200: 30 bots, 77.7, 51.4%, 2.5%, 0.20, aggression 22%, folding 16%, bluffing 0%, trapping 0%, size 63%, size tell 0%
+exact-short@405: 30 bots, 156.4, 75.9%, 3.2%, 0.26, aggression 70%, folding 21%, bluffing 0%, trapping 0%, size 9%, size tell 0%
+floor0.002-long@1000: 5 bots, 372.4, 96.4%, 5.3%, 0.37, aggression 16%, folding 62%, bluffing 0%, trapping 0%, size 21%, size tell 0%
+floor0.002-long@10000: 5 bots, 3874.0, 99.9%, 8.0%, 0.33, aggression 7%, folding 23%, bluffing 19%, trapping 3%, size 47%, size tell 0%
+floor0.002-long@3000: 5 bots, 1181.6, 99.1%, 9.4%, 0.34, aggression 22%, folding 39%, bluffing 34%, trapping 0%, size 5%, size tell 0%
+floor0.002-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor0.002-short@200: 30 bots, 77.7, 51.4%, 1.4%, 0.20, aggression 32%, folding 16%, bluffing 2%, trapping 0%, size 50%, size tell 0%
+floor0.002-short@405: 30 bots, 156.4, 75.9%, 3.3%, 0.18, aggression 66%, folding 8%, bluffing 8%, trapping 0%, size 19%, size tell 0%
+floor1e6-long@1000: 5 bots, 372.4, 96.4%, 4.3%, 0.45, aggression 25%, folding 74%, bluffing 0%, trapping 0%, size 1%, size tell 0%
+floor1e6-long@10000: 5 bots, 3874.0, 99.9%, 7.2%, 0.39, aggression 8%, folding 21%, bluffing 21%, trapping 9%, size 41%, size tell 0%
+floor1e6-long@3000: 5 bots, 1181.6, 99.1%, 10.3%, 0.33, aggression 18%, folding 35%, bluffing 30%, trapping 0%, size 16%, size tell 0%
+floor1e6-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor1e6-short@200: 30 bots, 77.7, 51.4%, 0.8%, 0.10, aggression 1%, folding 27%, bluffing 65%, trapping 0%, size 6%, size tell 0%
+floor1e6-short@405: 30 bots, 156.4, 75.9%, 2.8%, 0.23, aggression 52%, folding 9%, bluffing 9%, trapping 0%, size 30%, size tell 0%
+maniacs@300: 60 bots, 62.7, 37.3%, 20.0%, 0.62, aggression 54%, folding 7%, bluffing 3%, trapping 3%, size 33%, size tell 0%
+nits@300: 60 bots, 50.7, 20.9%, 20.9%, 0.98, aggression 94%, folding 6%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+stations@300: 60 bots, 119.1, 89.3%, 89.3%, 1.00, aggression 100%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+sign ramp (0.95, 0.99)
+book@hands: bots, decisions a bot in seen classes, share with n_eff>=10, share material, mean m where material, by feature
+exact-long@1000: 5 bots, 372.4, 96.4%, 0.3%, 0.06, aggression 0%, folding 53%, bluffing 0%, trapping 0%, size 47%, size tell 0%
+exact-long@10000: 5 bots, 3874.0, 99.9%, 5.1%, 0.44, aggression 17%, folding 1%, bluffing 7%, trapping 0%, size 74%, size tell 0%
+exact-long@3000: 5 bots, 1181.6, 99.1%, 3.0%, 0.25, aggression 48%, folding 9%, bluffing 29%, trapping 0%, size 14%, size tell 0%
+exact-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+exact-short@200: 30 bots, 77.7, 51.4%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+exact-short@405: 30 bots, 156.4, 75.9%, 0.1%, 0.15, aggression 100%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor0.002-long@1000: 5 bots, 372.4, 96.4%, 0.0%, 0.08, aggression 76%, folding 24%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor0.002-long@10000: 5 bots, 3874.0, 99.9%, 0.7%, 0.28, aggression 14%, folding 3%, bluffing 47%, trapping 9%, size 27%, size tell 0%
+floor0.002-long@3000: 5 bots, 1181.6, 99.1%, 2.5%, 0.32, aggression 1%, folding 53%, bluffing 46%, trapping 0%, size 0%, size tell 0%
+floor0.002-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor0.002-short@200: 30 bots, 77.7, 51.4%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor0.002-short@405: 30 bots, 156.4, 75.9%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor1e6-long@1000: 5 bots, 372.4, 96.4%, 0.1%, 0.09, aggression 86%, folding 14%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor1e6-long@10000: 5 bots, 3874.0, 99.9%, 1.0%, 0.31, aggression 2%, folding 3%, bluffing 30%, trapping 6%, size 58%, size tell 0%
+floor1e6-long@3000: 5 bots, 1181.6, 99.1%, 2.5%, 0.34, aggression 1%, folding 53%, bluffing 46%, trapping 0%, size 0%, size tell 0%
+floor1e6-short@100: 30 bots, 40.0, 19.3%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor1e6-short@200: 30 bots, 77.7, 51.4%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+floor1e6-short@405: 30 bots, 156.4, 75.9%, 0.0%, 0.00, aggression 0%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+maniacs@300: 60 bots, 62.7, 37.3%, 10.2%, 0.58, aggression 72%, folding 2%, bluffing 2%, trapping 0%, size 24%, size tell 0%
+nits@300: 60 bots, 50.7, 20.9%, 20.4%, 0.95, aggression 88%, folding 12%, bluffing 0%, trapping 0%, size 0%, size tell 0%
+stations@300: 60 bots, 119.1, 89.3%, 89.3%, 1.00, aggression 100%, folding 0%, bluffing 0%, trapping 0%, size 0%, size tell 0%

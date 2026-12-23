@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/t-fish247-s3/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "fish247",
+  "--seed",
+  "1311207",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/t-fish247-s3/result.json",
+  "--first-hand",
+  "5400",
+  "--save-books",
+  "$S/fca1/scratch/t-fish247-s3/books"
+ ],
+ "cpu_seconds": 9677.737275,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "t-fish247-s3.books.tar": "f07d4c27975bd2a10e1843b6cb00f217241c16d673f16924a81071ed78fe012d",
+  "t-fish247-s3.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-fish247-s3.json": "e012adb623d625d4309acda5de9abf3700df2a6a70834cf89547f26fbe718726",
+  "t-fish247-s3.out": "8f1db18c149edb0b56173d575b8544b3c777f602e27afcb6afa6f634d6d6ca2b",
+  "t-fish247-s3.x_hands.jsonl": "2c51488d21f250a6ef9bbdc687535e236a37299ae3afce719bbc6058bc32e63e"
+ },
+ "name": "t-fish247-s3",
+ "peak_bytes": 6331367424,
+ "seconds": 9711.252862703
+}

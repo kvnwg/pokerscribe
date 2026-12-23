@@ -376,3 +376,7 @@ it. Written down now, because stage 1's result is known:
   all in but are read as the all-in, the menu's only size at that point (14 of 98 spots, 0.75 of
   0.97; added about 15:20 UTC, stage 2 still unread). Each repeats if the new spots alone put
   more than half of translation's bb/100 in that part. None is part of the decision rule.
+- **Stopped** (23 Dec, 16:02 UTC): Kevin paused the spot bank with 60 of the 294 new spots measured.
+  Section 9 would summarize them as a partial stage; they are left unread instead (`parked/`), so
+  this section's reading still holds for whoever ends the stage. The choice was made without
+  seeing a figure of theirs.

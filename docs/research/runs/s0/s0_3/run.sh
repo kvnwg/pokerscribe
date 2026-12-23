@@ -8,6 +8,7 @@
 #   docs/research/runs/s0/s0_3/run.sh pilot     # the timing pilot (its own seeds; seconds only)
 #   docs/research/runs/s0/s0_3/run.sh stage N   # stage N's sample (stageN.turns.per, .rivers.per)
 #   docs/research/runs/s0/s0_3/run.sh summary N # stage N's summary
+#   docs/research/runs/s0/s0_3/run.sh unpark    # stage 2's candidates and finished spots, to go on
 #
 # WORK holds what is too large to commit (tables 2 GB, the lab file 0.9 GB, candidates 1.2 GB).
 set -euo pipefail
@@ -114,6 +115,29 @@ case "${1:-}" in
     cat turns.jsonl rivers.jsonl > "$HERE/results-stage$n.jsonl"
     cat turns*.log rivers*.log merge.log > "$HERE/stage$n.log"
     ;;
+  unpark)
+    # Puts back what a later session needs to go on with stage 2 (../SPOT_BANK_PARKED.md): the
+    # candidates of its spots (and two more a stratum) as the harvest's only file, and every spot
+    # measured so far as stage 1's outputs, which `stage 2` starts from and skips.
+    mkdir -p "$WORK/harvest" "$WORK/stage1"
+    if ls "$WORK"/harvest/L?.jsonl > /dev/null 2>&1; then
+      echo "$WORK/harvest already holds candidates: set WORK to an empty directory" >&2
+      exit 1
+    fi
+    xz -dc "$HERE/parked/candidates.jsonl.xz" > "$WORK/harvest/L1.jsonl"
+    for kind in turns rivers; do
+      street=${kind%s}
+      cat "$HERE/results-stage1.jsonl" "$HERE/parked/results-stage2-part.jsonl" \
+        | python3 -c 'import json, sys
+sys.stdout.writelines(l for l in sys.stdin if json.loads(l)["attributes"]["street"] == sys.argv[1])' \
+        $street > "$WORK/stage1/$kind.jsonl"
+      xz -dc "$HERE/parked/solved.jsonl.xz" | python3 -c 'import json, sys
+ids = {json.loads(l)["id"] for l in open(sys.argv[1])}
+sys.stdout.writelines(l for l in sys.stdin if json.loads(l)["id"] in ids)' \
+        "$WORK/stage1/$kind.jsonl" > "$WORK/stage1/$kind.solved.jsonl"
+    done
+    wc -l "$WORK"/harvest/L1.jsonl "$WORK"/stage1/*.jsonl
+    ;;
   share)
     # One share of a stage (called by `stage`): share STAGE KIND K.
     n=$2 kind=$3 k=$4
@@ -145,7 +169,7 @@ PY
     fi
     ;;
   *)
-    sed -n '2,12p' "$0"
+    sed -n '2,13p' "$0"
     exit 1
     ;;
 esac

@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/tools/compare.py",
+  "{}",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "fish247",
+  "--seed",
+  "1311217",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/b-x-fish247-s0/result.json"
+ ],
+ "cpu_seconds": 19931.366058,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "b-x-fish247-s0.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "b-x-fish247-s0.json": "d49274654d0c8f19c98f86f14caec41c21953c48bd21341c96d92eba2c3b162a",
+  "b-x-fish247-s0.out": "72ccea3b85d19e227e927cba0224228f4540c4df5f59a477f14690f12695f7b0"
+ },
+ "name": "b-x-fish247-s0",
+ "peak_bytes": 3729313792,
+ "seconds": 20038.168679340997
+}

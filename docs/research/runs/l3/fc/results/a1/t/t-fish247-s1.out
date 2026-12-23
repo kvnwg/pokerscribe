@@ -1,0 +1,8 @@
+fish247   base   +40.3 (± 23.3)  other   +38.0 (± 23.3)  difference   -2.3 ±  2.3  luck-adjusted   -2.3 ±  2.3 (checked down only   -2.3 ±  2.3) bb/100  [31/1800 hands differ, problems {'all in 100bb deep preflop with 52s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q9s': 1, 'all in 100bb deep preflop with 92o': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with J4s': 1}]
+          the Rust strategy: asked 5420 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   -0.5 ±  0.7 (raw   -0.5 ±  0.7)
+          session mode, base - other (300 decks a session):   +0.5 ±  0.0 (session unit, 1 sessions; deck unit ±  0.7, ratio 0.00)
+          L3's X: 6 streams, 710 decisions in its rounds (280 mixed), 2152 as S; 0 hands not learned (the engine couldn't follow them)
+          M1-6 (the last 100 hands of each stream, 6263 decisions): vs σ* +34.5%, z 49.4; vs the B0-like counts +10.2%, z 11.3; vs the counts with sizes +9.6%, z 8.9
+ALL       difference   -2.3 ±  2.3  luck-adjusted   -2.3 ±  2.3  replayed 6 times   -0.5 ±  0.7 bb/100 over 1800 hands, duplicate (11200s)
+ALL       session mode, base - other:   +0.5 ±  0.0 (session unit, 1 sessions; deck unit ±  0.7, ratio 0.00) bb/100

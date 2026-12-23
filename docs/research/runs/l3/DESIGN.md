@@ -335,7 +335,10 @@ six features f of
 m_f = ramp(P_f; 0.80, 0.95) · ramp(|μ_f|; 0.25, 0.50) · [n_eff,f ≥ 10],
 
 P_f the posterior probability of the sign of θ_f at the class, μ_f its mean, n_eff,f its
-effective sample, ramp(x; a, b) = min(1, max(0, (x - a) / (b - a))). So m is 0 below the notes'
+effective sample (counted through the class hierarchy since 16 Dec 2026: the class's own
+decisions plus its ancestors' evidence from outside it, each level's worth at most n0; the free
+check found the class's own count alone under 10 in 300-hand streams, `PREREG_FC.md`,
+Amendment 1), ramp(x; a, b) = min(1, max(0, (x - a) / (b - a))). So m is 0 below the notes'
 "some evidence" bar (0.80 and an effective sample of 10, a deviation of 0.25) and rises smoothly
 to 1, which keeps a few hands from flipping X's play in a class (an adversary could trigger a
 jump cheaply). m > 0 somewhere in a round's tree is also the switch for running X's solve at all
