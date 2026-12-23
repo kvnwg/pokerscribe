@@ -375,7 +375,16 @@ fn run_check(a: &HashMap<String, String>) {
     let spots = load(&dir).unwrap_or_else(|e| fail(&e));
     let spec = get(a, "agent");
     let tables = a.get("tables").map(Path::new);
-    let agent = lbr6::opponent(spec, tables, load_mode(a)).unwrap_or_else(|e| fail(&e));
+    // LBR6's own names with this command's --tables and --load; any other name of the list (the
+    // searchers) with its own options.
+    let own = arena::names::entry(arena::names::from_lbr6(spec))
+        .is_none_or(|e| e.lbr6.as_deref() == Some("lbr6"));
+    let strategy = if own {
+        lbr6::opponent(spec, tables, load_mode(a)).map(|o| o.strategy)
+    } else {
+        search::agents::strategy(spec).map(|o| o.strategy)
+    }
+    .unwrap_or_else(|e| fail(&e));
     let mut over = 0;
     println!(
         "{:<44} {:>3} {:>9} {:>9} {:>9} {:>9} {:>7}",
@@ -386,7 +395,7 @@ fn run_check(a: &HashMap<String, String>) {
             .reference
             .as_ref()
             .expect("a bank spot has its reference");
-        let loss = agent_loss(spot, agent.strategy.as_ref()).unwrap_or_else(|e| fail(&e));
+        let loss = agent_loss(spot, strategy.as_ref()).unwrap_or_else(|e| fail(&e));
         let bad = loss.over(r);
         over += bad as usize;
         println!(

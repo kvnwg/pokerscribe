@@ -25,7 +25,7 @@
 //! - LBR6 (`lbr6`, the six-max exploiter of S0.2) as the arena seats it, with `fcpa6` and
 //!   LBR6-wide-T.
 //!
-//! The py crate's own seat (`answering_strategy_agent` in engine/crates/py/src/agents.rs) is
+//! The py crate's own seat (`answering_strategy_agent` in engine/crates/search/src/agents.rs) is
 //! the same code as `blueprint::seat`; it is checked from Python (app/tests/test_hidden_info.py),
 //! with B0 and the simulator's app seat.
 //!

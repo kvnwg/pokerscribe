@@ -107,21 +107,35 @@ pub fn play_hand_raked(
     seeds: &[u64],
     decisions: &mut Decisions,
 ) -> Result<PlayedHand, DealError> {
+    play_hand_known(config, rake, deal, players, seeds, &[], decisions)
+}
+
+/// [`play_hand_raked`] in a session: `ids[seat]` is who sits there ([`View::player_id`]);
+/// empty when nobody is known.
+pub fn play_hand_known(
+    config: &Config,
+    rake: &Rake,
+    deal: Deal,
+    players: &mut [Box<dyn Player>],
+    seeds: &[u64],
+    ids: &[u32],
+    decisions: &mut Decisions,
+) -> Result<PlayedHand, DealError> {
     let n = config.num_players();
     assert_eq!(players.len(), n, "one player per seat");
     assert_eq!(seeds.len(), n, "one seed per seat");
     decisions.clear();
     let mut state = State::new(config, deal)?;
-    fn view<'s>(state: &'s State, seat: usize, seed: u64, rake: Rake) -> View<'s> {
-        View::new(state, seat, seed).with_rake(rake)
+    fn view<'s>(state: &'s State, seat: usize, seed: u64, rake: Rake, ids: &'s [u32]) -> View<'s> {
+        View::new(state, seat, seed).with_rake(rake).with_ids(ids)
     }
     for seat in 0..n {
-        players[seat].begin_hand(&view(&state, seat, seeds[seat], *rake));
+        players[seat].begin_hand(&view(&state, seat, seeds[seat], *rake, ids));
     }
     let mut illegal = [0; MAX_PLAYERS];
     while let Some(seat) = state.current_player() {
         let legal = state.legal_actions();
-        let mut action = players[seat].act(&view(&state, seat, seeds[seat], *rake));
+        let mut action = players[seat].act(&view(&state, seat, seeds[seat], *rake, ids));
         if legal.allows(action) {
             decisions.push(players[seat].probabilities());
         } else {
@@ -150,7 +164,9 @@ pub fn play_hand_raked(
     }
     for seat in 0..n {
         players[seat].end_hand(
-            &View::finished(&state, seat, seeds[seat], payouts[seat]).with_rake(*rake),
+            &View::finished(&state, seat, seeds[seat], payouts[seat])
+                .with_rake(*rake)
+                .with_ids(ids),
         );
     }
     Ok(PlayedHand {

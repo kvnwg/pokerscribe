@@ -443,8 +443,8 @@ def _same_match(a, b):
 def test_the_rust_agents_by_name():
     assert pe.agents() == ["fold", "call", "raise", "minraise", "jam", "random", "tag", "tag-loose",
                            "mixed", "mixed-loose",
-                           "lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random"]
-    with pytest.raises(ValueError, match='no Rust agent is called "nobody"'):
+                           "lbr-fold", "lbr-call", "lbr-jam", "lbr-min-raise", "lbr-call-or-raise", "lbr-random"]
+    with pytest.raises(ValueError, match='no agent is called "nobody"'):
         pe.run_match(["tag", "nobody"], 10)
     with pytest.raises(TypeError, match="act"):
         pe.run_match(["tag", 42], 10)
@@ -452,7 +452,7 @@ def test_the_rust_agents_by_name():
 
 def test_a_blueprint_is_named_by_its_strategy_file(tmp_path):
     # "blueprint:<file>" plays the strategy in that file (engine/crates/blueprint). A file that
-    # can't be loaded is an error that names it, not "no Rust agent".
+    # can't be loaded is an error that names it, not "no agent".
     missing = tmp_path / "missing.bps"
     with pytest.raises(ValueError, match=re.escape(f"blueprint:{missing}")):
         pe.run_match(["tag", f"blueprint:{missing}"], 10)
@@ -955,7 +955,7 @@ def test_a_strategy_says_its_chances_for_the_player_to_act(tmp_path):
         h.apply("check" if h.legal_actions().check else "call")
     with pytest.raises(ValueError, match="over"):
         call.probabilities(h)
-    with pytest.raises(ValueError, match="unknown strategy"):
+    with pytest.raises(ValueError, match="can.t say its chances"):
         pe.Strategy("tag")  # an arena bot, not a Strategy
     missing = tmp_path / "missing.bps"
     with pytest.raises(ValueError, match=re.escape(f"blueprint:{missing}")):

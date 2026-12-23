@@ -21,7 +21,10 @@
 //!   takes out more, next to the main figure when [`MatchConfig::aivat`] is set: the luck
 //!   of every card, and of the random choices of the agents whose chances are known
 //!   ([`Player::probabilities`]). A custom [`Scorer`] can replace the main figure.
-//! - [`bots`] has the simple test agents.
+//! - [`bots`] has the simple test agents and [`simbots`] the Python simulator's bots.
+//!
+//! - [`play_sessions`] keeps the same players together for a number of hands, against a new
+//!   table every session: for agents that remember players, and for many different weak tables.
 //!
 //! See README.md for the rules of a match, the JSON format and the measured results.
 
@@ -34,17 +37,20 @@ pub mod equity;
 pub mod hand;
 pub mod latency;
 pub mod luck;
+pub mod names;
 pub mod player;
 pub mod ranker;
 pub mod report;
 pub mod runner;
+pub mod session;
+pub mod simbots;
 
 pub use aivat::{
     checkdown_raked, Aivat, AivatHand, AivatParts, Facing, Stakes, DEFAULT_AIVAT_BOARDS,
     PART_NAMES,
 };
 pub use equity::{all_in_equity, all_in_equity_raked, all_in_runout, Pots};
-pub use hand::{play_hand, play_hand_raked, play_hand_recorded, Decisions, PlayedHand};
+pub use hand::{play_hand, play_hand_known, play_hand_raked, play_hand_recorded, Decisions, PlayedHand};
 pub use luck::{ActualChips, AllInEquity, HandRecord, Scorer};
 pub use player::{Agent, Player, View};
 pub use ranker::EvalRanker;
@@ -55,6 +61,7 @@ pub use runner::{
     run_match, run_match_rows, run_match_scored, save_rows, ArenaError, HandRow, MatchConfig,
     Stacks, DEFAULT_BLOCK, DEFAULT_MAX_RUNOUTS, TOURNEY_BB, UNEVEN_BB,
 };
+pub use session::{play_sessions, SessionConfig, SessionRow, SessionSeen};
 
 /// Mixes two numbers into one seed. Every seed of a match (the cards of a deal, each
 /// seat's private random numbers) comes from the match seed through this, so a match
