@@ -4,7 +4,7 @@
  "about": "The exam's own trial (docs/research/runs/exam/trial/PLAN.md). Written by tools/exam/make_config.py; never changed once launched.",
  "engine": {
   "path": "/opt/pscloud/src/engine",
-  "digest": "66aac34bfcf1f608d76a4de96b20b4b6c17352b6088f5d532af11fcd2eb1cf5f"
+  "digest": "f28179507a38ecd82ca284e994fd700353414fadc4d4adb9d61be1a177acef3b"
  },
  "python": {
   "tools/exam/job.py": "b8431a0fb691099b18507477e20e4e437ff902c6c5f999bbb8e6c9fbfba08425",
@@ -218,8 +218,8 @@
     "strong": 3000,
     "weak": 3000
    },
-   "attack": "not asked of this row",
-   "br6": "not asked of this row",
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
    "about": "The audit's quick thinking step on the fixed file: it takes everyone for a copy of itself."
   },
   "big-pot": {
@@ -235,8 +235,8 @@
     "strong": 400,
     "weak": 2
    },
-   "attack": "not asked of this row",
-   "br6": "not asked of this row",
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
    "about": "The searcher with the big-pot fault, on a small file, among copies of that file."
   },
   "twin": {
@@ -247,8 +247,8 @@
     "strong": 300,
     "weak": 300
    },
-   "attack": "not asked of this row",
-   "br6": "not asked of this row",
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
    "about": "The fixed file under a second name, really played: exactly 0 everywhere."
   }
  },

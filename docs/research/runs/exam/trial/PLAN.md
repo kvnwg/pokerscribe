@@ -125,8 +125,8 @@ The whole job ran on a free container again after the review's fixes, with small
 | `big-pot` with the fault repaired, played by hand | +2.3 ± 1.6 | Nobody, as it should be |
 
 Nobody made an illegal move. After that `main` was merged once more (the trainer's third part and the council's first):
-on that code the known reading and
-one whole table (10.8M hands) came out the same to the last digit. The small run doesn't show how fast the full files play, or that R+'s rows come out as the small files' do.
+on that code the known reading and one whole table (10.8M hands) came out the same to the last digit. The small run
+doesn't show how fast the full files play, or that R+'s rows come out as the small files' do.
 
 ## Time and money
 
