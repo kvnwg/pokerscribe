@@ -1,7 +1,7 @@
 {
  "format": "s1b-sc/1",
  "phase": "launch",
- "build": "5ae04f94d1403bec3bbfc1114d26754f0ff263c0",
+ "build": "9e175bdf5c12a85c673cb8e3507ff5eb6cbb0c99",
  "about": "The searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md). Written by tools/s1b_sc/make_config.py; never changed once launched.",
  "sources": {
   "engine": {
