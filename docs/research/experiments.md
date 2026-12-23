@@ -11469,7 +11469,7 @@ Way (B) of `runs/s1b/searcher_check/PLAN.md` (Kevin, 23 Dec, cap $15): strength 
 - **Against B0** S_off is still at -9.81 ± 1.29 at these tables, about where the plan expected it. S1b's launch
   is not opened.
 - **Caution:** the arena's other seats are copies of R+, so a win there isn't proof of strength against strong
-  files with other card tables. A free lab test of that is running; its result comes separately.
+  files with other card tables. A free lab test of that (X32) was read the same evening: it carries over, below.
 - **Not in the repository yet:** the raw results and `read.json` (sha256 in the results file).
 - **Next, not launched:** R4's leaf tables and the exploiters wait for Kevin's decision about the base file.
 
@@ -11547,6 +11547,37 @@ written before the runs: `docs/research/runs/fast_trainer/README.md`.
   limit stayed: +1.71 ± 0.33.
 - **Leduc, 1M iterations:** 0.016 from perfect play, today's trainer 0.043.
 - **Not shown:** anything at full size, or how much faster it is. No strength claim.
+
+## The council on the full-size file: passes, the real build begins (23 Dec 2026, about $2.50)
+
+The audit's step 3 (Kevin's decision 3, cap $5). Plan and reading fixed beforehand:
+`runs/council_full_size/PLAN.md`. **The whole table: `RESULTS.md` there.** bb/100 over the same file (R4) without
+the council, same deals, ± one standard error. Seeds 1,316,951 to 1,316,982.
+
+- **Result: "GO ON. Build: the council."** Both versions pass every condition, and both halves agree everywhere.
+- **Weaker players:** ahead at all 12 kinds of table, +7.3 ± 0.6 to +42.2 ± 6.3, average +22.3 ± 0.8. Priced, at copies
+  of single real people: +9.2 ± 0.1.
+- **Strong opponents:** -0.5 ± 0.4 to +0.6 ± 0.7, with at most 7 moves in 1,000 changed. **Players who change:** no loss
+  after the change (worst -0.4 ± 1.0).
+- **Which version:** with notes and gate, by the rule (+0.4 ± 0.1 ahead at single real people). The simpler one is
+  better where players change and reads +3.5 ± 0.8 at the strong opponents, mostly relatives of our file, so that isn't
+  strength. Both get built, one inside the other. The choice for the exam is made on tuning seeds.
+- **Limits:** people of 2009, no attacker yet, one small stranger, and sessions cut short by the clock at slow tables.
+- Nothing is adopted. Next: the council in the real code (step 5.1), $0.
+
+## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
+
+S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards
+differently) and among five copies. Lab files, the base with 10 card groups. The reading was written down before the
+start. **Table, raw lines and limits: `runs/audit_2026_12_23/programs/x32/README.md`.** Seeds 3,200,000 to 3,260,015.
+
+- **Result: "carries over".** Among strangers +4.33 ± 1.69 (34,000 deals, z +2.6, the bar was 2), among copies +5.57 ±
+  2.55 (15,000 deals). AIVAT, shown beside it: +4.23 ± 1.18 and +6.79 ± 1.80.
+- By kind of stranger: 200 card groups +7.3 ± 2.6; 10 other groups +7.6 ± 4.0, -0.0 ± 4.2, -1.1 ± 3.5. Luck alone
+  explains the spread (chance 14%).
+- **Limits:** lab size, one reading, under the 2.5 bar twice that adopting needs. A coarse base leaves search more to
+  repair. Nothing is promoted.
+- **What it decides:** search on the new base file (phase 6 of the audit's plan) stays on.
 
 ## The outside bot: a strong six-player bot made by somebody else at our table (23 Dec 2026, $0)
 
