@@ -1,0 +1,1 @@
+{"avg":"Opp","cpu":4663.005781616,"ends_per_it":266.30040377849167,"file":"/root/pop/X31/Sb-1200.bps","hands":0,"it_per_cpu_s":2804.0,"it_per_wall_s":10895.0,"iterations":13074000,"mode":"vec","nodes_per_it":448.1314829432461,"own_nodes_per_it":98.09739918923053,"rows_gb":0.238641416,"rss_gb":0.917696512,"stage":1200.0,"threads":4,"visited":9507932,"wall":1200.043097595}
