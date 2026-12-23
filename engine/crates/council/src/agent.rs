@@ -8,7 +8,7 @@ use arena::{Agent, Player, View};
 use blueprint::seat::visible_state;
 use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{ActionProbs, PublicState};
-use nlhe::{Action, State};
+use nlhe::{Action, Card, State};
 
 use crate::cards::Starts;
 use crate::dice::{mix, Dice};
@@ -144,13 +144,23 @@ impl Council {
     pub fn home(&self, view: &View<'_>, s: &State, probs: &mut ActionProbs) -> Action {
         probs.clear();
         self.file.chances(&PublicState::new(s), view.hole(), probs);
-        if let Some(Fixed { salt, home: true, .. }) = self.options.fixed {
-            let number = mix(mix(salt ^ 0x5555, spot(&turned(s))), Starts::get().at(view.hole()) as u64);
-            return probs.sample(Dice::new(number).unit()).expect("the file has a move");
+        if matches!(self.options.fixed, Some(Fixed { home: true, .. })) {
+            return self.drawn(spot(&turned(s)), view.hole(), probs).expect("a fixed draw");
         }
         let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
         // The same draw as the plain file's in this seat.
         probs.as_slice()[view.pick(&weights)].0
+    }
+
+    /// The file's move with `hand` at `spot`, where the salt draws it from its chances.
+    pub fn drawn(&self, spot: u64, hand: [Card; 2], probs: &ActionProbs) -> Option<Action> {
+        let fixed = self.options.fixed.as_ref().filter(|fixed| fixed.home)?;
+        let number = mix(mix(fixed.salt ^ 0x5555, spot), Starts::get().at(hand) as u64);
+        Some(probs.sample(Dice::new(number).unit()).expect("the file has a move"))
+    }
+
+    pub fn is_fixed(&self) -> bool {
+        self.options.fixed.is_some()
     }
 
     /// The models a fixed council asks about each player: those that fit the notes best, by the fixed
@@ -176,6 +186,9 @@ impl Council {
     /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
     pub fn answer(&self, s: &State, asked: &[Asked], followed: &mut Followed, known: &Known<'_>) -> Vec<Vec<Action>> {
         let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        if self.library.is_empty() {
+            return asked.iter().map(|x| x.homes.clone()).collect();
+        }
         let file = &*self.file;
         let others = Others::at(s, self.asked_of_all(fixed, s, known));
         if self.options.gate {
@@ -219,9 +232,15 @@ impl Council {
     }
 }
 
+/// Hears what a council of a session knows after each hand: `(session, hands, its player's number,
+/// its notes by the others' numbers)`.
+pub type Listener = Arc<dyn Fn(u64, u32, u32, &HashMap<u32, Notes>) + Send + Sync>;
+
 /// The council in one seat.
 struct Seated {
     council: Arc<Council>,
+    listener: Option<Listener>,
+    session: (u64, u32),
     /// By [`View::player_id`]; empty in a match, where nobody is known.
     notes: HashMap<u32, Notes>,
     reading: Reading,
@@ -238,8 +257,9 @@ impl Seated {
 }
 
 impl Player for Seated {
-    fn begin_session(&mut self, _session: u64) {
+    fn begin_session(&mut self, session: u64) {
         self.notes.clear();
+        self.session = (session, 0);
     }
 
     fn begin_hand(&mut self, _view: &View<'_>) {
@@ -278,14 +298,25 @@ impl Player for Seated {
                 notes.add(library, &self.reading, &s, view.seat(), seat);
             }
         }
+        self.session.1 += 1;
+        if let (Some(listener), Some(me)) = (&self.listener, view.player_id(view.seat())) {
+            listener(self.session.0, self.session.1, me, &self.notes);
+        }
     }
 }
 
 /// Seats the council.
 pub fn agent(name: &str, council: Arc<Council>) -> Agent {
+    heard(name, council, None)
+}
+
+/// Seats the council and lets `listener` read its notes.
+pub fn heard(name: &str, council: Arc<Council>, listener: Option<Listener>) -> Agent {
     Agent::new(name, move || {
         Box::new(Seated {
             council: Arc::clone(&council),
+            listener: listener.clone(),
+            session: (0, 0),
             notes: HashMap::new(),
             reading: Reading::default(),
             followed: Followed::default(),

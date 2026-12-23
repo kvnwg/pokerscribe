@@ -16,7 +16,7 @@ const LEAST_HAND: f64 = 1e-3;
 const LEAST_SHOWN: f64 = 0.02;
 
 /// The notes on one player.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Notes {
     /// By kind, then by model: the logarithm of the chance of all it was seen doing.
     pub(crate) models: Vec<Vec<f64>>,
@@ -30,6 +30,25 @@ impl Notes {
             models: library.iter().map(|kind| vec![0.0; kind.len()]).collect(),
             file: 0.0,
         }
+    }
+
+    /// As one line of numbers, and back.
+    pub fn line(&self) -> String {
+        let all = std::iter::once(&self.file).chain(self.models.iter().flatten());
+        all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ")
+    }
+
+    pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
+        let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
+        let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
+        let mut notes = Notes::new(library);
+        let places = notes.models.iter().map(|x| x.len()).sum::<usize>() + 1;
+        if numbers.len() != places {
+            return Err(format!("notes on {} models, the council has {}", numbers.len() - 1, places - 1));
+        }
+        notes.file = numbers[0];
+        notes.models.iter_mut().flatten().zip(&numbers[1..]).for_each(|(x, &n)| *x = n);
+        Ok(notes)
     }
 
     /// How much each model of a kind counts: 1 for the one that fits best.

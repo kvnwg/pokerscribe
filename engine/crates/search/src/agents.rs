@@ -344,6 +344,22 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(open())
 }
 
+/// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
+/// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
+pub fn council_reader(
+    name: &str,
+    place: Option<usize>,
+) -> Option<Result<Arc<council::strategy::Readable>, String>> {
+    let rest = name.strip_prefix(council::agent::PREFIX)?;
+    let open = || {
+        let file = Path::new(rest.split('?').next().unwrap_or(rest));
+        check_ante(name, trained_ante(name, file, None)?, 0)?;
+        let council = council::strategy::Readable::named(rest, place);
+        Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
+    };
+    Some(open())
+}
+
 /// The ante a strategy file was trained with, read from its header alone, or an error naming
 /// `name` when it was trained with a rake it can't play here (Phase 10): a blueprint plays a
 /// raked strategy only at a table with the same rake (`table`); the searchers and
