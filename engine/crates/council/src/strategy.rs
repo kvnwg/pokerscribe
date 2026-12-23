@@ -18,7 +18,7 @@ use nlhe::{Action, Card, Config, Deal, State};
 
 use crate::agent::{Council, Known, Named};
 use crate::cards::{mask, Starts, HANDS};
-use crate::fixed::{spot, Asked, Followed};
+use crate::fixed::{spot, Asked, Clock, Followed};
 use crate::notes::Notes;
 use crate::spot::SEATS;
 
@@ -162,7 +162,7 @@ impl Readable {
             let n = s.num_players();
             frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
         });
-        let answers = self.council.answer(s, &asked, &mut followed, &known);
+        let answers = self.council.answer(s, &asked, &mut followed, &known, &Clock::default());
         answers.into_iter().zip(chances).map(|(moves, chances)| moves.into_iter().zip(chances).collect()).collect()
     }
 

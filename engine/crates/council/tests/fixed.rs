@@ -6,7 +6,7 @@ use std::sync::Arc;
 use council::agent::{Council, Fixed, Known, Named, Options};
 use council::cards::{mask, Starts};
 use council::dice::Dice;
-use council::fixed::{spot, turned, Asked, Followed};
+use council::fixed::{spot, turned, Asked, Clock, Followed};
 use council::notes::Notes;
 use council::reading::Reading;
 use council::File;
@@ -84,7 +84,7 @@ fn answers(council: &Council, notes: &[Notes], s: &State, hands: &[[Card; 2]]) -
     followed.follow(&s, s.current_player().expect("our turn"));
     let asked: Vec<Asked> = hands.iter().map(|&hand| Asked { hand, homes: homes(council, &s, hand) }).collect();
     let known: Known = std::array::from_fn(|seat| notes.get(seat));
-    council.answer(&s, &asked, &mut followed, &known)
+    council.answer(&s, &asked, &mut followed, &known, &Clock::default())
 }
 
 fn answer(council: &Council, notes: &[Notes], s: &State) -> Vec<Action> {

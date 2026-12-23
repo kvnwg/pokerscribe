@@ -2,7 +2,9 @@
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 
 use arena::{Agent, Player, View};
 use blueprint::seat::visible_state;
@@ -12,7 +14,7 @@ use nlhe::{Action, Card, State};
 
 use crate::cards::Starts;
 use crate::dice::{mix, Dice};
-use crate::fixed::{judge, spot, turned, Asked, Candidate, Followed, Others};
+use crate::fixed::{judge, spot, turned, Asked, Candidate, Clock, Followed, Others};
 use crate::models::{library, Kind, Model};
 use crate::notes::{Notes, GATE};
 use crate::reading::{turn, Reading};
@@ -37,11 +39,13 @@ pub struct Fixed {
     /// Our file mixes its moves. `true`: the number that picks one comes from the spot, our cards and
     /// the salt. `false`: from the seat's own dice, as the plain file's does.
     pub home: bool,
+    /// The time for one decision at the table. When it is up, the file's move is made.
+    pub limit: Option<Duration>,
 }
 
 impl Fixed {
     pub fn salted(salt: u64) -> Fixed {
-        Fixed { salt, asked: ASKED, set: 0, home: true }
+        Fixed { salt, asked: ASKED, set: 0, home: true, limit: None }
     }
 }
 
@@ -84,6 +88,8 @@ pub struct Council {
     /// Which kind has its say first: the quickest.
     say: Vec<usize>,
     options: Options,
+    /// Decisions at the table that ran out of time.
+    struck: AtomicU64,
 }
 
 /// What is known of each seat's player. `None`: nothing.
@@ -102,7 +108,7 @@ impl Council {
         });
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options }
+        Council { file, library, order, say, options, struck: AtomicU64::new(0) }
     }
 
     pub fn file(&self) -> &dyn File {
@@ -159,6 +165,11 @@ impl Council {
         Some(probs.sample(Dice::new(number).unit()).expect("the file has a move"))
     }
 
+    /// How many decisions at the table ran out of time ([`Fixed::limit`]) and made the file's move.
+    pub fn struck(&self) -> u64 {
+        self.struck.load(Ordering::Relaxed)
+    }
+
     pub fn is_fixed(&self) -> bool {
         self.options.fixed.is_some()
     }
@@ -184,7 +195,14 @@ impl Council {
 
     /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
     /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
-    pub fn answer(&self, s: &State, asked: &[Asked], followed: &mut Followed, known: &Known<'_>) -> Vec<Vec<Action>> {
+    pub fn answer(
+        &self,
+        s: &State,
+        asked: &[Asked],
+        followed: &mut Followed,
+        known: &Known<'_>,
+        clock: &Clock,
+    ) -> Vec<Vec<Action>> {
         let fixed = self.options.fixed.as_ref().expect("a fixed council");
         if self.library.is_empty() {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -200,7 +218,7 @@ impl Council {
                 return asked.iter().map(|x| x.homes.clone()).collect();
             }
         }
-        judge(s, &others, &self.say, asked, followed, file, self.options.hedge, mix(fixed.salt, spot(s)))
+        judge(s, &others, &self.say, asked, followed, file, self.options.hedge, mix(fixed.salt, spot(s)), clock)
     }
 
     /// Whether a player is surely unlike us: `chances` are those of each kind to act as it did in this
@@ -277,10 +295,13 @@ impl Player for Seated {
         if self.council.options.fixed.is_some() {
             let (n, button) = (s.num_players(), s.button());
             let known = std::array::from_fn(|k| known[(k + button) % n]);
+            let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
             let s = turned(&s);
             self.followed.follow(&s, s.current_player().expect("our turn"));
             let asked = [Asked { hand: view.hole(), homes: vec![home] }];
-            return self.council.answer(&s, &asked, &mut self.followed, &known)[0][0];
+            let action = self.council.answer(&s, &asked, &mut self.followed, &known, &clock)[0][0];
+            self.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
+            return action;
         }
         self.reading.follow(&s, view.seat(), self.council.file());
         self.council.choose(&s, home, &self.reading, &known, view.seed())
@@ -338,7 +359,8 @@ pub struct Named<'a> {
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
     /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
-    /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N` and `home=salt|seat` as in [`Fixed`].
+    /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
+    /// `limit=MILLISECONDS` as in [`Fixed`].
     /// `kinds=none` asks nobody: the plain file.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
@@ -362,13 +384,14 @@ impl<'a> Named<'a> {
                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
                 "notes" => named.options.notes = switch(value)?,
                 "gate" => named.options.gate = switch(value)?,
-                "salt" | "asked" | "set" => {
+                "salt" | "asked" | "set" | "limit" => {
                     let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
                     let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
                     match key {
                         "salt" => fixed.salt = number,
                         "asked" if number == 0 => return Err("asked=0: at least one".into()),
                         "asked" => fixed.asked = number as usize,
+                        "limit" => fixed.limit = Some(Duration::from_millis(number)),
                         _ => fixed.set = number as usize,
                     }
                 }
@@ -419,8 +442,8 @@ mod tests {
         assert_eq!(plain.options, Options::default());
         assert!(plain.options.notes && plain.options.gate && plain.options.kinds.len() == 4);
         assert_eq!(plain.options.fixed, None);
-        let fixed = Named::parse("b.bps?salt=7&asked=12&set=1&home=seat").unwrap().options.fixed;
-        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 12, set: 1, home: false }));
+        let fixed = Named::parse("b.bps?salt=7&asked=12&set=1&home=seat&limit=250").unwrap().options.fixed;
+        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 12, set: 1, home: false, limit: Some(Duration::from_millis(250)) }));
         assert_eq!(Named::parse("b.bps?kinds=none").unwrap().options.kinds, []);
         let core = Named::parse("b.bps?tables=k&read=never-all-in+near-all-in&map=1&kinds=GT&notes=off&gate=off").unwrap();
         assert_eq!((core.tables, core.load), (Some(Path::new("k")), Load::Map));

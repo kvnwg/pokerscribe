@@ -187,3 +187,23 @@ fn with_frozen_notes_it_plays_the_next_hand_the_same() {
     println!("{moves} moves, {changed} of them another one than without notes");
     assert!(moves > 200 && changed >= 5, "too little to say anything");
 }
+
+/// No time at all: the file's move, and the council says how often that was. Plenty of time: the move
+/// it makes without a clock.
+#[test]
+fn when_the_time_is_up_it_makes_the_files_move() {
+    let spots = spots(80);
+    let moves = |options: &str| -> (Vec<Action>, u64) {
+        let council = council(options);
+        let seated = agent("clocked", council.clone());
+        let moves = spots.par_iter().map(|s| at_the_table(&seated, s)).collect();
+        (moves, council.struck())
+    };
+    let (file, _) = moves("kinds=none&salt=5");
+    let (council, never) = moves("salt=5");
+    let (none, struck) = moves("salt=5&limit=0");
+    let (plenty, late) = moves("salt=5&limit=60000");
+    assert_eq!((&none, struck), (&file, spots.len() as u64));
+    assert_eq!((&plenty, never, late), (&council, 0, 0));
+    assert_ne!(council, file);
+}

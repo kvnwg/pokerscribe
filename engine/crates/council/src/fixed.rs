@@ -5,7 +5,8 @@
 //! [`Followed`] reads the hand; [`judge`] gives our move for any number of our hands at once, each
 //! exactly the one it gets alone ([`crate::deals`] says why).
 
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
+use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
 
@@ -210,11 +211,36 @@ pub struct Asked {
     pub homes: Vec<Action>,
 }
 
+/// The time we may take. A hand still being asked about when it is up keeps the file's move.
+#[derive(Default)]
+pub struct Clock {
+    until: Option<Instant>,
+    struck: Cell<bool>,
+}
+
+impl Clock {
+    pub fn starting(limit: Option<Duration>) -> Clock {
+        Clock { until: limit.map(|x| Instant::now() + x), struck: Cell::new(false) }
+    }
+
+    fn over(&self) -> bool {
+        let over = self.until.is_some_and(|until| Instant::now() >= until);
+        self.struck.set(self.struck.get() || over);
+        over
+    }
+
+    /// Whether the time was up before the answer was there.
+    pub fn struck(&self) -> bool {
+        self.struck.get()
+    }
+}
+
 /// The deals of one stream, dealt when they are needed.
 struct Stream<'a, F> {
     deals: Vec<Dealt<'a>>,
     seed: u64,
     deal: F,
+    clock: &'a Clock,
 }
 
 /// Deals looked through before a hand of ours is given up: it shares cards with nearly every one of
@@ -223,6 +249,9 @@ const MOST: usize = 2000;
 
 impl<'a, F: FnMut(u64) -> Dealt<'a>> Stream<'a, F> {
     fn at(&mut self, i: usize) -> Option<&mut Dealt<'a>> {
+        if self.clock.over() {
+            return None;
+        }
         while self.deals.len() <= i && self.deals.len() < MOST {
             let seed = mix(self.seed, self.deals.len() as u64);
             self.deals.push((self.deal)(seed));
@@ -378,15 +407,16 @@ fn needed(races: &[Race]) -> Vec<usize> {
 /// The kinds of model have their say in `order`: once one of them sees no gain in a move, the
 /// others needn't be asked about it.
 #[allow(clippy::too_many_arguments)]
-pub fn judge(
+pub fn judge<'a>(
     s: &State,
-    others: &Others<'_>,
+    others: &'a Others<'a>,
     order: &[usize],
     asked: &[Asked],
     followed: &mut Followed,
     file: &dyn File,
     hedge: f64,
     seed: u64,
+    clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
     let mut all = moves(s);
     let tried = all.len();
@@ -424,7 +454,7 @@ pub fn judge(
                         (Some(model), hands)
                     })
                 };
-                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal };
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock };
                 kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded)));
             }
             let (stream, from, results) = &mut kinds[turn];
@@ -467,7 +497,7 @@ pub fn judge(
     if hedge > 0.0 && open.contains(&true) {
         let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free).0).collect();
         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
-        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal };
+        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock };
         let mut chips = vec![];
         each(&mut stream, &masks, &mut open, &mut vec![0; count], HEDGE_HANDS as usize, |deal, with| {
             ways.clear();
