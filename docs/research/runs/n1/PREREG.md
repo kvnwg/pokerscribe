@@ -588,3 +588,56 @@ run after it, on the core the HU20 gate's 3 runs leave free (with the pilot). Se
 them before the screen. Nothing about any run or read changes (the runs are independent and
 each has its own seed); this only takes the push-or-fold gates off the path to the HU20 gate,
 about 3 hours.
+
+### Addendum 2 (22 Dec 2026): the screen's read; the gate's form
+
+Written after the screen's read (section 10) and before any gate run. The four screen runs each
+reached their A within the 6 core-hour budget (FF 5.84 and 5.84 CPU hours for 275.8 million
+decisions; TF 6.00 and 6.03 for 29.4 million), the first stopped and resumed once on purpose
+(section 14), all four stopped once more by a container restart and resumed from their saved
+states. Each run's late mixture at A played 100,000 deals duplicate against the HU20 blueprint
+on the screen's deal seed 1,305,211 (`results/screen/hu20/screen_read.json`):
+
+| Form | Seed | Mixture (bb/100) | Last iterate (bb/100) | Flags | 2.8 at A |
+| --- | --- | ---: | ---: | --- | --- |
+| FF | 1,305,201 | -7.06 ± 0.84 | -8.26 | none | undertrained |
+| FF | 1,305,202 | -8.35 ± 0.85 | -5.81 | none | |
+| TF | 1,305,203 | -11.00 ± 0.88 | -11.44 | none | |
+| TF | 1,305,204 | -7.81 ± 0.85 | -7.28 | none | undertrained |
+
+Neither form's two runs both raised a NaN or a collapse; the means are -7.71 (FF) and -9.41
+(TF). **The FF form goes to the gate** (section 10's rule). A screen, never quoted as the gate's
+result; the transformer stays an option for N1b and N2 (5.0). With FF, Addendum 1's exploiter
+hand counts are **N_e = 50,000 (fcpa14) and 9,900 (b56_14)**; the transformer's small b56_14
+count (A1.5) does not arise.
+
+Schedule (A1.6): the gate's 3 runs on 3 cores (FF, A = 743,440,384, cap 20 CPU hours, the first
+seed stopped and resumed once); on the fourth core the pilot (section 12, one thread) and then
+the push-or-fold gates. The gate's head-to-head and exploiter reads start only after Addendum 3
+(Te from the pilot) is committed.
+
+### Addendum 3 (22 Dec 2026): the exploiter pilot and Te
+
+Written after the pilot (section 12) and before any gate hand (the gate's runs were training,
+their first checkpoints not yet scored past t = 0). LBR played the HU20 blueprint twice per
+setting on the disjoint pilot seeds 1,305,025 and 1,305,026, N_e hands each, 0.79 CPU hours in
+all (`results/pilot/hu20/pilot.json`):
+
+| Setting | Hands (each) | LBR wins, seed 025 (bb/100) | LBR wins, seed 026 (bb/100) | sd a hand (bb) | SE_AA | **Te = 2.97 x SE_AA** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| fcpa14 | 50,000 | 14.14 ± 2.83 | 12.45 ± 2.82 | 6.33, 6.31 | 4.00 | **11.88 bb/100** |
+| b56_14 | 9,900 | 137.39 ± 5.89 | 137.66 ± 5.79 | 5.86, 5.76 | 8.26 | **24.54 bb/100** |
+
+So a seed passes the exploiter condition when Δe + 1.96 SE(Δe) < 11.88 (fcpa14) and < 24.54
+(b56_14), both read once.
+
+**What this condition can and cannot show.** The figures repeat Phase 5's for the same game, menu
+and buckets (`small-k200`, 100,000 hands: 11.5 ± 2.0 and 128.9 ± 1.9; `experiments.md`, Phase 5).
+The blueprint is badly exploitable off its own menu: where its abstract game can't follow a bet it
+checks or calls. The condition is relative to it (2.2: "not materially worse than the incumbent"),
+so on b56_14 a candidate could lose about 160 bb/100 to LBR and still pass. **A pass there says
+"no worse than a weak incumbent", not "robust".** This was knowable from Phase 5 and should have
+been in section 16's trade-offs; the pre-registration missed it. The rule stays as registered,
+since it is fixed before the gate and the gate is a correctness gate. What LBR wins against each
+candidate in absolute terms is reported beside every Δe, and no claim of robustness rests on the
+b56_14 pass alone.

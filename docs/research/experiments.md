@@ -11330,6 +11330,46 @@ multiway fix) its challenger. S as judged gets no new reading.
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
 
+## Neural ladder N1: heads-up short stacks, push-or-fold and 20bb pass (18 to 23 Dec 2026, $0)
+
+`ROADMAP.md`, 5.2, arm (a) (N0's MMD self-play). Pre-registration `runs/n1/PREREG.md` with
+Addenda 1 to 3, each committed before the runs it governs; results `runs/n1/RESULTS.md`; harness
+`tools/n1`, `engine/crates/policynet`; seeds `gate-n1`, `n1-screen` and `n1-development` in
+`seeds.json`. One 4-core container.
+
+In plain words: a small network that learned only by playing itself plays push-or-fold almost
+perfectly, and in the full 20bb heads-up game loses 4.8 bb/100 to the tabular reference, inside
+the allowed 10, while an exploiter wins far less against it than against that reference. It is a
+check that the method works on real cards, not a claim of strength.
+
+- **Push-or-fold gates** (3 seeds a game, 2^25 decisions, bar: median exact exploitability of the
+  late mixture at most 5 mbb a hand): 20bb 2.98, 3.23, 3.24, median 3.23, **pass**;
+  10bb 1.91, 2.09, 1.78, median 1.91, **pass**. No flags.
+- **Architecture screen** (HU20, 6 CPU hours a run, 2 seeds a form, 100,000 deals against the
+  blueprint): feed-forward -7.06 ± 0.84 and -8.35 ± 0.85 (mean -7.71), transformer -11.00 ± 0.88
+  and -7.81 ± 0.85 (mean -9.41). The feed-forward form goes to the gate. A screen, not a finding.
+- **Exploiter pilot** (LBR against the blueprint twice): fcpa14 14.1 and 12.5, b56_14 137.4 and
+  137.7 bb/100; Te 11.88 and 24.54.
+- **HU20 gate** (3 seeds, feed-forward, 743 million decisions, 15.7 to 16.0 CPU hours each; bar:
+  2 of 3 seeds pass both conditions, no instability flag): **3 of 3 pass, no flag: pass**.
+  - Head to head, 200,000 hands duplicate, lower bound above -10 bb/100: -5.48 ± 0.80, -3.86 ± 0.79, -5.11 ± 0.82;
+    lower bounds -7.05, -5.42, -6.72.
+  - Exploiter, network less blueprint, paired: fcpa14 -11.3 ± 3.1, -10.6 ± 3.1, -19.9 ± 3.2;
+    b56_14 -131.5 ± 7.9, -117.7 ± 7.7, -126.2 ± 7.9. In absolute terms LBR wins +1.6, +2.3, -7.0 (fcpa14)
+    and +5.5, +19.2, +10.8 (b56_14) bb/100 against the networks, +12.9 and +136.9 against the
+    blueprint. LBR is a lower limit on exploitability; no robustness claim rests on this.
+- **Decision speed** (reported): p50 0.12 ms, p95 0.16, p99 0.17, worst 1.62, one thread, no time
+  limit, 0 fallbacks.
+- **Trend**: the loss to the blueprint fell from 59 bb/100 untrained to about 10 within the first
+  sixteenth of training and to about 6 at the end (development matches). More compute still
+  helps, slowly.
+- **Not done**: the 10bb full game (HU10, the pre-registration's step 5, "only if time allows"),
+  stopped in its development runs when the project was paused on 23 Dec 2026, nothing of it read;
+  the roadmap's 300 core-hours a seed (16 used); an independent replication.
+- **Parked** (23 Dec 2026): how to pick it up is in `runs/n1/PARKED.md`.
+- **Events**: two container restarts, every run resumed from its saved state.
+- **Cost**: $0, about 98 core-hours.
+
 ## L3: the free check under Amendment 1: FC-T, FC-E1 and FC-E2 no stop, stopped at FC-A (16 to 23 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
@@ -11396,6 +11436,54 @@ run, and what follows is Kevin's decision.
   the pilot's 16: compare.py's registered six plays replay the hands where the agents part
   ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
   time.
+
+## S0.3: which abstraction costs the most on the turn and river, stage 1 (23 Dec 2026, $0)
+
+- **In plain words**: of the three ways the blueprint simplifies the game after the flop, reading
+  an opponent's odd bet as a size it knows costs the most on the turn and river, too few bet sizes
+  comes next and card buckets last. All three are small there, under 2 bb/100 together. By the rule
+  written down beforehand the first two are not separated yet; the spot bank is paused there
+  (Kevin, 23 Dec), its second stage unread. Most of the bet reading's cost is one mistake that
+  needs no training to try to repair: a bet that isn't all in is read as an all-in where the menu
+  has no other size left.
+- **Question and design** (`runs/s0/s0_3/PREREG.md`, committed before any error was measured; three
+  amendments): the EV loss at the decision when one abstraction is changed and everything else held
+  fixed, against the bank's reference solves. Spots: a lab stand-in of Route L's game (its files are
+  not in the container) against the training set's five tables, 1,000,000 hands, one decision in ten
+  a candidate, 18 strata by street, players, pot type and on or off the menu. The abstractions are
+  the real ones: k200 tables byte for byte, `six-lean`, both reading rules. Seeds 1,316,401 to
+  1,316,407 (moved after a clash with S0.4's; everything on the old ones set aside unread).
+- **Result** (198 spots; bb/100 of the stand-in's hands, mean ± SE):
+
+  | | Card buckets | Bet menu | Translation, Route L's rule | By the rule |
+  | --- | ---: | ---: | ---: | --- |
+  | all | 0.38 ± 0.09 | 0.50 ± 0.14 | 0.97 ± 0.26 | translation and menu not separated |
+  | turn | 0.22 ± 0.08 | 0.30 ± 0.06 | 0.39 ± 0.19 | not separated |
+  | river | 0.17 ± 0.02 | 0.20 ± 0.13 | 0.57 ± 0.18 | translation dominates |
+  | 3-bet pots | 0.11 ± 0.02 | 0.13 ± 0.04 | 0.66 ± 0.22 | translation dominates |
+  | facing a bet off the menu | 0.18 ± 0.08 | 0.38 ± 0.14 | 0.97 ± 0.26 | translation dominates |
+
+  Paired: translation minus menu +0.47 ± 0.24, minus buckets +0.58 ± 0.28; buckets minus menu -0.12
+  ± 0.16. Mark 3's rule gives 0.98 ± 0.26 and the same readings. Limped and raised pots, and players
+  apart: not separated. Only three strata's means are over their references' own error; no error on
+  three-way rivers is.
+- **Remarks found afterwards** (not tested yet; stage 2's new spots would): 0.75 of translation's 0.97 is
+  the all-in reading, in 14 of 98 spots (Route L's `never-all-in` doesn't apply where the all-in is
+  the menu's only size); 0.94 comes from the two tables with a `random` or `minraise` bot; picking
+  the better of the menu's two neighbouring sizes would still lose 0.96.
+- **Coverage**: 82% of the stand-in's turn and river decisions. Not multiway turns (15.4%), rivers
+  with four or more, the flop or anything before it. Stand-in ranges; lower bounds (buckets on the
+  current street only, the real pot, a finite rich menu).
+- **For the next paid training run**: not more card buckets for the turn and river; no training to
+  repair bet reading before the two free repairs are tried (a reading rule where the all-in is the
+  menu's only size; search at the real size); if sizes are bought there, the turn before the river.
+  Nothing measured here is large enough to lead a training run by itself.
+- **The real-file version**, sized and not launched (`runs/s0/s0_3/README.md`): 198 spots about
+  $3.70, 492 about $5, 2,000 about $14. Recommendation: not now.
+- **Cost**: $0, one container (4 cores); stage 1 took 11 h 26 min after a suspension of 8.6 hours
+  that cost no figure.
+- **Paused** (Kevin, 23 Dec 2026): stage 2 was stopped with 60 of its 294 new spots measured and
+  none of them read. Where it stands and how to go on: `runs/s0/SPOT_BANK_PARKED.md`.
 
 ## L3: Amendment 2 written, not run; L3 paused by the owner (23 Dec 2026, $0)
 

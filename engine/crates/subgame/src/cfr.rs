@@ -725,6 +725,70 @@ impl Update<'_> {
     }
 }
 
+/// Hands tied in groups at some decision nodes: a card abstraction inside the solve (ROADMAP
+/// S0.3's card-bucket error, `engine/crates/bank`). After each player's update, at each of
+/// `nodes` where that player acts, every combo of a group gets the group's regrets weighted by
+/// `weight`, so the combos of a group play alike there. Each group then learns as one
+/// information set of the abstract game would: its regret is the weighted sum of its combos'
+/// counterfactual regrets (stored as the weighted mean, which regret matching and the
+/// discounts read the same way, both being unchanged by a positive scale). The counterfactual
+/// values of the solver leave a combo's own range weight out, so `weight` is the range weight:
+/// the chance the subgame's root deals the combo. A combo's own reach at a node is the product
+/// of its own earlier strategies from the root, the same for every combo of a group at tied
+/// nodes, so the average strategies of a group agree there too. Groups of one combo are left
+/// as they are (a solve whose groups are all single is the untied solve, to the bit).
+#[derive(Clone, Debug)]
+pub struct Ties {
+    /// The decision nodes where the ties hold (not frozen, not restricted).
+    pub nodes: Vec<NodeId>,
+    /// For each player, each combo's group, in `game.combos[player]`'s order.
+    pub group: [Vec<u32>; 2],
+    /// For each player, each combo's weight in its group (its range weight).
+    pub weight: [Vec<f64>; 2],
+}
+
+impl Ties {
+    /// The groups of `player` with two combos or more, each a list of its combos.
+    fn shared(&self, player: usize) -> Vec<Vec<usize>> {
+        let n = self.group[player]
+            .iter()
+            .copied()
+            .max()
+            .map_or(0, |g| g as usize + 1);
+        let mut groups: Vec<Vec<usize>> = vec![Vec::new(); n];
+        for (combo, &g) in self.group[player].iter().enumerate() {
+            groups[g as usize].push(combo);
+        }
+        groups.retain(|g| g.len() > 1);
+        groups
+    }
+}
+
+/// Sets every combo of each group in `groups` to the group's mean of `rows` (laid out
+/// `[action][combo]`, `n` combos), weighted by `weight`.
+fn tie_rows<F: Store>(rows: &mut [F], n: usize, groups: &[Vec<usize>], weight: &[f64]) {
+    if rows.is_empty() {
+        return;
+    }
+    for col in rows.chunks_exact_mut(n) {
+        for g in groups {
+            let mut total = 0.0;
+            let mut sum = 0.0;
+            for &c in g {
+                total += weight[c];
+                sum += weight[c] * col[c].get();
+            }
+            if total <= 0.0 {
+                continue;
+            }
+            let mean = F::put(sum / total);
+            for &c in g {
+                col[c] = mean;
+            }
+        }
+    }
+}
+
 /// The solver's state for one spot. `iterate()` runs one iteration (both players); the
 /// average strategy and its exploitability can be asked at any time.
 pub struct Solver<'a, F: Store = f64> {
@@ -748,6 +812,9 @@ pub struct Solver<'a, F: Store = f64> {
     /// (`fresh`). On by default; off, every node is matched on every walk, as it always
     /// was, which gives the same numbers to the last bit (the tests compare the two).
     pub reuse: bool,
+    /// Hands tied in groups ([`Ties`], [`Solver::set_ties`]); none by default, and with none
+    /// the solve is as it always was.
+    ties: Option<(Ties, [Vec<Vec<usize>>; 2])>,
 }
 
 impl<'a> Solver<'a> {
@@ -805,6 +872,58 @@ impl<'a, F: Store> Solver<'a, F> {
             method,
             fresh: [false; 2],
             reuse: true,
+            ties: None,
+        }
+    }
+
+    /// Ties hands in groups at some nodes ([`Ties`]) from the first iteration on. Panics after
+    /// an iteration, when a group list or weight list doesn't have a combo's length, or when a
+    /// node is not a decision, is frozen or is restricted.
+    pub fn set_ties(&mut self, ties: Ties) {
+        assert_eq!(
+            self.iterations, 0,
+            "ties are set before the first iteration"
+        );
+        for p in 0..2 {
+            assert_eq!(
+                ties.group[p].len(),
+                self.game.n(p),
+                "a group for every combo"
+            );
+            assert_eq!(
+                ties.weight[p].len(),
+                self.game.n(p),
+                "a weight for every combo"
+            );
+        }
+        for &node in &ties.nodes {
+            assert!(
+                self.game.tree.nodes[node].player().is_some(),
+                "node {node} is not a decision"
+            );
+            assert!(
+                self.game.frozen_at(node).is_none() && self.game.restricted_at(node).is_none(),
+                "node {node} is frozen or restricted"
+            );
+        }
+        let shared = [ties.shared(0), ties.shared(1)];
+        self.ties = Some((ties, shared));
+    }
+
+    /// [`Ties`] after `player`'s update: its tied nodes' regrets (and prediction) set to
+    /// their groups' means.
+    fn tie(&mut self, player: usize) {
+        let Some((ties, shared)) = &self.ties else {
+            return;
+        };
+        let n = self.game.n(player);
+        for &node in &ties.nodes {
+            if self.game.tree.nodes[node].player() != Some(player) {
+                continue;
+            }
+            let d = &mut self.data[node];
+            tie_rows(&mut d.regret, n, &shared[player], &ties.weight[player]);
+            tie_rows(&mut d.prediction, n, &shared[player], &ties.weight[player]);
         }
     }
 
@@ -833,6 +952,7 @@ impl<'a, F: Store> Solver<'a, F> {
                 fresh: [false; 2],       // set by `run`
             };
             self.run(&update);
+            self.tie(player);
         }
     }
 
