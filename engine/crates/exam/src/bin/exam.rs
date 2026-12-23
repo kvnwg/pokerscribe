@@ -1,17 +1,21 @@
 //! The exam's tools. `exam tables` prints how often the weak players of each table fold, call
-//! and raise, beside real people. `exam learn`, `exam score` and `exam people` make and check
-//! the learned players. See README.md.
+//! and raise, beside real people. `exam play` plays one table for the test job. `exam learn`,
+//! `exam score` and `exam people` make and check the learned players. See README.md.
 
 use std::sync::Mutex;
+use std::time::Instant;
 
 use arena::{mix, play_sessions, SessionConfig, SessionSeen};
 use exam::learn;
 use exam::people::People;
+use exam::play::{open, Others};
 use exam::shares::{Counts, NAMES, REAL_ALL_TABLES, REAL_SIX};
 use exam::tables::{players, Kind, Range, OTHERS};
 
 const USAGE: &str = "usage:
   exam tables --seed N [--kind formula|amateur|learned] [--tables 20] [--hands 3000] [--open-sealed WHY]
+  exam play --seed N --table formula|amateur|learned|strong:AGENT --arms AGENT[,AGENT...]
+            --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--open-sealed WHY]
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -79,6 +83,35 @@ fn tables(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+fn play(args: &Args) -> Result<(), String> {
+    let seed = args.need("--seed")?.parse().map_err(|_| "--seed is a number")?;
+    opened(args, seed)?;
+    let started = Instant::now();
+    let table = args.need("--table")?;
+    let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
+    let strong = table.strip_prefix("strong:");
+    names.extend(strong);
+    let mut arms = open(&names)?;
+    let others = match strong {
+        Some(_) => Others::Strong(arms.pop().expect("it was opened last")),
+        None => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+    };
+    let config = SessionConfig {
+        first: args.number("--first", 0)?,
+        hands: args.number("--hands", 300)? as u32,
+        threads: args.number("--threads", 0)? as usize,
+        ..SessionConfig::new(seed, args.number("--sessions", 1)?)
+    };
+    let opened = started.elapsed().as_secs_f64();
+    let rows = exam::play::play(&config, args.number("--stream", 0)?, &others, &arms)?;
+    let mut line = exam::play::report(&rows, arms.len(), started);
+    line["opened"] = opened.into();
+    line["hands"] = config.hands.into();
+    line["first"] = config.first.into();
+    println!("{line}");
+    Ok(())
+}
+
 fn hands(args: &Args) -> Result<learn::Hands, String> {
     let (low, high) = args.get("--stacks").unwrap_or("50:250").split_once(':').ok_or("--stacks is LOW:HIGH")?;
     let bound = |x: &str| x.parse::<f64>().map_err(|_| format!("--stacks: {x} is not a number"));
@@ -107,6 +140,7 @@ fn main() -> Result<(), String> {
     let args = Args(words.collect());
     match what.as_str() {
         "tables" => tables(&args),
+        "play" => play(&args),
         "learn" => {
             let hands = hands(&args)?;
             let told = |round, bits| eprintln!("round {round}: {bits:.4} bits a player-hand");
