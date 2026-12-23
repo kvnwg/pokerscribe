@@ -44,6 +44,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| pfsearch_agent(name, ante))
         .or_else(|| route_agent(name, ante, rake))
         .or_else(|| search6_agent(name, ante))
+        .or_else(|| think_agent(name, ante, rake))
     {
         return made;
     }
@@ -169,6 +170,21 @@ pub fn blueprint_agent(
             .map(|b| answering_strategy_agent(name, b))
             .map_err(|e| format!("{name}: {e}"))
     })
+}
+
+/// The agent a name `think:<file>` asks for: a known bad version ([`crate::think`]) on a table
+/// strategy file, the options as [`split_options`] reads them, then `&n=` and `&heat=`.
+pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(crate::think::PREFIX)?;
+    let open = || {
+        let (rest, n, heat) = crate::think::split(rest)?;
+        let (path, tables, load, read) = split_options(rest)?;
+        let path = Path::new(path);
+        check_ante(name, trained_ante(name, path, Some(rake))?, ante)?;
+        let base = blueprint::TableBlueprint::open(path, tables, load).map_err(|e| e.to_string())?;
+        Ok(crate::think::agent(name, Arc::new(base.with_read_rules(read)), n, heat))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
