@@ -20,7 +20,7 @@
 //! ```text
 //! "PSCFRCK1"                                  8 bytes
 //! version                                     u32: 1, or 2 for the dense layout
-//! sampling 0 external, 1 outcome              u8, then epsilon f64
+//! sampling 0 external, 1 outcome, 2 every hand  u8, then epsilon f64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -71,6 +71,7 @@ use std::time::{Duration, Instant};
 
 use crate::dense::DenseLayout;
 use crate::game::Game;
+use crate::hands::{EveryHand, HandGame};
 use crate::mccfr::{
     LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Places, Pruning, Sampling, Worker,
 };
@@ -271,6 +272,10 @@ impl<G: Game> Mccfr<G> {
                 out.u8(1)?;
                 out.f64(epsilon)?;
             }
+            Sampling::EveryHand => {
+                out.u8(2)?;
+                out.f64(0.0)?;
+            }
         }
         out.u64(cfg.seed)?;
         let linear = cfg.linear.unwrap_or(LinearWeighting {
@@ -374,14 +379,42 @@ impl<G: Game> Mccfr<G> {
     /// `InvalidData` error and no solver, as does a run with the dense layout
     /// ([`Mccfr::resume_dense`] loads those).
     pub fn resume(game: G, path: impl AsRef<Path>) -> io::Result<Self> {
-        Self::load(game, None, path.as_ref())
+        Self::load(game, None, path.as_ref())?.not_every_hand()
     }
 
     /// [`Mccfr::resume`] for a run with the dense layout ([`Mccfr::dense`]):
     /// `layout` must be the one it was saved with (the file's fingerprint of it
     /// is checked). A run with the index is refused.
     pub fn resume_dense(game: G, layout: DenseLayout, path: impl AsRef<Path>) -> io::Result<Self> {
-        Self::load(game, Some(layout), path.as_ref())
+        Self::load(game, Some(layout), path.as_ref())?.not_every_hand()
+    }
+
+    /// [`Mccfr::resume`] for an every-hand run ([`Mccfr::every_hand`]), with the layout it was
+    /// saved with. The two traversals never go on from each other's checkpoints: a file says
+    /// which one made it, and the other's is refused.
+    pub fn resume_every_hand(
+        game: G,
+        layout: DenseLayout,
+        path: impl AsRef<Path>,
+    ) -> io::Result<Self>
+    where
+        G: HandGame,
+    {
+        crate::hands::fits(&game, &layout).map_err(bad)?;
+        let mut solver = Self::load(game, Some(layout), path.as_ref())?;
+        if solver.core.cfg.sampling != Sampling::EveryHand {
+            return Err(bad("a checkpoint of a run that updates one hand a \
+                            traversal, not every hand"));
+        }
+        solver.core.every_hand = Some(EveryHand::new());
+        Ok(solver)
+    }
+
+    fn not_every_hand(self) -> io::Result<Self> {
+        if self.core.cfg.sampling == Sampling::EveryHand {
+            return Err(bad("a checkpoint of an every-hand run: resume it as one"));
+        }
+        Ok(self)
     }
 
     fn load(game: G, layout: Option<DenseLayout>, path: &Path) -> io::Result<Self> {
@@ -420,6 +453,7 @@ impl<G: Game> Mccfr<G> {
         let sampling = match tag {
             0 => Sampling::External,
             1 if epsilon > 0.0 && epsilon <= 1.0 => Sampling::Outcome { epsilon },
+            2 => Sampling::EveryHand,
             _ => return Err(bad("unknown sampling")),
         };
         let seed = inp.u64()?;
@@ -450,7 +484,7 @@ impl<G: Game> Mccfr<G> {
             _ => return Err(bad("unknown regret storage")),
         };
         let threads = inp.u32()? as usize;
-        if threads == 0 || (threads > 1 && sampling != Sampling::External) {
+        if threads == 0 || (threads > 1 && !sampling.many_threads()) {
             return Err(bad("a thread count that makes no sense"));
         }
         let cfg = MccfrConfig {
