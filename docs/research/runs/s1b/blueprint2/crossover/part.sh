@@ -78,7 +78,7 @@ read_rung() { # rung
     [ -f "$OUT/T-$rung-$t.json" ] && continue
     r_ready
     log "T-$rung-$t"
-    (cd "$REPO" && PYTHONPATH="$XO/pe" "$PY" tools/compare.py "$(agent "$f")" "$HANDS" --base "$(agent "$RFILE")" \
+    (cd "$REPO" && PYTHONPATH="$XO/pe" "$PY" tools/compare.py --shared-cards "$(agent "$f")" "$HANDS" --base "$(agent "$RFILE")" \
        --tables "$t" --seed $((1302891 + k)) --jobs 4 --save "$SAVES/T-$rung-$t.json.tmp" > "$OUT/T-$rung-$t.out.tmp" 2>&1) \
        || stop "compare.py failed: $RUN $rung $t"
     mv "$SAVES/T-$rung-$t.json.tmp" "$SAVES/T-$rung-$t.json"

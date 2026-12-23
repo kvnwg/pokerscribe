@@ -1,0 +1,270 @@
+{
+  "agent": "strategy-16000000.bps",
+  "seed": 1300833,
+  "first": 0,
+  "hands": 200000,
+  "late_decisions": 47825,
+  "menu": "six-lean",
+  "strata": {
+    "r2-3bet-off": {
+      "decisions": 9,
+      "solvable": 9,
+      "kept": 0
+    },
+    "r2-3bet-on": {
+      "decisions": 402,
+      "solvable": 402,
+      "kept": 38
+    },
+    "r2-limped-off": {
+      "decisions": 607,
+      "solvable": 607,
+      "kept": 68
+    },
+    "r2-limped-on": {
+      "decisions": 7342,
+      "solvable": 7342,
+      "kept": 749
+    },
+    "r2-raised-off": {
+      "decisions": 143,
+      "solvable": 143,
+      "kept": 20
+    },
+    "r2-raised-on": {
+      "decisions": 3001,
+      "solvable": 3001,
+      "kept": 298
+    },
+    "r3-3bet-off": {
+      "decisions": 22,
+      "solvable": 22,
+      "kept": 2
+    },
+    "r3-3bet-on": {
+      "decisions": 102,
+      "solvable": 102,
+      "kept": 9
+    },
+    "r3-limped-off": {
+      "decisions": 885,
+      "solvable": 885,
+      "kept": 82
+    },
+    "r3-limped-on": {
+      "decisions": 2692,
+      "solvable": 2692,
+      "kept": 251
+    },
+    "r3-raised-off": {
+      "decisions": 197,
+      "solvable": 197,
+      "kept": 16
+    },
+    "r3-raised-on": {
+      "decisions": 602,
+      "solvable": 602,
+      "kept": 63
+    },
+    "r4-3bet-off": {
+      "decisions": 1,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-3bet-on": {
+      "decisions": 12,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-limped-off": {
+      "decisions": 209,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-limped-on": {
+      "decisions": 615,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-off": {
+      "decisions": 34,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-on": {
+      "decisions": 102,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r5-3bet-on": {
+      "decisions": 1,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r5-limped-off": {
+      "decisions": 12,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r5-limped-on": {
+      "decisions": 56,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r5-raised-off": {
+      "decisions": 3,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r5-raised-on": {
+      "decisions": 15,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r6-limped-on": {
+      "decisions": 1,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t2-3bet-off": {
+      "decisions": 33,
+      "solvable": 15,
+      "kept": 0
+    },
+    "t2-3bet-on": {
+      "decisions": 797,
+      "solvable": 784,
+      "kept": 75
+    },
+    "t2-limped-off": {
+      "decisions": 1255,
+      "solvable": 584,
+      "kept": 59
+    },
+    "t2-limped-on": {
+      "decisions": 9975,
+      "solvable": 9822,
+      "kept": 994
+    },
+    "t2-raised-off": {
+      "decisions": 484,
+      "solvable": 316,
+      "kept": 25
+    },
+    "t2-raised-on": {
+      "decisions": 4760,
+      "solvable": 4702,
+      "kept": 466
+    },
+    "t3-3bet-off": {
+      "decisions": 62,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-3bet-on": {
+      "decisions": 233,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-limped-off": {
+      "decisions": 2230,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-limped-on": {
+      "decisions": 5330,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-off": {
+      "decisions": 580,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-on": {
+      "decisions": 1461,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-off": {
+      "decisions": 14,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-on": {
+      "decisions": 53,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-limped-off": {
+      "decisions": 711,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-limped-on": {
+      "decisions": 1802,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-off": {
+      "decisions": 133,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-on": {
+      "decisions": 353,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-3bet-off": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-3bet-on": {
+      "decisions": 9,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-limped-off": {
+      "decisions": 97,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-limped-on": {
+      "decisions": 297,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-raised-off": {
+      "decisions": 15,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-raised-on": {
+      "decisions": 58,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t6-limped-off": {
+      "decisions": 3,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t6-limped-on": {
+      "decisions": 10,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t6-raised-off": {
+      "decisions": 1,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t6-raised-on": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    }
+  }
+}

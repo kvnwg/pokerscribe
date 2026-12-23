@@ -48,7 +48,7 @@ sim.agent_decision = agent_decision
 for table in sim.TUNING_TABLES:
     TABLE["name"] = table
     sys.argv = ["compare.py", cand, hands, "--base", base, "--tables", table, "--seed", seed,
-                "--jobs", jobs]
+                "--jobs", jobs, "--shared-cards"]
     with contextlib.redirect_stdout(sys.stderr):
         compare.main()
 

@@ -67,3 +67,30 @@ def test_unknown_condition_refused():
         capture_output=True, text=True,
     )
     assert r.returncode == 2
+
+
+SEARCHER = "search6:m.bps?iters=400/300/1000&min=32&multi={}&leaf=m.bps.leaf&map=1"
+
+
+@pytest.mark.parametrize("multi,refused", [
+    ("average&miters=6976/33984/4096&mmin=4096", True),
+    ("average&miters=6976/33984/4096&mmin=4096&mcache=32", True),
+    ("final", True),
+    ("average&mfocus=on", True),
+    ("average&miters=6976/33984/4096&mmin=4096&mcache=32&mfocus=on&mkeys=bucket", False),
+    ("off", False),
+])
+def test_the_faulty_multiway_setting_is_refused(multi, refused):
+    r = subprocess.run(
+        ["bash", str(SCRIPT), "D", "--cores", "0-15", "--dry-run", "--", "search",
+         "table-latency", "run", "--agent", SEARCHER.format(multi)],
+        capture_output=True, text=True,
+    )
+    assert r.returncode == (2 if refused else 0), r.stderr
+    assert ("docs/research/runs/s1b/launch/PLAN.md, line 70" in r.stderr) == refused
+
+
+def test_the_message_names_the_line_that_forbids_it():
+    root = SCRIPT.parents[2]
+    line = (root / "docs/research/runs/s1b/launch/PLAN.md").read_text().splitlines()[69]
+    assert "must not launch" in line

@@ -1,0 +1,47 @@
+{
+ "blueprint": null,
+ "cap_hours": 1.875,
+ "checkpoint_deal_seed": 0,
+ "checkpoint_deals": 20000,
+ "checkpoint_every": 2097152,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.025,
+  "entropy_annealed": true,
+  "episodes": 1024,
+  "epochs": 4,
+  "form": "mmd",
+  "hidden": 256,
+  "kl": 20.0,
+  "kl_annealed": true,
+  "layers": 2,
+  "lr": 0.00025,
+  "lr_decay_from": 0.0625,
+  "magnet": "uniform",
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "D1-ff-a0.025",
+  "net": "ff",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "form": "ff",
+ "game": "pf10",
+ "git": {
+  "commit": "f29e7aa528299a37cd6dd88e090b752d70fbf0d8",
+  "dirty": true
+ },
+ "length": 33554432,
+ "max_payoff": 1000.0,
+ "numpy": "2.5.3",
+ "parameters": {
+  "policy": 166917,
+  "value": 165889
+ },
+ "python": "3.13.18",
+ "seed": 1305004,
+ "tensor_len": 389,
+ "torch": "2.15.0+cpu"
+}

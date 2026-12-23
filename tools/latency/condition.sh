@@ -36,6 +36,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ $# -ge 1 && -n "$cores" ]] || usage
+# A searcher whose multiway setting is faulty must not run (the message names the plan's line).
+python3 "$(dirname "${BASH_SOURCE[0]}")/../multiway_guard.py" "$@" || exit 2
 
 # Number of cores in a list such as 0-15 or 0-7,16-23.
 ncores=0

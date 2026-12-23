@@ -97,6 +97,22 @@ def test_who_plays_what_in_each_run():
         J.check_config(dict(b, phase="strength-r4"))
 
 
+def test_the_judged_searcher_plays_only_its_own_shards_again():
+    """S's multiway setting is faulty (../s1b/launch/PLAN.md, line 70): condition e replays the
+    judged run's shards with it, and nothing else may play it."""
+    cfg = R.load(RPLUS)
+    J.check_config(cfg)
+    for cond in ("to", "ao", "vo"):
+        new = json.loads(json.dumps(cfg))
+        new["conditions"][cond]["agent"] = "S"
+        with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+            J.check_config(new)
+    new = json.loads(json.dumps(cfg))
+    new["conditions"]["e"]["seed"] += 1000
+    with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+        J.check_config(new)
+
+
 def test_the_leaf_build_is_the_judged_build_on_the_new_base():
     cfg, old = R.load(BUILD), R.load(os.path.join(J.ROOT, M.JUDGED_BUILD))
     R0.check_config(cfg)
