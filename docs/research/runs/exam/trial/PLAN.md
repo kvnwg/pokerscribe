@@ -56,7 +56,7 @@ All seeds are judging seeds, used here for the first time: 1,316,701 (test 1), 1
 `chances.py` draws made-up results at these sizes and gives them to the exam's own reader. The first
 number takes the old readings as exactly right. The second also lets the truth vary by their errors.
 
-TO DO: the two tables of `chances.py`, once the lab run has given the spreads.
+TO DO: the two tables of `chances.py`, once the last small run is in.
 
 - `m2048` and `r4` can fail for two honest reasons: the old readings of the attackers are rough, and
   nobody has measured these files at the new weak tables. A true loss of more than 2 at one kind
@@ -66,7 +66,19 @@ TO DO: the two tables of `chances.py`, once the lab run has given the spreads.
 
 ## Time and money
 
-TO DO: minutes a step and the cost, from the lab run's speeds. The cap is $4.
+One `c4a-highcpu-64` Spot machine at about $1.52 an hour. **About 55 minutes and $1.40, cap $4** (2.6
+hours). At half the speed below it takes 1 hour 30 and costs $2.25.
+
+| Step | Minutes | From |
+| --- | --- | --- |
+| Set-up: machine, 32 GB of files, build, two small trainings side by side (4), leaf tables | 19 | The council's plan and the small run |
+| Known reading | 1 | fcpa6: 800 hands a second and core |
+| Tables: 119M hands a test, two tests, five tables at a time | 16 | 245,000 hands a second. The big-pot row: 0.08 core-seconds a hand |
+| Attackers, look by look, all files side by side | 7 | wide-T: 30 hands a second and core |
+| BR6 on four files | 11 | 4.6M iterations a second |
+
+Nothing is bought twice: a Spot stop costs the step that was running, and the job goes on after it. The
+whole phase has $18, and the outside bot's match comes out of the same money.
 
 ## Trade-offs
 
