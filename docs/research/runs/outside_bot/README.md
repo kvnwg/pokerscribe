@@ -1,10 +1,13 @@
 # Our bot against a strong bot somebody else made ($0, offline)
 
-**Status: in progress.** Started on 23 December 2026. The owner approved it the same day (step 2.6 of the audit's
+**Status: done**, all on 23 December 2026, $0. The owner approved it the same day (step 2.6 of the audit's
 plan, moved to the front after the outside review).
 
 Nobody had ever measured our six-player bot against a strong bot that somebody else made. This folder makes
 that possible, and holds the first readings.
+
+**The answer so far.** A small file of ours, trained for one hour on 4 cores, loses to the outside bot's plain file by 2 to 3.4
+bb/100. Both sides played without search. **Our full-size file hasn't played it yet**: `PLAN_FULL_SIZE.md`.
 
 ## Where it stands
 
@@ -14,8 +17,8 @@ that possible, and holds the first readings.
 | 2. The bot runs as its own program, untouched, offline | Done |
 | 3. The adapter, with tests that need no download | Done (`engine/crates/outside`) |
 | 4. The proof | **Passed**, all four parts |
-| 5. First strength reading at lab scale | Our file is training |
-| 6. One-page plan for a full-size match | Not started |
+| 5. First strength reading at lab scale | **Done**, repeated on fresh deals |
+| 6. One-page plan for a full-size match | Written, `PLAN_FULL_SIZE.md`. Nothing is launched |
 
 ## The bot
 
@@ -60,7 +63,7 @@ the machine's own loopback. None of its code is in our repository.
 ## The rules, one by one
 
 Read in its documentation and its code, against ours. Besides, **the adapter compares its list of legal moves with
-ours at every decision**, to the chip. Over the proof's 1.98 million decisions they never differed.
+ours at every decision**, to the chip. Over all 36 million decisions of the proof and the matches they never differed.
 
 | | Outside bot | Our arena | Same? |
 | --- | --- | --- | --- |
@@ -124,10 +127,47 @@ The 15-minute copy plays the first two matches too, on the same deals, to see wh
 was never validated for this bot. Both seatings are shown, and neither is dropped. It is a reading, not a gate: nothing is
 adopted or rejected on it.
 
+## The first strength reading: the result
+
+bb/100 with one standard error. A plus means the lone seat wins. Its five opponents share the opposite.
+
+| Match | First deals | Fresh deals | Both together | Luck-corrected, both together |
+| --- | --- | --- | --- | --- |
+| **One of ours** among five of theirs | -3.26 ± 0.69 | -3.50 ± 0.70 | **-3.38 ± 0.49** | -3.57 ± 0.36 |
+| **One of theirs** among five of ours | +2.24 ± 0.70 | +1.74 ± 0.70 | **+1.99 ± 0.49** | +2.17 ± 0.36 |
+
+More training still helps a lot. On the first deals, the same file after 15 minutes and after 60:
+
+| Match | 15 minutes | 60 minutes |
+| --- | --- | --- |
+| One of ours among five of theirs | -5.80 ± 0.71 | -3.26 ± 0.69 |
+| One of theirs among five of ours | +4.62 ± 0.72 | +2.24 ± 0.70 |
+
+7.2 million hands in all, 34 million decisions of the outside bot, no illegal move and no refused question on either side.
+
+**What it shows**
+
+- The outside bot's plain file is stronger than our one-hour file. Both seatings say so, and both repeat on fresh deals.
+- The gap is small for the difference in work: about 4 core-hours for ours against roughly 600 for theirs (its author's 9.5
+  hours on a 64-core server).
+- Four times the training closed about 2.5 bb/100 of it.
+
+**What it can't show**
+
+- **Whether our real bot is stronger or weaker than theirs.** Our full-size files were trained far longer. It would be a
+  guess to carry the trend on to them.
+- Anything about search. It was off on both sides. By its author's own test, their search adds 8.7 ± 1.4
+  bb/100 at a table of five SHARINGAN-1 files without search (the author gives 95% ranges; here they are one standard error).
+- Which part of the gap comes from training, from the bet sizes or from the card groups. The two bots differ in all three.
+- How we do against their best plain file, SHARINGAN-2. Adding up the author's two comparisons, it is about 0.7 stronger than
+  the one played here.
+- How a different training seed would do. Lab files of one recipe differ by some 0.3 to 0.5 bb/100. This is one file.
+
 ## Seeds
 
-1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). The author's program ran on its own default seed 1.
+1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). Used: 1,316,901 to 1,316,908 and, for debugging and the ARM check, 1,316,912. The author's program ran on its own default seed 1.
 
 ## Files
 
-`download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file), `results/`.
+`download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file),
+`results/` (every match, the training's line in `train.txt`, its settings in `spec.txt`), `PLAN_FULL_SIZE.md`.
