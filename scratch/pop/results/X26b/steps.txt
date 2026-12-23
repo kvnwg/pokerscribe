@@ -2,3 +2,5 @@
 2026-12-23T14:27:15Z real-average done
 2026-12-23T14:27:17Z real-five: GTD,GTDp,GTDph,GTDuo, seed 9971
 2026-12-23T14:32:26Z real-five done
+2026-12-23T14:32:28Z doubles-small: GTRpb,GTRph,GTRuo, seed 9972
+2026-12-23T14:37:33Z doubles-small done
