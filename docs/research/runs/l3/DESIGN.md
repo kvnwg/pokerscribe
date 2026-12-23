@@ -188,7 +188,7 @@ risk of a key that misses an input). S, a separate object, keeps its caches as t
 ### 4.1 F2 as built
 
 π_θ(a | h, I) ∝ σ̃*(a | h, I) · exp(θ_c · φ(a, h)), σ̃* being σ* with a floor spread over the
-actions (2% in F2; 1% in `l3.json` since `PREREG_FC.md`'s Amendment 2), φ six features (aggression, folding, bluffing, trapping, size, size tell), c the
+actions (2% in F2 and every run so far; 1% in `PREREG_FC.md`'s Amendment 2, not run), φ six features (aggression, folding, bluffing, trapping, size, size tell), c the
 situation's class (L0 the player to L5 board texture and size faced), θ_c pooled down the class
 tree. Its read gives θ̂ and a confidence w = Σ τ_l² n_l / (n_l + 20) / Σ τ_l² (n / (n + 20) when
 every level has seen n decisions). Details: `engine/crates/oppmodel/README.md`. Six-max classes are
@@ -340,7 +340,8 @@ decisions plus its ancestors' evidence from outside it, each level's worth at mo
 check found the class's own count alone under 10 in 300-hand streams, `PREREG_FC.md`,
 Amendment 1), ramp(x; a, b) = min(1, max(0, (x - a) / (b - a))). The sign ramp was 0.80 to 0.95,
 the notes' "some evidence" bar, until 23 Dec 2026: against σ*'s own play it found material classes
-in 24.9% of X's commits, by chance (`PREREG_FC.md`, FC-A and Amendment 2). So m is 0 below its
+in 24.9% of X's commits, by chance (`PREREG_FC.md`, FC-A). The new ramp is Amendment 2's and has
+not been run (`PARKED.md`). So m is 0 below its
 bars (0.95, an effective sample of 10, a deviation of 0.25) and rises smoothly to 1, which keeps a few hands from flipping X's play in a class (an adversary could trigger a
 jump cheaply). m > 0 somewhere in a round's tree is also the switch for running X's solve at all
 (5.4): a model that has learned "this player plays like σ*" with high confidence costs no second
@@ -541,7 +542,7 @@ the measured D in 95% of commits (`tools/l3_kappa.py`; proposed, Kevin's with T3
 | Constant | Meaning | Starting value (proposed) |
 | --- | --- | --- |
 | p_max | the most the opponent is held to the model at full confidence | 0.8 |
-| materiality | the ramps of 5.3: sign probability, size, effective sample | 0.95 to 0.99 (0.80 to 0.95 until Amendment 2), 0.25 to 0.50, at least 10 |
+| materiality | the ramps of 5.3: sign probability, size, effective sample | 0.95 to 0.99 (Amendment 2, not run; 0.80 to 0.95 in every run so far), 0.25 to 0.50, at least 10 |
 | ε0 | the allowance per searched pot of two against j, in big blinds | 0.05 under γ = 1; under γ = 0, from the no-worse margin (K2) |
 | γ | the funding rule (5.4) | 1 in the free check, its shadow ledger at γ = 0 reported beside it; the gate's value is K2 |
 | gifts | `posterior` (5.4) or `support` (the fallback) | `posterior` |
@@ -962,7 +963,7 @@ own safety measurement before it is turned on.
 | T6 | k10 buckets on the lab bot | prototype only | the gate runs on the incumbent's buckets |
 | T7 | s(h) read once at the round's root, not updated down the tree | a gain left out, unknown (wrong exactly after raises, where the bluffing and trapping features matter); bounded against S by the budget | a later build updating s(h) at raises, against version 1 on the training tables |
 | T8 | The restriction only at the solve's own street | a gain left out, unknown; bounded by the budget | the share of j's decisions in a hand that are restricted; T2's lane |
-| T9 | The materiality bar and its ramp (0.95 to 0.99 since Amendment 2, 0.25 to 0.50, n_eff 10) | a gain left out where the evidence is real but under the bar; bounded by the budget | the materiality rate against equilibrium fields and against the training bots, by hands |
+| T9 | The materiality bar and its ramp (0.95 to 0.99 in Amendment 2, not run; 0.25 to 0.50, n_eff 10) | a gain left out where the evidence is real but under the bar; bounded by the budget | the materiality rate against equilibrium fields and against the training bots, by hands |
 | T10 | The session length (300 hands in the free check, 500 proposed for G1) | none to play; shorter sessions give more units for the same hands but understate the gain | the learning curve; the session length is pre-registered with the estimand |
 | T11 | X's caches cleared at every observed hand | time only, no play | the layer's time split (8) |
 | T12 | Gifts read from the reference solve, not the mixture played; the posterior form credits little for frequency deviations inside S's support | under γ = 1, a budget smaller (or larger) than Ganzfried and Sandholm's accounting; a gain left out where gifts are under-credited | the gifts both ways and by source (11); the shadow ledger |

@@ -31,7 +31,7 @@
     "population_prior": 2.0
   },
   "notes": {
-    "status": "Provisional under PREREG_FC.md's Amendment 2 (23 Dec 2026): the starting values of DESIGN.md 5.5 and F2's model constants (the code's defaults), except sign_ramp (0.95 to 0.99; the default is 0.80 to 0.95) and the model's floor (0.01; the default is 0.02). The development round may change p_max and eps0_bb only, for a written reason, before this file is frozen (its sha256 in PREREG_FC.md).",
+    "status": "Not run: L3 was paused on 23 Dec 2026 (PARKED.md). Provisional under PREREG_FC.md's Amendment 2: the starting values of DESIGN.md 5.5 and F2's model constants (the code's defaults), except sign_ramp (0.95 to 0.99; the default is 0.80 to 0.95) and the model's floor (0.01; the default is 0.02). The development round may change p_max and eps0_bb only, for a written reason, before this file is frozen (its sha256 in PREREG_FC.md).",
     "gamma": "1 in the free check (the budget funded by the measured gifts); the shadow ledger at gamma 0 is reported beside it. The gate's value is Kevin's (DESIGN 17, K2).",
     "safety": "measured: two solves and two best-response passes a commit. kappa (T3) is built and off (Kevin's K4): it needs kappa per street from FC-K and G3, G3f and G4 on it first. gifts=support is not built in version 1 and is refused.",
     "model": "F2's constants as oppmodel::ModelConfig::default() has them, the floor aside (0.01, Amendment 2); n0 20 gives w = n / (n + 20) (DESIGN 5.6)."

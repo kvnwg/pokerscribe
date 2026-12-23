@@ -7,10 +7,11 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 23 Dec 2026: Amendment 2, not run yet.** The check stopped at FC-A under Amendment 1
+**Status: paused by the owner on 23 December 2026 (`PARKED.md`). Amendment 2 is written and not
+run.** The check stopped at FC-A under Amendment 1
 (X's book restricted 24.9% of its commits against R, the bar 5%; "FC-A's reading, and the
 stop"). Amendment 2 raises materiality's bar, halves the model's floor, fixes an accounting
-error in the gifts and starts again from the pilot on fresh seeds, with FC-A and FC-A2 first.
+error in the gifts (this fix is merged) and would start again from the pilot on fresh seeds, with FC-A and FC-A2 first.
 Under Amendment 1 FC-T, FC-E1 and FC-E2 read no stop and FC-B is reported; FC-A2, FC-M, FC-S and
 FC-K did not run.
 Before that: the check had stopped on 15 Dec after the development round's first round
@@ -536,6 +537,10 @@ rows pair (the pilot replayed `a-00.rows` byte for byte); the table's name for R
 
 ### Amendment 2 (23 Dec 2026): a higher bar for materiality, a lower model floor, centred gifts
 
+**Not run. Paused by the owner on 23 December 2026** (`PARKED.md`). The pilot had started at 16:03 UTC
+and was stopped at 16:09 with no command finished; nothing was read and nothing from it is kept. No
+condition ran. The gifts' fix below is code and stays. The rest is the plan as it was written.
+
 Decided by the manager on 23 Dec 2026 under Kevin's standing rule for $0 work that changes no
 gate: `RESULTS_FC.md`'s option 1, staged. Written and committed before any run it covers.
 **The 5% rule stays exactly as registered**, and so does every other rule, size and condition
@@ -690,6 +695,10 @@ before FC-A. `search` `29974460a4ea6c23fad6e1ba644bd04f22600dac2f2efafc8c51ef069
 `071ffea11376eab1a1f8a565713c0dc88fb6ddeed81da57d293a49ecdf6bc140`. Results go to
 `fc/results/a2/`. Before the pilot the changed steps ran end to end at tiny sizes on seed 7 (a smoke:
 no result read).
+
+This build is not the one to pick up: `l3.json`'s status line has since been changed to say it was not
+run (sha256 now `20f7a7ea23e04bf094b2be9dc47d2f70e8c80ddfd3d9744d74e543b143ea8d08`; no
+constant changed), and a restart builds again and records its own sha256s here first.
 
 ## The conditions
 

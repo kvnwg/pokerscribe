@@ -11397,6 +11397,22 @@ run, and what follows is Kevin's decision.
   ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
   time.
 
+## L3: Amendment 2 written, not run; L3 paused by the owner (23 Dec 2026, $0)
+
+After FC-A's stop. `docs/research/runs/l3/PARKED.md` says where L3 stands and how to pick it up;
+`PREREG_FC.md`, "Amendment 2", has the numbers. Diagnostics only (seeds 7 to 9 and a replay of FC-A's
+streams), no condition:
+
+- *The gifts credited to R were part accounting error.* Of +14.24 ± 1.83 bb a stream, +4.22 ± 0.51 was credit that
+  a player following the solve exactly would also have got, from the 2% floor on every action. Fixed in both
+  solvers (`subgame::exploit::centre_gifts`), with tests at every floor. R's actions really cost it 46.66 ± 7.42
+  in the reference solve's values. FC-T, FC-B, FC-E1, FC-E2 and FC-A were played before this fix.
+- *A higher sign bar.* At 0.95 to 0.99 (0.80 to 0.95 in every run so far) σ*'s own play has 0.5% of its decisions in
+  material classes, against 20.4%; stations 91.0% as before, nits 19.4% (20.0%), maniacs 14.4% (38.3%).
+- *A lower model floor*, 0.01 for 0.02: less drift against σ* in long streams, 2 to 8% of the model's fit lost at
+  the real opponents.
+- *Amendment 2's pilot* was stopped after six minutes with no command finished; nothing was read or kept.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
