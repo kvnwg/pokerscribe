@@ -1,2 +1,6 @@
 2026-12-23T11:06:50Z build (P25 P50)
 2026-12-23T11:07:56Z train P25 (rho 0.25, 13000000)
+population: rho 0.25, same 0, kind people:/root/x19/audit_scratch/x18/pops/small-odd.bin,/root/x19/audit_scratch/x18/pops/big-odd.bin, 16 styles
+2026-12-23T11:17:35Z read P25
+2026-12-23T11:20:20Z P25 done
+2026-12-23T11:20:20Z train P50 (rho 0.50, 9000000)
