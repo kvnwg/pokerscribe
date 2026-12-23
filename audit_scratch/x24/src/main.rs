@@ -910,6 +910,16 @@ fn against_strong_rows(s: &State, bp: &Bp, wb: &[Option<Vec<f32>>], t: &Tables, 
 }
 /// The control for the council: the same menu, the same rule (a gain after one standard error), about as many play-outs, but
 /// every opponent is taken for a copy of our own file. No reading of anybody.
+/// The same reading with a share of "no idea" mixed in: every hand that is still possible gets `share` of an even weight.
+fn blinded(wb: &[Option<Vec<f32>>], share: f64, dead: u64, t: &Tables) -> Vec<Option<Vec<f32>>> {
+    wb.iter().map(|w| w.as_ref().map(|w| {
+        if share <= 0.0 { return w.clone(); }
+        let ok: Vec<bool> = t.combos.iter().map(|h| dead & (1 << h[0] | 1 << h[1]) == 0).collect();
+        let (mut a, mut n) = (0.0f64, 0.0f64);
+        for i in 0..1326 { if ok[i] { a += w[i] as f64; n += 1.0; } }
+        (0..1326).map(|i| if ok[i] { ((1.0 - share) * w[i] as f64 / (a / n).max(1e-12) + share) as f32 } else { 0.0 }).collect()
+    })).collect()
+}
 fn plain_choose(s: &State, home: Action, wb: &[Option<Vec<f32>>], bp: &Bp, t: &Tables, seed: u64) -> Action {
     let mut acts = hero_actions(s);
     if !acts.contains(&home) { acts.push(home); }
@@ -2825,7 +2835,7 @@ fn load_doubles(path: &str) -> Doubles {
 struct Make { lib: Vec<Kind>, logp: Vec<Vec<f64>> }
 /// plain: choose by play-outs against copies of our own file (no reading); blind: forget what this session showed when choosing
 /// (the gate still remembers); open: no gate.
-struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool }
+struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool, share: f64 }
 /// true if the strong opponents are copies of our own file (no --opp)
 static SAME: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 type Post = Vec<(usize, Vec<(Kind, f64, Vec<f64>)>)>;
@@ -3052,7 +3062,7 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
                 }
                 if !rule.open && o / (1.0 + o) < 0.95 { go = false; }
             }
-            a = if go && rule.plain { plain_choose(&s, home, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
+            a = if go && rule.plain { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
             if a != home {
                 seen.exploited += 1;
                 let mut truth = [Kind::S(TAG); N];
@@ -3160,7 +3170,7 @@ fn council_mode(args: &[String], t: &Tables) {
                 let opps = match &fixed { Some(f) => { let mut o = [Opp::Bp; N]; o[1..].copy_from_slice(f); o } None => { if name == "types" { assert!(DOUBLES.get().is_none()); } draw_five(q * session, seed).unwrap() } };
                 let mut ms: Vec<(Vec<Make>, Vec<f64>, Rule)> = arms.iter().map(|a| {
                     let mk = a.chars().filter_map(|c| match c { 'G' => Some(gens.clone()), 'T' => Some((nb..nb + nl).map(|i| Kind::T(i as u16)).collect()), 'D' => Some(net.clone()), 'R' => Some(recs.clone()), _ => None }).map(|lib: Vec<Kind>| Make { logp: vec![vec![0.0; lib.len()]; N], lib }).collect();
-                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o') })
+                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o'), share: if a.contains('h') { 0.5 } else if a.contains('b') { 0.2 } else { 0.0 } })
                 }).collect();
                 for h in q * session..(q + 1) * session {
                     if start.elapsed().as_secs_f64() >= secs { break; }
