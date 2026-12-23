@@ -11565,6 +11565,21 @@ the council, same deals, ± one standard error. Seeds 1,316,951 to 1,316,982.
 - **Limits:** people of 2009, no attacker yet, one small stranger, and sessions cut short by the clock at slow tables.
 - Nothing is adopted. Next: the council in the real code (step 5.1), $0.
 
+## The council in the real code, part 2: a fixed strategy that loses nothing (23 Dec 2026, $0)
+
+Plan, rules and the whole tables: `runs/council/PLAN.md`. The fixed version always gives the same answer in the same spot.
+Against the audit's version, whose dice come from the deal, at the exam's three weak kinds (tuning seeds), on a lab file with 200 card
+groups. Same cards and dice, sessions of 300 hands, 100,200 hands a version and kind. bb/100, priced, average of the three kinds.
+
+- **With 6 models of each kind** (tables 1,316,611, cards 1,317,121): +1.2 ± 0.5 over the audit's version. The salt doesn't matter
+  (three tried, at most 0.4 ± 0.3 apart). **Which six does:** one set is +1.9 ± 0.3 ahead of the other two. By the rule written before,
+  the set grew.
+- **With 12** (tables 1,316,607, cards 1,317,122): **+1.7 ± 0.5** over the audit's version, and no set of three differs (at most
+  0.5 ± 0.4). In chips won +0.8 ± 0.7, so no proof of a gain, but no loss either. 24 win no more (+0.2) and take a fifth longer.
+- **Taken:** 12 of each kind, set 0, salt 1. A move takes 2.4 ms on average, the audit's version 7.3.
+- **No peeking:** on the real file, the hidden cards dealt again and the chairs moved at 9,529 spots, with notes and without: no answer differs.
+- **Limits:** the lab file had 16 million rounds of training, not the 80 million of a real one, because of memory and time.
+
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
 S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards
