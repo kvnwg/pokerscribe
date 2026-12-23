@@ -1,0 +1,2 @@
+{"table": "file", "council": "GTDRuo", "seed": 9974, "hands": 24297, "file": [-8.88, 6.23], "gain": [4.19, 3.04], "priced": [8.43, 0.97], "of it where the file folds": [1.81, 0.51], "moves changed": 0.0325, "priced by street": [[-0.41, 0.13], [1.54, 0.48], [2.71, 0.41], [4.59, 0.71]]}
+{"table": "file", "council": "GTDRuo", "by session": [4.19, 2.69], "sessions": 84, "session": 300, "bait": 0}

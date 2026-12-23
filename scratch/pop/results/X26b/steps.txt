@@ -6,3 +6,5 @@
 2026-12-23T14:37:33Z doubles-small done
 2026-12-23T14:37:35Z stations: TDRph,TDRuo, seed 9973
 2026-12-23T14:42:43Z stations done
+2026-12-23T14:42:45Z copies: GTDRuo, seed 9974
+2026-12-23T14:47:52Z copies done
