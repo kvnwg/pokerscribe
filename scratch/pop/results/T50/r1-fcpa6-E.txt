@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:/root/pop/E/strategy-22000000.bps?read=never-all-in+near-all-in (6 players, 3000 deals, 18000 hands): +36.6 ± 6.9 bb/100 (all-in equity), +35.4 ± 9.7 bb/100 actual; A6 +41.7 ± 5.7 bb/100 (A6 minus all-in equity +5.1 ± 4.8 bb/100, SE ratio 0.83); 1832.3 hands/s on 4 threads (458.08 a thread)
