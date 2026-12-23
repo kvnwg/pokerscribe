@@ -56,13 +56,14 @@ The rented machine holds a key to our private store. Any program on it could ask
 | | Expected | High |
 | --- | --- | --- |
 | Start the machine, build, download, check | 15 to 30 minutes | 40 minutes |
-| Try out how many servers side by side | 1 minute | 2 minutes |
+| Try out how many servers side by side | 2 minutes | 4 minutes |
 | Play: 59 core-hours, from the speed on 4 cores | 1 hour | 1 hour 50 minutes |
 | **Cost at about $1.50 an hour** | **about $2.30** | **$4** |
 
 - **The one guess is the speed on 64 cores.** The outside bot's server has only 4 threads for its connections, so
-  one server may not be enough. The job tries 1, 4, 8 and 16 servers side by side, keeps the fastest, and prints
-  how long each file will take and whether it fits the cap.
+  one server may not be enough. The job tries 1, 4, 8 and 16 servers side by side in the slower seating (five of
+  theirs), keeps the fastest, times the other seating too, and prints how long each file will take and whether it
+  fits the cap.
 - **A Spot stop costs little.** Each match is saved in 40 parts of 1 to 3 minutes. A new machine plays only what
   is missing, after downloading the outside bot again.
 

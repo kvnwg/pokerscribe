@@ -61,7 +61,7 @@ cd ~/pokerscribe && mkdir -p ~/outside && caffeinate -i python3 -m tools.cloud -
 ```
 
 **7. The first look**, about 15 minutes after the launch. The log must have three lines, in this order: `it is
-locked up and answers`, `speed with ...` (five times), and `the rest: ...`. The last one says how long each file
+locked up and answers`, `speed with ...` (six times), and `the rest: ...`. The last one says how long each file
 takes and whether it fits the cap.
 
 ```bash
