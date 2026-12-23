@@ -303,6 +303,8 @@ class Job:
             os.makedirs(ex, exist_ok=True)
             shutil.copy(os.path.join(self.cfg["trainer"]["dir"], "vec_lab.rs"), ex)
             what += ["-p", "blueprint", "--example", "vec_lab"]
+        if "blueprint" not in self.bins:        # tools/cloud has built it already
+            what += ["-p", "blueprint", "--bin", "blueprint"]
         self.run_one("build", [cargo, "build", "--release", "--locked", *what], cwd=eng, env=env, limit=1800)
         rel = os.path.join(eng, "target", "release")
         self.bins.update({b: os.path.join(rel, b) for b in BINS if b not in self.bins})
@@ -515,7 +517,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--config", required=True)
     p.add_argument("--checkpoint-dir", required=True)
     p.add_argument("--resume", action="store_true", help="accepted; the job goes on from D")
-    p.add_argument("--bins", help="a folder with the programs already built (tests, and runs on a free container)")
+    p.add_argument("--bins", help="a folder with the programs already built, for tests; without it the job builds them")
     p.add_argument("--tick", type=float, default=0.2, help=argparse.SUPPRESS)       # tests
     a = p.parse_args(argv)
     with open(a.config, encoding="utf-8") as f:

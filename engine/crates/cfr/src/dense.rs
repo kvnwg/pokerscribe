@@ -212,6 +212,21 @@ impl DenseLayout {
         }
     }
 
+    /// Where member `member` of group `group` is: [`DenseLayout::place`] for its key,
+    /// without the division.
+    #[inline]
+    pub(crate) fn member(&self, group: u32, member: usize, num_actions: usize) -> DensePlace {
+        let x = &self.groups[group as usize];
+        assert!(member < x.sets as usize && num_actions == x.actions as usize);
+        let step = member * num_actions;
+        DensePlace {
+            offset: x.first as usize + step,
+            sum: (x.first_sum != NO_SUMS).then(|| x.first_sum as usize + step),
+            num_actions,
+            player: x.player as usize,
+        }
+    }
+
     /// Every information set of groups `from..to`, in group then member order, as
     /// (key, place).
     pub(crate) fn sets_in(

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from typing import List, Optional
 
@@ -143,6 +144,8 @@ def lab(folder: str) -> dict:
     cfg["cards"] = {"k10": {"dir": os.path.join(folder, "k10"),
                             "files": {f: sha256_of(os.path.join(folder, "k10", f)) for f in J.ABS}}}
     cfg["trainer"]["dir"] = os.path.join(J.ROOT, J.TRAINER)
+    cfg["engine"]["path"] = os.path.join(J.ROOT, "engine")
+    cfg["cargo"] = {"path": shutil.which("cargo") or "cargo", "env": {}}
     cfg["trained"] = {"stranger": trained(8, 1, seconds=120, threads=4),
                       "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 4000, "lanes": 16, "seed": 1})}
     # On a file with 10 card groups the thinking step keeps about 4 from strangers (the audit's X31 and the

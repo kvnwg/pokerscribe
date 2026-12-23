@@ -17,7 +17,9 @@
 
 use std::io;
 use std::sync::atomic::{AtomicI32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
+
+use crate::hands::{Row, ROW};
 
 /// log2 of the first segment's length.
 const BASE_BITS: u32 = 12;
@@ -120,6 +122,9 @@ impl Raw for AtomicI32 {
     }
 }
 
+/// Cells a thread takes at a time in a pass over a whole array on several threads.
+const PIECE: usize = 1 << 20;
+
 /// Cells converted per call to the checkpoint's writer or reader.
 const RAW_CHUNK: usize = 1 << 14;
 
@@ -157,7 +162,7 @@ impl<T: Cell> Segments<T> {
 
     /// Every allocated cell below `used`, a segment at a time, for the passes
     /// that touch the whole array while no other thread is running.
-    pub fn for_each_mut(&mut self, used: usize, mut f: impl FnMut(&mut [T])) {
+    fn for_each_mut(&mut self, used: usize, mut f: impl FnMut(&mut [T])) {
         for (k, segment) in self.segments.iter_mut().enumerate() {
             let start = segment_start(k);
             if start >= used {
@@ -168,6 +173,38 @@ impl<T: Cell> Segments<T> {
                 f(&mut cells[..end]);
             }
         }
+    }
+
+    /// [`Segments::for_each_mut`] on `threads` threads, each taking the next piece of up to
+    /// [`PIECE`] cells. `f` sees every cell once, in no fixed order. A small array is done on
+    /// the calling thread.
+    fn for_each_mut_on(&mut self, used: usize, threads: usize, f: impl Fn(&mut [T]) + Sync) {
+        if threads <= 1 || used <= PIECE {
+            return self.for_each_mut(used, f);
+        }
+        let mut pieces = Vec::new();
+        for (k, segment) in self.segments.iter_mut().enumerate() {
+            let start = segment_start(k);
+            if start >= used {
+                break;
+            }
+            if let Some(cells) = segment.get_mut() {
+                let end = (used - start).min(cells.len());
+                pieces.extend(cells[..end].chunks_mut(PIECE));
+            }
+        }
+        let pieces = Mutex::new(pieces);
+        std::thread::scope(|scope| {
+            for _ in 0..threads {
+                scope.spawn(|| loop {
+                    let next = pieces.lock().expect("no thread panics holding it").pop();
+                    match next {
+                        Some(cells) => f(cells),
+                        None => break,
+                    }
+                });
+            }
+        });
     }
 
     /// The first `used` cells in order, as bytes, a block at a time: the
@@ -543,13 +580,133 @@ impl Regrets {
         }
     }
 
+    /// Regret matching for `sets` information sets in a row from `offset`, all with
+    /// `out.len()` actions: `out[a][m]` is the chance of action `a` in set `m`, in proportion
+    /// to positive regret and uniform where none is positive. `total` is scratch. The numbers
+    /// are 32-bit: the every-hand traversal ([`crate::hands`]) computes in those.
+    #[inline]
+    pub fn matching_rows(&self, offset: usize, sets: usize, out: &mut [Row], total: &mut Row) {
+        match out.len() {
+            1 => self.matching_rows_of::<1>(offset, sets, out, total),
+            2 => self.matching_rows_of::<2>(offset, sets, out, total),
+            3 => self.matching_rows_of::<3>(offset, sets, out, total),
+            4 => self.matching_rows_of::<4>(offset, sets, out, total),
+            5 => self.matching_rows_of::<5>(offset, sets, out, total),
+            6 => self.matching_rows_of::<6>(offset, sets, out, total),
+            7 => self.matching_rows_of::<7>(offset, sets, out, total),
+            8 => self.matching_rows_of::<8>(offset, sets, out, total),
+            n => {
+                // More actions than any menu has: a slot at a time.
+                for m in 0..sets {
+                    for (a, row) in out.iter_mut().enumerate() {
+                        row[m] = self.get(offset + m * n + a).max(0.0) as f32;
+                    }
+                }
+                normalize(sets, out, total);
+            }
+        }
+    }
+
+    fn matching_rows_of<const A: usize>(
+        &self,
+        offset: usize,
+        sets: usize,
+        out: &mut [Row],
+        total: &mut Row,
+    ) {
+        let out: &mut [Row; A] = out.try_into().expect("one row an action");
+        match self {
+            Regrets::F64 { cells, .. } => {
+                let cells = cells.slice(offset, sets * A);
+                for (m, set) in cells.chunks_exact(A).enumerate().take(ROW) {
+                    for a in 0..A {
+                        out[a][m] = f64::from_bits(set[a].load(Ordering::Relaxed)).max(0.0) as f32;
+                    }
+                }
+            }
+            Regrets::I32 { cells, .. } => {
+                let cells = cells.slice(offset, sets * A);
+                for (m, set) in cells.chunks_exact(A).enumerate().take(ROW) {
+                    for a in 0..A {
+                        out[a][m] = set[a].load(Ordering::Relaxed).max(0) as f32;
+                    }
+                }
+            }
+        }
+        normalize(sets, out, total);
+    }
+
+    /// Adds `delta[a][m]` (in the game's units) to action `a` of set `m`, for `sets` sets in a
+    /// row from `offset`: the regret update of one decision point for every bucket. Integers
+    /// are rounded to the nearest unit and stop at the floor and at the largest `i32`, as
+    /// [`Regrets::update`]'s. The caller holds the group's lock when other threads run.
+    #[inline]
+    pub fn add_rows(&self, offset: usize, sets: usize, delta: &mut [Row]) {
+        match delta.len() {
+            1 => self.add_rows_of::<1>(offset, sets, delta),
+            2 => self.add_rows_of::<2>(offset, sets, delta),
+            3 => self.add_rows_of::<3>(offset, sets, delta),
+            4 => self.add_rows_of::<4>(offset, sets, delta),
+            5 => self.add_rows_of::<5>(offset, sets, delta),
+            6 => self.add_rows_of::<6>(offset, sets, delta),
+            7 => self.add_rows_of::<7>(offset, sets, delta),
+            8 => self.add_rows_of::<8>(offset, sets, delta),
+            n => {
+                for m in 0..sets {
+                    for (a, row) in delta.iter().enumerate() {
+                        self.add(offset + m * n + a, row[m] as f64);
+                    }
+                }
+            }
+        }
+    }
+
+    fn add_rows_of<const A: usize>(&self, offset: usize, sets: usize, delta: &mut [Row]) {
+        let delta: &mut [Row; A] = delta.try_into().expect("one row an action");
+        match self {
+            Regrets::F64 { cells, floor } => {
+                let floor = floor.unwrap_or(f64::NEG_INFINITY);
+                let cells = cells.slice(offset, sets * A);
+                for (m, set) in cells.chunks_exact(A).enumerate().take(ROW) {
+                    for a in 0..A {
+                        let r = f64::from_bits(set[a].load(Ordering::Relaxed)) + delta[a][m] as f64;
+                        set[a].store(r.max(floor).to_bits(), Ordering::Relaxed);
+                    }
+                }
+            }
+            Regrets::I32 {
+                cells,
+                scale,
+                floor,
+            } => {
+                let scale = *scale as f32;
+                let mut steps = [[0i32; ROW]; A];
+                for (steps, delta) in steps.iter_mut().zip(delta.iter()) {
+                    for (step, &x) in steps[..sets].iter_mut().zip(&delta[..sets]) {
+                        // Half away from zero, as `round`, which is a library call on x86-64.
+                        let x = x * scale;
+                        *step = (x + 0.5f32.copysign(x)) as i32;
+                    }
+                }
+                let cells = cells.slice(offset, sets * A);
+                for (m, set) in cells.chunks_exact(A).enumerate().take(ROW) {
+                    for a in 0..A {
+                        let r = set[a].load(Ordering::Relaxed).saturating_add(steps[a][m]);
+                        set[a].store(r.max(*floor), Ordering::Relaxed);
+                    }
+                }
+            }
+        }
+    }
+
     /// Multiplies every regret below `used` by `factor`. Needs the solver to
     /// itself: no traversal may be running. A zero stays zero and is not written, so the
     /// pages of slots never used stay untouched (the dense layout); `factor` is in 0 to 1,
-    /// so a written zero would have been the same bits.
-    pub fn scale_all(&mut self, used: usize, factor: f64) {
+    /// so a written zero would have been the same bits. On `threads` threads: the numbers don't
+    /// depend on how many.
+    pub fn scale_all(&mut self, used: usize, factor: f64, threads: usize) {
         match self {
-            Regrets::F64 { cells, .. } => cells.for_each_mut(used, |segment| {
+            Regrets::F64 { cells, .. } => cells.for_each_mut_on(used, threads, |segment| {
                 for c in segment {
                     let x = c.get_mut();
                     if *x != 0 {
@@ -557,7 +714,7 @@ impl Regrets {
                     }
                 }
             }),
-            Regrets::I32 { cells, .. } => cells.for_each_mut(used, |segment| {
+            Regrets::I32 { cells, .. } => cells.for_each_mut_on(used, threads, |segment| {
                 for c in segment {
                     let x = c.get_mut();
                     if *x != 0 {
@@ -605,6 +762,25 @@ impl Regrets {
     }
 }
 
+/// Turns rows of positive regret into chances: each set's numbers over their total, uniform
+/// where the total is 0.
+fn normalize(sets: usize, out: &mut [Row], total: &mut Row) {
+    let sets = sets.min(ROW);
+    total[..sets].fill(0.0);
+    for row in out.iter() {
+        for m in 0..sets {
+            total[m] += row[m];
+        }
+    }
+    let uniform = 1.0 / out.len() as f32;
+    for row in out.iter_mut() {
+        for m in 0..sets {
+            let p = row[m] / total[m];
+            row[m] = if total[m] > 0.0 { p } else { uniform };
+        }
+    }
+}
+
 /// The strategy sums: always 64-bit floats.
 pub(crate) struct Sums(Segments<AtomicU64>);
 
@@ -642,8 +818,8 @@ impl Sums {
     }
 
     /// As [`Regrets::scale_all`]: zeros are left unwritten.
-    pub fn scale_all(&mut self, used: usize, factor: f64) {
-        self.0.for_each_mut(used, |segment| {
+    pub fn scale_all(&mut self, used: usize, factor: f64, threads: usize) {
+        self.0.for_each_mut_on(used, threads, |segment| {
             for c in segment {
                 let x = c.get_mut();
                 if *x != 0 {
@@ -740,7 +916,7 @@ mod tests {
         crate::policy::regret_matching(&[0.3, -2.0, 1.7, 0.0], &mut plain);
         assert_eq!(ours, plain);
         let mut r = r;
-        r.scale_all(4, 0.5);
+        r.scale_all(4, 0.5, 1);
         assert_eq!(r.get(2), 0.85);
         let mut raw = Vec::new();
         r.dump(4, |bytes| {

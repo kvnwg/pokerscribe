@@ -696,6 +696,14 @@
       "date": "2026-12-22"
     },
     {
+      "name": "fast-trainer",
+      "milestone": "later",
+      "seeds": [1316501, 1316600],
+      "use": "The faster blueprint trainer (every hand of the trained player updated in each traversal; docs/research/runs/fast_trainer/README.md, the owner's decision 2 of the engineering audit, 23 Dec 2026). Part 1, the agreement test on a small hold'em game: training 1,316,501 to 1,316,506, matches 1,316,507 to 1,316,509, BR6 1,316,510 to 1,316,512; speed and memory measurements 1,316,513 to 1,316,519 (timed, never read for strength). Part 2, the small speed-ups: 1,316,520 to 1,316,529 (timed; files compared bit for bit). Part 3, the full-size run: 1,316,530 to 1,316,559, each use named in its plan before the launch. 1,316,560 to 1,316,600 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/fast_trainer/README.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-limp-review-remedies",
       "milestone": "later",
       "seeds": [1316241, 1316320],
