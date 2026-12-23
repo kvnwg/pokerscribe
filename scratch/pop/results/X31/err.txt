@@ -7,3 +7,6 @@ turn: 13960050 hands in 10 buckets, 36.3 s (features 14.5, seeding 0.3, 50 itera
 flop: building, 10 buckets, 4 threads
 flop: 1286792 hands in 10 buckets, 4.4 s (features 1.2, seeding 0.2, 18 iterations 2.8, all hands 0.2, rest 0.0), peak memory 1729 MB, 1287792 bytes, checksum 0e444285ef8bc07e, cost 0.03790, full comparisons 13.4%
   wrote /root/pop/k10b/flop.abs
+rows street 0: 1755 boards
+rows street 1: 16432 boards
+rows street 2: 134459 boards
