@@ -1,0 +1,16 @@
+[package]
+name = "outside"
+version = "0.1.0"
+edition = "2021"
+description = "Seats an outside bot, running as its own program on this machine, at the arena's table: a player that asks a local HTTP server for its move."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+nlhe = { path = "../nlhe" }
+serde_json = "1"
+
+[[bin]]
+name = "outside-match"
+path = "src/bin/outside_match.rs"

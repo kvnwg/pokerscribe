@@ -311,6 +311,7 @@ dependencies = [
  "eval",
  "nlhe",
  "rayon",
+ "search",
  "serde_json",
 ]
 
@@ -503,6 +504,16 @@ dependencies = [
  "nlhe",
  "rayon",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "outside"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "blueprint",
+ "nlhe",
  "serde_json",
 ]
 

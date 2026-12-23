@@ -14,8 +14,9 @@ hands from a public dataset. Nothing here is part of the engine, and no held-out
 | `results.tar.xz` | The raw outputs. `RESULTS.txt` lists the files |
 
 **Status:** the owner said yes to all ten decisions on 23 December 2026. Number 6 (one test instead of two) is
-not carried out, see `OUTSIDE_REVIEW.md`. Two free tests are still running: search against strong strangers (X32),
-and a repeat of the trainer's speed test.
+not carried out, see `OUTSIDE_REVIEW.md`. Two answers came the same evening, both good: search also beats strong
+strangers in the lab (`programs/x32/README.md`), and the council passed its test on the full-size file
+(`../council_full_size/RESULTS.md`). The repeat of the trainer's speed test is still running.
 
 **How to read a number.** bb/100, one standard error after the ±. M is measured, E is estimated, R is taken from the
 project's own records. "Lab" means small files with 10 card groups, or files trained for an hour.
@@ -27,7 +28,7 @@ They depend on the engine by path. Build each in its own folder with `cargo buil
 | Folder | What it does |
 | --- | --- |
 | `vec/` | The faster trainer as a prototype, and its test against today's trainer (`README.md` there) |
-| `x24/` | The council, the thinking step, the opponent readers and their tests. `council.sh`, `hard.sh` and `late.sh` show how to call it. It holds everything of the older programs x14, x16, x18 and x20 |
+| `x24/` | The council, the thinking step, the opponent readers and their tests. `council.sh`, `hard.sh` and `late.sh` show how to call it. It holds everything of the older programs x14, x16, x18 and x20. Don't reuse its `random_style` (APPENDIX.md, section 4) |
 | `x12/`, `x15/` | B0 in one seat, and B0's moves behind the council's gate |
 | `x21/`, `x22/` | Bigger trees with the fast trainer: matches, weaker tables, attackers |
 | `x32/` | Search against strangers and against copies, with the reading written before the run |

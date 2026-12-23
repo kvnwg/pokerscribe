@@ -993,6 +993,13 @@ S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Sea
   - S_fix is `mfocus=on&mkeys=bucket`. Cost: one more traversal an iteration, a solve about
     (P + 1) / P as long (1.33 with three, 1.25 with four).
 
+### A known bad version: the quick thinking step (`think.rs`)
+
+`think:FILE[?tables=DIR][&read=RULES][&map=1][&n=50][&heat=1]` is the audit's thinking step (X28), kept
+only so that the exam can show that it refuses it (`engine/crates/exam/README.md`). After the flop it takes
+everybody for a copy of its own file and plays each move out 50 times. It wins from copies of its
+file and not from strong files that sort cards differently.
+
 ### Mark 4 by name (Phase 8b, S5, `seat6.rs`)
 
 `search6:FILE[?OPTIONS]` names the searcher on the table strategy file FILE, wherever an agent

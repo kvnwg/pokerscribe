@@ -1,0 +1,24 @@
+{
+ "spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "abstraction": "k200",
+  "training": {
+   "seed": 1316548,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "dense": {},
+   "every_hand": true,
+   "linear": [
+    70875,
+    2835000
+   ]
+  }
+ },
+ "every_minutes": 1000000.0,
+ "report_minutes": 2.0,
+ "huge_pages": false,
+ "until": 120000000
+}

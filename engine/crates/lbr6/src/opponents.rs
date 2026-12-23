@@ -5,7 +5,10 @@
 //!   overrides the directory the file names); a lab file (no spec) with the `lab.json` next
 //!   to it. `load` reads it whole or memory-maps it (A4: the same play either way).
 //!   `blueprint:<file>?read=<rules>` plays it with `blueprint::ReadRules` (ROADMAP 4.1 item 2,
-//!   e.g. `never-all-in`); without it, the default reading.
+//!   e.g. `never-all-in`); without it, the default reading. The arena's own name for a file works
+//!   too, `blueprint:<file>?tables=<dir>&read=<rules>&map=1`: its tables come before `tables`, so
+//!   two files with different card groups can meet (`--against` and `--play`); `load` still
+//!   decides how the file is read.
 //! - `lbr-fold`, `lbr-call`, `lbr-jam` (all in whenever it may), `lbr-min-raise`,
 //!   `lbr-call-or-raise`, `lbr-random`: `lbr`'s chumps, by the names of the one list
 //!   (`arena::names`). This command line's first names for them (`fold`, `random`, ...) keep
@@ -86,7 +89,12 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
         return Ok(Opponent::new(spec, strategy));
     }
     let strategy: Shared = if let Some(rest) = spec.strip_prefix("blueprint:") {
+        let rest = ["?map=1", "&map=1"].iter().find_map(|m| rest.strip_suffix(m)).unwrap_or(rest);
         let (path, rules) = ReadRules::split(rest)?;
+        let (path, tables) = match path.rsplit_once("?tables=") {
+            Some((path, own)) => (path, Some(Path::new(own))),
+            None => (path, tables),
+        };
         let path = Path::new(path);
         let header = blueprint::StrategyFile::read_header(path)
             .map_err(|e| format!("{}: {e}", path.display()))?;
