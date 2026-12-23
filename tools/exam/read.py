@@ -276,6 +276,11 @@ def judge(r: dict, m: dict) -> dict:
             "kin": won["strong"], "own": kin, "strangers": strange, "strangers figure": s, "full": full}
 
 
+def played(r: dict, m: dict) -> bool:
+    """Whether a version has sat everything its row asks for."""
+    return not (m["missing"] or any(not a["done"] for a in m["attacks"].values()) or (r["br6"] is True and m["br6"] is None))
+
+
 def caught(r: dict, m: dict, j: dict) -> bool:
     """Whether a known bad version was refused for the reason it is known for."""
     if r["bad"] == "strangers":     # it does win from its own kind, and that isn't taken for strength
@@ -291,8 +296,8 @@ def known_reading(cfg: dict, got: Dict[str, dict]) -> Optional[dict]:
     if f is None:
         return None
     digits = len(k["mean"].partition(".")[2])
-    now = [f"{x + 0.0:+.{digits}f}".replace("-0." + "0" * digits, "+0." + "0" * digits) for x in f]
-    return {"figure": f, "now": now, "then": [k["mean"], k["se"]], "same": now[0] == k["mean"] and now[1].lstrip("+") == k["se"]}
+    now = [f"{f.mean:+.{digits}f}".replace("-0." + "0" * digits, "+0." + "0" * digits), f"{f.se:.{digits}f}"]
+    return {"figure": f, "now": now, "then": [k["mean"], k["se"]], "same": now == [k["mean"], k["se"]]}
 
 
 def reading(cfg: dict, got: Dict[str, dict]) -> dict:
@@ -312,7 +317,7 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
         if r["bad"]:
             rows[name]["caught"] = caught(r, m, rows[name]["judged"])
             if not rows[name]["caught"]:
-                faults.append(f"the known bad version {name} was not caught by {r['bad']}")
+                faults.append(f"the known bad version {name} " + (f"was not caught by {r['bad']}" if played(r, m) else "hasn't been played"))
     if not any(row["config"]["bad"] for row in rows.values()):
         faults.append("no known bad version was played")
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
@@ -362,7 +367,7 @@ def card(got: dict, name: str) -> str:
     out = [f"# {name}: {row['verdict']}", ""]
     if r["bad"]:
         out += [f"A known bad version. It must be refused by: {r['bad']}. "
-                f"{'It was.' if row['caught'] else '**It was not: this exam can not be trusted.**'}", ""]
+                f"{'It was.' if row['caught'] else '**It was not, or not yet: this exam can not be trusted.**'}", ""]
     out += ["Why:", ""] + [f"- {x}" for x in row["reasons"] or ["a clear win, and it fails nothing"]]
     out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over today's best ({r['best']}) in the same seat on the same cards, "
             "one standard error after the ±. The fixed file is " + r["fixed"] + ".", ""]

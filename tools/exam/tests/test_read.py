@@ -165,11 +165,19 @@ def test_an_unsound_exam_adopts_and_refuses_nobody():
         assert R.reading(c, got)["faults"], spoil
 
 
+def test_a_bad_version_that_has_not_played_is_not_called_missed():
+    for check, gone in (("strangers", "exam-play-thinker-2-stranger.json"), ("br6", "exam-br6-likeliest.json")):
+        cfg, got, name = BAD[check]()
+        r = R.reading(cfg, M.without(got, gone))
+        assert r["faults"] == [f"the known bad version {name} hasn't been played"]
+        assert r["rows"]["new"]["verdict"] == "not yet"
+
+
 def test_the_known_reading_must_be_the_same_to_the_last_digit():
     cfg = M.config()
     got = M.good_exam(cfg, {"all": 1.0})
     assert R.known_reading(cfg, got) | {"figure": None} == {
-        "figure": None, "now": ["+1.00", "+0.30"], "then": ["+1.00", "0.30"], "same": True}
+        "figure": None, "now": ["+1.00", "0.30"], "then": ["+1.00", "0.30"], "same": True}
     cfg["known"]["mean"] = "+1.01"
     assert not R.known_reading(cfg, got)["same"]
     cfg["known"].update(mean="+0.00", se="0.00")
