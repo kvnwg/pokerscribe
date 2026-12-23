@@ -34,6 +34,7 @@ everybody can see, our two cards, the salt and the notes, and on nothing else.
 - The deals of a spot come from one stream, dealt as if we held nothing. A hand of ours uses the first 24, then
   the next 72, that share no card with it. So nothing hidden can have a say, and all our hands can be asked about at once,
   each with exactly the answer it gets alone.
+- Before the flop the suits don't count, as they don't for the file: all hands of a kind get one answer.
 - The six models of a kind are always the same ones: the most unlike ones (`unlike.rs`).
 - The kinds have their say one after the other, the quickest first. A move that one kind sees no gain in is out.
 

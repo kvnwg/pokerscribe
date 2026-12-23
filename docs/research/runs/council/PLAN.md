@@ -95,6 +95,8 @@ are on). Asking for all our hands at once gives the very same answers as asking 
   the right chance for the others' cards given ours, for the models too.
 - **So one stream serves all our hands.** For every hand of ours the same dealt hands are played out. Our
   hands that make the same moves go down the hand together, and only the showdown is counted one by one.
+- **Before the flop the suits don't count**, as they don't for the file. All hands of a kind, say ace and king
+  suited, get one answer.
 - **The file's own move** is drawn with a number made from the public hand, our cards and the salt.
 - **Seats are counted from the button**, so that the answer doesn't depend on a chair's number.
 - **The models asked** are a fixed, small, varied set of each kind: the most unlike ones, as the doubles are chosen today.
