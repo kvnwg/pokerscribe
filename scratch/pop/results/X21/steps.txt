@@ -5,3 +5,9 @@
 2026-12-23T12:39:14Z one S among five L2W, 2400 s
 2026-12-23T12:39:23Z one L2W among five S, 1200 s
 2026-12-23T12:39:31Z one S among five L2W, 1200 s
+2026-12-23T12:39:39Z fcpa6 against S
+2026-12-23T12:39:39Z fcpa6 failed for S (see its log)
+2026-12-23T12:39:39Z fcpa6 against L2W
+2026-12-23T12:39:39Z fcpa6 failed for L2W (see its log)
+2026-12-23T12:39:39Z all done
+2026-12-23T12:39:43Z fcpa6 against S
