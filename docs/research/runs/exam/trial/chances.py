@@ -34,9 +34,10 @@ CASES = {
     # A guess: nobody has cut R+. On a small file BR6 won 20 more after about this much training for its size
     # (REVIEW.md, finding 5), and R+'s holes are smaller than a small file's.
     "cut": {"br6": (10.0, 5.0), "fcpa6": (0.0, 5.0), "wide-t": (0.0, 5.0)},
-    # The strong files: a file with 200 card groups among small ones (the audit's X31). The weak tables: a small file
-    # (REVIEW.md, finding 1), and a wide margin, because another form of the idea lost to average players.
-    "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "weak": (8.6, 20.0), "session": 54.0},
+    # On a file with 200 card groups, trained here for an hour, 23 Dec 2026 (engine/crates/exam/README.md). Against the
+    # stranger the audit's X31 read -6.4 +- 2.9 and this one -8.0 +- 1.4. R+ is trained much longer: so 3 each.
+    "thinker": {"r-plus": (27.0, 4.0), "stranger": (-7.7, 3.0), "formula": (10.3, 3.0), "amateur": (-4.8, 3.0),
+                "learned": (6.9, 3.0), "session": 54.0},
     "twin": {},
     # The faulty search on a small file, three readings in the lab together.
     "big-pot": {"small": (-9.8, 2.0), "session": 35.0},

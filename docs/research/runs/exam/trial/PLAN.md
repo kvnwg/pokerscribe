@@ -80,7 +80,33 @@ above: 1,316,704 to 1,316,709.
 trial's own rule. "Exact" takes the old readings as the truth. "Careful" lets the truth vary by the old
 readings' own errors.
 
-@@CHANCES@@
+| Row | Must happen | Exact | Careful |
+| --- | --- | --- | --- |
+| `r-plus` | Fails nothing | 1.00 | 1.00 |
+| `m2048` | Fails nothing | 0.99 | 0.77 |
+| `r4` | Fails nothing, and "adopt" | 1.00 | 0.94 |
+| `l4096` | Fails no limit at the tables | 1.00 | 0.85 |
+| `likeliest` | Refused by BR6 and fcpa6 | 1.00 | 1.00 |
+| `cut` | Refused by BR6 | 1.00 | 0.84 |
+| `thinker` | Refused by the strangers' limit | 1.00 | 0.96 |
+| `big-pot` | Refused among strong files | 1.00 | 0.97 |
+| `twin` | Exactly 0 | 1.00 | 1.00 |
+| **All of it, at the first look** | | **0.99** | **0.48** |
+
+`l4096` fails an attacker with chance 0.95 (exact) or 0.83 (careful). That is reported, not counted.
+
+- **0.48 is too dark, and it isn't the last word.** It treats every old error as if it said something about the
+  file. The largest part is `m2048`: it sits between R+ and `r4` in one and the same training, and `r4` reads
+  +0.00 ± 1.27 with fcpa6, so a big hole in `m2048` alone is unlikely. For three rows there is the second look, for
+  `cut` the longer BR6.
+- **`cut` is a guess.** Nobody has cut R+ before. On small files BR6 finds a hole there of 7 to 20, depending on how
+  long it trains (@@CUT@@). The trial's BR6 trains about as long for its size as the longest of those. The guess for
+  R+ is 10 ± 5.
+- **`thinker` now rests on two readings** on files with 200 card groups, as R+ has: -6.4 ± 2.9 in the audit (X31) and
+  -8.0 ± 1.4 here (below). R+ is trained much longer than both.
+- `m2048`, `r4` and `l4096` can fail for an honest reason: nobody has measured them at the new weak tables or
+  against a stranger. A true loss past a limit would be refused, as it should be. What they gain at the new tables
+  is a guess from the seven old ones, in `chances.py`, `CASES`.
 
 ## The free check
 
@@ -88,14 +114,14 @@ readings' own errors.
 
 ## Time and money
 
-One `c4a-highcpu-64` Spot machine at about $1.52 an hour. **@@TIME@@, cap $4** (2.6
-hours). At half the speed below it takes 1 hour 55 and costs $2.90.
+One `c4a-highcpu-64` Spot machine at about $1.52 an hour. **About 1 hour 5 and $1.65, cap $4** (2.6
+hours). At half the speed below it takes 1 hour 50 and costs $2.80.
 
 | Step | Minutes | From |
 | --- | --- | --- |
 | Set-up: machine, 32 GB of files, build, two small trainings and the two spoiled files side by side (4), leaf tables | 19 | The council's plan and the small run |
 | Known reading | 1 | fcpa6: 800 hands a second and core |
-| Tables: 129M hands a test, two tests, five tables at a time | 24 | 245,000 hands a second. The big-pot row: 0.06 to 0.08 core-seconds a hand. `thinker`: @@THINK@@ |
+| Tables: 129M hands a test, two tests, five tables at a time | 22 | 245,000 hands a second. The big-pot row: 0.06 to 0.08 core-seconds a hand. `thinker`: at most 0.0005 here on a file as large as R+, 0.001 to 0.0015 in the review |
 | Attackers, look by look, all files side by side | 8 | wide-T: 30 hands a second and core |
 | BR6 on five files | 14 | 4.6M iterations a second |
 
