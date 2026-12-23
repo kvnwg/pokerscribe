@@ -11,8 +11,9 @@ replayed small tables. $0. Tuning seeds only: 1,316,666 to 1,316,700.
 | Can a good one be refused? | Hardly ever by chance. But the trial doesn't show that the exam can ever say yes (finding 3) |
 | Does the trial show that neither happens? | Not yet (findings 3 to 5) |
 
-**Before the launch:** findings 1 to 4, and 8. **Before the exam decides about a version:** 5, 6 and 7. The fixes to the
-plan add 6 to 9 minutes of machine time, about $0.20. The cap of $4 still holds.
+**Before the launch:** findings 1 to 5, the owner's yes to the trade-offs (7), and 8. **Before the exam decides about a
+version:** 6, and two full-size strangers (7). The fixes to the plan add 6 to 9 minutes of machine time, about $0.20.
+The cap of $4 still holds.
 
 ## Findings, the worst first
 
@@ -112,15 +113,24 @@ about 6 if R+ is half as fast. With finding 1's fix, the row must then be refuse
 - **Middle-sized holes.** The project has met one: the average of snapshots (`experiments.md`, 2 December). BR6 won about
   +43 from it, against +4 from the full average. fcpa6 saw only 5, and the arena and the tables saw nothing. So BR6 is
   the only guard. The trial runs it at 600M iterations instead of 7,000M and shows only that it finds 250.
-  I tried a short BR6 on a small file with its rare moves cut off (seed 1,316,666, 3M iterations). Cut at 3% it read
-  +2.07 ± 1.58, cut at 10% +7.74 ± 1.61. But at that length BR6 still loses 38 to the plain file, so it is far from
-  trained and this doesn't settle it. A run ten times longer isn't finished yet.
+- **A short BR6 sees less than half of such a hole.** I cut off the rare moves of a small file (every move under 10%) and
+  ran BR6 on it and on the plain file, at two lengths (seed 1,316,666):
+
+  | BR6's training | Plain file | Cut file | The hole |
+  | --- | --- | --- | --- |
+  | 3M iterations | -38.3 ± 1.1 | -30.6 ± 1.2 | **+7.7 ± 1.6** |
+  | 30M iterations | +6.0 ± 1.1 | +25.7 ± 1.3 | **+19.7 ± 1.7** |
+
+  The trial's BR6 trains a twelfth as long as the old readings on R+. So a file with a hole of 10 could read under 5
+  and pass. That is a guess for the full files. The plan's table of trade-offs says that small holes are missed, but not
+  how large a hole can be missed.
 - **A new tree.** BR6 can't be compared when the game changes, and the next project is a better tree. Such a version
   is judged without BR6, and nothing replaces it. The plan doesn't say so.
 
 **Fix:** one more bad row: R+ with its rare moves cut off (`blueprint post-process --how threshold:T`), which must be refused
-by BR6. T is chosen free, on a small file, so that the hole is 15 to 40. It needs one more BR6 run, about 3 minutes.
-And one line in the plan: what stands in for BR6 when the tree changes.
+by BR6. T = 0.1 is a fair start: it gave the +19.7 above. It needs one more BR6 run, about 3 minutes. If the exam doesn't
+refuse that file, BR6 trains longer before the exam is used. And one line in the plan: what stands in for BR6 when the
+tree changes.
 
 ### 6. Approved parts are missing, and the plan doesn't say so
 
@@ -147,9 +157,9 @@ read stays at "not yet" (`engine/crates/exam/README.md`, line 83). The appendix 
 
 ### 8. Launch steps
 
-- **Step 1 will stop.** `main` has moved since `trial.json` was written: #325 changed the engine. After this branch is
-  merged, `sources` says `SOURCES DIFFER`. That is the check doing its job. Write `trial.json` again after the merge.
-  The findings above change `read.py`, so it is needed anyway.
+- **`trial.json` must be written again after the fixes**, because findings 1 and 2 change `read.py` and `job.py`. Step 1 stops the
+  launch if somebody forgets. (While I read, the branch took in today's `main` with a new `trial.json`. I checked
+  the new one too: `sources match`.)
 - **Names on the screen.** Steps 4, 5, 7 and 8 print the project, the bucket or the service account. A dry run with made-up names
   showed the bucket 199 times. Nothing reaches the repo by itself, but a session could copy it. Route L's launch page
   has the rule for this and this page doesn't. **Fix:** copy that rule in: never write those names in a reply, a file
@@ -191,12 +201,14 @@ read stays at "not yet" (`engine/crates/exam/README.md`, line 83). The appendix 
 - **Money.** I found no way to spend past the cap, to launch twice or to leave a machine running. A missing file is refused
   before the first hand. A Spot stop goes on from the bucket. A stuck step is killed, and after 4 tries the machine
   deletes itself.
-- **Tests:** all of `tools/exam` pass. The engine type-checks for the rented machine's processor. I didn't run it there.
+- **Tests:** all of `tools/exam` pass, also on the branch as it is now. The engine type-checks for the rented machine's
+  processor. I didn't run it there.
 
 ## Not checked
 
 - Anything on R+, R4 or L4096 themselves. All my hands are on files with 10 card groups.
 - Whether the real `thinker` wins at the weak tables on R+.
 - The speed of the full files on the rented machine.
+- The small hands were played with the engine as it was before today's merge with `main` (#325, faster training).
 
 `review/` has the programs: `break_reader.py` (findings 1, 2 and 9), `replay.py` (the errors) and `stops.py` (the early stops).
