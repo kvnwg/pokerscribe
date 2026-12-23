@@ -5,8 +5,8 @@
                                                                         # lines of an earlier run's
     python3 docs/research/runs/exam/trial/prepare.py result DIR [RUN]   # the scorecards, then: does the trial pass?
 
-RUN is ``trial`` (the default), ``second`` (the second look) or ``br6`` (BR6 trained longer). Its config is
-``RUN.json`` beside this file. Standard library only."""
+RUN is ``trial`` (the default), ``second`` (the second look), ``br6`` or ``br6-long`` (BR6 trained longer). Its
+config is ``RUN.json`` beside this file. Standard library only."""
 import json
 import os
 import sys
@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
 CONF = os.path.expanduser("~/.config/pokerscribe")
 ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
-CAPS = {"trial": "4.00", "second": "2.00", "br6": "2.00"}
+CAPS = {"trial": "4.00", "second": "2.00", "br6": "2.00", "br6-long": "3.00"}
 MADE = ("exam-stranger.bps", "exam-small.bps")      # the trial's own small files, for every later run
 sys.path.insert(0, ROOT)
 

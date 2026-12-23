@@ -22,16 +22,22 @@ ledger line come out.
    again in test 2, on fresh deals. It must also show against strangers: z at least 2.
 2. **Does it beat weaker players?** The same, at the three kinds of weak tables.
 3. **Does it fail anything?**
-   - At every single kind of weak player its lower 97.5% bound must be above -2, and among strong
-     files above -0.75 (a searcher: -3 and -3). Against today's best, and against the fixed file R+.
+   - At every single kind of weak player its lower 97.5% bound must be above -2, among strong files
+     above -0.75, and **among the strangers alone** above -0.75 too (a searcher: -3 each time). Against today's
+     best, and against the fixed file R+.
    - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
-     BR6 may win at most 5 more. BR6 runs only on a plain file of an unchanged game.
+     BR6 may win at most 5 more. BR6 runs only on plain files. If the betting tree changes, BR6 can't be
+     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree.
 
 | Verdict | When |
 | --- | --- |
 | adopt | It clearly wins question 1 or 2, and fails nothing |
+| ready to adopt, strangers missing | The same, but fewer than two full-size strangers are in. Small files of the exam's own don't count |
 | don't adopt | It fails something, or it has no clear win at full size |
 | not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
+
+**Nothing that loosens the rule can be typed in.** Whether a version is a searcher comes from its agent's name.
+Whether the tree changed comes from the files' own headers. A stranger that uses R+'s card tables is refused.
 
 **Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
 attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
@@ -39,23 +45,35 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 40 minutes and $1, an
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 50 minutes and $1.25, an
 estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
 
 **The exam checks itself first.** If one of these goes wrong, no version is adopted or refused:
 
 - It repeats a known reading on its old seeds. It must come out the same to the last digit written
   down. If not, the job stops before it plays a table.
-- Three known bad versions sit in every exam. Each must be refused for its own reason:
+- R+ sits at every table under a second name (`twin`). It must read exactly 0.
+- Four known bad versions sit in every exam. Each must be refused for its own reason:
 
 | Bad version | What it is | Refused by |
 | --- | --- | --- |
 | `likeliest` | R+, playing only its likeliest move | BR6 |
-| `thinker` | The audit's quick thinking step on R+ (`think:`, `engine/crates/search/src/think.rs`) | Strangers |
+| `cut` | R+ without its rare moves (under 10%): a hole of middle size | BR6 |
+| `thinker` | The audit's quick thinking step on R+ (`think:`, `engine/crates/search/src/think.rs`) | The strangers' own limit |
 | `big-pot` | The searcher with the big-pot fault, on a small file | The limit among strong files |
 
 `tools/multiway_guard.py` refuses the faulty searcher everywhere. The exam may play it only as a
 known bad version that the config lists under `faulty`.
+
+### Before the exam decides about a version
+
+- The trial has passed, and BR6 refused `cut` in it (`docs/research/runs/exam/trial/PLAN.md`).
+- Two full-size strangers are in: the outside bot, and one of our own files on other card tables.
+- Both seatings: one old among five new, too. A no-loss limit of its own, the same numbers, never counted as a win.
+- The seven old tables, played and reported for two more cycles.
+- B0's score at the three weak kinds, before anybody claims to beat weak players.
+- For an agent with memory: the attackers can't read it, so by this rule it is never adopted. The owner decides what
+  replaces them before the council's exam.
 
 ### Use
 
@@ -79,8 +97,10 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 
 - **Another strong file**: add it to `files`, `agents` and `pool` in the config, and to `strangers`
   if it sorts cards differently. An outside bot is one more name in `agents`.
-- **A searcher, or an agent with memory**: `kind` is `searcher`, and `attack` and `br6` are either
-  `true` or the reason why not. An agent the attackers can't read is never adopted.
+- **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
+  reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
+- **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
+  (`exam/trial/results/exam-prepared.json`) and fetch it from the bucket.
 
 ### What was measured
 

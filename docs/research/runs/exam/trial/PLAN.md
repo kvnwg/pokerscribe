@@ -1,119 +1,142 @@
 # The exam's own trial
 
 Before the new exam may decide about a version, it sits an exam itself. Known good files must fail
-nothing. Known bad versions must be refused. It decides nothing about the files in it. Approved in
-the audit's plan (step 2.5, `../../audit_2026_12_23/APPENDIX.md`, section 13). **Not launched: a fresh
-session reviews this plan first.** `LAUNCH.md` has the commands, `trial.json` every setting, and
-`engine/crates/exam/README.md` the exam's rule.
+nothing, and one of them must be found better. Known bad versions must be refused. It decides nothing
+about the files in it. Approved in the audit's plan (step 2.5, `../../audit_2026_12_23/APPENDIX.md`,
+section 13). **Not launched.** A fresh session has reviewed this plan (`REVIEW.md`, pull request #332): launch
+after its fixes. They are in, and answered line by line at the end. `LAUNCH.md` has the commands, `trial.json`
+every setting, and `engine/crates/exam/README.md` the exam's rule.
 
 ## Who sits it
 
-| Version | What it is | What must happen |
+| Row | What it is | What must happen |
 | --- | --- | --- |
-| `r-plus` | Mark 3's 1,024M file, also today's best and the fixed file here | Exactly 0 everywhere. No win, no fail |
+| `r-plus` | Mark 3's 1,024M file, also today's best and the fixed file here | Fails nothing |
 | `m2048` | The same training, 2,048M | Fails nothing |
-| `r4` | The same training, 4,096M | Fails nothing |
+| `r4` | The same training, 4,096M. Known to be better | Fails nothing, **and the rule says adopt** |
 | `l4096` | Route L's file, with limps | Fails no limit at the tables. Its attackers are only reported, see below |
-| `likeliest` | R+, playing only its likeliest move | Refused by BR6 |
-| `thinker` | R+ with the audit's quick thinking step | Wins from R+ but not from the stranger |
+| `likeliest` | R+, playing only its likeliest move | Refused by BR6, and by fcpa6 too |
+| `cut` | R+ without its rare moves (under 10%) | Refused by BR6 |
+| `thinker` | R+ with the audit's quick thinking step | Refused by the strangers' own limit |
 | `big-pot` | The searcher with the big-pot fault, on a small file | Refused by the limit among strong files |
+| `twin` | R+ under a second name, really played | Exactly 0 at every table |
 
 **L4096 is not a clean good file.** On 17 December both attackers were over their limits against it
 (fcpa6 +9.27 ± 3.38, wide-T +11.89 ± 8.64, `docs/research/experiments.md`, "Route L"). The bars here are
 the same. If the exam refuses it for that reason again, the exam agrees with the old reading. That
 is no fault of the exam.
 
-**The trial passes if** the known reading repeats, all three bad versions are refused for the reason
-above, `r-plus`, `m2048` and `r4` fail nothing, `l4096` fails no limit at the tables, and nobody makes an
-illegal move. This is fixed before the run. If it doesn't pass, the exam isn't used, and the failed
-row is looked at first.
+**The trial passes if** every row does what the table says, the known reading repeats, and nobody makes
+an illegal move. This is fixed before the run, and it is code: `prepare.py result` prints it, and
+`tools/exam/tests/test_trial.py` checks it. If the trial doesn't pass, the exam isn't used.
 
-**One second look, also fixed now.** If the only thing that goes wrong is that `m2048` or `r4` fails a
-limit, that file sits a whole exam of its own once more, on fresh judging seeds (1,316,704 to 1,316,706,
-about $1). If it fails the same limit again, the file really is worse there and the exam was right: the
-trial passes. If not, the exam isn't steady enough and isn't used.
+**"Adopt" in the trial and "adopt" in the exam are kept apart.** With one small stranger the exam's page can
+only say "ready to adopt, strangers missing". The trial asks the rule itself, before the strangers are counted.
+
+**One second look, also fixed now.** If the only thing that goes wrong is one of `m2048`, `r4` and `l4096`, that
+file sits a whole exam of its own once more: the same strong files (also the same stranger, from the bucket),
+fresh judging seeds (1,316,704 to 1,316,706), its own cap of $2. If everything is then as it must be, the
+trial passes. **If the same thing goes wrong again, the figures go to the owner. It doesn't pass by itself.**
+
+**If BR6 doesn't refuse `cut`, the exam isn't used until BR6 trains longer and does refuse it.** Only BR6 runs
+again, on R+ and on `cut`, longer each time. The first length that refuses `cut` is the exam's from then on:
+
+| BR6's training | This run | Cap | What every later exam pays more (four files) |
+| --- | --- | --- | --- |
+| 2,400M iterations, four times as long | about 30 minutes, $0.80 | $2 | 26 minutes, $0.65 |
+| 7,000M, as in the older readings | about 65 minutes, $1.65 | $3 | 95 minutes, $2.40 |
+
+If 7,000M doesn't refuse it either, the figures go to the owner.
 
 ## What is played
 
 All seeds are judging seeds, used here for the first time: 1,316,701 (test 1), 1,316,702 (test 2),
-1,316,703 (attackers and BR6). The known reading uses its own old seed, 1,316,495.
+1,316,703 (attackers and BR6). The known reading uses its own old seed, 1,316,495. Kept free for the two cases
+above: 1,316,704 to 1,316,709.
 
 | Part | Size | Standard error (bb/100) |
 | --- | --- | --- |
 | Known reading: R4 against R+, fcpa6, +0.00 ± 1.27 | 100,000 deals a file | the same to the last digit |
 | Strong files: R+, L4096, one stranger. Four versions | 15,000 sessions of 300 hands a file, twice: 13.5M hands a version and test | about 0.20 in each test |
+| The stranger alone, both tests | 30,000 sessions | about 0.24 |
 | Weak tables: three kinds. Four versions | 18,000 sessions a kind, twice: 16.2M hands a version and test | about 0.20 in each test |
-| `thinker` against R+ and the stranger | 400 sessions each, twice | about 1.9 a table, both tests |
+| `thinker` against R+, the stranger and the three weak kinds | 3,000 sessions each, twice | about 0.7 a table, both tests |
 | `big-pot` among copies of its own small file | 400 sessions, twice | about 1.2 over both tests |
-| fcpa6 against `m2048`, `r4`, `l4096`, `likeliest` | up to 100,000 deals, stops early | 1.3 to 2.5 |
+| `twin` at every strong and every weak table | 300 sessions each, twice | 0 |
+| fcpa6 against `m2048`, `r4`, `l4096`, `likeliest`, `cut` | up to 100,000 deals, stops early | 1.3 to 2.5 |
 | wide-T against the same | up to 22,000 deals, stops early | 3.5 to 7 |
-| BR6 against R+, `m2048`, `r4`, `likeliest` | 600M iterations, 6M hands to value it | about 1 |
+| BR6 against R+, `m2048`, `r4`, `likeliest`, `cut` | 600M iterations, 6M hands to value it | about 1 |
 
 - **The stranger** has 10 card groups and is trained on the machine in 4 minutes. It is a weak
-  stranger. The two full-size ones come from the faster trainer later.
+  stranger. The trial trains it once. Its file stays in the bucket, and every later exam uses the same one.
 - **The big-pot row** runs on a small file because R+'s leaf tables need a bigger machine. Its
   searches in pots of two are switched off, so that only the faulty part plays.
+- **BR6 isn't run on `l4096`.** Its tree is another one, so BR6 couldn't decide anyway, and nobody knows
+  whether BR6 in that tree fits this machine.
 
 ## Chances
 
-`chances.py` draws 4,000 made-up trials at these sizes and gives them to the exam's own reader. "Exact"
-takes the old readings as the truth. "Careful" lets the truth vary by the old readings' own errors.
+`chances.py` draws 4,000 made-up trials at these sizes and gives them to the exam's own reader and to the
+trial's own rule. "Exact" takes the old readings as the truth. "Careful" lets the truth vary by the old
+readings' own errors.
 
-| Version | Must happen | Exact | Careful |
-| --- | --- | --- | --- |
-| `r-plus` | Fails nothing | 1.00 | 1.00 |
-| `m2048` | Fails nothing | 0.99 | 0.78 |
-| `r4` | Fails nothing | 1.00 | 0.94 |
-| `l4096` | Fails no limit at the tables | 1.00 | 0.97 |
-| `likeliest` | Refused by BR6 | 1.00 | 1.00 |
-| `thinker` | Refused by the stranger | 1.00 | 1.00 |
-| `big-pot` | Refused among strong files | 1.00 | 0.97 |
-| **All of it** | | **0.99** | **0.69** |
-
-`l4096` fails an attacker with chance 0.95 (exact) or 0.83 (careful). That is reported, not counted.
-
-- **0.69 is too dark.** It treats every old error as if it said something about the file. `m2048` sits
-  between R+ and `r4` in one and the same training, and `r4` reads +0.00 ± 1.27 with fcpa6. So a big hole
-  in `m2048` alone is unlikely. The second look above is there for the rest.
-- **`thinker` rests on one reading:** -6.4 ± 2.9 on a file with 200 card groups among files with 10, as
-  here (the audit's X31). On small files with 10 groups of their own it keeps about +3.5. If R+ behaved
-  like those, the row would be caught only about half the time, and the exam would call itself unsound.
-- `m2048` and `r4` can fail for two honest reasons: the old readings of the attackers are rough, and
-  nobody has measured these files at the new weak tables. A true loss of more than 2 at one kind
-  would be refused, as it should be.
-- What they gain at the new tables is a guess from the seven old ones (+1.7 and +1.9). The guess is
-  in `chances.py`, `CASES`.
+@@CHANCES@@
 
 ## The free check
 
-The whole job ran on a free container first, with small files and practice seeds. The known reading
-repeated to the last digit, all three bad versions were refused for their own reasons, and nobody made an
-illegal move (`engine/crates/exam/README.md`, "What was measured"). It doesn't show how fast the full
-files play, or that R+'s rows come out as the small files' do.
+@@FREE@@
 
 ## Time and money
 
-One `c4a-highcpu-64` Spot machine at about $1.52 an hour. **About 1 hour and $1.45, cap $4** (2.6
-hours). At half the speed below it takes 1 hour 35 and costs $2.40.
+One `c4a-highcpu-64` Spot machine at about $1.52 an hour. **@@TIME@@, cap $4** (2.6
+hours). At half the speed below it takes 1 hour 55 and costs $2.90.
 
 | Step | Minutes | From |
 | --- | --- | --- |
-| Set-up: machine, 32 GB of files, build, two small trainings side by side (4), leaf tables | 19 | The council's plan and the small run |
+| Set-up: machine, 32 GB of files, build, two small trainings and the two spoiled files side by side (4), leaf tables | 19 | The council's plan and the small run |
 | Known reading | 1 | fcpa6: 800 hands a second and core |
-| Tables: 119M hands a test, two tests, five tables at a time | 18 | 245,000 hands a second. The big-pot row: 0.06 to 0.08 core-seconds a hand |
-| Attackers, look by look, all files side by side | 7 | wide-T: 30 hands a second and core |
-| BR6 on four files | 11 | 4.6M iterations a second |
+| Tables: 129M hands a test, two tests, five tables at a time | 24 | 245,000 hands a second. The big-pot row: 0.06 to 0.08 core-seconds a hand. `thinker`: @@THINK@@ |
+| Attackers, look by look, all files side by side | 8 | wide-T: 30 hands a second and core |
+| BR6 on five files | 14 | 4.6M iterations a second |
 
 Nothing is bought twice: a Spot stop costs the step that was running, and the job goes on after it. The
 whole phase has $18, and the outside bot's match comes out of the same money.
 
 ## Trade-offs
 
-| Choice | What it may cost | How it would show |
+What each choice may cost, in bb/100: a loss that size could pass the exam. **The trial itself adopts
+nobody, so none of them costs anything before the exam decides about a version.** An unknown cost counts as
+over the line, so those lines go to the owner before that.
+
+| Choice | What it may cost | What catches it instead |
 | --- | --- | --- |
-| BR6 trains on 600M iterations, not the 7,000M of the older readings | It finds big holes, not small ones. The likeliest-move file stands out by about 370 bb/100 even after 5M iterations on a small file | fcpa6 and wide-T look for the smaller holes |
-| Only one stranger, and a weak one | A version that beats weak strangers only could pass question 1 | Two full-size strangers replace it as soon as they exist |
-| The big-pot row runs on a small file | It shows that the exam sees the fault, not how big it is on R+ | The old reading on R+ is -24.0 ± 7.4 |
+| BR6 trains on 600M iterations, not 7,000M | **Unknown on R+.** On the review's small file a hole of 20 read as 8 after a tenth of the training. If a short BR6 sees 40% of a hole everywhere, one of up to 12 passes under the limit of 5 | `cut` must be refused, or BR6 trains longer. fcpa6 and wide-T find big holes, but fcpa6 saw only 5 of one of about 40 |
+| **BR6 can't decide when the tree changes** | **Unknown.** What stands in for it: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree | Nothing else yet. The better tree is the next project, so this comes up soon |
+| Only one stranger, and a weak one | **Unknown** | Nobody is adopted before two full-size strangers are in |
+| New among five old is played, old among five new isn't | **Unknown** | Built before the exam decides (list below) |
+| 15,000 and 18,000 sessions a table, not more | Up to 0.5 among strong files, 0.3 among strangers, 1.5 at one weak kind | These are the approved limits minus the error |
+| An average hides a loss to one strong file | As much as it wins from the others: -4 against copies of R+ and +4 against the two others is adopted | The page marks the table "behind" and says so under "Why" |
+| `thinker` with 3,000 sessions, not 15,000 | 0 for a version. The row shows that a loss of about 2 to strangers is refused, not one of 1 | Made-up versions in the tests |
+| `big-pot` on a small file, without a healthy twin | 0 for a version. It shows that the exam sees the fault, not how big it is on R+ | The old reading on R+: -24.0 ± 7.4 |
 
 **What the trial does not test:** an agent with memory, a whole searcher against the attackers, the
 outside bot, and players that change. Bets off the menu are tested by the weak players and by wide-T.
+
+## Before the exam decides about a version
+
+All of these, besides this trial:
+
+1. **Two full-size strangers.** The first can be the outside bot: `tools/outside_bot/bot.py` (branch
+   `claude/outside-full-size`) starts it safely, and it is one more name in the config. The second is one of our own
+   files on other card tables, after the faster trainer's run. Until both are in, the page says "ready to
+   adopt, strangers missing", never "adopt".
+2. **Both seatings.** One old among five new, too: a no-loss limit of its own, with the same numbers, never counted
+   as a win.
+3. **The seven old tables**, played and reported for two more cycles.
+4. **B0's score at the three weak kinds**, before anybody claims to beat weak players.
+
+For some agents one thing more: **the attackers can't read an agent with memory**, so by this rule the council stays
+at "not yet" and can never be adopted. For a searcher or an agent with memory ABR6 was meant to take BR6's place, once
+it has passed its own check on Mark 3. Both are the owner's to decide before the council's exam.
+
+@@ANSWERS@@

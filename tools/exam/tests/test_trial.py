@@ -69,9 +69,20 @@ def test_the_settings_of_every_run(tmp_path):
         assert prepare.settings(run, str(tmp_path)).endswith("already exists: stop")
         seen[run] = dict(x.split("=", 1) for x in (tmp_path / f"cloud-exam-{run}.env").read_text().splitlines()
                          if "=" in x and not x.startswith("#"))
-    assert {r: x["BUDGET_USD"] for r, x in seen.items()} == {"trial": "4.00", "second": "2.00", "br6": "2.00"}
-    assert {x["BUCKET"] for x in seen.values()} == {"b"} and len({x["RUN_NAME"] for x in seen.values()}) == 3
+    assert {r: x["BUDGET_USD"] for r, x in seen.items()} == {"trial": "4.00", "second": "2.00", "br6": "2.00", "br6-long": "3.00"}
+    assert {x["BUCKET"] for x in seen.values()} == {"b"} and len({x["RUN_NAME"] for x in seen.values()}) == 4
     assert seen["trial"]["TRAINER_CONFIG"].endswith("trial.json") and seen["second"]["TRAINER_CONFIG"].endswith("second.json")
     assert "exam-trial-1:exam-stranger.bps" in seen["second"]["REUSE_ARTIFACTS"] and "exam-stranger" not in seen["trial"]["REUSE_ARTIFACTS"]
     assert os.path.exists(os.path.join(MC.RUN, "trial.json")) and prepare.config()["name"] == "trial-1"
     json.dumps(prepare.config())
+
+
+def test_a_longer_br6_is_read_by_the_same_rule(tmp_path, monkeypatch):
+    (tmp_path / "made.json").write_text(json.dumps({n: {"sha256": "0" * 64, "cards": {}} for n in ("stranger", "small")}))
+    monkeypatch.setattr(MC, "KEPT", str(tmp_path / "made.json"))
+    cfg = MC.longer_br6(2400000000)
+    for hole, wrong in ((12.0, []), (4.0, ["cut: it must be refused by br6, and wasn't"])):
+        got = {R.attack_name("fcpa6", "r4", 0, True): {"deals": [3.81, -3.81] * 5}, R.attack_name("fcpa6", "r-plus", 0, True): {"deals": [0.0] * 10},
+               R.br6_name("r-plus"): {"value": 0.0, "se": 0.4}, R.br6_name("cut"): {"value": hole, "se": 0.4},
+               "exam-sources.json": {"trees": {"r-plus": "lean", "r4": "lean"}}}
+        assert prepare.outcome(R.reading(cfg, got)) == wrong
