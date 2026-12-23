@@ -1,3 +1,4 @@
 2026-12-23T13:37:36Z train MWIre, 1140 s, 4 threads
 2026-12-23T13:57:26Z one MWIre among five S
 2026-12-23T13:58:39Z one S among five MWIre
+2026-12-23T13:59:39Z fcpa6 against MWIre
