@@ -1,0 +1,445 @@
+// ---------------------------------------------------------------------------------------------
+// AUDIT X18: players learned from recorded hands.
+// A learned player is two tables: the chance of fold, check, call and raise in each kind of
+// situation (`cell`) for each kind of hand (`sem` after the flop, the 169 classes before it).
+// Fitted by EM: hidden cards are summed over all 1,326 hands, players are sorted into K types.
+const PRE: usize = 62;
+const POST: usize = 57;
+const SEM: usize = 25;
+const QN: usize = 64;
+#[derive(Clone)]
+struct Learned { w: f64, pre: Vec<[f32; 4]>, post: Vec<[f32; 4]> }
+struct Learnt { ks: Vec<Learned>, sizes: Vec<Vec<f32>> }
+static LEARNT: std::sync::OnceLock<Learnt> = std::sync::OnceLock::new();
+
+/// The situation of the player to act.
+fn cell(s: &State) -> u16 {
+    let p = s.current_player().unwrap();
+    let n = s.num_players();
+    let owed = (s.max_bet() - s.bets()[p]).min(s.stacks()[p]) as f64;
+    let price = owed / (s.pot() as f64 + owed).max(1.0);
+    let street = s.street();
+    if street == Street::Preflop {
+        let (mut raises, mut limps, mut callers, mut me_in, mut me_raised) = (0usize, 0usize, 0usize, false, false);
+        for m in s.history() {
+            let mine = m.seat as usize == p;
+            match m.action {
+                Action::RaiseTo(_) => { raises += 1; callers = 0; if mine { me_in = true; me_raised = true; } }
+                Action::Call => { if raises == 0 { limps += 1 } else { callers += 1 } if mine { me_in = true } }
+                _ => {}
+            }
+        }
+        let rel = (p + n - s.button()) % n;
+        let c = match raises {
+            0 => {
+                let pos = match rel { 0 => 0, 1 => 4, 2 => 5, r if r == n - 1 => 1, r if r + 2 == n => 2, _ => 3 };
+                pos * 3 + limps.min(2)
+            }
+            1 => {
+                let x = s.max_bet() as f64 / BB as f64;
+                let z = if x <= 2.6 { 0 } else if x <= 3.6 { 1 } else if x <= 5.5 { 2 } else { 3 };
+                let w = if me_in { 2 } else if rel == 1 { 0 } else if rel == 2 { 1 } else { 3 };
+                18 + z * 8 + w * 2 + callers.min(1)
+            }
+            2 => 50 + me_raised as usize * 3 + if price < 0.28 { 0 } else if price < 0.36 { 1 } else { 2 },
+            _ => 56 + me_raised as usize * 3 + if price < 0.25 { 0 } else if price < 0.36 { 1 } else { 2 },
+        };
+        return c as u16;
+    }
+    let st = street.index() - 1;
+    let (mut bets, mut checks, mut init) = (0usize, 0usize, false);
+    for m in s.history() {
+        if m.street == street {
+            match m.action { Action::RaiseTo(_) => bets += 1, Action::Check => checks += 1, _ => {} }
+        } else if matches!(m.action, Action::RaiseTo(_)) { init = m.seat as usize == p; }
+    }
+    let live = (0..n).filter(|&q| !s.is_folded(q)).count();
+    let multi = (live >= 3) as usize;
+    let c = match bets {
+        0 => (checks + 1 >= live) as usize * 4 + init as usize * 2 + multi,
+        1 => 8 + multi + 2 * if price < 0.18 { 0 } else if price < 0.26 { 1 } else if price < 0.32 { 2 } else { 3 },
+        _ => 16 + if price < 0.22 { 0 } else if price < 0.32 { 1 } else { 2 },
+    };
+    (PRE + st * 19 + c) as u16
+}
+/// The kind of hand, as people see it: 0-8 nothing (high card low, two overcards, ace) with no draw, a gutshot, a strong
+/// draw; 9-14 a weak pair; 15-20 top pair or better pair; 21 two pair, 22 trips, 23 straight or flush, 24 full house up.
+fn sem(h: [Card; 2], b: &[Card]) -> u8 {
+    let mut e = Hand::new();
+    for &c in h.iter().chain(b) { e = e.add(eval::Card::from_index(c).unwrap()); }
+    let mut only = [0u8; 13];
+    for &c in b { only[(c / 4) as usize] += 1; }
+    let (x, y) = (h[0] / 4, h[1] / 4);
+    let mut ds: [u8; 5] = [0; 5];
+    let mut n = 0;
+    for r in (0..13u8).rev() { if only[r as usize] > 0 { ds[n] = r; n += 1; } }
+    let (top, second) = (ds[0], if n > 1 { ds[1] } else { 0 });
+    let d = if b.len() < 5 { raw_strength(h, b).1 } else { 0 };
+    let cat = e.eval().category();
+    if cat >= Category::FullHouse {
+        // a full house on the board alone, or quads, is nobody's
+        if n <= 2 && b.len() == 5 && x != y && only[x as usize] == 0 && only[y as usize] == 0 { return 0; }
+        return 24;
+    }
+    if cat >= Category::Straight { return 23; }
+    let mine = x == y || only[x as usize] > 0 || only[y as usize] > 0;
+    if cat == Category::ThreeOfAKind && mine { return 22; }
+    // the best pair that uses a hole card
+    let pr = if x == y { Some(x) } else {
+        let (a, c) = (only[x as usize] > 0, only[y as usize] > 0);
+        if a && c && only[x as usize] == 1 && only[y as usize] == 1 { return 21; }
+        if a && (!c || x > y) { Some(x) } else if c { Some(y) } else { None }
+    };
+    match pr {
+        Some(r) if r > top => 18 + d,
+        Some(r) if r == top => { let k = if r == x { y } else { x }; (if k >= 8 { 18 } else { 15 }) + d }
+        Some(r) if r >= second => 12 + d,
+        Some(_) => 9 + d,
+        None => { let (hi, lo) = (x.max(y), x.min(y)); (if hi == 12 { 6 } else if lo > top { 3 } else { 0 }) + d }
+    }
+}
+#[inline]
+fn learned_p(l: &Learned, cell: u16, bin: usize) -> &[f32; 4] {
+    let c = cell as usize;
+    if c < PRE { &l.pre[c * 169 + bin] } else { &l.post[(c - PRE) * SEM + bin] }
+}
+/// What a learned player does.
+fn learned_move(k: u16, s: &State, bin: usize, r: &mut Rng) -> Action {
+    let lt = LEARNT.get().unwrap();
+    let q = learned_p(&lt.ks[k as usize], cell(s), bin);
+    let l = s.legal_actions();
+    let ok = [l.fold && !l.check, l.check, l.call.is_some(), l.raise.is_some()];
+    let along = if ok[1] { 1 } else { 2 };
+    let mut o = [0f64; 4];
+    for a in 0..4 { let to = if ok[a] { a } else if a == 0 { 1 } else { along }; o[to] += q[a] as f64; }
+    let mut x = r.f() * o.iter().sum::<f64>();
+    let mut j = along;
+    for a in 0..4 { if o[a] > 0.0 { j = a; if x < o[a] { break; } x -= o[a]; } }
+    match j {
+        0 => Action::Fold, 1 => Action::Check, 2 => Action::Call,
+        _ => {
+            let bb = BB as f64;
+            let st = s.street().index();
+            let cur = s.max_bet() as f64;
+            let kind = if st == 0 { (cur > bb) as usize } else if s.max_bet() == 0 { 1 + st } else { 5 };
+            let z = lt.sizes[kind][r.below(QN)] as f64;
+            let to = match kind {
+                0 => { let limps = s.history().iter().filter(|m| matches!(m.action, Action::Call)).count() as f64; (z + limps) * bb }
+                1 | 5 => cur * z,
+                _ => (z * s.pot() as f64).max(bb),
+            };
+            raise_to(s, to.round().max(0.0) as u32)
+        }
+    }
+}
+fn learned_bin(t: &Tables, h: [Card; 2], board: &[Card]) -> usize {
+    if board.is_empty() { t.cls[t.at(h)] as usize } else { sem(h, board) as usize }
+}
+/// The chance of a kind of action for combo `i`, the actions that aren't legal folded into the passive one.
+#[inline]
+fn learned_chance(t: &Tables, b: &Boards, k: u16, o: &Obs, i: usize) -> f64 {
+    let bin = if o.street == 0 { t.cls[i] as usize } else { b.sem[o.street - 1].as_ref().unwrap()[i] as usize };
+    let q = learned_p(&LEARNT.get().unwrap().ks[k as usize], o.cell, bin);
+    let mut p = q[o.cat as usize];
+    if !o.ctx.can_raise && matches!(o.cat, Cat::Check | Cat::Call) { p += q[3]; }
+    (p as f64).max(0.004)
+}
+fn save_learnt(path: &str, l: &Learnt) {
+    use std::io::Write;
+    let mut f = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+    f.write_all(&(l.ks.len() as u32).to_le_bytes()).unwrap();
+    for k in &l.ks {
+        f.write_all(&(k.w as f32).to_le_bytes()).unwrap();
+        for x in k.pre.iter().chain(&k.post) { for v in x { f.write_all(&((v * 65535.0).round() as u16).to_le_bytes()).unwrap(); } }
+    }
+    for q in &l.sizes { assert_eq!(q.len(), QN); for v in q { f.write_all(&v.to_le_bytes()).unwrap(); } }
+}
+fn load_learnt(paths: &str) -> Learnt {
+    let mut all = Learnt { ks: vec![], sizes: vec![] };
+    let n = paths.split(',').count() as f64;
+    for path in paths.split(',') {
+        let b = std::fs::read(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let mut at = 0usize;
+        let mut take = |k: usize| { let x = &b[at..at + k]; at += k; x.to_vec() };
+        let k = u32::from_le_bytes(take(4).try_into().unwrap()) as usize;
+        for _ in 0..k {
+            let w = f32::from_le_bytes(take(4).try_into().unwrap()) as f64 / n;
+            let mut tab = |m: usize| -> Vec<[f32; 4]> { (0..m).map(|_| { let v = take(8); let mut o = [0f32; 4]; for a in 0..4 { o[a] = u16::from_le_bytes([v[2 * a], v[2 * a + 1]]) as f32 / 65535.0; } o }).collect() };
+            let pre = tab(PRE * 169);
+            let post = tab(POST * SEM);
+            all.ks.push(Learned { w, pre, post });
+        }
+        let sizes: Vec<Vec<f32>> = (0..6).map(|_| (0..QN).map(|_| f32::from_le_bytes(take(4).try_into().unwrap())).collect()).collect();
+        if all.sizes.is_empty() { all.sizes = sizes; }
+    }
+    all
+}
+
+struct Row { hand: u32, player: u32, shown: u16, dead: u64, obs: Vec<(u16, u8, u8)> } // cell, action, street
+struct Real { rows: Vec<Row>, bins: Vec<[Option<Box<[u8]>>; 3]>, sizes: Vec<Vec<f32>>, states: Vec<Vec<(State, u8)>> }
+fn card_of(s: &str) -> Card {
+    let b = s.as_bytes();
+    (b"23456789TJQKA".iter().position(|x| *x == b[0]).unwrap() * 4 + b"cdhs".iter().position(|x| *x == b[1]).unwrap()) as Card
+}
+/// Reads the hands of the wanted sites and files; keeps players with `lo` to `hi` big blinds.
+fn read_real(path: &str, t: &Tables, want: &dyn Fn(usize, usize) -> bool, lo: f64, hi: f64, cap: usize, keep_states: bool) -> Real {
+    let mut out = Real { rows: vec![], bins: vec![], sizes: vec![vec![]; 6], states: vec![] };
+    let cfg = Config::new(&[100 * BB; N], BB / 2, BB, 0, 5).unwrap();
+    let text = std::fs::read_to_string(path).unwrap();
+    for line in text.lines() {
+        if out.bins.len() >= cap { break; }
+        let f: Vec<&str> = line.split('|').collect();
+        let sf: Vec<usize> = f[0].split(' ').map(|x| x.parse().unwrap()).collect();
+        if !want(sf[0], sf[1]) { continue; }
+        let ids: Vec<u32> = f[1].split(' ').map(|x| x.parse().unwrap()).collect();
+        let st: Vec<f64> = f[2].split(' ').map(|x| x.parse().unwrap()).collect();
+        let shown: Vec<Option<[Card; 2]>> = f[3].split(' ').map(|x| if x == "--" { None } else { Some([card_of(&x[0..2]), card_of(&x[2..4])]) }).collect();
+        let bd: Vec<Card> = if f[4] == "-" { vec![] } else { (0..f[4].len() / 2).map(|i| card_of(&f[4][2 * i..2 * i + 2])).collect() };
+        let mut used = 0u64;
+        let mut bad = bd.len() > 5;
+        for c in bd.iter().chain(shown.iter().flatten().flatten()) { if used & (1 << c) != 0 { bad = true; } used |= 1 << c; }
+        if bad { continue; }
+        let mut free = (0..52u8).filter(|c| used & (1 << c) == 0);
+        let mut deal = Deal { hole: [[255; 2]; N], board: [0; 5] };
+        for p in 0..N { deal.hole[p] = shown[p].unwrap_or_else(|| [free.next().unwrap(), free.next().unwrap()]); }
+        for k in 0..5 { deal.board[k] = if k < bd.len() { bd[k] } else { free.next().unwrap() }; }
+        let mut s = State::from_seed(&cfg, 1).with_deal(deal).unwrap();
+        let hand = out.bins.len() as u32;
+        let mut obs: Vec<Vec<(u16, u8, u8)>> = vec![vec![]; N];
+        let mut sts: Vec<Vec<(State, u8)>> = vec![vec![]; N];
+        let mut streets = 0usize;
+        for a in f[5].split(' ') {
+            let w: Vec<&str> = a.split(':').collect();
+            let p: usize = w[0].parse().unwrap();
+            if s.current_player() != Some(p) { break; }
+            let l = s.legal_actions();
+            let x = match w[1] {
+                "f" => { if l.check { Action::Check } else { Action::Fold } }
+                "c" => { if l.check { Action::Check } else { Action::Call } }
+                _ => {
+                    let to: u32 = w[2].parse().unwrap();
+                    let Some(r) = l.raise else { break };
+                    if to >= 100 * BB || (to as f64) < r.min_to as f64 * 0.8 { break; }
+                    let to = to.clamp(r.min_to, r.max_to);
+                    let (cur, k) = (s.max_bet() as f64, s.street().index());
+                    let kind = if k == 0 { (cur > BB as f64) as usize } else if cur == 0.0 { 1 + k } else { 5 };
+                    out.sizes[kind].push(match kind {
+                        0 => { let limps = s.history().iter().filter(|m| matches!(m.action, Action::Call)).count() as f64; (to as f64 / BB as f64 - limps).max(2.0) }
+                        1 | 5 => to as f64 / cur,
+                        _ => to as f64 / s.pot() as f64,
+                    } as f32);
+                    Action::RaiseTo(to)
+                }
+            };
+            let k = s.street().index();
+            if k > 0 && s.board().len() > bd.len() { break; }
+            obs[p].push((cell(&s), cat_of(x) as u8, k as u8));
+            if keep_states { sts[p].push((s.clone(), cat_of(x) as u8)); }
+            streets = streets.max(k);
+            s.apply(x).unwrap();
+        }
+        let mut b: [Option<Box<[u8]>>; 3] = [None, None, None];
+        for k in 0..streets {
+            let m = bd[..3 + k].iter().fold(0u64, |m, c| m | 1 << c);
+            b[k] = Some(t.combos.iter().map(|h| if m & (1 << h[0] | 1 << h[1]) != 0 { 0 } else { sem(*h, &bd[..3 + k]) }).collect());
+        }
+        out.bins.push(b);
+        for p in 0..N {
+            if obs[p].is_empty() || !(lo..=hi).contains(&st[p]) { continue; }
+            let last = obs[p].iter().map(|o| o.2).max().unwrap() as usize;
+            let dead = bd[..if last == 0 { 0 } else { 2 + last }].iter().fold(0u64, |m, c| m | 1 << c);
+            out.rows.push(Row { hand, player: ids[p], shown: shown[p].map_or(u16::MAX, |h| t.at(h) as u16), dead, obs: std::mem::take(&mut obs[p]) });
+            if keep_states { out.states.push(std::mem::take(&mut sts[p])); }
+        }
+    }
+    out
+}
+/// The chance of a row's actions (and of its shown cards) under a learned player; `w` gets every combo's share.
+fn row_like(t: &Tables, bins: &[Option<Box<[u8]>>; 3], l: &Learned, r: &Row, w: &mut [f64]) -> f64 {
+    let mut pre = [1f64; 169];
+    let mut post: Vec<(usize, [f64; SEM])> = vec![];
+    for &(c, a, st) in &r.obs {
+        if st == 0 { for b in 0..169 { pre[b] *= learned_p(l, c, b)[a as usize].max(1e-4) as f64; } } else {
+            let mut x = [0f64; SEM];
+            for b in 0..SEM { x[b] = learned_p(l, c, b)[a as usize].max(1e-4) as f64; }
+            post.push((st as usize - 1, x));
+        }
+    }
+    if r.shown != u16::MAX {
+        let i = r.shown as usize;
+        w.iter_mut().for_each(|x| *x = 0.0);
+        let mut v = pre[t.cls[i] as usize];
+        for (k, x) in &post { v *= x[bins[*k].as_ref().unwrap()[i] as usize]; }
+        w[i] = v;
+        return v;
+    }
+    let (mut sum, mut n) = (0.0, 0.0);
+    for i in 0..1326 {
+        let h = t.combos[i];
+        if r.dead & (1 << h[0] | 1 << h[1]) != 0 { w[i] = 0.0; continue; }
+        n += 1.0;
+        let mut v = pre[t.cls[i] as usize];
+        for (k, x) in &post { v *= x[bins[*k].as_ref().unwrap()[i] as usize]; }
+        w[i] = v;
+        sum += v;
+    }
+    sum / n
+}
+const SEMV: [f64; SEM] = [0.10, 0.30, 0.50, 0.18, 0.35, 0.55, 0.28, 0.40, 0.58, 0.42, 0.50, 0.62, 0.50, 0.55, 0.66, 0.66, 0.68, 0.74, 0.76, 0.78, 0.82, 0.88, 0.93, 0.97, 0.995];
+/// Fits K types. Prints the fit's progress.
+fn learn(t: &Tables, d: &Real, k: usize, rounds: usize, threads: usize, seed: u64) -> Learnt {
+    let np = d.rows.iter().map(|r| r.player).max().unwrap() as usize + 1;
+    let mut by: Vec<Vec<u32>> = vec![vec![]; np];
+    for (i, r) in d.rows.iter().enumerate() { by[r.player as usize].push(i as u32); }
+    let players: Vec<usize> = (0..np).filter(|&p| !by[p].is_empty()).collect();
+    // The starting guess: each situation's own shares, the best hands raising, the next calling, softened.
+    let mut freq = vec![[1e-3f64; 4]; PRE + POST];
+    for r in &d.rows { for o in &r.obs { freq[o.0 as usize][o.1 as usize] += 1.0; } }
+    let mut mass = [[0f64; SEM]; 3];
+    for b in d.bins.iter().take(4000) { for s in 0..3 { if let Some(x) = &b[s] { for v in x.iter() { mass[s][*v as usize] += 1.0; } } } }
+    let prior: Vec<Vec<[f64; 4]>> = (0..PRE + POST).map(|c| {
+        let tot: f64 = freq[c].iter().sum();
+        let f: Vec<f64> = freq[c].iter().map(|x| x / tot).collect();
+        let (n, ord, m): (usize, Vec<usize>, Vec<f64>) = if c < PRE {
+            (169, (0..169).collect(), t.cn.iter().map(|x| x / 1326.0).collect())
+        } else {
+            let s = (c - PRE) / 19;
+            let tot: f64 = mass[s].iter().sum::<f64>().max(1.0);
+            let mut o: Vec<usize> = (0..SEM).collect();
+            o.sort_by(|a, b| SEMV[*b].partial_cmp(&SEMV[*a]).unwrap());
+            (SEM, o, mass[s].iter().map(|x| x / tot).collect())
+        };
+        let mut out = vec![[0f64; 4]; n];
+        let (r, call) = (f[3], f[2]);
+        let mut at = 0.0;
+        for b in ord {
+            // the part of this kind of hand that falls into the raising, calling and last regions
+            let (a, z) = (at, at + m[b].max(1e-9));
+            at = z;
+            let part = |lo: f64, hi: f64| ((z.min(hi) - a.max(lo)).max(0.0)) / (z - a);
+            let (pr, pc) = (part(0.0, r), part(r, r + call));
+            let rest = (1.0 - pr - pc).max(0.0);
+            let rank = [if f[0] >= f[1] { rest } else { 0.0 }, if f[0] < f[1] { rest } else { 0.0 }, pc, pr];
+            for x in 0..4 { out[b][x] = 0.7 * rank[x] + 0.3 * f[x]; }
+        }
+        out
+    }).collect();
+    let flat = |v: &Vec<Vec<[f64; 4]>>| -> Learned {
+        let g = |x: &[f64; 4]| [x[0] as f32, x[1] as f32, x[2] as f32, x[3] as f32];
+        Learned { w: 1.0, pre: v[..PRE].iter().flatten().map(g).collect(), post: v[PRE..].iter().flatten().map(g).collect() }
+    };
+    let mut ks = vec![flat(&prior); k];
+    // Players start in the type of their own looseness and aggression.
+    let mut resp: Vec<Vec<f32>> = vec![vec![1.0 / k as f32; k]; np];
+    if k > 1 {
+        let mut stat: Vec<(usize, f64, f64)> = vec![];
+        for &p in &players {
+            let (mut n, mut v, mut a, mut c) = (0.0, 0.0, 0.0, 0.0);
+            for &i in &by[p] {
+                let r = &d.rows[i as usize];
+                n += 1.0;
+                if r.obs.iter().any(|o| o.2 == 0 && o.1 >= 2) { v += 1.0; }
+                for o in &r.obs { if o.1 == 3 { a += 1.0 } else if o.1 == 2 { c += 1.0 } }
+            }
+            if n >= 15.0 { stat.push((p, v / n, (a + 1.0) / (a + c + 2.0))); }
+        }
+        stat.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+        let half = k.div_ceil(2);
+        let m = stat.len();
+        for (g, chunk) in stat.chunks_mut(m.div_ceil(half)).enumerate() {
+            chunk.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap());
+            let l = chunk.len();
+            for (j, x) in chunk.iter().enumerate() { let q = (g * 2 + (j * 2 / l)).min(k - 1); for z in 0..k { resp[x.0][z] = if z == q { 0.9 } else { 0.1 / (k - 1) as f32 }; } }
+        }
+    }
+    let _ = seed;
+    let size = (PRE * 169 + POST * SEM) * 4;
+    for round in 0..rounds {
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let parts: Vec<(Vec<Vec<f64>>, f64, f64, Vec<(usize, Vec<f32>)>, Vec<f64>)> = std::thread::scope(|sc| {
+            let hs: Vec<_> = (0..threads).map(|_| sc.spawn(|| {
+                let mut acc = vec![vec![0f64; size]; k];
+                let (mut ll, mut n) = (0.0, 0.0);
+                let mut rs = vec![];
+                let mut share = vec![0f64; k];
+                let mut w = vec![vec![0f64; 1326]; k];
+                loop {
+                    let j = next.fetch_add(16, std::sync::atomic::Ordering::Relaxed);
+                    if j >= players.len() { break; }
+                    for &p in &players[j..(j + 16).min(players.len())] {
+                        // the player's type
+                        let mut lp: Vec<f64> = (0..k).map(|z| if round == 0 { (resp[p][z] as f64).max(1e-9).ln() } else { ks[z].w.max(1e-9).ln() }).collect();
+                        if round > 0 || k == 1 {
+                            for &i in &by[p] { let r = &d.rows[i as usize]; for z in 0..k { lp[z] += row_like(t, &d.bins[r.hand as usize], &ks[z], r, &mut w[z]).max(1e-12).ln(); } }
+                            let mx = lp.iter().cloned().fold(f64::MIN, f64::max);
+                            ll += mx + lp.iter().map(|x| (x - mx).exp()).sum::<f64>().ln();
+                        }
+                        n += by[p].len() as f64;
+                        let mx = lp.iter().cloned().fold(f64::MIN, f64::max);
+                        let tot: f64 = lp.iter().map(|x| (x - mx).exp()).sum();
+                        let q: Vec<f64> = lp.iter().map(|x| (x - mx).exp() / tot).collect();
+                        for z in 0..k { share[z] += q[z]; }
+                        rs.push((p, q.iter().map(|x| *x as f32).collect()));
+                        for &i in &by[p] {
+                            let r = &d.rows[i as usize];
+                            let bins = &d.bins[r.hand as usize];
+                            for z in 0..k {
+                                if q[z] < 0.005 { continue; }
+                                row_like(t, bins, &ks[z], r, &mut w[z]);
+                                let s: f64 = w[z].iter().sum();
+                                if s <= 0.0 { continue; }
+                                let g = q[z] / s;
+                                for &(c, a, st) in &r.obs {
+                                    let c = c as usize;
+                                    if st == 0 { for (c2, x) in t.cls.iter().zip(&w[z]) { acc[z][(c * 169 + *c2 as usize) * 4 + a as usize] += g * x; } } else {
+                                        let b = bins[st as usize - 1].as_ref().unwrap();
+                                        let base = PRE * 169 + (c - PRE) * SEM;
+                                        for (b2, x) in b.iter().zip(&w[z]) { acc[z][(base + *b2 as usize) * 4 + a as usize] += g * x; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                (acc, ll, n, rs, share)
+            })).collect();
+            hs.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let mut acc = vec![vec![0f64; size]; k];
+        let (mut ll, mut n) = (0.0, 0.0);
+        let mut share = vec![0f64; k];
+        for (a, l, m, rs, sh) in parts {
+            for z in 0..k { for (x, y) in acc[z].iter_mut().zip(&a[z]) { *x += y; } share[z] += sh[z]; }
+            ll += l; n += m;
+            for (p, q) in rs { resp[p] = q; }
+        }
+        // all types together, leaning on the starting guess; then each type, leaning on the whole
+        let flat_prior: Vec<[f64; 4]> = prior.iter().flatten().cloned().collect();
+        let (m0, m1) = (6.0, 12.0);
+        let mut all = vec![[0f64; 4]; size / 4];
+        for i in 0..size / 4 {
+            let v: Vec<f64> = (0..4).map(|a| (0..k).map(|z| acc[z][i * 4 + a]).sum::<f64>()).collect();
+            let tot: f64 = v.iter().sum();
+            for a in 0..4 { all[i][a] = (v[a] + m0 * flat_prior[i][a]) / (tot + m0); }
+        }
+        let st: f64 = share.iter().sum();
+        for z in 0..k {
+            for i in 0..size / 4 {
+                let v = &acc[z][i * 4..i * 4 + 4];
+                let tot: f64 = v.iter().sum();
+                let mut o = [0f32; 4];
+                for a in 0..4 { o[a] = ((v[a] + m1 * all[i][a]) / (tot + m1)) as f32; }
+                if i < PRE * 169 { ks[z].pre[i] = o; } else { ks[z].post[i - PRE * 169] = o; }
+            }
+            ks[z].w = share[z] / st;
+        }
+        eprintln!("round {round}: log2 chance a player-hand {:.4} over {} player-hands; shares {:?}", ll / n / std::f64::consts::LN_2, n, ks.iter().map(|x| (x.w * 100.0).round() as i32).collect::<Vec<_>>());
+    }
+    let sizes = d.sizes.iter().map(|v| {
+        let mut v = v.clone();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        if v.is_empty() { return vec![3.0; QN]; }
+        (0..QN).map(|i| v[((i as f64 + 0.5) / QN as f64 * v.len() as f64) as usize]).collect()
+    }).collect();
+    Learnt { ks, sizes }
+}
