@@ -11243,6 +11243,49 @@ against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (
   first launch command was cut off while uploading, before any machine existed. The machine is
   deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
 
+## Mark 3's 4,096M on fresh deals: passes, S1b's base candidate (23 Dec 2026, about $0.60)
+
+`runs/s1b/blueprint2/m4r/PREREG.md` (Kevin, 22 Dec, cap $3): the 4,096M file against R+ (1,024M) at the
+formal sizes of 22 Dec, on fresh deals, read once by the frozen reader's rule `final` on the machine.
+bb/100, 4,096M minus R+; De is what the exploiter wins from 4,096M minus from R+.
+
+| Condition | Value | Bar | Holds |
+| --- | --- | --- | --- |
+| y, seven tuning tables, 150,000 hands a table | **+1.93 ± 0.39** (z +4.96) | >= 2.5 SE | yes |
+| y', the repeat on fresh decks | **+1.55 ± 0.39** (z +3.96) | >= 2.5 SE | yes |
+| De fcpa6, 100,000 deals | **+0.00 ± 1.27** (bound 2.49) | < 10 | yes |
+| De wide-T, 22,000 deals | **+0.78 ± 3.52** (bound 7.68) | < 20 | yes |
+
+- **Result: 4,096M is S1b's base candidate**, in place of R+. Not a new agent: search on it needs
+  its own leaf tables (the ones in the bucket were built on R+), and S1b's gate judges the agent.
+- **A0's fail on 17 Dec stands as read** (wide-T +10.32 ± 6.59 at 6,000 deals). The fresh reading, 3.7
+  times the deals, puts the excess near 0: no sign that this file is easier to exploit than R+ by
+  either LBR6. Both play R+'s preflop or their own local one from one seat; they are lower bounds.
+- By table:
+
+| Table | y | y' | A0's d4, d4' (17 Dec, 60,000 hands) |
+| --- | --- | --- | --- |
+| mixed | +1.94 ± 0.89 | -0.44 ± 0.87 | -0.46, +0.59 |
+| stations | **+10.64 ± 1.89** | **+10.30 ± 1.95** | +13.64, +10.48 |
+| nits | +0.39 ± 0.38 | +1.16 ± 0.36 | +0.07, +1.15 |
+| tags | +0.24 ± 0.54 | +0.04 ± 0.50 | +0.70, +0.55 |
+| lags | -0.89 ± 0.76 | +0.19 ± 0.81 | +1.48, +1.95 |
+| maniacs | -1.42 ± 1.16 | **-3.50 ± 1.12** | -1.51, -2.46 |
+| fish247 | +2.64 ± 0.84 | +3.09 ± 0.78 | +4.65, +4.98 |
+
+- **Not a rule, noted: where it gains.** Stations gives 79% and 95% of the two pooled gains; the other
+  six average +0.48 and +0.09. The head-to-head reading is independent of that: one seat among
+  five R+, +1.46 ± 0.17 (A0, 3M deals).
+- **Not a rule, for Kevin: maniacs.** 4,096M is behind R+ there in all four readings, pooled -2.35 ± 0.69
+  (z -3.4; the two fresh ones -2.51 ± 0.80, z -3.1). ROADMAP 2.7 sends a loss at z <= -2.5 on a reported
+  board to Kevin before any promotion; it doesn't block. Picked out of seven tables after looking, so
+  its size may be flattered. The cause is not known; it is cheap to look for at $0.
+- **Checks**: both files' sha256s as pinned; 15 of 6,146,627 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, 01:03 to 01:27 UTC, **about $0.60** at the last report; the
+  machine and its disk are deleted. A first launch on 22 Dec was cut off while uploading, before any
+  machine existed and before any hand. The reading is on Kevin's Mac (`~/s1b-bp2/m4r/`) and the records in
+  the bucket.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
