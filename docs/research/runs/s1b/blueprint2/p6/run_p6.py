@@ -114,7 +114,7 @@ def main() -> int:
         name, table, seed, first, hands = shard
         cmd = [a.python, os.path.join(ROOT, "tools", "compare.py"), r, str(hands),
                "--base", e, "--tables", table, "--seed", str(seed), "--first-hand",
-               str(first), "--jobs", "1", "--save", os.path.join(out, f"{name}.json")]
+               str(first), "--jobs", "1", "--shared-cards", "--save", os.path.join(out, f"{name}.json")]
         for ext in (".json", ".out", ".err", ".done.json"):
             path = os.path.join(out, name + ext)
             if os.path.exists(path):

@@ -24,7 +24,10 @@ def who(name):
 def opts(argv):
     out, pos, i = {}, [], 0
     while i < len(argv):
-        if argv[i].startswith("--"):
+        if argv[i] == "--shared-cards":   # a flag, without a value
+            out["shared-cards"] = True
+            i += 1
+        elif argv[i].startswith("--"):
             out[argv[i][2:]] = argv[i + 1]
             i += 2
         else:
@@ -93,6 +96,8 @@ def search(argv):
 def compare(argv):
     import pokerscribe_engine  # noqa: F401  the bindings must be on the path
     o, pos = opts(argv)
+    # A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+    assert o.get("shared-cards") is True, "no --shared-cards"
     hands, first, agent = int(pos[1]), int(o["first-hand"]), who(pos[0])
     decks = [(first + i) // 6 for i in range(hands)]
     level = LEVEL[agent] - LEVEL[who(o["base"])]

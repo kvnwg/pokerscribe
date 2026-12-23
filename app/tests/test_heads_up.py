@@ -156,10 +156,10 @@ def test_b0_plays_heads_up_without_always_wrong_instructions(tools, table, stack
 
 def test_six_max_unchanged_by_the_heads_up_mode(tools):
     """Six-max deals, plays and replays exactly as before the heads-up mode (values from the
-    commit before it, d0b6db0)."""
+    commit before it, d0b6db0, when every table of a seed had the same cards: shared_cards)."""
     sim, compare = tools
     sa, _, diffs, replayed, extra = compare.paired({}, {"bet_size": 0.5}, 24, "stations", 4, method="duplicate",
-                                                   resample=3, redeal=True, exact_luck=True)
+                                                   resample=3, redeal=True, exact_luck=True, shared_cards=True)
     assert (round(sum(sa["hands"]), 4), round(sum(diffs), 4), round(sum(extra["resampled"]), 4), replayed) == (
         81.1624, -21.0, -25.6813, 3)
     st = sim.run(18, "heldout", 3, quiet=True, stacks="uneven")

@@ -3,8 +3,8 @@
   "l3": {
     "p_max": 0.8,
     "sign_ramp": [
-      0.8,
-      0.95
+      0.95,
+      0.99
     ],
     "size_ramp": [
       0.25,
@@ -31,7 +31,7 @@
     "tau_image": 0.15,
     "half_life": 1e+300,
     "n0": 20.0,
-    "floor": 0.02,
+    "floor": 0.01,
     "newton_steps": 3,
     "hazard_hands": 1000000000000.0,
     "max_run": 500,

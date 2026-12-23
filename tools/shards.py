@@ -78,6 +78,8 @@ def merge_tables(paths):
     for p in paths:
         with open(p) as f:
             runs.append((p, json.load(f)))
+        # Runs from before --shared-cards dealt every table the same cards.
+        runs[-1][1]["args"].setdefault("shared_cards", True)
     args0 = {k: v for k, v in runs[0][1]["args"].items() if k not in SHARD_ARGS}
     for p, r in runs:
         args = {k: v for k, v in r["args"].items() if k not in SHARD_ARGS}
@@ -136,6 +138,14 @@ def merge_tables(paths):
             m, se = summary(values, all_units)
             total[name] = {"bb100": m, "se": se}
     out["all"] = total
+    if args0["shared_cards"] and len({s for s, _ in seeds.values()}) < len(seeds):
+        # Tables on one seed share their cards: each deck across them is one unit.
+        by_deck = [(seeds[t][0], u) for t, u in all_units]
+        out["all_by_deck"] = {"hands": len(all_diffs)}
+        for name, values in (("difference", all_diffs), ("luck_adjusted", all_adj), ("replayed", all_res)):
+            if values:
+                m, se = summary(values, by_deck)
+                out["all_by_deck"][name] = {"bb100": m, "se": se}
     return out
 
 

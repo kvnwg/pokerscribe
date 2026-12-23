@@ -194,6 +194,13 @@ look; they don't show that a rerun passes.
 
 ## The options after FC-A (Kevin's decision)
 
+**Decided, 23 Dec 2026 (the manager, under Kevin's standing rule for $0 work that changes no
+gate): option 1, staged**, as `PREREG_FC.md`'s Amendment 2: the bar at 0.95 to 0.99, the model's
+floor at 0.01 (not the 0.002 below: a lower floor also fits real opponents worse, measured since),
+and FC-A and FC-A2 first. The open item, the gifts credited to R, is answered there: about 30% of
+them was an accounting error, now fixed with a test, and the rest is less than R's real mistakes.
+**Not run:** the owner paused L3 the same day (`PARKED.md`). The options as they were put:
+
 1. **Raise the sign ramp to 0.95 to 0.99 and lower the floor to 0.002**, as Amendment 2, and
    restart. Both are constants (`l3.json`), so no code changes. The cost: X exploits maniacs less
    (34% to 10% of their decisions material) and starts later on weak leaks; its gain at each
