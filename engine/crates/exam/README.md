@@ -39,6 +39,9 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 40 minutes and $1, an
+estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
+
 **The exam checks itself first.** If one of these goes wrong, no version is adopted or refused:
 
 - It repeats a known reading on its old seeds. It must come out the same to the last digit written
@@ -79,10 +82,36 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **A searcher, or an agent with memory**: `kind` is `searcher`, and `attack` and `br6` are either
   `true` or the reason why not. An agent the attackers can't read is never adopted.
 
+### What was measured
+
+All on practice seeds and small files (10 card groups, trained for 2 and 8 minutes on 4 cores).
+
+**The spread of a session** of 300 hands, new minus old in the same seat on the same cards, in bb/100:
+about 42 among strong files, 42 against `formula`, 50 against `amateur`, 47 against `learned`. So 15,000
+sessions a strong file and 18,000 a kind of weak table give an error of about 0.20 a question and test.
+
+**The bad versions.** Each is caught, and by the check it is there for:
+
+| Bad version | Checked by | Reading | Limit |
+| --- | --- | --- | --- |
+| `likeliest` | BR6 (5M iterations) | +376 ± 1.4 | 5 |
+| `thinker` | Strangers | +28.1 ± 3.8 among copies, +1.6 ± 3.6 against the stranger | z 2 against strangers |
+| `big-pot` | Strong files | -9.3 ± 2.1 (240 sessions) | lower bound above -3, a searcher's |
+
+- **The thinking step needs a base with fine card groups to be shown up.** On these small files it keeps
+  a little from strangers: +3.5 ± 1.9 here on 800 sessions, +4.0 ± 2.6 in the audit. On a file with
+  all 200 groups the audit read -6.4 ± 2.9. So the small run keeps this row short (100 sessions a
+  test): it shows that the check works, not how big the loss is. The rented machine uses R+, with 200
+  groups.
+- **The small run's wide-T says little.** Its 400 deals read +91 ± 32 for the longer-trained file. On
+  3,000 other deals it was +24 ± 12.
+- **The whole run took 41 minutes**: building 4, preparing 8, the known reading half a minute, the
+  tables 23 (18 of them the big-pot row), the attackers 3, BR6 3.
+
 ### On a free container
 
 The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
-It takes about 50 minutes on 4 cores and 6 GB of disk. Seeds: the table below. Never a judging seed.
+It takes about 50 minutes on 4 cores, 10 of them for the files, and 6 GB of disk. Seeds: the table below. Never a judging seed.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
 
