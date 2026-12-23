@@ -1,0 +1,8 @@
+| Table | median | share above 0 | prepare.py table says |
+| --- | --- | --- | --- |
+| sound | +0.96 | 1.000 | table ready |
+| sound, but built with other bucket tables of the same sizes | +0.96 | 1.000 | table ready |
+| lanes 1 to 15 of every start all zero (the look reads lane 0) | +0.96 | 1.000 | table ready |
+| one part of the build (256 starts) with the seats swapped | +0.96 | 0.995 | table ready |
+| two parts with the seats swapped | +0.96 | 0.989 | STOP |
+| every start with the seats swapped | -0.96 | 0.000 | STOP |
