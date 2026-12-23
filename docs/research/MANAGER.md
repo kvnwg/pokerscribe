@@ -32,6 +32,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   mergeable, conflicts or fails. On waking, the manager acts on it, then relaunches the watcher
   before ending the turn. An hourly scheduled check-in into the manager session, when allowed,
   backs it up: it lists child sessions and answers anything waiting.
+- **Keep a working container awake** (added 23 Dec 2026). A cloud session's container is suspended
+  minutes after its turn ends if no background task of the session is open, and everything it was
+  running stops, detached scripts too. A scheduled message does not count. It cost the limp review 6
+  hours and S0.3 (#292) 8 h 40 min in one day. So every brief for a long job says: keep one
+  background wait open until the job ends or fails, re-armed each time it runs out (2 hours at most).
+  The manager checks this in the last events of every quiet worker at each heartbeat, not only
+  whether the worker asked something.
 - **Act on the recommendation; don't ask for free work** (Kevin, 18 Dec 2026: "why are u
   asking me instead of just doing what u reccomend"). Free work ($0) that changes no gate, rule,
   B0 or money is started on the manager's recommendation without asking Kevin first, and
@@ -62,9 +69,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   place of R+. It is behind R+ against maniacs in all four readings (pooled -2.35 ± 0.68): reported to
   Kevin, doesn't block. Its search needs new leaf tables (R+'s took 4.35 h, about $10).
 - **Spend about $58.9** of the $2,000.
-- **The searcher check moves to the new base** (the manager's recommendation, to be planned at $0 and
-  priced before Kevin is asked): one leaf build and one check on 4,096M, instead of a check on R+ now
-  and both again later.
+- **The searcher check** (#306) was replanned on 4,096M and reviewed a second time (#312: ready after
+  named fixes, no blocker). Its run 2 is being split: strength first, the exploiters only after a gain.
+  Two ways are being prepared: (A) leaf tables on 4,096M, then strength; (B) strength on R+ now, whose
+  tables exist until 12 Jan, and tables bought once, on whichever file ends up the base. **Chosen after
+  the remedies screen (#302) reports**, since it may lead to another base; then Kevin gets an exact cap.
+- **For Kevin after #302**: one fresh formal test of Route L's 4,096M against Mark 3's (cap $3; the
+  design lane puts its pass chance at 0.24), before any leaf tables on 4,096M (#299).
 - **Waiting for Kevin** (22 Dec): four proposed gate changes (`GATE_PROPOSALS_2026-12-22.md`, none adopted).
 - **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
   judged searcher ran a multiway setting later found defective, so the finished agent's strength is
