@@ -4,3 +4,12 @@
 2026-12-23T12:39:52Z one M among five S, 2400 s
 2026-12-23T12:40:11Z one S among five M, 2400 s
 2026-12-23T12:40:30Z one M among five S, 1200 s
+2026-12-23T12:40:50Z one S among five M, 1200 s
+2026-12-23T12:41:09Z fcpa6 against S
+2026-12-23T12:41:09Z fcpa6 failed for S (see its log)
+2026-12-23T12:41:09Z fcpa6 against M
+2026-12-23T12:41:09Z fcpa6 failed for M (see its log)
+2026-12-23T12:41:09Z all done
+2026-12-23T12:41:15Z fcpa6 against S
+2026-12-23T12:45:19Z fcpa6 against M
+2026-12-23T12:52:23Z wide-T against S
