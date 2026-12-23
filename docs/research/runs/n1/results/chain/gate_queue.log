@@ -1,0 +1,15 @@
+18:58:46 3 jobs to run, 3 at a time
+18:58:46 start gate hu20 ff seed 1305007 (pid 734)
+18:58:46 start gate hu20 ff seed 1305008 (pid 735)
+18:58:46 start gate hu20 ff seed 1305009 (pid 736)
+18:59:46 SIGTERM on purpose to gate hu20 ff seed 1305007 (section 14)
+18:59:47 stopped on purpose gate hu20 ff seed 1305007: exit 75, state saved; resuming
+18:59:47 start gate hu20 ff seed 1305007 (pid 854)
+20:00:36 3 jobs to run, 3 at a time
+20:00:36 start gate hu20 ff seed 1305007 (pid 472)
+20:00:36 start gate hu20 ff seed 1305008 (pid 473)
+20:00:36 start gate hu20 ff seed 1305009 (pid 474)
+10:42:18 end gate hu20 ff seed 1305009: done, E 6.122401969696972, 15.688 CPU h
+10:48:47 end gate hu20 ff seed 1305008: done, E 7.5099353535353455, 15.795 CPU h
+10:57:51 end gate hu20 ff seed 1305007: done, E 5.540800757575758, 15.957 CPU h
+10:57:51 queue finished: 0 failed
