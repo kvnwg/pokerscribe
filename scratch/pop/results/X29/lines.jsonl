@@ -22,3 +22,7 @@
 {"job": "sensible-tag", "table": "sensible-tag", "council": "GTDRc", "by session": [12.06, 2.23], "sessions": 74, "session": 300, "bait": 0}
 {"job": "stations", "table": "stations", "council": "TDRc", "seed": 9738, "hands": 19110, "file": [4.23, 13.56], "gain": [41.40, 8.38], "priced": [44.75, 4.07], "of it where the file folds": [1.12, 0.86], "moves changed": 0.0741, "priced by street": [[3.81, 0.95], [7.96, 1.23], [10.09, 1.66], [22.88, 3.28]]}
 {"job": "stations", "table": "stations", "council": "TDRc", "by session": [41.40, 8.45], "sessions": 65, "session": 300, "bait": 0}
+{"job": "mixed", "table": "mixed", "council": "TDRc", "seed": 9739, "hands": 13876, "file": [33.81, 8.92], "gain": [30.78, 5.60], "priced": [26.06, 2.53], "of it where the file folds": [7.97, 1.66], "moves changed": 0.0559, "priced by street": [[7.55, 1.51], [6.38, 1.12], [5.91, 1.20], [6.21, 1.20]]}
+{"job": "mixed", "table": "mixed", "council": "TDRc", "by session": [30.78, 5.37], "sessions": 48, "session": 300, "bait": 0}
+{"job": "mixed", "table": "mixed", "council": "TDRpo", "seed": 9739, "hands": 13876, "file": [33.81, 8.92], "gain": [12.10, 15.64], "priced": [4.49, 5.84], "of it where the file folds": [-17.60, 3.76], "moves changed": 0.3061, "priced by street": [[-12.13, 3.65], [11.25, 2.87], [5.09, 2.93], [0.28, 2.83]]}
+{"job": "mixed", "table": "mixed", "council": "TDRpo", "by session": [12.10, 15.44], "sessions": 48, "session": 300, "bait": 0}
