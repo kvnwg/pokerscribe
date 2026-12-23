@@ -1,8 +1,8 @@
 {
  "format": "s1b-r0s/1",
  "phase": "judged",
- "about": "The searcher check, run 1 of 2 (docs/research/runs/s1b/searcher_check/PLAN.md, \"Two runs\"): the leaf tables of Mark 3's 4,096M file, kept as r0s-kept-*; nothing is played. r0_search/judged-build.json with this file, a new seed and no pfleaf, written by tools/s1b_sc/make_config.py; read by tools/s1b_sc/leaf_build.py; never changed once launched.",
- "build": "746443a30af4d594ccd81ede5335e5e6c2ec999c",
+ "about": "The searcher check, way (A), run 1 (docs/research/runs/s1b/searcher_check/PLAN.md): the leaf tables of Mark 3's 4,096M file, kept as r0s-kept-*; nothing is played. r0_search/judged-build.json with this file, a new seed and no pfleaf, written by tools/s1b_sc/make_config.py; read by tools/s1b_sc/leaf_build.py; never changed once launched.",
+ "build": "8fdae368b8540483fce9aecb9cb541d38a7a0822",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
@@ -98,7 +98,7 @@
    "app/vision/cards.py": "1e575b3862debccb88689100fd74f83eebdced77e1f5b4e86044109b241b1792",
    "app/vision/glyphs.py": "1026e5381088b8fbea89389b6d1549c7efd90617f73c6385be9294d9e1b71b74",
    "app/vision/ocr.py": "c5f8301469997948baff9c232a8b7f7ccd409633518b22720e3a8da811a0a75f",
-   "tools/s1b_sc/leaf_build.py": "e89c3240fb0fbd39119e38bb2bff5d71f95c9f6390feb0db8811f939a00b3d9a",
+   "tools/s1b_sc/leaf_build.py": "1acbd681754fa33e04aa1dbf0375d3e1b63adf2d2da23b7de35eda14dfe0d4b7",
    "tools/s1b_r0s/job.py": "479a397c1300eeebbfb996b4161ce5918002c10acffd7ed16170c5dc2c5c0a08"
   }
  },

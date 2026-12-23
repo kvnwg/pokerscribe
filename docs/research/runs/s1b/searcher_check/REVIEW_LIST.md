@@ -1,54 +1,27 @@
-# For the independent review (safeguard 4)
+# For the reviews (safeguard 4)
 
-**The first review** (PR #310, `REVIEW.md`) read `5ae04f9` and said "not ready". Its findings are answered in
-`PLAN.md`, "The four safeguards".
+| Review | Read | Verdict | Answered in |
+| --- | --- | --- | --- |
+| `REVIEW.md` (PR #310) | `5ae04f9`, the plan for R+ | not ready, 8 findings | `PLAN.md`, "The four safeguards" |
+| `REVIEW_2.md` (PR #312) | `0529378`, the plan for R4 in two runs | ready after named fixes, 7 findings, no blocker | the same |
 
-**The second is owed before any launch, and is meant to be short.** `PLAN.md` ends with what changed since:
-part the answers to the first review, part the move to Mark 3's 4,096M file (R4). Where to look first:
+No third review is planned: the manager checks the second one's fixes. Where to look, finding by finding:
 
-1. **The choice of (2)** ("Two ways to get there"). Is the comparison fair to (1), a check on R+ first?
-2. **The leaf build** (`leaf-build.json`, `tools/s1b_sc/leaf_build.py`). It is the judged job with another file, a
-   new seed, no preflop tables and one step after it. Is one Spot machine that deletes itself right for a
-   118 GB upload?
-3. **The check between the runs** (`prepare.py table`, `leaf_build.values`). Would it catch a bad table? Is
-   anything in it too strict for a sound one: the bars were set on 10-bucket tables, R4's has 200 buckets and a
-   median of about 30 deals a cell. A false stop costs a delay, not money.
-4. **The exploiters' reference and preflop.** The screen's De is from R4, the gate's anchor is R+, and fcpa6
-   plays R+'s preflop against all three. Is that said clearly, and is it the right difference for the rule?
-5. **B0 played again** on the judged decks, instead of pairing through R+. Is S_off minus B0 (`read.tables`, a
-   sum of two differences by deck) right?
-6. **The projection against B0** (about -10), the cost, the two caps ($38 together).
-7. **The rule** (`read.rule`, `outcomes.py`), changed on the first review's findings and not since: is there
-   still a way for winnings from bots to carry a loss among copies? Is stopping a searcher that gains nothing
-   among copies more than half the time the right price?
-8. **S_fix at 200 buckets** (`bucket_probe/`): do the counts support keeping it as an arena-only arm?
-9. **`LAUNCH.md`**: two launches, one checkout, the stop between.
+| # | Where | How to see it |
+| --- | --- | --- |
+| 1 | `cloud-s1b-sc-leaf.env.example` (`DELETE_WHEN_FINISHED=false`); `LAUNCH.md`, "`leaf`" | `python3 review_2/self_delete.py`, the `false` rows; `tools/cloud/control.py`, `recover` |
+| 2 | `PLAN.md`, "In short" and "What a gain on R+ says about R4" | `python3 ways.py` |
+| 3 | `leaf_build.values`, `prepare.table_checks`, `prepare.sources` | `python3 review_2/stop_blind_spots.py` (the review's own, unchanged): one `table ready`, five `STOP`. The lanes: `dry_run/lanes.txt` |
+| 4 | `strength-r4.json`, `exploiters-r4.json`, `strength-rplus.json`; `read.followed`, `rule`'s `next` | `python3 run_cost.py strength-r4.json exploiters-r4.json strength-rplus.json` |
+| 5 | `PLAN.md`, "Cost" | |
+| 6 | `PLAN.md`, "What each size can see"; `prepare.result` | |
+| 7 | `run_cost.py`; `prepare.settings`; `LAUNCH.md`, the table under "`leaf`" | |
 
-## The list the first review was given (on the plan for R+)
+**Code that changed beyond the findings' own wording**, all of it to serve finding 4 and the choice between the ways:
 
-A fresh session, given only `PLAN.md`, `LAUNCH.md` and the code, looks for quality risks. Where to look
-first:
-
-1. **The judged decks used again.** Is pairing with the judged S and B0 sound, given that 14 replayed
-   shards of 1,750 (and 294 lab hands, `dry_run/README.md`) are what shows
-   that S still plays the same? Is anything read there presented as a repeat? (`read.judged_units`, PLAN.md "The readings")
-2. **The rule.** S_fix needs one z ≥ 2.5 and the other above -2, and a gain needs one of two readings.
-   Are the chance of a false gain (about 1.2%, plus the choice of X on the same data) and the default to
-   S_off acceptable? Do the four states of an exploiter (passes, open, fails, not read) leave a gap?
-   (`read.rule`, its tests, `outcomes.py`)
-3. **The exploiters as a screen.** An open exploiter doesn't hold X back; only a failure does, and S1b's
-   gate decides robustness. Is what the screen can miss (PLAN.md, "What the screen sees") acceptable,
-   and is it stated plainly enough beside the outcome? Is stopping X nearly half the time at a true De
-   of +10 too strict?
-4. **Coverage.** S_fix's exploiter reading is owed, not run, and the arena's opponents share its menu.
-   Is that enough to choose S_fix?
-5. **Reading a stopped run.** The prefix rule and the order (`job.order`, `read.prefix`): can a shard
-   that fails twice, or a cap stop, bias a figure?
-6. **The pins.** The strategy, leaf tables, archive, sources and seeds against `judged.json` and
-   `docs/research/seeds.json`; the refusal to build leaf tables (`job.link_leaf`).
-7. **Memory and packing.** 172 GB kept for the mapped files and 5 GB a shard, from the judged run's
-   private peaks (4.13 GB for S). S_fix's 32-round cache was measured in the lab only.
-8. **The settings.** Rust 1.100.1 is the judged run's; the dry run here used 1.97.0. `REUSE_ARTIFACTS`
-   takes the leaf tables and their record and nothing else of the build run.
-9. **The cost.** The high case, and what the cap does if the arena or LBR6 is slower on Mark 3 than in
-   the lab: those rates come from a container, only the tables' from the judged run.
+- `tools/s1b_sc/job.py`: a phase names its base, and only the exploiters' phase has the anchor. (B)'s phase plays 14 of the
+  judged run's shards of S again.
+- `tools/s1b_sc/read.py`: `judged_units`, the first review's version put back; `followed`, which reads two runs as one; the
+  rule's text for a gain without exploiter readings. No bar, step or size changed.
+- `tools/s1b_sc/make_config.py`: four phases; the lab's sizes are a field of `lab.json`.
+- `lab.sh` and `dry_run/old_shards.py`: both ways end to end on lab files.

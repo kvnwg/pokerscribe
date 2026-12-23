@@ -77,8 +77,9 @@ and nowhere fixed below.
 > and this plan's exploiter budget is redone for it. The rest of this plan stands as written.
 >
 > **23 Dec 2026:** Mark 3's 4,096M file is S1b's base candidate (`../blueprint2/m4r/`), so
-> `../searcher_check/PLAN.md` now builds that file's own leaf tables and chooses the setting on it. If a
-> searcher goes forward, C's file and leaf tables change with it.
+> C's file and leaf tables change with it if a searcher goes forward. `../searcher_check/PLAN.md` offers two ways to
+> choose the setting: on that file, with its own leaf tables, or first on R+, whose tables exist until
+> 12 Jan 2027. On either, C is named only once LBR6 has read S_off on the file S1b would use.
 
 `make_config.agents()`. Every searcher plays on Mark 3 (`strategy-1024000000.bps`, 5,881,958,696
 bytes, sha256 `0b20bc0b...75817445`) with its k200 tables and Mark 3's leaf tables
