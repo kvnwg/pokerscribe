@@ -1,0 +1,9 @@
+{
+ "game": "hu10",
+ "networks": [
+  {
+   "file": "ckpt-1.psnet",
+   "weight": 2097152.0
+  }
+ ]
+}

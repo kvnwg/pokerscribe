@@ -1,0 +1,12 @@
+[hu10 D0-ff-a0.05 1305910] checkpoint 0 t 0 E 45.539 H 1.1616 cpu 0.005 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 1 t 2,100,196 E 19.113 H 1.0070 cpu 0.053 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 2 t 4,195,150 E 16.127 H 0.9532 cpu 0.101 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 3 t 6,293,531 E 14.99 H 0.9289 cpu 0.152 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 4 t 8,389,350 E 14.146 H 0.9194 cpu 0.200 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 5 t 10,488,301 E 13.087 H 0.8871 cpu 0.248 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 6 t 12,586,313 E 12.84 H 0.8736 cpu 0.300 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 7 t 14,681,593 E 13.591 H 0.8579 cpu 0.349 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 8 t 16,778,864 E 12.713 H 0.8490 cpu 0.400 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 9 t 18,877,642 E 12.947 H 0.8299 cpu 0.449 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 10 t 20,974,498 E 10.771 H 0.8230 cpu 0.498 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 11 t 23,071,154 E 10.442 H 0.7888 cpu 0.545 h
