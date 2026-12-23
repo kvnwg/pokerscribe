@@ -55,7 +55,7 @@ def agent_decision(h, me, name):
 sim.agent_decision = agent_decision
 sa, sb, diffs, replayed, extra = compare.run_paired(
     sim.parse_variant(base), sim.parse_variant(cand), hands, table, seed, 100.0, "even", False,
-    "duplicate", True, False, jobs, 6, False, False, True, True, 6)
+    "duplicate", True, False, jobs, 6, False, False, True, True, 6, shared_cards=True)
 r = extra["resampled"]
 m = sum(r) / len(r)
 se = (sum((x - m) ** 2 for x in r) / len(r)) ** 0.5 / len(r) ** 0.5

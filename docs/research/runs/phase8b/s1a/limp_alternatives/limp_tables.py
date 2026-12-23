@@ -210,7 +210,7 @@ def main():
         t0 = time.time()
         sa, sb, diffs, replayed, extra = compare.run_paired(
             base, other, a.hands, table, seed, 100.0, "even", False, "duplicate", True, False, a.jobs,
-            6, False, False, True, True, 6)
+            6, False, False, True, True, 6, shared_cards=True)
         tags = sa["limp_tags"]
         assert len(tags) == len(diffs) == len(extra["resampled"]), (len(tags), len(diffs))
         units = [(table, d) for d in extra["decks"]]

@@ -65,7 +65,7 @@ def compare_command(python: str, strategy: str, tables: str, table: str, save: s
                     compare: str = COMPARE) -> List[str]:
     return [python, compare, agent(strategy, tables), str(hands), "--tables", table,
             "--seed", str(seed_of(table) if seed is None else seed), "--jobs", str(jobs),
-            "--save", save]
+            "--shared-cards", "--save", save]
 
 
 def sha256_of(path: str, chunk: int = 1 << 24) -> str:

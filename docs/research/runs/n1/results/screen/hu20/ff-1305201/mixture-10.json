@@ -1,0 +1,37 @@
+{
+ "game": "hu20",
+ "networks": [
+  {
+   "file": "ckpt-3.psnet",
+   "weight": 51707904.0
+  },
+  {
+   "file": "ckpt-4.psnet",
+   "weight": 68943872.0
+  },
+  {
+   "file": "ckpt-5.psnet",
+   "weight": 86179840.0
+  },
+  {
+   "file": "ckpt-6.psnet",
+   "weight": 103415808.0
+  },
+  {
+   "file": "ckpt-7.psnet",
+   "weight": 120651776.0
+  },
+  {
+   "file": "ckpt-8.psnet",
+   "weight": 137887744.0
+  },
+  {
+   "file": "ckpt-9.psnet",
+   "weight": 155123712.0
+  },
+  {
+   "file": "ckpt-10.psnet",
+   "weight": 172359680.0
+  }
+ ]
+}

@@ -3,8 +3,10 @@ search (``docs/research/runs/s1b/launch/PLAN.md``). Run from the launch commit's
 Kevin's Mac or in a container: the config holds that commit's engine and Python digests, which
 the job checks on the machine.
 
-    python -m tools.s1b_launch.make_config --phase bench --searcher S --out bench.json
-    python -m tools.s1b_launch.make_config --phase loo --searcher S --bench DIR --out loo.json
+    python -m tools.s1b_launch.make_config --phase bench --searcher S --multiway off \\
+        --out bench.json
+    python -m tools.s1b_launch.make_config --phase loo --searcher S --multiway off \\
+        --bench DIR --out loo.json
     python -m tools.s1b_launch.make_config --phase gate --searcher S --edge 10 --bench DIR \\
         --out gate.json
     python -m tools.s1b_launch.make_config --phase gate --part strength ... --out gate-s.json
@@ -13,6 +15,11 @@ the job checks on the machine.
 The switches (PLAN.md, "Switches"):
 - ``--searcher S|S_pf``: the candidate C, the lab's S or S_pf letter for letter on Mark 3
   (option B's result picks it);
+- ``--multiway off|fix``: C's search in pots of three or more, one of the two repaired settings
+  (docs/research/runs/s1b/searcher_check/PLAN.md, whose result picks it). Without it C has the
+  setting judged on 13 Dec 2026, which is faulty: nothing is written (tools/multiway_guard.py;
+  job.py and read.py refuse a config that has it). With ``off`` there is no multiway search to
+  leave out, so the leave-one-out has no CM;
 - ``--edge 5|10``: the gate's edge for the strength conditions, bb/100 (Kevin's question 29);
 - ``--exploiters unpaired|paired|neyman|control``: the exploiter condition sized and read as
   the pilot registered it (unpaired), or from the bench's sds (``--sd-from``): paired (row j,
@@ -56,6 +63,7 @@ from typing import Dict, List, Optional
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
+from tools import multiway_guard  # noqa: E402
 from tools.s1b_b.job import read_json, sha256_of, tree_digest  # noqa: E402
 from tools.s1b_launch import job as J  # noqa: E402
 
@@ -67,8 +75,12 @@ K200_DIR = "/opt/pscloud/bundle/files/k200"
 READ = "never-all-in+near-all-in"
 # The lab's searcher (docs/research/runs/s1b/b_lab/PREREG_N.md), its counts as they are, and
 # mcache=32: the multiway rounds its cache keeps (the same play bit for bit; memory only).
-SEARCH = "iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32"
+# "judged" is that searcher, faulty in pots of three or more: refused wherever it would play
+# (tools/multiway_guard.py). "off" and "fix" are the repaired ones, S_off and S_fix (the searcher
+# check's PLAN.md, "Arms").
 TWO_ONLY = "iters=400/300/1000&min=32"
+AVERAGE = "&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32"
+MULTIWAY = {"judged": AVERAGE, "off": "&multi=off", "fix": AVERAGE + "&mfocus=on&mkeys=bucket"}
 # The leaf tables: r0_search's judged build (docs/research/runs/s1b/r0_search/PLAN.md, seeds
 # s1b0-r0-search), so that the gated C is the searcher that run measures, bit for bit. Their
 # deals and seeds are read from that run's config, so that a change there (its Amendment 1
@@ -145,27 +157,28 @@ def tables():
     return list(TUNING), list(HELD_OUT)
 
 
-def searcher_spec(mf: str, n: bool, m: bool, p: bool) -> str:
-    """The searcher on Mark 3 with N (and near-all-in), the multiway search and the preflop
-    search each on or off."""
+def searcher_spec(mf: str, n: bool, m: str, p: bool) -> str:
+    """The searcher on Mark 3 with N (and near-all-in) and the preflop search each on or off, and
+    ``m``, its multiway options."""
     read = f"read={READ}&" if n else ""
-    return (f"search6:{mf}?{read}{SEARCH if m else TWO_ONLY}&leaf={mf}.leaf&map=1"
+    return (f"search6:{mf}?{read}{TWO_ONLY}{m}&leaf={mf}.leaf&map=1"
             + ("&preflop=two" if p else ""))
 
 
-def agents(searcher: str, mf: str, without: str = "") -> Dict[str, str]:
+def agents(searcher: str, mf: str, without: str = "", multiway: str = "judged") -> Dict[str, str]:
     """Every agent a launch can name, by the syntax each command reads: ``*T`` for
     ``table-match`` (a file with read rules), ``*L`` for ``lbr6`` and the latency harness (a
     blueprint without ``map``), the others for the bindings (compare.py, b0_arena.py).
     ``without``: the components a leave-one-out dropped (``n``, ``m``, ``p``), left out of C
-    for the gate."""
-    n, m, p = "n" not in without, "m" not in without, searcher == "S_pf" and "p" not in without
+    for the gate. ``multiway``: a key of MULTIWAY; a searcher with the faulty setting is
+    refused (ValueError)."""
+    n, p = "n" not in without, searcher == "S_pf" and "p" not in without
+    m = "" if "m" in without else MULTIWAY[multiway]
     a = {
         # C, the candidate; its leave-one-outs: CN without the read rules (N and near-all-in
         # together, Amendment 3), CM without the multiway search, CP without the preflop search.
         "C": searcher_spec(mf, n, m, p),
         "CN": searcher_spec(mf, False, m, p),
-        "CM": searcher_spec(mf, n, False, p),
         # R, R0-P read with near-all-in (reported beside each gated delta e, Amendment 3).
         "R": f"blueprint:{mf}?read={READ}&map=1",
         "RL": f"blueprint:{mf}?read={READ}",
@@ -176,8 +189,13 @@ def agents(searcher: str, mf: str, without: str = "") -> Dict[str, str]:
         # Mark 3 as trained: the equilibrium board's field.
         "M3T": mf,
     }
+    if multiway != "off":
+        a["CM"] = searcher_spec(mf, n, "", p)
     if searcher == "S_pf":
         a["CP"] = searcher_spec(mf, n, m, False)
+    why = multiway_guard.reason(a.values())
+    if why:
+        raise ValueError(why)
     return a
 
 
@@ -361,7 +379,7 @@ class Plan:
         return rates
 
     def parts(self) -> List[str]:
-        return ["n", "m"] + (["p"] if self.a.searcher == "S_pf" else [])
+        return [x for x, _ in self.components()]
 
     def memory(self) -> Dict[str, float]:
         """GB a shard by kind: the bench's private peaks (the largest of the kind's conditions)
@@ -470,9 +488,9 @@ class Plan:
                        settings="wide-t", seed=s + 23)
 
     def components(self):
-        """The parts of C a leave-one-out leaves out: N (with near-all-in), the multiway search,
-        and with S_pf the preflop search."""
-        return [("n", "CN"), ("m", "CM")] + ([("p", "CP")] if self.a.searcher == "S_pf" else [])
+        """The parts of C a leave-one-out leaves out: N (with near-all-in), the multiway search
+        if C has one, and with S_pf the preflop search."""
+        return [("n", "CN")] + ([("m", "CM")] if self.a.multiway != "off" else []) + ([("p", "CP")] if self.a.searcher == "S_pf" else [])
 
     def loo(self, tuning: List[str]) -> None:
         """The leave-one-out before the gate (AMENDMENT.md section 3, step 2), run and repeat,
@@ -660,6 +678,9 @@ def main(argv=None) -> int:
                                 description=__doc__.split("\n\n")[0])
     p.add_argument("--phase", choices=J.PHASES, required=True)
     p.add_argument("--searcher", choices=J.SEARCHERS, required=True)
+    p.add_argument("--multiway", choices=("off", "fix"), default="judged",
+                   help="C's search in pots of three or more: off (S_off) or fix (S_fix). Without "
+                        "it, the setting judged on 13 Dec 2026, which is refused: it is faulty")
     p.add_argument("--edge", type=int, choices=(5, 10), default=None,
                    help="the gate's edge for the strength conditions (Kevin's question 29): "
                         "required for the gate, no default")
@@ -752,6 +773,10 @@ def main(argv=None) -> int:
     if not set(x for x in a.without.split(",") if x) <= {"n", "m", "p"} or \
             (a.without and a.phase != "gate"):
         p.error("--without: n, m or p, and only for the gate")
+    try:
+        specs = agents(a.searcher, a.strategy_name, a.without, a.multiway)
+    except ValueError as e:
+        p.error(str(e))
     if a.part != "all" and a.phase != "gate":
         p.error("--part: only for the gate")
     try:
@@ -829,7 +854,7 @@ def main(argv=None) -> int:
         "about": "S1b's full run on Mark 3 with search, one launch (docs/research/runs/s1b/"
                  "launch/PLAN.md); written by tools/s1b_launch/make_config.py, read by "
                  "tools/s1b_launch/job.py, never changed once launched.",
-        "phase": a.phase, "searcher": a.searcher,
+        "phase": a.phase, "searcher": a.searcher, "multiway": a.multiway,
         "edge": a.edge if a.phase == "gate" else None,
         "exploiters": a.exploiters if a.phase == "gate" else None,
         "exploiter_plan": plan.exploiter_plan if a.phase == "gate" else None,
@@ -848,7 +873,7 @@ def main(argv=None) -> int:
                      "package": "py", "features": "python", "library": "libpokerscribe_engine.so",
                      "module": "pokerscribe_engine.abi3.so"},
         "compare": "tools/compare.py", "b0_arena": "tools/b0_arena.py",
-        "agents": agents(a.searcher, a.strategy_name, a.without),
+        "agents": specs,
         "without": sorted(x for x in a.without.split(",") if x),
         "conditions": plan.conditions,
         "slots": a.slots,
@@ -883,7 +908,7 @@ def main(argv=None) -> int:
               f"(PLAN.md, \"Stops\", 5)", file=sys.stderr)
         code = 2
     part = f", part {a.part}" if a.phase == "gate" and a.part != "all" else ""
-    print(f"{a.phase}{part}, {a.searcher}{', edge ' + str(a.edge) if a.phase == 'gate' else ''}: "
+    print(f"{a.phase}{part}, {a.searcher}, multiway {a.multiway}{', edge ' + str(a.edge) if a.phase == 'gate' else ''}: "
           f"{len(cfg['run'])} shards, {pr['cpu_hours']} CPU hours ({pr['rates']['source']} rates"
           f"{', factor ' + str(pr['factor']) if pr['factor'] else ''}), about "
           f"{pr['machine_hours']} machine hours (shards {pr['shard_hours']}, leaf build "
