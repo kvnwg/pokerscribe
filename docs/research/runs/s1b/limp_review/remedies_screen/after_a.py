@@ -6,6 +6,8 @@
 2. MWI against SW and L2W: fcpa6 by deal, the tables by deck.
 3. wide-T: reach and win a hand in limp-raised pots and in limped pots of three or more, a seed at a
    time (the seeds meet different deals). How often does wide-T test the first hole at all?
+4. What the multiway raise does to strength at the tables, over its four pairs (MW - M, SW - S,
+   L2W - L2, MWI - MI), deck by deck, both seeds.
 """
 from __future__ import annotations
 
@@ -58,6 +60,30 @@ def main() -> int:
             print(f"{cell}, seed {s}")
             for a in arms:
                 print(cell_line(a, *w[a][cell]))
+    print("\n## 4. Tables, the arms with the multiway raise minus the same trees without it, bb/100\n")
+    import json
+    import numpy as np
+    import compare
+    names = ("M", "MW", "SW", "L2", "L2W", "MI", "MWI")
+    full = {(a, s): json.load(open(os.path.join(raw, "tables", f"{a}_{s}.json")))["tables"] for a in names for s in (1, 2)}
+    for name, pairs in [("MW - M", [("MW", "M")]), ("SW - S", [("SW", None)]), ("L2W - L2", [("L2W", "L2")]),
+                        ("MWI - MI", [("MWI", "MI")]),
+                        ("mean of the four", [("MW", "M"), ("SW", None), ("L2W", "L2"), ("MWI", "MI")])]:
+        for seeds in ((1,), (2,), (1, 2)):
+            figs = []
+            for t in full["M", 1]:
+                decks = full["M", 1][t]["per_hand"]["decks"]
+                v = np.zeros(len(decks))
+                for a, b in pairs:
+                    for s in seeds:
+                        for x, sign in ((a, 1), (b, -1)):
+                            if x:
+                                h = full[x, s][t]["per_hand"]
+                                assert h["decks"] == decks
+                                v += sign * np.array(h["resampled"]) / len(pairs) / len(seeds)
+                figs.append(compare.summary(list(v), [(t, k) for k in decks]))
+            f = [sum(g[0] for g in figs) / len(figs), sum(g[1] ** 2 for g in figs) ** 0.5 / len(figs)]
+            print(f"  {name:17s} seeds {seeds}: {ra.show(f)}")
     return 0
 
 

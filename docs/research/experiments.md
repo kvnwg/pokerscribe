@@ -11351,9 +11351,18 @@ gate, rule, B0 or LBR6 gate changed.
   read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
 - **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
 - Missing size and misread size are mixed in MW; `SPLIT.md` registers the $0 test that splits them.
-- Running (`RUNG.md`, registered on 23 Dec): wide-T on seed 2 (does the repair hold off its own size?),
-  both fixes together (MWI), and S, M, MW, L2W and SW to 256M.
-- Cost: $0 (this container: 21.7 hours of training, 9.1 of readings).
+- **Part A of the addendum (`RUNG.md`), read once on 23 Dec. Both fixes together (MWI) pass every rule**: X3
+  +0.67 ± 0.56 (minus M, z -10.0), strength against M -1.22 ± 1.43, no wide-T flag, tree 3.15 times S's (MW
+  3.94). MI's result repeats on seed 2 (-26.0 ± 3.6, z -7.2); MWI cuts the second hole by almost half, M +56.2 ±
+  2.7 to +31.2 ± 2.1.
+- **Whether the repair holds off its own size is not settled**: against wide-T, MW minus M in flops of three or
+  more is -4.86 ± 2.55 (z -1.91, the bar was -2), all of it in raised pots. wide-T plays a limped pot of three
+  or more in 0.8% of its hands, so it can't test the hole. `OFFSIZE.md` registers a direct test (`off6`:
+  fcpa6 with 0.5 and 2 pots in place of one).
+- After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
+  the same trees without it (z -2.1, SE over decks only). The 256M rung reads it again.
+- Running: the split, the off-size test, and S, M, MW, MWI, L2W and SW to 256M.
+- Cost so far: $0 (this container: 24.9 hours of training, 12.2 of readings).
 
 ## Research notes (paraphrased, with sources)
 
