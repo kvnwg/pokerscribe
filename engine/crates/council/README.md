@@ -67,6 +67,24 @@ council:FILE?tables=DIR&salt=1
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
 
+## For the attackers
+
+LBR6 reads a fixed council as it reads a file (`strategy.rs`, `search lbr6`):
+
+```
+search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&home=seat&notes=off&gate=off' --play blueprint:FILE
+```
+
+- **Its chances for every hand at once.** With `home=seat` our file still mixes at the table, so a hand has a chance for each
+  move. With `home=salt` every hand has one move, and the attacker knows it.
+- **Only the hands it may still hold are judged.** A hand that its own moves so far would have brought here less than a
+  hundredth as often as its likeliest one gets the file's chances. It hardly weighs in anybody's sums. A hand that is
+  really held is always judged.
+- **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
+  they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
+
+LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
+
 ## What is checked
 
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
@@ -74,9 +92,10 @@ council:FILE?tables=DIR&salt=1
 - **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again and the chairs moved: no answer may
   differ, with notes and gate or without. All hands at once get the answers they get one by
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
+- **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
+  notes in the next hand of a session.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
 
 ## What isn't there yet
 
-- The attackers (LBR6) can't read it yet.
 - No time limit yet.

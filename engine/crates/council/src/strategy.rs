@@ -89,9 +89,8 @@ const MOST_AFTER: usize = 400;
 #[derive(Default)]
 struct Counts {
     spots: AtomicU64,
-    known_spots: AtomicU64,
-    spot_nanos: AtomicU64,
-    judged: AtomicU64,
+    /// New ones by street, the time they took and the hands judged there.
+    new: [[AtomicU64; 3]; 4],
     hands: AtomicU64,
     hand_nanos: AtomicU64,
 }
@@ -219,7 +218,6 @@ impl Readable {
         let (spot, before) = (spot(s), s.board().is_empty());
         self.counts.spots.fetch_add(1, Ordering::Relaxed);
         if let Some(answers) = self.kept(before, spot) {
-            self.counts.known_spots.fetch_add(1, Ordering::Relaxed);
             return answers;
         }
         let mut answers = Answers { moves: vec![], judged: Box::new([false; HANDS]) };
@@ -249,8 +247,11 @@ impl Readable {
         for (i, moves) in places.iter().zip(self.judge(s, &hands, homes)) {
             put(*i, moves);
         }
-        self.counts.judged.fetch_add(hands.len() as u64, Ordering::Relaxed);
-        self.counts.spot_nanos.fetch_add(from.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let counts = [1, from.elapsed().as_nanos() as u64, hands.len() as u64];
+        let street = &self.counts.new[s.street().index()];
+        street.iter().zip(counts).for_each(|(sum, x)| {
+            sum.fetch_add(x, Ordering::Relaxed);
+        });
         let answers = Arc::new(answers);
         let mut kept = self.kept.lock().expect("no thread has died");
         if !before {
@@ -264,20 +265,20 @@ impl Readable {
         answers
     }
 
-    /// Spots asked about with every hand, how many of them were known already, the milliseconds a new
-    /// one took and the hands judged there; single hands asked about, and the milliseconds one took.
-    pub fn report(&self) -> [(&'static str, f64); 6] {
+    /// Spots asked about with every hand; by street the new ones among them, the seconds they took and the
+    /// hands judged in one; single hands asked about, and the seconds they took.
+    pub fn report(&self) -> Vec<(String, f64)> {
         let get = |x: &AtomicU64| x.load(Ordering::Relaxed) as f64;
-        let c = &self.counts;
-        let (spots, known, hands) = (get(&c.spots), get(&c.known_spots), get(&c.hands));
-        [
-            ("spots", spots),
-            ("known_spots", known),
-            ("ms_a_new_spot", get(&c.spot_nanos) / 1e6 / (spots - known).max(1.0)),
-            ("judged_a_new_spot", get(&c.judged) / (spots - known).max(1.0)),
-            ("hands", hands),
-            ("ms_a_hand", get(&c.hand_nanos) / 1e6 / hands.max(1.0)),
-        ]
+        let mut all = vec![("spots".to_string(), get(&self.counts.spots))];
+        for (name, x) in ["preflop", "flop", "turn", "river"].iter().zip(&self.counts.new) {
+            let [new, nanos, judged] = x.each_ref().map(get);
+            all.push((format!("{name}_new"), new));
+            all.push((format!("{name}_seconds"), nanos / 1e9));
+            all.push((format!("{name}_judged"), judged / new.max(1.0)));
+        }
+        all.push(("hands".into(), get(&self.counts.hands)));
+        all.push(("hands_seconds".into(), get(&self.counts.hand_nanos) / 1e9));
+        all
     }
 }
 
