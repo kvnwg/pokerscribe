@@ -1,0 +1,3 @@
+2026-12-23T15:45:31Z leaf tables
+2026-12-23T15:52:31Z leaf tables ready
+2026-12-23T16:08:51Z copies 3250000 done
