@@ -18,3 +18,5 @@
 2026-12-23T13:21:41Z pair M S
 2026-12-23T13:25:42Z pair done, exit 0
 2026-12-23T13:25:43Z one M among five S, 2400 s, 800000 deals, seed 21800
+2026-12-23T13:26:22Z one S among five M, 2400 s, 800000 deals, seed 21800
+2026-12-23T13:27:06Z rematch done
