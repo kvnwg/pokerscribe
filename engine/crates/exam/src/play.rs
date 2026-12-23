@@ -6,7 +6,7 @@
 //! the difference between them, the line has the sum and the sum of squares over sessions, so
 //! that pieces of a table can be added up afterwards without rounding.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, SessionConfig, SessionRow};
@@ -28,19 +28,15 @@ fn sums(values: impl Iterator<Item = f64>) -> Value {
     json!([a, b])
 }
 
-/// Opens agents by name, each file once.
-#[derive(Default)]
-pub struct Opener(HashMap<String, Agent>);
-
-impl Opener {
-    pub fn open(&mut self, name: &str) -> Result<Agent, String> {
-        if let Some(a) = self.0.get(name) {
-            return Ok(a.clone());
-        }
-        let a = search::agents::agent(name, 0, &nlhe::Rake::NONE)?;
-        self.0.insert(name.to_string(), a.clone());
-        Ok(a)
-    }
+/// Opens agents by name: each name once, all at the same time (a file takes seconds to open).
+pub fn open(names: &[&str]) -> Result<Vec<Agent>, String> {
+    let one = |name: &str| search::agents::agent(name, 0, &nlhe::Rake::NONE);
+    let once: BTreeSet<&str> = names.iter().copied().collect();
+    let opened: BTreeMap<&str, Result<Agent, String>> = std::thread::scope(|scope| {
+        let going: Vec<_> = once.iter().map(|&n| (n, scope.spawn(move || one(n)))).collect();
+        going.into_iter().map(|(n, t)| (n, t.join().expect("no panics"))).collect()
+    });
+    names.iter().map(|n| opened[n].clone()).collect()
 }
 
 /// The table's sessions, played by every arm. `config.seed` is the exam's seed and names the

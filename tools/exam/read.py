@@ -128,24 +128,31 @@ def excess(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str
     return figure(len(xs), sum(xs), sum(x * x for x in xs))
 
 
+def stopped(figs: Sequence[Fig], limit: float) -> Tuple[str, Optional[dict]]:
+    """The attackers' early stop: ``figs`` is the reading at each look so far. The first bar passed
+    decides (holds or fails); at the last look it is decided either way; before that it is open."""
+    for f, (share, bar) in zip(figs, LOOKS):
+        z = Fig(limit - f.mean, f.se).z
+        if abs(z) >= bar or share == LOOKS[-1][0]:
+            return "holds" if z >= bar else "fails", {"look": share, "figure": f, "z": z, "bar": bar}
+    return "open", None
+
+
 def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str) -> dict:
     """An attacker's reading: where it stopped, what that decided, and the figure for the record."""
-    limit, state, stop, last, n = LIMITS[setting], "open", None, None, 0
+    limit, figs = LIMITS[setting], []
     if agent == fixed:
         nothing = Fig(0.0, 0.0)
         return {"limit": limit, "state": "holds", "stop": {"look": 0.0, "figure": nothing, "z": math.inf, "bar": 0.0},
                 "record": nothing, "looks": 0, "done": True}
-    for k, (share, bar) in enumerate(LOOKS):
+    for k in range(len(LOOKS)):
         f = excess(cfg, got, setting, agent, fixed, k + 1)
         if f is None:
             break
-        last, n = f, k + 1
-        z = Fig(limit - f.mean, f.se).z
-        if state == "open" and (abs(z) >= bar or k + 1 == len(LOOKS)):
-            state, stop = "holds" if z >= bar else "fails", {"look": share, "figure": f, "z": z, "bar": bar}
-    recorded = n > 0 and LOOKS[n - 1][0] >= RECORD
-    return {"limit": limit, "state": state, "stop": stop, "record": last, "looks": n,
-            "done": state != "open" and recorded}
+        figs.append(f)
+    state, stop = stopped(figs, limit)
+    return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs),
+            "done": state != "open" and LOOKS[len(figs) - 1][0] >= RECORD}
 
 
 def row_config(cfg: dict, name: str) -> dict:

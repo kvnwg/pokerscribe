@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use arena::{Agent, SessionConfig, SessionRow};
-use exam::play::{play, report, Opener, Others};
+use exam::play::{open, play, report, Others};
 use exam::tables::Kind;
 
 const SEED: u64 = 1_316_606;
@@ -15,9 +15,9 @@ fn rows(others: &Others, arms: &[Agent], first: u64, sessions: u64, stream: u64)
 
 #[test]
 fn an_agent_against_itself_is_exactly_zero_and_pieces_add_up() {
-    let mut opener = Opener::default();
-    let [a, b] = ["lbr-call", "tag"].map(|n| opener.open(n).unwrap());
-    let arms = [a.clone(), b.clone(), a];
+    let arms = open(&["lbr-call", "tag", "lbr-call"]).unwrap();
+    assert!(open(&["lbr-call", "nobody"]).is_err());
+    let b = arms[1].clone();
     for others in [Others::Weak(Kind::Formula), Others::Strong(b)] {
         let whole = report(&rows(&others, &arms, 0, 6, 1), 3, Instant::now());
         assert_eq!(whole["minus"][1]["a"], 0);
@@ -39,9 +39,8 @@ fn an_agent_against_itself_is_exactly_zero_and_pieces_add_up() {
 
 #[test]
 fn tables_of_one_test_have_their_own_cards() {
-    let mut opener = Opener::default();
-    let arm = [opener.open("lbr-call").unwrap()];
-    let others = Others::Strong(opener.open("tag").unwrap());
+    let mut arm = open(&["lbr-call", "tag"]).unwrap();
+    let others = Others::Strong(arm.pop().unwrap());
     let of = |stream| rows(&others, &arm, 0, 3, stream).iter().map(|r| r.bb_per_100[0]).collect::<Vec<_>>();
     assert_eq!(of(1), of(1));
     assert_ne!(of(1), of(2));

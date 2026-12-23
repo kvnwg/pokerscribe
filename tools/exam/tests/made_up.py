@@ -14,7 +14,7 @@ def config(rows=None, **more):
     files = {n: {"file": n + ".bps", "bytes": 1, "sha256": SHA, "cards": "k200", "read": "never-all-in"}
              for n in ("new", "best", "rplus", "cousin")}
     cfg = {
-        "format": "exam/1", "name": "made-up", "engine": {}, "python": {}, "trainer": {}, "cargo": {}, "threads": 2,
+        "format": "exam/1", "name": "made-up", "engine": {}, "python": {}, "trainer": {}, "cargo": {}, "threads": 2, "at_once": 2,
         "cards": {"k200": {"dir": "/k200", "files": {}}}, "files": files,
         "trained": {"stranger": {"groups": 10, "cards_seed": 1, "seed": 1, "seconds": 2, "threads": 2, "linear": "1,2",
                                  "read": "never-all-in"}},

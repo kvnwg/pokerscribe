@@ -13,10 +13,10 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
    and a few minutes of training), their leaf tables if a searcher needs them, and files that play
    only their likeliest move.
 5. The known reading, again on its old seeds. If it doesn't come out the same, the job stops here.
-6. Test 1 at every table, then test 2 (``exam play``). One file a table. A table that is there is
-   never played again.
-7. The attackers (LBR6), look by look, every version and the fixed file on the same deals. After
-   each look the reader says who goes on.
+6. Test 1 at every table, then test 2 (``exam play``), ``at_once`` tables at the same time. One file
+   a table. A table that is there is never played again.
+7. The attackers (LBR6), look by look, every version and the fixed file on the same deals, all at
+   the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
 9. ``exam-scorecard.md``, ``exam-reading.json`` and ``exam-ledger.csv``, rewritten after every step.
 
@@ -157,9 +157,15 @@ def check_config(cfg: dict) -> None:
     need(len(ranges) == 1 and all(any(a <= x <= b for a, b in R.RANGES.values()) for x in used),
          "the seeds come from one of the exam's ranges")
     need(ranges != {"sealed"} or bool(cfg.get("open_sealed")), "sealed seeds wait for the final validation")
+    need(cfg["at_once"] >= 1, "at_once: how many tables are played at the same time")
     need(set(cfg["attack"]) == set(R.LIMITS) and all(v >= 34 for v in cfg["attack"].values()), "attack: deals for each attacker")
     k = cfg["known"]
     need(k["setting"] in R.LIMITS and {k["agent"], k["fixed"]} <= set(agents) and "." in k["mean"], "the known reading")
+
+
+def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
+    names = list(wanted)
+    return [{n: wanted[n] for n in names[i:i + size]} for i in range(0, len(names), size)]
 
 
 class Job:
@@ -177,7 +183,7 @@ class Job:
         self.threads = cfg.get("threads") or os.cpu_count() or 1
         self.out, self.err = out or sys.stdout, err or sys.stderr
         self.stop = threading.Event()
-        self.proc: Optional[subprocess.Popen] = None
+        self.procs: Dict[str, subprocess.Popen] = {}
         self.step = 0
 
     # --- plumbing ---
@@ -189,7 +195,8 @@ class Job:
 
     def on_signal(self, signum, frame) -> None:
         self.stop.set()
-        kill_group(self.proc)
+        for p in list(self.procs.values()):
+            kill_group(p)
 
     def path(self, *name: str) -> str:
         return os.path.join(self.dir, *name)
@@ -197,39 +204,50 @@ class Job:
     def got(self, name: str) -> bool:
         return os.path.isfile(self.path(name))
 
-    def run_one(self, what: str, cmd: Sequence, *, cwd: Optional[str] = None, env: Optional[dict] = None,
-                limit: float = 3600) -> str:
-        """A command's output, or Failed with its last lines. ``limit``: seconds until a hung one is killed."""
-        logs = os.path.join(self.work, "logs")
+    def run_all(self, cmds: Dict[str, Sequence], *, cwd: Optional[str] = None, env: Optional[dict] = None,
+                limit: float = 3600) -> Dict[str, str]:
+        """Commands at the same time: their outputs by name, or Failed with the first one's last lines.
+        ``limit``: seconds until hung ones are killed. The programs share the cores: what is won is the
+        time each one takes to open its files."""
+        logs, t0 = os.path.join(self.work, "logs"), time.monotonic()
         os.makedirs(logs, exist_ok=True)
-        o = os.path.join(logs, what)
-        self.log(f"{what}: {' '.join(map(str, cmd))}")
-        t0 = time.monotonic()
         try:
-            if self.stop.is_set():
-                raise Stopped()
-            with open(o + ".out", "w") as so, open(o + ".err", "w") as se:
-                self.proc = subprocess.Popen([str(c) for c in cmd], stdout=so, stderr=se, stdin=subprocess.DEVNULL,
-                                             cwd=cwd, env=dict(os.environ, **(env or {})), start_new_session=True)
-            while self.proc.poll() is None:
+            for name, cmd in cmds.items():
                 if self.stop.is_set():
                     raise Stopped()
+                self.log(f"{name}: {' '.join(map(str, cmd))}")
+                with open(os.path.join(logs, name + ".out"), "w") as so, open(os.path.join(logs, name + ".err"), "w") as se:
+                    self.procs[name] = subprocess.Popen(
+                        [str(c) for c in cmd], stdout=so, stderr=se, stdin=subprocess.DEVNULL, cwd=cwd,
+                        env=dict(os.environ, **(env or {})), start_new_session=True)
+            while any(p.poll() is None for p in self.procs.values()):
+                if self.stop.is_set():
+                    raise Stopped()
+                if any(p.poll() for p in self.procs.values()):
+                    break
                 if time.monotonic() - t0 > limit:
-                    raise Failed(f"{what}: still running after {limit:.0f} s")
+                    raise Failed(f"{', '.join(cmds)}: still running after {limit:.0f} s")
                 time.sleep(self.tick)
             if self.stop.is_set():
                 raise Stopped()
-            if self.proc.returncode != 0:
-                with open(o + ".err", encoding="utf-8", errors="replace") as f:
-                    raise Failed(f"{what}: exit {self.proc.returncode}: {f.read()[-1500:].strip()}")
+            for name, p in self.procs.items():
+                if p.poll():
+                    with open(os.path.join(logs, name + ".err"), encoding="utf-8", errors="replace") as f:
+                        raise Failed(f"{name}: exit {p.returncode}: {f.read()[-1500:].strip()}")
         finally:
-            if self.proc is not None:
-                kill_group(self.proc)
-                self.proc.wait()
-            self.proc = None
-        self.log(f"{what}: {time.monotonic() - t0:.1f} s")
-        with open(o + ".out", encoding="utf-8") as f:
-            return f.read()
+            for p in self.procs.values():
+                kill_group(p)
+                p.wait()
+            self.procs = {}
+        self.log(f"{', '.join(cmds)}: {time.monotonic() - t0:.1f} s")
+        out = {}
+        for name in cmds:
+            with open(os.path.join(logs, name + ".out"), encoding="utf-8") as f:
+                out[name] = f.read()
+        return out
+
+    def run_one(self, what: str, cmd: Sequence, **more) -> str:
+        return self.run_all({what: cmd}, **more)[what]
 
     # --- 1 and 2: the config, the sources, the files ---
     def check_job(self) -> None:
@@ -360,25 +378,28 @@ class Job:
         return {"sha256": sha256_of(w["path"]), "training": out.strip().splitlines()[-1:]}
 
     # --- 5 and 7: the attackers ---
-    def attack(self, setting: str, agent: str, fixed: str, first: int, deals: int, seed: int, name: str) -> None:
-        """What an attacker wins from an agent, deal by deal: bb/100 on all-in equity."""
-        if self.got(name):
+    def attack(self, wanted: Dict[str, tuple]) -> None:
+        """What attackers win from agents, deal by deal: bb/100 on all-in equity. ``wanted``: by the
+        result's name, (setting, agent, fixed file, first deal, deals, seed)."""
+        wanted = {name: w for name, w in wanted.items() if not self.got(name)}
+        if not wanted:
             return
-        rows = os.path.join(self.work, "deals.csv")
-        self.run_one(name[:-5], [
+        self.run_all({name[:-5]: [
             self.bins["search"], "lbr6", "--against", self.agent(agent), "--settings", setting, "--play", self.agent(fixed),
             "--load", "map", "--deals", deals, "--first-deal", first, "--seed", seed, "--threads", self.threads, "--a6", "off",
-            "--deal-rows", rows, "--out", os.path.join(self.work, "lbr6.json")])
-        with open(rows, newline="", encoding="utf-8") as f:
-            got = [(int(x["deal"]), float(x["all_in_equity"]) / int(x["hands"])) for x in csv.DictReader(f)]
-        if [d for d, _ in got] != list(range(first, first + deals)):
-            raise Failed(f"{name}: not the deals asked for")
-        write_json(self.dir, name, {"first": first, "seed": seed, "deals": [x for _, x in got]})
+            "--deal-rows", os.path.join(self.work, name + ".csv"), "--out", os.path.join(self.work, name)]
+            for name, (setting, agent, fixed, first, deals, seed) in wanted.items()})
+        for name, (_, _, _, first, deals, seed) in wanted.items():
+            with open(os.path.join(self.work, name + ".csv"), newline="", encoding="utf-8") as f:
+                got = [(int(x["deal"]), float(x["all_in_equity"]) / int(x["hands"])) for x in csv.DictReader(f)]
+            if [d for d, _ in got] != list(range(first, first + deals)):
+                raise Failed(f"{name}: not the deals asked for")
+            write_json(self.dir, name, {"first": first, "seed": seed, "deals": [x for _, x in got]})
 
     def known(self) -> None:
         k = self.cfg["known"]
-        for who in (k["agent"], k["fixed"]):
-            self.attack(k["setting"], who, k["fixed"], 0, k["deals"], k["seed"], R.attack_name(k["setting"], who, 0, True))
+        self.attack({R.attack_name(k["setting"], who, 0, True): (k["setting"], who, k["fixed"], 0, k["deals"], k["seed"])
+                     for who in (k["agent"], k["fixed"])})
         self.read()
         now = R.known_reading(self.cfg, R.load(self.dir))
         if not now["same"]:
@@ -386,32 +407,37 @@ class Job:
 
     def attackers(self) -> None:
         cfg, seed = self.cfg, self.cfg["seeds"]["attack"]
-        for setting, deals in cfg["attack"].items():
-            for k, (first, n) in enumerate(looks(deals)):
+        for k in range(len(R.LOOKS)):
+            got, wanted = R.load(self.dir), {}
+            for setting, deals in cfg["attack"].items():
+                first, n = looks(deals)[k]
                 for agent, fixed in attacked(cfg).items():
-                    if not R.attack(cfg, R.load(self.dir), setting, agent, fixed)["done"]:
+                    if not R.attack(cfg, got, setting, agent, fixed)["done"]:
                         for who in (fixed, agent):
-                            self.attack(setting, who, fixed, first, n, seed, R.attack_name(setting, who, k))
-                self.progress(setting, k + 1)
+                            wanted[R.attack_name(setting, who, k)] = (setting, who, fixed, first, n, seed)
+            self.attack(wanted)
+            self.progress("attackers", k + 1)
 
     # --- 6: the tables ---
     def play(self) -> None:
         cfg = self.cfg
-        for x in plays(cfg):
-            name = R.play_name(x["group"], x["test"], x["table"])
-            if self.got(name):
-                continue
-            table = x["table"] if x["part"] == "weak" else "strong:" + self.agent(x["table"])
+        for test in (1, 2):
+            wanted = {name: x for x in plays(cfg) if x["test"] == test
+                      and not self.got(name := R.play_name(x["group"], test, x["table"]))}
+            seed = cfg["seeds"]["test"][test - 1]
             more = ["--open-sealed", cfg["open_sealed"]] if cfg.get("open_sealed") else []
-            seed = cfg["seeds"]["test"][x["test"] - 1]
-            text = self.run_one(name[:-5], [
-                self.bins["exam"], "play", "--seed", seed, "--stream", x["stream"], "--table", table, "--arms",
-                ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads, *more])
-            line = json.loads(text)
-            if line["sessions"] != x["sessions"] or len(line["arms"]) != len(x["arms"]):
-                raise Failed(f"{name}: not the table asked for")
-            write_json(self.dir, name, {**line, "names": x["arms"], "seed": seed, "stream": x["stream"]})
-            self.progress(x["table"], x["test"])
+            for some in batches(wanted, cfg["at_once"]):
+                out = self.run_all({name[:-5]: [
+                    self.bins["exam"], "play", "--seed", seed, "--stream", x["stream"], "--table",
+                    x["table"] if x["part"] == "weak" else "strong:" + self.agent(x["table"]), "--arms",
+                    ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads, *more]
+                    for name, x in some.items()})
+                for name, x in some.items():
+                    line = json.loads(out[name[:-5]])
+                    if line["sessions"] != x["sessions"] or len(line["arms"]) != len(x["arms"]):
+                        raise Failed(f"{name}: not the table asked for")
+                    write_json(self.dir, name, {**line, "names": x["arms"], "seed": seed, "stream": x["stream"]})
+                self.progress("tables", test)
 
     # --- 8: BR6 ---
     def br6(self) -> None:
@@ -434,12 +460,10 @@ class Job:
             self.progress("br6", 1)
 
     # --- 9: the reading ---
-    def steps(self) -> int:
-        return len(plays(self.cfg)) + len(self.cfg["attack"]) * len(R.LOOKS) + len(answered(self.cfg))
-
     def progress(self, what: str, k: int) -> None:
-        self.step += 1
-        self.say(iterations=self.step, target_iterations=self.steps(), step=what, part=k)
+        cfg, self.step = self.cfg, self.step + 1
+        tables = 2 * len(batches({str(i): {} for i in range(len(plays(cfg)) // 2)}, cfg["at_once"]))
+        self.say(iterations=self.step, target_iterations=tables + len(R.LOOKS) + len(answered(cfg)), step=what, part=k)
         self.read()
 
     def read(self) -> None:

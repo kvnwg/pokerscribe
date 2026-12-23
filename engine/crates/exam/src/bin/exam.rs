@@ -8,7 +8,7 @@ use std::time::Instant;
 use arena::{mix, play_sessions, SessionConfig, SessionSeen};
 use exam::learn;
 use exam::people::People;
-use exam::play::{Opener, Others};
+use exam::play::{open, Others};
 use exam::shares::{Counts, NAMES, REAL_ALL_TABLES, REAL_SIX};
 use exam::tables::{players, Kind, Range, OTHERS};
 
@@ -87,14 +87,15 @@ fn play(args: &Args) -> Result<(), String> {
     let seed = args.need("--seed")?.parse().map_err(|_| "--seed is a number")?;
     opened(args, seed)?;
     let started = Instant::now();
-    let mut opener = Opener::default();
-    let name = args.need("--table")?;
-    let others = match name.strip_prefix("strong:") {
-        Some(agent) => Others::Strong(opener.open(agent)?),
-        None => Others::Weak(Kind::named(name).ok_or(format!("no kind is called {name}"))?),
+    let table = args.need("--table")?;
+    let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
+    let strong = table.strip_prefix("strong:");
+    names.extend(strong);
+    let mut arms = open(&names)?;
+    let others = match strong {
+        Some(_) => Others::Strong(arms.pop().expect("it was opened last")),
+        None => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
-    let arms: Result<Vec<_>, _> = args.need("--arms")?.split(',').map(|a| opener.open(a)).collect();
-    let arms = arms?;
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         hands: args.number("--hands", 300)? as u32,

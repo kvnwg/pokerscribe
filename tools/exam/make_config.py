@@ -81,7 +81,7 @@ def base(name: str, about: str, seed: int) -> dict:
                                                      for p in ("spec-k10.json", "vec_lab.rs")}},
         "cargo": {"path": VM + "/rust/cargo/bin/cargo",
                   "env": {"CARGO_HOME": VM + "/rust/cargo", "RUSTUP_HOME": VM + "/rust/rustup"}},
-        "threads": 0, "seeds": {"test": [seed, seed + 1], "attack": seed + 2}, "faulty": ["big-pot"],
+        "threads": 0, "at_once": 5, "seeds": {"test": [seed, seed + 1], "attack": seed + 2}, "faulty": ["big-pot"],
     }
 
 
@@ -148,7 +148,7 @@ def lab(folder: str) -> dict:
     cfg["rows"]["big-pot"]["sessions"]["strong"] = 40
     cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
     cfg["br6"] = {"iterations": 5000000, "linear": "200000,2500000", "value_hands": 4000000}
-    cfg["known"] = known
+    cfg.update(known=known, at_once=2)
     return cfg
 
 
