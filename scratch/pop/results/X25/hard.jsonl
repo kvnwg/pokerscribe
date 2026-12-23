@@ -1,0 +1,16 @@
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTR", "seed": 9807, "hands": 20962, "file": [10.14, 7.20], "gain": [0.64, 2.39], "priced": [2.65, 0.48], "of it where the file folds": [0.57, 0.17], "moves changed": 0.0224, "priced by street": [[0.17, 0.14], [0.32, 0.23], [1.14, 0.27], [1.02, 0.28]]}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTR", "by session": [0.64, 2.22], "sessions": 72, "session": 300, "bait": 150}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTR", "part": "before the change", "by session": [0.75, 3.85]}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTR", "part": "after the change", "by session": [0.52, 2.61]}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTDR", "seed": 9807, "hands": 20962, "file": [10.14, 7.20], "gain": [-2.68, 2.33], "priced": [4.06, 0.52], "of it where the file folds": [1.02, 0.21], "moves changed": 0.0241, "priced by street": [[0.74, 0.22], [0.43, 0.21], [1.39, 0.28], [1.49, 0.30]]}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTDR", "by session": [-2.68, 1.98], "sessions": 72, "session": 300, "bait": 150}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTDR", "part": "before the change", "by session": [-3.45, 3.20]}
+{"job": "doubles-big:bait=150", "table": "doubles", "council": "GTDR", "part": "after the change", "by session": [-1.87, 3.25]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTD", "seed": 9808, "hands": 16890, "file": [1.43, 9.03], "gain": [11.92, 5.78], "priced": [10.69, 1.96], "of it where the file folds": [1.87, 0.75], "moves changed": 0.0494, "priced by street": [[4.35, 0.93], [-0.13, 0.73], [2.98, 1.04], [3.50, 1.01]]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTD", "by session": [11.92, 5.08], "sessions": 59, "session": 300, "bait": 150}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTD", "part": "before the change", "by session": [18.48, 9.03]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTD", "part": "after the change", "by session": [5.23, 6.70]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTDR", "seed": 9808, "hands": 16890, "file": [1.43, 9.03], "gain": [19.03, 4.28], "priced": [14.06, 1.83], "of it where the file folds": [2.14, 0.79], "moves changed": 0.0327, "priced by street": [[3.79, 0.78], [1.73, 0.68], [4.13, 1.03], [4.41, 0.95]]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTDR", "by session": [19.03, 3.91], "sessions": 59, "session": 300, "bait": 150}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTDR", "part": "before the change", "by session": [30.55, 5.49]}
+{"job": "real-average:bait=150", "table": "real-average", "council": "GTDR", "part": "after the change", "by session": [7.29, 5.38]}

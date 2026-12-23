@@ -7,3 +7,7 @@
 2026-12-23T14:38:39Z controls real-average
 2026-12-23T14:43:49Z controls sensible-tag
 2026-12-23T14:47:59Z controls stations
+2026-12-23T14:52:09Z controls done
+2026-12-23T14:52:09Z bait
+2026-12-23T15:00:25Z all done
+2026-12-23T15:00:25Z bait done
