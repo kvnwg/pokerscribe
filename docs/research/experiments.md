@@ -11548,6 +11548,19 @@ written before the runs: `docs/research/runs/fast_trainer/README.md`.
 - **Leduc, 1M iterations:** 0.016 from perfect play, today's trainer 0.043.
 - **Not shown:** anything at full size, or how much faster it is. No strength claim.
 
+## The outside bot: a strong six-player bot made by somebody else at our table (23 Dec 2026, $0)
+
+Poker Sharingan (open licence), its smallest plain file, run untouched and offline on a free container. The adapter is
+`engine/crates/outside`; steps, rule check and results are in `runs/outside_bot/README.md`. Seeds 1,316,901 to 1,316,912.
+
+- **Proof.** 10,200 hands among bots that bet odd sizes without an illegal move, and the same match twice gives the same
+  digits. Against itself -0.74 ± 1.50 bb/100. Against five calling stations +852.7 ± 16.1 in our arena and +849.7 ± 18.3
+  in its author's own program, same code and file. (The author's older log says +375.)
+- **First reading**, search off on both sides, 200,000 duplicate deals and as many fresh ones a seating, against a file of today's tree
+  with 200 card groups trained for one hour on 4 cores: one of ours among five of theirs **-3.38 ± 0.49**, one of theirs
+  among five of ours **+1.99 ± 0.49**. After 15 minutes of training it was -5.80 ± 0.71 and +4.62 ± 0.72 on the first deals.
+- **Not shown:** our full-size file against it, and search. The plan is `runs/outside_bot/PLAN_FULL_SIZE.md`, not launched. A reading, not a gate.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
