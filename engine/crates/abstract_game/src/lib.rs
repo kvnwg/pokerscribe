@@ -29,6 +29,7 @@ pub mod game;
 pub mod mapping;
 pub mod menu;
 pub mod menu_spec;
+pub mod population;
 pub mod ranker;
 pub mod share;
 pub mod size;

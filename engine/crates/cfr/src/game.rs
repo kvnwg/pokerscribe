@@ -93,6 +93,16 @@ pub trait Game {
         false
     }
 
+    /// AUDIT: which other seats are bots in a traversal for `player` (0: none).
+    fn draw_outsiders(&self, _player: usize, _rng: &mut Rng) -> u64 {
+        0
+    }
+
+    /// AUDIT: the action index a bot seat `q` takes, `None` for a learner.
+    fn outsider(&self, _state: &Self::State, _q: usize, _types: u64, _rng: &mut Rng) -> Option<usize> {
+        None
+    }
+
     /// True where negative-regret pruning must not skip actions at this
     /// player node. Pluribus never pruned on the last betting round; poker
     /// games return true there. Actions that end the game are never pruned

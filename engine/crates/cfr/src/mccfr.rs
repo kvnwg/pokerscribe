@@ -451,7 +451,8 @@ impl<G: Game> Core<G> {
                     if prune {
                         w.stats.pruned_traversals += 1;
                     }
-                    self.external(w, &root, p, Walk { prune, boost }, false, 0);
+                    let types = self.game.draw_outsiders(p, &mut w.rng);
+                    self.external(w, &root, p, Walk { prune, boost }, false, 0, types, 1.0);
                 }
                 Sampling::Outcome { .. } => {
                     self.outcome(w, &root, p, 1.0, 1.0, 1.0, 0);
@@ -463,6 +464,7 @@ impl<G: Game> Core<G> {
     /// External sampling traversal for `player`; returns the sampled value. `boosted`: this
     /// node lies under an action that importance-weighted pruning boosted, so the
     /// traverser's regret updates here are multiplied by `walk.boost`.
+    #[allow(clippy::too_many_arguments)]
     fn external(
         &self,
         w: &mut Worker,
@@ -471,6 +473,8 @@ impl<G: Game> Core<G> {
         walk: Walk,
         boosted: bool,
         depth: usize,
+        types: u64,
+        reach: f64,
     ) -> f64 {
         w.stats.nodes_touched += 1;
         match self.game.node(s) {
@@ -480,9 +484,15 @@ impl<G: Game> Core<G> {
                 let a = self.game.sample_chance(s, &mut w.rng, &mut f.chance);
                 w.scratch.put(depth, f);
                 let c = child(&self.game, s, a);
-                self.external(w, &c, player, walk, boosted, depth + 1)
+                self.external(w, &c, player, walk, boosted, depth + 1, types, reach)
             }
             Node::Player(q) => {
+                if types != 0 && q != player {
+                    if let Some(i) = self.game.outsider(s, q, types, &mut w.rng) {
+                        let c = child(&self.game, s, i as crate::game::Action);
+                        return self.external(w, &c, player, walk, boosted, depth + 1, types, reach);
+                    }
+                }
                 let mut f = w.scratch.take(depth);
                 self.game.legal_actions(s, &mut f.actions);
                 let n = f.actions.len();
@@ -490,6 +500,13 @@ impl<G: Game> Core<G> {
                 f.probs.resize(n, 0.0);
                 self.regret.matching(off, &mut f.probs);
                 let v = if q == player {
+                    // At a table with bots no other seat's nodes keep this seat's average where
+                    // only bots lead, so the learner adds its own, by its own reach.
+                    if types != 0 && reach > 0.0 {
+                        if let Some(sum) = sum {
+                            self.sums.add(sum, &f.probs, reach * (self.game.num_players() - 1) as f64);
+                        }
+                    }
                     let threshold = self.cfg.pruning.map_or(f64::NEG_INFINITY, |p| p.threshold);
                     let exempt = (walk.prune || walk.boost != 1.0) && self.game.prune_exempt(s);
                     // A pruned traversal skips the actions below the threshold; an
@@ -520,7 +537,7 @@ impl<G: Game> Core<G> {
                         if weighted && bi {
                             f.weights[i] = walk.boost;
                         }
-                        let u = self.external(w, &c, player, walk, bi, depth + 1);
+                        let u = self.external(w, &c, player, walk, bi, depth + 1, types, reach * f.probs[i]);
                         f.values[i] = u;
                         v += f.probs[i] * u;
                     }
@@ -537,7 +554,7 @@ impl<G: Game> Core<G> {
                     }
                     let i = w.rng.sample(&f.probs);
                     let c = child(&self.game, s, f.actions[i]);
-                    self.external(w, &c, player, walk, boosted, depth + 1)
+                    self.external(w, &c, player, walk, boosted, depth + 1, types, reach)
                 };
                 w.scratch.put(depth, f);
                 v

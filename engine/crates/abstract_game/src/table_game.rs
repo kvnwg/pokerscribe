@@ -87,6 +87,7 @@ pub struct TableTree {
     nodes: Vec<TableNode>,
     edges: Vec<TableEdge>,
     endings: Vec<Ending>,
+    spots: Vec<crate::population::Spot>,
 }
 
 impl TableTree {
@@ -145,6 +146,12 @@ impl TableTree {
         assert!(self.nodes.len() < END as usize, "too many decision points");
         let id = self.nodes.len() as u32;
         let first = self.edges.len();
+        self.spots.push(crate::population::Spot {
+            current: state.max_bet() as u16,
+            bet: state.bets()[player] as u16,
+            stack: state.stacks()[player] as u16,
+            pot: state.pot() as u16,
+        });
         self.nodes.push(TableNode {
             player: player as u8,
             street: state.street(),
@@ -788,6 +795,23 @@ impl<B: Bucketer> Game for TableGame<B> {
         let ending = &self.tree.endings[state.ending as usize];
         let won = winnings(ending, self.players, &state.ranks);
         (won[player] as f64 - ending.committed[player] as f64) / 100.0
+    }
+
+    fn draw_outsiders(&self, player: usize, rng: &mut Rng) -> u64 {
+        crate::population::draw(self.players, player, rng)
+    }
+
+    fn outsider(&self, state: &TableState, q: usize, types: u64, rng: &mut Rng) -> Option<usize> {
+        let kind = (types >> (10 * q)) & 1023;
+        if kind == 0 {
+            return None;
+        }
+        let node = &self.tree.nodes[state.node as usize];
+        let spot = &self.tree.spots[state.node as usize];
+        let n = self.players;
+        let hole = [state.cards[2 * q], state.cards[2 * q + 1]];
+        let board = &state.cards[2 * n..2 * n + node.street.board_len()];
+        Some(crate::population::choose(kind, spot, hole, board, self.tree.actions(state.node), rng))
     }
 
     fn prune_exempt(&self, state: &TableState) -> bool {
