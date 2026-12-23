@@ -15,7 +15,7 @@ import simulate as sim  # noqa: E402
 pe = pytest.importorskip("pokerscribe_engine")
 PLAIN = {"sim:": "sim:wildcard#3", "overfold:": "overfold:0.5", "no-own-limp:": "no-own-limp:lbr-call",
          "force:": "force:limp-utg:lbr-call"}
-FILE = {"blueprint:", "search:", "pfsearch:", "search6:", "think:"}
+FILE = {"blueprint:", "search:", "pfsearch:", "search6:", "council:", "think:"}
 
 
 def example(entry):

@@ -10,6 +10,7 @@ abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
+council = { path = "../council" }
 eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }

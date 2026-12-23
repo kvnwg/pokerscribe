@@ -1,0 +1,59 @@
+# council: play more against weaker players, without losing to strong ones
+
+Our strategy file plays. At each of our decisions four very different kinds of model of a weaker player
+are asked what every move would win, by playing the hand out. Another move than the file's is made
+only if **every** kind says that it gains, each after taking off one standard error, and after weighing
+what it would cost against copies of our own file.
+
+Offline only. Nothing here touches the live app. The plan, the rules fixed before the runs and the
+results: `docs/research/runs/council/PLAN.md`.
+
+## The four kinds
+
+| Letter | Kind | How many |
+| --- | --- | --- |
+| G | Invented players: soft thresholds on a hand's place, with numbers drawn wide | 300 |
+| T | Types learned from recorded hands (`data/README.md`) | 16 |
+| D | Doubles of single real people, by a small network | 16 |
+| R | Hand-written amateurs, who think in "top pair" and "a draw" | 200 |
+
+Six of each kind are asked about each opponent.
+
+## One decision
+
+1. **Read** (`reading.rs`). For each model: which hands would it hold, after what this player did in this hand?
+2. **Play out** (`playout.rs`). Deal hidden cards from that, try each move, and let everybody play on.
+   First 24 deals a kind, then 72 more for the moves still in the race. We play on in four simple ways,
+   and the best one counts.
+3. **Compare** (`rule.rs`). Every kind must see a gain of more than one standard error.
+4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3.
+
+Two switches come on top (`notes.rs`):
+
+- **Notes.** After each hand of a session, how well did each model foretell each player? The six that fit
+  best are asked. Notes end with the session.
+- **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
+
+## Use
+
+As an agent (`engine/crates/arena/agents.json`), wherever a program takes a name:
+
+```
+council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
+council:FILE?tables=DIR&notes=off&gate=off
+council:FILE?tables=DIR&kinds=GTD
+```
+
+`kinds=` leaves a kind out, for a test at a table made from that kind.
+
+## What is checked
+
+- **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
+  makes the same move each time.
+- `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
+
+## What isn't there yet
+
+- The dice still come from the deal, as in the prototype. So the same spot can get another answer on
+  another deal, and the attackers (LBR6) can't play it. That is the next step.
+- No time limit yet.

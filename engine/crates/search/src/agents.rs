@@ -44,6 +44,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| pfsearch_agent(name, ante))
         .or_else(|| route_agent(name, ante, rake))
         .or_else(|| search6_agent(name, ante))
+        .or_else(|| council_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
     {
         return made;
@@ -342,6 +343,21 @@ pub fn search6_x(name: &str, rest: &str) -> Result<(crate::adapt::Adapt, Chips),
     let x = crate::adapt_host::simulator_x(&named, blueprint::Load::Read)
         .map_err(|e| format!("{name}: {e}"))?;
     Ok((x, trained))
+}
+
+/// The agent a name `council:<file>[?<option>=<value>&...]` asks for: the council on a table
+/// strategy file of six (`council::agent::Named` has the options). `None` for any other name; an
+/// error when the file can't be loaded or was trained with another ante or with a rake, which its
+/// play-outs don't take.
+pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(council::agent::PREFIX)?;
+    let open = || {
+        let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+        check_ante(name, trained_ante(name, named.file, None)?, ante)?;
+        let council = named.open().map_err(|e| format!("{name}: {e}"))?;
+        Ok(council::agent::agent(name, Arc::new(council)))
+    };
+    Some(open())
 }
 
 /// The ante a strategy file was trained with, read from its header alone, or an error naming
