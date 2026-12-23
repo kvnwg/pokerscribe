@@ -22,7 +22,10 @@ def opts(argv):
     out, pos = {}, []
     i = 0
     while i < len(argv):
-        if argv[i].startswith("--"):
+        if argv[i] == "--shared-cards":   # a flag, without a value
+            out["shared-cards"] = True
+            i += 1
+        elif argv[i].startswith("--"):
             out[argv[i][2:]] = argv[i + 1]
             i += 2
         else:
@@ -93,6 +96,8 @@ def search(argv):
 
 def compare(argv):
     o, pos = opts(argv)
+    # A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+    assert o.get("shared-cards") is True, "no --shared-cards"
     other, hands = pos[0], int(pos[1])
     seed, first, table = int(o["seed"]), int(o.get("first-hand", 0)), o["tables"]
     tag = "p" if "preflop=two" in other else ("t" if other.startswith("search6") else "b")

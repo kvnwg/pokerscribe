@@ -753,7 +753,8 @@ class Job(g4.Job):
         folder = self.fresh_scratch(step)
         save = os.path.join(folder, "save.json")
         cmd = [self.python, self.script("compare"), other, t["hands"], "--base", base,
-               "--tables", table, "--seed", seed, "--jobs", t["jobs"], "--save", save]
+               "--tables", table, "--seed", seed, "--jobs", t["jobs"], "--shared-cards",
+               "--save", save]
         self.say(event="step", step=step, state="running")
         t0 = self.clock()
         rc, text = self.run_command(cmd, step, env=self.child_env(), cwd=folder)

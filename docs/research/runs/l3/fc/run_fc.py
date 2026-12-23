@@ -826,7 +826,7 @@ class Runner:
                     books=True):
         other, base = capped(other), capped(base)
         cmd = [sys.executable, self.compare, other, hands, "--base", base, "--tables", table,
-               "--seed", seed, "--jobs", 1, "--sessions", sessions,
+               "--seed", seed, "--jobs", 1, "--sessions", sessions, "--shared-cards",
                "--save", "{work}/result.json"]
         if first:
             cmd += ["--first-hand", first]

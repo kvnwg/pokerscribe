@@ -84,6 +84,7 @@ import threading
 import time
 from typing import Callable, Dict, List, Optional, Sequence
 
+from tools import multiway_guard
 from tools.s1b_b.job import (CHECK, ENV_KEYS, ENV_VALUE, EXIT_STOPPED, Failed, Refused, Stopped,
                              Task, kill_group, read_json, sha256_of, tree_digest, write_json)
 
@@ -105,6 +106,12 @@ PHASES = ("pilot", "judged", "dry-run")
 TABLES = ("flop.abs", "turn.abs", "river.abs")
 # The Python files a comparison imports: compare.py and the simulator's modules, and app/.
 PYTHON_FILES = ("tools/compare.py", "tools/simulate.py", "tools/hidden.py", "tools/luck.py")
+# The finished runs that played S (docs/research/runs/s1b/r0_search/pilot.json, judged.json), whose
+# multiway search is faulty (tools/multiway_guard.py): only they may play it again. Phase: the
+# tables' seed, the hands a table, the speed run's seed and deals.
+MARK3 = "strategy-1024000000.bps"
+FINISHED = {"pilot": (1_301_823, 1_200, 1_301_830, 12),
+            "judged": (1_301_833, 30_000, 1_301_840, 300)}
 READ = "never-all-in+near-all-in"
 EXTS = {"json": "json", "csv": "csv", "out": "out", "ms": "ms.json"}
 
@@ -179,6 +186,12 @@ def check_config(cfg: dict) -> None:
     sp = cfg.get("speed")
     if sp:
         need(sp["agent"] in a and sp["deals"] > 0, "the speed run's agent and deals")
+    why = multiway_guard.reason([a[c[x]] for c in cfg["comparisons"] for x in ("other", "base")
+                                 if c[x] in a] + ([a[sp["agent"]]] if sp else []))
+    seed, hands, speed_seed, deals = FINISHED[cfg["phase"]]
+    replay = (f == MARK3 and t["seed"] == seed and t["hands"] <= hands
+              and (not sp or sp["seed"] == speed_seed and sp["deals"] <= deals))
+    need(not why or replay, f"only the finished {cfg['phase']} run may be played again: {why}")
     need(cfg["slots"] > 0 and cfg["memory"]["reserve_gb"] >= 0
          and cfg["memory"]["sample_seconds"] > 0, "slots and memory")
     sg = cfg["memory"].get("shard_gb", {})
@@ -667,7 +680,8 @@ class Job:
             if c["base"] != "B0":
                 cmd += ["--base", a[c["base"]]]
             cmd += ["--tables", table, "--seed", t["seeds"][table], "--jobs", 1,
-                    "--first-hand", int(k, 10) * n, "--save", "{work}/result.json"]
+                    "--first-hand", int(k, 10) * n, "--shared-cards",
+                    "--save", "{work}/result.json"]
             files = {"json": "{work}/result.json", "out": "{work}/stdout"}
         task = self.task(name, cmd, 1, self.shard_done, True)
         task.files = files

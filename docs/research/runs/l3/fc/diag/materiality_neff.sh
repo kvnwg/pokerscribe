@@ -15,7 +15,7 @@ run() {  # table hands l3file tag
   B=$S/matdiag/books/$1-$2-$4.psbook
   $S/venv/bin/python $S/wtmain/tools/l3_notes.py oracle --x "$XN" --hero "blueprint:lab_n.bps?read=never-all-in+near-all-in&map=1" \
     --table $1 --hands $2 --seed 7 --out $B > $S/matdiag/oracle-$1-$2-$4.out 2>&1
-  $S/venv/bin/python $S/wtmain/tools/compare.py "$SN" 60 --base "$XN&frozen=1&book=$B" \
+  $S/venv/bin/python $S/wtmain/tools/compare.py --shared-cards "$SN" 60 --base "$XN&frozen=1&book=$B" \
     --tables $1 --seed 8 --jobs 1 --sessions 10 --save $S/matdiag/play-$1-$2-$4.json > $S/matdiag/play-$1-$2-$4.out 2>&1
   $S/venv/bin/python -c "
 import json

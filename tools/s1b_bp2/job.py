@@ -612,7 +612,7 @@ class Job(R0.Job):
             cmd = [self.python, os.path.join(ROOT, cfg["compare"]), R.compare_agent(cfg, c["other"]),
                    n, "--base", R.compare_agent(cfg, c["base"]), "--tables", table, "--seed",
                    R.table_seed(cfg, c, table), "--jobs", 1, "--first-hand", k * n,
-                   "--save", "{work}/result.json"]
+                   "--shared-cards", "--save", "{work}/result.json"]
             files = {"json": "{work}/result.json", "out": "{work}/stdout"}
         elif c["kind"] == "lbr6":
             n = c["shard_deals"]
