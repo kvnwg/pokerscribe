@@ -11350,19 +11350,25 @@ gate, rule, B0 or LBR6 gate changed.
 - **R passes as written**, but gives up our own limps, and fcpa6 and wide-T never limp first, so they
   read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
 - **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
-- Missing size and misread size are mixed in MW; `SPLIT.md` registers the $0 test that splits them.
+- **Missing size or misread size? Leans to misread** (`SPLIT.md`, read once on 23 Dec): with the misreading
+  switched back on, MW loses about what M loses. Share of the repair from reading the raise right 0.85 ± 0.09 (95%
+  0.66 to 1.03; known to be biased up).
 - **Part A of the addendum (`RUNG.md`), read once on 23 Dec. Both fixes together (MWI) pass every rule**: X3
   +0.67 ± 0.56 (minus M, z -10.0), strength against M -1.22 ± 1.43, no wide-T flag, tree 3.15 times S's (MW
   3.94). MI's result repeats on seed 2 (-26.0 ± 3.6, z -7.2); MWI cuts the second hole by almost half, M +56.2 ±
   2.7 to +31.2 ± 2.1.
 - **Whether the repair holds off its own size is not settled**: against wide-T, MW minus M in flops of three or
   more is -4.86 ± 2.55 (z -1.91, the bar was -2), all of it in raised pots. wide-T plays a limped pot of three
-  or more in 0.8% of its hands, so it can't test the hole. `OFFSIZE.md` registers a direct test (`off6`:
-  fcpa6 with 0.5 and 2 pots in place of one).
+  or more in 0.8% of its hands, so it can't test the hole.
+- **One raise size is a partial fix** (`OFFSIZE.md`, read once on 23 Dec). Against `off6` (fcpa6 with 0.5 and 2
+  pots in place of one), limped pots of three or more: M +9.16 ± 0.35 (one pot: +7.04), MW +6.92, MWI +5.31. Share
+  repaired: MW 0.24 (95% 0.17 to 0.32; 0.45 at one pot), **not settled, on the does-not-hold side**; MWI 0.42 (0.36
+  to 0.48; 0.57), **holds**. After the fact, both play such a hand about a quarter better than M; MWI also meets
+  fewer. `OFFSIZE2.md` registers S, SW, L2 and L2W at these sizes.
 - After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
   the same trees without it (z -2.1, SE over decks only). The 256M rung reads it again.
-- Running: the split, the off-size test, and S, M, MW, MWI, L2W and SW to 256M.
-- Cost so far: $0 (this container: 24.9 hours of training, 12.2 of readings).
+- Running: `OFFSIZE2.md`, and S, M, MW, MWI, L2W and SW to 256M.
+- Cost so far: $0 (this container).
 
 ## Research notes (paraphrased, with sources)
 
