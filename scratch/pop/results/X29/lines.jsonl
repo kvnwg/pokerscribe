@@ -8,3 +8,7 @@
 {"job": "doubles-small", "table": "doubles", "council": "GTRc", "by session": [12.72, 6.02], "sessions": 53, "session": 300, "bait": 0}
 {"job": "doubles-small", "table": "doubles", "council": "GTRpo", "seed": 9733, "hands": 15344, "file": [12.88, 6.25], "gain": [28.10, 9.77], "priced": [20.33, 2.58], "of it where the file folds": [8.71, 1.73], "moves changed": 0.2916, "priced by street": [[16.23, 1.61], [-0.68, 1.41], [1.82, 1.09], [2.97, 1.08]]}
 {"job": "doubles-small", "table": "doubles", "council": "GTRpo", "by session": [28.10, 8.94], "sessions": 53, "session": 300, "bait": 0}
+{"job": "doubles-big", "table": "doubles", "council": "GTRc", "seed": 9734, "hands": 13658, "file": [17.55, 8.21], "gain": [5.33, 4.88], "priced": [13.34, 1.51], "of it where the file folds": [4.12, 0.90], "moves changed": 0.0580, "priced by street": [[3.96, 0.65], [3.51, 0.99], [3.41, 0.76], [2.46, 0.57]]}
+{"job": "doubles-big", "table": "doubles", "council": "GTRc", "by session": [5.33, 4.95], "sessions": 48, "session": 300, "bait": 0}
+{"job": "doubles-big", "table": "doubles", "council": "GTRpo", "seed": 9734, "hands": 13658, "file": [17.55, 8.21], "gain": [60.45, 11.67], "priced": [25.81, 3.05], "of it where the file folds": [9.98, 1.99], "moves changed": 0.2881, "priced by street": [[16.24, 1.84], [-1.53, 1.70], [4.65, 1.41], [6.45, 1.39]]}
+{"job": "doubles-big", "table": "doubles", "council": "GTRpo", "by session": [60.45, 10.96], "sessions": 48, "session": 300, "bait": 0}
