@@ -1,0 +1,30 @@
+{
+ "attempts": 2,
+ "command": [
+  "$S/pe_a1/search",
+  "lbr6",
+  "--against",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/fca1/l3-safety-off.json&frozen=1&book=$S/fca1/baits/stations-s0-r0.psbook&alias=arena:lbr6-wide-t=sim:station0,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/fca1/l3-safety-off.json&frozen=1&book=$S/fca1/baits/stations-s0-r0.psbook&alias=arena:lbr6-wide-t=sim:station0,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/fca1/l3-safety-off.json&frozen=1&book=$S/fca1/baits/stations-s0-r0.psbook&alias=arena:lbr6-wide-t=sim:station0,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/fca1/l3-safety-off.json&frozen=1&book=$S/fca1/baits/stations-s0-r0.psbook&alias=arena:lbr6-wide-t=sim:station0,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/fca1/l3-safety-off.json&frozen=1&book=$S/fca1/baits/stations-s0-r0.psbook&alias=arena:lbr6-wide-t=sim:station0",
+  "--settings",
+  "wide-t",
+  "--players",
+  "6",
+  "--deals",
+  "120",
+  "--first-deal",
+  "840",
+  "--seed",
+  "1301536",
+  "--threads",
+  "1",
+  "--tables",
+  "/root/abstraction/k10",
+  "--out",
+  "$S/fca1/scratch/e2-stations-b-07/result.json",
+  "--deal-rows",
+  "$S/fca1/scratch/e2-stations-b-07/result.csv"
+ ],
+ "exit": 1,
+ "name": "e2-stations-b-07",
+ "problem": "exit 1: the book was built with other L3 constants\n"
+}

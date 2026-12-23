@@ -1,0 +1,107 @@
+{
+ "arms": {
+  "b-s": {
+   "pooled": {
+    "minus_b0": -11.337051434165188,
+    "se_session": 7.4809879085243995,
+    "sessions": 14
+   },
+   "tables": {
+    "fish247": {
+     "hands": 3600,
+     "minus_b0": -25.36047695209782,
+     "se_session": 10.768338389233925,
+     "sessions": 2
+    },
+    "lags": {
+     "hands": 3600,
+     "minus_b0": -5.881805861008807,
+     "se_session": 3.3907196252251133,
+     "sessions": 2
+    },
+    "maniacs": {
+     "hands": 3600,
+     "minus_b0": 5.88048637419661,
+     "se_session": 6.422446275431972,
+     "sessions": 2
+    },
+    "mixed": {
+     "hands": 3600,
+     "minus_b0": -5.677712624447668,
+     "se_session": 4.970738170131952,
+     "sessions": 2
+    },
+    "nits": {
+     "hands": 3600,
+     "minus_b0": 10.494405031461246,
+     "se_session": 3.8617546024869642,
+     "sessions": 2
+    },
+    "stations": {
+     "hands": 3600,
+     "minus_b0": -69.31441915986247,
+     "se_session": 3.83144541089048,
+     "sessions": 2
+    },
+    "tags": {
+     "hands": 3600,
+     "minus_b0": 10.50016315260259,
+     "se_session": 0.29770433389944156,
+     "sessions": 2
+    }
+   }
+  },
+  "b-x": {
+   "pooled": {
+    "minus_b0": -11.446972365672067,
+    "se_session": 7.595931696131641,
+    "sessions": 14
+   },
+   "tables": {
+    "fish247": {
+     "hands": 3600,
+     "minus_b0": -26.926376931924327,
+     "se_session": 12.675674553446816,
+     "sessions": 2
+    },
+    "lags": {
+     "hands": 3600,
+     "minus_b0": -6.287047762377791,
+     "se_session": 3.728082967029651,
+     "sessions": 2
+    },
+    "maniacs": {
+     "hands": 3600,
+     "minus_b0": 5.442675648854993,
+     "se_session": 7.044925398259761,
+     "sessions": 2
+    },
+    "mixed": {
+     "hands": 3600,
+     "minus_b0": -3.4094359340416096,
+     "se_session": 1.9144956499309407,
+     "sessions": 2
+    },
+    "nits": {
+     "hands": 3600,
+     "minus_b0": 10.494405031461246,
+     "se_session": 3.8617546024869642,
+     "sessions": 2
+    },
+    "stations": {
+     "hands": 3600,
+     "minus_b0": -69.93323606057588,
+     "se_session": 2.874833061040249,
+     "sessions": 2
+    },
+    "tags": {
+     "hands": 3600,
+     "minus_b0": 10.490209448898888,
+     "se_session": 0.28775063019573743,
+     "sessions": 2
+    }
+   }
+  }
+ },
+ "problems": []
+}

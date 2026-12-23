@@ -46,7 +46,10 @@ Steps, in the registration's order:
          as six streams, on S_pf's E deals (1,301,536), paired with es-k.
   e2     FC-E2: LBR6-wide-T against X frozen with a bait book (FC-T's first stream at
          stations, nits and maniacs; the bait sim:<bot>0's profile on LBR6's seat by alias=),
-         (a) l3.json, (b) a copy with safety off; duplicate, paired with es-k.
+         (a) l3.json, (b) a copy with safety off; duplicate, paired with es-k. (b) opens a
+         copy of the bait book that records no L3 constants (unbound_copy): X refuses a book
+         recorded with constants other than its own, safety included (PREREG_FC.md, "FC-E2's
+         (b) arm").
   a      FC-A: X at one seat among five R, each shard's six rotations as six streams, on
          (b)'s A deals (1,301,537), paired with a-0k.
   m      FC-M: N1-6's oracles (200,000 hands a training table, 1,311,251 + its place) and
@@ -106,8 +109,12 @@ REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/size
 # hands of the first development round. The sessions' search6 names keep 128 (the play the same
 # bit for bit: Search6::with_multi_cache, tests/six_multi.rs; checked on lab_n, PREREG_FC.md).
 MCACHE = 128
-# A session's memory estimate by table (GB) with that cache.
-SESSION_GB = {"stations": 5.0, "fish247": 4.5, "mixed": 4.0}
+# A session's memory estimate by table (GB) with that cache. Stations peaked at 5.83 and 5.96 GB
+# in the first development round (1,800 hands; PREREG_FC.md, Amendment 1). Fish247 uses as much as
+# stations (the same 1.87 GB in the pilot's 120 hands); at 4.5 GB two fish247 sessions and a third
+# passed the container's 13.4 GB cgroup limit in FC-T and one was killed (PREREG_FC.md,
+# Amendment 1, "FC-T's restart").
+SESSION_GB = {"stations": 6.5, "fish247": 6.5, "mixed": 4.0}
 
 K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
 A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages
@@ -181,6 +188,45 @@ def mem_available() -> int:
 
 class Stopped(Exception):
     pass
+
+
+BOOK_MAGIC = b"PSOPBK1\n"  # oppmodel::book::MAGIC
+
+
+def fnv1a(data: bytes) -> int:
+    """oppmodel::book::fnv1a, the book's checksum."""
+    h = 0xCBF29CE484222325
+    for x in data:
+        h = ((h ^ x) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return h
+
+
+def unbound_copy(src: str, dest: str) -> None:
+    """Writes to dest the book at src with its header's l3_config set to null, every other
+    byte the same but the checksum. A book file (oppmodel::book) is the magic, the header's
+    length (u32, little-endian), the header (JSON), the model store, and an FNV-1a checksum
+    (u64, little-endian) of all before it. X opening a book that records no L3 constants takes
+    its own (search::adapt::Adapt::new), and refuses one recorded with others. FC-E2's (b) arm
+    plays FC-T's bait book under a copy of l3.json with safety off, which changes nothing the
+    book holds that (b) uses: the model store's constants are checked on their own
+    (model_config), and with safety off X never reads the ledger."""
+    data = open(src, "rb").read()
+    if data[:8] != BOOK_MAGIC or len(data) < 20:
+        raise SystemExit(f"{src}: not an opponent book")
+    body, tail = data[:-8], data[-8:]
+    if fnv1a(body).to_bytes(8, "little") != tail:
+        raise SystemExit(f"{src}: the checksum doesn't match")
+    n = int.from_bytes(body[8:12], "little")
+    head = body[12:12 + n].decode()
+    key = '"l3_config":'
+    if head.count(key) != 1:
+        raise SystemExit(f"{src}: the header's l3_config isn't there once")
+    at = head.index(key) + len(key)
+    _, end = json.JSONDecoder().raw_decode(head, at)
+    new = (head[:at] + "null" + head[end:]).encode()
+    out = BOOK_MAGIC + len(new).to_bytes(4, "little") + new + body[12 + n:]
+    with open(dest, "wb") as f:
+        f.write(out + fnv1a(out).to_bytes(8, "little"))
 
 
 class Task:
@@ -563,6 +609,15 @@ class Runner:
             os.replace(dest + ".tmp", dest)
         return dest
 
+    def bait_book_unbound(self, table: str) -> str:
+        """FC-E2 (b)'s copy of the table's bait book, recording no L3 constants."""
+        src = self.bait_book(table)
+        dest = os.path.join(self.out, "baits", f"{table}-s0-r0.unbound.psbook")
+        if not os.path.exists(dest):
+            unbound_copy(src, dest + ".tmp")
+            os.replace(dest + ".tmp", dest)
+        return dest
+
     def e2(self) -> None:
         self.check_build()
         s = self.sizes()
@@ -574,9 +629,9 @@ class Runner:
         write_json(off, cfg)
         tasks = []
         for table, bot in (("stations", "station"), ("nits", "nit"), ("maniacs", "maniac")):
-            book = self.bait_book(table)
+            books = {"a": self.bait_book(table), "b": self.bait_book_unbound(table)}
             for arm, l3 in (("a", self.l3), ("b", off)):
-                x = self.x("arena", f"&frozen=1&book={book}&alias=arena:lbr6-wide-t=sim:{bot}0",
+                x = self.x("arena", f"&frozen=1&book={books[arm]}&alias=arena:lbr6-wide-t=sim:{bot}0",
                            l3=l3)
                 for k in range(s["e2_shards"]):
                     tasks.append(Task(f"e2-{table}-{arm}-{k:02d}",

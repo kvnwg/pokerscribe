@@ -547,3 +547,57 @@ def test_no_tracked_file_is_an_opponent_book():
     assert books == []
     with open(os.path.join(ROOT, ".gitignore")) as f:
         assert "*.psbook" in f.read().split()
+
+
+def _run_fc():
+    import importlib.util
+    path = os.path.join(ROOT, "docs/research/runs/l3/fc/run_fc.py")
+    spec = importlib.util.spec_from_file_location("run_fc", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _book_bytes(run_fc, header: dict, store: bytes) -> bytes:
+    head = json.dumps(header, separators=(",", ":")).encode()
+    out = run_fc.BOOK_MAGIC + len(head).to_bytes(4, "little") + head + store
+    return out + run_fc.fnv1a(out).to_bytes(8, "little")
+
+
+def test_fc_e2_b_s_bait_book_copy_records_no_l3_constants_and_keeps_every_other_byte(tmp_path):
+    # FC-E2 (b) plays FC-T's bait book under l3.json with safety off; X refuses a book recorded
+    # with other L3 constants (search tests/adapt.rs), so (b) opens a copy recording none.
+    run_fc = _run_fc()
+    assert run_fc.fnv1a(b"") == 0xCBF29CE484222325 and run_fc.fnv1a(b"a") == 0xAF63DC4C8601EC8C
+    header = {"format": "pokerscribe-opbook/1", "environment": "simulator",
+              "sigma_star": {"file_sha256": "ab", "read_rules": "never-all-in", "tables": "k10"},
+              "model_config": {"n0": 20.0, "half_life": 1000.0},
+              "l3_config": {"p_max": 0.25, "safety": "measured", "kappa": [1.0, 2.0], "gifts": "posterior"},
+              "generation": 7, "hands": 300,
+              "players": [{"id": "sim:station0", "slot": 0, "budget_bb": 1.5e-05, "gifts_bb": [0.1, -2.0]}]}
+    store = bytes(range(256)) * 3
+    src, dest = tmp_path / "bait.psbook", tmp_path / "bait.unbound.psbook"
+    src.write_bytes(_book_bytes(run_fc, header, store))
+    run_fc.unbound_copy(str(src), str(dest))
+    out = dest.read_bytes()
+    n = int.from_bytes(out[8:12], "little")
+    assert out[:8] == b"PSOPBK1\n" and out[12 + n:-8] == store
+    assert run_fc.fnv1a(out[:-8]).to_bytes(8, "little") == out[-8:]
+    assert json.loads(out[12:12 + n]) == {**header, "l3_config": None}
+    # the header's other bytes are the source's: only the value after "l3_config": changes
+    head = json.dumps(header, separators=(",", ":"))
+    at = head.index('"l3_config":') + len('"l3_config":')
+    end = head.index(',"generation"')
+    assert out[12:12 + n].decode() == head[:at] + "null" + head[end:]
+    # a copy of the copy is the copy; a damaged book or another file is refused
+    again = tmp_path / "again.psbook"
+    run_fc.unbound_copy(str(dest), str(again))
+    assert again.read_bytes() == out
+    damaged = tmp_path / "damaged.psbook"
+    damaged.write_bytes(out[:-1] + bytes([out[-1] ^ 1]))
+    with pytest.raises(SystemExit):
+        run_fc.unbound_copy(str(damaged), str(tmp_path / "x.psbook"))
+    other = tmp_path / "other.bin"
+    other.write_bytes(b"NOTABOOK" + out[8:])
+    with pytest.raises(SystemExit):
+        run_fc.unbound_copy(str(other), str(tmp_path / "y.psbook"))

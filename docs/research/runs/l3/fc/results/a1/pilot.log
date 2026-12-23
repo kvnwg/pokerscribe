@@ -1,0 +1,224 @@
+[2026-12-16T02:34:52Z] start pilot
+[2026-12-16T02:34:52Z] pool: 17 commands: repro-es-00, repro-a-00, pilot-table-mixed, pilot-table-stations, pilot-table-nits, pilot-table-tags, pilot-table-lags, pilot-table-maniacs ...
+[2026-12-16T02:34:52Z] start repro-es-00 (attempt 1): $S/pe_a1/search lbr6 --against search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two --settings wide-t --players 6 --deals 120 --first-deal 0 --seed 1301536 --threads 1 --tables /root/abstraction/k10 --out $S/fca1/scratch/repro-es-00/result.json --deal-rows $S/fca1/scratch/repro-es-00/result.csv
+[2026-12-16T02:34:52Z] start repro-a-00 (attempt 1): $S/pe_a1/search table-match --strategies lab_n.bps?read=never-all-in+near-all-in,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two --map on --deals 405 --first-deal 0 --seed 1301537 --tables /root/abstraction/k10 --threads 1 --rows $S/fca1/scratch/repro-a-00/result.rows --out $S/fca1/scratch/repro-a-00/result.json
+[2026-12-16T02:34:52Z] start pilot-table-mixed (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables mixed --seed 1311001 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-mixed/result.json --save-books $S/fca1/scratch/pilot-table-mixed/books
+[2026-12-16T02:34:52Z] start pilot-table-stations (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311002 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-stations/result.json --save-books $S/fca1/scratch/pilot-table-stations/books
+[2026-12-16T02:38:46Z] done pilot-table-stations: 234 s, CPU 232 s, peak 1.88 GB
+[2026-12-16T02:38:46Z] start pilot-table-nits (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables nits --seed 1311003 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-nits/result.json --save-books $S/fca1/scratch/pilot-table-nits/books
+[2026-12-16T02:39:22Z] done pilot-table-mixed: 270 s, CPU 268 s, peak 1.59 GB
+[2026-12-16T02:39:22Z] start pilot-table-tags (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables tags --seed 1311004 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-tags/result.json --save-books $S/fca1/scratch/pilot-table-tags/books
+[2026-12-16T02:44:00Z] done pilot-table-nits: 314 s, CPU 312 s, peak 1.37 GB
+[2026-12-16T02:44:00Z] start pilot-table-lags (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables lags --seed 1311005 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-lags/result.json --save-books $S/fca1/scratch/pilot-table-lags/books
+[2026-12-16T02:44:44Z] done pilot-table-tags: 322 s, CPU 321 s, peak 1.31 GB
+[2026-12-16T02:44:44Z] start pilot-table-maniacs (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables maniacs --seed 1311006 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-maniacs/result.json --save-books $S/fca1/scratch/pilot-table-maniacs/books
+[2026-12-16T02:46:56Z] done pilot-table-maniacs: 132 s, CPU 130 s, peak 1.28 GB
+[2026-12-16T02:46:56Z] start pilot-table-fish247 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 120 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables fish247 --seed 1311007 --jobs 1 --sessions 10 --save $S/fca1/scratch/pilot-table-fish247/result.json --save-books $S/fca1/scratch/pilot-table-fish247/books
+[2026-12-16T02:49:10Z] done pilot-table-lags: 310 s, CPU 308 s, peak 1.38 GB
+[2026-12-16T02:49:10Z] start pilot-lbr6 (attempt 1): $S/pe_a1/search lbr6 --against search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json --settings wide-t --players 6 --deals 20 --seed 1311008 --threads 1 --tables /root/abstraction/k10 --out $S/fca1/scratch/pilot-lbr6/result.json --deal-rows $S/fca1/scratch/pilot-lbr6/result.csv --rotation 0
+[2026-12-16T02:50:16Z] done pilot-lbr6: 66 s, CPU 65 s, peak 0.66 GB
+[2026-12-16T02:50:16Z] start pilot-arena (attempt 1): $S/pe_a1/search table-match --strategies lab_n.bps?read=never-all-in+near-all-in,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json --map on --deals 50 --seed 1311009 --tables /root/abstraction/k10 --threads 1 --rows $S/fca1/scratch/pilot-arena/result.rows --rotation 0 --out $S/fca1/scratch/pilot-arena/result.json
+[2026-12-16T02:51:08Z] done pilot-arena: 52 s, CPU 51 s, peak 1.18 GB
+[2026-12-16T02:51:08Z] start pilot-latency-record (attempt 1): $S/pe_a1/search table-latency record --agents blueprint:lab_n.bps?read=never-all-in+near-all-in,blueprint:lab_n.bps?read=never-all-in+near-all-in,blueprint:lab_n.bps?read=never-all-in+near-all-in,blueprint:lab_n.bps?read=never-all-in+near-all-in,blueprint:lab_n.bps?read=never-all-in+near-all-in,blueprint:lab_n.bps?read=never-all-in+near-all-in --deals 100 --seed 1311010 --tables /root/abstraction/k10 --out $S/fca1/scratch/pilot-latency-record/set.json
+[2026-12-16T02:51:12Z] done pilot-latency-record: 4 s, CPU 2 s, peak 0.45 GB
+[2026-12-16T02:51:12Z] start pilot-oracle (attempt 1): $S/venv/bin/python $S/wta1/tools/l3_notes.py oracle --x search6:lab_n.bps?read=never-all-in+near-all-in&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3_oracle.json --hero blueprint:lab_n.bps?read=never-all-in+near-all-in&map=1 --table stations --hands 2000 --seed 1311002 --out $S/fca1/scratch/pilot-oracle/stations.psbook
+[2026-12-16T02:51:28Z] done pilot-oracle: 16 s, CPU 14 s, peak 1.55 GB
+[2026-12-16T02:53:30Z] done pilot-table-fish247: 394 s, CPU 392 s, peak 1.87 GB
+[2026-12-16T02:53:30Z] start pilot-lbr6-s (attempt 1): $S/pe_a1/search lbr6 --against search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two --settings wide-t --players 6 --deals 20 --seed 1311008 --threads 2 --tables /root/abstraction/k10 --out $S/fca1/scratch/pilot-lbr6-s/result.json --deal-rows $S/fca1/scratch/pilot-lbr6-s/result.csv
+[2026-12-16T02:58:46Z] done pilot-lbr6-s: 316 s, CPU 356 s, peak 1.00 GB
+[2026-12-16T02:58:46Z] start pilot-lbr6-x0 (attempt 1): $S/pe_a1/search lbr6 --against search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1 --settings wide-t --players 6 --deals 20 --seed 1311008 --threads 2 --tables /root/abstraction/k10 --out $S/fca1/scratch/pilot-lbr6-x0/result.json --deal-rows $S/fca1/scratch/pilot-lbr6-x0/result.csv
+[2026-12-16T03:04:16Z] done pilot-lbr6-x0: 330 s, CPU 371 s, peak 1.00 GB
+[2026-12-16T03:04:16Z] start pilot-arena-s (attempt 1): $S/pe_a1/search table-match --strategies lab_n.bps?read=never-all-in+near-all-in,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two --map on --deals 50 --seed 1311009 --tables /root/abstraction/k10 --threads 2 --rows $S/fca1/scratch/pilot-arena-s/result.rows --out $S/fca1/scratch/pilot-arena-s/result.json
+[2026-12-16T03:08:28Z] done pilot-arena-s: 252 s, CPU 363 s, peak 1.62 GB
+[2026-12-16T03:08:28Z] start pilot-arena-x0 (attempt 1): $S/pe_a1/search table-match --strategies lab_n.bps?read=never-all-in+near-all-in,search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1 --map on --deals 50 --seed 1311009 --tables /root/abstraction/k10 --threads 2 --rows $S/fca1/scratch/pilot-arena-x0/result.rows --out $S/fca1/scratch/pilot-arena-x0/result.json
+[2026-12-16T03:12:42Z] done pilot-arena-x0: 254 s, CPU 364 s, peak 1.59 GB
+[2026-12-16T03:18:25Z] done repro-a-00: 2613 s, CPU 2602 s, peak 2.72 GB
+[2026-12-16T03:27:15Z] done repro-es-00: 3143 s, CPU 3128 s, peak 2.83 GB
+[2026-12-16T03:27:15Z] pool: 3 commands: pilot-latency-s, pilot-latency-x0, pilot-notes
+[2026-12-16T03:27:15Z] start pilot-latency-s (attempt 1): $S/pe_a1/search table-latency run --agent search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two --fallback blueprint:lab_n.bps?read=never-all-in+near-all-in --sets $S/fca1/pilot-latency-set50.json --tables /root/abstraction/k10 --threads 1 --deadline-ms 60000 --margin-ms 1000 --condition pilot-s --out $S/fca1/scratch/pilot-latency-s/report.json --ms-out $S/fca1/scratch/pilot-latency-s/ms.json
+[2026-12-16T03:27:15Z] start pilot-latency-x0 (attempt 1): $S/pe_a1/search table-latency run --agent search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=arena&l3=$S/wta1/docs/research/runs/l3/l3.json&frozen=1 --fallback blueprint:lab_n.bps?read=never-all-in+near-all-in --sets $S/fca1/pilot-latency-set50.json --tables /root/abstraction/k10 --threads 1 --deadline-ms 60000 --margin-ms 1000 --condition pilot-x0 --out $S/fca1/scratch/pilot-latency-x0/report.json --ms-out $S/fca1/scratch/pilot-latency-x0/ms.json --x-ids arena:l0#1,arena:l0#2,arena:l0#3,arena:l0#4,arena:l0#5,arena:l0#6
+[2026-12-16T03:27:15Z] start pilot-notes (attempt 1): sh -c rm -rf $S/fca1/scratch/pilot-books && mkdir -p $S/fca1/scratch/pilot-books/oracles $S/fca1/scratch/pilot-books/books && cp $S/fca1/pilot-oracle.psbook $S/fca1/scratch/pilot-books/oracles/stations.psbook && tar -xf $S/fca1/pilot-table-mixed.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-stations.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-nits.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-tags.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-lags.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-maniacs.books.tar -C $S/fca1/scratch/pilot-books/books && tar -xf $S/fca1/pilot-table-fish247.books.tar -C $S/fca1/scratch/pilot-books/books && $S/venv/bin/python $S/wta1/tools/l3_notes.py compare --x 'search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json' --oracle-x 'search6:lab_n.bps?read=never-all-in+near-all-in&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3_oracle.json' --oracles $S/fca1/scratch/pilot-books/oracles --books $S/fca1/scratch/pilot-books/books --out $S/fca1/scratch/pilot-notes/n1.json
+[2026-12-16T03:27:23Z] done pilot-notes: 8 s, CPU 8 s, peak 1.47 GB
+[2026-12-16T03:29:15Z] done pilot-latency-s: 120 s, CPU 120 s, peak 1.18 GB
+[2026-12-16T03:29:17Z] done pilot-latency-x0: 122 s, CPU 121 s, peak 1.18 GB
+  },
+    "cpu_s": 130.485775,
+    "cpu_s_a_hand": 1.0873814583333332,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.2848320007324219,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 135,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 16,
+     "unsolved": 0,
+     "x_decisions": 16,
+     "x_solves": 0
+    }
+   },
+   "mixed": {
+    "agent": {
+     "decisions": 340,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 267.600672,
+    "cpu_s_a_hand": 2.2300055999999997,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.5943183898925781,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 136,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 34,
+     "unsolved": 0,
+     "x_decisions": 34,
+     "x_solves": 0
+    }
+   },
+   "nits": {
+    "agent": {
+     "decisions": 306,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 312.34974400000004,
+    "cpu_s_a_hand": 2.6029145333333337,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.368316650390625,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 124,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 29,
+     "unsolved": 0,
+     "x_decisions": 29,
+     "x_solves": 0
+    }
+   },
+   "stations": {
+    "agent": {
+     "decisions": 328,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 231.901496,
+    "cpu_s_a_hand": 1.9325124666666667,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.8751869201660156,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 154,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 10,
+     "unsolved": 0,
+     "x_decisions": 10,
+     "x_solves": 0
+    }
+   },
+   "tags": {
+    "agent": {
+     "decisions": 294,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "cpu_s": 321.08203899999995,
+    "cpu_s_a_hand": 2.675683658333333,
+    "hands": 120,
+    "mixed_share": 0.0,
+    "peak_gb": 1.3068351745605469,
+    "restricted_share": 0.0,
+    "streams": 12,
+    "unobserved": 0,
+    "x": {
+     "as_s": 120,
+     "fallback": 0,
+     "l3_skipped_clock": 0,
+     "l3_skipped_clock_resolve": 0,
+     "mixed": 0,
+     "pruned": 0,
+     "restricted_segments": 0,
+     "segments": 27,
+     "unsolved": 0,
+     "x_decisions": 27,
+     "x_solves": 0
+    }
+   }
+  }
+ },
+ "equivalence": {
+  "eq-pilot-arena-s": {
+   "a": "pilot-arena-s.rows",
+   "b": "pilot-arena-x0.rows",
+   "bytes": [
+    31200,
+    31200
+   ],
+   "same": true
+  },
+  "eq-pilot-latency": {
+   "decisions": [
+    50,
+    50
+   ],
+   "same_actions": true
+  },
+  "eq-pilot-lbr6-s": {
+   "a": "pilot-lbr6-s.csv",
+   "b": "pilot-lbr6-x0.csv",
+   "bytes": [
+    593,
+    593
+   ],
+   "same": true
+  }
+ },
+ "mixed_share_all_tables": 0.0,
+ "problems": [],
+ "projected_cpu_hours": {
+  "FC-A (1,215 deals x 6 streams)": 2.0529481995,
+  "FC-A2 (2 fields x 1,215 deals, X 6 streams and S duplicate; training aside)": 9.0204067935,
+  "FC-B (7 x 3,600 hands, two arms)": 16.357919958333333,
+  "FC-E1 (2,400 deals x 6 streams, X learning)": 13.096938399999999,
+  "FC-E2 (6 x 1,200 deals duplicate, X frozen; X's solves as the learning stream's)": 39.2908152,
+  "FC-M oracles (7 x 200,000 hands)": 2.743148138888889,
+  "FC-S (4 runs x 800 decisions, plus L-Wc at the app's threads)": 2.541631311111111,
+  "FC-T (7 x 10,800 hands)": 49.073759875,
+  "development round (3 tables x 3,600 hands)": 5.622808458333333,
+  "total": 139.80037633466665
+ }
+}
+ 
+[2026-12-16T03:29:17Z] done pilot

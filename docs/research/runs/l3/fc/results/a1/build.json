@@ -1,0 +1,23 @@
+{
+ "bindings": {
+  "pokerscribe_engine.abi3.so": "dddb9b81f3427d405cf976fa0ed7a542e42ebef18233aa09b3a6ab0845950c40"
+ },
+ "commit": "6c8a2a5e684e5a5d2d9fc51e396c6779794fcab4",
+ "compare.py": "f0b8a84a8a8b28deca025d6c1f4b52cc1a34ff7b5aff4fec1d27864001c13e83",
+ "files": {
+  "k10/flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
+  "k10/river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+  "k10/turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+  "lab_n.bps": "f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b",
+  "lab_n.bps.leaf": "3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d",
+  "lab_n.bps.pfleaf (content)": {
+   "header_no_seconds_sha256": "ff71dc0ed0e583d980b6730065633c3a187f6940f282aab69ccc0223397cb77a",
+   "magic": "PSLEAF1\n",
+   "values_sha256": "078d5080f47890c540362ef10dddbfc84ef7a925efe5b36be4e2c56b4b9cff64"
+  },
+  "lab_t.bps": "e6e842e984b091d9b068f6ef92cfd7c1212d061c169f6cbd8a2c284ac1872ce2"
+ },
+ "l3.json": "77f4b45d563b8cb828ab07414e06f443a408dfceab359b1bda8338870e49cea9",
+ "l3_oracle.json": "bfec38707b3f955bd4b0013970046f445b6db9356bf53f8c906b3aee5ccb860d",
+ "search": "357bc9867566892c68246366f88b0388ffc797718896c8cf01f29cb87f2eea03"
+}
