@@ -6,3 +6,9 @@ big: one L2Wre among five S at 3600 s, 800,000 deals, seed 21800: +0.01 +- 0.33 
 big: one S among five L2Wre at 3600 s, 800,000 deals, seed 21800: -0.14 +- 0.33 illegal 0
 {"name": "fcpa6 wins, L2Wre minus S, at 3600 s", "deals": 100000, "a6": {"against A": ["34.79", "1.03"], "against B": ["35.59", "1.03"], "A minus B": ["-0.80", "1.09"]}, "all_in_equity": {"against A": ["35.53", "1.23"], "against B": ["35.53", "1.22"], "A minus B": ["0.00", "1.32"]}, "actual": {"against A": ["35.25", "1.37"], "against B": ["35.76", "1.32"], "A minus B": ["-0.50", "1.46"]}}
 {"name": "wide-T wins, L2Wre minus S, at 3600 s", "deals": 6000, "a6": {"against A": ["268.20", "9.40"], "against B": ["345.92", "8.56"], "A minus B": ["-77.72", "8.03"]}, "all_in_equity": {"against A": ["259.05", "11.26"], "against B": ["343.83", "10.67"], "A minus B": ["-84.78", "9.64"]}, "actual": {"against A": ["259.19", "12.61"], "against B": ["345.47", "11.86"], "A minus B": ["-86.29", "10.63"]}}
+{"table": "real-average", "hands": 300000, "first": [8.42, 2.52], "second": [11.89, 2.32], "first_minus_second": [-3.47, 1.88]}
+{"table": "real-five", "hands": 300000, "first": [13.49, 2.41], "second": [16.44, 2.28], "first_minus_second": [-2.95, 1.85]}
+{"table": "recs", "hands": 300000, "first": [-60.08, 4.13], "second": [-9.27, 3.68], "first_minus_second": [-50.81, 3.71]}
+{"table": "recmix", "hands": 300000, "first": [-13.13, 3.44], "second": [14.93, 3.11], "first_minus_second": [-28.06, 3.02]}
+{"table": "stations", "hands": 300000, "first": [6.88, 4.01], "second": [18.04, 3.54], "first_minus_second": [-11.16, 3.48]}
+{"table": "mixed", "hands": 300000, "first": [31.27, 2.13], "second": [34.05, 2.05], "first_minus_second": [-2.78, 1.67]}
