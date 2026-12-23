@@ -4,3 +4,7 @@ population: rho 0.1, same 0, kind people:/root/x17wt/audit_scratch/x18/pops/smal
 2026-12-23T11:30:36Z read P10
 2026-12-23T11:34:28Z P10 done
 2026-12-23T11:34:28Z train Cpeople (rho 1.0, 9000000)
+population: rho 1, same 0, kind people:/root/x17wt/audit_scratch/x18/pops/small-odd.bin,/root/x17wt/audit_scratch/x18/pops/big-odd.bin, 16 styles
+2026-12-23T11:44:25Z read Cpeople
+2026-12-23T11:48:48Z Cpeople done
+2026-12-23T11:48:48Z all done (P10 Cpeople)
