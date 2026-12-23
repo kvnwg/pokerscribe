@@ -1,0 +1,22 @@
+{
+ "cpu_hours": 0.9130059797036111,
+ "final": {
+  "alpha": 0.0,
+  "cpu_s": 3286.81,
+  "hands": 737595,
+  "k": 16,
+  "kind": "checkpoint",
+  "lr": 1e-05,
+  "policy": "policy-16.json",
+  "t": 33554628,
+  "train_bb_per_100": 481.05802371219977,
+  "updates": 3738,
+  "wall_s": 3288.132
+ },
+ "hands": 15310848,
+ "length": 33554432,
+ "status": "done",
+ "t": 33554628,
+ "updates": 3738,
+ "wall_hours": 0.9133748253186543
+}

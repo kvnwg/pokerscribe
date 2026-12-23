@@ -20,7 +20,7 @@
 //! `limped` and `limp-raised` are the lines `Limp::Merged` marks (its `Line::limp`); the
 //! other three are on the small-blind rule's tree as well.
 
-use nlhe::{Action, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, State, Street, MAX_PLAYERS};
 use serde::Serialize;
 
 use crate::a6::players_at_flop;
@@ -96,7 +96,7 @@ pub fn preflop_line(state: &State) -> PreflopLine {
 
 /// One of LBR6's hands for the breakdown: where it sat, the line, the players at the flop,
 /// and its two figures in chips (all-in equity and A6, as the deal rows have them).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LineHand {
     pub deal: u64,
     /// The replay of the deal (the rotation of the lineup).
@@ -109,6 +109,41 @@ pub struct LineHand {
     pub players: usize,
     pub all_in_equity: f64,
     pub a6: f64,
+    /// LBR6's two cards.
+    pub hole: [Card; 2],
+    /// The moves before the flop ([`preflop_moves`]), for `--row-detail on`.
+    pub preflop: String,
+}
+
+/// The moves before the flop of `state`, for the rows' detail: `POS:ACT` joined by `/`, POS
+/// the seat's position (`arena::position_name`), ACT `f` (fold), `x` (check), `c` (call) or
+/// `r` and the amount raised to in big blinds (`r2.5`). The limp review classifies its lines
+/// from it (`docs/research/runs/s1b/limp_review/mechanism/`).
+pub fn preflop_moves(state: &State) -> String {
+    let n = state.num_players();
+    let bb = state.big_blind() as f64;
+    let mut out = String::new();
+    for m in state.history() {
+        if m.street != Street::Preflop {
+            break;
+        }
+        if !out.is_empty() {
+            out.push('/');
+        }
+        let pos = (m.seat as usize + n - state.button()) % n;
+        out += arena::position_name(n, pos);
+        out.push(':');
+        match m.action {
+            Action::Fold => out.push('f'),
+            Action::Check => out.push('x'),
+            Action::Call => out.push('c'),
+            Action::RaiseTo(to) => {
+                let x = (to as f64 / bb * 100.0).round() / 100.0;
+                out += &format!("r{x}");
+            }
+        }
+    }
+    out
 }
 
 impl LineHand {
@@ -123,11 +158,27 @@ impl LineHand {
             players: players_at_flop(state),
             all_in_equity: plain,
             a6,
+            hole: state.hole_cards(me),
+            preflop: preflop_moves(state),
         }
     }
 
     /// The per-hand rows' header (`--line-rows`).
     pub const HEADER: &'static str = "deal,replay,position,line,players,all_in_equity,a6";
+
+    /// The detail columns `--row-detail on` adds to each row: LBR6's cards and the moves
+    /// before the flop ([`preflop_moves`]).
+    pub const HEADER_DETAIL: &'static str = "hole,preflop";
+
+    /// The detail columns of the hand (`HEADER_DETAIL`).
+    pub fn detail(&self) -> String {
+        format!(
+            "{}{},{}",
+            nlhe::card_string(self.hole[0]),
+            nlhe::card_string(self.hole[1]),
+            self.preflop
+        )
+    }
 
     /// The hand as a row of `--line-rows` (position by name for a table of `players`).
     pub fn row(&self, table: usize) -> String {
@@ -325,6 +376,26 @@ mod tests {
         let h = LineHand::of(7, 2, &s, 2, 10.0, 12.0);
         assert_eq!(h.position, 2);
         assert_eq!(h.row(6), "7,2,BB,sb-limped,2,10,12");
+        assert_eq!(h.preflop, "UTG:f/HJ:f/CO:f/BTN:f/SB:c/BB:x");
+    }
+
+    #[test]
+    fn the_detail_names_every_move_before_the_flop() {
+        let s = play(&[Call, RaiseTo(450), Fold, Fold, Call, Fold, Call]);
+        assert_eq!(
+            preflop_moves(&s),
+            "UTG:c/HJ:r4.5/CO:f/BTN:f/SB:c/BB:f/UTG:c"
+        );
+        let h = LineHand::of(1, 0, &s, 3, 0.0, 0.0);
+        assert_eq!(
+            h.detail(),
+            format!(
+                "{}{},{}",
+                nlhe::card_string(h.hole[0]),
+                nlhe::card_string(h.hole[1]),
+                h.preflop
+            )
+        );
     }
 
     #[test]
@@ -337,6 +408,8 @@ mod tests {
             players,
             all_in_equity: x,
             a6: 2.0 * x,
+            hole: [0, 1],
+            preflop: String::new(),
         };
         let hands = vec![
             vec![

@@ -11176,6 +11176,115 @@ nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316
   the other lanes report.
 - **Spend**: $0.
 
+## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
+
+Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
+weakness or only avoid it?) and 3 (every limp line a tree leaves out, for S, M and L2). Not a
+gate: nothing promotes, stops or changes an agent, B0, a gate or a rule. The held-out tables
+were not used.
+
+Files: `runs/s1b/limp_review/mechanism/`. Its `README.md` has every table; `PREREG.md` was pushed
+before any reading (amended once before any reading to name the read rules). Seeds:
+`s1b-limp-review-mechanism` in `seeds.json`, 1,316,161 to 1,316,200 (a dry test before
+registration also used 1,316,201 to 1,316,205, never read; disclosed in the README). Two new
+trainings an arm at lab scale (S_3, M_3, L2_3, then S_4, M_4, L2_4; k10, 64M), the diagnosis's and
+the remedies' reports for seeds 1 and 2. Everything ran in one cloud session's container: **$0**.
+On 22 Dec `potbet6` was registered (`PREREG.md`, section 9) before it was played, to split the
+exploiter's pot-size first bet from its pot-size raise.
+
+New tools: `force:LINE:SPEC` in `lbr6` (a seat that takes a given limp line with every hand,
+`src/force.rs`), the `play6`, `fca6`, `menu6` and `potbet6` settings, `--row-detail` (hole cards and the
+preflop moves in the line rows), and `examples/translation_audit.rs` (walks preflop sequences
+through a tree and compares the abstract hand with the real one).
+
+**Results** (seed 3, then seed 4, where both are given).
+
+- **L2 avoids, it doesn't fix (H1 holds).** In `limped` pots with three or more at the flop, the
+  exploiter's gain a hand against L2 is no smaller than against M: in the big blind +2.03 ± 0.11
+  against +1.82 ± 0.08 bb a hand, four seeds pooled. L2 reaches those pots in 3.7 and 4.0% of LBR6's
+  hands, M in 9.2 and 9.3%; the frequency accounts for all of M's extra excess there.
+- **The loss per hand is mostly one size: the pot-size raise.** Held to the multiway menu's own
+  sizes, LBR6 keeps 0.29 and 0.34 (L2), 0.42 and 0.47 (M) of its `limped` 3+ edge (H2 holds for L2
+  on seed 3 only). `potbet6`, both replicates pooled, `limped` 3+: the pot-size raise is worth
+  +3.99 ± 0.31 (M) and +1.92 ± 0.21 (L2) bb/100, the pot-size first bet +0.01 ± 0.23 and +0.25 ± 0.15.
+  By the registered rule the raise carries the edge for both. This shows sensitivity to the
+  attacker's sizes; whether a pot-size raise on our own menu repairs it takes a training run.
+- **Translation costs in heads-up limp-raised pots.** An isolation raise of 3.3 to 3.7bb is read as
+  2.5bb; those hands carry +4.58 and +5.62 (M), +2.31 and +2.31 (L2) bb/100. Playing the arm's own
+  preflop, LBR6 gains more (M 2.2 and 1.9 times, L2 4.1 and 1.4): the errors are postflop, in the
+  agent's own limped pots.
+- **Excluded lines.** S's reading of other players' limps as opens costs at most 1.65 bb per
+  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's
+  one tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 and 28 ± 4 bb
+  per occurrence taken with every hand, in 0.17 and 0.21% of LBR6's hands (registered worst case
+  +2.07 ± 0.57 and +2.35 ± 0.61 bb/100). 8bb isolation raises over the agent's own limp gain LBR6
+  +19.9 and +16.4 (M), +12.6 and +14.0 (L2) bb/100 (on the tree, resized). No line is material at the
+  tuning tables, and none is catastrophic by the registered measure (H3 not supported as
+  registered).
+- **No translation bug** in any tree: every exact reading of the 255 catalogued and about 45,000
+  observed sequences keeps players, seat to act, pot, contributions and stacks equal to the real
+  game.
+- Deeper stacks enlarge the limped multiway excess (200bb: L2 +5.17 and +5.62, M +10.73 and +13.00
+  bb/100, against +2.49 and +3.72, +8.42 and +6.50 at 100bb on the same deals).
+- L2's overall excess over S moves between trainings (+1.80 ± 1.36, +4.41 ± 1.38); M's doesn't show it
+  (+7.09 ± 1.42, +7.52 ± 1.43).
+
+Lab scale only. The second replicates' readings stopped three times (a usage limit and two
+container restarts) and resumed at the first step without a report (README, section 9).
+
+## S1b limp review, items 4 and 6: the LBR6 audit and the gate's power (19 to 22 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/lbr6_power/` (PREREG.md committed before any reading; seeds
+1,316,201 to 1,316,240). Three new lab files (k10, 64M): S_a, M_a (limps from every seat), L2_a
+(limits limps to CO, BTN, SB, two a pot). No gate, rule, B0 or LBR6 gate changed.
+
+- **Item 4, verdict "both" for M_a and L2_a.** The fcpa6 excess over S is a real local weakness in
+  limped flops of three or more (M_a +6.34 ± 0.40 of e1's +5.77 ± 1.43; L2_a +3.47 ± 0.29 of +4.89
+  ± 1.38): twice as large when LBR6 plays the target's own preflop (e2 +11.45 ± 1.54, +7.42 ±
+  1.48), found by fcpa-all and pooled wide-T in the same flops, unchanged with one limper among four
+  S (R6), and LBR6's estimate errors (new `lbr6 --decision-rows`) are the same against S. As
+  overall exploitability it is one-sided: fcpa6 plays the incumbent's preflop, and exploiters with
+  their own preflop find S's preflop much weaker and M no more exploitable (wide-T -29.86 ± 6.60,
+  ABR6 -10.33 ± 4.20); L2_a unresolved (wide-T -6.86 ± 6.33, ABR6 +7.85 ± 3.81).
+- **Item 6.** The external review's four claims are correct on their own assumptions. With the
+  repository's SDs and the training spread, a candidate as robust as the incumbent fails at least
+  one exploiter condition with chance 0.49 at today's 20,000 / 6,000 deals; the whole gate passes
+  a +2 bb/100 file with no robustness loss with chance 0.37 to 0.47. 100,000 fcpa6, 22,000 wide-T
+  and 150,000 strength hands a table give 0.81 for about $0.99 of reading a gate (the design lane's
+  choice; the grid's cheapest, 90,000 / 34,000 / 130,000, is 5 cents less). Sequential strength
+  reads keep the power and cut the expected hands by about a quarter at +2.
+- Cost: $0 (this container; about 4 hours of training and 11 hours of readings on 4 cores).
+
+## Mark 3's 2,048M strength repeat: did not repeat (22 Dec 2026, about $0.30)
+
+A0's pending repeat (`runs/s1b/blueprint2/a0r/PREREG.md`; Kevin, 22 Dec, cap $2). Mark 3's 2,048M file
+against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (seeds 1,316,441 to
+1,316,447), read once by rule `a0r` on the machine. bb/100, 2,048M minus R+.
+
+- **Result: +0.79 ± 0.33, z +2.40, under the 2.5 SE bar.** 2,048M did not repeat; **R+ stays the
+  comparator**. A near miss is a miss: no extension and no second reading.
+- By table, with A0's reading (17 Dec, 60,000 hands a table) beside it:
+
+| Table | This repeat | A0's d2 |
+| --- | --- | --- |
+| mixed | +0.80 ± 0.75 | +0.67 ± 1.15 |
+| stations | **+5.39 ± 1.60** | **+10.14 ± 2.37** |
+| nits | -0.49 ± 0.31 | -0.21 ± 0.60 |
+| tags | +0.23 ± 0.45 | +0.40 ± 0.66 |
+| lags | -0.08 ± 0.67 | +2.15 ± 1.09 |
+| maniacs | -0.83 ± 0.99 | -2.61 ± 1.61 |
+| fish247 | +0.49 ± 0.64 | +1.61 ± 0.99 |
+| **Pooled** | **+0.79 ± 0.33** | **+1.73 ± 0.51** |
+
+- **Not a rule, noted:** nearly all of the pooled gain is one table, stations (+0.77 of +0.79 here); the
+  other six add up to about nothing. A0's 4,096M readings lean the same way: stations +13.6 ± 2.9 and
+  +10.5 ± 3.2, about 73% and 61% of their pooled gains. More training of this game shows mostly
+  against bots that call too much.
+- **Checks**: both files' sha256s are A0's; 4 of 3,040,031 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, about 12 minutes, **about $0.30** at the last report. The
+  first launch command was cut off while uploading, before any machine existed. The machine is
+  deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
