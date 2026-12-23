@@ -49,3 +49,21 @@ same match and must fall outside the tolerance.
 
 A larger edge for the new file (d above the tolerance) also fails: it would mean that today's
 trainer wasn't at rest, and the budgets would have to be raised before anything is concluded.
+
+### First readings (23 December 2026)
+
+| Test | Read | Limit | |
+|---|---|---|---|
+| Slow, d | +0.54 +- 0.11 | within 1.0 | pass |
+| Slow, a | -1.44 +- 0.32 (0.15 against the new file, 1.59 against today's) | under +3.0 | pass |
+| Slow, a hundredth of the iterations | -3.82 +- 0.12 | outside 1.0 | as it must |
+| **Fast, d** | **+3.15 +- 0.34** | within 3.0 | **fail: the new file is better by too much** |
+
+The fast test failed by the last rule above: 400,000 iterations leave today's trainer short of rest
+on this game. So its budgets go up and its tolerance stays.
+
+**The change, written before the second run.** Fast test: today's trainer 1,200,000 iterations (seed
+1,316,505), the new one 120,000 (seed 1,316,506), play 1,000,000 hands each way (seed 1,316,509).
+Tolerance 3.0 as before. In both tests each file is now trained on one thread, the two at the same
+time, so that a test gives the same answer every time it runs; the slow test keeps its budgets,
+seeds and limits.
