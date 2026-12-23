@@ -12,3 +12,7 @@ file and compares it with the file alone on the same deals. Offline, our own bot
 
 `vec`: a prototype trainer that updates every hand a player could hold on each sample of the cards, and the test that asks
 whether its early advantage lasts in long training. `vec/README.md` has the steps, the expected output and how to read it.
+
+`x15`: the same seat played five ways on the same deals: a strategy file, B0, the file with B0's moves behind the add-on's
+gate, the add-on, and the add-on starting from B0's move. Build with `cargo build --release` in `audit_scratch/x15`, then run
+`five.py` from the repository's root (its docstring has the command). Its add-on repeats `x14`'s exactly on the same deals.
