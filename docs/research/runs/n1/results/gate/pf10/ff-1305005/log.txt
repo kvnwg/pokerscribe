@@ -1,0 +1,14 @@
+[pf10 D1-ff-a0.025 1305005] checkpoint 0 t 0 E 0.49912 H 0.6931 cpu 0.000 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 1 t 2,097,610 E 0.019335 H 0.2256 cpu 0.054 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 2 t 4,194,491 E 0.01195 H 0.1941 cpu 0.106 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 3 t 6,291,692 E 0.0089523 H 0.1761 cpu 0.160 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 4 t 8,390,018 E 0.0073896 H 0.1607 cpu 0.214 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 5 t 10,486,601 E 0.006358 H 0.1473 cpu 0.267 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 6 t 12,582,958 E 0.0055644 H 0.1377 cpu 0.319 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 7 t 14,681,523 E 0.0050423 H 0.1324 cpu 0.373 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 8 t 16,778,293 E 0.0044544 H 0.1252 cpu 0.425 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 9 t 18,875,482 E 0.0039829 H 0.1172 cpu 0.480 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 10 t 20,971,526 E 0.0036423 H 0.1120 cpu 0.534 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 11 t 23,069,585 E 0.0032756 H 0.1067 cpu 0.590 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 12 t 25,166,416 E 0.0030067 H 0.1018 cpu 0.643 h
+[pf10 D1-ff-a0.025 1305005] checkpoint 13 t 27,263,661 E 0.0026392 H 0.0987 cpu 0.697 h

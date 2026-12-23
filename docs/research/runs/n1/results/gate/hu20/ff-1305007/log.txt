@@ -4,3 +4,5 @@
 /home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305007: resumed at t 44,677,033 (update 11095)
 [hu20 D0-ff-a0.006 1305007] checkpoint 1 t 46,466,175 E 11.123 H 0.6417 cpu 1.058 h
 [hu20 D0-ff-a0.006 1305007] checkpoint 2 t 92,930,121 E 11.354 H 0.4093 cpu 2.086 h
+[hu20 D0-ff-a0.006 1305007] checkpoint 3 t 139,396,846 E 8.8091 H 0.5268 cpu 3.131 h
+[hu20 D0-ff-a0.006 1305007] checkpoint 4 t 185,862,995 E 9.5254 H 0.4718 cpu 4.138 h

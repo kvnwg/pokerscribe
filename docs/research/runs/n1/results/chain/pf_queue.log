@@ -9,3 +9,10 @@
 20:40:45 start gate pf20 ff seed 1305002 (pid 1034)
 21:34:42 end gate pf20 ff seed 1305002: done, E 0.0032317298998409544, 0.897 CPU h
 21:34:42 start gate pf20 ff seed 1305003 (pid 1325)
+22:28:23 end gate pf20 ff seed 1305003: done, E 0.0032377268257412634, 0.893 CPU h
+22:28:23 start gate pf10 ff seed 1305004 (pid 2009)
+22:29:23 SIGTERM on purpose to gate pf10 ff seed 1305004 (section 14)
+22:29:24 stopped on purpose gate pf10 ff seed 1305004: exit 75, state saved; resuming
+22:29:24 start gate pf10 ff seed 1305004 (pid 2039)
+23:19:44 end gate pf10 ff seed 1305004: done, E 0.0019131122303501398, 0.854 CPU h
+23:19:44 start gate pf10 ff seed 1305005 (pid 2279)
