@@ -1,4 +1,5 @@
-"""RUNG.md: wide-T on seed 2, then seed 1's S, M, MW, L2W and SW continued to 256M and read.
+"""RUNG.md: wide-T on seed 2, both fixes together (MWI) if that reading repeats, then seed 1's S, M,
+MW, MWI, L2W and SW continued to 256M and read.
 
     python rung.py --k10 DIR --work DIR --raw DIR
 
@@ -23,8 +24,8 @@ HANDS, SEED = 60_030, 1316276
 W2_ARMS = ("S", "M", "MW", "SW", "L2W", "MI")
 
 
-def train_to_256(a, runs: list) -> None:
-    t.STAGES = (UNTIL,)
+def train_runs(a, runs: list, stages: tuple) -> None:
+    t.STAGES = stages
     sys.argv = ["train.py", "--k10", a.k10, "--work", a.work, *runs]
     if t.main() != 0:
         raise SystemExit("rung failed: training")
@@ -56,6 +57,35 @@ def fcpa6(a, files, arm: str) -> None:
            os.path.join(r.RESULTS, "fcpa6", name + ".json"), a.threads, "fcpa6 256M")
 
 
+def isolation_repeats(a) -> bool:
+    """W2-b: MI minus M in wide-T's limp-raised pots on seed 2, z <= -2.5. Kept in results/w2b.json."""
+    out = os.path.join(r.RESULTS, "w2b.json")
+    if not os.path.exists(out):
+        import analyze as an
+        per = {}
+        for cell in ("line limp-raised", "line limp-raised & players 3+"):
+            per[cell] = an.diff(an.Deals(a.raw), "widet", "MI", "M", 2, cell)
+        json.dump({"MI minus M, seed 2": per, "repeats": an.z(per["line limp-raised"]) <= -2.5},
+                  open(out, "w"), indent=1)
+    return json.load(open(out))["repeats"]
+
+
+def mwi_64(a) -> None:
+    train_runs(a, ["MWI_1", "MWI_2"], (32_000_000, 64_000_000))
+    files = r.Files(a.work)
+    for s in (1, 2):
+        name = f"MWI_{s}-64M"
+        r.lbr6(name, "fcpa6", r.agent(files, "MWI", s, a.k10, False), r.blueprint(files.path("S", s)),
+               r.FCPA6_DEALS, r.FCPA6_SEED, a.k10, os.path.join(a.raw, "fcpa6"),
+               os.path.join(r.RESULTS, "fcpa6", name + ".json"), a.threads)
+    for s, deals, seed in ((1, r.WIDET_DEALS, r.WIDET_SEED), (2, WIDET2_DEALS, WIDET2_SEED)):
+        name = f"MWI_{s}-64M"
+        r.lbr6(name, "wide-t", r.agent(files, "MWI", s, a.k10, False), None, deals, seed, a.k10,
+               os.path.join(a.raw, "widet"), os.path.join(r.RESULTS, "widet", name + ".json"), a.threads)
+    for s in (1, 2):
+        r.tables(a, files, "MWI", s)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k10", required=True)
@@ -73,11 +103,17 @@ def main() -> int:
         r.lbr6(name, "wide-t", r.agent(files, arm, 2, a.k10, False), None, WIDET2_DEALS,
                WIDET2_SEED, a.k10, os.path.join(a.raw, "widet"),
                os.path.join(r.RESULTS, "widet", name + ".json"), a.threads)
+    both = isolation_repeats(a)
+    if both:
+        mwi_64(a)
     r.STAGE = UNTIL
     files = r.Files(a.work)
-    for runs, read, played in ((["S_1", "M_1", "MW_1"], ("S", "M", "MW"), ("M", "MW", "R")),
-                               (["L2W_1", "SW_1"], ("L2W", "SW"), ("L2W", "SW"))):
-        train_to_256(a, runs)
+    groups = [(["S_1", "M_1", "MW_1"], ("S", "M", "MW"), ("M", "MW", "R"))]
+    if both:
+        groups.append((["MWI_1"], ("MWI",), ("MWI",)))
+    groups.append((["L2W_1", "SW_1"], ("L2W", "SW"), ("L2W", "SW")))
+    for runs, read, played in groups:
+        train_runs(a, runs, (UNTIL,))
         for arm in read:
             fcpa6(a, files, arm)
         for arm in played:
