@@ -11171,33 +11171,40 @@ nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316
   x4 hand exactly as the run played it, finds where L4096 and Mark 3 part and who limped, checks
   both recorded results hand by hand, and splits the +4.61 into what L2's tree keeps and what it
   loses. Tested on synthetic rows, a compare.py round trip, and 240 hands of two lab files (every
-  hand reproduced; figures not read). The manager runs it on Kevin's Mac, where the files are.
+  hand reproduced; figures not read). Not run: the Mac doesn't have the disk (item 10).
 - **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; the full-scale caps once
   the other lanes report.
 - **Outcome of item 7's forecast (22 Dec)**: the 2,048M repeat failed (+0.79 ± 0.33, z 2.40,
   #307). The forecast took the first reading, read because it had cleared a bar, as the truth.
 - **Item 10, the synthesis, as a draft (23 Dec)** (`SYNTHESIS.md`, arithmetic `synthesis.py`):
-  one plain page for Kevin, then the evidence, against S1b's new base candidate, Mark 3's 4,096M
-  (#311).
-  - **Recommendation**: S stays the tree and no limping tree is trained until items 1 (#297) and 5
-    (#302) and the x4 split report. If the pot-size multiway raise answers, train M with it (MW)
-    alone, judged against 4,096M; if the last-node read rule answers, test L4096 with it (no
-    training); if nothing answers, test L4096 as it is, then L2 if its triggers hold. L2 stays held.
-  - **A fresh formal test of L4096 against 4,096M**: $0.67 to $1.40 (cap $3). Pass chance: strength
-    1.00, fcpa6 0.33 (excess about +8.5 ± 3.1), wide-T 0.74 (+5.3 ± 8.1), all four 0.24 (0.18 to
-    0.32). Worth asking for once, after the screen (it may offer a better version of the same file)
-    and before leaf tables are built on 4,096M (a pass would change the base); not if MW is the
-    answer, since a leaky limping base would then have to be beaten on strength by its own repair.
-    Kevin's decision; not launched.
-  - **Design if a training is triggered**: one arm instead of two, since the base is a finished S
-    file with formal readings. MW $12.0 central, $16.7 slow, $48.8 at most with the continuation;
-    L2 $10.1, $13.9, $37.5. All four conditions: MW 0.57 to 0.62 if the size removes half the hole
-    and half of x4 or more is kept; L2 0.61 to 0.78 on the same strength.
-  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact); "long
-    files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52 doesn't
-    support it, nor item 7's drift of about +5 a doubling).
-  - Gaps for items 1 and 5 and the split are marked, each with what its outcomes would change,
-    written before them. `fallback.py` now uses item 6's final fcpa6 tau (1.16).
+  one plain page for Kevin, then the evidence, against S1b's base candidate, Mark 3's 4,096M
+  (#311). Item 5, the remedies screen (#302), is folded in.
+  - **Recommendation**: nothing is trained or bought now. The candidate is M with the pot-size
+    multiway raise (MW), or with both fixes (MWI); L2 with the raise (L2W) is the cheap fallback.
+    One arm, judged against 4,096M, only after the remedies' next rung (`RUNG.md`, parts A and B).
+    Which tree each outcome picks (MWI, MW, L2W, SW or S) is written in section 9.1 before any part
+    was read.
+  - **Open after the screen**: the repair was tested against the one raise size it was taught; a
+    second hole in limp-raised pots (wide-T, after the fact, one seed) that MW doesn't touch; no
+    limping arm beats S in strength at 64M.
+  - **Price to 4,096M**, from sizes counted at 200 buckets and the screen's visits an iteration:
+    MWI $17.4 central, $23.7 slow; MW $18.8, $25.6; L2W $10.3, $13.9. At most, with the continuation
+    to 16,384M, $65.7, $69.6 and $37.5. **Corrected**: the draft before this said $12.0 for MW, on a
+    machine too small to save its file (about 181 GB).
+  - **All four conditions**, if half of x4 is kept / three quarters or more: MW and MWI 0.64 / 0.70,
+    L2W 0.77 / 0.84. MWI's fcpa6 is taken as MW's until it is read.
+  - **L4096 as it is** ($0.67 to $1.40, all four 0.24): not now, by the rule written before the
+    screen, since a repair that needs training was found. It returns only if the repair fails.
+  - **The router** (4,096M, with L4096 after an opponent's limp): $0.68 to $1.44, about 0.6 on
+    strength. fcpa6 and wide-T never limp first, so today's exploiter condition would pass it
+    without testing it. Proposed beside it, not adopted: fcpa6 with L4096's own preflop, 100,000
+    deals, De + 1.96 SE < 5. Not recommended now.
+  - **The x4 split** can't run on the Mac (disk): $0.38 to $0.56 as an add-on to a paid reading.
+  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact; now
+    0.33); "long files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52
+    doesn't support it, nor item 7's drift of about +5 a doubling).
+  - Gaps: the rung, item 1 (#297) at 512M and the split, each with what its outcomes would change.
+    `fallback.py` now uses item 6's final fcpa6 tau (1.16).
 - **Spend**: $0.
 
 ## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)

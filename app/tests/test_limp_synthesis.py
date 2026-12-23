@@ -78,7 +78,39 @@ def test_the_costs_agree_with_what_was_paid():
     # m4r/PREREG.md: 10.5 vCPU-hours for one base test, both files on each exploiter.
     assert abs(s.read_h(2 * s.TABLES * s.N_S, 2 * s.N_F, 2 * s.N_W) * 64 - 10.5) < 0.1
     # Route L trained M to 4,096M for $10.57 with its readings, on a machine at $2.42 an hour (4.4 h).
-    assert 3.5 < s.train_h(4.096e9, "central", "M") < 4.4
-    one, two = s.run(("MW",), "central"), s.run(("MW", "SW"), "central")
+    assert s.machine(("M",)) == "c4a-highmem-64" and 3.5 < s.train_h(4.096e9, "central", "M") < 4.4
+    one, two = s.run(("MWI",), "central"), s.run(("MWI", "SW"), "central")
     assert two["total"] > one["total"] > one["train"] > 0
-    assert s.run(("MW",), "slow")["total"] > one["total"]
+    assert s.run(("MWI",), "slow")["usd"] > one["usd"]
+    # The judged leaf build: 4.35 hours; Route L's tree about 16.4 hours, $28.9 (LAUNCH_FINAL.md).
+    assert abs(s.leaf_tables("S")[0] - 4.35) < 1e-9
+    assert abs(s.leaf_tables("M")[0] - 16.4) < 0.1 and abs(s.leaf_tables("M")[1] - 28.9) < 0.2
+
+
+def test_the_machine_holds_the_export():
+    s = load()
+    # The first draft priced MW on the 128 GB machine, which its export doesn't fit.
+    assert s.machine(("MW",)) == s.machine(("MWI",)) == s.machine(("L2W", "MWI")) == "c4a-highmem-64"
+    assert s.machine(("L2W",)) == s.machine(("SW",)) == "c4a-highcpu-64"
+    assert s.run(("L2W",), "central")["usd"] < s.run(("MWI",), "central")["usd"] < s.run(("MW",), "central")["usd"]
+
+
+def test_the_router_is_not_tested_by_the_gate():
+    s = load()
+    r = s.router(0.0)
+    assert r["strength"] < 0.001                    # nothing gained, nothing passed
+    assert s.router(1.15)["strength"] > s.router(0.46)["strength"]
+    assert r["p_limper"][10.0] > r["p_limper"][5.0] > 0.5
+    # By simulation: the proposed limping exploiter at a bar of 5.
+    de, spread, se = r["limper"]
+    rng, n = random.Random(4), 200_000
+    hits = sum(rng.gauss(rng.gauss(de, spread), se) + 1.96 * se < 5.0 for _ in range(n))
+    assert abs(r["p_limper"][5.0] - hits / n) < 0.005
+
+
+def test_an_untrained_trees_excess_scales_the_labs():
+    s = load()
+    m, _ = s.l4096_test()["fcpa6"]
+    assert abs(s.excess("M")[0] - m) < 1e-9
+    assert s.excess("SW")[0] < s.excess("L2W")[0] < 0 < s.excess("MW")[0] < m
+    assert s.excess("MW")[1] > s.TAU_F              # the lab share's own SE is carried

@@ -11,9 +11,10 @@ $0, one cloud session's container. Read `PREREG.md` first.
 | `ALTERNATIVES.md` | Item 9: fixing the weakness, and better uses of the budget |
 | `fallback.py`, `cost.py` | The arithmetic, from published figures; outputs in `results/` |
 | `bench.py`, `analyze_bench.py` | The benchmark and its reading; `results/bench.jsonl`, `results/bench.txt` |
-| `x4_split.py` | Item 9, step 2: Route L's x4 split by where the files part and who limped; for Kevin's Mac (below) |
-| `SYNTHESIS.md` | Item 10, **draft**: the recommendation against S1b's new base (Mark 3's 4,096M), whether to test Route L's file against it, the gaps still open (items 1 and 5, the x4 split) and the pre-registered design if one is triggered. Start here |
+| `x4_split.py` | Item 9, step 2: Route L's x4 split by where the files part and who limped; not run yet (below) |
+| `SYNTHESIS.md` | Item 10, **draft**: the recommendation against S1b's base (Mark 3's 4,096M), with the remedies screen (item 5) folded in; which tree each outcome of the remedies' next rung would pick, written before it was read; the pre-registered design and its price; the router and Route L's file as options that need no training. Still open: the rung, item 1 at 512M, the x4 split. Start here |
 | `synthesis.py` | Item 10's arithmetic: pass probabilities at the formal sizes, costs at measured rates; `results/synthesis.txt`; tested by `app/tests/test_limp_synthesis.py` |
+| `results/sizes_k200.md`, `turn_starts.rs` | The trees' slots at 200 buckets and their two-player turn starts (for time, memory and leaf tables), and the counting helper |
 
 Where `SYNTHESIS.md` differs from `DESIGN_DRAFT.md`, `ALTERNATIVES.md` or `FALLBACK.md`, it
 supersedes them (its section 14 lists the changes).
@@ -24,7 +25,11 @@ blueprint -p abstraction` in `engine/`), `abstraction-build build --out K10 --bu
 About 1.5 hours on 4 cores. Four-thread training is not bit for bit reproducible, so the speeds
 differ in detail.
 
-## The x4 split (`x4_split.py`), for Kevin's Mac
+## The x4 split (`x4_split.py`)
+
+**Not run, and not on Kevin's Mac**: it doesn't have the disk for both full-scale files and the
+shards. It is priced as an add-on to a later paid reading (`SYNTHESIS.md`, section 7.4), about
+$0.40 to $0.60. The commands below are the same on any machine with the files.
 
 The script's notes give the input format in full. In short, from the repository's root, with
 the app's virtual environment and the engine bindings built (`./setup_mac.sh`):
@@ -43,7 +48,7 @@ P=docs/research/runs/s1b/limp_review/design
 `K200` the k200 tables. The `--limit 60` run times one shard (its rows are never counted as
 done). The full replay is resumable: run it again and finished shards are skipped. Every
 replayed hand must reproduce both recorded results exactly; the summary counts any that don't.
-Commit the two `results/x4_split.*` files; the rows (about 0.4 GB) stay on the Mac.
+Commit the two `results/x4_split.*` files; the rows (about 0.4 GB) stay on the machine.
 
 How long: the replay plays each hand once (twice where the files part), against 12 plays for
 the run itself, and skips hands whose recorded figure is exactly 0. Here, on lab files, it

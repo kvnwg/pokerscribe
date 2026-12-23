@@ -5,7 +5,10 @@ Standard library only; no file is read, every input is a constant below with its
     python -I synthesis.py > results/synthesis.txt
 
 The base is M4, Mark 3's 4,096M file (S1b's base candidate since 23 Dec 2026, #311); before that
-this script measured against R+ (the version of commit df7d35a). Formal sizes (Kevin, 22 Dec
+this script measured against R+ (the version of commit df7d35a). The trees are the remedies
+screen's (item 5, #302): MW is M with a pot-size raise in pots of three or more, MWI adds
+isolation raises that grow with the limpers, L2W and SW are L2 and S with MW's raise; R is the
+router, M4 with L4096 answering after an opponent's limp (no training). Formal sizes (Kevin, 22 Dec
 2026; CLAUDE.md): LBR6-fcpa6 100,000 deals, LBR6-wide-T 22,000, strength 150,000 hands a table,
 each read; thresholds unchanged (De + 1.96 SE < Te, Te 10 and 20; strength >= 2.5 SE, read twice
 on fresh decks): rule `final` of tools/s1b_bp2/read.py.
@@ -43,11 +46,14 @@ M4_F_OLD, M4_W_OLD = (1.25, 2.84), (10.32, 6.59)  # M4
 # M4 against R+ on fresh deals at the formal sizes (23 Dec, #311)
 M4_F_NEW, M4_W_NEW = (0.00, 1.27), (0.78, 3.52)
 X4 = (4.61, 0.45)                                 # L4096 minus M4 at the tables, 120,000 hands a table
-# ---- Lab ratio of L2's fcpa6 excess to M's (item 6's three replicates each) -----------------
-M_MINUS_S = (7.41, 7.61, 5.77)
-L2_MINUS_S = (4.16, 2.89, 4.89)
-R_L2 = sum(L2_MINUS_S) / sum(M_MINUS_S)           # 0.574
-R_L2_EARLY = 3.52 / 7.51                          # 0.469, the first two replicates'
+# ---- The lab, against S at 64M (#302; two trainings an arm, SE over deals of their mean) ----
+LAB_DE = {"M": (5.33, 1.04), "MW": (0.81, 1.05), "L2W": (-0.56, 1.00), "SW": (-2.55, 0.95)}  # fcpa6
+LAB_DE_M = {"M": (9.16, 1.06), "R": (1.23, 0.44)}  # fcpa6 limping as M does (the exploiter's preflop M)
+LAB_T_R = (1.04, 0.85)                            # the router's strength over S
+SE_R_OVER_M = 0.85 / 1.29                         # its SE over M's: it plays S's hands exactly
+WIDE_SHARE = {"MW": 1.0, "MWI": 1.0, "L2W": 0.57, "SW": 0.0}  # of M's wide-T excess: no arm's total
+#   is clearly below M's (#302, one seed, SE 9), so MW and MWI keep all of it; L2W L2's share of
+#   fcpa6's (item 6's three replicates)
 
 
 def against_m4(l_r: tuple, m_old: tuple, m_new: tuple, corr: float | None = None) -> tuple:
@@ -121,15 +127,29 @@ M4R_HOURS = 24 / 60                               # M4's test, boot to done (exp
 TABLES = 7
 S_SPEED = {"central": 410_000, "slow": 330_000}   # it/s, six-lean dense unpruned (PLAN.md); Route L's
 #   M ran 278,917 to 318,572 with S / M 1.37 at full scale, i.e. S about 380,000 to 436,000
-RHO = {  # time an iteration, relative to S
-    "S": {"central": 1.0, "slow": 1.0},
-    "SW": {"central": 1.10, "slow": 1.25},        # ASSUMED, as MW
-    "L2": {"central": 1.094, "slow": 1.222},      # cost.py: the lab's 1.13 to 1.22, shrunk as Route L's
-    "M": {"central": 1.37, "slow": 1.37},         # Route L, measured at full scale
-    "MW": {"central": 1.37 * 1.10, "slow": 1.37 * 1.25},  # ASSUMED: M plus one raise size in pots of 3+
-}
+VISITS = {"S": 809, "SW": 813, "L2W": 936, "MI": 1066, "M": 1125, "MW": 1153}  # nodes an iteration, #302
+VISITS["MWI"] = VISITS["MI"] * VISITS["MW"] / VISITS["M"]                      # not measured yet
+# Route L's 1.37 is 0.985 of M's visits over S's (1.39): at full scale time follows the visits.
+# Slow: 10% more for the trees with a larger array than M's (PLAN.md's allowance), 7% for the small.
+_PER_VISIT = 1.37 / (VISITS["M"] / VISITS["S"])
+RHO = {a: {"central": max(1.0, v / VISITS["S"] * _PER_VISIT),
+           "slow": max(1.0, v / VISITS["S"] * _PER_VISIT) * {"S": 1.0, "M": 1.0, "SW": 1.07, "L2W": 1.07}.get(a, 1.10)}
+       for a, v in VISITS.items()}
+# Counted at 200 buckets (results/sizes_k200.md)
+DENSE_GB = {"S": 35.46, "SW": 39.43, "L2W": 41.72, "M": 88.39, "MWI": 99.47, "MW": 122.75}
+TURN_STARTS = {"S": 45_999, "SW": 54_829, "L2W": 59_699, "M": 120_922, "MWI": 118_590, "MW": 153_592}
+EXPORT_PEAK = 130 / 88.39                         # dense + file + weights over dense (PLAN.md, M)
+
+
+def machine(arms: tuple[str, ...]) -> str:
+    """The 128 GB machine if every arm's export peak fits with 10% to spare, else the 512 GB one."""
+    peak = max(DENSE_GB[a] for a in arms) * EXPORT_PEAK
+    return "c4a-highcpu-64" if peak < 0.9 * 128 else "c4a-highmem-64"
+
+
 CKPT = 1.04                                       # checkpoints, 4% of training (PLAN.md)
-OVER = {"boot": (0.5, 0.5), "uploads": (0.5, 0.5), "br6": (1.4, 1.8)}  # hours (central, slow), cost.py
+OVER = {"boot": (0.5, 0.5), "uploads": (0.5, 0.5)}  # hours (central, slow), cost.py
+BR6 = (1.4, 1.8)                                  # for M's tree (PLAN.md); by array size on a larger one
 PREEMPT_AN_ARM = (0.45, 1.2)                      # cost.py's 0.9 and 2.4 for two arms
 
 
@@ -162,8 +182,43 @@ def run(arms: tuple[str, ...], case: str) -> dict[str, float]:
     i = 0 if case == "central" else 1
     tr = sum(train_h(4.096e9, case, a) for a in arms)
     rd = 2 * stage_reads(len(arms), False) + stage_reads(len(arms), True)
-    over = sum(v[i] for v in OVER.values()) + len(arms) * PREEMPT_AN_ARM[i]
-    return {"train": tr, "read": rd, "over": over, "total": tr + rd + over}
+    br6 = BR6[i] * max(1.0, DENSE_GB[arms[0]] / DENSE_GB["M"])
+    over = sum(v[i] for v in OVER.values()) + br6 + len(arms) * PREEMPT_AN_ARM[i]
+    h = tr + rd + over
+    return {"train": tr, "read": rd, "over": over, "total": h, "usd": h * PRICE[machine(arms)]}
+
+
+def leaf_tables(arm: str) -> tuple[float, float, float]:
+    """Search's leaf tables for a file: hours, $, GB of tables. Mark 3's build took 4.35 h for 45,999
+    turn starts; a start of a limping tree costs up to 1.431 times one of Mark 3's (measured on
+    Route L's, experiments.md, 17 Dec), and L2W is taken half way."""
+    a_start = {"S": 1.0, "SW": 1.0, "L2W": 1.2155}.get(arm, 1.431)
+    h = 4.35 * TURN_STARTS[arm] / TURN_STARTS["S"] * a_start
+    return h, h * 1.76, 117.8 * TURN_STARTS[arm] / TURN_STARTS["S"]
+
+
+def excess(arm: str) -> tuple[float, float]:
+    """An untrained tree's fcpa6 excess over M4: L4096's, times the lab's share of M's excess that the
+    arm keeps. The spread adds that share's own SE, L4096's and tau."""
+    dF, sF = l4096_test()["fcpa6"]
+    de = LAB_DE["MW" if arm == "MWI" else arm]
+    share, se = de[0] / LAB_DE["M"][0], de[1] / LAB_DE["M"][0]
+    return share * dF, sqrt((share * sF) ** 2 + (se * dF) ** 2 + TAU_F ** 2)
+
+
+def router(gain: float, spread: float = 0.0) -> dict:
+    """One formal reading of R against M4. Both gate exploiters never limp first, so R plays M4's
+    hands against them card for card: De is 0 and both conditions pass untested. `limper` is the
+    proposed extra one: fcpa6 with L4096's own preflop, which limps, against R and M4."""
+    sd = SD_S * SE_R_OVER_M
+    dF, sF = l4096_test()["fcpa6"]
+    scale = dF / LAB_DE["M"][0]                   # full scale over the lab, on M's excess
+    de = LAB_DE_M["R"][0] * scale
+    sd_f = SD_F * 0.62 / 1.50                     # R's SE over M's on the same deals (#302)
+    spread_f = sqrt((LAB_DE_M["R"][1] * scale) ** 2 + (LAB_DE_M["R"][0] * sF / LAB_DE["M"][0]) ** 2)
+    return {"strength": p_strength_twice(gain, N_S, spread, sd), "bar": ZS * sd / sqrt(N_S),
+            "limper": (de, spread_f, sd_f / sqrt(N_F)),
+            "p_limper": {te: p_exploiter(de, sd_f, N_F, te, spread_f) for te in (5.0, 10.0)}}
 
 
 def main() -> None:
@@ -199,46 +254,66 @@ def main() -> None:
           f"fewer shards fit in memory: ${(M4R_HOURS + read_h(arenas=1)) * p:.2f} to ${slow * p:.2f}.")
 
     section("2. Trees not trained yet, each condition against M4 at 4,096M")
-    dF, sF = l4096_test()["fcpa6"]
     dW, sW = l4096_test()["wide"]
-    print(f"M's excess over M4 as in section 1: fcpa6 {dF:.1f} +/- {sF:.1f}, wide-T {dW:.1f} +/- {sW:.1f}. "
-          "L2 takes the lab's share of both; a remedy removes its share of fcpa6's only.")
+    print("fcpa6: M's excess over M4 (section 1) times the lab's share of it (#302, total De).")
     ex = {}
-    for name, share, wshare in (("a fresh S", 0.0, 0.0), (f"L2 (share {R_L2_EARLY:.2f})", R_L2_EARLY, R_L2_EARLY),
-                                (f"L2 (share {R_L2:.2f})", R_L2, R_L2), ("MW removing 25%", 0.75, 1.0),
-                                ("MW removing 50%", 0.5, 1.0), ("MW removing 75%", 0.25, 1.0)):
-        pf = p_exploiter(share * dF, SD_F, N_F, TE_F, sqrt(TAU_F ** 2 + (share * sF) ** 2))
-        pw = p_exploiter(wshare * dW, SD_W, N_W, TE_W, sqrt(TAU_W ** 2 + (wshare * sW) ** 2))
-        ex[name] = pf * pw
-        print(f"- {name}: fcpa6 {share * dF:.1f}: {pf:.2f}; wide-T {wshare * dW:.1f}: {pw:.2f}; both {pf * pw:.2f}")
-    q = 0.0
-    while p_exploiter((1 - q) * dF, SD_F, N_F, TE_F, sqrt(TAU_F ** 2 + ((1 - q) * sF) ** 2)) < 0.8:
-        q += 0.001
-    print(f"- a remedy passes fcpa6 with 0.80 when it removes {q:.0%} of M's excess (the screen's bar: half)")
+    for arm in ("MW", "MWI", "L2W", "SW"):
+        m, sp = excess(arm)
+        ws = WIDE_SHARE[arm]
+        pf = p_exploiter(m, SD_F, N_F, TE_F, sp)
+        pw = p_exploiter(ws * dW, SD_W, N_W, TE_W, sqrt(TAU_W ** 2 + (ws * sW) ** 2))
+        ex[arm] = pf * pw
+        note = " (fcpa6 taken as MW's: not read yet)" if arm == "MWI" else ""
+        print(f"- {arm}: fcpa6 {m:+.1f} +/- {sp:.1f}: {pf:.2f}; wide-T {ws * dW:+.1f}: {pw:.2f}; both {pf * pw:.2f}{note}")
 
     section("3. Strength of a fresh tree over M4, read twice, and the whole test")
     for f in (0.0, 0.25, 0.5, 0.75, 1.0):
         ps = p_strength_twice(f * X4[0], N_S, sqrt(TAU_S ** 2 + (f * X4[1]) ** 2))
-        l2 = [ps * ex[k] for k in ex if k.startswith("L2")]
-        print(f"- keeping {f:.0%} of x4 ({f * X4[0]:+.2f}): strength {ps:.2f}; L2 passes all four "
-              f"{min(l2):.2f} to {max(l2):.2f}; MW at half {ps * ex['MW removing 50%']:.2f}")
+        print(f"- keeping {f:.0%} of x4 ({f * X4[0]:+.2f}): strength {ps:.2f}; all four "
+              + ", ".join(f"{a} {ps * ex[a]:.2f}" for a in ex if a != "SW" or f == 0.0))
 
-    section("4. Cost of a training run to 4,096M (c4a-highcpu-64), readings and BR6 included")
-    for arms in (("MW",), ("L2",), ("MW", "SW"), ("L2", "S")):
-        c, s = run(arms, "central"), run(arms, "slow")
+    section("4. Cost of a training run to 4,096M, readings and BR6 included")
+    for a in ("MW", "MWI", "L2W", "SW"):
+        print(f"- {a}: dense {DENSE_GB[a]:.0f} GB, export peak about {DENSE_GB[a] * EXPORT_PEAK:.0f} GB, "
+              f"{machine((a,))}; time an iteration {RHO[a]['central']:.2f} to {RHO[a]['slow']:.2f} times S's")
+    for arms in (("MW",), ("MWI",), ("L2W",), ("SW",), ("MWI", "SW")):
+        p = PRICE[machine(arms)]
+        c, w = run(arms, "central"), run(arms, "slow")
         m1 = 0.5 + sum(train_h(1.024e9, "central", a) for a in arms) + stage_reads(len(arms), False)
         on = train_h(12.288e9, "central", arms[0]) + 1.2, train_h(12.288e9, "slow", arms[0]) + 1.6
-        print(f"- {' + '.join(arms)}: calibration stop ${1.0 * p:.1f}, stop at 1,024M ${m1 * p:.1f}; central "
-              f"{c['total']:.1f} h ${c['total'] * p:.1f} (training {c['train']:.1f} h, readings "
-              f"{c['read']:.1f} h); slow {s['total']:.1f} h ${s['total'] * p:.1f}; {arms[0]} on to 16,384M "
-              f"+${on[0] * p:.1f} to +${on[1] * p:.1f}; at most ${(s['total'] + on[1]) * p:.1f}")
+        print(f"- {' + '.join(arms)} at ${p:.2f}/h: calibration stop ${1.0 * p:.1f}, stop at 1,024M ${m1 * p:.1f}; "
+              f"central {c['total']:.1f} h ${c['usd']:.1f} (training {c['train']:.1f} h, readings {c['read']:.1f} h); "
+              f"slow {w['total']:.1f} h ${w['usd']:.1f}; {arms[0]} on to 16,384M +${on[0] * p:.1f} to "
+              f"+${on[1] * p:.1f}; at most ${w['usd'] + on[1] * p:.1f}")
+    print("- Search's leaf tables afterwards: " + "; ".join(
+        "{} {:.1f} h ${:.0f} ({:.0f} GB)".format(a, *leaf_tables(a)) for a in ("S", "SW", "L2W", "MWI", "M", "MW")))
 
-    section("5. What the order of spending is worth")
-    t = l4096_test()
-    for what, cost in (("4,096M's leaf tables (about $10)", 10.0),
-                       ("the leaf tables and the searcher check (about $10 + $18)", 28.0)):
-        print(f"- {what} bought first, then L4096 passes: {t['p']:.2f} x ${cost:.0f} = "
-              f"${t['p'] * cost:.1f} expected to be bought again")
+    section("5. The router at full scale: M4, with L4096 after an opponent's limp (no training)")
+    r = router(0.0)
+    print(f"- Strength bar {r['bar']:.2f} (it plays M4's hands card for card where no opponent limps, so its SE is "
+          f"{SE_R_OVER_M:.2f} of a new file's)")
+    print("- Strength twice, by the share of x4 that comes from playing opponents' limps: " + ", ".join(
+        f"{f:.0%} ({f * X4[0]:+.2f}) {router(f * X4[0])['strength']:.2f}" for f in (0.0, 0.1, 0.15, 0.25, 0.5)))
+    print(f"- Strength twice, on the lab's own reading at 64M ({LAB_T_R[0]:+.2f} +/- {LAB_T_R[1]:.2f}): "
+          f"{router(*LAB_T_R)['strength']:.2f}")
+    d, sp, se = r["limper"]
+    print(f"- fcpa6 and wide-T as the gate runs them: De 0 by construction, 1.00 each, nothing tested")
+    print(f"- An exploiter that limps (fcpa6 with L4096's preflop), router less M4: {d:+.1f} +/- {sp:.1f} expected, SE "
+          f"{se:.2f} at 100,000 deals: passes a bar of 5 with {r['p_limper'][5.0]:.2f}, of 10 with "
+          f"{r['p_limper'][10.0]:.2f}")
+    extra = read_h(fcpa6=3 * N_F)
+    p = PRICE["c4a-highcpu-64"]
+    print(f"- Cost: the readings of section 1 plus that exploiter on the router, M4 and L4096 "
+          f"(+{extra * VCPU:.1f} vCPU-hours): ${(M4R_HOURS + read_h(arenas=1) + extra) * p:.2f} to "
+          f"${(slow + 2 * extra) * p:.2f}")
+
+    section("6. The x4 split as part of a paid reading")
+    for rate in (50, 20):
+        h = 840_000 / rate / 3600
+        print(f"- at {rate} hands a second a process: {h:.1f} core-hours, {h / VCPU * 60:.0f} minutes on 64, "
+              f"${h / VCPU * p:.2f}")
+    print(f"- with about 10 minutes to fetch the two files, the 1,400 shards and the tables: "
+          f"${(840_000 / 50 / 3600 / VCPU + 1 / 6) * p:.2f} to ${(840_000 / 20 / 3600 / VCPU + 1 / 6) * p:.2f}")
 
 
 if __name__ == "__main__":
