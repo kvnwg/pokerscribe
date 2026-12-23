@@ -1,5 +1,10 @@
 # Roadmap from 2 Dec 2026: the strongest six-max engine per dollar (approved by Kevin, 2 Dec 2026)
 
+> **Since 23 Dec 2026 the plan in force is the engineering audit's**: `runs/audit_2026_12_23/REPORT.md`,
+> section E, step by step in its `APPENDIX.md`, section 13, as changed by its `OUTSIDE_REVIEW.md`
+> (approved by Kevin, 23 Dec 2026). The new exam replaces S1b's gate once it has passed its own trial.
+> This file stays the record of the definitions, conditions and decisions it uses.
+
 Written by a worker session (Roadmap - 1) for Manager Fred from Kevin's decisions and addendum of
 2 Dec 2026. Docs only: nothing was built, launched or spent. **Every threshold, sample size, seed,
 tolerance, cap and stopping rule below is a proposal, for Kevin's approval**, unless it is marked

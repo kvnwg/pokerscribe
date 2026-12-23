@@ -11437,6 +11437,38 @@ run, and what follows is Kevin's decision.
   ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
   time.
 
+## L3: Amendment 2 written, not run; L3 paused by the owner (23 Dec 2026, $0)
+
+After FC-A's stop. `docs/research/runs/l3/PARKED.md` says where L3 stands and how to pick it up;
+`PREREG_FC.md`, "Amendment 2", has the numbers. Diagnostics only (seeds 7 to 9 and a replay of FC-A's
+streams), no condition:
+
+- *The gifts credited to R were part accounting error.* Of +14.24 ± 1.83 bb a stream, +4.22 ± 0.51 was credit that
+  a player following the solve exactly would also have got, from the 2% floor on every action. Fixed in both
+  solvers (`subgame::exploit::centre_gifts`), with tests at every floor. R's actions really cost it 46.66 ± 7.42
+  in the reference solve's values. FC-T, FC-B, FC-E1, FC-E2 and FC-A were played before this fix.
+- *A higher sign bar.* At 0.95 to 0.99 (0.80 to 0.95 in every run so far) σ*'s own play has 0.5% of its decisions in
+  material classes, against 20.4%; stations 91.0% as before, nits 19.4% (20.0%), maniacs 14.4% (38.3%).
+- *A lower model floor*, 0.01 for 0.02: less drift against σ* in long streams, 2 to 8% of the model's fit lost at
+  the real opponents.
+- *Amendment 2's pilot* was stopped after six minutes with no command finished; nothing was read or kept.
+
+## S1b, the searcher check on R+: S_off gains, the exploiters not read yet (23 Dec 2026, about $8.0)
+
+Way (B) of `runs/s1b/searcher_check/PLAN.md` (Kevin, 23 Dec, cap $15): strength of S_off and S_fix on R+, run
+`s1b-sc-rplus`, read once by the registered reader. **All figures, checks and speeds:
+`runs/s1b/searcher_check/RESULTS_RPLUS.md`.** bb/100.
+
+- **Result: "S_off gains; it goes forward only once LBR6 (wide-t and fcpa6) on S_off is read".** S_off minus R+ is
+  **+4.82 ± 0.75** at the seven tuning tables and **+8.04 ± 2.00** at one seat among five R+. Nothing is promoted.
+- **S_fix is not chosen**: +2.32 ± 1.02 over S_off among copies, z +2.3 against the 2.5 bar.
+- **Against B0** S_off is still at -9.81 ± 1.29 at these tables, about where the plan expected it. S1b's launch
+  is not opened.
+- **Caution:** the arena's other seats are copies of R+, so a win there isn't proof of strength against strong
+  files with other card tables. A free lab test of that is running; its result comes separately.
+- **Not in the repository yet:** the raw results and `read.json` (sha256 in the results file).
+- **Next, not launched:** R4's leaf tables and the exploiters wait for Kevin's decision about the base file.
+
 ## S0.3: which abstraction costs the most on the turn and river, stage 1 (23 Dec 2026, $0)
 
 - **In plain words**: of the three ways the blueprint simplifies the game after the flop, reading

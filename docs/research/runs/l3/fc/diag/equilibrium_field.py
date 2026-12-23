@@ -10,6 +10,10 @@ oracle does. At each checkpoint the book is saved and each bot's posterior
 means are summarised: if they shrink towards 0 as hands grow the model reads noise; if they
 settle away from 0 it reads a difference that isn't there.
 
+--field stations, nits or maniacs watches a development table's bots instead (Amendment 2's choice
+of the bar). "nats" is the model's score a decision over each stream's last 100 hands, minus the
+log-likelihood, beside sigma*'s and the B0-like counts'.
+
   python equilibrium_field.py --repo DIR --l3 FILE --field exact|floored --seed 7 \\
       --streams 5 --marks 100,200,405 --out DIR/name
 """
@@ -22,7 +26,7 @@ import sys
 ap = argparse.ArgumentParser()
 ap.add_argument("--repo", required=True)
 ap.add_argument("--l3", required=True)
-ap.add_argument("--field", choices=("exact", "floored"), required=True)
+ap.add_argument("--field", choices=("exact", "floored", "stations", "nits", "maniacs"), required=True)
 ap.add_argument("--seed", type=int, required=True)
 ap.add_argument("--streams", type=int, default=1)
 ap.add_argument("--marks", required=True)
@@ -80,9 +84,13 @@ for s in range(a.streams):
     x.new_stream()
     stats = compare.new_stats({"agent": HERO})
     learned = 0
+    x.set_scoring(True)
+    x.take_scores()
+    nats = [0.0, 0.0, 0.0, 0]
+    TABLE = "rfield" if a.field in ("exact", "floored") else a.field
     for d in range(marks[-1]):
         k = s * marks[-1] + d
-        styles, names = sim.seating("rfield", a.seed, k)
+        styles, names = sim.seating(TABLE, a.seed, k)
         ids = sim.sim_ids(names, styles.index("app"))
         x.set_ids(ids)
         sim.play_hand(styles, k % 6, a.seed * 100003 + k, 0, 100.0, stats, "even", names, None, d + 1,
@@ -92,6 +100,10 @@ for s in range(a.streams):
         if final is not None:
             x.observe_models(final, ids)
             learned += 1
+            for sc in x.take_scores():
+                if d >= marks[-1] - 100:
+                    for i, key in enumerate(("model", "sigma", "count", "decisions")):
+                        nats[i] += sc[key]
         if d + 1 in marks:
             x.save_book(f"{a.out}-s{s}-{d + 1}.psbook")
             for pid in sorted(p for p in ids if p):
@@ -100,6 +112,8 @@ for s in range(a.streams):
                 out["rows"].append({"stream": s, "hands": d + 1, "learned": learned, "bot": pid,
                                     "root": [round(v, 3) for v in dense[0]], "notes": len(notes),
                                     "confident": sum(n["confidence"] == "Confident" for n in notes)})
+            if d + 1 == marks[-1]:
+                out.setdefault("nats", []).append(nats)
             with open(a.out + ".json", "w") as f:
                 json.dump(out, f)
 print("done", a.out)
