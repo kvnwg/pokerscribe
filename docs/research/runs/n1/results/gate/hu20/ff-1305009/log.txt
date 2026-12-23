@@ -11,3 +11,5 @@
 [hu20 D0-ff-a0.006 1305009] checkpoint 9 t 418,187,556 E 5.1944 H 0.4021 cpu 8.954 h
 [hu20 D0-ff-a0.006 1305009] checkpoint 10 t 464,653,606 E 7.0779 H 0.4272 cpu 9.938 h
 [hu20 D0-ff-a0.006 1305009] checkpoint 11 t 511,116,286 E 7.5226 H 0.3705 cpu 10.910 h
+[hu20 D0-ff-a0.006 1305009] checkpoint 12 t 557,581,933 E 8.8384 H 0.3517 cpu 11.869 h
+[hu20 D0-ff-a0.006 1305009] checkpoint 13 t 604,047,660 E 8.3983 H 0.3575 cpu 12.810 h
