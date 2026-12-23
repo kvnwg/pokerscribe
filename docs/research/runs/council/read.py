@@ -74,34 +74,39 @@ def versions(tables):
 
 
 def sets(tables):
-    """Part 2: the fixed versions against the port, and salts and sets against each other."""
+    """Part 2: the fixed versions against the port, and salts and sets against each other, by the size of a set."""
 
     def cell(arm):
-        found = re.search(r"salt=(\d+)", arm), re.search(r"set=(\d+)", arm)
-        return tuple(int(x.group(1)) for x in found) if all(found) else None
+        """The size of the set, the salt and the set."""
+        found = {k: int(v) for k, v in re.findall(r"(asked|salt|set)=(\d+)", arm)}
+        return (found.get("asked", 6), found["salt"], found["set"]) if "salt" in found else None
 
     kept = defaultdict(list)
     for figure in ["priced", "played"]:
         print(f"\n{figure}")
         for table, arms in tables.items():
             g = gains(arms, figure)
-            fixed = {cell(a): x for a, x in g.items() if cell(a)}
             port = next(x for a, x in g.items() if a != "plain" and not cell(a))
-            whole = average(fixed.values())
-            print(f"  {table}: port {show(port)}, fixed {show(whole)}, fixed minus port {show(minus(whole, port))}")
-            kept[figure, "fixed minus port"].append(minus(whole, port))
-            for k, name in enumerate(["salt", "set"]):
-                for value in sorted({c[k] for c in fixed}):
-                    ours = average(x for c, x in fixed.items() if c[k] == value)
-                    rest = average(x for c, x in fixed.items() if c[k] != value)
-                    d = minus(ours, rest)
-                    m, e = read(d)
-                    mark = "  <- more than 2.5 errors" if abs(m) > 2.5 * e else ""
-                    print(f"    {name} {value}: {show(ours)}, against the others {show(d)}{mark}")
-                    kept[figure, f"{name} {value} against the others"].append(d)
+            print(f"  {table}: port {show(port)}")
+            for size in sorted({cell(a)[0] for a in g if cell(a)}):
+                fixed = {cell(a)[1:]: x for a, x in g.items() if cell(a) and cell(a)[0] == size}
+                whole = average(fixed.values())
+                print(f"    {size} of a kind: {show(whole)}, minus the port {show(minus(whole, port))}")
+                kept[figure, f"{size} of a kind, minus the port"].append(minus(whole, port))
+                for k, name in enumerate(["salt", "set"]):
+                    for value in sorted({c[k] for c in fixed}):
+                        ours = average(x for c, x in fixed.items() if c[k] == value)
+                        d = minus(ours, average(x for c, x in fixed.items() if c[k] != value))
+                        print(f"      {name} {value}: {show(ours)}, against the others {show(d)}{mark(*read(d))}")
+                        kept[figure, f"{size} of a kind, {name} {value} against the others"].append(d)
     print("\nThe average of the tables")
     for (figure, name), parts in kept.items():
-        print("  {:7} {:28} {:+6.2f} ± {:4.2f}".format(figure, name, *together(parts)))
+        m, e = together(parts)
+        print(f"  {figure:7} {name:45} {m:+6.2f} ± {e:4.2f}{mark(m, e)}")
+
+
+def mark(m, e):
+    return "  <- more than 2.5 errors" if abs(m) > 2.5 * e else ""
 
 
 if __name__ == "__main__":

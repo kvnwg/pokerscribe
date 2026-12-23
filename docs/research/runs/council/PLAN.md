@@ -124,6 +124,37 @@ the next six, set 2 the six after those. There are only 16 learned types and 16 
 and each salt the same way: more than 2.5 standard errors. Then the sets grow to 12 of each kind before anything else is done.
 The fixed version as a whole (all nine) against the port is read the same way.
 
+### The result: the set matters, the salt doesn't
+
+334 sessions, 100,200 hands a version and kind of table, on the lab's own file with 200 card groups (16 million rounds). *Priced*,
+bb/100 more than the plain file:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port | +14.4 ± 1.2 | +14.1 ± 1.2 | +15.3 ± 1.0 | |
+| The nine fixed versions | +16.2 ± 1.0 | +15.2 ± 1.0 | +16.0 ± 0.8 | |
+| Fixed minus port | +1.8 ± 0.9 | +1.1 ± 0.9 | +0.7 ± 0.7 | +1.2 ± 0.5 |
+| Set 0 against the others | **-1.5 ± 0.5** | -0.8 ± 0.6 | -0.9 ± 0.5 | -1.1 ± 0.3 |
+| Set 1 against the others | -0.8 ± 0.5 | -0.8 ± 0.6 | -0.8 ± 0.5 | -0.8 ± 0.3 |
+| Set 2 against the others | **+2.4 ± 0.5** | **+1.7 ± 0.6** | **+1.7 ± 0.5** | +1.9 ± 0.3 |
+
+- **The fixed version loses nothing to the port.** A loss of 1.2 bb/100 on average would have shown.
+- **No salt differs** (the largest difference on the average of the tables: +0.4 ± 0.3).
+- **The sets differ** by more than 2.5 errors (bold), at every kind of table. So six models of a kind are too few, as the
+  manager feared, and the set grows to 12 before anything else.
+
+The chips won say the same with larger errors (set 2: +2.2 ± 0.5 on average).
+
+### The second measurement, with larger sets, written before it ran
+
+| | |
+| --- | --- |
+| Versions | Eleven, all without notes and gate: the port; 12 models of each kind with the sets 0, 1 and 2; 24 of each kind with the sets 0 and 1; each with the salts 1 and 2. Of the learned types and the doubles there are only 16, so 24 means all of them |
+| Tables and cards | Fresh ones: weak tables 1,316,607, cards 1,317,122. The same number of hands |
+| What is taken | 12 of each kind, if none of its three sets differs from the others by more than 2.5 errors on the average of the three tables. Otherwise 24 of each kind, whatever its own two sets say, and what they say is reported |
+| Which set and salt | Set 0 and salt 1, fixed now. Not the ones that look best |
+| When to stop | If the version taken loses to the port by more than 2.5 errors on that average |
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
@@ -143,3 +174,5 @@ The fixed version as a whole (all nine) against the port is read the same way.
 | 1,317,112 | The port on a lab file |
 | 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
 | 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
+| 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
+| 1,316,606 | Weak tables of small trials of the lab program, never read |
