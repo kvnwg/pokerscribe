@@ -1,0 +1,215 @@
+{
+  "agent": "strategy-16000000.bps",
+  "seed": 1300832,
+  "first": 0,
+  "hands": 200000,
+  "late_decisions": 26216,
+  "menu": "six-lean",
+  "strata": {
+    "r2-3bet-off": {
+      "decisions": 890,
+      "solvable": 890,
+      "kept": 87
+    },
+    "r2-3bet-on": {
+      "decisions": 2061,
+      "solvable": 2061,
+      "kept": 216
+    },
+    "r2-limped-off": {
+      "decisions": 466,
+      "solvable": 466,
+      "kept": 50
+    },
+    "r2-limped-on": {
+      "decisions": 1414,
+      "solvable": 1414,
+      "kept": 155
+    },
+    "r2-raised-off": {
+      "decisions": 918,
+      "solvable": 918,
+      "kept": 76
+    },
+    "r2-raised-on": {
+      "decisions": 2287,
+      "solvable": 2287,
+      "kept": 217
+    },
+    "r3-3bet-off": {
+      "decisions": 216,
+      "solvable": 216,
+      "kept": 25
+    },
+    "r3-3bet-on": {
+      "decisions": 339,
+      "solvable": 339,
+      "kept": 36
+    },
+    "r3-limped-off": {
+      "decisions": 111,
+      "solvable": 111,
+      "kept": 8
+    },
+    "r3-limped-on": {
+      "decisions": 157,
+      "solvable": 157,
+      "kept": 19
+    },
+    "r3-raised-off": {
+      "decisions": 270,
+      "solvable": 270,
+      "kept": 27
+    },
+    "r3-raised-on": {
+      "decisions": 480,
+      "solvable": 480,
+      "kept": 47
+    },
+    "r4-3bet-off": {
+      "decisions": 5,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-3bet-on": {
+      "decisions": 15,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-limped-off": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-limped-on": {
+      "decisions": 53,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-off": {
+      "decisions": 6,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-on": {
+      "decisions": 40,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t2-3bet-off": {
+      "decisions": 1222,
+      "solvable": 1144,
+      "kept": 110
+    },
+    "t2-3bet-on": {
+      "decisions": 3411,
+      "solvable": 3380,
+      "kept": 344
+    },
+    "t2-limped-off": {
+      "decisions": 1254,
+      "solvable": 1153,
+      "kept": 110
+    },
+    "t2-limped-on": {
+      "decisions": 1654,
+      "solvable": 1642,
+      "kept": 142
+    },
+    "t2-raised-off": {
+      "decisions": 1573,
+      "solvable": 1471,
+      "kept": 138
+    },
+    "t2-raised-on": {
+      "decisions": 3709,
+      "solvable": 3680,
+      "kept": 376
+    },
+    "t3-3bet-off": {
+      "decisions": 271,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-3bet-on": {
+      "decisions": 904,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-limped-off": {
+      "decisions": 268,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-limped-on": {
+      "decisions": 368,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-off": {
+      "decisions": 336,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-on": {
+      "decisions": 970,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-off": {
+      "decisions": 17,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-on": {
+      "decisions": 78,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-limped-off": {
+      "decisions": 36,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-limped-on": {
+      "decisions": 125,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-off": {
+      "decisions": 30,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-on": {
+      "decisions": 162,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-3bet-off": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-3bet-on": {
+      "decisions": 4,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-limped-off": {
+      "decisions": 44,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-limped-on": {
+      "decisions": 46,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t5-raised-on": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    }
+  }
+}

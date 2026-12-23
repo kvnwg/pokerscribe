@@ -11397,6 +11397,54 @@ run, and what follows is Kevin's decision.
   ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
   time.
 
+## S0.3: which abstraction costs the most on the turn and river, stage 1 (23 Dec 2026, $0)
+
+- **In plain words**: of the three ways the blueprint simplifies the game after the flop, reading
+  an opponent's odd bet as a size it knows costs the most on the turn and river, too few bet sizes
+  comes next and card buckets last. All three are small there, under 2 bb/100 together. By the rule
+  written down beforehand the first two are not separated yet; the spot bank is paused there
+  (Kevin, 23 Dec), its second stage unread. Most of the bet reading's cost is one mistake that
+  needs no training to try to repair: a bet that isn't all in is read as an all-in where the menu
+  has no other size left.
+- **Question and design** (`runs/s0/s0_3/PREREG.md`, committed before any error was measured; three
+  amendments): the EV loss at the decision when one abstraction is changed and everything else held
+  fixed, against the bank's reference solves. Spots: a lab stand-in of Route L's game (its files are
+  not in the container) against the training set's five tables, 1,000,000 hands, one decision in ten
+  a candidate, 18 strata by street, players, pot type and on or off the menu. The abstractions are
+  the real ones: k200 tables byte for byte, `six-lean`, both reading rules. Seeds 1,316,401 to
+  1,316,407 (moved after a clash with S0.4's; everything on the old ones set aside unread).
+- **Result** (198 spots; bb/100 of the stand-in's hands, mean ± SE):
+
+  | | Card buckets | Bet menu | Translation, Route L's rule | By the rule |
+  | --- | ---: | ---: | ---: | --- |
+  | all | 0.38 ± 0.09 | 0.50 ± 0.14 | 0.97 ± 0.26 | translation and menu not separated |
+  | turn | 0.22 ± 0.08 | 0.30 ± 0.06 | 0.39 ± 0.19 | not separated |
+  | river | 0.17 ± 0.02 | 0.20 ± 0.13 | 0.57 ± 0.18 | translation dominates |
+  | 3-bet pots | 0.11 ± 0.02 | 0.13 ± 0.04 | 0.66 ± 0.22 | translation dominates |
+  | facing a bet off the menu | 0.18 ± 0.08 | 0.38 ± 0.14 | 0.97 ± 0.26 | translation dominates |
+
+  Paired: translation minus menu +0.47 ± 0.24, minus buckets +0.58 ± 0.28; buckets minus menu -0.12
+  ± 0.16. Mark 3's rule gives 0.98 ± 0.26 and the same readings. Limped and raised pots, and players
+  apart: not separated. Only three strata's means are over their references' own error; no error on
+  three-way rivers is.
+- **Remarks found afterwards** (not tested yet; stage 2's new spots would): 0.75 of translation's 0.97 is
+  the all-in reading, in 14 of 98 spots (Route L's `never-all-in` doesn't apply where the all-in is
+  the menu's only size); 0.94 comes from the two tables with a `random` or `minraise` bot; picking
+  the better of the menu's two neighbouring sizes would still lose 0.96.
+- **Coverage**: 82% of the stand-in's turn and river decisions. Not multiway turns (15.4%), rivers
+  with four or more, the flop or anything before it. Stand-in ranges; lower bounds (buckets on the
+  current street only, the real pot, a finite rich menu).
+- **For the next paid training run**: not more card buckets for the turn and river; no training to
+  repair bet reading before the two free repairs are tried (a reading rule where the all-in is the
+  menu's only size; search at the real size); if sizes are bought there, the turn before the river.
+  Nothing measured here is large enough to lead a training run by itself.
+- **The real-file version**, sized and not launched (`runs/s0/s0_3/README.md`): 198 spots about
+  $3.70, 492 about $5, 2,000 about $14. Recommendation: not now.
+- **Cost**: $0, one container (4 cores); stage 1 took 11 h 26 min after a suspension of 8.6 hours
+  that cost no figure.
+- **Paused** (Kevin, 23 Dec 2026): stage 2 was stopped with 60 of its 294 new spots measured and
+  none of them read. Where it stands and how to go on: `runs/s0/SPOT_BANK_PARKED.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

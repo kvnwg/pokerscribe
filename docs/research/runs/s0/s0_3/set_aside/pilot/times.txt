@@ -1,0 +1,20 @@
+t2-3bet-on       subgame  hands  1128 [1128]         ref         16 it      0.2 s  bucket     0.1 s  menu     0.1 s  total      0.5 s
+t2-limped-off    subgame  hands   927 [1128]         ref        884 it    422.0 s  bucket   369.1 s  menu   229.2 s  translation   677.8 s  total   1698.2 s
+t2-raised-on     subgame  hands   429 [1128]         ref        347 it     13.7 s  bucket    12.0 s  menu     5.5 s  total     31.2 s
+r2-raised-on     subgame  hands  1009 [1081]         ref       7337 it     28.7 s  bucket    33.0 s  menu     5.2 s  total     66.9 s
+r3-raised-off    multi    hands   389 [1081, 1081]   ref  128000000 it    313.0 s  bucket   196.2 s  menu    83.1 s  translation   211.1 s  total    803.4 s
+r2-3bet-on       subgame  hands   363 [1081]         ref        245 it      0.0 s  bucket     0.0 s  menu     0.0 s  total      0.1 s
+r3-raised-on     multi    hands  1022 [72, 1049]     ref    8000512 it      3.8 s  bucket     3.6 s  menu     3.9 s  total     11.3 s
+r2-raised-on     subgame  hands   926 [1081]         ref      11750 it     30.5 s  bucket    34.4 s  menu     5.5 s  total     70.4 s
+r2-limped-on     subgame  hands   900 [1081]         ref      18819 it    111.9 s  bucket   131.2 s  menu    13.2 s  total    256.4 s
+r2-limped-on     subgame  hands   575 [1081]         ref      14870 it     63.1 s  bucket    74.3 s  menu     8.1 s  total    145.5 s
+r2-3bet-on       subgame  hands   763 [1081]         ref      13218 it     25.6 s  bucket    29.1 s  menu     5.9 s  total     60.5 s
+
+r2-3bet-on         2 spots  mean     30.3 s  max     60.5 s
+r2-limped-on       2 spots  mean    200.9 s  max    256.4 s
+r2-raised-on       2 spots  mean     68.7 s  max     70.4 s
+r3-raised-off      1 spots  mean    803.4 s  max    803.4 s
+r3-raised-on       1 spots  mean     11.3 s  max     11.3 s
+t2-3bet-on         1 spots  mean      0.5 s  max      0.5 s
+t2-limped-off      1 spots  mean   1698.2 s  max   1698.2 s
+t2-raised-on       1 spots  mean     31.2 s  max     31.2 s

@@ -26,7 +26,7 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use abstract_game::Menus;
+use abstract_game::{Menus, Offers};
 use lbr::{card_mask, NUM_COMBOS};
 use nlhe::{Action, State, Street};
 use search::multi::ladder::lists;
@@ -107,7 +107,7 @@ pub fn tolerance(teacher_error: f64) -> f64 {
     (2.0 * teacher_error).max(0.005)
 }
 
-fn menus(street_lists: &[(Street, &str)]) -> Menus {
+pub fn menus(street_lists: &[(Street, &str)]) -> Menus {
     let mut m = Menus {
         streets: [vec![], vec![], vec![], vec![]],
         limp: false,
@@ -172,7 +172,25 @@ pub fn solver_for(replay: &Replay) -> Result<&'static str, String> {
 
 /// Solves `spot`'s reference.
 pub fn solve(spot: &Spot, settings: &Settings) -> Result<Reference, String> {
+    solve_with(spot, settings, &[])
+}
+
+/// [`solve`] with `extra` raises valued at the decision as well (each legalized, once): the
+/// abstraction errors (`crate::errors`) add the blueprint's menu there, so each of its sizes
+/// is valued as itself. With none it is [`solve`].
+pub fn solve_with(spot: &Spot, settings: &Settings, extra: &[Action]) -> Result<Reference, String> {
     let replay = spot.replay()?;
+    let weights = checked_weights(spot, &replay)?;
+    let mut raises = spot_raises(spot, &replay.at)?;
+    add_raises(&mut raises, &replay.at, extra);
+    match solver_for(&replay)? {
+        "subgame" => two_player(spot, &replay, &weights, settings, &raises),
+        _ => multiway(spot, &replay, &weights, settings, &raises),
+    }
+}
+
+/// The spot's ranges, checked against the hand: a range for every seat in it and none other.
+pub fn checked_weights(spot: &Spot, replay: &Replay) -> Result<Vec<Option<Vec<f64>>>, String> {
     let weights = spot.weights()?;
     for seat in 0..replay.config.num_players() {
         let in_hand = !replay.at.is_folded(seat);
@@ -183,9 +201,16 @@ pub fn solve(spot: &Spot, settings: &Settings) -> Result<Reference, String> {
             ));
         }
     }
-    match solver_for(&replay)? {
-        "subgame" => two_player(spot, &replay, &weights, settings),
-        _ => multiway(spot, &replay, &weights, settings),
+    Ok(weights)
+}
+
+/// Adds the raises of `extra` (legalized at `at`) that `raises` doesn't have yet, in order.
+pub fn add_raises(raises: &mut Vec<Action>, at: &State, extra: &[Action]) {
+    for &a in extra {
+        let a = legalize(at, a);
+        if matches!(a, Action::RaiseTo(_)) && !raises.contains(&a) {
+            raises.push(a);
+        }
     }
 }
 
@@ -365,31 +390,51 @@ pub fn subgame_hands(
         .collect()
 }
 
-fn two_player(
-    spot: &Spot,
-    replay: &Replay,
+/// A two-player spot's subgame as the bank builds it: the street from its start, the
+/// street's actions before the decision frozen as played, the river after a turn.
+pub struct TwoPlayerGame {
+    pub tree: StreetTree,
+    /// Each node of `tree` in `game`'s tree.
+    pub ids: Vec<usize>,
+    pub game: subgame::Game,
+    /// The decision's node in `tree`.
+    pub node: usize,
+    /// The hero's subgame player (0 out of position).
+    pub hero: usize,
+    /// What the hero put in on the street before the decision, in chips.
+    pub spent: f64,
+    /// The big blind in chips, and the pot at the decision in big blinds.
+    pub bb: f64,
+    pub pot_bb: f64,
+    /// The actions at the decision.
+    pub actions: Vec<Action>,
+    /// The state at the decision (made-up cards).
+    pub at: State,
+}
+
+/// Builds a two-player subgame: `start` at the start of the street (a pot of two),
+/// `prefix` the street's actions before the decision (frozen as played, each by every hand),
+/// `board` the street's board, `weights` every seat's range at the decision (the ranges
+/// given are the ones at the decision, so freezing the path changes nothing in them),
+/// `offers` the menus at every decision of the street and of the river after a turn, and
+/// `raises` the actions added at the decision. Hands under `prune` of a range's largest
+/// weight are left out.
+#[allow(clippy::too_many_arguments)]
+pub fn two_player_game(
+    id: &str,
+    hero_seat: usize,
+    start: &State,
+    prefix: &[Action],
+    board: &[nlhe::Card],
     weights: &[Option<Vec<f64>>],
-    settings: &Settings,
-) -> Result<Reference, String> {
-    let t0 = Instant::now();
-    let (start, at, prefix, board) = (&replay.start, &replay.at, &replay.prefix, &replay.board);
-    let street = at.street();
-    let bb = replay.config.big_blind() as f64;
+    prune: f64,
+    offers: &dyn Offers,
+    raises: &[Action],
+) -> Result<TwoPlayerGame, String> {
+    let street = start.street();
+    let bb = start.big_blind() as f64;
     let seats = pot_seats(start);
-    let hero = if spot.hero == seats[0] { 0 } else { 1 };
-    let (menu, menu_name) = match street {
-        Street::River => (
-            menus(&[(Street::River, RIVER_2P)]),
-            format!("river {RIVER_2P}"),
-        ),
-        _ => (
-            menus(&[
-                (Street::Turn, TURN_2P),
-                (Street::River, RIVER_AFTER_TURN_2P),
-            ]),
-            format!("turn {TURN_2P}; river {RIVER_AFTER_TURN_2P}"),
-        ),
-    };
+    let hero = if hero_seat == seats[0] { 0 } else { 1 };
     let mut extras: Vec<Extra> = prefix
         .iter()
         .enumerate()
@@ -398,19 +443,18 @@ fn two_player(
             action: a,
         })
         .collect();
-    let raises = spot_raises(spot, at)?;
     extras.extend(raises.iter().map(|&a| Extra {
-        path: prefix.clone(),
+        path: prefix.to_vec(),
         action: a,
     }));
-    let tree = StreetTree::build(start, &menu, &extras);
+    let tree = StreetTree::build(start, offers, &extras);
     let node = tree
         .walk(prefix)
-        .map_err(|k| format!("{}: the street's action {k} is not in the tree", spot.id))?;
+        .map_err(|k| format!("{id}: the street's action {k} is not in the tree"))?;
     let rivers: Vec<Option<StreetTree>> = if street == Street::Turn {
         tree.nodes
             .iter()
-            .map(|n| matches!(n.kind, Kind::End).then(|| StreetTree::build(&n.state, &menu, &[])))
+            .map(|n| matches!(n.kind, Kind::End).then(|| StreetTree::build(&n.state, offers, &[])))
             .collect()
     } else {
         Vec::new()
@@ -421,14 +465,14 @@ fn two_player(
         live_combos(
             weights[seats[p]].as_ref().expect("in the hand"),
             mask,
-            settings.prune,
+            prune,
         )
     });
     if live.iter().any(|(c, _)| c.is_empty()) {
-        return Err(format!("{}: a range is empty on the board", spot.id));
+        return Err(format!("{id}: a range is empty on the board"));
     }
     let sub = subgame::Spot {
-        id: spot.id.clone(),
+        id: id.to_string(),
         street: if street == Street::Turn {
             subgame::Street::Turn
         } else {
@@ -459,7 +503,6 @@ fn two_player(
         sha256: String::new(),
     };
     let mut game = subgame::Game::with_tree(sub, converted.tree).map_err(|e| e.0)?;
-    // The street's actions before the decision, frozen as played.
     for i in 0..prefix.len() {
         let id = tree.walk(&prefix[..i]).expect("a prefix of a walked line");
         let Kind::Decision {
@@ -476,54 +519,114 @@ fn two_player(
         }
         game.freeze(converted.ids[id], probs);
     }
+    let Kind::Decision { actions, .. } = &tree.nodes[node].kind else {
+        return Err(format!("{id}: the decision is not a decision of the tree"));
+    };
+    let actions = actions.clone();
+    let at = tree.nodes[node].state.clone();
+    let spent = (at.committed()[hero_seat] - start.committed()[hero_seat]) as f64;
+    let pot_bb = at.pot() as f64 / bb;
+    Ok(TwoPlayerGame {
+        ids: converted.ids,
+        tree,
+        game,
+        node,
+        hero,
+        spent,
+        bb,
+        pot_bb,
+        actions,
+        at,
+    })
+}
+
+/// The two-player reference menus of a street, and their name.
+pub fn two_player_menus(street: Street) -> (Menus, String) {
+    match street {
+        Street::River => (
+            menus(&[(Street::River, RIVER_2P)]),
+            format!("river {RIVER_2P}"),
+        ),
+        _ => (
+            menus(&[
+                (Street::Turn, TURN_2P),
+                (Street::River, RIVER_AFTER_TURN_2P),
+            ]),
+            format!("turn {TURN_2P}; river {RIVER_AFTER_TURN_2P}"),
+        ),
+    }
+}
+
+/// Runs `f` on a pool of `threads` threads (with `true`: the turn's rivers in parallel), or
+/// on this thread alone (`false`) when `threads` is 1.
+pub fn on_threads<T: Send>(
+    threads: usize,
+    f: impl FnOnce(bool) -> Result<T, String> + Send,
+) -> Result<T, String> {
+    if threads > 1 {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .map_err(|e| e.to_string())?;
+        pool.install(|| f(true))
+    } else {
+        f(false)
+    }
+}
+
+fn two_player(
+    spot: &Spot,
+    replay: &Replay,
+    weights: &[Option<Vec<f64>>],
+    settings: &Settings,
+    raises: &[Action],
+) -> Result<Reference, String> {
+    let t0 = Instant::now();
+    let (start, at, prefix, board) = (&replay.start, &replay.at, &replay.prefix, &replay.board);
+    let street = at.street();
+    let (menu, menu_name) = two_player_menus(street);
+    let g = two_player_game(
+        &spot.id,
+        spot.hero,
+        start,
+        prefix,
+        board,
+        weights,
+        settings.prune,
+        &menu,
+        raises,
+    )?;
     let threads = if street == Street::Turn {
         settings.threads
     } else {
         1
     };
-    let Kind::Decision { actions, .. } = &tree.nodes[node].kind else {
-        return Err(format!(
-            "{}: the decision is not a decision of the tree",
-            spot.id
-        ));
-    };
     // What the hero put in on the street before the decision: subgame's values count it as
     // spent, the bank's start at the decision.
-    let spent = (at.committed()[spot.hero] - start.committed()[spot.hero]) as f64;
-    let pot_bb = at.pot() as f64 / bb;
     let target = if street == Street::Turn {
         settings.turn_target
     } else {
         settings.river_target
     };
-    let run = |parallel: bool| {
+    let staged = on_threads(threads, |parallel| {
         staged_subgame(
-            &game,
+            &g.game,
             target,
             settings,
-            converted.ids[node],
-            hero,
-            spent,
-            bb,
-            pot_bb,
+            g.ids[g.node],
+            g.hero,
+            g.spent,
+            g.bb,
+            g.pot_bb,
             parallel,
         )
-    };
-    let staged = if threads > 1 {
-        let pool = rayon::ThreadPoolBuilder::new()
-            .num_threads(threads)
-            .build()
-            .map_err(|e| e.to_string())?;
-        pool.install(|| run(true))
-    } else {
-        run(false)
-    }
+    })
     .map_err(|e| format!("{}: {e}", spot.id))?;
-    let nash_conv = 2.0 * staged.exploitability * start.pot() as f64 / bb;
-    let teacher = nash_conv / pot_bb;
+    let nash_conv = 2.0 * staged.exploitability * start.pot() as f64 / g.bb;
+    let teacher = nash_conv / g.pot_bb;
     let menu_name = format!(
         "{menu_name}; at the decision also {}",
-        sizes_name(&raises, at)
+        sizes_name(raises, at)
     );
     Ok(finish(
         Reference {
@@ -531,12 +634,12 @@ fn two_player(
             menu: menu_name,
             iterations: staged.iterations as u64,
             seconds: t0.elapsed().as_secs_f64(),
-            pot_bb,
+            pot_bb: g.pot_bb,
             nash_conv_bb: nash_conv,
             teacher_error: teacher,
             tolerance: tolerance(teacher),
             value_drift: staged.drift,
-            actions: actions.iter().map(|&a| action_token(a)).collect(),
+            actions: g.actions.iter().map(|&a| action_token(a)).collect(),
             hands: staged.hands,
             pruned: 0.0,
         },
@@ -550,12 +653,12 @@ fn multiway(
     replay: &Replay,
     weights: &[Option<Vec<f64>>],
     settings: &Settings,
+    raises: &[Action],
 ) -> Result<Reference, String> {
     let t0 = Instant::now();
     let (at, board) = (&replay.at, &replay.board);
     let bb = replay.config.big_blind() as f64;
     let menu = menus(&[(Street::River, RIVER_MULTI)]);
-    let raises = spot_raises(spot, at)?;
     let extras: Vec<Extra> = raises
         .iter()
         .map(|&a| Extra {
@@ -642,7 +745,7 @@ fn multiway(
             solver: "multi".into(),
             menu: format!(
                 "river {RIVER_MULTI} (R1); at the decision also {}",
-                sizes_name(&raises, at)
+                sizes_name(raises, at)
             ),
             iterations: solve.iterations(),
             seconds: t0.elapsed().as_secs_f64(),

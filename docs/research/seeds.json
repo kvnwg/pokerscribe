@@ -608,6 +608,14 @@
       "date": "2026-12-17"
     },
     {
+      "name": "s0-3-abstraction-errors",
+      "milestone": "later",
+      "seeds": [1316401, 1316440],
+      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md, sections 11 and 14). Moved here on 22 Dec 2026 from 1,300,831 to 1,300,850, which overlapped s0-4-keep-or-revert (1,300,831 to 1,300,860); every result on the old seeds is set aside, never read again or pooled. 1,316,401 trains the lab stand-in; 1,316,402 to 1,316,406 the five harvests, one a lineup; 1,316,407 the sample's order; 1,316,408 to 1,316,440 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_3/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
       "name": "s1b-limp-remedies",
       "milestone": "later",
       "seeds": [1316061, 1316100],
