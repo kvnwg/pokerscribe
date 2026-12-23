@@ -2835,7 +2835,7 @@ fn load_doubles(path: &str) -> Doubles {
 struct Make { lib: Vec<Kind>, logp: Vec<Vec<f64>> }
 /// plain: choose by play-outs against copies of our own file (no reading); blind: forget what this session showed when choosing
 /// (the gate still remembers); open: no gate.
-struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool, share: f64, both: bool }
+struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool, share: f64, both: bool, think: bool }
 /// true if the strong opponents are copies of our own file (no --opp)
 static SAME: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 type Post = Vec<(usize, Vec<(Kind, f64, Vec<f64>)>)>;
@@ -3065,7 +3065,8 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
                 if rule.both { let p = o / (1.0 + o); if p < 0.95 { all_weak = false; } if p > 0.2 { all_ours = false; } } else if !rule.open && o / (1.0 + o) < 0.95 { go = false; }
             }
             if rule.both { go = all_weak || all_ours; }
-            a = if go && (rule.plain || rule.both && all_ours) { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
+            a = if rule.think && (rule.open || rule.both && all_ours) { if k == 0 { home } else { think(&s, bp, &wb, t, &Think { heat: 1.0, n: 200, wide: false, at: String::new() }, mix(deal_seed ^ 0x7777, turns[p]), u, &mut (0.0, 0)) } }
+                else if go && (rule.plain || rule.both && all_ours) { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
             if a != home {
                 seen.exploited += 1;
                 let mut truth = [Kind::S(TAG); N];
@@ -3173,7 +3174,7 @@ fn council_mode(args: &[String], t: &Tables) {
                 let opps = match &fixed { Some(f) => { let mut o = [Opp::Bp; N]; o[1..].copy_from_slice(f); o } None => { if name == "types" { assert!(DOUBLES.get().is_none()); } draw_five(q * session, seed).unwrap() } };
                 let mut ms: Vec<(Vec<Make>, Vec<f64>, Rule)> = arms.iter().map(|a| {
                     let mk = a.chars().filter_map(|c| match c { 'G' => Some(gens.clone()), 'T' => Some((nb..nb + nl).map(|i| Kind::T(i as u16)).collect()), 'D' => Some(net.clone()), 'R' => Some(recs.clone()), _ => None }).map(|lib: Vec<Kind>| Make { logp: vec![vec![0.0; lib.len()]; N], lib }).collect();
-                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o'), share: if a.contains('h') { 0.5 } else if a.contains('b') { 0.2 } else { 0.0 }, both: a.contains('c') })
+                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o'), share: if a.contains('h') { 0.5 } else if a.contains('b') { 0.2 } else { 0.0 }, both: a.contains('c'), think: a.contains('t') })
                 }).collect();
                 for h in q * session..(q + 1) * session {
                     if start.elapsed().as_secs_f64() >= secs { break; }
@@ -3258,7 +3259,7 @@ fn think(s: &State, bp: &Bp, wb: &[Option<Vec<f32>>], t: &Tables, k: &Think, see
 
 /// One hand: seat 0 plays `me`, the others `them`; each may think, always with `base`, the thinkers' file.
 #[allow(clippy::too_many_arguments)]
-fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), k: &Think, h: usize, seed: u64, moved: &mut (f64, u64)) -> f64 {
+fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), mine: &Think, theirs: &Think, h: usize, seed: u64, moved: &mut (f64, u64)) -> f64 {
     let deal_seed = mix(seed * 7 + 3, h as u64);
     let cfg = Config::new(&[100 * BB; N], BB / 2, BB, 0, h % N).unwrap();
     let mut s = State::from_seed(&cfg, deal_seed);
@@ -3270,9 +3271,31 @@ fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), k: &Thi
         turns[p] += 1;
         let u = Rng(mix(deal_seed ^ 0x5555, (p as u64) << 8 | turns[p])).f();
         let (file, thinks) = if p == 0 { me } else { them };
+        let k = if p == 0 { mine } else { theirs };
         let live = (0..N).filter(|&q| !s.is_folded(q)).count();
         let here = match st { 0 => k.at.contains('p'), _ if live == 2 => k.at.contains('2'), _ => k.at.contains('m') };
-        let a = if thinks && here { think(&s, base, &wb, t, k, mix(deal_seed ^ 0x7777, (p as u64) << 8 | turns[p]), u, moved) } else { bp_play(file, &s, s.hole_cards(p), u) };
+        let a = if thinks && here {
+            let sd = mix(deal_seed ^ 0x7777, (p as u64) << 8 | turns[p]);
+            let a = think(&s, base, &wb, t, k, sd, u, moved);
+            if LEAK.get().is_some() {
+                let mut r = Rng(mix(sd, 0x1EAC));
+                let (hole, board) = (s.hole_cards(p), s.board().to_vec());
+                let mut used = 1u64 << hole[0] | 1 << hole[1];
+                for &c in &board { used |= 1 << c; }
+                let mut next = || loop { let c = r.below(52) as u8; if used & (1 << c) == 0 { used |= 1 << c; return c; } };
+                let mut deal = Deal { hole: [[255; 2]; N], board: [0; 5] };
+                for q in 0..N { deal.hole[q] = if q == p { hole } else { [next(), next()] }; }
+                for j in 0..5 { deal.board[j] = if j < board.len() { board[j] } else { next() }; }
+                let s2 = s.with_deal(deal).unwrap();
+                let changed = (0..N).any(|q| q != p && s2.hole_cards(q) != s.hole_cards(q));
+                let b = think(&s2, base, &wb, t, k, sd, u, &mut (0.0, 0));
+                let n = LEAK.get().unwrap();
+                n[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                if changed { n[1].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+                if a != b { n[2].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+            }
+            a
+        } else { bp_play(file, &s, s.hole_cards(p), u) };
         if track {
             // the thinkers' reading of this seat, by their own file (the menu the file knows: other sizes are read as a raise)
             let c = ctx(&s, p);
@@ -3291,7 +3314,10 @@ fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), k: &Thi
     s.payouts(&EvalRanker).unwrap()[0] as f64 / BB as f64
 }
 
+/// decisions tried, of them with other hidden cards, of them with another move (must be 0)
+static LEAK: std::sync::OnceLock<[std::sync::atomic::AtomicU64; 3]> = std::sync::OnceLock::new();
 fn think_mode(args: &[String], t: &Tables) {
+    if args.iter().any(|x| x == "--leak") { let _ = LEAK.set(Default::default()); }
     let get = |k: &str, d: &str| -> String { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1).cloned()).unwrap_or(d.to_string()) };
     let num = |k: &str, d: &str| -> f64 { get(k, d).parse().unwrap() };
     let (threads, secs, seed) = (num("--threads", "4") as usize, num("--secs", "60"), num("--seed", "1") as u64);
@@ -3303,21 +3329,27 @@ fn think_mode(args: &[String], t: &Tables) {
     let k = Think { heat: num("--heat", "1"), n: num("--n", "200") as usize, wide: get("--menu", "own") == "wide", at: get("--at", "p2m") };
     // which seatings: 1 = one thinker among five plain, 5 = one plain among five thinkers
     let seat = get("--seatings", "15");
+    let kw = Think { heat: num("--heat", "1"), n: k.n, wide: true, at: k.at.clone() };
     let start = std::time::Instant::now();
     let next = std::sync::atomic::AtomicUsize::new(0);
-    let res: Vec<(Vec<[f64; 4]>, (f64, u64))> = std::thread::scope(|sc| {
+    let res: Vec<(Vec<[f64; 6]>, (f64, u64))> = std::thread::scope(|sc| {
         let hs: Vec<_> = (0..threads).map(|_| sc.spawn(|| {
             let (mut rows, mut moved) = (vec![], (0.0, 0u64));
             while start.elapsed().as_secs_f64() < secs {
                 let h = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                let mut r = [0f64; 4];
+                let mut r = [0f64; 6];
                 if seat.contains('1') {
-                    r[0] = think_hand(t, &bp, (&bp, false), (&opp, false), &k, h, seed, &mut moved);
-                    r[1] = think_hand(t, &bp, (&bp, true), (&opp, false), &k, h, seed, &mut moved);
+                    r[0] = think_hand(t, &bp, (&bp, false), (&opp, false), &k, &k, h, seed, &mut moved);
+                    r[1] = think_hand(t, &bp, (&bp, true), (&opp, false), &k, &k, h, seed, &mut moved);
                 }
                 if seat.contains('5') {
-                    r[2] = think_hand(t, &bp, (&bp, true), (&bp, true), &k, h, seed, &mut moved);
-                    r[3] = think_hand(t, &bp, (&opp, false), (&bp, true), &k, h, seed, &mut moved);
+                    r[2] = think_hand(t, &bp, (&bp, true), (&bp, true), &k, &k, h, seed, &mut moved);
+                    r[3] = think_hand(t, &bp, (&opp, false), (&bp, true), &k, &k, h, seed, &mut moved);
+                }
+                if seat.contains('7') {
+                    // a thinker with more bet sizes attacks: five plain files, then five thinkers
+                    r[4] = think_hand(t, &bp, (&bp, true), (&bp, false), &kw, &k, h, seed, &mut (0.0, 0));
+                    r[5] = think_hand(t, &bp, (&bp, true), (&bp, true), &kw, &k, h, seed, &mut (0.0, 0));
                 }
                 rows.push(r);
             }
@@ -3325,11 +3357,13 @@ fn think_mode(args: &[String], t: &Tables) {
         })).collect();
         hs.into_iter().map(|h| h.join().unwrap()).collect()
     });
-    let rows: Vec<[f64; 4]> = res.iter().flat_map(|x| x.0.iter().cloned()).collect();
+    let rows: Vec<[f64; 6]> = res.iter().flat_map(|x| x.0.iter().cloned()).collect();
     let mv = res.iter().fold((0.0, 0), |a, x| (a.0 + x.1 .0, a.1 + x.1 .1));
     let st = |v: Vec<f64>| { let n = v.len() as f64; let m = v.iter().sum::<f64>() / n; format!("[{:.2}, {:.2}]", 100.0 * m, 100.0 * (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (n - 1.0) / n).sqrt()) };
     println!("{{\"think\": \"{}\", \"heat\": {}, \"n\": {}, \"menu\": \"{}\", \"seed\": {seed}, \"deals\": {}, \"one thinker among five plain, minus plain\": {}, \"thinker\": {}, \"one plain among five thinkers, minus a thinker there\": {}, \"plain among thinkers\": {}, \"share of the move changed\": {:.4}, \"seconds\": {:.0}}}",
         k.at, k.heat, k.n, if k.wide { "wide" } else { "own" }, rows.len(), st(rows.iter().map(|r| r[1] - r[0]).collect()), st(rows.iter().map(|r| r[1]).collect()), st(rows.iter().map(|r| r[3] - r[2]).collect()), st(rows.iter().map(|r| r[3]).collect()), mv.0 / mv.1.max(1) as f64, start.elapsed().as_secs_f64());
+    if seat.contains('7') { println!("{{\"attacker\": \"a thinker with more bet sizes\", \"heat\": {}, \"deals\": {}, \"among five plain\": {}, \"among five thinkers\": {}, \"thinkers minus plain\": {}}}", kw.heat, rows.len(), st(rows.iter().map(|r| r[4]).collect()), st(rows.iter().map(|r| r[5]).collect()), st(rows.iter().map(|r| r[5] - r[4]).collect())); }
+    if let Some(n) = LEAK.get() { let n: Vec<u64> = n.iter().map(|x| x.load(std::sync::atomic::Ordering::Relaxed)).collect(); println!("{{\"leak test\": \"decisions\", \"tried\": {}, \"hidden cards changed\": {}, \"another move\": {}}}", n[0], n[1], n[2]); }
 }
 
 static SESSION: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
