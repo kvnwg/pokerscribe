@@ -232,7 +232,9 @@ impl Lbr6Config {
     /// `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
     /// pot and all in: a first bet of half the pot on the flop or two thirds on the turn and
     /// river, or all in; a raise only all in) and `potbet6` (between the two: `fcpa6`'s first
-    /// bets, one pot or all in, with `menu6`'s raises, all in only).
+    /// bets, one pot or all in, with `menu6`'s raises, all in only). For its remedies screen
+    /// (`remedies_screen/OFFSIZE.md`): `off6` (as `fcpa6` with half a pot and two pots in
+    /// place of one pot, so it never raises the size that screen's trees train against).
     pub fn named(name: &str) -> Option<Lbr6Config> {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),
@@ -264,6 +266,10 @@ impl Lbr6Config {
                 vec![Bet::BetPot(1.0), Bet::AllIn],
                 vec![Bet::BetPot(1.0), Bet::AllIn],
             ]),
+            "off6" => {
+                let bets = || vec![Bet::Pot(0.5), Bet::Pot(2.0), Bet::AllIn];
+                Lbr6Config::post_grid([bets(), bets(), bets()])
+            }
             _ => return None,
         };
         c.name = name.to_string();
