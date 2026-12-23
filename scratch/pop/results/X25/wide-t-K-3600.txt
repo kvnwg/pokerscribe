@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/root/x25out/K-3600.bps?read=never-all-in+near-all-in (6 players, 3000 deals, 18000 hands): +336.0 ± 15.1 bb/100 (all-in equity), +335.4 ± 16.4 bb/100 actual; A6 +341.9 ± 12.3 bb/100 (A6 minus all-in equity +5.9 ± 8.5 bb/100, SE ratio 0.82); 81.8 hands/s on 4 threads (20.45 a thread)
