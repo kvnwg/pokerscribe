@@ -195,9 +195,10 @@ def lab(folder: str) -> dict:
     cfg["cargo"] = {"path": shutil.which("cargo") or "cargo", "env": {}}
     cfg["trained"] = {"stranger": trained(8, 1, seconds=120, threads=4),
                       "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 4000, "lanes": 16, "seed": 1})}
+    cfg["rows"]["thinker"]["sessions"] = {"strong": 1000, "weak": 1000}
     cfg["rows"]["big-pot"]["sessions"]["strong"] = 120
     cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
-    cfg["br6"] = {"iterations": 5000000, "linear": "200000,2500000", "value_hands": 4000000}
+    cfg["br6"] = {"iterations": 10000000, "linear": "400000,5000000", "value_hands": 4000000}
     cfg.update(known=known, at_once=2)
     return cfg
 
