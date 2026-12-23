@@ -4,3 +4,4 @@
 2026-12-23T10:08:05Z rung 1 done
 2026-12-23T10:08:05Z train V 32000000
 2026-12-23T10:13:33Z train V 32000000
+2026-12-23T10:36:01Z rung 2 cancelled on the manager's request; V stopped cleanly at 25,811,297 iterations (strategy kept, not read)
