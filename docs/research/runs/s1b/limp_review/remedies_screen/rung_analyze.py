@@ -22,7 +22,7 @@ CELLS = ["total", X3, "line limped & players 3+", LR, LR + " & players 3+", "lin
 
 
 def weighted(a, b):
-    if a is None or b is None:
+    if a is None or b is None or 0 in (a[1], b[1]):   # SE 0: no such deals (S and SW never limp 3+)
         return None
     w = [1 / a[1] ** 2, 1 / b[1] ** 2]
     return [(a[0] * w[0] + b[0] * w[1]) / sum(w), 1 / math.sqrt(sum(w))]
@@ -66,6 +66,9 @@ def part_a(raw: str) -> None:
             print(f"{y} minus {base}")
             for c in CELLS:
                 f = {s: an.diff(d, "widet", y, base, s, c) for s in (1, 2)}
+                if None not in f.values() and 0 in (f[1][1], f[2][1]):
+                    print(f"  {c:30s} no such deals in {[s for s in f if f[s][1] == 0]}: {f[1]} {f[2]}")
+                    continue
                 print(f"  {c:30s} s1 {show(f[1])}   s2 {show(f[2])}   weighted {show(weighted(f[1], f[2]))}")
     g = {s: an.diff(d, "widet", "MW", "M", s, X3) for s in (1, 2)}
     m = {s: an.diff(d, "widet", "M", "S", s, X3) for s in (1, 2)}
