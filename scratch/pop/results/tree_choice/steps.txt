@@ -29,3 +29,4 @@
 2026-12-23T21:57:20Z weaker tables, MW and S
 2026-12-23T22:00:32Z weaker tables, MWI and S
 2026-12-23T22:03:41Z weaker tables, MWI and MW
+2026-12-23T22:06:58Z learned types, small stakes
