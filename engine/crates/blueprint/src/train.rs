@@ -42,13 +42,13 @@ use std::time::{Duration, Instant};
 
 use abstract_game::{AbstractGame, BoardRows, TableGame};
 use cfr::{Checkpoints, Mccfr, Solver, Stop};
-use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::{Buckets, TablesInfo};
 use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
+use crate::regrets::RegretSummary;
 use crate::spec::{Spec, TableSpec, Training};
 
 /// The game a blueprint trains on.
@@ -256,7 +256,9 @@ pub struct Progress {
     /// Times a thread found the row it wanted to update taken by another, since the run was
     /// opened (every-hand runs; the others take no locks).
     pub lock_waits: u64,
-    /// What counting the visited situations took, for this report.
+    /// Where the regrets stand ([`RegretSummary::json`](crate::RegretSummary::json)).
+    pub regrets: serde_json::Value,
+    /// What counting the visited situations and their regrets took, for this report.
     pub count_seconds: f64,
 }
 
@@ -686,10 +688,7 @@ impl<S: RunSpec> Trainer<S> {
         let seconds = before.0.elapsed().as_secs_f64().max(1e-9);
         let started = Instant::now();
         let solver = &self.solver;
-        let (visited, slots) = (0..solver.set_parts())
-            .into_par_iter()
-            .map(|part| solver.seen_in(part))
-            .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+        let regrets = RegretSummary::of(solver, self.spec.training());
         let memory = solver.memory();
         let slot_bytes =
             (memory.regret_bytes + memory.strategy_bytes) as f64 / memory.slots.max(1) as f64;
@@ -697,12 +696,13 @@ impl<S: RunSpec> Trainer<S> {
             iterations: solver.iterations(),
             iterations_per_second: (solver.iterations() - before.1) as f64 / seconds,
             nodes_per_second: (solver.nodes_touched() - before.2) as f64 / seconds,
-            visited: visited as u64,
+            visited: regrets.sets,
             info_sets: memory.info_sets as u64,
-            row_bytes: (slots as f64 * slot_bytes) as u64,
+            row_bytes: (regrets.slots() as f64 * slot_bytes) as u64,
             resident_bytes: resident_bytes(),
             peak_resident_bytes: peak_resident_bytes(),
             lock_waits: solver.lock_waits(),
+            regrets: regrets.json(),
             count_seconds: started.elapsed().as_secs_f64(),
         }
     }

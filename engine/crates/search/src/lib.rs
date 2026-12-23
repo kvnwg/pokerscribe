@@ -81,6 +81,7 @@ pub mod street;
 pub mod table;
 pub mod table_leaf;
 pub mod table_preflop;
+pub mod think;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};

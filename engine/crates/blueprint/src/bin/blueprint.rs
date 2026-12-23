@@ -125,12 +125,11 @@ use abstract_game::{
 };
 use blueprint::{
     build_game, export_streamed, gate, lbr_match, menu, peak_resident_bytes, table_menus,
-    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RunSpec, ShareRule, SmallBets,
+    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RegretSummary, RunSpec, ShareRule, SmallBets,
     Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, Watch, MAX_TABLE_DECISIONS,
 };
 use cfr::{signal, Game, Mccfr, Solver, Stop};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
-use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
@@ -719,7 +718,7 @@ fn bench(a: &Args) -> Result<(), String> {
         let mut cfg = spec.training.mccfr_config();
         cfg.threads = t;
         // The huge pages and the resident memory are measured while the solver is alive.
-        let (timing, memory, table, (huge, resident), lock_waits) = match players {
+        let (timing, memory, table, (huge, resident), lock_waits, regrets) = match players {
             None => {
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
@@ -729,6 +728,7 @@ fn bench(a: &Args) -> Result<(), String> {
                     json!(null),
                     (huge_pages_report(), blueprint::resident_bytes()),
                     0,
+                    RegretSummary::of(&solver, &spec.training),
                 )
             }
             Some(n) => {
@@ -785,7 +785,15 @@ fn bench(a: &Args) -> Result<(), String> {
                 };
                 let timing = time(&mut solver, seconds, warmup);
                 let alive = (huge_pages_report(), blueprint::resident_bytes());
-                (timing, solver.memory(), table, alive, solver.lock_waits())
+                let regrets = RegretSummary::of(&solver, &spec.training);
+                (
+                    timing,
+                    solver.memory(),
+                    table,
+                    alive,
+                    solver.lock_waits(),
+                    regrets,
+                )
             }
         };
         let (it, s) = (timing.iterations, timing.seconds);
@@ -800,6 +808,7 @@ fn bench(a: &Args) -> Result<(), String> {
             "nodes_per_second": timing.nodes / s,
             "nodes_per_iteration": timing.nodes / it,
             "lock_waits": lock_waits,
+            "regrets": regrets.json(),
             "warmup_iterations": timing.warmup_iterations,
             "info_sets": memory.info_sets,
             "slots": memory.slots,
@@ -1132,91 +1141,6 @@ fn ten_minutes() -> f64 {
 /// `--resume` (EX_TEMPFAIL, as `tools/cloud` suggests).
 const STOPPED: u8 = 75;
 
-/// How far the regrets have fallen, street by street: what negative-regret pruning can
-/// skip. For each street, the regret slots met so far, the share below -1,000, -10,000,
-/// -100,000 and -1,000,000 big blinds, below the run's pruning threshold, and at the floor
-/// (within a big blind of it), and the lowest regret. A key is `bucket x blocks + block`, a
-/// block a decision point, or a storage group when the game shares storage: the slots are
-/// then the groups'.
-fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
-    let layout = run.solver.game().layout();
-    let blocks = layout.len() as u64;
-    let levels = [-1e3, -1e4, -1e5, -1e6];
-    let threshold = run.spec.training().pruning.map(|p| p.threshold);
-    let floor = run.spec.training().regret_floor;
-    #[derive(Default, Clone)]
-    struct Street {
-        slots: u64,
-        below: [u64; 4],
-        below_threshold: u64,
-        at_floor: u64,
-        lowest: f64,
-    }
-    impl Street {
-        fn add(mut self, o: &Street) -> Street {
-            self.slots += o.slots;
-            for (a, b) in self.below.iter_mut().zip(o.below) {
-                *a += b;
-            }
-            self.below_threshold += o.below_threshold;
-            self.at_floor += o.at_floor;
-            self.lowest = self.lowest.min(o.lowest);
-            self
-        }
-    }
-    // The solver's parts on every core; counts and a minimum, so any order gives the same.
-    let solver = &run.solver;
-    let streets = (0..solver.set_parts())
-        .into_par_iter()
-        .map(|part| {
-            let mut streets = vec![Street::default(); 4];
-            solver.for_each_set_in(part, |key, regrets, _sums| {
-                let block = (key % blocks) as u32;
-                let st = &mut streets[layout.block_street(block)];
-                for &r in regrets {
-                    st.slots += 1;
-                    for (count, level) in st.below.iter_mut().zip(levels) {
-                        *count += (r < level) as u64;
-                    }
-                    if let Some(t) = threshold {
-                        st.below_threshold += (r < t) as u64;
-                    }
-                    if let Some(f) = floor {
-                        st.at_floor += (r <= f + 1.0) as u64;
-                    }
-                    st.lowest = st.lowest.min(r);
-                }
-            });
-            streets
-        })
-        .reduce(
-            || vec![Street::default(); 4],
-            |a, b| a.into_iter().zip(&b).map(|(x, y)| x.add(y)).collect(),
-        );
-    let names = ["preflop", "flop", "turn", "river"];
-    let by_street: serde_json::Map<String, serde_json::Value> = streets
-        .iter()
-        .zip(names)
-        .map(|(st, name)| {
-            let share = |n: u64| n as f64 / st.slots.max(1) as f64;
-            (
-                name.to_string(),
-                json!({
-                    "slots": st.slots,
-                    "below_1e3": share(st.below[0]),
-                    "below_1e4": share(st.below[1]),
-                    "below_1e5": share(st.below[2]),
-                    "below_1e6": share(st.below[3]),
-                    "below_threshold": threshold.map(|_| share(st.below_threshold)),
-                    "at_floor": share(st.at_floor),
-                    "lowest": st.lowest,
-                }),
-            )
-        })
-        .collect();
-    json!({"threshold": threshold, "floor": floor, "streets": by_street})
-}
-
 /// Pruning's counters so far: traversals that pruned, and actions they skipped.
 fn pruning_counters<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
     let stats = run.solver.stats();
@@ -1273,7 +1197,7 @@ fn stage<S: RunSpec>(
         "visited": export.file.header.visited,
         "from_regrets": export.from_regrets,
         "train_seconds": export.file.header.train_seconds,
-        "regrets": regret_summary(run),
+        "regrets": RegretSummary::of(&run.solver, run.spec.training()).json(),
         "pruning": pruning_counters(run),
         "measure_seconds": measured.elapsed().as_secs_f64(),
         "resident_bytes": blueprint::resident_bytes(),
