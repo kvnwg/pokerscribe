@@ -586,7 +586,12 @@ fn the_cloud_trainer_and_the_commands_take_it() {
         .filter(|l| l["visited"].is_u64() && l["event"].is_null())
         .collect();
     for r in &reports {
-        for key in ["iterations_per_second", "row_bytes", "resident_bytes", "info_sets"] {
+        for key in [
+            "iterations_per_second",
+            "row_bytes",
+            "resident_bytes",
+            "info_sets",
+        ] {
             assert!(r[key].as_f64().unwrap() > 0.0, "{key}: {r}");
         }
     }
