@@ -27,7 +27,7 @@ They depend on the engine by path. Build each in its own folder with `cargo buil
 | Folder | What it does |
 | --- | --- |
 | `vec/` | The faster trainer as a prototype, and its test against today's trainer (`README.md` there) |
-| `x24/` | The council, the thinking step, the opponent readers and their tests. `council.sh`, `hard.sh` and `late.sh` show how to call it. It holds everything of the older programs x14, x16, x18 and x20 |
+| `x24/` | The council, the thinking step, the opponent readers and their tests. `council.sh`, `hard.sh` and `late.sh` show how to call it. It holds everything of the older programs x14, x16, x18 and x20. Don't reuse its `random_style` (APPENDIX.md, section 4) |
 | `x12/`, `x15/` | B0 in one seat, and B0's moves behind the council's gate |
 | `x21/`, `x22/` | Bigger trees with the fast trainer: matches, weaker tables, attackers |
 | `x32/` | Search against strangers and against copies, with the reading written before the run |

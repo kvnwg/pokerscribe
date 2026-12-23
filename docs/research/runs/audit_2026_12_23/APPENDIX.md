@@ -218,6 +218,8 @@ It changes 2% to 9% of its own moves. The errors treat hands as independent; an 
 
 The first version of the doubles leaked a player's own action into the style numbers. I found it, fixed it, and used none of its results.
 
+**Not to be reused: `random_style`** (programs x12, x15 and x24). It draws the simulator's formula players from almost the same ranges as the held-out `wildcard` bots. It made the row "the simulator's formula" above and the first prototype of the reader, by one of the specialists. The council doesn't use it: its 300 invented players come from another generator, `random_gen`, with a form and ranges of its own. No held-out table was played. Anything that will be judged at the held-out tables must draw its players elsewhere, as the new exam does (`engine/crates/exam`).
+
 **Attacks on the learned types** by the second reviewer: a fit started from "no idea", a fit that never folds strong hands, and a fit with other hand classes. All three gave the same tables or the same gain (+138 ± 12, +134 ± 13, +127 ± 18). What stays unknown is the size: equally good fits give a perfect reader anything from +156 to +308.
 
 **Matching shares isn't enough.** My first stand-ins for real people were hand-category bots fitted to the shares below. They match how often people act, but they predict real hands worst of all.
