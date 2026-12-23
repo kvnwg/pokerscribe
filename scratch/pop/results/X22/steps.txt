@@ -4,3 +4,13 @@
 2026-12-23T13:06:27Z one Vre among five S, 3600 s
 2026-12-23T13:06:45Z one S among five Vre, 3600 s
 2026-12-23T13:07:04Z one Vre among five S, 1200 s
+2026-12-23T13:07:22Z one S among five Vre, 1200 s
+2026-12-23T13:07:37Z fcpa6 against S
+2026-12-23T13:10:56Z fcpa6 against Vre
+2026-12-23T13:13:33Z wide-T against S
+2026-12-23T13:13:35Z one Vre among five S, 800,000 deals, seed 21800
+2026-12-23T13:14:12Z one S among five Vre, 800,000 deals, seed 21800
+2026-12-23T13:22:27Z wide-T against Vre
+2026-12-23T13:32:02Z attackers done
+2026-12-23T13:32:02Z all done
+2026-12-23T13:32:07Z pair, Vre first, S second, 300,000 hands a table

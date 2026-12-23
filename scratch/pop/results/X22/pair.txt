@@ -1,0 +1,2 @@
+{"table": "real-average", "hands": 300000, "first": [11.70, 2.38], "second": [13.98, 2.33], "first_minus_second": [-2.28, 1.59]}
+{"table": "real-five", "hands": 300000, "first": [14.03, 2.30], "second": [17.47, 2.29], "first_minus_second": [-3.44, 1.60]}

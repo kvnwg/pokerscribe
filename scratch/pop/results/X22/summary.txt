@@ -1,2 +1,8 @@
 one Vre among five S at 3600 s: +0.35 +- 0.65 illegal 0
 one S among five Vre at 3600 s: -0.28 +- 0.66 illegal 0
+one Vre among five S at 1200 s: -0.20 +- 0.67 illegal 0
+one S among five Vre at 1200 s: +0.30 +- 0.68 illegal 0
+{"name": "fcpa6 wins, Vre minus S, at 3600 s", "deals": 100000, "a6": {"against A": ["34.63", "1.03"], "against B": ["34.40", "1.03"], "A minus B": ["0.22", "1.00"]}, "all_in_equity": {"against A": ["33.97", "1.20"], "against B": ["35.36", "1.21"], "A minus B": ["-1.39", "1.21"]}, "actual": {"against A": ["34.55", "1.32"], "against B": ["35.15", "1.32"], "A minus B": ["-0.60", "1.32"]}}
+800,000 deals, seed 21800: one Vre among five S at 3600 s: +0.18 +- 0.32 illegal 0
+800,000 deals, seed 21800: one S among five Vre at 3600 s: -0.25 +- 0.33 illegal 0
+{"name": "wide-T wins, Vre minus S, at 3600 s", "deals": 6000, "a6": {"against A": ["247.64", "9.59"], "against B": ["335.56", "8.51"], "A minus B": ["-87.92", "8.00"]}, "all_in_equity": {"against A": ["236.60", "11.53"], "against B": ["335.52", "10.56"], "A minus B": ["-98.92", "9.58"]}, "actual": {"against A": ["244.64", "12.81"], "against B": ["339.01", "11.61"], "A minus B": ["-94.36", "10.58"]}}
