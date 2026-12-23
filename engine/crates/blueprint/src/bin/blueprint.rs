@@ -1746,7 +1746,15 @@ mod tests {
         // Limps by every seat: a larger tree, the rule in the line; a bad rule is refused.
         let limps = |rule: &str| {
             args(&[
-                "--players", "6", "--stack", "100", "--menu", "six-test", "--limp", rule, "--out",
+                "--players",
+                "6",
+                "--stack",
+                "100",
+                "--menu",
+                "six-test",
+                "--limp",
+                rule,
+                "--out",
                 out_s,
             ])
         };

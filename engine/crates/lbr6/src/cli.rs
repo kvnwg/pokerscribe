@@ -48,7 +48,7 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
      [--max-runouts N]
      [--preflop-boards N] [--flop-boards N] [--rake PCT,CAP[,nfnd]] [--load read|map]
      [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE] [--by-line on|off]
-     [--line-rows FILE] [--decision-rows FILE]
+     [--line-rows FILE [--row-detail on|off]] [--decision-rows FILE]
 
   --against SPEC     The opponents: one for every seat, or one per place clockwise from LBR6.
                      blueprint:FILE[?read=RULES] (a table strategy file; a lab file needs
@@ -97,6 +97,8 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      (default off: the report is then as without the flag).
   --line-rows FILE   Save every hand of LBR6's as CSV (deal, replay, position, line, players
                      at the flop, all-in equity, A6), in chips. Turns --by-line on.
+  --row-detail on|off  With --line-rows, add LBR6's cards and the moves before the flop
+                     (hole,preflop: lines::preflop_moves). Default off.
   --decision-rows FILE
                      Save every local decision of LBR6's as CSV: its street, opponents in,
                      the hand's line, the values of the action taken, of check or call and
@@ -132,6 +134,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let mut out: Option<PathBuf> = None;
     let mut rows: Option<PathBuf> = None;
     let mut by_line = false;
+    let mut row_detail = false;
     let mut line_rows: Option<PathBuf> = None;
     let mut decision_rows: Option<PathBuf> = None;
 
@@ -185,6 +188,13 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
             "--block" => block = number!(u64),
             "--out" => out = Some(PathBuf::from(value)),
             "--deal-rows" => rows = Some(PathBuf::from(value)),
+            "--row-detail" => {
+                row_detail = match value.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return usage("--row-detail on or off"),
+                }
+            }
             "--by-line" => {
                 by_line = match value.as_str() {
                     "on" => true,
@@ -334,9 +344,17 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     }
     if let Some(path) = line_rows {
         let mut text = String::from(crate::LineHand::HEADER);
+        if row_detail {
+            text.push(',');
+            text += crate::LineHand::HEADER_DETAIL;
+        }
         text.push('\n');
         for h in &report.line_hands {
             text += &h.row(players);
+            if row_detail {
+                text.push(',');
+                text += &h.detail();
+            }
             text.push('\n');
         }
         if let Err(e) = std::fs::write(&path, text) {

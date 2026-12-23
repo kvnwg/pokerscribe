@@ -616,6 +616,14 @@
       "date": "2026-12-18"
     },
     {
+      "name": "s1b-limp-review-mechanism",
+      "milestone": "later",
+      "seeds": [1316161, 1316200],
+      "use": "S1b limp review, items 2 and 3 (mechanism decomposition; stress tests of excluded limp lines), at $0 (docs/research/runs/s1b/limp_review/mechanism/PREREG.md, section 7): training S_3 1,316,161, M_3 1,316,162, L2_3 1,316,163 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M; new replicates of the diagnosis's and the remedies' files); 1,316,164 to 1,316,166 held for second replicates; 1,316,167 held; every LBR6 reading at 100bb that pairs by deal (standard fcpa6, the postflop-only exploiter, fca6 and menu6, the forced lines and their bases) 1,316,168; LBR6-wide-T 1,316,169; self-play counts 1,316,170; the paired tuning tables, table i of TUNING_TABLES on 1,316,171 + i (1,316,171 to 1,316,177); the stack-depth readings 1,316,180; the arms' table counts 1,316,181 + i (1,316,181 to 1,316,187) and B0's 1,316,188 + i (1,316,188 to 1,316,194); dry runs 1,316,199 and 1,316,200 (never read). The rest held for reruns. Registered before any of them is used but the dry run's 1,316,199.",
+      "registered_in": "docs/research/runs/s1b/limp_review/mechanism/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
       "name": "s1b-limp-review-lbr6-power",
       "milestone": "later",
       "seeds": [1316201, 1316240],
@@ -629,6 +637,14 @@
       "seeds": [1316441, 1316450],
       "use": "A0's pending strength repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables, table i of TUNING_TABLES on 1,316,441 + i (1,316,441 to 1,316,447), 150,000 hands a table. 1,316,448 to 1,316,450 held. 1,316,101 to 1,316,360 are the limp review's lanes' and 1,316,401 to 1,316,440 S0.3's, registered on their own branches. Registered before any of them is used. Read once.",
       "registered_in": "docs/research/runs/s1b/blueprint2/a0r/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-searcher-check",
+      "milestone": "later",
+      "seeds": [1316451, 1316480],
+      "use": "S1b, the searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md), in one of two ways since 23 Dec 2026: strength on its 1,024M file (R+), or leaf tables and strength on its 4,096M file (R4); the exploiters only after a gain. The leaf tables of R4 1,316,456. The strength runs: the arena (each arm at one seat among five copies of the base, every arm on the same deals, and the same deals on either base, on purpose) 1,316,451, the latency harness on S_off and S_fix 1,316,454. The exploiters' run: LBR6-wide-T against S_off, R4 and R+ 1,316,452; LBR6-fcpa6 against the same three 1,316,453. The strength runs' tables play the judged run's own decks (s1b0-r0-search, 1,301,833 to 1,301,839) on purpose: S_off, R4 and B0 on the decks where R+, B0 and the judged S have been read; on R+ 14 of the judged run's own shards of S are played again. The free check at $0: training the lab file 1,316,461, its leaf tables 1,316,462, the seven tuning tables 1,316,463 + i (1,316,463 to 1,316,469), the arena 1,316,470, wide-T 1,316,471, fcpa6 1,316,472, the latency harness 1,316,473; the broken leaf tables' test 1,316,463 to 1,316,469 again (the same decks, on purpose); the dry runs 1,316,474 to 1,316,480 (every kind on 1,316,474, its tables 1,316,474 + i; never read). The Monte Carlo of the rule's outcomes (outcomes.py; no hand is played) 1,316,455. 1,316,457 to 1,316,460 held for reruns of a step that could not complete. 1,316,101 to 1,316,450 are taken on other branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/searcher_check/PLAN.md",
       "date": "2026-12-22"
     },
     {
