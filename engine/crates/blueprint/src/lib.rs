@@ -53,6 +53,7 @@ pub mod matches;
 pub mod play;
 pub mod post;
 pub mod probs;
+pub mod regrets;
 pub mod respond;
 pub mod route;
 pub mod seat;
@@ -77,6 +78,7 @@ pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
     LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, MENU_NAMES,
 };
+pub use regrets::RegretSummary;
 pub use stream::{export_streamed, StreamedExport};
 pub use table_play::{commits, MappedReading, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
 pub use train::{

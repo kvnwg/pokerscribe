@@ -1,0 +1,100 @@
+full 1317111 0 0 c c f c f k k k k k k k k r225 f c c k k k
+full 1317111 1 1 f c c f f k k k r175 f f
+full 1317111 2 2 r327 c f f f c k k k k k k k k r1134 c c
+full 1317111 3 3 f f f f c r318 c k k k k k k
+full 1317111 4 4 c f c c c r250 c c c f k k k k k k k k k k k k
+full 1317111 5 5 f f c c f k k k k k k k k k k
+full 1317111 6 0 c f c f f r394 f f
+full 1317111 7 1 f c f f f k k k k k k k
+full 1317111 8 2 f f c f f k k k r211 c r544 c
+full 1317111 9 3 f c c f f k k k k k k k k k k
+full 1317111 10 4 c c f f f k r175 c c k k k k k k
+full 1317111 11 5 f c f c f k k k k k k k k k k
+full 1317111 12 0 f f c f r400 f c k k k k k k
+full 1317111 13 1 c f f c f k k k k k k k k k k
+full 1317111 14 2 f f f f c k k k k k k k
+full 1317111 15 3 r250 f f f f f
+full 1317111 16 4 c f f c c k k k k k k k k k k k k k
+full 1317111 17 5 f f c c f k k k k k k k k k k
+full 1317111 18 0 c f f f f k k k k k k k
+full 1317111 19 1 c f f r325 f c f k k k k k k
+full 1317111 20 2 c r250 f c f c f k k k k k k k k k
+full 1317111 21 3 f c f f f k k k k k k k
+full 1317111 22 4 c c c c c k k k k k k k k k k k k k k r660 f f f f f
+full 1317111 23 5 f f f c f k k k k k k k
+full 1317111 24 0 f f c f c k k k k k k k k k k
+full 1317111 25 1 f c f f f k k k k k r141 c
+full 1317111 26 2 c c f f c k k k k k k k k r440 f f c k r1408 c
+full 1317111 27 3 r250 f f f f f
+full 1317111 28 4 c r393 f f f f f
+full 1317111 29 5 c c f f f k k k k k k k k k k
+full 1317111 30 0 c r332 f f f c c k k k k k k k k k
+full 1317111 31 1 c f r250 f f f c k k k k k r325 f
+full 1317111 32 2 f f c c c k k k k k k k k k k k k k
+full 1317111 33 3 c c f f f k k k k k k k k k k
+full 1317111 34 4 c c f f r344 f f c k k k k k r731 c
+full 1317111 35 5 f f c r387 f f c k k k k k k
+full 1317111 36 0 f f f f r352 f
+full 1317111 37 1 c f f f c r388 c c k k k k k k k k k
+full 1317111 38 2 c r250 r750 f f f c c k k k k r9250* f f
+full 1317111 39 3 f c f c f k k k k k k k k k k
+full 1317111 40 4 f f f c c r250 c f k k k k k k
+full 1317111 41 5 c c f f f k k k k k k k k k k
+full 1317111 42 0 f c r344 f f f c k k k k k k
+full 1317111 43 1 f c f r375 f f f
+full 1317111 44 2 f f f f f
+full 1317111 45 3 c f c f c k k k k k k r244 f* c c k r728 c c
+full 1317111 46 4 f f f c c k k k k k k k k r480* c c
+full 1317111 47 5 f c f f r400 f c r594* f
+full 1317111 48 0 f f r321 f f f
+full 1317111 49 1 c c f f f k r295 c c r630 f c r1287 c
+full 1317111 50 2 r366 f f f c c k k k k k k k k k
+full 1317111 51 3 c f f r301 f c f k k k k k k
+full 1317111 52 4 c f f f c r250 f f
+full 1317111 53 5 f c c f r250 f f c k k k k r1120* f
+full 1317111 54 0 f r323 f f f f
+full 1317111 55 1 f c f f c k k k k k k k k k k
+full 1317111 56 2 f c c f f k k k k k k k k k k
+full 1317111 57 3 r400 c f f c f k r9600* f f
+full 1317111 58 4 f c c c c k k k k k k k k k k k k k k k k
+full 1317111 59 5 f c c c f k k k k k k k k k r333 c c c
+full 1317111 60 0 f f f r300* f c k r325 f
+full 1317111 61 1 r306 c f f r918 f r2754 f c k k k k k k
+full 1317111 62 2 f r250 c f c f k k k k r561* f c k k
+full 1317111 63 3 c c f c c k k k k k k k k k k k k k k k k
+full 1317111 64 4 f f c f c k k k k k k k k k k
+full 1317111 65 5 f c f r341 f f f
+full 1317111 66 0 c c c r250 f c c c c k k k k k k k k k r1300* c f c f k k k
+full 1317111 67 1 f r302 c f c f k k k k r561 c f r1812 f*
+full 1317111 68 2 c f c c f k k k k k k k k k k k k k
+full 1317111 69 3 f f c f c k k k k k k k k k k
+full 1317111 70 4 f r355 c f f c k k k r368* f c r611* f
+full 1317111 71 5 c f f c f k k k k k k k k k k
+full 1317111 72 0 c f c f r314 f c c k k k k k k r572 c f
+full 1317111 73 1 c c f r338 f f c c k k k k k k k k k
+full 1317111 74 2 f f f f f
+full 1317111 75 3 f f f f f
+full 1317111 76 4 f c f c c k k k k k k r200 c f c k k k
+full 1317111 77 5 c f c f c k k k k k r200 f f c k k
+full 1317111 78 0 c c f r250 c f f c k k k k k k k k k
+full 1317111 79 1 f f f r393 f f
+full 1317111 80 2 c c f f r368 c c f k k k k k k k k k
+full 1317111 81 3 f c c c f k k k k k k k k k k k k k
+full 1317111 82 4 f f f c c k k k k k k k k k k
+full 1317111 83 5 r340 c f f f c k k k k k k k k k
+full 1317111 84 0 f f r366 f c f k k k k k k
+full 1317111 85 1 f r344 f c f c k k k k k k k k k
+full 1317111 86 2 r322 f c f f c k k k k k k k k k
+full 1317111 87 3 f f c f c k k k k k k k k k k
+full 1317111 88 4 c c c f f k k k k k r149* f c c k k k
+full 1317111 89 5 c f f f f k k k k k k k
+full 1317111 90 0 c f f c f k k k k k k k k k k
+full 1317111 91 1 c c c r307 c f f f f k k k k k k
+full 1317111 92 2 c f r390 f r1170 c f c k k k k k k k k k
+full 1317111 93 3 f f f c c k k k k k k k k k k
+full 1317111 94 4 f f c c f r250 c c r400 f c k k k k
+full 1317111 95 5 f f c c f k k k k k k k k k k
+full 1317111 96 0 f c f c f k k k k k k k k k k
+full 1317111 97 1 c f r250 c c f f k k k k k k k k k
+full 1317111 98 2 f f c c c k k k k k k k k k k k k k
+full 1317111 99 3 f c f c c k k k k k k k k k k k k k

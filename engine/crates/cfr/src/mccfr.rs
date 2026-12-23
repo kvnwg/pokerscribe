@@ -928,17 +928,6 @@ impl<G: Game> Mccfr<G> {
         });
     }
 
-    /// The information sets seen so far and their slots, in one part of them
-    /// ([`Mccfr::for_each_set_in`]): counted, nothing copied. Only reads.
-    pub fn seen_in(&self, part: usize) -> (usize, usize) {
-        let (mut sets, mut slots) = (0, 0);
-        self.for_each_seen_in(part, |e| {
-            sets += 1;
-            slots += e.num_actions;
-        });
-        (sets, slots)
-    }
-
     /// Whether a set has a regret or strategy sum that is not zero.
     fn has_numbers(&self, e: &Slots) -> bool {
         (0..e.num_actions).any(|i| self.core.regret.get(e.offset + i) != 0.0)

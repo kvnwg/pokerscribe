@@ -1,0 +1,122 @@
+# The council in the real code
+
+**Status:** part 1, the exact port, is done. Parts 2 to 6 are not. $0 so far.
+
+The council passed its paid test at full size on 23 December 2026
+(`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
+is the plan of the build. What the council is: `engine/crates/council/README.md`. For the session that goes on
+from here: `HANDOVER.md`.
+
+| Part | What | Status |
+| --- | --- | --- |
+| 1 | The models, the rule and the play-outs in tested code. It makes the prototype's exact moves. Notes and gate as switches | done |
+| 2 | A fixed strategy: the same spot always gets the same answer | designed below |
+| 3 | No peeking: every hidden card dealt again, and the move never changes | the port's tests already hide every card; the test on a real file comes with part 2 |
+| 4 | Its move for every hand at once, so that the attackers can play it | designed below |
+| 5 | A time limit, and how long a decision takes | not started |
+| 6 | The lab reading, then the settings written down as frozen | rule below |
+
+## Part 1: the port
+
+The audit's program played whole hands on two files, and every move of its council was stored. The new
+code plays the same hands and must make the same move each time, with every hidden card replaced.
+
+| Hands from | File | Moves | Not the file's | Same as the prototype |
+| --- | --- | --- | --- | --- |
+| Five unlike players, a mixed table, stations, single real people (without notes and gate) | the small formula strategy | 1,192 | 150 | all |
+| Single real people, five unlike players, stations (with notes and gate, 100 hands of a session each) | the small formula strategy | 483 | 21 | all |
+| Single real people, stations (without notes and gate) | a lab strategy file, 10 card groups, 6 million rounds | 2,641 | 104 | all |
+| Doubles, average real people (with notes and gate) | the same lab file | 3,145 | 112 | all |
+
+- The stored hands are in the repo (`engine/crates/council/tests/data`). They stand on a small strategy by formula
+  instead of a strategy file, because a real one is far too big to store. The hands on the lab file were compared
+  once, on 23 December 2026, and aren't stored.
+- `prototype/spots.py` makes them again. It changes only how the audit's program opens its file and what it
+  writes down, never its council. Seed 1,317,111.
+
+## The rule for the choice: notes and gate, or neither
+
+**Written on 23 December 2026, before any run of the new code at a table.** I knew the paid test's results when I
+wrote it. On those numbers it leans towards the version without memory, so please object now if that is not wanted.
+
+**The two versions.** *With* is the council with notes and gate. *Without* has neither.
+
+**Where they play.** The same deals and dice for both versions and the plain file, sessions of 300 hands. The
+session is the unit of every error.
+
+| Tables | Players | Hands for each version, at least |
+| --- | --- | --- |
+| Weak | The exam's three kinds, tuning seeds only: formula, amateur, learned | 150,000 a kind |
+| Strong strangers | A file with other card groups and its own training | 60,000 |
+| Players who change | 150 hands as weak players (each of the three kinds), then our own file | 45,000 a kind |
+
+**Step 1. Is a version safe?** It is out if one of these is true:
+
+- at any of the three weak kinds it loses to the plain file, z below -2;
+- at the strong strangers the lower 95% bound of its gain is below -3;
+- at any kind of player who changes, it loses more after the change than it gained before.
+
+**Step 2. Which one?**
+
+1. If only one is safe, that one. If neither is, stop and say so.
+2. If both are safe, take the average over the three weak kinds of (*with* minus *without*). **Without wins the
+   choice if the upper 95% bound of that average is below +1.0 bb/100 and *with* isn't clearly ahead (z above 2 and
+   more than 2 bb/100) at any single kind.** Otherwise *with*, which is the version the owner's rule chose.
+
+**Why a margin of 1.** *Without* is worth a little to us beyond what it wins: attackers can play the very
+thing we would field, nobody can fool it by acting weak first, and it needs nobody's history. One bb/100 is my price for that.
+
+**If the error is too big** (the average's standard error above 0.5), more sessions are played on fresh tables of the
+same range before anything is read. No look at the result decides when to stop.
+
+## What memory means for the exam's question about attackers
+
+The attackers (LBR6) start every hand fresh. A council with notes and gate then knows nobody, the gate stays
+shut nearly always, and the attacker meets the plain file. **So a pass of *with* in that question says something about
+our file and nothing about the council.** The result must say so in those words.
+
+A fair attack on the version with memory has two halves:
+
+1. **Act weak.** The attacker plays like a weak player for a number of hands (50, 150, 300), and pays for it.
+2. **Strike.** The notes are frozen as they are then. A council with frozen notes is a fixed strategy, so LBR6
+   can play it. Its winnings, minus the price of the first half, spread over the session, are what the attack is worth.
+
+The best of the three lengths counts. The notes keep changing in truth while the attacker strikes, which closes the gate
+again, so this reads the danger too high rather than too low.
+
+## Part 2 and 4: one design for both
+
+**The aim.** The move is a function of the public hand, our two cards and a fixed salt (and the notes, if they
+are on). Asking for all our hands at once gives the very same answers as asking one by one, not just close ones.
+
+- **One stream of dealt hands for each public hand.** Its dice come from the public hand and the salt, never from our
+  cards. A dealt hand holds the others' cards and the board to come, drawn as if we held nothing.
+- **Our cards only throw some of them out.** A hand of ours uses the first 24, then the next 72, that don't clash with it. That is
+  the right chance for the others' cards given ours, for the models too.
+- **So one stream serves all our hands.** For every hand of ours the same dealt hands are played out. Our
+  hands that make the same moves go down the hand together, and only the showdown is counted one by one.
+- **The file's own move** is drawn with a number made from the public hand, our cards and the salt.
+- **Seats are counted from the button**, so that the answer doesn't depend on a chair's number.
+- **The models asked** are a fixed, small, varied set of each kind: the most unlike ones, as the doubles are chosen today.
+
+**What it may cost.** The six models are drawn anew each hand today, so over many hands all 300 have a say. A fixed set can
+have a blind spot. Part 2 measures it against the port on fresh deals at the exam's tuning tables.
+
+## Trade-offs (safeguard 1)
+
+| Choice | Possible cost | How it is measured |
+| --- | --- | --- |
+| A fixed set of models | unknown, so it counts as over 2 bb/100 until measured | Part 2, against the port |
+| The file's move no longer truly random | An attacker who knows the salt wins more | Part 4: LBR6 against the plain file with and without the fixed number |
+| A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
+| None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
+
+## Seeds
+
+1,317,111 to 1,317,200 (`docs/research/seeds.json`, `council-build`), and the exam's tuning seeds:
+
+| Seed | Use |
+| --- | --- |
+| 1,317,111 | The stored hands, and the tests' sessions |
+| 1,317,112 | The port on a lab file |
+| 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
