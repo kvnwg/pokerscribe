@@ -227,7 +227,7 @@ pub(crate) struct Worker {
     scratch: Scratch,
     pub stats: MccfrStats,
     /// The every-hand traversal's scratch, made at its first iteration.
-    pub hands: Option<Box<dyn std::any::Any + Send>>,
+    pub hands: Option<Box<dyn std::any::Any + Send + Sync>>,
     /// Times an every-hand traversal found a decision point's lock taken.
     pub lock_waits: u64,
 }
@@ -919,6 +919,17 @@ impl<G: Game> Mccfr<G> {
             }
             f(e);
         });
+    }
+
+    /// The information sets seen so far and their slots, in one part of them
+    /// ([`Mccfr::for_each_set_in`]): counted, nothing copied. Only reads.
+    pub fn seen_in(&self, part: usize) -> (usize, usize) {
+        let (mut sets, mut slots) = (0, 0);
+        self.for_each_seen_in(part, |e| {
+            sets += 1;
+            slots += e.num_actions;
+        });
+        (sets, slots)
     }
 
     /// Whether a set has a regret or strategy sum that is not zero.

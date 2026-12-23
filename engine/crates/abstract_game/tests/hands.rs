@@ -229,7 +229,7 @@ fn shared_storage_adds_up_too() {
     ];
     let shared = || {
         TableGame::new(2, 60, &two, Made, 1 << 24)
-            .and_then(|g| Ok(g.shared(&ShareSpec::spr6()).unwrap()))
+            .map(|g| g.shared(&ShareSpec::spr6()).unwrap())
             .unwrap()
     };
     let slow_game = shared();

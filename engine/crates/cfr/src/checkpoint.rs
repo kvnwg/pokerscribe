@@ -787,6 +787,27 @@ impl<G: Game + Sync> Mccfr<G> {
             }
         }
     }
+
+    /// Trains until `until` iterations in all, a stop asked for (SIGTERM), or `time` has
+    /// passed, whichever comes first, and saves nothing: for a caller that does something of
+    /// its own between legs (a log line, a strategy file, a save when one is due). `None` when
+    /// it was the time. Legs change nothing on one thread: the iterations are the same ones.
+    pub fn train_for(&mut self, until: u64, time: Duration) -> Option<Stop> {
+        if self.iteration < until && !signal::stop_requested() {
+            let pause = Pause {
+                deadline: Instant::now().checked_add(time),
+            };
+            self.advance(until, Some(&pause));
+            self.core.places.collect();
+        }
+        if self.iteration >= until {
+            Some(Stop::Finished)
+        } else if signal::stop_requested() {
+            Some(Stop::Requested)
+        } else {
+            None
+        }
+    }
 }
 
 #[cfg(test)]

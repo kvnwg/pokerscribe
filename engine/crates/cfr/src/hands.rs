@@ -88,7 +88,7 @@ pub enum Payoff {
 pub trait HandGame: Game + Sync {
     /// The cards of one traversal: the others' hands, the board, and the hands left for the
     /// traversing player.
-    type Deal: Default + Send + 'static;
+    type Deal: Default + Send + Sync + 'static;
 
     /// Buckets in a betting round, at most [`ROW`].
     fn buckets(&self, round: usize) -> usize;
@@ -122,7 +122,7 @@ pub trait HandGame: Game + Sync {
 
 /// Whether the traversal can run `game` with `layout`: rows of at most [`ROW`] buckets, and
 /// no more actions, players or rounds than it has room for.
-pub(crate) fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
+pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
     let seats = game.num_players();
     if seats > MAX_SEATS {
         return Err(format!(
@@ -280,7 +280,7 @@ impl<G: HandGame> EveryHand<G> {
 /// One traversal per player, players in order, each on cards of its own.
 fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
     let mut scratch: Box<Scratch<G::Deal>> =
-        match w.hands.take().map(<Box<dyn Any + Send>>::downcast) {
+        match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(s)) => s,
             _ => Box::new(Scratch::new()),
         };

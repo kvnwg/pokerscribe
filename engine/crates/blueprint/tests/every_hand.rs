@@ -1,0 +1,696 @@
+//! Table blueprints trained on every hand of the trained player at once (`training.every_hand`,
+//! `cfr::hands`): the files are today's kind of file, and the play in them agrees with today's
+//! trainer's.
+//!
+//! - On one thread the same seed gives the same file twice, and a run stopped and resumed is
+//!   the run in one session, checkpoint and file byte for byte.
+//! - Situations never visited, and visited but never averaged, are exported by today's rule.
+//! - Every reader takes the files: loaded and mapped, played in the arena, answered by BR6.
+//! - A file's fingerprint leaves out the training time and nothing else.
+//! - On a small hold'em game the file ties with today's trainer's, and a best response wins no
+//!   more against it, within tolerances written down before the runs
+//!   (`docs/research/runs/fast_trainer/README.md`). The slow test is ignored, with a fast one
+//!   beside it.
+//! - With built tables (`BLUEPRINT_TABLES`, ignored without): the trainer itself, the cloud
+//!   trainer's contract, and the commands on its files.
+
+mod common;
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use abstract_game::{BoardRows, TableGame};
+use blueprint::seat::answering_agent;
+use blueprint::table_match::{run, OtherSeat, TableMatch};
+use blueprint::{
+    response_value, DenseSettings, FileGame, Load, PruneSettings, ResponseGame, StrategyFile,
+    TableBlueprint, TableSpec, Training,
+};
+use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
+use common::{table, Category};
+
+/// A folder of the test's own, removed at the end.
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new(name: &str) -> Scratch {
+        let dir = std::env::temp_dir().join(format!("every-hand-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Scratch(dir)
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The cloud trainer's numbers: whole regrets with a floor, early iterations weighing less.
+fn config(sampling: Sampling, seed: u64, threads: usize, linear: [u64; 2]) -> MccfrConfig {
+    MccfrConfig::new(sampling, seed)
+        .threads(threads)
+        .compact(100.0)
+        .regret_floor(-3.1e6)
+        .linear(linear[0], linear[1])
+}
+
+fn every_hand(seed: u64, threads: usize, linear: [u64; 2]) -> Mccfr<TableGame<Category>> {
+    let game = table(3, 10);
+    let layout = game.dense_layout().unwrap();
+    let cfg = config(Sampling::EveryHand, seed, threads, linear);
+    Mccfr::every_hand(game, cfg, layout)
+}
+
+fn file_of(solver: &Mccfr<TableGame<Category>>, train_seconds: f64) -> StrategyFile {
+    StrategyFile::from_table_solver(solver, None, None, train_seconds).file
+}
+
+#[test]
+fn the_same_seed_gives_the_same_file_and_a_resume_changes_nothing() {
+    let dir = Scratch::new("resume");
+    let linear = [100, 800];
+    let mut once = every_hand(3, 1, linear);
+    once.run(1_500);
+    let file = file_of(&once, 0.0);
+    let mut again = every_hand(3, 1, linear);
+    again.run(1_500);
+    assert_eq!(file.to_bytes(), file_of(&again, 0.0).to_bytes());
+    let mut other = every_hand(4, 1, linear);
+    other.run(1_500);
+    assert_ne!(file.probs, file_of(&other, 0.0).probs);
+
+    // Stopped inside a weighting interval, and again after the last.
+    let (a, b) = (dir.path("a.ckpt"), dir.path("b.ckpt"));
+    let mut solver = every_hand(3, 1, linear);
+    for stop in [250, 1_111] {
+        solver.run(stop - solver.iterations());
+        solver.save(&a).unwrap();
+        let game = table(3, 10);
+        let layout = game.dense_layout().unwrap();
+        solver = Mccfr::resume_every_hand(game, layout, &a).unwrap();
+        assert_eq!(solver.iterations(), stop);
+    }
+    solver.run(1_500 - solver.iterations());
+    solver.save(&a).unwrap();
+    once.save(&b).unwrap();
+    assert!(std::fs::read(&a).unwrap() == std::fs::read(&b).unwrap());
+    assert_eq!(file.to_bytes(), file_of(&solver, 0.0).to_bytes());
+}
+
+#[test]
+fn the_export_is_todays_rule_for_sets_without_an_average() {
+    let mut solver = every_hand(9, 1, [100, 800]);
+    solver.run(60);
+    let export = StrategyFile::from_table_solver(&solver, None, None, 0.0);
+    let layout = solver.game().layout();
+    let groups = solver.dense_layout().unwrap().groups();
+    let (mut averaged, mut from_regrets, mut empty, mut unseen) = (0u64, 0u64, 0u64, 0u64);
+    solver.for_each_dense_set(0..groups, |key, regrets, sums| {
+        let (bucket, block) = (key / groups as u64, (key % groups as u64) as u32);
+        let start = layout.block_start(block, bucket);
+        let stored = &export.file.probs[start..start + regrets.len()];
+        let seen = regrets.iter().chain(sums).any(|&x| x != 0.0);
+        let mut expected = vec![0u16; regrets.len()];
+        let positive: Vec<f64> = regrets.iter().map(|&r| r.max(0.0)).collect();
+        if sums.iter().sum::<f64>() > 0.0 {
+            averaged += 1;
+            blueprint::quantize(sums, &mut expected);
+        } else if positive.iter().sum::<f64>() > 0.0 {
+            // Visited as the trained player only: the current strategy.
+            from_regrets += 1;
+            blueprint::quantize(&positive, &mut expected);
+        } else if seen {
+            // No average, and no action with a positive regret: uniform.
+            empty += 1;
+        } else {
+            unseen += 1;
+        }
+        assert_eq!(stored, expected, "block {block}, bucket {bucket}");
+    });
+    println!("{averaged} averaged, {from_regrets} from regrets, {empty} empty, {unseen} unseen");
+    assert!(averaged > 100 && from_regrets > 100 && unseen > 100);
+    assert_eq!(export.from_regrets, from_regrets);
+    assert_eq!(export.file.header.visited, averaged + from_regrets);
+    assert_eq!(
+        averaged + from_regrets + empty + unseen,
+        export.file.header.info_sets
+    );
+}
+
+#[test]
+fn every_reader_takes_the_file() {
+    let dir = Scratch::new("readers");
+    let mut solver = every_hand(6, 2, [100, 800]);
+    solver.run(3_000);
+    let file = file_of(&solver, 1.5);
+    let path = dir.path("every.bps");
+    file.save(&path).unwrap();
+
+    // Loaded, mapped, and as the search reads it: the same numbers, of today's format.
+    let loaded = StrategyFile::load(&path).unwrap();
+    assert_eq!(loaded, file);
+    let game = table(3, 10);
+    loaded.check_game(&game).unwrap();
+    let mapped = StrategyFile::open(&path, Load::Map).unwrap();
+    mapped.check_game(&game).unwrap();
+    let play = TableBlueprint::new(table(3, 10), loaded).unwrap();
+    let mapped = TableBlueprint::from_open(table(3, 10), mapped).unwrap();
+    // In the arena: every action legal and explained, and the same match from either.
+    let match_of = |bp: TableBlueprint<Category>| {
+        let bp = Arc::new(bp);
+        let hook = |_: &str, _: &TableMatch| Some(Ok(seat(&bp)));
+        let mut m = TableMatch::new(vec!["every".into(), "again".into()]);
+        m.lineup = Some(vec![0, 1, 0]);
+        m.deals = 200;
+        m.seed = 9;
+        m.threads = 2;
+        run(&m, &hook).unwrap()["report"]["results"].clone()
+    };
+    let (a, b) = (match_of(play), match_of(mapped));
+    assert_eq!(a, b);
+    for r in a.as_array().unwrap() {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+        assert_eq!(r["aivat"]["unknown_decisions"], 0, "{r}");
+        assert_eq!(r["aivat"]["unexplained_decisions"], 0, "{r}");
+    }
+
+    // BR6 trains against one and wins: a file of 50 iterations, weak enough for a short
+    // response to show it.
+    let mut weak = every_hand(6, 1, [100, 800]);
+    weak.run(50);
+    let file = file_of(&weak, 0.0);
+    let game = Arc::new(table(3, 10));
+    let response = ResponseGame::new(game.clone(), &file).unwrap();
+    let mut br = Mccfr::new(response, MccfrConfig::new(Sampling::External, 1));
+    br.run(50_000);
+    let br = StrategyFile::from_file_game(&br, None, None, None, 0.0).file;
+    let won = response_value(&game, &br, &file, None, 200_000, 11).unwrap();
+    assert!(won.bb_per_100 > 3.0 * won.std_err, "{won:?}");
+}
+
+#[test]
+fn a_fingerprint_leaves_out_the_time_and_nothing_else() {
+    let dir = Scratch::new("fingerprint");
+    let mut solver = every_hand(6, 1, [100, 800]);
+    solver.run(200);
+    let print = |name: &str, file: &StrategyFile| {
+        let path = dir.path(name);
+        file.save(&path).unwrap();
+        StrategyFile::fingerprint(&path).unwrap()
+    };
+    let fast = file_of(&solver, 1.25);
+    let slow = file_of(&solver, 987.5);
+    assert_ne!(fast.to_bytes(), slow.to_bytes());
+    let known = print("fast.bps", &fast);
+    assert_eq!(known, print("slow.bps", &slow));
+
+    // One probability, or anything else in the header, is another file.
+    let mut changed = fast.clone();
+    let last = changed.probs.len() - 1;
+    changed.probs[last] ^= 1;
+    assert_ne!(known, print("changed.bps", &changed));
+    let mut longer = fast.clone();
+    longer.header.iterations += 1;
+    assert_ne!(known, print("longer.bps", &longer));
+
+    // A file cut short is refused.
+    let bytes = fast.to_bytes();
+    let cut = dir.path("cut.bps");
+    std::fs::write(&cut, &bytes[..20]).unwrap();
+    assert!(StrategyFile::fingerprint(&cut).is_err());
+}
+
+#[test]
+fn the_spec_is_as_before_without_it_and_checked_with_it() {
+    // Off: not in the JSON, so specs and headers are as they were.
+    let mut t = Training::default();
+    assert!(!serde_json::to_string(&t).unwrap().contains("every_hand"));
+    assert_eq!(t.mccfr_config().sampling, Sampling::External);
+    t.check(true).unwrap();
+    t.check(false).unwrap();
+    // On: a table run with the dense layout and no pruning.
+    t.every_hand = true;
+    assert!(t.check(true).unwrap_err().contains("dense"));
+    t.dense = Some(DenseSettings::default());
+    t.check(true).unwrap();
+    assert_eq!(t.mccfr_config().sampling, Sampling::EveryHand);
+    assert!(t.check(false).is_err());
+    let text = serde_json::to_string(&t).unwrap();
+    assert!(text.contains(r#""every_hand":true"#));
+    assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), t);
+    t.pruning = Some(PruneSettings {
+        warmup: 1,
+        threshold: -1.0,
+        probability: 0.95,
+        importance_weighted: false,
+    });
+    assert!(t.check(true).unwrap_err().contains("pruning"));
+}
+
+/// A blueprint's seat at the arena's table.
+fn seat(bp: &Arc<TableBlueprint<Category>>) -> OtherSeat {
+    let seated = bp.clone();
+    OtherSeat {
+        make: Box::new(move |name| answering_agent(name, seated.clone())),
+        label: "every".into(),
+        spec: spec(Path::new("")),
+        report: Box::new(|| serde_json::json!({})),
+    }
+}
+
+/// A small table run on the tables in `tables`.
+fn spec(tables: &Path) -> TableSpec {
+    TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: tables.to_path_buf(),
+        training: Training {
+            seed: 5,
+            threads: 1,
+            linear: Some([100, 800]),
+            dense: Some(DenseSettings::default()),
+            every_hand: true,
+            ..Training::default()
+        },
+        ante: 0,
+        rake: Default::default(),
+        limp: None,
+        share: None,
+    }
+}
+
+/// One side of the agreement test.
+struct Budget {
+    seed: u64,
+    iterations: u64,
+}
+
+/// The agreement test's numbers (`docs/research/runs/fast_trainer/README.md`).
+struct Agreement {
+    today: Budget,
+    every: Budget,
+    /// Hands of play each way, and their seed.
+    play: (u64, u64),
+    /// The largest edge either way, bb/100.
+    tolerance: f64,
+}
+
+/// Half the difference between A among two B and B among two A on the same deals, with its
+/// standard error: how much better A is.
+fn edge(
+    game: &TableGame<Category>,
+    a: &StrategyFile,
+    b: &StrategyFile,
+    play: (u64, u64),
+) -> (f64, f64) {
+    let x = response_value(game, a, b, None, play.0, play.1).unwrap();
+    let y = response_value(game, b, a, None, play.0, play.1).unwrap();
+    (
+        (x.bb_per_100 - y.bb_per_100) / 2.0,
+        x.std_err.hypot(y.std_err) / 2.0,
+    )
+}
+
+/// Trains both files, each on one thread so that every run of the test gives the same answer,
+/// and holds them to the tolerance on play.
+fn agree(t: &Agreement) -> (StrategyFile, StrategyFile) {
+    let game = table(3, 10);
+    let layout = game.dense_layout().unwrap();
+    // Weighted over the first half, 100 steps, each its own way.
+    let linear = |n: u64| [n / 200, n / 2];
+    let one_hand = || {
+        let cfg = config(
+            Sampling::External,
+            t.today.seed,
+            1,
+            linear(t.today.iterations),
+        );
+        let mut solver = Mccfr::dense(table(3, 10), cfg, layout.clone());
+        solver.run(t.today.iterations);
+        file_of(&solver, 0.0)
+    };
+    let rows = Arc::new(BoardRows::build(&Category, 4));
+    let all_hands = |n: u64| {
+        let game = table(3, 10).with_board_rows(rows.clone());
+        let cfg = config(Sampling::EveryHand, t.every.seed, 1, linear(n));
+        let mut solver = Mccfr::every_hand(game, cfg, layout.clone());
+        solver.run(n);
+        file_of(&solver, 0.0)
+    };
+    let (today, every, weak) = std::thread::scope(|s| {
+        let today = s.spawn(one_hand);
+        let weak = s.spawn(|| all_hands(t.every.iterations / 100));
+        let every = all_hands(t.every.iterations);
+        (today.join().unwrap(), every, weak.join().unwrap())
+    });
+
+    let (d, se) = edge(&game, &every, &today, t.play);
+    println!("the new file against today's: {d:+.3} +- {se:.3} bb/100");
+    assert!(se < t.tolerance / 3.0, "can't tell: {se}");
+    assert!(d.abs() < t.tolerance, "{d} +- {se}");
+
+    // The test can fail: a file from a hundredth of the iterations does.
+    let (weak, se) = edge(&game, &weak, &today, t.play);
+    println!("a hundredth of its iterations: {weak:+.3} +- {se:.3} bb/100");
+    assert!(weak < -t.tolerance, "{weak} +- {se}");
+    (every, today)
+}
+
+#[test]
+fn a_small_holdem_game_agrees_with_todays_trainer() {
+    let t = Agreement {
+        today: Budget {
+            seed: 1_316_505,
+            iterations: 1_200_000,
+        },
+        every: Budget {
+            seed: 1_316_506,
+            iterations: 120_000,
+        },
+        play: (1_000_000, 1_316_509),
+        tolerance: 3.0,
+    };
+    agree(&t);
+}
+
+#[test]
+#[ignore = "slow: a_small_holdem_game_agrees_with_todays_trainer is its fast twin"]
+fn a_small_holdem_game_agrees_with_todays_trainer_at_length() {
+    let t = Agreement {
+        today: Budget {
+            seed: 1_316_501,
+            iterations: 4_000_000,
+        },
+        every: Budget {
+            seed: 1_316_502,
+            iterations: 400_000,
+        },
+        play: (8_000_000, 1_316_507),
+        tolerance: 1.0,
+    };
+    let (every, today) = agree(&t);
+    let game = Arc::new(table(3, 10));
+    let attack = |file: &StrategyFile| {
+        let response = ResponseGame::new(game.clone(), file).unwrap();
+        let cfg = MccfrConfig::new(Sampling::External, 1_316_510).threads(4);
+        let mut solver = Mccfr::new(response, cfg);
+        solver.run(4_000_000);
+        let br = StrategyFile::from_file_game(&solver, None, None, None, 0.0).file;
+        response_value(&game, &br, file, None, 4_000_000, 1_316_511).unwrap()
+    };
+    let (new, old) = (attack(&every), attack(&today));
+    let more = new.bb_per_100 - old.bb_per_100;
+    println!(
+        "a best response wins {:.3} +- {:.3} against the new file, {:.3} +- {:.3} against today's",
+        new.bb_per_100, new.std_err, old.bb_per_100, old.std_err
+    );
+    assert!(more < 3.0, "{more}: {new:?}, {old:?}");
+}
+
+/// The folder of built tables the ignored tests below run on, or `None`: nothing to check.
+fn built() -> Option<PathBuf> {
+    let tables = std::env::var_os("BLUEPRINT_TABLES").map(PathBuf::from);
+    if tables.is_none() {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+    }
+    tables
+}
+
+/// The trainer itself on built tables: watched, with snapshots, reports and saves on the way,
+/// it is the run without them; stopped and resumed, the run in one session; and a run of one
+/// kind is never resumed as the other.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_trainer_runs_it_on_built_tables() {
+    use blueprint::{Buckets, Progress, Session, TableRun, Watch};
+    use std::time::Duration;
+
+    let Some(tables) = built() else { return };
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = Scratch::new("trainer");
+    let spec = spec(&tables);
+    let open = |name: &str| TableRun::open_with(spec.clone(), &base.path(name), buckets.clone());
+    let checkpoint = |name: &str| std::fs::read(TableRun::checkpoint_path(&base.path(name)));
+
+    let mut plain = open("a").unwrap();
+    plain.train(2_000, None).unwrap();
+    let whole = plain.export().unwrap().file;
+    assert_eq!(whole.header.table.as_ref(), Some(&spec));
+
+    let mut run = open("b").unwrap();
+    let (mut reports, mut shots, mut saved) = (Vec::<Progress>::new(), Vec::new(), Vec::new());
+    for until in [700, 2_000] {
+        run.train_watched(
+            until,
+            Watch {
+                save_every: Duration::from_millis(100),
+                report_every: Duration::from_millis(50),
+                snapshots: &[300, 1_000, 1_500, 5_000],
+                report: &mut |p| {
+                    reports.push(p.clone());
+                    Ok(())
+                },
+                snapshot: &mut |run| {
+                    shots.push((run.solver.iterations(), run.train_seconds()));
+                    Ok(())
+                },
+                saved: &mut |s| {
+                    saved.push(s.clone());
+                    Ok(())
+                },
+            },
+        )
+        .unwrap();
+        // The second half on a run opened again.
+        drop(run);
+        run = open("b").unwrap();
+        assert_eq!(run.solver.iterations(), until);
+    }
+    assert!(checkpoint("a").unwrap() == checkpoint("b").unwrap());
+    assert_eq!(whole.probs, run.export().unwrap().file.probs);
+    assert_eq!(
+        shots.iter().map(|s| s.0).collect::<Vec<_>>(),
+        [300, 1_000, 1_500]
+    );
+    assert!(shots.windows(2).all(|w| 0.0 < w[0].1 && w[0].1 < w[1].1));
+    let legs = |s: &[Session]| s.iter().map(|s| (s.from, s.to)).collect::<Vec<_>>();
+    assert_eq!(legs(run.sessions()), legs(&saved));
+    assert_eq!(saved.first().unwrap().from, 0);
+    assert!(saved.windows(2).all(|w| w[0].to == w[1].from));
+    let last = reports.last().unwrap();
+    assert_eq!((last.iterations, last.lock_waits), (2_000, 0));
+    assert!(reports.windows(2).all(|w| w[0].visited <= w[1].visited));
+    let (mut sets, mut slots) = (0, 0);
+    run.solver.for_each_set(|_, regrets, _| {
+        sets += 1;
+        slots += regrets.len() as u64;
+    });
+    assert_eq!((last.visited, last.row_bytes), (sets, 12 * slots));
+
+    // Today's trainer refuses the folder, and this one refuses today's.
+    let mut other = spec.clone();
+    other.training.every_hand = false;
+    assert!(TableRun::open_with(other.clone(), &base.path("a"), buckets.clone()).is_err());
+    let mut today = TableRun::open_with(other, &base.path("c"), buckets.clone()).unwrap();
+    today.train(100, None).unwrap();
+    assert!(open("c").is_err());
+    // Even where only the checkpoint says so.
+    std::fs::remove_file(base.path("c").join("spec.json")).unwrap();
+    assert!(open("c").is_err());
+}
+
+/// The cloud trainer's contract and the commands on its files, on built tables: a run stopped
+/// by SIGTERM exits 75 with its state saved and goes on from there; strategies at iterations
+/// listed in advance; `export` of the checkpoint, `table-match` and `respond`.
+#[test]
+#[cfg(unix)]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_cloud_trainer_and_the_commands_take_it() {
+    use serde_json::{json, Value};
+    use std::process::{Command, Stdio};
+
+    let Some(tables) = built() else { return };
+    let base = Scratch::new("cloud");
+    let (config, dir) = (base.path("config.json"), base.path("run"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut spec = spec(&tables);
+    spec.training.threads = 2;
+    let write = |strategies: Value| {
+        let c = json!({"spec": spec, "until": 60_000, "every_minutes": 0.02,
+                       "report_minutes": 0.01, "strategies": strategies});
+        std::fs::write(&config, c.to_string()).unwrap();
+    };
+    let blueprint = || Command::new(env!("CARGO_BIN_EXE_blueprint"));
+    let trainer = |resume: bool| {
+        let mut c = blueprint();
+        c.arg("--config")
+            .arg(&config)
+            .arg("--checkpoint-dir")
+            .arg(&dir);
+        if resume {
+            c.arg("--resume");
+        }
+        c.stdout(Stdio::piped()).stderr(Stdio::piped());
+        c
+    };
+    let lines = |out: &[u8]| -> Vec<Value> {
+        String::from_utf8_lossy(out)
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
+    };
+    // Points out of order, past the end, or given both ways, are refused.
+    for bad in [
+        json!({"at": [2_000, 1_000]}),
+        json!({"at": [70_000]}),
+        json!({"at": [1_000], "first": 10, "factor": 2}),
+        json!({"first": 10}),
+    ] {
+        write(bad);
+        assert!(!trainer(false).output().unwrap().status.success());
+    }
+    write(json!({"at": [1_000, 20_000]}));
+
+    // Stopped once it has saved.
+    let child = trainer(false).spawn().unwrap();
+    let started = std::time::Instant::now();
+    while !dir.join("checkpoint.ckpt").exists() {
+        assert!(started.elapsed().as_secs() < 120, "no checkpoint");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let stopped = Command::new("kill").arg(child.id().to_string()).status();
+    assert!(stopped.unwrap().success());
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(75), "{out:?}");
+    let first = lines(&out.stdout);
+    let last = first.last().unwrap();
+    assert_eq!(last["event"], "saved on SIGTERM");
+    let at = last["iterations"].as_u64().unwrap();
+    assert!(at < 60_000);
+
+    // The rest.
+    let out = trainer(true).output().unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let second = lines(&out.stdout);
+    assert_eq!(second[0]["event"], "resumed");
+    assert_eq!(second[0]["iterations"], at);
+    assert_eq!(second.last().unwrap()["event"], "done");
+    let reports: Vec<&Value> = second
+        .iter()
+        .filter(|l| l["visited"].is_u64() && l["event"].is_null())
+        .collect();
+    for r in &reports {
+        for key in ["iterations_per_second", "row_bytes", "resident_bytes", "info_sets"] {
+            assert!(r[key].as_f64().unwrap() > 0.0, "{key}: {r}");
+        }
+    }
+    assert_eq!(reports.last().unwrap()["iterations"], 60_000);
+    let stages = std::fs::read_to_string(dir.join("stages.jsonl")).unwrap();
+    let stages = lines(stages.as_bytes());
+    let points: Vec<_> = stages
+        .iter()
+        .map(|s| s["iterations"].as_u64().unwrap())
+        .collect();
+    assert_eq!(points, [1_000, 20_000, 60_000]);
+    let strategy = dir.join("strategy.bps");
+    for (stage, name) in
+        stages
+            .iter()
+            .zip(["strategy-1000.bps", "strategy-20000.bps", "strategy.bps"])
+    {
+        let print = StrategyFile::fingerprint(&dir.join(name)).unwrap();
+        assert_eq!(stage["fingerprint"], format!("{print:016x}"));
+        StrategyFile::load(&dir.join(name)).unwrap();
+    }
+
+    let done = |c: &mut Command| {
+        let out = c.output().unwrap();
+        assert!(out.status.success(), "{out:?}");
+        lines(&out.stdout)
+    };
+    // The checkpoint's own strategy, in memory and streamed: the trainer's last file.
+    for streamed in ["off", "on"] {
+        let copy = base.path("copy.bps");
+        done(
+            blueprint()
+                .args(["export", "--streamed", streamed, "--config"])
+                .arg(&config)
+                .arg("--checkpoint")
+                .arg(dir.join("checkpoint.ckpt"))
+                .arg("--out")
+                .arg(&copy),
+        );
+        assert_eq!(
+            StrategyFile::fingerprint(&copy).unwrap(),
+            StrategyFile::fingerprint(&strategy).unwrap()
+        );
+    }
+    let early = dir.join("strategy-1000.bps");
+    let both = format!("{},{}", early.display(), strategy.display());
+    let line = done(blueprint().args(["table-match", "--strategies", &both, "--deals", "300"]));
+    for r in line[0]["report"]["results"].as_array().unwrap() {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+        assert_eq!(r["aivat"]["unexplained_decisions"], 0, "{r}");
+    }
+    let br = base.path("br.bps");
+    done(
+        blueprint()
+            .arg("respond")
+            .arg("--strategy")
+            .arg(&early)
+            .arg("--out")
+            .arg(&br)
+            .args(["--iterations", "20000", "--threads", "2"]),
+    );
+    done(
+        blueprint()
+            .arg("respond-value")
+            .arg("--strategy")
+            .arg(&early)
+            .arg("--response")
+            .arg(&br)
+            .args(["--hands", "20000"]),
+    );
+
+    // `train` with snapshots fixed in advance: its own files and lines.
+    let one = base.path("spec.json");
+    spec.training.threads = 1;
+    std::fs::write(&one, spec.to_json()).unwrap();
+    let train = |dir: &str, more: &[&str]| {
+        done(
+            blueprint()
+                .arg("train")
+                .arg("--spec")
+                .arg(&one)
+                .arg("--dir")
+                .arg(base.path(dir))
+                .args(["--until", "900"])
+                .args(more),
+        )
+    };
+    let shots = train("shots", &["--snapshots", "200,500"]);
+    let plain = train("plain", &[]);
+    let of = |lines: &[Value]| -> Vec<(u64, String)> {
+        let written = lines.iter().filter(|l| l["strategy"].is_string());
+        written
+            .map(|l| {
+                (
+                    l["session"]["to"].as_u64().unwrap_or(0),
+                    l["fingerprint"].to_string(),
+                )
+            })
+            .collect()
+    };
+    assert_eq!(of(&shots).len(), 3);
+    assert_eq!(
+        of(&shots).last(),
+        of(&plain).last(),
+        "snapshots change nothing"
+    );
+}

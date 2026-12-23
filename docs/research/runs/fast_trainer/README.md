@@ -67,3 +67,15 @@ on this game. So its budgets go up and its tolerance stays.
 Tolerance 3.0 as before. In both tests each file is now trained on one thread, the two at the same
 time, so that a test gives the same answer every time it runs; the slow test keeps its budgets,
 seeds and limits.
+
+### Second reading
+
+| Test | Read | Limit | |
+|---|---|---|---|
+| Fast, d | +1.71 +- 0.33 | within 3.0 | pass |
+| Fast, a hundredth of the iterations | -6.68 +- 0.36 | outside 3.0 | as it must |
+| Slow on one thread each, d | +0.51 +- 0.11 | within 1.0 | pass |
+| Slow on one thread each, a | -0.57 +- 0.32 (0.23 against the new file, 0.80 against today's) | under +3.0 | pass |
+
+Both tests say the same thing: at these budgets the new file is as good or a little better, and no
+easier to attack.
