@@ -46,6 +46,11 @@ for v in $V_ITERS; do
   [ -f "$OUT/rung$r.done" ] && continue
   train V $v "$RHO"; train E $e 0
   V=$W/V/strategy-$v.bps; E=$W/E/strategy-$e.bps
+  # V against E at tables matched to real hands (the manager's extra check, x14 from its own worktree)
+  X14=${X14:-/root/x14wt/audit_scratch/x14/target/release/x14}
+  if [ -x "$X14" ] && [ ! -f "$OUT/pair_r$r.txt" ]; then log "pair rung $r"
+    "$X14" --bp "$V" --opp "$E" --tables "$W/k10" --pair yes --hands 400000 --seed 1200 --threads "$T" > "$W/pair.tmp" 2>> "$W/pair.err" && mv "$W/pair.tmp" "$OUT/pair_r$r.txt" || log "PAIR FAILED $r"
+  fi
   log "read rung $r"
   match "r$r-one-V-among-E" "$E" "$V" "$m"; match "r$r-one-E-among-V" "$V" "$E" "$m"
   cmp "r$r-V-B0" "$(a V $v)" "{}" "$bh"
