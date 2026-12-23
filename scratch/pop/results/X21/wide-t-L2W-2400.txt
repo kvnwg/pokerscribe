@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/root/x21out/L2W-2400.bps?read=never-all-in+near-all-in (6 players, 6000 deals, 36000 hands): +331.4 ± 10.5 bb/100 (all-in equity), +339.2 ± 11.7 bb/100 actual; A6 +339.1 ± 8.6 bb/100 (A6 minus all-in equity +7.8 ± 5.8 bb/100, SE ratio 0.82); 74.9 hands/s on 4 threads (18.73 a thread)

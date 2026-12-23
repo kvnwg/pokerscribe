@@ -13,3 +13,6 @@
 2026-12-23T12:39:43Z fcpa6 against S
 2026-12-23T12:41:50Z fcpa6 against L2W
 2026-12-23T12:44:19Z wide-T against S
+2026-12-23T12:52:07Z wide-T against L2W
+2026-12-23T13:00:10Z attackers done
+2026-12-23T13:00:14Z paired check, L2W and S
