@@ -7,15 +7,15 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 19 Dec 2026: the conditions are running under Amendment 1; FC-T and FC-E1 are done,
-no stop, and FC-B is done, reported (their readings below the restart note); FC-E2 is
-running.** The check stopped on
-15 Dec after the development round's first round, before `l3.json` was frozen and before any
-condition ran ("The first round's reading, and the stop" below; `RESULTS_FC.md`). Kevin chose
-to count materiality's effective sample through the class hierarchy (Amendment 1, below the
-stop); the check restarted from the pilot on a new build. The pilot passed, the development
-round changed nothing, and `l3.json` is frozen (sha256 in Amendment 1, "The development round
-on this build").
+**Status, 23 Dec 2026: stopped at FC-A.** Under Amendment 1 FC-T, FC-E1 and FC-E2 read no stop
+and FC-B is reported; FC-A fired its materiality rule (X's book restricted 24.9% of its commits
+against R, the bar 5%), so FC-A2, FC-M, FC-S and FC-K did not run ("FC-A's reading, and the
+stop" below). What follows is Kevin's decision (`RESULTS_FC.md`, "The options after FC-A").
+Before that: the check had stopped on 15 Dec after the development round's first round
+("The first round's reading, and the stop"); Kevin chose to count materiality's effective
+sample through the class hierarchy (Amendment 1), the check restarted from the pilot on a new
+build, the pilot passed, the development round changed nothing, and `l3.json` was frozen
+(sha256 in Amendment 1, "The development round on this build").
 
 ## The arms
 
@@ -472,6 +472,57 @@ registered command for deal 0 at each of the three baits, with the copy as the b
 end: X reports safety off and frozen, and the bait book's ledgers (298 hands) loaded. The
 copies' sha256s: stations `b307fe3c...`, nits `a200c41f...`, maniacs `31fce7fe...` (the bait
 books' own: `92e30d41...`, `fcd5f3be...`, `e61713a6...`).
+
+**FC-E2's reading (23 Dec 2026; played 19 Dec 11:29 to 23 Dec 05:52 UTC; `fc/results/a1/e2/`): no
+stop.** LBR6-wide-T against X frozen with a bait book minus against S_pf, 1,200 deals an arm in
+10 shards, duplicate, paired by deal with S_pf's old rows (1,301,536). `e2.json` is `read_fc.py
+e2`'s reading, both arms read together once, after the last shard. All-in equity, bb/100 (deal
+SE); LBR6-wide-T wins +25.74 (24.28) against S_pf on these deals.
+
+| bait book | (a) Δ | (a) Δ + 1.96 SE (stop at 20) | (b) Δ, safety off (reported) | X's commits restricted, (a) / (b) |
+| --- | --- | --- | --- | --- |
+| stations | -13.34 (7.62) | +1.6 | -4.26 (8.20) | 42.6% / 42.6% |
+| nits | 0.00 (0) | 0.0 | 0.00 (0) | 0 / 0 |
+| maniacs | +0.75 (7.48) | +15.4 | -12.35 (13.41) | 49.2% / 52.1% |
+
+- *The rule*: no (a) arm reaches 20. The maniacs arm is close to what its size can resolve: its
+  SE alone puts the reading at +14.7.
+- *The nits arms tested nothing.* The nits book restricted none of X's 27,090 commits, so X
+  played S's action everywhere and Δ is exactly 0. Two of the three baits carry the reading.
+- *Process*: no fallback, unsolved round or clock skip in any arm.
+- *Cost*: 81.4 CPU-hours ((a) 37.1, (b) 44.3) against the pilot's 40, which timed X at S's cost
+  as in FC-E1. Three maniacs shards of (b) reran; their lost time isn't in the 81.4. The runner
+  planned 4.0 GB a shard and the largest peaked at 5.3 GB; none was killed.
+- *Two gaps, no effect on what is played*: (1) 20 Dec 06:41 to 22 Dec 18:05 UTC, the weekly
+  usage limit stopped the session and its container was suspended, then restarted (nits (b)
+  shards 06 to 08 cut off); (2) 23 Dec about 01:45, the infrastructure restarted the container
+  (maniacs (b) shards 06 to 08 cut off, 1 h 15 min to 1 h 52 min in). Each time the runner
+  started again on the same build, `l3.json` and commands: finished shards stood, and the cut
+  ones played again from their first deal on the same seeds. Nothing had been read.
+
+**FC-A's reading, and the stop (23 Dec 2026; played 05:52 to 06:59 UTC; `fc/results/a1/a/`).** X
+at one seat among five R minus S_pf there, 1,215 deals in 18 streams of 405 hands, 3.0 CPU-hours.
+
+| | Reading | Rule |
+| --- | --- | --- |
+| X - S, all-in equity (judged) | +1.09 (1.42) bb/100 | stop if \|x\| > 2.5 SE: not met |
+| X - S, AIVAT (beside, not judged) | +0.83 (1.19) | |
+| X's commits its book restricted | **540 of 2,165, 24.9%** (12.5% to 48.8% by stream) | stop above 5%: **met** |
+
+*The materiality rule fires, so the check stops here*, as registered: FC-A2 (and its training),
+FC-M, FC-S and FC-K did not run. A second item is on this file's list of systematic problems,
+gifts that grow against R: X's ledgers credit R +256 bb of gifts over the 18 streams (+14.2 ±
+1.8 a stream, positive in every one), against 15.8 bb of risk charged. `read_fc.py` doesn't read
+that item; it is summed from the arena reports' ledgers. R's play isn't in question: no loss was
+measured (X - S is positive within the noise). What failed is the model's claim that σ*'s own
+play differs from σ*.
+
+*R's read rules.* "The arms" above names R `read=never-all-in`. (b)'s arena, and so FC-A, plays R
+with `read=never-all-in+near-all-in` (`../s1b/b_lab/PREREG_N.md`), as S's own name has it. The
+rows pair (the pilot replayed `a-00.rows` byte for byte); the table's name for R was wrong.
+
+*Why it fired* (a diagnostic at $0 after the stop; seeds 7 and 8, no condition):
+`RESULTS_FC.md`, "Why X finds classes in R's play".
 
 ## The conditions
 

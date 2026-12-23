@@ -1,4 +1,4 @@
-# L3's free check: a stop (15 Dec 2026), Amendment 1, and the conditions (16 Dec 2026 on)
+# L3's free check: a stop (15 Dec 2026), Amendment 1, and a stop at FC-A (23 Dec 2026)
 
 The free check of `PREREG_FC.md`, at $0 in the worker's container (4 cores, 15 GB), on the build
 of main at `3f1da828` (its sha256s in `PREREG_FC.md`). Scripts: `fc/run_fc.py` (the runner),
@@ -21,7 +21,13 @@ materiality's n_eff through the class hierarchy. The check started again from th
 new build (`claude/l3-free-check` at `6c8a2a5e`). The pilot passed, the development round
 changed nothing (X's play now differs from S's: in 50 of its 10,800 hands, against none before),
 `l3.json` is frozen, and FC-T read no stop: X - S **+0.92 ± 0.33 bb/100** pooled over the seven
-training tables (z +2.68 under t(41)). The other conditions run in the registered order.
+training tables (z +2.68 under t(41)). FC-E1 and FC-E2 read no stop and FC-B is reported.
+
+**Stopped again at FC-A (23 Dec).** Among five seats playing σ* itself X's book should find
+nothing; it restricted 24.9% of X's commits, against a bar of 5%. X lost nothing by it (X - S
++1.09 ± 1.42 bb/100). The cause is noise passing materiality's sign bar, which Amendment 1 made
+reachable; a smaller, slower bias from the model's floor adds to it in long streams. FC-A2,
+FC-M, FC-S and FC-K did not run. The options and a recommendation are below, for Kevin.
 
 ## Under Amendment 1 (16 Dec 2026 on)
 
@@ -40,7 +46,9 @@ Nothing else changed: the sizes, seeds, rules, conditions and `l3.json`. Results
 | FC-T | completed: no stop (below) |
 | FC-B | completed: reported (below) |
 | FC-E1 | completed: no stop (below) |
-| FC-E2, FC-A, FC-M, FC-A2 (with its training), FC-S, FC-K | in progress: running in the registered order; FC-E2 from 19 Dec 11:29 UTC |
+| FC-E2 | completed: no stop (below); (b) needed a fix in the runner first (`PREREG_FC.md`, "FC-E2's (b) arm couldn't start") |
+| FC-A | completed: **stop**, the materiality rule (below) |
+| FC-A2 (with its training), FC-M, FC-S, FC-K | not run: stopped at FC-A, waiting for Kevin's decision |
 
 **The pilot** (16 Dec, 02:34 to 03:29 UTC): passed. S_pf's old rows played again equal the
 archived ones byte for byte, X frozen and empty equals S on all three hosts, and nothing fell
@@ -129,6 +137,79 @@ actual +5.05 ± 7.70, A6 -6.19 ± 6.24 beside). The stop needs Δ + 1.96 SE ≥ 
 X adapted to the exploiter (47.8% of its commits met a material node of LBR6's and were solved
 by X; 23.1% of its decisions in pots of two mixed) and the exploiter gained nothing from it
 within the noise. No fallback, unsolved round or clock skip.
+
+**FC-E2** (19 Dec 11:29 to 23 Dec 05:52 UTC, with two gaps; `fc/results/a1/e2/`): no stop. LBR6-wide-T
+against X frozen with a bait book minus against S_pf, 1,200 deals an arm; 81.4 CPU-hours. (a),
+judged: stations **-13.34 ± 7.62**, nits 0.00, maniacs **+0.75 ± 7.48** bb/100; the largest Δ +
+1.96 SE is +15.4 (maniacs) against a stop at 20. (b), safety off, reported: -4.26 ± 8.20, 0.00
+and -12.35 ± 13.41. The nits book restricted nothing, so its arms are S against S and test
+nothing. The gaps (the weekly usage limit, 20 to 22 Dec, and a container restart on 23 Dec)
+changed nothing played (`PREREG_FC.md`, "FC-E2's reading").
+
+**FC-A** (23 Dec 05:52 to 06:59 UTC; `fc/results/a1/a/`): **stop**. X at one seat among five R
+(σ* itself) minus S_pf there, 1,215 deals; 3.0 CPU-hours. X - S is +1.09 ± 1.42 bb/100 (AIVAT
+beside: +0.83 ± 1.19), within the noise. The book restricted 540 of X's 2,165 commits, 24.9%; the
+rule stops above 5%. The ledgers also credit R +14.2 ± 1.8 bb of gifts a stream, positive in all
+18: gifts that grow against R are on `PREREG_FC.md`'s list of systematic problems too.
+
+## Why X finds classes in R's play (23 Dec 2026)
+
+A diagnostic after the stop, $0, seeds 7 and 8, not a condition. `fc/diag/equilibrium_field.py`
+seats five bots that play σ* exactly and lets X's model watch from a sixth seat;
+`fc/diag/material_classes.rs` reads the saved books: the share of a bot's postflop decisions in
+pots of two that fall in classes `l3.json` calls material. It is a share of the bots' decisions,
+where FC-A's is of X's commits. Results: `fc/results/diag/a1/`. The 30 short models are five bots
+in each of six streams, the long ones five bots in one stream without forgetting, so the shares
+are indications, not estimates with an SE.
+
+| The model watching σ* play | 405 hands: material | 10,000 hands: material | 10,000 hands: aggression, size at the root (should be 0) | 10,000 hands: "confident" notes a bot (should be about 0) |
+| --- | --- | --- | --- | --- |
+| as registered (floor 0.02) | 24.1% | 65.8% | -0.34 ± 0.04, -0.56 ± 0.05 | 41 |
+| floor 0.002 | 25.1% | 43.9% | -0.09 ± 0.04, -0.16 ± 0.05 | 6 |
+| floor 0.000001 | 26.5% | 43.4% | -0.01 ± 0.04, -0.01 ± 0.06 | 3 |
+
+**1. The stop is noise passing the bar.** At FC-A's stream length the share is the same with the
+floor or without it. Materiality starts at P(sign) = 0.80 and takes the largest of six features.
+For a player with no leak, P(sign) passes 0.80 up to about 40% of the time per feature by chance, so
+only the size bar (0.25) and n_eff hold it back. Before Amendment 1 n_eff kept nearly every class
+out, which hid this; the amendment let 76% of these decisions past n_eff at 405 hands. The
+amendment did what it was for, and the sign bar behind it is too low.
+
+**2. The floor is a separate bias.** The model expects every player to take each action at least
+2% / (number of actions) of the time. σ* never takes some of them, so the model slowly concludes that σ* is too passive and bets too small. The drift disappears when the
+floor goes. It hardly matters at 405 hands. In long streams it is most of the false notes,
+though `l3.json`'s forgetting (half-life 1,000 hands) limits it in play.
+
+**A higher sign bar separates the two.** The same books, and the development round's (300 hands,
+training tables), read with other sign ramps:
+
+| Sign ramp | σ* at 405 hands | σ* at 10,000 (floor 0.02 / none) | stations | nits | maniacs |
+| --- | --- | --- | --- | --- | --- |
+| 0.80 to 0.95 (now) | 24.1% | 65.8% / 43.4% | 89.3% | 20.9% | 34.3% |
+| 0.90 to 0.98 | 3.2% | 25.7% / 7.2% | 89.3% | 20.9% | 20.0% |
+| 0.95 to 0.99 | 0.1% | 5.1% / 1.0% | 89.3% | 20.4% | 10.2% |
+
+These bars were compared on the books that exposed the problem, on one seed. They say where to
+look; they don't show that a rerun passes.
+
+## The options after FC-A (Kevin's decision)
+
+1. **Raise the sign ramp to 0.95 to 0.99 and lower the floor to 0.002**, as Amendment 2, and
+   restart. Both are constants (`l3.json`), so no code changes. The cost: X exploits maniacs less
+   (34% to 10% of their decisions material) and starts later on weak leaks; its gain at each
+   table has to be measured again. Stations and nits hardly change.
+2. **Raise the sign ramp only.** The same for streams of a few hundred hands, but the false notes
+   and the drift stay for long-watched opponents.
+3. **Keep the constants and accept the rate**, because no loss was measured and the budget caps
+   the risk. Then the 5% rule changes after its result was seen, FC-A2's would fire too, and the
+   gifts credited to σ* keep funding that risk.
+
+**Recommendation: option 1.** With it, play FC-A and FC-A2 first after the pilot and the
+development round: they are the cheapest conditions (FC-A took 3 CPU-hours) and the ones that
+test this. FC-T, FC-E1 and FC-E2 read X under the old constants, so they would run again (172
+CPU-hours this time); FC-B is only reported and can be left out. The gifts credited to R need
+their own check in that rerun: R isn't the search's own solve, so some credit is expected, and
+nothing here shows how much of it is real.
 
 ## Status before Amendment 1 (15 Dec 2026)
 

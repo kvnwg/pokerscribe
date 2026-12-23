@@ -1,0 +1,27 @@
+[2026-12-16T09:53:53Z] chain: start t
+[2026-12-16T17:57:35Z] chain: t exit 1
+[2026-12-16T17:58:20Z] chain: restart after the fish247 OOM (SESSION_GB fish247 6.5, commit 2213000f)
+[2026-12-16T17:58:20Z] chain: start t
+[2026-12-16T21:55:42Z] note: 2213000f above was amended to 9aaeff12 before the push (the same run_fc.py; only PREREG_FC.md's times changed)
+[2026-12-16T23:43:47Z] chain: restart after a container restart at about 23:43 (fish247 s2 and s3 lost about 2 h 40 min each; they replay from their first hand)
+[2026-12-16T23:43:47Z] chain: start t
+[2026-12-17T16:08:30Z] chain: t exit 0
+[2026-12-17T16:08:30Z] chain: start b
+[2026-12-18T00:34:14Z] chain: restart at b after a container restart at about 00:33 (b-x-fish247-s1 lost about 2 h 50 min and b-s-stations-s0 about 50 min; they replay from their first hand on the same seeds; b's three done sessions stand)
+[2026-12-18T00:34:14Z] chain: start b
+[2026-12-18T22:54:28Z] chain: restart at b after a container restart at about 22:54 (b-s-nits-s1 lost about 2 h 46 min, b-s-lags-s1 about 47 min, b-s-maniacs-s1 about 2 min; they replay from their first hand on the same seeds; b's 25 done sessions stand)
+[2026-12-18T22:54:28Z] chain: start b
+[2026-12-19T01:58:59Z] chain: b exit 0
+[2026-12-19T01:58:59Z] chain: start e1
+[2026-12-19T11:29:21Z] chain: e1 exit 0
+[2026-12-19T11:29:21Z] chain: start e2
+[2026-12-20T00:33:06Z] chain: e2 exit 1
+[2026-12-20T00:35:59Z] chain: restart at e2 after (b)'s refusal (PREREG_FC.md, "FC-E2's (b) arm couldn't start"): the runner gives (b) an unbound copy of each bait book; (a)'s 30 shards stand; (b)'s 30 failure records moved to fca1/e2-failed-b/
+[2026-12-20T00:35:59Z] chain: start e2
+[2026-12-22T18:05:28Z] chain: restart at e2 after a stop from 06:41 UTC on 20 Dec (last memlog line) to 18:04 UTC on 22 Dec: the weekly usage limit stopped the session, its waiter lapsed and the container was suspended and restarted; e2-nits-b-06, -07 and -08 were running and are rerun from the start; (b)'s 16 finished shards stand
+[2026-12-22T18:05:28Z] chain: start e2
+[2026-12-23T01:45:51Z] chain: restart at e2 after a container restart at about 01:45 UTC on 23 Dec: e2-maniacs-b-06, -07 and -08 were running (1 h 52 min, 1 h 24 min and 1 h 15 min in) and are rerun from the start; (b)'s 26 finished shards stand
+[2026-12-23T01:45:51Z] chain: start e2
+[2026-12-23T05:52:17Z] chain: e2 exit 0
+[2026-12-23T05:52:17Z] chain: start a
+[2026-12-23T06:59:24Z] chain: a exit 1
