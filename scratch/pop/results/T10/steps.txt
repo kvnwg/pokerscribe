@@ -9,3 +9,4 @@
 2026-12-23T10:41:00Z train E 88000000
 2026-12-23T11:34:54Z pair rung 2
 2026-12-23T11:38:07Z read rung 2
+2026-12-23T11:57:47Z rung 2 stopped at the manager's request (matches and part of V against B0 read)
