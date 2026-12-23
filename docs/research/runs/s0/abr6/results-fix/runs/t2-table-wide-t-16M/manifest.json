@@ -1,0 +1,61 @@
+{
+ "cap_hours": 100.0,
+ "checkpoint_every": 2097152,
+ "columns": 12,
+ "config": {
+  "adam_eps": 1e-05,
+  "clip": 0.2,
+  "entropy": 0.03,
+  "entropy_floor": 0.0,
+  "episodes": 4096,
+  "epochs": 4,
+  "explore": 0.1,
+  "explore_floor": 1.0,
+  "explore_floor_down": null,
+  "explore_floor_end": 0.0,
+  "explore_learn": false,
+  "gae_lambda": 0.9,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.001,
+  "max_grad_norm": 0.5,
+  "minibatches": 4,
+  "name": "T2",
+  "norm_adv": true,
+  "vf_coef": 0.5
+ },
+ "engine": "0.1.0",
+ "git": {
+  "commit": "2d7993d3adee3f6a80dc5c5523aad9192fe2ce1b",
+  "dirty": false
+ },
+ "length": 33554432,
+ "numpy": "2.5.3",
+ "python": "3.13.18",
+ "seed": 1300594,
+ "target": {
+  "against": "blueprint:/tmp/claude-0/s/326286996754/scratchpad/lab/strategy-16000000.bps",
+  "columns": [
+   "fold",
+   "check or call",
+   "preflop open 2 bb, postflop min-raise",
+   "preflop open 3.5 bb, postflop 0.2 pot",
+   "preflop open 5 bb, postflop 0.5 pot",
+   "preflop min-raise, postflop 1 pot",
+   "preflop 0.2 pot, postflop 1.1 pot",
+   "preflop 0.5 pot, postflop 2 pot",
+   "preflop 1 pot, postflop all in",
+   "preflop 1.1 pot, postflop -",
+   "preflop 2 pot, postflop -",
+   "preflop all in, postflop -"
+  ],
+  "features": "abr6-features/1",
+  "grid": "wide-t",
+  "players": 6,
+  "stack_bb": 100,
+  "target": "table",
+  "tensor_len": 704
+ },
+ "tensor_len": 704,
+ "torch": "2.15.0+cpu"
+}

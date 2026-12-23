@@ -86,7 +86,7 @@
       "name": "s0-2-abr6-correctness",
       "milestone": "S0",
       "seeds": [1300551, 1300600],
-      "use": "S0.2 ABR6's correctness checks at $0 (docs/research/runs/s0/abr6/PREREG.md, section 8): the 3-player Leduc check's training seeds 1,300,551 to 1,300,553, its Dirichlet strategy 1,300,554, its ES-MCCFR strategy 1,300,555 and the reported near-equilibrium strategy 1,300,556; the lab six-max check's ABR6 training 1,300,561, ABR6 evaluation matches 1,300,571, LBR6 fcpa6 and LBR6-wide-T 1,300,572, BR6's MCCFR 1,300,573 and its valuation 1,300,574; pilots (never counted) 1,300,581 to 1,300,590 (training 1,300,581 and 1,300,582, pilot strategies 1,300,584 to 1,300,586). The rest held for reruns. Not a gate-... allocation: a gate allocation unlocks the held-out grid in ABR6's tools, and nothing here runs it. Registered before the counted runs; the pilots' seeds were used before this entry was written, as the pre-registration says.",
+      "use": "S0.2 ABR6's correctness checks at $0 (docs/research/runs/s0/abr6/PREREG.md, section 8): the 3-player Leduc check's training seeds 1,300,551 to 1,300,553, its Dirichlet strategy 1,300,554, its ES-MCCFR strategy 1,300,555 and the reported near-equilibrium strategy 1,300,556; the lab six-max check's ABR6 training 1,300,561, ABR6 evaluation matches 1,300,571, LBR6 fcpa6 and LBR6-wide-T 1,300,572, BR6's MCCFR 1,300,573 and its valuation 1,300,574; pilots (never counted) 1,300,581 to 1,300,590 (training 1,300,581 and 1,300,582, pilot strategies 1,300,584 to 1,300,586). The fix (docs/research/runs/s0/abr6/PREREG_FIX.md, section 6; 19 Dec 2026): development and screening, never counted, 1,300,562 to 1,300,570 and 1,300,575 to 1,300,580 (used: 1,300,562 to 1,300,565 the screen, 1,300,566 and 1,300,567 the table pilot); counted, 1,300,591 to 1,300,593 the Leduc check's training seeds, 1,300,594 the lab rerun's ABR6 training, 1,300,595 its ABR6 evaluation, 1,300,596 its LBR6, 1,300,597 and 1,300,598 its BR6 MCCFR and valuation, 1,300,599 and 1,300,600 held. Not a gate-... allocation: a gate allocation unlocks the held-out grid in ABR6's tools, and nothing here runs it. Registered before the counted runs; the pilots' seeds were used before this entry was written, as the pre-registration says.",
       "registered_in": "docs/research/runs/s0/abr6/PREREG.md",
       "date": "2026-12-18"
     },
@@ -278,7 +278,7 @@
       "name": "n0-fix-development",
       "milestone": "N0",
       "seeds": [1304501, 1304600],
-      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed. The rest held.",
+      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed (1,304,501 to 1,304,509); the sampling development of 18 and 19 Dec 2026 (docs/research/runs/n0/sampling/README.md) lists its own (1,304,510 to 1,304,524). The rest held.",
       "registered_in": "docs/research/runs/n0/PREREG.md",
       "date": "2026-12-18"
     },
@@ -603,9 +603,57 @@
       "name": "s1b-route-l-limp-diagnosis",
       "milestone": "later",
       "seeds": [1316041, 1316060],
-      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read). 1,316,050 to 1,316,058 and 1,316,060 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
+      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read); the dry run and the memory check 1,316,060 (deleted, never read; recorded in the diagnosis's README.md, this line corrected on 18 Dec 2026, it had listed 1,316,060 as held). 1,316,050 to 1,316,058 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
       "registered_in": "docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md",
       "date": "2026-12-17"
+    },
+    {
+      "name": "s1b-limp-remedies",
+      "milestone": "later",
+      "seeds": [1316061, 1316100],
+      "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-review-mechanism",
+      "milestone": "later",
+      "seeds": [1316161, 1316200],
+      "use": "S1b limp review, items 2 and 3 (mechanism decomposition; stress tests of excluded limp lines), at $0 (docs/research/runs/s1b/limp_review/mechanism/PREREG.md, section 7): training S_3 1,316,161, M_3 1,316,162, L2_3 1,316,163 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M; new replicates of the diagnosis's and the remedies' files); 1,316,164 to 1,316,166 held for second replicates; 1,316,167 held; every LBR6 reading at 100bb that pairs by deal (standard fcpa6, the postflop-only exploiter, fca6 and menu6, the forced lines and their bases) 1,316,168; LBR6-wide-T 1,316,169; self-play counts 1,316,170; the paired tuning tables, table i of TUNING_TABLES on 1,316,171 + i (1,316,171 to 1,316,177); the stack-depth readings 1,316,180; the arms' table counts 1,316,181 + i (1,316,181 to 1,316,187) and B0's 1,316,188 + i (1,316,188 to 1,316,194); dry runs 1,316,199 and 1,316,200 (never read). The rest held for reruns. Registered before any of them is used but the dry run's 1,316,199.",
+      "registered_in": "docs/research/runs/s1b/limp_review/mechanism/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "s1b-limp-review-lbr6-power",
+      "milestone": "later",
+      "seeds": [1316201, 1316240],
+      "use": "S1b limp review, items 4 and 6 (docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md, section 2): training S_a 1,316,201, M_a 1,316,202, L2_a 1,316,203 (k10, 64M; 1,316,204 held for a second S); LBR6 fcpa6, fcpa-all and mixed-population deals 1,316,205; LBR6-wide-T 1,316,206; ABR6 training 1,316,207 to 1,316,212; ABR6 evaluation 1,316,213; self-play counts 1,316,215; the power Monte Carlo 1,316,216; 1,316,214 and 1,316,217 to 1,316,229 held for reruns; pilots, dry runs and tests 1,316,230 to 1,316,240 (timed, deleted, never read). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "s1b-a0-2048-repeat",
+      "milestone": "later",
+      "seeds": [1316441, 1316450],
+      "use": "A0's pending strength repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables, table i of TUNING_TABLES on 1,316,441 + i (1,316,441 to 1,316,447), 150,000 hands a table. 1,316,448 to 1,316,450 held. 1,316,101 to 1,316,360 are the limp review's lanes' and 1,316,401 to 1,316,440 S0.3's, registered on their own branches. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/a0r/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-searcher-check",
+      "milestone": "later",
+      "seeds": [1316451, 1316480],
+      "use": "S1b, the searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md), in one of two ways since 23 Dec 2026: strength on its 1,024M file (R+), or leaf tables and strength on its 4,096M file (R4); the exploiters only after a gain. The leaf tables of R4 1,316,456. The strength runs: the arena (each arm at one seat among five copies of the base, every arm on the same deals, and the same deals on either base, on purpose) 1,316,451, the latency harness on S_off and S_fix 1,316,454. The exploiters' run: LBR6-wide-T against S_off, R4 and R+ 1,316,452; LBR6-fcpa6 against the same three 1,316,453. The strength runs' tables play the judged run's own decks (s1b0-r0-search, 1,301,833 to 1,301,839) on purpose: S_off, R4 and B0 on the decks where R+, B0 and the judged S have been read; on R+ 14 of the judged run's own shards of S are played again. The free check at $0: training the lab file 1,316,461, its leaf tables 1,316,462, the seven tuning tables 1,316,463 + i (1,316,463 to 1,316,469), the arena 1,316,470, wide-T 1,316,471, fcpa6 1,316,472, the latency harness 1,316,473; the broken leaf tables' test 1,316,463 to 1,316,469 again (the same decks, on purpose); the dry runs 1,316,474 to 1,316,480 (every kind on 1,316,474, its tables 1,316,474 + i; never read). The Monte Carlo of the rule's outcomes (outcomes.py; no hand is played) 1,316,455. 1,316,457 to 1,316,460 held for reruns of a step that could not complete. 1,316,101 to 1,316,450 are taken on other branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/searcher_check/PLAN.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-m4096-fresh",
+      "milestone": "later",
+      "seeds": [1316481, 1316500],
+      "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
+      "date": "2026-12-22"
     }
   ]
 }

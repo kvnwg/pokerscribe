@@ -1,0 +1,75 @@
+{
+  "policy": "/tmp/claude-0/s/326286996754/scratchpad/tpilot-T2/policy-16.json",
+  "against": "blueprint:/tmp/claude-0/s/326286996754/scratchpad/lab/strategy-4000000.bps",
+  "grid": "wide-t",
+  "pick": "sampled",
+  "players": 6,
+  "deals": 20000,
+  "hands": 120000,
+  "stack_bb": 100.0,
+  "seed": 1300567,
+  "actual": {
+    "bb_per_100": 423.8090416666657,
+    "se": 9.992736308845712
+  },
+  "all_in_equity": {
+    "bb_per_100": 425.98325567477747,
+    "se": 9.023675568226304
+  },
+  "a6": {
+    "bb_per_100": 424.0580465467969,
+    "se": 7.179922993201749
+  },
+  "a6_minus_all_in_equity": {
+    "bb_per_100": -1.9252091279798558,
+    "se": 5.194005221273986
+  },
+  "by_seat": [
+    {
+      "seat": 0,
+      "position": "BTN",
+      "hands": 20000,
+      "bb_per_100": 353.20839200766477,
+      "se": 17.35840071414386
+    },
+    {
+      "seat": 1,
+      "position": "SB",
+      "hands": 20000,
+      "bb_per_100": 322.05002227486335,
+      "se": 13.205915225743036
+    },
+    {
+      "seat": 2,
+      "position": "BB",
+      "hands": 20000,
+      "bb_per_100": 263.4285835916191,
+      "se": 11.463593396389514
+    },
+    {
+      "seat": 3,
+      "position": "UTG",
+      "hands": 20000,
+      "bb_per_100": 806.9618226666196,
+      "se": 23.87375101046975
+    },
+    {
+      "seat": 4,
+      "position": "HJ",
+      "hands": 20000,
+      "bb_per_100": 347.7162466746863,
+      "se": 19.071477135359377
+    },
+    {
+      "seat": 5,
+      "position": "CO",
+      "hands": 20000,
+      "bb_per_100": 450.98321206533154,
+      "se": 16.873674273301607
+    }
+  ],
+  "illegal_abr6": 0,
+  "illegal_target": 0,
+  "seconds": 11.034500573,
+  "threads": 4
+}

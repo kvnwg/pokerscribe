@@ -629,6 +629,12 @@ pub fn raise_targets(
                 }
                 clamp(x * state.big_blind() as f64)
             }
+            Bet::BetPot(fraction) => {
+                if state.street() == Street::Preflop || state.max_bet() > 0 {
+                    continue;
+                }
+                clamp(fraction * pot_after_call)
+            }
         };
         out.push(to);
     }

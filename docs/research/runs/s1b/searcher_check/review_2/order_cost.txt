@@ -1,0 +1,16 @@
+judged play run: 3,851 shards in 4.59 h, CPU 96.6% of 64 cores
+run 2 at that packing: $16.16 central, $23.22 high; at 85%: $18.26 central
+
+strength alone $9.86, exploiters alone $9.21, together $18.26
+
+| Truth | Chance of a gain | As planned | Exploiters after a gain | R+ first, then R4 |
+| --- | --- | --- | --- | --- |
+| Nothing gains anything | 1% | $25.90 | $17.59 | $10.04 |
+| S_off +3 from the bots, 0 among copies | 43% | $25.90 | $21.44 | $19.03 |
+| S_off +3 from the bots, **-2 among copies** | 13% | $25.90 | $18.68 | $12.26 |
+| S_off +3 from the bots, **-3 among copies** | 5% | $25.90 | $17.98 | $10.79 |
+| S_off +3 from the bots, **-5 among copies** | 0% | $25.90 | $17.54 | $9.94 |
+| S_off +3 from the bots, +5 among copies | 93% | $25.90 | $26.06 | $34.08 |
+| S_off +4.3 and +10, S_fix +0.5 on it (the V128 lab) | 100% | $25.90 | $26.72 | $36.58 |
+| S_off +3 and +5, S_fix 5 better than S_off among copies | 99% | $25.90 | $26.59 | $36.09 |
+| S_off +3 and +5, S_fix 5 worse than S_off among copies | 93% | $25.90 | $26.05 | $34.02 |

@@ -400,26 +400,39 @@ enum Outcomes {
         win: [f64; 2],
         tie: f64,
     },
-    /// More seats: for every group of the seats of `seats` (a bit per place in `seats`),
-    /// each one's average share of a pot only that group can win (by place in `seats`).
-    /// Each pot of a check-down goes to the best hand among the players who can win it,
-    /// so its average is its chips times these shares.
+    /// More seats: the boards, from which each group of the seats of `seats` gets its
+    /// average shares of a pot only that group can win ([`Boards::group`]). Each pot of a
+    /// check-down goes to the best hand among the players who can win it, so its average is
+    /// its chips times these shares.
     Many {
         seats: Vec<usize>,
-        shares: Vec<[f64; MAX_PLAYERS]>,
+        boards: Rc<Boards>,
     },
 }
 
-impl Outcomes {
-    /// The showdowns for the seats of `alive`, with `known` board cards of `deal` face up.
-    /// The deck is every card not in a hand (folded ones too) and not on the board.
-    /// `sample`: draw that many boards from that seed in place of all of them when there
-    /// are more.
-    fn new(deal: &Deal, n: usize, known: usize, alive: u8, sample: Option<(u32, u64)>) -> Outcomes {
-        let seats: Vec<usize> = (0..n).filter(|&s| alive & bit(s) != 0).collect();
-        debug_assert!(seats.len() >= 2);
-        let holes: Vec<[eval::Card; 2]> =
-            seats.iter().map(|&s| deal.hole[s].map(to_eval)).collect();
+/// The boards that can still come for one deal and number of board cards face up (or the
+/// sample of them), with every seat's rank on each. They don't depend on who is still in
+/// (the deck leaves out every hole card, folded or not), so every set of seats still in
+/// shares them. A group of seats' shares is made when a pot first asks for it, the same to
+/// the bit as the eager loop this file had until 18 Dec 2026, which added each board's
+/// share in board order for every group (`docs/research/runs/speed/README.md`, section 5).
+#[derive(Debug)]
+struct Boards {
+    ranks: Vec<[u16; MAX_PLAYERS]>,
+    total: f64,
+    /// By the seats that can win the pot (a seat mask): each seat's average share.
+    shares: RefCell<Vec<Option<[f64; MAX_PLAYERS]>>>,
+    /// The 64-bit words of a bitset of the boards.
+    words: usize,
+    /// A bit a board, at `s * MAX_PLAYERS + t`: seat s's hand beats seat t's (`beats`), or
+    /// ties it (`ties`).
+    beats: Vec<Vec<u64>>,
+    ties: Vec<Vec<u64>>,
+}
+
+impl Boards {
+    fn new(deal: &Deal, n: usize, known: usize, sample: Option<(u32, u64)>) -> Boards {
+        let holes: Vec<[eval::Card; 2]> = (0..n).map(|s| deal.hole[s].map(to_eval)).collect();
         let mut dealt = 0u64;
         for seat in 0..n {
             for c in deal.hole[seat] {
@@ -436,75 +449,211 @@ impl Outcomes {
             .map(to_eval)
             .collect();
         let missing = 5 - known;
-        let mut boards: Vec<Hand> = Vec::new();
+        let mut ranks: Vec<[u16; MAX_PLAYERS]> = Vec::new();
+        let rank_of = |board: Hand| {
+            let mut rank = [0u16; MAX_PLAYERS];
+            for (s, h) in holes.iter().enumerate() {
+                rank[s] = board.add(h[0]).add(h[1]).eval7().value();
+            }
+            rank
+        };
         match sample {
             Some((count, seed)) if choose(stub.len() as u64, missing as u64) > count as u64 => {
                 let mut rng = Rng::new(seed);
-                boards.reserve(count as usize);
+                ranks.reserve(count as usize);
                 for _ in 0..count {
-                    // The first `missing` steps of a Fisher-Yates shuffle: a uniform draw.
                     let mut board = base;
                     for j in 0..missing {
                         let pick = j + below(&mut rng, (stub.len() - j) as u64) as usize;
                         stub.swap(j, pick);
                         board = board.add(stub[j]);
                     }
-                    boards.push(board);
+                    ranks.push(rank_of(board));
                 }
             }
-            _ => each_board(base, &stub, missing, &mut |b| boards.push(b)),
+            _ => each_board(base, &stub, missing, &mut |b| ranks.push(rank_of(b))),
         }
-        if let [a, b] = holes[..] {
-            let (mut wins, mut ties) = (0u64, 0u64);
-            for board in &boards {
-                let mine = board.add(a[0]).add(a[1]).eval7();
-                let theirs = board.add(b[0]).add(b[1]).eval7();
-                wins += (mine > theirs) as u64;
-                ties += (mine == theirs) as u64;
+        let words = ranks.len().div_ceil(64);
+        let mut beats = vec![vec![0u64; words]; MAX_PLAYERS * MAX_PLAYERS];
+        let mut ties = vec![vec![0u64; words]; MAX_PLAYERS * MAX_PLAYERS];
+        for s in 0..n {
+            for t in 0..n {
+                if s == t {
+                    continue;
+                }
+                let (bt, tt) = (
+                    &mut beats[s * MAX_PLAYERS + t],
+                    &mut ties[s * MAX_PLAYERS + t],
+                );
+                for (w, chunk) in ranks.chunks(64).enumerate() {
+                    let (mut x, mut e) = (0u64, 0u64);
+                    for (i, rank) in chunk.iter().enumerate() {
+                        x |= ((rank[s] > rank[t]) as u64) << i;
+                        e |= ((rank[s] == rank[t]) as u64) << i;
+                    }
+                    bt[w] = x;
+                    tt[w] = e;
+                }
             }
-            let total = boards.len() as f64;
-            let losses = boards.len() as u64 - wins - ties;
+        }
+        Boards {
+            total: ranks.len() as f64,
+            ranks,
+            shares: RefCell::new(vec![None; 1 << MAX_PLAYERS]),
+            words,
+            beats,
+            ties,
+        }
+    }
+
+    /// Each seat's average share of a pot only the seats of `group` can win.
+    ///
+    /// The eager loop added, board by board in order, 1 / (the number of best hands) to each
+    /// best hand's sum. A seat's sum is the same to the bit when added in any order if every
+    /// term is 1, 1/2 or 1/4 (each partial sum is then exact), so it is counted from the
+    /// bitsets; only a seat that ties three, five or six ways on some board is added up board
+    /// by board in order, as before.
+    fn group(&self, group: u8) -> [f64; MAX_PLAYERS] {
+        if let Some(row) = self.shares.borrow()[group as usize] {
+            return row;
+        }
+        let mut row = [0.0; MAX_PLAYERS];
+        let len = self.ranks.len();
+        let mut win = vec![0u64; self.words];
+        let mut top = vec![0u64; self.words];
+        for s in 0..MAX_PLAYERS {
+            if group & bit(s) == 0 {
+                continue;
+            }
+            for w in 0..self.words {
+                let valid = if (w + 1) * 64 <= len {
+                    !0u64
+                } else {
+                    (1u64 << (len - w * 64)) - 1
+                };
+                win[w] = valid;
+                top[w] = valid;
+            }
+            for t in 0..MAX_PLAYERS {
+                if t == s || group & bit(t) == 0 {
+                    continue;
+                }
+                let (b, e) = (
+                    &self.beats[s * MAX_PLAYERS + t],
+                    &self.ties[s * MAX_PLAYERS + t],
+                );
+                for w in 0..self.words {
+                    win[w] &= b[w];
+                    top[w] &= b[w] | e[w];
+                }
+            }
+            let wins: u64 = win.iter().map(|x| x.count_ones() as u64).sum();
+            // The boards where s is best but not alone, with how many share.
+            let mut exact = true;
+            let mut fractions = 0.0;
+            for w in 0..self.words {
+                let mut tied = top[w] & !win[w];
+                while tied != 0 {
+                    let b = w * 64 + tied.trailing_zeros() as usize;
+                    tied &= tied - 1;
+                    let k = (0..MAX_PLAYERS)
+                        .filter(|&t| group & bit(t) != 0 && self.ranks[b][t] == self.ranks[b][s])
+                        .count();
+                    match k {
+                        2 => fractions += 0.5,
+                        4 => fractions += 0.25,
+                        _ => exact = false,
+                    }
+                }
+            }
+            row[s] = if exact {
+                wins as f64 + fractions
+            } else {
+                // Board by board in order, as the eager loop did.
+                let mut sum = 0.0;
+                for w in 0..self.words {
+                    let mut best = top[w];
+                    while best != 0 {
+                        let b = w * 64 + best.trailing_zeros() as usize;
+                        best &= best - 1;
+                        let k = (0..MAX_PLAYERS)
+                            .filter(|&t| {
+                                group & bit(t) != 0 && self.ranks[b][t] == self.ranks[b][s]
+                            })
+                            .count();
+                        sum += 1.0 / k as f64;
+                    }
+                }
+                sum
+            };
+        }
+        for x in row.iter_mut() {
+            *x /= self.total;
+        }
+        self.shares.borrow_mut()[group as usize] = Some(row);
+        row
+    }
+}
+
+/// Which boards: the deal, the seats, the board cards face up, the sample.
+#[derive(Clone, Copy, PartialEq)]
+struct BoardsKey {
+    deal: Deal,
+    n: usize,
+    known: usize,
+    sample: Option<(u32, u64)>,
+}
+
+thread_local! {
+    /// The boards of the deal this thread scored last, shared by every set of seats still
+    /// in.
+    static BOARDS: RefCell<Vec<(BoardsKey, Rc<Boards>)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn boards_of(deal: &Deal, n: usize, known: usize, sample: Option<(u32, u64)>) -> Rc<Boards> {
+    let key = BoardsKey {
+        deal: *deal,
+        n,
+        known,
+        sample,
+    };
+    BOARDS.with_borrow_mut(|seen| {
+        if seen.first().is_some_and(|(k, _)| k.deal != key.deal) {
+            seen.clear();
+        }
+        if let Some((_, b)) = seen.iter().find(|(k, _)| *k == key) {
+            return Rc::clone(b);
+        }
+        let b = Rc::new(Boards::new(deal, n, known, sample));
+        seen.push((key, Rc::clone(&b)));
+        b
+    })
+}
+
+impl Outcomes {
+    /// The showdowns for the seats of `alive`, with `known` board cards of `deal` face up.
+    /// The deck is every card not in a hand (folded ones too) and not on the board.
+    /// `sample`: draw that many boards from that seed in place of all of them when there
+    /// are more.
+    fn new(deal: &Deal, n: usize, known: usize, alive: u8, sample: Option<(u32, u64)>) -> Outcomes {
+        let seats: Vec<usize> = (0..n).filter(|&s| alive & bit(s) != 0).collect();
+        debug_assert!(seats.len() >= 2);
+        let boards = boards_of(deal, n, known, sample);
+        if let [a, b] = seats[..] {
+            let (mut wins, mut ties) = (0u64, 0u64);
+            for rank in &boards.ranks {
+                wins += (rank[a] > rank[b]) as u64;
+                ties += (rank[a] == rank[b]) as u64;
+            }
+            let total = boards.ranks.len() as f64;
+            let losses = boards.ranks.len() as u64 - wins - ties;
             Outcomes::Two {
-                seats: [seats[0], seats[1]],
+                seats: [a, b],
                 win: [wins as f64 / total, losses as f64 / total],
                 tie: ties as f64 / total,
             }
         } else {
-            let groups = 1usize << seats.len();
-            let mut shares = vec![[0.0; MAX_PLAYERS]; groups];
-            let mut best = vec![0u16; groups];
-            let mut rank = [0u16; MAX_PLAYERS];
-            for board in &boards {
-                for (j, h) in holes.iter().enumerate() {
-                    rank[j] = board.add(h[0]).add(h[1]).eval7().value();
-                }
-                for group in 1..groups {
-                    let first = group.trailing_zeros() as usize;
-                    let rest = group & (group - 1);
-                    best[group] = if rest == 0 {
-                        rank[first]
-                    } else {
-                        best[rest].max(rank[first])
-                    };
-                    let top = best[group];
-                    let winners = (0..seats.len())
-                        .filter(|&j| group & (1 << j) != 0 && rank[j] == top)
-                        .count();
-                    let share = 1.0 / winners as f64;
-                    for j in 0..seats.len() {
-                        if group & (1 << j) != 0 && rank[j] == top {
-                            shares[group][j] += share;
-                        }
-                    }
-                }
-            }
-            let total = boards.len() as f64;
-            for row in &mut shares {
-                for x in row.iter_mut() {
-                    *x /= total;
-                }
-            }
-            Outcomes::Many { seats, shares }
+            Outcomes::Many { seats, boards }
         }
     }
 
@@ -540,18 +689,19 @@ impl Outcomes {
                     }
                 });
             }
-            Outcomes::Many { seats, shares } => {
+            Outcomes::Many { seats, boards } => {
                 share_levels(levels, stakes.active, &mut won, |eligible, amount, won| {
-                    let mut group = 0usize;
-                    for (j, &seat) in seats.iter().enumerate() {
+                    let mut group = 0u8;
+                    for &seat in seats.iter() {
                         if eligible & bit(seat) != 0 {
-                            group |= 1 << j;
+                            group |= bit(seat);
                         }
                     }
                     debug_assert_eq!(group.count_ones(), eligible.count_ones());
-                    for (j, &seat) in seats.iter().enumerate() {
-                        if group & (1 << j) != 0 {
-                            won[seat] += amount * shares[group][j];
+                    let row = boards.group(group);
+                    for &seat in seats.iter() {
+                        if group & bit(seat) != 0 {
+                            won[seat] += amount * row[seat];
                         }
                     }
                 });
@@ -1027,5 +1177,156 @@ impl Scorer for Aivat {
     fn score(&self, hand: &HandRecord<'_>, scores: &mut [f64]) {
         let scored = self.score_hand(hand);
         scores.copy_from_slice(&scored.scores[..scores.len()]);
+    }
+}
+
+#[cfg(test)]
+mod shared_boards {
+    //! The shared boards' shares, counted from bitsets, equal the eager loop's to the bit.
+    use super::*;
+
+    /// The eager loop this file had until 18 Dec 2026 (sha256 aad5ab6d...), as it was: every
+    /// group's shares by place in `seats`.
+    fn eager(
+        deal: &Deal,
+        n: usize,
+        known: usize,
+        alive: u8,
+        sample: Option<(u32, u64)>,
+    ) -> (Vec<usize>, Vec<[f64; MAX_PLAYERS]>) {
+        let seats: Vec<usize> = (0..n).filter(|&s| alive & bit(s) != 0).collect();
+        let holes: Vec<[eval::Card; 2]> =
+            seats.iter().map(|&s| deal.hole[s].map(to_eval)).collect();
+        let mut dealt = 0u64;
+        for seat in 0..n {
+            for c in deal.hole[seat] {
+                dealt |= 1 << c;
+            }
+        }
+        let mut base = Hand::new();
+        for &c in &deal.board[..known] {
+            dealt |= 1 << c;
+            base = base.add(to_eval(c));
+        }
+        let mut stub: Vec<eval::Card> = (0..52u8)
+            .filter(|&c| dealt & (1 << c) == 0)
+            .map(to_eval)
+            .collect();
+        let missing = 5 - known;
+        let mut boards: Vec<Hand> = Vec::new();
+        match sample {
+            Some((count, seed)) if choose(stub.len() as u64, missing as u64) > count as u64 => {
+                let mut rng = Rng::new(seed);
+                for _ in 0..count {
+                    let mut board = base;
+                    for j in 0..missing {
+                        let pick = j + below(&mut rng, (stub.len() - j) as u64) as usize;
+                        stub.swap(j, pick);
+                        board = board.add(stub[j]);
+                    }
+                    boards.push(board);
+                }
+            }
+            _ => each_board(base, &stub, missing, &mut |b| boards.push(b)),
+        }
+        let groups = 1usize << seats.len();
+        let mut shares = vec![[0.0; MAX_PLAYERS]; groups];
+        let mut best = vec![0u16; groups];
+        let mut rank = [0u16; MAX_PLAYERS];
+        for board in &boards {
+            for (j, h) in holes.iter().enumerate() {
+                rank[j] = board.add(h[0]).add(h[1]).eval7().value();
+            }
+            for group in 1..groups {
+                let first = group.trailing_zeros() as usize;
+                let rest = group & (group - 1);
+                best[group] = if rest == 0 {
+                    rank[first]
+                } else {
+                    best[rest].max(rank[first])
+                };
+                let top = best[group];
+                let winners = (0..seats.len())
+                    .filter(|&j| group & (1 << j) != 0 && rank[j] == top)
+                    .count();
+                let share = 1.0 / winners as f64;
+                for j in 0..seats.len() {
+                    if group & (1 << j) != 0 && rank[j] == top {
+                        shares[group][j] += share;
+                    }
+                }
+            }
+        }
+        let total = boards.len() as f64;
+        for row in &mut shares {
+            for x in row.iter_mut() {
+                *x /= total;
+            }
+        }
+        (seats, shares)
+    }
+
+    fn check(deal: &Deal, n: usize, known: usize, sample: Option<(u32, u64)>) -> usize {
+        let boards = Boards::new(deal, n, known, sample);
+        let mut inexact = 0;
+        let all = ((1u16 << n) - 1) as u8;
+        let (seats, shares) = eager(deal, n, known, all, sample);
+        for group in 1..(1usize << seats.len()) {
+            let mut mask = 0u8;
+            for (j, &s) in seats.iter().enumerate() {
+                if group & (1 << j) != 0 {
+                    mask |= bit(s);
+                }
+            }
+            let row = boards.group(mask);
+            for (j, &s) in seats.iter().enumerate() {
+                if group & (1 << j) != 0 {
+                    assert_eq!(
+                        row[s].to_bits(),
+                        shares[group][j].to_bits(),
+                        "known {known} group {mask:b} seat {s}"
+                    );
+                    let x = shares[group][j] * boards.total;
+                    if (x * 4.0).fract() != 0.0 {
+                        inexact += 1;
+                    }
+                }
+            }
+        }
+        inexact
+    }
+
+    #[test]
+    fn the_shares_are_the_eager_loops_to_the_bit() {
+        let mut rng = Rng::new(20261218);
+        let mut inexact = 0;
+        for k in 0..400u64 {
+            let n = 3 + (k % 4) as usize;
+            let deal = Deal::from_seed(rng.next_u64(), n, 0);
+            for known in [0, 3, 4, 5] {
+                inexact += check(&deal, n, known, Some((2000, rng.next_u64())));
+            }
+        }
+        // Boards built to tie: broadway on the board (or four of it), low cards in hand.
+        for k in 0..200u64 {
+            let n = 3 + (k % 4) as usize;
+            let mut deal = Deal::from_seed(rng.next_u64(), n, 0);
+            // Ranks 8 to 12 (ten to ace), mixed suits; hands from deuces to fives.
+            deal.board = [
+                8 * 4,
+                9 * 4 + 1,
+                10 * 4 + 2,
+                11 * 4 + 3,
+                12 * 4 + (k % 4) as u8,
+            ];
+            for s in 0..n {
+                deal.hole[s] = [(s * 2) as u8 % 16, ((s * 2 + 1) as u8 % 16) ^ 2];
+            }
+            for known in [3, 4, 5] {
+                inexact += check(&deal, n, known, Some((2000, rng.next_u64())));
+            }
+        }
+        assert!(inexact > 0, "no three-, five- or six-way tie was checked");
+        eprintln!("inexact shares checked: {inexact}");
     }
 }

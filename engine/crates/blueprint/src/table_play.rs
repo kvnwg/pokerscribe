@@ -315,7 +315,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
         let n = self.layout.node_actions(node);
         let start = self.layout.node_start(node, bucket);
-        self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
+        self.probs
+            .with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.
@@ -460,8 +461,8 @@ impl<B: Bucketer> TableBlueprint<B> {
             }
         }
         let fallback = match (node, to_act) {
-            (None, Some(seat)) if self.rules.last_node && public.num_players() == n => {
-                last[seat].map(|(at, len)| {
+            (None, Some(seat)) if self.rules.last_node && public.num_players() == n => last[seat]
+                .map(|(at, len)| {
                     let mut there = self.root.clone();
                     for m in &abs.history()[..len] {
                         there
@@ -469,8 +470,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                             .expect("the abstract line is legal in its own game");
                     }
                     (at, there)
-                })
-            }
+                }),
             _ => None,
         };
         Place {
@@ -506,9 +506,7 @@ impl<B: Bucketer> TableBlueprint<B> {
             let seat = m.seat as usize;
             match m.action {
                 Action::RaiseTo(_) => return None,
-                Action::Call if seat != sb && seat != bb && limper.is_none() => {
-                    limper = Some(seat)
-                }
+                Action::Call if seat != sb && seat != bb && limper.is_none() => limper = Some(seat),
                 Action::Call => return None,
                 Action::Check if seat == bb => {}
                 Action::Check => return None,
@@ -562,11 +560,9 @@ impl<B: Bucketer> TableBlueprint<B> {
     ) -> Option<(u32, &'p State, usize)> {
         match (place.node, &place.fallback) {
             (Some(at), _) => Some((at, &place.abs, public.board().len())),
-            (None, Some((at, abs))) => Some((
-                *at,
-                abs,
-                self.game.tree().node(*at).street.board_len(),
-            )),
+            (None, Some((at, abs))) => {
+                Some((*at, abs, self.game.tree().node(*at).street.board_len()))
+            }
             (None, None) => None,
         }
     }
@@ -589,6 +585,17 @@ impl<B: Bucketer> TableBlueprint<B> {
             }
         }
         Some(out)
+    }
+
+    /// The walk of `public`'s betting through the tree, for diagnostics and tests (the limp
+    /// review's translation audit, `docs/research/runs/s1b/limp_review/mechanism/`): the
+    /// decision point the blueprint answers from (`None` once the abstract game can't follow
+    /// the hand), the abstract line as an `nlhe` hand (where the walk stopped, when off the
+    /// tree) and the real betting replayed. Seats in the abstract hand count from its button
+    /// (seat 0); with [`ReadRules::limp_hu`] they are the rule's.
+    pub fn walk(&self, public: &PublicState<'_>) -> (Option<u32>, State, State) {
+        let place = self.place(public);
+        (place.node, place.abs, place.real)
     }
 
     /// Off the tree with [`ReadRules::last_node`], the decision point whose strategy the
@@ -740,7 +747,11 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// readings are followed (by node and then by line); the same public state gives the
     /// same answer whatever the translation seed. For L3's six-max observer
     /// (`oppmodel::observe6`).
-    pub fn mapped_readings_of(&self, public: &PublicState<'_>, action: Action) -> Vec<MappedReading> {
+    pub fn mapped_readings_of(
+        &self,
+        public: &PublicState<'_>,
+        action: Action,
+    ) -> Vec<MappedReading> {
         let (branches, real) = self.mapped_branches(public);
         let Some(real) = real else {
             return Vec::new();
@@ -751,7 +762,10 @@ impl<B: Bucketer> TableBlueprint<B> {
             let mut actions = [Action::Fold; MAX_ACTIONS];
             self.real_actions(at, &abs, &real, &mut actions[..n]);
             let taken: Vec<(usize, f64)> = if actions[..n].contains(&action) {
-                (0..n).filter(|&i| actions[i] == action).map(|i| (i, 1.0)).collect()
+                (0..n)
+                    .filter(|&i| actions[i] == action)
+                    .map(|i| (i, 1.0))
+                    .collect()
             } else {
                 match self.read(at, &abs, &real, action) {
                     None => continue,

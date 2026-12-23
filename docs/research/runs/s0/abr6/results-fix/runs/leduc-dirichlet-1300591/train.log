@@ -1,0 +1,18 @@
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 0 t 0 ratio 0.0062 (greedy 0.1760) cpu 0.001 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 1 t 1,054,259 ratio 0.8701 (greedy 0.9196) cpu 0.014 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 2 t 2,100,127 ratio 0.8938 (greedy 0.9358) cpu 0.026 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 3 t 3,150,339 ratio 0.9117 (greedy 0.9573) cpu 0.038 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 4 t 4,197,859 ratio 0.9297 (greedy 0.9631) cpu 0.050 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 5 t 5,244,725 ratio 0.9348 (greedy 0.9659) cpu 0.063 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 6 t 6,295,615 ratio 0.9417 (greedy 0.9691) cpu 0.075 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 7 t 7,344,424 ratio 0.9425 (greedy 0.9724) cpu 0.088 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 8 t 8,394,314 ratio 0.9478 (greedy 0.9730) cpu 0.100 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 9 t 9,447,036 ratio 0.9546 (greedy 0.9753) cpu 0.112 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 10 t 10,488,235 ratio 0.9596 (greedy 0.9791) cpu 0.125 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 11 t 11,537,770 ratio 0.9613 (greedy 0.9781) cpu 0.138 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 12 t 12,586,720 ratio 0.9646 (greedy 0.9806) cpu 0.150 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 13 t 13,636,255 ratio 0.9687 (greedy 0.9821) cpu 0.163 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 14 t 14,687,012 ratio 0.9724 (greedy 0.9823) cpu 0.175 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 15 t 15,728,861 ratio 0.9739 (greedy 0.9814) cpu 0.188 h
+[/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591] checkpoint 16 t 16,781,683 ratio 0.9755 (greedy 0.9825) cpu 0.201 h
+/tmp/claude-0/s/326286996754/scratchpad/counted/leduc-dirichlet-1300591: done at t 16,781,683, 0.201 CPU hours

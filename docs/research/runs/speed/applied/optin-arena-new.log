@@ -1,0 +1,15 @@
+   Compiling arena v0.1.0 (/home/user/pokerscribe/engine/crates/arena)
+    Finished `release` profile [optimized] target(s) in 9.19s
+     Running tests/aivat_opt_in.rs (target/release/deps/aivat_opt_in-56a6ead332485e65)
+
+running 1 test
+hashes: [
+    0x1534e80c04aa652f,
+    0xabca4d138301b993,
+    0x85dd36d9b1962d9a,
+    0xe0823455503e3c55,
+]
+test aivat_on_is_unchanged_to_the_bit_and_off_changes_no_plain_figure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+

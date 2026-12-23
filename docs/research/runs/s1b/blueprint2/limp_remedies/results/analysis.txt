@@ -1,0 +1,262 @@
+== The seven tuning tables: T(Y) = Y minus S, bb/100, replayed 6 times ==
+  T(M)  [size 2.49]            s1   +0.18 ± 1.82   s2   -0.19 ± 1.78   pooled   -0.00 ± 1.28  z  -0.00
+  T(E)  [size 7.32]            s1   +1.84 ± 1.81   s2   +1.69 ± 1.76   pooled   +1.76 ± 1.26  z  +1.40
+  T(F)  [size 2.16]            s1   -2.53 ± 1.77   s2   +1.88 ± 1.78   pooled   -0.32 ± 1.25  z  -0.26
+  T(L2)  [size 1.05]           s1   -1.61 ± 1.71   s2   -1.00 ± 1.72   pooled   -1.30 ± 1.21  z  -1.08
+  T(L1)  [size 1.03]           s1   -1.67 ± 1.73   s2   +0.89 ± 1.69   pooled   -0.39 ± 1.21  z  -0.32
+  T(M_nl)  [size 2.49]         s1   -2.38 ± 1.79   s2   -2.83 ± 1.74   pooled   -2.61 ± 1.25  z  -2.09
+
+== T(Y) - T(M), deck by deck ==
+  T(E) - T(M)                  s1   +1.66 ± 1.91   s2   +1.88 ± 1.93   pooled   +1.77 ± 1.36  z  +1.30
+  T(F) - T(M)                  s1   -2.71 ± 1.95   s2   +2.07 ± 1.96   pooled   -0.32 ± 1.38  z  -0.23
+  T(L2) - T(M)                 s1   -1.79 ± 1.93   s2   -0.81 ± 1.93   pooled   -1.30 ± 1.37  z  -0.95
+  T(L1) - T(M)                 s1   -1.85 ± 1.98   s2   +1.08 ± 1.95   pooled   -0.39 ± 1.39  z  -0.28
+  T(M_nl) - T(M)               s1   -2.56 ± 0.82   s2   -2.64 ± 0.91   pooled   -2.60 ± 0.61  z  -4.24
+
+== By table (seed 1 / seed 2) ==
+  M     mixed +1.1/+10.7  stations +5.7/+2.1  nits +3.7/-0.2  tags -0.8/-2.7  lags +6.3/-10.1  maniacs -10.0/-4.7  fish247 -4.8/+3.7
+  E     mixed +6.9/+11.8  stations -0.8/-6.3  nits +5.4/+2.1  tags +2.4/-0.3  lags +0.3/-0.7  maniacs +2.9/-0.0  fish247 -4.2/+5.3
+  F     mixed -0.1/+8.0  stations -10.2/+2.3  nits +0.6/+4.3  tags +2.6/+0.9  lags +0.0/+1.1  maniacs -5.8/-0.4  fish247 -4.8/-3.0
+  L2    mixed -4.6/+8.1  stations -3.2/-10.9  nits +1.6/+1.9  tags +1.2/-1.7  lags +0.4/+0.5  maniacs -3.0/-4.8  fish247 -3.7/+0.0
+  L1    mixed +0.0/+4.2  stations -6.2/-3.7  nits +1.1/+0.7  tags +1.1/-1.5  lags -1.5/-1.2  maniacs -0.9/+4.1  fish247 -5.3/+3.6
+  M_nl  mixed -1.6/+5.5  stations -2.8/-0.9  nits +0.1/-3.7  tags -2.4/-4.4  lags +0.9/-14.8  maniacs -10.4/-8.7  fish247 -0.4/+7.2
+
+== Class A (a bot limped before the agent's first action): share and Y - S there; own limps ==
+  M_1: share 24.6%, A   +0.69 ± 1.28, own limps S 599, M 4898
+  M_2: share 24.6%, A   +1.06 ± 1.17, own limps S 601, M 5043
+  E_1: share 24.6%, A   +1.48 ± 1.23, own limps S 599, E 4822
+  E_2: share 24.6%, A   +0.61 ± 1.22, own limps S 601, E 4977
+  F_1: share 24.6%, A   +0.05 ± 1.21, own limps S 599, F 6373
+  F_2: share 24.6%, A   +1.25 ± 1.15, own limps S 601, F 6200
+  L2_1: share 24.6%, A   +0.26 ± 1.15, own limps S 599, L2 2048
+  L2_2: share 24.6%, A   -0.46 ± 1.26, own limps S 601, L2 2100
+  L1_1: share 24.6%, A   -0.45 ± 1.22, own limps S 599, L1 2750
+  L1_2: share 24.6%, A   -0.57 ± 1.15, own limps S 601, L1 2945
+  M_nl_1: share 24.6%, A   +0.57 ± 1.26, own limps S 599, M_nl 0
+  M_nl_2: share 24.6%, A   +1.58 ± 1.14, own limps S 601, M_nl 0
+
+== LBR6-fcpa6: De(Y) = LBR6 against Y minus against S, bb/100 over all hands, paired by deal ==
+ M  [size 2.49]
+  total                        s1   +7.41 ± 1.42   s2   +7.61 ± 1.41   pooled   +7.51 ± 1.00  z  +7.50
+  players 0                    s1   +2.28 ± 0.12   s2   +2.28 ± 0.12   pooled   +2.28 ± 0.08  z +26.86
+  players 2                    s1   -1.90 ± 1.24   s2   -2.13 ± 1.24   pooled   -2.02 ± 0.88  z  -2.30
+  players 3+                   s1   +7.03 ± 0.82   s2   +7.47 ± 0.81   pooled   +7.25 ± 0.58  z +12.58
+  line sb-limped               s1   -0.21 ± 0.18   s2   -0.02 ± 0.19   pooled   -0.11 ± 0.13  z  -0.87
+  line limped                  s1   +6.70 ± 0.49   s2   +7.43 ± 0.49   pooled   +7.07 ± 0.34  z +20.49
+  line limp-raised             s1   +4.87 ± 0.49   s2   +4.94 ± 0.50   pooled   +4.90 ± 0.35  z +14.12
+  line raised                  s1   -6.24 ± 1.34   s2   -7.01 ± 1.33   pooled   -6.63 ± 0.94  z  -7.02
+  line limped & players 3+     s1   +6.74 ± 0.40   s2   +7.44 ± 0.41   pooled   +7.09 ± 0.29  z +24.56
+  line limp-raised & players 3+ s1   +1.73 ± 0.27   s2   +1.49 ± 0.28   pooled   +1.61 ± 0.19  z  +8.30
+  line raised & players 3+     s1   -1.44 ± 0.69   s2   -1.46 ± 0.69   pooled   -1.45 ± 0.49  z  -2.97
+  position BB                  s1   +5.00 ± 0.79   s2   +4.81 ± 0.80   pooled   +4.90 ± 0.56  z  +8.71
+  position BB & line limped    s1   +5.43 ± 0.41   s2   +5.69 ± 0.42   pooled   +5.56 ± 0.29  z +18.99
+  position BB & players 3+     s1   +3.47 ± 0.46   s2   +3.02 ± 0.47   pooled   +3.24 ± 0.33  z  +9.93
+ E  [size 7.32]
+  total                        s1   +4.79 ± 1.40   s2   +8.71 ± 1.42   pooled   +6.75 ± 1.00  z  +6.76
+  players 0                    s1   +2.21 ± 0.12   s2   +1.98 ± 0.12   pooled   +2.10 ± 0.08  z +24.97
+  players 2                    s1   -3.70 ± 1.24   s2   -1.84 ± 1.25   pooled   -2.77 ± 0.88  z  -3.16
+  players 3+                   s1   +6.28 ± 0.81   s2   +8.57 ± 0.80   pooled   +7.43 ± 0.57  z +12.98
+  line sb-limped               s1   -0.38 ± 0.19   s2   -0.00 ± 0.19   pooled   -0.19 ± 0.14  z  -1.43
+  line limped                  s1   +7.14 ± 0.48   s2   +8.14 ± 0.49   pooled   +7.64 ± 0.34  z +22.29
+  line limp-raised             s1   +4.84 ± 0.49   s2   +5.13 ± 0.49   pooled   +4.99 ± 0.34  z +14.46
+  line raised                  s1   -9.02 ± 1.33   s2   -6.53 ± 1.34   pooled   -7.78 ± 0.94  z  -8.24
+  line limped & players 3+     s1   +7.38 ± 0.40   s2   +8.08 ± 0.41   pooled   +7.73 ± 0.29  z +27.08
+  line limp-raised & players 3+ s1   +1.39 ± 0.29   s2   +1.59 ± 0.27   pooled   +1.49 ± 0.20  z  +7.55
+  line raised & players 3+     s1   -2.48 ± 0.69   s2   -1.10 ± 0.68   pooled   -1.79 ± 0.48  z  -3.70
+  position BB                  s1   +5.75 ± 0.79   s2   +6.53 ± 0.79   pooled   +6.14 ± 0.56  z +10.99
+  position BB & line limped    s1   +5.68 ± 0.40   s2   +6.50 ± 0.42   pooled   +6.09 ± 0.29  z +21.02
+  position BB & players 3+     s1   +3.72 ± 0.45   s2   +3.97 ± 0.45   pooled   +3.84 ± 0.32  z +12.02
+ F  [size 2.16]
+  total                        s1  +59.56 ± 1.96   s2  +59.77 ± 1.95   pooled  +59.67 ± 1.38  z +43.14
+  players 0                    s1   +2.57 ± 0.12   s2   +2.41 ± 0.12   pooled   +2.49 ± 0.08  z +29.34
+  players 2                    s1   -3.98 ± 1.27   s2   -3.59 ± 1.28   pooled   -3.78 ± 0.90  z  -4.20
+  players 3+                   s1  +60.97 ± 1.59   s2  +60.96 ± 1.58   pooled  +60.96 ± 1.12  z +54.27
+  line sb-limped               s1   -0.21 ± 0.18   s2   -0.33 ± 0.19   pooled   -0.27 ± 0.13  z  -2.10
+  line limped                  s1  +62.03 ± 1.50   s2  +62.64 ± 1.49   pooled  +62.34 ± 1.06  z +58.94
+  line limp-raised             s1   +3.75 ± 0.54   s2   +3.69 ± 0.54   pooled   +3.72 ± 0.38  z  +9.76
+  line raised                  s1   -8.57 ± 1.35   s2   -8.63 ± 1.35   pooled   -8.60 ± 0.95  z  -9.03
+  line limped & players 3+     s1  +61.77 ± 1.45   s2  +61.95 ± 1.44   pooled  +61.86 ± 1.02  z +60.50
+  line limp-raised & players 3+ s1   +1.06 ± 0.27   s2   +1.10 ± 0.26   pooled   +1.08 ± 0.19  z  +5.71
+  line raised & players 3+     s1   -1.86 ± 0.69   s2   -2.09 ± 0.69   pooled   -1.97 ± 0.49  z  -4.06
+  position BB                  s1   +1.92 ± 0.78   s2   +1.38 ± 0.78   pooled   +1.65 ± 0.55  z  +3.00
+  position BB & line limped    s1   +2.82 ± 0.38   s2   +3.20 ± 0.39   pooled   +3.01 ± 0.27  z +11.13
+  position BB & players 3+     s1   -0.22 ± 0.34   s2   -0.96 ± 0.34   pooled   -0.59 ± 0.24  z  -2.46
+ L2  [size 1.05]
+  total                        s1   +4.16 ± 1.37   s2   +2.89 ± 1.38   pooled   +3.52 ± 0.97  z  +3.63
+  players 0                    s1   +1.12 ± 0.12   s2   +0.92 ± 0.12   pooled   +1.02 ± 0.08  z +12.05
+  players 2                    s1   -0.35 ± 1.21   s2   -1.10 ± 1.23   pooled   -0.73 ± 0.86  z  -0.84
+  players 3+                   s1   +3.39 ± 0.75   s2   +3.07 ± 0.74   pooled   +3.23 ± 0.53  z  +6.13
+  line sb-limped               s1   +0.12 ± 0.19   s2   +0.02 ± 0.19   pooled   +0.07 ± 0.13  z  +0.55
+  line limped                  s1   +3.69 ± 0.33   s2   +2.97 ± 0.32   pooled   +3.33 ± 0.23  z +14.31
+  line limp-raised             s1   +1.99 ± 0.29   s2   +1.92 ± 0.31   pooled   +1.96 ± 0.21  z  +9.18
+  line raised                  s1   -2.76 ± 1.32   s2   -2.95 ± 1.34   pooled   -2.85 ± 0.94  z  -3.03
+  line limped & players 3+     s1   +3.52 ± 0.28   s2   +3.02 ± 0.27   pooled   +3.27 ± 0.19  z +16.81
+  line limp-raised & players 3+ s1   +0.68 ± 0.16   s2   +0.80 ± 0.16   pooled   +0.74 ± 0.11  z  +6.65
+  line raised & players 3+     s1   -0.82 ± 0.69   s2   -0.74 ± 0.69   pooled   -0.78 ± 0.49  z  -1.60
+  position BB                  s1   +3.11 ± 0.74   s2   +2.11 ± 0.73   pooled   +2.61 ± 0.52  z  +5.01
+  position BB & line limped    s1   +3.16 ± 0.27   s2   +2.51 ± 0.27   pooled   +2.83 ± 0.19  z +14.82
+  position BB & players 3+     s1   +2.14 ± 0.40   s2   +1.29 ± 0.38   pooled   +1.72 ± 0.28  z  +6.24
+ L1  [size 1.03]
+  total                        s1  +22.28 ± 1.60   s2  +24.71 ± 1.61   pooled  +23.49 ± 1.13  z +20.70
+  players 0                    s1   +1.35 ± 0.12   s2   +1.33 ± 0.12   pooled   +1.34 ± 0.08  z +15.80
+  players 2                    s1   -2.47 ± 1.21   s2   -1.57 ± 1.23   pooled   -2.02 ± 0.86  z  -2.34
+  players 3+                   s1  +23.40 ± 1.12   s2  +24.95 ± 1.13   pooled  +24.17 ± 0.80  z +30.30
+  line sb-limped               s1   +0.00 ± 0.18   s2   -0.19 ± 0.18   pooled   -0.09 ± 0.13  z  -0.73
+  line limped                  s1  +25.60 ± 0.95   s2  +25.29 ± 0.96   pooled  +25.44 ± 0.68  z +37.68
+  line limp-raised             s1   +2.13 ± 0.34   s2   +1.92 ± 0.35   pooled   +2.02 ± 0.25  z  +8.23
+  line raised                  s1   -6.80 ± 1.32   s2   -3.64 ± 1.33   pooled   -5.22 ± 0.94  z  -5.57
+  line limped & players 3+     s1  +24.90 ± 0.92   s2  +25.02 ± 0.92   pooled  +24.96 ± 0.65  z +38.56
+  line limp-raised & players 3+ s1   +0.58 ± 0.14   s2   +0.41 ± 0.15   pooled   +0.49 ± 0.10  z  +4.84
+  line raised & players 3+     s1   -2.09 ± 0.67   s2   -0.48 ± 0.69   pooled   -1.28 ± 0.48  z  -2.66
+  position BB                  s1   +1.27 ± 0.72   s2   -0.28 ± 0.73   pooled   +0.50 ± 0.51  z  +0.97
+  position BB & line limped    s1   +2.01 ± 0.27   s2   +1.66 ± 0.27   pooled   +1.83 ± 0.19  z  +9.55
+  position BB & players 3+     s1   -0.48 ± 0.33   s2   -0.77 ± 0.32   pooled   -0.62 ± 0.23  z  -2.70
+ M_nl  [size 2.49]
+  total                        s1   +3.98 ± 1.36   s2   +2.55 ± 1.36   pooled   +3.27 ± 0.96  z  +3.40
+  players 0                    s1   +0.06 ± 0.12   s2   -0.25 ± 0.12   pooled   -0.09 ± 0.09  z  -1.08
+  players 2                    s1   +1.45 ± 1.21   s2   +0.56 ± 1.21   pooled   +1.01 ± 0.86  z  +1.17
+  players 3+                   s1   +2.47 ± 0.74   s2   +2.24 ± 0.73   pooled   +2.35 ± 0.52  z  +4.54
+  line sb-limped               s1   -0.07 ± 0.18   s2   +0.16 ± 0.19   pooled   +0.04 ± 0.13  z  +0.32
+  line limped                  s1   +0.00 ± 0.00   s2   +0.00 ± 0.00   pooled   +0.00 ± 0.00  z   +nan
+  line limp-raised             s1   +0.00 ± 0.00   s2   +0.00 ± 0.00   pooled   +0.00 ± 0.00  z   +nan
+  line raised                  s1   +3.99 ± 1.35   s2   +2.65 ± 1.35   pooled   +3.32 ± 0.96  z  +3.48
+  line limped & players 3+     s1   +0.00 ± 0.00   s2   +0.00 ± 0.00   pooled   +0.00 ± 0.00  z   +nan
+  line limp-raised & players 3+ s1   +0.00 ± 0.00   s2   +0.00 ± 0.00   pooled   +0.00 ± 0.00  z   +nan
+  line raised & players 3+     s1   +2.47 ± 0.74   s2   +2.24 ± 0.73   pooled   +2.35 ± 0.52  z  +4.54
+  position BB                  s1   -0.24 ± 0.71   s2   -0.96 ± 0.71   pooled   -0.60 ± 0.50  z  -1.20
+  position BB & line limped    s1   +0.00 ± 0.00   s2   +0.00 ± 0.00   pooled   +0.00 ± 0.00  z   +nan
+  position BB & players 3+     s1   +0.53 ± 0.35   s2   -0.23 ± 0.35   pooled   +0.15 ± 0.25  z  +0.60
+
+== LBR6-fcpa6: Y minus M (D3(Y) is the 3+ row) ==
+ E
+  total                        s1   -2.62 ± 1.38   s2   +1.10 ± 1.36   pooled   -0.76 ± 0.97  z  -0.79
+  players 0                    s1   -0.08 ± 0.11   s2   -0.29 ± 0.11   pooled   -0.19 ± 0.08  z  -2.35
+  players 2                    s1   -1.80 ± 1.17   s2   +0.29 ± 1.17   pooled   -0.76 ± 0.83  z  -0.91
+  players 3+                   s1   -0.74 ± 0.84   s2   +1.10 ± 0.83   pooled   +0.18 ± 0.59  z  +0.30
+  line sb-limped               s1   -0.18 ± 0.16   s2   +0.01 ± 0.18   pooled   -0.08 ± 0.12  z  -0.68
+  line limped                  s1   +0.44 ± 0.55   s2   +0.70 ± 0.54   pooled   +0.57 ± 0.39  z  +1.49
+  line limp-raised             s1   -0.03 ± 0.57   s2   +0.19 ± 0.57   pooled   +0.08 ± 0.40  z  +0.21
+  line raised                  s1   -2.78 ± 1.20   s2   +0.48 ± 1.18   pooled   -1.15 ± 0.84  z  -1.37
+  line limped & players 3+     s1   +0.64 ± 0.46   s2   +0.63 ± 0.46   pooled   +0.64 ± 0.33  z  +1.95
+  line limp-raised & players 3+ s1   -0.33 ± 0.37   s2   +0.11 ± 0.36   pooled   -0.11 ± 0.26  z  -0.44
+  line raised & players 3+     s1   -1.04 ± 0.63   s2   +0.36 ± 0.62   pooled   -0.34 ± 0.44  z  -0.77
+  position BB                  s1   +0.75 ± 0.77   s2   +1.72 ± 0.78   pooled   +1.24 ± 0.55  z  +2.25
+  position BB & line limped    s1   +0.26 ± 0.46   s2   +0.81 ± 0.47   pooled   +0.53 ± 0.33  z  +1.61
+  position BB & players 3+     s1   +0.24 ± 0.48   s2   +0.95 ± 0.49   pooled   +0.60 ± 0.34  z  +1.74
+ F
+  total                        s1  +52.16 ± 1.93   s2  +52.16 ± 1.93   pooled  +52.16 ± 1.36  z +38.25
+  players 0                    s1   +0.29 ± 0.11   s2   +0.13 ± 0.11   pooled   +0.21 ± 0.08  z  +2.64
+  players 2                    s1   -2.07 ± 1.19   s2   -1.46 ± 1.19   pooled   -1.77 ± 0.84  z  -2.10
+  players 3+                   s1  +53.94 ± 1.61   s2  +53.49 ± 1.61   pooled  +53.72 ± 1.14  z +47.20
+  line sb-limped               s1   -0.00 ± 0.16   s2   -0.32 ± 0.17   pooled   -0.16 ± 0.12  z  -1.36
+  line limped                  s1  +55.33 ± 1.50   s2  +55.21 ± 1.50   pooled  +55.27 ± 1.06  z +51.98
+  line limp-raised             s1   -1.13 ± 0.60   s2   -1.25 ± 0.60   pooled   -1.19 ± 0.42  z  -2.81
+  line raised                  s1   -2.33 ± 1.17   s2   -1.61 ± 1.17   pooled   -1.97 ± 0.83  z  -2.38
+  line limped & players 3+     s1  +55.03 ± 1.46   s2  +54.51 ± 1.46   pooled  +54.77 ± 1.03  z +53.07
+  line limp-raised & players 3+ s1   -0.67 ± 0.36   s2   -0.38 ± 0.36   pooled   -0.53 ± 0.25  z  -2.07
+  line raised & players 3+     s1   -0.42 ± 0.62   s2   -0.63 ± 0.62   pooled   -0.53 ± 0.44  z  -1.20
+  position BB                  s1   -3.07 ± 0.76   s2   -3.43 ± 0.78   pooled   -3.25 ± 0.55  z  -5.95
+  position BB & line limped    s1   -2.61 ± 0.47   s2   -2.49 ± 0.49   pooled   -2.55 ± 0.34  z  -7.49
+  position BB & players 3+     s1   -3.70 ± 0.45   s2   -3.98 ± 0.46   pooled   -3.84 ± 0.32  z -12.03
+ L2
+  total                        s1   -3.25 ± 1.41   s2   -4.73 ± 1.39   pooled   -3.99 ± 0.99  z  -4.02
+  players 0                    s1   -1.17 ± 0.12   s2   -1.36 ± 0.12   pooled   -1.26 ± 0.08  z -15.12
+  players 2                    s1   +1.55 ± 1.22   s2   +1.03 ± 1.20   pooled   +1.29 ± 0.86  z  +1.51
+  players 3+                   s1   -3.64 ± 0.84   s2   -4.40 ± 0.83   pooled   -4.02 ± 0.59  z  -6.81
+  line sb-limped               s1   +0.33 ± 0.17   s2   +0.04 ± 0.17   pooled   +0.18 ± 0.12  z  +1.49
+  line limped                  s1   -3.01 ± 0.54   s2   -4.46 ± 0.53   pooled   -3.74 ± 0.38  z  -9.92
+  line limp-raised             s1   -2.88 ± 0.52   s2   -3.01 ± 0.53   pooled   -2.95 ± 0.37  z  -7.90
+  line raised                  s1   +3.48 ± 1.28   s2   +4.07 ± 1.27   pooled   +3.77 ± 0.90  z  +4.18
+  line limped & players 3+     s1   -3.21 ± 0.46   s2   -4.42 ± 0.45   pooled   -3.82 ± 0.32  z -11.93
+  line limp-raised & players 3+ s1   -1.04 ± 0.31   s2   -0.69 ± 0.31   pooled   -0.87 ± 0.22  z  -4.00
+  line raised & players 3+     s1   +0.62 ± 0.67   s2   +0.72 ± 0.66   pooled   +0.67 ± 0.47  z  +1.42
+  position BB                  s1   -1.89 ± 0.78   s2   -2.70 ± 0.79   pooled   -2.29 ± 0.55  z  -4.14
+  position BB & line limped    s1   -2.27 ± 0.44   s2   -3.18 ± 0.44   pooled   -2.73 ± 0.31  z  -8.72
+  position BB & players 3+     s1   -1.33 ± 0.47   s2   -1.73 ± 0.48   pooled   -1.53 ± 0.33  z  -4.57
+ L1
+  total                        s1  +14.87 ± 1.63   s2  +17.09 ± 1.65   pooled  +15.98 ± 1.16  z +13.79
+  players 0                    s1   -0.93 ± 0.12   s2   -0.95 ± 0.12   pooled   -0.94 ± 0.08  z -11.19
+  players 2                    s1   -0.56 ± 1.22   s2   +0.56 ± 1.22   pooled   -0.00 ± 0.86  z  -0.00
+  players 3+                   s1  +16.37 ± 1.18   s2  +17.48 ± 1.21   pooled  +16.93 ± 0.85  z +20.03
+  line sb-limped               s1   +0.21 ± 0.17   s2   -0.17 ± 0.17   pooled   +0.02 ± 0.12  z  +0.14
+  line limped                  s1  +18.90 ± 1.03   s2  +17.86 ± 1.03   pooled  +18.38 ± 0.73  z +25.17
+  line limp-raised             s1   -2.74 ± 0.54   s2   -3.02 ± 0.55   pooled   -2.88 ± 0.39  z  -7.44
+  line raised                  s1   -0.56 ± 1.26   s2   +3.37 ± 1.27   pooled   +1.41 ± 0.90  z  +1.57
+  line limped & players 3+     s1  +18.16 ± 0.98   s2  +17.58 ± 0.98   pooled  +17.87 ± 0.69  z +25.78
+  line limp-raised & players 3+ s1   -1.15 ± 0.30   s2   -1.08 ± 0.30   pooled   -1.11 ± 0.21  z  -5.25
+  line raised & players 3+     s1   -0.65 ± 0.64   s2   +0.98 ± 0.68   pooled   +0.17 ± 0.47  z  +0.36
+  position BB                  s1   -3.72 ± 0.78   s2   -5.09 ± 0.78   pooled   -4.41 ± 0.55  z  -7.98
+  position BB & line limped    s1   -3.42 ± 0.45   s2   -4.04 ± 0.45   pooled   -3.73 ± 0.32  z -11.66
+  position BB & players 3+     s1   -3.95 ± 0.44   s2   -3.79 ± 0.46   pooled   -3.87 ± 0.32  z -12.12
+ M_nl
+  total                        s1   -3.43 ± 0.89   s2   -5.06 ± 0.90   pooled   -4.24 ± 0.63  z  -6.70
+  players 0                    s1   -2.22 ± 0.07   s2   -2.53 ± 0.07   pooled   -2.37 ± 0.05  z -48.58
+  players 2                    s1   +3.35 ± 0.75   s2   +2.70 ± 0.75   pooled   +3.02 ± 0.53  z  +5.68
+  players 3+                   s1   -4.56 ± 0.56   s2   -5.22 ± 0.58   pooled   -4.89 ± 0.41  z -12.07
+  line sb-limped               s1   +0.13 ± 0.06   s2   +0.17 ± 0.06   pooled   +0.15 ± 0.04  z  +3.57
+  line limped                  s1   -6.70 ± 0.49   s2   -7.43 ± 0.49   pooled   -7.07 ± 0.34  z -20.49
+  line limp-raised             s1   -4.87 ± 0.49   s2   -4.94 ± 0.50   pooled   -4.90 ± 0.35  z -14.12
+  line raised                  s1  +10.23 ± 0.77   s2   +9.67 ± 0.78   pooled   +9.95 ± 0.55  z +18.14
+  line limped & players 3+     s1   -6.74 ± 0.40   s2   -7.44 ± 0.41   pooled   -7.09 ± 0.29  z -24.56
+  line limp-raised & players 3+ s1   -1.73 ± 0.27   s2   -1.49 ± 0.28   pooled   -1.61 ± 0.19  z  -8.30
+  line raised & players 3+     s1   +3.90 ± 0.39   s2   +3.70 ± 0.39   pooled   +3.80 ± 0.27  z +13.94
+  position BB                  s1   -5.24 ± 0.61   s2   -5.77 ± 0.62   pooled   -5.50 ± 0.43  z -12.73
+  position BB & line limped    s1   -5.43 ± 0.41   s2   -5.69 ± 0.42   pooled   -5.56 ± 0.29  z -18.99
+  position BB & players 3+     s1   -2.94 ± 0.38   s2   -3.25 ± 0.39   pooled   -3.10 ± 0.27  z -11.37
+
+== LBR6-wide-T against M_nl_1, 6000 deals (reported) ==
+  total                        M_nl-S   +2.07 ± 9.15   M_nl-M  +25.68 ± 6.05   M-S  -23.60 ± 9.49
+  players 0                    M_nl-S   +1.62 ± 2.34   M_nl-M  +38.42 ± 1.40   M-S  -36.80 ± 2.42
+  players 2                    M_nl-S   -2.26 ± 8.40   M_nl-M   -7.70 ± 5.59   M-S   +5.44 ± 8.70
+  players 3+                   M_nl-S   +2.71 ± 4.18   M_nl-M   -5.04 ± 2.61   M-S   +7.76 ± 4.31
+  line sb-limped               M_nl-S   +0.00 ± 0.00   M_nl-M   +0.00 ± 0.00   M-S   +0.00 ± 0.00
+  line limped                  M_nl-S   +0.00 ± 0.00   M_nl-M   -3.05 ± 1.06   M-S   +3.05 ± 1.06
+  line limp-raised             M_nl-S   +0.00 ± 0.00   M_nl-M  -50.56 ± 4.69   M-S  +50.56 ± 4.69
+  line raised                  M_nl-S   +0.45 ± 9.10   M_nl-M  +40.87 ± 5.07   M-S  -40.42 ± 8.89
+  line limped & players 3+     M_nl-S   +0.00 ± 0.00   M_nl-M   -0.58 ± 0.68   M-S   +0.58 ± 0.68
+  line limp-raised & players 3+ M_nl-S   +0.00 ± 0.00   M_nl-M   -7.24 ± 1.97   M-S   +7.24 ± 1.97
+  line raised & players 3+     M_nl-S   +2.71 ± 4.18   M_nl-M   +2.78 ± 1.64   M-S   -0.07 ± 3.87
+  position BB                  M_nl-S   +2.41 ± 4.09   M_nl-M   +1.75 ± 3.31   M-S   +0.66 ± 4.24
+  position BB & line limped    M_nl-S   +0.00 ± 0.00   M_nl-M   -2.87 ± 1.04   M-S   +2.87 ± 1.04
+  position BB & players 3+     M_nl-S   +1.66 ± 1.33   M_nl-M   -3.56 ± 1.50   M-S   +5.22 ± 1.66
+
+== Added after L2's fcpa6 figures, not pre-registered: LBR6-wide-T against L2_1, 6000 deals ==
+  total                        L2-S   -7.83 ± 8.68   L2-M  +15.78 ± 9.27   M-S  -23.60 ± 9.49
+  players 0                    L2-S   -9.19 ± 2.31   L2-M  +27.61 ± 2.34   M-S  -36.80 ± 2.42
+  players 2                    L2-S   -3.23 ± 7.99   L2-M   -8.67 ± 8.48   M-S   +5.44 ± 8.70
+  players 3+                   L2-S   +4.59 ± 3.92   L2-M   -3.17 ± 4.29   M-S   +7.76 ± 4.31
+  line sb-limped               L2-S   +0.00 ± 0.00   L2-M   +0.00 ± 0.00   M-S   +0.00 ± 0.00
+  line limped                  L2-S   +2.36 ± 0.70   L2-M   -0.69 ± 1.19   M-S   +3.05 ± 1.06
+  line limp-raised             L2-S  +26.46 ± 2.79   L2-M  -24.09 ± 4.96   M-S  +50.56 ± 4.69
+  line raised                  L2-S  -27.46 ± 8.45   L2-M  +12.95 ± 8.47   M-S  -40.42 ± 8.89
+  line limped & players 3+     L2-S   +0.74 ± 0.57   L2-M   +0.16 ± 0.80   M-S   +0.58 ± 0.68
+  line limp-raised & players 3+ L2-S   +6.46 ± 1.33   L2-M   -0.78 ± 2.19   M-S   +7.24 ± 1.97
+  line raised & players 3+     L2-S   -2.61 ± 3.66   L2-M   -2.55 ± 3.68   M-S   -0.07 ± 3.87
+  position BB                  L2-S   +6.72 ± 4.03   L2-M   +6.06 ± 4.23   M-S   +0.66 ± 4.24
+  position BB & line limped    L2-S   +1.66 ± 0.53   L2-M   -1.21 ± 1.08   M-S   +2.87 ± 1.04
+  position BB & players 3+     L2-S   +4.31 ± 1.64   L2-M   -0.92 ± 1.86   M-S   +5.22 ± 1.66
+
+== The search arm: not run (the pilot (10 deals, four cores) had not finished after 7,168 s: at least 716.8 s a deal, so at most 30 deals fit in 6 hours, under 200 (PREREG 4.5)) ==
+
+== Added after F_1's figure, not pre-registered: LBR6-fcpa6 in limped pots with 3+ at the flop, by LBR6's seat ==
+   (hands; contribution in bb/100 over all hands; bb a hand in those hands. S has none.)
+  M_1   BTN 10577  +1.30 ( +0.7)  SB  5301  +1.01 ( +1.1)  BB 12037  +3.62 ( +1.8)  UTG  8588  +0.00 ( +0.0)  HJ  8844  +0.17 ( +0.1)  CO  9229  +0.63 ( +0.4)
+  M_2   BTN 11465  +1.55 ( +0.8)  SB  5670  +1.13 ( +1.2)  BB 12745  +3.84 ( +1.8)  UTG  9249  +0.00 ( +0.0)  HJ  9115  +0.21 ( +0.1)  CO  9680  +0.70 ( +0.4)
+  E_1   BTN 10805  +1.45 ( +0.8)  SB  5740  +0.96 ( +1.0)  BB 12188  +4.12 ( +2.0)  UTG  8579  +0.00 ( +0.0)  HJ  8688  +0.25 ( +0.2)  CO  9592  +0.60 ( +0.4)
+  E_2   BTN 11200  +1.40 ( +0.8)  SB  5696  +1.23 ( +1.3)  BB 12350  +4.60 ( +2.2)  UTG  8879  +0.00 ( +0.0)  HJ  8922  +0.32 ( +0.2)  CO  9433  +0.52 ( +0.3)
+  F_1   BTN  3242 +22.82 (+42.2)  SB  3046 +20.94 (+41.2)  BB     0  +0.00          UTG     0  +0.00          HJ   649  +5.35 (+49.4)  CO  1621 +12.66 (+46.9)
+  F_2   BTN  3222 +21.28 (+39.6)  SB  3074 +21.33 (+41.6)  BB     0  +0.00          UTG     0  +0.00          HJ   715  +6.41 (+53.8)  CO  1658 +12.93 (+46.8)
+  L2_1   BTN  3720  +0.52 ( +0.8)  SB  2096  +0.88 ( +2.5)  BB  5514  +2.13 ( +2.3)  UTG  5261  +0.00 ( +0.0)  HJ  5282  +0.00 ( +0.0)  CO  2038  +0.00 ( +0.0)
+  L2_2   BTN  3702  +0.56 ( +0.9)  SB  2240  +0.80 ( +2.2)  BB  5576  +1.65 ( +1.8)  UTG  5406  +0.00 ( +0.0)  HJ  5559  +0.00 ( +0.0)  CO  2183  +0.00 ( +0.0)
+  L1_1   BTN  1436 +10.49 (+43.8)  SB  2010 +14.41 (+43.0)  BB     0  +0.00          UTG     0  +0.00          HJ     0  +0.00          CO     0  +0.00        
+  L1_2   BTN  1483 +10.97 (+44.4)  SB  2034 +14.05 (+41.4)  BB     0  +0.00          UTG     0  +0.00          HJ     0  +0.00          CO     0  +0.00        
+  M_nl_1   BTN     0  +0.00          SB     0  +0.00          BB     0  +0.00          UTG     0  +0.00          HJ     0  +0.00          CO     0  +0.00        
+  M_nl_2   BTN     0  +0.00          SB     0  +0.00          BB     0  +0.00          UTG     0  +0.00          HJ     0  +0.00          CO     0  +0.00        
+
+== The readings (PREREG.md, section 5) ==
+  R1 M beats S: False
+  R1 E beats S (reported): False
+  F: X3(Y) <= 0.5 X3(M): False; D3(Y) < 0 at z <= -2.5: False; removes the excess: False; keeps M's strength (z of T(Y) - T(M) > -2): True; beats S: False; answers the question: False
+  L2: X3(Y) <= 0.5 X3(M): True; D3(Y) < 0 at z <= -2.5: True; removes the excess: True; keeps M's strength (z of T(Y) - T(M) > -2): True; beats S: False; answers the question: True
+  L1: X3(Y) <= 0.5 X3(M): False; D3(Y) < 0 at z <= -2.5: False; removes the excess: False; keeps M's strength (z of T(Y) - T(M) > -2): True; beats S: False; answers the question: False
+  M_nl: X3(Y) <= 0.5 X3(M): True; D3(Y) < 0 at z <= -2.5: True; removes the excess: True; keeps M's strength (z of T(Y) - T(M) > -2): False; beats S: False; answers the question: False

@@ -460,10 +460,25 @@ fn the_menu_edge_an_action_is_read_as_is_the_one_the_history_takes() {
     let board: [Card; 5] = cards[4..9].try_into().unwrap();
     let start = real_hand(2_000, 0, hand_of(&cards, 0), hand_of(&cards, 1), board);
     let public = PublicState::new(&start);
-    let edge_of = |action| tree.edges(root).iter().position(|e| e.action == action).unwrap();
+    let edge_of = |action| {
+        tree.edges(root)
+            .iter()
+            .position(|e| e.action == action)
+            .unwrap()
+    };
     // On the menu: the action's own edge.
-    for action in [Action::Call, Action::RaiseTo(200), Action::RaiseTo(250), Action::RaiseTo(300), Action::RaiseTo(2_000)] {
-        assert_eq!(bp.read_action_edge(&public, action), Some((root, edge_of(action))), "{action:?}");
+    for action in [
+        Action::Call,
+        Action::RaiseTo(200),
+        Action::RaiseTo(250),
+        Action::RaiseTo(300),
+        Action::RaiseTo(2_000),
+    ] {
+        assert_eq!(
+            bp.read_action_edge(&public, action),
+            Some((root, edge_of(action))),
+            "{action:?}"
+        );
     }
     // Off the menu: the menu raise the history maps it to, seed by seed.
     let mut lower = 0;
@@ -480,9 +495,16 @@ fn the_menu_edge_an_action_is_read_as_is_the_one_the_history_takes() {
             other => panic!("read as {other:?}"),
         };
         let want = Some((root, edge_of(Action::RaiseTo(menu))));
-        assert_eq!(bp.read_action_edge(&public, Action::RaiseTo(275)), want, "seed {seed}");
+        assert_eq!(
+            bp.read_action_edge(&public, Action::RaiseTo(275)),
+            want,
+            "seed {seed}"
+        );
     }
-    assert!(lower > 0 && lower < 60, "both readings happen: {lower} of 60");
+    assert!(
+        lower > 0 && lower < 60,
+        "both readings happen: {lower} of 60"
+    );
 }
 
 #[test]

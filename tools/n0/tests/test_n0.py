@@ -685,3 +685,220 @@ def test_the_gate_on_the_linear_average_reads_its_series(tmp_path):
     assert report.gate_avg("kuhn3", root)["gate_flags"]["divergence"]
     md = report.gate_avg_md(report.gate_avg("kuhn3", root))
     assert "Fail" in md and "D1" in md
+
+
+# --------------------------------------------- the sampling options (sampling/, 18 Dec 2026)
+
+def test_the_exploration_ratios_are_the_products_they_name():
+    from tools.n0.train import exploration_ratios
+    rng = np.random.default_rng(1)
+    n = 300
+    envs = rng.integers(0, 25, n)
+    pos = np.zeros(n, dtype=np.int64)
+    seen: dict = {}
+    for i in range(n):
+        pos[i] = seen.get(envs[i], 0)
+        seen[envs[i]] = pos[i] + 1
+    players = rng.integers(0, 3, n)
+    lr = rng.normal(size=n)
+    pre, act, post = exploration_ratios(envs, pos, players, lr)
+    for i in range(n):
+        same = envs == envs[i]
+        assert math.isclose(pre[i], math.exp(lr[same & (pos < pos[i]) & (players != players[i])].sum()), rel_tol=1e-9)
+        assert math.isclose(post[i], math.exp(lr[same & (pos > pos[i])].sum()), rel_tol=1e-9)
+        assert math.isclose(act[i], math.exp(lr[i]), rel_tol=1e-12)
+
+
+def test_explored_samples_weighted_back_estimate_the_policys_own_action_values(tmp_path):
+    """With every seat exploring 30% of the time, the weighted returns at each (set, action)
+    estimate the action values of the policy itself, with its beliefs (the exact walk);
+    the unweighted returns estimate the explored play's and miss them by far."""
+    cfg = tiny(episodes=4096, explore=0.3, belief_halflife=1e9)
+    r = Run("kuhn3", cfg, 5, 10 ** 6, 10 ** 6, 10 ** 5, 1.0, str(tmp_path), log=lambda s: None)
+    torch.manual_seed(3)
+    with torch.no_grad():
+        for p in r.nets.policy.parameters():
+            p.add_(0.8 * torch.randn_like(p))
+        probs = masked_log_probs(r.nets.policy(r.is_obs), r.is_mask).double().exp().numpy()
+    _, cf, v = r.game.walk(np.ascontiguousarray(probs).tobytes())
+    cf = np.frombuffer(cf, "<f8")
+    q = np.frombuffer(v, "<f8").reshape(len(cf), -1) / np.maximum(cf, 1e-300)[:, None]
+    index = {row.tobytes(): i for i, row in enumerate(r.is_obs.numpy())}
+    shape = probs.shape
+    num, den, raw, cnt, sq = (np.zeros(shape) for _ in range(5))
+    for _ in range(60):
+        (obs, _, actions, _, _, ret, _), pw, vw, fac = r.rollout_sampled()
+        s = np.array([index[o.tobytes()] for o in obs.numpy()])
+        a = actions.numpy()
+        g = ret.numpy().astype(np.float64) * r.scale
+        omega = pw.numpy().astype(np.float64)
+        pa = probs[s, a]
+        mu = 0.7 * pa + 0.3 / r.is_mask.numpy()[s].sum(1)
+        post = fac.numpy() / (pa / mu)  # the advantage factor is rho_act rho_post
+        assert np.allclose(vw.numpy(), omega * fac.numpy(), rtol=1e-5)
+        np.add.at(num, (s, a), omega * post * g)
+        np.add.at(den, (s, a), omega)
+        np.add.at(raw, (s, a), g)
+        np.add.at(cnt, (s, a), 1.0)
+        np.add.at(sq, (s, a), (omega * post * g) ** 2)
+    ok = (cnt > 200) & r.is_mask.numpy()
+    est = num[ok] / den[ok]
+    se = np.sqrt(np.maximum(sq[ok] / cnt[ok] - est ** 2, 0.0) / cnt[ok])
+    live = se > 1e-6  # some values are certain (a fold), with no error to scale by
+    z = np.abs(est - q[ok])[live] / se[live]
+    z_raw = np.abs(raw[ok] / cnt[ok] - q[ok])[live] / se[live]
+    assert live.sum() > 50 and z.mean() < 1.0 and z.max() < 4.5, (z.mean(), z.max())
+    assert z_raw.max() > 20.0
+    assert np.allclose(est[~live], q[ok][~live], atol=0.05)
+
+
+def test_the_set_weights_follow_each_sets_visit_rate():
+    from tools.n0.train import SetStats
+    st = SetStats(4, tiny(set_weight=0.5, count_halflife=2.0, count_floor=0.01))
+    for _ in range(40):
+        st.count(np.array([0] * 50 + [1] * 5 + [2]), 100)
+    assert np.allclose(st.rate() / 100, [0.5, 0.05, 0.01, 0.0])
+    w = st.set_weights(np.array([0, 1, 2, 3]), 100)
+    assert np.allclose(w, [0.5 ** -0.5, 0.05 ** -0.5, 10.0, 10.0])
+    # the belief normalizer: a set's running mean of rho_pre, this batch included
+    st2 = SetStats(2, tiny(explore=0.1, belief_halflife=1e9))
+    assert np.allclose(st2.beliefs(np.array([0, 0, 1]), np.array([0.2, 0.4, 3.0])), [0.3, 0.3, 3.0])
+    assert np.allclose(st2.beliefs(np.array([0]), np.array([0.6])), [0.4])
+
+
+def test_weights_of_one_give_the_unweighted_objective():
+    logits, mask, lp, actions, returns, values = batch(n=8)
+    lpa = lp.gather(1, actions[:, None]).squeeze(1)
+    nets = Fixed(logits, values)
+    cfg = spec.CONFIGS["M2"]
+    a = losses(nets, cfg, 0.1, 2.0, None, mask, actions, lpa, lp, returns, returns - values)
+    b = losses(nets, cfg, 0.1, 2.0, None, mask, actions, lpa, lp, returns, returns - values,
+               weights=torch.full((8,), 3.0, dtype=torch.float64))
+    for k in ("total", "pg", "entropy", "kl", "v_loss"):
+        assert torch.allclose(a[k], b[k], atol=1e-12)
+    # a set's weight scales its surrogate and regularizers together
+    w = torch.tensor([1.0, 1.0, 1.0, 1.0, 3.0, 3.0, 3.0, 3.0], dtype=torch.float64)
+    c = losses(nets, cfg, 0.1, 2.0, None, mask, actions, lpa, lp, returns, returns - values, weights=w)
+    ent = entropy(lp, mask)
+    assert torch.allclose(c["entropy"], (w / w.mean() * ent).mean())
+
+
+def test_the_sampling_options_leave_other_configurations_as_they_were():
+    d1 = spec.DIAG["D1"].to_dict()
+    assert not set(spec.SAMPLING_DEFAULTS) & set(d1) and not spec.DIAG["D1"].sampled
+    x = spec.Config(**{**d1, "name": "x", "explore": 0.1, "set_weight": 0.5})
+    assert x.sampled and x.to_dict()["explore"] == 0.1 and "count_floor" not in x.to_dict()
+    assert spec.config_from_dict(x.to_dict()) == x
+
+
+def test_a_run_with_the_sampling_options_resumes_bit_for_bit(tmp_path):
+    L, every = 24_000, 4_000
+    cfg = tiny(name="sx", explore=0.1, set_weight=0.5, count_floor=1e-3, lr_decay_from=0.25)
+    a = Run("kuhn3", cfg, 23, L, L, every, 1.0, str(tmp_path / "a"), log=lambda s: None)
+    assert a.train() == 0
+    b = Run("kuhn3", cfg, 23, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None)
+    real, calls = b.update, {"n": 0}
+
+    def update_then_stop():
+        out = real()
+        calls["n"] += 1
+        if calls["n"] == 70:
+            b.stop = True
+        return out
+    b.update = update_then_stop
+    assert b.train() == 75
+    assert Run("kuhn3", cfg, 23, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None).train() == 0
+    ra, rb = read_metrics(str(tmp_path / "a")), read_metrics(str(tmp_path / "b"))
+    assert strip(ra) == strip(rb)
+    ws = [r for r in ra if r["kind"] == "window"]
+    assert all(w["s_omega_max"] > 0 and w["s_set_w_ratio"] >= 1.0 for w in ws)
+    sa = torch.load(tmp_path / "a" / "state.pt", weights_only=True)
+    sb = torch.load(tmp_path / "b" / "state.pt", weights_only=True)
+    for k in ("visits", "rho_sum", "rho_cnt"):
+        assert torch.equal(sa["set_stats"][k], sb["set_stats"][k])
+    assert sa["set_stats"]["updates"] == sb["set_stats"]["updates"] > 0
+
+
+def test_the_logit_target_is_mmds_closed_form_step():
+    """mmd_logit_target is argmax <pi, adv / sigma> + alpha H(pi) - beta KL(pi, pi_old): pi_old
+    to the power beta / (alpha + beta) times exp(adv / (sigma (alpha + beta))), normalized; its
+    logits are centered over the legal actions; with beta 0 it is the AQRE's softmax at alpha."""
+    from tools.n0.train import centered, mmd_logit_target
+    g = torch.Generator().manual_seed(5)
+    mask = torch.tensor([[True, True, True], [True, False, True], [False, True, True]])
+    logits = torch.randn(3, 3, generator=g, dtype=torch.float64)
+    lp_old = masked_log_probs(logits, mask)
+    adv = torch.randn(3, 3, generator=g, dtype=torch.float64).masked_fill(~mask, 0.0)
+    sigma, alpha, beta = 0.3, 0.07, 12.0
+    z = mmd_logit_target(adv, sigma, alpha, beta, lp_old, mask)
+    pi = masked_log_probs(z, mask).exp()
+    want = (lp_old.exp() ** (beta / (alpha + beta)) * torch.exp(adv / (sigma * (alpha + beta)))).masked_fill(~mask, 0.0)
+    want = want / want.sum(-1, keepdim=True)
+    assert torch.allclose(pi, want, atol=1e-12)
+    assert torch.allclose(z.sum(-1), torch.zeros(3, dtype=torch.float64), atol=1e-12)
+    assert torch.all(z[~mask] == 0.0)
+    # the objective is larger at the target than at nearby policies
+    def objective(p):
+        lp = torch.log(p.clamp_min(1e-300)).masked_fill(~mask, 0.0)
+        return ((p * adv / sigma).sum(-1) - alpha * (p * lp).sum(-1) - beta * (p * (lp - lp_old.masked_fill(~mask, 0.0))).sum(-1))
+    best = objective(pi)
+    for _ in range(20):
+        other = masked_log_probs(z + 0.05 * torch.randn(3, 3, generator=g, dtype=torch.float64), mask).exp()
+        assert torch.all(objective(other) <= best + 1e-12)
+    aqre = masked_log_probs(mmd_logit_target(adv, sigma, alpha, 0.0, lp_old, mask), mask)
+    assert torch.allclose(aqre, masked_log_probs(centered(adv / (alpha * sigma), mask), mask), atol=1e-12)
+
+
+def test_the_critic_update_trains_the_critic_and_draws_sets_uniformly(tmp_path):
+    """The critic form: the rollout's values are the critic's, sum_a pi(a) Q(I, a); the critic
+    learns pi's action values on Kuhn 2p (a fixed policy, the policy step switched off); the
+    sets for the policy step are drawn among those seen."""
+    cfg = tiny(name="c", update="critic", explore=0.2, episodes=1024, policy_sets=256, lr=1e-3)
+    r = Run("kuhn2", cfg, 8, 10 ** 7, 10 ** 7, 10 ** 6, 1.0, str(tmp_path), log=lambda s: None)
+    (obs, mask, _, _, lp, _, values), _, _, _ = r.rollout_sampled()
+    with torch.no_grad():
+        want = (lp.exp() * r.qnet(obs)).masked_fill(~mask, 0.0).sum(-1)
+    assert torch.allclose(values, want)
+    assert r.set_stats.seen.sum() == len(r.set_keys)  # 2-player Kuhn: every set in one batch
+    with torch.no_grad():
+        probs = masked_log_probs(r.nets.policy(r.is_obs), r.is_mask).double().exp().numpy()
+    _, cf, v = r.game.walk(np.ascontiguousarray(probs).tobytes())
+    cf = np.frombuffer(cf, "<f8")
+    q = np.frombuffer(v, "<f8").reshape(len(cf), -1) / np.maximum(cf, 1e-300)[:, None] / r.scale
+    r.opt.step = lambda *a, **k: None  # the policy stays fixed
+    for lr in [1e-3] * 150 + [3e-4] * 150 + [1e-4] * 150:
+        r.critic_update(0.05, 10.0, lr)
+    with torch.no_grad():
+        est = r.qnet(r.is_obs).double().numpy()
+    err = np.abs(est - q)[r.is_mask.numpy()]
+    assert err.mean() < 0.02 and err.max() < 0.08, (err.mean(), err.max())
+    with torch.no_grad():
+        assert np.allclose(masked_log_probs(r.nets.policy(r.is_obs), r.is_mask).double().exp().numpy(), probs)
+
+
+def test_a_run_with_the_critic_update_resumes_bit_for_bit(tmp_path):
+    L, every = 24_000, 4_000
+    cfg = tiny(name="cx", update="critic", explore=0.1, policy_sets=64, lr_decay_from=0.25)
+    a = Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "a"), log=lambda s: None)
+    assert a.train() == 0
+    b = Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None)
+    real, calls = b.update, {"n": 0}
+
+    def update_then_stop():
+        out = real()
+        calls["n"] += 1
+        if calls["n"] == 70:
+            b.stop = True
+        return out
+    b.update = update_then_stop
+    assert b.train() == 75
+    assert Run("kuhn3", cfg, 29, L, L, every, 1.0, str(tmp_path / "b"), log=lambda s: None).train() == 0
+    ra, rb = read_metrics(str(tmp_path / "a")), read_metrics(str(tmp_path / "b"))
+    assert strip(ra) == strip(rb)
+    ws = [r for r in ra if r["kind"] == "window"]
+    assert all(w["s_target_step_max"] > 0 and w["s_sets_seen"] > 0.9 for w in ws[3:])
+    sa = torch.load(tmp_path / "a" / "state.pt", weights_only=True)
+    sb = torch.load(tmp_path / "b" / "state.pt", weights_only=True)
+    for k in sa["qnet"]:
+        assert torch.equal(sa["qnet"][k], sb["qnet"][k])
+    assert torch.equal(sa["set_stats"]["seen"], sb["set_stats"]["seen"])

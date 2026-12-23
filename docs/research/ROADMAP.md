@@ -254,6 +254,10 @@ candidate C on the same seeds:
 - **BR6** (a best response inside one abstract game) is reported, never judged across agents
   with different menus: its values live in each agent's own abstract game.
 - Exploitability need not fall with every improvement (Kevin).
+- **Sizes from 22 Dec 2026 (Kevin)**, for every formal promotion test launched from then on: fcpa6
+  100,000 deals (was 20,000), wide-T 22,000 (was 6,000), strength 150,000 hands a table (was
+  120,000). Every Te and every other bar is unchanged, and no earlier reading is read again.
+  `CLAUDE.md`, ground rules; `runs/s1b/limp_review/lbr6_power/`.
 
 ### 2.3 Screening many ideas, and false discoveries
 
@@ -691,6 +695,18 @@ for the S0.1 repair above, which changes the value function and needs the valida
   `runs/variance/SAVINGS.md` keeps the running tally; the 2.3 times fewer deals is the
   expectation it checks.
 - **Budget.** No new spend: it runs inside the caps already approved.
+- **Addendum (18 Dec 2026): the faster `aivat.rs`.** Kevin approved replacing the frozen
+  `aivat.rs` with a version that computes the showdown tables faster and gives every figure the
+  same to the bit (`runs/speed/README.md`, section 5; applied in PR #296). New sha256 of
+  `engine/crates/arena/src/aivat.rs`:
+  `bb41ce68744361ec365f6aef8dad690c0c51482a1aae1635b5112805aff46d72`; `luck.rs` unchanged
+  (`3f2d9f63...f715`). The evidence that outputs are identical to the bit (every engine test,
+  the pinned AIVAT-on hashes, the 100,000-deal lab reports in every figure and every hand's
+  AIVAT score, 43,639 shares from three-way or larger ties) is in `runs/speed/applied/` and
+  `runs/variance/README.md`, section 4, "Addendum". The variance validation therefore carries
+  over to the new file with no new validation. Pre-registrations written after this cite the
+  new hash; completed and running experiments keep the old one, which their commits pin. An
+  AIVAT match on the lab blueprints is 1.75 (S) and 1.61 (M) times faster.
 
 **S0.2 Exploiters, several kinds** (promotion needs several diverse exploiters, Kevin; LBR6 and
 LBR6-wide in S0-min, ABR6 in S0-later):

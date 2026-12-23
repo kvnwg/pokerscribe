@@ -1,0 +1,12 @@
+{"args": {"game": "leduc3", "tau": 0.168, "form": "pg", "explore": 0.1, "set_weight": 0.0, "floor": 0.0, "h": 5.0, "steps": 200, "every": 20, "init": null, "save": null}}
+{"k": 0, "time": 0.0, "res": 0.666667, "expl": 4.203740446796101, "gains": [3.9935, 4.0959, 4.5218], "rate_share_under_1e-3": 0.3336, "sets_rate_under_1e-4": 19544, "s": 4}
+{"k": 20, "time": 100.0, "res": 0.666479, "expl": 3.2997624845234874, "gains": [3.0355, 3.2557, 3.6081], "rate_share_under_1e-3": 0.2257, "sets_rate_under_1e-4": 20696, "s": 72}
+{"k": 40, "time": 200.0, "res": 0.781624, "expl": 2.7149338019887828, "gains": [2.2091, 2.6613, 3.2744], "rate_share_under_1e-3": 0.2474, "sets_rate_under_1e-4": 21094, "s": 143}
+{"k": 60, "time": 300.0, "res": 0.81768, "expl": 2.1217743094627592, "gains": [1.8872, 1.9848, 2.4933], "rate_share_under_1e-3": 0.2366, "sets_rate_under_1e-4": 21620, "s": 223}
+{"k": 80, "time": 400.0, "res": 0.788531, "expl": 1.7579666721537788, "gains": [1.7598, 1.6867, 1.8274], "rate_share_under_1e-3": 0.21, "sets_rate_under_1e-4": 22250, "s": 298}
+{"k": 100, "time": 500.0, "res": 0.912341, "expl": 1.669446893900757, "gains": [1.6433, 1.7236, 1.6415], "rate_share_under_1e-3": 0.1968, "sets_rate_under_1e-4": 22690, "s": 364}
+{"k": 120, "time": 600.0, "res": 0.81806, "expl": 1.8541779700713619, "gains": [1.8848, 1.8728, 1.8049], "rate_share_under_1e-3": 0.1997, "sets_rate_under_1e-4": 22600, "s": 426}
+{"k": 140, "time": 700.0, "res": 0.802676, "expl": 1.891138854655756, "gains": [1.9448, 1.9033, 1.8254], "rate_share_under_1e-3": 0.2216, "sets_rate_under_1e-4": 22054, "s": 484}
+{"k": 160, "time": 800.0, "res": 0.788055, "expl": 1.5350565536249785, "gains": [1.5512, 1.5377, 1.5163], "rate_share_under_1e-3": 0.2023, "sets_rate_under_1e-4": 22196, "s": 546}
+{"k": 180, "time": 900.0, "res": 0.795939, "expl": 1.369742223890564, "gains": [1.3745, 1.3523, 1.3825], "rate_share_under_1e-3": 0.1873, "sets_rate_under_1e-4": 22556, "s": 609}
+{"k": 200, "time": 1000.0, "res": 0.800935, "expl": 1.3253927335858215, "gains": [1.3591, 1.2712, 1.3458], "rate_share_under_1e-3": 0.187, "sets_rate_under_1e-4": 22694, "s": 679}

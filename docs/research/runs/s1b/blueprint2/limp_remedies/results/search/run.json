@@ -1,0 +1,4 @@
+{
+ "run": false,
+ "why": "the pilot (10 deals, four cores) had not finished after 7,168 s: at least 716.8 s a deal, so at most 30 deals fit in 6 hours, under 200 (PREREG 4.5)"
+}

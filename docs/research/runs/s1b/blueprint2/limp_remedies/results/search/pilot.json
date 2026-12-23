@@ -1,0 +1,18 @@
+{
+ "deals": 10,
+ "seed": 1316074,
+ "block": 3,
+ "threads": 4,
+ "finished": false,
+ "seconds_when_stopped": 7168,
+ "seconds_a_deal_at_least": 716.8,
+ "planned_deals": 0,
+ "run": false,
+ "thread_cpu_seconds": {
+  "worker 1": 36.74,
+  "worker 2": 80.64,
+  "worker 3": 7141.25,
+  "worker 4": 7140.75
+ },
+ "note": "Stopped by hand at 01:43 UTC on 19 Dec 2026, unfinished. Two workers finished their deals in 37 and 81 s of CPU; the other two were each still inside one hand after 7,141 s, in the multiway search (search::multi, cfr::batched::Walk) called from LBR6's action_prob_for_range (gdb stacks, README section 6). At 716.8 s a deal or more, 6 hours fit at most 30 deals, under the 200 of PREREG 4.5, so the arm is not run. The first pilot, at 22:23 UTC on one core (search lbr6's default block of 32), was still running, unfinished, when the container restarted at about 23:41 UTC, 77 minutes in."
+}
