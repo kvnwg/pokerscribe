@@ -2,6 +2,7 @@
 
     python docs/research/runs/council/read.py ROWS.csv [ROWS.csv ...]            every version against the file
     python docs/research/runs/council/read.py --sets ROWS.csv [ROWS.csv ...]     part 2: salts, sets and the port
+    python docs/research/runs/council/read.py --choice ROWS.csv [ROWS.csv ...]   part 6: PLAN.md's rule
 
 bb/100, one standard error after the ±. The session is the unit of every error.
 """
@@ -104,8 +105,64 @@ def sets(tables):
         print("  {:7} {:28} {:+6.2f} ± {:4.2f}".format(figure, name, *together(parts)))
 
 
+WEAK = ["formula", "amateur", "learned"]
+
+
+def choice(tables):
+    """Part 6: PLAN.md's rule for the choice between the version with notes and gate and the one without."""
+
+    def pick(x):
+        return {"without" if "notes=off" in a else "with": v for a, v in x.items() if a != "plain"}
+
+    versions(tables)
+    g = {table: pick(gains(arms, "priced")) for table, arms in tables.items()}
+    strangers = [t for t in tables if t.startswith("file:")]
+    changes = [t for t in tables if t.startswith("change:")]
+    assert all(w in tables for w in WEAK) and strangers and len(changes) == 3, "a table of the rule is missing"
+    print("\nStep 1: is it safe?")
+    safe = []
+    for v in ["with", "without"]:
+        why = []
+        for w in WEAK:
+            m, e = read(g[w][v])
+            if m < -2 * e:
+                why.append(f"it loses at {w}: {m:+.2f} ± {e:.2f}")
+        for t in strangers:
+            m, e = read(g[t][v])
+            print(f"  {v}: among strangers {m:+.2f} ± {e:.2f}, lower 95% bound {m - 1.96 * e:+.2f}")
+            if m - 1.96 * e < -3:
+                why.append("its lower bound among strangers is below -3")
+        for t in changes:
+            arm = next(a for a in tables[t] if a != "plain" and ("notes=off" in a) == (v == "without"))
+            before, after = (mean(float(r[f"priced_{part}"]) for r in tables[t][arm]) for part in ["early", "late"])
+            print(f"  {v}: {t}: {before:+.2f} before the change, {after:+.2f} after it (bb/100 over the session)")
+            if before + after < 0:
+                why.append(f"at {t} it loses more after the change than it gained before")
+        print(f"  {v}: " + ("safe" if not why else "OUT: " + "; ".join(why)))
+        if not why:
+            safe.append(v)
+    print("\nStep 2: which one?")
+    parts = [minus(g[w]["with"], g[w]["without"]) for w in WEAK]
+    ahead = False
+    for w, d in zip(WEAK, parts):
+        m, e = read(d)
+        ahead |= m > 2 and m > 2 * e
+        print(f"  {w}: with minus without {m:+.2f} ± {e:.2f}")
+    m, e = together(parts)
+    print(f"  the average: {m:+.2f} ± {e:.2f}, upper 95% bound {m + 1.96 * e:+.2f}")
+    if len(safe) < 2:
+        print("  " + (f"only one is safe: {safe[0]}" if safe else "neither is safe: stop"))
+    elif e > 0.5:
+        print("  the error is above 0.5: more sessions on fresh tables first")
+    else:
+        print("  the rule picks: " + ("without" if m + 1.96 * e < 1.0 and not ahead else "with"))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--choice"]:
+        choice(rows(args[1:]))
+        sys.exit()
     if args[:1] == ["--sets"]:
         sets(rows(args[1:]))
     else:

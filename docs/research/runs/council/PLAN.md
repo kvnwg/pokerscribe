@@ -66,6 +66,11 @@ session is the unit of every error.
 **Why a margin of 1.** *Without* is worth a little to us beyond what it wins: attackers can play the very
 thing we would field, nobody can fool it by acting weak first, and it needs nobody's history. One bb/100 is my price for that.
 
+**The figure.** Added on 23 December 2026, before part 6 ran: *priced* is read, as in part 2, and the chips won stand
+beside it. Every time a version leaves the file's move, both moves are played out against the very players at the
+table. In the long run that is the same number as the chips won. It is only true where the others don't remember, and
+at all these tables they don't. `read.py --choice` does the sums.
+
 **If the error is too big** (the average's standard error above 0.5), more sessions are played on fresh tables of the
 same range before anything is read. No look at the result decides when to stop.
 
@@ -171,3 +176,6 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 | 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
 | 1,317,132 to 1,317,139 | Part 4: LBR6's deals |
+| 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
+| 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables and among strangers. Weak tables: 1,316,614 and up |
+| 1,317,151 to 1,317,160 | Part 6: the cards against players who change. The same weak tables |
