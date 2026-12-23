@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/t-mixed-s5/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "mixed",
+  "--seed",
+  "1311201",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/t-mixed-s5/result.json",
+  "--first-hand",
+  "9000",
+  "--save-books",
+  "$S/fca1/scratch/t-mixed-s5/books"
+ ],
+ "cpu_seconds": 5379.599724000001,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "t-mixed-s5.books.tar": "84c3da4d39f4fc784ddde817664966ed47d858217730e0a18c62841e75d92f72",
+  "t-mixed-s5.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-mixed-s5.json": "35139083ed02d1941c8ad7d2b571e4578551e995544b0edabedfa6684b1dc2a5",
+  "t-mixed-s5.out": "930d96a3507e4caf2f17fd8a78e8e8cf97f496fd4f6ab3c06760d2ae87b088a7",
+  "t-mixed-s5.x_hands.jsonl": "fb05035b22ab4f136220d59d7e617349cd414bf5666ba833f35d6d2801e1ac65"
+ },
+ "name": "t-mixed-s5",
+ "peak_bytes": 3504644096,
+ "seconds": 5431.0073565420025
+}
