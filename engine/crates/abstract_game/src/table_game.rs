@@ -289,6 +289,49 @@ pub fn winnings(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS]) -> [Chips
     won
 }
 
+/// What [`winnings`] pays seat `player`, without working out the others' shares. Nearly
+/// every ending is one of the quick ones: the seat is out, or everyone still in put in as
+/// much as anyone did, so there is one pot. The rest go through [`winnings`].
+pub fn winnings_of(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS], player: usize) -> Chips {
+    let contenders = ending.contenders;
+    if contenders & (1 << player) == 0 {
+        return 0;
+    }
+    let (mut pot, mut top) = (0, 0);
+    for &c in &ending.committed[..n] {
+        pot += c;
+        top = top.max(c);
+    }
+    let pot: Chips = pot - ending.rake;
+    if contenders.count_ones() == 1 {
+        return pot;
+    }
+    let (mut one_pot, mut best, mut winners) = (true, 0, 0u8);
+    for (i, (&rank, &put_in)) in ranks.iter().zip(&ending.committed).enumerate().take(n) {
+        if contenders & (1 << i) != 0 {
+            one_pot &= put_in == top;
+            if winners == 0 || rank > best {
+                (best, winners) = (rank, 1 << i);
+            } else if rank == best {
+                winners |= 1 << i;
+            }
+        }
+    }
+    if !one_pot {
+        return winnings(ending, n, ranks)[player];
+    }
+    if winners & (1 << player) == 0 {
+        return 0;
+    }
+    let k = winners.count_ones() as Chips;
+    // The odd chips go to the first winner clockwise from the button, the button last.
+    let first = match winners & !1 {
+        0 => 0,
+        others => others.trailing_zeros() as usize,
+    };
+    pot / k + if player == first { pot % k } else { 0 }
+}
+
 /// The rake each pot formed with `alive` as the contenders pays: the ending's rake split
 /// over the pots formed with every seat still in ([`nlhe::rake::split`]), a pot formed again
 /// paying the rake of the pots it joins.
@@ -360,9 +403,11 @@ fn for_each_pot(ending: &Ending, n: usize, contenders: u8, mut f: impl FnMut(Chi
     }
 }
 
-/// A position in a table game: the cards, where the betting is, and once dealt every
-/// seat's bucket on every street and its showdown rank.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A position in a table game: the cards, where the betting is, and once dealt the seats'
+/// buckets on the streets and their showdown ranks, as far as they have been looked up
+/// ([`TableGame`]'s `look`). What isn't there is worked out when it is asked for, so the
+/// answers don't depend on it; nor does whether two positions are equal.
+#[derive(Clone, Copy, Debug)]
 pub struct TableState {
     /// Each seat's two cards in seat order, then the five board cards.
     cards: [Card; 2 * MAX_PLAYERS + 5],
@@ -371,8 +416,49 @@ pub struct TableState {
     out: u64,
     node: u32,
     ending: u32,
+    /// [`UNKNOWN`] where not looked up yet.
     buckets: [[u32; 4]; MAX_PLAYERS],
     ranks: [u32; MAX_PLAYERS],
+    /// Whether `ranks` is filled in.
+    ranked: bool,
+}
+
+/// A bucket that hasn't been looked up.
+const UNKNOWN: u32 = u32::MAX;
+
+impl PartialEq for TableState {
+    fn eq(&self, o: &TableState) -> bool {
+        (self.cards, self.steps, self.out, self.node, self.ending)
+            == (o.cards, o.steps, o.out, o.node, o.ending)
+    }
+}
+
+impl Eq for TableState {}
+
+/// Where the betting is in a dealt [`TableState`] ([`TableState::betting`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Betting {
+    node: u32,
+    ending: u32,
+}
+
+impl TableState {
+    /// Where the betting is. Once every card is dealt a move changes this and nothing else, so
+    /// [`TableState::take_back`] undoes moves without a copy of the state.
+    #[inline]
+    pub fn betting(&self) -> Betting {
+        Betting {
+            node: self.node,
+            ending: self.ending,
+        }
+    }
+
+    /// Back to where the betting was, on the same deal.
+    #[inline]
+    pub fn take_back(&mut self, betting: Betting) {
+        self.node = betting.node;
+        self.ending = betting.ending;
+    }
 }
 
 /// Why a table game could not be built.
@@ -630,21 +716,39 @@ impl<B: Bucketer> TableGame<B> {
         }
     }
 
-    fn finish_deal(&self, state: &mut TableState) {
-        let n = self.players;
-        let board = &state.cards[2 * n..2 * n + 5];
-        for p in 0..n {
-            let hole = [state.cards[2 * p], state.cards[2 * p + 1]];
-            for s in 0..self.streets {
-                let seen = &board[..Street::ALL[s].board_len()];
-                state.buckets[p][s] = u32::try_from(self.bucketer.bucket(hole, seen))
-                    .expect("bucket ids fit 32 bits");
-            }
-            let seven = [
-                hole[0], hole[1], board[0], board[1], board[2], board[3], board[4],
-            ];
-            state.ranks[p] = EvalRanker.rank7(&seven);
+    /// Seat `p`'s bucket on street `s` of a dealt hand.
+    fn bucket_of(&self, state: &TableState, p: usize, s: usize) -> u32 {
+        let known = state.buckets[p][s];
+        if known != UNKNOWN {
+            return known;
         }
+        let hole = [state.cards[2 * p], state.cards[2 * p + 1]];
+        let board = &state.cards[2 * self.players..][..Street::ALL[s].board_len()];
+        u32::try_from(self.bucketer.bucket(hole, board))
+            .ok()
+            .filter(|&b| b != UNKNOWN)
+            .expect("bucket ids fit 32 bits")
+    }
+
+    /// The seats' showdown ranks in a dealt hand.
+    fn ranks_of(&self, state: &TableState) -> [u32; MAX_PLAYERS] {
+        if state.ranked {
+            return state.ranks;
+        }
+        let mut ranks = [0; MAX_PLAYERS];
+        let board = &state.cards[2 * self.players..2 * self.players + 5];
+        for (p, rank) in ranks.iter_mut().enumerate().take(self.players) {
+            *rank = EvalRanker.rank7(&[
+                state.cards[2 * p],
+                state.cards[2 * p + 1],
+                board[0],
+                board[1],
+                board[2],
+                board[3],
+                board[4],
+            ]);
+        }
+        ranks
     }
 
     /// Deals fixed cards (`hole` by seat, then the board) for tests and replays.
@@ -688,8 +792,9 @@ impl<B: Bucketer> Game for TableGame<B> {
             out: 0,
             node: 0,
             ending: NOT_OVER,
-            buckets: [[0; 4]; MAX_PLAYERS],
+            buckets: [[UNKNOWN; 4]; MAX_PLAYERS],
             ranks: [0; MAX_PLAYERS],
+            ranked: false,
         }
     }
 
@@ -776,9 +881,6 @@ impl<B: Bucketer> Game for TableGame<B> {
                 state.out |= 1 << c;
             }
             state.steps += 1;
-            if self.dealt(state) {
-                self.finish_deal(state);
-            }
             return;
         }
         let node = &self.tree.nodes[state.node as usize];
@@ -791,18 +893,62 @@ impl<B: Bucketer> Game for TableGame<B> {
         }
     }
 
+    /// The bucket of the seat to act on its street, or at a showdown every seat's rank: kept
+    /// in the state, and with [`TableState::take_back`] for the rest of the deal.
+    #[inline]
+    fn look(&self, state: &mut TableState) {
+        if !self.dealt(state) {
+            return;
+        }
+        if state.ending == NOT_OVER {
+            let node = &self.tree.nodes[state.node as usize];
+            let (p, s) = (node.player as usize, node.street.index());
+            state.buckets[p][s] = self.bucket_of(state, p, s);
+        } else if !state.ranked
+            && self.tree.endings[state.ending as usize]
+                .contenders
+                .count_ones()
+                > 1
+        {
+            state.ranks = self.ranks_of(state);
+            state.ranked = true;
+        }
+    }
+
+    #[inline]
+    fn visit<R>(
+        &self,
+        state: &mut TableState,
+        action: Action,
+        then: impl FnOnce(&mut TableState) -> R,
+    ) -> R {
+        if !self.dealt(state) {
+            return then(&mut cfr::child(self, state, action));
+        }
+        let before = state.betting();
+        self.apply(state, action);
+        let out = then(state);
+        state.take_back(before);
+        out
+    }
+
     /// `bucket * groups + group`: with the unshared game `bucket * decision points + node`,
     /// as before storage groups.
     fn info_key(&self, state: &TableState) -> InfoKey {
         let node = &self.tree.nodes[state.node as usize];
-        let bucket = state.buckets[node.player as usize][node.street.index()] as u64;
+        let bucket = self.bucket_of(state, node.player as usize, node.street.index()) as u64;
         bucket * self.groups() as u64 + self.group_of(state.node) as u64
     }
 
     fn utility(&self, state: &TableState, player: usize) -> f64 {
         let ending = &self.tree.endings[state.ending as usize];
-        let won = winnings(ending, self.players, &state.ranks);
-        (won[player] as f64 - ending.committed[player] as f64) / 100.0
+        // Ranks matter where hands are shown.
+        let ranks = match ending.contenders.count_ones() {
+            1 => state.ranks,
+            _ => self.ranks_of(state),
+        };
+        let won = winnings_of(ending, self.players, &ranks, player);
+        (won as f64 - ending.committed[player] as f64) / 100.0
     }
 
     fn prune_exempt(&self, state: &TableState) -> bool {
@@ -1014,6 +1160,7 @@ mod tests {
             let won = winnings(&ending, n, &ranks);
             let paid = real.raked_payouts(&Ranks(ranks, holes), &rake).unwrap();
             for i in 0..n {
+                assert_eq!(won[i], winnings_of(&ending, n, &ranks, i));
                 assert_eq!(
                     won[i] as i64 - ending.committed[i] as i64,
                     paid[i],
