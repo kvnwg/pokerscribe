@@ -112,8 +112,8 @@ class Rehearsal:
         cfg["tables"] = {"dir": self.a.tables, "files": {
             t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in J.J.TABLES}}
-        cfg["r_plus"] = {"iterations": 1000000, "train_seconds": self.a.budget, "threads": n, "save_seconds": 0.0,
-                         "dense_gain": 1.0}
+        cfg["r_plus"] = {"iterations": 1000000, "train_seconds": self.a.budget,
+                         "save_seconds": 0.0, "threads": n, "dense_gain": 1.0}
         cfg["rules"].update(tie_z=1000.0, build=4.0,
                             over={k: 1e9 for k in cfg["rules"]["over"]})
         cfg["bench"] = {"seconds": 4, "warmup": 1}
