@@ -3247,7 +3247,9 @@ fn learned_modes(args: &[String], t: &Tables) -> bool {
     if get("--learn", "") != "" {
         let d = read_real(&get("--learn", ""), t, &want, num("--lo", "50"), num("--hi", "250"), num("--cap", "1000000") as usize, false);
         eprintln!("{} hands, {} player-hands, {} with shown cards, sizes {:?}", d.bins.len(), d.rows.len(), d.rows.iter().filter(|r| r.shown != u16::MAX).count(), d.sizes.iter().map(|v| v.len()).collect::<Vec<_>>());
-        let l = learn(t, &d, num("--k", "8") as usize, num("--rounds", "12") as usize, threads, 1);
+        let who = get("--who", "all");
+        let ids: Vec<u32> = d.rows.iter().map(|r| r.player).collect();
+        let l = learn_from(t, &d, num("--k", "8") as usize, num("--rounds", "12") as usize, threads, 1, &|i| match who.as_str() { "people" => ids[i] != 0, "program" => ids[i] == 0, _ => true });
         for (i, q) in l.sizes.iter().enumerate() { eprintln!("sizes {i}: 10% {:.2}, half {:.2}, 90% {:.2}", q[6], q[32], q[57]); }
         save_learnt(&get("--out", "pop.bin"), &l);
         return true;
