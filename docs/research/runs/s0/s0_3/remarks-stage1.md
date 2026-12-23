@@ -15,3 +15,8 @@
 | off, a quarter to a half | 0.01 ± 0.01 | 0.02 ± 0.01 | 0.17 ± 0.11 | 8 |
 | off, a half or more | 0.13 ± 0.08 | 0.25 ± 0.13 | 0.18 ± 0.13 | 44 |
 
+| What the off-menu bet is read as | Card buckets | Bet menu | Translation, Route L | Spots facing off the menu |
+| --- | ---: | ---: | ---: | ---: |
+| all in, the menu's only size there | 0.02 ± 0.01 | 0.15 ± 0.13 | 0.75 ± 0.27 | 14 |
+| other sizes of the menu | 0.16 ± 0.08 | 0.23 ± 0.06 | 0.21 ± 0.05 | 84 |
+

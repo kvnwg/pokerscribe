@@ -372,5 +372,7 @@ it. Written down now, because stage 1's result is known:
   stage 2 running and none of its figures read; `remarks.py`, `remarks-stage1.md`): (a) nearly all
   of translation's bb/100 comes from the two tables with a bot of odd bet sizes (`random`,
   `minraise`: 0.94 of 0.97), next to none from the three without; (b) more than half of it comes
-  from bets under a quarter of the pot (0.61 of 0.97). Each repeats if the new spots alone put
-  more than half of translation's bb/100 in that part. Neither is part of the decision rule.
+  from bets under a quarter of the pot (0.61 of 0.97); (c) most of it comes from bets that aren't
+  all in but are read as the all-in, the menu's only size at that point (14 of 98 spots, 0.75 of
+  0.97; added about 15:20 UTC, stage 2 still unread). Each repeats if the new spots alone put
+  more than half of translation's bb/100 in that part. None is part of the decision rule.

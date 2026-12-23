@@ -62,6 +62,18 @@ def part(rows, weight, error, keep):
     return f"{mean:.2f} ± {math.sqrt(var):.2f}", n
 
 
+MENU_SIZES = [0.5, 0.66, 0.75, 1.0, 1.5]
+
+
+def only_all_in(r):
+    """Whether a bet that isn't all in is read as the menu's all-in, its only size there: one
+    neighbour, at none of six-lean's shares of the pot. (A real all-in is on the menu.) Checked
+    on stage 1 by replaying the hands' actions: the same 14 spots."""
+    t = r["translation"]
+    near = t["neighbors"] if t else []
+    return len(near) == 1 and all(abs(near[0]["size"] - m) >= 0.012 for m in MENU_SIZES)
+
+
 def table(title, rows, weight, parts):
     print(f"| {title} | Card buckets | Bet menu | Translation, Route L | Spots facing off the menu |")
     print("| --- | ---: | ---: | ---: | ---: |")
@@ -88,6 +100,9 @@ def main(path, leave_out=None):
            ("off, under a quarter", lambda r: faced(r, 0, 0.25)),
            ("off, a quarter to a half", lambda r: faced(r, 0.25, 0.5)),
            ("off, a half or more", lambda r: faced(r, 0.5, 1e9))])
+    table("What the off-menu bet is read as", rows, weight,
+          [("all in, the menu's only size there", lambda r: off(r) and only_all_in(r)),
+           ("other sizes of the menu", lambda r: off(r) and not only_all_in(r))])
 
 
 if __name__ == "__main__":
