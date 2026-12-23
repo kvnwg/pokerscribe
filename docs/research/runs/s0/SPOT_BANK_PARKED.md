@@ -36,9 +36,7 @@ reading, so it still needs new spots to confirm it.
   passes if it cuts those spots' loss by more than half; then check it on stage 2's new spots, which
   it was not made from. Write the test down before running it.
 
-## How to pick it up again
-
-From the repo root (4 cores, 15 GB):
+## How to pick it up again (from the repo root; 4 cores, 15 GB)
 
     export WORK=/home/user/s03 TABLES=/home/user/k200
     docs/research/runs/s0/s0_3/run.sh tables    # builds the program and the k200 tables (2 GB)

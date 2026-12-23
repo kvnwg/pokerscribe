@@ -11402,9 +11402,10 @@ run, and what follows is Kevin's decision.
 - **In plain words**: of the three ways the blueprint simplifies the game after the flop, reading
   an opponent's odd bet as a size it knows costs the most on the turn and river, too few bet sizes
   comes next and card buckets last. All three are small there, under 2 bb/100 together. By the rule
-  written down beforehand the first two are not separated yet; the
-  spot bank is paused there (Kevin, 23 Dec), its second stage unread. Most of the bet reading's cost is one mistake that needs no training to try to repair: a
-  bet that isn't all in is read as an all-in where the menu has no other size left.
+  written down beforehand the first two are not separated yet; the spot bank is paused there
+  (Kevin, 23 Dec), its second stage unread. Most of the bet reading's cost is one mistake that
+  needs no training to try to repair: a bet that isn't all in is read as an all-in where the menu
+  has no other size left.
 - **Question and design** (`runs/s0/s0_3/PREREG.md`, committed before any error was measured; three
   amendments): the EV loss at the decision when one abstraction is changed and everything else held
   fixed, against the bank's reference solves. Spots: a lab stand-in of Route L's game (its files are
