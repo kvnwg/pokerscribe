@@ -61,6 +61,18 @@ fn plain(file: &Arc<dyn File>, name: &str) -> Agent {
 struct Clock {
     nanos: AtomicU64,
     moves: AtomicU64,
+    /// Milliseconds of every decision, without the notes written after a hand.
+    each: Mutex<Vec<f32>>,
+}
+
+impl Clock {
+    /// The middle decision, the slowest of the quickest 95% and 99%, and the slowest of all.
+    fn times(&self) -> [f32; 4] {
+        let mut each = self.each.lock().expect("no thread has died").clone();
+        each.sort_by(f32::total_cmp);
+        let at = |share: f64| each[((share * each.len() as f64).ceil() as usize).clamp(1, each.len()) - 1];
+        [at(0.5), at(0.95), at(0.99), at(1.0)]
+    }
 }
 
 struct Timed(Box<dyn Player>, Arc<Clock>);
@@ -75,7 +87,9 @@ impl Player for Timed {
     fn act(&mut self, view: &View<'_>) -> Action {
         let from = Instant::now();
         let action = self.0.act(view);
-        self.1.nanos.fetch_add(from.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let took = from.elapsed();
+        self.1.each.lock().expect("no thread has died").push(took.as_secs_f32() * 1e3);
+        self.1.nanos.fetch_add(took.as_nanos() as u64, Ordering::Relaxed);
         self.1.moves.fetch_add(1, Ordering::Relaxed);
         action
     }
@@ -180,9 +194,9 @@ fn main() {
     let file = open(&get("file", ""));
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clock>> = (0..=names.len()).map(|_| Arc::default()).collect();
-    let councils = names.iter().map(|x| agent(x, Arc::new(Council::new(Arc::clone(&file), options(x)))));
+    let councils: Vec<Arc<Council>> = names.iter().map(|x| Arc::new(Council::new(Arc::clone(&file), options(x)))).collect();
     let arms: Vec<Agent> = std::iter::once(plain(&file, "plain"))
-        .chain(councils)
+        .chain(names.iter().zip(&councils).map(|(x, council)| agent(x, Arc::clone(council))))
         .zip(&clocks)
         .map(|(a, clock)| {
             let clock = Arc::clone(clock);
@@ -290,5 +304,11 @@ fn main() {
             "{:60} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move",
             a.name(), played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
+    }    println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how often the time was up");
+    for (arm, a) in arms.iter().enumerate() {
+        let [middle, most, nearly_all, slowest] = clocks[arm].times();
+        let struck = if arm > 0 { councils[arm - 1].struck() } else { 0 };
+        let moves = clocks[arm].moves.load(Ordering::Relaxed);
+        println!("{:60} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {struck} of {moves}", a.name());
     }
 }
