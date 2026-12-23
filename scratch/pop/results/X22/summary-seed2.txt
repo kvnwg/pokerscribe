@@ -1,0 +1,6 @@
+pair, seed 1, 1200 s (first Vre, second S) {"table": "real-average", "hands": 300000, "first": [8.85, 2.45], "second": [12.20, 2.37], "first_minus_second": [-3.35, 1.76]}
+pair, seed 1, 1200 s (first Vre, second S) {"table": "real-five", "hands": 300000, "first": [9.10, 2.36], "second": [15.91, 2.32], "first_minus_second": [-6.81, 1.75]}
+pair, seed 1, 1200 s (first Vre, second S) {"table": "recs", "hands": 300000, "first": [-45.64, 4.07], "second": [-21.03, 3.79], "first_minus_second": [-24.61, 3.60]}
+pair, seed 1, 1200 s (first Vre, second S) {"table": "recmix", "hands": 300000, "first": [-8.28, 3.34], "second": [9.44, 3.20], "first_minus_second": [-17.72, 2.87]}
+pair, seed 1, 1200 s (first Vre, second S) {"table": "stations", "hands": 300000, "first": [6.53, 4.21], "second": [16.00, 3.88], "first_minus_second": [-9.47, 3.64]}
+pair, seed 1, 1200 s (first Vre, second S) {"table": "mixed", "hands": 300000, "first": [31.16, 2.20], "second": [32.88, 2.09], "first_minus_second": [-1.72, 1.70]}
