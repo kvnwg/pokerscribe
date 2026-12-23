@@ -16,18 +16,19 @@ and its config) give S - R+ and R+ - B0 on the same decks. They are used only if
 replays of S (condition ``e``) equal the judged shards value by value: the engine and the machine
 then play S as the judged run did. If any differs, no figure that needs them is given.
 
-**The rule** (``rule``), on four figures: Da and Dt, S_fix minus S_off in the arena and at the
-tables; then, for the arm X chosen, A_X and T_X, X minus R+ in the arena and at the tables.
-1. X = S_fix if one of Da, Dt has z >= 2.5 and the other z > -2; otherwise X = S_off.
-2. X ``loses`` if A_X or T_X has z <= -2. Else X ``gains`` if one of them has z >= 2.5. Else
-   ``no gain shown``.
+**The rule** (``rule``). Da is S_fix minus S_off in the arena; A and T are an arm minus R+ in the
+arena and at the tables. Winnings from the bots never outweigh a loss among copies.
+1. X = S_fix if Da and S_fix's own A both have z >= 2.5; otherwise X = S_off. (S_fix doesn't play the
+   tables in the paid run; a Dt, where there is one, is reported and decides nothing.)
+2. S_off ``loses`` if A or T has z <= -2. Else it ``gains`` if A has z >= 2.5, or if T has z >= 2.5
+   and A's estimate is at least 0. Else ``no gain shown``. S_fix gains by step 1.
 3. The exploiters, on S_off (De: what LBR6 wins from S_off minus from R+), wide-T (Te 20) and
-   fcpa6 (Te 10), are a screen for a collapse: one ``passes`` if De + 1.96 SE < Te, ``fails`` if it
-   doesn't and De - 1.96 SE > 0, and is ``open`` otherwise. One that is missing or whose SE is above
-   its Te is ``not read``.
+   fcpa6 (Te 10), are a screen for a collapse: one ``passes`` if De + 1.96 SE < Te, ``fails`` if
+   De >= Te and De - 1.96 SE > 0, and is ``open`` otherwise. One that is missing or whose SE is
+   above its Te is ``not read``.
 4. Outcome: X goes forward if it gains, both exploiters are read and neither fails; S1b's gate, at
    its own sizes, decides robustness (the outcome names an open one). With X = S_fix it says that
-   S_fix's own exploiter reading is owed (LBR6 can't afford it). Everything else is reported.
+   S_fix's own table and exploiter readings are owed. Everything else is reported.
 Standard library only.
 """
 from __future__ import annotations
@@ -238,16 +239,17 @@ def judged_units(cfg: dict, results: str, reads: dict):
 
 def rule(f: dict, r: dict) -> dict:
     """PLAN.md's rule on the figures (module docstring)."""
-    need = ("Da = S_fix - S_off, arena", "Dt = S_fix - S_off, tables")
-    if any((f.get(k) or {}).get("z") is None for k in need):
-        return {"outcome": "not read", "why": "S_fix minus S_off is missing"}
-    da, dt = (f[k]["z"] for k in need)
-    fix = (da >= r["z"] and dt > r["z_loss"]) or (dt >= r["z"] and da > r["z_loss"])
+    need = ("Da = S_fix - S_off, arena", "S_fix - R+, arena", "S_off - R+, arena",
+            "S_off - R+, tables")
+    missing = [k for k in need if (f.get(k) or {}).get("z") is None]
+    if missing:
+        return {"outcome": "not read", "why": f"missing: {', '.join(missing)}"}
+    da, fix_a, off_a, off_t = (f[k]["z"] for k in need)
+    fix = da >= r["z"] and fix_a >= r["z"]
     x = "S_fix" if fix else "S_off"
-    zs = [f[f"{x} - R+, arena"]["z"], f[f"{x} - R+, tables"]["z"]]
-    if min(zs) <= r["z_loss"]:
+    if not fix and min(off_a, off_t) <= r["z_loss"]:
         gain = "loses"
-    elif max(zs) >= r["z"]:
+    elif fix or off_a >= r["z"] or (off_t >= r["z"] and off_a >= 0):
         gain = "gains"
     else:
         gain = "no gain shown"
@@ -260,19 +262,19 @@ def rule(f: dict, r: dict) -> dict:
             continue
         top = d["bb100"] + r["z95"] * se
         ex[s] = {"top": top, "te": te, "state": "passes" if top < te else
-                 "fails" if d["bb100"] - r["z95"] * se > 0 else "open"}
+                 "fails" if d["bb100"] >= max(te, r["z95"] * se) else "open"}
     named = {k: " and ".join(s for s, v in ex.items() if v["state"] == k)
              for k in ("fails", "not read", "open")}
     if gain != "gains":
         outcome = f"{x}: {gain}; no searcher goes forward"
     elif named["fails"]:
-        outcome = f"{x} gains, but {named['fails']} wins more from S_off; none goes forward"
+        outcome = f"{x} gains, but LBR6 ({named['fails']}) wins more from S_off; none goes forward"
     elif named["not read"]:
         outcome = f"{x} gains; it goes forward only once {named['not read']} on S_off is read"
     else:
         outcome = f"{x} goes forward to S1b's gate, which decides robustness"
         outcome += f"; open here: {named['open']}" if named["open"] else ""
-        outcome += "; its own exploiter reading is owed" if fix else ""
+        outcome += "; its own table and exploiter readings are owed" if fix else ""
     return {"setting": x, "gain": gain, "exploiters": ex, "outcome": outcome}
 
 
@@ -335,7 +337,9 @@ def read(cfg: dict, results: str) -> dict:
             f[label] = figure(minus(a[x], a[y]))
     for k, c in conds.items():
         if c["kind"] == "arena" and c["agent"] != "R":
-            out["counts"][c["agent"]] = searcher_counts(cfg, results, k, reads[k]["read"])
+            n = out["counts"][c["agent"]] = searcher_counts(cfg, results, k, reads[k]["read"])
+            if n and a[c["agent"]]:                # the arm plays every seat of a deal once
+                n["multiway_per_1000_hands"] = round(1000 * n["multiway"] / (6 * len(a[c["agent"]])), 1)
         if c["kind"] == "speed" and reads[k]["read"]:
             g = load(shard_file(results, f"{k}-000", "json"))["groups"]
             out["speed"][c["agent"]] = {

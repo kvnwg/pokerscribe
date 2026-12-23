@@ -52,8 +52,8 @@ def conditions(size: dict, seeds: dict, judged: bool) -> Dict[str, dict]:
     out["fr"] = deals("lbr6", "R", size["fcpa6"], big["fcpa6"], seeds["fcpa6"],
                       settings="fcpa6", first=True)
     out["to"] = compare("S_off", size["hands"], s["hands"])
-    out["tf"] = compare("S_fix", size["hands"], s["hands"])
-    if not judged:
+    if not judged:                   # S_fix is judged among copies: its table money buys deals of LBR6
+        out["tf"] = compare("S_fix", size["hands"], s["hands"])
         out["ts"] = compare("S", size["hands"], s["hands"])
     out["ao"] = deals("arena", "S_off", size["arena"], s["arena"], seeds["arena"], field="R")
     out["af"] = deals("arena", "S_fix", size["arena"], s["arena"], seeds["arena"], field="R")
@@ -67,8 +67,8 @@ def conditions(size: dict, seeds: dict, judged: bool) -> Dict[str, dict]:
 
 
 SIZES = {
-    "launch": {"hands": 30000, "arena": 24000, "wide-t": 3000, "fcpa6": 6000,
-               "speed": 300,
+    "launch": {"hands": 30000, "arena": 24000, "wide-t": 9000, "fcpa6": 14000,
+               "speed": 600,
                "shard": {"hands": 240, "arena": 100, "wide-t": 25, "fcpa6": 50},
                "shard_r": {"arena": 4000, "wide-t": 500, "fcpa6": 1000}},
     "free-check": {"hands": 480, "arena": 500, "wide-t": 120, "fcpa6": 200,

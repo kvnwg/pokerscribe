@@ -28,6 +28,9 @@ def test_the_launch_config_is_the_plan():
     # No fresh reading of S as judged: only the 14 shards that show it still plays the same.
     assert [k for k, c in cfg["conditions"].items() if c["agent"] == "S"] == ["e"]
     assert len(J.shard_names(cfg, "e")) == 14
+    # S_fix is read among copies only, and nothing of the tables' paid hands is its own.
+    assert sorted((k, c["kind"]) for k, c in cfg["conditions"].items() if c["agent"] == "S_fix") \
+        == [("af", "arena"), ("vf", "speed")]
     # sources are the launch commit's; LAUNCH.md's first step checks them against main.
     assert {k: v for k, v in cfg.items() if k != "sources"} \
         == {k: v for k, v in want.items() if k != "sources"}
@@ -133,7 +136,10 @@ def test_end_to_end_and_the_figures(lab):
     x = [4, -4] * 8
     sd = (sum(v * v for v in x) / 15) ** 0.5
     assert f["S_off - R+, arena"]["se"] == pytest.approx(sd / 4)
-    assert got["counts"]["S_off"] == {"searched": 16} and "S_off" in got["speed"]
+    # Four shards of four deals, 3 multiway decisions a shard: 12 in 96 hands.
+    assert got["counts"]["S_off"] == {"searched": 16, "multiway": 12,
+                                      "multiway_per_1000_hands": 125.0}
+    assert "S_off" in got["speed"]
     assert got["rule"]["exploiters"]["wide-t"]["state"] == "passes"
     lo, hi = f["S_off - R+, arena"]["ci95"]
     assert (lo + hi) / 2 == pytest.approx(8) and hi - lo == pytest.approx(2 * 1.96 * sd / 4)
@@ -252,41 +258,51 @@ def test_the_judged_shards_are_used_only_if_the_replays_repeat(lab, tmp_path, mo
 
 # --- the rule ---
 
-def verdict(da=0.0, dt=0.0, off=(3.0, 3.0), fix=(3.0, 3.0), wide=(-50.0, 5.0), fcpa=(-5.0, 5.0)):
-    def fig(z):
-        return {"z": z}
-    f = {"Da = S_fix - S_off, arena": fig(da), "Dt = S_fix - S_off, tables": fig(dt),
-         "S_off - R+, arena": fig(off[0]), "S_off - R+, tables": fig(off[1]),
-         "S_fix - R+, arena": fig(fix[0]), "S_fix - R+, tables": fig(fix[1]),
+def verdict(da=0.0, off=(3.0, 3.0), fix=3.0, wide=(-50.0, 5.0), fcpa=(-5.0, 5.0), dt=None):
+    f = {"Da = S_fix - S_off, arena": {"z": da}, "S_fix - R+, arena": {"z": fix},
+         "S_off - R+, arena": {"z": off[0]}, "S_off - R+, tables": {"z": off[1]},
          "De wide-t on S_off": {"bb100": wide[0], "se": wide[1]},
          "De fcpa6 on S_off": {"bb100": fcpa[0], "se": fcpa[1]}}
+    if dt is not None:
+        f["Dt = S_fix - S_off, tables"] = {"z": dt}
     got = R.rule(f, M.RULES)
     return got["setting"], got["gain"], got["outcome"]
 
 
 @pytest.mark.parametrize("kw, setting, gain, says", [
+    # The setting: S_fix only by play among copies, against S_off and against R+.
     ({}, "S_off", "gains", "S_off goes forward"),
-    ({"da": 2.5, "dt": -1.99}, "S_fix", "gains", "own exploiter reading is owed"),
-    ({"da": 2.49, "dt": 2.49}, "S_off", "gains", "S_off goes forward"),
-    ({"da": 2.5, "dt": -2.0}, "S_off", "gains", "S_off goes forward"),
-    ({"da": -1.0, "dt": 2.5}, "S_fix", "gains", "S_fix goes forward"),
+    ({"da": 2.5, "fix": 2.5}, "S_fix", "gains", "own table and exploiter readings are owed"),
+    ({"da": 2.49, "fix": 9.0}, "S_off", "gains", "S_off goes forward"),
+    ({"da": 9.0, "fix": 2.49}, "S_off", "gains", "S_off goes forward"),
+    ({"da": 9.0, "fix": 2.49, "off": (0.0, 0.0)}, "S_off", "no gain shown", "no searcher"),
+    ({"da": 2.4, "dt": 50.0}, "S_off", "gains", "S_off goes forward"),       # bots choose nothing
+    # The gain: a table gain never outweighs a loss among copies.
+    ({"off": (0.0, 2.5)}, "S_off", "gains", "goes forward"),
+    ({"off": (-0.01, 50.0)}, "S_off", "no gain shown", "no searcher"),
     ({"off": (2.5, -1.99)}, "S_off", "gains", "goes forward"),
     ({"off": (9.0, -2.0)}, "S_off", "loses", "no searcher"),
+    ({"off": (-2.0, 9.0)}, "S_off", "loses", "no searcher"),
     ({"off": (2.49, 2.49)}, "S_off", "no gain shown", "no searcher"),
-    ({"da": 3.0, "fix": (-2.5, 4.0)}, "S_fix", "loses", "no searcher"),
-    ({"wide": (10.2, 5.0)}, "S_off", "gains", "wide-t wins more"),       # 10.2 + 9.8 = Te
-    ({"wide": (9.7, 5.0)}, "S_off", "gains", "S_off goes forward"),
-    ({"wide": (9.0, 9.0)}, "S_off", "gains", "decides robustness; open here: wide-t"),
+    # The exploiters' screen: a failure is an estimate at or over Te and clearly above 0.
+    ({"wide": (10.1, 5.0)}, "S_off", "gains", "S_off goes forward"),         # 10.1 + 9.8 < Te
+    ({"wide": (10.2, 5.0)}, "S_off", "gains", "decides robustness; open here: wide-t"),
+    ({"wide": (19.9, 8.0)}, "S_off", "gains", "open here: wide-t"),
+    ({"wide": (20.0, 8.0)}, "S_off", "gains", "(wide-t) wins more"),
+    ({"wide": (28.0, 14.3)}, "S_off", "gains", "open here: wide-t"),         # 28.0 - 28.03 < 0
+    ({"wide": (28.1, 14.3)}, "S_off", "gains", "(wide-t) wins more"),
+    ({"fcpa": (0.19, 5.0)}, "S_off", "gains", "S_off goes forward"),
     ({"fcpa": (0.21, 5.0)}, "S_off", "gains", "open here: fcpa6"),
+    ({"fcpa": (9.9, 4.0)}, "S_off", "gains", "open here: fcpa6"),
+    ({"fcpa": (10.0, 4.0)}, "S_off", "gains", "(fcpa6) wins more"),
     ({"fcpa": (0.0, 6.0), "wide": (0.0, 14.0)}, "S_off", "gains", "open here: wide-t and fcpa6"),
-    ({"wide": (28.1, 14.3)}, "S_off", "gains", "wide-t wins more"),      # 28.1 - 28.03 > 0
-    ({"wide": (27.9, 14.3)}, "S_off", "gains", "open here: wide-t"),
+    ({"fcpa": (30.0, 5.0), "wide": (30.0, 8.0)}, "S_off", "gains", "(wide-t and fcpa6) wins more"),
+    # An exploiter that is missing or too coarse is never a pass.
     ({"wide": (-60.0, 20.1)}, "S_off", "gains", "only once wide-t on S_off is read"),
     ({"fcpa": (30.0, 10.1)}, "S_off", "gains", "only once fcpa6 on S_off is read"),
     ({"fcpa": (None, None)}, "S_off", "gains", "only once fcpa6 on S_off is read"),
-    ({"fcpa": (30.0, 5.0), "wide": (None, None)}, "S_off", "gains", "fcpa6 wins more"),
-    ({"fcpa": (30.0, 5.0), "wide": (0.0, 11.0)}, "S_off", "gains", "fcpa6 wins more"),
-    ({"fcpa": (0.19, 5.0)}, "S_off", "gains", "S_off goes forward"),
+    ({"fcpa": (30.0, 5.0), "wide": (None, None)}, "S_off", "gains", "(fcpa6) wins more"),
+    ({"da": 3.0, "fix": 3.0, "fcpa": (30.0, 5.0)}, "S_fix", "gains", "none goes forward"),
 ])
 def test_the_rule(kw, setting, gain, says):
     got = verdict(**kw)
@@ -296,3 +312,7 @@ def test_the_rule(kw, setting, gain, says):
 def test_a_missing_figure_is_not_read_as_a_pass():
     f = {"Da = S_fix - S_off, arena": {"z": 1.0}}
     assert R.rule(f, M.RULES)["outcome"] == "not read"
+    f = {k: {"z": 3.0} for k in ("Da = S_fix - S_off, arena", "S_fix - R+, arena",
+                                 "S_off - R+, arena")}
+    got = R.rule(f, M.RULES)
+    assert got["outcome"] == "not read" and "S_off - R+, tables" in got["why"]

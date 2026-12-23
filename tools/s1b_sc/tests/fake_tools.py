@@ -71,7 +71,8 @@ def search(argv):
             for r in rows:
                 f.write(struct.pack("<5d", *r))
         dump(o["out"], {"results": [{"agent": x, "illegal_actions": 0} for x in (field, agent)]})
-        print(json.dumps({"other_seats": [{"name": agent, "report": {"searched": n}}]
+        print(json.dumps({"other_seats": [{"name": agent, "report": {"searched": n,
+                                                                      "multiway": 3}}]
                           if who(agent) != "R" else []}))
         return
     agent = who(o["against"])

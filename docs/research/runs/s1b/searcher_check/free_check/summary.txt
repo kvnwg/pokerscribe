@@ -1,0 +1,46 @@
+retried 0 cpu hours 12.9
+af 20 shards 500 units 8.47 cpu s a unit (shards 4.65 to 13.67) private 1.35 GB
+ao 20 shards 500 units 8.16 cpu s a unit (shards 3.97 to 13.11) private 1.35 GB
+ar 1 shards 500 units 0.01 cpu s a unit (shards 0.01 to 0.01) private 0.39 GB
+fo 10 shards 200 units 34.70 cpu s a unit (shards 18.57 to 47.97) private 1.36 GB
+fr 2 shards 200 units 0.08 cpu s a unit (shards 0.07 to 0.08) private 0.74 GB
+tf 56 shards 3360 units 2.46 cpu s a unit (shards 0.15 to 6.41) private 1.53 GB
+to 56 shards 3360 units 1.97 cpu s a unit (shards 0.12 to 5.56) private 1.31 GB
+ts 56 shards 3360 units 2.82 cpu s a unit (shards 0.16 to 7.67) private 2.11 GB
+vf 1 shards 0 units 781 s private 1.40 GB
+vo 1 shards 0 units 772 s private 1.32 GB
+wo 12 shards 120 units 43.38 cpu s a unit (shards 18.98 to 75.70) private 0.86 GB
+wr 2 shards 120 units 0.57 cpu s a unit (shards 0.56 to 0.58) private 0.47 GB
+S_off - R+, tables                            +7.54 se   6.68 z +1.13 n 560 sd 158 ci -5.6 +20.6
+S_fix - R+, tables                           +17.83 se   8.98 z +1.99 n 560 sd 213 ci +0.2 +35.4
+S - R+, tables                               +11.80 se   9.71 z +1.22 n 560 sd 230 ci -7.2 +30.8
+Dt = S_fix - S_off, tables                   +10.29 se   6.70 z +1.53 n 560 sd 159 ci -2.8 +23.4
+S_off - S, tables                             -4.26 se   7.51 z -0.57 n 560 sd 178 ci -19.0 +10.5
+S_fix - S, tables                             +6.03 se   8.26 z +0.73 n 560 sd 195 ci -10.2 +22.2
+R among R+, arena                            +15.27 se  15.84 z +0.96 n 500 sd 354 ci -15.8 +46.3
+S_off among R+, arena                        +20.22 se  15.14 z +1.34 n 500 sd 338 ci -9.4 +49.9
+S_off - R+, arena                             +4.95 se  11.51 z +0.43 n 500 sd 257 ci -17.6 +27.5
+S_fix among R+, arena                        +22.51 se  14.95 z +1.51 n 500 sd 334 ci -6.8 +51.8
+S_fix - R+, arena                             +7.25 se  13.09 z +0.55 n 500 sd 293 ci -18.4 +32.9
+Da = S_fix - S_off, arena                     +2.29 se   5.41 z +0.42 n 500 sd 121 ci -8.3 +12.9
+wide-t against R                            +383.23 se  59.98 z +6.39 n 120 sd 657 ci +265.7 +500.8
+fcpa6 against R                              +17.01 se  32.26 z +0.53 n 200 sd 456 ci -46.2 +80.2
+wide-t against S_off                        +148.42 se  74.53 z +1.99 n 120 sd 816 ci +2.3 +294.5
+De wide-t on S_off                          -234.81 se  67.68 z -3.47 n 120 sd 741 ci -367.5 -102.2
+fcpa6 against S_off                           +6.83 se  26.65 z +0.26 n 200 sd 377 ci -45.4 +59.1
+De fcpa6 on S_off                            -10.18 se  31.38 z -0.32 n 200 sd 444 ci -71.7 +51.3
+{"n": 184, "median_ms": 410.7462, "p95_ms": 18784.191377, "p99_ms": 50814.383032000005, "max_ms": 50929.045396, "fallbacks": 0, "deadline_violations": 0}
+{"n": 184, "median_ms": 372.42220999999995, "p95_ms": 19693.031922, "p99_ms": 53171.166569999994, "max_ms": 53663.094887, "fallbacks": 0, "deadline_violations": 0}
+S_off {'blueprint_decisions': 3208, 'clock_stopped': 0, 'decisions': 4306, 'fallback': 0, 'heaviest_work': 6508147905, 'multiway': 0, 'past_leaf': 0, 'pruned': 3, 'searched': 1098, 'solves': 896, 'unmet': 0, 'unsolved': 0, 'work_capped': 0, 'blueprint_off_tree_share': 0.0, 'multiway_per_1000_hands': 0.0}
+S_fix {'blueprint_decisions': 3087, 'clock_stopped': 0, 'decisions': 4289, 'fallback': 0, 'heaviest_work': 6508147905, 'multiway': 116, 'multiway_rows_0': 0, 'multiway_rows_10_49': 2, 'multiway_rows_1_2': 0, 'multiway_rows_3_9': 0, 'multiway_rows_50_plus': 114, 'past_leaf': 2, 'pruned': 3, 'searched': 1202, 'solves': 975, 'unmet': 0, 'unsolved': 0, 'work_capped': 0, 'blueprint_off_tree_share': 0.0, 'multiway_per_1000_hands': 38.7}
+every shard read
+R+'s decisions off its tree, by street {'preflop': '5 of 3420, 0.1%', 'flop': '6 of 502, 1.2%', 'turn': '7 of 384, 1.8%', 'river': '6 of 278, 2.2%'} by table {'fish247': '3 of 754, 0.4%', 'lags': '10 of 631, 1.6%', 'maniacs': '5 of 605, 0.8%', 'mixed': '0 of 634, 0.0%', 'nits': '0 of 565, 0.0%', 'stations': '0 of 767, 0.0%', 'tags': '6 of 628, 1.0%'}
+at the tables: decisions, unreplayable, hand over {'R+': [13752, 0, 0], 'S_fix': [5446, 0, 0], 'S_off': [5162, 0, 0], 'S': [5363, 0, 0]}
+illegal actions in LBR6, by it and by the opponents 0 0
+illegal actions in the arena 0
+S_off - R+, tables {'mixed': '-1 +- 15', 'stations': '+7 +- 8', 'nits': '+5 +- 7', 'tags': '+9 +- 12', 'lags': '+34 +- 27', 'maniacs': '-5 +- 30', 'fish247': '+4 +- 7'}
+S_fix - R+, tables {'mixed': '+28 +- 18', 'stations': '+70 +- 28', 'nits': '+3 +- 7', 'tags': '+7 +- 12', 'lags': '+27 +- 29', 'maniacs': '-35 +- 38', 'fish247': '+23 +- 19'}
+S - R+, tables {'mixed': '+31 +- 18', 'stations': '-15 +- 41', 'nits': '+7 +- 7', 'tags': '+17 +- 12', 'lags': '+33 +- 29', 'maniacs': '-18 +- 34', 'fish247': '+28 +- 22'}
+Dt = S_fix - S_off, tables {'mixed': '+29 +- 20', 'stations': '+64 +- 30', 'nits': '-2 +- 2', 'tags': '-2 +- 4', 'lags': '-6 +- 8', 'maniacs': '-30 +- 22', 'fish247': '+19 +- 17'}
+S_off - S, tables {'mixed': '-31 +- 19', 'stations': '+22 +- 42', 'nits': '-2 +- 2', 'tags': '-7 +- 6', 'lags': '+0 +- 9', 'maniacs': '+13 +- 13', 'fish247': '-24 +- 19'}
+S_fix - S, tables {'mixed': '-2 +- 14', 'stations': '+86 +- 51', 'nits': '-4 +- 3', 'tags': '-10 +- 5', 'lags': '-6 +- 9', 'maniacs': '-17 +- 15', 'fish247': '-5 +- 14'}

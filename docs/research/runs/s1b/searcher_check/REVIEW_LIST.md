@@ -1,11 +1,26 @@
 # For the independent review (safeguard 4)
 
+**Used.** The review (PR #310, `REVIEW.md`) read `5ae04f9` and said "not ready"; its findings are answered in
+`PLAN.md`, "The four safeguards". A second look, if there is one, needs only what changed since:
+
+1. **The rule** (`read.rule`, its tests, `outcomes.py`). S_fix by the arena only; a table gain counts only
+   with an arena estimate of at least 0; an exploiter fails only at or over its Te. Is there still a way for
+   winnings from bots to carry a loss among copies? Is stopping a searcher that gains nothing among
+   copies more than half the time the right price?
+2. **The sizes.** S_fix's tables were dropped for 9,000 wide-T and 14,000 fcpa6 deals (`make_config.SIZES`).
+3. **S_fix at 200 buckets** (`bucket_probe/`). Do the counts support keeping it as an arena-only arm?
+4. **The cost.** Rates now come from the free check, scaled by one ratio (0.80, S in the judged run over S in
+   the lab). The arena and LBR6 have not been timed on Mark 3.
+5. **`main` is merged in**: the launch config pins the merged sources.
+
+## The list the review was given
+
 A fresh session, given only `PLAN.md`, `LAUNCH.md` and the code, looks for quality risks. Where to look
 first:
 
 1. **The judged decks used again.** Is pairing with the judged S and B0 sound, given that 14 replayed
-   shards of 1,750 (and 294 lab hands, `dry_run/README.md`) are what shows that S still plays the same? Is anything read there presented as a
-   repeat? (`read.judged_units`, PLAN.md "The readings")
+   shards of 1,750 (and 294 lab hands, `dry_run/README.md`) are what shows
+   that S still plays the same? Is anything read there presented as a repeat? (`read.judged_units`, PLAN.md "The readings")
 2. **The rule.** S_fix needs one z ≥ 2.5 and the other above -2, and a gain needs one of two readings.
    Are the chance of a false gain (about 1.2%, plus the choice of X on the same data) and the default to
    S_off acceptable? Do the four states of an exploiter (passes, open, fails, not read) leave a gap?
