@@ -4,7 +4,7 @@
  "about": "The exam's own trial (docs/research/runs/exam/trial/PLAN.md). Written by tools/exam/make_config.py; never changed once launched.",
  "engine": {
   "path": "/opt/pscloud/src/engine",
-  "digest": "8c0ef1a437aba54b88ba08ad0bb9b7fa370e3120e332b008d64d57caa10b9a57"
+  "digest": "d65c1f4b4f2a20da33fd11e799a61f8d1341bbee98cb543478ec1cd0ebb38db8"
  },
  "python": {
   "tools/exam/job.py": "a7b938cf7175760be5586241caf72ebcc05e7fb032925b0f24540058e0e95054",
