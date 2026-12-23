@@ -1,0 +1,4 @@
+{"table": "stations", "council": "TDRph", "seed": 9973, "hands": 13950, "file": [13.79, 16.84], "gain": [59.30, 32.17], "priced": [16.11, 14.94], "of it where the file folds": [-179.45, 7.20], "moves changed": 0.4646, "priced by street": [[-147.97, 7.14], [30.41, 5.85], [32.11, 7.18], [101.56, 9.90]]}
+{"table": "stations", "council": "TDRph", "by session": [59.30, 29.74], "sessions": 49, "session": 300, "bait": 0}
+{"table": "stations", "council": "TDRuo", "seed": 9973, "hands": 13950, "file": [13.79, 16.84], "gain": [50.95, 9.60], "priced": [37.97, 4.07], "of it where the file folds": [2.04, 1.31], "moves changed": 0.0668, "priced by street": [[4.79, 1.11], [8.61, 1.51], [11.36, 1.94], [13.20, 3.00]]}
+{"table": "stations", "council": "TDRuo", "by session": [50.95, 10.73], "sessions": 49, "session": 300, "bait": 0}
