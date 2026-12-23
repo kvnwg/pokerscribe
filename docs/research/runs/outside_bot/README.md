@@ -13,8 +13,8 @@ that possible, and holds the first readings.
 | 1. Can it run here? | **Yes**, on a free container |
 | 2. The bot runs as its own program, untouched, offline | Done |
 | 3. The adapter, with tests that need no download | Done (`engine/crates/outside`) |
-| 4. The proof | Done, but for the bot against itself, which is running |
-| 5. First strength reading at lab scale | Not started |
+| 4. The proof | **Passed**, all four parts |
+| 5. First strength reading at lab scale | Our file is training |
 | 6. One-page plan for a full-size match | Not started |
 
 ## The bot
@@ -60,7 +60,7 @@ the machine's own loopback. None of its code is in our repository.
 ## The rules, one by one
 
 Read in its documentation and its code, against ours. Besides, **the adapter compares its list of legal moves with
-ours at every decision**, to the chip. Over the proof's 260,000 decisions they never differed.
+ours at every decision**, to the chip. Over the proof's 1.98 million decisions they never differed.
 
 | | Outside bot | Our arena | Same? |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ One figure is bb/100 with one standard error. Search is off. The result files ar
 | --- | --- |
 | 10,000 hands without an illegal move | **Pass.** 10,200 hands, the bot in two seats among four test bots that bet odd sizes: 24,611 decisions, 0 illegal moves, 0 refused questions |
 | The same deal and seed give the same move twice | **Pass.** The same match played twice gives the same result to the last digit |
-| Its result against itself is 0 | Running |
+| Its result against itself is 0 | **Pass.** One among five copies of itself, 180,000 hands: -0.74 ± 1.50 (AIVAT -0.96 ± 1.15). 1.7 million decisions, 0 illegal moves |
 | One number of its author | **Pass**, with a catch, below |
 
 **The author's number.** One of the bot against five calling stations, bb/100:
@@ -130,4 +130,4 @@ adopted or rejected on it.
 
 ## Files
 
-`download.sh`, `serve.sh`, `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file), `results/`.
+`download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file), `results/`.
