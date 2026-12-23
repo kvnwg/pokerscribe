@@ -1,0 +1,29 @@
+{
+ "flags": {
+  "collapse": false,
+  "cycling": false,
+  "divergence": false
+ },
+ "passes": true,
+ "passing_seeds": 3,
+ "seeds": [
+  {
+   "exploiter": true,
+   "h2h": true,
+   "passes": true,
+   "seed": 1305007
+  },
+  {
+   "exploiter": true,
+   "h2h": true,
+   "passes": true,
+   "seed": 1305008
+  },
+  {
+   "exploiter": true,
+   "h2h": true,
+   "passes": true,
+   "seed": 1305009
+  }
+ ]
+}

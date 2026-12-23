@@ -11330,6 +11330,46 @@ multiway fix) its challenger. S as judged gets no new reading.
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
 
+## Neural ladder N1: heads-up short stacks, push-or-fold and 20bb pass (18 to 23 Dec 2026, $0)
+
+`ROADMAP.md`, 5.2, arm (a) (N0's MMD self-play). Pre-registration `runs/n1/PREREG.md` with
+Addenda 1 to 3, each committed before the runs it governs; results `runs/n1/RESULTS.md`; harness
+`tools/n1`, `engine/crates/policynet`; seeds `gate-n1`, `n1-screen` and `n1-development` in
+`seeds.json`. One 4-core container.
+
+In plain words: a small network that learned only by playing itself plays push-or-fold almost
+perfectly, and in the full 20bb heads-up game loses 4.8 bb/100 to the tabular reference, inside
+the allowed 10, while an exploiter wins far less against it than against that reference. It is a
+check that the method works on real cards, not a claim of strength.
+
+- **Push-or-fold gates** (3 seeds a game, 2^25 decisions, bar: median exact exploitability of the
+  late mixture at most 5 mbb a hand): 20bb 2.98, 3.23, 3.24, median 3.23, **pass**;
+  10bb 1.91, 2.09, 1.78, median 1.91, **pass**. No flags.
+- **Architecture screen** (HU20, 6 CPU hours a run, 2 seeds a form, 100,000 deals against the
+  blueprint): feed-forward -7.06 ± 0.84 and -8.35 ± 0.85 (mean -7.71), transformer -11.00 ± 0.88
+  and -7.81 ± 0.85 (mean -9.41). The feed-forward form goes to the gate. A screen, not a finding.
+- **Exploiter pilot** (LBR against the blueprint twice): fcpa14 14.1 and 12.5, b56_14 137.4 and
+  137.7 bb/100; Te 11.88 and 24.54.
+- **HU20 gate** (3 seeds, feed-forward, 743 million decisions, 15.7 to 16.0 CPU hours each; bar:
+  2 of 3 seeds pass both conditions, no instability flag): **3 of 3 pass, no flag: pass**.
+  - Head to head, 200,000 hands duplicate, lower bound above -10 bb/100: -5.48 ± 0.80, -3.86 ± 0.79, -5.11 ± 0.82;
+    lower bounds -7.05, -5.42, -6.72.
+  - Exploiter, network less blueprint, paired: fcpa14 -11.3 ± 3.1, -10.6 ± 3.1, -19.9 ± 3.2;
+    b56_14 -131.5 ± 7.9, -117.7 ± 7.7, -126.2 ± 7.9. In absolute terms LBR wins +1.6, +2.3, -7.0 (fcpa14)
+    and +5.5, +19.2, +10.8 (b56_14) bb/100 against the networks, +12.9 and +136.9 against the
+    blueprint. LBR is a lower limit on exploitability; no robustness claim rests on this.
+- **Decision speed** (reported): p50 0.12 ms, p95 0.16, p99 0.17, worst 1.62, one thread, no time
+  limit, 0 fallbacks.
+- **Trend**: the loss to the blueprint fell from 59 bb/100 untrained to about 10 within the first
+  sixteenth of training and to about 6 at the end (development matches). More compute still
+  helps, slowly.
+- **Not done**: the 10bb full game (HU10, the pre-registration's step 5, "only if time allows"),
+  stopped in its development runs when the project was paused on 23 Dec 2026, nothing of it read;
+  the roadmap's 300 core-hours a seed (16 used); an independent replication.
+- **Parked** (23 Dec 2026): how to pick it up is in `runs/n1/PARKED.md`.
+- **Events**: two container restarts, every run resumed from its saved state.
+- **Cost**: $0, about 98 core-hours.
+
 ## L3: the free check under Amendment 1: FC-T, FC-E1 and FC-E2 no stop, stopped at FC-A (16 to 23 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
