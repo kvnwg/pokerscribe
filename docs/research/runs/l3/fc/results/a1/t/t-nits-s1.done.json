@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/t-nits-s1/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "nits",
+  "--seed",
+  "1311203",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/t-nits-s1/result.json",
+  "--first-hand",
+  "1800",
+  "--save-books",
+  "$S/fca1/scratch/t-nits-s1/books"
+ ],
+ "cpu_seconds": 4284.031032,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "t-nits-s1.books.tar": "9e50014afc90ae50c188ff9f6f4d8898ac5fea96c563126986b9fdb4c2789e1c",
+  "t-nits-s1.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-nits-s1.json": "93eeecf2efac3d58867cf4a7aa8e4bf75f372d3ec1e7ba1e29f46dd298096001",
+  "t-nits-s1.out": "0b31448c784b8c52194330e3de77336f84d07bf4af4e2a6875a84a6c816eb1bb",
+  "t-nits-s1.x_hands.jsonl": "7cc063ce43bbc9e2e0f32347e7d4517788d4e8ce74187a2e8ea2d15eb7016edb"
+ },
+ "name": "t-nits-s1",
+ "peak_bytes": 2255433728,
+ "seconds": 4312.734754598998
+}

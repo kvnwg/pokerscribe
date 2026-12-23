@@ -1,0 +1,70 @@
+{
+ "bots": {
+  "sim:station0": {
+   "books": 12,
+   "confident": 3,
+   "precision_sign": 1.0,
+   "precision_strict": 1.0,
+   "some_evidence": 30,
+   "recall": 0.001184834123222749
+  },
+  "sim:station1": {
+   "books": 12,
+   "confident": 0,
+   "precision_sign": null,
+   "precision_strict": null,
+   "some_evidence": 39,
+   "recall": 0.0
+  },
+  "sim:station2": {
+   "books": 12,
+   "confident": 2,
+   "precision_sign": 1.0,
+   "precision_strict": 1.0,
+   "some_evidence": 28,
+   "recall": 0.000925925925925926
+  },
+  "sim:station3": {
+   "books": 12,
+   "confident": 0,
+   "precision_sign": null,
+   "precision_strict": null,
+   "some_evidence": 32,
+   "recall": 0.0
+  },
+  "sim:station4": {
+   "books": 12,
+   "confident": 2,
+   "precision_sign": 1.0,
+   "precision_strict": 1.0,
+   "some_evidence": 29,
+   "recall": 0.0007936507936507938
+  }
+ },
+ "tables": {
+  "stations": {
+   "books": 60,
+   "confident": 7,
+   "precision_sign": 1.0,
+   "precision_strict": 1.0,
+   "some_evidence": 158,
+   "recall": 0.0005808821685598937
+  }
+ },
+ "pooled": {
+  "books": 60,
+  "confident": 7,
+  "precision_sign": 1.0,
+  "precision_strict": 1.0,
+  "some_evidence": 158,
+  "recall": 0.0005808821685598937
+ },
+ "tables_without_an_oracle": [
+  "fish247",
+  "lags",
+  "maniacs",
+  "mixed",
+  "nits",
+  "tags"
+ ]
+}
