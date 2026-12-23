@@ -367,6 +367,8 @@ The 512M file took 19,813 s. The lines cross at 820 s (712 to 969), so **the fac
 
 No test shows a clear gap. But both attackers lean against the new file, about 2.1 SE together, so step 1.4 of the roadmap checks it at full size.
 
+**The repeat (23 December, evening): it holds.** Two new training seeds against another old file gave 22.7 and 22.6 in processor use. All three together: **22.9 (lowest 22.6, highest 23.5)**, and 24.5 in time. This is the number to quote. Attackers over three seeds: fcpa6 +0.2 ± 0.7, wide-T +7.4 ± 4.6 from the new file, so wide-T still leans, by 1.6 SE. `../trainer_repeat/RESULTS.md`.
+
 **A hint at full card size** (M). A file with all 200 card groups, trained for one hour on 4 free cores, is about as hard to attack as the project's full-size file: fcpa6 wins 41.6 ± 1.1 from it and wide-T 342 ± 12, against 42 and about 320 (R). These attackers hardly notice how long a file was trained, so this isn't proof of equal strength.
 
 **Right on exact games.** In two-player Leduc after 100,000 and 1M iterations, the distance from perfect play was .156 and .043 for today's trainer, and .053 and .019 for the new one.
@@ -416,6 +418,8 @@ No test shows a clear gap. But both attackers lean against the new file, about 2
 **What the project's lab says** (R, 64M iterations, two runs an arm, today's trainer): against S, wide-T wins 13.7 ± 5.3 less from M, 21.2 ± 5.4 less from MW and 28.2 ± 5.2 less from MWI. The extra win of fcpa6 in pots of three or more is +6.9 ± 0.6 for M, +2.1 ± 0.6 for MW and +0.7 ± 0.6 for MWI. One warning from there: the trees with the extra raise read 1.4 ± 0.7 lower at the seven bot tables. At 512M, limps among strong files read +0.73 ± 0.17.
 
 **What the sizes mean at 200 card groups.** Today's file is 5.9 GB, and training needs 35.5 GB. MWI is 2.81 times that: about 17 GB and 100 GB. MW is 3.46 times: 20 GB and 122 GB. Search's leaf tables grow the same way, from 118 GB to about 330 or 410 GB, and half of that in single precision.
+
+**The choice (23 December, evening): MWI.** Four free machines, one training of S, MW and MWI on each, with real strangers this time. MWI minus today's tree: +0.09 ± 0.12 among strangers, +3.66 ± 0.33 over ten weaker tables (+1.4 ± 0.4 at the four learned from recorded hands), fcpa6 -0.42 ± 0.50, wide-T -13.4 ± 3.4. MW is 0.50 ± 0.08 behind MWI among strangers. The rule, written beforehand, picks MWI. The table above, from one training each and among relatives, had MW ahead: relatives flattered it. `../tree_choice/RESULTS.md`.
 
 **An outside check.** Poker Sharingan reports that its menu with 12.2 billion situations beat its small one by only 0.16 ± 0.13 (self-reported). So a bigger tree is worth little against strong players there too.
 
@@ -538,7 +542,7 @@ Go on if no table is clearly lost (z below -2), and the average priced gain at s
 | Step | Needs | Done when |
 | --- | --- | --- |
 | 4.1 The size of each tree, and of the search tables it would need, at 200 card groups | | Every candidate fits a machine we can rent |
-| 4.2 The two finalists of section 8, MW and MWI, and today's tree: three free lab trainings each, about an hour a file. Matches among strong files both ways, the weaker tables, fcpa6 and wide-T | 1.1, 2.4 | One is ahead by 2 SE among strong files or at the weaker tables, and isn't easier to attack. If they tie, take MWI: it's smaller |
+| 4.2 The two finalists of section 8, MW and MWI, and today's tree: three free lab trainings each, about an hour a file. Matches among strong files both ways, the weaker tables, fcpa6 and wide-T. **Done on 23 December with four trainings each: MWI**, section 8 | 1.1, 2.4 | One is ahead by 2 SE among strong files or at the weaker tables, and isn't easier to attack. If they tie, take MWI: it's smaller |
 | 4.3 One full-size training of the winner, stopped at four checkpoints fixed in advance | 1.4, 4.2 | It passes the new exam |
 
 **Phase 5. The council in the real code (2 to 9 January, $5 to $15)**

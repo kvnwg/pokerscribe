@@ -16,7 +16,9 @@ hands from a public dataset. Nothing here is part of the engine, and no held-out
 **Status:** the owner said yes to all ten decisions on 23 December 2026. Number 6 (one test instead of two) is
 not carried out, see `OUTSIDE_REVIEW.md`. Two answers came the same evening, both good: search also beats strong
 strangers in the lab (`programs/x32/README.md`), and the council passed its test on the full-size file
-(`../council_full_size/RESULTS.md`). The repeat of the trainer's speed test is still running.
+(`../council_full_size/RESULTS.md`). The trainer's speed test was repeated with two new seeds and holds: 22.9
+times (22.6 to 23.5; `../trainer_repeat/RESULTS.md`). The tree for the next full-size file is chosen: MWI
+(`../tree_choice/RESULTS.md`).
 
 **How to read a number.** bb/100, one standard error after the ±. M is measured, E is estimated, R is taken from the
 project's own records. "Lab" means small files with 10 card groups, or files trained for an hour.

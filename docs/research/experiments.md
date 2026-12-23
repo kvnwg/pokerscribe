@@ -11592,6 +11592,30 @@ Poker Sharingan (open licence), its smallest plain file, run untouched and offli
   among five of ours **+1.99 ± 0.49**. After 15 minutes of training it was -5.80 ± 0.71 and +4.62 ± 0.72 on the first deals.
 - **Not shown:** our full-size file against it, and search. The plan is `runs/outside_bot/PLAN_FULL_SIZE.md`, not launched. A reading, not a gate.
 
+## Is the new trainer really that much faster? It repeats, about 23 times (23 Dec 2026, $0)
+
+The audit's step 1.0, asked for by an outside reviewer: two new training seeds against another old file (S_3), alone on a
+free machine. Plan written beforehand. **`runs/trainer_repeat/RESULTS.md`.** Seeds 1,317,101 to 1,317,110.
+
+- **Result: "it repeats".** Factor in processor time 22.7 and 22.6 (the bar was 4), with the first test **22.9 (lowest 22.6,
+  highest 23.5)**. By the clock 24.7 and 24.5. The project's own evaluator: +0.06 ± 0.22 and +0.13 ± 0.22.
+- **Attackers, three seeds:** fcpa6 +0.2 ± 0.7; wide-T +7.4 ± 4.6 from the new file, 1.6 errors, under the bar of 2.
+- **Limits:** lab size (10 card groups, 4 threads). Part of the old file's processor time is an estimate.
+- Next: the full-size run (step 1.3, cap $5), which has its own pass mark.
+
+## Which tree should the next full-size file use? MWI (23 Dec 2026, $0)
+
+The audit's step 4.2: today's tree (S), MW and MWI, each trained once on each of four free machines. Rule written
+beforehand. **`runs/tree_choice/RESULTS.md`.** Seeds 1,317,001 to 1,317,094.
+
+- **Result: MWI** (limps from every seat, a pot-size raise in pots of three or more, raises that grow with the limpers).
+- **MWI minus today's tree:** strangers +0.09 ± 0.12 (+0.68 ± 0.17 where they know limps, -0.51 ± 0.11 where they don't), ten
+  weaker tables +3.66 ± 0.33 and behind at none, fcpa6 -0.42 ± 0.50, wide-T -13.4 ± 3.4.
+- **Against MW:** +0.50 ± 0.08 among strangers, -1.65 ± 0.34 at the weaker tables. By the rule strangers decide first.
+- **Read with care:** at the four tables learned from recorded hands the gain is +1.4 ± 0.4, at the six invented ones about
+  +5. Among strong players it's a draw at lab size, still improving with training.
+- Nothing is adopted. Next: one full-size training of MWI (step 4.3, up to $25), after the trainer's full-size run has passed.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

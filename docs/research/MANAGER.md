@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 23 Dec 2026, 21:20 UTC.
+history belongs in `experiments.md`, not here. Updated 23 Dec 2026, 24:00 UTC.
 
 ## Standing rules (Kevin)
 
@@ -71,14 +71,14 @@ overrules both where they differ. 23 January is the best case, early to mid Febr
 | Phase | Lane | Seeds | State on 23 Dec, evening |
 | --- | --- | --- | --- |
 | 0. Tidy | Two bug fixes (#320). Parked pages: L3 (#317), N1 (#305), spot bank (#292) | | Done |
-| 1. Faster trainer | `claude/fast-trainer-1` (#323, merged), `-2` (#325, merged: today's trainer is 1.7 times faster too), `-3` (#326: the full-size run's kit, approved) | 1,316,501 to 600 | The full-size run (cap $5) waits for 1a only. The stored numbers fit: the highest reaches about 10% of the largest they can hold |
-| 1a. Its speed test again, $0 | `runs/trainer_repeat/PLAN.md`: two new training seeds against S_3's files, on the seed-3 helper | 1,317,101 to 110 | Running, ends about 22:20 UTC |
-| 2. New exam | Parts 1 to 3 merged (#319, #322, #324). Part 4 (#329): its own trial, cap $4 | 1,316,601 to 900 | Reviewed by a fresh session (#332): "launch after these fixes". All of them are being built; they only make the exam stricter |
-| 2a. The outside bot | Poker Sharingan's smallest file, merged (#321). The match with our full-size files: #330, about $2.30, cap $5 | 1,316,901 to 950 | Lab reading: our one-hour file is behind, -3.4 ± 0.5 and +2.0 ± 0.5 in the two seatings. The full-size kit is in its dry run |
+| 1. Faster trainer | `claude/fast-trainer-1` (#323, merged), `-2` (#325, merged: today's trainer is 1.7 times faster too), `-3` (#326, merged: the full-size run's kit) | 1,316,501 to 600 | The full-size run (cap $5) is ready on the owner's computer: every free step of its LAUNCH page is done. It waits for the owner's yes to the launch itself |
+| 1a. Its speed test again, $0 | `runs/trainer_repeat/RESULTS.md` | 1,317,101 to 110 | **It repeats:** 22.9 times (22.6 to 23.5) |
+| 2. New exam | Parts 1 to 3 merged (#319, #322, #324). Part 4 (#329): its own trial, cap $4 | 1,316,601 to 900 | Reviewed by a fresh session (#332): "launch after these fixes". They are built, and only make the exam stricter; the manager checks them, then the trial is launched |
+| 2a. The outside bot | Poker Sharingan's smallest file, merged (#321). The match with our full-size files: #330, about $2.30, cap $5 | 1,316,901 to 950 | Lab reading: our one-hour file is behind, -3.4 ± 0.5 and +2.0 ± 0.5 in the two seatings. The full-size kit passed its dry run with the outside bot's real file |
 | 3a. Search against strangers | X32, seven free machines | outside the block | **Passed:** +4.3 ± 1.7 (lab), `runs/audit_2026_12_23/programs/x32/` |
 | 3b. The council at full size | `claude/council-full-size` (#318), cap $5, about $2.70 | 1,316,951 to 1,317,000 | **Passed**, about $2.50: `runs/council_full_size/RESULTS.md` |
-| 4. Choose the tree, train once | `runs/tree_choice/PLAN.md`: MW, MWI and today's tree, trained once on each of four free machines, $0. Then one full-size training | 1,317,001 to 100 | Running, ends about 23:30 UTC |
-| 5. Council in the real code | Part 1 (#328): the prototype move for move, approved. Part 2 (#331): a fixed strategy | 1,317,111 to 200 | Part 2 runs in a fresh session. The rule for the choice between the two versions is fixed in `runs/council/PLAN.md` |
+| 4. Choose the tree, train once | Chosen: **MWI**, `runs/tree_choice/RESULTS.md`, $0. Then one full-size training (up to $25): a fresh session writes its plan and kit, `claude/big-tree-1` and `-2` | 1,317,001 to 100; the training 1,317,201 to 260 | MWI is level with today's tree among strangers and +3.7 at weaker tables (+1.4 where they are learned from recorded hands). The training needs phase 1's run, a free check and an independent review first |
+| 5. Council in the real code | Part 1 (#328, merged): the prototype move for move. Then a fixed strategy with 12 models of each kind (#331), the attackers (#333), a time limit (#334) | 1,317,111 to 200 | Drafts, one on top of the other. The rule for the choice between the two versions is fixed in `runs/council/PLAN.md` |
 | 6 and 7 | Search on the new base (stays on, X32 passed), the full exam | | Wait for the phases before |
 
 **Paused**, each with a PARKED page: L3, the neural ladder, growing the spot bank, new limp studies. The limp
@@ -110,8 +110,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 - **Council** on R4: +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
   A prototype still, not in the real code, and no attacker has tried it.
 - **B0** still leads our best file at the bot tables, by 9.81 ± 1.29 with S_off on R+.
-- **Limps.** From every seat, with a pot-size raise in pots of three or more (MW), or with isolation raises too
-  (MWI): the two finalists for the next tree.
+- **Limps.** From every seat, with a pot-size raise in pots of three or more and raises that grow with the limpers
+  (MWI): chosen for the next full-size file, on lab files (`runs/tree_choice/RESULTS.md`).
 - **Against a strong outside bot** (`runs/outside_bot/`): only our one-hour lab file so far, 2.0 to 3.4 bb/100 behind. The
   full-size files haven't met it yet.
 
