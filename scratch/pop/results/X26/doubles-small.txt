@@ -1,0 +1,8 @@
+{"table": "doubles", "council": "GTR", "seed": 9950, "hands": 10560, "file": [21.64, 7.90], "gain": [10.53, 4.27], "priced": [9.81, 1.19], "of it where the file folds": [4.68, 0.67], "moves changed": 0.0501}
+{"table": "doubles", "council": "GTR", "by session": [10.53, 4.22], "sessions": 36, "session": 300, "bait": 0}
+{"table": "doubles", "council": "GTRp", "seed": 9950, "hands": 10560, "file": [21.64, 7.90], "gain": [7.51, 9.51], "priced": [12.01, 2.49], "of it where the file folds": [1.10, 1.49], "moves changed": 0.1792}
+{"table": "doubles", "council": "GTRp", "by session": [7.51, 10.29], "sessions": 36, "session": 300, "bait": 0}
+{"table": "doubles", "council": "GTRu", "seed": 9950, "hands": 10560, "file": [21.64, 7.90], "gain": [6.07, 4.01], "priced": [7.73, 1.10], "of it where the file folds": [2.69, 0.51], "moves changed": 0.0387}
+{"table": "doubles", "council": "GTRu", "by session": [6.07, 3.58], "sessions": 36, "session": 300, "bait": 0}
+{"table": "doubles", "council": "GTRpo", "seed": 9950, "hands": 10560, "file": [21.64, 7.90], "gain": [28.58, 12.30], "priced": [17.80, 2.98], "of it where the file folds": [4.40, 1.84], "moves changed": 0.2925}
+{"table": "doubles", "council": "GTRpo", "by session": [28.58, 14.29], "sessions": 36, "session": 300, "bait": 0}
