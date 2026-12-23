@@ -4,9 +4,15 @@
 table of chances a type (call and raise, by situation and kind of hand), and the bet sizes people
 used. No hands, no names, no player numbers.
 
-**Source.** `poker-hand-histories.zip`, Zenodo record 13997158, "A Dataset of Poker Hand
-Histories" (CC BY 4.0; 1,878,471,961 bytes, md5 `0918a30f97bda0129897b7e0f1ec895a`), the HandHQ
-part: real tables of July 2009.
+**Source and licence.** "A Dataset of Poker Hand Histories" by Juho Kim (University of Toronto),
+2024, [doi.org/10.5281/zenodo.13997158](https://doi.org/10.5281/zenodo.13997158), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file is `poker-hand-histories.zip`
+(1,878,471,961 bytes, md5 `0918a30f97bda0129897b7e0f1ec895a`); we used its HandHQ part, real
+tables of July 2009.
+
+**What we changed.** These three files are not the dataset. We read some of its hands, sorted the
+people into 12 types, and kept only each type's pooled chances and bet sizes. The dataset's author
+had no part in this and doesn't endorse it.
 
 **Which files.** All from one site, folders `IPN-2009-07-01_2009-07-23_<stake>_OBFU`, by name:
 

@@ -656,14 +656,6 @@
       "date": "2026-12-22"
     },
     {
-      "name": "s1b-m4096-fresh",
-      "milestone": "later",
-      "seeds": [1316481, 1316500],
-      "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
-      "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
-      "date": "2026-12-22"
-    },
-    {
       "name": "exam-tuning",
       "milestone": "later",
       "seeds": [1316601, 1316700],
@@ -686,6 +678,14 @@
       "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
+    },
+    {
+      "name": "s1b-m4096-fresh",
+      "milestone": "later",
+      "seeds": [1316481, 1316500],
+      "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
+      "date": "2026-12-22"
     },
     {
       "name": "s1b-limp-review-remedies",
