@@ -1,0 +1,8 @@
+{"table": "sensible-tag", "council": "GTDR", "seed": 9954, "hands": 7971, "file": [24.17, 9.96], "gain": [18.41, 4.31], "priced": [0.00, 0.00], "of it where the file folds": [0.00, 0.00], "moves changed": 0.0788}
+{"table": "sensible-tag", "council": "GTDR", "by session": [18.41, 4.61], "sessions": 28, "session": 300, "bait": 0}
+{"table": "sensible-tag", "council": "GTDRp", "seed": 9954, "hands": 7971, "file": [24.17, 9.96], "gain": [-12.78, 12.46], "priced": [0.00, 0.00], "of it where the file folds": [0.00, 0.00], "moves changed": 0.2254}
+{"table": "sensible-tag", "council": "GTDRp", "by session": [-12.78, 12.22], "sessions": 28, "session": 300, "bait": 0}
+{"table": "sensible-tag", "council": "GTDRu", "seed": 9954, "hands": 7971, "file": [24.17, 9.96], "gain": [17.05, 4.44], "priced": [0.00, 0.00], "of it where the file folds": [0.00, 0.00], "moves changed": 0.0433}
+{"table": "sensible-tag", "council": "GTDRu", "by session": [17.05, 4.78], "sessions": 28, "session": 300, "bait": 0}
+{"table": "sensible-tag", "council": "GTDRpo", "seed": 9954, "hands": 7971, "file": [24.17, 9.96], "gain": [-19.44, 13.40], "priced": [0.00, 0.00], "of it where the file folds": [0.00, 0.00], "moves changed": 0.2706}
+{"table": "sensible-tag", "council": "GTDRpo", "by session": [-19.44, 12.04], "sessions": 28, "session": 300, "bait": 0}

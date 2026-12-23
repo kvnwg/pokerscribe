@@ -6,3 +6,5 @@
 2026-12-23T14:00:29Z real-average done
 2026-12-23T14:00:30Z stations: TDR,TDRp,TDRu,TDRpo, seed 9953
 2026-12-23T14:05:37Z stations done
+2026-12-23T14:05:39Z sensible-tag: GTDR,GTDRp,GTDRu,GTDRpo, seed 9954
+2026-12-23T14:10:45Z sensible-tag done
