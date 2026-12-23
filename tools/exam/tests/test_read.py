@@ -260,3 +260,18 @@ def test_a_version_that_is_the_fixed_file_fails_nothing_and_wins_nothing():
     got = M.played(cfg, "itself", {}, 0.35, M.good_exam(cfg, {"all": 1.0}))
     v, fails, row = M.verdict(cfg, got, "itself")
     assert (v, fails) == ("don't adopt", []) and row["reasons"][0].startswith("no clear win")
+
+
+def test_the_ledger_grows_by_a_line_a_reading(tmp_path, capsys):
+    cfg = M.config()
+    got = M.good_exam(cfg, {"all": 1.0})
+    (tmp_path / "exam.json").write_text(json.dumps(cfg))
+    run = tmp_path / "run"
+    run.mkdir()
+    for name, value in got.items():
+        (run / name).write_text(json.dumps(value))
+    ledger = tmp_path / "ledger.csv"
+    for lines in (2, 3):
+        assert R.main(["--config", str(tmp_path / "exam.json"), "--ledger", str(ledger), str(run)]) == 0
+        assert len(ledger.read_text().splitlines()) == lines
+    assert "# new: adopt" in capsys.readouterr().out
