@@ -1,0 +1,3 @@
+{"bots": "/root/tree-x/docs/research/runs/audit_2026_12_23/programs/pops/big-odd.bin", "file": "tree/MW-2400.bps", "hands": 400200, "wins": [21.92, 1.59], "more than the last": [0.04, 1.24], "seconds": 62}
+{"bots": "/root/tree-x/docs/research/runs/audit_2026_12_23/programs/pops/big-odd.bin", "file": "tree/MWI-2400.bps", "hands": 400200, "wins": [23.17, 1.55], "more than the last": [1.30, 1.05], "seconds": 62}
+{"bots": "/root/tree-x/docs/research/runs/audit_2026_12_23/programs/pops/big-odd.bin", "file": "tree/S-2400.bps", "hands": 400200, "wins": [21.88, 1.53], "more than the last": [0.00, 0.00], "seconds": 62}
