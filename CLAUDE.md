@@ -255,7 +255,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
   with reference solves, EV loss against a tolerance; `data/spot_bank/`,
   `docs/research/runs/s0/spot_bank.md`), `policynet` (the neural ladder's N1: heads-up short-stack
   game, observation, network forward pass and mixture agent; `docs/research/runs/n1/`), `exam` (the exam's weak tables: three kinds of players on three seed ranges), `outside` (seats a bot
-  somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `py` (Python
+  somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `council` (the file, and four kinds
+  of model of weaker players that must agree before it plays another move), `py` (Python
   bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
