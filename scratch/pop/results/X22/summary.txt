@@ -1,2 +1,8 @@
 one L2Wre among five S at 3600 s: -0.35 +- 0.67 illegal 0
 one S among five L2Wre at 3600 s: -1.90 +- 0.67 illegal 0
+one L2Wre among five S at 1200 s: -1.11 +- 0.70 illegal 0
+one S among five L2Wre at 1200 s: +0.29 +- 0.69 illegal 0
+big: one L2Wre among five S at 3600 s, 800,000 deals, seed 21800: +0.01 +- 0.33 illegal 0
+big: one S among five L2Wre at 3600 s, 800,000 deals, seed 21800: -0.14 +- 0.33 illegal 0
+{"name": "fcpa6 wins, L2Wre minus S, at 3600 s", "deals": 100000, "a6": {"against A": ["34.79", "1.03"], "against B": ["35.59", "1.03"], "A minus B": ["-0.80", "1.09"]}, "all_in_equity": {"against A": ["35.53", "1.23"], "against B": ["35.53", "1.22"], "A minus B": ["0.00", "1.32"]}, "actual": {"against A": ["35.25", "1.37"], "against B": ["35.76", "1.32"], "A minus B": ["-0.50", "1.46"]}}
+{"name": "wide-T wins, L2Wre minus S, at 3600 s", "deals": 6000, "a6": {"against A": ["268.20", "9.40"], "against B": ["345.92", "8.56"], "A minus B": ["-77.72", "8.03"]}, "all_in_equity": {"against A": ["259.05", "11.26"], "against B": ["343.83", "10.67"], "A minus B": ["-84.78", "9.64"]}, "actual": {"against A": ["259.19", "12.61"], "against B": ["345.47", "11.86"], "A minus B": ["-86.29", "10.63"]}}
