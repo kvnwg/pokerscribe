@@ -1,3 +1,9 @@
 2026-12-23T13:37:18Z pair, seed 1, 1200 s
 2026-12-23T13:40:30Z step 1 done
 2026-12-23T13:40:30Z train S and Vre, seed 2, 1200,3600 s, 2 threads each
+2026-12-23T14:40:47Z one Vre among five S, 800,000 deals
+2026-12-23T14:41:16Z one S among five Vre, 800,000 deals
+2026-12-23T14:41:43Z pair, seed 2, 3600 s
+2026-12-23T14:44:51Z wide-T against S
+2026-12-23T14:55:07Z wide-T against Vre
+2026-12-23T15:06:02Z all done

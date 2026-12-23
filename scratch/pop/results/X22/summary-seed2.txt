@@ -4,3 +4,12 @@ pair, seed 1, 1200 s (first Vre, second S) {"table": "recs", "hands": 300000, "f
 pair, seed 1, 1200 s (first Vre, second S) {"table": "recmix", "hands": 300000, "first": [-8.28, 3.34], "second": [9.44, 3.20], "first_minus_second": [-17.72, 2.87]}
 pair, seed 1, 1200 s (first Vre, second S) {"table": "stations", "hands": 300000, "first": [6.53, 4.21], "second": [16.00, 3.88], "first_minus_second": [-9.47, 3.64]}
 pair, seed 1, 1200 s (first Vre, second S) {"table": "mixed", "hands": 300000, "first": [31.16, 2.20], "second": [32.88, 2.09], "first_minus_second": [-1.72, 1.70]}
+training seed 2, 800,000 deals: one Vre among five S at 3600 s: +0.78 +- 0.32 illegal 0
+training seed 2, 800,000 deals: one S among five Vre at 3600 s: -0.22 +- 0.33 illegal 0
+pair, seed 2, 3600 s (first Vre, second S) {"table": "real-average", "hands": 300000, "first": [11.72, 2.40], "second": [11.85, 2.33], "first_minus_second": [-0.13, 1.60]}
+pair, seed 2, 3600 s (first Vre, second S) {"table": "real-five", "hands": 300000, "first": [15.01, 2.31], "second": [18.70, 2.30], "first_minus_second": [-3.69, 1.58]}
+pair, seed 2, 3600 s (first Vre, second S) {"table": "recs", "hands": 300000, "first": [-28.61, 3.87], "second": [-3.77, 3.66], "first_minus_second": [-24.83, 3.40]}
+pair, seed 2, 3600 s (first Vre, second S) {"table": "recmix", "hands": 300000, "first": [6.13, 3.22], "second": [18.82, 3.09], "first_minus_second": [-12.69, 2.67]}
+pair, seed 2, 3600 s (first Vre, second S) {"table": "stations", "hands": 300000, "first": [10.06, 3.86], "second": [22.51, 3.46], "first_minus_second": [-12.45, 3.29]}
+pair, seed 2, 3600 s (first Vre, second S) {"table": "mixed", "hands": 300000, "first": [30.97, 2.13], "second": [33.14, 2.03], "first_minus_second": [-2.18, 1.56]}
+{"name": "training seed 2: wide-T wins, Vre minus S, at 3600 s", "deals": 6000, "a6": {"against A": ["257.65", "9.52"], "against B": ["340.50", "8.44"], "A minus B": ["-82.84", "8.10"]}, "all_in_equity": {"against A": ["254.79", "11.52"], "against B": ["338.67", "10.48"], "A minus B": ["-83.88", "9.71"]}, "actual": {"against A": ["258.63", "12.92"], "against B": ["342.64", "11.65"], "A minus B": ["-84.02", "10.96"]}}
