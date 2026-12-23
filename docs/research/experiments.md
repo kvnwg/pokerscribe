@@ -11363,10 +11363,79 @@ check that the method works on real cards, not a claim of strength.
 - **Trend**: the loss to the blueprint fell from 59 bb/100 untrained to about 10 within the first
   sixteenth of training and to about 6 at the end (development matches). More compute still
   helps, slowly.
-- **Not done here**: HU10 (the pre-registration's step 5) is under way and will have its own
-  entry; the roadmap's 300 core-hours a seed (16 used); an independent replication.
+- **Not done**: the 10bb full game (HU10, the pre-registration's step 5, "only if time allows"),
+  stopped in its development runs when the project was paused on 23 Dec 2026, nothing of it read;
+  the roadmap's 300 core-hours a seed (16 used); an independent replication.
+- **Parked** (23 Dec 2026): how to pick it up is in `runs/n1/PARKED.md`.
 - **Events**: two container restarts, every run resumed from its saved state.
 - **Cost**: $0, about 98 core-hours.
+
+## L3: the free check under Amendment 1: FC-T, FC-E1 and FC-E2 no stop, stopped at FC-A (16 to 23 Dec 2026)
+
+The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
+n_eff counted through the class hierarchy, `n_eff_min` kept at 10) at $0 in the worker's
+container (4 cores, 15.7 GB, a 13.4 GB memory limit), on `claude/l3-free-check` at `6c8a2a5e`
+(main `dfbd21e0` with the change and its tests). Write-up: `runs/l3/RESULTS_FC.md`, "Under
+Amendment 1"; results `runs/l3/fc/results/a1/`. Nothing promoted, tuned or certified; the
+held-out tables untouched. **FC-A stopped the check on 23 Dec**: FC-A2, FC-M, FC-S and FC-K did not
+run, and what follows is Kevin's decision.
+
+- **Pilot** (16 Dec, 02:34 to 03:29 UTC): passed. S_pf's old rows equal the archive byte for
+  byte on the new build (main's design B parts leave lab_n's play as it was); X frozen and empty
+  equals S on the three hosts; sizes kept.
+- **Development round** (03:30 to 09:50): no change. The book restricted 490 of X's 2,203
+  commits (2 before the amendment); X mixed in 48.4% of the stations second halves; X's play
+  differed from S's in 50 of 10,800 hands. X - S stations +1.1 ± 3.1, nits +0.03 ± 0.05,
+  maniacs -1.0 ± 0.8 bb/100. No rule fired; `l3.json` frozen (sha256 `77f4b45d...`).
+- **FC-T** (16 Dec 09:54 to 17 Dec 16:08; 62.9 CPU-hours): no stop. X - S at the seven training
+  tables, 10,800 hands each: **+0.92 ± 0.33 bb/100 pooled** (42 sessions, z +2.68 under
+  t(41)); stations +1.95 ± 1.73, fish247 +0.34 ± 0.45, nits +0.00 ± 0.02, tags -0.10 ± 0.06,
+  lags +0.28 ± 0.16, maniacs +1.66 ± 1.15, mixed +2.32 ± 0.60 (lowest deck-unit z -0.80). X's
+  play differed from S's in 479 of 75,600 hands; X - S by hands into the stream rises to +4.51 ±
+  1.63 in hands 250 to 299. A stop condition on the training tables, not a strength claim.
+- **Found in FC-T**: the change detector declared 45 changes on bots that keep one style (3.6%
+  of 1,260 bot-streams of 300 hands, mostly lags and maniacs; the same rate in the development
+  round). Read as reported, not as a stop: an eighth of its prior rate, and a declared change
+  lowers what X risks (the ledger is kept). Kevin's decision, 17 Dec 2026: a finding, not a
+  stop (the rate about eight times below the detector's design rate; a false alarm only makes
+  X adjust less for a while). `PREREG_FC.md`.
+- **FC-B** (17 Dec 16:08 to 19 Dec 01:59; 72.6 CPU-hours): reported. X - B0 and S - B0 at the
+  seven training tables, 3,600 hands a table each, on the same deals: **X - B0 -11.45 ± 7.60,
+  S - B0 -11.34 ± 7.48 bb/100 pooled** (14 sessions each); stations -69.9 and -69.3, fish247
+  -26.9 and -25.4, nits +10.5 and +10.5, tags +10.5 and +10.5, lags -6.3 and -5.9, maniacs +5.4
+  and +5.9, mixed -3.4 and -5.7. X - S on these deals -0.11 ± 0.50 (descriptive,
+  `b_difference.py`). B0's edge at stations is its exploitation of the calling stations, as at
+  full scale. Reported, never judged.
+- **FC-E1** (19 Dec 01:59 to 11:29; 28.2 CPU-hours): no stop. LBR6-wide-T against a learning
+  X minus against S_pf, 2,400 deals paired with S_pf's old rows: **Δ +0.69 ± 6.69 bb/100**
+  (all-in equity; +50.67 against X, +49.98 against S_pf); the stop needs Δ + 1.96 SE ≥ 20, it
+  is +13.8. X restricted 47.8% of its commits against LBR6 and mixed in 23.1% of its decisions
+  in pots of two; no fallback or clock skip.
+- **FC-E2** (19 Dec 11:29 to 23 Dec 05:52; 81.4 CPU-hours): no stop. LBR6-wide-T against X frozen with
+  a bait book minus against S_pf, 1,200 deals an arm: (a) stations **-13.34 ± 7.62**, nits 0.00,
+  maniacs **+0.75 ± 7.48** bb/100, the largest Δ + 1.96 SE +15.4 against a stop at 20; (b), safety off,
+  reported: -4.26 ± 8.20, 0.00, -12.35 ± 13.41. The nits book restricted nothing, so its arms test
+  nothing. (b) couldn't open the bait books at first (they record the safety-on constants); the
+  runner now plays it on a copy that records none. Two gaps (the weekly usage limit, 20 to 22 Dec; a
+  container restart, 23 Dec) cut off six shards, played again on the same seeds.
+- **FC-A** (23 Dec 05:52 to 06:59; 3.0 CPU-hours): **stop**. X at one seat among five R (σ* itself), 1,215
+  deals: the book restricted **24.9%** of X's commits, the bar 5%. X - S +1.09 ± 1.42 bb/100, no loss
+  measured. The ledgers also credit R +14.2 ± 1.8 bb of gifts a stream, positive in all 18.
+- **Why** (a diagnostic after the stop, $0, seeds 7 and 8): five bots playing σ* exactly, watched by X's
+  model, have 24.1% of their decisions in material classes at 405 hands, and 26.5% with the model's
+  floor taken out: noise passes the sign bar (P from 0.80), which n_eff hid before Amendment 1. The
+  floor (0.02) is a second, slower bias: at 10,000 hands without forgetting the model puts σ* at
+  aggression -0.34 ± 0.04 and size -0.56 ± 0.05, both -0.01 without the floor. A sign ramp of 0.95 to
+  0.99 leaves 0.1% at 405 hands and keeps stations (89.3%) and nits (20.4%), at a cost at maniacs (34.3%
+  to 10.2%); read on the same books, so a pointer, not a test. Options and a recommendation:
+  `RESULTS_FC.md`, "The options after FC-A".
+- **Runner**: a fish247 session needs about 6 GB (the runner had planned 4.5); the memory limit
+  killed one, and the runner was restarted with 6.5 GB for it; the infrastructure restarted the
+  container once in FC-T and twice in FC-B. Each time the stopped sessions played again from
+  their first hand on the same seeds; nothing played changed. FC-B took 72.6 CPU-hours against
+  the pilot's 16: compare.py's registered six plays replay the hands where the agents part
+  ways, 23.3% of hands against B0 (0.6% between X and S), which the pilot (X against S) didn't
+  time.
 
 ## Research notes (paraphrased, with sources)
 

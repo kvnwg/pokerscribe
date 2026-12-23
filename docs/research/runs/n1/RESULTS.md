@@ -8,6 +8,7 @@ temperatures and exploiter hand counts from development runs before any read run
 container (4 cores). Harness: `tools/n1/README.md`, `engine/crates/policynet/README.md`.
 Per-run files: `results/` (metrics, manifests, logs, the mixtures' lists; not the saved
 training states or the weights). Logged in `docs/research/experiments.md`, "N1".
+Parked since 23 Dec 2026: `PARKED.md` says how to pick it up.
 
 ## Summary
 
@@ -24,7 +25,7 @@ it is: this rung checks that the method works on real cards before more is built
 | Push-or-fold, 20bb | median exact exploitability at most 5 mbb a hand | 3.23 mbb | **pass** |
 | Push-or-fold, 10bb | the same | 1.91 mbb | **pass** |
 | Full game, 20bb (HU20) | at least 2 of 3 seeds pass both conditions, no instability flag | 3 of 3 seeds, no flag | **pass** |
-| Full game, 10bb (HU10) | as HU20 | not read here: the pre-registration's next step (section 18, step 5) | in progress |
+| Full game, 10bb (HU10) | as HU20 | not run: stopped in its development runs when the project was paused (23 Dec 2026) | none |
 
 The architecture screen sent the feed-forward form to the gate (it is a screen, not a result to
 quote; below).
@@ -168,7 +169,7 @@ and stays an option for N1b and N2.
 | Push-or-fold gates, 20bb and 10bb | completed: both pass |
 | Architecture comparison on HU20 | completed: feed-forward chosen |
 | HU20 gate, both conditions, 3 seeds; decision speed | completed: passes |
-| HU10 (T9, "only if time allows") | in progress in the same session; reported separately |
+| HU10 (T9, "only if time allows") | unimplemented: parked with the project on 23 Dec 2026; its development runs are part done, nothing read (`PARKED.md`) |
 | 300 core-hours an arm, form and seed (5.2, proposed) | not done: 16 a gate run (T1) |
 | Independent replication (5.0, before a strong claim) | not done; no strong claim is made (T14) |
 | Arms (b) and (c), the league | out of scope |
@@ -179,7 +180,7 @@ Leduc sampling) does not.
 
 ## Cost
 
-$0. About 98 core-hours in this container: development 7.9, the screen 23.7, the push-or-fold
+$0. About 98 core-hours in this container (and about 1.5 on HU10's development, not counted here): development 7.9, the screen 23.7, the push-or-fold
 gates 5.3, HU20's gate runs 47.4, the pilot 0.8, head-to-head matches 0.1, LBR 12.7, the
 blueprint 0.4.
 

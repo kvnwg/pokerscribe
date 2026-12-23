@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/tools/compare.py",
+  "{}",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "--tables",
+  "tags",
+  "--seed",
+  "1311214",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/b-s-tags-s0/result.json"
+ ],
+ "cpu_seconds": 9095.916173,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "b-s-tags-s0.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "b-s-tags-s0.json": "52cd03eb9ad184b2b14c9a4efd72c7dccce656522eb93a18fd559b529e0ecd93",
+  "b-s-tags-s0.out": "a3a2c9726612be6349e00ca082e42cd09baa0183852e2e357dcc57f2037f7712"
+ },
+ "name": "b-s-tags-s0",
+ "peak_bytes": 2615959552,
+ "seconds": 9155.617910638
+}

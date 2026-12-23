@@ -1,0 +1,48 @@
+{
+ "change": {},
+ "played": {
+  "eps0_bb": 0.05,
+  "p_max": 0.8
+ },
+ "problems": [],
+ "round": 1,
+ "tables": {
+  "maniacs": {
+   "budget_falls": 0,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.07721280602636535,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 0.8270842314448885,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": -1.0406522234197368
+  },
+  "nits": {
+   "budget_falls": 0,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.025,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 0.0462962962962963,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": 0.027777777777777776
+  },
+  "stations": {
+   "budget_falls": 2,
+   "hands": 3600,
+   "mixed_share_whole_stream": 0.3894542090656799,
+   "rule1": false,
+   "rule2": false,
+   "rule3": false,
+   "se_session": 3.091084362897531,
+   "second_half_mixed": 185,
+   "second_half_rounds": 382,
+   "second_half_share": 0.48429319371727747,
+   "sessions": 2,
+   "streams": 12,
+   "x_minus_s": 1.1079124888146294
+  }
+ }
+}
