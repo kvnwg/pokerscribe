@@ -59,8 +59,8 @@ pub use table::{
     TableSize, TABLE_MENU_NAMES,
 };
 pub use table_game::{
-    winnings, Ending, TableError, TableGame, TableNext, TableNode, TableRules, TableState,
-    TableTree,
+    winnings, winnings_of, Ending, TableError, TableGame, TableNext, TableNode, TableRules,
+    TableState, TableTree,
 };
 pub use tree::{BettingTree, Edge, Next, Node, Payoff, Showdown};
 

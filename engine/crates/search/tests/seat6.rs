@@ -17,7 +17,9 @@
 //! solves' times in the report. L3's X (`adapt=on`): in `search table-match` and `search lbr6`
 //! (frozen and empty, S's rows; learning, one stream), and in `search table-latency` (FC-S:
 //! frozen and empty, S's action on every decision; with a learnt book read by `--x-ids`, the
-//! set played through).
+//! set played through). The audit's thinking step (`think:FILE`, `search::think`): seated beside its
+//! file, every action legal and the same on 1 and 3 threads. And `lbr6` reads a file by the
+//! arena's own name, with its card tables in it, as it does with `--tables`.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -1490,5 +1492,45 @@ fn search_table_match_and_lbr6_play_l3_s_x_by_name() {
         "--tables", &t, "--x-ids", "-,arena:call#1", "--out", "/dev/null",
     ]);
     assert!(!ok && err.contains("a table of 3"), "{err}");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_thinking_step_plays_by_name_and_lbr6_reads_the_arenas_names() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-think-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = small_table_blueprint(&tables, &dir);
+    let options = format!("{}?tables={}&read=never-all-in&map=1", file.display(), tables.display());
+    let open = |name: &str| search::agents::agent(name, 0, &nlhe::Rake::NONE).unwrap();
+    let base = open(&format!("blueprint:{options}"));
+    let arms = [open(&format!("think:{options}&n=5")), base.clone()];
+    let play = |threads| {
+        let config = arena::SessionConfig { hands: 40, stack: 1000, threads, ..arena::SessionConfig::new(3, 6) };
+        arena::play_sessions(&config, &arms, &|_| vec![base.clone(); 2], &|_| {}).unwrap()
+    };
+    let rows = play(1);
+    assert_eq!(rows, play(3));
+    assert!(rows.iter().all(|r| r.illegal == [0, 0]));
+    assert!(rows.iter().any(|r| r.bb_per_100[0] != r.bb_per_100[1]), "it changed no move");
+
+    let rows = dir.join("rows.csv").display().to_string();
+    let read = |spec: &str, more: &[&str]| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_search"));
+        cmd.args(["lbr6", "--against", spec, "--players", "3", "--stack-bb", "10", "--deals", "60", "--seed", "5"]);
+        let out = cmd.args(["--threads", "2", "--a6", "off", "--deal-rows", &rows]).args(more).output().unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        std::fs::read_to_string(&rows).unwrap()
+    };
+    let old = read(&format!("blueprint:{}?read=never-all-in", file.display()), &["--tables", tables.to_str().unwrap()]);
+    assert_eq!(old.lines().count(), 61);
+    assert_eq!(old, read(&format!("blueprint:{options}"), &[]));
+    assert_eq!(old, read(&format!("blueprint:{options}"), &["--tables", "/nowhere"]));
     std::fs::remove_dir_all(&dir).ok();
 }

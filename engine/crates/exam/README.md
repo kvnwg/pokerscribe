@@ -1,7 +1,137 @@
 # exam: the exam every new version sits
 
-Approved on 23 December 2026 (decision 1 of the engineering audit). This crate holds the weak
-tables. The job that plays them, and the scorecard, come next.
+Approved on 23 December 2026 (decision 1 of the engineering audit). This crate holds the weak tables
+and `exam play`, which plays one table. `tools/exam/` holds the job that runs the whole exam and the
+reader that decides.
+
+## The test job
+
+One config, one job, one reader (`tools/exam/`). Any strategy file goes in. One scorecard and one
+ledger line come out.
+
+| File | What it does |
+| --- | --- |
+| `make_config.py` | Writes the config: the files with their sizes and sha256s, the strong files to play against, the seeds, the sizes |
+| `job.py` | Plays and measures, step by step. It goes on after a Spot stop |
+| `read.py` | Decides. Every rule and every bar is here and nowhere else |
+
+**The rule** (the audit's appendix, section 5, as `OUTSIDE_REVIEW.md` changed it):
+
+1. **Does it beat strong players?** It sits among five copies of each strong file. Today's best
+   plays the same seat with the same cards. A clear win is 2.5 standard errors in test 1 and 2.5
+   again in test 2, on fresh deals. It must also show against strangers: z at least 2.
+2. **Does it beat weaker players?** The same, at the three kinds of weak tables.
+3. **Does it fail anything?**
+   - At every single kind of weak player its lower 97.5% bound must be above -2, and among strong
+     files above -0.75 (a searcher: -3 and -3). Against today's best, and against the fixed file R+.
+   - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
+     BR6 may win at most 5 more. BR6 runs only on a plain file of an unchanged game.
+
+| Verdict | When |
+| --- | --- |
+| adopt | It clearly wins question 1 or 2, and fails nothing |
+| don't adopt | It fails something, or it has no clear win at full size |
+| not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
+
+**Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
+attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
+bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading then runs on to 25%
+for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
+the deal is the unit for the attackers.
+
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 40 minutes and $1, an
+estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
+
+**The exam checks itself first.** If one of these goes wrong, no version is adopted or refused:
+
+- It repeats a known reading on its old seeds. It must come out the same to the last digit written
+  down. If not, the job stops before it plays a table.
+- Three known bad versions sit in every exam. Each must be refused for its own reason:
+
+| Bad version | What it is | Refused by |
+| --- | --- | --- |
+| `likeliest` | R+, playing only its likeliest move | BR6 |
+| `thinker` | The audit's quick thinking step on R+ (`think:`, `engine/crates/search/src/think.rs`) | Strangers |
+| `big-pot` | The searcher with the big-pot fault, on a small file | The limit among strong files |
+
+`tools/multiway_guard.py` refuses the faulty searcher everywhere. The exam may play it only as a
+known bad version that the config lists under `faulty`.
+
+### Use
+
+A new plain file on R+'s card tables (SEED is the first of three in a row):
+
+```bash
+python3 -m tools.exam.make_config version mark-5 FILE.bps BYTES SHA256 SEED exam.json
+```
+
+The job, by hand (tools/cloud runs the same command):
+
+```bash
+python3 -m tools.exam.job --config exam.json --checkpoint-dir RUN
+```
+
+The page again, and the ledger line:
+
+```bash
+python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_ledger.csv
+```
+
+- **Another strong file**: add it to `files`, `agents` and `pool` in the config, and to `strangers`
+  if it sorts cards differently. An outside bot is one more name in `agents`.
+- **A searcher, or an agent with memory**: `kind` is `searcher`, and `attack` and `br6` are either
+  `true` or the reason why not. An agent the attackers can't read is never adopted.
+
+### What was measured
+
+All on practice seeds and small files (10 card groups, trained for 2 and 8 minutes on 4 cores).
+
+**The spread of a session** of 300 hands, new minus old in the same seat on the same cards, in bb/100:
+about 42 among strong files, 42 against `formula`, 50 against `amateur`, 47 against `learned`. So 15,000
+sessions a strong file and 18,000 a kind of weak table give an error of about 0.20 a question and test.
+
+**The bad versions.** Each is caught, and by the check it is there for:
+
+| Bad version | Checked by | Reading | Limit |
+| --- | --- | --- | --- |
+| `likeliest` | BR6 (5M iterations) | +376 ± 1.4 | 5 |
+| `thinker` | Strangers | +28.1 ± 3.8 among copies, +1.6 ± 3.6 against the stranger | z 2 against strangers |
+| `big-pot` | Strong files | -9.3 ± 2.1 (240 sessions) | lower bound above -3, a searcher's |
+
+- **The thinking step needs a base with fine card groups to be shown up.** On these small files it keeps
+  a little from strangers: +3.5 ± 1.9 here on 800 sessions, +4.0 ± 2.6 in the audit. On a file with
+  all 200 groups the audit read -6.4 ± 2.9. So the small run keeps this row short (100 sessions a
+  test): it shows that the check works, not how big the loss is. The rented machine uses R+, with 200
+  groups.
+- **The small run's wide-T says little.** Its 400 deals read +91 ± 32 for the longer-trained file. On
+  3,000 other deals it was +24 ± 12.
+- **The whole run took 41 minutes**: building 4, preparing 8, the known reading half a minute, the
+  tables 23 (18 of them the big-pot row), the attackers 3, BR6 3.
+
+### On a free container
+
+The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
+It takes about 50 minutes on 4 cores, 10 of them for the files, and 6 GB of disk. Seeds: the table below. Never a judging seed.
+
+The audit's quick trainer isn't part of our engine, so it is built in a copy:
+
+```bash
+D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/run && cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && (cd $D/engine && cargo build --release -p blueprint --example vec_lab && cargo build --release -p abstraction --bin abstraction-build)
+```
+
+The card tables, and one training read after 2 minutes (`one.bps`) and after 8 (`two.bps`):
+
+```bash
+P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
+```
+
+The known reading: play `lbr6`, built from an older commit, against both files (fcpa6, 4,000 deals, seed
+1,316,650) and write the difference into `$D/files/known.json`, with the fields of `KNOWN` in
+`tools/exam/make_config.py`. Then the job, which builds its own programs:
+
+```bash
+python3 -m tools.exam.make_config lab $D/files $D/lab.json && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run
+```
 
 ## The weak tables
 
@@ -27,7 +157,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-## Use
+### Use of the tables
 
 ```bash
 cd engine
@@ -37,6 +167,12 @@ How often each table folds, calls and raises, beside real people:
 
 ```bash
 cargo run --release -p exam -- tables --seed 1316603
+```
+
+One table, several versions on the same cards (the job runs this; one JSON line comes out):
+
+```bash
+cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
 ```
 
 In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a table, ready for
@@ -49,7 +185,10 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`) |
 | 1,316,602 | A longer check of the same |
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
-| 1,316,604, 1,316,605 | Tests |
+| 1,316,604 to 1,316,606 | Tests |
+| 1,316,610 to 1,316,614 | Trying `exam play`, and the spread of a session |
+| 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
+| 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 
 ## How they compare with real people
 
