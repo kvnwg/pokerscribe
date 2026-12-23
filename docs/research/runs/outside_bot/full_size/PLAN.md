@@ -78,4 +78,21 @@ The rented machine holds a key to our private store. Any program on it could ask
 
 ## The dry run
 
-Running now. Its result goes here and into `dry_run/reading.txt`.
+The whole job ran from nothing on 4 cores, for $0: the real outside bot with its 28.3 GB file, and two small lab
+files in place of ours. 8 matches of 4,000 deals. It ended with [the reader's print](dry_run/reading.txt), which
+says nothing about our real files.
+
+- **The lock held.** Nothing it must not reach was reached, read or written, before the build and again before
+  the start. The outside bot answered after 2 minutes 19 seconds.
+- **A stop and a new machine lose nothing.** Stopped after 6 of 32 parts, then started with only the saved files, it
+  played the other 26. The final print has the same figures as an earlier run that was never stopped.
+- **The two programs agree.** 898,352 decisions of the outside bot: no refused question, no bad answer, no illegal
+  move.
+- **Speed on 4 cores:** about 100 deals a second with five of theirs, about 340 with one. That is 58 core-hours
+  for the real run, close to the 59 above.
+- **What it changed.** A cut connection restarted the 28 GB download from zero, so it now comes in 1 GiB pieces.
+  The speed test plays one round first that doesn't count, and measures both seatings.
+
+**Not tested here:** the rented machine itself (ARM, 64 cores), our full-size files, and the lock against a real
+cloud metadata address. The job checks the lock again there before it runs anything of theirs, and measures the speed
+before it plays.
