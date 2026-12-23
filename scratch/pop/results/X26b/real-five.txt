@@ -1,0 +1,8 @@
+{"table": "real-five", "council": "GTD", "seed": 9971, "hands": 8225, "file": [6.63, 13.77], "gain": [32.60, 9.30], "priced": [19.92, 4.12], "of it where the file folds": [4.83, 1.92], "moves changed": 0.0590, "priced by street": [[5.20, 1.15], [-0.89, 1.57], [4.93, 2.02], [10.67, 3.03]]}
+{"table": "real-five", "council": "GTD", "by session": [32.60, 6.96], "sessions": 29, "session": 300, "bait": 0}
+{"table": "real-five", "council": "GTDp", "seed": 9971, "hands": 8225, "file": [6.63, 13.77], "gain": [-139.63, 24.00], "priced": [-123.09, 10.50], "of it where the file folds": [-140.80, 8.95], "moves changed": 0.3300, "priced by street": [[-85.97, 7.39], [-38.22, 5.03], [0.12, 6.24], [0.99, 4.35]]}
+{"table": "real-five", "council": "GTDp", "by session": [-139.63, 27.13], "sessions": 29, "session": 300, "bait": 0}
+{"table": "real-five", "council": "GTDph", "seed": 9971, "hands": 8225, "file": [6.63, 13.77], "gain": [-311.24, 36.77], "priced": [-320.72, 14.83], "of it where the file folds": [-352.04, 13.89], "moves changed": 0.4035, "priced by street": [[-269.11, 11.96], [-52.46, 6.00], [-15.25, 6.81], [16.10, 5.95]]}
+{"table": "real-five", "council": "GTDph", "by session": [-311.24, 41.05], "sessions": 29, "session": 300, "bait": 0}
+{"table": "real-five", "council": "GTDuo", "seed": 9971, "hands": 8225, "file": [6.63, 13.77], "gain": [33.10, 10.23], "priced": [20.42, 3.97], "of it where the file folds": [5.43, 1.92], "moves changed": 0.0583, "priced by street": [[6.72, 1.47], [-1.27, 1.56], [5.77, 2.06], [9.20, 2.70]]}
+{"table": "real-five", "council": "GTDuo", "by session": [33.10, 8.58], "sessions": 29, "session": 300, "bait": 0}
