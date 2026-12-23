@@ -6,3 +6,6 @@ file and compares it with the file alone on the same deals. Offline, our own bot
     cargo build --release
     target/release/x14 --bp FILE.bps --tables K10_DIR --suite yes --hedges 0,0.3 --secs 600 --seed 5000 --threads 4
     target/release/x14 --bp A.bps --opp B.bps --tables K10_DIR --pair yes --hands 200000 --seed 900 --threads 4
+
+`x12`: the rule bot B0 in one seat among given bots, with a strategy file in the same seat on the same deals. Build it with
+`cargo build --release` in `audit_scratch/x12`, then run `b0_real.py` from the repository's root (its docstring has the command).
