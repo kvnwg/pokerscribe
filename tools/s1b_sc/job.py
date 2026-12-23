@@ -1,5 +1,6 @@
-"""The searcher check on Mark 3's 4,096M file (``docs/research/runs/s1b/searcher_check/PLAN.md``):
-its play run, as one tools/cloud job::
+"""The searcher check on Mark 3 (``docs/research/runs/s1b/searcher_check/PLAN.md``): one of its play
+runs (the config's ``phase``: strength on R4, the exploiters on R4, or strength on R+), as one
+tools/cloud job::
 
     python3 -m tools.s1b_sc.job --config F --checkpoint-dir D [--resume]
 
@@ -8,12 +9,13 @@ files, the base file and the k200 tables; its bindings; its memory gate, pool an
 shards. Those shared steps keep their file names (``s1b-r0s-job.json``, ``-sources``,
 ``-bindings``, ``-leaf``); this run's own files are ``s1b-sc-*``:
 
-1. **The files.** The base (R4, 4,096M) and the anchor (R+, 1,024M: LBR6's other target, and the
-   preflop fcpa6 plays) are checked against the config (size, sha256). **The leaf tables are
-   reused, never built**: REUSE_ARTIFACTS puts the build run's ``r0s-kept-<base>.leaf`` and its
-   record ``s1b-r0s-leaf.json`` (leaf_build.py on leaf-build.json) in D. The record must be
-   the config's build (deals, seed, turn starts, buckets) and the file the record's (size,
-   sha256); then it is linked. Anything else: exit 2, before anything is played.
+1. **The files.** The base (R4, the 4,096M file, or R+, the 1,024M one) and, for the exploiters,
+   the anchor (R+: LBR6's other target, and the preflop fcpa6 plays) are checked against the
+   config (size, sha256). **The leaf tables are reused, never built**: REUSE_ARTIFACTS puts the
+   base's build run's ``r0s-kept-<base>.leaf`` and its record ``s1b-r0s-leaf.json`` in D (R4's
+   from leaf_build.py, R+'s from the judged build). The record must be the config's build (deals,
+   seed, turn starts, buckets; R+'s sha256 too) and the file the record's (size, sha256); then
+   it is linked. Anything else: exit 2, before anything is played.
 2. **The shards**, one process and one thread each, named ``<condition>-<k>`` (a ``compare``
    condition: ``<condition>-<table>-<k>``), of four kinds:
    - ``compare``: ``tools/compare.py AGENT --base BASE`` at the seven tuning tables (B0 is
@@ -56,14 +58,20 @@ LEAF = R0.PREFIX + "leaf.json"
 B0 = "B0"                       # the frozen rule agent: compare.py's default, "{}"
 ROOT = R0.ROOT
 KINDS = ("compare", "arena", "lbr6", "speed")
-PHASES = ("launch", "free-check", "dry-run")
+# A play run: (its base, what it reads). R4 is Mark 3's 4,096M file, R (R+) its 1,024M file.
+PHASES = {"strength-r4": ("R4", "strength"), "exploiters-r4": ("R4", "exploiters"),
+          "strength-rplus": ("R", "strength")}
+LABEL = {"R4": "R4", "R": "R+"}
 SETTINGS = ("wide-t", "fcpa6")
 READ = R0.READ
 PYTHON_FILES = R0.PYTHON_FILES + ("tools/shards.py", "tools/s1b_sc/job.py", "tools/s1b_sc/read.py",
-                                  "tools/s1b_r0s/job.py", "tools/s1b_b/job.py")
+                                  "tools/s1b_r0s/job.py", "tools/s1b_r0s/read.py",
+                                  "tools/s1b_b/job.py")
 EXTS = {"json": "json", "csv": "csv", "rows": "rows", "ms": "ms.json", "line": "line.json"}
-# The searchers' multiway settings (PLAN.md, "Arms"); all else is one string.
+# The searchers' multiway settings (PLAN.md, "Arms"); all else is one string. S is the judged run's,
+# letter for letter, for the replays of its shards on R+ only.
 MULTI = {
+    "S": "multi=average&miters=6976/33984/4096&mmin=4096",
     "S_off": "multi=off",
     "S_fix": "multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&mfocus=on&mkeys=bucket",
 }
@@ -78,24 +86,25 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
 
 # --- the config ----------------------------------------------------------------------------------
 
-def agents(f: str, anchor: str, tdir: str) -> Dict[str, str]:
-    """Every agent's name: R4 the base file ``f`` as a blueprint, R the anchor (R+), and the
-    searchers, all on ``f``."""
-    out = {k: f"blueprint:{x}?tables={tdir}&read={READ}&map=1" for k, x in (("R4", f),
-                                                                            ("R", anchor))}
+def agents(base: str, f: str, tdir: str, anchor: Optional[str] = None,
+           judged: bool = False) -> Dict[str, str]:
+    """Every agent's name: the base ``f`` as a blueprint (R4 or R), the searchers on it, the
+    anchor R+ where there is one, and the judged run's S where its shards are replayed."""
+    out = {k: f"blueprint:{x}?tables={tdir}&read={READ}&map=1"
+           for k, x in ((base, f), ("R", anchor)) if x}
     for k, multi in MULTI.items():
-        out[k] = (f"search6:{f}?tables={tdir}&read={READ}&iters=400/300/1000&min=32&{multi}"
-                  f"&leaf={f}.leaf&map=1")
+        if k != "S" or judged:
+            out[k] = (f"search6:{f}?tables={tdir}&read={READ}&iters=400/300/1000&min=32&{multi}"
+                      f"&leaf={f}.leaf&map=1")
     return out
 
 
 def bare(cfg: dict, key: str, kind: bool) -> str:
     """A blueprint as the programs that take ``--tables`` name it (``kind``: with
     ``blueprint:``); a searcher as it is."""
-    block = {"R4": "mark3", "R": "anchor"}.get(key)
-    if block is None:
+    if key not in LABEL:
         return cfg["agents"][key]
-    name = f"{cfg[block]['file']}?read={READ}"
+    name = f"{cfg['mark3' if key == cfg['base'] else 'anchor']['file']}?read={READ}"
     return "blueprint:" + name if kind else name
 
 
@@ -142,15 +151,23 @@ def check_config(cfg: dict) -> None:
 
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     need(cfg.get("phase") in PHASES, f"phase is one of {', '.join(PHASES)}")
+    base = cfg.get("base")
+    need(base == PHASES[cfg["phase"]][0], "the base is not its phase's")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None,
          "build is a commit (40 hex digits)")
-    m, anchor = cfg["mark3"], cfg["anchor"]
+    m, anchor, judged = cfg["mark3"], cfg["anchor"], cfg["judged"]
+    kinds = {c["kind"] for c in cfg["conditions"].values()}
+    need((anchor is not None) == ("lbr6" in kinds), "an anchor for the exploiters, and only then")
     for what, x in (("the base", m), ("the anchor", anchor)):
-        need(R0.SHA.match(x["sha256"]) is not None and x["bytes"] > 0 and "/" not in x["file"],
-             f"{what}'s file, size and sha256")
-    need(m["file"] != anchor["file"], "the base and the anchor are two files")
+        need(x is None or R0.SHA.match(x["sha256"]) is not None and x["bytes"] > 0
+             and "/" not in x["file"], f"{what}'s file, size and sha256")
+    need(anchor is None or (base != "R" and m["file"] != anchor["file"]),
+         "the base and the anchor are two files")
+    need((judged is not None) == ("e" in cfg["conditions"]) and (judged is None or base == "R"),
+         "the judged shards go with their replays (condition e), on R+")
     need(sorted(cfg["tables"]["bytes"]) == sorted(R0.TABLES), "the tables are flop, turn, river")
-    need(cfg["agents"] == agents(m["file"], anchor["file"], cfg["tables"]["dir"]),
+    need(cfg["agents"] == agents(base, m["file"], cfg["tables"]["dir"],
+                                 anchor and anchor["file"], judged is not None),
          "the agents are not PLAN.md's")
     lf = cfg["leaf"]
     need(lf["lanes"] == 16 and lf["deals"] > 0 and lf["seed"] > 0 and lf["nodes"] > 0
@@ -170,7 +187,7 @@ def check_config(cfg: dict) -> None:
             need((c["base"] == B0 or c["base"] in cfg["agents"]) and per % 6 == 0,
                  f"{cond}: a base, whole decks")
         if c["kind"] == "arena":
-            need(c["field"] == "R4", f"{cond}: the field is R4")
+            need(c["field"] == base, f"{cond}: the field is the base")
         if c["kind"] == "lbr6":
             need(c["settings"] in SETTINGS, f"{cond}: settings")
     need(cfg["slots"] > 0 and cfg["memory"]["reserve_gb"] >= 0
@@ -213,6 +230,8 @@ class Job(R0.Job):
     def sources(self) -> None:
         super().sources()                       # the engine, the Python files, the base, the k200
         a = self.cfg["anchor"]
+        if a is None:
+            return
         full = self.path(a["file"])
         got = ({"bytes": os.path.getsize(full), "sha256": sha256_of(full)}
                if os.path.isfile(full) else None)
@@ -232,6 +251,8 @@ class Job(R0.Job):
         if (rec.get("deals"), rec.get("seed")) != (c["deals"], c["seed"]):
             raise Refused(f"{LEAF} is the record of another build ({rec.get('deals')} deals, seed "
                           f"{rec.get('seed')})")
+        if c.get("sha256") and (rec.get("kept") or {}).get("sha256") != c["sha256"]:
+            raise Refused(f"{LEAF} names other tables than the config's (sha256)")
         h = rec.get("header") or {}
         if (h.get("strategy"), len(h.get("nodes") or []), h.get("buckets"), h.get("lanes")) \
                 != (self.cfg["mark3"]["file"], c["nodes"], c["buckets"], c["lanes"]):
@@ -281,7 +302,7 @@ class Job(R0.Job):
                 cmd += ["--play", bare(cfg, "R", True)]
             files = {"json": "{work}/result.json", "csv": "{work}/result.csv"}
         else:
-            r = bare(cfg, "R4", True)
+            r = bare(cfg, cfg["base"], True)
             cmd = [self.engine, "table-latency", "record", "--agents", ",".join([r] * 6),
                    "--deals", n, "--seed", c["seed"], "--stack", 100, "--tables", tdir, "--out",
                    self.speed_set(name)]
@@ -302,7 +323,7 @@ class Job(R0.Job):
         cond = t.name.split("-", 1)[0]
         c = self.cfg["conditions"][cond]
         cmd = [self.engine, "table-latency", "run", "--agent", self.cfg["agents"][c["agent"]],
-               "--fallback", bare(self.cfg, "R4", True), "--sets", self.speed_set(t.name),
+               "--fallback", bare(self.cfg, self.cfg["base"], True), "--sets", self.speed_set(t.name),
                "--tables", self.cfg["tables"]["dir"], "--threads", 1, "--deadline-ms", 60000,
                "--margin-ms", 1000, "--condition", cond, "--out", "{work}/result.json",
                "--ms-out", "{work}/result.ms.json"]

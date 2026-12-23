@@ -1,30 +1,34 @@
 #!/bin/bash
-# Runs the searcher check's two jobs on lab files, at $0, as the two cloud runs would follow one
-# another: the leaf build (tools/s1b_sc/leaf_build.py), then the play run (tools/s1b_sc/job.py) on what
-# the first one kept.
+# Runs the searcher check's jobs on lab files, at $0, as the cloud runs would follow one another:
+#   (A) the leaf build (tools/s1b_sc/leaf_build.py), strength on what it kept (tools/s1b_sc/job.py), then
+#       the exploiters on the same tables;
+#   (B) strength on R+, whose tables come from a build of their own (the judged run's, on the cloud).
 #
-#   bash lab.sh PHASE FILE ANCHOR TABLES BUCKETS ENGINE_SOURCE OUT LEAF_SEED
+#   bash lab.sh SIZE R4 RPLUS TABLES BUCKETS ENGINE_SOURCE OUT LEAF_SEED \
+#               [JUDGED_TREE JUDGED_LIB]
 #
-# PHASE is dry-run (or free-check); FILE the base and ANCHOR the anchor, two six-lean strategy
-# files; TABLES their bucket tables, of BUCKETS buckets; ENGINE_SOURCE a copy of the commit's engine/
-# (git archive), as tools/cloud ships it; OUT an empty folder: OUT/leaf and OUT/play are the two
-# runs' checkpoint folders. Between the two, only the kept table and its record move across, as
-# REUSE_ARTIFACTS moves them.
+# SIZE is dry-run (or free-check); R4 and RPLUS two six-lean strategy files that stand in for Mark 3's
+# two; TABLES their bucket tables, of BUCKETS buckets; ENGINE_SOURCE a copy of the commit's engine/
+# (git archive), as tools/cloud ships it; OUT an empty folder: OUT/a and OUT/b hold each run's
+# checkpoint folder. Between two runs only the files named in REUSE_ARTIFACTS move across.
+# JUDGED_TREE and JUDGED_LIB are the judged run's code and its bindings, which play a stand-in for the
+# judged run on RPLUS and its tables (dry_run/old_shards.py): without them (B) replays no shards.
 set -euo pipefail
-PHASE=$1 FILE=$(realpath "$2") ANCHOR=$(realpath "$3") TABLES=$(realpath "$4") BUCKETS=$5
-SRC=$(realpath "$6") OUT=$7 SEED=$8
-DEALS=20000; [ "$PHASE" = dry-run ] && DEALS=2000
+SIZE=$1 R4=$(realpath "$2") RPLUS=$(realpath "$3") TABLES=$(realpath "$4") BUCKETS=$5
+SRC=$(realpath "$6") OUT=$7 SEED=$8 TREE=${9:-} LIB=${10:-}
+DEALS=20000; [ "$SIZE" = dry-run ] && DEALS=2000
 (cd "$SRC" && cargo build --release --locked -p search --bin search)
 BIN=$SRC/target/release/search
-mkdir -p "$OUT/leaf" "$OUT/play"
+mkdir -p "$OUT"/a/{leaf,strength-r4,exploiters-r4} "$OUT"/b/{leaf,strength-rplus}
 OUT=$(realpath "$OUT")
-ln -f "$FILE" "$OUT/leaf/"
-ln -f "$FILE" "$ANCHOR" "$OUT/play/"
 cd "$(git rev-parse --show-toplevel)"
-python3 - "$FILE" "$ANCHOR" "$TABLES" "$BUCKETS" "$SRC" "$OUT" "$DEALS" "$SEED" <<'PY'
+
+HERE=docs/research/runs/s1b/searcher_check
+lab() {   # FOLDER BASE [JUDGED]: its lab.json
+  python3 - "$SIZE" "$2" "$RPLUS" "$TABLES" "$BUCKETS" "$SRC" "$1" "$DEALS" "$SEED" "${3:-}" <<'PY'
 import json, os, sys
 from tools.s1b_b.job import sha256_of
-f, anchor, tables, buckets, src, out, deals, seed = sys.argv[1:]
+size, f, anchor, tables, buckets, src, out, deals, seed, judged = sys.argv[1:]
 
 
 def named(p):
@@ -32,7 +36,8 @@ def named(p):
 
 
 json.dump({
-    "mark3": named(f), "anchor": named(anchor),
+    "size": size, "mark3": named(f), "anchor": named(anchor),
+    "judged": json.load(open(judged)) if judged else None,
     "tables": {"dir": tables, "bytes": {x: os.path.getsize(os.path.join(tables, x))
                                         for x in ("flop.abs", "turn.abs", "river.abs")}},
     "leaf": {"deals": int(deals), "lanes": 16, "seed": int(seed), "nodes": 45999,
@@ -43,12 +48,28 @@ json.dump({
                  "module": "pokerscribe_engine.abi3.so"},
 }, open(os.path.join(out, "lab.json"), "w"), indent=1)
 PY
-run() {   # PHASE FOLDER MODULE
-  [ -f "$2/config.json" ] || python3 -m tools.s1b_sc.make_config "$1" --lab "$OUT" --out "$2/config.json"
-  python3 -m "$3" --config "$2/config.json" --checkpoint-dir "$2" --engine "$BIN"
 }
-run leaf-build "$OUT/leaf" tools.s1b_sc.leaf_build
-KEPT=r0s-kept-$(basename "$FILE").leaf
-ln -f "$OUT/leaf/$KEPT" "$OUT/play/$KEPT"
-cp "$OUT/leaf/s1b-r0s-leaf.json" "$OUT/play/"
-run "$PHASE" "$OUT/play" tools.s1b_sc.job
+run() {   # WAY PHASE MODULE FILE...
+  local way=$1 phase=$2 module=$3 d=$OUT/$1/$2; shift 3
+  [ "$phase" = leaf-build ] && d=$OUT/$way/leaf
+  ln -f "$@" "$d/"
+  [ -f "$d/config.json" ] || python3 -m tools.s1b_sc.make_config "$phase" --lab "$OUT/$way" --out "$d/config.json"
+  python3 -m "$module" --config "$d/config.json" --checkpoint-dir "$d" --engine "$BIN"
+}
+play() {  # WAY PHASE FILE...: with the way's leaf tables and their record
+  local way=$1 phase=$2 kept; kept=$(ls "$OUT/$1"/leaf/r0s-kept-*.leaf); shift 2
+  cp "$OUT/$way/leaf/s1b-r0s-leaf.json" "$OUT/$way/$phase/"
+  run "$way" "$phase" tools.s1b_sc.job "$@" "$kept"
+}
+lab "$OUT/a" "$R4"
+run a leaf-build tools.s1b_sc.leaf_build "$R4"
+play a strength-r4 "$R4"
+play a exploiters-r4 "$R4" "$RPLUS"
+lab "$OUT/b" "$RPLUS"
+run b leaf-build tools.s1b_sc.leaf_build "$RPLUS"
+if [ -n "$TREE" ]; then
+  python3 $HERE/dry_run/old_shards.py "$TREE" "$LIB" "$RPLUS" "$(ls "$OUT"/b/leaf/r0s-kept-*.leaf)" \
+    "$TABLES" "$OUT/b/judged"
+  lab "$OUT/b" "$RPLUS" "$OUT/b/judged/judged.json"
+fi
+play b strength-rplus "$RPLUS"

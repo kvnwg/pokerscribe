@@ -8,8 +8,8 @@ import os
 import struct
 import sys
 
-LEVEL = {"R4": 0.0, "R": -2.0, "B0": -3.0, "S_off": 8.0, "S_fix": 9.0}
-SWING = {"R4": 2, "R": 3, "S_off": 6, "S_fix": 9}
+LEVEL = {"R4": 0.0, "R": -2.0, "B0": -3.0, "S_off": 8.0, "S_fix": 9.0, "S": -20.0}
+SWING = {"R4": 2, "R": 3, "S_off": 6, "S_fix": 9, "S": 5}
 FIELDS = ["deal", "rotation", "main", "actual", "aivat"]
 
 
@@ -18,7 +18,7 @@ def who(name):
         return "B0"
     if not name.startswith("search6:"):
         return "R" if "m3.bps" in name else "R4"
-    return "S_off" if "multi=off" in name else "S_fix"
+    return "S_off" if "multi=off" in name else "S_fix" if "mfocus=on" in name else "S"
 
 
 def opts(argv):
@@ -61,7 +61,7 @@ def search(argv):
     n, first, seed = int(o["deals"]), int(o["first-deal"]), int(o["seed"])
     if cmd == "table-match":
         field, agent = o["strategies"].split(",")
-        assert o["aivat"] == "off" and who(field) == "R4"
+        assert o["aivat"] == "off" and who(field) in ("R4", "R")
         level = LEVEL[who(agent)]
         rows = [(d, r, 2 * (level + noise(d, who(agent))) / 100, 0.0, 0.0)
                 for d in range(first, first + n) for r in range(6)]
@@ -75,7 +75,7 @@ def search(argv):
         dump(o["out"], {"results": [{"agent": x, "illegal_actions": 0} for x in (field, agent)]})
         print(json.dumps({"other_seats": [{"name": agent, "report": {"searched": n,
                                                                       "multiway": 3}}]
-                          if who(agent) != "R4" else []}))
+                          if who(agent) not in ("R4", "R") else []}))
         return
     agent = who(o["against"])
     assert ("play" in o) == (o["settings"] == "fcpa6")
