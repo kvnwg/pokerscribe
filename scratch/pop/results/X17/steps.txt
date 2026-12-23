@@ -3,3 +3,4 @@
 2026-12-23T10:59:10Z read W10
 2026-12-23T11:02:32Z W10 done
 2026-12-23T11:02:32Z train Cavg (hqa, rho 1.0, same 1.0, 10000000)
+2026-12-23T11:06:45Z stopped on the manager's request: Cavg unfinished and not read, Cfive and W25 not started
