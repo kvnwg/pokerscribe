@@ -11245,9 +11245,10 @@ against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (
 
 ## S1b, the searcher check on Mark 3: plan, dry run and free check (22 and 23 Dec 2026, $0)
 
-Plan and prep only; nothing launched. `docs/research/runs/s1b/searcher_check/` (`PLAN.md`, cap $28 proposed
-and not approved), tools `tools/s1b_sc/`, seeds 1,316,451 to 1,316,480. S_off (search in two-player pots
-only) is the baseline searcher, S_fix (the lab's multiway fix) its challenger. S as judged gets no new reading.
+Plan and prep only; nothing launched. `docs/research/runs/s1b/searcher_check/` (`PLAN.md`; since 23 Dec on
+Mark 3's 4,096M file, in two runs, caps $10 and $28 proposed and not approved), tools `tools/s1b_sc/`, seeds
+1,316,451 to 1,316,480. S_off (search in two-player pots only) is the baseline searcher, S_fix (the lab's
+multiway fix) its challenger. S as judged gets no new reading.
 
 - **Dry run** (1M-iteration lab file): 36 of 36 shards end to end; the judged run's code and today's give S
   the same values to the bit on 294 of 294 hands. `dry_run/README.md`.
@@ -11269,6 +11270,11 @@ only) is the baseline searcher, S_fix (the lab's multiway fix) its challenger. S
 - **The independent review** (`REVIEW.md`) said not ready, on eight findings. The largest: the rule let
   winnings from bots outweigh a loss among copies. All eight are answered in `PLAN.md`, "The four
   safeguards".
+- **Replanned on the 4,096M file** (R4, S1b's base candidate since its formal test; 23 Dec, $0). Run 1 builds
+  its leaf tables (central $7.64), run 2 plays the check on them ($18.26). Checks at $0: today's leaf builder
+  and the judged run's write the same lab table (73,598,400 of 73,598,400 values); both
+  jobs ran one after the other on lab files, 36 of 36 shards; the check between the runs catches a table with the
+  seats swapped, which 1,680 hands of play don't show (+5.6 ± 11.2). `dry_run/README.md`.
 
 ## Research notes (paraphrased, with sources)
 

@@ -1,20 +1,30 @@
 # For the independent review (safeguard 4)
 
-**Used.** The review (PR #310, `REVIEW.md`) read `5ae04f9` and said "not ready"; its findings are answered in
-`PLAN.md`, "The four safeguards". A second look, if there is one, needs only what changed since:
+**The first review** (PR #310, `REVIEW.md`) read `5ae04f9` and said "not ready". Its findings are answered in
+`PLAN.md`, "The four safeguards".
 
-1. **The rule** (`read.rule`, its tests, `outcomes.py`). S_fix by the arena only; a table gain counts only
-   with an arena estimate of at least 0; an exploiter fails only at or over its Te. Is there still a way for
-   winnings from bots to carry a loss among copies? Is stopping a searcher that gains nothing among
-   copies more than half the time the right price?
-2. **The sizes.** S_fix's tables were dropped for 9,000 wide-T and 14,000 fcpa6 deals (`make_config.SIZES`).
-3. **S_fix at 200 buckets** (`bucket_probe/`). It passes the bar the fix's own M1 used, on real tables. The second
-   spot was added after the first had passed. Do the counts support keeping S_fix as an arena-only arm?
-4. **The cost.** Rates now come from the free check, scaled by one ratio (0.80, S in the judged run over S in
-   the lab). The arena and LBR6 have not been timed on Mark 3.
-5. **`main` is merged in**: the launch config pins the merged sources.
+**The second is owed before any launch, and is meant to be short.** `PLAN.md` ends with what changed since:
+part the answers to the first review, part the move to Mark 3's 4,096M file (R4). Where to look first:
 
-## The list the review was given
+1. **The choice of (2)** ("Two ways to get there"). Is the comparison fair to (1), a check on R+ first?
+2. **The leaf build** (`leaf-build.json`, `tools/s1b_sc/leaf_build.py`). It is the judged job with another file, a
+   new seed, no preflop tables and one step after it. Is one Spot machine that deletes itself right for a
+   118 GB upload?
+3. **The check between the runs** (`prepare.py table`, `leaf_build.values`). Would it catch a bad table? Is
+   anything in it too strict for a sound one: the bars were set on 10-bucket tables, R4's has 200 buckets and a
+   median of about 30 deals a cell. A false stop costs a delay, not money.
+4. **The exploiters' reference and preflop.** The screen's De is from R4, the gate's anchor is R+, and fcpa6
+   plays R+'s preflop against all three. Is that said clearly, and is it the right difference for the rule?
+5. **B0 played again** on the judged decks, instead of pairing through R+. Is S_off minus B0 (`read.tables`, a
+   sum of two differences by deck) right?
+6. **The projection against B0** (about -10), the cost, the two caps ($38 together).
+7. **The rule** (`read.rule`, `outcomes.py`), changed on the first review's findings and not since: is there
+   still a way for winnings from bots to carry a loss among copies? Is stopping a searcher that gains nothing
+   among copies more than half the time the right price?
+8. **S_fix at 200 buckets** (`bucket_probe/`): do the counts support keeping it as an arena-only arm?
+9. **`LAUNCH.md`**: two launches, one checkout, the stop between.
+
+## The list the first review was given (on the plan for R+)
 
 A fresh session, given only `PLAN.md`, `LAUNCH.md` and the code, looks for quality risks. Where to look
 first:

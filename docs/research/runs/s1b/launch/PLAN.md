@@ -75,6 +75,10 @@ and nowhere fixed below.
 > still writes it, so no config from it may be launched until C is replaced by the setting that
 > `../searcher_check/PLAN.md` chooses (S_off, `multi=off`, or S_fix, `mcache=32&mfocus=on&mkeys=bucket`)
 > and this plan's exploiter budget is redone for it. The rest of this plan stands as written.
+>
+> **23 Dec 2026:** Mark 3's 4,096M file is S1b's base candidate (`../blueprint2/m4r/`), so
+> `../searcher_check/PLAN.md` now builds that file's own leaf tables and chooses the setting on it. If a
+> searcher goes forward, C's file and leaf tables change with it.
 
 `make_config.agents()`. Every searcher plays on Mark 3 (`strategy-1024000000.bps`, 5,881,958,696
 bytes, sha256 `0b20bc0b...75817445`) with its k200 tables and Mark 3's leaf tables

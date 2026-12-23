@@ -4,6 +4,10 @@ The paid run's job, reader and arms in miniature, on a lab file with Mark 3's me
 64M iterations; `../lab.sh free-check`), against the seven tuning tables, copies of the file's own R+, and
 LBR6 with bets off the menu. No held-out table. bb/100, ± one standard error. Read once.
 
+**Which plan it served.** It was run for the plan on R+. The arms and the job are the same in the plan on Mark 3's
+4,096M file, S as judged is no longer one of them, and in both plans the lab file stands in for the base. "R+" below
+is that lab file.
+
 **In short.** Every part works: 237 of 237 shards, no failure, no fallback, no illegal action, no hand the
 engine couldn't replay. No arm lost clearly and nothing looked systematic. The sizes are far too small to
 choose a searcher, and nothing here is evidence about Mark 3. It gave the plan its spreads and speeds.
@@ -79,7 +83,8 @@ LBR6 options, off by default, and one diagnostic method in the blueprint's play 
 formatting). After each merge the same six LBR6 shards were played again: two against R+ (60 wide-T and 100
 fcpa6 deals) and four against S_off (20 and 40). After the second, three arena shards too: R+ (500 deals), S_off
 and S_fix (25 each). **Every row is the same**, so the readings above stand for the engine the paid run pins.
-The table hands were not replayed; the paid run's 14 replays of S check that path.
+The table hands were not replayed after a merge; on 22 Dec today's code and the judged run's gave the same 294 hands
+(`../dry_run/README.md`).
 
 ## What it can't show
 
@@ -88,5 +93,6 @@ The table hands were not replayed; the paid run's 14 replays of S check that pat
 - Strength of any kind on Mark 3, or the play of a file with leaf tables from 16,000,000 deals (20,000 here).
 
 Files: `summary.txt` (from `measure.py`), `read.json` (the reader's output; the rule was changed after this
-read, on the independent review, and the figures are the same to the bit), `results.tar.xz` (every shard).
+read, on the independent review, and the figures are the same to the bit; relabelled for the 4,096M file on
+23 Dec, with the same figures), `results.tar.xz` (every shard).
 Seeds 1,316,461 to 1,316,473.
