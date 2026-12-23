@@ -4,3 +4,5 @@ one L2W among five S at 1200 s: +0.29 +- 0.64 illegal 0
 one S among five L2W at 1200 s: -0.04 +- 0.65 illegal 0
 {"name": "fcpa6 wins, L2W minus S, at 2400 s", "deals": 100000, "a6": {"against A": ["36.29", "1.04"], "against B": ["36.25", "1.05"], "A minus B": ["0.04", "1.00"]}, "all_in_equity": {"against A": ["37.33", "1.24"], "against B": ["36.86", "1.23"], "A minus B": ["0.47", "1.21"]}, "actual": {"against A": ["36.58", "1.37"], "against B": ["36.32", "1.33"], "A minus B": ["0.26", "1.33"]}}
 {"name": "wide-T wins, L2W minus S, at 2400 s", "deals": 6000, "a6": {"against A": ["339.13", "8.62"], "against B": ["338.72", "8.54"], "A minus B": ["0.40", "6.26"]}, "all_in_equity": {"against A": ["331.35", "10.50"], "against B": ["334.75", "10.65"], "A minus B": ["-3.40", "7.55"]}, "actual": {"against A": ["339.24", "11.73"], "against B": ["332.60", "11.79"], "A minus B": ["6.64", "8.29"]}}
+one L2W among five S at 2400 s, 800000 deals, seed 21800: -0.03 +- 0.31 illegal 0
+one S among five L2W at 2400 s, 800000 deals, seed 21800: -0.26 +- 0.32 illegal 0

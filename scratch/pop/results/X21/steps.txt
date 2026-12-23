@@ -16,3 +16,7 @@
 2026-12-23T12:52:07Z wide-T against L2W
 2026-12-23T13:00:10Z attackers done
 2026-12-23T13:00:14Z paired check, L2W and S
+2026-12-23T13:02:34Z paired check done
+2026-12-23T13:02:39Z one L2W among five S, 2400 s, 800,000 deals, seed 21800
+2026-12-23T13:02:56Z one S among five L2W, 2400 s, 800,000 deals, seed 21800
+2026-12-23T13:03:15Z bigger matches done
