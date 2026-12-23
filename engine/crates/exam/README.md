@@ -104,7 +104,8 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 
 ### What was measured
 
-All on practice seeds and small files (10 card groups, trained for 2 and 8 minutes on 4 cores).
+All on practice seeds and small files: 10 card groups, trained for 2 and 8 minutes on 4 cores, and one with 200
+groups, trained for an hour.
 
 **The spread of a session** of 300 hands, new minus old in the same seat on the same cards, in bb/100:
 about 42 among strong files, 42 against `formula`, 50 against `amateur`, 47 against `learned`. So 15,000
@@ -120,12 +121,14 @@ sessions a strong file and 18,000 a kind of weak table give an error of about 0.
 | `big-pot` | The limit among strong files | -8.5 ± 1.7 (240 sessions) | lower bound above -3, a searcher's |
 
 - **Only BR6 sees `cut`.** fcpa6 wins +2.3 ± 2.5 more from it, and wide-T's 400 deals say nothing (+48 ± 18).
-- **How large the hole in `cut` looks depends on BR6's training**: @@CUT@@
+- **How large the hole in `cut` looks depends on BR6's training**: +7.3 after 5M iterations, +8.9 after 10M, +13.9 after
+  30M (± 1.1 each). In a file trained four times as long it is no smaller: +10.1 ± 1.0 after 10M.
 - **The thinking step loses to strangers only on a file with fine card groups.** On a 200-group file (an hour of
   training) it read -8.0 ± 1.4 against another stranger too (seed 1,316,616), and the audit's X31 -6.4 ± 2.9. At the weak
   tables there it won from `formula` (+10.3 ± 1.2) and `learned` (+6.9 ± 1.5) and lost to `amateur` (-4.8 ± 1.4). On a file with
   10 groups it keeps a little from strangers: +3.5 ± 1.9 here on 800 sessions, +4.0 ± 2.6 in the audit.
-- **`big-pot`'s healthy twin**: @@HEALTHY@@
+- **`big-pot`'s healthy twin**, the same small search with the fault repaired (`mfocus=on&mkeys=bucket`), reads +2.3 ± 1.6 on
+  240 sessions (seed 1,316,617). The exam wouldn't refuse it: the row sees the fault, not just any search on a small file.
 - **The small run's wide-T says little.** Its 400 deals read +91 ± 32 for the longer-trained file. On
   3,000 other deals it was +24 ± 12.
 - **The whole run took 45 minutes**: building 2, preparing 6, the known reading half a minute, the

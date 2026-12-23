@@ -99,11 +99,12 @@ readings' own errors.
   file. The largest part is `m2048`: it sits between R+ and `r4` in one and the same training, and `r4` reads
   +0.00 ± 1.27 with fcpa6, so a big hole in `m2048` alone is unlikely. For three rows there is the second look, for
   `cut` the longer BR6.
-- **`cut` is a guess.** Nobody has cut R+ before. On small files BR6 finds a hole there of 7 to 20, depending on how
-  long it trains (@@CUT@@). The trial's BR6 trains about as long for its size as the longest of those. The guess for
-  R+ is 10 ± 5.
-- **`thinker` now rests on two readings** on files with 200 card groups, as R+ has: -6.4 ± 2.9 in the audit (X31) and
-  -8.0 ± 1.4 here (below). R+ is trained much longer than both.
+- **`cut` is a guess.** Nobody has cut R+ before. On a small file here BR6 found a hole of 7.3 after 5M iterations, 8.9 after 10M
+  and 13.9 ± 1.1 after 30M, and on the review's file 19.7. For its size, R+ gets about as much BR6 training in the
+  trial as the small file did in 30M. The hole didn't shrink in a file trained four times as long (10.1 ± 1.0 after
+  10M). The guess for R+ is 10 ± 5.
+- **`thinker` no longer rests on one reading.** On files with 200 card groups, as R+ has, it lost to every stranger so
+  far: -6.4 ± 2.9 in the audit (X31), -8.0 ± 1.4 and -11.6 ± 1.2 here. R+ is trained much longer than those files.
 - `m2048`, `r4` and `l4096` can fail for an honest reason: nobody has measured them at the new weak tables or
   against a stranger. A true loss past a limit would be refused, as it should be. What they gain at the new tables
   is a guess from the seven old ones, in `chances.py`, `CASES`.
@@ -121,9 +122,11 @@ The whole job ran on a free container again after the review's fixes, with small
 | `thinker`, on a file with 200 card groups | -11.6 ± 1.2 against the stranger, +24.9 ± 1.2 among copies | The strangers' own limit |
 | `big-pot` | -8.5 ± 1.7 | The limit among strong files |
 | `twin` | 0.00 ± 0.00 at all five tables | |
+| `big-pot` with the fault repaired, played by hand | +2.3 ± 1.6 | Nobody, as it should be |
 
 Nobody made an illegal move. After that `main` was merged once more (the trainer's third part and the council's first):
-@@MERGED@@ It doesn't show how fast the full files play, or that R+'s rows come out as the small files' do.
+on that code the known reading and
+one whole table (10.8M hands) came out the same to the last digit. The small run doesn't show how fast the full files play, or that R+'s rows come out as the small files' do.
 
 ## Time and money
 
@@ -149,14 +152,14 @@ over the line, so those lines go to the owner before that.
 
 | Choice | What it may cost | What catches it instead |
 | --- | --- | --- |
-| BR6 trains on 600M iterations, not 7,000M | **Unknown on R+.** On the review's small file a hole of 20 read as 8 after a tenth of the training. If a short BR6 sees 40% of a hole everywhere, one of up to 12 passes under the limit of 5 | `cut` must be refused, or BR6 trains longer. fcpa6 and wide-T find big holes, but fcpa6 saw only 5 of one of about 40 |
+| BR6 trains on 600M iterations, not 7,000M | **Unknown on R+.** On the review's small file a hole of 20 read as 8 after a tenth of the training, and one of 14 here as 7 after a sixth. If a short BR6 sees 40% of a hole, one of up to 12 passes under the limit of 5 | `cut` must be refused, or BR6 trains longer. fcpa6 and wide-T find big holes, but fcpa6 saw only 5 of one of about 40 |
 | **BR6 can't decide when the tree changes** | **Unknown.** What stands in for it: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree | Nothing else yet. The better tree is the next project, so this comes up soon |
 | Only one stranger, and a weak one | **Unknown** | Nobody is adopted before two full-size strangers are in |
 | New among five old is played, old among five new isn't | **Unknown** | Built before the exam decides (list below) |
 | 15,000 and 18,000 sessions a table, not more | Up to 0.5 among strong files, 0.3 among strangers, 1.5 at one weak kind | These are the approved limits minus the error |
 | An average hides a loss to one strong file | As much as it wins from the others: -4 against copies of R+ and +4 against the two others is adopted | The page marks the table "behind" and says so under "Why" |
 | `thinker` with 3,000 sessions, not 15,000 | 0 for a version. The row shows that a loss of about 2 to strangers is refused, not one of 1 | Made-up versions in the tests |
-| `big-pot` on a small file, without a healthy twin | 0 for a version. It shows that the exam sees the fault, not how big it is on R+ | The old reading on R+: -24.0 ± 7.4 |
+| `big-pot` on a small file | 0 for a version. It shows that the exam sees the fault, not how big it is on R+ | The old reading on R+: -24.0 ± 7.4. Its healthy twin isn't refused ("The free check") |
 
 **What the trial does not test:** an agent with memory, a whole searcher against the attackers, the
 outside bot, and players that change. Bets off the menu are tested by the weak players and by wide-T.
@@ -193,6 +196,6 @@ again on the changed reader, 2,000 times a case, with the trial's three strong f
 | **6. Approved parts are missing** | **Listed**, in "Before the exam decides about a version", nothing dropped |
 | **7. The trade-offs have no price** | **Added**: a figure or "unknown" in every line. No version is adopted before two full-size strangers are in: the page can't say it. The council is in the list too |
 | **8. Launch steps** | **Done.** `trial.json` is written again. Route L's rule about names on the screen is at the top of `LAUNCH.md` |
-| **9. No healthy twin for `big-pot`** | @@HEALTHY@@ |
+| **9. No healthy twin for `big-pot`** | **Done, at $0 on a free container.** The same small search with the fault repaired reads +2.3 ± 1.6 on 240 sessions, and the exam wouldn't refuse it. With the fault it reads -8.5 ± 1.7 |
 | 9. The stranger is trained again each time | **Fixed.** The trial trains it once. Its file stays in the bucket, and later exams ask for it by its sha256 (`LAUNCH.md`, step 9) |
 | 9. An average hides a loss to one strong file | Not a limit, as the review says. The page now also names the table under "Why" |
