@@ -1,0 +1,8 @@
+{"table": "stations", "council": "TDR", "seed": 9953, "hands": 7218, "file": [6.67, 24.27], "gain": [39.18, 13.42], "priced": [38.37, 7.63], "of it where the file folds": [1.41, 3.27], "moves changed": 0.0670}
+{"table": "stations", "council": "TDR", "by session": [39.18, 11.48], "sessions": 26, "session": 300, "bait": 0}
+{"table": "stations", "council": "TDRp", "seed": 9953, "hands": 7218, "file": [6.67, 24.27], "gain": [117.52, 37.13], "priced": [138.70, 19.57], "of it where the file folds": [-57.25, 5.04], "moves changed": 0.4021}
+{"table": "stations", "council": "TDRp", "by session": [117.52, 27.78], "sessions": 26, "session": 300, "bait": 0}
+{"table": "stations", "council": "TDRu", "seed": 9953, "hands": 7218, "file": [6.67, 24.27], "gain": [32.75, 12.83], "priced": [40.34, 7.15], "of it where the file folds": [-0.44, 2.18], "moves changed": 0.0621}
+{"table": "stations", "council": "TDRu", "by session": [32.75, 13.11], "sessions": 26, "session": 300, "bait": 0}
+{"table": "stations", "council": "TDRpo", "seed": 9953, "hands": 7218, "file": [6.67, 24.27], "gain": [114.73, 37.71], "priced": [138.30, 20.42], "of it where the file folds": [-59.61, 5.12], "moves changed": 0.4094}
+{"table": "stations", "council": "TDRpo", "by session": [114.73, 27.52], "sessions": 26, "session": 300, "bait": 0}
