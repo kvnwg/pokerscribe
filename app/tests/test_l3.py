@@ -601,3 +601,48 @@ def test_fc_e2_b_s_bait_book_copy_records_no_l3_constants_and_keeps_every_other_
     other.write_bytes(b"NOTABOOK" + out[8:])
     with pytest.raises(SystemExit):
         run_fc.unbound_copy(str(other), str(tmp_path / "y.psbook"))
+
+
+def test_the_free_check_plays_s_on_x_s_own_new_deals(tmp_path):
+    # PREREG_FC.md, Amendment 2: FC-A, FC-A2, FC-E1 and FC-E2 pair X with S played fresh on the
+    # same seed and deals, and no seed of the first check or of S_pf's rows is played for a
+    # reading (the two repro_ seeds only check that the build still plays S_pf).
+    run_fc = _run_fc()
+    seeds = run_fc.SEEDS
+    tables = ("pilot_tables", "dev1", "dev2", "t", "b", "m")
+    used = [seeds[k] + i for k in tables for i in range(len(run_fc.TABLES))]
+    used += [v for k, v in seeds.items() if k not in tables and not k.startswith("repro_")
+             and k != "pilot_oracle"]
+    assert len(used) == len(set(used))
+    assert all(1311301 <= s <= 1311700 for s in used)
+    assert seeds["pilot_oracle"] == seeds["pilot_tables"] + run_fc.TABLES.index("stations")
+
+    r = run_fc.Runner.__new__(run_fc.Runner)
+    r.out, r.repo, r.engine = str(tmp_path), ROOT, "search"
+    r.check_build = lambda: None
+    r.record_l3 = lambda step: None
+    r.k20_file = lambda: "k20.bps"
+    r.read = lambda *a: None
+    r.bait_book = r.bait_book_unbound = lambda table: f"{table}.psbook"
+    r.l3 = str(tmp_path / "l3.json")
+    (tmp_path / "l3.json").write_text(json.dumps({"l3": {"safety": "measured"}}))
+    kept = {}
+    r.pool = lambda tasks: kept.setdefault(step, []).extend(tasks)
+
+    def deals(cmd):
+        value = lambda flag: cmd[cmd.index(flag) + 1]  # noqa: E731
+        return value("--seed"), value("--first-deal"), value("--deals")
+
+    for step, play in (("a", r.arena), ("a2", r.a2), ("e1", r.e1), ("e2", r.e2)):
+        play()
+        by = {}
+        for t in kept[step]:
+            x = "adapt=on" in " ".join(t.cmd)
+            assert x == ("--rotation" in t.cmd) or step == "e2", t.name
+            field = t.name.split("-")[1] if step == "a2" else ""
+            by.setdefault((field, x), set()).add(deals(t.cmd))
+        for field in {f for f, _ in by}:
+            assert by[(field, True)] == by[(field, False)] and by[(field, True)], step
+    # FC-E2's S shards are FC-E1's first ones, played once: the same names and commands.
+    s_of = lambda step: {t.name: t.cmd for t in kept[step] if t.name.startswith("e-s-")}  # noqa: E731
+    assert s_of("e2").items() <= s_of("e1").items() and len(s_of("e2")) == 10
