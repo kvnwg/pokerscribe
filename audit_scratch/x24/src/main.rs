@@ -2990,7 +2990,7 @@ fn priced(s: &State, home: Action, a: Action, truth: &[Kind; N], obs: &[Vec<Obs>
 
 /// One hand with the council in seat 0: the same deal and the same opponents' dice as `play_hand`.
 #[allow(clippy::too_many_arguments)]
-fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make], logb: &mut [f64], rule: &Rule, h: usize, session: usize, seed: u64, seen: &mut Seen, worth: &mut [f64; 2]) -> f64 {
+fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make], logb: &mut [f64], rule: &Rule, h: usize, session: usize, seed: u64, seen: &mut Seen, worth: &mut [f64; 6]) -> f64 {
     let deal_seed = mix(seed * 7 + 3, h as u64);
     let cfg = Config::new(&[100 * BB; N], BB / 2, BB, 0, h % N).unwrap();
     let mut s = State::from_seed(&cfg, deal_seed);
@@ -3060,9 +3060,9 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
                 for p in 1..N { truth[p] = match &opps[p] { Opp::Style(y) => Kind::S(*y), Opp::Rec(k) => Kind::R(*k), Opp::Learned(k) => Kind::T(*k), Opp::Double(k) => Kind::D(*k), _ => { known = false; Kind::S(TAG) } }; }
                 if (1..N).all(|p| matches!(opps[p], Opp::Bp | Opp::Bait(..))) && *SAME.get().unwrap_or(&false) {
                     let f = against_strong(&s, bp, &wb, t, &[home, a], 200, mix(deal_seed ^ 0x3333, turns[p]));
-                    worth[(home == Action::Fold) as usize] += (f[1] - f[0]) / BB as f64;
+                    let w = (f[1] - f[0]) / BB as f64; worth[(home == Action::Fold) as usize] += w; worth[2 + k] += w;
                 }
-                if known { let w = priced(&s, home, a, &truth, &obs, &boards, bp, t, mix(deal_seed ^ 0x3333, turns[p])); worth[(home == Action::Fold) as usize] += w; }
+                if known { let w = priced(&s, home, a, &truth, &obs, &boards, bp, t, mix(deal_seed ^ 0x3333, turns[p])); worth[(home == Action::Fold) as usize] += w; worth[2 + k] += w; }
             }
         } else {
             a = match &opps[p] {
@@ -3131,7 +3131,8 @@ fn council_mode(args: &[String], t: &Tables) {
     let k10 = get("--tables", "");
     let load = |f: &str| -> Bp { TableBlueprint::open(Path::new(f), Some(Path::new(&k10)), blueprint::Load::Map).unwrap().with_read_rules(rules) };
     let bp = load(&get("--bp", ""));
-    let opp = load(&get("--opp", &get("--bp", "")));
+    let k_opp = get("--opp-tables", &k10);
+    let opp = TableBlueprint::open(Path::new(&get("--opp", &get("--bp", ""))), Some(Path::new(&k_opp)), blueprint::Load::Map).unwrap().with_read_rules(rules);
     let _ = SAME.set(get("--opp", "") == "");
     let r = |k: Rec| Opp::Rec(k);
     let name = get("--table", "doubles");
@@ -3171,9 +3172,9 @@ fn council_mode(args: &[String], t: &Tables) {
                     let mut row = vec![play_hand(t, &bp, &opp, &opps, 0, &mut dummy, h, seed, 1, &mut z, false)];
                     for (k, (mk, lb, rule)) in ms.iter_mut().enumerate() {
                         let mut z = Seen { exploited: 0, decisions: 0, rollouts: 0 };
-                        let mut w = [0f64; 2];
+                        let mut w = [0f64; 6];
                         row.push(council_hand(t, &bp, &opp, &opps, mk, lb, rule, h, session, seed, &mut z, &mut w));
-                        more.push(w[0]); more.push(w[1]);
+                        more.extend(w);
                         on[k].0 += z.exploited; on[k].1 += z.decisions;
                     }
                     row.extend(more);
@@ -3201,10 +3202,11 @@ fn council_mode(args: &[String], t: &Tables) {
     for (k, a) in arms.iter().enumerate() {
         let g = st(rows.iter().map(|r| r[k + 1] - r[0]).collect());
         let na = arms.len();
-        let w = st(rows.iter().map(|r| r[1 + na + 2 * k] + r[2 + na + 2 * k]).collect());
-        let wf = st(rows.iter().map(|r| r[2 + na + 2 * k]).collect());
+        let w = st(rows.iter().map(|r| r[1 + na + 6 * k] + r[2 + na + 6 * k]).collect());
+        let wf = st(rows.iter().map(|r| r[2 + na + 6 * k]).collect());
+        let ws: Vec<(f64, f64)> = (0..4).map(|j| st(rows.iter().map(|r| r[3 + na + 6 * k + j]).collect())).collect();
         let (e, n) = res.iter().fold((0, 0), |x, r| (x.0 + r.1[k].0, x.1 + r.1[k].1));
-        println!("{{\"table\": \"{name}\", \"council\": \"{a}\", \"seed\": {seed}, \"hands\": {}, \"file\": [{:.2}, {:.2}], \"gain\": [{:.2}, {:.2}], \"priced\": [{:.2}, {:.2}], \"of it where the file folds\": [{:.2}, {:.2}], \"moves changed\": {:.4}}}", rows.len(), f.0, f.1, g.0, g.1, w.0, w.1, wf.0, wf.1, e as f64 / n.max(1) as f64);
+        println!("{{\"table\": \"{name}\", \"council\": \"{a}\", \"seed\": {seed}, \"hands\": {}, \"file\": [{:.2}, {:.2}], \"gain\": [{:.2}, {:.2}], \"priced\": [{:.2}, {:.2}], \"of it where the file folds\": [{:.2}, {:.2}], \"moves changed\": {:.4}, \"priced by street\": [{}]}}", rows.len(), f.0, f.1, g.0, g.1, w.0, w.1, wf.0, wf.1, e as f64 / n.max(1) as f64, ws.iter().map(|x| format!("[{:.2}, {:.2}]", x.0, x.1)).collect::<Vec<_>>().join(", "));
         let g = by_session(&|r| Some(r[k + 1] - r[0]));
         println!("{{\"table\": \"{name}\", \"council\": \"{a}\", \"by session\": [{:.2}, {:.2}], \"sessions\": {}, \"session\": {session}, \"bait\": {bait}}}", g.0, g.1, g.2);
         if bait > 0 { for (w, z) in [("before the change", 0.0), ("after the change", 1.0)] {
