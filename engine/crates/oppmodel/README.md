@@ -191,8 +191,9 @@ Confirmed by Manager Fred, 1 Dec 2026 (the plan's "F2 notes").
    narrow"); a per-size feature at L1 and L2 would fix it, a later build.
 2. **σ* and B are the 20bb blueprint** here, not S at 200bb: the dry-run setting. B (the
    player the bots face) is the same blueprint.
-3. **The bots are stand-ins**: a Rust port of `bot_decide` in `tools/simulate.py`
-   (`src/bin/oppmodel/simbots.rs`), until F1 puts the simulator's own bots in the arena.
+3. **The bots were stand-ins** when these numbers were read: a Rust port of `bot_decide` in
+   `tools/simulate.py`. Since 23 Dec 2026 the checks use the arena's (`arena::simbots`), the same rules
+   with the same random numbers, tested against the Python.
 4. Six-max memory is an estimate: the heads-up stores' classes mapped onto six-max positions.
 5. **Bluffing and trapping notes are often withheld.** Their numbers are relative to the
    player's own aggression and to σ*'s range on the line; the counts they quote are raw

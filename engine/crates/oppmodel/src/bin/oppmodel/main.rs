@@ -12,7 +12,6 @@
 //! `bench` checks M2(a)'s bounds and exits with code 1 when one is exceeded.
 
 mod session;
-mod simbots;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -28,7 +27,7 @@ use oppmodel::tilt::strength_from_weights;
 use oppmodel::{notes, ClassPath, CountModel, Confidence, HandObs, ModelConfig, Note, NoteConfig, NoteKey, PlayerModel, Scratch, Spot, Store};
 
 use session::{play_session, Bp};
-use simbots::{HELD_OUT, TUNING};
+use arena::simbots::HELD_OUT;
 
 struct Args {
     cmd: String,
@@ -40,6 +39,9 @@ struct Args {
     oracle_hands: Option<usize>,
     bots: Option<Vec<String>>,
 }
+
+/// The simulator's tuning bots by name.
+const TUNING: [&str; 6] = ["station", "nit", "tag", "lag", "maniac", "fish247"];
 
 fn args() -> Args {
     let mut it = std::env::args().skip(1);

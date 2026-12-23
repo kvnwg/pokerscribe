@@ -664,6 +664,30 @@
       "date": "2026-12-22"
     },
     {
+      "name": "exam-tuning",
+      "milestone": "later",
+      "seeds": [1316601, 1316700],
+      "use": "The new exam (approved 23 Dec 2026, docs/research/runs/audit_2026_12_23), tuning range: tables, dry runs and checks anyone may look at while building or choosing settings. 1,316,601 the pinned bot decisions (tools/pin_simbots.py), 1,316,602 a longer check of the same, 1,316,603 exam tables while the generator was built, 1,316,604 and 605 its tests. Each further use is written in the exam's README before it is played. Registered before any of them is used.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "exam-judging",
+      "milestone": "later",
+      "seeds": [1316701, 1316800],
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "exam-sealed",
+      "milestone": "later",
+      "seeds": [1316801, 1316900],
+      "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-m4096-fresh",
       "milestone": "later",
       "seeds": [1316481, 1316500],
