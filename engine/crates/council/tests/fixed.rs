@@ -186,6 +186,23 @@ fn so_they_are_with_notes_and_gate() {
     assert!(all_at_once_count(&council, &notes, &spots) > 100, "too little to say anything");
 }
 
+/// Before the flop the suits don't count.
+#[test]
+fn all_hands_of_a_kind_get_one_answer_before_the_flop() {
+    let council = council(&toy(), 6, false);
+    let all = &Starts::get().hands;
+    let before = spots(&hands(council.file(), 40)).into_iter().filter(|s| s.board().is_empty());
+    let changed: usize = before.step_by(23).map(|s| {
+        let answers = answers(&council, &[], &s, all);
+        let mut of_kind = vec![None; 169];
+        for ((hand, start), answer) in all.iter().zip(&Starts::get().start).zip(&answers) {
+            assert_eq!(of_kind[*start as usize].get_or_insert(answer), &answer, "{hand:?}");
+        }
+        all.iter().zip(&answers).filter(|(h, x)| homes(&council, &s, **h) != **x).count()
+    }).sum();
+    assert!(changed > 50, "too little to say anything");
+}
+
 /// All of it on a real strategy file: `COUNCIL_FILE` as in the agent's name.
 #[test]
 #[ignore = "needs a strategy file: set COUNCIL_FILE"]
