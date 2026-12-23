@@ -640,6 +640,14 @@
       "date": "2026-12-19"
     },
     {
+      "name": "council-full-size",
+      "milestone": "later",
+      "seeds": [1316951, 1317000],
+      "use": "The council at full size on Mark 3's 4,096M file (docs/research/runs/council_full_size/PLAN.md), eight blocks a half. doubles-small, stations, recs, recmix, nits, types-small, the strong opponents, and the players who change at doubles-big and real-average: 1,316,951 to 1,316,958 in half 1 and 1,316,959 to 1,316,966 in half 2. doubles-big, real-average, real-five, mixed, types-big, sensible-tag, copies, and the players who change at doubles-small and stations: 1,316,967 to 1,316,974 and 1,316,975 to 1,316,982. The dry runs on lab files 1,316,983 to 1,316,990 (never read). 1,316,991 to 1,317,000 held. The other-card-groups file trains on the training seed. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council_full_size/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-a0-2048-repeat",
       "milestone": "later",
       "seeds": [1316441, 1316450],
@@ -662,14 +670,6 @@
       "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
       "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
       "date": "2026-12-22"
-    },
-    {
-      "name": "council-full-size",
-      "milestone": "later",
-      "seeds": [1316951, 1317000],
-      "use": "The council at full size on Mark 3's 4,096M file (docs/research/runs/council_full_size/PLAN.md), eight blocks a half. doubles-small, stations, recs, recmix, nits, types-small, the strong opponents, and the players who change at doubles-big and real-average: 1,316,951 to 1,316,958 in half 1 and 1,316,959 to 1,316,966 in half 2. doubles-big, real-average, real-five, mixed, types-big, sensible-tag, copies, and the players who change at doubles-small and stations: 1,316,967 to 1,316,974 and 1,316,975 to 1,316,982. The dry runs on lab files 1,316,983 to 1,316,990 (never read). 1,316,991 to 1,317,000 held. The other-card-groups file trains on the training seed. Registered before any of them is used.",
-      "registered_in": "docs/research/runs/council_full_size/PLAN.md",
-      "date": "2026-12-23"
     },
     {
       "name": "s1b-limp-review-remedies",
