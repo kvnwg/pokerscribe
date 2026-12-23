@@ -52,6 +52,7 @@ ways passes about 20 times in 100, one that is 1 worse almost never.
 | Rows shared by 64 threads | None lost: an update holds a lock while it adds. The time spent waiting is logged | Step 1's speeds |
 | p3 trains a quarter shorter than the pass mark allows | About 0.1 bb/100 against the new file (a doubling is worth about 0.4 in the lab), so the test is a little harder than the mark | Step 3's p4 |
 | One training seed | Luck between trainings, not measured at this size | Nobody here. The lab repeat has two more seeds |
+| Whole-number regrets with a largest value | None expected: the highest should reach about 10% of it | `result`, for every file |
 | Discounts end at 27% of p1, so late files are weighted the same way as the lab's | Not known, small in the lab | Steps 3 and 4 |
 
 An unknown cost counts as over the 2 bb/100 line. The owner approved the method knowing this
@@ -68,6 +69,15 @@ this run waits until the reason is known. The dry run is in `dry_run/README.md`.
 **Memory** is measured and reported at 64 threads: the rows, the whole process, and its highest point. I
 expect about 40 GB while training and 60 GB while a file is written, on a machine with 128 GB.
 
+**Do the numbers fit?** Yes, by a wide margin. The new trainer adds a whole card group's hands to one stored
+number, which could be cut off at a largest value. Measured at $0 on this tree (`ceiling/README.md`): the
+highest is at 4.5% of it after 20 million iterations, and should be near 7% at p3 and 10% at p4. The run
+counts them again in every file, and `result` prints it.
+
+**One minute of speed.** The new trainer starts fast, slows by about 40% over its first 2 million iterations,
+and then stays level (same measurement). The minute at 64 cores should run well past that point. The ones at
+1 and 8 cores won't, so they will read a little too fast.
+
 **Time and money.** About 1.5 to 2 hours, $2.30 to $3.00:
 
 | Part | Minutes |
@@ -83,5 +93,5 @@ The machine stops itself before $5. A Spot stop loses little: training goes on f
 (every 10 minutes), the rest from the last finished part. If the money ends during BR6, the seats already
 done are kept and the outcome stays open.
 
-Seeds 1,316,530 to 1,316,547 (`docs/research/seeds.json`, "fast-trainer"): training 530, matches 531 to
-538, fcpa6 539, wide-T 540, BR6 541 to 547. The held-out tables and LBR6-wide-H are never used.
+Seeds 1,316,530 to 1,316,548 (`docs/research/seeds.json`, "fast-trainer"): training 530, matches 531 to
+538, fcpa6 539, wide-T 540, BR6 541 to 547, the free measurement above 548. The held-out tables and LBR6-wide-H are never used.
