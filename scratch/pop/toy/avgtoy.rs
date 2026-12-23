@@ -1,0 +1,144 @@
+// Which average does "seat by seat" bot mixing keep? 3-player Leduc, external sampling, each other
+// seat a bot with probability RHO. Four averages of the SAME run:
+//  A   opponents' nodes only (plain adds)       B   the learner's own nodes, own reach x (n-1)
+//  AB  both, as the patched trainer does        X   the true average: own reach only, read on a
+//      grid of iterations by a full walk, same linear weights
+use cfr::{child, Action, Game, Node, Rng};
+use std::collections::HashMap;
+use toygames::Leduc;
+const N: usize = 3;
+#[derive(Clone, Default)]
+struct Set { r: [f64; 3], a: [f64; 3], b: [f64; 3], x: [f64; 3], n: usize }
+struct T { g: Leduc, m: HashMap<u64, Set>, bots: Vec<[f64; 4]>, seed: u64, w: f64 }
+fn hash(mut z: u64) -> f64 { z = z.wrapping_add(0x9e3779b97f4a7c15); z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9); z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb); ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64 }
+fn rm(r: &[f64; 3], n: usize) -> [f64; 3] {
+    let s: f64 = r[..n].iter().map(|x| x.max(0.0)).sum();
+    let mut p = [0.0; 3];
+    for i in 0..n { p[i] = if s > 0.0 { r[i].max(0.0) / s } else { 1.0 / n as f64 } }
+    p
+}
+fn norm(s: &[f64; 3], n: usize) -> [f64; 3] { rm(s, n) }
+impl T {
+    // a style's fixed play at an information set: random tilt to fold/call/raise, moved by the set
+    fn bot(&self, k: usize, key: u64, acts: &[Action]) -> [f64; 3] {
+        let st = self.bots[k];
+        let mut p = [0.0; 3];
+        let mut s = 0.0;
+        for (i, &a) in acts.iter().enumerate() {
+            let e = hash(self.seed ^ key.wrapping_mul(31) ^ ((k as u64) << 50) ^ a as u64);
+            p[i] = (st[a as usize] * (0.3 + 1.4 * e)).powf(st[3]);
+            s += p[i];
+        }
+        p.iter_mut().for_each(|x| *x /= s);
+        p
+    }
+    fn ext(&mut self, s: &<Leduc as Game>::State, me: usize, ty: &[usize; N], reach: f64, rng: &mut Rng) -> f64 {
+        match self.g.node(s) {
+            Node::Terminal => self.g.utility(s, me),
+            Node::Chance => { let mut v = vec![]; let a = self.g.sample_chance(s, rng, &mut v); let c = child(&self.g, s, a); self.ext(&c, me, ty, reach, rng) }
+            Node::Player(q) => {
+                let mut acts = vec![]; self.g.legal_actions(s, &mut acts); let n = acts.len(); let key = self.g.info_key(s);
+                if q != me && ty[q] > 0 {
+                    let p = self.bot(ty[q] - 1, key, &acts);
+                    let i = rng.sample(&p[..n]);
+                    let c = child(&self.g, s, acts[i]);
+                    return self.ext(&c, me, ty, reach, rng);
+                }
+                let w = self.w;
+                let e = self.m.entry(key).or_default(); e.n = n;
+                let p = rm(&e.r, n);
+                if q == me {
+                    if ty.iter().any(|&t| t > 0) && reach > 0.0 { for i in 0..n { e.b[i] += w * reach * (N - 1) as f64 * p[i] } }
+                    let mut u = [0.0; 3]; let mut v = 0.0;
+                    for i in 0..n { let c = child(&self.g, s, acts[i]); u[i] = self.ext(&c, me, ty, reach * p[i], rng); v += p[i] * u[i]; }
+                    let e = self.m.get_mut(&key).unwrap();
+                    for i in 0..n { e.r[i] += w * (u[i] - v) }
+                    v
+                } else {
+                    for i in 0..n { e.a[i] += w * p[i] }
+                    let i = rng.sample(&p[..n]); let c = child(&self.g, s, acts[i]);
+                    self.ext(&c, me, ty, reach, rng)
+                }
+            }
+        }
+    }
+    // own reach of every set, from the player's own earlier choices: walk all histories once a set
+    fn exact(&mut self, own: &HashMap<u64, Vec<(u64, usize)>>) {
+        let mut out = vec![];
+        for (k, path) in own { if let Some(e) = self.m.get(k) {
+            let mut r = 1.0; for (j, i) in path { r *= self.m.get(j).map_or(1.0 / 2.0, |e| rm(&e.r, e.n)[*i]); }
+            out.push((*k, r, rm(&e.r, e.n)));
+        } }
+        for (k, r, p) in out { let w = self.w; let e = self.m.get_mut(&k).unwrap(); for i in 0..3 { e.x[i] += w * r * p[i] } }
+    }
+    fn paths(&self, s: &<Leduc as Game>::State, own: &mut [Vec<(u64, usize)>; N], out: &mut HashMap<u64, Vec<(u64, usize)>>) {
+        match self.g.node(s) {
+            Node::Terminal => {}
+            Node::Chance => { let mut v = vec![]; self.g.chance_outcomes(s, &mut v); for (a, _) in v { self.paths(&child(&self.g, s, a), own, out) } }
+            Node::Player(q) => { let mut acts = vec![]; self.g.legal_actions(s, &mut acts); let key = self.g.info_key(s);
+                out.entry(key).or_insert_with(|| own[q].clone());
+                for (i, &a) in acts.iter().enumerate() { own[q].push((key, i)); self.paths(&child(&self.g, s, a), own, out); own[q].pop(); } }
+        }
+    }
+    fn pol(&self, which: usize, key: u64, n: usize) -> [f64; 3] {
+        match self.m.get(&key) { None => rm(&[0.0; 3], n), Some(e) => match which {
+            0 => norm(&e.a, n), 1 => norm(&e.b, n), 2 => { let mut s = e.a; for i in 0..3 { s[i] += e.b[i] } norm(&s, n) }, _ => norm(&e.x, n) } }
+    }
+    // exact value of seat `me` playing average `which`; the others: types ty (0 = plays average X)
+    fn val(&self, s: &<Leduc as Game>::State, me: usize, which: usize, ty: &[usize; N], ) -> f64 {
+        match self.g.node(s) {
+            Node::Terminal => self.g.utility(s, me),
+            Node::Chance => { let mut v = vec![]; self.g.chance_outcomes(s, &mut v); v.iter().map(|&(a, p)| p * self.val(&child(&self.g, s, a), me, which, ty)).sum() }
+            Node::Player(q) => { let mut acts = vec![]; self.g.legal_actions(s, &mut acts); let key = self.g.info_key(s); let n = acts.len();
+                let p = if q != me && ty[q] > 0 { self.bot(ty[q] - 1, key, &acts) } else { self.pol(if q == me { which } else { 3 }, key, n) };
+                (0..n).filter(|&i| p[i] > 0.0).map(|i| p[i] * self.val(&child(&self.g, s, acts[i]), me, which, ty)).sum() }
+        }
+    }
+    // the most a best response wins against the other two playing `which` (self-play tables)
+    fn br(&self, me: usize, which: usize) -> f64 {
+        struct P<'a>(&'a T, usize);
+        impl cfr::Policy for P<'_> { fn action_probs(&self, key: u64, out: &mut [f64]) { let n = out.len(); out.copy_from_slice(&self.0.pol(self.1, key, n)[..n]); } }
+        cfr::best_response_value(&self.g, &P(self, which), me)
+    }
+}
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let (seed, iters, rho): (u64, u64, f64) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
+    let mut rng = Rng::new(seed);
+    let k = 40;
+    let bots = (0..k).map(|_| [0.05 + 0.9 * rng.next_f64(), 0.3 + rng.next_f64(), 0.05 + rng.next_f64(), 0.7 + 1.5 * rng.next_f64()]).collect();
+    let mut t = T { g: Leduc::new(3), m: HashMap::new(), bots, seed, w: 1.0 };
+    let root = t.g.root();
+    let mut own = HashMap::new(); t.paths(&root, &mut [vec![], vec![], vec![]], &mut own);
+    let every = iters / 400; let until = iters * 55 / 100;
+    for it in 1..=iters {
+        t.w = (it.min(until) as f64) / until as f64; // linear weights to 55% of the run, then flat, as V has at 32M
+        for p in 0..N {
+            let same = rng.next_f64() < 0.5; let one = 1 + rng.below(k) as usize; let mut ty = [0; N];
+            for s in 0..N { if s != p && rng.next_f64() < rho { ty[s] = if same { one } else { 1 + rng.below(k) as usize } } }
+            t.ext(&root, p, &ty, 1.0, &mut rng);
+        }
+        if it % every == 0 { t.exact(&own); }
+    }
+    // distance to X at each set, weighted by X's visits (B's mass: reach of all) 
+    let name = ["A ", "B ", "AB"];
+    for w in 0..3 {
+        let (mut d, mut z, mut du, mut nu, mut miss) = (0.0, 0.0, 0.0, 0.0, 0);
+        for (key, e) in &t.m {
+            let mass: f64 = e.a.iter().sum::<f64>() + e.b.iter().sum::<f64>();
+            let seen = match w { 0 => e.a.iter().sum::<f64>(), 1 => e.b.iter().sum(), _ => mass };
+            if seen <= 0.0 { miss += 1; }
+            let (p, x) = (t.pol(w, *key, e.n), t.pol(3, *key, e.n));
+            let tv: f64 = (0..e.n).map(|i| (p[i] - x[i]).abs()).sum::<f64>() / 2.0;
+            d += mass * tv; z += mass; du += tv; nu += 1.0;
+        }
+        println!("{} distance to X: by reach {:.4}, plain mean {:.4}; sets without weight {} of {}", name[w], d / z, du / nu, miss, t.m.len());
+    }
+    let tables: [(&str, Vec<[usize; 3]>); 2] = [("two learners", vec![[0; 3]]), ("two bots", (0..6).map(|i| [1 + i, 1 + (i * 7 + 3) % k, 1 + (i * 11 + 5) % k]).collect())];
+    for (n, tys) in &tables {
+        let v: Vec<f64> = (0..4).map(|w| { let mut s = 0.0; for ty in tys { for me in 0..N { s += t.val(&root, me, w, ty) } } s / (tys.len() * N) as f64 }).collect();
+        println!("value a hand (antes) vs {n}: X {:+.4}; A {:+.4}, B {:+.4}, AB {:+.4} against X", v[3], v[0] - v[3], v[1] - v[3], v[2] - v[3]);
+    }
+    let b: Vec<f64> = (0..4).map(|w| (0..N).map(|p| t.br(p, w)).sum::<f64>() / N as f64).collect();
+    println!("best response wins, all playing it: X {:.4}, A {:.4}, B {:.4}, AB {:.4}", b[3], b[0], b[1], b[2]);
+}

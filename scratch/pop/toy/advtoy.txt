@@ -1,0 +1,18 @@
+== seed 1, 300k
+arm  vs bots   one of it among E   one E among it   best response against copies: kept average, true average
+E   +0.9440   -0.0000             -0.0000          0.0537  0.0566
+T   +2.7496   -0.4110             +0.1456          0.6895  0.6989
+S   +2.6820   -0.2727             +0.1520          0.8209  0.8205
+R   +2.7500   -0.2146             +0.2175          0.8335  0.8412
+== seed 2, 300k
+arm  vs bots   one of it among E   one E among it   best response against copies: kept average, true average
+E   +1.0100   +0.0000             +0.0000          0.0524  0.0549
+T   +2.7207   -0.4089             +0.1174          0.6334  0.6389
+S   +2.5669   -0.2510             +0.1348          0.7736  0.7713
+R   +2.7222   -0.2340             +0.2246          0.8930  0.9096
+== seed 3, 300k
+arm  vs bots   one of it among E   one E among it   best response against copies: kept average, true average
+E   +0.9637   +0.0000             +0.0000          0.0580  0.0581
+T   +2.6651   -0.4685             +0.1821          0.7210  0.7260
+S   +2.3798   -0.2681             +0.1634          0.7562  0.7538
+R   +2.6110   -0.2544             +0.2642          1.0025  1.0112

@@ -1,0 +1,42 @@
+== rho 0.5 seed 1
+A  distance to X: by reach 0.0020, plain mean 0.0294; sets without weight 6201 of 25800
+B  distance to X: by reach 0.0037, plain mean 0.0442; sets without weight 8573 of 25800
+AB distance to X: by reach 0.0021, plain mean 0.0289; sets without weight 5654 of 25800
+value a hand (antes) vs two learners: X +0.0000; A +0.0009, B +0.0020, AB +0.0011 against X
+value a hand (antes) vs two bots: X +2.7202; A -0.0012, B -0.0026, AB -0.0014 against X
+best response wins, all playing it: X 0.7846, A 0.7835, B 0.7849, AB 0.7838
+== rho 0.5 seed 2
+A  distance to X: by reach 0.0021, plain mean 0.0267; sets without weight 6310 of 25800
+B  distance to X: by reach 0.0040, plain mean 0.0452; sets without weight 8590 of 25800
+AB distance to X: by reach 0.0022, plain mean 0.0265; sets without weight 5737 of 25800
+value a hand (antes) vs two learners: X -0.0000; A +0.0013, B +0.0020, AB +0.0014 against X
+value a hand (antes) vs two bots: X +2.5389; A -0.0014, B -0.0036, AB -0.0016 against X
+best response wins, all playing it: X 0.7970, A 0.7953, B 0.7950, AB 0.7951
+== rho 0.5 seed 3
+A  distance to X: by reach 0.0025, plain mean 0.0286; sets without weight 5084 of 25800
+B  distance to X: by reach 0.0046, plain mean 0.0493; sets without weight 7211 of 25800
+AB distance to X: by reach 0.0026, plain mean 0.0284; sets without weight 4610 of 25800
+value a hand (antes) vs two learners: X +0.0000; A +0.0011, B +0.0021, AB +0.0013 against X
+value a hand (antes) vs two bots: X +2.3844; A -0.0011, B -0.0035, AB -0.0014 against X
+best response wins, all playing it: X 0.7693, A 0.7688, B 0.7681, AB 0.7687
+== rho 1.0 seed 1
+A  distance to X: by reach 0.5319, plain mean 0.3287; sets without weight 25800 of 25800
+B  distance to X: by reach 0.0007, plain mean 0.0517; sets without weight 8637 of 25800
+AB distance to X: by reach 0.0007, plain mean 0.0517; sets without weight 8637 of 25800
+value a hand (antes) vs two learners: X -0.0000; A -2.8038, B -0.0047, AB -0.0047 against X
+value a hand (antes) vs two bots: X +3.2284; A -3.7840, B -0.0003, AB -0.0003 against X
+best response wins, all playing it: X 2.4111, A 4.2037, B 2.4116, AB 2.4116
+== rho 1.0 seed 2
+A  distance to X: by reach 0.5337, plain mean 0.3242; sets without weight 25800 of 25800
+B  distance to X: by reach 0.0007, plain mean 0.0595; sets without weight 9058 of 25800
+AB distance to X: by reach 0.0007, plain mean 0.0595; sets without weight 9058 of 25800
+value a hand (antes) vs two learners: X +0.0000; A -2.7869, B -0.0034, AB -0.0034 against X
+value a hand (antes) vs two bots: X +3.2955; A -3.7760, B -0.0007, AB -0.0007 against X
+best response wins, all playing it: X 2.4081, A 4.2037, B 2.4069, AB 2.4069
+== rho 1.0 seed 3
+A  distance to X: by reach 0.5308, plain mean 0.3362; sets without weight 25800 of 25800
+B  distance to X: by reach 0.0008, plain mean 0.0564; sets without weight 8432 of 25800
+AB distance to X: by reach 0.0008, plain mean 0.0564; sets without weight 8432 of 25800
+value a hand (antes) vs two learners: X -0.0000; A -2.8386, B -0.0063, AB -0.0063 against X
+value a hand (antes) vs two bots: X +3.1469; A -3.1350, B -0.0002, AB -0.0002 against X
+best response wins, all playing it: X 2.4272, A 4.2037, B 2.4291, AB 2.4291
