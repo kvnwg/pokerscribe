@@ -348,3 +348,23 @@ The rerun's lab file (22 Dec, 18:07 to 18:30 UTC): `strategy-16000000.bps` sha25
 `b67ae0f152c2d56087b31c2212b08d25b8680f4c440ed9900d9870aa98ac3b21`, `lab.json`
 `990a8b3d9ede18f2cf4afd359edfc8bef5aa9b6d0eefc4db33bc8fd490984f1d`; the five harvests in
 `harvest/` (counts by stratum and logs); stage 1 started at 18:32 UTC.
+
+## 15. Amendment 3 (23 Dec 2026, after stage 1 was read, before stage 2 ran)
+
+Stage 1 ended on 23 Dec at 14:38 UTC with its 198 spots and was read by section 8's rule: over
+all strata, translation and the bet menu are not separated. Stage 2 is section 9's, unchanged:
+the same quotas (492 spots), order, seeds, caps, program and measurements; stage 1's spots stay in
+it. Written down now, because stage 1's result is known:
+
+- **The reading** is section 8's rule on all 492 spots, and it replaces stage 1's. Beside it, the
+  same rule on the **294 new spots alone**: they were in no figure seen so far, so they say
+  whether what stage 1 showed repeats.
+- **What stage 1 said that the new spots test**: translation dominates on the river, in 3-bet
+  pots and on decisions facing a bet off the menu (`groups-stage1.md`). Any other pattern found in
+  stage 1's spots is a remark until the new spots show it too.
+- **Two looks**: the rule at 2 SE is read twice on overlapping spots, and by thirteen groups that
+  overlap, so the chance of a false "dominates" somewhere is above a single reading's 2 to 3%.
+  It decides where to look next, not a promotion.
+- **How it runs**: eight shares of each kind instead of two, taken in turn by the same number of
+  processes (stage 1's last three hours waited for one half of the turns). The figures don't
+  depend on the split.

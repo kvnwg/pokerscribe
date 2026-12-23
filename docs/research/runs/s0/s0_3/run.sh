@@ -17,11 +17,23 @@ WORK=${WORK:-/home/user/s03}
 TABLES=${TABLES:-/home/user/k200}
 LAB=${LAB:-/home/user/s03lab}
 THREADS=${THREADS:-4}
+SHARDS=${SHARDS:-8}
 BANK="$ROOT/engine/target/release/bank"
 
 build() {
   (cd "$ROOT/engine" && cargo build --release -p bank --bin bank -p abstraction \
     --bin abstraction-build -p blueprint --example six_max_lab)
+}
+
+# errors_run STAGE KIND ARGS: `bank errors` on a kind's strata at a stage's quotas. Amendment 1
+# (PREREG.md, section 13): turn references at most 2,000 iterations, three-way rivers at most 32M.
+errors_run() {
+  local per
+  per=$(cat "$HERE/stage$1.$2.per")
+  shift 2
+  "$BANK" errors --candidates "$(ls "$WORK"/harvest/L?.jsonl | paste -sd, -)" --per "$per" \
+    --tables "$TABLES" --seed 1316407 --turn-max-iterations 2000 \
+    --multi-stages 4000000,8000000,16000000,32000000 "$@"
 }
 
 case "${1:-}" in
@@ -73,42 +85,64 @@ case "${1:-}" in
     python3 "$HERE/times.py" turns.jsonl,rivers.jsonl > "$HERE/pilot/times.txt"
     ;;
   stage)
-    # The turn strata in two shards of 2 threads, the river strata in two shards of 1 thread,
-    # then the merge runs (they measure only what takes a failed spot's place). Started again,
-    # each run skips the spots already in its output. PREREG.md, section 9.
+    # The turn strata two processes of 2 threads at a time, the river strata two of 1 thread,
+    # each kind split in SHARDS shares taken in turn (stage 1 ran with 2, stage 2 with 8, so the
+    # last hours don't wait for one half); then the merge runs (they measure only what takes a
+    # failed spot's place). Started again, each run skips the spots already in its output; a
+    # stage starts from the spots of the one before. Every solve gives the same answer on any
+    # number of threads and shares. PREREG.md, sections 9 and 15.
     n=${2:?stage number}
-    turns=$(cat "$HERE/stage$n.turns.per")
-    rivers=$(cat "$HERE/stage$n.rivers.per")
-    cands=$(ls "$WORK"/harvest/L?.jsonl | paste -sd, -)
-    run() {
-      # Amendment 1 (PREREG.md, section 13): turn references at most 2,000 iterations,
-      # three-way rivers at most 32M.
-      "$BANK" errors --candidates "$cands" --tables "$TABLES" --seed 1316407 \
-        --turn-max-iterations 2000 --multi-stages 4000000,8000000,16000000,32000000 "$@"
-    }
     mkdir -p "$WORK/stage$n"
     cd "$WORK/stage$n"
-    for k in 0 1; do
-      run --per "$turns" --threads 2 --shard $k/2 --out turns$k.jsonl \
-        --solved turns$k.solved.jsonl >> turns$k.log 2>&1 &
-      run --per "$rivers" --threads 1 --shard $k/2 --out rivers$k.jsonl \
-        --solved rivers$k.solved.jsonl >> rivers$k.log 2>&1 &
+    before="$WORK/stage$((n - 1))"
+    for kind in turns rivers; do
+      for k in $(seq 0 $((SHARDS - 1))); do
+        for ext in jsonl solved.jsonl; do
+          if [ ! -e $kind$k.$ext ] && [ -e "$before/$kind.$ext" ]; then
+            cp "$before/$kind.$ext" $kind$k.$ext
+          fi
+        done
+      done
+      seq 0 $((SHARDS - 1)) | xargs -P 2 -I{} "$HERE/run.sh" share "$n" $kind {} &
     done
     wait
     for kind in turns rivers; do
-      python3 "$HERE/dedup.py" $kind.jsonl ${kind}0.jsonl ${kind}1.jsonl
-      python3 "$HERE/dedup.py" $kind.solved.jsonl ${kind}0.solved.jsonl ${kind}1.solved.jsonl
+      python3 "$HERE/dedup.py" $kind.jsonl $(seq -f "$kind%g.jsonl" 0 $((SHARDS - 1)))
+      python3 "$HERE/dedup.py" $kind.solved.jsonl $(seq -f "$kind%g.solved.jsonl" 0 $((SHARDS - 1)))
+      errors_run "$n" $kind --threads 4 --out $kind.jsonl --solved $kind.solved.jsonl >> merge.log 2>&1
     done
-    run --per "$rivers" --threads 4 --out rivers.jsonl --solved rivers.solved.jsonl >> merge.log 2>&1
-    run --per "$turns" --threads 4 --out turns.jsonl --solved turns.solved.jsonl >> merge.log 2>&1
     cat turns.jsonl rivers.jsonl > "$HERE/results-stage$n.jsonl"
     cat turns*.log rivers*.log merge.log > "$HERE/stage$n.log"
     ;;
+  share)
+    # One share of a stage (called by `stage`): share STAGE KIND K.
+    n=$2 kind=$3 k=$4
+    cd "$WORK/stage$n"
+    threads=1
+    [ "$kind" = turns ] && threads=2
+    errors_run "$n" "$kind" --threads $threads --shard "$k/$SHARDS" --out "$kind$k.jsonl" \
+      --solved "$kind$k.solved.jsonl" >> "$kind$k.log" 2>&1
+    ;;
   summary)
+    # The stage's summary and its groups; from stage 2 on, also those of its new spots alone
+    # (the ones the stage before didn't hold; PREREG.md, section 15).
     n=${2:?stage number}
-    "$BANK" errors --summary "$HERE/results-stage$n.jsonl" \
-      --strata "$(ls "$HERE"/harvest/L?.strata.json | paste -sd, -)" \
+    strata=$(ls "$HERE"/harvest/L?.strata.json | paste -sd, -)
+    "$BANK" errors --summary "$HERE/results-stage$n.jsonl" --strata "$strata" \
       --json "$HERE/summary-stage$n.json" | tee "$HERE/summary-stage$n.txt"
+    python3 "$HERE/groups.py" "$HERE/summary-stage$n.json" > "$HERE/groups-stage$n.md"
+    if [ "$n" -gt 1 ]; then
+      new=$(mktemp)
+      python3 - "$HERE/results-stage$((n - 1)).jsonl" "$HERE/results-stage$n.jsonl" > "$new" <<'PY'
+import json, sys
+old = {json.loads(line)["id"] for line in open(sys.argv[1])}
+sys.stdout.writelines(line for line in open(sys.argv[2]) if json.loads(line)["id"] not in old)
+PY
+      "$BANK" errors --summary "$new" --strata "$strata" \
+        --json "$HERE/summary-stage$n-new.json" > "$HERE/summary-stage$n-new.txt"
+      python3 "$HERE/groups.py" "$HERE/summary-stage$n-new.json" > "$HERE/groups-stage$n-new.md"
+      rm "$new"
+    fi
     ;;
   *)
     sed -n '2,12p' "$0"
