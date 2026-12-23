@@ -1,6 +1,6 @@
 # The council in the real code
 
-**Status:** part 1, the exact port, is done. Parts 2 to 6 are not. $0 so far.
+**Status:** parts 1 to 3 are done: the exact port, and the fixed strategy that doesn't peek. Parts 4 to 6 follow. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -10,8 +10,8 @@ from here: `HANDOVER.md`.
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | The models, the rule and the play-outs in tested code. It makes the prototype's exact moves. Notes and gate as switches | done |
-| 2 | A fixed strategy: the same spot always gets the same answer | designed below |
-| 3 | No peeking: every hidden card dealt again, and the move never changes | the port's tests already hide every card; the test on a real file comes with part 2 |
+| 2 | A fixed strategy: the same spot always gets the same answer | done: it wins more than the port (+1.7 ± 0.5), with 12 models of each kind |
+| 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | designed below |
 | 5 | A time limit, and how long a decision takes | not started |
 | 6 | The lab reading, then the settings written down as frozen | rule below |
@@ -126,7 +126,8 @@ The fixed version as a whole (all nine) against the port is read the same way.
 
 ### The result: the set matters, the salt doesn't
 
-334 sessions, 100,200 hands a version and kind of table, on the lab's own file with 200 card groups (16 million rounds). *Priced*,
+334 sessions, 100,200 hands a version and kind of table, on the lab's own file with 200 card groups (16 million rounds). The file
+should have had 80 million rounds. The training stopped at 16, because the container has 15 GB of memory. *Priced*,
 bb/100 more than the plain file:
 
 | | Formula | Amateur | Learned | Average of the three |
@@ -155,11 +156,31 @@ The chips won say the same with larger errors (set 2: +2.2 ± 0.5 on average).
 | Which set and salt | Set 0 and salt 1, fixed now. Not the ones that look best |
 | When to stop | If the version taken loses to the port by more than 2.5 errors on that average |
 
+### The result: 12 of each kind
+
+334 sessions, 100,200 hands a version and kind of table. *Priced*, bb/100:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port, more than the plain file | +14.3 ± 1.2 | +16.5 ± 1.2 | +14.7 ± 1.0 | |
+| **12 of each kind, minus the port** | +1.7 ± 0.8 | +1.1 ± 1.0 | +2.3 ± 0.7 | **+1.7 ± 0.5** |
+| 24 of each kind, minus the port | +2.4 ± 0.9 | +1.5 ± 1.0 | +1.7 ± 0.7 | +1.9 ± 0.5 |
+| 12: set 0 against the others | -0.1 ± 0.6 | -0.5 ± 0.7 | +0.7 ± 0.5 | +0.0 ± 0.4 |
+| 12: set 1 against the others | +0.8 ± 0.6 | +0.4 ± 0.7 | +0.4 ± 0.6 | +0.5 ± 0.4 |
+| 12: set 2 against the others | -0.7 ± 0.7 | +0.1 ± 0.7 | -1.1 ± 0.5 | -0.5 ± 0.4 |
+
+- **Taken: 12 of each kind, set 0, salt 1**, by the rule above. No set and no salt differs by 2.5 errors, on the average or at a
+  single kind. A difference of about 0.9 between a set and the others would have shown.
+- 24 of each kind win no more than 12 (+0.2) and take a fifth longer: 2.9 ms a move instead of 2.4. The port takes 7.3.
+- **In chips won** the fixed version is +0.8 ± 0.7 ahead of the port. That is no proof of a gain. It is enough to
+  say that nothing is lost: a loss of 1 would have shown.
+- With notes the 12 best fitting models are asked instead of the port's six. That was not measured on its own. Part 6 measures it whole.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
 | --- | --- | --- |
-| A fixed set of models | unknown, so it counts as over 2 bb/100 until measured | Part 2, against the port |
+| A fixed set of models | None seen: +1.7 ± 0.5 over the port. Other kinds of player than the exam's three may still find a blind spot | Part 2, against the port |
 | The file's move no longer truly random | An attacker who knows the salt wins more | Part 4: LBR6 against the plain file with and without the fixed number |
 | A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |

@@ -22,8 +22,10 @@ use crate::{unlike, File};
 
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
-/// Models of each kind asked about each player.
+/// Models of each kind asked about each player, as in the audit's program.
 const ASKED: usize = 6;
+/// The same for a fixed strategy, which always asks the same ones. With six it mattered which six.
+const ALWAYS_ASKED: usize = 12;
 
 /// How the council becomes a fixed strategy ([`crate::fixed`]).
 #[derive(Clone, Debug, PartialEq)]
@@ -41,7 +43,7 @@ pub struct Fixed {
 
 impl Fixed {
     pub fn salted(salt: u64) -> Fixed {
-        Fixed { salt, asked: ASKED, set: 0, home: true }
+        Fixed { salt, asked: ALWAYS_ASKED, set: 0, home: true }
     }
 }
 
@@ -417,8 +419,10 @@ mod tests {
         assert_eq!(plain.options, Options::default());
         assert!(plain.options.notes && plain.options.gate && plain.options.kinds.len() == 4);
         assert_eq!(plain.options.fixed, None);
-        let fixed = Named::parse("b.bps?salt=7&asked=12&set=1&home=seat").unwrap().options.fixed;
-        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 12, set: 1, home: false }));
+        let fixed = Named::parse("b.bps?salt=7").unwrap().options.fixed;
+        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 12, set: 0, home: true }));
+        let fixed = Named::parse("b.bps?salt=7&asked=6&set=1&home=seat").unwrap().options.fixed;
+        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 6, set: 1, home: false }));
         assert_eq!(Named::parse("b.bps?kinds=none").unwrap().options.kinds, []);
         let core = Named::parse("b.bps?tables=k&read=never-all-in+near-all-in&map=1&kinds=GT&notes=off&gate=off").unwrap();
         assert_eq!((core.tables, core.load), (Some(Path::new("k")), Load::Map));
