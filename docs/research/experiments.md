@@ -11134,6 +11134,62 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
+
+Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
+weakness or only avoid it?) and 3 (every limp line a tree leaves out, for S, M and L2). Not a
+gate: nothing promotes, stops or changes an agent, B0, a gate or a rule. The held-out tables
+were not used.
+
+Files: `runs/s1b/limp_review/mechanism/`. Its `README.md` has every table; `PREREG.md` was pushed
+before any reading (amended once before any reading to name the read rules). Seeds:
+`s1b-limp-review-mechanism` in `seeds.json`, 1,316,161 to 1,316,200 (a dry test before
+registration also used 1,316,201 to 1,316,205, never read; disclosed in the README). Two new
+trainings an arm at lab scale (S_3, M_3, L2_3, then S_4, M_4, L2_4; k10, 64M), the diagnosis's and
+the remedies' reports for seeds 1 and 2. Everything ran in one cloud session's container: **$0**.
+On 22 Dec `potbet6` was registered (`PREREG.md`, section 9) before it was played, to split the
+exploiter's pot-size first bet from its pot-size raise.
+
+New tools: `force:LINE:SPEC` in `lbr6` (a seat that takes a given limp line with every hand,
+`src/force.rs`), the `play6`, `fca6`, `menu6` and `potbet6` settings, `--row-detail` (hole cards and the
+preflop moves in the line rows), and `examples/translation_audit.rs` (walks preflop sequences
+through a tree and compares the abstract hand with the real one).
+
+**Results** (seed 3, then seed 4, where both are given).
+
+- **L2 avoids, it doesn't fix (H1 holds).** In `limped` pots with three or more at the flop, the
+  exploiter's gain a hand against L2 is no smaller than against M: in the big blind +2.03 ± 0.11
+  against +1.82 ± 0.08 bb a hand, four seeds pooled. L2 reaches those pots in 3.7 and 4.0% of LBR6's
+  hands, M in 9.2 and 9.3%; the frequency accounts for all of M's extra excess there.
+- **The loss per hand is mostly one size: the pot-size raise.** Held to the multiway menu's own
+  sizes, LBR6 keeps 0.29 and 0.34 (L2), 0.42 and 0.47 (M) of its `limped` 3+ edge (H2 holds for L2
+  on seed 3 only). `potbet6`, both replicates pooled, `limped` 3+: the pot-size raise is worth
+  +3.99 ± 0.31 (M) and +1.92 ± 0.21 (L2) bb/100, the pot-size first bet +0.01 ± 0.23 and +0.25 ± 0.15.
+  By the registered rule the raise carries the edge for both. This shows sensitivity to the
+  attacker's sizes; whether a pot-size raise on our own menu repairs it takes a training run.
+- **Translation costs in heads-up limp-raised pots.** An isolation raise of 3.3 to 3.7bb is read as
+  2.5bb; those hands carry +4.58 and +5.62 (M), +2.31 and +2.31 (L2) bb/100. Playing the arm's own
+  preflop, LBR6 gains more (M 2.2 and 1.9 times, L2 4.1 and 1.4): the errors are postflop, in the
+  agent's own limped pots.
+- **Excluded lines.** S's reading of other players' limps as opens costs at most 1.65 bb per
+  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's
+  one tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 and 28 ± 4 bb
+  per occurrence taken with every hand, in 0.17 and 0.21% of LBR6's hands (registered worst case
+  +2.07 ± 0.57 and +2.35 ± 0.61 bb/100). 8bb isolation raises over the agent's own limp gain LBR6
+  +19.9 and +16.4 (M), +12.6 and +14.0 (L2) bb/100 (on the tree, resized). No line is material at the
+  tuning tables, and none is catastrophic by the registered measure (H3 not supported as
+  registered).
+- **No translation bug** in any tree: every exact reading of the 255 catalogued and about 45,000
+  observed sequences keeps players, seat to act, pot, contributions and stacks equal to the real
+  game.
+- Deeper stacks enlarge the limped multiway excess (200bb: L2 +5.17 and +5.62, M +10.73 and +13.00
+  bb/100, against +2.49 and +3.72, +8.42 and +6.50 at 100bb on the same deals).
+- L2's overall excess over S moves between trainings (+1.80 ± 1.36, +4.41 ± 1.38); M's doesn't show it
+  (+7.09 ± 1.42, +7.52 ± 1.43).
+
+Lab scale only. The second replicates' readings stopped three times (a usage limit and two
+container restarts) and resumed at the first step without a report (README, section 9).
+
 ## S1b limp review, items 4 and 6: the LBR6 audit and the gate's power (19 to 22 Dec 2026, $0)
 
 `docs/research/runs/s1b/limp_review/lbr6_power/` (PREREG.md committed before any reading; seeds
