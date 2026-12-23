@@ -3,8 +3,8 @@
     python read_fc.py pilot OUT     the pilot's reading (JSON on stdout; exit 1 on a problem)
     python read_fc.py dev OUT ROUND REPO   the development round's reading (REPO: the build's checkout)
     python read_fc.py t OUT REPO    FC-T's reading (exit 1 on a stop or a problem)
-    python read_fc.py e1|e2 OUT REPO SHARDS DEALS   FC-E1's or FC-E2's reading (paired with es-NNN)
-    python read_fc.py a|a2 OUT REPO SHARDS          FC-A's (paired with a-NN) or FC-A2's reading
+    python read_fc.py e1|e2 OUT REPO SHARDS DEALS   FC-E1's or FC-E2's reading (S fresh: e-s-NN)
+    python read_fc.py a|a2 OUT REPO SHARDS          FC-A's or FC-A2's reading (S fresh)
     python read_fc.py b OUT REPO    FC-B's reading (X - B0 and S - B0, reported)
     python read_fc.py m OUT REPO    FC-M's reading (M1-6 from FC-T's streams, N1-6's notes)
     python read_fc.py s OUT         FC-S's reading (the latency runs on both sets)
@@ -388,20 +388,7 @@ def t_reading(out: str, repo: str, prefix: str = "t", decks: int = 300) -> int:
     return 1 if problems or stops else 0
 
 
-OLD = "docs/research/runs/s1b/b_lab/results_pf/shards.tar.xz"
 TE = 20.0   # Te, bb/100 (provisional, as S1b's)
-
-
-def old_file(repo: str, name: str, tmp: str) -> str:
-    """One of S_pf's results (results_pf's archive) unpacked into tmp."""
-    import tarfile
-    dest = os.path.join(tmp, name)
-    if not os.path.exists(dest):
-        with tarfile.open(os.path.join(repo, OLD)) as tf:
-            data = tf.extractfile(name).read()
-        with open(dest, "wb") as f:
-            f.write(data)
-    return dest
 
 
 def lbr6_x_counts(out: str, names) -> dict:
@@ -412,19 +399,17 @@ def lbr6_x_counts(out: str, names) -> dict:
 
 
 def e_reading(out: str, repo: str, step: str, shards_n: int, deals: int) -> int:
-    """FC-E1 (step e1) and FC-E2 (step e2): LBR6-wide-T against X minus against S_pf, paired
-    by deal with S_pf's es-NNN rows (1,301,536), all-in equity judged (actual and A6 beside),
-    in bb/100 a hand. E1: each shard's six rotations (one hand a deal each, a learning X) are
-    the deal's six hands, against S_pf's six replays. E2: duplicate against duplicate, each
+    """FC-E1 (step e1) and FC-E2 (step e2): LBR6-wide-T against X minus against S (S_pf),
+    paired by deal with S played fresh in duplicate on the same deals (e-s-NN; E2's are E1's
+    first shards), all-in equity judged (actual and A6 beside), in bb/100 a hand. E1: each
+    shard's six rotations (one hand a deal each, a learning X) are the deal's six hands,
+    against S's six replays. E2: duplicate against duplicate, each
     bait and arm. Stop if Δ + 1.96 SE >= Te (20): E1's Δ, E2 (a)'s for any bait."""
-    import tempfile
     sys.path.insert(0, os.path.join(repo, "tools"))
     import shards as sh  # noqa: E402
 
-    tmp = tempfile.mkdtemp()
     problems, stops, arms = [], [], {}
-    olds = [old_file(repo, f"es-{k:03d}.csv", tmp) for k in range(shards_n)]
-    s_deals = sh.read_lbr6_rows(olds)
+    s_deals = sh.read_lbr6_rows([os.path.join(out, f"e-s-{k:02d}.csv") for k in range(shards_n)])
     if step == "e1":
         groups = {"e1": None}
     else:
@@ -446,7 +431,7 @@ def e_reading(out: str, repo: str, step: str, shards_n: int, deals: int) -> int:
             x_deals = sh.read_lbr6_rows([os.path.join(out, f"{n}.csv") for n in names])
         if len(x_deals) != len(s_deals) or any(a["hands"] != b["hands"]
                                                for a, b in zip(x_deals, s_deals)):
-            problems.append(f"{label}: {len(x_deals)} deals against S_pf's {len(s_deals)}, "
+            problems.append(f"{label}: {len(x_deals)} deals against S's {len(s_deals)}, "
                             "or another number of hands")
             continue
         diff = {k: sh.figure([a[k] / a["hands"] - b[k] / b["hands"]
@@ -496,40 +481,59 @@ def arena_x_counts(out: str, names) -> dict:
     return x_counts(reps)
 
 
+def mean_se(v) -> dict:
+    """The mean over streams, its SE and the total."""
+    m = sum(v) / len(v)
+    se = (sum((x - m) ** 2 for x in v) / (len(v) - 1) / len(v)) ** 0.5 if len(v) > 1 else None
+    return {"streams": len(v), "mean": m, "se": se, "total": sum(v)}
+
+
+def arena_ledgers(out: str, name: str) -> dict:
+    """X's ledgers over the field at the end of one stream (table-match's stdout line): the
+    gifts it credits the opponents, the risk it charged and the budget left, summed, bb."""
+    line = open(os.path.join(out, f"{name}.out")).read().strip().splitlines()[-1]
+    total = {"gifts_bb": 0.0, "risk_bb": 0.0, "budget_bb": 0.0}
+    for seat in json.loads(line).get("other_seats", []):
+        for led in seat.get("ledgers", []):
+            for k in total:
+                total[k] += led["ledger"][k]
+    return total
+
+
 def a_reading(out: str, repo: str, step: str, shards_n: int) -> int:
-    """FC-A (step a: against S_pf's a-NN rows, 1,301,537) and FC-A2 (step a2: lab_t's field
-    and the k20 file's, S played fresh): X at one seat among five, each rotation one stream,
-    minus S there, paired by deal and rotation, the deal the unit; 'main' (all-in equity)
+    """FC-A (step a: five R) and FC-A2 (step a2: lab_t's field and the k20 file's): X at one
+    seat among five, each rotation one stream, minus S there (played fresh in duplicate),
+    paired by deal and rotation, the deal the unit; 'main' (all-in equity)
     judged, 'aivat' beside (not validated for search agents). Stop if |x| > 2.5 SE, or the
     book restricts more than 5% of X's commits against the field (restricted_segments /
-    segments: the material classes it finds, where σ* is the field's own play or near it)."""
-    import tempfile
+    segments: the material classes it finds, where σ* is the field's own play or near it).
+    X's ledgers over the streams are reported beside (Amendment 2 reads the gifts against the
+    field's real mistakes, which a replay measures: fc/diag/gifts.py)."""
     sys.path.insert(0, os.path.join(repo, "tools"))
     import shards as sh  # noqa: E402
 
-    tmp = tempfile.mkdtemp()
     problems, stops, fields = [], [], {}
     labels = ["a"] if step == "a" else ["a2-t", "a2-k20"]
     for label in labels:
-        if step == "a":
-            xn = [f"a-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
-            s_paths = [old_file(repo, f"a-{k:02d}.rows", tmp) for k in range(shards_n)]
-        else:
-            xn = [f"{label}-x-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
-            s_paths = [os.path.join(out, f"{label}-s-{k:02d}.rows") for k in range(shards_n)]
+        x_name = "a" if step == "a" else f"{label}-x"
+        xn = [f"{x_name}-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
+        s_paths = [os.path.join(out, f"{label}-s-{k:02d}.rows") for k in range(shards_n)]
         main, aivat, deals, missing = arena_pairs(
             sh, [os.path.join(out, f"{n}.rows") for n in xn], s_paths)
         if missing:
             problems.append(f"{label}: {len(missing)} (deal, rotation) unpaired, e.g. {missing[:3]}")
         c = arena_x_counts(out, xn)
         share = c.get("restricted_segments", 0) / max(1, c.get("segments", 0))
+        ledgers = [arena_ledgers(out, n) for n in xn]
         per_stream = []
         for n in xn:
             cs = arena_x_counts(out, [n])
             per_stream.append(cs.get("restricted_segments", 0) / max(1, cs.get("segments", 0)))
         fields[label] = {"deals": deals, "x_minus_s_main": main, "x_minus_s_aivat": aivat,
                          "x": c, "restricted_share": share,
-                         "restricted_share_by_stream": per_stream}
+                         "restricted_share_by_stream": per_stream,
+                         "ledgers": {k: mean_se([led[k] for led in ledgers])
+                                     for k in ("gifts_bb", "risk_bb", "budget_bb")}}
         if main["se"] and abs(main["bb100"]) > 2.5 * main["se"]:
             stops.append(f"{label}: |{main['bb100']:+.1f}| > 2.5 x {main['se']:.1f}")
         if share > 0.05:

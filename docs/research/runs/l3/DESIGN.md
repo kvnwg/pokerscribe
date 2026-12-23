@@ -187,8 +187,8 @@ risk of a key that misses an input). S, a separate object, keeps its caches as t
 
 ### 4.1 F2 as built
 
-π_θ(a | h, I) ∝ σ̃*(a | h, I) · exp(θ_c · φ(a, h)), σ̃* being σ* with a 2% floor spread over the
-actions, φ six features (aggression, folding, bluffing, trapping, size, size tell), c the
+π_θ(a | h, I) ∝ σ̃*(a | h, I) · exp(θ_c · φ(a, h)), σ̃* being σ* with a floor spread over the
+actions (2% in F2; 1% in `l3.json` since `PREREG_FC.md`'s Amendment 2), φ six features (aggression, folding, bluffing, trapping, size, size tell), c the
 situation's class (L0 the player to L5 board texture and size faced), θ_c pooled down the class
 tree. Its read gives θ̂ and a confidence w = Σ τ_l² n_l / (n_l + 20) / Σ τ_l² (n / (n + 20) when
 every level has seen n decisions). Details: `engine/crates/oppmodel/README.md`. Six-max classes are
@@ -332,15 +332,16 @@ p(I) = p_max · w(I) · m(I).
 w(I) is the model's confidence at I's class. m(I), the **materiality**, is the largest over the
 six features f of
 
-m_f = ramp(P_f; 0.80, 0.95) · ramp(|μ_f|; 0.25, 0.50) · [n_eff,f ≥ 10],
+m_f = ramp(P_f; 0.95, 0.99) · ramp(|μ_f|; 0.25, 0.50) · [n_eff,f ≥ 10],
 
 P_f the posterior probability of the sign of θ_f at the class, μ_f its mean, n_eff,f its
 effective sample (counted through the class hierarchy since 16 Dec 2026: the class's own
 decisions plus its ancestors' evidence from outside it, each level's worth at most n0; the free
 check found the class's own count alone under 10 in 300-hand streams, `PREREG_FC.md`,
-Amendment 1), ramp(x; a, b) = min(1, max(0, (x - a) / (b - a))). So m is 0 below the notes'
-"some evidence" bar (0.80 and an effective sample of 10, a deviation of 0.25) and rises smoothly
-to 1, which keeps a few hands from flipping X's play in a class (an adversary could trigger a
+Amendment 1), ramp(x; a, b) = min(1, max(0, (x - a) / (b - a))). The sign ramp was 0.80 to 0.95,
+the notes' "some evidence" bar, until 23 Dec 2026: against σ*'s own play it found material classes
+in 24.9% of X's commits, by chance (`PREREG_FC.md`, FC-A and Amendment 2). So m is 0 below its
+bars (0.95, an effective sample of 10, a deviation of 0.25) and rises smoothly to 1, which keeps a few hands from flipping X's play in a class (an adversary could trigger a
 jump cheaply). m > 0 somewhere in a round's tree is also the switch for running X's solve at all
 (5.4): a model that has learned "this player plays like σ*" with high confidence costs no second
 solve. The rate at which m > 0 against equilibrium players (R, lab_t, a lab blueprint of another
@@ -454,16 +455,21 @@ solves and their passes all use it.
 two, from that round's reference solve (its average strategy σ_S for both players, S's belief
 about j's range):
 
-g = Σ_h r_j(h) σ̃_S(a | h) · [v_j(I, h) - v_j(I, a, h)] / Σ_h r_j(h) σ̃_S(a | h),
+u(I, a) = Σ_h r_j(h) σ̃_S(a | h) · [v_j(I, h) - v_j(I, a, h)] / Σ_h r_j(h) σ̃_S(a | h),
+g = u(I, a) - Σ_b P(b) u(I, b),
 
-r_j j's reach-weighted range at I, σ̃_S j's strategy in the reference solve with F2's 2% floor,
+r_j j's reach-weighted range at I, σ̃_S j's strategy in the reference solve with a 2% floor (`gift_floor`),
 v_j(I, h) j's counterfactual value at I under σ_S, v_j(I, a, h) the value of the action j took.
-The weights are the posterior over j's hands given the action, under σ_S.
+The weights are the posterior over j's hands given the action, under σ_S; P(b) is the probability
+that σ_S takes b at I. (The second term since 23 Dec 2026, `PREREG_FC.md`, Amendment 2; g was u.)
 
-- **Zero for an opponent who plays σ_S.** Without the floor, if j plays σ_S then
-  E[g] = Σ_a P(a) Σ_h [r_j(h) σ_S(a | h) / P(a)] [v_j(I, h) - v_j(I, a, h)]
+- **Zero for an opponent who plays σ_S**, at any floor: Σ_a P(a) g(I, a) = 0 by the second
+  term. Without the floor that term is 0 itself, since if j plays σ_S then
+  E[u] = Σ_a P(a) Σ_h [r_j(h) σ_S(a | h) / P(a)] [v_j(I, h) - v_j(I, a, h)]
   = Σ_h r_j(h) [v_j(I, h) - Σ_a σ_S(a | h) v_j(I, a, h)] = 0, since v_j(I, h) is that average.
-  The floor adds a small bias, measured by the test on σ_S's own play (10).
+  The floor puts hands in the posterior that never take the action, at their regret, so u credits
+  a perfect opponent. This was called a small bias here; the free check measured it at 30% of the
+  credit R got (+4.2 of +14.2 bb in 405 hands), and the second term takes it off.
 - **What it credits.** For an action outside σ_S's support the floor makes the posterior the
   range average, and g = Σ_h r_j(h) [v_j(I, h) - v_j(I, a, h)] / Σ_h r_j(h), positive. For an
   action inside it, at an approximate equilibrium every hand that takes it is nearly indifferent,
@@ -535,7 +541,7 @@ the measured D in 95% of commits (`tools/l3_kappa.py`; proposed, Kevin's with T3
 | Constant | Meaning | Starting value (proposed) |
 | --- | --- | --- |
 | p_max | the most the opponent is held to the model at full confidence | 0.8 |
-| materiality | the ramps of 5.3: sign probability 0.80 to 0.95, size 0.25 to 0.50, effective sample at least 10 | as written |
+| materiality | the ramps of 5.3: sign probability, size, effective sample | 0.95 to 0.99 (0.80 to 0.95 until Amendment 2), 0.25 to 0.50, at least 10 |
 | ε0 | the allowance per searched pot of two against j, in big blinds | 0.05 under γ = 1; under γ = 0, from the no-worse margin (K2) |
 | γ | the funding rule (5.4) | 1 in the free check, its shadow ledger at γ = 0 reported beside it; the gate's value is K2 |
 | gifts | `posterior` (5.4) or `support` (the fallback) | `posterior` |
@@ -956,7 +962,7 @@ own safety measurement before it is turned on.
 | T6 | k10 buckets on the lab bot | prototype only | the gate runs on the incumbent's buckets |
 | T7 | s(h) read once at the round's root, not updated down the tree | a gain left out, unknown (wrong exactly after raises, where the bluffing and trapping features matter); bounded against S by the budget | a later build updating s(h) at raises, against version 1 on the training tables |
 | T8 | The restriction only at the solve's own street | a gain left out, unknown; bounded by the budget | the share of j's decisions in a hand that are restricted; T2's lane |
-| T9 | The materiality bar and its ramp (0.80 to 0.95, 0.25 to 0.50, n_eff 10) | a gain left out where the evidence is real but under the bar; bounded by the budget | the materiality rate against equilibrium fields and against the training bots, by hands |
+| T9 | The materiality bar and its ramp (0.95 to 0.99 since Amendment 2, 0.25 to 0.50, n_eff 10) | a gain left out where the evidence is real but under the bar; bounded by the budget | the materiality rate against equilibrium fields and against the training bots, by hands |
 | T10 | The session length (300 hands in the free check, 500 proposed for G1) | none to play; shorter sessions give more units for the same hands but understate the gain | the learning curve; the session length is pre-registered with the estimand |
 | T11 | X's caches cleared at every observed hand | time only, no play | the layer's time split (8) |
 | T12 | Gifts read from the reference solve, not the mixture played; the posterior form credits little for frequency deviations inside S's support | under γ = 1, a budget smaller (or larger) than Ganzfried and Sandholm's accounting; a gain left out where gifts are under-credited | the gifts both ways and by source (11); the shadow ledger |
