@@ -1,0 +1,16 @@
+R gaps with the shared decks' noise in the SE (after the fact, not a rule), bb/100
+
+| Arms | Length | Runs | Gap | Registered SE | Shared-deck part | SE with both |
+|---|---|---|---|---|---|---|
+| M less S | 64M | 6, 6 | +0.44 | 0.40 | 0.28 | 0.49 |
+| M less S | 256M | 6, 6 | +2.18 | 0.27 | 0.33 | 0.43 |
+| M less S | 512M | 3, 3 | +2.29 | 0.48 | 0.36 | 0.60 |
+| M less S | 64M to 256M | 6, 6 | +1.73 | 0.28 | 0.18 | 0.33 |
+| M less S | 256M to 512M | 3, 3 | +0.21 | 0.30 | 0.16 | 0.34 |
+| M less S | 64M to 512M | 3, 3 | +2.02 | 0.54 | 0.25 | 0.60 |
+| L2 less S | 64M | 3, 6 | +1.12 | 0.53 | 0.12 | 0.62 |
+| L2 less S | 256M | 3, 6 | +1.29 | 0.39 | 0.16 | 0.32 |
+| L2 less S | 64M to 256M | 3, 6 | +0.17 | 0.64 | 0.09 | 0.65 |
+| L2 less M | 64M | 3, 6 | +0.68 | 0.57 | 0.26 | 0.68 |
+| L2 less M | 256M | 3, 6 | -0.88 | 0.10 | 0.32 | 0.33 |
+| L2 less M | 64M to 256M | 3, 6 | -1.57 | 0.69 | 0.17 | 0.71 |

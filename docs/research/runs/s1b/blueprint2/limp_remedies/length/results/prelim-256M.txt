@@ -1,0 +1,359 @@
+Seeds [1, 3, 4]; rungs read {1: {'Tab': ['64M', '128M', '256M'], 'F': ['64M', '128M', '256M']}, 3: {'Tab': ['64M', '128M', '256M'], 'F': ['64M', '128M', '256M']}, 4: {'Tab': ['64M', '128M', '256M'], 'F': ['64M', '128M', '256M']}}
+Equivalence check (7.3): {'present': True, 'pass': True}
+
+Tab: against S at the seven tuning tables, bb/100 (mean over seeds ± SE with training noise)
+  change|L2-M|128M|256M               -1.52 ±  0.54 (eval 1.03)  [ -3.85,  +0.81] t2  seeds  -2.07  -2.05  -0.44  sT 0.00
+  change|L2-M|64M|128M                -1.78 ±  0.73 (eval 1.12)  [ -4.94,  +1.38] t2  seeds  -2.79  -2.20  -0.35  sT 0.00
+  change|L2-M|64M|256M                -3.31 ±  1.27 (eval 1.28)  [ -8.76,  +2.15] t2  seeds  -4.86  -4.26  -0.79  sT 0.00
+  change|L2|128M|256M                 -0.42 ±  0.37 (eval 0.86)  [ -2.04,  +1.19] t2  seeds  +0.17  -1.12  -0.33  sT 0.00
+  change|L2|64M|128M                  -0.52 ±  0.70 (eval 0.97)  [ -3.53,  +2.50] t2  seeds  +0.32  +0.04  -1.91  sT 0.00
+  change|L2|64M|256M                  -0.94 ±  0.79 (eval 1.10)  [ -4.34,  +2.46] t2  seeds  +0.49  -1.08  -2.24  sT 0.00
+  change|M|128M|256M                  +1.10 ±  0.62 (eval 0.89)  [ -1.58,  +3.77] t2  seeds  +2.25  +0.94  +0.11  sT 0.00
+  change|M|64M|128M                   +1.27 ±  1.43 (eval 0.99)  [ -4.90,  +7.43] t2  seeds  +3.11  +2.24  -1.56  sT 1.79
+  change|M|64M|256M                   +2.36 ±  2.01 (eval 1.14)  [ -6.26, +10.99] t2  seeds  +5.35  +3.18  -1.45  sT 2.86
+  level|L2-M|128M                     +0.69 ±  0.78 (eval 1.06)  [ -2.66,  +4.03] t2  seeds  +0.34  -0.45  +2.18  sT 0.00
+  level|L2-M|256M                     -0.83 ±  1.30 (eval 0.98)  [ -6.44,  +4.78] t2  seeds  -1.74  -2.50  +1.74  sT 1.48
+  level|L2-M|64M                      +2.47 ±  0.40 (eval 1.13)  [ +0.76,  +4.18] t2  seeds  +3.13  +1.76  +2.53  sT 0.00
+  level|L2|128M                       +1.58 ±  0.28 (eval 0.92)  [ +0.39,  +2.77] t2  seeds  +1.47  +2.10  +1.17  sT 0.00
+  level|L2|256M                       +1.16 ±  0.25 (eval 0.86)  [ +0.09,  +2.22] t2  seeds  +1.64  +0.99  +0.84  sT 0.00
+  level|L2|64M                        +2.10 ±  0.56 (eval 0.98)  [ -0.29,  +4.49] t2  seeds  +1.15  +2.06  +3.08  sT 0.00
+  level|M|128M                        +0.89 ±  1.04 (eval 0.97)  [ -3.56,  +5.35] t2  seeds  +1.13  +2.55  -1.01  sT 0.64
+  level|M|256M                        +1.99 ±  1.45 (eval 0.89)  [ -4.23,  +8.21] t2  seeds  +3.38  +3.49  -0.90  sT 1.98
+  level|M|64M                         -0.37 ±  0.80 (eval 1.04)  [ -3.83,  +3.08] t2  seeds  -1.97  +0.31  +0.55  sT 0.00
+  slope|L2-M|64M|256M                 -1.65 ±  0.63 (eval 0.64)  [ -4.38,  +1.08] t2  seeds  -2.43  -2.13  -0.40  sT 0.00
+  slope|L2|64M|256M                   -0.47 ±  0.40 (eval 0.55)  [ -2.17,  +1.23] t2  seeds  +0.25  -0.54  -1.12  sT 0.00
+  slope|M|64M|256M                    +1.18 ±  1.00 (eval 0.57)  [ -3.13,  +5.50] t2  seeds  +2.68  +1.59  -0.72  sT 1.43
+
+F: LBR6-fcpa6's win less its win against S, bb/100; cell 'players 3+' (X3), then 'total'
+  players 3+ change|L2-M|128M|256M    +0.32 ±  0.10 (eval 0.48)  [ -0.09,  +0.73] t2  seeds  +0.40  +0.13  +0.44  sT 0.00
+  players 3+ change|L2-M|64M|128M     -0.57 ±  0.33 (eval 0.53)  [ -1.99,  +0.86] t2  seeds  -0.50  -0.03  -1.17  sT 0.00
+  players 3+ change|L2-M|64M|256M     -0.24 ±  0.25 (eval 0.59)  [ -1.33,  +0.85] t2  seeds  -0.10  +0.11  -0.73  sT 0.00
+  players 3+ change|L2|128M|256M      -0.11 ±  0.24 (eval 0.43)  [ -1.16,  +0.94] t2  seeds  -0.34  -0.36  +0.38  sT 0.00
+  players 3+ change|L2|64M|128M       -1.35 ±  0.12 (eval 0.48)  [ -1.86,  -0.84] t2  seeds  -1.13  -1.41  -1.52  sT 0.00
+  players 3+ change|L2|64M|256M       -1.46 ±  0.18 (eval 0.53)  [ -2.25,  -0.67] t2  seeds  -1.47  -1.78  -1.14  sT 0.00
+  players 3+ change|M|128M|256M       -0.43 ±  0.20 (eval 0.47)  [ -1.29,  +0.43] t2  seeds  -0.74  -0.50  -0.06  sT 0.00
+  players 3+ change|M|64M|128M        -0.79 ±  0.31 (eval 0.51)  [ -2.11,  +0.54] t2  seeds  -0.63  -1.38  -0.35  sT 0.00
+  players 3+ change|M|64M|256M        -1.22 ±  0.43 (eval 0.56)  [ -3.08,  +0.64] t2  seeds  -1.37  -1.88  -0.41  sT 0.00
+  players 3+ change|S|128M|256M       +0.15 ±  0.16 (eval 0.30)  [ -0.55,  +0.86] t2  seeds  +0.10  +0.46  -0.10  sT 0.00
+  players 3+ change|S|64M|128M        +0.44 ±  0.13 (eval 0.33)  [ -0.10,  +0.99] t2  seeds  +0.46  +0.65  +0.22  sT 0.00
+  players 3+ change|S|64M|256M        +0.60 ±  0.29 (eval 0.37)  [ -0.64,  +1.83] t2  seeds  +0.56  +1.12  +0.12  sT 0.00
+  players 3+ level|L2-M|128M          -4.69 ±  0.64 (eval 0.46)  [ -7.45,  -1.92] t2  seeds  -3.91  -4.19  -5.96  sT 0.78
+  players 3+ level|L2-M|256M          -4.36 ±  0.60 (eval 0.44)  [ -6.96,  -1.77] t2  seeds  -3.51  -4.05  -5.53  sT 0.71
+  players 3+ level|L2-M|64M           -4.12 ±  0.40 (eval 0.48)  [ -5.84,  -2.40] t2  seeds  -3.41  -4.16  -4.79  sT 0.00
+  players 3+ level|L2|128M            +2.07 ±  0.02 (eval 0.41)  [ +1.98,  +2.16] t2  seeds  +2.04  +2.11  +2.06  sT 0.00
+  players 3+ level|L2|256M            +1.96 ±  0.24 (eval 0.39)  [ +0.93,  +3.00] t2  seeds  +1.70  +1.74  +2.44  sT 0.00
+  players 3+ level|L2|64M             +3.42 ±  0.13 (eval 0.43)  [ +2.86,  +3.98] t2  seeds  +3.16  +3.52  +3.58  sT 0.00
+  players 3+ level|M|128M             +6.76 ±  0.64 (eval 0.45)  [ +4.00,  +9.52] t2  seeds  +5.95  +6.30  +8.02  sT 0.79
+  players 3+ level|M|256M             +6.32 ±  0.84 (eval 0.43)  [ +2.71,  +9.93] t2  seeds  +5.21  +5.80  +7.97  sT 1.25
+  players 3+ level|M|64M              +7.54 ±  0.52 (eval 0.47)  [ +5.29,  +9.80] t2  seeds  +6.58  +7.68  +8.38  sT 0.41
+  players 3+ level|S|128M             +7.96 ±  0.38 (eval 0.32)  [ +6.34,  +9.58] t2  seeds  +8.26  +8.40  +7.21  sT 0.35
+  players 3+ level|S|256M             +8.11 ±  0.52 (eval 0.31)  [ +5.87, +10.35] t2  seeds  +8.36  +8.86  +7.11  sT 0.73
+  players 3+ level|S|64M              +7.51 ±  0.26 (eval 0.33)  [ +6.38,  +8.64] t2  seeds  +7.80  +7.75  +6.99  sT 0.00
+  players 3+ slope|L2-M|64M|256M      -0.12 ±  0.13 (eval 0.29)  [ -0.66,  +0.42] t2  seeds  -0.05  +0.05  -0.37  sT 0.00
+  players 3+ slope|L2|64M|256M        -0.73 ±  0.09 (eval 0.26)  [ -1.12,  -0.34] t2  seeds  -0.73  -0.89  -0.57  sT 0.00
+  players 3+ slope|M|64M|256M         -0.61 ±  0.22 (eval 0.28)  [ -1.54,  +0.32] t2  seeds  -0.68  -0.94  -0.20  sT 0.00
+  players 3+ slope|S|64M|256M         +0.30 ±  0.14 (eval 0.18)  [ -0.32,  +0.92] t2  seeds  +0.28  +0.56  +0.06  sT 0.00
+  total change|L2-M|128M|256M         +0.12 ±  0.42 (eval 0.85)  [ -1.67,  +1.90] t2  seeds  -0.64  +0.79  +0.21  sT 0.00
+  total change|L2-M|64M|128M          +0.83 ±  0.68 (eval 0.90)  [ -2.11,  +3.76] t2  seeds  +0.70  +2.07  -0.28  sT 0.00
+  total change|L2-M|64M|256M          +0.94 ±  0.95 (eval 1.01)  [ -3.16,  +5.05] t2  seeds  +0.05  +2.85  -0.07  sT 0.00
+  total change|L2|128M|256M           -0.31 ±  0.08 (eval 0.82)  [ -0.66,  +0.04] t2  seeds  -0.42  -0.15  -0.36  sT 0.00
+  total change|L2|64M|128M            -0.47 ±  0.16 (eval 0.88)  [ -1.17,  +0.23] t2  seeds  -0.23  -0.78  -0.41  sT 0.00
+  total change|L2|64M|256M            -0.78 ±  0.08 (eval 0.97)  [ -1.13,  -0.43] t2  seeds  -0.65  -0.93  -0.76  sT 0.00
+  total change|M|128M|256M            -0.43 ±  0.34 (eval 0.84)  [ -1.90,  +1.04] t2  seeds  +0.22  -0.94  -0.57  sT 0.00
+  total change|M|64M|128M             -1.30 ±  0.81 (eval 0.89)  [ -4.77,  +2.17] t2  seeds  -0.92  -2.84  -0.12  sT 0.00
+  total change|M|64M|256M             -1.73 ±  1.03 (eval 0.99)  [ -6.15,  +2.70] t2  seeds  -0.70  -3.78  -0.69  sT 0.46
+  total change|S|128M|256M            +0.49 ±  0.24 (eval 0.61)  [ -0.53,  +1.51] t2  seeds  +0.43  +0.93  +0.11  sT 0.00
+  total change|S|64M|128M             +0.62 ±  0.16 (eval 0.64)  [ -0.09,  +1.32] t2  seeds  +0.37  +0.93  +0.55  sT 0.00
+  total change|S|64M|256M             +1.11 ±  0.38 (eval 0.73)  [ -0.51,  +2.73] t2  seeds  +0.80  +1.85  +0.66  sT 0.00
+  total level|L2-M|128M               -3.69 ±  0.83 (eval 0.79)  [ -7.26,  -0.13] t2  seeds  -2.06  -4.27  -4.75  sT 0.44
+  total level|L2-M|256M               -3.57 ±  0.53 (eval 0.77)  [ -5.87,  -1.28] t2  seeds  -2.70  -3.48  -4.54  sT 0.00
+  total level|L2-M|64M                -4.52 ±  1.03 (eval 0.81)  [ -8.97,  -0.07] t2  seeds  -2.75  -6.34  -4.47  sT 1.11
+  total level|L2|128M                 +3.45 ±  0.15 (eval 0.76)  [ +2.83,  +4.08] t2  seeds  +3.64  +3.55  +3.17  sT 0.00
+  total level|L2|256M                 +3.14 ±  0.18 (eval 0.74)  [ +2.39,  +3.89] t2  seeds  +3.21  +3.40  +2.81  sT 0.00
+  total level|L2|64M                  +3.92 ±  0.22 (eval 0.79)  [ +2.97,  +4.87] t2  seeds  +3.86  +4.33  +3.57  sT 0.00
+  total level|M|128M                  +7.14 ±  0.73 (eval 0.80)  [ +4.02, +10.27] t2  seeds  +5.69  +7.82  +7.92  sT 0.00
+  total level|M|256M                  +6.71 ±  0.42 (eval 0.78)  [ +4.90,  +8.53] t2  seeds  +5.91  +6.88  +7.35  sT 0.00
+  total level|M|64M                   +8.44 ±  1.19 (eval 0.81)  [ +3.34, +13.54] t2  seeds  +6.62 +10.66  +8.04  sT 1.50
+  total level|S|128M                 +33.20 ±  0.08 (eval 0.70)  [+32.87, +33.53] t2  seeds +33.09 +33.17 +33.35  sT 0.00
+  total level|S|256M                 +33.69 ±  0.20 (eval 0.70)  [+32.83, +34.56] t2  seeds +33.52 +34.09 +33.46  sT 0.00
+  total level|S|64M                  +32.58 ±  0.18 (eval 0.70)  [+31.83, +33.34] t2  seeds +32.72 +32.24 +32.80  sT 0.00
+  total slope|L2-M|64M|256M           +0.47 ±  0.48 (eval 0.50)  [ -1.58,  +2.53] t2  seeds  +0.03  +1.43  -0.04  sT 0.00
+  total slope|L2|64M|256M             -0.39 ±  0.04 (eval 0.48)  [ -0.57,  -0.22] t2  seeds  -0.32  -0.46  -0.38  sT 0.00
+  total slope|M|64M|256M              -0.86 ±  0.51 (eval 0.50)  [ -3.07,  +1.35] t2  seeds  -0.35  -1.89  -0.35  sT 0.23
+  total slope|S|64M|256M              +0.55 ±  0.19 (eval 0.36)  [ -0.26,  +1.36] t2  seeds  +0.40  +0.93  +0.33  sT 0.00
+
+F, the seat split of unraised limped flops of 3+ (levels)
+  seat BTN & line limped & players 3+ level|L2-M|128M  -0.94 ±  0.05 (eval 0.10)  [ -1.15,  -0.74] t2  seeds  -0.91  -0.88  -1.04  sT 0.00
+  seat BTN & line limped & players 3+ level|L2-M|256M  -1.03 ±  0.06 (eval 0.09)  [ -1.28,  -0.77] t2  seeds  -0.93  -1.14  -1.01  sT 0.00
+  seat BTN & line limped & players 3+ level|L2-M|64M  -0.80 ±  0.08 (eval 0.09)  [ -1.13,  -0.47] t2  seeds  -0.74  -0.71  -0.95  sT 0.00
+  seat BTN & line limped & players 3+ level|L2|128M  +0.54 ±  0.09 (eval 0.05)  [ +0.14,  +0.93] t2  seeds  +0.48  +0.72  +0.41  sT 0.13
+  seat BTN & line limped & players 3+ level|L2|256M  +0.56 ±  0.04 (eval 0.05)  [ +0.40,  +0.73] t2  seeds  +0.56  +0.63  +0.50  sT 0.00
+  seat BTN & line limped & players 3+ level|L2|64M  +0.62 ±  0.11 (eval 0.05)  [ +0.16,  +1.09] t2  seeds  +0.62  +0.81  +0.44  sT 0.16
+  seat BTN & line limped & players 3+ level|M|128M  +1.48 ±  0.06 (eval 0.09)  [ +1.23,  +1.74] t2  seeds  +1.40  +1.60  +1.45  sT 0.00
+  seat BTN & line limped & players 3+ level|M|256M  +1.59 ±  0.09 (eval 0.09)  [ +1.21,  +1.97] t2  seeds  +1.49  +1.77  +1.51  sT 0.00
+  seat BTN & line limped & players 3+ level|M|64M  +1.42 ±  0.05 (eval 0.08)  [ +1.21,  +1.64] t2  seeds  +1.36  +1.52  +1.39  sT 0.00
+  seat BTN & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat BTN & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat BTN & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat SB & line limped & players 3+ level|L2-M|128M  +0.21 ±  0.05 (eval 0.12)  [ -0.00,  +0.43] t2  seeds  +0.11  +0.28  +0.23  sT 0.00
+  seat SB & line limped & players 3+ level|L2-M|256M  +0.16 ±  0.12 (eval 0.12)  [ -0.37,  +0.68] t2  seeds  +0.19  +0.35  -0.07  sT 0.07
+  seat SB & line limped & players 3+ level|L2-M|64M  +0.31 ±  0.11 (eval 0.14)  [ -0.19,  +0.80] t2  seeds  +0.11  +0.30  +0.51  sT 0.00
+  seat SB & line limped & players 3+ level|L2|128M  +1.05 ±  0.10 (eval 0.11)  [ +0.61,  +1.48] t2  seeds  +0.86  +1.20  +1.08  sT 0.00
+  seat SB & line limped & players 3+ level|L2|256M  +0.86 ±  0.11 (eval 0.10)  [ +0.37,  +1.35] t2  seeds  +0.76  +1.09  +0.73  sT 0.09
+  seat SB & line limped & players 3+ level|L2|64M  +1.27 ±  0.17 (eval 0.11)  [ +0.54,  +2.01] t2  seeds  +0.95  +1.34  +1.53  sT 0.22
+  seat SB & line limped & players 3+ level|M|128M  +0.84 ±  0.05 (eval 0.08)  [ +0.61,  +1.06] t2  seeds  +0.74  +0.92  +0.85  sT 0.00
+  seat SB & line limped & players 3+ level|M|256M  +0.70 ±  0.07 (eval 0.08)  [ +0.41,  +1.00] t2  seeds  +0.57  +0.74  +0.80  sT 0.00
+  seat SB & line limped & players 3+ level|M|64M  +0.97 ±  0.06 (eval 0.09)  [ +0.70,  +1.24] t2  seeds  +0.84  +1.04  +1.02  sT 0.00
+  seat SB & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat SB & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat SB & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat BB & line limped & players 3+ level|L2-M|128M  -2.31 ±  0.09 (eval 0.19)  [ -2.71,  -1.92] t2  seeds  -2.34  -2.14  -2.46  sT 0.00
+  seat BB & line limped & players 3+ level|L2-M|256M  -2.46 ±  0.09 (eval 0.18)  [ -2.86,  -2.05] t2  seeds  -2.36  -2.37  -2.64  sT 0.00
+  seat BB & line limped & players 3+ level|L2-M|64M  -2.27 ±  0.12 (eval 0.19)  [ -2.79,  -1.75] t2  seeds  -2.42  -2.36  -2.03  sT 0.00
+  seat BB & line limped & players 3+ level|L2|128M  +1.46 ±  0.04 (eval 0.11)  [ +1.29,  +1.64] t2  seeds  +1.52  +1.48  +1.38  sT 0.00
+  seat BB & line limped & players 3+ level|L2|256M  +1.25 ±  0.02 (eval 0.10)  [ +1.16,  +1.34] t2  seeds  +1.27  +1.21  +1.28  sT 0.00
+  seat BB & line limped & players 3+ level|L2|64M  +1.52 ±  0.13 (eval 0.11)  [ +0.95,  +2.10] t2  seeds  +1.26  +1.68  +1.64  sT 0.14
+  seat BB & line limped & players 3+ level|M|128M  +3.77 ±  0.08 (eval 0.18)  [ +3.45,  +4.10] t2  seeds  +3.86  +3.62  +3.85  sT 0.00
+  seat BB & line limped & players 3+ level|M|256M  +3.71 ±  0.11 (eval 0.17)  [ +3.25,  +4.17] t2  seeds  +3.63  +3.58  +3.92  sT 0.00
+  seat BB & line limped & players 3+ level|M|64M  +3.79 ±  0.12 (eval 0.17)  [ +3.28,  +4.31] t2  seeds  +3.68  +4.03  +3.67  sT 0.00
+  seat BB & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat BB & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat BB & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2-M|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2-M|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2-M|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|L2|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|M|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|M|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|M|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat UTG & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|L2-M|128M  -0.32 ±  0.03 (eval 0.05)  [ -0.46,  -0.18] t2  seeds  -0.29  -0.29  -0.39  sT 0.00
+  seat HJ & line limped & players 3+ level|L2-M|256M  -0.36 ±  0.02 (eval 0.04)  [ -0.45,  -0.28] t2  seeds  -0.40  -0.36  -0.33  sT 0.00
+  seat HJ & line limped & players 3+ level|L2-M|64M  -0.29 ±  0.01 (eval 0.04)  [ -0.34,  -0.24] t2  seeds  -0.29  -0.27  -0.31  sT 0.00
+  seat HJ & line limped & players 3+ level|L2|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|L2|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|L2|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|M|128M  +0.32 ±  0.03 (eval 0.05)  [ +0.18,  +0.46] t2  seeds  +0.29  +0.29  +0.39  sT 0.00
+  seat HJ & line limped & players 3+ level|M|256M  +0.36 ±  0.02 (eval 0.04)  [ +0.28,  +0.45] t2  seeds  +0.40  +0.36  +0.33  sT 0.00
+  seat HJ & line limped & players 3+ level|M|64M  +0.29 ±  0.01 (eval 0.04)  [ +0.24,  +0.34] t2  seeds  +0.29  +0.27  +0.31  sT 0.00
+  seat HJ & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat HJ & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|L2-M|128M  -0.65 ±  0.07 (eval 0.06)  [ -0.96,  -0.35] t2  seeds  -0.51  -0.71  -0.74  sT 0.05
+  seat CO & line limped & players 3+ level|L2-M|256M  -0.81 ±  0.04 (eval 0.07)  [ -0.98,  -0.64] t2  seeds  -0.73  -0.87  -0.82  sT 0.00
+  seat CO & line limped & players 3+ level|L2-M|64M  -0.58 ±  0.07 (eval 0.06)  [ -0.90,  -0.27] t2  seeds  -0.44  -0.67  -0.64  sT 0.07
+  seat CO & line limped & players 3+ level|L2|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|L2|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|L2|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|M|128M  +0.65 ±  0.07 (eval 0.06)  [ +0.35,  +0.96] t2  seeds  +0.51  +0.71  +0.74  sT 0.05
+  seat CO & line limped & players 3+ level|M|256M  +0.81 ±  0.04 (eval 0.07)  [ +0.64,  +0.98] t2  seeds  +0.73  +0.87  +0.82  sT 0.00
+  seat CO & line limped & players 3+ level|M|64M  +0.58 ±  0.07 (eval 0.06)  [ +0.27,  +0.90] t2  seeds  +0.44  +0.67  +0.64  sT 0.07
+  seat CO & line limped & players 3+ level|S|128M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|S|256M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+  seat CO & line limped & players 3+ level|S|64M  +0.00 ±  0.00 (eval 0.00)  [ +0.00,  +0.00] t2  seeds  +0.00  +0.00  +0.00  sT 0.00
+
+R (pooled): gaps, bb/100
+  64M   M-S    +0.44 ± 0.40 [ -0.45,  +1.34] pooled df 10.0  no clear difference within 2
+  64M   L2-S   +1.12 ± 0.53 [ -0.13,  +2.38] pooled df 7.0  no clear difference
+  64M   L2-M   +0.68 ± 0.57 [ -0.66,  +2.03] pooled df 7.0  no clear difference
+        sigma_T S 0.27, M 0.40, L2 0.75
+  256M  M-S    +2.18 ± 0.27 [ +1.57,  +2.78] pooled df 10.0  ahead
+  256M  L2-S   +1.29 ± 0.39 [ +0.37,  +2.22] pooled df 7.0  ahead
+  256M  L2-M   -0.88 ± 0.10 [ -1.12,  -0.65] pooled df 7.0  behind within 2
+        sigma_T S 0.40, M 0.00, L2 0.00
+  512M  M-S    +2.29 ± 0.48 [ +0.96,  +3.63] pooled df 4.0  ahead
+        sigma_T S 0.28, M 0.40
+  change 64M|256M   M-S    +1.73 ± 0.28 [ +1.06,  +2.41] grows
+  change 64M|256M   L2-S   +0.17 ± 0.64 [ -2.50,  +2.84] no clear change
+  change 64M|256M   L2-M   -1.57 ± 0.69 [ -3.90,  +0.77] no clear change
+  change 256M|512M  M-S    +0.21 ± 0.30 [ -0.79,  +1.21] no clear change
+  change 64M|512M   M-S    +2.02 ± 0.54 [ -0.13,  +4.16] no clear change
+  slope  64M|256M   M-S    +0.87 ± 0.14 a doubling
+  slope  64M|256M   L2-S   +0.08 ± 0.32 a doubling
+  slope  64M|256M   L2-M   -0.78 ± 0.34 a doubling
+  slope  64M|512M   M-S    +0.71 ± 0.19 a doubling
+
+R (this_study): gaps, bb/100
+  64M   M-S    +0.61 ± 0.56 [ -0.96,  +2.18] pooled df 4.0  no clear difference
+  64M   L2-S   +1.40 ± 0.72 [ -0.61,  +3.41] pooled df 4.0  no clear difference
+  64M   L2-M   +0.79 ± 0.63 [ -1.16,  +2.75] welch df 3.2  no clear difference
+        sigma_T S 0.56, M 0.00, L2 0.75
+  256M  M-S    +2.27 ± 0.47 [ +0.97,  +3.57] pooled df 4.0  ahead
+  256M  L2-S   +1.42 ± 0.47 [ +0.11,  +2.72] pooled df 4.0  ahead
+  256M  L2-M   -0.85 ± 0.11 [ -1.17,  -0.54] pooled df 4.0  behind within 2
+        sigma_T S 0.62, M 0.00, L2 0.00
+        sigma_T 
+  change 64M|256M   M-S    +1.66 ± 0.24 [ +0.65,  +2.68] grows
+  change 64M|256M   L2-S   +0.01 ± 0.64 [ -2.72,  +2.75] no clear change
+  change 64M|256M   L2-M   -1.65 ± 0.68 [ -4.04,  +0.75] no clear change
+  slope  64M|256M   M-S    +0.83 ± 0.12 a doubling
+  slope  64M|256M   L2-S   +0.01 ± 0.32 a doubling
+  slope  64M|256M   L2-M   -0.82 ± 0.34 a doubling
+
+R (crossover_only): gaps, bb/100
+  64M   M-S    +0.28 ± 0.63 [ -1.92,  +2.47] welch df 2.6  no clear difference
+        sigma_T S 0.00, M 0.81
+  256M  M-S    +2.08 ± 0.36 [ +1.08,  +3.08] pooled df 4.0  ahead
+        sigma_T S 0.33, M 0.00
+  512M  M-S    +2.29 ± 0.48 [ +0.96,  +3.63] pooled df 4.0  ahead
+        sigma_T S 0.28, M 0.40
+  change 64M|256M   M-S    +1.80 ± 0.54 [ -0.34,  +3.95] no clear change
+  change 256M|512M  M-S    +0.21 ± 0.30 [ -0.79,  +1.21] no clear change
+  change 64M|512M   M-S    +2.02 ± 0.54 [ -0.13,  +4.16] no clear change
+  slope  64M|256M   M-S    +0.90 ± 0.27 a doubling
+  slope  64M|512M   M-S    +0.71 ± 0.19 a doubling
+
+R rule 3 (L2's growth against M's): {}
+
+Rules (section 9):
+{
+ "Tab": {
+  "M": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "no clear difference",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "no clear difference",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "no clear difference",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "L2": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "no clear difference",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "ahead",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "L2-M": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "no clear difference",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "no clear difference",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "3_L2_growth_against_M": "no clear difference"
+ },
+ "F": {
+  "M": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "ahead",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "L2": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "ahead",
+     "within_2": false
+    }
+   },
+   "2_growth": "falls"
+  },
+  "L2-M": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "behind",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "behind",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "behind",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "S": {
+   "top": "256M",
+   "1_gap": {
+    "64M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "128M": {
+     "reads": "ahead",
+     "within_2": false
+    },
+    "256M": {
+     "reads": "ahead",
+     "within_2": false
+    }
+   },
+   "2_growth": "no clear change"
+  },
+  "3_L2_growth_against_M": "no clear difference"
+ }
+}
+
+Self (mean over seeds):
+  S   64M   three_or_more_share_of_hands 0.0387  three_or_more_share_of_flops 0.0827  limped_share_of_hands 0.0000  limped_three_or_more_share_of_hands 0.0000  limps_per_hand 0.0909
+  S   128M  three_or_more_share_of_hands 0.0371  three_or_more_share_of_flops 0.0792  limped_share_of_hands 0.0000  limped_three_or_more_share_of_hands 0.0000  limps_per_hand 0.0853
+  S   256M  three_or_more_share_of_hands 0.0370  three_or_more_share_of_flops 0.0790  limped_share_of_hands 0.0000  limped_three_or_more_share_of_hands 0.0000  limps_per_hand 0.0815
+  M   64M   three_or_more_share_of_hands 0.1564  three_or_more_share_of_flops 0.2381  limped_share_of_hands 0.2671  limped_three_or_more_share_of_hands 0.1185  limps_per_hand 0.5923
+  M   128M  three_or_more_share_of_hands 0.1634  three_or_more_share_of_flops 0.2468  limped_share_of_hands 0.2574  limped_three_or_more_share_of_hands 0.1243  limps_per_hand 0.5942
+  M   256M  three_or_more_share_of_hands 0.1680  three_or_more_share_of_flops 0.2524  limped_share_of_hands 0.2464  limped_three_or_more_share_of_hands 0.1261  limps_per_hand 0.5890
+  L2  64M   three_or_more_share_of_hands 0.0946  three_or_more_share_of_flops 0.1715  limped_share_of_hands 0.1179  limped_three_or_more_share_of_hands 0.0535  limps_per_hand 0.3094
+  L2  128M  three_or_more_share_of_hands 0.0910  three_or_more_share_of_flops 0.1661  limped_share_of_hands 0.1052  limped_three_or_more_share_of_hands 0.0503  limps_per_hand 0.2878
+  L2  256M  three_or_more_share_of_hands 0.0890  three_or_more_share_of_flops 0.1630  limped_share_of_hands 0.0959  limped_three_or_more_share_of_hands 0.0478  limps_per_hand 0.2735
+
+Replication at 64M (rule 7): {"Tab M 64M": {"this": [-0.373658228386411, 0.8033277116661262], "remedy": [-0.003993772361098075, 1.2758229931050147]}, "X3 M 64M": {"this": [7.543893401544545, 0.5242564313572209], "remedy": [7.246493982372872, 0.5759012717839028]}, "Tab L2 64M": {"this": [2.0974608028703363, 0.555496871831948], "remedy": [-1.3035117930234, 1.2106949518845844]}, "X3 L2 64M": {"this": [3.4231116019247576, 0.13043070158621828], "remedy": [3.2301261857297296, 0.526870029784772]}}
