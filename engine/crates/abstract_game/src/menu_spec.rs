@@ -7,7 +7,8 @@
 //!
 //! - `pre_hu`, `pre_mw`, `flop_hu`, `flop_mw`, `turn_hu`, `turn_mw`, `river_hu`, `river_mw`: a
 //!   street's lists ([`TableMenus::heads_up`] for `_hu`, [`TableMenus::multiway`] for `_mw`),
-//!   levels split by `/`, sizes by `,`: `2.5x` times the bet faced ([`Size::Times`]), `0.75` a
+//!   levels split by `/`, sizes by `,`: `2.5x` times the bet faced ([`Size::Times`]),
+//!   `2.5x+1.5l` that plus 1.5 times it a limper before the flop ([`Size::Iso`]), `0.75` a
 //!   share of the pot ([`Size::Pot`]), `a` all in, `m` the minimum raise, `-` an empty level (no
 //!   raise); `~` alone is an empty list of levels (nobody may bet on that street).
 //! - `open_N` for seat N's opens ([`TableMenus::opens`], button 0, N below 6; `open_sb` is
@@ -192,18 +193,23 @@ fn open(value: &str) -> Result<Option<Vec<Size>>, String> {
     level(value).map(Some)
 }
 
-/// One size: `a`, `m`, `NUMBERx` or `NUMBER`.
+/// One size: `a`, `m`, `NUMBERx`, `NUMBERx+NUMBERl` ([`Size::Iso`]) or `NUMBER`.
 fn size(text: &str) -> Result<Size, String> {
     let size = match text {
         "a" => Some(Size::AllIn),
         "m" => Some(Size::MinRaise),
-        _ => match text.strip_suffix('x') {
-            Some(times) => number(times).map(Size::Times),
-            None => number(text).map(Size::Pot),
+        _ => match (text.strip_suffix('x'), text.strip_suffix('l')) {
+            (Some(times), _) => number(times).map(Size::Times),
+            (None, Some(iso)) => iso
+                .split_once("x+")
+                .and_then(|(times, per)| Some(Size::Iso(number(times)?, number(per)?))),
+            (None, None) => number(text).map(Size::Pot),
         },
     };
     size.ok_or_else(|| {
-        format!("{text:?} is not a size (`a`, `m`, a share of the pot such as 0.75, or 2.5x)")
+        format!(
+            "{text:?} is not a size (`a`, `m`, a share of the pot such as 0.75, 2.5x, or 2.5x+1.5l)"
+        )
     })
 }
 
@@ -289,6 +295,7 @@ fn write_size(size: Size) -> String {
         Size::MinRaise => "m".to_string(),
         Size::Times(x) => format!("{x}x"),
         Size::Pot(x) => format!("{x}"),
+        Size::Iso(x, per) => format!("{x}x+{per}l"),
     }
 }
 
@@ -346,6 +353,24 @@ mod tests {
         expected.multiway[2] = vec![];
         expected.multiway[3] = vec![vec![]];
         assert_eq!(m, expected);
+    }
+
+    #[test]
+    fn isolation_sizes_read_and_write() {
+        use Size::*;
+        let text = "pre_mw=2.5x+1.5l,a/3x,a/2.25x,a/a open_sb=3x+1.5l,a limp=merged";
+        let m = parse_table_menus(text).unwrap();
+        assert_eq!(m.multiway[0][0], vec![Iso(2.5, 1.5), AllIn]);
+        assert_eq!(m.opens[1], Some(vec![Iso(3.0, 1.5), AllIn]));
+        assert_eq!(parse_table_menus(&write_table_menus(&m)), Ok(m));
+        for bad in [
+            "pre_mw=2.5x+l",
+            "pre_mw=x+1l",
+            "pre_mw=2.5+1l",
+            "pre_mw=1x+1l",
+        ] {
+            assert!(parse_table_menus(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]
