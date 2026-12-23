@@ -30,8 +30,9 @@ CASES = {
     # +7.52 +- 0.71 at the old tables. Both attackers were over their limits in the one reading there is.
     "l4096": {"strong": (2.0, 2.0), "weak": (5.0, 2.5), "fcpa6": (9.27, 3.38), "wide-t": (11.89, 8.64)},
     "likeliest": {"br6": (254.0, 1.2), "fcpa6": (30.3, 1.3), "wide-t": (-11.0, 2.4)},
-    "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "session": 60.0},
-    "big-pot": {"small": (-15.0, 6.5), "session": 30.0},
+    "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "session": 54.0},
+    # The faulty search on a small file, three readings in the lab together.
+    "big-pot": {"small": (-11.5, 3.5), "session": 37.0},
 }
 BR6_NOISE = 1.0     # of the difference of two BR6 readings
 
