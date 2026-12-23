@@ -71,11 +71,12 @@ overrules both where they differ. 23 January is the best case, early to mid Febr
 | Phase | Lane | Seeds | State on 23 Dec |
 | --- | --- | --- | --- |
 | 0. Tidy | Two bug fixes: `claude/audit-bug-fixes`. Parked pages: L3 (#316), N1 (#305), spot bank (#292) | | Running |
-| 1. Faster trainer | `claude/fast-trainer-1` and on. Its speed test is repeated first with new seeds, $0 | 1,316,501 to 600 | Started |
+| 1. Faster trainer | `claude/fast-trainer-1` and on | 1,316,501 to 600 | Started |
+| 1a. Its speed test again, $0 | `runs/trainer_repeat/PLAN.md`: two new training seeds against S_3's files, on the seed-3 helper | 1,317,101 to 110 | After X32 |
 | 2. New exam | `claude/exam-1` and on. The outside bot first: `claude/outside-bot`, not started yet | 1,316,601 to 900; 901 to 950 | Started |
 | 3a. Search against strangers | X32, seven free machines | outside the block | Running, ends in the evening UTC |
 | 3b. The council at full size | `claude/council-full-size`, kit first, cap $5 | 1,316,951 to 1,317,000 | Kit started |
-| 4. Choose the tree, train once | Lab trainings of MW, MWI and today's tree, three seeds each, $0 | 1,317,001 to 100 | After X32, same machines |
+| 4. Choose the tree, train once | `runs/tree_choice/PLAN.md`: MW, MWI and today's tree, trained once on each of four free machines, $0. Then one full-size training | 1,317,001 to 100 | After X32, same machines |
 | 5 to 7 | Council in the real code, search on the new base, the full exam | | Wait for the phases before |
 
 **Paused**, each with a PARKED page: L3, the neural ladder, growing the spot bank, new limp studies. The limp
