@@ -1,7 +1,6 @@
 # Mark 3's 4,096M file against R+ on fresh deals (pre-registration, 22 Dec 2026)
 
-**Cap: $3 proposed, NOT APPROVED. Nothing launches until Kevin approves it and this line says so.**
-Written before any hand is played.
+**Cap: $3, approved by Kevin on 22 Dec 2026.** Written before any hand is played.
 
 - **Objective.** Is Mark 3's 4,096M file S1b's base candidate, in place of R+ (Mark 3's 1,024M file)?
 - **Why test it again.** A0 (17 Dec) read it once: ahead at the tables twice (+2.65 ± 0.60, +2.46 ±

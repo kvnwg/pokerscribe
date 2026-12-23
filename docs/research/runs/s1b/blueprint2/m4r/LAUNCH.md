@@ -1,6 +1,6 @@
-# Launch brief: Mark 3's 4,096M on fresh deals (proposed cap $3, not approved)
+# Launch brief: Mark 3's 4,096M on fresh deals (cap $3)
 
-**Do not launch until `PREREG.md` records Kevin's approval of the cap.** Run from Kevin's Mac, in
+Kevin approved the cap on 22 Dec 2026 (`PREREG.md`). Run from Kevin's Mac, in
 order, by him or by a session with his Mac attached. The run is
 `PREREG.md`; the machinery is A0's (`../route_l/LAUNCH.md`). Stop at anything unexpected. Never raise
 `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
