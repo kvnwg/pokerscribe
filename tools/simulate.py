@@ -54,6 +54,7 @@ from app.poker.advice import advise  # noqa: E402
 from app.poker.ranges import preflop_percentile  # noqa: E402
 from app.state.model import Action, Field, GameState, Player  # noqa: E402
 from app.state.positions import position_names  # noqa: E402
+from tools import agents  # noqa: E402
 
 SB, BB = 1.0, 2.0
 POSITIONS = ["BTN", "SB", "BB", "UTG", "HJ", "CO"]  # by seat offset from the button
@@ -567,11 +568,17 @@ def agent_name(overrides: Optional[dict]) -> Optional[str]:
 
 def parse_variant(text: str) -> dict:
     """A variant from the command line: JSON overrides of advice.TUNING, or a Rust strategy's
-    name ("blueprint:<file>", "search6:<file>[?options]", "pfsearch:<file>[?options]",
-    "lbr-call", ...) for {"agent": name}."""
-    if text.startswith(("blueprint:", "search6:", "pfsearch:", "lbr-")):
+    name ("blueprint:<file>", "search6:<file>[?options]", "lbr-call", ...: tools/agents.py, the
+    names whose chances can be asked) for {"agent": name}."""
+    entry = agents.entry(text)
+    if entry is not None:
+        if not entry["strategy"]:
+            raise ValueError(f"{text}: it plays, but can't say its chances for a hand, so it can't take the app's seat")
         return {"agent": text}
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise ValueError(f"{text!r} is neither an agent's name (python tools/agents.py lists them) nor JSON") from None
 
 
 def strategy(name: str):

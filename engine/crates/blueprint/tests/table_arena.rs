@@ -1,6 +1,6 @@
 //! A table blueprint at a real six-max table (Phase 8): seated in the arena through its
 //! `lbr::Strategy`, as `blueprint:<file>` seats a table file from Python
-//! (engine/crates/py/src/agents.rs), every action it returns is legal, AIVAT corrects every
+//! (engine/crates/search/src/agents.rs), every action it returns is legal, AIVAT corrects every
 //! one of its decisions (the chances it reports are the ones it drew with, and its answers
 //! elsewhere depend only on what it sees), a seed plays the same match on any number of
 //! threads, and it beats the arena's rule bot and random bot.
