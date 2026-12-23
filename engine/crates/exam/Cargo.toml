@@ -1,0 +1,17 @@
+[package]
+name = "exam"
+version = "0.1.0"
+edition = "2021"
+description = "The exam every new version sits: three kinds of weak tables (the simulator's formula, hand-written amateurs, players learned from recorded hands) on separate seed ranges, and the job that plays them."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+eval = { path = "../eval" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+rayon = "1"
+serde_json = "1"
+
+[[bin]]
+name = "exam"
+path = "src/bin/exam.rs"

@@ -659,7 +659,7 @@
       "name": "exam-tuning",
       "milestone": "later",
       "seeds": [1316601, 1316700],
-      "use": "The new exam (approved 23 Dec 2026, docs/research/runs/audit_2026_12_23), tuning range: tables, dry runs and checks anyone may look at while building or choosing settings. 1,316,601 the pinned bot decisions (tools/pin_simbots.py), 1,316,602 a longer check of the same. Each further use is written in the exam's README before it is played. Registered before any of them is used.",
+      "use": "The new exam (approved 23 Dec 2026, docs/research/runs/audit_2026_12_23), tuning range: tables, dry runs and checks anyone may look at while building or choosing settings. 1,316,601 the pinned bot decisions (tools/pin_simbots.py), 1,316,602 a longer check of the same, 1,316,603 exam tables while the generator was built, 1,316,604 and 605 its tests. Each further use is written in the exam's README before it is played. Registered before any of them is used.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
