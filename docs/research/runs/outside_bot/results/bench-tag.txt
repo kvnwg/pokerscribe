@@ -1,0 +1,6 @@
+report compact:/home/user/outside/weights/B-local-2e10.plcp: {"on_menu":{"decisions":51866,"miss":0.0000,"desync":0.0000,"why":[0,0,0,1,0],"p_fold":0.6012,"p_call":0.1421,"p_raise":0.2567},"after_off_menu":{"decisions":68087,"miss":0.0113,"desync":0.0108,"why":[0,0,0,734,0],"p_fold":0.6507,"p_call":0.2385,"p_raise":0.0994}}
+15000 deals, 90000 hands
+  compact:/home/user/outside/weights/B-local-2e10.plcp raw +352.1 ± 104.5 mbb/g  aivat +364.3 ± 63.9  var-ratio hand 2.8x deal 2.7x
+    by seat (SB,BB,..): +249 -284 +640 +345 +392 +772
+  tag                    raw -70.4 ± 20.9 mbb/g  aivat -72.9 ± 12.8  var-ratio hand 2.8x deal 2.7x
+    by seat (SB,BB,..): -442 -706 +313 +255 -118 +276
