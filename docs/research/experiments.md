@@ -11177,19 +11177,27 @@ nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316
 - **Outcome of item 7's forecast (22 Dec)**: the 2,048M repeat failed (+0.79 ± 0.33, z 2.40,
   #307). The forecast took the first reading, read because it had cleared a bar, as the truth.
 - **Item 10, the synthesis, as a draft (23 Dec)** (`SYNTHESIS.md`, arithmetic `synthesis.py`):
-  one plain page for Kevin, then the evidence. Recommendation: S stays the tree and no limp
-  training is paid for until items 1 (#297) and 5 (#302), Mark 3's 4,096M test (m4r) and the x4
-  split report; S against L2 at full scale is held. If item 5's pot-size multiway raise (MW)
-  answers, the run worth paying for is MW against S (or SW, if the size helps every multiway
-  pot); L2 against S only if no remedy answers, item 1 doesn't find L2 growing less than M, the
-  x4 split puts half of x4 on L2's tree, and Kevin accepts L2's rare off-tree spot (about 2
-  bb/100 to a best responder, seen by no gate). m4r's wide-T result fixes the selection stage
-  (4,096M if it passes, else 2,048M). At the formal sizes: L2 chosen over S at 4,096M with 0.28
-  to 0.49 if it keeps half of x4 or more (0.54 to 0.73 at 2,048M); wide-T is the limit for every
-  arm, S included (a fresh S 0.55 at 4,096M); M as trained 0.03. Cost if triggered: $20 to $22
-  central, $26.4 to $29.1 expected, $70 to $84 at most with the continuation; $14.5 to $15.4 at
-  2,048M. Gaps for items 1 and 5, m4r and the split are marked, each with what its outcomes would
-  change, written before them. `fallback.py` now uses item 6's final fcpa6 tau (1.16).
+  one plain page for Kevin, then the evidence, against S1b's new base candidate, Mark 3's 4,096M
+  (#311).
+  - **Recommendation**: S stays the tree and no limping tree is trained until items 1 (#297) and 5
+    (#302) and the x4 split report. If the pot-size multiway raise answers, train M with it (MW)
+    alone, judged against 4,096M; if the last-node read rule answers, test L4096 with it (no
+    training); if nothing answers, test L4096 as it is, then L2 if its triggers hold. L2 stays held.
+  - **A fresh formal test of L4096 against 4,096M**: $0.67 to $1.40 (cap $3). Pass chance: strength
+    1.00, fcpa6 0.33 (excess about +8.5 ± 3.1), wide-T 0.74 (+5.3 ± 8.1), all four 0.24 (0.18 to
+    0.32). Worth asking for once, after the screen (it may offer a better version of the same file)
+    and before leaf tables are built on 4,096M (a pass would change the base); not if MW is the
+    answer, since a leaky limping base would then have to be beaten on strength by its own repair.
+    Kevin's decision; not launched.
+  - **Design if a training is triggered**: one arm instead of two, since the base is a finished S
+    file with formal readings. MW $12.0 central, $16.7 slow, $48.8 at most with the continuation;
+    L2 $10.1, $13.9, $37.5. All four conditions: MW 0.57 to 0.62 if the size removes half the hole
+    and half of x4 or more is kept; L2 0.61 to 0.78 on the same strength.
+  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact); "long
+    files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52 doesn't
+    support it, nor item 7's drift of about +5 a doubling).
+  - Gaps for items 1 and 5 and the split are marked, each with what its outcomes would change,
+    written before them. `fallback.py` now uses item 6's final fcpa6 tau (1.16).
 - **Spend**: $0.
 
 ## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)

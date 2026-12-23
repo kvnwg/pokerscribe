@@ -1,7 +1,9 @@
 # Item 9: a better experiment, or a better use of the budget? (19 Dec 2026, $0)
 
 **Superseded where they differ by `SYNTHESIS.md`** (item 10, 23 Dec): rank 1 (the 2,048M repeat)
-failed (+0.79 ± 0.33, z 2.40); rank 3 (more deals) was adopted by Kevin on 22 Dec.
+failed (+0.79 ± 0.33, z 2.40); rank 3 (more deals) was adopted by Kevin on 22 Dec. The
+"second wall" below is not supported at full scale: Mark 3's 4,096M passed wide-T on fresh deals
+(+0.78 ± 3.52, #311) and is S1b's base candidate.
 
 Draft, written before the other lanes report; item 10 revisits it. Figures are from the
 repository; the pass probabilities use item 7's model (`FALLBACK.md`, `results/fallback.txt`)
