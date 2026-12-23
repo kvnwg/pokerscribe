@@ -9,8 +9,10 @@ Pluribus). The crate has no dependencies. The test games live next to it in `../
 
 - `Game` trait (`src/game.rs`): n players, chance nodes with explicit probabilities, information
   set keys (`u64`), legal actions, terminal utilities. Lists are written into buffers the caller
-  owns. Optional hooks: `sample_chance` (deal without listing the deck) and `prune_exempt` (no
-  pruning on the last betting round, as in Pluribus).
+  owns. Optional hooks: `sample_chance` (deal without listing the deck), `prune_exempt` (no
+  pruning on the last betting round, as in Pluribus), and two for speed that change no result:
+  `look` (look something up only once a position needs it) and `visit` (play a move and take it
+  back, instead of playing it on a copy).
 - Full-width solvers (`Cfr`, `src/cfr.rs`): `Variant::Vanilla`, `CfrPlus`, `Linear`, and
   `Discounted { alpha, beta, gamma }` with `Variant::DCFR` = alpha 1.5, beta 0, gamma 2. Updates
   alternate between players, as in OpenSpiel's `CFRSolver`.

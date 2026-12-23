@@ -6,6 +6,7 @@
 //!   the run in one session, checkpoint and file byte for byte.
 //! - Situations never visited, and visited but never averaged, are exported by today's rule.
 //! - Every reader takes the files: loaded and mapped, played in the arena, answered by BR6.
+//! - Regrets that reach the largest number they can hold are counted, street by street.
 //! - A file's fingerprint leaves out the training time and nothing else.
 //! - On a small hold'em game the file ties with today's trainer's, and a best response wins no
 //!   more against it, within tolerances written down before the runs
@@ -23,8 +24,8 @@ use abstract_game::{BoardRows, TableGame};
 use blueprint::seat::answering_agent;
 use blueprint::table_match::{run, OtherSeat, TableMatch};
 use blueprint::{
-    response_value, DenseSettings, FileGame, Load, PruneSettings, ResponseGame, StrategyFile,
-    TableBlueprint, TableSpec, Training,
+    response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
+    StrategyFile, TableBlueprint, TableSpec, Training,
 };
 use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
 use common::{table, Category};
@@ -68,6 +69,63 @@ fn every_hand(seed: u64, threads: usize, linear: [u64; 2]) -> Mccfr<TableGame<Ca
 
 fn file_of(solver: &Mccfr<TableGame<Category>>, train_seconds: f64) -> StrategyFile {
     StrategyFile::from_table_solver(solver, None, None, train_seconds).file
+}
+
+/// The summary counts what is in the solver. With so many units a big blind that regrets pass
+/// the largest `i32`, it finds them at the ceiling, and none above it; with the trainer's 100
+/// this short run stays far below.
+#[test]
+fn regrets_at_the_ceiling_are_counted() {
+    for (scale, reaches) in [(100.0, false), (1e7, true)] {
+        let training = Training {
+            compact_scale: Some(scale),
+            regret_floor: Some(-100.0),
+            ..Training::default()
+        };
+        let game = table(3, 10);
+        let layout = game.dense_layout().unwrap();
+        let cfg = MccfrConfig::new(Sampling::EveryHand, 5)
+            .compact(scale)
+            .regret_floor(-100.0);
+        let mut solver = Mccfr::every_hand(game, cfg, layout);
+        solver.run(2_000);
+        let ceiling = i32::MAX as f64 / scale;
+        let (mut sets, mut slots, mut highest, mut top, mut floor) = (0, 0, 0f64, 0, 0);
+        solver.for_each_set(|_, regrets, _| {
+            sets += 1;
+            for &r in regrets {
+                slots += 1;
+                highest = highest.max(r);
+                top += (r >= 0.99 * ceiling) as u64;
+                floor += (r <= -99.0) as u64;
+            }
+        });
+        let got = RegretSummary::of(&solver, &training);
+        assert_eq!((got.sets, got.slots()), (sets, slots));
+        let json = got.json();
+        assert_eq!(json["ceiling"].as_f64(), Some(ceiling));
+        let streets = json["streets"].as_object().unwrap();
+        let sum = |k: &str| {
+            streets
+                .values()
+                .map(|s| s[k].as_u64().unwrap())
+                .sum::<u64>()
+        };
+        assert_eq!(
+            (sum("at_ceiling_count"), sum("at_floor_count")),
+            (top, floor)
+        );
+        let max = |k: &str| {
+            streets
+                .values()
+                .map(|s| s[k].as_f64().unwrap())
+                .fold(0.0, f64::max)
+        };
+        assert_eq!(max("highest"), highest);
+        assert!(highest <= ceiling && floor > 0, "{highest} {floor}");
+        assert_eq!(top > 0, reaches, "scale {scale}: {json}");
+        assert_eq!(max("above_half") > 0.0, reaches, "scale {scale}: {json}");
+    }
 }
 
 #[test]
