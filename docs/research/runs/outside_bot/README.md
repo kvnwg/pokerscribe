@@ -105,6 +105,25 @@ several changes to the code that plays the file, which is probably why. That cau
 many callers hardly came up in its training. A simple rule on hand strength answers there. Against a tight bot
 it's about 1%.
 
+## The first strength reading: the plan, written before it ran
+
+**Our file.** Today's tree (`six-lean`) with 200 card groups in every round after the flop, trained for one hour on
+4 threads with the audit's fast trainer (`vec_lab.rs`, which stays out of this branch), seed 1,316,901. Copies are kept after
+15 and 60 minutes. It plays with our usual reading of bets it doesn't know (`never-all-in+near-all-in`).
+
+**The matches.** Search off on both sides, duplicate deals.
+
+| Match | Deals | Seed | Again on fresh deals |
+| --- | --- | --- | --- |
+| One of ours among five of theirs | 200,000 | 1,316,905 | 1,316,907 |
+| One of theirs among five of ours | 200,000 | 1,316,906 | 1,316,908 |
+
+The 15-minute copy plays the first two matches too, on the same deals, to see whether more training still helps.
+
+**How it is read.** The plain score with all-in luck removed is the figure. The luck-corrected one (AIVAT) stands beside it: it
+was never validated for this bot. Both seatings are shown, and neither is dropped. It is a reading, not a gate: nothing is
+adopted or rejected on it.
+
 ## Seeds
 
 1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). The author's program ran on its own default seed 1.
