@@ -154,6 +154,7 @@ def test_a_wrong_file_is_refused_before_anything_runs(tmp_path):
 
 def test_a_sha256_can_come_from_the_files_own_run(tmp_path):
     lab = Lab(tmp_path)
+    lab.cfg["files"]["new"]["sha256"] = sha("new")[:12]         # the start of one is enough
     lab.cfg["files"]["cousin"].update(sha256=None, record="stage.json")
     assert "is not the stage record" in lab.run()[1]
     os.remove(lab.dir / J.JOB)

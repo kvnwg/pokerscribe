@@ -44,7 +44,6 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
 FULL = {"strong": 15000, "weak": 18000}     # sessions a table and test: a standard error of 0.22 or less a question
-SMALL_ANSWER = "it runs on a plain file only"
 
 
 def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, linear: str = "20000,800000",
@@ -67,7 +66,7 @@ def bad_rows(fixed: str, stranger: str, *, think: int, search: int) -> dict:
                     "about": "The audit's quick thinking step on the fixed file: it takes everyone for a copy of itself."},
         "big-pot": {"agent": "big-pot", "bad": "strong", "kind": "searcher", "best": "small", "fixed": "small",
                     "pool": ["small"], "weak": [], "sessions": {"strong": search, "weak": 2},
-                    "attack": "not asked of this row", "br6": SMALL_ANSWER,
+                    "attack": "not asked of this row", "br6": "it runs on a plain file only",
                     "about": "The searcher with the big-pot fault, on a small file, among copies of that file."},
     }
 
@@ -100,7 +99,7 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
         "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"],
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
-                 **bad_rows("r-plus", "stranger", think=400, search=400)},
+                 **bad_rows("r-plus", "stranger", think=400, search=200)},
         "attack": {"fcpa6": 100000, "wide-t": 22000},
         "br6": {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000},
         "known": KNOWN,
@@ -110,9 +109,10 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
 def trial() -> dict:
     files = {
         **STRONG,
-        # Their sha256s are in their own runs' records, or taken at the launch (LAUNCH.md, step 3).
+        # The start of its sha256, all that was written down (docs/research/runs/s1b/blueprint2/a0r/LAUNCH.md).
         "m2048": {"file": "strategy-2048000000.bps", "bytes": 5881958696, "cards": "k200", "read": READ,
-                  "sha256": None, "record": "PUT IN"},
+                  "sha256": "858274c15eaf"},
+        # Its sha256 is in its own run's stage record.
         "l4096": {"file": "route-l-4096000000.bps", "bytes": 14664264888, "cards": "k200", "read": READ,
                   "sha256": None, "record": "s1b-bp2-stage-s4096.json"},
     }
@@ -127,7 +127,8 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
 
 
 def lab(folder: str) -> dict:
-    """The same exam, small: two files of the 10-group game, a stranger with 8 groups."""
+    """The same exam on a free container: two files of the 10-group game, the first as R+ and as a
+    version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
     folder = os.path.abspath(folder)
 
     def file(name: str) -> dict:
@@ -137,19 +138,16 @@ def lab(folder: str) -> dict:
     with open(os.path.join(folder, "known.json"), encoding="utf-8") as f:
         known = json.load(f)
     cfg = strong("lab", "A small whole run on a free container.", 1316651,
-                 {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "two"}], ["one"])
-    text = json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"')
-    cfg = json.loads(text)
+                 {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"])
+    cfg = json.loads(json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"'))
     cfg["cards"] = {"k10": {"dir": os.path.join(folder, "k10"),
                             "files": {f: sha256_of(os.path.join(folder, "k10", f)) for f in J.ABS}}}
     cfg["trainer"]["dir"] = os.path.join(J.ROOT, J.TRAINER)
     cfg["trained"] = {"stranger": trained(8, 1, seconds=120, threads=4),
-                      "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 20000, "lanes": 16, "seed": 1})}
-    for r in cfg["rows"].values():
-        r["sessions"] = {k: max(2, v // 10) if v > 1000 else v for k, v in r["sessions"].items()}
+                      "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 4000, "lanes": 16, "seed": 1})}
     cfg["rows"]["big-pot"]["sessions"]["strong"] = 40
-    cfg["attack"] = {"fcpa6": 10000, "wide-t": 400}
-    cfg["br6"] = {"iterations": 10000000, "linear": "400000,5000000", "value_hands": 1000000}
+    cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
+    cfg["br6"] = {"iterations": 5000000, "linear": "200000,2500000", "value_hands": 4000000}
     cfg["known"] = known
     return cfg
 
@@ -168,12 +166,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     with open(out, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
         f.write("\n")
-    hands = sum(len(x["arms"]) * x["sessions"] * R_HANDS for x in J.plays(cfg))
+    hands = sum(len(x["arms"]) * x["sessions"] * 300 for x in J.plays(cfg))
     print(f"{out}: {len(J.plays(cfg))} tables, {hands / 1e6:.0f}M hands played")
     return 0
 
-
-R_HANDS = 300
 
 if __name__ == "__main__":
     sys.exit(main())

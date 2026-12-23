@@ -49,7 +49,7 @@ FORMAT = "exam/1"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TRAINER = "docs/research/runs/audit_2026_12_23/programs/vec"        # the audit's small, fast trainer
 PYTHON_FILES = ("tools/exam/job.py", "tools/exam/read.py", "tools/multiway_guard.py", "tools/s1b_b/job.py")
-SHA = re.compile(r"^[0-9a-f]{64}$")
+SHA = re.compile(r"^[0-9a-f]{12,64}$")       # whole, or its start as an older record has it
 NAME = re.compile(r"^[a-z0-9-]+$")
 BINS = ("exam", "search", "blueprint", "abstraction-build", "vec_lab")
 JOB, SOURCES, PREPARED = (R.PREFIX + x + ".json" for x in ("job", "sources", "prepared"))
@@ -265,7 +265,7 @@ class Job:
                 bad.append(f"{f['file']} is not there or has another size")
         with ThreadPoolExecutor(8) as ex:
             got = dict(zip(want, ex.map(lambda p: sha256_of(p) if os.path.isfile(p) else None, want)))
-        bad += [f"{os.path.basename(p)} is not the planned file" for p in want if got[p] is None or got[p] != want[p]]
+        bad += [f"{os.path.basename(p)} is not the planned file" for p in want if not (got[p] or "").startswith(want[p] or "?")]
         write_json(self.dir, SOURCES, {"bad": bad, "sha256": {os.path.basename(p): s for p, s in got.items()}})
         if bad:
             raise Refused("; ".join(bad))
