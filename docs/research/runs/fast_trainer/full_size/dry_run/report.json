@@ -1,0 +1,262 @@
+{
+ "threads": 4,
+ "commit": "ea32a3cd930f7bfb1c5d3d9e1e31b195786743ec",
+ "machine_1": {
+  "seconds": 89.7067756652832,
+  "saved_at": 143456
+ },
+ "machine_2": {
+  "seconds": 138.65338897705078,
+  "resumed_at": 143456
+ },
+ "points": {
+  "at": [
+   130000,
+   260000,
+   520000,
+   1040000
+  ],
+  "iterations_per_second": 11622.082376957163,
+  "linear": [
+   878,
+   35120
+  ],
+  "seconds": 60.0
+ },
+ "speeds": {
+  "new-1": 6710.223971993451,
+  "new-32": 11439.583968528299,
+  "new-64": 11622.082376957163,
+  "new-8": 6417.982847882467,
+  "today-64": 67772.80963124236
+ },
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 2763372,
+    "core_hours": 0.013553792164444446,
+    "file": "fast64-130000.bps",
+    "fingerprint": "112cd28babf406b4",
+    "iterations": 130000,
+    "label": "p1",
+    "sha256": "dc13e3e1edcd8c18b2175fc4152ebc603d77dc38a11cf1d74696e3c881a80910",
+    "train_seconds": 12.198412948000001,
+    "visited": 279010
+   },
+   {
+    "bytes": 2763372,
+    "core_hours": 0.026654911971111115,
+    "file": "fast64-260000.bps",
+    "fingerprint": "45f72b34a693e4ac",
+    "iterations": 260000,
+    "label": "p2",
+    "sha256": "199448e5a61acd15df959e7c3dce8bd3a4a7bbcbd7a672d11b75c40be2b96091",
+    "train_seconds": 23.989420774000003,
+    "visited": 305433
+   },
+   {
+    "bytes": 2763366,
+    "core_hours": 0.05288693640666667,
+    "file": "fast64-520000.bps",
+    "fingerprint": "bd3cda2eb5b7de7d",
+    "iterations": 520000,
+    "label": "p3",
+    "sha256": "5d3b1b394a83ccf676f50f79ba4f19ea5ab11897e793a81e745a1f36e31ea55a",
+    "train_seconds": 47.598242766,
+    "visited": 335494
+   },
+   {
+    "bytes": 2763372,
+    "core_hours": 0.1056411515711111,
+    "file": "fast64-1040000.bps",
+    "fingerprint": "1ff06c163787c6a9",
+    "iterations": 1040000,
+    "label": "p4",
+    "sha256": "95a631ea1554d68c488f1c47a4f340b547b6c3f126d98acc3c1ae3908547bd58",
+    "train_seconds": 95.07703641399999,
+    "visited": 366555
+   }
+  ],
+  "linear": [
+   878,
+   35120
+  ],
+  "peak_resident_bytes": 387145728
+ },
+ "training_log_last": [
+  {
+   "iterations": 1040000,
+   "iterations_per_second": 10448.387846006137,
+   "lock_waits": 278873,
+   "peak_resident_bytes": 386269184,
+   "resident_bytes": 375496704,
+   "row_bytes": 9193512,
+   "visited": 366555
+  },
+  {
+   "iterations": 1040000,
+   "iterations_per_second": null,
+   "lock_waits": null,
+   "peak_resident_bytes": 387145728,
+   "resident_bytes": 387145728,
+   "row_bytes": null,
+   "visited": 366555
+  }
+ ],
+ "verdict": {
+  "file": "p3",
+  "outcome": "build",
+  "points": [
+   {
+    "both": {
+     "bb100": 52.85665264714714,
+     "se": 4.640552390385211
+    },
+    "core_hours": 0.013553792164444446,
+    "holds_up": true,
+    "iterations": 130000,
+    "label": "p1",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 46.08292288812562,
+      "reads": "tie",
+      "se": 6.563066169399742
+     },
+     "r_plus_alone": {
+      "bb100": 59.630382406168664,
+      "reads": "tie",
+      "se": 6.562398068368009
+     }
+    },
+    "times_less": 19.67469055385187
+   },
+   {
+    "both": {
+     "bb100": 35.94102330963463,
+     "se": 4.456264205283832
+    },
+    "core_hours": 0.026654911971111115,
+    "holds_up": true,
+    "iterations": 260000,
+    "label": "p2",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 28.02939835279029,
+      "reads": "tie",
+      "se": 6.043243997744151
+     },
+     "r_plus_alone": {
+      "bb100": 43.85264826647897,
+      "reads": "tie",
+      "se": 6.550752983658065
+     }
+    },
+    "times_less": 10.004409954746162
+   },
+   {
+    "both": {
+     "bb100": 41.65148787647022,
+     "se": 4.455336206403675
+    },
+    "core_hours": 0.05288693640666667,
+    "holds_up": true,
+    "iterations": 520000,
+    "label": "p3",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 28.570428831256258,
+      "reads": "tie",
+      "se": 6.154429407957693
+     },
+     "r_plus_alone": {
+      "bb100": 54.73254692168418,
+      "reads": "tie",
+      "se": 6.443840587012644
+     }
+    },
+    "times_less": 5.04220294811881
+   },
+   {
+    "both": {
+     "bb100": 40.87363601848098,
+     "se": 4.432473724151333
+    },
+    "core_hours": 0.1056411515711111,
+    "holds_up": true,
+    "iterations": 1040000,
+    "label": "p4",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 36.42402382723974,
+      "reads": "tie",
+      "se": 6.030308004117175
+     },
+     "r_plus_alone": {
+      "bb100": 45.323248209722216,
+      "reads": "tie",
+      "se": 6.497898016793452
+     }
+    },
+    "times_less": 2.524268835588782
+   }
+  ],
+  "r_plus_core_hours": 0.26666666666666666,
+  "ties_at_times_less": {
+   "at_least": 19.67469055385187
+  }
+ },
+ "outcome": {
+  "attackers": {
+   "br6": {
+    "bb100": -28.25164166666667,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": -76.32130000000001,
+     "se": 5.2947391284418135
+    },
+    "r_plus": {
+     "bb100": -48.06965833333334,
+     "se": 9.626226587558001
+    },
+    "se": 10.986286941149013,
+    "upper": -6.718519262014606
+   },
+   "fcpa6": {
+    "bb100": -47.438824999999994,
+    "deals": 8,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": 155.72916666666666,
+     "se": 98.61056530002087
+    },
+    "r_plus": {
+     "bb100": 203.16799166666664,
+     "se": 164.41760133736716
+    },
+    "se": 148.61663267033578,
+    "upper": 243.84977503385812
+   },
+   "wide-t": {
+    "bb100": -353.4050600600602,
+    "deals": 4,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": 416.6666666666667,
+     "se": 122.80479843441998
+    },
+    "r_plus": {
+     "bb100": 770.0717267267269,
+     "se": 471.42516025372237
+    },
+    "se": 530.2484792418228,
+    "upper": 685.8819592539126
+   }
+  },
+  "end": "build",
+  "holds": true
+ }
+}
