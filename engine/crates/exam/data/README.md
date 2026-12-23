@@ -32,7 +32,7 @@ site's hands in the pile it would be lower.)
 **What it costs.** Short stacks can't be left out, so a few of these players push all in with
 little money and look wilder than they are. README.md, "The learned players", has the check.
 
-**Making them again** (about 1 minute a file to read the hands, 2 to fit):
+**Making them again** (for one range about 1 minute to read its 320 files, 1 or 2 to fit):
 
 ```bash
 python -I tools/exam_hands.py poker-hand-histories.zip tuning.txt 1/3 IPN-2009-07-01_2009-07-23_100NLH_OBFU:0:120 IPN-2009-07-01_2009-07-23_200NLH_OBFU:0:100 IPN-2009-07-01_2009-07-23_400NLH_OBFU:0:60 IPN-2009-07-01_2009-07-23_1000NLH_OBFU:0:40
