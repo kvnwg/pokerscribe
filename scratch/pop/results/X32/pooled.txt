@@ -1,0 +1,1 @@
+Sb3: 6000 deals, search minus file: plain -0.0 ± 4.2, aivat +2.1 ± 2.7; the file there: +2.9 ± 4.0, aivat +1.0 ± 2.6; searched 13322, illegal 0
