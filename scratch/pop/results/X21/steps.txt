@@ -11,3 +11,5 @@
 2026-12-23T12:39:39Z fcpa6 failed for L2W (see its log)
 2026-12-23T12:39:39Z all done
 2026-12-23T12:39:43Z fcpa6 against S
+2026-12-23T12:41:50Z fcpa6 against L2W
+2026-12-23T12:44:19Z wide-T against S
