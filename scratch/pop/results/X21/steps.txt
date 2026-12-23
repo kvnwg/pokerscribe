@@ -13,3 +13,6 @@
 2026-12-23T12:41:15Z fcpa6 against S
 2026-12-23T12:45:19Z fcpa6 against M
 2026-12-23T12:52:23Z wide-T against S
+2026-12-23T13:06:11Z wide-T against M
+2026-12-23T13:21:41Z attackers done
+2026-12-23T13:21:41Z pair M S
