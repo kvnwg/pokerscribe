@@ -1,0 +1,114 @@
+# Our bot against a strong bot somebody else made ($0, offline)
+
+**Status: in progress.** Started on 23 December 2026. The owner approved it the same day (step 2.6 of the audit's
+plan, moved to the front after the outside review).
+
+Nobody had ever measured our six-player bot against a strong bot that somebody else made. This folder makes
+that possible, and holds the first readings.
+
+## Where it stands
+
+| Step | State |
+| --- | --- |
+| 1. Can it run here? | **Yes**, on a free container |
+| 2. The bot runs as its own program, untouched, offline | Done |
+| 3. The adapter, with tests that need no download | Done (`engine/crates/outside`) |
+| 4. The proof | Done, but for the bot against itself, which is running |
+| 5. First strength reading at lab scale | Not started |
+| 6. One-page plan for a full-size match | Not started |
+
+## The bot
+
+[Poker Sharingan](https://github.com/markokraemer/poker-sharingan), Apache-2.0: a six-player No-Limit Hold'em bot at 100 big
+blinds, made by the Pluribus recipe, as ours is. Its author publishes several files. We use the smallest.
+
+| | |
+| --- | --- |
+| Code | commit `6a11d9b4e44e4819ed5eacb53552118ed1374f1b` (7 Nov 2026), built with its own locked versions, cargo 1.97.0 |
+| Weights | "B", `B-local-2e10.plcp`, version `7cc90baa6c4350692668dd70e29601d5590a0d71`, sha256 `cac8885131607607292f82794d870df4cb008a64a36863e0c2f105881151a264` |
+| Size of B | 2.38 billion situations, 20 billion training rounds, 200 card groups |
+| How B ranks | By the author's own test, 0.16 ± 0.07 bb/100 behind the file it calls SHARINGAN-1 (124.7 GB) |
+| **What we don't play** | SHARINGAN-1 itself, or its newer SHARINGAN-2 (169.9 GB). Neither fits on this disk |
+
+## What it needs
+
+| | Needed | This container |
+| --- | --- | --- |
+| Disk | 28.3 GB for the weights, 0.3 GB for the card groups, about 1 GB to build | 60 GB free |
+| Memory | It reads the file from disk as it goes. More memory only makes it faster | 15 GB |
+| Speed, search off | | 0.7 to 3 ms a decision |
+
+GitHub and Hugging Face were both reachable. No account was needed.
+
+## Steps
+
+```bash
+git clone https://github.com/markokraemer/poker-sharingan ~/outside/code          # then check out the commit above
+CARGO_TARGET_DIR=~/outside/build RUSTFLAGS="-C target-cpu=native" cargo build --release --locked \
+  --manifest-path ~/outside/code/Cargo.toml -p sharingan-serve -p bench --config 'profile.release.panic="unwind"'
+docs/research/runs/outside_bot/download.sh ~/outside                              # 28.6 GB, checks every checksum
+docs/research/runs/outside_bot/serve.sh ~/outside 8391 --no-search                # leave it running
+(cd engine && cargo build --release -p outside)
+docs/research/runs/outside_bot/offline.sh ~/outside engine/target/release/outside-match \
+  --strategies OURS.bps,outside:127.0.0.1:8391 --deals 10000 --seed 1
+```
+
+**Treated as untrusted.** Its server code was read before it was built: it calls out only if one option is set
+(`--arena-auth-url`), and we don't set it. It runs as a user without rights, in a network that holds nothing but
+the machine's own loopback. None of its code is in our repository.
+
+## The rules, one by one
+
+Read in its documentation and its code, against ours. Besides, **the adapter compares its list of legal moves with
+ours at every decision**, to the chip. Over the proof's 260,000 decisions they never differed.
+
+| | Outside bot | Our arena | Same? |
+| --- | --- | --- | --- |
+| Stacks | Trained at 100 big blinds; any stack is accepted | 100 big blinds, every hand | Yes |
+| Blinds | 50 and 100 | 50 and 100 | Yes |
+| Antes, straddles | Not supported | None in these matches | Yes |
+| Seats | Small blind is the first seat after the button | The same; the button is seat 0 | Yes |
+| Amounts | The street's total bet | The same | Yes |
+| Smallest raise | The last full raise; the big blind at the start of a street | The same | Yes |
+| All in below a full raise | Allowed. Players who already acted can only call or fold | The same | Yes |
+| Several short all-ins that add up to a full raise | Don't reopen the betting | Do reopen it | **No**, but it needs unequal stacks |
+| Raising when nobody left can put in more | Listed as legal if somebody still has chips | Not legal | **No**, but it needs unequal stacks |
+| Folding when checking is free | Read as a check | Not legal | Never happens |
+| Most it puts in | 150 big blinds a hand | | Can't matter at 100 |
+| Rake | None | None | Yes |
+
+So these matches must stay at equal stacks. The adapter would count a difference as an error, not hide it.
+
+## The proof
+
+One figure is bb/100 with one standard error. Search is off. The result files are in `results/`.
+
+| Asked for | Result |
+| --- | --- |
+| 10,000 hands without an illegal move | **Pass.** 10,200 hands, the bot in two seats among four test bots that bet odd sizes: 24,611 decisions, 0 illegal moves, 0 refused questions |
+| The same deal and seed give the same move twice | **Pass.** The same match played twice gives the same result to the last digit |
+| Its result against itself is 0 | Running |
+| One number of its author | **Pass**, with a catch, below |
+
+**The author's number.** One of the bot against five calling stations, bb/100:
+
+| Who measured | Plain | Luck-corrected (AIVAT) |
+| --- | --- | --- |
+| Our arena, 120,000 hands | +852.7 ± 16.1 | +859.6 ± 14.6 |
+| The author's own test program, same code and weights, run here, 180,000 hands | +849.7 ± 18.3 | +862.5 ± 11.6 |
+| The author's log of 12 October (`docs/DEVLOG.md`) | | +375, no error given |
+
+Our number and the author's program agree. The figure in the log doesn't, for either of them. It is older than
+several changes to the code that plays the file, which is probably why. That cause was not tested.
+
+**Seen on the way.** Against calling stations the bot has no stored answer for 34% of its decisions: pots with that
+many callers hardly came up in its training. A simple rule on hand strength answers there. Against a tight bot
+it's about 1%.
+
+## Seeds
+
+1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). The author's program ran on its own default seed 1.
+
+## Files
+
+`download.sh`, `serve.sh`, `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file), `results/`.
