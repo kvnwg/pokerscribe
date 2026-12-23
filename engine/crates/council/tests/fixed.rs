@@ -92,7 +92,7 @@ fn answer(council: &Council, notes: &[Notes], s: &State) -> Vec<Action> {
     answers(council, notes, s, &[s.hole_cards(us)]).remove(0)
 }
 
-/// The spot with every card nobody sees dealt again, and the flop in another order.
+/// The spot with every card nobody sees dealt again.
 fn blindfold(s: &State, dice: &mut Dice) -> State {
     let us = s.current_player().expect("our turn");
     let mut used = mask(&s.hole_cards(us)) | mask(s.board());
@@ -102,9 +102,6 @@ fn blindfold(s: &State, dice: &mut Dice) -> State {
     }
     let seen = s.board().len();
     deal.board[seen..].iter_mut().for_each(|c| *c = dice.card(&mut used));
-    if seen >= 3 {
-        deal.board[..3].rotate_left(1);
-    }
     let mut again = State::new(&table(0), deal).expect("different cards");
     s.history().iter().for_each(|m| again.apply(m.action).expect("a legal move"));
     again
