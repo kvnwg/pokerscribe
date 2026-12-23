@@ -451,7 +451,7 @@ impl<G: Game> Core<G> {
                     if prune {
                         w.stats.pruned_traversals += 1;
                     }
-                    self.external(w, &root, p, Walk { prune, boost }, false, 0);
+                    self.external(w, &mut root.clone(), p, Walk { prune, boost }, false, 0);
                 }
                 Sampling::Outcome { .. } => {
                     self.outcome(w, &root, p, 1.0, 1.0, 1.0, 0);
@@ -466,21 +466,23 @@ impl<G: Game> Core<G> {
     fn external(
         &self,
         w: &mut Worker,
-        s: &G::State,
+        s: &mut G::State,
         player: usize,
         walk: Walk,
         boosted: bool,
         depth: usize,
     ) -> f64 {
         w.stats.nodes_touched += 1;
+        self.game.look(s);
         match self.game.node(s) {
             Node::Terminal => self.game.utility(s, player),
             Node::Chance => {
                 let mut f = w.scratch.take(depth);
                 let a = self.game.sample_chance(s, &mut w.rng, &mut f.chance);
                 w.scratch.put(depth, f);
-                let c = child(&self.game, s, a);
-                self.external(w, &c, player, walk, boosted, depth + 1)
+                self.game.visit(s, a, |c| {
+                    self.external(w, c, player, walk, boosted, depth + 1)
+                })
             }
             Node::Player(q) => {
                 let mut f = w.scratch.take(depth);
@@ -507,20 +509,24 @@ impl<G: Game> Core<G> {
                     }
                     let mut v = 0.0;
                     for i in 0..n {
-                        let c = child(&self.game, s, f.actions[i]);
-                        let below = (may_prune || may_boost)
-                            && self.regret.get(off + i) < threshold
-                            && self.game.node(&c) != Node::Terminal;
-                        if may_prune && below {
+                        let u = self.game.visit(s, f.actions[i], |c| {
+                            let below = (may_prune || may_boost)
+                                && self.regret.get(off + i) < threshold
+                                && self.game.node(c) != Node::Terminal;
+                            if may_prune && below {
+                                return None;
+                            }
+                            let bi = boosted || (may_boost && below);
+                            if weighted && bi {
+                                f.weights[i] = walk.boost;
+                            }
+                            Some(self.external(w, c, player, walk, bi, depth + 1))
+                        });
+                        let Some(u) = u else {
                             f.explored[i] = false;
                             w.stats.pruned_actions += 1;
                             continue;
-                        }
-                        let bi = boosted || (may_boost && below);
-                        if weighted && bi {
-                            f.weights[i] = walk.boost;
-                        }
-                        let u = self.external(w, &c, player, walk, bi, depth + 1);
+                        };
                         f.values[i] = u;
                         v += f.probs[i] * u;
                     }
@@ -536,8 +542,9 @@ impl<G: Game> Core<G> {
                         self.sums.add_plain(sum, &f.probs);
                     }
                     let i = w.rng.sample(&f.probs);
-                    let c = child(&self.game, s, f.actions[i]);
-                    self.external(w, &c, player, walk, boosted, depth + 1)
+                    self.game.visit(s, f.actions[i], |c| {
+                        self.external(w, c, player, walk, boosted, depth + 1)
+                    })
                 };
                 w.scratch.put(depth, f);
                 v

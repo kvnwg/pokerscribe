@@ -11473,6 +11473,19 @@ Way (B) of `runs/s1b/searcher_check/PLAN.md` (Kevin, 23 Dec, cap $15): strength 
 - **Not in the repository yet:** the raw results and `read.json` (sha256 in the results file).
 - **Next, not launched:** R4's leaf tables and the exploiters wait for Kevin's decision about the base file.
 
+## Today's trainer, three small speed-ups: about 1.7 times faster, the same bytes (23 Dec 2026, $0)
+
+Part 2 of the faster trainer (the audit's decision 2): `docs/research/runs/fast_trainer/SPEEDUPS.md`.
+
+- Cards are looked up only when they're needed (saves about 27%), moves are taken back instead of
+  copied (about 20%), only the trained player is paid (about 6%, close to the 5% line).
+- **Together:** 1.71 ± 0.02 times on 4 threads at 200 card groups, 1.71 for the trained attacker.
+  Not measured on 64 cores.
+- **The files are the same, bit for bit:** checked against the program from `main` at 10 and at 200
+  card groups, and for the attacker.
+- **From now on an attacker trained for a set time is stronger.** Compare BR6 numbers only when both
+  sides were trained by the same program, or by iterations.
+
 ## S0.3: which abstraction costs the most on the turn and river, stage 1 (23 Dec 2026, $0)
 
 - **In plain words**: of the three ways the blueprint simplifies the game after the flop, reading

@@ -221,6 +221,29 @@ impl<B: Bucketer> Game for ResponseGame<B> {
         }
     }
 
+    #[inline]
+    fn look(&self, state: &mut ResponseState) {
+        self.game.look(&mut state.table)
+    }
+
+    /// As the table game's: a move once everything is dealt is taken back.
+    #[inline]
+    fn visit<R>(
+        &self,
+        state: &mut ResponseState,
+        action: Action,
+        then: impl FnOnce(&mut ResponseState) -> R,
+    ) -> R {
+        if state.seat == UNDRAWN || self.game.node(&state.table) == Node::Chance {
+            return then(&mut cfr::child(self, state, action));
+        }
+        let before = state.table.betting();
+        self.game.apply(&mut state.table, action);
+        let out = then(state);
+        state.table.take_back(before);
+        out
+    }
+
     /// The exact key, `bucket x decision points + decision point`, whatever the file's
     /// storage: the responder remembers the line it is on (for an unshared file, the game's
     /// own key).

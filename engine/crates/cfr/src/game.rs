@@ -76,6 +76,31 @@ pub trait Game {
         scratch.last().expect("chance node without outcomes").0
     }
 
+    /// Called by a traversal at each position before it asks for the position's key, its
+    /// chance draw or its payoff: a game may look up here what those need and keep it in the
+    /// state, instead of looking up everything a hand could need when it is dealt. It changes
+    /// no answer: every other method gives the same with it or without. The default does
+    /// nothing.
+    #[inline]
+    fn look(&self, _state: &mut Self::State) {}
+
+    /// Plays `action` from `state` and gives `then` the position after it: how a traversal
+    /// visits a child. The default plays it on a copy. A large game can play it on `state`
+    /// itself and take it back afterwards, which saves the copy; `state` must then be the
+    /// position it was, though it may hold more of what [`Game::look`] looks up.
+    #[inline]
+    fn visit<R>(
+        &self,
+        state: &mut Self::State,
+        action: Action,
+        then: impl FnOnce(&mut Self::State) -> R,
+    ) -> R
+    where
+        Self: Sized,
+    {
+        then(&mut child(self, state, action))
+    }
+
     /// The focused traversal of [`crate::BatchedMccfr`] (the multiway search's fix,
     /// `docs/research/runs/s1b/multiway_fix/DESIGN.md`): `Some((player, root))` runs one more
     /// traversal an iteration, after every player's own, for `player` from `root`, a root the

@@ -408,7 +408,11 @@ blueprint needs, built beside the heads-up game, which is unchanged.
 - **`TableGame`**: the tree built in memory (six-lean: under 300 MB), dealt in
   `n + 3` chance steps (each seat's cards, the flop, the turn, the river), keyed by bucket and
   node, paid as `nlhe` pays (side pots, odd chips), with the river exempt from pruning. It is
-  for benches and tests: no mapping of off-menu bets, no replay, no strategy file.
+  for benches and tests: no mapping of off-menu bets, no replay, no strategy file. Three things
+  make a traversal cheap, and change no result (`docs/research/runs/fast_trainer/SPEEDUPS.md`):
+  a bucket is looked up when its player first acts on that street, and the ranks at the first
+  showdown (`Game::look`); a move is taken back instead of played on a copy (`Game::visit`); and
+  `winnings_of` pays one seat.
 
 `blueprint size --players 6 --menu six-lean --stack 100` prints a table game's counts and
 memory, `blueprint bench --players 6` its training speed (`engine/crates/blueprint/README.md`).
@@ -507,7 +511,7 @@ python engine/crates/abstract_game/tests/fixtures/make_push_fold.py
 | `src/tree.rs` | `BettingTree`: every betting sequence, built with `nlhe` |
 | `src/size.rs` | `TreeSize` and the count that does not build the tree |
 | `src/table.rs` | `TableMenus`, `Limp`, the named table menus, `count_table`, `uniform_traversal` |
-| `src/table_game.rs` | `TableTree`, `TableGame` and its `cfr::Game` implementation, `winnings` |
+| `src/table_game.rs` | `TableTree`, `TableGame` and its `cfr::Game` implementation, `winnings`, `winnings_of` |
 | `src/game.rs` | `GameConfig`, `AbstractGame`, the `cfr::Game` implementation, `translate` |
 | `src/ranker.rs` | `EvalRanker`, re-exported from `nlhe` (see "Things to know", 7), and the card conversion to `eval` |
 | `examples/sizes.rs` | The size tables above |
