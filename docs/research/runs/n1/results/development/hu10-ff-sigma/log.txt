@@ -10,3 +10,9 @@
 [hu10 D0-ff-a0.05 1305910] checkpoint 9 t 18,877,642 E 12.947 H 0.8299 cpu 0.449 h
 [hu10 D0-ff-a0.05 1305910] checkpoint 10 t 20,974,498 E 10.771 H 0.8230 cpu 0.498 h
 [hu10 D0-ff-a0.05 1305910] checkpoint 11 t 23,071,154 E 10.442 H 0.7888 cpu 0.545 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 12 t 25,167,132 E 9.0731 H 0.7720 cpu 0.596 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 13 t 27,263,386 E 9.1678 H 0.7789 cpu 0.643 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 14 t 29,361,888 E 9.8537 H 0.7909 cpu 0.692 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 15 t 31,460,860 E 8.7203 H 0.7715 cpu 0.739 h
+[hu10 D0-ff-a0.05 1305910] checkpoint 16 t 33,555,704 E 8.1861 H 0.7584 cpu 0.791 h
+docs/research/runs/n1/results/development/hu10-ff-sigma: done at t 33,555,704, 0.791 CPU hours
