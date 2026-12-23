@@ -68,16 +68,17 @@ history belongs in `experiments.md`, not here. Updated 23 Dec 2026, 16:50 UTC.
 `runs/audit_2026_12_23/`: `REPORT.md` section E, step by step in `APPENDIX.md` section 13. `OUTSIDE_REVIEW.md`
 overrules both where they differ. 23 January is the best case, early to mid February more likely.
 
-| Phase | Lane | Seeds | State on 23 Dec |
+| Phase | Lane | Seeds | State on 23 Dec, evening |
 | --- | --- | --- | --- |
-| 0. Tidy | Two bug fixes: `claude/audit-bug-fixes` (#320). Parked pages: L3 (in #317), N1 (#305), spot bank (#292, merged) | | Nearly done |
-| 1. Faster trainer | `claude/fast-trainer-1` and on | 1,316,501 to 600 | Started |
-| 1a. Its speed test again, $0 | `runs/trainer_repeat/PLAN.md`: two new training seeds against S_3's files, on the seed-3 helper | 1,317,101 to 110 | Queued, starts by itself after X32 |
-| 2. New exam | `claude/exam-1` (#319) and on. The outside bot first: Poker Sharingan, `claude/outside-bot`, Kevin's yes on 23 Dec | 1,316,601 to 900; 901 to 950 | Both started |
-| 3a. Search against strangers | X32, seven free machines | outside the block | Running, ends in the evening UTC |
-| 3b. The council at full size | `claude/council-full-size` (#318), cap $5, about $2.70 | 1,316,951 to 1,317,000 | Kit read by the manager; launch from its branch once its checks are green |
-| 4. Choose the tree, train once | `runs/tree_choice/PLAN.md`: MW, MWI and today's tree, trained once on each of four free machines, $0. Then one full-size training | 1,317,001 to 100 | Queued, starts by itself after X32 |
-| 5 to 7 | Council in the real code, search on the new base, the full exam | | Wait for the phases before |
+| 0. Tidy | Two bug fixes (#320). Parked pages: L3 (#317), N1 (#305), spot bank (#292) | | Done |
+| 1. Faster trainer | `claude/fast-trainer-1` (#323, merged), `-2` (#325: today's trainer 1.7 times faster too), `-3` (#326: the full-size run's kit) | 1,316,501 to 600 | The full-size run (cap $5) waits for 1a and for a check that regrets stay under their i32 ceiling |
+| 1a. Its speed test again, $0 | `runs/trainer_repeat/PLAN.md`: two new training seeds against S_3's files, on the seed-3 helper | 1,317,101 to 110 | Running, ends about 22:20 UTC |
+| 2. New exam | Parts 1 and 2 (#319, #322) merged, 3 (#324) the job and scorecard, 4 (`claude/exam-4`) its own trial, cap $4. The outside bot: Poker Sharingan, `claude/outside-bot` (#321), Kevin's yes on 23 Dec | 1,316,601 to 900; 901 to 950 | The trial gets a fresh reviewer before any launch. The outside bot's lab matches run until about 22:00 UTC |
+| 3a. Search against strangers | X32, seven free machines | outside the block | **Passed:** +4.3 ± 1.7 (lab), `runs/audit_2026_12_23/programs/x32/` |
+| 3b. The council at full size | `claude/council-full-size` (#318), cap $5, about $2.70 | 1,316,951 to 1,317,000 | **Passed**, about $2.50: `runs/council_full_size/RESULTS.md` |
+| 4. Choose the tree, train once | `runs/tree_choice/PLAN.md`: MW, MWI and today's tree, trained once on each of four free machines, $0. Then one full-size training | 1,317,001 to 100 | Running, ends about 23:30 UTC |
+| 5. Council in the real code | `claude/council-1` and on, both versions as switches | 1,317,111 to 200 | Started 23 Dec, 19:28 UTC |
+| 6 and 7 | Search on the new base (stays on, X32 passed), the full exam | | Wait for the phases before |
 
 **Paused**, each with a PARKED page: L3, the neural ladder, growing the spot bank, new limp studies. The limp
 review's runs that are already going are finished and read (#297 to #300, #302), nothing new is added.
@@ -103,8 +104,10 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
   +1.55 ± 0.39, fcpa6 +0.00 ± 1.27, wide-T +0.78 ± 3.52. It's behind R+ at the maniacs (-2.35 ± 0.68 pooled).
   R+ (1,024M) is the exam's fixed reference.
 - **Search.** S_off gains on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
-  (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). Whether it beats strangers is X32's question. The setting judged on
-  13 December is faulty in pots of three or more and must not launch.
+  (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). In the lab it also beats strangers, +4.33 ± 1.69 (X32). The setting
+  judged on 13 December is faulty in pots of three or more and must not launch.
+- **Council** on R4: +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
+  A prototype still, not in the real code, and no attacker has tried it.
 - **B0** still leads our best file at the bot tables, by 9.81 ± 1.29 with S_off on R+.
 - **Limps.** From every seat, with a pot-size raise in pots of three or more (MW), or with isolation raises too
   (MWI): the two finalists for the next tree.
@@ -112,19 +115,20 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Spend
 
-**About $66.9** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: $0 of $170
-so far.** Every paid run gets a line here: what, cap, actual cost.
+**About $69.4** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $2.5 of
+$170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
 | --- | --- | --- |
 | Search on R+ (23 Dec, before the plan) | $15 | about $8.0 |
+| The council at full size (23 Dec, step 3b) | $5 | about $2.5 |
 
 ## Deadlines and loose ends
 
 - R+'s leaf tables (119 GB) are deleted from the bucket on 12 Jan 2027, as agreed.
 - Route L's two checkpoints (88 GB): keep or delete, by 16 Jan 2027 (Kevin).
 - The search test's raw results and `read.json` are on Kevin's Mac and in the run's bucket (sha256 in
-  `RESULTS_RPLUS.md`), not in the repo yet.
+  `RESULTS_RPLUS.md`), not in the repo yet. The same goes for the council's (sha256 in its `RESULTS.md`).
 - #302 changes engine sources that the searcher check's later configurations pin: they are made again when
   their file is known.
 - Weekly usage: checked at every heartbeat. If it gets near the limit, the trainer and the exam go first.
