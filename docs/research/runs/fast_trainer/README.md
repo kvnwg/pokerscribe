@@ -79,3 +79,51 @@ seeds and limits.
 
 Both tests say the same thing: at these budgets the new file is as good or a little better, and no
 easier to attack.
+
+## Exact games
+
+Distance from perfect play after the same number of iterations (lower is better):
+
+| Game | Today's trainer | The new one |
+|---|---|---|
+| Two-player Leduc, 1M iterations | 0.043 | 0.016 |
+| Three-player Leduc, 300,000 iterations | 0.359 | 0.114 |
+
+## Threads: no update is lost
+
+The prototype read, added and wrote back, so two threads on the same row could lose an update. Here
+a thread holds a small lock while it adds to a row (4,096 locks, shared out over the decision
+points). Reading takes no lock, and one thread alone takes none. Tests add up what many threads
+wrote and find nothing missing.
+
+With 4 threads a thread had to wait about once in every 3 iterations. 64 threads squeezed onto this
+4-core machine ran at 0.83 of the speed of 4 threads, so the locks don't jam. **How 64 real cores
+do is not known.** The first decisions of the game are shared by all threads, and that could slow
+them. The full-size run measures it first (1, 8, 32 and 64 cores).
+
+## Speed and memory
+
+The full tree with all 200 card groups, 4-core container, thousands of iterations a second. An
+iteration of the new trainer teaches every hand, so it does far more than one of today's.
+
+| | 1 thread | 4 threads |
+|---|---|---|
+| Today's trainer | 10.6 | 22.9 |
+| The audit's prototype | 3.1 | 9.0 |
+| The new trainer | 2.4 (3.4 with huge pages) | 8.9 |
+
+With huge pages the whole process took 11.5 GB after 150,000 iterations and will grow towards 36 GB,
+the size of the whole tree. Without them it was 2.0 GB.
+
+## Today's programs on the new files
+
+The programs were built from `main`, without any of this work, and run on a file of the new trainer
+(10 card groups): `table-match` played it with no illegal and no unexplained action, `respond` and
+`respond-value` attacked it, and so did `lbr6` with fcpa6 and wide-T (60 deals, a check that it
+runs, not a reading).
+
+## What isn't known yet
+
+- Whether it holds at full size. Part 3 prepares that run.
+- How much faster it is. The audit's one lab test said 24 times. Another session repeats that test
+  (`../trainer_repeat/PLAN.md`), and until then no number should be quoted.
