@@ -39,7 +39,7 @@ def make() -> dict:
         "tests": [{"ours-alone": 1316913, "theirs-alone": 1316914}, {"ours-alone": 1316915, "theirs-alone": 1316916}],
         "deals": 1000000, "part_deals": 25000, "part_limit_seconds": 3600,
         # [the outside bot's servers side by side, threads for each]
-        "arrangements": [[1, 64], [4, 16], [8, 8], [16, 4], [16, 6]],
+        "arrangements": [[1, 64], [4, 16], [8, 8], [16, 4], [16, 6], [16, 8]],
         "speed": {"seed": 1316917, "deals": 19200},
         # For the forecast only; the cap itself is tools/cloud's BUDGET_USD.
         "money": {"cap": 5.0, "price_per_hour": 1.52, "before_the_job": 0.20},
