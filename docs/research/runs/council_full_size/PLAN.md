@@ -23,14 +23,15 @@ At every table the kind of model that the table's players come from is left out.
 | --- | --- | --- |
 | 3.1 Weaker players | doubles-small, doubles-big (copies of single real people) | 8 minutes each |
 | | real-average; stations | 4 minutes; 3 minutes 20 |
-| | real-five, recs, recmix, mixed, types-small, types-big, sensible-tag | 2 minutes each |
+| | recs, types-small, types-big | 3 minutes each |
+| | real-five, recmix, mixed, sensible-tag | 2 minutes each |
 | | nits, copies of our own file | 1.5 minutes each |
-| 3.2 Strong opponents | a stranger with 10 card groups, Route L's 4,096M file, R4 playing only its likeliest move | 5 minutes in sessions of 300 hands, 3 minutes 40 in sessions of 3,000 |
-| 3.3 Players who change | doubles-small, doubles-big, real-average, stations: 150 hands as themselves, then R4 | 2.5 minutes each |
+| 3.2 Strong opponents | a stranger with 10 card groups, Route L's 4,096M file, R4 playing only its likeliest move | 5 minutes in sessions of 300 hands, 6 in sessions of 3,000 |
+| 3.3 Players who change | doubles-small, doubles-big, real-average, stations: 150 hands as themselves, then R4 | 2 minutes each |
 
 - **Two halves on different seeds**, half 1 whole before half 2. Each half of a table is 8 processes
   with their own seeds (1,316,951 to 1,316,982, `docs/research/seeds.json`).
-- **The stranger** is trained on the machine in 5 minutes with the audit's fast trainer.
+- **The stranger** is trained on the machine in 4 minutes with the audit's fast trainer.
 - Without memory a session's length means nothing, so only the council plays the sessions of 3,000.
 
 **Left out.** B0: the program can't seat it. The types learned from professionals: they aren't in the
@@ -64,7 +65,25 @@ halves to stop.
 
 ## Size and cost
 
-Filled in from the dry run, before launch.
+Measured on a free 4-core container with small files: 17 hands a second for each thread at the
+doubles, 8 at recs and 9 at strong opponents, with both versions playing. R4 is a much bigger file, so
+the machine may be slower for each thread. It has 64 of them. The errors come from the audit's own
+runs with 200 card groups.
+
+| Table | If each thread is half as fast | If it is a quarter as fast |
+| --- | --- | --- |
+| The doubles, each | 260,000 hands: ±0.8 council, ±1.1 without | 130,000 hands: ±1.2, ±1.5 |
+| real-average | 120,000 hands: ±2.4 | 60,000 hands: ±3.4 |
+| recs (the slowest) | 48,000 hands | 24,000 hands (the least it may have is 20,000) |
+| Strong opponents, each | 88,000 hands: ±1.8 without memory | 44,000 hands: ±2.6 |
+
+- **The weak spot is condition 3 for the version without memory.** At half speed its true gain at
+  a strong opponent must be about +1.9 to pass there three times out of four, and at a quarter about
+  +3.9. The council changes almost nothing there, so its error is far smaller.
+- **Time:** 84 minutes of play, about 11 of loading files (46 times 10 to 15 seconds) and about 16 of
+  setting up. That's about 1 hour 50 minutes.
+- **Cost:** about $2.70 at $1.45 an hour. The cap is $5.
+- A Spot stop loses the table in progress and the set-up time, nothing else.
 
 ## What it can and can't show
 
@@ -79,4 +98,18 @@ Filled in from the dry run, before launch.
 
 ## The dry run
 
-Running.
+The whole job ran for real on the free container, on two small lab files trained with the audit's fast
+trainer (`dry_run/rehearse.py`). It built `x24`, the trainer and the card builder from this checkout.
+It built and trained a stranger with 8 card groups, made the likeliest-move file, played all 23 tables
+in both halves at 6 seconds each, and printed the tables and a verdict: `dry_run/reading.txt`.
+Exit 0.
+
+- **Its verdict was "not yet", and it means nothing.** Its tables have 400 to 1,200 hands, and sessions
+  of 10 hands.
+- **What it changed:** a whole session of 3,000 hands needs about two minutes on a thread here. Those
+  tables now get three minutes a half, not under two. The clock cuts a session short: on a thread half
+  as fast it would be about 2,200 hands long. The reader's hands and sessions columns show it, and the
+  result must give the real length.
+- **Not tested here:** the Arm machine itself, and x24 on a file as big as R4. The program has no
+  code for one kind of processor, and its engine parts already run on that machine type.
+- The stops, restarts, wrong files and failing tables are tested with stand-ins (`tools/council/tests`).

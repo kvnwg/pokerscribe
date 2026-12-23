@@ -55,23 +55,25 @@ def tables() -> dict:
         "real-average": table("real-average", "GTD", 120, "q"),
         "stations": table("stations", "TDR", 100, "p"),
         "real-five": table("real-five", "GTD", 60, "q"),
-        "recs": table("recs", "GTD", 60, "p"),
+        "recs": table("recs", "GTD", 90, "p"),
         "recmix": table("recmix", "GTD", 60, "p"),
         "mixed": table("mixed", "TDR", 60, "q"),
         "nits": table("nits", "TDR", 45, "p"),
-        "types-small": table("types", "GDR", 60, "p", bots="small-odd.bin"),
-        "types-big": table("types", "GDR", 60, "q", bots="big-odd.bin"),
+        "types-small": table("types", "GDR", 90, "p", bots="small-odd.bin"),
+        "types-big": table("types", "GDR", 90, "q", bots="big-odd.bin"),
         "sensible-tag": table("sensible-tag", "GTDR", 60, "q", priced=False),
         "copies": table("file", "GTDR", 45, "q"),
     }
     for opp in ("stranger", "route-l", "likeliest"):
         t[f"{opp}-300"] = table("file", "GTDR", 150, "p", "strong", opp=opp, priced=False)
-        # Without memory a session's length means nothing, so only the council plays these.
-        t[f"{opp}-3000"] = table("file", "GTDR", 110, "p", "strong", opp=opp, priced=False,
+        # Without memory a session's length means nothing, so only the council plays these. A
+        # thread needs about two minutes for a whole session (the dry run's container),
+        # and the clock cuts a longer one short.
+        t[f"{opp}-3000"] = table("file", "GTDR", 180, "p", "strong", opp=opp, priced=False,
                                  session=3000, both=False)
     for name, kinds, more in (("doubles-small", "GTR", small), ("doubles-big", "GTR", big),
                               ("real-average", "GTD", {}), ("stations", "TDR", {})):
-        t[f"change-{name}"] = table(t[name]["table"], kinds, 75, "q" if t[name]["seeds"] == "p" else "p",
+        t[f"change-{name}"] = table(t[name]["table"], kinds, 60, "q" if t[name]["seeds"] == "p" else "p",
                                     "change", bait=150, **more)
     return t
 
@@ -89,7 +91,7 @@ def make() -> dict:
         "files": {"base": R4, "route_l": L4096},
         "cargo": {"path": VM + "/rust/cargo/bin/cargo",
                   "env": {"CARGO_HOME": VM + "/rust/cargo", "RUSTUP_HOME": VM + "/rust/rustup"}},
-        "stranger": {"groups": 10, "cards_seed": 1, "seed": 1, "seconds": 300, "threads": 32,
+        "stranger": {"groups": 10, "cards_seed": 1, "seed": 1, "seconds": 240, "threads": 32,
                      "linear": "20000,800000"},
         "halves": 2, "blocks": 8, "threads": 8, "seeds": SEEDS, "min_hands": 20000,
         "tables": tables(),
