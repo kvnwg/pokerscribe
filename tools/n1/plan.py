@@ -22,6 +22,10 @@ take every length, alpha_end and budget from.
   hands is projected at (W + N c) / 3600 core-hours. N_e is the largest of 200,000, 100,000,
   50,000 and 20,000 projected at most 4 core-hours (T8); if none is, the largest multiple of
   100 that is.
+- HU10 (section 18, step 5; Addendum 4), once its development runs exist
+  (tools/n1/hu10_dev.sh): the same rules for the form that won the screen, with PF10 in PF20's
+  place and its own timing run (lbr-timing/hu10-ff.jsonl). Its valve run has the screen's budget
+  (there is no HU10 screen).
 """
 from __future__ import annotations
 
@@ -39,11 +43,14 @@ from tools.n1.train import read_metrics
 
 DEV = os.path.join(N1, "results", "development")
 BLUEPRINT = "/root/n1/bp/hu20/strategy-64000000.bps"
+HU10_BLUEPRINT = "/root/n1/bp/hu10/strategy-64000000.bps"
+HU10_FORM = "ff"                                # the screen's winner (Addendum 2)
 BUDGETS = {"pf": 1.5, "screen": 6.0, "gate": 16.0}
 CHECKPOINTS = 17
 LBR_BUDGET_HOURS = 4.0                          # T8
 LBR_LADDER = (200_000, 100_000, 50_000, 20_000)  # section 12
 VALVE_RUNS = {"ff": "hu20-ff-valve", "tf": "hu20-tf-valve"}
+HU10_VALVE_RUNS = {"ff": "hu10-ff-valve"}
 FULL_T = 10.0                                   # section 9's T on the full game, bb/100
 
 
@@ -91,8 +98,9 @@ def ladder_floor(x: float) -> float:
     return ALPHA_LADDER[-1]
 
 
-def lbr_costs(form: str) -> dict:
-    with open(os.path.join(DEV, "lbr-timing", f"{form}.jsonl")) as f:
+def lbr_costs(name: str) -> dict:
+    """The costs from one timing file, named by its form (HU20) or `hu10-<form>`."""
+    with open(os.path.join(DEV, "lbr-timing", f"{name}.jsonl")) as f:
         lines = [json.loads(x) for x in f if x.strip()]
     first, second, b56 = lines[0], lines[1], lines[2]
     assert (first["setting"], second["setting"], b56["setting"]) == ("fcpa14", "fcpa14", "b56_14")
@@ -111,10 +119,10 @@ def n_e(costs: dict) -> dict:
     return out
 
 
-def valve(length: dict) -> dict:
-    """Section 4's safety valve on its two development runs (each at its form's screen A)."""
+def valve(length: dict, runs: dict = VALVE_RUNS) -> dict:
+    """Section 4's safety valve on its development runs (each at its form's screen A)."""
     out = {}
-    for form, run in VALVE_RUNS.items():
+    for form, run in runs.items():
         # Checkpoints 0 to 4 (checkpoint k is scored at the first update to reach k A / 16).
         ck = [c for c in rows(run, "checkpoint") if c["k"] <= 4]
         quarter = ck[-1]["t"] if ck and ck[-1]["k"] == 4 else length[form] // 4
@@ -124,8 +132,44 @@ def valve(length: dict) -> dict:
         out[form] = {"run": run, "checkpoints": [c["k"] for c in ck], "E": E, "H": H, "nan": nan,
                      "collapse": flags.collapses(E, H, FULL_T),
                      "reached_quarter": any(c["k"] == 4 for c in ck)}
-    out["applies"] = any(out[f]["nan"] or out[f]["collapse"] for f in VALVE_RUNS)
-    out["complete"] = all(out[f]["reached_quarter"] for f in VALVE_RUNS)
+    out["applies"] = any(out[f]["nan"] or out[f]["collapse"] for f in runs)
+    out["complete"] = all(out[f]["reached_quarter"] for f in runs)
+    return out
+
+
+def temperature(pf: dict, sm: float) -> float:
+    """Section 4, step 2: the push-or-fold gate's temperature in chips, before rounding."""
+    return pf["alpha_end"] * pf["sigma_m_chips"] / sm
+
+
+def projected_hours(costs: dict, counts: dict) -> dict:
+    return {e: (costs["setup_cpu_seconds"] + n * costs["cpu_seconds_a_hand"][e]) / 3600.0
+            for e, n in counts.items()}
+
+
+def exists(run: str, name: str) -> bool:
+    return os.path.exists(os.path.join(DEV, run, name))
+
+
+def hu10(plan: dict) -> dict:
+    """HU10's entry, as far as its development runs have got: the length and alpha_end from the
+    sigma run, then the valve and the exploiter hand counts."""
+    f = HU10_FORM
+    r, sm = full_rates(f"hu10-{f}-sigma"), sigma_m(f"hu10-{f}-sigma")
+    raw = temperature(plan["pf10"], sm)
+    rule = min(0.05, ladder_floor(raw))
+    out = {"blueprint": HU10_BLUEPRINT, "form": f, "sigma_m_chips": sm, "alpha_end_raw": raw,
+           "alpha_end_rule": rule, "alpha_end": rule, "rates": {f: r},
+           "valve_length": full_length(r, BUDGETS["screen"]),
+           "gate": {"budget_hours": BUDGETS["gate"], f: {"length": full_length(r, BUDGETS["gate"])}}}
+    if exists(HU10_VALVE_RUNS[f], "metrics.jsonl"):
+        out["valve"] = valve({f: out["valve_length"]}, HU10_VALVE_RUNS)
+        if out["valve"]["applies"]:
+            out["alpha_end"] = 0.05
+    if exists("lbr-timing", f"hu10-{f}.jsonl"):
+        costs = lbr_costs(f"hu10-{f}")
+        out["lbr_costs"], out["n_e"] = {f: costs}, {f: n_e(costs)}
+        out["n_e_projected_core_hours"] = {f: projected_hours(costs, out["n_e"][f])}
     return out
 
 
@@ -142,7 +186,7 @@ def build() -> dict:
                    "alpha_rule": rule["ladder"], "floor_table": table, "dev_run": run}
     ff, tf = full_rates("hu20-ff-sigma"), full_rates("hu20-tf-sigma")
     sm_hu = sigma_m("hu20-ff-sigma")
-    raw = plan["pf20"]["alpha_end"] * plan["pf20"]["sigma_m_chips"] / sm_hu
+    raw = temperature(plan["pf20"], sm_hu)
     plan["hu20"] = {
         "blueprint": BLUEPRINT, "sigma_m_chips": sm_hu, "sigma_m_chips_tf": sigma_m("hu20-tf-sigma"),
         "alpha_end_raw": raw, "alpha_end": min(0.05, ladder_floor(raw)),
@@ -159,9 +203,9 @@ def build() -> dict:
         hu["alpha_end"] = 0.05
     hu["lbr_costs"] = {f: lbr_costs(f) for f in ("ff", "tf")}
     hu["n_e"] = {f: n_e(hu["lbr_costs"][f]) for f in ("ff", "tf")}
-    hu["n_e_projected_core_hours"] = {
-        f: {e: (hu["lbr_costs"][f]["setup_cpu_seconds"] + n * hu["lbr_costs"][f]["cpu_seconds_a_hand"][e]) / 3600.0
-            for e, n in hu["n_e"][f].items()} for f in ("ff", "tf")}
+    hu["n_e_projected_core_hours"] = {f: projected_hours(hu["lbr_costs"][f], hu["n_e"][f]) for f in ("ff", "tf")}
+    if exists(f"hu10-{HU10_FORM}-sigma", "done.json"):
+        plan["hu10"] = hu10(plan)
     return plan
 
 
@@ -181,6 +225,8 @@ def main(argv=None) -> int:
                 plan.setdefault(g, {}).setdefault(k, v)
         if not plan["hu20"]["valve"]["complete"]:
             sys.exit("the safety valve's development runs have not both reached A / 4")
+        if "hu10" in plan and not (plan["hu10"].get("valve", {}).get("complete") and "n_e" in plan["hu10"]):
+            sys.exit("HU10's safety valve or its exploiter timing has not finished")
         with open(PLAN, "w") as f:
             json.dump(plan, f, indent=1, sort_keys=True)
             f.write("\n")
