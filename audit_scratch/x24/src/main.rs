@@ -3216,6 +3216,109 @@ fn council_mode(args: &[String], t: &Tables) {
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// AUDIT X28: is a quick thinking step real strength, or does it only beat copies because it knows them? Both seatings, same deals
+// and dice: one thinker among five plain files, and one plain file among five thinkers.
+struct Think { heat: f64, n: usize, wide: bool, at: String }
+
+/// One step of improvement over the file: opponents' hands from the file's own reading of their actions, every move played out
+/// `n` times with everyone on the file, then the file's chances (at least 1% each) times exp(value / heat). Heat in big blinds;
+/// 0 takes the best mean. `wide` adds bet sizes the file doesn't have.
+fn think(s: &State, bp: &Bp, wb: &[Option<Vec<f32>>], t: &Tables, k: &Think, seed: u64, u: f64, moved: &mut (f64, u64)) -> Action {
+    let hole = s.hole_cards(s.current_player().unwrap());
+    let mut o = ActionProbs::new();
+    bp.action_probs_uncounted(&PublicState::new(s), hole, &mut o);
+    let mut acts: Vec<(Action, f64)> = o.as_slice().to_vec();
+    if k.wide { for a in hero_actions(s) { if !acts.iter().any(|x| x.0 == a) { acts.push((a, 0.0)); } } }
+    if acts.len() < 2 { return acts[0].0; }
+    let list: Vec<Action> = acts.iter().map(|x| x.0).collect();
+    let v: Vec<f64> = against_strong(s, bp, wb, t, &list, k.n, seed).iter().map(|x| x / BB as f64).collect();
+    let top = v.iter().cloned().fold(f64::MIN, f64::max);
+    let w: Vec<f64> = if k.heat <= 0.0 { v.iter().map(|x| (*x == top) as usize as f64).collect() } else { acts.iter().zip(&v).map(|((_, p), x)| p.max(0.01) * ((x - top) / k.heat).exp()).collect() };
+    let tot: f64 = w.iter().sum();
+    moved.0 += acts.iter().zip(&w).map(|((_, p), w)| (p - w / tot).abs()).sum::<f64>() / 2.0;
+    moved.1 += 1;
+    let mut x = u * tot;
+    for (j, w) in w.iter().enumerate() { if x < *w { return list[j]; } x -= w; }
+    list[w.iter().rposition(|w| *w > 0.0).unwrap()]
+}
+
+/// One hand: seat 0 plays `me`, the others `them`; each may think, always with `base`, the thinkers' file.
+#[allow(clippy::too_many_arguments)]
+fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), k: &Think, h: usize, seed: u64, moved: &mut (f64, u64)) -> f64 {
+    let deal_seed = mix(seed * 7 + 3, h as u64);
+    let cfg = Config::new(&[100 * BB; N], BB / 2, BB, 0, h % N).unwrap();
+    let mut s = State::from_seed(&cfg, deal_seed);
+    let mut wb: Vec<Option<Vec<f32>>> = vec![None; N];
+    let mut turns = [0u64; N];
+    let track = me.1 || them.1;
+    while let Some(p) = s.current_player() {
+        let st = s.street().index();
+        turns[p] += 1;
+        let u = Rng(mix(deal_seed ^ 0x5555, (p as u64) << 8 | turns[p])).f();
+        let (file, thinks) = if p == 0 { me } else { them };
+        let live = (0..N).filter(|&q| !s.is_folded(q)).count();
+        let here = match st { 0 => k.at.contains('p'), _ if live == 2 => k.at.contains('2'), _ => k.at.contains('m') };
+        let a = if thinks && here { think(&s, base, &wb, t, k, mix(deal_seed ^ 0x7777, (p as u64) << 8 | turns[p]), u, moved) } else { bp_play(file, &s, s.hole_cards(p), u) };
+        if track {
+            // the thinkers' reading of this seat, by their own file (the menu the file knows: other sizes are read as a raise)
+            let c = ctx(&s, p);
+            let public = PublicState::new(&s);
+            let w = wb[p].get_or_insert_with(|| vec![1.0; 1326]);
+            let board = s.board().iter().fold(0u64, |m, &c| m | 1 << c);
+            let on: Vec<usize> = (0..1326).filter(|&i| { let h = t.combos[i]; if board & (1 << h[0] | 1 << h[1]) != 0 { w[i] = 0.0; } w[i] != 0.0 }).collect();
+            let hands: Vec<[Card; 2]> = on.iter().map(|&i| t.combos[i]).collect();
+            let (mut q, mut pr) = (vec![0f64; hands.len()], vec![0f64; hands.len()]);
+            let kinds: &[Action] = match cat_of(a) { Cat::Fold => &[Action::Fold], Cat::Check => &[Action::Check], Cat::Call => &[Action::Call], Cat::Raise if c.to_call <= 0.0 => &[Action::Check], Cat::Raise => &[Action::Fold, Action::Call] };
+            for x in kinds { base.action_prob_for_range(&public, *x, &hands, &mut q); pr.iter_mut().zip(&q).for_each(|(a, b)| *a += b); }
+            for (j, &i) in on.iter().enumerate() { let p = if cat_of(a) == Cat::Raise { 1.0 - pr[j] } else { pr[j] }; w[i] *= p.max(0.002) as f32; }
+        }
+        s.apply(a).unwrap();
+    }
+    s.payouts(&EvalRanker).unwrap()[0] as f64 / BB as f64
+}
+
+fn think_mode(args: &[String], t: &Tables) {
+    let get = |k: &str, d: &str| -> String { args.iter().position(|a| a == k).and_then(|i| args.get(i + 1).cloned()).unwrap_or(d.to_string()) };
+    let num = |k: &str, d: &str| -> f64 { get(k, d).parse().unwrap() };
+    let (threads, secs, seed) = (num("--threads", "4") as usize, num("--secs", "60"), num("--seed", "1") as u64);
+    let rules = blueprint::ReadRules::parse("never-all-in+near-all-in").unwrap();
+    let k10 = get("--tables", "");
+    let open = |f: &str, k: &str| -> Bp { TableBlueprint::open(Path::new(f), Some(Path::new(k)), blueprint::Load::Map).unwrap().with_read_rules(rules) };
+    let bp = open(&get("--bp", ""), &k10);
+    let opp = open(&get("--opp", &get("--bp", "")), &get("--opp-tables", &k10));
+    let k = Think { heat: num("--heat", "1"), n: num("--n", "200") as usize, wide: get("--menu", "own") == "wide", at: get("--at", "p2m") };
+    // which seatings: 1 = one thinker among five plain, 5 = one plain among five thinkers
+    let seat = get("--seatings", "15");
+    let start = std::time::Instant::now();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let res: Vec<(Vec<[f64; 4]>, (f64, u64))> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads).map(|_| sc.spawn(|| {
+            let (mut rows, mut moved) = (vec![], (0.0, 0u64));
+            while start.elapsed().as_secs_f64() < secs {
+                let h = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let mut r = [0f64; 4];
+                if seat.contains('1') {
+                    r[0] = think_hand(t, &bp, (&bp, false), (&opp, false), &k, h, seed, &mut moved);
+                    r[1] = think_hand(t, &bp, (&bp, true), (&opp, false), &k, h, seed, &mut moved);
+                }
+                if seat.contains('5') {
+                    r[2] = think_hand(t, &bp, (&bp, true), (&bp, true), &k, h, seed, &mut moved);
+                    r[3] = think_hand(t, &bp, (&opp, false), (&bp, true), &k, h, seed, &mut moved);
+                }
+                rows.push(r);
+            }
+            (rows, moved)
+        })).collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    let rows: Vec<[f64; 4]> = res.iter().flat_map(|x| x.0.iter().cloned()).collect();
+    let mv = res.iter().fold((0.0, 0), |a, x| (a.0 + x.1 .0, a.1 + x.1 .1));
+    let st = |v: Vec<f64>| { let n = v.len() as f64; let m = v.iter().sum::<f64>() / n; format!("[{:.2}, {:.2}]", 100.0 * m, 100.0 * (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (n - 1.0) / n).sqrt()) };
+    println!("{{\"think\": \"{}\", \"heat\": {}, \"n\": {}, \"menu\": \"{}\", \"seed\": {seed}, \"deals\": {}, \"one thinker among five plain, minus plain\": {}, \"thinker\": {}, \"one plain among five thinkers, minus a thinker there\": {}, \"plain among thinkers\": {}, \"share of the move changed\": {:.4}, \"seconds\": {:.0}}}",
+        k.at, k.heat, k.n, if k.wide { "wide" } else { "own" }, rows.len(), st(rows.iter().map(|r| r[1] - r[0]).collect()), st(rows.iter().map(|r| r[1]).collect()), st(rows.iter().map(|r| r[3] - r[2]).collect()), st(rows.iter().map(|r| r[3]).collect()), mv.0 / mv.1.max(1) as f64, start.elapsed().as_secs_f64());
+}
+
 static SESSION: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
 /// Same cards, same kinds of hand as the reader's program: printed for a check.
 fn dump_kinds(sem_: &dyn Fn([Card; 2], &[Card]) -> u8, class_: &dyn Fn([Card; 2]) -> u8) {
@@ -3599,6 +3702,7 @@ fn main() {
     };
     let t = Tables::new();
     if args.iter().any(|x| x == "--council") { council_mode(&args, &t); return; }
+    if args.iter().any(|x| x == "--think") { think_mode(&args, &t); return; }
     if learned_modes(&args, &t) { return; }
     let seats = get("--seats", "station,station,station,station,station");
     let hands: usize = get("--hands", "1000").parse().unwrap();
