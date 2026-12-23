@@ -41,3 +41,9 @@
 2026-12-23T22:35:23Z wide-T against MWI
 2026-12-23T22:43:48Z fcpa6, MW minus S
 2026-12-23T22:43:48Z fcpa6, MWI minus S
+2026-12-23T22:43:49Z fcpa6, MWI minus MW
+2026-12-23T22:43:49Z wide-t, MW minus S
+2026-12-23T22:43:50Z wide-t, MWI minus S
+2026-12-23T22:43:50Z wide-t, MWI minus MW
+2026-12-23T22:43:50Z summary
+2026-12-23T22:43:50Z all done
