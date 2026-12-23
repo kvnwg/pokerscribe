@@ -1,7 +1,7 @@
 # The dry run ($0, 23 December 2026)
 
 The whole job, on the real engine and under the real cloud supervisor, in a container with 4 threads. The
-code was parts 1, 2 and 3 merged together, as the launch will have it. The game was a small one with 10 card
+code was main (with part 1) and parts 2 and 3 merged, as the launch will have it. The game was a small one with 10 card
 groups, the sizes tiny and the bars wide open. So nothing here says how strong or how fast the new trainer
 is. `rehearse.py` lists what stood in for what; `report.json` has every figure.
 
@@ -11,8 +11,8 @@ python3 docs/research/runs/fast_trainer/full_size/dry_run/rehearse.py --root DIR
 
 | Step | What happened |
 |---|---|
-| Machine 1 | Took R+ from the other run's folder, built lbr6, measured the five speeds, fixed the four points, trained past p1, then was stopped the way Google stops a Spot machine. It saved at 143,456 iterations |
-| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the points, went on at 143,456, wrote the other three files, played the matches, ran all three attackers, wrote the summary and deleted itself |
+| Machine 1 | Took R+ from the other run's folder, built lbr6, measured the five speeds, fixed the four points, trained past p1, then was stopped the way Google stops a Spot machine. It saved at 319,412 iterations |
+| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the points, went on at 319,412, wrote the other three files, played the matches, ran all three attackers, wrote the summary and deleted itself |
 | `prepare.py result` | Printed the outcome from the downloaded files |
 
 **It found one bug, now fixed.** The first try didn't bring the trainer's `log.jsonl` to the second machine.
