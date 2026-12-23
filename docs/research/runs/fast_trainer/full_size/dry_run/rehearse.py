@@ -112,7 +112,8 @@ class Rehearsal:
         cfg["tables"] = {"dir": self.a.tables, "files": {
             t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in J.J.TABLES}}
-        cfg["r_plus"] = {"train_seconds": self.a.budget, "threads": n, "dense_gain": 1.0}
+        cfg["r_plus"] = {"train_seconds": self.a.budget, "threads": n, "save_seconds": 0.0,
+                         "dense_gain": 1.0}
         cfg["rules"].update(tie_z=1000.0, build=4.0,
                             over={k: 1e9 for k in cfg["rules"]["over"]})
         cfg["bench"] = {"seconds": 4, "warmup": 1}
@@ -148,13 +149,20 @@ class Rehearsal:
         path = run_config(
             run, name, os.path.join(self.bucket, RUN), config, trainer=[trainer],
             trainer_args=["--cores", str(self.a.threads)], checkpoint_pattern="*.ckpt",
-            keep_checkpoints=1, artifact_patterns=["fast64-*.bps", "stages.jsonl", "s1b-bp2-*"],
+            keep_checkpoints=1, artifact_patterns=self.patterns(),
             reuse_artifacts=[{"run": BASE_RUN, "pattern": R_FILE}], settle_seconds=1.0,
             scan_seconds=1.0, status_seconds=2.0, control_seconds=2.0, stop_grace_seconds=300.0,
             final_upload_seconds=120.0, max_trainer_crashes=0, delete_when_finished=True,
             self_delete=[sys.executable, "-c", "import sys; open(sys.argv[1], 'a').write('x')",
                          os.path.join(run, f"{name}.deleted")])
         return start_supervisor(path, os.path.join(run, f"{name}.supervisor.out"))
+
+    @staticmethod
+    def patterns() -> list:
+        """The settings example's own: what a new machine gets back."""
+        with open(os.path.join(HERE, "..", "cloud-fast64.env.example")) as f:
+            line = next(x for x in f if x.startswith("ARTIFACT_PATTERNS="))
+        return line.strip().split("=", 1)[1].split(",")
 
     def files(self, name: str) -> str:
         return os.path.join(self.root, RUN, name, "checkpoints")
@@ -195,6 +203,10 @@ class Rehearsal:
         assert resumed and resumed[-1]["iterations"] == at, (resumed, at)
         s = json.load(open(os.path.join(d2, J.J.SUMMARY)))
         assert s["complete"] and s["outcome"]["end"] == "build", s["outcome"]
+        # The seconds before the stop are still in the later files' cost.
+        cost = [x["train_seconds"] for x in s["training"]["files"]]
+        speed = [x["iterations"] / c for x, c in zip(s["training"]["files"], cost)]
+        assert cost == sorted(cost) and max(speed) < 2 * min(speed), cost
         kept = dict(self.st.list(ARTIFACTS))
         for x in s["training"]["files"]:
             assert ARTIFACTS + x["file"] in kept, x["file"]
@@ -202,7 +214,8 @@ class Rehearsal:
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": at}
         self.report["points"] = pts
         self.report["speeds"] = {k: x["iterations_per_second"] for k, x in s["speeds"].items()}
-        self.report["training"] = s["training"]
+        self.report["training"] = {k: v for k, v in s["training"].items() if k != "log"}
+        self.report["training_log_last"] = s["training"]["log"][-2:]
         self.report["verdict"] = {k: v for k, v in s["verdict"].items() if k != "matches"}
         self.report["outcome"] = s["outcome"]
 

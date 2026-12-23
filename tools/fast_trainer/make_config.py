@@ -55,8 +55,11 @@ def plan() -> dict:
                  "once launched.",
         # R+'s own log: docs/research/runs/phase8/results/calibration/stages.jsonl, the stage at
         # 1,024M iterations. It was trained with the index layout; the dense one is 1.92 times
-        # as fast on the same machine (docs/research/experiments.md, S1a).
-        "r_plus": {"train_seconds": 3724.679035466, "threads": 64, "dense_gain": 1.92},
+        # as fast on the same machine, training alone (docs/research/experiments.md, S1a).
+        # save_seconds: the eight checkpoints in its log.jsonl up to there. The new trainer's
+        # own are left in its cost.
+        "r_plus": {"train_seconds": 3724.679035466, "save_seconds": 59.855, "threads": 64,
+                   "dense_gain": 1.92},
         "rules": {"tie_z": 2.0, "build": 4.0, "lab": 2.0, "z95": 1.96,
                   "over": {"fcpa6": 10.0, "wide-t": 20.0, "br6": 5.0}},
         "files": {"R": dict(MC.MARK3["R"])}, "agents": {"R": MC.MARK3["R"]["file"]},
@@ -65,7 +68,7 @@ def plan() -> dict:
         "bench": {"seconds": 60, "warmup": 20},
         "speeds": {"new-1": 1, "new-8": 8, "new-32": 32, "new-64": 64, "today-64": 64},
         "training": {
-            "cores": 64, "margin": 0.85, "round": 250000, "linear_share": 0.27,
+            "cores": 64, "margin": 0.75, "round": 250000, "linear_share": 0.27,
             "linear_steps": 40, "calibration": {},
             "trainer": {"spec": {"players": 6, "stack_bb": 100, "menu": "six-lean",
                                  "abstraction": MC.K200["dir"],

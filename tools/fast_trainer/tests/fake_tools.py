@@ -7,6 +7,7 @@ the trainer's, lbr6's and cargo's), with a ``blueprint`` that also has ``bench``
   shard's standard error (default 0.1).
 - FAKE_BR6 ``N=x,R=y``: what the best response wins from each file (default 4 and 4).
 - FAKE_ILLEGAL_MATCH: an illegal action in every match.
+- FAKE_NO_LOG: the trainer's log.jsonl loses its first session.
 """
 import json
 import os
@@ -55,12 +56,22 @@ def train(argv):
     T.log("train", f"{at} {cfg['until']}")
     print(json.dumps({"event": "started", "iterations": at}), flush=True)
     T.fail("train", cfg["spec"]["training"]["seed"], at)
+    log = os.path.join(d, "log.jsonl")
+    before = [json.loads(x) for x in open(log)] if os.path.exists(log) else []
+
+    def session(first, to):
+        if first or not os.environ.get("FAKE_NO_LOG"):
+            open(log, "a").write(json.dumps({"from": first, "to": to,
+                                             "seconds": (to - first) / ips}) + "\n")
+    start = at
+    spent = sum(x["seconds"] for x in before)       # as the engine: its log's sessions, added up
     for stage in cfg["strategies"]["at"] + [cfg["until"]]:
         if stage <= at:
             continue
         time.sleep(float(os.environ.get("FAKE_TRAIN_SLEEP", "0")))
         if T.STOP:
             json.dump({"iterations": at}, open(ck, "w"))
+            session(start, at)
             print(json.dumps({"event": "saved on SIGTERM", "iterations": at}), flush=True)
             return 75
         at = stage
@@ -70,9 +81,11 @@ def train(argv):
         name = f"{cfg['stage_prefix']}-{at}.bps"
         open(os.path.join(d, name), "w").write(f"fake strategy {at}\n")
         open(os.path.join(d, "stages.jsonl"), "a").write(json.dumps(
-            {"event": "stage", "iterations": at, "strategy": name, "train_seconds": at / ips,
+            {"event": "stage", "iterations": at, "strategy": name,
+             "train_seconds": spent + (at - start) / ips,
              "fingerprint": f"{at:016x}", "visited": at, "peak_resident_bytes": 60e9}) + "\n")
         json.dump({"iterations": at}, open(ck, "w"))
+    session(start, at)
     return 0
 
 

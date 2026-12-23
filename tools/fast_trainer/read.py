@@ -20,10 +20,10 @@ LABELS = ("p1", "p2", "p3", "p4")     # a quarter, a half, all and twice the qua
 
 
 def budget(cfg: dict) -> dict:
-    """R+'s core hours: its log's training seconds times its threads, over the dense layout's
-    measured gain (R+ was trained with the older index layout)."""
+    """R+'s core hours: its log's training seconds less what its checkpoints took, times its
+    threads, over the dense layout's measured gain (R+ was trained with the older index layout)."""
     r = cfg["r_plus"]
-    index = r["train_seconds"] * r["threads"] / 3600
+    index = (r["train_seconds"] - r["save_seconds"]) * r["threads"] / 3600
     return {"index_core_hours": index, "core_hours": index / r["dense_gain"]}
 
 
@@ -42,6 +42,18 @@ def points(cfg: dict, iterations_per_second: float) -> dict:
     every = max(1, round(top / 4 * t["linear_share"] / t["linear_steps"]))
     return {"iterations_per_second": iterations_per_second, "seconds": seconds,
             "at": [top // 4, top // 2, top, 2 * top], "linear": [every, every * t["linear_steps"]]}
+
+
+def hole(sessions: List[dict], until: int) -> Optional[List[int]]:
+    """The first iterations no session of the trainer's log covers, or None. The trainer adds up
+    its sessions, so a log that lost one (a machine that started without it) makes every later
+    file look cheaper than it was. Iterations done twice after a hard stop count twice."""
+    at = 0
+    for x in sessions:
+        if x["from"] > at:
+            return [at, x["from"]]
+        at = max(at, x["to"])
+    return None if at >= until else [at, until]
 
 
 def matches(cfg: dict, results: str, label: str, cond: str, c: dict) -> dict:

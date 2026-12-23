@@ -179,6 +179,10 @@ class Job(J.Job):
 
     def trained(self, pts: dict, peak: int) -> dict:
         """Each file's cost from the trainer's own log, and the memory."""
+        gap = F.hole(J.read_jsonl(self.path("log.jsonl")), pts["at"][-1])
+        if gap:
+            raise Refused(f"the trainer's log.jsonl misses iterations {gap[0]:,} to {gap[1]:,}: "
+                          f"what the files cost can't be counted")
         lines = {x.get("iterations"): x for x in J.read_jsonl(self.path("stages.jsonl"))
                  if x.get("event") == "stage"}
         log = [x for x in J.read_jsonl(self.path(J.TRAIN_LOG)) if x.get("resident_bytes")]

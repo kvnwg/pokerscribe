@@ -128,7 +128,12 @@ def test_r_pluss_cost_is_its_own_logs():
         line = next(x for x in map(json.loads, f) if x["iterations"] == 1024000000)
     r = MC.plan()["r_plus"]
     assert r["train_seconds"] == pytest.approx(line["train_seconds"], abs=1e-6)
-    assert F.budget(MC.plan())["core_hours"] == pytest.approx(3724.679 * 64 / 3600 / 1.92, 1e-6)
+    with open(os.path.join(os.path.dirname(log), "log.jsonl")) as f:
+        saves = sum(x["saves"] * x["longest_save_seconds"] for x in map(json.loads, f)
+                    if x["to"] <= 1024000000)
+    assert r["save_seconds"] == pytest.approx(saves, abs=1e-3)
+    assert F.budget(MC.plan())["core_hours"] == pytest.approx(
+        (3724.679 - 59.855) * 64 / 3600 / 1.92, 1e-6)
 
 
 def test_every_seed_is_this_runs_own():
@@ -158,7 +163,7 @@ def test_a_file_that_ties_is_attacked_and_passes(machine):
     assert at == [at[2] // 4, at[2] // 2, at[2], 2 * at[2]]
     v = s["verdict"]
     p3, p4 = v["points"][2:]
-    assert 4 <= p3["times_less"] < 5 and 2 <= p4["times_less"] < 2.5
+    assert 5 < p3["times_less"] < 5.5 and 2.5 < p4["times_less"] < 2.75
     assert v["ties_at_times_less"]["about"] == pytest.approx(p3["times_less"])
     # Both seatings of every file, and both attackers' files on the same deals.
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
@@ -220,6 +225,22 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     assert machine.read("points") == pts and len(machine.calls("bench")) == 5
     a, b = machine.calls("train")
     assert a[0] == "0" and int(b[0]) > 0 and a[1] == b[1]
+    # What was trained before the stop is still in every file's cost.
+    files = machine.read("summary")["training"]["files"]
+    ips = [x["iterations"] / x["train_seconds"] for x in files]
+    assert ips[0] == pytest.approx(100000) and ips[-1] < 100000 and ips == sorted(ips)[::-1]
+
+
+@pytest.mark.parametrize("sessions, gap", [
+    ([], [0, 9]), ([(0, 4), (4, 9)], None), ([(0, 6), (4, 9)], None), ([(4, 9)], [0, 4]),
+    ([(0, 4), (5, 9)], [4, 5]), ([(0, 8)], [8, 9])])
+def test_a_hole_in_the_trainers_log_is_found(sessions, gap):
+    assert F.hole([{"from": a, "to": b} for a, b in sessions], 9) == gap
+
+
+def test_a_cost_that_cant_be_counted_is_refused(machine):
+    r = machine.run(FAKE_NO_LOG=1)
+    assert r.returncode == 2 and "can't be counted" in r.stderr and not machine.calls("arena")
 
 
 # --- the refusals ----------------------------------------------------------------------------
@@ -307,6 +328,7 @@ def test_the_settings_step_fills_in_the_account_and_this_checkouts_code(tmp_path
                if "=" in x and not x.startswith("#"))
     assert (env["PROJECT"], env["BUCKET"], env["SERVICE_ACCOUNT"]) == ("p", "b", "s")
     assert float(env["BUDGET_USD"]) == 5.0 and env["MACHINE_TYPE"] == "c4a-highcpu-64"
+    assert "log.jsonl" in env["ARTIFACT_PATTERNS"].split(",")     # a new machine counts on
     assert env["PROVISIONING"] == "SPOT" and env["DELETE_WHEN_FINISHED"] == "true"
     cfg = json.load(open(env["TRAINER_CONFIG"]))
     J.check_config(cfg)

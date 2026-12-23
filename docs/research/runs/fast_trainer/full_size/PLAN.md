@@ -11,18 +11,20 @@ attack?
 
 1. One minute of training at 1, 8, 32 and 64 cores, and one of today's trainer at 64 (reported only).
 2. One training, seed 1,316,530, that saves a file at four points. The third point, p3, is the one the
-   pass mark reads: a quarter of R+'s computing at the speed just measured, less 15% in case the long
-   run is slower. p1 and p2 are a quarter and half of p3, p4 is twice p3. The points are fixed before
-   training starts. A restart never changes them.
+   pass mark reads: a quarter of R+'s computing at the speed just measured, less a quarter of that in
+   case the long run is slower (the audit's lab runs slowed by about 6%). p1 and p2 are a quarter and
+   half of p3, p4 is twice p3. The points are fixed before training starts. A restart never changes
+   them.
 3. Each file against R+, both ways round: the file alone among five of R+, and R+ alone among five of
    the file. 3 million deals a way for p3 and p4, 1 million for p1 and p2.
 4. Only if p3 passes: fcpa6 (100,000 deals), wide-T (22,000) and BR6 (the budgets Mark 3's file had,
    1 million hands a seat) against p3's file and against R+, on the same deals.
 
-**What R+ cost.** Its own log says 3,725 seconds on 64 cores, 66.2 core hours. It was trained with the
-older layout; the dense one was measured 1.92 times as fast. So it counts as 34.5 core hours. A quarter
-is 8.6 core hours, 485 seconds here. Everything the new trainer does while training counts against it,
-its log's counting included; writing files and checkpoints doesn't, as in R+'s log.
+**What R+ cost.** Its own log says 3,725 seconds on 64 cores, 60 of them writing checkpoints. That leaves
+65.2 core hours. It was trained with the older layout; the dense one was measured 1.92 times as fast. So
+it counts as 33.9 core hours. A quarter is 8.5 core hours, 477 seconds here. Everything the new trainer
+does while training counts against it: its log's counting and its checkpoints too. Only writing the
+strategy files is left out. If its log has a hole, the job refuses to count.
 
 **How it is read, fixed now** (`tools/fast_trainer/read.py`):
 
@@ -46,6 +48,7 @@ ways passes about 20 times in 100, one that is 1 worse almost never.
 |---|---|---|
 | Fewer passes than R+ over rare situations | Not known. The attackers leaned against the new file in the audit's lab test (+1.3 ± 1.0 and +10.0 ± 6.3) | Step 4, against R+ |
 | Rows shared by 64 threads | None lost: an update holds a lock while it adds. The time spent waiting is logged | Step 1's speeds |
+| p3 trains a quarter shorter than the pass mark allows | About 0.1 bb/100 against the new file (a doubling is worth about 0.4 in the lab), so the test is a little harder than the mark | Step 3's p4 |
 | One training seed | Luck between trainings, not measured at this size | Nobody here. The lab repeat has two more seeds |
 | Discounts end at 27% of p1, so late files are weighted the same way as the lab's | Not known, small in the lab | Steps 3 and 4 |
 
