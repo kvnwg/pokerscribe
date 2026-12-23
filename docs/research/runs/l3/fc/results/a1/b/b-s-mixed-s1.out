@@ -1,0 +1,6 @@
+mixed     base   +36.3 (± 33.0)  other   +29.2 (± 28.4)  difference   -7.1 ± 33.3  luck-adjusted  +29.5 ± 28.6 (checked down only  +29.5 ± 28.6) bb/100  [431/1800 hands differ, problems {'all in 100bb deep preflop with AKo': 3, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 53s': 1, 'all in 100bb deep preflop with J9s': 1, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with K7s': 1, 'all in 100bb deep preflop with 62s': 1, 'all in 100bb deep preflop with T7s': 1}]
+          the Rust strategy: asked 2506 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted  +10.6 ± 13.4 (raw   +0.9 ± 16.5)
+          session mode, base - other (300 decks a session):  -10.6 ±  0.0 (session unit, 1 sessions; deck unit ± 13.4, ratio 0.00)  x/SE -963408998381419.88, as z under t(0) -inf
+ALL       difference   -7.1 ± 33.3  luck-adjusted  +29.5 ± 28.6  replayed 6 times  +10.6 ± 13.4 bb/100 over 1800 hands, duplicate (8119s)
+ALL       session mode, base - other:  -10.6 ±  0.0 (session unit, 1 sessions; deck unit ± 13.4, ratio 0.00)  x/SE -963408998381419.88, as z under t(0) -inf bb/100

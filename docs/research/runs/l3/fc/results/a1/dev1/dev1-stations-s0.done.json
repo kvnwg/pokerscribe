@@ -1,0 +1,41 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/dev1-stations-s0/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "stations",
+  "--seed",
+  "1311102",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/dev1-stations-s0/result.json",
+  "--save-books",
+  "$S/fca1/scratch/dev1-stations-s0/books"
+ ],
+ "cpu_seconds": 7367.526016,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "dev1-stations-s0.books.tar": "9c845660aa47231699291a518c83b138e7222cde6e13f23702e1b6c435684e95",
+  "dev1-stations-s0.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dev1-stations-s0.json": "2c86c903ecdec7052d460f1262189a778085b21d6426d395241ff6f871bb5a50",
+  "dev1-stations-s0.out": "5127b93d80a4b1d48eb5b1e259f51b312e9fde3deb9a4b0d4f25515f61ab2b36",
+  "dev1-stations-s0.x_hands.jsonl": "200a338bb6e9f67444c096c1102ca0324bce577fa3d2ab46334cc8acf264be72"
+ },
+ "name": "dev1-stations-s0",
+ "peak_bytes": 6546055168,
+ "seconds": 7390.776743864
+}

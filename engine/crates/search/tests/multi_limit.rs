@@ -4,7 +4,7 @@
 //! threads; the clock guard stops in time and costs nothing otherwise; a run stopped under
 //! its minimum is not to be played.
 
-use std::sync::Arc;
+use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::{Duration, Instant};
 
 use abstract_game::{preflop_class, Bucketer, Menus, Size, Street, TableGame, TableMenus};
@@ -41,6 +41,21 @@ impl Bucketer for Category {
             .collect();
         eval::eval(&cards).category() as u64
     }
+}
+
+/// The tests that read the clock run alone in this file: a batch's pace measured beside the
+/// other tests is slower than the same batch once they end, and the guard then rightly starts
+/// more batches than the test's arithmetic allows. (Cargo runs the test files one at a time.)
+static CLOCK: RwLock<()> = RwLock::new(());
+
+/// Held by a test that measures time.
+fn alone() -> RwLockWriteGuard<'static, ()> {
+    CLOCK.write().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Held by every other test.
+fn beside() -> RwLockReadGuard<'static, ()> {
+    CLOCK.read().unwrap_or_else(|e| e.into_inner())
 }
 
 const PLAYERS: usize = 4;
@@ -188,6 +203,7 @@ const ITERATIONS: u64 = if cfg!(debug_assertions) { 128 } else { 1_280 };
 
 #[test]
 fn with_nothing_to_stop_it_a_bounded_run_is_a_plain_run_to_the_bit() {
+    let _clock = beside();
     let flop = Flop::new();
     for threads in [1, 3] {
         let mut plain = flop.solve(threads);
@@ -221,6 +237,7 @@ fn with_nothing_to_stop_it_a_bounded_run_is_a_plain_run_to_the_bit() {
 
 #[test]
 fn the_work_counts_the_solvers_states_and_the_rollouts() {
+    let _clock = beside();
     let flop = Flop::new();
     let mut one = flop.solve(1);
     one.run(ITERATIONS);
@@ -302,6 +319,7 @@ fn the_work_counts_the_solvers_states_and_the_rollouts() {
 
 #[test]
 fn a_work_cap_stops_at_the_first_batch_that_reaches_it_the_same_on_any_threads() {
+    let _clock = beside();
     let flop = Flop::new();
     let mut full = flop.solve(1);
     full.run(ITERATIONS);
@@ -341,6 +359,7 @@ fn a_work_cap_stops_at_the_first_batch_that_reaches_it_the_same_on_any_threads()
 
 #[test]
 fn a_run_stopped_under_its_minimum_is_not_to_be_played() {
+    let _clock = beside();
     let flop = Flop::new();
     let stopped = |work: u64, min_iterations: u64| -> MultiRun {
         flop.solve(1).run_bounded(
@@ -379,6 +398,7 @@ fn a_run_stopped_under_its_minimum_is_not_to_be_played() {
 
 #[test]
 fn the_clock_guard_stops_in_time() {
+    let _clock = alone();
     let flop = Flop::new();
     // No time left: no batch starts.
     let mut late = flop.solve(1);
@@ -415,6 +435,7 @@ fn the_clock_guard_stops_in_time() {
 
 #[test]
 fn the_clock_guard_keeps_room_for_three_batches() {
+    let _clock = alone();
     let flop = Flop::new();
     let batch = if cfg!(debug_assertions) { 256 } else { 4_096 };
     let mut s = flop.solve_in(2, batch);

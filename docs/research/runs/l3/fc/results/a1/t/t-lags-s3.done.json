@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/t-lags-s3/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "lags",
+  "--seed",
+  "1311205",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/t-lags-s3/result.json",
+  "--first-hand",
+  "5400",
+  "--save-books",
+  "$S/fca1/scratch/t-lags-s3/books"
+ ],
+ "cpu_seconds": 3646.179773,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "t-lags-s3.books.tar": "51578c9466189a1c5260fe2c7d82f81e3abaff4924d0f45eb311e6ee7e6b804b",
+  "t-lags-s3.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-lags-s3.json": "6cec247b701d36d94290bd4374f2ee63ec6dfe7b2ebcabf71544e2dca7d7f700",
+  "t-lags-s3.out": "0df05cfbc66c0b3531c59b2c19f63dc42352b230a1fe0860790ec63986adb3c8",
+  "t-lags-s3.x_hands.jsonl": "3ae5cd287e2ce5f57ce6a97dd697e6118da6e98cf6f4c1494aa6f492a1a63f8b"
+ },
+ "name": "t-lags-s3",
+ "peak_bytes": 2684567552,
+ "seconds": 3680.6744908149994
+}
