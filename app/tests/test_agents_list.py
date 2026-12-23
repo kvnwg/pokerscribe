@@ -39,10 +39,9 @@ def test_each_name_does_what_the_list_says(entry):
         if not file:
             assert pe.Strategy(name).name == name
     else:
+        assert battery.compare_can_seat(name) == (name == "b0")  # B0 plays there as a variant
         with pytest.raises(ValueError, match="chances"):
-            sim.parse_variant(name)
-        with pytest.raises(ValueError, match="chances"):
-            pe.Strategy(name)
+            sim.strategy(sim.parse_variant(name)["agent"])
     spec, why = battery.lbr6_opponent(name)
     assert (spec is not None) == (entry["lbr6"] == "lbr6") and (spec or why)
 
@@ -52,7 +51,9 @@ def test_the_engine_and_the_tools_read_the_same_list():
     assert pe.agents() == plain
     assert tuple(plain[:10]) == sim.ARENA_BOTS
     with pytest.raises(ValueError, match="no agent is called"):
-        pe.Strategy("nobody")
+        sim.strategy(sim.parse_variant("nobody")["agent"])
+    with pytest.raises(ValueError):
+        sim.parse_variant('{"bet_size": 0.5')  # broken JSON isn't a name
     # LBR6's short names keep their first meaning: its "random" isn't the arena's.
     assert agents.lbr6_name("lbr-random") == "random" and agents.lbr6_name("random") == "agent:random"
 
