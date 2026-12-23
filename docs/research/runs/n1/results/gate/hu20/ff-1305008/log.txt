@@ -6,3 +6,5 @@
 [hu20 D0-ff-a0.006 1305008] checkpoint 4 t 185,863,479 E 7.9509 H 0.4469 cpu 4.103 h
 [hu20 D0-ff-a0.006 1305008] checkpoint 5 t 232,327,068 E 7.9648 H 0.4703 cpu 5.125 h
 [hu20 D0-ff-a0.006 1305008] checkpoint 6 t 278,792,468 E 8.8312 H 0.4637 cpu 6.131 h
+[hu20 D0-ff-a0.006 1305008] checkpoint 7 t 325,256,206 E 9.3673 H 0.4033 cpu 7.124 h
+[hu20 D0-ff-a0.006 1305008] checkpoint 8 t 371,724,663 E 9.6961 H 0.4212 cpu 8.104 h
