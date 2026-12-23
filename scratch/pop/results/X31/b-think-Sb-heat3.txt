@@ -1,0 +1,1 @@
+{"think": "2m", "heat": 3, "n": 200, "menu": "own", "seed": 9901, "deals": 87939, "one thinker among five plain, minus plain": [4.56, 2.09], "thinker": [8.54, 3.46], "one plain among five thinkers, minus a thinker there": [-9.60, 3.43], "plain among thinkers": [-7.08, 3.42], "share of the move changed": 0.0983, "seconds": 400}
