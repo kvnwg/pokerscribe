@@ -11470,7 +11470,7 @@ Way (B) of `runs/s1b/searcher_check/PLAN.md` (Kevin, 23 Dec, cap $15): strength 
   is not opened.
 - **Caution:** the arena's other seats are copies of R+, so a win there isn't proof of strength against strong
   files with other card tables. A free lab test of that (X32) was read the same evening: it carries over, below.
-- **Not in the repository yet:** the raw results and `read.json` (sha256 in the results file).
+- **The raw results** and `read.json` are in `runs/s1b/searcher_check/results_rplus.tar.xz` (added the same evening).
 - **Next, not launched:** R4's leaf tables and the exploiters wait for Kevin's decision about the base file.
 
 ## Today's trainer, three small speed-ups: about 1.7 times faster, the same bytes (23 Dec 2026, $0)
