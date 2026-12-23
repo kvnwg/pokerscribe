@@ -368,3 +368,9 @@ it. Written down now, because stage 1's result is known:
 - **How it runs**: eight shares of each kind instead of two, taken in turn by the same number of
   processes (stage 1's last three hours waited for one half of the turns). The figures don't
   depend on the split.
+- **Remarks from stage 1's spots, for the new spots to test** (added 23 Dec, about 15:00 UTC, with
+  stage 2 running and none of its figures read; `remarks.py`, `remarks-stage1.md`): (a) nearly all
+  of translation's bb/100 comes from the two tables with a bot of odd bet sizes (`random`,
+  `minraise`: 0.94 of 0.97), next to none from the three without; (b) more than half of it comes
+  from bets under a quarter of the pot (0.61 of 0.97). Each repeats if the new spots alone put
+  more than half of translation's bb/100 in that part. Neither is part of the decision rule.
