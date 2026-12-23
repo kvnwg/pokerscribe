@@ -11309,6 +11309,93 @@ against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (
   first launch command was cut off while uploading, before any machine existed. The machine is
   deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
 
+## Mark 3's 4,096M on fresh deals: passes, S1b's base candidate (23 Dec 2026, about $0.60)
+
+`runs/s1b/blueprint2/m4r/PREREG.md` (Kevin, 22 Dec, cap $3): the 4,096M file against R+ (1,024M) at the
+formal sizes of 22 Dec, on fresh deals, read once by the frozen reader's rule `final` on the machine.
+bb/100, 4,096M minus R+; De is what the exploiter wins from 4,096M minus from R+.
+
+| Condition | Value | Bar | Holds |
+| --- | --- | --- | --- |
+| y, seven tuning tables, 150,000 hands a table | **+1.93 ± 0.39** (z +4.96) | >= 2.5 SE | yes |
+| y', the repeat on fresh decks | **+1.55 ± 0.39** (z +3.96) | >= 2.5 SE | yes |
+| De fcpa6, 100,000 deals | **+0.00 ± 1.27** (bound 2.49) | < 10 | yes |
+| De wide-T, 22,000 deals | **+0.78 ± 3.52** (bound 7.68) | < 20 | yes |
+
+- **Result: 4,096M is S1b's base candidate**, in place of R+. Not a new agent: search on it needs
+  its own leaf tables (the ones in the bucket were built on R+), and S1b's gate judges the agent.
+- **A0's fail on 17 Dec stands as read** (wide-T +10.32 ± 6.59 at 6,000 deals). The fresh reading, 3.7
+  times the deals, puts the excess near 0: no sign that this file is easier to exploit than R+ by
+  either LBR6. Both play R+'s preflop or their own local one from one seat; they are lower bounds.
+- By table:
+
+| Table | y | y' | A0's d4, d4' (17 Dec, 60,000 hands) |
+| --- | --- | --- | --- |
+| mixed | +1.94 ± 0.89 | -0.44 ± 0.87 | -0.46, +0.59 |
+| stations | **+10.64 ± 1.89** | **+10.30 ± 1.95** | +13.64, +10.48 |
+| nits | +0.39 ± 0.38 | +1.16 ± 0.36 | +0.07, +1.15 |
+| tags | +0.24 ± 0.54 | +0.04 ± 0.50 | +0.70, +0.55 |
+| lags | -0.89 ± 0.76 | +0.19 ± 0.81 | +1.48, +1.95 |
+| maniacs | -1.42 ± 1.16 | **-3.50 ± 1.12** | -1.51, -2.46 |
+| fish247 | +2.64 ± 0.84 | +3.09 ± 0.78 | +4.65, +4.98 |
+
+- **Not a rule, noted: where it gains.** Stations gives 79% and 95% of the two pooled gains; the other
+  six average +0.48 and +0.09. The head-to-head reading is independent of that: one seat among
+  five R+, +1.46 ± 0.17 (A0, 3M deals).
+- **Not a rule, for Kevin: maniacs.** 4,096M is behind R+ there in all four readings, pooled -2.35 ± 0.68
+  (z -3.4; the two fresh ones -2.50 ± 0.80, z -3.1). ROADMAP 2.7 sends a loss at z <= -2.5 on a reported
+  board to Kevin before any promotion; it doesn't block. Picked out of seven tables after looking, so
+  its size may be flattered. The cause is not known; the limp review's training-length lane (#297) reads
+  the same tables at four training lengths, so it can show at $0 whether this comes with training.
+- **Checks**: both files' sha256s as pinned; 15 of 6,146,627 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, 01:03 to 01:27 UTC, **about $0.60** at the last report; the
+  machine and its disk are deleted. A first launch on 22 Dec was cut off while uploading, before any
+  machine existed and before any hand. The reading is on Kevin's Mac (`~/s1b-bp2/m4r/`) and the records in
+  the bucket.
+
+## S1b, the searcher check on Mark 3: plan, dry run and free check (22 and 23 Dec 2026, $0)
+
+Plan and prep only; nothing launched. `docs/research/runs/s1b/searcher_check/` (`PLAN.md`; since 23 Dec in
+two ways, on Mark 3's 4,096M file or on R+ first, every cap proposed and not approved), tools `tools/s1b_sc/`, seeds
+1,316,451 to 1,316,480. S_off (search in two-player pots only) is the baseline searcher, S_fix (the lab's
+multiway fix) its challenger. S as judged gets no new reading.
+
+- **Dry run** (1M-iteration lab file): 36 of 36 shards end to end; the judged run's code and today's give S
+  the same values to the bit on 294 of 294 hands. `dry_run/README.md`.
+- **Free check** (six-lean, k10, 64M), read once: 237 of 237 shards, no fallback, no illegal action.
+
+| Reading, bb/100 | S_off | S_fix |
+| --- | --- | --- |
+| The seven tuning tables, minus R+ (560 decks) | +7.5 ± 6.7 | +17.8 ± 9.0 |
+| One seat among five R+, minus R+ (500 deals) | +5.0 ± 11.5 | +7.3 ± 13.1 |
+| De, LBR6-wide-T (120 deals) | -235 ± 68 | |
+| De, LBR6-fcpa6 (200 deals) | -10 ± 31 | |
+
+  S_fix minus S_off: +10.3 ± 6.7 at the tables, +2.3 ± 5.4 among copies. Too small to choose anything; it
+  gave the plan its spreads and speeds. `free_check/README.md`.
+- **The bucket probe** (`bucket_probe/`, 23 Dec, $0): does S_fix still train its model of the opponents with
+  Mark 3's 200 buckets instead of the lab's 10? Bar, written first: more than half of the opponents' rows at 10
+  or more regret updates. Passed. On Mark 3's menu 64% on the flop and 80% on the turn (10 buckets: 77% and
+  89%); on the engine's small test spot 74% and 84%. S_fix stays in the plan, in the arena only.
+- **The independent review** (`REVIEW.md`) said not ready, on eight findings. The largest: the rule let
+  winnings from bots outweigh a loss among copies. All eight are answered in `PLAN.md`, "The four
+  safeguards".
+- **Replanned on the 4,096M file** (R4, S1b's base candidate since its formal test; 23 Dec, $0). Run 1 builds
+  its leaf tables (central $7.64), run 2 plays the check on them ($18.26). Checks at $0: today's leaf builder
+  and the judged run's write the same lab table (73,598,400 of 73,598,400 values); both
+  jobs ran one after the other on lab files, 36 of 36 shards; the check between the runs catches a table with the
+  seats swapped, which 1,680 hands of play don't show (+5.6 ± 11.2). `dry_run/README.md`.
+- **The second review** (`REVIEW_2.md`, PR #312) said ready after named fixes, seven findings, no blocker. In answer to
+  it (23 Dec, $0): the play is split in strength first and the exploiters only after a gain; strength on R+ first,
+  whose tables exist until 12 Jan 2027, is planned beside the 4,096M file's own build; the build's machine keeps its disk;
+  the check of its table reads all 16 lanes, stops on five bad starts in a row and compares the bucket tables. Average cost
+  if S_off gains 3 from bots and nothing among copies: $19.86 all on the 4,096M file, $15.25 on R+ first. If
+  search gains nothing: $16.10 and $8.26. Central costs: strength $8.39 or $8.12 on R+, exploiters $8.88, build $7.64.
+  Checks at $0: on two sound lab tables every one of the 16 lanes passes the 99% bar (at most 3 of 1,000 starts at or
+  below 0); all five damaged tables of the review now stop; the reader gives the judged +8.72 ± 1.23 and -14.63 ± 1.13 again
+  from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
+  shards of S that the judged run's code had played.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
