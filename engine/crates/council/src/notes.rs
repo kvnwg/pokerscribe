@@ -5,7 +5,7 @@
 use nlhe::State;
 
 use crate::cards::{mask, Starts};
-use crate::models::{range, Model};
+use crate::models::{likely_before, range, Model};
 use crate::reading::Reading;
 
 /// The surest a player must be unlike us before the council may act.
@@ -61,7 +61,8 @@ impl Notes {
             for (model, note) in kind.iter().zip(notes) {
                 let chance = match hand {
                     Some(i) => seen.iter().map(|o| model.chance(&reading.boards, o, i).max(LEAST_SHOWN)).product(),
-                    None => range(model, &reading.boards, seen, if out_early { 0 } else { dead }).1,
+                    None if out_early => likely_before(model, seen),
+                    None => range(model, &reading.boards, seen, dead).1,
                 };
                 *note += chance.max(LEAST_HAND).ln();
             }

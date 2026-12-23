@@ -107,56 +107,53 @@ impl Boards {
 }
 
 impl Model {
+    /// The chance that this player does `o`, a move before the flop, by starting hand.
+    fn before(&self, o: &Seen) -> [f64; STARTS] {
+        let starts = Starts::get();
+        match self {
+            Model::Invented(m) => *m.before(&o.facts, o.did),
+            Model::Amateur(m) => std::array::from_fn(|k| {
+                let holds = Holds { place: starts.each_looks[k], ..Holds::default() };
+                m.chances(&o.facts, &holds, false)[o.did as usize]
+            }),
+            Model::Learned(file, t) => {
+                let t = &files().types[*file].types[*t];
+                std::array::from_fn(|k| t.chance(o, k as u8))
+            }
+            Model::Double(person) => files().doubles.before(*person, o),
+        }
+    }
+
     /// Multiplies each hand's weight by the chance that this player does `o` with it. Hands of
     /// weight 0 stay there.
     pub fn weigh(&self, boards: &Boards, o: &Seen, weights: &mut [f64]) {
-        let starts = Starts::get();
-        let did = o.did as usize;
+        if o.street == 0 {
+            let before = self.before(o);
+            let start = &Starts::get().start;
+            return weights.iter_mut().zip(start).for_each(|(w, &s)| *w *= before[s as usize]);
+        }
+        let b = boards.on(o.street);
         match self {
             Model::Invented(m) => {
-                let chance = |x: f64| m.chances(&o.facts, x)[did].max(LEAST);
-                if o.street == 0 {
-                    let by_start: Vec<f64> = starts.places.iter().map(|&x| chance(x)).collect();
-                    weights.iter_mut().zip(&starts.start).for_each(|(w, &s)| *w *= by_start[s as usize]);
-                } else {
-                    // By hundredths of the place and by draw.
-                    let rows: Vec<f64> = (0..3 * 101)
-                        .map(|row| chance(m.worth((row % 101) as f64 / 100.0, (row / 101) as u8)))
-                        .collect();
-                    let row = &boards.on(o.street).row;
-                    weights.iter_mut().zip(row).for_each(|(w, &r)| *w *= rows[r as usize]);
-                }
+                let rows = m.after(&o.facts, o.did, &b.rows);
+                weights.iter_mut().zip(&b.row).for_each(|(w, &r)| *w *= rows[r as usize]);
             }
             Model::Amateur(m) => {
-                let chance = |h: Holds| m.chances(&o.facts, &h, o.street == 3)[did];
-                if o.street == 0 {
-                    let start = |&place: &f64| chance(Holds { place, ..Holds::default() });
-                    let by_start: Vec<f64> = starts.each_looks.iter().map(start).collect();
-                    weights.iter_mut().zip(&starts.start).for_each(|(w, &s)| *w *= by_start[s as usize]);
-                } else {
-                    // By what it sees and whether there is a draw.
-                    let rows: [f64; 8] = std::array::from_fn(|row| {
-                        chance(Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 })
-                    });
-                    let b = boards.on(o.street);
-                    for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(&b.draw) {
-                        *w *= rows[made as usize * 2 + (draw != NO_DRAW) as usize];
-                    }
+                // By what it sees and whether there is a draw.
+                let rows: [f64; 8] = std::array::from_fn(|row| {
+                    let holds = Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 };
+                    m.chances(&o.facts, &holds, o.street == 3)[o.did as usize]
+                });
+                for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(&b.draw) {
+                    *w *= rows[made as usize * 2 + (draw != NO_DRAW) as usize];
                 }
             }
             Model::Learned(file, t) => {
                 let t = &files().types[*file].types[*t];
-                let (columns, count) = match o.street {
-                    0 => (&starts.start, STARTS),
-                    s => (&boards.on(s).kind, cards::KINDS),
-                };
-                let chances: Vec<f64> = (0..count).map(|c| t.chance(o, c as u8)).collect();
-                weights.iter_mut().zip(columns).for_each(|(w, &c)| *w *= chances[c as usize]);
+                let chances: [f64; cards::KINDS] = std::array::from_fn(|k| t.chance(o, k as u8));
+                weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
-            Model::Double(person) => {
-                let on = (o.street > 0).then(|| boards.on(o.street));
-                files().doubles.weigh(*person, o, on, weights);
-            }
+            Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
         }
     }
 }
@@ -198,6 +195,15 @@ pub fn range(model: &Model, boards: &Boards, seen: &[Seen], dead: u64) -> (Vec<f
     seen.iter().for_each(|o| model.weigh(boards, o, &mut weights));
     let sum = weights.iter().sum::<f64>();
     (weights, sum / live)
+}
+
+/// The second part of [`range`] for a player who was seen before the flop only, over all hands.
+pub fn likely_before(model: &Model, seen: &[Seen]) -> f64 {
+    let mut chances = [1.0; STARTS];
+    for o in seen {
+        chances.iter_mut().zip(model.before(o)).for_each(|(c, x)| *c *= x);
+    }
+    chances.iter().zip(&Starts::get().count).map(|(c, n)| c * n).sum::<f64>() / HANDS as f64
 }
 
 /// What a model remembers of its hand during one play-out, street by street.

@@ -3,11 +3,13 @@
 //!
 //! ```text
 //! lab --file 'FILE?tables=DIR&map=1' --arms 'notes=off&gate=off,salt=1&home=seat&notes=off&gate=off'
-//!     --table formula|amateur|learned|file:FILE?...|change:KIND --seed N [--first K] [--sessions N]
-//!     [--hands 300] [--price 60] [--threads 4] [--out FILE]
+//!     --table formula|amateur|learned|file:FILE?...|change:KIND --tables N --seed N [--first K]
+//!     [--sessions N] [--hands 300] [--price 60] [--threads 4] [--out FILE]
 //! ```
 //!
 //! `--arms`: options of the council's name, a comma between two. The plain file always plays too.
+//! `--tables` is the exam's seed for the weak players, `--seed` the council's own for the cards
+//! (docs/research/runs/council/PLAN.md has both lists).
 //!
 //! **Played** is the chips won. **Priced** is quieter and means the same in the long run: every time an
 //! arm makes another move than the file, both moves are played out `--price` times against the
@@ -189,13 +191,14 @@ fn main() {
         .collect();
     let table = get("table", "");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
-    let seed = number("seed", "1316606");
+    let (seed, weak) = (number("seed", "0"), number("tables", "0"));
+    assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
-        (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed },
-        (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed },
-        _ => Tables { kind: Some(kind(&table)), then: None, seed },
+        (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
+        (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
+        _ => Tables { kind: Some(kind(&table)), then: None, seed: weak },
     };
-    assert!((1_316_601..=1_316_700).contains(&seed) || kind_of_strangers(&tables, seed), "a tuning seed");
+    assert!(tables.kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -246,13 +249,13 @@ fn main() {
     let rows = play_sessions(&config, &arms, &|s| tables.table(s), &seen).expect("a table");
     let took = from.elapsed().as_secs_f64();
     let counts = counts.into_inner().expect("no thread has died");
-    let mut text = String::from("table,seed,session,hands,arm,played,played_early,played_late,priced,priced_early,priced_late,moves,changed,illegal\n");
+    let mut text = String::from("table,tables,seed,session,hands,arm,played,played_early,played_late,priced,priced_early,priced_late,moves,changed,illegal\n");
     let scale = 100.0 / config.big_blind as f64 / config.hands as f64;
     for row in &rows {
         for (arm, name) in std::iter::once("plain").chain(names.iter().map(String::as_str)).enumerate() {
             let c = counts[&(row.session, arm)];
             text += &format!(
-                "{table},{seed},{},{},{name},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{},{},{}\n",
+                "{table},{weak},{seed},{},{},{name},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{},{},{}\n",
                 row.session,
                 config.hands,
                 row.bb_per_100[arm],
@@ -271,7 +274,7 @@ fn main() {
         std::fs::write(path, &text).expect("the rows are written");
     }
     let hands = rows.len() as f64 * config.hands as f64;
-    println!("{table}, seed {seed}: {} sessions, {hands} hands an arm, {took:.0} s", rows.len());
+    println!("{table}, tables {weak}, cards {seed}: {} sessions, {hands} hands an arm, {took:.0} s", rows.len());
     let stats = |x: Vec<f64>| {
         let n = x.len() as f64;
         let mean = x.iter().sum::<f64>() / n;
@@ -288,9 +291,4 @@ fn main() {
             a.name(), played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
     }
-}
-
-/// Matches among files have seeds of the council's own.
-fn kind_of_strangers(tables: &Tables, seed: u64) -> bool {
-    tables.kind.is_none() && (1_317_111..=1_317_200).contains(&seed)
 }

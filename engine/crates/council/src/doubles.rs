@@ -146,8 +146,9 @@ impl Doubles {
         out
     }
 
-    /// The chances of folding, staying in and raising.
-    fn chances(&self, spot_part: &[f32; FIRST], h: &Holding, can_fold: bool, can_raise: bool) -> [f32; 3] {
+    /// The network's three answers before they are made chances.
+    #[inline(always)]
+    fn answers(&self, spot_part: &[f32; FIRST], h: &Holding) -> [f32; 3] {
         let mut a = *spot_part;
         for (&x, w) in h.iter().zip(self.net.holding.chunks_exact(FIRST)).filter(|(x, _)| **x != 0.0) {
             add(&mut a, x, w);
@@ -161,6 +162,28 @@ impl Doubles {
         for (&x, w) in b.iter().zip(self.net.to_last.chunks_exact(3)) {
             add(&mut z, bent(x), w);
         }
+        z
+    }
+
+    /// The same sums, eight numbers at a time where the processor can. The results are the same bit
+    /// for bit: nothing is multiplied and added in one step.
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    fn answers_by_eight(&self, spot_part: &[f32; FIRST], h: &Holding) -> [f32; 3] {
+        self.answers(spot_part, h)
+    }
+
+    /// The chances of folding, staying in and raising.
+    fn chances(&self, spot_part: &[f32; FIRST], h: &Holding, can_fold: bool, can_raise: bool) -> [f32; 3] {
+        #[cfg(target_arch = "x86_64")]
+        let mut z = if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the processor has AVX2, asked for one line above.
+            unsafe { self.answers_by_eight(spot_part, h) }
+        } else {
+            self.answers(spot_part, h)
+        };
+        #[cfg(not(target_arch = "x86_64"))]
+        let mut z = self.answers(spot_part, h);
         if !can_fold {
             z[0] = -1e9;
         }
@@ -190,18 +213,28 @@ impl Doubles {
         self.chance_of(&self.spot_part(&o.situation, person), o, &h)
     }
 
-    /// Multiplies each hand's weight by the chance that this person does `o` with it. `on`: the
-    /// board then (nothing before the flop).
-    pub fn weigh(&self, person: usize, o: &Seen, on: Option<&OnBoard>, weights: &mut [f64]) {
-        let starts = Starts::get();
+    /// The chance that this person does `o`, a move before the flop, by starting hand.
+    pub fn before(&self, person: usize, o: &Seen) -> [f64; STARTS] {
+        let spot = self.spot_part(&o.situation, person);
+        let mut chances = [f64::NAN; STARTS];
+        for (hand, &start) in Starts::get().hands.iter().zip(&Starts::get().start) {
+            let x = &mut chances[start as usize];
+            if x.is_nan() {
+                *x = self.chance_of(&spot, o, &before(*hand));
+            }
+        }
+        chances
+    }
+
+    /// Multiplies each hand's weight by the chance that this person does `o` with it on board `b`.
+    pub fn weigh(&self, person: usize, o: &Seen, b: &OnBoard, weights: &mut [f64]) {
         let spot = self.spot_part(&o.situation, person);
         // Hands that look the same to the network are asked once.
-        let mut asked = vec![f64::NAN; on.map_or(STARTS, |b| b.alikes)];
+        let mut asked = vec![f64::NAN; b.alikes];
         for (i, w) in weights.iter_mut().enumerate().filter(|(_, w)| **w != 0.0) {
-            let x = &mut asked[on.map_or(starts.start[i] as usize, |b| b.alike[i] as usize)];
+            let x = &mut asked[b.alike[i] as usize];
             if x.is_nan() {
-                let h = on.map_or_else(|| before(starts.hands[i]), |b| after(b.place[i], b.kind[i]));
-                *x = self.chance_of(&spot, o, &h);
+                *x = self.chance_of(&spot, o, &after(b.place[i], b.kind[i]));
             }
             *w *= *x;
         }

@@ -38,6 +38,8 @@ pub struct Starts {
     /// The place of each of the [`STARTS`], and its place by [`looks`].
     pub places: Vec<f64>,
     pub each_looks: Vec<f64>,
+    /// How many hands each of them is.
+    pub count: Vec<f64>,
     index: Vec<u16>,
 }
 
@@ -68,7 +70,10 @@ impl Starts {
         let looks: Vec<f64> = points.iter().map(|p| better(p) as f64 / HANDS as f64).collect();
         let mut each_looks = vec![0.0; STARTS];
         start.iter().zip(&looks).for_each(|(&s, &x)| each_looks[s as usize] = x);
+        let mut count = vec![0.0; STARTS];
+        start.iter().for_each(|&s| count[s as usize] += 1.0);
         Starts {
+            count,
             hands,
             place,
             looks,
@@ -244,6 +249,8 @@ pub struct OnBoard {
     pub place: Vec<f32>,
     /// `place` in hundredths, and 101 for each step of `draw`: a row of the invented players' table.
     pub row: Vec<u16>,
+    /// The rows there are.
+    pub rows: Vec<u16>,
     pub amateur: Vec<u8>,
     pub kind: Vec<u8>,
     /// The same number for hands of the same place and kind, from 0 to `alikes - 1`.
@@ -276,7 +283,11 @@ impl OnBoard {
             }
             from += same;
         }
-        let row = place.iter().zip(&draw).map(|(p, &d)| (p * 100.0).round() as u16 + 101 * d as u16).collect();
+        let row: Vec<u16> =
+            place.iter().zip(&draw).map(|(p, &d)| (p * 100.0).round() as u16 + 101 * d as u16).collect();
+        let mut rows = row.clone();
+        rows.sort_unstable();
+        rows.dedup();
         let kind = each(&|h| kind(h, board));
         let mut numbers = HashMap::new();
         let mut number = |(p, k): (&f32, &u8)| {
@@ -292,6 +303,7 @@ impl OnBoard {
             draw,
             place,
             row,
+            rows,
         }
     }
 }

@@ -102,6 +102,26 @@ are on). Asking for all our hands at once gives the very same answers as asking 
 **What it may cost.** The six models are drawn anew each hand today, so over many hands all 300 have a say. A fixed set can
 have a blind spot. Part 2 measures it against the port on fresh deals at the exam's tuning tables.
 
+### Part 2's measurement, written before it ran
+
+| | |
+| --- | --- |
+| The question | Does the fixed version win as much from weak players as the port, whatever the salt and the set of models? |
+| Versions | Ten, all without notes and gate: the port, and the fixed one with salts 1, 2 and 3, each with the sets 0, 1 and 2. A set is six models of each kind. The plain file plays too |
+| Tables | The exam's three weak kinds, tuning seed 1,316,611. Sessions of 300 hands, the same cards and dice for all, and the same number for the file's own move |
+| Cards | Seed 1,317,121 |
+| Hands | 100,000 a version and kind, more if the clock allows |
+| The figure read | *Priced*: each time a version leaves the file's move, both moves are played out 60 times against the very players at the table. It means the same as the chips won and is quieter. The chips won stand beside it |
+| The unit of every error | The session |
+
+**How the sets are made.** All models of a kind are put in one order: first the most ordinary one, then always the one
+most unlike those already named, by how often each folds, stays in and raises at 24 spots. Set 0 is the first six, set 1
+the next six, set 2 the six after those. There are only 16 learned types and 16 doubles, so there set 2 shares two with set 0.
+
+**What counts as a difference.** At each kind of table, each set (its three salts together) against the other two sets,
+and each salt the same way: more than 2.5 standard errors. Then the sets grow to 12 of each kind before anything else is done.
+The fixed version as a whole (all nine) against the port is read the same way.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
@@ -120,3 +140,4 @@ have a blind spot. Part 2 measures it against the port on fresh deals at the exa
 | 1,317,111 | The stored hands, and the tests' sessions |
 | 1,317,112 | The port on a lab file |
 | 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
+| 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
