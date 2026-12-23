@@ -654,6 +654,14 @@
       "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
       "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
       "date": "2026-12-22"
+    },
+    {
+      "name": "fast-trainer",
+      "milestone": "later",
+      "seeds": [1316501, 1316600],
+      "use": "The faster blueprint trainer (every hand of the trained player updated in each traversal; docs/research/runs/fast_trainer/README.md, the owner's decision 2 of the engineering audit, 23 Dec 2026). Part 1, the agreement test on a small hold'em game: training 1,316,501 to 1,316,506, matches 1,316,507 to 1,316,509, BR6 1,316,510 to 1,316,512; speed and memory measurements 1,316,513 to 1,316,519 (timed, never read for strength). Part 2, the small speed-ups: 1,316,520 to 1,316,529 (timed; files compared bit for bit). Part 3, the full-size run: 1,316,530 to 1,316,559, each use named in its plan before the launch. 1,316,560 to 1,316,600 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/fast_trainer/README.md",
+      "date": "2026-12-23"
     }
   ]
 }
