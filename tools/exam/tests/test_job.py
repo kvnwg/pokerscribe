@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -204,3 +205,18 @@ def test_the_configs_that_are_written(tmp_path):
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == {"br6", "strangers", "strong"}
         assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
+
+
+def test_a_new_machine_uses_the_same_made_files(tmp_path):
+    """A Spot stop deletes the machine: only the exam-* files come back from the bucket."""
+    lab = Lab(tmp_path)
+    assert lab.run()[0] == 0
+    shutil.rmtree(lab.dir / "work")
+    os.remove(lab.dir / R.br6_name("new"))
+    trained = len(lab.calls("vec_lab"))
+    code, err = lab.run()
+    assert code == 0, err
+    assert len(lab.calls("vec_lab")) == trained         # the strangers aren't trained again
+    os.remove(lab.dir / "exam-stranger.bps")
+    code, err = lab.run()
+    assert code == 2 and "stranger: the file is gone, and tables were already played" in err

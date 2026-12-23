@@ -209,6 +209,8 @@ class Job:
         """Commands at the same time: their outputs by name, or Failed with the first one's last lines.
         ``limit``: seconds until hung ones are killed. The programs share the cores: what is won is the
         time each one takes to open its files."""
+        if not cmds:
+            return {}
         logs, t0 = os.path.join(self.work, "logs"), time.monotonic()
         os.makedirs(logs, exist_ok=True)
         try:
@@ -328,54 +330,62 @@ class Job:
         return re.sub(r"{([^}]*)}", fill, self.cfg["agents"][name])
 
     def prepare(self) -> None:
-        rec = read_json(self.dir, PREPARED) or {}
-        for name, s in self.cfg["trained"].items():
-            w = self.where(name)
-            if not os.path.isfile(os.path.join(w["cards"], "done")):
-                shutil.rmtree(w["cards"], ignore_errors=True)
-                self.run_one(f"{name}-cards", [self.bins["abstraction-build"], "build", "--out", w["cards"], "--buckets",
-                                               s["groups"], "--seed", s["cards_seed"], "--threads", self.threads], limit=2400)
-                open(os.path.join(w["cards"], "done"), "w").close()
-            cards = {f: sha256_of(os.path.join(w["cards"], f)) for f in ABS}
-            old = rec.get(name, {})
-            if old.get("cards") not in (None, cards):
-                raise Refused(f"{name}'s card tables came out different on this machine")
-            if not (old and os.path.isfile(w["path"]) and sha256_of(w["path"]) == old["sha256"]):
-                if any(x["group"] and self.got(R.play_name(x["group"], x["test"], x["table"])) for x in plays(self.cfg)):
-                    raise Refused(f"{name}'s file is gone, and tables were already played")
-                rec[name] = {"cards": cards, **self.train(name, s, w)}
-                write_json(self.dir, PREPARED, rec)
-            if s.get("leaf") and not os.path.isfile(w["path"] + ".leaf"):       # an unfinished one goes on
-                self.run_one(f"{name}-leaf", [self.bins["search"], "leaf", "--strategy", w["path"], "--tables", w["cards"],
-                                              "--deals", s["leaf"]["deals"], "--lanes", s["leaf"]["lanes"], "--seed",
-                                              s["leaf"]["seed"], "--threads", self.threads])
-        for name, of in self.cfg["likeliest"].items():
-            w, base = self.where(name), self.where(of)
-            if not os.path.isfile(w["path"] + ".done"):
-                line = self.run_one(name, [self.bins["blueprint"], "post-process", "--strategy", base["path"], "--out", w["path"],
-                                           "--how", "purify", "--tables", base["cards"]], limit=1800)
-                sha = sha256_of(w["path"])
-                if rec.get(name, {}).get("sha256") not in (None, sha):
-                    raise Refused(f"{name} came out different on this machine")
-                rec[name] = {"sha256": sha, "made": line.strip().splitlines()[-1:]}
-                write_json(self.dir, PREPARED, rec)
-                open(w["path"] + ".done", "w").close()
+        """In three rounds, each side by side: the card tables; the trainings and the files that play
+        only their likeliest move; the leaf tables."""
+        cfg, rec = self.cfg, read_json(self.dir, PREPARED) or {}
+        at = {n: self.where(n) for n in (*cfg["trained"], *cfg["likeliest"])}
 
-    def train(self, name: str, s: dict, w: dict) -> dict:
-        tmp = os.path.join(self.work, name + "-train")
-        shutil.rmtree(tmp, ignore_errors=True)
-        os.makedirs(tmp)
-        with open(os.path.join(self.cfg["trainer"]["dir"], "spec-k10.json"), encoding="utf-8") as f:
-            spec = f.read().replace("K10_DIR", w["cards"])
-        with open(os.path.join(tmp, "spec.json"), "w", encoding="utf-8") as f:
-            f.write(spec)
-        out = self.run_one(f"{name}-train", [
-            self.bins["vec_lab"], "train", "--spec", os.path.join(tmp, "spec.json"), "--rows", os.path.join(tmp, "rows.bin"),
-            "--out", tmp, "--wall", s["seconds"], "--threads", min(s["threads"], self.threads), "--linear", s["linear"],
-            "--seed", s["seed"], "--name", name], limit=s["seconds"] + 1200)
-        os.replace(os.path.join(tmp, f"{name}-{s['seconds']}.bps"), w["path"])
-        shutil.rmtree(tmp, ignore_errors=True)
-        return {"sha256": sha256_of(w["path"]), "training": out.strip().splitlines()[-1:]}
+        todo = {n: s for n, s in cfg["trained"].items() if not os.path.isfile(os.path.join(at[n]["cards"], "done"))}
+        for n in todo:
+            shutil.rmtree(at[n]["cards"], ignore_errors=True)
+        self.run_all({f"{n}-cards": [self.bins["abstraction-build"], "build", "--out", at[n]["cards"], "--buckets", s["groups"],
+                                     "--seed", s["cards_seed"], "--threads", self.threads] for n, s in todo.items()}, limit=2400)
+        cards = {n: {f: sha256_of(os.path.join(at[n]["cards"], f)) for f in ABS} for n in cfg["trained"]}
+        for n in cards:
+            if rec.get(n, {}).get("cards") not in (None, cards[n]):
+                raise Refused(f"{n}'s card tables came out different on this machine")
+            open(os.path.join(at[n]["cards"], "done"), "w").close()
+
+        def kept(n: str) -> bool:
+            return n in rec and os.path.isfile(at[n]["path"]) and sha256_of(at[n]["path"]) == rec[n]["sha256"]
+        new = {n: s for n, s in cfg["trained"].items() if not kept(n)}
+        if new and any(self.got(R.play_name(x["group"], x["test"], x["table"])) for x in plays(cfg)):
+            raise Refused(f"{', '.join(new)}: the file is gone, and tables were already played")
+        moves = [n for n in cfg["likeliest"] if not os.path.isfile(at[n]["path"] + ".done")]
+        made = {n: os.path.join(self.work, n + "-train") for n in new}
+        cmds = {}
+        for n, s in new.items():
+            shutil.rmtree(made[n], ignore_errors=True)
+            os.makedirs(made[n])
+            with open(os.path.join(cfg["trainer"]["dir"], "spec-k10.json"), encoding="utf-8") as f:
+                spec = f.read().replace("K10_DIR", at[n]["cards"])
+            with open(os.path.join(made[n], "spec.json"), "w", encoding="utf-8") as f:
+                f.write(spec)
+            cmds[n + "-train"] = [
+                self.bins["vec_lab"], "train", "--spec", os.path.join(made[n], "spec.json"), "--rows",
+                os.path.join(made[n], "rows.bin"), "--out", made[n], "--wall", s["seconds"], "--threads",
+                min(s["threads"], self.threads), "--linear", s["linear"], "--seed", s["seed"], "--name", n]
+        for n in moves:
+            of = self.where(cfg["likeliest"][n])
+            cmds[n] = [self.bins["blueprint"], "post-process", "--strategy", of["path"], "--out", at[n]["path"], "--how", "purify",
+                       "--tables", of["cards"]]
+        out = self.run_all(cmds, limit=1800 + sum(s["seconds"] for s in new.values()))
+        for n, s in new.items():
+            os.replace(os.path.join(made[n], f"{n}-{s['seconds']}.bps"), at[n]["path"])
+            shutil.rmtree(made[n], ignore_errors=True)
+            rec[n] = {"cards": cards[n], "sha256": sha256_of(at[n]["path"]), "made": out[n + "-train"].strip().splitlines()[-1:]}
+        for n in moves:
+            sha = sha256_of(at[n]["path"])
+            if rec.get(n, {}).get("sha256") not in (None, sha):
+                raise Refused(f"{n} came out different on this machine")
+            rec[n] = {"sha256": sha, "made": out[n].strip().splitlines()[-1:]}
+            open(at[n]["path"] + ".done", "w").close()
+        write_json(self.dir, PREPARED, rec)
+
+        self.run_all({f"{n}-leaf": [       # an unfinished one goes on
+            self.bins["search"], "leaf", "--strategy", at[n]["path"], "--tables", at[n]["cards"], "--deals", s["leaf"]["deals"],
+            "--lanes", s["leaf"]["lanes"], "--seed", s["leaf"]["seed"], "--threads", self.threads]
+            for n, s in cfg["trained"].items() if s.get("leaf") and not os.path.isfile(at[n]["path"] + ".leaf")})
 
     # --- 5 and 7: the attackers ---
     def attack(self, wanted: Dict[str, tuple]) -> None:
