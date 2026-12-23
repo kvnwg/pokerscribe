@@ -1,0 +1,2 @@
+{"bots": "/root/x19/audit_scratch/x20/pops/small-even.bin", "file": "P25/strategy-13000000.bps", "hands": 300000, "wins": [23.74, 2.61], "more than the last": [7.31, 2.38], "seconds": 22}
+{"bots": "/root/x19/audit_scratch/x20/pops/small-even.bin", "file": "E/strategy-22000000.bps", "hands": 300000, "wins": [16.43, 1.96], "more than the last": [0.00, 0.00], "seconds": 22}
