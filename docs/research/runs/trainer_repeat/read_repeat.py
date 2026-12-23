@@ -23,6 +23,7 @@ def main(d, old_cpu, old_wall):
     olds = sorted({b for a, b in grid if a.startswith("vec-")}, key=lambda x: int(re.findall(r"(\d+)", x)[-1]))
     old = olds[-1]
     factors = {"wall": [FIRST["wall"]], "processor": [FIRST["processor"]]}
+    short = []  # seeds whose last file still loses to the old one: their factor is only known to be lower than the one shown
     for s in (2, 3):
         t = {round(r["stage"]): r for r in lines(os.path.join(d, f"train-s{s}.jsonl")) if r.get("mode") == "vec"}
         print(f"Seed {s}: " + ", ".join(f"{k} s: {r['iterations'] / 1e6:.1f}M iterations, {r['rss_gb']:.2f} GB" for k, r in sorted(t.items())))
@@ -39,10 +40,12 @@ def main(d, old_cpu, old_wall):
                 word = {"about": "", "at most": "at least ", "more than": "less than "}[kind]
                 print(f"  ties the 512M file after {kind} {c:.0f} s ({name}), factor {word}{total / c:.1f} ({total / hi:.1f} to {total / lo:.1f} for one error)")
                 factors[name].append(total / c)
+                if kind == "more than" and s not in short: short.append(s)
     new = factors["processor"][1:]
-    print("\nVerdict: " + ("it repeats (both factors are 4 or more)" if min(new) >= 4 else "IT DOES NOT REPEAT: a factor is under 4. The full-size run waits"))
+    if short: print("\nVerdict: NOT SHOWN: the last new file of seed " + " and ".join(map(str, short)) + " still loses to the old one, so a factor of 4 isn't shown. The full-size run waits")
+    else: print("\nVerdict: " + ("it repeats (both factors are 4 or more)" if min(new) >= 4 else "IT DOES NOT REPEAT: a factor is under 4. The full-size run waits"))
     for name, f in factors.items():
-        print(f"  {name}: first test {f[0]:.1f}, now {f[1]:.1f} and {f[2]:.1f}; geometric mean {math.exp(sum(map(math.log, f)) / 3):.1f} (lowest {min(f):.1f}, highest {max(f):.1f})")
+        print(f"  {name}: first test {f[0]:.1f}, now {f[1]:.1f} and {f[2]:.1f}; geometric mean {math.exp(sum(map(math.log, f)) / 3):.1f} (lowest {min(f):.1f}, highest {max(f):.1f})" + (" (AN UPPER LIMIT)" if short else ""))
     for s in (2, 3):
         p, q = os.path.join(d, f"one-new{s}.json"), os.path.join(d, f"one-old{s}.json")
         if os.path.exists(p) and os.path.exists(q):
