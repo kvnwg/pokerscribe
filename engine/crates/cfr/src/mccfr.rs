@@ -28,6 +28,7 @@ use std::time::Instant;
 
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
+use crate::hands::{EveryHand, HandGame};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -48,11 +49,20 @@ pub enum Sampling {
     /// samples from `epsilon * uniform + (1 - epsilon) * current strategy`;
     /// estimates are importance weighted.
     Outcome { epsilon: f64 },
+    /// External sampling that updates every hand the traversing player could hold
+    /// ([`crate::hands`]). The solver is made with [`Mccfr::every_hand`]: the game is a
+    /// [`HandGame`] and the layout dense. No pruning.
+    EveryHand,
 }
 
 impl Sampling {
     /// Outcome sampling with OpenSpiel's default exploration, 0.6.
     pub const OUTCOME: Sampling = Sampling::Outcome { epsilon: 0.6 };
+
+    /// Whether several threads can traverse at once.
+    pub(crate) fn many_threads(self) -> bool {
+        matches!(self, Sampling::External | Sampling::EveryHand)
+    }
 }
 
 /// Linear weighting done as Pluribus did it: every `interval` iterations,
@@ -216,6 +226,10 @@ pub(crate) struct Worker {
     pub rng: Rng,
     scratch: Scratch,
     pub stats: MccfrStats,
+    /// The every-hand traversal's scratch, made at its first iteration.
+    pub hands: Option<Box<dyn std::any::Any + Send + Sync>>,
+    /// Times an every-hand traversal found a decision point's lock taken.
+    pub lock_waits: u64,
 }
 
 impl Worker {
@@ -224,6 +238,8 @@ impl Worker {
             rng,
             scratch: Scratch::default(),
             stats: MccfrStats::default(),
+            hands: None,
+            lock_waits: 0,
         }
     }
 }
@@ -339,6 +355,8 @@ pub(crate) struct Core<G: Game> {
     pub places: Places,
     pub regret: Regrets,
     pub sums: Sums,
+    /// With [`Sampling::EveryHand`] only.
+    pub every_hand: Option<EveryHand<G>>,
 }
 
 pub struct Mccfr<G: Game> {
@@ -390,6 +408,7 @@ impl<G: Game> Core<G> {
             places,
             regret: Regrets::new(cfg.storage, cfg.regret_floor),
             sums: Sums::new(),
+            every_hand: None,
         };
         if let Places::Dense(layout) = &core.places {
             // The whole layout's segments, zeroed: pages no traversal writes take no memory.
@@ -430,6 +449,9 @@ impl<G: Game> Core<G> {
 
     /// Iteration `t`: one traversal per player, players in order.
     fn traverse(&self, w: &mut Worker, t: u64) {
+        if let Some(every) = &self.every_hand {
+            return (every.iteration)(self, w);
+        }
         let root = self.game.root();
         for p in 0..self.game.num_players() {
             match self.cfg.sampling {
@@ -455,6 +477,9 @@ impl<G: Game> Core<G> {
                 }
                 Sampling::Outcome { .. } => {
                     self.outcome(w, &root, p, 1.0, 1.0, 1.0, 0);
+                }
+                Sampling::EveryHand => {
+                    unreachable!("an every-hand solver is made with `Mccfr::every_hand`")
                 }
             }
         }
@@ -647,6 +672,7 @@ impl<G: Game> Core<G> {
 
 impl<G: Game> Mccfr<G> {
     pub fn new(game: G, cfg: MccfrConfig) -> Self {
+        Self::check_not_every_hand(&cfg);
         Self::check(&cfg);
         Self::from_parts(game, cfg, Places::Index(SharedTable::new()))
     }
@@ -658,8 +684,40 @@ impl<G: Game> Mccfr<G> {
     /// Where the algorithm is the same, so is the run: on one thread every regret, every
     /// kept strategy sum and every draw is the bit for bit the index's.
     pub fn dense(game: G, cfg: MccfrConfig, layout: DenseLayout) -> Self {
+        Self::check_not_every_hand(&cfg);
         Self::check(&cfg);
         Self::from_parts(game, cfg, Places::Dense(layout))
+    }
+
+    /// A solver that runs every-hand iterations ([`crate::hands`]): `cfg.sampling` is
+    /// [`Sampling::EveryHand`], and `layout` the game's, a group for each decision point (or
+    /// for several that share their numbers) with a set for each bucket. On one thread a run
+    /// is deterministic, saved and resumed bit for bit, as today's traversal's.
+    ///
+    /// Panics if the settings are not an every-hand run's, or if the layout has more buckets
+    /// or actions at a decision point than the traversal takes.
+    pub fn every_hand(game: G, cfg: MccfrConfig, layout: DenseLayout) -> Self
+    where
+        G: HandGame,
+    {
+        assert!(
+            cfg.sampling == Sampling::EveryHand,
+            "`Mccfr::every_hand` runs `Sampling::EveryHand`"
+        );
+        Self::check(&cfg);
+        if let Err(e) = crate::hands::fits(&game, &layout) {
+            panic!("{e}");
+        }
+        let mut solver = Self::from_parts(game, cfg, Places::Dense(layout));
+        solver.core.every_hand = Some(EveryHand::new());
+        solver
+    }
+
+    fn check_not_every_hand(cfg: &MccfrConfig) {
+        assert!(
+            cfg.sampling != Sampling::EveryHand,
+            "an every-hand solver is made with `Mccfr::every_hand`"
+        );
     }
 
     fn check(cfg: &MccfrConfig) {
@@ -681,7 +739,7 @@ impl<G: Game> Mccfr<G> {
         }
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(
-            cfg.threads == 1 || cfg.sampling == Sampling::External,
+            cfg.threads == 1 || cfg.sampling.many_threads(),
             "several threads need external sampling"
         );
     }
@@ -870,6 +928,17 @@ impl<G: Game> Mccfr<G> {
         });
     }
 
+    /// The information sets seen so far and their slots, in one part of them
+    /// ([`Mccfr::for_each_set_in`]): counted, nothing copied. Only reads.
+    pub fn seen_in(&self, part: usize) -> (usize, usize) {
+        let (mut sets, mut slots) = (0, 0);
+        self.for_each_seen_in(part, |e| {
+            sets += 1;
+            slots += e.num_actions;
+        });
+        (sets, slots)
+    }
+
     /// Whether a set has a regret or strategy sum that is not zero.
     fn has_numbers(&self, e: &Slots) -> bool {
         (0..e.num_actions).any(|i| self.core.regret.get(e.offset + i) != 0.0)
@@ -906,6 +975,12 @@ impl<G: Game> Mccfr<G> {
             total.pruned_actions += w.stats.pruned_actions;
         }
         total
+    }
+
+    /// Times a thread found a decision point's lock taken, over every thread since the solver
+    /// was made or resumed (every-hand runs, [`crate::hands`]): what sharing the rows costs.
+    pub fn lock_waits(&self) -> u64 {
+        self.workers.iter().map(|w| w.lock_waits).sum()
     }
 
     /// What the tables take. For the dense layout: every information set and slot of the
@@ -954,10 +1029,13 @@ impl<G: Game> Mccfr<G> {
         }
         let k = (t / l.interval) as f64;
         let d = k / (k + 1.0);
-        self.core.regret.scale_all(self.core.places.used_slots(), d);
+        let threads = self.core.cfg.threads;
+        self.core
+            .regret
+            .scale_all(self.core.places.used_slots(), d, threads);
         self.core
             .sums
-            .scale_all(self.core.places.used_sum_slots(), d);
+            .scale_all(self.core.places.used_sum_slots(), d, threads);
     }
 
     /// The last iteration that can run before the next discount is due.

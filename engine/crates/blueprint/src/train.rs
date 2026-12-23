@@ -25,15 +25,24 @@
 //! game finds one, with either layout ([`open_groups`]). A rule corrected under the same spec
 //! text then never maps old regrets onto new groups (part 3 of
 //! `docs/research/runs/s1b/blueprint2/INTERFACES.md`, review finding 9).
+//!
+//! A table run may update every hand the trained player could hold in each traversal
+//! (`"every_hand": true` in its `training`, `cfr::hands`), where today's updates the one hand
+//! dealt. Only the solver differs: the directory, the checkpoint, the log and the strategy
+//! file are the same kinds of files, and everything that reads them reads these.
+//!
+//! [`Trainer::train`] trains and saves; [`Trainer::train_watched`] also reports as it goes
+//! ([`Progress`]) and stops at iterations fixed in advance for a snapshot of the strategy.
 
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use abstract_game::{AbstractGame, TableGame};
+use abstract_game::{AbstractGame, BoardRows, TableGame};
 use cfr::{Checkpoints, Mccfr, Solver, Stop};
+use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
@@ -64,6 +73,22 @@ pub trait RunSpec: Clone + PartialEq + Serialize + DeserializeOwned {
     fn abstraction(&self) -> &Path;
     /// The game, with the tables already loaded.
     fn build(&self, buckets: Arc<Buckets>) -> io::Result<Self::Game>;
+    /// The game as [`RunSpec::build`] gives it, with whatever makes training it fast.
+    fn quicken(&self, game: Self::Game, _buckets: &Arc<Buckets>) -> io::Result<Self::Game> {
+        Ok(game)
+    }
+    /// The solver of a new run, or the one saved at `checkpoint`, with the traversal and the
+    /// memory layout the spec asks for.
+    fn solver(&self, game: Self::Game, checkpoint: Option<&Path>) -> io::Result<Mccfr<Self::Game>> {
+        self.training().check(Self::TABLE).map_err(bad)?;
+        let cfg = self.training().mccfr_config();
+        match (dense_layout(self, &game)?, checkpoint) {
+            (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
+            (Some(layout), None) => Ok(Mccfr::dense(game, cfg, layout)),
+            (None, Some(path)) => Mccfr::resume(game, path),
+            (None, None) => Ok(Mccfr::new(game, cfg)),
+        }
+    }
     /// The average strategy of `solver` as a strategy file whose header holds this spec.
     fn export(&self, solver: &Mccfr<Self::Game>, tables: TablesInfo, train_seconds: f64) -> Export;
 }
@@ -108,6 +133,44 @@ impl RunSpec for TableSpec {
     fn build(&self, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
         build_table_game(self, buckets)
     }
+    /// An every-hand run looks up every hand's bucket at every board: from a table of them
+    /// all (`abstract_game::BoardRows`, 202 MB, about a second to make), which changes no
+    /// number.
+    fn quicken(
+        &self,
+        game: TableBlueprintGame,
+        buckets: &Arc<Buckets>,
+    ) -> io::Result<TableBlueprintGame> {
+        if !self.training.every_hand {
+            return Ok(game);
+        }
+        if let Some(layout) = dense_layout(self, &game)? {
+            cfr::hands::fits(&game, &layout).map_err(bad)?;
+        }
+        let rows = BoardRows::build(buckets, rayon::current_num_threads());
+        Ok(game.with_board_rows(Arc::new(rows)))
+    }
+    fn solver(
+        &self,
+        game: TableBlueprintGame,
+        checkpoint: Option<&Path>,
+    ) -> io::Result<Mccfr<TableBlueprintGame>> {
+        self.training.check(true).map_err(bad)?;
+        let cfg = self.training.mccfr_config();
+        match (dense_layout(self, &game)?, checkpoint) {
+            (Some(layout), Some(path)) if self.training.every_hand => {
+                Mccfr::resume_every_hand(game, layout, path)
+            }
+            (Some(layout), None) if self.training.every_hand => {
+                cfr::hands::fits(&game, &layout).map_err(bad)?;
+                Ok(Mccfr::every_hand(game, cfg, layout))
+            }
+            (Some(layout), Some(path)) => Mccfr::resume_dense(game, layout, path),
+            (Some(layout), None) => Ok(Mccfr::dense(game, cfg, layout)),
+            (None, Some(path)) => Mccfr::resume(game, path),
+            (None, None) => Ok(Mccfr::new(game, cfg)),
+        }
+    }
     fn export(
         &self,
         solver: &Mccfr<TableBlueprintGame>,
@@ -115,6 +178,21 @@ impl RunSpec for TableSpec {
         train_seconds: f64,
     ) -> Export {
         StrategyFile::from_table_solver(solver, Some(self.clone()), Some(tables), train_seconds)
+    }
+}
+
+/// Whether a run was asked to stop before `until`.
+fn at_stop<G: cfr::Game + Sync>(solver: &Mccfr<G>, until: u64) -> bool {
+    solver.iterations() < until && cfr::signal::stop_requested()
+}
+
+/// The dense layout of a spec's game when its training asks for it, else `None`: the index.
+fn dense_layout<S: RunSpec>(spec: &S, game: &S::Game) -> io::Result<Option<cfr::DenseLayout>> {
+    match spec.training().dense {
+        Some(_) => game.dense_layout().map(Some).ok_or_else(|| {
+            bad("the dense layout (`training.dense`) is for table runs only".into())
+        }),
+        None => Ok(None),
     }
 }
 
@@ -155,6 +233,47 @@ pub struct Trainer<S: RunSpec> {
     pub solver: Mccfr<S::Game>,
     dir: PathBuf,
     sessions: Vec<Session>,
+    /// Seconds of the session under way ([`Trainer::train_watched`]), at a snapshot.
+    unlogged: f64,
+}
+
+/// How a run is getting on, as [`Trainer::train_watched`] reports it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Progress {
+    pub iterations: u64,
+    /// Since the report before.
+    pub iterations_per_second: f64,
+    pub nodes_per_second: f64,
+    /// Situations (information sets) with a number that is not zero, and in the whole game.
+    pub visited: u64,
+    pub info_sets: u64,
+    /// The bytes of the visited situations' regrets and strategy sums.
+    pub row_bytes: u64,
+    /// The memory of the whole process now, and its highest so far (bucket tables and tree
+    /// included), when the system offers it.
+    pub resident_bytes: Option<u64>,
+    pub peak_resident_bytes: Option<u64>,
+    /// Times a thread found the row it wanted to update taken by another, since the run was
+    /// opened (every-hand runs; the others take no locks).
+    pub lock_waits: u64,
+    /// What counting the visited situations took, for this report.
+    pub count_seconds: f64,
+}
+
+/// What [`Trainer::train_watched`] does besides training.
+pub struct Watch<'a, S: RunSpec> {
+    /// A checkpoint this often, beside the one at the end.
+    pub save_every: Duration,
+    /// A report this often, beside the ones at snapshots and at the end.
+    pub report_every: Duration,
+    /// Iterations to stop at for a snapshot, rising. Those at or past the run's end, or
+    /// behind it, are passed over.
+    pub snapshots: &'a [u64],
+    pub report: &'a mut dyn FnMut(&Progress) -> io::Result<()>,
+    /// Called at each snapshot's iteration, before any save that is due there.
+    pub snapshot: &'a mut dyn FnMut(&Trainer<S>) -> io::Result<()>,
+    /// Called after each save, with the session it ended.
+    pub saved: &'a mut dyn FnMut(&Session) -> io::Result<()>,
 }
 
 /// A heads-up run.
@@ -416,38 +535,18 @@ impl<S: RunSpec> Trainer<S> {
     pub fn open_with(spec: S, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Trainer<S>> {
         fs::create_dir_all(dir)?;
         check_saved_spec(&spec, dir)?;
-        let dense = spec.training().dense;
-        if let Some(d) = dense {
-            d.check().map_err(bad)?;
-        }
+        spec.training().check(S::TABLE).map_err(bad)?;
         fs::write(dir.join("spec.json"), spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
         // The storage groups: checked against the checkpoint's record, or recorded before the
         // first save.
         open_groups(dir, game.game_info().groups.as_ref())?;
-        let layout = match dense {
-            Some(_) => Some(game.dense_layout().ok_or_else(|| {
-                bad("the dense layout (`training.dense`) is for table runs only".into())
-            })?),
-            None => None,
-        };
+        let game = spec.quicken(game, &buckets)?;
         let path = Self::checkpoint_path(dir);
-        let resumed = match &layout {
-            Some(layout) => Mccfr::resume_dense(game, layout.clone(), &path),
-            None => Mccfr::resume(game, &path),
-        };
-        let mut solver = match resumed {
-            Ok(solver) => solver,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                let game = spec.build(buckets.clone())?;
-                let cfg = spec.training().mccfr_config();
-                match layout {
-                    Some(layout) => Mccfr::dense(game, cfg, layout),
-                    None => Mccfr::new(game, cfg),
-                }
-            }
-            Err(e) => return Err(e),
-        };
+        // Only a checkpoint that isn't there starts the run: one that can't be looked at is an
+        // error, never a run started over it.
+        let saved = path.try_exists()?.then_some(path.as_path());
+        let mut solver = spec.solver(game, saved)?;
         let threads = spec.training().threads;
         if solver.config().threads != threads {
             solver.set_threads(threads);
@@ -467,6 +566,7 @@ impl<S: RunSpec> Trainer<S> {
             solver,
             dir: dir.to_path_buf(),
             sessions,
+            unlogged: 0.0,
         })
     }
 
@@ -480,7 +580,7 @@ impl<S: RunSpec> Trainer<S> {
 
     /// Seconds of training over every session so far.
     pub fn train_seconds(&self) -> f64 {
-        self.sessions.iter().map(|s| s.seconds).sum()
+        self.sessions.iter().map(|s| s.seconds).sum::<f64>() + self.unlogged
     }
 
     /// Trains until `until` iterations in all, saving every `every_minutes` if given and at
@@ -495,9 +595,131 @@ impl<S: RunSpec> Trainer<S> {
         let nodes_before = self.solver.nodes_touched();
         let start = Instant::now();
         let report = self.solver.train(until, Some(&saves))?;
-        let seconds = start.elapsed().as_secs_f64();
+        self.end_session(
+            from,
+            nodes_before,
+            start.elapsed(),
+            report.saves,
+            report.longest_save,
+            report.stop,
+        )
+    }
+
+    /// Trains until `until` iterations in all with a report every so often and a snapshot at
+    /// each of `watch`'s iterations, saving when a save is due and at the end. A SIGTERM saves
+    /// and returns early ([`Stop::Requested`]). Each save ends a session of `log.jsonl`, whose
+    /// seconds leave out the snapshots.
+    ///
+    /// Reports, snapshots and saves change nothing about the training: on one thread the run
+    /// is [`Trainer::train`]'s, bit for bit.
+    pub fn train_watched(&mut self, until: u64, watch: Watch<'_, S>) -> io::Result<Stop> {
+        let saves = Checkpoints::new(Self::checkpoint_path(&self.dir));
+        let left = |since: Instant, every: Duration| every.saturating_sub(since.elapsed());
+        // The report before: when, and the counters then.
+        let mut told = (
+            Instant::now(),
+            self.solver.iterations(),
+            self.solver.nodes_touched(),
+        );
+        loop {
+            let (from, nodes) = (self.solver.iterations(), self.solver.nodes_touched());
+            let start = Instant::now();
+            let mut aside = Duration::ZERO;
+            let stop = loop {
+                let at = self.solver.iterations();
+                let next = watch.snapshots.iter().copied().find(|&s| s > at);
+                let next = next.unwrap_or(until).min(until);
+                let time = left(told.0, watch.report_every).min(left(start, watch.save_every));
+                let leg = self.solver.train_for(next, time);
+                if leg.is_some() || left(told.0, watch.report_every).is_zero() {
+                    let progress = self.progress(told);
+                    // A run that ends right after a report has nothing more to say.
+                    if progress.iterations > told.1 {
+                        (watch.report)(&progress)?;
+                    }
+                    told = (
+                        Instant::now(),
+                        progress.iterations,
+                        self.solver.nodes_touched(),
+                    );
+                }
+                match leg {
+                    // Asked to stop: the save comes first. A resumed run finds the snapshot
+                    // missing and takes it then.
+                    Some(_) if at_stop(&self.solver, until) => break Some(Stop::Requested),
+                    Some(Stop::Finished) if next < until => {
+                        self.unlogged = (start.elapsed() - aside).as_secs_f64();
+                        let shot = Instant::now();
+                        (watch.snapshot)(self)?;
+                        aside += shot.elapsed();
+                        self.unlogged = 0.0;
+                        told.0 += shot.elapsed();
+                    }
+                    Some(stop) => break Some(stop),
+                    None => {}
+                }
+                if left(start, watch.save_every).is_zero() {
+                    break None;
+                }
+            };
+            let saving = Instant::now();
+            self.solver.save(saves.path())?;
+            let longest = saving.elapsed();
+            told.0 += longest;
+            let session = self.end_session(
+                from,
+                nodes,
+                start.elapsed() - aside,
+                1,
+                longest,
+                stop.unwrap_or(Stop::Finished),
+            )?;
+            (watch.saved)(&session)?;
+            if let Some(stop) = stop {
+                return Ok(stop);
+            }
+        }
+    }
+
+    /// The report after the one at `before` (when, iterations and nodes).
+    fn progress(&self, before: (Instant, u64, u64)) -> Progress {
+        let seconds = before.0.elapsed().as_secs_f64().max(1e-9);
+        let started = Instant::now();
+        let solver = &self.solver;
+        let (visited, slots) = (0..solver.set_parts())
+            .into_par_iter()
+            .map(|part| solver.seen_in(part))
+            .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+        let memory = solver.memory();
+        let slot_bytes =
+            (memory.regret_bytes + memory.strategy_bytes) as f64 / memory.slots.max(1) as f64;
+        Progress {
+            iterations: solver.iterations(),
+            iterations_per_second: (solver.iterations() - before.1) as f64 / seconds,
+            nodes_per_second: (solver.nodes_touched() - before.2) as f64 / seconds,
+            visited: visited as u64,
+            info_sets: memory.info_sets as u64,
+            row_bytes: (slots as f64 * slot_bytes) as u64,
+            resident_bytes: resident_bytes(),
+            peak_resident_bytes: peak_resident_bytes(),
+            lock_waits: solver.lock_waits(),
+            count_seconds: started.elapsed().as_secs_f64(),
+        }
+    }
+
+    /// Records a session that ended with a save: what [`Trainer::train`] returns.
+    fn end_session(
+        &mut self,
+        from: u64,
+        nodes_before: u64,
+        time: Duration,
+        saves: u32,
+        longest_save: Duration,
+        stop: Stop,
+    ) -> io::Result<Session> {
+        let seconds = time.as_secs_f64();
         let done = self.solver.iterations() - from;
-        let save_seconds = report.longest_save.as_secs_f64() * report.saves as f64;
+        let save_seconds = longest_save.as_secs_f64() * saves as f64;
         // Speed over the training only: the saves are left out (an upper bound on what
         // they took, since only the longest is known).
         let busy = (seconds - save_seconds).max(seconds * 0.5).max(1e-9);
@@ -515,9 +737,9 @@ impl<S: RunSpec> Trainer<S> {
             bytes_per_info_set: memory.bytes_per_info_set(),
             table_bytes: memory.index_bytes + memory.regret_bytes + memory.strategy_bytes,
             resident_bytes: resident_bytes(),
-            saves: report.saves,
-            longest_save_seconds: report.longest_save.as_secs_f64(),
-            stopped: report.stop == Stop::Requested,
+            saves,
+            longest_save_seconds: longest_save.as_secs_f64(),
+            stopped: stop == Stop::Requested,
             groups,
         };
         let mut log = fs::OpenOptions::new()

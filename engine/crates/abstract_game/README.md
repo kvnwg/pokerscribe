@@ -434,6 +434,16 @@ by 7 to 8; a second preflop open size by 1.9 to 2.4; one more heads-up size afte
 2 to 9%. Two thirds of the slots are in pots of three or more, so the multiway lists matter
 most after the preflop ones.
 
+### Every hand of one player (`src/hands.rs`)
+
+`TableGame` is a `cfr::HandGame`: `cfr::Mccfr::every_hand` can train it on every hand of the trained
+player at once. Endings pay each hand exactly what `utility` pays it, odd chips, antes and rake
+included (`tests/hands.rs` compares them hand by hand). `BoardRows` is every hand's bucket on every
+board, 152,646 boards up to a change of suits, 202 MB: made once from the bucketer in a second or
+two, then a look-up. It changes the speed only. `tests/hands.rs` also checks the updates against a
+slow sum over hands, shared storage, and 10-big-blind push-or-fold against its exact solution
+(0.0003 bb a hand from perfect).
+
 ## Tests
 
 ```bash

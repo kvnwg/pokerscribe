@@ -11534,6 +11534,20 @@ Part 2 of the faster trainer (the audit's decision 2): `docs/research/runs/fast_
 - **Paused** (Kevin, 23 Dec 2026): stage 2 was stopped with 60 of its 294 new spots measured and
   none of them read. Where it stands and how to go on: `runs/s0/SPOT_BANK_PARKED.md`.
 
+## The faster blueprint trainer, part 1: it agrees with today's on a small game (23 Dec 2026, $0)
+
+The audit's decision 2. The new trainer updates every hand the trained player could hold, not only
+the one that was dealt. It's a mode of `blueprint train` (`"every_hand": true`). Tolerances were
+written before the runs: `docs/research/runs/fast_trainer/README.md`.
+
+- **Small hold'em game (3 players, 10 big blinds):** new minus today's +0.51 ± 0.11 bb/100 (limit
+  1.0) after the long runs. A trained attacker wins 0.23 from the new file and 0.80 from today's.
+- **The fast version of the test failed its first reading:** +3.15 ± 0.34, limit 3.0, the new file
+  too good because today's was still short of rest. The training budgets went up on fresh seeds, the
+  limit stayed: +1.71 ± 0.33.
+- **Leduc, 1M iterations:** 0.016 from perfect play, today's trainer 0.043.
+- **Not shown:** anything at full size, or how much faster it is. No strength claim.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
