@@ -12,7 +12,7 @@ use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, State};
 
-use crate::cards::Starts;
+use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fixed::{judge, spot, turned, Asked, Candidate, Clock, Followed, Others};
 use crate::models::{library, Kind, Model};
@@ -195,7 +195,43 @@ impl Council {
 
     /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
     /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
+    ///
+    /// Before the flop the suits don't count, as they don't for the file: all hands of a kind, say ace
+    /// and king suited, get one answer.
     pub fn answer(
+        &self,
+        s: &State,
+        asked: &[Asked],
+        followed: &mut Followed,
+        known: &Known<'_>,
+        clock: &Clock,
+    ) -> Vec<Vec<Action>> {
+        if !s.board().is_empty() {
+            return self.answer_each(s, asked, followed, known, clock);
+        }
+        let starts = Starts::get();
+        let kind = |x: &Asked| starts.start[starts.at(x.hand)] as usize;
+        let mut kinds: Vec<Asked> = vec![];
+        let mut places = [usize::MAX; STARTS];
+        for x in asked {
+            let place = &mut places[kind(x)];
+            if *place == usize::MAX {
+                *place = kinds.len();
+                kinds.push(Asked { hand: starts.stands[kind(x)], homes: vec![] });
+            }
+            let homes = &mut kinds[*place].homes;
+            x.homes.iter().for_each(|home| if !homes.contains(home) { homes.push(*home) });
+        }
+        let answers = self.answer_each(s, &kinds, followed, known, clock);
+        let of = |x: &Asked, home: &Action| {
+            let place = places[kind(x)];
+            let home = kinds[place].homes.iter().position(|a| a == home).expect("it was asked");
+            answers[place][home]
+        };
+        asked.iter().map(|x| x.homes.iter().map(|home| of(x, home)).collect()).collect()
+    }
+
+    fn answer_each(
         &self,
         s: &State,
         asked: &[Asked],

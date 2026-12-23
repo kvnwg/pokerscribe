@@ -5,6 +5,11 @@
 //! the sum of the file's chances over the moves that the council answers so. With `home=salt` every
 //! hand has one move.
 //!
+//! Asked about every hand, it judges those it may still hold here, by its own earlier moves in the hand. The
+//! rest, the ones it would have come here with less than a hundredth as often as with its likeliest, get the
+//! file's chances ([`SELDOM`]): they hardly weigh in anybody's sums. A hand asked about alone, as at the table, is
+//! always judged.
+//!
 //! With notes, the players must be known. An attacker's test freezes them: [`Frozen`] says who sits
 //! where, counted from the attacker.
 
@@ -56,7 +61,18 @@ impl Frozen {
 /// The chance of each move, by hand.
 struct Answers {
     moves: Vec<(Action, Box<[f32; HANDS]>)>,
+    /// The hands that were judged; the others have the file's chances.
+    judged: Box<[bool; HANDS]>,
 }
+
+impl Answers {
+    fn of(&self, action: Action) -> Option<&[f32; HANDS]> {
+        self.moves.iter().find(|x| x.0 == action).map(|x| &*x.1)
+    }
+}
+
+/// A hand that comes to a spot less than this often, against the likeliest one, isn't judged there.
+const SELDOM: f64 = 0.01;
 
 /// Answers kept: before the flop the same spots come again and again, after it only for as long as
 /// a hand lasts.
@@ -66,15 +82,15 @@ struct Kept {
     after: VecDeque<(u64, Arc<Answers>)>,
 }
 
-const MOST_BEFORE: usize = 12_000;
+const MOST_BEFORE: usize = 30_000;
 const MOST_AFTER: usize = 400;
 
 /// How often it was asked, and what that took.
 #[derive(Default)]
 struct Counts {
     spots: AtomicU64,
-    known_spots: AtomicU64,
-    spot_nanos: AtomicU64,
+    /// New ones by street, the time they took and the hands judged there.
+    new: [[AtomicU64; 3]; 4],
     hands: AtomicU64,
     hand_nanos: AtomicU64,
 }
@@ -133,28 +149,24 @@ impl Readable {
         Readable { council, frozen, kept: Mutex::default(), counts: Counts::default() }
     }
 
-    /// Our move with each of `hands` at `s`, with its chances.
-    fn answer(&self, s: &State, hands: &[[Card; 2]]) -> Vec<Vec<(Action, f64)>> {
+    /// The file's moves with `hand` at `s`, and their chances.
+    fn homes(&self, s: &State, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
+        probs.clear();
+        self.council.file().chances(&PublicState::new(s), hand, probs);
+        match self.council.drawn(spot, hand, probs) {
+            Some(home) => vec![(home, 1.0)],
+            None => {
+                let total = probs.total();
+                probs.as_slice().iter().filter(|x| x.1 > 0.0).map(|x| (x.0, x.1 / total)).collect()
+            }
+        }
+    }
+
+    /// Our moves with each of `hands` at `s`, and their chances, where `homes` are the file's.
+    fn judge(&self, s: &State, hands: &[[Card; 2]], homes: Vec<Vec<(Action, f64)>>) -> Vec<Vec<(Action, f64)>> {
         let us = s.current_player().expect("our turn");
-        let public = PublicState::new(s);
-        let spot = spot(s);
-        let mut probs = ActionProbs::new();
-        let (asked, chances): (Vec<Asked>, Vec<Vec<f64>>) = hands
-            .iter()
-            .map(|&hand| {
-                probs.clear();
-                self.council.file().chances(&public, hand, &mut probs);
-                let moves = match self.council.drawn(spot, hand, &probs) {
-                    Some(home) => vec![(home, 1.0)],
-                    None => {
-                        let total = probs.total();
-                        probs.as_slice().iter().filter(|x| x.1 > 0.0).map(|x| (x.0, x.1 / total)).collect()
-                    }
-                };
-                let (homes, chances) = moves.into_iter().unzip();
-                (Asked { hand, homes }, chances)
-            })
-            .unzip();
+        let moves = |x: &Vec<(Action, f64)>| x.iter().map(|x| x.0).collect();
+        let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: moves(x) }).collect();
         let mut followed = Followed::default();
         followed.follow(s, us);
         let known: Known = std::array::from_fn(|seat| {
@@ -163,7 +175,32 @@ impl Readable {
             frozen.notes.get((seat + frozen.place + n - us) % n)?.as_ref()
         });
         let answers = self.council.answer(s, &asked, &mut followed, &known, &Clock::default());
-        answers.into_iter().zip(chances).map(|(moves, chances)| moves.into_iter().zip(chances).collect()).collect()
+        let chances = |x: Vec<(Action, f64)>| x.into_iter().map(|x| x.1);
+        answers.into_iter().zip(homes).map(|(moves, x)| moves.into_iter().zip(chances(x)).collect()).collect()
+    }
+
+    /// Which hands we may still hold at `s`, by our own moves so far.
+    fn may_hold(&self, s: &State) -> Vec<bool> {
+        let us = s.current_player().expect("our turn");
+        let board = mask(s.board());
+        let mut reach: Vec<f64> = Starts::get().hands.iter().map(|h| (board & mask(h) == 0) as u8 as f64).collect();
+        let free = reach.clone();
+        let config = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
+        let mut at = State::new(&config.expect("a table"), *s.deal()).expect("the same cards");
+        for m in s.history() {
+            if m.seat as usize == us {
+                match self.all(&at).of(m.action) {
+                    Some(chances) => reach.iter_mut().zip(chances).for_each(|(x, &c)| *x *= c as f64),
+                    None => reach.fill(0.0),
+                }
+            }
+            at.apply(m.action).expect("a legal move");
+        }
+        let most = reach.iter().copied().fold(0.0, f64::max);
+        // Somebody made a move we never make: any hand, then.
+        let reach = if most > 0.0 { reach } else { free };
+        let least = most.max(f64::MIN_POSITIVE) * SELDOM;
+        reach.into_iter().map(|x| x >= least).collect()
     }
 
     /// What was kept for a spot.
@@ -176,28 +213,45 @@ impl Readable {
         }
     }
 
-    /// Our chances with every hand.
-    fn all(&self, public: &PublicState<'_>) -> Arc<Answers> {
-        let from = Instant::now();
-        let s = seen(public);
-        let (spot, before) = (spot(&s), public.board().is_empty());
+    /// Our chances with every hand at `s`, made by [`seen`].
+    fn all(&self, s: &State) -> Arc<Answers> {
+        let (spot, before) = (spot(s), s.board().is_empty());
         self.counts.spots.fetch_add(1, Ordering::Relaxed);
         if let Some(answers) = self.kept(before, spot) {
-            self.counts.known_spots.fetch_add(1, Ordering::Relaxed);
             return answers;
         }
-        let board = mask(public.board());
-        let hands: Vec<_> = Starts::get().hands.iter().copied().filter(|h| board & mask(h) == 0).collect();
-        let mut answers = Answers { moves: vec![] };
-        for (hand, moves) in hands.iter().zip(self.answer(&s, &hands)) {
+        let mut answers = Answers { moves: vec![], judged: Box::new([false; HANDS]) };
+        self.may_hold(s).into_iter().zip(&mut answers.judged[..]).for_each(|(x, judged)| *judged = x);
+        let from = Instant::now();
+        let mut put = |hand: usize, moves: Vec<(Action, f64)>| {
             for (action, chance) in moves {
                 let at = answers.moves.iter().position(|x| x.0 == action).unwrap_or_else(|| {
                     answers.moves.push((action, Box::new([0.0; HANDS])));
                     answers.moves.len() - 1
                 });
-                answers.moves[at].1[Starts::get().at(*hand)] += chance as f32;
+                answers.moves[at].1[hand] += chance as f32;
+            }
+        };
+        let (board, mut probs) = (mask(s.board()), ActionProbs::new());
+        let (mut places, mut hands, mut homes) = (vec![], vec![], vec![]);
+        for (i, &hand) in Starts::get().hands.iter().enumerate().filter(|x| board & mask(x.1) == 0) {
+            let home = self.homes(s, spot, hand, &mut probs);
+            if answers.judged[i] {
+                places.push(i);
+                hands.push(hand);
+                homes.push(home);
+            } else {
+                put(i, home);
             }
         }
+        for (i, moves) in places.iter().zip(self.judge(s, &hands, homes)) {
+            put(*i, moves);
+        }
+        let counts = [1, from.elapsed().as_nanos() as u64, hands.len() as u64];
+        let street = &self.counts.new[s.street().index()];
+        street.iter().zip(counts).for_each(|(sum, x)| {
+            sum.fetch_add(x, Ordering::Relaxed);
+        });
         let answers = Arc::new(answers);
         let mut kept = self.kept.lock().expect("no thread has died");
         if !before {
@@ -208,23 +262,23 @@ impl Readable {
         } else if kept.before.len() < MOST_BEFORE {
             kept.before.insert(spot, answers.clone());
         }
-        self.counts.spot_nanos.fetch_add(from.elapsed().as_nanos() as u64, Ordering::Relaxed);
         answers
     }
 
-    /// Spots asked about with every hand, how many of them were known already, the milliseconds a new
-    /// one took; single hands asked about, and the milliseconds one took.
-    pub fn report(&self) -> [(&'static str, f64); 5] {
+    /// Spots asked about with every hand; by street the new ones among them, the seconds they took and the
+    /// hands judged in one; single hands asked about, and the seconds they took.
+    pub fn report(&self) -> Vec<(String, f64)> {
         let get = |x: &AtomicU64| x.load(Ordering::Relaxed) as f64;
-        let c = &self.counts;
-        let (spots, known, hands) = (get(&c.spots), get(&c.known_spots), get(&c.hands));
-        [
-            ("spots", spots),
-            ("known_spots", known),
-            ("ms_a_new_spot", get(&c.spot_nanos) / 1e6 / (spots - known).max(1.0)),
-            ("hands", hands),
-            ("ms_a_hand", get(&c.hand_nanos) / 1e6 / hands.max(1.0)),
-        ]
+        let mut all = vec![("spots".to_string(), get(&self.counts.spots))];
+        for (name, x) in ["preflop", "flop", "turn", "river"].iter().zip(&self.counts.new) {
+            let [new, nanos, judged] = x.each_ref().map(get);
+            all.push((format!("{name}_new"), new));
+            all.push((format!("{name}_seconds"), nanos / 1e9));
+            all.push((format!("{name}_judged"), judged / new.max(1.0)));
+        }
+        all.push(("hands".into(), get(&self.counts.hands)));
+        all.push(("hands_seconds".into(), get(&self.counts.hand_nanos) / 1e9));
+        all
     }
 }
 
@@ -232,29 +286,30 @@ impl Strategy for Readable {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         let from = Instant::now();
         let s = seen(public);
-        if let Some(answers) = self.kept(public.board().is_empty(), spot(&s)) {
-            let hand = Starts::get().at(hole);
-            let some = answers.moves.iter().filter(|x| x.1[hand] > 0.0);
-            some.for_each(|x| out.push(x.0, x.1[hand] as f64));
-        } else {
-            for (action, chance) in self.answer(&s, &[hole]).remove(0) {
-                match out.as_slice().iter().any(|x| x.0 == action) {
-                    true => {
-                        let sum: Vec<_> = out.as_slice().iter().map(|x| (x.0, x.1 + if x.0 == action { chance } else { 0.0 })).collect();
-                        out.clear();
-                        sum.into_iter().for_each(|x| out.push(x.0, x.1));
+        let (spot, hand) = (spot(&s), Starts::get().at(hole));
+        let known = self.kept(public.board().is_empty(), spot).filter(|x| x.judged[hand]);
+        let moves = match known {
+            Some(answers) => answers.moves.iter().map(|x| (x.0, x.1[hand] as f64)).filter(|x| x.1 > 0.0).collect(),
+            None => {
+                let homes = self.homes(&s, spot, hole, &mut ActionProbs::new());
+                let mut moves = self.judge(&s, &[hole], vec![homes]).remove(0);
+                // The same move for two of the file's: once, with both chances.
+                for i in (1..moves.len()).rev() {
+                    if let Some(first) = moves[..i].iter().position(|x| x.0 == moves[i].0) {
+                        moves[first].1 += moves.remove(i).1;
                     }
-                    false => out.push(action, chance),
                 }
+                moves
             }
-        }
+        };
+        moves.into_iter().for_each(|x| out.push(x.0, x.1));
         self.counts.hands.fetch_add(1, Ordering::Relaxed);
         self.counts.hand_nanos.fetch_add(from.elapsed().as_nanos() as u64, Ordering::Relaxed);
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        let answers = self.all(public);
-        let chances = answers.moves.iter().find(|x| x.0 == action).map(|x| &x.1);
+        let answers = self.all(&seen(public));
+        let chances = answers.of(action);
         for (hand, slot) in hands.iter().zip(out) {
             *slot = chances.map_or(0.0, |x| x[Starts::get().at(*hand)] as f64);
         }

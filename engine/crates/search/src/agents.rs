@@ -117,6 +117,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     if let Some(rest) = name.strip_prefix(crate::table_preflop::PREFIX) {
         return pfsearch(name, rest, None).map(|(agent, ante)| opened(Arc::new(agent), ante));
     }
+    if let Some(read) = council_reader(name, None) {
+        return read.map(|council| opened(council, 0));
+    }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
 }

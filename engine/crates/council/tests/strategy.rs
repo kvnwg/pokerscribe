@@ -66,46 +66,70 @@ fn at_the_table(agent: &Agent, s: &State) -> Action {
     player.act(&view)
 }
 
+/// How often we come to `s` with `hand`, by our own moves, each asked about alone.
+fn reach(strategy: &dyn Strategy, s: &State, hand: [Card; 2]) -> f64 {
+    let config = Config::new(s.starting_stacks(), 50, 100, 0, s.button()).expect("a table");
+    let mut at = State::new(&config, *s.deal()).expect("the same cards");
+    let mut reach = 1.0;
+    for m in s.history() {
+        if Some(m.seat as usize) == s.current_player() && reach > 0.0 {
+            reach *= alone(strategy, &at, hand).prob(m.action);
+        }
+        at.apply(m.action).expect("a legal move");
+    }
+    reach
+}
+
+/// Asked about all hands at once, a hand gets the chances it gets alone. Only those it would hardly ever
+/// hold here may have the file's instead.
 #[test]
 fn a_hand_alone_and_all_hands_get_the_same_chances() {
-    let spots: Vec<State> = spots(60).into_iter().step_by(9).collect();
-    let changed: usize = ["salt=3&home=seat", "salt=3&home=salt"]
+    let spots: Vec<State> = spots(90).into_iter().step_by(7).collect();
+    let counts: Vec<[usize; 3]> = ["salt=3&home=seat", "salt=3&home=salt"]
         .iter()
-        .map(|options| {
+        .flat_map(|options| {
             let council = council(options);
+            let plain = Readable::new(self::council(&format!("{options}&kinds=none")), None);
             let one = |s: &State| {
-                let hands = free(s);
                 let public = PublicState::new(s);
                 // Fresh, so that nothing is known from the question about all hands.
                 let (all, single) = (Readable::new(council.clone(), None), Readable::new(council.clone(), None));
-                let some: Vec<_> = hands.iter().copied().step_by(13).collect();
-                let singles: Vec<_> = some.iter().map(|&h| alone(&single, s, h)).collect();
-                let mut sums = vec![0.0; some.len()];
-                let mut changed = 0;
-                let mut moves: Vec<Action> = singles.iter().flat_map(|p| p.as_slice().iter().map(|x| x.0)).collect();
-                moves.sort_by_key(|a| format!("{a:?}"));
-                moves.dedup();
-                for action in moves {
-                    let mut chances = vec![0.0; some.len()];
-                    all.action_prob_for_range(&public, action, &some, &mut chances);
-                    for (i, chance) in chances.iter().enumerate() {
-                        assert!((chance - singles[i].prob(action)).abs() < 1e-6);
-                        changed += ((alone(&toy::Toy, s, some[i]).prob(action) - chance).abs() > 0.01) as usize;
-                        sums[i] += chance;
+                let (mut changed, mut held, mut seldom) = (0, 0, 0);
+                let same = |a: &ActionProbs, b: &ActionProbs| {
+                    let moves = a.as_slice().iter().chain(b.as_slice()).map(|x| x.0);
+                    moves.into_iter().all(|m| (a.prob(m) - b.prob(m)).abs() < 1e-6)
+                };
+                for hand in free(s).into_iter().step_by(37) {
+                    let (judged, file) = (alone(&single, s, hand), alone(&plain, s, hand));
+                    let mut together = ActionProbs::new();
+                    let mut moves: Vec<Action> = judged.as_slice().iter().chain(file.as_slice()).map(|x| x.0).collect();
+                    moves.sort_by_key(|a| format!("{a:?}"));
+                    moves.dedup();
+                    for action in moves {
+                        let mut chance = [0.0];
+                        all.action_prob_for_range(&public, action, &[hand], &mut chance);
+                        together.push(action, chance[0]);
                     }
+                    assert!((together.total() - 1.0).abs() < 1e-6);
+                    if reach(&single, s, hand) >= 0.01 {
+                        assert!(same(&together, &judged), "{hand:?}");
+                        held += 1;
+                    } else {
+                        assert!(same(&together, &judged) || same(&together, &file), "{hand:?}");
+                        seldom += 1;
+                    }
+                    changed += !same(&together, &file) as usize;
+                    // Asked about alone, it is judged, whatever is known of the others.
+                    assert!(same(&alone(&all, s, hand), &judged));
                 }
-                assert!(sums.iter().all(|x| (x - 1.0).abs() < 1e-6));
-                // And what is known from then on is the same too.
-                some.iter().zip(&singles).for_each(|(&h, p)| {
-                    p.as_slice().iter().for_each(|x| assert!((alone(&all, s, h).prob(x.0) - x.1).abs() < 1e-6))
-                });
-                changed
+                [held, seldom, changed]
             };
-            spots.par_iter().map(one).sum::<usize>()
+            spots.par_iter().map(one).collect::<Vec<_>>()
         })
-        .sum();
-    println!("{} spots, {changed} chances aren't the file's", spots.len());
-    assert!(changed > 100, "too little to say anything");
+        .collect();
+    let sum = |k: usize| counts.iter().map(|x| x[k]).sum::<usize>();
+    println!("{} spots: {} hands held, {} seldom, {} not as the file", spots.len(), sum(0), sum(1), sum(2));
+    assert!(sum(0) > 1000 && sum(1) > 1000 && sum(2) > 50, "too little to say anything");
 }
 
 #[test]

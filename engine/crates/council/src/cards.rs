@@ -38,8 +38,9 @@ pub struct Starts {
     /// The place of each of the [`STARTS`], and its place by [`looks`].
     pub places: Vec<f64>,
     pub each_looks: Vec<f64>,
-    /// How many hands each of them is.
+    /// How many hands each of them is, and one hand that stands for it.
     pub count: Vec<f64>,
+    pub stands: Vec<[Card; 2]>,
     index: Vec<u16>,
 }
 
@@ -72,8 +73,10 @@ impl Starts {
         start.iter().zip(&looks).for_each(|(&s, &x)| each_looks[s as usize] = x);
         let mut count = vec![0.0; STARTS];
         start.iter().for_each(|&s| count[s as usize] += 1.0);
+        let stands = (0..STARTS).map(|k| hands[start.iter().position(|&s| s as usize == k).expect("a hand")]).collect();
         Starts {
             count,
+            stands,
             hands,
             place,
             looks,
