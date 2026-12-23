@@ -68,6 +68,8 @@ def check_config(cfg: dict) -> None:
          "no build or sources: LAUNCH.md's settings step fills them in")
     need(sorted(cfg["files"]) == ["R"] and J.SHA.match(cfg["files"]["R"]["sha256"] or ""), "R+")
     need(cfg["agents"] == {"R": cfg["files"]["R"]["file"]} and cfg["play"] == "R", "the agents")
+    need(all(cfg["r_plus"].get(k, -1) >= 0 for k in ("iterations", "train_seconds", "save_seconds",
+                                                    "threads", "dense_gain")), "R+'s cost")
     t = cfg["training"]
     spec = t["trainer"]["spec"]["training"]
     need(spec.get("every_hand") is True and "dense" in spec and "linear" not in spec,

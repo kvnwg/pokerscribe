@@ -278,6 +278,7 @@ def test_other_code_or_another_r_plus_is_refused_before_anything_runs(machine):
     lambda c: c["training"]["trainer"]["spec"]["training"].pop("every_hand"),
     lambda c: c["ties"].pop("p3b"),
     lambda c: c["speeds"].pop("new-64"),
+    lambda c: c["r_plus"].pop("iterations"),
 ])
 def test_a_config_that_isnt_the_plans_is_refused(machine, change):
     change(machine.cfg)
