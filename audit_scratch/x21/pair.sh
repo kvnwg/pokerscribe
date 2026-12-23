@@ -25,6 +25,6 @@ r=json.load(open(sys.argv[1]))['report']['results']; x=r[1]
 print('one', sys.argv[2], 'among five', sys.argv[3], 'at', sys.argv[4], 's: %+.2f +- %.2f' % (x['bb_per_100'], x['se']), 'illegal', x['illegal_actions'])" "$OUT/one-$2-among-$1-$w.json" "$2" "$1" "$w" | tee -a "$OUT/summary.txt"
 done; done
 for t in S "$T"; do log "fcpa6 against $t"
-  "$BIN/lbr6" --against "blueprint:$OUT/$t-2400.bps?tables=$K&$R" --settings fcpa6 --play "blueprint:$OUT/S-2400.bps?tables=$K&$R" --deals "${FC:-40000}" --seed 1316268 --players 6 --threads 4 --tables "$K" --by-line on --out "$OUT/fcpa6-$t.json" --deal-rows "$OUT/fcpa6-$t.deals.csv" --line-rows "$OUT/fcpa6-$t.lines.csv" > "$OUT/fcpa6-$t.log" 2>&1 || log "fcpa6 failed for $t (see its log)"
+  "$BIN/lbr6" --against "blueprint:$OUT/$t-2400.bps?$R" --settings fcpa6 --play "blueprint:$OUT/S-2400.bps?$R" --deals "${FC:-40000}" --seed 1316268 --players 6 --threads 4 --tables "$K" --by-line on --out "$OUT/fcpa6-$t.json" --deal-rows "$OUT/fcpa6-$t.deals.csv" --line-rows "$OUT/fcpa6-$t.lines.csv" > "$OUT/fcpa6-$t.log" 2>&1 || log "fcpa6 failed for $t (see its log)"
 done
 log "all done"
