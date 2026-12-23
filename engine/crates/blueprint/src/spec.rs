@@ -177,7 +177,8 @@ impl DenseSettings {
     }
 }
 
-/// How the blueprint is trained: external-sampling MCCFR from the cfr crate.
+/// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
+/// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Training {
     pub seed: u64,
@@ -196,6 +197,13 @@ pub struct Training {
     /// JSON when off, so specs and the files that record them are as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dense: Option<DenseSettings>,
+    /// Update every hand the trained player could hold in each traversal, not the one hand
+    /// it was dealt (`cfr::hands`). Table runs with the dense layout, no pruning
+    /// ([`Training::check`]). An iteration then costs much more and learns much more, so
+    /// iterations of the two ways don't compare. Left out of the JSON when off, so specs and
+    /// the files that record them are as before.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub every_hand: bool,
 }
 
 impl Default for Training {
@@ -210,14 +218,44 @@ impl Default for Training {
             linear: None,
             pruning: None,
             dense: None,
+            every_hand: false,
         }
     }
 }
 
 impl Training {
+    /// An error for settings no run may train with; `table`: a table run's.
+    pub fn check(&self, table: bool) -> Result<(), String> {
+        if let Some(d) = self.dense {
+            d.check()?;
+            if !table {
+                return Err("the dense layout (`training.dense`) is for table runs only".into());
+            }
+        }
+        if self.every_hand {
+            if !table {
+                return Err("`training.every_hand` is for table runs only".into());
+            }
+            if self.dense.is_none() {
+                return Err(
+                    "`training.every_hand` needs the dense layout: write `\"dense\": {}`".into(),
+                );
+            }
+            if self.pruning.is_some() {
+                return Err("`training.every_hand` trains without `pruning`".into());
+            }
+        }
+        Ok(())
+    }
+
     /// The cfr crate's settings for this training.
     pub fn mccfr_config(&self) -> MccfrConfig {
-        let mut cfg = MccfrConfig::new(Sampling::External, self.seed).threads(self.threads);
+        let sampling = if self.every_hand {
+            Sampling::EveryHand
+        } else {
+            Sampling::External
+        };
+        let mut cfg = MccfrConfig::new(sampling, self.seed).threads(self.threads);
         if let Some(scale) = self.compact_scale {
             cfg = cfg.compact(scale);
         }

@@ -8,6 +8,9 @@
 //!   thread or on many that share the tables without locks, stores regrets
 //!   as floats or as 32-bit integers, and saves and resumes a run
 //!   ([`checkpoint`], [`signal`]).
+//! - The every-hand traversal ([`hands`], [`Sampling::EveryHand`]): external sampling that
+//!   updates every hand the traversing player could hold, for games whose betting doesn't
+//!   depend on the cards ([`HandGame`]).
 //! - [`BatchedMccfr`]: external-sampling Linear MCCFR in batches, the same run bit for bit
 //!   on any number of threads (Phase 8b's multiway search).
 //! - [`eval`]: exact expected values, best responses, NashConv and
@@ -27,6 +30,7 @@ pub mod checkpoint;
 pub mod dense;
 pub mod eval;
 pub mod game;
+pub mod hands;
 pub mod huge_pages;
 pub mod mccfr;
 pub mod policy;
@@ -43,6 +47,7 @@ pub use crate::checkpoint::{Checkpoints, Stop, TrainReport};
 pub use crate::dense::{DenseGroup, DenseLayout};
 pub use crate::eval::{best_response_value, expected_values, exploitability, nash_conv};
 pub use crate::game::{child, Action, Game, InfoKey, Node};
+pub use crate::hands::{After, HandGame, Payoff, Point};
 pub use crate::mccfr::{
     LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Memory, Pruning, Sampling,
 };

@@ -30,7 +30,7 @@
 //! [`TableSpec`]. A heads-up header has neither, so heads-up files are as they were.
 
 use std::fs;
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -818,6 +818,35 @@ impl StrategyFile {
         let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
         check_format(version, header.format, header.game.groups.is_some()).map_err(bad)?;
         Ok(header)
+    }
+
+    /// A file's fingerprint: the XXH64 of its bytes with the header's training time set to 0,
+    /// and without the checksum. Two runs that made the same strategy from the same spec have
+    /// the same fingerprint, however long each took, where the files' own checksums differ.
+    /// It reads the file once and checks its header only.
+    pub fn fingerprint(path: &Path) -> io::Result<u64> {
+        let mut header = StrategyFile::read_header(path)?;
+        header.train_seconds = 0.0;
+        let mut f = fs::File::open(path)?;
+        let mut start = [0u8; 16];
+        f.read_exact(&mut start)?;
+        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
+        let body = f.metadata()?.len().checked_sub(16 + h + 8);
+        let mut left = body.ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidData, "the strategy file is cut short")
+        })?;
+        let mut hash = Xxh64::new(0);
+        hash.update(&start[..12]);
+        hash.update(&serde_json::to_vec(&header).expect("a header is always valid JSON"));
+        f.seek(SeekFrom::Start(16 + h))?;
+        let mut buf = vec![0u8; 1 << 20];
+        while left > 0 {
+            let k = left.min(buf.len() as u64) as usize;
+            f.read_exact(&mut buf[..k])?;
+            hash.update(&buf[..k]);
+            left -= k as u64;
+        }
+        Ok(hash.finish())
     }
 
     /// Reads a file and checks it whole: magic, version, length, checksum. It streams: the
