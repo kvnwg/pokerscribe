@@ -6,7 +6,7 @@
   "digest": "e7f89fdd4775ad49151e07e7d69ca8afa98d95f8422587072b30a6f8f2586c44"
  },
  "python": {
-  "tools/council/job.py": "b4a76cda4b0cdffc8812636bf78712a5d3512c8b54c9c0878b44d0c82802a4be",
+  "tools/council/job.py": "98cf6f254e42dcaeae858bee219270a07d2905d8435fe2ec0f2bc6842d94c3a4",
   "tools/council/read.py": "a09782cd2cffc9750d03871929a5ef107a3481a4dcf0e1bc239115d38bdc52dc",
   "tools/s1b_b/job.py": "0f361b0c5bb0bc71ec90f99314d7dd2eb700ef813b28f43da6b95f5a6524d2df"
  },

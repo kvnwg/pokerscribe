@@ -338,7 +338,10 @@ class Job:
     def play(self) -> List[str]:
         todo, failed = order(self.cfg), []
         for k, (half, name) in enumerate(todo):
-            if read_json(self.dir, result_name(half, name)) is None:
+            lost = f"{PREFIX}failed-{half}-{name}.json"
+            if read_json(self.dir, lost) is not None:       # an earlier start tried it twice
+                failed.append(f"{half}-{name}")
+            elif read_json(self.dir, result_name(half, name)) is None:
                 for attempt in (1, 2):
                     try:
                         self.play_table(half, name)
@@ -347,7 +350,7 @@ class Job:
                         self.log(f"{half}-{name}: attempt {attempt}: {e}")
                         if attempt == 2:
                             failed.append(f"{half}-{name}")
-                            write_json(self.dir, f"{PREFIX}failed-{half}-{name}.json", {"why": str(e)})
+                            write_json(self.dir, lost, {"why": str(e)})
                 self.read()
             self.say(iterations=k + 1, target_iterations=len(todo), table=name, half=half)
         return failed

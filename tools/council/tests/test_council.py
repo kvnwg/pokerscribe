@@ -209,6 +209,8 @@ def test_a_table_that_fails_twice_is_recorded_and_the_rest_is_played(run):
     r = run.reading()
     assert r["verdict"] == "NOT READ" and r["missing"] == ["nits (half 1)", "nits (half 2)"]
     assert len(r["tables"]) == len(FEW) - 1
+    n = len(run.calls())                                # tools/cloud starts the job again
+    assert run() == 2 and len(run.calls()) == n
 
 
 def test_a_spot_stop_loses_only_the_table_in_progress(run):
