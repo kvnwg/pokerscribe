@@ -469,7 +469,6 @@ fn offer_each<const LABELS: bool>(
     }
 }
 
-/// How many bets and raises have been made on the street `state` is on.
 /// [`Size::Iso`]'s limpers at `state`: before the flop with no raise yet, the players other
 /// than the two blinds who have called the big blind and not folded; 0 anywhere else.
 pub fn isolated_limpers(state: &State) -> usize {
@@ -483,6 +482,7 @@ pub fn isolated_limpers(state: &State) -> usize {
         .count()
 }
 
+/// How many bets and raises have been made on the street `state` is on.
 pub fn raises_this_street(state: &State) -> usize {
     let street = state.street();
     state

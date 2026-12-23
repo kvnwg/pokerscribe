@@ -137,3 +137,5 @@
 {"step": "loop", "done": true, "at": "2026-12-23T06:14:41Z"}
 {"step": "wide-t S_2-64M", "start": true, "at": "2026-12-23T06:18:42Z"}
 {"step": "wide-t S_2-64M", "start": true, "at": "2026-12-23T06:22:48Z"}
+{"step": "wide-t S_2-64M", "exit": 0, "seconds": 1254.1, "stdout_tail": "LBR6 wide-t against blueprint:/tmp/claude-0/s/417098720909/scratchpad/w/runs/S_2/strategy-64000000.bps?read=never-all-in+near-all-in (6 players, 12000 deals, 72000 hands): +296.2 \u00b1 6.8 bb/100 (all-in equity), +292.9 \u00b1 7.8 bb/100 actual; A6 +293.9 \u00b1 5.4 bb/100 (A6 minus all-in equity -2.3 \u00b1 3.9 bb/100, SE ratio 0.80); 57.5 hands/s on 4 threads (14.38 a thread)\n", "stderr_tail": "", "at": "2026-12-23T06:43:42Z"}
+{"step": "wide-t M_2-64M", "start": true, "at": "2026-12-23T06:43:43Z"}

@@ -37,7 +37,8 @@
 //! for is read after the flop as the tree's own limped pot (the small blind's complete and the
 //! big blind's check), seats by their order after the flop; with `near_all_in`, a raise above
 //! the menu's other raises that leaves the raiser at most a quarter of the pot behind once
-//! called is read as the menu's all-in, as a real all-in is.
+//! called is read as the menu's all-in, as a real all-in is. `multiway_raise_all_in` is a
+//! diagnostic, not a way to play.
 
 use std::io;
 use std::path::Path;
@@ -98,6 +99,13 @@ pub struct ReadRules {
     /// 100 big blinds before the flop as the 2.5 times open), so the hand goes on as if the
     /// raiser had most of the stack behind. Any other raise is read as without it.
     pub near_all_in: bool,
+    /// A diagnostic for the limp review's remedies screen
+    /// (`docs/research/runs/s1b/limp_review/remedies_screen/SPLIT.md`), not a way to play:
+    /// after the flop, with three or more players in the abstract pot, another seat's raise of
+    /// a bet is read as the menu's all-in whatever the menu's other raises, as a tree whose
+    /// only raise there is all in reads it. A first bet and the seat's own raises are read as
+    /// without it.
+    pub multiway_raise_all_in: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -107,9 +115,9 @@ pub struct ReadRules {
 pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
-    /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu` and
-    /// `near-all-in` joined by `+` (not a comma, which separates the files of a list such as
-    /// `table-match --strategies`).
+    /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
+    /// `near-all-in` and `multiway-raise-all-in` joined by `+` (not a comma, which separates
+    /// the files of a list such as `table-match --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
         if text == "none" {
@@ -121,10 +129,11 @@ impl ReadRules {
                 "last-node" => rules.last_node = true,
                 "limp-hu" => rules.limp_hu = true,
                 "near-all-in" => rules.near_all_in = true,
+                "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
                 _ => {
                     return Err(format!(
-                        "read={text}: none, or a list of never-all-in, last-node, limp-hu \
-                         and near-all-in"
+                        "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
+                         near-all-in and multiway-raise-all-in"
                     ))
                 }
             }
@@ -146,6 +155,9 @@ impl ReadRules {
         }
         if self.near_all_in {
             words.push("near-all-in");
+        }
+        if self.multiway_raise_all_in {
+            words.push("multiway-raise-all-in");
         }
         if words.is_empty() {
             "none".into()
@@ -432,6 +444,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         // With `last_node`: each abstract seat's last decision point on the tree, and the
         // length of the abstract line there.
         let mut last = [None::<(u32, usize)>; nlhe::MAX_PLAYERS];
+        let to_act = public.current_player().map(seat_of);
         for (i, m) in public.history().iter().enumerate() {
             if i < from {
                 real.apply(m.action)
@@ -446,13 +459,13 @@ impl<B: Bucketer> TableBlueprint<B> {
                     if self.rules.last_node {
                         last[seat] = Some((at, abs.history().len()));
                     }
-                    self.step(at, &mut abs, &real, m.action, || self.draw(public, i))
+                    let own = to_act == Some(seat);
+                    self.step(at, &mut abs, &real, m.action, own, || self.draw(public, i))
                 };
             }
             real.apply(m.action)
                 .expect("the public history is legal in its own table");
         }
-        let to_act = public.current_player().map(seat_of);
         if let Some(at) = node {
             if tree.node(at).street != public.street()
                 || to_act != Some(tree.node(at).player as usize)
@@ -607,8 +620,16 @@ impl<B: Bucketer> TableBlueprint<B> {
 
     /// How the node `at` reads a real action: one edge, or two menu raises with the
     /// pseudo-harmonic mapping's probability of the lower; `None` when the abstract game
-    /// can't follow (no such edge).
-    fn read(&self, at: u32, abs: &State, real: &State, action: Action) -> Option<Read> {
+    /// can't follow (no such edge). `own`: the action is the reading seat's own
+    /// ([`ReadRules::multiway_raise_all_in`] leaves those alone).
+    fn read(
+        &self,
+        at: u32,
+        abs: &State,
+        real: &State,
+        action: Action,
+        own: bool,
+    ) -> Option<Read> {
         let tree = self.game.tree();
         let mut edges = [Action::Fold; MAX_ACTIONS];
         let mut len = 0;
@@ -649,7 +670,12 @@ impl<B: Bucketer> TableBlueprint<B> {
                     && raises.len() > 1
                     && pot_fraction(real, to) > pot_fraction(abs, raises[raises.len() - 2].1)
                     && commits(real, to);
-                if (real_all_in || near_all_in) && abs_all_in == Some(last.1) {
+                let misread = self.rules.multiway_raise_all_in
+                    && !own
+                    && abs.street() != Street::Preflop
+                    && abs.max_bet() > 0
+                    && (0..abs.num_players()).filter(|&i| !abs.is_folded(i)).count() > 2;
+                if (real_all_in || near_all_in || misread) && abs_all_in == Some(last.1) {
                     Read::Edge(last.0)
                 } else {
                     // Item 2a: the menu's all-in is no reading of a raise that isn't all in
@@ -689,9 +715,10 @@ impl<B: Bucketer> TableBlueprint<B> {
         abs: &mut State,
         real: &State,
         action: Action,
+        own: bool,
         draw: impl FnOnce() -> f64,
     ) -> Option<u32> {
-        let index = match self.read(at, abs, real, action)? {
+        let index = match self.read(at, abs, real, action, own)? {
             Read::Edge(i) => i,
             Read::Between(m) => m.pick(draw()),
         };
@@ -767,7 +794,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                     .map(|i| (i, 1.0))
                     .collect()
             } else {
-                match self.read(at, &abs, &real, action) {
+                match self.read(at, &abs, &real, action, true) {
                     None => continue,
                     Some(Read::Edge(i)) => vec![(i, 1.0)],
                     Some(Read::Between(m)) => {
@@ -817,6 +844,7 @@ impl<B: Bucketer> TableBlueprint<B> {
             Some(h) => vec![(h.node, h.abs, 1.0)],
             None => vec![(0, self.root.clone(), 1.0)],
         };
+        let to_act = public.current_player().map(seat_of);
         for (i, m) in public.history().iter().enumerate() {
             if i < from {
                 real.apply(m.action)
@@ -834,7 +862,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                         next.push((to, abs, p));
                     }
                 };
-                match self.read(at, &abs, &real, m.action) {
+                match self.read(at, &abs, &real, m.action, to_act == Some(seat)) {
                     None => {}
                     Some(Read::Edge(i)) => go(abs, i, p),
                     Some(Read::Between(map)) => {
@@ -855,7 +883,6 @@ impl<B: Bucketer> TableBlueprint<B> {
             real.apply(m.action)
                 .expect("the public history is legal in its own table");
         }
-        let to_act = public.current_player().map(seat_of);
         branches.retain(|(at, _, _)| {
             let node = tree.node(*at);
             node.street == public.street() && to_act == Some(node.player as usize)
@@ -925,7 +952,7 @@ impl<B: Bucketer> TableBlueprint<B> {
                 }
             }
         } else {
-            match self.read(at, abs, &place.real, action) {
+            match self.read(at, abs, &place.real, action, true) {
                 None => {
                     out.fill(0.0);
                     return;

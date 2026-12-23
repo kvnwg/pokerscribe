@@ -144,8 +144,9 @@ its gain over S there is +0.19 ± 0.15 against M and +0.44 ± 0.15 against MW.
 **The cheapest $0 follow-up.** To split (a) from (b): read MW's trained files with the old misreading
 switched back on, so a pot raise reaches MW as all in. If MW then loses like M, reading the raise
 correctly is the whole repair (b); if it still loses like MW, having trained against the raise is (a);
-in between, the split is measured. It needs one small read rule with a test and two LBR6 runs of 7.5
-minutes: **about half a container hour**, no training. For (c), the rung already running reads M and
+in between, the split is measured. With its control it is six LBR6 runs of 7.5 minutes: **under one
+container hour**, no training. It is registered in `SPLIT.md` and runs after the first two readings of
+section 7. For (c), the rung already running reads M and
 MW at four times the training. For (d), S, L2 and L2W at 30 buckets, one training each, would take
 about 5 to 6 container hours (an estimate from the 10-bucket times).
 
@@ -217,7 +218,8 @@ Details with times: `NOTES.md`.
 
 ## 10. Files
 
-`PREREG.md`, `RUNG.md` (the addendum), `specs/`, `train.py`, `readings.py`, `analyze.py` (the
+`PREREG.md`, `RUNG.md` and `SPLIT.md` (the addenda), `split.py`, `specs/`, `train.py`, `readings.py`, `analyze.py` (the
 registered analysis), `after.py` (looks after the fact), `rung.py`, `rung_analyze.py`, `results/`.
 The per-hand rows (`--raw`) stay in the container. Engine changes, each off unless named:
-`Size::Iso` (`2.5x+1.5l` in a menu spec) and `lbr6 --settings fc6`, a diagnostic in no gate.
+`Size::Iso` (`2.5x+1.5l` in a menu spec); `lbr6 --settings fc6` and the read rule
+`multiway-raise-all-in`, both diagnostics in no gate and no agent.

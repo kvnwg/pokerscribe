@@ -11350,7 +11350,7 @@ gate, rule, B0 or LBR6 gate changed.
 - **R passes as written**, but gives up our own limps, and fcpa6 and wide-T never limp first, so they
   read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
 - **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
-- Missing size and misread size are mixed in MW; the write-up gives the half-hour test that splits them.
+- Missing size and misread size are mixed in MW; `SPLIT.md` registers the $0 test that splits them.
 - Running (`RUNG.md`, registered on 23 Dec): wide-T on seed 2 (does the repair hold off its own size?),
   both fixes together (MWI), and S, M, MW, L2W and SW to 256M.
 - Cost: $0 (this container: 21.7 hours of training, 9.1 of readings).
