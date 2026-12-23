@@ -1,0 +1,18 @@
+[package]
+name = "x14"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+nlhe = { path = "../../engine/crates/nlhe", features = ["eval"] }
+eval = { path = "../../engine/crates/eval" }
+blueprint = { path = "../../engine/crates/blueprint" }
+lbr = { path = "../../engine/crates/lbr" }
+arena = { path = "../../engine/crates/arena" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+[workspace]
