@@ -1,0 +1,4 @@
+{"bots": "/root/x19/audit_scratch/x20/pops/small-even.bin", "file": "R50/strategy-8000000.bps", "hands": 300000, "wins": [19.91, 3.62], "more than the last": [3.49, 3.47], "seconds": 26}
+{"bots": "/root/x19/audit_scratch/x20/pops/small-even.bin", "file": "E/strategy-22000000.bps", "hands": 300000, "wins": [16.43, 1.96], "more than the last": [0.00, 0.00], "seconds": 26}
+{"bots": "/root/x19/audit_scratch/x20/pops/big-even.bin", "file": "R50/strategy-8000000.bps", "hands": 300000, "wins": [50.90, 3.60], "more than the last": [30.28, 3.54], "seconds": 28}
+{"bots": "/root/x19/audit_scratch/x20/pops/big-even.bin", "file": "E/strategy-22000000.bps", "hands": 300000, "wins": [20.63, 1.87], "more than the last": [0.00, 0.00], "seconds": 28}
