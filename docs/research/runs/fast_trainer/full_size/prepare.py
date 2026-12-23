@@ -76,12 +76,23 @@ def result(folder: str) -> str:
     if s["training"]:
         lines.append(f"memory at {s['training']['cores']} threads: "
                      f"{s['training']['peak_resident_bytes'] / 1e9:.1f} GB at the most")
+        for x in s["training"]["files"]:
+            e = x["edges"]
+            if e:
+                lines.append(f"{x['label']}: the highest regret is at {100 * e['highest']:.1f}% of "
+                             f"the largest number it can hold; {e['at_ceiling']:,} regrets are "
+                             f"cut off there, {e['at_floor']:,} of {e['slots']:,} at the floor")
     for p in (s["verdict"] or {}).get("points", []):
         a, b = (p["sides"][k] for k in ("new_file_alone", "r_plus_alone"))
         lines.append(f"{p['label']}: {p['iterations']:,} iterations, {p['times_less']:.2f} times "
                      f"less computing than R+; against it, alone at the table {a['bb100']:+.2f} ± "
                      f"{a['se']:.2f}, in the other five seats {b['bb100']:+.2f} ± {b['se']:.2f}: "
                      f"{'holds up' if p['holds_up'] else 'behind'}")
+    if s["verdict"]:
+        t = s["verdict"]["against_today"]
+        lines.append(f"reported only: today's trainer with its new speed-ups would need "
+                     f"{t['core_hours']:.1f} core hours for R+'s iterations, "
+                     f"{t['times_less']['p3']:.2f} times what p3 took")
     o = s["outcome"]
     for k, x in ((o or {}).get("attackers") or {}).items():
         lines.append(f"{k}: wins {x['bb100']:+.2f} ± {x['se']:.2f} more than from R+, at most "

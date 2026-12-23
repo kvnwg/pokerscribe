@@ -14,7 +14,8 @@ the first goes on where the last one stopped:
 3. ``s1b-bp2-points.json``: the four training lengths, by ``read.points`` from the speed at 64
    cores. Fixed before training starts; a restart never works them out again.
 4. ``s1b-bp2-training.json``: one training, a strategy file at each length
-   (``fast64-<iterations>.bps``), with each file's sha256, fingerprint and cost, and the memory.
+   (``fast64-<iterations>.bps``), with each file's sha256, fingerprint, cost and where its regrets
+   stand, and the memory.
 5. ``s1b-bp2-verdict.json``: every file against R+ in both seatings, by ``read.verdict``. Unless
    it says ``build``, the run ends here.
 6. ``s1b-bp2-att-*``, ``s1b-bp2-br6-<file>-seat<K>.json``: fcpa6, wide-T and BR6 against the file
@@ -138,7 +139,8 @@ class Job(J.Job):
                  speed=x["iterations_per_second"])
         return {"name": name, "threads": threads, "peak_bytes": got.get("peak_bytes"),
                 **{k: x.get(k) for k in ("iterations_per_second", "nodes_per_second", "seconds",
-                                         "resident_bytes", "lock_waits", "huge_pages")}}
+                                         "resident_bytes", "lock_waits", "huge_pages",
+                                         "regrets")}}
 
     # --- 3 and 4: the lengths and the training ---
     def plan_points(self, speeds: Dict[str, dict]) -> dict:
@@ -197,6 +199,7 @@ class Job(J.Job):
                           "sha256": sha256_of(self.path(name)),
                           "fingerprint": line.get("fingerprint"),
                           "visited": line.get("visited"),
+                          "regrets": line.get("regrets"), "edges": F.edges(line.get("regrets")),
                           "train_seconds": line["train_seconds"],
                           "core_hours": line["train_seconds"] * cores / 3600})
         return {"files": files, "cores": cores, "linear": pts["linear"],
@@ -204,7 +207,7 @@ class Job(J.Job):
                                                       for x in log + list(lines.values())]),
                 "log": [{k: x.get(k) for k in ("iterations", "iterations_per_second", "visited",
                                                "row_bytes", "resident_bytes",
-                                               "peak_resident_bytes", "lock_waits")}
+                                               "peak_resident_bytes", "lock_waits", "regrets")}
                         for x in log]}
 
     # --- 5 and 6: the matches and the attackers ---
@@ -223,7 +226,9 @@ class Job(J.Job):
             self.play({"label": "tie", "conditions": self.cfg["ties"]})
             figs = {k: F.matches(self.cfg, self.dir, "tie", k, c)
                     for k, c in self.cfg["ties"].items()}
-            rec = {**F.verdict(self.cfg, files, figs), "matches": figs}
+            today = read_json(self.dir, f"{PREFIX}speed-today-64.json")["iterations_per_second"]
+            rec = {**F.verdict(self.cfg, files, figs), "matches": figs,
+                   "against_today": F.against_today(self.cfg, today, files)}
             write_json(self.dir, VERDICT, rec)
             self.say(event="step", step="verdict", state="read", outcome=rec["outcome"])
             self.summarize()

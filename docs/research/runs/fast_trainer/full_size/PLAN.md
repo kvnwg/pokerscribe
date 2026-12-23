@@ -36,7 +36,9 @@ strategy files is left out. If its log has a hole, the job refuses to count.
 | fcpa6 wins under 10 more from p3's file than from R+, wide-T under 20, BR6 at most 5 (upper ends of the 95% ranges, bb/100) | The new trainer passes |
 
 "Ties" is read as "not behind": a file that is ahead passes too. The job reports how many times less
-computing gave a tie, between the points; that number decides nothing.
+computing gave a tie, between the points, and how much today's trainer with its new speed-ups would need
+for R+'s 1,024M iterations at the speed it shows in the same run. Those two decide nothing. The second leans
+towards the new trainer: today's trainer speeds up as it goes, and one minute only sees its start.
 
 **How sure it is.** One standard error is about 0.23 bb/100 at p3 and p4 (measured: 2.78 on 20,000 deals)
 and 0.4 at p1 and p2. A file exactly level with R+ passes 95 times in 100. One that is 0.5 worse both

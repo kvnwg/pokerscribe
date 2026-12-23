@@ -27,6 +27,31 @@ def budget(cfg: dict) -> dict:
     return {"index_core_hours": index, "core_hours": index / r["dense_gain"]}
 
 
+def against_today(cfg: dict, today: float, trained: List[dict]) -> dict:
+    """Reported, never decides: how many times less each file took than today's trainer with
+    its new speed-ups would need for R+'s iterations, at the ``today`` iterations a second it
+    just showed on the same cores. That speed is an early one, and today's trainer speeds up as
+    it goes (R+: 240,000 at first, 279,000 over the whole run), so this leans towards the new
+    trainer."""
+    hours = cfg["r_plus"]["iterations"] / today * cfg["training"]["cores"] / 3600
+    return {"core_hours": hours, "times_less": {t["label"]: hours / t["core_hours"]
+                                                for t in trained}}
+
+
+def edges(regrets: Optional[dict]) -> Optional[dict]:
+    """How close a file's regrets came to the largest number they can hold: the highest one as
+    a share of it, and how many sit there and at the floor, over the four streets."""
+    if not regrets or not regrets.get("ceiling"):
+        return None
+    st = regrets["streets"].values()
+    slots = sum(x["slots"] for x in st)
+    return {"highest": max(x["highest"] for x in st) / regrets["ceiling"],
+            "at_ceiling": sum(x["at_ceiling_count"] for x in st),
+            "at_floor": sum(x["at_floor_count"] for x in st), "slots": slots,
+            **{k: sum(x[k] * x["slots"] for x in st) / max(slots, 1)
+               for k in ("above_quarter", "above_half")}}
+
+
 def points(cfg: dict, iterations_per_second: float) -> dict:
     """The training lengths. p3 is the pass mark's: what a quarter of R+'s computing buys at the
     speed just measured, less a margin for a slower long run. p4 costs twice that (half of R+),

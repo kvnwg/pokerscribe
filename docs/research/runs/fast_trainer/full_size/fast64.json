@@ -6,6 +6,7 @@
  "sources": null,
  "about": "The faster trainer's one full-size run: docs/research/runs/fast_trainer/full_size/PLAN.md. Written by tools/fast_trainer/make_config.py; never changed once launched.",
  "r_plus": {
+  "iterations": 1024000000,
   "train_seconds": 3724.679035466,
   "save_seconds": 59.855,
   "threads": 64,

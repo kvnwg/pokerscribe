@@ -7,6 +7,7 @@ the trainer's, lbr6's and cargo's), with a ``blueprint`` that also has ``bench``
   shard's standard error (default 0.1).
 - FAKE_BR6 ``N=x,R=y``: what the best response wins from each file (default 4 and 4).
 - FAKE_ILLEGAL_MATCH: an illegal action in every match.
+- FAKE_HIGH (default 0.3): the highest regret, as a share of the largest it can hold.
 - FAKE_NO_LOG: the trainer's log.jsonl loses its first session.
 """
 import json
@@ -32,6 +33,16 @@ def label(agent):
         return "R"
     at = json.load(open("s1b-bp2-points.json"))["at"]
     return f"p{at.index(int(name[len('fast64-'):-len('.bps')])) + 1}"
+
+
+def regrets(high):
+    """A stage line's regrets: the highest preflop, at ``high`` of the ceiling."""
+    st = {"slots": 1000, "highest": 0.0, "above_quarter": 0.0, "above_half": 0.0,
+          "at_floor_count": 5, "at_ceiling_count": 0}
+    return {"ceiling": 21474836.47, "floor": -3100000.0, "streets": {
+        "preflop": {**st, "highest": 21474836.47 * high, "above_quarter": 0.1,
+                    "at_ceiling_count": 7 if high >= 1 else 0},
+        **{x: dict(st) for x in ("flop", "turn", "river")}}}
 
 
 def bench(argv):
@@ -83,7 +94,8 @@ def train(argv):
         open(os.path.join(d, "stages.jsonl"), "a").write(json.dumps(
             {"event": "stage", "iterations": at, "strategy": name,
              "train_seconds": spent + (at - start) / ips,
-             "fingerprint": f"{at:016x}", "visited": at, "peak_resident_bytes": 60e9}) + "\n")
+             "fingerprint": f"{at:016x}", "visited": at,
+             "regrets": regrets(float(os.environ.get("FAKE_HIGH", "0.3"))), "peak_resident_bytes": 60e9}) + "\n")
         json.dump({"iterations": at}, open(ck, "w"))
     session(start, at)
     return 0

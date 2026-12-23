@@ -171,6 +171,14 @@ def test_a_file_that_ties_is_attacked_and_passes(machine):
     assert len(machine.calls("value")) == 12
     assert s["training"]["peak_resident_bytes"] == 60e9
     assert {x["row_bytes"] for x in s["training"]["log"]} == {33e9}
+    # Where the regrets stand, and the fair second comparison: both reported, neither decides.
+    assert [x["edges"]["at_floor"] for x in s["training"]["files"]] == [20] * 4
+    assert s["training"]["files"][2]["edges"]["highest"] == pytest.approx(0.3)
+    assert v["against_today"]["core_hours"] == pytest.approx(1024e6 / 500000 * 64 / 3600)
+    assert v["against_today"]["times_less"]["p3"] == pytest.approx(
+        1024e6 / 500000 * 64 / 3600 / p3["core_hours"])
+    text = prepare().result(machine.dir)
+    assert "p3: the highest regret is at 30.0%" in text and "today's trainer with its" in text
     # A second start does nothing again.
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n
@@ -301,6 +309,14 @@ def test_the_pass_mark(p3, costs, outcome):
     got = F.verdict(MC.plan(), trained([4 * costs, 2 * costs, costs, costs / 2]),
                     figs([-3, -2, p3, -1]))
     assert got["outcome"] == outcome and got["file"] == ("p3" if outcome == "build" else None)
+
+
+def test_the_regrets_edges_add_up_the_streets():
+    from tools.fast_trainer.tests import fake_tools as T
+    e = F.edges(T.regrets(1.0))
+    assert e["highest"] == 1.0 and (e["at_ceiling"], e["at_floor"], e["slots"]) == (7, 20, 4000)
+    assert e["above_quarter"] == pytest.approx(0.025) and e["above_half"] == 0.0
+    assert F.edges(None) is None and F.edges({"ceiling": None, "streets": {}}) is None
 
 
 def test_one_seating_behind_is_not_a_tie():

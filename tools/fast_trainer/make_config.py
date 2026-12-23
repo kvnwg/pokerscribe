@@ -58,7 +58,7 @@ def plan() -> dict:
         # as fast on the same machine, training alone (docs/research/experiments.md, S1a).
         # save_seconds: the eight checkpoints in its log.jsonl up to there. The new trainer's
         # own are left in its cost.
-        "r_plus": {"train_seconds": 3724.679035466, "save_seconds": 59.855, "threads": 64,
+        "r_plus": {"iterations": 1024000000, "train_seconds": 3724.679035466, "save_seconds": 59.855, "threads": 64,
                    "dense_gain": 1.92},
         "rules": {"tie_z": 2.0, "build": 4.0, "lab": 2.0, "z95": 1.96,
                   "over": {"fcpa6": 10.0, "wide-t": 20.0, "br6": 5.0}},
