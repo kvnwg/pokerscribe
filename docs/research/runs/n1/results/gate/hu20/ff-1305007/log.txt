@@ -17,3 +17,5 @@
 [hu20 D0-ff-a0.006 1305007] checkpoint 13 t 604,049,085 E 8.6359 H 0.3510 cpu 13.019 h
 [hu20 D0-ff-a0.006 1305007] checkpoint 14 t 650,511,463 E 7.0366 H 0.3836 cpu 14.031 h
 [hu20 D0-ff-a0.006 1305007] checkpoint 15 t 696,977,374 E 5.9174 H 0.3482 cpu 15.014 h
+[hu20 D0-ff-a0.006 1305007] checkpoint 16 t 743,440,810 E 5.5408 H 0.3852 cpu 15.957 h
+/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/ff-1305007: done at t 743,440,810, 15.957 CPU hours

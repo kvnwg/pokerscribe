@@ -3,3 +3,7 @@
 2026-12-22T20:00:36Z chain start
 2026-12-22T20:00:37Z pilot exit 0
 2026-12-23T01:04:17Z pf-gate queue exit 0
+2026-12-23T10:57:51Z gate queue exit 0
+2026-12-23T10:57:51Z Addendum 3 committed; reads start
+2026-12-23T10:57:52Z read pf exit 0
+2026-12-23T11:00:25Z read gate-h2h --form ff exit 0
