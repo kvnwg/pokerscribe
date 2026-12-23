@@ -1,0 +1,6 @@
+2026-12-23T15:44:51Z card tables, seed 3
+2026-12-23T15:45:20Z bucket rows for the new tables
+2026-12-23T15:45:39Z train Sb3, 1200 s, 4 threads
+2026-12-23T16:05:42Z leaf tables
+2026-12-23T16:10:54Z leaf tables ready
+2026-12-23T16:25:59Z Sb3 3230000 done
