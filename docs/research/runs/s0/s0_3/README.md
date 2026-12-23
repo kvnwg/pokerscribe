@@ -61,6 +61,14 @@ The first run's seeds clashed with S0.4's (`PREREG.md`, section 14): everything 
 in `set_aside/`, never read again. The lab training, the harvests and stage 1 run again on
 1,316,401 to 1,316,407, in one chain.
 
+**A gap in stage 1**: it started on 22 Dec at 18:32 UTC, and the container was suspended about
+three minutes later (last spot written 18:35:28; booted again 23 Dec, 03:12). Five of the 198
+spots were done. Cause: the session waited on a scheduled message with no background task open.
+The candidates, the lab file and the tables were checked (line counts, sha256s) and the five
+spots kept; the missing spots were started at 03:12 with the same command and seeds (`run.sh
+stage 1`, which skips the spots in its outputs). Each spot is solved on its own and none was cut
+short into a result, so the gap costs time, not figures.
+
 ## Reproduce
 
 `run.sh` in this directory: `tables`, `train`, `harvest`, `pilot`, `stage N`, `summary N`.
