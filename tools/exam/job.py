@@ -108,6 +108,12 @@ def looks(deals: int) -> List[tuple]:
     return [(a, b - a) for a, b in zip([0] + ends, ends)]
 
 
+def faulty(agent: str) -> bool:
+    """Whether an agent of the config is the searcher with the big-pot fault. (The guard reads the
+    options after a file's "?", which only the filled-in name has.)"""
+    return bool(multiway_guard.find([re.sub(r"{[^}.]*}", "FILE?tables=DIR", agent)]))
+
+
 def check_config(cfg: dict) -> None:
     def need(ok: bool, what: str) -> None:
         if not ok:
@@ -140,11 +146,10 @@ def check_config(cfg: dict) -> None:
         g = groups(cfg)[r["group"]]
         need((g["pool"], g["weak"], g["sessions"]) == (r["pool"], r["weak"], r["sessions"]),
              f"rows.{n}: one group, the same tables and sizes")
-        bad = multiway_guard.find([agents[r["agent"]]])
-        need(not bad or (r["bad"] is not None and n in cfg["faulty"]),
+        need(not faulty(agents[r["agent"]]) or (r["bad"] is not None and n in cfg["faulty"]),
              f"rows.{n}: {multiway_guard.MESSAGE}. The exam plays it only as a known bad version named in faulty")
         for x in (r["best"], r["fixed"], *r["pool"]):
-            need(not multiway_guard.find([agents[x]]), f"rows.{n}: a faulty searcher as an opponent")
+            need(not faulty(agents[x]), f"rows.{n}: a faulty searcher as an opponent")
     s = cfg["seeds"]
     used = [*s["test"], s["attack"]]
     need(len(s["test"]) == 2 and len(set(used)) == 3, "three different seeds: two tests and the attackers")

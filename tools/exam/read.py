@@ -217,7 +217,8 @@ def judge(r: dict, m: dict) -> dict:
         if there and all(f.z >= WIN for f in tests):
             won[part] = "holds"
         else:
-            won[part] = "fails" if full[part] else "open"
+            sat = any(t["part"] == part for t in m["tables"].values())
+            won[part] = "fails" if full[part] or not sat else "open"        # nobody wins what they don't sit
     s = pooled(m, "strong", "best", (1, 2), strangers=True)
     kin = pooled(m, "strong", "best", (1, 2), strangers=False)
     if s is not None and s.z >= STRANGER:
@@ -390,8 +391,9 @@ def page(got: dict) -> str:
     out += ["| Version | Verdict | Fails | Strong players | Weaker players |", "| --- | --- | --- | --- | --- |"]
     for name, row in got["rows"].items():
         j = row["judged"]
+        won = [ASKED[j["won"][k]] if row["config"][t] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
         out.append(f"| {name}{' (known bad)' if row['config']['bad'] else ''} | {row['verdict']} | {j['fails'] or 'nothing'} | "
-                   f"{ASKED[j['won']['strong']]} | {ASKED[j['won']['weak']]} |")
+                   f"{won[0]} | {won[1]} |")
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
     if k:
         out += ["", f"The known reading: {' ± '.join(k['now'])}, written down {' ± '.join(k['then'])}: {'the same' if k['same'] else '**not the same**'}."]
