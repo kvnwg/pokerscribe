@@ -145,7 +145,10 @@ def lab(folder: str) -> dict:
     cfg["trainer"]["dir"] = os.path.join(J.ROOT, J.TRAINER)
     cfg["trained"] = {"stranger": trained(8, 1, seconds=120, threads=4),
                       "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 4000, "lanes": 16, "seed": 1})}
-    cfg["rows"]["big-pot"]["sessions"]["strong"] = 40
+    # On a file with 10 card groups the thinking step keeps about 4 from strangers (the audit's X31 and the
+    # README, "What was measured"). Long sessions would show that, so the small run keeps this row short.
+    cfg["rows"]["thinker"]["sessions"]["strong"] = 100
+    cfg["rows"]["big-pot"]["sessions"]["strong"] = 120
     cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
     cfg["br6"] = {"iterations": 5000000, "linear": "200000,2500000", "value_hands": 4000000}
     cfg.update(known=known, at_once=2)

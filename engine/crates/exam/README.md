@@ -161,6 +161,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
 | 1,316,604 to 1,316,606 | Tests |
 | 1,316,610 to 1,316,614 | Trying `exam play`, and the spread of a session |
+| 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 
 ## How they compare with real people

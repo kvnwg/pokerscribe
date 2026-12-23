@@ -23,8 +23,8 @@ no clear win); "not yet" (something is missing or was measured with too few hand
 itself is at fault: the known reading didn't repeat, a known bad version got through, somebody
 played an illegal move).
 
-A test counts as full size when its standard error is no larger than planned (``KINDS``). With fewer hands
-a condition can still fail if even its upper bound is past the limit.
+A test counts as full size when its standard error is no larger than planned (``KINDS``), an attacker when it
+has its planned deals (``DEALS``). With fewer, a condition can still fail if even its upper bound is past the limit.
 
 The unit is the session of 300 hands, or the attackers' deal. Standard library only."""
 from __future__ import annotations
@@ -45,6 +45,7 @@ LIMITS = {"fcpa6": 10.0, "wide-t": 20.0}
 BR6 = 5.0
 # The attackers' looks: a share of the deals, and the z of "under the limit" that ends the reading there.
 LOOKS = ((0.03, 3.62), (0.10, 3.19), (0.25, 2.80), (0.50, 2.48), (1.00, 2.06))
+DEALS = {"fcpa6": 100000, "wide-t": 22000}      # the attackers' planned deals
 RECORD = 0.25       # an attacker that stopped earlier still plays this share, for the record
 RANGES = {"tuning": (1316601, 1316700), "judging": (1316701, 1316800), "sealed": (1316801, 1316900)}
 PREFIX = "exam-"
@@ -151,8 +152,10 @@ def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str
             break
         figs.append(f)
     state, stop = stopped(figs, limit)
-    return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs),
-            "done": state != "open" and LOOKS[len(figs) - 1][0] >= RECORD}
+    done = len(figs) == len(LOOKS) or (state != "open" and LOOKS[len(figs) - 1][0] >= RECORD)
+    if state == "fails" and stop["z"] > -stop["bar"] and cfg["attack"][setting] < DEALS[setting]:
+        state = "open"          # not shown to be under the limit, with too few deals to show it
+    return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs), "done": done}
 
 
 def row_config(cfg: dict, name: str) -> dict:

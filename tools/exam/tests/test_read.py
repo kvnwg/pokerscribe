@@ -137,12 +137,20 @@ def test_the_first_stop_decides_whatever_comes_after():
     assert a["state"] == "holds" and a["record"].mean > 40
 
 
-def test_at_the_last_look_it_is_decided():
+def test_at_the_last_look_it_is_decided(monkeypatch):
     # 1,000 deals, spread 110: error 3.48. At +2.6 z is 2.13, at +3.2 z is 1.95: the last bar is 2.06.
+    monkeypatch.setitem(R.DEALS, "fcpa6", 1000)
     assert reading_of(2.6, 110.0, 5)["state"] == "holds"
     assert reading_of(3.2, 110.0, 5)["state"] == "fails"
     a = reading_of(3.2, 110.0, 4)
     assert (a["state"], a["done"]) == ("open", False)
+
+
+def test_an_attacker_with_too_few_deals_does_not_fail_a_version_for_lack_of_them():
+    # The same reading when 100,000 deals were planned: nothing shown either way, and nothing left to play.
+    a = reading_of(3.2, 110.0, 5)
+    assert (a["state"], a["done"]) == ("open", True)
+    assert reading_of(30.0, 110.0, 5)["state"] == "fails"       # clearly over the limit fails all the same
 
 
 # --- the exam itself ---------------------------------------------------------------------------------
