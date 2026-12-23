@@ -11,6 +11,10 @@ same time.
 cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short && python3 docs/research/runs/exam/trial/prepare.py sources
 ```
 
+If it says `SOURCES DIFFER`, the engine or the exam's tools have changed on `main` since `trial.json` was
+written. Check with `git log` that the changes are meant to be in it, write the config again
+(`python3 -m tools.exam.make_config trial`), and merge that through a pull request before going on.
+
 **2. The settings.** Copies the account lines of an earlier run's settings into this run's file,
 outside the repo. It must print `ready`.
 

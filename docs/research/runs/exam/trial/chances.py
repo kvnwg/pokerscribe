@@ -32,7 +32,7 @@ CASES = {
     "likeliest": {"br6": (254.0, 1.2), "fcpa6": (30.3, 1.3), "wide-t": (-11.0, 2.4)},
     "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "session": 54.0},
     # The faulty search on a small file, three readings in the lab together.
-    "big-pot": {"small": (-11.5, 3.5), "session": 37.0},
+    "big-pot": {"small": (-9.8, 2.0), "session": 35.0},
 }
 BR6_NOISE = 1.0     # of the difference of two BR6 readings
 
@@ -84,6 +84,7 @@ def main() -> None:
         print(f"\n{title}:\n")
         print("| Version | Refused for its own reason | Fails a table limit | Fails an attacker | Fails nothing | Adopt |")
         print("| --- | --- | --- | --- | --- | --- |")
+        whole = 1.0
         for name in cfg["rows"]:
             r, n = R.row_config(cfg, name), dict.fromkeys(("caught", "tables", "attackers", "nothing", "adopt"), 0)
             for _ in range(repeats):
@@ -95,8 +96,10 @@ def main() -> None:
                 n["attackers"] += bool(bad & {"fcpa6", "wide-t", "br6"})
                 n["nothing"] += not bad
                 n["adopt"] += j["verdict"] == "adopt"
+            whole *= n["caught" if r["bad"] else "nothing"] / repeats if name != "l4096" else 1 - n["tables"] / repeats
             p = {k: f"{v / repeats:.2f}" for k, v in n.items()}
             print(f"| {name} | {p['caught'] if r['bad'] else ''} | {p['tables']} | {p['attackers']} | {p['nothing']} | {p['adopt']} |")
+        print(f"\nThe whole trial passes (PLAN.md's rule): {whole:.2f}")
 
 
 if __name__ == "__main__":

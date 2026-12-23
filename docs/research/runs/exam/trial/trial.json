@@ -4,10 +4,10 @@
  "about": "The exam's own trial (docs/research/runs/exam/trial/PLAN.md). Written by tools/exam/make_config.py; never changed once launched.",
  "engine": {
   "path": "/opt/pscloud/src/engine",
-  "digest": "8ae091d60ad48d846b7002f835e5ae35016267230f6dd7b6ec1c604be350da9c"
+  "digest": "8c0ef1a437aba54b88ba08ad0bb9b7fa370e3120e332b008d64d57caa10b9a57"
  },
  "python": {
-  "tools/exam/job.py": "5e6252b4e1fbb15b092a224fe4d0cc495bde5139213b06df8be6d3fb6cbbdc7b",
+  "tools/exam/job.py": "a7b938cf7175760be5586241caf72ebcc05e7fb032925b0f24540058e0e95054",
   "tools/exam/read.py": "5c290293da3031630df389730e9b9cf2425e415a3096554ef0ad2f0265b21de5",
   "tools/multiway_guard.py": "7a72af71b95fed6bff06b6d8c735fc39b4598ba47cfa000a59b5cbdbfc73dc74",
   "tools/s1b_b/job.py": "382dfcd770cce92cb7a9646d8beea8cb405b2faa4d2ef32d13332c1dfc411a03"
@@ -210,7 +210,7 @@
    ],
    "weak": [],
    "sessions": {
-    "strong": 200,
+    "strong": 400,
     "weak": 2
    },
    "attack": "not asked of this row",
