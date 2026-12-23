@@ -1,0 +1,6 @@
+{"table": "real-average", "hands": 400000, "first": [23.38, 2.21], "second": [15.16, 2.00], "first_minus_second": [8.22, 1.85]}
+{"table": "real-five", "hands": 400000, "first": [26.67, 2.25], "second": [20.44, 1.98], "first_minus_second": [6.23, 1.87]}
+{"table": "recs", "hands": 400000, "first": [10.29, 3.42], "second": [-1.13, 3.09], "first_minus_second": [11.41, 3.24]}
+{"table": "recmix", "hands": 400000, "first": [29.14, 2.94], "second": [18.70, 2.64], "first_minus_second": [10.44, 2.72]}
+{"table": "stations", "hands": 400000, "first": [24.17, 2.76], "second": [20.52, 2.80], "first_minus_second": [3.65, 2.73]}
+{"table": "mixed", "hands": 400000, "first": [34.68, 1.80], "second": [30.43, 1.78], "first_minus_second": [4.25, 1.38]}
