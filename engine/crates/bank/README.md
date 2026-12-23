@@ -111,6 +111,33 @@ hands of a bucket alike, so the recorded play must agree inside every bucket of 
 given, or they aren't the blueprint's (`bank buckets` then exits with 1). On the lab file's
 dry-run spots with its k10 tables: 28 buckets checked, none unlike.
 
+## The three abstraction errors (S0.3, S0-later)
+
+`bank::errors` measures each of the blueprint's abstractions as an EV loss at a spot, as
+ROADMAP S0.3 defines them, holding everything else fixed: a **student** solve that changes one
+abstraction from the reference (same start, ranges, solver, settings and iteration count `N`),
+its play at the decision scored against the reference's values at `N / 2` and `N`
+(`docs/research/runs/s0/s0_3/PREREG.md`, section 7):
+
+- `bucket`: each player's hands tied by their bucket in the current round (k200's tables) at
+  every decision of the street; two players through `subgame::Ties` (tied hands share regrets
+  and predictions, a range-weighted mean), three on the river through the multiway solver's
+  bucket keys. Later rounds exact.
+- `menu`: the street (and the river after a turn) solved with the blueprint's menu
+  (`six-lean`) at every decision, exact hands.
+- `translation`, facing a bet off the menu: the hand solved again with the bet replaced by each
+  menu size the blueprint reads it as, the answer moved to the real bet (all in as all in,
+  a raise by its share of the pot after calling), mixed by each rule's reading: Mark 3's
+  (`mark3`) and Route L's (`route-l`, `never-all-in+near-all-in`).
+
+The reference is the bank's with the menu's sizes added at the decision
+(`reference::solve_with`). Each spot also gets its stratum (street, players, pot type, on or
+off the menu: `errors::Attributes`), its floor (the larger of the teacher error and twice the
+value drift: a loss under it is not resolved) and the decision-local bounds. `harvest
+--uniform N --strata FILE` draws the candidates (one in N of all late decisions) and counts every
+decision by stratum; `errors --summary` gives each error by stratum, in bb/100 with the counts,
+and the paired differences between them.
+
 ## The command line
 
 ```bash
@@ -140,6 +167,12 @@ target/release/bank menu --candidates ontree.jsonl --per t2=40,r2=40,r3=40 --out
     --solved solved.jsonl
 # The card-bucket error at the same spots (menu's --solved file), the blueprint's tables
 target/release/bank buckets --solved solved.jsonl --tables K200 --out buckets.jsonl
+# The three abstraction errors (S0.3): a uniform harvest with its strata, a stratified sample
+target/release/bank harvest --agent LAB16/strategy-16000000.bps --hands 200000 --seed 1 \
+    --uniform 10 --strata L1.strata.json --out L1.jsonl
+target/release/bank errors --candidates L1.jsonl --per r2-raised-on=20,r2-raised-off=20 \
+    --tables K200 --threads 4 --out errors.jsonl --solved solved.jsonl
+target/release/bank errors --summary errors.jsonl --strata L1.strata.json --json summary.json
 ```
 
 `harvest` takes a lab file (with its `lab.json`) or a real blueprint (with `--tables`). Its
@@ -172,6 +205,13 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
   costs nothing, one bucket and seven buckets cost what the values say (worked out by hand),
   only the menu's actions count, and the check on the recorded play finds coarser tables than
   the play was made with (not finer ones, nor a difference under its tolerance).
+- `tests/errors.rs`: the abstraction errors on small river spots: a bet read between the menu
+  sizes around it with the pseudo-harmonic chances, on and off the menu by the tolerance, the
+  two rules apart on a large bet and a committing one, an answer moved to the real bet by its
+  share of the pot; a student that ties nothing is the reference (same iterations, same loss);
+  facing an all-in, two-player and three-way, the tied student's loss is the decision-local
+  bound and the menu student is the reference; an off-menu bet's translation mixes its two
+  sizes' losses by each rule's reading. `subgame`'s `tests/ties.rs` checks the ties themselves.
 - `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
   recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
   the recorded play on off-tree spots, and the quickest two-player river spot of each class
