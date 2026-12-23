@@ -328,6 +328,9 @@ impl<G: Game> Mccfr<G> {
                 out.u64(used_sums as u64)?;
                 self.core.regret.dump(used, |bytes| out.bytes(bytes))?;
                 self.core.sums.dump(used_sums, |bytes| out.bytes(bytes))?;
+                if let Some(adv) = &self.core.adv {
+                    adv.dump(used, |bytes| out.bytes(bytes))?;
+                }
                 out.bytes(END)?;
                 let sum = out.sum.finish();
                 out.file.write_all(&sum.to_le_bytes())?;
@@ -591,6 +594,9 @@ impl<G: Game> Mccfr<G> {
             .core
             .sums
             .load(used_sums as usize, |bytes| inp.bytes(bytes))?;
+        if let Some(adv) = &mut solver.core.adv {
+            adv.load(used as usize, |bytes| inp.bytes(bytes))?;
+        }
         finish(&mut inp)?;
         Ok(solver)
     }

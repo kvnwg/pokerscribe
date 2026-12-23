@@ -23,7 +23,7 @@ J
 train() { # name iterations rho
   [ -f "$W/$1/strategy-$2.bps" ] && [ -f "$W/$1/done-$2" ] && return
   log "train $1 $2"
-  POP_RHO=$3 POP_SEAT=$SEAT "$BIN/blueprint" train --spec "$W/spec.json" --dir "$W/$1" --until "$2" --every-minutes 20 >> "$OUT/train-$1.jsonl" 2>> "$W/train-$1.err" || { log "TRAIN FAILED $1 $2"; exit 2; }
+  POP_ADV=$([ "$1" = V ] && echo "${ADV:-0}" || echo 0) POP_RHO=$3 POP_SEAT=$SEAT "$BIN/blueprint" train --spec "$W/spec.json" --dir "$W/$1" --until "$2" --every-minutes 20 >> "$OUT/train-$1.jsonl" 2>> "$W/train-$1.err" || { log "TRAIN FAILED $1 $2"; exit 2; }
   touch "$W/$1/done-$2"
 }
 a() { echo "blueprint:$W/$1/strategy-$2.bps?tables=$W/k10&read=never-all-in+near-all-in&map=1"; }

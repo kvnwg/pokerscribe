@@ -339,6 +339,8 @@ pub(crate) struct Core<G: Game> {
     pub places: Places,
     pub regret: Regrets,
     pub sums: Sums,
+    /// AUDIT: the adversaries' regrets (POP_ADV=1), laid out as the agent's.
+    pub adv: Option<Regrets>,
 }
 
 pub struct Mccfr<G: Game> {
@@ -390,12 +392,18 @@ impl<G: Game> Core<G> {
             places,
             regret: Regrets::new(cfg.storage, cfg.regret_floor),
             sums: Sums::new(),
+            adv: std::env::var("POP_ADV")
+                .is_ok_and(|v| v == "1")
+                .then(|| Regrets::new(cfg.storage, cfg.regret_floor)),
         };
         if let Places::Dense(layout) = &core.places {
             // The whole layout's segments, zeroed: pages no traversal writes take no memory.
             let mut slot = 0;
             while slot < layout.used_slots() {
                 core.regret.ensure(slot);
+                if let Some(adv) = &core.adv {
+                    adv.ensure(slot);
+                }
                 slot = (slot + 4096) * 2 - 4096;
             }
             let mut slot = 0;
@@ -417,6 +425,9 @@ impl<G: Game> Core<G> {
                     table.get_or_insert(self.game.info_key(s), num_actions, player, |offset| {
                         self.regret.ensure(offset);
                         self.sums.ensure(offset);
+                        if let Some(adv) = &self.adv {
+                            adv.ensure(offset);
+                        }
                     });
                 (offset, Some(offset))
             }
@@ -451,7 +462,15 @@ impl<G: Game> Core<G> {
                     if prune {
                         w.stats.pruned_traversals += 1;
                     }
-                    let types = self.game.draw_outsiders(p, &mut w.rng);
+                    let mut types = self.game.draw_outsiders(p, &mut w.rng);
+                    if self.adv.is_some() {
+                        // The adversary at p learns against the agent in another seat.
+                        let k = w.rng.below(self.game.num_players() - 1);
+                        let agent = if k >= p { k + 1 } else { k };
+                        let free = 1u64 << 63 | (agent as u64 + 1) << 60;
+                        self.external(w, &root, p, Walk { prune, boost }, false, 0, free, 1.0);
+                        types |= 1 << 63;
+                    }
                     self.external(w, &root, p, Walk { prune, boost }, false, 0, types, 1.0);
                 }
                 Sampling::Outcome { .. } => {
@@ -498,13 +517,27 @@ impl<G: Game> Core<G> {
                 let n = f.actions.len();
                 let (off, sum) = self.lookup(s, n, q);
                 f.probs.resize(n, 0.0);
-                self.regret.matching(off, &mut f.probs);
+                // Restricted response: bit 63 on; bits 60 to 62 the agent's seat + 1, or 0 where
+                // the learner is the agent. Every other free seat plays the adversaries' regrets.
+                let split = types >> 63 != 0;
+                // Every other seat a bot: their play never changes, so weighting this seat's average
+                // by their reach is harmless. Beside learners it isn't (their reach moves with time).
+                let solo = types != 0
+                    && (0..self.game.num_players()).all(|k| k == player || types >> (10 * k) & 1023 != 0);
+                let seat = (types >> 60 & 7) as usize;
+                let agent = if seat == 0 { player } else { seat - 1 };
+                let (regret, sum) = match &self.adv {
+                    Some(adv) if split && q != agent => (adv, None),
+                    _ => (&self.regret, sum),
+                };
+                regret.matching(off, &mut f.probs);
                 let v = if q == player {
                     // At a table with bots no other seat's nodes keep this seat's average where
                     // only bots lead, so the learner adds its own, by its own reach.
-                    if types != 0 && reach > 0.0 {
+                    if solo && reach > 0.0 {
                         if let Some(sum) = sum {
-                            self.sums.add(sum, &f.probs, reach * (self.game.num_players() - 1) as f64);
+                            let k = if split { 1 } else { self.game.num_players() - 1 };
+                            self.sums.add(sum, &f.probs, reach * k as f64);
                         }
                     }
                     let threshold = self.cfg.pruning.map_or(f64::NEG_INFINITY, |p| p.threshold);
@@ -526,7 +559,7 @@ impl<G: Game> Core<G> {
                     for i in 0..n {
                         let c = child(&self.game, s, f.actions[i]);
                         let below = (may_prune || may_boost)
-                            && self.regret.get(off + i) < threshold
+                            && regret.get(off + i) < threshold
                             && self.game.node(&c) != Node::Terminal;
                         if may_prune && below {
                             f.explored[i] = false;
@@ -542,10 +575,10 @@ impl<G: Game> Core<G> {
                         v += f.probs[i] * u;
                     }
                     if weighted {
-                        self.regret
+                        regret
                             .update_weighted(off, &f.values, v, &f.explored, &f.weights);
                     } else {
-                        self.regret.update(off, &f.values, v, &f.explored);
+                        regret.update(off, &f.values, v, &f.explored);
                     }
                     v
                 } else {
@@ -965,6 +998,9 @@ impl<G: Game> Mccfr<G> {
         let k = (t / l.interval) as f64;
         let d = k / (k + 1.0);
         self.core.regret.scale_all(self.core.places.used_slots(), d);
+        if let Some(adv) = &mut self.core.adv {
+            adv.scale_all(self.core.places.used_slots(), d);
+        }
         self.core
             .sums
             .scale_all(self.core.places.used_sum_slots(), d);
