@@ -11330,6 +11330,22 @@ multiway fix) its challenger. S as judged gets no new reading.
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
 
+## S1b, the searcher check on R+: S_off gains, the exploiters not read yet (23 Dec 2026, about $8.0)
+
+Way (B) of `runs/s1b/searcher_check/PLAN.md` (Kevin, 23 Dec, cap $15): strength of S_off and S_fix on R+, run
+`s1b-sc-rplus`, read once by the registered reader. **All figures, checks and speeds:
+`runs/s1b/searcher_check/RESULTS_RPLUS.md`.** bb/100.
+
+- **Result: "S_off gains; it goes forward only once LBR6 (wide-t and fcpa6) on S_off is read".** S_off minus R+ is
+  **+4.82 ± 0.75** at the seven tuning tables and **+8.04 ± 2.00** at one seat among five R+. Nothing is promoted.
+- **S_fix is not chosen**: +2.32 ± 1.02 over S_off among copies, z +2.3 against the 2.5 bar.
+- **Against B0** S_off is still at -9.81 ± 1.29 at these tables, about where the plan expected it. S1b's launch
+  is not opened.
+- **Caution:** the arena's other seats are copies of R+, so a win there isn't proof of strength against strong
+  files with other card tables. A free lab test of that is running; its result comes separately.
+- **Not in the repository yet:** the raw results and `read.json` (sha256 in the results file).
+- **Next, not launched:** R4's leaf tables and the exploiters wait for Kevin's decision about the base file.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
