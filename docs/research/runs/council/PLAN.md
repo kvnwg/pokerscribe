@@ -4,7 +4,8 @@
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
-is the plan of the build. What the council is: `engine/crates/council/README.md`.
+is the plan of the build. What the council is: `engine/crates/council/README.md`. For the session that goes on
+from here: `HANDOVER.md`.
 
 | Part | What | Status |
 | --- | --- | --- |
@@ -24,10 +25,12 @@ code plays the same hands and must make the same move each time, with every hidd
 | --- | --- | --- | --- | --- |
 | Five unlike players, a mixed table, stations, single real people (without notes and gate) | the small formula strategy | 1,192 | 150 | all |
 | Single real people, five unlike players, stations (with notes and gate, 100 hands of a session each) | the small formula strategy | 483 | 21 | all |
-| The same kinds of table | a lab strategy file, 10 card groups | being trained | | |
+| Single real people, stations (without notes and gate) | a lab strategy file, 10 card groups, 6 million rounds | 2,641 | 104 | all |
+| Doubles, average real people (with notes and gate) | the same lab file | 3,145 | 112 | all |
 
 - The stored hands are in the repo (`engine/crates/council/tests/data`). They stand on a small strategy by formula
-  instead of a strategy file, because a real one is far too big to store.
+  instead of a strategy file, because a real one is far too big to store. The hands on the lab file were compared
+  once, on 23 December 2026, and aren't stored.
 - `prototype/spots.py` makes them again. It changes only how the audit's program opens its file and what it
   writes down, never its council. Seed 1,317,111.
 
