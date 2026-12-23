@@ -1,6 +1,6 @@
 # The council in the real code
 
-**Status:** part 1, the exact port, is done. Parts 2 to 6 are not. $0 so far.
+**Status:** parts 1 to 3 are done: the exact port, and the fixed strategy that doesn't peek. Parts 4 to 6 follow. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -10,8 +10,8 @@ from here: `HANDOVER.md`.
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | The models, the rule and the play-outs in tested code. It makes the prototype's exact moves. Notes and gate as switches | done |
-| 2 | A fixed strategy: the same spot always gets the same answer | designed below |
-| 3 | No peeking: every hidden card dealt again, and the move never changes | the port's tests already hide every card; the test on a real file comes with part 2 |
+| 2 | A fixed strategy: the same spot always gets the same answer | done: it wins more than the port (+1.7 ± 0.5), with 12 models of each kind |
+| 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | designed below |
 | 5 | A time limit, and how long a decision takes | not started |
 | 6 | The lab reading, then the settings written down as frozen | rule below |
@@ -129,6 +129,58 @@ the next six, set 2 the six after those. There are only 16 learned types and 16 
 and each salt the same way: more than 2.5 standard errors. Then the sets grow to 12 of each kind before anything else is done.
 The fixed version as a whole (all nine) against the port is read the same way.
 
+### The result: the set matters, the salt doesn't
+
+334 sessions, 100,200 hands a version and kind of table, on the lab's own file with 200 card groups (16 million rounds). The file
+should have had 80 million rounds. The training stopped at 16, because the container has 15 GB of memory. *Priced*,
+bb/100 more than the plain file:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port | +14.4 ± 1.2 | +14.1 ± 1.2 | +15.3 ± 1.0 | |
+| The nine fixed versions | +16.2 ± 1.0 | +15.2 ± 1.0 | +16.0 ± 0.8 | |
+| Fixed minus port | +1.8 ± 0.9 | +1.1 ± 0.9 | +0.7 ± 0.7 | +1.2 ± 0.5 |
+| Set 0 against the others | **-1.5 ± 0.5** | -0.8 ± 0.6 | -0.9 ± 0.5 | -1.1 ± 0.3 |
+| Set 1 against the others | -0.8 ± 0.5 | -0.8 ± 0.6 | -0.8 ± 0.5 | -0.8 ± 0.3 |
+| Set 2 against the others | **+2.4 ± 0.5** | **+1.7 ± 0.6** | **+1.7 ± 0.5** | +1.9 ± 0.3 |
+
+- **The fixed version loses nothing to the port.** A loss of 1.2 bb/100 on average would have shown.
+- **No salt differs** (the largest difference on the average of the tables: +0.4 ± 0.3).
+- **The sets differ** by more than 2.5 errors (bold), at every kind of table. So six models of a kind are too few, as the
+  manager feared, and the set grows to 12 before anything else.
+
+The chips won say the same with larger errors (set 2: +2.2 ± 0.5 on average).
+
+### The second measurement, with larger sets, written before it ran
+
+| | |
+| --- | --- |
+| Versions | Eleven, all without notes and gate: the port; 12 models of each kind with the sets 0, 1 and 2; 24 of each kind with the sets 0 and 1; each with the salts 1 and 2. Of the learned types and the doubles there are only 16, so 24 means all of them |
+| Tables and cards | Fresh ones: weak tables 1,316,607, cards 1,317,122. The same number of hands |
+| What is taken | 12 of each kind, if none of its three sets differs from the others by more than 2.5 errors on the average of the three tables. Otherwise 24 of each kind, whatever its own two sets say, and what they say is reported |
+| Which set and salt | Set 0 and salt 1, fixed now. Not the ones that look best |
+| When to stop | If the version taken loses to the port by more than 2.5 errors on that average |
+
+### The result: 12 of each kind
+
+334 sessions, 100,200 hands a version and kind of table. *Priced*, bb/100:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port, more than the plain file | +14.3 ± 1.2 | +16.5 ± 1.2 | +14.7 ± 1.0 | |
+| **12 of each kind, minus the port** | +1.7 ± 0.8 | +1.1 ± 1.0 | +2.3 ± 0.7 | **+1.7 ± 0.5** |
+| 24 of each kind, minus the port | +2.4 ± 0.9 | +1.5 ± 1.0 | +1.7 ± 0.7 | +1.9 ± 0.5 |
+| 12: set 0 against the others | -0.1 ± 0.6 | -0.5 ± 0.7 | +0.7 ± 0.5 | +0.0 ± 0.4 |
+| 12: set 1 against the others | +0.8 ± 0.6 | +0.4 ± 0.7 | +0.4 ± 0.6 | +0.5 ± 0.4 |
+| 12: set 2 against the others | -0.7 ± 0.7 | +0.1 ± 0.7 | -1.1 ± 0.5 | -0.5 ± 0.4 |
+
+- **Taken: 12 of each kind, set 0, salt 1**, by the rule above. No set and no salt differs by 2.5 errors, on the average or at a
+  single kind. A difference of about 0.9 between a set and the others would have shown.
+- 24 of each kind win no more than 12 (+0.2) and take a fifth longer: 2.9 ms a move instead of 2.4. The port takes 7.3.
+- **In chips won** the fixed version is +0.8 ± 0.7 ahead of the port. That is no proof of a gain. It is enough to
+  say that nothing is lost: a loss of 1 would have shown.
+- With notes the 12 best fitting models are asked instead of the port's six. That was not measured on its own. Part 6 measures it whole.
+
 ## Part 4's measurement, written before it ran
 
 **The cost.** A few hundred deals of LBR6-fcpa6 and of LBR6-wide-T against the council, on the lab's own file with
@@ -159,7 +211,7 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 
 | Choice | Possible cost | How it is measured |
 | --- | --- | --- |
-| A fixed set of models | unknown, so it counts as over 2 bb/100 until measured | Part 2, against the port |
+| A fixed set of models | None seen: +1.7 ± 0.5 over the port. Other kinds of player than the exam's three may still find a blind spot | Part 2, against the port |
 | The file's move no longer truly random | An attacker who knows the salt wins more | Part 4: LBR6 against the plain file with and without the fixed number |
 | A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
@@ -174,6 +226,8 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 | 1,317,112 | The port on a lab file |
 | 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
 | 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
+| 1,316,606 | Weak tables of small trials of the lab program, never read |
+| 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
 | 1,317,132 to 1,317,139 | Part 4: LBR6's deals |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |

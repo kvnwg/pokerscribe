@@ -17,7 +17,7 @@ results: `docs/research/runs/council/PLAN.md`.
 | D | Doubles of single real people, by a small network | 16 |
 | R | Hand-written amateurs, who think in "top pair" and "a draw" | 200 |
 
-Six of each kind are asked about each opponent.
+Twelve of each kind are asked about each opponent (six in the audit's program).
 
 ## One decision
 
@@ -35,14 +35,14 @@ everybody can see, our two cards, the salt and the notes, and on nothing else.
   the next 72, that share no card with it. So nothing hidden can have a say, and all our hands can be asked about at once,
   each with exactly the answer it gets alone.
 - Before the flop the suits don't count, as they don't for the file: all hands of a kind get one answer.
-- The six models of a kind are always the same ones: the most unlike ones (`unlike.rs`).
+- The twelve models of a kind are always the same ones: the most unlike ones (`unlike.rs`). With six it mattered which six.
 - The kinds have their say one after the other, the quickest first. A move that one kind sees no gain in is out.
 
 Without a salt it is the audit's program, whose dice come from the deal. That one stays as the thing to measure against.
 
 Two switches come on top (`notes.rs`):
 
-- **Notes.** After each hand of a session, how well did each model foretell each player? The six that fit
+- **Notes.** After each hand of a session, how well did each model foretell each player? The twelve that fit
   best are asked. Notes end with the session.
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
 
@@ -58,8 +58,8 @@ council:FILE?tables=DIR&salt=1
 ```
 
 - `kinds=` leaves a kind out, for a test at a table made from that kind. `kinds=none` is the plain file.
-- `salt=N` makes it a fixed strategy. `asked=N` (6) is how many models of each kind it asks, `set=N` (0) which ones: the
-  first six in order of unlikeness, the next six, and so on.
+- `salt=N` makes it a fixed strategy. `asked=N` (12) is how many models of each kind it asks, `set=N` (0) which ones: the
+  first twelve in order of unlikeness, the next twelve, and so on.
 - `home=salt` (the default with a salt) draws the file's own move from the spot, our cards and the salt.
   `home=seat` draws it at the table like the plain file, with the same number, for comparisons.
 
