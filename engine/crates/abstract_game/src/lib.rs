@@ -26,6 +26,7 @@
 
 pub mod bucket;
 pub mod game;
+pub mod hands;
 pub mod mapping;
 pub mod menu;
 pub mod menu_spec;
@@ -44,6 +45,7 @@ pub use game::{
     encode, raise_amount, raise_to, AbstractGame, BuildError, GameConfig, HandState, Translation,
     CALL, CHIPS_PER_BIG_BLIND, DEFAULT_MAX_DECISIONS, FOLD,
 };
+pub use hands::{BoardRows, HandDeal};
 pub use mapping::{map_size, pseudo_harmonic, Mapping};
 pub use menu::{pot_fraction, raises_this_street, MenuError, Menus, Size};
 pub use menu_spec::{parse_table_menus, write_table_menus, BP2_MENU_NAMES};

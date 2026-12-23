@@ -6,8 +6,10 @@
 //!   to it. `load` reads it whole or memory-maps it (A4: the same play either way).
 //!   `blueprint:<file>?read=<rules>` plays it with `blueprint::ReadRules` (ROADMAP 4.1 item 2,
 //!   e.g. `never-all-in`); without it, the default reading.
-//! - `fold`, `call`, `jam` (all in whenever it may), `min-raise`, `call-or-raise`,
-//!   `random`: `lbr`'s chumps.
+//! - `lbr-fold`, `lbr-call`, `lbr-jam` (all in whenever it may), `lbr-min-raise`,
+//!   `lbr-call-or-raise`, `lbr-random`: `lbr`'s chumps, by the names of the one list
+//!   (`arena::names`). This command line's first names for them (`fold`, `random`, ...) keep
+//!   their meaning ([`arena::names::from_lbr6`]).
 //! - `overfold:<fold>[:<threshold>]`: [`crate::Overfold`] (threshold 0.75 by default).
 //! - `agent:<name>`: one of the arena's built-in agents (`tag`, `tag-loose`, `mixed`, ...)
 //!   read through its agent interface ([`crate::AgentStrategy`]).
@@ -24,6 +26,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use arena::names;
 use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, RaiseSize, UniformRandom};
 
@@ -102,9 +105,6 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
         }
     } else if let Some(rest) = spec.strip_prefix("route:") {
         Arc::new(blueprint::open_route(rest, load)?)
-    } else if let Some(name) = spec.strip_prefix("agent:") {
-        let agent = arena::bots::builtin(name).ok_or_else(|| format!("no arena agent {name:?}"))?;
-        Arc::new(crate::AgentStrategy::new(agent))
     } else if let Some(rest) = spec.strip_prefix("overfold:") {
         let mut parts = rest.split(':');
         let number = |s: Option<&str>, default: f64| -> Result<f64, String> {
@@ -120,21 +120,35 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
         }
         Arc::new(Overfold { threshold, fold })
     } else {
-        match spec {
-            "fold" => Arc::new(AlwaysFold),
-            "call" => Arc::new(AlwaysCall),
-            "jam" => Arc::new(AlwaysRaise {
+        match names::from_lbr6(spec) {
+            "lbr-fold" => Arc::new(AlwaysFold),
+            "lbr-call" => Arc::new(AlwaysCall),
+            "lbr-jam" => Arc::new(AlwaysRaise {
                 size: RaiseSize::AllIn,
             }),
-            "min-raise" => Arc::new(AlwaysRaise {
+            "lbr-min-raise" => Arc::new(AlwaysRaise {
                 size: RaiseSize::Min,
             }),
-            "call-or-raise" => Arc::new(CallOrRaise),
-            "random" => Arc::new(UniformRandom::Kinds),
-            _ => return Err(format!("unknown opponent {spec:?}")),
+            "lbr-call-or-raise" => Arc::new(CallOrRaise),
+            "lbr-random" => Arc::new(UniformRandom::Kinds),
+            name => match arena::bots::builtin(name) {
+                Some(agent) => Arc::new(crate::AgentStrategy::new(agent)),
+                None => return Err(refusal(name)),
+            },
         }
     };
     Ok(Opponent::new(spec, strategy))
+}
+
+/// Why this command can't read `name`: it isn't on the list, another command reads it, or none can.
+fn refusal(name: &str) -> String {
+    match names::known(name) {
+        Err(e) => e,
+        Ok(e) => match (&e.lbr6, &e.lbr6_why) {
+            (Some(other), _) => format!("{name}: `{other}` reads it"),
+            (None, why) => format!("{name}: {}", why.as_deref().unwrap_or("no attacker can read it")),
+        },
+    }
 }
 
 #[cfg(test)]
@@ -156,6 +170,36 @@ mod tests {
             let e = err(spec);
             assert!(e.starts_with("/no/such/dir/six.bps: "), "{e}");
         }
+    }
+
+    #[test]
+    fn it_opens_every_name_the_list_says_it_reads() {
+        for e in names::all() {
+            let spec = match e.name.as_str() {
+                "route:" => "route:/no/base;/no/patch".to_string(),
+                "force:" => "force:limp-utg:call".into(),
+                "no-own-limp:" => "no-own-limp:call".into(),
+                "overfold:" => "overfold:0.5".into(),
+                // An arena bot, by the way this command line has written it since the start.
+                n if arena::bots::builtin(n).is_some() => format!("agent:{n}"),
+                n if e.is_prefix() => format!("{n}/no/such/file"),
+                n => n.to_string(),
+            };
+            let made = opponent(&spec, None, Load::Read);
+            if e.lbr6.as_deref() == Some("lbr6") {
+                // A file's name gets as far as the file.
+                let file = ["route:", "blueprint:"].contains(&e.name.as_str());
+                assert_eq!(made.is_err(), file, "{spec}: {:?}", made.err());
+            } else {
+                let why = made.err().unwrap();
+                let said = e.lbr6.as_ref().or(e.lbr6_why.as_ref()).unwrap();
+                assert!(why.contains(said), "{spec}: {why}");
+            }
+        }
+        // The first short names are LBR's test players, not the arena's bots.
+        assert_eq!(names::from_lbr6("random"), "lbr-random");
+        assert_eq!(names::from_lbr6("agent:random"), "random");
+        assert!(opponent("nobody", None, Load::Read).err().unwrap().contains("no agent is called"));
     }
 
     #[test]

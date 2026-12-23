@@ -58,6 +58,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 
 import leaderboard  # noqa: E402
+import agents  # noqa: E402
 import seeds  # noqa: E402
 
 ARENA, ARENA_REPEAT = "battery-b0-arena", "battery-b0-arena-repeat"
@@ -71,9 +72,6 @@ DEALS, HANDS = 10_000, 20_004  # G4's sizes: at least 10,000 deals; 20,000 hands
 LBR6_DEALS = 20_000
 LBR6_SETTINGS = ("fcpa6", "wide-t", "wide-h")  # the battery's; the lbr6 program has more
 LBR6_BIN = os.path.join(os.path.dirname(TOOLS), "engine", "target", "release", "lbr6")
-# LBR's chumps as the arena names them (pokerscribe_engine) and as lbr6 does.
-LBR_CHUMPS = {"lbr-fold": "fold", "lbr-call": "call", "lbr-jam": "jam",
-              "lbr-call-or-raise": "call-or-raise", "lbr-random": "random"}
 
 
 def held_out_tables() -> List[str]:
@@ -84,16 +82,22 @@ def held_out_tables() -> List[str]:
 
 
 def compare_can_seat(agent: str) -> bool:
-    """tools/compare.py seats B0's variants and the Rust strategies pokerscribe_engine.Strategy
-    knows ("blueprint:<file>" and LBR's chumps), not the arena's other agents."""
-    return agent == "b0" or agent.startswith("blueprint:") or agent.startswith("lbr-")
+    """tools/compare.py seats B0's variants and the Rust strategies that can say their chances
+    (tools/agents.py), not the arena's other agents."""
+    entry = agents.entry(agent)
+    return agent == "b0" or bool(entry and entry["strategy"])
 
 
 def lbr6_opponent(agent: str):
     """The agent as lbr6's --against names it, with the tables' directory to pass as --tables
     (None without one), or None and the reason LBR6 can't read it."""
-    import simulate
-
+    entry = agents.entry(agent)
+    if entry is None:
+        return None, f"lbr6 can't read {agent}: no agent has that name (tools/agents.py)"
+    if entry["lbr6"] is None:
+        return None, entry["lbr6_why"]
+    if entry["lbr6"] != "lbr6":
+        return None, f"lbr6 can't read {agent}: `{entry['lbr6']}` does, and the battery runs lbr6 alone"
     if agent.startswith("blueprint:"):
         rest = agent[len("blueprint:"):]
         # lbr6 memory-maps a strategy file by default (the same play bit for bit, blueprint::Load):
@@ -105,17 +109,7 @@ def lbr6_opponent(agent: str):
             rest = rest[:read.start()]
         path, _, tables = rest.partition("?tables=")
         return ("blueprint:" + path + (f"?read={read.group(1)}" if read else ""), tables or None), None
-    if agent in LBR_CHUMPS:
-        return (LBR_CHUMPS[agent], None), None
-    if agent in simulate.ARENA_BOTS:
-        return ("agent:" + agent, None), None
-    if agent == "b0":
-        return None, ("B0 plays in Python: LBR6 reads it through the arena's interface at 30 to 90 s a "
-                      "question, too slow for a reading (engine/crates/lbr6/README.md, \"Any agent\")")
-    if agent.startswith("search:"):
-        return None, ("lbr6 reads no search agent from its command line yet (the six-max searcher, "
-                      "Phase 8b, is not built; engine/crates/lbr6/README.md, \"Any agent\")")
-    return None, f"lbr6 can't read {agent}"
+    return (agents.lbr6_name(agent), None), None
 
 
 def gate_allocation(name: str, reg: Optional[dict] = None):

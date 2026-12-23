@@ -16,6 +16,7 @@ use cfr::{Action, Game, InfoKey, Node, Rng};
 use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
+use crate::hands::BoardRows;
 use crate::ranker::EvalRanker;
 use crate::share::{GroupMap, GroupShape, ShareError, ShareSpec};
 use crate::size::TreeSize;
@@ -411,6 +412,8 @@ pub struct TableGame<B> {
     /// Shared storage ([`crate::share`]): `None` is the unshared game, every decision point its
     /// own group with the group id its node id.
     groups: Option<Arc<GroupMap>>,
+    /// Every hand's bucket on every board, for the every-hand trainer ([`crate::hands`]).
+    rows: Option<Arc<BoardRows>>,
 }
 
 impl<B: Bucketer> TableGame<B> {
@@ -471,7 +474,19 @@ impl<B: Bucketer> TableGame<B> {
             bucketer,
             streets,
             groups: None,
+            rows: None,
         })
+    }
+
+    /// The same game with every hand's bucket on every board at hand, made from this game's
+    /// bucketer: faster every-hand training ([`crate::hands`]), nothing else.
+    pub fn with_board_rows(mut self, rows: Arc<BoardRows>) -> Self {
+        self.rows = Some(rows);
+        self
+    }
+
+    pub fn board_rows(&self) -> Option<&Arc<BoardRows>> {
+        self.rows.as_ref()
     }
 
     /// The game with its postflop decision points shared by `spec` (design B's E4a; part 2

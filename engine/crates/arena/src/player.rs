@@ -18,9 +18,21 @@ use crate::mix;
 /// the view. Random choices should come from [`View::rng`] or [`View::seed`], not from a
 /// generator kept in the player. A player that learns from one hand to the next still
 /// works, but repeats exactly only with `threads: 1`.
+///
+/// # Remembering players
+///
+/// A match deals strangers: nobody has a name, and nothing should be carried from hand to
+/// hand. In a session ([`crate::session`]) the same players stay together, and
+/// [`View::player_id`] says who sits where. An agent that remembers them starts afresh in
+/// [`Player::begin_session`], reads the ids and the public actions at each hand, and updates
+/// its notes in [`Player::end_hand`], which also shows the cards turned up.
 pub trait Player: Send {
     /// The action for the seat `view.seat()`, which is to act.
     fn act(&mut self, view: &View<'_>) -> Action;
+
+    /// A session starts: a new table of players this one has never met. Whatever it
+    /// remembers of others belongs to an earlier session and must go.
+    fn begin_session(&mut self, _session: u64) {}
 
     /// A new hand starts: the blinds are posted and this seat has its cards.
     fn begin_hand(&mut self, _view: &View<'_>) {}
@@ -78,6 +90,7 @@ pub struct View<'a> {
     seed: u64,
     net: Option<i64>,
     rake: Rake,
+    ids: &'a [u32],
 }
 
 impl<'a> View<'a> {
@@ -92,7 +105,14 @@ impl<'a> View<'a> {
             seed,
             net: None,
             rake: Rake::NONE,
+            ids: &[],
         }
+    }
+
+    /// The same view in a session, `ids[seat]` the player in each seat.
+    pub fn with_ids(mut self, ids: &'a [u32]) -> View<'a> {
+        self.ids = ids;
+        self
     }
 
     /// The same view at a table where the house takes `rake` (Phase 10).
@@ -185,6 +205,11 @@ impl<'a> View<'a> {
 
     // ----- the table -----
 
+    /// Who sits in `seat`: the same number for the same player in every hand of a session,
+    /// wherever the player sits. `None` in a match, where nobody is known.
+    pub fn player_id(&self, seat: usize) -> Option<u32> {
+        self.ids.get(seat).copied()
+    }
     pub fn num_players(&self) -> usize {
         self.state.num_players()
     }

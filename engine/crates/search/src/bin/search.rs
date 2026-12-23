@@ -1102,9 +1102,10 @@ fn latency(rest: &[String], opts: &HashMap<String, String>) {
                     Arc::new(search_on(&opts, blueprint(), &strategy, s)),
                 )
             }
-            _ => arena::bots::builtin(name)
-                .or_else(|| arena::latency::testbots::by_name(name))
-                .ok_or_else(|| format!("unknown agent {name:?}"))?,
+            _ => match arena::latency::testbots::by_name(name) {
+                Some(agent) => agent,
+                None => search::agents::agent(name, 0, &nlhe::Rake::NONE)?,
+            },
         };
         Ok((agent, t0.elapsed().as_secs_f64() * 1000.0))
     };
