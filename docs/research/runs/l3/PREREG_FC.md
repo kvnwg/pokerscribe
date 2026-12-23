@@ -674,6 +674,23 @@ readings stay as they are and are pooled with nothing.
 **How the runner schedules it** (no effect on what is played): FC-E2's shards are planned at 5.5 GB
 (they peaked at 5.3).
 
+**The build, written 23 Dec 2026 before the pilot.** The code of commit
+`95a071931fc8215db22b83eaeacdc79bb56d72b4` of `claude/l3-amendment-2` (main `f9d61e1b`, #271's merge, with this amendment's change; the
+branch's later commits change no code that plays; `cargo test --release` in `engine/` passes on it: 1,108
+passed, the 41 slow tests aside). Since Amendment 1's build main has taken in N0, N1, the limp
+work (#276 fixes a multiway search setting X and S don't use; #284's merged limp graph is another option
+they don't use), faster AIVAT tables (#296) and counts by agent in `tools/compare.py`. None is meant to
+change S; the pilot's replay of S_pf's two old shards checks that, and if either differs the check stops
+before FC-A. `search` `29974460a4ea6c23fad6e1ba644bd04f22600dac2f2efafc8c51ef06901de6b9`; the bindings
+(`pokerscribe_engine.abi3.so`) `8b07778c4d84d671dfe8fb76c2f7fad6eb36e84d1630932b7cd7127499cdbc5c`;
+`blueprint` `8549f300d602af0d086130692856b791a626d3c56f03fc6485cf11270b4321af`; `abstraction-build`
+`1162c71691e1003f95365d76d2591c8c4221a434e0ae9588ace06d2250c643bd` (as before); `tools/compare.py`
+`a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507`; `l3.json`, provisional,
+`f21727e957f9380e6c0b94054b81b93deee682825961684c987640098ee191f8`; `l3_oracle.json`
+`071ffea11376eab1a1f8a565713c0dc88fb6ddeed81da57d293a49ecdf6bc140`. Results go to
+`fc/results/a2/`. Before the pilot the changed steps ran end to end at tiny sizes on seed 7 (a smoke:
+no result read).
+
 ## The conditions
 
 | | Measure | Size (proposed; the pilot may shrink it) | Reading |
