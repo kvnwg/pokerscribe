@@ -70,8 +70,8 @@ council:FILE?tables=DIR&salt=1
 
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
   makes the same move each time.
-- **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again, the chairs moved and the flop's order
-  changed: no answer may differ, with notes and gate or without. All hands at once get the answers they get one by
+- **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again and the chairs moved: no answer may
+  differ, with notes and gate or without. All hands at once get the answers they get one by
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
 
