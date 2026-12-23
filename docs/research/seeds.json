@@ -632,6 +632,14 @@
       "date": "2026-12-19"
     },
     {
+      "name": "council-build",
+      "milestone": "later",
+      "seeds": [1317111, 1317200],
+      "use": "The council in the engine (docs/research/runs/council/PLAN.md), $0. The stored spots of the port test 1,317,111 (made with the audit's prototype); the port against the prototype on lab files 1,317,112 to 1,317,114; the lab files' trainings 1,317,115 to 1,317,119 and the strangers' card tables 1,317,120; the fixed strategy against the port 1,317,121 to 1,317,130; no peeking 1,317,131; the move for every hand at once and LBR6 1,317,132 to 1,317,139; decision times 1,317,140; strong files with other card groups 1,317,141 to 1,317,150; players who change 1,317,151 to 1,317,160. The exam's weak tables use the exam's own tuning seeds, 1,316,601 to 1,316,700, each named in PLAN.md. 1,317,161 to 1,317,200 held for reruns and fresh deals. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-limp-review-lbr6-power",
       "milestone": "later",
       "seeds": [1316201, 1316240],

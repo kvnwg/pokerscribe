@@ -211,6 +211,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
+name = "council"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "lbr",
+ "nlhe",
+ "rayon",
+]
+
+[[package]]
 name = "criterion"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -733,6 +746,7 @@ dependencies = [
  "arena",
  "blueprint",
  "cfr",
+ "council",
  "eval",
  "format",
  "lbr",
