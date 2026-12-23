@@ -171,3 +171,5 @@
 {"step": "R L2_1 256M fish247", "exit": 0, "seconds": 390.5, "stdout_tail": " in 100bb deep preflop with 72s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with QTs': 3, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 52s': 1}\n          replayed 6 times from where they part: luck-adjusted   +9.2 \u00b1  1.6 (raw   +7.0 \u00b1  1.9)\nALL       difference  +10.3 \u00b1  4.2  luck-adjusted   +9.7 \u00b1  3.0  replayed 6 times   +9.2 \u00b1  1.6 bb/100 over 60000 hands, duplicate (390s)\n", "stderr_tail": "", "at": "2026-12-23T05:03:43Z"}
 {"step": "read seed 1 256M", "done": true, "at": "2026-12-23T05:03:43Z"}
 {"step": "train S_2 64M", "start": true, "at": "2026-12-23T05:03:43Z"}
+{"step": "train S_2 64M", "exit": 0, "seconds": 2718.6, "at": "2026-12-23T05:49:02Z"}
+{"step": "train M_2 64M", "start": true, "at": "2026-12-23T05:49:02Z"}
