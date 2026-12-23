@@ -81,30 +81,27 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 
 ### On a free container
 
-The whole job at small size, with two trainings of the 10-group game in the place of R+ and a new
-version. It takes about half an hour on 4 cores. `D` is any folder with 5 GB free. Never run it on a judging seed.
+The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
+It takes about 50 minutes on 4 cores and 6 GB of disk. Seeds: the table below. Never a judging seed.
+
+The audit's quick trainer isn't part of our engine, so it is built in a copy:
 
 ```bash
-D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/bins $D/run
+D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/run && cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && (cd $D/engine && cargo build --release -p blueprint --example vec_lab && cargo build --release -p abstraction --bin abstraction-build)
 ```
 
-The programs, and the audit's quick trainer from a copy of the engine (it isn't part of ours):
+The card tables, and one training read after 2 minutes (`one.bps`) and after 8 (`two.bps`):
 
 ```bash
-cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && for e in engine $D/engine; do (cd $e && cargo build --release -p exam -p search -p lbr6 -p blueprint -p abstraction --bins); done && (cd $D/engine && cargo build --release -p blueprint --example vec_lab) && ln -s $PWD/engine/target/release/{exam,search,blueprint,abstraction-build} $D/engine/target/release/examples/vec_lab $D/bins/
+P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
 ```
 
-Card tables, and one training read after 2 minutes and again after 8:
+The known reading: play `lbr6`, built from an older commit, against both files (fcpa6, 4,000 deals, seed
+1,316,650) and write the difference into `$D/files/known.json`, with the fields of `KNOWN` in
+`tools/exam/make_config.py`. Then the job, which builds its own programs:
 
 ```bash
-$D/bins/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $D/bins/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
-```
-
-The known reading: `lbr6`, built from an older commit, on both files (4,000 deals, seed 1,316,650).
-Write the difference into `$D/files/known.json`, with the fields of `KNOWN` in `make_config.py`. Then:
-
-```bash
-python3 -m tools.exam.make_config lab $D/files $D/lab.json && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run --bins $D/bins
+python3 -m tools.exam.make_config lab $D/files $D/lab.json && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run
 ```
 
 ## The weak tables
