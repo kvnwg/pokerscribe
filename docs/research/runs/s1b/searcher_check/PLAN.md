@@ -1,4 +1,4 @@
-# The searcher check on Mark 3: which searcher, and how good is it (plan, 22 Dec 2026)
+# The searcher check on Mark 3: which searcher, and how good is it (plan, 22 Dec 2026, revised 23 Dec)
 
 **Status: proposed. Nothing here is launched, rented or paid; the cap is Kevin's.** bb/100
 throughout, ± one standard error. The run's sizes, seeds and rule are fixed in
@@ -13,8 +13,9 @@ throughout, ± one standard error. The run's sizes, seeds and rule are fixed in
   among copies of a lab blueprint S lost 24.0 ± 7.4, and S_fix was 34.5 ± 5.5 better). No searcher has
   been read at full scale among copies of Mark 3 or by an exploiter.
 - **The run.** S_off, the baseline searcher, on Mark 3's 1,024M file at the tuning tables, at one seat
-  among five R+, and against LBR6. S_fix, its challenger, among the same R+ only: that is where the
-  defect showed. S_fix is chosen only if it beats S_off there; otherwise S_off, simpler and cheaper.
+  among five R+, and against LBR6. S_fix, its challenger, among the same R+ only: that is where the defect
+  showed. S_fix is chosen only if it beats S_off there; otherwise S_off, simpler and cheaper. If S_fix is
+  flat or behind, that says nothing about multiway search in general.
 - **Three answers, never one score:** winnings at the bot tables, general strength, robustness.
 - **What it can't change.** Against B0 at these tables the judged S read **-5.91 ± 1.55** ("falls short"
   of S1b's +1.5 bar) and R+ -14.63 ± 1.13. If S_off gains +3 on R+, it lands near **-12** against B0,
@@ -41,9 +42,13 @@ searcher: 400/300/1000 iterations.
 | S_fix | S's budget with `mcache=32&mfocus=on&mkeys=bucket` (the lab's fix) | arena | the challenger |
 | S | `multi=average&miters=6976/33984/4096`, exact-hand keys: the judged run's string | tables, the judged shards | no new reading; can't go forward |
 
-**S_fix at 200 buckets.** The lab's fix pools the opponents' hands by bucket: about 100 hands a bucket at the
-lab's 10 buckets, about 5 at Mark 3's 200, so the solve's model of the opponents learns far less here. Counts on the
-real tables are being taken (`bucket_probe/`).
+**S_fix at 200 buckets.** The lab's fix pools the opponents' hands by bucket, and Mark 3's 200 buckets
+make smaller pools than the lab's 10 (review, finding 4). Counted at $0 on the real 200-bucket tables,
+with the bar written first (more than half of the opponents' rows at 10 or more updates, the fix's own
+M1): **it passes**, on both streets, on the engine's small test spot and on Mark 3's own menu (added after
+the first had passed, because the first is the easier one). On Mark 3's menu 64% of the flop rows and 80%
+of the turn rows got there; with the lab's 10 buckets, 77% and 89% (`bucket_probe/`). So S_fix is in, but
+trained about a third to a half as much as in the lab.
 
 **S_pf is left out.** The judged run read S_pf minus S at -0.75 ± 0.56 on 35,000 decks, so its 97.5%
 upper end is about +0.35. Its preflop search is the same code under S_off or S_fix. Reading it again
@@ -72,13 +77,14 @@ win from bots and still be weak or exploitable, which is what S's defect looked 
 | Decision speed of S_off and S_fix (p50, p95, p99, worst; reported, never a bar) | a decision | 600 deals (about 85 decisions in pots of three or more) | 1,316,454 |
 
 **Why the judged decks.** Pairing with the judged S and B0 deck by deck saves playing S again (about
-$5.60). The cost: these decks have been read once, so nothing here is a repeat, and nothing claims to
-be one. **The check that makes it valid:** the engine and `compare.py` have changed since the judged
-build (`d0a6d568`, ten days ago), so the run first plays S's first 240 hands a table again (14
-shards). Only if all 14 equal the judged shards value by value does the reader give any figure that uses
-the judged S or B0. If one differs, S_off against R+ still stands (its R+ side is fresh), and the judged
-figure is only quoted, unpaired. On a small lab file today's code and the judged run's give the same values to the bit, 294 of 294 hands (`dry_run/README.md`). A change that
-touches under about 0.2% of S's hands would usually slip past 1,680 hands; its effect would be small.
+$5.60). The cost: these decks have been read once, so nothing here is a repeat, and nothing claims to be
+one. **The check that makes it valid:** the engine and `compare.py` have changed since the judged build
+(`d0a6d568`, ten days ago), so the run first plays S's first 240 hands a table again (14 shards). Only if
+all 14 equal the judged shards value by value does the reader give any figure that uses the judged S or
+B0. If one differs, S_off against R+ still stands (its R+ side is fresh), and the judged figure is only
+quoted, unpaired. On a small lab file today's code and the judged run's give the same values to the bit,
+294 of 294 hands (`dry_run/README.md`). A change that touches under about 0.2% of S's hands would usually
+slip past 1,680 hands; its effect would be small.
 
 **S as judged gets no new reading.** The replays are the one place it plays: about 1 core-hour,
 **$0.05**, priced apart in the cost table. Without them a difference from the judged S or B0 could come
@@ -115,8 +121,9 @@ it would be near +3 at the tables: just above what this size detects.
 
 **What to expect in the arena** is less clear than the lab's figures suggest. V128's +10.0 ± 5.5 for S_off
 and 34.5 ± 5.5 for the fix come from a game with far more pots of three or more. On Mark 3's own menu
-those are rare (25 to 40 searched decisions per 1,000 hands in two lab runs, against 108 on V128), so S_fix minus S_off may well be a few tenths, and "S_off, because
-it is simpler" is then the expected answer, not a finding about multiway search.
+those are rare (25 to 40 searched decisions per 1,000 hands in two lab runs, against 108 on V128), so
+S_fix minus S_off may well be a few tenths, and "S_off, because it is simpler" is then the expected
+answer, not a finding about multiway search.
 
 ## The rule, fixed in advance
 
@@ -137,11 +144,11 @@ never outweigh a loss among copies.**
    the searcher S1b would carry; S1b's gate decides its robustness at its own sizes. An open exploiter is
    named in the outcome and in the report.
 
-The rule is read once, after the run ends or its cap stops it. There are no looks. It was changed twice
-on 22 Dec, both times before anything ran on Mark 3: first LBR6 became a screen (before the free check was
-read; as first written, both exploiters had to pass, which a searcher with De 0 did 1 time in 9), then steps
-1 and 2 and the sizes, on the review's findings 1 and 5 (after the free check was read; its figures
-decide nothing).
+The rule is read once, after the run ends or its cap stops it. There are no looks. It was changed twice,
+on 22 and 23 Dec, both times before anything ran on Mark 3: first LBR6 became a screen (before the free
+check was read; as first written, both exploiters had to pass, which a searcher with De 0 did 1 time in
+9), then steps 1 and 2 and the sizes, on the review's findings 1 and 5 (after the free check was read; its
+figures decide nothing).
 
 **What each outcome's chance is** (`outcomes.py`, 20,000 simulated runs a row through the real rule, with
 the SDs above):
@@ -150,23 +157,25 @@ the SDs above):
 | --- | --- | --- | --- | --- |
 | Nothing gains anything | 0.8% | <0.1% | <0.1% | 99% |
 | S_off +3 from the bots, 0 among copies | 43% | 0.1% | 0.6% | 57% |
-| S_off +3 from the bots, **-3 among copies** | 5.1% | 0 | 0.1% | 95% |
-| S_off +3 from the bots, **-5 among copies** | 0.4% | 0 | <0.1% | 100% |
-| S_off +3 from the bots, +5 among copies | 91% | 0.6% | 1.3% | 7.4% |
-| S_off +4.3 and +10, S_fix +0.5 on it (the V128 lab) | 97% | 1.7% | 1.4% | <0.1% |
-| S_off +3 and +5, S_fix 5 better than S_off among copies | 13% | 84% | 1.4% | 1.4% |
-| S_off +3 and +5, S_fix 5 worse than S_off among copies | 91% | 0 | 1.2% | 7.4% |
+| S_off +3 from the bots, **-2 among copies** | 12% | <0.1% | 0.2% | 87% |
+| S_off +3 from the bots, **-3 among copies** | 4.9% | 0 | 0.1% | 95% |
+| S_off +3 from the bots, **-5 among copies** | 0.3% | 0 | <0.1% | 100% |
+| S_off +3 from the bots, +5 among copies | 91% | 0.6% | 1.2% | 7.4% |
+| S_off +4.3 and +10, S_fix +0.5 on it (the V128 lab) | 97% | 1.7% | 1.4% | 0 |
+| S_off +3 and +5, S_fix 5 better than S_off among copies | 13% | 84% | 1.2% | 1.3% |
+| S_off +3 and +5, S_fix 5 worse than S_off among copies | 91% | 0 | 1.3% | 7.4% |
 
 The price of protecting play among copies is in the second row: a searcher that gains 3 from the bots and
-nothing among copies goes forward less than half the time.
+nothing among copies goes forward less than half the time. The third row is what it still lets through: a
+loss of 2 among copies is too small for this arena to see reliably.
 
 | True De, wide-T and fcpa6 (the gain as in the V128 lab) | Forward | of which with an exploiter open | Stopped by an exploiter |
 | --- | --- | --- | --- |
 | 0 and 0 | 99% | 51% | 1.3% |
-| +10 and +5, inside both limits | 79% | 74% | 21% |
-| +20 and +10, at both limits | 26% | 26% | 74% |
-| +30 and 0 | 11% | 11% | 89% |
-| 0 and +15 | 9.6% | 9.6% | 90% |
+| +10 and +5, inside both limits | 80% | 75% | 20% |
+| +20 and +10, at both limits | 25% | 25% | 75% |
+| +30 and 0 | 12% | 11% | 88% |
+| 0 and +15 | 11% | 10% | 89% |
 
 **What the screen sees:**
 
@@ -213,7 +222,9 @@ packing: 54.4 core-hours an hour, about $0.043 a core-hour.
 | Hours, with 0.35 (high 0.50) to boot, build and load | 7.6 | 11.0 | the judged play run |
 | **Cost** | **$17.87** | **$25.76** | |
 
-Proposed cap: **$28** (`BUDGET_USD`, marked not approved), which buys 12.0 hours. The high case fits with about an hour to spare, enough for a Spot stop or two. The arena's and LBR6's speeds on Mark 3 are not measured, only the tables'.
+Proposed cap: **$28** (`BUDGET_USD`, marked not approved), which buys 12.0 hours. The high case fits with
+about an hour to spare, enough for a Spot stop or two. The arena's and LBR6's speeds on Mark 3 are not
+measured, only the tables'.
 
 **A $15 version** halves the tables to 15,000 hands and the arena to 12,000 deals, and cuts the
 exploiters to 6,000 and 9,000 (about $11 central). It would lose: a small S_off gain at the tables (a
@@ -235,20 +246,21 @@ $9 a reading. This run's measured rates will price them properly.
 
 | Choice | Saves | Possible cost to play | How it is measured |
 | --- | --- | --- | --- |
-| Step 2 can pass a searcher that loses a little among copies | nothing: a stricter bar would stop good ones more often | a true -3 among copies goes forward about 5% of the time, -5 under 1% (first table above) | S1b's equilibrium condition, one seat among five |
+| Step 2 can pass a searcher that loses a little among copies | nothing: a stricter bar would stop good ones more often | a true -2 among copies goes forward about 1 time in 8, -3 1 in 20, -5 under 1% (first table above) | S1b's equilibrium condition, one seat among five |
 | Step 2 needs an arena estimate of at least 0 | protects play among copies | a searcher that gains 3 from bots and nothing among copies is stopped more than half the time | reported either way; a new plan could read more deals |
 | S_fix's table and exploiter readings left out | about $4, and a reading no budget here covers | **unknown** if S_fix is chosen: over the 2 bb/100 line, so it is Kevin's to accept | both owed before S_fix can go to S1b's gate |
-| S_fix at 200 buckets, its pooling 20 times finer than in the lab | an engine change and a lab check first | none to what goes forward (S_off is the default); S_fix may look worse than a retuned one would | the arena here; a coarser pooling in the lab, at $0, if multiway search is taken up again |
+| S_fix at 200 buckets, its opponents trained a third to a half as much as in the lab | an engine change and a lab check first | none to what goes forward (S_off is the default); S_fix may look worse than a retuned one would | the arena here; a coarser pooling in the lab, at $0, if multiway search is taken up again |
 | S_pf left out | $2 to $4 | at most about 0.35 (97.5%) | the judged run, S_pf minus S |
 | No fresh arena reading of S | about $1 | none: S can't go forward | unknown on Mark 3; the lab's two readings above |
 | Judged decks reused, not fresh ones | $5.60 | none if the replays match; a chance good draw on these decks stays in every arm | S1b's gate on fresh seeds |
 | 9,000 and 14,000 LBR6 deals, a screen, not the formal sizes of 22 Dec (22,000 and 100,000) | about $34 | a De up to about +13 (fcpa6) or +27 (wide-T) slips past at least 1 time in 5. Nothing is promoted on it | S1b's gate at its own sizes, before any promotion |
 
-2. **Free check.** `free_check/README.md`, done on 22 Dec at $0. On a lab file with Mark 3's menu (k10, 64M iterations), 237 of 237 shards ran: no fallback, no illegal
-   action, no arm clearly losing. S_off minus R+ was +7.5 ± 6.7 at the tables and +5.0 ± 11.5 among copies; S_fix
-   +17.8 ± 9.0 and +7.3 ± 13.1. Against bets off the menu, wide-T won 235 ± 68 less from S_off than from R+; fcpa6
-   10 ± 31 less. R+ lost its place in the abstract tree in 0.5% of its decisions at the tables. The sizes are too
-   small to choose a searcher, and a 10-bucket file can't show finding 4 below.
+2. **Free check.** `free_check/README.md`, done on 22 Dec at $0. On a lab file with Mark 3's menu (k10,
+   64M iterations), 237 of 237 shards ran: no fallback, no illegal action, no arm clearly losing. S_off
+   minus R+ was +7.5 ± 6.7 at the tables and +5.0 ± 11.5 among copies; S_fix +17.8 ± 9.0 and +7.3 ± 13.1.
+   Against bets off the menu, wide-T won 235 ± 68 less from S_off than from R+; fcpa6 10 ± 31 less. R+
+   lost its place in the abstract tree in 0.5% of its decisions at the tables. The sizes are too small to
+   choose a searcher, and a 10-bucket file can't show finding 4 below.
 3. **Coverage.**
 
 | Reading | Opponents | Bets off the agent's menu | Not covered |
@@ -267,7 +279,7 @@ $9 a reading. This run's measured rates will price them properly.
 | 1 | the rule let bot winnings outweigh a loss among copies | fixed as proposed: steps 1 and 2 above; the simulation now has those cases |
 | 2 | the free check had no results | done: `free_check/` |
 | 3 | the plan left out the reading against B0 | in "In short" and in the outcome table |
-| 4 | at 200 buckets S_fix is not the lab's S_fix | being measured on the real 200-bucket tables (`bucket_probe/`) |
+| 4 | at 200 buckets S_fix is not the lab's S_fix | counted on the real 200-bucket tables, with the bar written first: it passes (`bucket_probe/`), so S_fix stays, in the arena only. The plan says a flat S_fix says nothing about multiway search in general |
 | 5 | S_fix's table money would do more on the exploiters | done as its split A: S_fix in the arena only, wide-T 9,000 and fcpa6 14,000 deals, a failure needs De at or over Te |
 | 6 | the arena's expected effects come from another game | both lab readings cited; the reader prints multiway decisions per 1,000 hands |
 | 7 | the next step needs the leaf tables too | asked of Kevin on "forward" and "not read" |

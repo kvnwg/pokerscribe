@@ -86,6 +86,6 @@ bucket stays).
 
 **7. The report**, in a pull request: `read.json`, the shards' results as one `.tar.xz` with its
 sha256 (as `../r0_search/judged_results/`), the outcome by `PLAN.md`'s table, the actual cost, and the
-entries in `docs/research/experiments.md` and `MANAGER.md`, "Spend". If the outcome is
-"goes forward" or "is read" on more deals, ask Kevin before 12 Jan 2027 to keep the leaf tables. It never rewrites the judged run's
-report.
+entries in `docs/research/experiments.md` and `MANAGER.md`, "Spend". If the outcome says
+"goes forward", now or once an exploiter is read on more deals, ask Kevin before 12 Jan 2027 to keep
+the leaf tables. It never rewrites the judged run's report.

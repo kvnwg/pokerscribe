@@ -63,7 +63,9 @@ failed record and no process, and on the next start kept the 25 done shards and 
 
 ## The merge of 22 Dec
 
-`main` changed LBR6 (a diagnostic, off by default) after this check started. The two are being compared on this check's own shards.
+`main` changed LBR6 (a diagnostic, off by default) after this check started. Six of this check's shards were
+played again with the merged engine, two against R+ (60 wide-T and 100 fcpa6 deals) and four against S_off (20
+and 40): every row is the same, so the readings above stand for the engine the paid run pins.
 
 ## What it can't show
 

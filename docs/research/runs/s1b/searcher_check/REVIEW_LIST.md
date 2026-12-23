@@ -8,7 +8,8 @@
    winnings from bots to carry a loss among copies? Is stopping a searcher that gains nothing among
    copies more than half the time the right price?
 2. **The sizes.** S_fix's tables were dropped for 9,000 wide-T and 14,000 fcpa6 deals (`make_config.SIZES`).
-3. **S_fix at 200 buckets** (`bucket_probe/`). Do the counts support keeping it as an arena-only arm?
+3. **S_fix at 200 buckets** (`bucket_probe/`). It passes the bar the fix's own M1 used, on real tables. The second
+   spot was added after the first had passed. Do the counts support keeping S_fix as an arena-only arm?
 4. **The cost.** Rates now come from the free check, scaled by one ratio (0.80, S in the judged run over S in
    the lab). The arena and LBR6 have not been timed on Mark 3.
 5. **`main` is merged in**: the launch config pins the merged sources.

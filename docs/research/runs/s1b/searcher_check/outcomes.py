@@ -27,6 +27,7 @@ EXPLOITERS = {"wide-t": 783, "fcpa6": 470}   # De on S_off
 TRUTHS = {
     "Nothing gains anything": (0, 0, 0),
     "S_off +3 from the bots, 0 among copies": (3, 0, 0),
+    "S_off +3 from the bots, **-2 among copies**": (3, -2, 0),
     "S_off +3 from the bots, **-3 among copies**": (3, -3, 0),
     "S_off +3 from the bots, **-5 among copies**": (3, -5, 0),
     "S_off +3 from the bots, +5 among copies": (3, 5, 0),

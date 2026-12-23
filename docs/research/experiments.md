@@ -11206,6 +11206,10 @@ only) is the baseline searcher, S_fix (the lab's multiway fix) its challenger. S
 
   S_fix minus S_off: +10.3 ± 6.7 at the tables, +2.3 ± 5.4 among copies. Too small to choose anything; it
   gave the plan its spreads and speeds. `free_check/README.md`.
+- **The bucket probe** (`bucket_probe/`, 23 Dec, $0): does S_fix still train its model of the opponents with
+  Mark 3's 200 buckets instead of the lab's 10? Bar, written first: more than half of the opponents' rows at 10
+  or more regret updates. Passed. On Mark 3's menu 64% on the flop and 80% on the turn (10 buckets: 77% and
+  89%); on the engine's small test spot 74% and 84%. S_fix stays in the plan, in the arena only.
 - **The independent review** (`REVIEW.md`) said not ready, on eight findings. The largest: the rule let
   winnings from bots outweigh a loss among copies. All eight are answered in `PLAN.md`, "The four
   safeguards".
