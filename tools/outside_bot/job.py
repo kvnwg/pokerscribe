@@ -79,9 +79,10 @@ class Job:
         self.out, self.err = out or sys.stdout, err or sys.stderr
         self.stop, self.given_up = threading.Event(), threading.Event()
         self.lock, self.procs = threading.Lock(), set()     # type: ignore[var-annotated]
-        self.started = time.monotonic()
+        self.started, self.grace = time.monotonic(), 2.0
         self.bot: Optional[Bot] = None
         self.addresses: List[str] = []
+        self.rates: Dict[str, float] = {}
 
     # --- plumbing ---
     def say(self, **kv) -> None:
@@ -116,6 +117,12 @@ class Job:
         finally:
             kill_group(p)
             p.wait()
+        if p.returncode < 0 or p.returncode > 128:
+            # Killed. A machine that is shutting down kills every program at the same time as it
+            # tells this one: that is a stop, not a part that failed.
+            self.stop.wait(self.grace)
+        if p.returncode != 0 and self.stop.is_set():
+            raise Stopped()
         if p.returncode != 0:
             with open(log + ".err", encoding="utf-8", errors="replace") as f:
                 raise Failed(f"{name}: exit {p.returncode}: {f.read()[-1500:].strip()}")
@@ -214,40 +221,50 @@ class Job:
         R.part(line, seating, seed, first, deals)       # ValueError unless it is what was asked for
         return line
 
+    def time_it(self, lanes: int, threads: int, seating: str) -> float:
+        """Deals a second with this arrangement, in all. The deals are never read as a result."""
+        s, file = self.cfg["speed"], next(iter(self.cfg["files"]))
+        each = s["deals"] // lanes
+        lines = self.together([lambda i=i: self.play(        # type: ignore[misc]
+            f"speed-{lanes}-{i}", file, seating, s["seed"], i * each, each, self.addresses[i], threads)
+            for i in range(lanes)])
+        bad = [t for x in lines for t in R.trouble(x)]      # type: ignore[arg-type]
+        if bad:
+            raise Refused(f"the two programs don't agree on the rules: {'; '.join(bad[:3])}")
+        return each * lanes / max(x["report"]["timing"]["seconds"] for x in lines)     # type: ignore[index]
+
     def speed(self) -> List[int]:
-        """The fastest arrangement here. The deals are never read as a result."""
-        s, tried = self.cfg["speed"], []
-        file, plan = next(iter(self.cfg["files"])), self.cfg["arrangements"]
-        for k, (lanes, threads) in enumerate([plan[0], *plan]):      # the first once more: it warms the files up
-            each = s["deals"] // lanes
-            lines = self.together([lambda i=i: self.play(        # type: ignore[misc]
-                f"speed-{lanes}-{i}", file, "ours-alone", s["seed"], i * each, each, self.addresses[i], threads)
-                for i in range(lanes)])
-            bad = [t for x in lines for t in R.trouble(x)]      # type: ignore[arg-type]
-            if bad:
-                raise Refused(f"the two programs don't agree on the rules: {'; '.join(bad[:3])}")
-            if k == 0:
-                continue
-            took = max(x["report"]["timing"]["seconds"] for x in lines)     # type: ignore[index]
-            tried.append({"servers": lanes, "threads_each": threads, "deals_per_second": round(each * lanes / took, 1)})
+        """The fastest arrangement here, tried where five of theirs play: that is the slow seating."""
+        slow, quick = R.SEATINGS
+        tried = []
+        self.time_it(*self.cfg["arrangements"][0], slow)        # not counted: it warms the files up
+        for lanes, threads in self.cfg["arrangements"]:
+            tried.append({"servers": lanes, "threads_each": threads,
+                          "deals_per_second": round(self.time_it(lanes, threads, slow), 1)})
             self.log(f"speed with {lanes} x {threads} threads: {tried[-1]['deals_per_second']:,.0f} deals a second")
         best = max(tried, key=lambda x: x["deals_per_second"])
+        kept = [best["servers"], best["threads_each"]]
+        self.rates = {slow: best["deals_per_second"], quick: round(self.time_it(*kept, quick), 1)}
         old = read_json(self.dir, SPEED) or {"machines": []}
-        write_json(self.dir, SPEED, {"machines": old["machines"] + [{"tried": tried, "kept": best}]})
-        self.log(self.forecast(best["deals_per_second"]))
-        return [best["servers"], best["threads_each"]]
+        write_json(self.dir, SPEED, {"machines": old["machines"] + [{"tried": tried, "kept": best, "rates": self.rates}]})
+        self.log(self.forecast(1.0))
+        return kept
 
-    def forecast(self, deals_per_second: float) -> str:
-        """How long the rest takes, file by file in the order played, against the cap."""
-        cap, spent = self.cfg["money"], (time.monotonic() - self.started) / 3600
+    def seconds(self, ps: Sequence[dict]) -> float:
+        """How long these parts take at the speeds measured."""
+        return sum(self.cfg["part_deals"] / self.rates[p["seating"]] for p in ps)
+
+    def forecast(self, slower: float) -> str:
+        """How long the rest takes, file by file in the order played, against the cap. ``slower``: how
+        much longer than measured the parts have taken so far."""
+        money, spent = self.cfg["money"], (time.monotonic() - self.started) / 3600
         lines, hours = [], 0.0
         for file, f in self.cfg["files"].items():
-            left = [p for p in R.parts(self.cfg) if p["file"] == file and not self.done(p)]
-            hours += len(left) * self.cfg["part_deals"] / deals_per_second / 3600
-            cost = (spent + hours) * cap["price_per_hour"] + cap["before_the_job"]
-            fits = "inside" if cost < cap["cap"] - cap["price_per_hour"] * 0.25 else "OVER"
+            hours += slower * self.seconds([p for p in R.parts(self.cfg) if p["file"] == file and not self.done(p)]) / 3600
+            cost = (spent + hours) * money["price_per_hour"] + money["before_the_job"]
+            fits = "inside" if cost < money["cap"] - money["price_per_hour"] * 0.25 else "OVER"
             lines.append(f"{f['label']} done in {hours * 60:.0f} minutes (about ${cost:.2f} by then, {fits} the "
-                         f"${cap['cap']:.0f} cap)")
+                         f"${money['cap']:.0f} cap)")
         return "the rest: " + "; ".join(lines)
 
     def done(self, p: dict) -> bool:
@@ -257,16 +274,16 @@ class Job:
         parts = R.parts(self.cfg)
         todo = [p for p in parts if not self.done(p)]
         failed: List[str] = []
-        t0, ended = time.monotonic(), [0]
+        t0, ended = time.monotonic(), []        # type: ignore[var-annotated]
 
         def after(p: dict) -> None:
             with self.lock:
-                ended[0] += 1
+                ended.append(p)
                 self.read()
                 self.say(iterations=sum(self.done(x) for x in parts) * self.cfg["part_deals"],
                          target_iterations=len(parts) * self.cfg["part_deals"], part=R.name(p))
-                if ended[0] % (2 * lanes) == 0:
-                    self.log(self.forecast(ended[0] * self.cfg["part_deals"] / (time.monotonic() - t0)))
+                if len(ended) % (2 * lanes) == 0:
+                    self.log(self.forecast((time.monotonic() - t0) / self.seconds(ended)))
 
         def lane(i: int) -> None:
             while True:

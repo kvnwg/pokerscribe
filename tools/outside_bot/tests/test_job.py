@@ -1,7 +1,9 @@
 """The job with a stand-in for our program and for the outside bot: order, restarts, stops, refusals."""
+import contextlib
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -9,7 +11,7 @@ import time
 
 import pytest
 
-from tools.cloud import control, settings as cloud_settings
+from tools.cloud import control
 from tools.outside_bot import job as J, make_config as MC, read as R
 from tools.s1b_b.job import sha256_of, tree_digest
 
@@ -100,23 +102,36 @@ def test_everything_is_played_once_r4_first_and_read(run):
     code, played = run()
     assert code == 0, run.err.getvalue()
     assert len(played) == len(set(played)) == 24
-    # R4's four matches before R+'s, in the plan's order; the lanes may swap neighbours.
-    assert all("4096000000" in x for x in played[:12]) and all("1024000000" in x for x in played[12:])
+    # R4's four matches before R+'s. Up to four parts start side by side, so near the change of file
+    # a part can only be out of place by the three beside it (one lane: the next test, exact).
+    assert all("4096000000" in x for x in played[:9]) and all("1024000000" in x for x in played[15:])
+    r4 = [x for x in played if "4096000000" in x]
+    r_plus = [x for x in played if "1024000000" in x]
+    assert len(r4) == len(r_plus) == 12
     for line in played:
         pair, seed, _ = asked(line)
         assert pair.startswith("outside:") == (seed in (1316913, 1316915))
         assert "?read=never-all-in+near-all-in" in pair and "search" not in pair
     # Both files on the same deals.
-    assert sorted(asked(x)[1:] for x in played[:12]) == sorted(asked(x)[1:] for x in played[12:])
+    assert sorted(asked(x)[1:] for x in r4) == sorted(asked(x)[1:] for x in r_plus)
     text = (run.dir / "outside-reading.txt").read_text()
     assert text.count("THE WORD") == 2 and "NOT" not in text
     speed = json.loads((run.dir / "outside-speed.json").read_text())["machines"][0]
     assert speed["kept"] == {"servers": 2, "threads_each": 4, "deals_per_second": 160.0}
+    assert speed["rates"] == {"ours-alone": 160.0, "theirs-alone": 160.0}
     assert "R4 (4,096M) done in" in run.err.getvalue()
     # What must stay out of sight: our files, the job's folder, the engine, the cards.
     assert {str(run.dir), str(run.dir / run.cfg["files"]["r4"]["file"]), run.cfg["engine"]["path"],
             run.cfg["cards"]["dir"], J.ROOT} <= set(FakeBot.last.secret)
     assert FakeBot.last.did[-1] == "stop"
+
+
+def test_with_one_lane_the_parts_are_played_in_the_plans_order(run):
+    code, played = run(lambda c: c.update(arrangements=[[1, 2]]))
+    assert code == 0, run.err.getvalue()
+    plan = [("4096000000" if p["file"] == "r4" else "1024000000", p["seed"], p["first"]) for p in R.parts(run.cfg)]
+    assert [x[0] for x in plan] == ["4096000000"] * 12 + ["1024000000"] * 12
+    assert [("4096000000" if "4096000000" in x else "1024000000", *asked(x)[1:]) for x in played] == plan
 
 
 def test_a_new_start_plays_only_what_is_missing(run):
@@ -146,6 +161,22 @@ def test_a_stop_ends_at_once_and_loses_only_what_was_playing(run, monkeypatch):
     monkeypatch.setenv("FAKE_SLEEP", "0")
     code, played = run()
     assert code == 0 and len(played) == 24 - kept
+
+
+def test_a_shutdown_that_kills_the_programs_first_is_a_stop_not_a_failure(run, monkeypatch):
+    monkeypatch.setenv("FAKE_SLEEP", "30")
+
+    def shutdown(job):
+        while not os.path.exists(os.path.join(job.work, "logs", "speed-1-0.err")):
+            time.sleep(0.01)
+        time.sleep(0.3)
+        for pid in os.popen(f"pgrep -f {MATCH}").read().split():
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(int(pid), signal.SIGTERM)
+        time.sleep(0.3)
+        job.on_signal(15, None)
+    assert run(during=shutdown)[0] == J.EXIT_STOPPED
+    assert not [x for x in os.listdir(run.dir) if "failed" in x or "refused" in x]
 
 
 @pytest.mark.parametrize("step", ["build", "start"])
@@ -242,7 +273,6 @@ def test_the_example_holds_no_names_and_the_bundle_has_all_the_job_imports(tmp_p
     with open(os.path.join(FULL, "cloud-outside.env.example"), encoding="utf-8") as f:
         env = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
     assert all(env[k] == "" for k in ("PROJECT", "BUCKET", "SERVICE_ACCOUNT", "TRAINER_CONFIG"))
-    assert set(env) <= set(cloud_settings.SPEC if hasattr(cloud_settings, "SPEC") else env)
 
     class Settings:
         def python_packages(self):

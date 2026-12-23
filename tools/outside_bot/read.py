@@ -226,15 +226,16 @@ def text(r: dict) -> str:
             if f["word_luck_corrected"] != f["word"]:
                 out.append(f"  The luck-corrected score alone would say: {f['word_luck_corrected']}")
         if any(f["gaps"].values()):
-            out.append("  Where: how much more ours wins than theirs (both tests and seatings; this sums to 1.2 "
-                       "times the score above)")
-            out.append("    from the same position:    " + "  ".join(f"{p} {fig(f['gaps'][p]).strip()}" for p in POSITIONS))
-            out.append("    by last decision's street: " + "  ".join(
-                f"{called} {fig(f['gaps'][s]).strip()}" for s, called in STREETS.items()))
+            out.append("  Where: how much more ours wins than theirs in the same match, all matches together, plain")
+            rows = [(p, s) for p, s in zip((*POSITIONS,), (*STREETS, None))]
+            out.append(f"    {'from this position':32}{'last decision':18}")
+            out += [f"    {p:4}{fig(f['gaps'][p]):>16}            " + (f"{STREETS[s]:16}{fig(f['gaps'][s]):>16}" if s else "")
+                    for p, s in rows]
+            out.append("    The positions average, and the streets add up, to 1.2 times the score.")
         if f["decisions"]:
             out.append(f"  The outside bot decided {f['decisions']:,} times, {100 * f['no_stored_answer']:.1f}% without a stored "
                        f"answer; {', '.join(f'{v} {k}' for k, v in f['trouble'].items())}")
-            out.append(f"  Our file met a bet it doesn't know at {100 * f['off_our_tree']:.1f}% of its decisions")
+            out.append(f"  Our file could not follow the betting at {100 * f['off_our_tree']:.2f}% of its decisions")
     c = r["compared"]
     if c and c["gap"]:
         a, b = (r["files"][x]["label"] for x in c["files"])

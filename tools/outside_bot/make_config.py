@@ -42,7 +42,7 @@ def make() -> dict:
         "arrangements": [[1, 64], [4, 16], [8, 8], [16, 4], [16, 6]],
         "speed": {"seed": 1316917, "deals": 19200},
         # For the forecast only; the cap itself is tools/cloud's BUDGET_USD.
-        "money": {"cap": 5.0, "price_per_hour": 1.50, "before_the_job": 0.20},
+        "money": {"cap": 5.0, "price_per_hour": 1.52, "before_the_job": 0.20},
     }
 
 
