@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """Stand-ins for the commands tools/s1b_sc/job.py runs, chosen by the file name the tests link:
 ``search`` (table-match, lbr6, table-latency), ``compare.py`` and ``cargo``. Each writes files of
-the real shapes. An agent's level (LEVEL, bb/100 over R+) plus a zero-mean pattern of the unit
-makes its figures known. FAKE_FAIL names shards' work folders that always fail."""
+the real shapes. An agent's level (LEVEL, bb/100 over R4) plus a zero-mean pattern of the unit
+makes its figures known. FAKE_FAIL holds commands' texts that always fail."""
 import json
 import os
 import struct
 import sys
 
-LEVEL = {"R": 0.0, "S": -20.0, "S_off": 8.0, "S_fix": 9.0}
-SWING = {"R": 2, "S": 3, "S_off": 6, "S_fix": 9}
+LEVEL = {"R4": 0.0, "R": -2.0, "B0": -3.0, "S_off": 8.0, "S_fix": 9.0}
+SWING = {"R4": 2, "R": 3, "S_off": 6, "S_fix": 9}
 FIELDS = ["deal", "rotation", "main", "actual", "aivat"]
 
 
 def who(name):
-    if name.startswith("blueprint:") or not name.startswith("search6:"):
-        return "R"
-    return "S_off" if "multi=off" in name else ("S_fix" if "mfocus=on" in name else "S")
+    if name == "{}":
+        return "B0"
+    if not name.startswith("search6:"):
+        return "R" if "m3.bps" in name else "R4"
+    return "S_off" if "multi=off" in name else "S_fix"
 
 
 def opts(argv):
@@ -59,7 +61,7 @@ def search(argv):
     n, first, seed = int(o["deals"]), int(o["first-deal"]), int(o["seed"])
     if cmd == "table-match":
         field, agent = o["strategies"].split(",")
-        assert o["aivat"] == "off" and who(field) == "R"
+        assert o["aivat"] == "off" and who(field) == "R4"
         level = LEVEL[who(agent)]
         rows = [(d, r, 2 * (level + noise(d, who(agent))) / 100, 0.0, 0.0)
                 for d in range(first, first + n) for r in range(6)]
@@ -73,10 +75,11 @@ def search(argv):
         dump(o["out"], {"results": [{"agent": x, "illegal_actions": 0} for x in (field, agent)]})
         print(json.dumps({"other_seats": [{"name": agent, "report": {"searched": n,
                                                                       "multiway": 3}}]
-                          if who(agent) != "R" else []}))
+                          if who(agent) != "R4" else []}))
         return
     agent = who(o["against"])
     assert ("play" in o) == (o["settings"] == "fcpa6")
+    assert "play" not in o or who(o["play"]) == "R"        # the anchor's preflop, always
     dump(o["out"], {"first_deal": first, "deals": n, "seed": seed, "players": 6,
                     "settings": {"name": o["settings"]}, "illegal_lbr6": 0,
                     "illegal_opponents": 0})
@@ -92,7 +95,8 @@ def compare(argv):
     o, pos = opts(argv)
     hands, first, agent = int(pos[1]), int(o["first-hand"]), who(pos[0])
     decks = [(first + i) // 6 for i in range(hands)]
-    vals = [(LEVEL[agent] + noise(d, agent)) / 100 for d in decks]
+    level = LEVEL[agent] - LEVEL[who(o["base"])]
+    vals = [(level + noise(d, agent)) / 100 for d in decks]
     dump(o["save"], {"args": {"other": pos[0], "base": o["base"], "hands": hands,
                               "seed": int(o["seed"]), "first_hand": first,
                               "tables": o["tables"]},

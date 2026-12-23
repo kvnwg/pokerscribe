@@ -2,8 +2,8 @@
 simulation: ``python3 outcomes.py [--sims N]`` prints PLAN.md's three tables.
 
 Each simulated run draws the figures' estimates around the truth (normal, with the SDs and sizes
-below) and passes them to the real rule, ``tools/s1b_sc/read.rule``. In the arena S_off minus R+ and
-S_fix minus R+ are drawn together, so that S_fix minus S_off has its own measured SD; the tables,
+below) and passes them to the real rule, ``tools/s1b_sc/read.rule``. In the arena S_off minus R4 and
+S_fix minus R4 are drawn together, so that S_fix minus S_off has its own measured SD; the tables,
 the arena and the two exploiters are independent (different deals). No hand is played. Standard
 library only."""
 import argparse
@@ -20,10 +20,10 @@ from tools.s1b_sc.read import rule  # noqa: E402
 SEED = 1316455
 SIZE = SIZES["launch"]
 # SD a unit (PLAN.md, "What each size can see"); a table's unit is a deck of six hands.
-TABLES = 158                                 # S_off - R+
-ARENA = (301, 356, 214)                      # S_off - R+, S_fix - R+, S_fix - S_off
+TABLES = 158                                 # S_off - R4
+ARENA = (301, 356, 214)                      # S_off - R4, S_fix - R4, S_fix - S_off
 EXPLOITERS = {"wide-t": 783, "fcpa6": 470}   # De on S_off
-# name: (S_off - R+ at the tables, S_off - R+ in the arena, S_fix - S_off in the arena)
+# name: (S_off - R4 at the tables, S_off - R4 in the arena, S_fix - S_off in the arena)
 TRUTHS = {
     "Nothing gains anything": (0, 0, 0),
     "S_off +3 from the bots, 0 among copies": (3, 0, 0),
@@ -58,8 +58,8 @@ def simulate(rng, truth, de, sims):
     for _ in range(sims):
         x = rng.gauss(0, 1)
         e1, e2 = a * x, slope * x + rest * rng.gauss(0, 1)
-        f = {"S_off - R+, tables": fig(rng.gauss(off_t, st), st),
-             "S_off - R+, arena": fig(off_a + e1, a), "S_fix - R+, arena": fig(off_a + dif_a + e2, b),
+        f = {"S_off - R4, tables": fig(rng.gauss(off_t, st), st),
+             "S_off - R4, arena": fig(off_a + e1, a), "S_fix - R4, arena": fig(off_a + dif_a + e2, b),
              "Da = S_fix - S_off, arena": fig(dif_a + e2 - e1, d)}
         for (s, _sd), t in zip(EXPLOITERS.items(), de):
             f[f"De {s} on S_off"] = fig(rng.gauss(t, se_of(s)), se_of(s))
@@ -94,7 +94,7 @@ def main() -> None:
     sims = p.parse_args().sims
     rng = random.Random(SEED)
     keys = ("S_off", "S_fix", "fails", "no gain")
-    print("| Truth against R+, bb/100 (LBR6 wins nothing more: De 0) | S_off forward | S_fix forward "
+    print("| Truth against R4, bb/100 (LBR6 wins nothing more: De 0) | S_off forward | S_fix forward "
           "| Stopped by an exploiter | No gain shown, or loses |\n" + "| --- " * 5 + "|")
     for name, truth in TRUTHS.items():
         r = simulate(rng, truth, (0, 0), sims)
