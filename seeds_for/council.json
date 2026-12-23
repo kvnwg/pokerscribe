@@ -1,0 +1,699 @@
+{
+  "format": "pokerscribe-seeds/1",
+  "about": "The seed registry of the roadmap of 2 Dec 2026 (ROADMAP.md, section 2.4, proposed). Every seed of the roadmap is in the block; each milestone has its own part of it; each use is an allocation, listed here before it is run, and checked by tools/seeds.py (python tools/seeds.py check FIRST LAST --use NAME). Seeds before this roadmap (8201 to 9504 and the rest) are not in the block and stay with their runs. Training seed 1, as before.",
+  "source": "docs/research/ROADMAP.md, section 2.4",
+  "block": [1300001, 1399999],
+  "training_seed": 1,
+  "milestones": {
+    "S0": [1300001, 1301000],
+    "S1a": [1301001, 1302000],
+    "S1b": [1302001, 1303000],
+    "search": [1303001, 1304000],
+    "N0": [1304001, 1305000],
+    "N1": [1305001, 1306000],
+    "N2": [1306001, 1307000],
+    "N3": [1307001, 1307999],
+    "S1b-2": [1308000, 1308999],
+    "later": [1310001, 1399999]
+  },
+  "unassigned": [[1309000, 1310000]],
+  "allocations": [
+    {
+      "name": "battery-b0-arena",
+      "milestone": "S0",
+      "seeds": [1300001, 1300064],
+      "use": "The standard battery (tools/battery.py): the agent against B0 in the arena, one seed a process (tools/b0_arena.py --seed FIRST --processes P uses FIRST to FIRST + P - 1).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-b0-arena-repeat",
+      "milestone": "S0",
+      "seeds": [1300101, 1300164],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout",
+      "milestone": "S0",
+      "seeds": [1300201, 1300201],
+      "use": "The standard battery: the agent minus B0 in the app's seat at the held-out tables, replayed 6 times (tools/compare.py --seed; one seed deals every hand of every table).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout-repeat",
+      "milestone": "S0",
+      "seeds": [1300251, 1300251],
+      "use": "The standard battery's repeat on fresh seeds, as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6",
+      "milestone": "S0",
+      "seeds": [1300301, 1300301],
+      "use": "The standard battery's LBR6 slot (tools/battery.py): lbr6 --seed, one seed deals every hand of the match, whatever the setting (fcpa6 by default, or wide-t). Never wide-H, which uses its gate's own allocation.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6-repeat",
+      "milestone": "S0",
+      "seeds": [1300351, 1300351],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), the LBR6 slot, as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-1-aivat",
+      "milestone": "S0",
+      "seeds": [1300401, 1300500],
+      "use": "S0.1 AIVAT (S0-later): identical agents, then agreement with the plain figure. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,401 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-2-exploiters",
+      "milestone": "S0",
+      "seeds": [1300501, 1300550],
+      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Narrowed on 18 Dec 2026 to its first 50 seeds: 1,300,551 to 1,300,600 went to s0-2-abr6-correctness.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s0-2-abr6-correctness",
+      "milestone": "S0",
+      "seeds": [1300551, 1300600],
+      "use": "S0.2 ABR6's correctness checks at $0 (docs/research/runs/s0/abr6/PREREG.md, section 8): the 3-player Leduc check's training seeds 1,300,551 to 1,300,553, its Dirichlet strategy 1,300,554, its ES-MCCFR strategy 1,300,555 and the reported near-equilibrium strategy 1,300,556; the lab six-max check's ABR6 training 1,300,561, ABR6 evaluation matches 1,300,571, LBR6 fcpa6 and LBR6-wide-T 1,300,572, BR6's MCCFR 1,300,573 and its valuation 1,300,574; pilots (never counted) 1,300,581 to 1,300,590 (training 1,300,581 and 1,300,582, pilot strategies 1,300,584 to 1,300,586). The fix (docs/research/runs/s0/abr6/PREREG_FIX.md, section 6; 19 Dec 2026): development and screening, never counted, 1,300,562 to 1,300,570 and 1,300,575 to 1,300,580 (used: 1,300,562 to 1,300,565 the screen, 1,300,566 and 1,300,567 the table pilot); counted, 1,300,591 to 1,300,593 the Leduc check's training seeds, 1,300,594 the lab rerun's ABR6 training, 1,300,595 its ABR6 evaluation, 1,300,596 its LBR6, 1,300,597 and 1,300,598 its BR6 MCCFR and valuation, 1,300,599 and 1,300,600 held. Not a gate-... allocation: a gate allocation unlocks the held-out grid in ABR6's tools, and nothing here runs it. Registered before the counted runs; the pilots' seeds were used before this entry was written, as the pre-registration says.",
+      "registered_in": "docs/research/runs/s0/abr6/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "roadmap-s0-3-ev-loss",
+      "milestone": "S0",
+      "seeds": [1300601, 1300700],
+      "use": "S0.3 EV-loss tool (S0-min): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,601 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-5-leak-legality",
+      "milestone": "S0",
+      "seeds": [1300701, 1300800],
+      "use": "S0.5 Leak and legality test (S0-min): zero dependence on hidden cards, legal actions. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,701\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1a-memory-layout",
+      "milestone": "S1a",
+      "seeds": [1301001, 1301100],
+      "use": "S1a, memory layout: the no-worse bar against Mark 3. Reserved by the gates table of ROADMAP.md (section 3, \"1,301,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-repair-screen",
+      "milestone": "S1a",
+      "seeds": [1301101, 1301200],
+      "use": "The S1a repair screen on Mark 3 (ROADMAP 4.1 items 2a, 2b and 6; docs/research/runs/phase8b/s1a/screen/README.md), pre-registered in experiments.md (\"S1a: the repair screen on Mark 3, pre-registered\"), config docs/research/runs/phase8b/s1a/screen/screen.json. The training tables 1,301,101 to 1,301,107 (compare.py, table i of TUNING_TABLES on 1,301,101 + i, each on its own decks), LBR6-wide-T 1,301,111 (Mark 3 and every arm on the same deals, paired), the arena 1,301,121, the decision-speed set 1,301,131; read once, no repeat (a screen). The rest of the span is held for a later screen of the same fixes. Was the roadmap's reservation roadmap-s1a-play-time-fixes (2 Dec 2026); named s1a-, not gate-, because it is a screen, never a gate: tools/battery.py runs wide-H only on a gate-... allocation, and LBR6-wide-H is never run before a gate (ROADMAP 2.6).",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1a-repair-screen-free-check",
+      "milestone": "S1a",
+      "seeds": [1301201, 1301240],
+      "use": "The repair screen's free check at $0 (safeguard 2; docs/research/runs/phase8b/s1a/screen/free_check/), config free_check/screen-free.json: the training tables 1,301,201 to 1,301,207 (table i on 1,301,201 + i), LBR6-wide-T 1,301,211, the arena 1,301,221, the decision-speed set 1,301,231, on lab files (k10, training seed 1) and the job's smoke runs; the rest of the span held for the free check's reruns.",
+      "registered_in": "docs/research/runs/phase8b/s1a/screen/README.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "roadmap-s1b0-comparisons",
+      "milestone": "S1a",
+      "seeds": [1301596, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search, 1,301,546 to 1,301,557 to s1b0-r0p-b0-mac, and 1,301,558 to 1,301,565 to s1b0-b-lab-n-pfsearch. Split on 8 Dec 2026: 1,301,566 to 1,301,590 went to s1b0-r0-search. Returned on 9 Dec 2026: s1b0-r0-search moved to 1,301,821 to 1,301,845 before any use, so 1,301,566 to 1,301,590 are this row's again (S_pf option B's and S_pf's trade-offs' registrations took 1,301,566 to 1,301,595 from this row first, on their branches). Split on 7 Dec 2026 (S_pf option B, merged on 9 Dec): 1,301,566 to 1,301,581 went to s1b0-b-lab-n-pfsearch-b. Split on 8 Dec 2026 (S_pf's trade-offs, merged with #230): 1,301,582 to 1,301,595 went to s1b0-b-lab-n-pfsearch-tradeoffs.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1b0-b-lab-search",
+      "milestone": "S1a",
+      "seeds": [1301501, 1301520],
+      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513 (search table-latency), the timing pilot (never pooled) 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6; 1,301,514, 1,301,515, 1,301,519 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen). Closed on 4 Dec 2026 when P left S1b's default: 1,301,511 (E against R, and E against S's first 600 deals, unread) and 1,301,513 (speed) were played, 1,301,516 to 1,301,518 by the pilot; none is reused.",
+      "registered_in": "docs/research/runs/s1b/b_lab/PREREG.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-b-lab-n-search",
+      "milestone": "S1a",
+      "seeds": [1301526, 1301545],
+      "use": "S1b.0's yardstick for candidate (b) on the lab R0 without P (the unpurified 64M lab file with N; docs/research/runs/s1b/b_lab/PREREG_N.md), after Kevin took P off S1b's default on 4 Dec 2026. s1b0-b-lab-search's layout plus 25: the seven training tables 1,301,526 to 1,301,532 (table i of TUNING_TABLES on 1,301,526 + i), LBR6-wide-T 1,301,536 (R and S on the same deals, paired), the arena 1,301,537, the decision-speed set 1,301,538, the timing pilot (never pooled) 1,301,541 the tables, 1,301,542 the arena, 1,301,543 LBR6; 1,301,539, 1,301,540, 1,301,544 and 1,301,545 held for the pilot's reruns; 1,301,533 to 1,301,535 unused. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/PREREG_N.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-b-census",
+      "milestone": "S1a",
+      "seeds": [1301521, 1301525],
+      "use": "The census for candidate (b)'s cost (ROADMAP 4.2 and 4.5; search census, docs/research/runs/s1b/b_lab/CENSUS_MAC.md): 1,301,521 Mark 3 in every seat on Kevin's Mac, as built and with read=never-all-in on the same deals; 1,301,522 the lab R0 stand-in in a cloud session's container; the rest held for a rerun.",
+      "registered_in": "docs/research/runs/s1b/b_lab/CENSUS_MAC.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1a-limp-alternatives",
+      "milestone": "S1a",
+      "seeds": [1301701, 1301780],
+      "use": "The limp alternatives' measurement (runs/phase8b/s1a/LIMP_ALTERNATIVES.md), $0, pre-registered in experiments.md (\"S1a: limps without the whole tree, pre-registered\"). Lab: the tables (compare.py, one seed a table: 1,301,701 plus the table's place in TUNING_TABLES; the original and twin tables share them by design), 1,301,701 to 1,301,707; their repeat 1,301,711 to 1,301,717; LBR6-wide-T 1,301,721 (repeat 1,301,722); the arena 1,301,731 (repeat 1,301,732); the preflop search arm's leaf build (search leaf --start flop) 1,301,741. Mac (MAC_LIMPS.md): the tables 1,301,761 to 1,301,767, also used by its dry run here. Training seed 1, as every lab file.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-strength",
+      "milestone": "S1b",
+      "seeds": [1302001, 1302100],
+      "use": "S1b (the winner): strength against the incumbent and B0. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-equilibrium",
+      "milestone": "S1b",
+      "seeds": [1302101, 1302200],
+      "use": "S1b (the winner): equilibrium strength among five Mark 3. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,101 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-robustness",
+      "milestone": "S1b",
+      "seeds": [1302201, 1302300],
+      "use": "S1b (the winner): robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1b-free-check",
+      "milestone": "S1b",
+      "seeds": [1302301, 1302400],
+      "use": "S1b's free check, its second half (ROADMAP section 8): the smoke test's lab blueprint against the current best at lab scale (the seven tuning tables, LBR6-wide-T, an arena among five B0 and among five of the lab baseline, off-tree and limp shares, limps and the wider menu each left out). Not run yet: it waits for Kevin's limp choice and the pruning mode. The smoke test's own training uses the training seed (1), not these.",
+      "registered_in": "docs/research/runs/s0/smoke/PREREG.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "roadmap-s1b-reported",
+      "milestone": "S1b",
+      "seeds": [1302501, 1302600],
+      "use": "S1b (the winner), reported: fresh development tables and the other boards. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-strength",
+      "milestone": "search",
+      "seeds": [1303001, 1303100],
+      "use": "Search on the S1b blueprint: strength against the S1b blueprint. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-robustness",
+      "milestone": "search",
+      "seeds": [1303201, 1303300],
+      "use": "Search on the S1b blueprint: robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-reported",
+      "milestone": "search",
+      "seeds": [1303501, 1303600],
+      "use": "Search on the S1b blueprint, reported: development tables, PIR-1, the keep-or-revert check, rake K1. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "multiway-fix-check",
+      "milestone": "search",
+      "seeds": [1303601, 1303610],
+      "use": "The multiway search's fix, option (c2) of diagnostic (c) (docs/research/runs/s1b/multiway_fix/PREREG.md, section 4): the check's three seeds 1,303,601 to 1,303,603 (every arm on each), V128's leaf tables 1,303,604, the smoke run 1,303,605; 1,303,606 to 1,303,610 held, used only if a later pre-registration asks. The base V128 is trained on 1,302,939, Vlm's own training seed (s1b-blueprint2-route-l), as a rerun of its spec, not a new use.",
+      "registered_in": "docs/research/runs/s1b/multiway_fix/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "gate-n0",
+      "milestone": "N0",
+      "seeds": [1304001, 1304100],
+      "use": "N0's gate (docs/research/runs/n0/PREREG.md, section 9), the span the gates table of ROADMAP.md reserved as roadmap-n0 (section 3, \"1,304,001 on\"): gate runs Kuhn 2p 1,304,001 to 1,304,003, Kuhn 3p 1,304,011 to 1,304,013, Leduc 2p 1,304,021 to 1,304,023, Leduc 3p 1,304,031 to 1,304,033, one seed a run; fresh seeds for a repeat, only if a later pre-registration asks, 1,304,051 to 1,304,083: the gate on the linear average (PREREG Addendum 6) takes Kuhn 2p 1,304,051 to 1,304,053, Kuhn 3p 1,304,061 to 1,304,063, Leduc 2p 1,304,071 to 1,304,073, Leduc 3p 1,304,081 to 1,304,083; Addendum 7 (the fix of Kuhn 2p's cycling) takes Kuhn 2p 1,304,054 to 1,304,056. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-tabular-reference",
+      "milestone": "N0",
+      "seeds": [1304101, 1304103],
+      "use": "N0's 3-player Leduc tabular reference (docs/research/runs/n0/PREREG.md, section 3): ES-MCCFR to 10^7 iterations, one seed a run, the basis of the 3-player Leduc target.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-screen",
+      "milestone": "N0",
+      "seeds": [1304201, 1304400],
+      "use": "N0's screen of arm (a)'s 12 configurations, 2 seeds each (docs/research/runs/n0/PREREG.md, sections 8 and 9): Kuhn 2p 1,304,201 to 1,304,224, Kuhn 3p 1,304,251 to 1,304,274, Leduc 2p 1,304,301 to 1,304,324, Leduc 3p 1,304,351 to 1,304,374; configuration i takes the game's first seed + 2(i - 1) and the next. The resume check reruns a game's first screen run on its own seed. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-diagnosis",
+      "milestone": "N0",
+      "seeds": [1304401, 1304500],
+      "use": "N0's section 2.8 diagnosis of arm (a) (docs/research/runs/n0/PREREG.md, Addendum 5): arms D0 to D4 (index i 0 to 4), 2 seeds each, game g (Kuhn 2p 0, Kuhn 3p 1, Leduc 2p 2, Leduc 3p 3) seed 1,304,401 + 20 g + 2 i and the next: Kuhn 2p 1,304,401 to 1,304,410, Kuhn 3p 1,304,421 to 1,304,430, Leduc 2p 1,304,441 to 1,304,450, Leduc 3p 1,304,461 to 1,304,470. The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "n0-fix-development",
+      "milestone": "N0",
+      "seeds": [1304501, 1304600],
+      "use": "N0's fix of Kuhn 2p cycling and Leduc 3p divergence (docs/research/runs/n0/PREREG.md, Addendum 7): $0 development and diagnosis runs only (exact tabular flows, capacity fits, deep ablations of the gate configurations), never a screen or gate result. Addendum 7 lists each run's seed (1,304,501 to 1,304,509); the sampling development of 18 and 19 Dec 2026 (docs/research/runs/n0/sampling/README.md) lists its own (1,304,510 to 1,304,524). The rest held.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n0-development",
+      "milestone": "N0",
+      "seeds": [1304901, 1304999],
+      "use": "N0 harness development (docs/research/runs/n0/PREREG.md, section 9): smoke runs and timing of tools/n0, never a screen or gate result.",
+      "registered_in": "docs/research/runs/n0/PREREG.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "gate-n1",
+      "milestone": "N1",
+      "seeds": [1305001, 1305040],
+      "use": "N1's gates (docs/research/runs/n1/PREREG.md, section 15): training seeds of the PF20, PF10, HU20 and HU10 gate runs (1,305,001 to 1,305,012), the gate's head-to-head deals (1,305,021, 1,305,022), its LBR deals (1,305,023, 1,305,024), the exploiter pilot's deals (1,305,025 to 1,305,028), and fresh seeds for a repeat (1,305,029 to 1,305,040). Was the first 40 of roadmap-n1-n1b-n2 (approved by Kevin on 2 Dec 2026), renamed by the pre-registration as that allocation asked.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "roadmap-n1b-n2",
+      "milestone": "N1",
+      "seeds": [1305041, 1305100],
+      "use": "N1b and N2: correctness; sections 5.3 and 5.4. The rest of roadmap-n1-n1b-n2 (reserved by the gates table of ROADMAP.md, section 3, \"1,305,001 on\", approved by Kevin on 2 Dec 2026) after N1's pre-registration took 1,305,001 to 1,305,040 as gate-n1. Not a pre-registration: each gate's pre-registration fixes its seeds inside this span and renames them gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "n1-screen",
+      "milestone": "N1",
+      "seeds": [1305201, 1305220],
+      "use": "N1's architecture comparison (docs/research/runs/n1/PREREG.md, sections 10 and 15): training seeds of the HU20 screen runs (FF 1,305,201 and 1,305,202, TF 1,305,203 and 1,305,204) and the screen's head-to-head deals (1,305,211). A screen: never a gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-checkpoint",
+      "milestone": "N1",
+      "seeds": [1305301, 1305310],
+      "use": "N1's checkpoint deals (docs/research/runs/n1/PREREG.md, section 9): the fixed head-to-head deals against the tabular blueprint at every scored checkpoint of a full-game run (HU20 1,305,301, HU10 1,305,302), the measure the instability flags read.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "n1-development",
+      "milestone": "N1",
+      "seeds": [1305901, 1305999],
+      "use": "N1 harness development (docs/research/runs/n1/PREREG.md, section 15): smoke runs, speeds, the advantage scale that sets the temperature, the uninterrupted resume check, development candidates for timing LBR; never a screen or gate result.",
+      "registered_in": "docs/research/runs/n1/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "roadmap-n3",
+      "milestone": "N3",
+      "seeds": [1307001, 1307100],
+      "use": "N3: clears the rung (beats a tabular blueprint of the same game at equal core-hours; the exploiter condition). Reserved by the gates table of ROADMAP.md (section 3, \"1,307,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-final-validation",
+      "milestone": "later",
+      "seeds": [1310001, 1310100],
+      "use": "Final validation: the success criteria, section 5.9. Reserved by the gates table of ROADMAP.md (section 3, \"1,310,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-g4-split",
+      "milestone": "S0",
+      "seeds": [1300801, 1300801],
+      "use": "S0-min item 7 on Mark 3's file: G4's diagnosis (runs/phase8/g4_diagnosis/diag.py) as built and in the counterfactual, one seed for every table of the training and held-out sets (the same decks at every table).",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-bank-harvest",
+      "milestone": "S0",
+      "seeds": [1300811, 1300815],
+      "use": "The spot bank's harvest on Mark 3's file (bank harvest --seed): one seed a lineup, the five lineups of runs/s0/spot_bank.md in their order.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-lbr6",
+      "milestone": "S0",
+      "seeds": [1300821, 1300822],
+      "use": "LBR6 against Mark 3's file (lbr6 --seed): fcpa6 the first, LBR6-wide-T the second.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-free-check",
+      "milestone": "S1a",
+      "seeds": [1301901, 1301999],
+      "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s0-eval-bank",
+      "milestone": "S0",
+      "seeds": [1300901, 1300920],
+      "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-leave-one-out",
+      "milestone": "S1b",
+      "seeds": [1302401, 1302500],
+      "use": "S1b's leave-one-out on the training side (ROADMAP 2.9, amended for Kevin's conditions of 3 Dec 2026: docs/research/runs/s1b/AMENDMENT.md, sections 3 and 7): C against C-P, C against C-N, P on its own; the seven training tables, LBR6-wide-T, the arena. Run 1 from 1,302,401, run 2 (the repeat) from 1,302,451; each pre-registration lists its seeds inside these.",
+      "registered_in": "docs/research/runs/s1b/AMENDMENT.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-p-lab-check",
+      "milestone": "S1b",
+      "seeds": [1302601, 1302650],
+      "use": "P against every available exploiter at lab scale, before S1b's design is fixed (docs/research/runs/s1b/p_lab/README.md): BR6 1,302,601 and its valuation 1,302,602; LBR6 fcpa6 1,302,611; LBR6-wide-T 1,302,612; tables, P on its own 1,302,621 to 1,302,627 and the leave-one-out 1,302,631 to 1,302,637; arena 1,302,641.",
+      "registered_in": "docs/research/runs/s1b/p_lab/README.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-preflop-lab-checks",
+      "milestone": "S1b",
+      "seeds": [
+        1302801,
+        1302840
+      ],
+      "use": "S1b step 3's two lab checks of preflop translation, 3(a) preflop search and 3(b) the candidate sizes on the tree (docs/research/runs/s1b/preflop/PREREG.md): LBR6-wide-T against every arm 1,302,801; 3(a)'s pilot, wide-T 1,302,802 and tables 1,302,803; B's preflop leaf tables 1,302,804; tables 1,302,811 to 1,302,817, the same for every arm; 1,302,805 to 810 and 1,302,818 to 840 held for reruns.",
+      "registered_in": "docs/research/runs/s1b/preflop/PREREG.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1b-bp2-p6-representative",
+      "milestone": "S1b",
+      "seeds": [1302901, 1302920],
+      "use": "Design B's part 6, the representative's error at lab scale (docs/research/runs/s1b/blueprint2/p6/PREREG.md): the turn starts' leaf tables by group and at every member 1,302,901; the flop starts' 1,302,902; the noise builds at every member, turn 1,302,903 and flop 1,302,904; the timing pilot at every table 1,302,905; the judged match R against E, table i of TUNING_TABLES 1,302,906 + i. 1,302,913 to 920 held for reruns. The training uses the lab spec's seed (1).",
+      "registered_in": "docs/research/runs/s1b/blueprint2/p6/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-launch-bench",
+      "milestone": "S1b",
+      "seeds": [1302841, 1302880],
+      "use": "S1b's full run, the bench launch (docs/research/runs/s1b/launch/PLAN.md; tools/s1b_launch/make_config.py): every kind of shard the later launches run, a few each, for CPU seconds a deal or hand, private memory and the exploiters' paired sd; never pooled, never read as a result. Table i of TUNING_TABLES: C against R, and C against each C-x (the leave-one-out's pilot, the same decks), 1,302,841 + i; C against B0 1,302,851 + i; the arena among five B0 1,302,861; among five Mark 3 1,302,862; LBR6-fcpa6 against C and R0-P 1,302,863; LBR6-wide-T against C, R0-P and each C-x 1,302,864; the decision-speed set 1,302,865. The leaf tables keep r0_search's seeds (1,301,576 and 1,301,577, roadmap-s1b0-comparisons). 1,302,848 to 850, 1,302,858 to 860 and 1,302,866 to 880 held for reruns.",
+      "registered_in": "docs/research/runs/s1b/launch/PLAN.md",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "s1b-blueprint2",
+      "milestone": "S1b",
+      "seeds": [1302961, 1303000],
+      "use": "A stronger base blueprint (docs/research/runs/s1b/blueprint2/PLAN.md): A0, Mark 3's 2,048M and 4,096M files against R+, and the doubling readings of Route L (or of A1, the fallback), each stage against R+ (Route L) or the one before (A1), all on the same decks on purpose so the curve and A0 pair by deck. Table i of TUNING_TABLES 1,302,961 + i (also Route L's M2, M4 (a) and (b) and doubling readings); LBR6-fcpa6 1,302,968; LBR6-wide-T 1,302,969 (both also Route L's exploiter readings); the arena 1,302,970; A0's repeat of 4,096M against R+ on fresh decks, table i on 1,302,971 + i (also the fresh-run fallback's readings, if it runs); 1,302,978 spare; BR6 on the result of Route L or A1, whichever runs (only one does), training 1,302,979, valuation 1,302,980 + seat. A1's lab free check, only if A1 is proposed: tables 1,302,986 + i, LBR6-fcpa6 1,302,993, LBR6-wide-T 1,302,994, the arena 1,302,995, BR6 training 1,302,996. 1,302,997 to 1,303,000 held for reruns. Training seeds: A1 continues Mark 3's run (seed 1); the fresh-run fallback and the lab R use seed 1. Route L's own seeds are s1b-blueprint2-route-l (updated 15 Dec 2026).",
+      "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-10"
+    },
+    {
+      "name": "s1b-blueprint2-route-l",
+      "milestone": "S1b",
+      "seeds": [1302921, 1302960],
+      "use": "A stronger base blueprint, Route L: six-lean with merged limps at full scale (docs/research/runs/s1b/blueprint2/PLAN.md, sections 7, 8 and 12). Route L's training 1,302,921. The final reading (the base choice): table i of TUNING_TABLES 1,302,922 + i, its repeat on fresh decks 1,302,929 + i, LBR6-fcpa6 1,302,936, LBR6-wide-T 1,302,937, the arena 1,302,938. The free check's additions at lab scale: a fresh Vlm training 1,302,939 and a fresh C training 1,302,940; Vlm against C at the tables 1,302,941 + i (also S on Vlm against Vlm, on the same decks on purpose); LBR6-fcpa6 1,302,948; the arena 1,302,949; BR6 training 1,302,950, valuation 1,302,951 + seat; the lab leaf build 1,302,957, which the final run's leaf build on Route L's result also uses, as the manager's brief of 17 Dec 2026 sets it (tools/s1b_bp2/final.py, route_l/LAUNCH_FINAL.md). 1,302,958 to 1,302,960 held (the optional alpha check takes them with its own entry first). Route L's curve readings reuse s1b-blueprint2's A0 seeds on purpose. Read once each.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-bp2-l1",
+      "milestone": "S1b-2",
+      "seeds": [1308001, 1308030],
+      "use": "Design B's lab check L1, the cost of forgetting (docs/research/runs/s1b/blueprint2/l1/PREREG.md, section 3 and Amendment 1): training of E2 1,308,001 and of S 1,308,002 (E1 keeps seed 1); table i of TUNING_TABLES, S against E1 and against E2 on the same decks, 1,308,003 + i, its repeat on fresh decks 1,308,010 + i; LBR6 fcpa6 1,308,017, fresh 1,308,018; LBR6-wide-T 1,308,019, fresh 1,308,020; BR6 training 1,308,021, valuation 1,308,022; the arena 1,308,023; the off-tree audit 1,308,024; the dry run 1,308,025 (never read). The 64M and 256M reads use the same seeds on purpose. 1,308,026 to 1,308,030 held for reruns of a step that could not complete. Moved here on 15 Dec 2026 from 1,302,881 to 1,302,910, which s1b-blueprint2-crossover and s1b-bp2-p6-representative hold on main (registered there while this entry was on its branch); the S1b part being full, S1b-2 was opened from the unassigned range for it.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/l1/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-blueprint2-crossover",
+      "milestone": "S1b",
+      "seeds": [1302881, 1302900],
+      "use": "S1b blueprint2: where (or whether) a richer six-max lab blueprint overtakes the plain one with training (docs/research/runs/s1b/blueprint2/crossover/PREREG.md). Training seeds: C_a 1,302,881, C_b 1,302,882, C_c 1,302,883 (six-lean); Vre_a to Vre_c 1,302,884 to 1,302,886 (six-lean-reraises); Vlm_a to Vlm_c 1,302,887 to 1,302,889 (six-lean, limp merged); R, the one-thread reference, 1,302,890. The seven training tables at every rung for every run 1,302,891 + i (i the place in TUNING_TABLES: mixed 1,302,891 to fish247 1,302,897); LBR6-wide-T at every rung for every run 1,302,898. 1,302,899 and 1,302,900 held (a reading on fresh deals, with its own entry first). Read once a rung. Range narrowed 15 Dec 2026 to 1,302,881 to 1,302,900: 1,302,901 to 1,302,920 went to s1b-bp2-p6-representative (#260), registered on main while this entry was still on its branch; no seed from 1,302,899 up was used here.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/crossover/PREREG.md",
+      "date": "2026-12-10"
+    },
+    {
+      "name": "s1b-regression",
+      "milestone": "S1b",
+      "seeds": [1302701, 1302800],
+      "use": "S1b's per-opponent regression readings (docs/research/runs/s1b/AMENDMENT.md, sections 5 and 7): C against R0 at every training, held-out and fresh development table, and the development side of P's leave-one-out. Run 1 from 1,302,701, run 2 from 1,302,751.",
+      "registered_in": "docs/research/runs/s1b/AMENDMENT.md",
+      "date": "2026-12-03"
+    },
+    {"name": "s1b-br6-mark3", "milestone": "S1b", "seeds": [1302651, 1302680], "use": "BR6 on R0's purification (docs/research/runs/s1b/br6_mark3/README.md): Mark 3 and Mark 3 purified, the same BR6 on each. Run: training 1,302,651, valuation 1,302,652 + seat; repeat: training 1,302,661, valuation 1,302,662 + seat.", "registered_in": "docs/research/runs/s1b/br6_mark3/README.md", "date": "2026-12-03"},
+    {"name": "s1b-menu-error-mark3", "milestone": "S1b", "seeds": [1302681, 1302700], "use": "Mark 3's menu error for candidate (c), on Kevin's Mac (docs/research/runs/s1b/menu_mark3/MAC.md) or as one tools/cloud job (README.md there, tools/s1b_menu/job.py; the same seeds, sample and result): bank harvest L1 to L5 1,302,681 to 1,302,685, bank menu's sample 1,302,686, LBR6-wide-T 2,000 deals 1,302,687, its 200-deal timing run 1,302,688.", "registered_in": "docs/research/runs/s1b/menu_mark3/MAC.md", "date": "2026-12-03"},
+    {
+      "name": "s0-eval-bank-np",
+      "milestone": "S0",
+      "seeds": [1300921, 1300940],
+      "use": "E1b, the no-pruning lab bank (experiments.md, 'S0: E1b, the no-pruning lab bank, pre-registered'; Kevin's no pruning in S1b, ROADMAP section 13 item 30): training seeds 1,300,921 for N0 (the arena's and tables' reference) and 1,300,922 to 1,300,926 for N1 to N5, 1,300,927 to 1,300,938 held for more members, 1,300,939 the one-thread bit-for-bit check of the trainer against E1's, 1,300,940 spare. The readings reuse E1's evaluation seeds (s1a-layout-free-check's 1,301,903 and 1,301,905 to 1,301,916; s0-eval-bank's 1,300,911) on purpose, so both banks are read on the same deals.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s0-1-aivat-limps",
+      "milestone": "S0",
+      "seeds": [1300941, 1300980],
+      "use": "S0.1, AIVAT's validation for limp menus at $0 (docs/research/runs/variance/limps/PREREG.md, section 5): the lab blueprints' training, arm S (limp: small blind, the control) 1,300,941, arm M (limp: merged) 1,300,942, arm E (limp: everyone) 1,300,943; the matches, arm S 1,300,951 to 1,300,956, arm M 1,300,957 to 1,300,962, arm E 1,300,963 to 1,300,968 (in each arm X1, X2, X3, X1r, X2r, X3r); the timing matches, AIVAT on and off, 1,300,969 (S), 1,300,970 (M), 1,300,971 (E); the limp counts, agreement lineup 1,300,972 to 1,300,974 and identical lineup 1,300,975 to 1,300,977 (S, M, E). 1,300,944 to 1,300,950 and 1,300,978 to 1,300,980 held for a step that could not complete (a crash, never a match that finished). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/variance/limps/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "s0-1-aivat-limps-explore",
+      "milestone": "S0",
+      "seeds": [1300981, 1300996],
+      "use": "S0.1, AIVAT for limp menus, the exploratory repeat after the verdict (docs/research/runs/variance/limps/EXPLORE.md): 12 agreement matches on the lab files, arm S 1,300,981 to 1,300,984, arm M 1,300,985 to 1,300,988, arm E 1,300,989 to 1,300,992 (in each arm shared randomness off, on, off, on). 1,300,993 to 1,300,996 held for a match that crashed (never one that finished). Registered before any of them is used; changes no verdict.",
+      "registered_in": "docs/research/runs/variance/limps/EXPLORE.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "s0-4-keep-or-revert",
+      "milestone": "S0",
+      "seeds": [1300831, 1300860],
+      "use": "S0.4, keep-or-revert on small games at $0 (docs/research/runs/s0/s0_4/PREREG.md, section 8): the ES-MCCFR blueprints es1e4 and es1e6 of kuhn3 1,300,831 and 1,300,832, of leduc3 1,300,833 and 1,300,834, of kuhn2 1,300,835 and 1,300,836, of leduc2 1,300,837 and 1,300,838. 1,300,839 to 1,300,860 held for a rerun of a step that could not complete. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_4/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "s1a-limps-approx",
+      "milestone": "S1a",
+      "seeds": [1301301, 1301400],
+      "use": "Cheap approximate limp handling (docs/research/runs/phase8b/s1a/limps_approx/), $0, pre-registered in experiments.md ('S1a: cheap approximate limp handling, pre-registered'). Moved here on 3 Dec 2026 from 1,301,201 to 1,301,300, which overlapped s1a-repair-screen-free-check (1,301,201 to 1,301,240), for every run not yet done: M180 against S180 at the training tables (one seed a table, the seed plus the table's place in TUNING_TABLES) 1,301,311 to 1,301,317, original and twin; the repeat of S64?read=limp-hu 1,301,321 to 1,301,327; LBR6-wide-T 1,301,341 (repeat 1,301,342); the arena 1,301,351 (repeat 1,301,352); training seeds 1,301,301 and 1,301,302 held for Stage 2's second trainings; 1,301,361 to 1,301,400 held for Stage 2. Runs done before the move stay on their seeds, inside the free check's span: the training tables 1,301,211 to 1,301,217 (A, B, C, D) and their repeat 1,301,221 to 1,301,227 (tools/compare.py's dealing). They share no deals with the free check: its tables are 1,301,201 to 1,301,207 on the same dealing (hand seed = table seed x 100,003 + hand, under 20,004 hands, so disjoint), and its LBR6 (1,301,211) and arena (1,301,221) are the Rust lbr6 and blueprint table-match, other generators. The reproduction of the limp alternatives' figures re-reads that study's own deals on purpose (1,301,701 to 1,301,707, 1,301,721, 1,301,731), which stay its allocation. Training seed 1 for the Stage 1 lab files.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-leaf-load-lab-checks",
+      "milestone": "S1a",
+      "seeds": [1301601, 1301700],
+      "use": "The lab no-worse checks of loading the leaf tables in f16 (C) or with the opponent alone choosing (B), against (b)'s lab searcher S (docs/research/runs/phase8b/leaf_load/PLAN.md). C: pilot tables 1,301,601 + i, tables 1,301,611 + i, their repeat 1,301,621 + i (i the table's place in TUNING_TABLES), LBR6 pilot 1,301,631, LBR6 1,301,632. B: the same at 1,301,651 + i, 1,301,661 + i, 1,301,671 + i, 1,301,681 and 1,301,682. Amendment 2 (4 Dec 2026, the lab R0 now unpurified, lab_n.bps): the pilots again on it, C's tables 1,301,633 + i and LBR6 1,301,640, B's tables 1,301,683 + i and LBR6 1,301,690; the judged seeds unchanged (none played). Amendment 3 (4 Dec 2026, both arms read never-all-in+near-all-in on main at #192's merge): the pilots again, C's tables 1,301,641 + i and LBR6 1,301,648, B's tables 1,301,691 + i and LBR6 1,301,698; the judged seeds unchanged. The rest held.",
+      "registered_in": "docs/research/runs/phase8b/leaf_load/PLAN.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1a-salvage-raise-sizes",
+      "milestone": "S1a",
+      "seeds": [1301801, 1301820],
+      "use": "The salvage review's count of the training tables' raise sizes against six-lean (docs/research/runs/phase8b/s1a/SALVAGE.md, N; runs/phase8b/s1a/salvage/raise_sizes.py), $0, a count, not a comparison: the seven training tables 1,301,801 to 1,301,807 (table i of TUNING_TABLES on 1,301,801 + i, tools/simulate.py's dealing; the bots in seats 1 to 5, a tag bot standing in for the agent in seat 0); the rest held for a rerun.",
+      "registered_in": "docs/research/runs/phase8b/s1a/SALVAGE.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-r0p-b0-mac",
+      "milestone": "S1a",
+      "seeds": [1301546, 1301557],
+      "use": "R0-P (Mark 3 + N, runs/roadmap/r0_minus_p.json) against B0 on Kevin's Mac, ROADMAP 4.1 item 5's figure for S1b.0's projection against B0 (docs/research/runs/s1b/mac_r0p/MAC.md; tools/s1b_r0p/r0p.py): compare.py, 6,000 hands a table, replayed 6 times, table i of TUNING_TABLES + HELD_OUT_TABLES on 1,301,546 + i (the seven training tables 1,301,546 to 1,301,552, the four held-out ones 1,301,553 to 1,301,556, each on its own decks); 1,301,557 the check's one deck at mixed, never read. Read once.",
+      "registered_in": "docs/research/runs/s1b/mac_r0p/MAC.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-b-lab-n-pfsearch",
+      "milestone": "S1a",
+      "seeds": [1301558, 1301565],
+      "use": "S1b.0: candidate (b) with the preflop search of pots of two on (S_pf; docs/research/runs/s1b/b_lab/PREREG_PF.md), a variant of s1b0-b-lab-n-search's screen. Its judged runs keep s1b0-b-lab-n-search's seeds so that they pair with (b)'s (the tables 1,301,526 to 1,301,532, LBR6-wide-T 1,301,536, the arena's equivalence check 1,301,537, the decision-speed set 1,301,538). This block: 1,301,558 builds lab_n.bps.pfleaf; the pilot (never pooled) 1,301,559 the tables, 1,301,560 the arena, 1,301,561 LBR6; 1,301,562 to 1,301,565 held for reruns. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/PREREG_PF.md",
+      "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-b-lab-n-pfsearch-b",
+      "milestone": "S1a",
+      "seeds": [1301566, 1301581],
+      "use": "S1b.0: option B of S_pf (docs/research/runs/s1b/b_lab/pf_b/PLAN.md): compare.py S_pf --base S at the seven training tables, 60,000 hands a table, at $0. 1,301,566 + i the free check (table i of mixed, stations, nits, tags, lags, maniacs, fish247; never pooled); 1,301,573 + i the judged run; 1,301,580 the merge test (maniacs); 1,301,581 held. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/pf_b/PLAN.md",
+      "date": "2026-12-07"
+    },
+    {
+      "name": "s1b0-b-lab-n-pfsearch-tradeoffs",
+      "milestone": "S1a",
+      "seeds": [1301582, 1301595],
+      "use": "S1b.0: the lab measurement of S_pf's unknown-cost trade-offs p1, p3 and p5 on the preflop search of lab_n (pfsearch:, docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md). 1,301,582 builds the 80,000-deal preflop leaf tables, 1,301,583 the 16-lane ones, 1,301,584 another 20,000-deal draw; the pilot (never pooled) 1,301,585 the tables and 1,301,586 LBR6 (and the build check); LBR6-wide-T 1,301,587 for every arm; the tables 1,301,588 + the table's place in TUNING_TABLES for every arm; 1,301,595 held for a rerun. Amendment 1 (8 Dec 2026): the run is on lab_t, a sibling training of lab_n's spec, and 1,301,595 builds lab_t's own C leaf tables. Read once.",
+      "registered_in": "docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "s1b0-r0-search",
+      "milestone": "S1a",
+      "seeds": [1301821, 1301845],
+      "use": "S1b.0: (b) at full scale, the searcher S (and S_pf) on R0-P (Mark 3) against R and B0 at the seven training tables (docs/research/runs/s1b/r0_search/PLAN.md; tools/s1b_r0s/job.py). The pilot (never pooled, never read as a result): 1,301,821 Mark 3's leaf tables at 250,000 deals, 1,301,822 the pfleaf, 1,301,823 + i the tables (i the place in TUNING_TABLES: mixed 1,301,823 to fish247 1,301,829), 1,301,830 the latency harness's decisions. The judged run: 1,301,831 the leaf tables, 1,301,832 the pfleaf, 1,301,833 + i the tables (1,301,833 to 1,301,839), 1,301,840 the latency harness's decisions. 1,301,841 to 1,301,845 held for reruns. Read once, no repeat (a measurement, not a promotion). Moved on 9 Dec 2026, before any use (the pilot had not launched), from 1,301,566 to 1,301,590, which clashed with two earlier registrations already run: S_pf option B (1,301,566 to 1,301,581) and S_pf's trade-offs (1,301,582 to 1,301,595); the same split, each seed plus 255 (PLAN.md, \"Amendment 1\").",
+      "registered_in": "docs/research/runs/s1b/r0_search/PLAN.md",
+      "date": "2026-12-08"
+    },
+    {
+      "name": "l3-adaptation",
+      "milestone": "later",
+      "seeds": [1311001, 1312000],
+      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations. Since 23 Dec 2026 (Amendment 2) its readings use 1,311,301 to 1,311,603 only, X and S both played fresh; PREREG_FC.md, \"Seeds\", has the split.",
+      "registered_in": "docs/research/runs/l3/DESIGN.md",
+      "date": "2026-12-11"
+    },
+    {
+      "name": "s1b-bp2-p10b",
+      "milestone": "S1b-2",
+      "seeds": [1308031, 1308045],
+      "use": "Design B's part 10b, the storage rule's checks (docs/research/runs/s1b/blueprint2/p10b/PREREG.md, section 8): training of the exact arms X1 1,308,031 and X2 1,308,032 and of the shared arm S 1,308,033; BR6 on the three, the response's training 1,308,034 and its valuation hands 1,308,035; LBR6-wide-T on the three, paired by deal, 1,308,036; the checkpoint-recovery lab run (one session and stopped twice, one thread) 1,308,037; the representative-scale training of design B 1,308,038; the dry run 1,308,039 (never read). 1,308,040 to 1,308,045 held for reruns of a step that could not complete. In S1b-2, the part opened for L1's s1b-bp2-l1 (1,308,001 to 1,308,030), whose milestone line this entry repeats so either can merge first.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/p10b/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
+      "name": "s1b-route-l-diagnostic-c",
+      "milestone": "later",
+      "seeds": [1316001, 1316020],
+      "use": "S1b Route L, diagnostic (c) of the free check's stop (docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md), at $0 and not a reading: Vlm at one seat among five Vlm through search table-match, 1,316,001 (D1); S and its paired Vlm control on fresh seeds 1,316,011 to 1,316,013 (D3), and on 1,316,011 S with multi=off (D4) and the diagnostic build's checks (D5-z, D5-w, D6). 1,316,014 to 1,316,020 held for a follow-up of this diagnostic. Registered after the runs (16 Dec 2026): the seeds were taken from this unallocated part of the block by mistake instead of S1b's own, and are kept here as used.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/diag/README.md",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "s1b-route-l-free-check-amendment5",
+      "milestone": "later",
+      "seeds": [1316021, 1316040],
+      "use": "S1b Route L, the free check's item (v) again with S_off (the searcher with multi=off), plan.json amendment 5 (docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json; Kevin's decision (c1), 16 Dec 2026): S_off against Vlm at the seven training tables, table i of TUNING_TABLES on 1,316,021 + i (compare.py, each table on its own decks); the searcher's counts, S_off at one seat among five Vlm, 1,316,028. 1,316,029 to 1,316,040 held: a step of this amendment played again on fresh seeds takes them with its own entry first. Registered before any of them is used. S1b's part of the block (1,302,001 to 1,303,000) has no seed left, so they sit in the later part beside diagnostic (c)'s. The leaf tables are built again from the plan's own seed (1,302,957, s1b-blueprint2-route-l). Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "s1b-route-l-limp-diagnosis",
+      "milestone": "later",
+      "seeds": [1316041, 1316060],
+      "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read); the dry run and the memory check 1,316,060 (deleted, never read; recorded in the diagnosis's README.md, this line corrected on 18 Dec 2026, it had listed 1,316,060 as held). 1,316,050 to 1,316,058 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md",
+      "date": "2026-12-17"
+    },
+    {
+      "name": "s0-3-abstraction-errors",
+      "milestone": "later",
+      "seeds": [1316401, 1316440],
+      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md, sections 11 and 14). Moved here on 22 Dec 2026 from 1,300,831 to 1,300,850, which overlapped s0-4-keep-or-revert (1,300,831 to 1,300,860); every result on the old seeds is set aside, never read again or pooled. 1,316,401 trains the lab stand-in; 1,316,402 to 1,316,406 the five harvests, one a lineup; 1,316,407 the sample's order; 1,316,408 to 1,316,440 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_3/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-limp-remedies",
+      "milestone": "later",
+      "seeds": [1316061, 1316100],
+      "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-review-mechanism",
+      "milestone": "later",
+      "seeds": [1316161, 1316200],
+      "use": "S1b limp review, items 2 and 3 (mechanism decomposition; stress tests of excluded limp lines), at $0 (docs/research/runs/s1b/limp_review/mechanism/PREREG.md, section 7): training S_3 1,316,161, M_3 1,316,162, L2_3 1,316,163 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M; new replicates of the diagnosis's and the remedies' files); 1,316,164 to 1,316,166 held for second replicates; 1,316,167 held; every LBR6 reading at 100bb that pairs by deal (standard fcpa6, the postflop-only exploiter, fca6 and menu6, the forced lines and their bases) 1,316,168; LBR6-wide-T 1,316,169; self-play counts 1,316,170; the paired tuning tables, table i of TUNING_TABLES on 1,316,171 + i (1,316,171 to 1,316,177); the stack-depth readings 1,316,180; the arms' table counts 1,316,181 + i (1,316,181 to 1,316,187) and B0's 1,316,188 + i (1,316,188 to 1,316,194); dry runs 1,316,199 and 1,316,200 (never read). The rest held for reruns. Registered before any of them is used but the dry run's 1,316,199.",
+      "registered_in": "docs/research/runs/s1b/limp_review/mechanism/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "s1b-limp-review-lbr6-power",
+      "milestone": "later",
+      "seeds": [1316201, 1316240],
+      "use": "S1b limp review, items 4 and 6 (docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md, section 2): training S_a 1,316,201, M_a 1,316,202, L2_a 1,316,203 (k10, 64M; 1,316,204 held for a second S); LBR6 fcpa6, fcpa-all and mixed-population deals 1,316,205; LBR6-wide-T 1,316,206; ABR6 training 1,316,207 to 1,316,212; ABR6 evaluation 1,316,213; self-play counts 1,316,215; the power Monte Carlo 1,316,216; 1,316,214 and 1,316,217 to 1,316,229 held for reruns; pilots, dry runs and tests 1,316,230 to 1,316,240 (timed, deleted, never read). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "council-full-size",
+      "milestone": "later",
+      "seeds": [1316951, 1317000],
+      "use": "The council at full size on Mark 3's 4,096M file (docs/research/runs/council_full_size/PLAN.md), eight blocks a half. doubles-small, stations, recs, recmix, nits, types-small, the strong opponents, and the players who change at doubles-big and real-average: 1,316,951 to 1,316,958 in half 1 and 1,316,959 to 1,316,966 in half 2. doubles-big, real-average, real-five, mixed, types-big, sensible-tag, copies, and the players who change at doubles-small and stations: 1,316,967 to 1,316,974 and 1,316,975 to 1,316,982. The dry runs on lab files 1,316,983 to 1,316,990 (never read). 1,316,991 to 1,317,000 held. The other-card-groups file trains on the training seed. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council_full_size/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "s1b-a0-2048-repeat",
+      "milestone": "later",
+      "seeds": [1316441, 1316450],
+      "use": "A0's pending strength repeat (docs/research/runs/s1b/blueprint2/a0r/PREREG.md; Kevin, 22 Dec 2026): Mark 3's 2,048M file against R+ at the seven tuning tables, table i of TUNING_TABLES on 1,316,441 + i (1,316,441 to 1,316,447), 150,000 hands a table. 1,316,448 to 1,316,450 held. 1,316,101 to 1,316,360 are the limp review's lanes' and 1,316,401 to 1,316,440 S0.3's, registered on their own branches. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/a0r/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-searcher-check",
+      "milestone": "later",
+      "seeds": [1316451, 1316480],
+      "use": "S1b, the searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md), in one of two ways since 23 Dec 2026: strength on its 1,024M file (R+), or leaf tables and strength on its 4,096M file (R4); the exploiters only after a gain. The leaf tables of R4 1,316,456. The strength runs: the arena (each arm at one seat among five copies of the base, every arm on the same deals, and the same deals on either base, on purpose) 1,316,451, the latency harness on S_off and S_fix 1,316,454. The exploiters' run: LBR6-wide-T against S_off, R4 and R+ 1,316,452; LBR6-fcpa6 against the same three 1,316,453. The strength runs' tables play the judged run's own decks (s1b0-r0-search, 1,301,833 to 1,301,839) on purpose: S_off, R4 and B0 on the decks where R+, B0 and the judged S have been read; on R+ 14 of the judged run's own shards of S are played again. The free check at $0: training the lab file 1,316,461, its leaf tables 1,316,462, the seven tuning tables 1,316,463 + i (1,316,463 to 1,316,469), the arena 1,316,470, wide-T 1,316,471, fcpa6 1,316,472, the latency harness 1,316,473; the broken leaf tables' test 1,316,463 to 1,316,469 again (the same decks, on purpose); the dry runs 1,316,474 to 1,316,480 (every kind on 1,316,474, its tables 1,316,474 + i; never read). The Monte Carlo of the rule's outcomes (outcomes.py; no hand is played) 1,316,455. 1,316,457 to 1,316,460 held for reruns of a step that could not complete. 1,316,101 to 1,316,450 are taken on other branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/searcher_check/PLAN.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-m4096-fresh",
+      "milestone": "later",
+      "seeds": [1316481, 1316500],
+      "use": "Mark 3's 4,096M file against R+ on fresh deals at the formal sizes of 22 Dec 2026 (docs/research/runs/s1b/blueprint2/m4r/PREREG.md): strength at the seven tuning tables, table i of TUNING_TABLES on 1,316,481 + i and its repeat on 1,316,488 + i, 150,000 hands a table each; LBR6-fcpa6 on 1,316,495 (100,000 deals) and LBR6-wide-T on 1,316,496 (22,000 deals), against both files on the same deals. 1,316,497 to 1,316,500 held. 1,316,451 to 1,316,480 are the searcher check's, registered on its own branch. Registered before any of them is used. Read once.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/m4r/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
+      "name": "s1b-limp-review-remedies",
+      "milestone": "later",
+      "seeds": [1316241, 1316320],
+      "use": "S1b limp review, item 5, the targeted remedies screen at lab scale and $0 (docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md, section 7): training S_1 1,316,241, M_1 1,316,242, L2_1 1,316,243, S_2 1,316,244, M_2 1,316,245, L2_2 1,316,246 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M); 1,316,247 to 1,316,260 the remedy arms' trainings, each named in PREREG.md before it is used; the seven tuning tables, table i of TUNING_TABLES on 1,316,261 + i; LBR6-fcpa6 and its diagnostic settings 1,316,268 (every file on the same deals); LBR6-wide-T 1,316,269; self-play 1,316,270; pilots and dry runs 1,316,271 to 1,316,275 (never read). 1,316,276 to 1,316,320 held for fresh-seed repeats and reruns. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "audit-tree-choice",
+      "milestone": "later",
+      "seeds": [1317001, 1317100],
+      "use": "Step 4.2 of the audit's plan, the choice of the tree at lab scale and $0 (docs/research/runs/tree_choice/PLAN.md, i = 1 to 4 for the machine): training S 1,317,000 + i, MW 1,317,010 + i, MWI 1,317,020 + i; the strangers' card tables 1,317,030 + i, their trainings 1,317,040 + i and 1,317,050 + i; matches 1,317,060 + i; weaker tables 1,317,070 + i; LBR6-fcpa6 1,317,080 + i; LBR6-wide-T 1,317,090 + i. The rest held for reruns. 1,316,501 to 1,317,000 are the audit's other lanes', registered on their own branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/tree_choice/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "audit-trainer-repeat",
+      "milestone": "later",
+      "seeds": [1317101, 1317110],
+      "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
+      "date": "2026-12-23"
+    }
+  ]
+}
