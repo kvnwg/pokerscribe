@@ -16,3 +16,10 @@ whether its early advantage lasts in long training. `vec/README.md` has the step
 `x15`: the same seat played five ways on the same deals: a strategy file, B0, the file with B0's moves behind the add-on's
 gate, the add-on, and the add-on starting from B0's move. Build with `cargo build --release` in `audit_scratch/x15`, then run
 `five.py` from the repository's root (its docstring has the command). Its add-on repeats `x14`'s exactly on the same deals.
+
+`x16`: a second way to read opponents. Each one is our own strategy file, bent by four weights (fold, check, call, raise) in
+six kinds of spot, fitted online to what the player does. The gate opens only for players the bent file has predicted better
+than the plain file, action by action, before learning from them. Moves come from play-outs with everyone on their bent file.
+
+    cargo build --release
+    target/release/x16 --bp FILE.bps --tables K10_DIR --bent yes --only real-average,real-five --secs 300 --seed 7200 --threads 4
