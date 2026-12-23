@@ -1,0 +1,8 @@
+{"table": "real-average", "council": "GTD", "seed": 9952, "hands": 9822, "file": [43.73, 12.97], "gain": [10.38, 7.44], "priced": [14.67, 2.91], "of it where the file folds": [4.29, 1.65], "moves changed": 0.0528}
+{"table": "real-average", "council": "GTD", "by session": [10.38, 7.95], "sessions": 34, "session": 300, "bait": 0}
+{"table": "real-average", "council": "GTDp", "seed": 9952, "hands": 9822, "file": [43.73, 12.97], "gain": [-143.41, 24.49], "priced": [-121.06, 9.47], "of it where the file folds": [-161.15, 8.65], "moves changed": 0.3161}
+{"table": "real-average", "council": "GTDp", "by session": [-143.41, 25.40], "sessions": 34, "session": 300, "bait": 0}
+{"table": "real-average", "council": "GTDu", "seed": 9952, "hands": 9822, "file": [43.73, 12.97], "gain": [18.25, 7.65], "priced": [18.99, 3.34], "of it where the file folds": [5.62, 1.85], "moves changed": 0.0465}
+{"table": "real-average", "council": "GTDu", "by session": [18.25, 7.69], "sessions": 34, "session": 300, "bait": 0}
+{"table": "real-average", "council": "GTDpo", "seed": 9952, "hands": 9822, "file": [43.73, 12.97], "gain": [-152.34, 25.13], "priced": [-131.32, 9.68], "of it where the file folds": [-171.69, 8.91], "moves changed": 0.3355}
+{"table": "real-average", "council": "GTDpo", "by session": [-152.34, 27.17], "sessions": 34, "session": 300, "bait": 0}
