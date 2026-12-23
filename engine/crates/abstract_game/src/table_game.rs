@@ -151,6 +151,8 @@ impl TableTree {
             bet: state.bets()[player] as u16,
             stack: state.stacks()[player] as u16,
             pot: state.pot() as u16,
+            cell: crate::population::cell(state),
+            limps: state.history().iter().filter(|m| matches!(m.action, Play::Call)).count() as u8,
         });
         self.nodes.push(TableNode {
             player: player as u8,
