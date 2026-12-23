@@ -11,7 +11,7 @@ export PYTHONPATH=$S/pe_main
 for N in 300 1000 3000; do
   $S/venv/bin/python $S/wtmain/tools/l3_notes.py oracle --x "$XN" --hero "blueprint:lab_n.bps?read=never-all-in+near-all-in&map=1" \
     --table stations --hands $N --seed 7 --out $S/matdiag/books/stations-$N.psbook > $S/matdiag/oracle-$N.out 2>&1
-  $S/venv/bin/python $S/wtmain/tools/compare.py "$SN" 60 --base "$XN&frozen=1&book=$S/matdiag/books/stations-$N.psbook" \
+  $S/venv/bin/python $S/wtmain/tools/compare.py --shared-cards "$SN" 60 --base "$XN&frozen=1&book=$S/matdiag/books/stations-$N.psbook" \
     --tables stations --seed 8 --jobs 1 --sessions 10 --save $S/matdiag/play-$N.json > $S/matdiag/play-$N.out 2>&1
   $S/venv/bin/python -c "
 import json

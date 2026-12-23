@@ -7,7 +7,11 @@
     python tools/compare.py '{"bet_size": 0.5}' 2000 --players 2           # heads-up
 
 Each hand is dealt from a seed, and the bots' choices come from a seed too, so both
-variants see the same cards and the same opponents. The hand is played with the base
+variants see the same cards and the same opponents. The seed is made from --seed, the table and
+the deal's number, so each table has its own cards and the pooled SE can take the tables as
+independent. Until 23 Dec 2026 the table was not in it: every table of a run on one seed played
+the same cards. --shared-cards deals them that way, to play a finished run again to the same
+numbers; never for a new run. The hand is played with the base
 variant; at each of the app's decisions the other variant is asked as well. If they
 never disagree the result is the same and the hand counts as a difference of zero; if
 they do, the hand is replayed with the other variant from the start. The win-rate
@@ -93,6 +97,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import math
 import os
@@ -122,11 +127,20 @@ def deal(k: int, method: str, players: int = 6) -> tuple:
     return divmod(k, players) if method == "duplicate" else (k, 0)
 
 
+def table_seed(seed: int, table: str, shared_cards: bool = False) -> int:
+    """The seed of a table's hands (their cards, seats and bots) in a run on `seed`: its own for
+    each table. shared_cards: the run's seed itself, the same for every table, as every run before
+    23 Dec 2026 was dealt."""
+    if shared_cards:
+        return seed
+    return int.from_bytes(hashlib.sha256(f"{seed}/{table}".encode()).digest()[:8], "big")
+
+
 def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0, stacks: str = "even",
            profiles: bool = False, method: str = "classic", adjust: bool = True, adjust_all: bool = False,
            start: int = 0, resample: int = 1, use_hidden: bool = False, lean: bool = False,
            redeal: bool = False, exact_luck: bool = False, players: int = 6, sessions: int = 0,
-           numbers: str = "hand", save_books: str | None = None):
+           numbers: str = "hand", save_books: str | None = None, shared_cards: bool = False):
     """With profiles, the app learns the bots' styles from the hands as in watch mode. They are
     learned from the base variant's hands; a replayed hand starts from the same profiles.
     players: 6 (six-max) or 2 (heads-up, tools/simulate.py); with duplicate, each deck is
@@ -186,7 +200,9 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     counts, each taken before the hand was learned, see m1_summary; "commits": each measured
     commit of X's rounds as [street, D, p_size], what tools/l3_kappa.py calibrates κ on), and
     save_books a folder for each stream's end book.
-    numbers "deck" (a test hook): the duplicate order with the session mode's numbers."""
+    numbers "deck" (a test hook): the duplicate order with the session mode's numbers.
+
+    shared_cards: deal every table the same cards, to play a finished run again (table_seed)."""
     assert method in METHODS, method
     assert players in sim.PLAYERS, players
     assert resample <= 1 or (method != "classic" and not profiles), "resample needs keyed bots and no profiles"
@@ -217,6 +233,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     else:
         order = range(start, start + n)
     unobserved, m1, commits = 0, {}, []
+    seed = table_seed(seed, table, shared_cards)
     for k in order:
         sim.clear_advice_cache()
         d, r = deal(k, method, players)
@@ -367,34 +384,38 @@ def _worker_context(agents):
 
 
 def _paired_star(args):
-    *rest, start, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books = args
+    *rest, start, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books, shared_cards = args
     return paired(*rest, start=start, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
-                  exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books)
+                  exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books,
+                  shared_cards=shared_cards)
 
 
 def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0,
                stacks: str = "even", profiles: bool = False, method: str = "classic", adjust: bool = True,
                adjust_all: bool = False, jobs: int = 1, resample: int = 1, use_hidden: bool = False,
                lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6,
-               first: int = 0, sessions: int = 0, save_books: str | None = None):
+               first: int = 0, sessions: int = 0, save_books: str | None = None, shared_cards: bool = False):
     """paired() split over `jobs` processes by whole decks and merged; the result is the same
     hand for hand. With profiles the hands depend on the ones before, so it runs in one.
     first: play hands first .. first + n - 1 of the seed's run (a shard, --first-hand; whole
     decks), each the hand the whole run plays. sessions (paired's session mode): split by
-    whole sessions, each worker's in order."""
+    whole sessions, each worker's in order. shared_cards: only to play a finished run again
+    (table_seed)."""
     assert not (profiles and first), "with profiles the hands depend on the ones before: no shards"
     unit = players * sessions if sessions else players
     if jobs <= 1 or profiles or n < 2 * unit:
         return paired(base, other, n, table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all,
                       start=first, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
-                      exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books)
+                      exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books,
+                      shared_cards=shared_cards)
     from concurrent.futures import ProcessPoolExecutor
 
     chunk = -(-n // jobs)
     chunk += (-chunk) % unit  # whole decks (whole sessions in the session mode)
     starts = list(range(first, first + n, chunk))
     args = [(base, other, min(chunk, first + n - st), table, seed, depth_bb, stacks, profiles, method, adjust,
-             adjust_all, st, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books)
+             adjust_all, st, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books,
+             shared_cards)
             for st in starts]
     agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
     context, preload = _worker_context(agents)
@@ -625,6 +646,9 @@ def main():
                          "stream; hands are whole sessions; standard errors by session")
     ap.add_argument("--save-books", metavar="DIR",
                     help="with --sessions and L3's X: save each stream's end book in DIR (never in the repository)")
+    ap.add_argument("--shared-cards", action="store_true",
+                    help="deal every table the same cards, as before 23 Dec 2026: only to play a finished run again "
+                         "to the same numbers (the pooled SE is then too small; the deck-unit one is printed below it)")
     a = ap.parse_args()
     sim.SHORT_RAISE = a.short_raise
     if a.resample is None:
@@ -664,7 +688,7 @@ def main():
                                                     a.stacks, a.profiles, a.method, adjust, a.adjust_all, a.jobs,
                                                     a.resample, use_hidden, a.lean and use_hidden, a.redeal,
                                                     a.exact_luck, a.players, a.first_hand, a.sessions,
-                                                    a.save_books)
+                                                    a.save_books, a.shared_cards)
         units = extra["decks"] if a.method == "duplicate" else None
         wa, ea = summary(sa["hands"], units)
         wb, eb = summary(sb["hands"], units)
@@ -775,6 +799,11 @@ def main():
         hs, hse = summary(total_hid, units)
         line += f"  hidden cards {hs:+6.1f} ± {hse:4.1f}"
     print(f"{line} bb/100 over {len(total)} hands, {a.method} ({time.time() - t0:.0f}s)")
+    if a.shared_cards and len(saved["tables"]) > 1:
+        by_deck = [u for _, u in total_units]
+        name, values = (f"replayed {a.resample} times", total_res) if total_res else ("difference", total)
+        print(f"          the tables share their cards, so the SEs above are too small: with each deck one unit "
+              f"across the tables, {name} ± {summary(values, by_deck)[1]:.1f}")
     if a.sessions:
         print(f"ALL       session mode, base - other: "
               f"{session_line(total_judged, total_sessions, total_units)} bb/100")

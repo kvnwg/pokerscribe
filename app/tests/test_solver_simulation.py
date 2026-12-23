@@ -43,7 +43,7 @@ def calls(monkeypatch):
 def _run(compare, jobs=1):
     """36 hands in which the solver changes some decisions, replayed 3 times from the split."""
     _, _, diffs, replayed, extra = compare.run_paired({}, ON, 36, "maniacs", 2, method="duplicate", resample=3,
-                                                       jobs=jobs)
+                                                       jobs=jobs, shared_cards=True)
     return diffs, replayed, extra["adjusted"], extra["resampled"]
 
 

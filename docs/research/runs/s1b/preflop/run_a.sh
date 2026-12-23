@@ -51,7 +51,7 @@ for k in 0 1 2 3 4 5 6; do
     tag=T-A-$t-$(printf %05d "$h")
     [ -f "$OUT/$tag.json" ] && continue
     log "$tag"
-    (cd "$REPO" && "$PY" tools/compare.py "$A" "$n" --first-hand "$h" --base "$R" --tables "$t" \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "$A" "$n" --first-hand "$h" --base "$R" --tables "$t" \
        --seed $((1302811 + k)) --jobs 4 --save "$F/$tag.json" > "$OUT/$tag.out" 2>&1)
     "$PY" "$W/../p_lab/reduce_tables.py" "$F/$tag.json" "$OUT/$tag.json.tmp"
     mv "$OUT/$tag.json.tmp" "$OUT/$tag.json"

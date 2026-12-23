@@ -43,7 +43,7 @@ export OUT PY
     done
   done
 } | xargs -P "${JOBS:-4}" -L 1 bash -c 'name=$0; m=$1; seed=$2; json=$3; shift 3
-  "$PY" tools/compare.py "$json" 3000 "$@" --players 2 --method "$m" --seed "$seed" --save "$OUT/${name}_${m}_${seed}.json" \
+  "$PY" tools/compare.py --shared-cards "$json" 3000 "$@" --players 2 --method "$m" --seed "$seed" --save "$OUT/${name}_${m}_${seed}.json" \
     > "$OUT/${name}_${m}_${seed}.txt" 2>&1
   echo "done $name $m $seed"'
 "$PY" docs/research/runs/phase1_gate4_summary.py "$OUT" --new-seeds 1111,1212 --old-seeds 1111,1212,1313,1414 \

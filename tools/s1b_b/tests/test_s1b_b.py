@@ -147,6 +147,25 @@ def test_a_malformed_config_is_refused(change):
         J.check_config(cfg)
 
 
+def test_the_faulty_searcher_plays_only_the_finished_run():
+    """The lab's S is faulty in pots of three or more (docs/research/runs/s1b/launch/PLAN.md, line
+    70): its finished run may be replayed, nothing new."""
+    for change in (lambda c: c["conditions"]["es"].update(seed=1),
+                   lambda c: c["conditions"]["a"].update(seed=1),
+                   lambda c: c["equivalence"]["pieces"][0].update(seed=1)):
+        cfg = load_config()
+        J.check_config(cfg)
+        change(cfg)
+        with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+            J.check_config(cfg)
+
+
+def test_the_digest_leaves_out_the_record_of_the_old_cards():
+    """compare.py's save says since 23 Dec 2026 whether the tables shared their cards; the pinned
+    digests are older."""
+    assert not J.compared("args.shared_cards") and J.compared("args.seed")
+
+
 # --- the digest and the walk ---
 
 def test_the_digest_skips_clock_fields_and_the_output_path_and_nothing_else(tmp_path):

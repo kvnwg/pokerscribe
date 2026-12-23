@@ -50,7 +50,7 @@ export OUT HANDS SEED PY RESAMPLE
   done
 } | xargs -P "${JOBS:-4}" -L 1 bash -c 'name=$0; m=$1; json=$2; shift 2
   res=1; [ "$m" != classic ] && res=${RESAMPLE:-1}
-  "$PY" tools/compare.py "$json" "$HANDS" "$@" --method "$m" --seed "$SEED" --resample "$res" --save "$OUT/${name}_$m.json" \
+  "$PY" tools/compare.py --shared-cards "$json" "$HANDS" "$@" --method "$m" --seed "$SEED" --resample "$res" --save "$OUT/${name}_$m.json" \
     > "$OUT/${name}_$m.txt" 2>&1
   echo "done $name $m"'
 "$PY" docs/research/runs/phase1_gate_summary.py "$OUT"

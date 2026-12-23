@@ -10,6 +10,9 @@
 #   ENGINE_LIB  a folder holding pokerscribe_engine built from this checkout (for read.py)
 # Optional: RUSTUP_HOME (default ~/.rustup), CORES (default 4), SLOTS (default 4).
 # The checkout must be clean: make_config refuses one with changes.
+# This is the record of a finished run, on the multiway setting judged on 13 Dec 2026. Since 23 Dec
+# 2026 make_config and job refuse that setting (tools/multiway_guard.py), so play it again from
+# its own commit (README.md), not from a later checkout.
 set -uo pipefail
 : "${DRY:?}" "${LAB:?}" "${LAB_SHA256:?}" "${K10:?}" "${ENGINE_LIB:?}"
 R=$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)

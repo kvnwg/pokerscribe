@@ -17,6 +17,10 @@ evidence here.
 
 `python tools/compare.py '<overrides>' <hands> --tables <tables> [--stacks even|uneven|tourney] [--profiles]`
 
+**Replaying a run from before 23 Dec 2026** needs `--shared-cards` (`tools/compare.py` and
+`tools/battery.py`): those runs dealt every table of one seed the same cards, and the commands
+below don't name the option. New runs never use it: each table now has its own cards.
+
 Every row under Results was made before Phase 1, with what is now `--method classic`, whose
 raw difference gives exactly those numbers again (a test pins two runs). From Phase 1 on the
 default is duplicate deals with the luck adjustment and replays; see "Phase 1" below.

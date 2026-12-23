@@ -110,6 +110,8 @@ def compare(argv) -> None:
     p.add_argument("--seed", type=int, default=101)
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--save", required=True)
+    # A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+    p.add_argument("--shared-cards", action="store_true", required=True)
     a = p.parse_args(argv)
     hold_or_fail(f"tables:{a.seed}:{a.tables}")
     hands = a.hands + (-a.hands) % 6
