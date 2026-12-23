@@ -41,7 +41,9 @@ fn game_with(rule: Option<LimpRule>, players: usize, stack_bb: u32) -> Table {
 fn root(players: usize, stack_bb: u32) -> State {
     let config = Config::new(&vec![stack_bb * 100; players], 50, 100, 0, 0).unwrap();
     let cards: Vec<Card> = (0..2 * players as Card + 5).collect();
-    let hole: Vec<[Card; 2]> = (0..players).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+    let hole: Vec<[Card; 2]> = (0..players)
+        .map(|k| [cards[2 * k], cards[2 * k + 1]])
+        .collect();
     let board: [Card; 5] = cards[2 * players..].try_into().unwrap();
     State::new(&config, Deal::new(&hole, board).unwrap()).unwrap()
 }
@@ -130,13 +132,22 @@ fn restricted_limp_trees_offer_a_limp_exactly_where_the_rule_allows_one() {
             size(Some(LimpRule::parse(&room).unwrap())),
             size(Some(LimpRule::Everyone))
         );
-        assert_eq!(size(Some(LimpRule::parse("limited:sb:1").unwrap())), size(None));
+        assert_eq!(
+            size(Some(LimpRule::parse("limited:sb:1").unwrap())),
+            size(None)
+        );
     }
 }
 
 /// The real state reached along each line of `tree` to the flop, with the line's flop
 /// decision point and whether it has a limp the small-blind rule doesn't allow.
-fn flop_starts(tree: &TableTree, node: u32, state: &State, limp: bool, out: &mut Vec<(State, u32, bool)>) {
+fn flop_starts(
+    tree: &TableTree,
+    node: u32,
+    state: &State,
+    limp: bool,
+    out: &mut Vec<(State, u32, bool)>,
+) {
     let acts: Vec<Action> = tree.actions(node).collect();
     for (i, &a) in acts.iter().enumerate() {
         let mut s = state.clone();
@@ -159,7 +170,9 @@ fn start(state: &State) -> Start {
     let mut committed = [0; 6];
     let n = state.num_players();
     committed[..n].copy_from_slice(&state.committed()[..n]);
-    let folded = (0..n).filter(|&i| state.is_folded(i)).fold(0u8, |m, i| m | 1 << i);
+    let folded = (0..n)
+        .filter(|&i| state.is_folded(i))
+        .fold(0u8, |m, i| m | 1 << i);
     (folded, committed)
 }
 
@@ -235,7 +248,10 @@ fn merged_limp_lines_meet_at_each_flop_start_and_other_lines_are_the_menus_own()
         let before = own_nodes.len();
         own_nodes.dedup();
         assert_eq!(own_nodes.len(), before, "own lines keep their own trees");
-        assert!(limp_lines > 0 && merged_lines > 0, "{players}: {limp_lines} {merged_lines}");
+        assert!(
+            limp_lines > 0 && merged_lines > 0,
+            "{players}: {limp_lines} {merged_lines}"
+        );
         // Lines without a limp the small-blind rule forbids: the menu's own tree, node for
         // node (only the limps it lacks added before the flop).
         let mut lo = Vec::new();

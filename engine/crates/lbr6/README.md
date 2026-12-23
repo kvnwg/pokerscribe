@@ -142,6 +142,13 @@ with its SE over deals, so the lines add up to the total; the same by players at
 by LBR6's seat. `--line-rows FILE` (implies `--by-line on`) saves one CSV row a hand LBR6
 played (deal, replay, position, line, players at the flop, all-in equity, A6). Added for the
 Route L limped-pot diagnosis (`docs/research/runs/s1b/blueprint2/route_l/diagnosis/`).
+`--decision-rows FILE` (off by default; every other output is unchanged with it on) saves one CSV
+row a local decision of LBR6's: its street, opponents in, the hand's line and players at the
+flop, the values of the action taken, of check or call and of the best option, the chips LBR6 had
+in at the decision, and what the decision realized (the final net plus those chips, in real chips
+and in all-in equity). The mean of realized minus expected shows where the one-step model (the
+checkdown, a raise taken as a call, independent ranges) is off (`src/decisions.rs`; added for the
+limp review, `docs/research/runs/s1b/limp_review/lbr6_power/`).
 `examples/preflop_lines.rs` plays a blueprint against itself (no LBR6) and counts how often each
 seat limps or raises first in or behind limpers, and how often each line reaches a flop of 2 to
 6 players: the strategy's own preflop lines, for the same diagnosis.
@@ -163,6 +170,7 @@ shards hold every deal once and recomputes the report's figures from their rows 
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
 | `src/lines.rs` (7) | The preflop line of a hand: every kind, the small blind completing, a limp then a raise, the big blind's check not a limp, cells adding up by line, by players and by seat |
 | `tests/by_line.rs` (2) | `--by-line` off by default: the report and deal rows the same as before, no `by_line` key. On: the lines, players and seats add up to the total (all-in equity and A6), seats match `by_seat`, one row a hand, no flop exactly when no players at the flop |
+| `tests/decision_rows.rs` (3) | `--decision-rows` off by default; on, the report, deal rows and line rows the same; one row a local decision, by street, in order, a fold realizing exactly 0; heads-up on the river against always-call (where the model is exact) realized minus expected within 4 SE of 0 over 20,000 deals |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
 | `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report; against L3's X, frozen (one instance a place, S's deal rows) and learning (`--rotation`, its report under `l3`) |
 

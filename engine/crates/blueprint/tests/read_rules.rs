@@ -81,7 +81,10 @@ fn rules_are_named_and_split_from_a_file_name() {
     assert!(ReadRules::parse("").is_err());
     assert!(ReadRules::parse("never-all-in+").is_err());
     assert!(ReadRules::parse("never-all-in,last-node").is_err());
-    assert_eq!(ReadRules::split("six.bps").unwrap(), ("six.bps", ReadRules::default()));
+    assert_eq!(
+        ReadRules::split("six.bps").unwrap(),
+        ("six.bps", ReadRules::default())
+    );
     assert_eq!(
         ReadRules::split("six.bps?read=never-all-in").unwrap(),
         ("six.bps", on)
@@ -161,7 +164,11 @@ fn at_step(bp: &TableBlueprint<Category>, line: &[(usize, Action)], i: usize) ->
 fn never_all_in_changes_the_reading_only_where_a_raise_was_read_as_all_in() {
     let n = 3;
     let stack_bb = 40;
-    let solver = table_trained(n, stack_bb, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let solver = table_trained(
+        n,
+        stack_bb,
+        if cfg!(debug_assertions) { 300 } else { 3_000 },
+    );
     let default = table_play(&solver);
     let on = table_play(&solver).with_read_rules(ReadRules {
         never_all_in: true,
@@ -198,7 +205,10 @@ fn never_all_in_changes_the_reading_only_where_a_raise_was_read_as_all_in() {
                     // all-in by default at a node with another raise, and as another raise
                     // with the rule.
                     let real_move = &real.history()[i];
-                    assert!(matches!(real_move.action, Action::RaiseTo(_)), "{real_move:?}");
+                    assert!(
+                        matches!(real_move.action, Action::RaiseTo(_)),
+                        "{real_move:?}"
+                    );
                     let k = real.history()[..i]
                         .iter()
                         .filter(|m| matches!(m.action, Action::RaiseTo(_)))
@@ -284,7 +294,11 @@ fn last_nodes(
 fn last_node_plays_the_seats_last_decision_point_off_the_tree_and_nothing_else_changes() {
     let n = 3;
     let stack_bb = 40;
-    let solver = table_trained(n, stack_bb, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let solver = table_trained(
+        n,
+        stack_bb,
+        if cfg!(debug_assertions) { 300 } else { 3_000 },
+    );
     let default = table_play(&solver);
     let on = table_play(&solver).with_read_rules(ReadRules {
         last_node: true,
@@ -345,9 +359,9 @@ fn last_node_plays_the_seats_last_decision_point_off_the_tree_and_nothing_else_c
                             Action::Fold => legal.fold,
                             Action::Check => legal.check,
                             Action::Call => legal.call.is_some(),
-                            Action::RaiseTo(to) => {
-                                legal.raise.is_some_and(|r| r.min_to <= to && to <= r.max_to)
-                            }
+                            Action::RaiseTo(to) => legal
+                                .raise
+                                .is_some_and(|r| r.min_to <= to && to <= r.max_to),
                         };
                         assert!(ok, "{x:?}");
                         match x {
@@ -410,7 +424,10 @@ fn table_with(stacks: &[u32], rng: &mut Rng) -> (State, Vec<[Card; 2]>) {
     let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
     let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
     let config = Config::new(stacks, 50, 100, 0, 0).unwrap();
-    (State::new(&config, Deal::new(&hole, board).unwrap()).unwrap(), hole)
+    (
+        State::new(&config, Deal::new(&hole, board).unwrap()).unwrap(),
+        hole,
+    )
 }
 
 /// The decision point reached from `at` along the abstract edge `edge`.
@@ -452,7 +469,11 @@ fn a_real_all_in_of_any_size_is_still_the_menus_all_in() {
         (&[6_000, 4_000, 4_000], &[], RaiseTo(6_000)),
         (&[250, 4_000, 4_000], &[], RaiseTo(250)),
         (&[150, 4_000, 4_000], &[], RaiseTo(150)),
-        (&[4_000, 4_000, 700], &[RaiseTo(300), Fold, Call], RaiseTo(400)),
+        (
+            &[4_000, 4_000, 700],
+            &[RaiseTo(300), Fold, Call],
+            RaiseTo(400),
+        ),
         (&[4_000, 700, 4_000], &[Call, Call, Check], RaiseTo(600)),
     ];
     let mut rng = Rng::new(41);
@@ -472,11 +493,18 @@ fn a_real_all_in_of_any_size_is_still_the_menus_all_in() {
         let seat = real.current_player().unwrap();
         let first = bps[0].reading(&public);
         let play = probs_of(&bps[0], &real, hole[seat]);
-        assert!(first.0.is_some(), "{stacks:?}: off the tree after the shove");
+        assert!(
+            first.0.is_some(),
+            "{stacks:?}: off the tree after the shove"
+        );
         for bp in &bps {
             let (node, line) = bp.reading(&public);
             let (all_in, raises) = at_step(bp, &line, i);
-            assert!(all_in && raises > 1, "{stacks:?}, {:?}: {line:?}", bp.read_rules());
+            assert!(
+                all_in && raises > 1,
+                "{stacks:?}, {:?}: {line:?}",
+                bp.read_rules()
+            );
             assert_eq!((node, line), first.clone());
             assert_eq!(probs_of(bp, &real, hole[seat]).as_slice(), play.as_slice());
         }
@@ -510,8 +538,15 @@ fn never_all_in_leaves_the_blueprints_own_play_alone() {
                 assert_eq!(bp.reading(&public), reading, "{:?}", bp.read_rules());
                 assert_eq!(probs_of(bp, &real, mine).as_slice(), play.as_slice());
             }
-            let all_in = real.legal_actions().raise.map(|r| Action::RaiseTo(r.max_to));
-            if play.as_slice().iter().any(|&(a, p)| Some(a) == all_in && p > 0.0) {
+            let all_in = real
+                .legal_actions()
+                .raise
+                .map(|r| Action::RaiseTo(r.max_to));
+            if play
+                .as_slice()
+                .iter()
+                .any(|&(a, p)| Some(a) == all_in && p > 0.0)
+            {
                 can_shove += 1;
             }
             let weights: Vec<f64> = play.as_slice().iter().map(|x| x.1).collect();
@@ -543,7 +578,10 @@ fn a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_w
     let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
     let [default, never, near] = three_readings(|| table_play(&solver));
     use Action::*;
-    let (open, all_in) = (child(&default, 0, RaiseTo(300)), child(&default, 0, RaiseTo(4_000)));
+    let (open, all_in) = (
+        child(&default, 0, RaiseTo(300)),
+        child(&default, 0, RaiseTo(4_000)),
+    );
     let mut rng = Rng::new(47);
     let (start, hole) = table_with(&[4_000; 3], &mut rng);
     let x = |to| pot_fraction(&start, to);
@@ -567,9 +605,17 @@ fn a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_w
         if to >= 3_600 {
             assert!(1.0 - p_open > 0.98, "{to}: {p_open}");
         }
-        assert_eq!(never.decision_points_mapped(&public), vec![(open, 1.0)], "{to}");
+        assert_eq!(
+            never.decision_points_mapped(&public),
+            vec![(open, 1.0)],
+            "{to}"
+        );
         let read_as = if committed { all_in } else { open };
-        assert_eq!(near.decision_points_mapped(&public), vec![(read_as, 1.0)], "{to}");
+        assert_eq!(
+            near.decision_points_mapped(&public),
+            vec![(read_as, 1.0)],
+            "{to}"
+        );
         assert_eq!(near.decision_point(&public), Some(read_as));
         // The small blind's answer: the stored strategy of the decision point read, its
         // all-in edge (where it has one) a real all-in.
@@ -598,7 +644,11 @@ fn a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_w
     // `never_all_in` would read the largest other raise.
     let flop = child(
         &default,
-        child(&default, child(&default, child(&default, 0, RaiseTo(300)), Fold), Call),
+        child(
+            &default,
+            child(&default, child(&default, 0, RaiseTo(300)), Fold),
+            Call,
+        ),
         Check,
     );
     let raises = raises_at(&default, flop);
@@ -616,8 +666,16 @@ fn a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_w
         assert_eq!(commits(&real, to), to != 2_000, "{stacks:?} {to}");
         real.apply(RaiseTo(to)).unwrap();
         let public = PublicState::new(&real);
-        assert_eq!(never.decision_points_mapped(&public), vec![(read_as.0, 1.0)], "{to}");
-        assert_eq!(near.decision_points_mapped(&public), vec![(read_as.1, 1.0)], "{to}");
+        assert_eq!(
+            never.decision_points_mapped(&public),
+            vec![(read_as.0, 1.0)],
+            "{to}"
+        );
+        assert_eq!(
+            near.decision_points_mapped(&public),
+            vec![(read_as.1, 1.0)],
+            "{to}"
+        );
     }
 }
 
@@ -657,11 +715,17 @@ fn near_all_in_changes_the_reading_only_where_a_raise_commits_the_raiser() {
                 }
                 Some(i) => {
                     let Action::RaiseTo(to) = real.history()[i].action else {
-                        panic!("the first difference isn't a raise: {:?}", real.history()[i]);
+                        panic!(
+                            "the first difference isn't a raise: {:?}",
+                            real.history()[i]
+                        );
                     };
                     let at = &before[i];
                     assert_ne!(at.legal_actions().raise.map(|r| r.max_to), Some(to));
-                    assert!(commits(at, to), "step {i}: a raise to {to} that doesn't commit");
+                    assert!(
+                        commits(at, to),
+                        "step {i}: a raise to {to} that doesn't commit"
+                    );
                     let (all_in, raises) = at_step(&never, &line_a, i);
                     assert!(!all_in && raises > 1, "{line_a:?}");
                     let (all_in, _) = at_step(&near, &line_b, i);
@@ -692,5 +756,8 @@ fn near_all_in_changes_the_reading_only_where_a_raise_commits_the_raiser() {
             real.apply(action).unwrap();
         }
     }
-    assert!(same > 1_000 && changed > 20 && kept > 20, "{same} {changed} {kept}");
+    assert!(
+        same > 1_000 && changed > 20 && kept > 20,
+        "{same} {changed} {kept}"
+    );
 }

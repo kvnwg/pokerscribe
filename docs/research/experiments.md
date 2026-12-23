@@ -11134,14 +11134,211 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
-## L3: the free check under Amendment 1; the pilot, the development round, FC-T and FC-E1 (no stop) and FC-B (16 to 19 Dec 2026)
+## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
+
+Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
+weakness or only avoid it?) and 3 (every limp line a tree leaves out, for S, M and L2). Not a
+gate: nothing promotes, stops or changes an agent, B0, a gate or a rule. The held-out tables
+were not used.
+
+Files: `runs/s1b/limp_review/mechanism/`. Its `README.md` has every table; `PREREG.md` was pushed
+before any reading (amended once before any reading to name the read rules). Seeds:
+`s1b-limp-review-mechanism` in `seeds.json`, 1,316,161 to 1,316,200 (a dry test before
+registration also used 1,316,201 to 1,316,205, never read; disclosed in the README). Two new
+trainings an arm at lab scale (S_3, M_3, L2_3, then S_4, M_4, L2_4; k10, 64M), the diagnosis's and
+the remedies' reports for seeds 1 and 2. Everything ran in one cloud session's container: **$0**.
+On 22 Dec `potbet6` was registered (`PREREG.md`, section 9) before it was played, to split the
+exploiter's pot-size first bet from its pot-size raise.
+
+New tools: `force:LINE:SPEC` in `lbr6` (a seat that takes a given limp line with every hand,
+`src/force.rs`), the `play6`, `fca6`, `menu6` and `potbet6` settings, `--row-detail` (hole cards and the
+preflop moves in the line rows), and `examples/translation_audit.rs` (walks preflop sequences
+through a tree and compares the abstract hand with the real one).
+
+**Results** (seed 3, then seed 4, where both are given).
+
+- **L2 avoids, it doesn't fix (H1 holds).** In `limped` pots with three or more at the flop, the
+  exploiter's gain a hand against L2 is no smaller than against M: in the big blind +2.03 ± 0.11
+  against +1.82 ± 0.08 bb a hand, four seeds pooled. L2 reaches those pots in 3.7 and 4.0% of LBR6's
+  hands, M in 9.2 and 9.3%; the frequency accounts for all of M's extra excess there.
+- **The loss per hand is mostly one size: the pot-size raise.** Held to the multiway menu's own
+  sizes, LBR6 keeps 0.29 and 0.34 (L2), 0.42 and 0.47 (M) of its `limped` 3+ edge (H2 holds for L2
+  on seed 3 only). `potbet6`, both replicates pooled, `limped` 3+: the pot-size raise is worth
+  +3.99 ± 0.31 (M) and +1.92 ± 0.21 (L2) bb/100, the pot-size first bet +0.01 ± 0.23 and +0.25 ± 0.15.
+  By the registered rule the raise carries the edge for both. This shows sensitivity to the
+  attacker's sizes; whether a pot-size raise on our own menu repairs it takes a training run.
+- **Translation costs in heads-up limp-raised pots.** An isolation raise of 3.3 to 3.7bb is read as
+  2.5bb; those hands carry +4.58 and +5.62 (M), +2.31 and +2.31 (L2) bb/100. Playing the arm's own
+  preflop, LBR6 gains more (M 2.2 and 1.9 times, L2 4.1 and 1.4): the errors are postflop, in the
+  agent's own limped pots.
+- **Excluded lines.** S's reading of other players' limps as opens costs at most 1.65 bb per
+  occurrence, close to M's on-tree play of the same spots, and almost never leaves its tree. L2's
+  one tree gap (the small blind completing behind CO and button limps) costs 31 ± 5 and 28 ± 4 bb
+  per occurrence taken with every hand, in 0.17 and 0.21% of LBR6's hands (registered worst case
+  +2.07 ± 0.57 and +2.35 ± 0.61 bb/100). 8bb isolation raises over the agent's own limp gain LBR6
+  +19.9 and +16.4 (M), +12.6 and +14.0 (L2) bb/100 (on the tree, resized). No line is material at the
+  tuning tables, and none is catastrophic by the registered measure (H3 not supported as
+  registered).
+- **No translation bug** in any tree: every exact reading of the 255 catalogued and about 45,000
+  observed sequences keeps players, seat to act, pot, contributions and stacks equal to the real
+  game.
+- Deeper stacks enlarge the limped multiway excess (200bb: L2 +5.17 and +5.62, M +10.73 and +13.00
+  bb/100, against +2.49 and +3.72, +8.42 and +6.50 at 100bb on the same deals).
+- L2's overall excess over S moves between trainings (+1.80 ± 1.36, +4.41 ± 1.38); M's doesn't show it
+  (+7.09 ± 1.42, +7.52 ± 1.43).
+
+Lab scale only. The second replicates' readings stopped three times (a usage limit and two
+container restarts) and resumed at the first step without a report (README, section 9).
+
+## S1b limp review, items 4 and 6: the LBR6 audit and the gate's power (19 to 22 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/lbr6_power/` (PREREG.md committed before any reading; seeds
+1,316,201 to 1,316,240). Three new lab files (k10, 64M): S_a, M_a (limps from every seat), L2_a
+(limits limps to CO, BTN, SB, two a pot). No gate, rule, B0 or LBR6 gate changed.
+
+- **Item 4, verdict "both" for M_a and L2_a.** The fcpa6 excess over S is a real local weakness in
+  limped flops of three or more (M_a +6.34 ± 0.40 of e1's +5.77 ± 1.43; L2_a +3.47 ± 0.29 of +4.89
+  ± 1.38): twice as large when LBR6 plays the target's own preflop (e2 +11.45 ± 1.54, +7.42 ±
+  1.48), found by fcpa-all and pooled wide-T in the same flops, unchanged with one limper among four
+  S (R6), and LBR6's estimate errors (new `lbr6 --decision-rows`) are the same against S. As
+  overall exploitability it is one-sided: fcpa6 plays the incumbent's preflop, and exploiters with
+  their own preflop find S's preflop much weaker and M no more exploitable (wide-T -29.86 ± 6.60,
+  ABR6 -10.33 ± 4.20); L2_a unresolved (wide-T -6.86 ± 6.33, ABR6 +7.85 ± 3.81).
+- **Item 6.** The external review's four claims are correct on their own assumptions. With the
+  repository's SDs and the training spread, a candidate as robust as the incumbent fails at least
+  one exploiter condition with chance 0.49 at today's 20,000 / 6,000 deals; the whole gate passes
+  a +2 bb/100 file with no robustness loss with chance 0.37 to 0.47. 100,000 fcpa6, 22,000 wide-T
+  and 150,000 strength hands a table give 0.81 for about $0.99 of reading a gate (the design lane's
+  choice; the grid's cheapest, 90,000 / 34,000 / 130,000, is 5 cents less). Sequential strength
+  reads keep the power and cut the expected hands by about a quarter at +2.
+- Cost: $0 (this container; about 4 hours of training and 11 hours of readings on 4 cores).
+
+## Mark 3's 2,048M strength repeat: did not repeat (22 Dec 2026, about $0.30)
+
+A0's pending repeat (`runs/s1b/blueprint2/a0r/PREREG.md`; Kevin, 22 Dec, cap $2). Mark 3's 2,048M file
+against R+ (1,024M), seven tuning tables, 150,000 hands a table on fresh decks (seeds 1,316,441 to
+1,316,447), read once by rule `a0r` on the machine. bb/100, 2,048M minus R+.
+
+- **Result: +0.79 ± 0.33, z +2.40, under the 2.5 SE bar.** 2,048M did not repeat; **R+ stays the
+  comparator**. A near miss is a miss: no extension and no second reading.
+- By table, with A0's reading (17 Dec, 60,000 hands a table) beside it:
+
+| Table | This repeat | A0's d2 |
+| --- | --- | --- |
+| mixed | +0.80 ± 0.75 | +0.67 ± 1.15 |
+| stations | **+5.39 ± 1.60** | **+10.14 ± 2.37** |
+| nits | -0.49 ± 0.31 | -0.21 ± 0.60 |
+| tags | +0.23 ± 0.45 | +0.40 ± 0.66 |
+| lags | -0.08 ± 0.67 | +2.15 ± 1.09 |
+| maniacs | -0.83 ± 0.99 | -2.61 ± 1.61 |
+| fish247 | +0.49 ± 0.64 | +1.61 ± 0.99 |
+| **Pooled** | **+0.79 ± 0.33** | **+1.73 ± 0.51** |
+
+- **Not a rule, noted:** nearly all of the pooled gain is one table, stations (+0.77 of +0.79 here); the
+  other six add up to about nothing. A0's 4,096M readings lean the same way: stations +13.6 ± 2.9 and
+  +10.5 ± 3.2, about 73% and 61% of their pooled gains. More training of this game shows mostly
+  against bots that call too much.
+- **Checks**: both files' sha256s are A0's; 4 of 3,040,031 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, about 12 minutes, **about $0.30** at the last report. The
+  first launch command was cut off while uploading, before any machine existed. The machine is
+  deleted; the records are in the bucket, and the reading is on Kevin's Mac (`~/s1b-bp2/a0r/`).
+
+## Mark 3's 4,096M on fresh deals: passes, S1b's base candidate (23 Dec 2026, about $0.60)
+
+`runs/s1b/blueprint2/m4r/PREREG.md` (Kevin, 22 Dec, cap $3): the 4,096M file against R+ (1,024M) at the
+formal sizes of 22 Dec, on fresh deals, read once by the frozen reader's rule `final` on the machine.
+bb/100, 4,096M minus R+; De is what the exploiter wins from 4,096M minus from R+.
+
+| Condition | Value | Bar | Holds |
+| --- | --- | --- | --- |
+| y, seven tuning tables, 150,000 hands a table | **+1.93 ± 0.39** (z +4.96) | >= 2.5 SE | yes |
+| y', the repeat on fresh decks | **+1.55 ± 0.39** (z +3.96) | >= 2.5 SE | yes |
+| De fcpa6, 100,000 deals | **+0.00 ± 1.27** (bound 2.49) | < 10 | yes |
+| De wide-T, 22,000 deals | **+0.78 ± 3.52** (bound 7.68) | < 20 | yes |
+
+- **Result: 4,096M is S1b's base candidate**, in place of R+. Not a new agent: search on it needs
+  its own leaf tables (the ones in the bucket were built on R+), and S1b's gate judges the agent.
+- **A0's fail on 17 Dec stands as read** (wide-T +10.32 ± 6.59 at 6,000 deals). The fresh reading, 3.7
+  times the deals, puts the excess near 0: no sign that this file is easier to exploit than R+ by
+  either LBR6. Both play R+'s preflop or their own local one from one seat; they are lower bounds.
+- By table:
+
+| Table | y | y' | A0's d4, d4' (17 Dec, 60,000 hands) |
+| --- | --- | --- | --- |
+| mixed | +1.94 ± 0.89 | -0.44 ± 0.87 | -0.46, +0.59 |
+| stations | **+10.64 ± 1.89** | **+10.30 ± 1.95** | +13.64, +10.48 |
+| nits | +0.39 ± 0.38 | +1.16 ± 0.36 | +0.07, +1.15 |
+| tags | +0.24 ± 0.54 | +0.04 ± 0.50 | +0.70, +0.55 |
+| lags | -0.89 ± 0.76 | +0.19 ± 0.81 | +1.48, +1.95 |
+| maniacs | -1.42 ± 1.16 | **-3.50 ± 1.12** | -1.51, -2.46 |
+| fish247 | +2.64 ± 0.84 | +3.09 ± 0.78 | +4.65, +4.98 |
+
+- **Not a rule, noted: where it gains.** Stations gives 79% and 95% of the two pooled gains; the other
+  six average +0.48 and +0.09. The head-to-head reading is independent of that: one seat among
+  five R+, +1.46 ± 0.17 (A0, 3M deals).
+- **Not a rule, for Kevin: maniacs.** 4,096M is behind R+ there in all four readings, pooled -2.35 ± 0.68
+  (z -3.4; the two fresh ones -2.50 ± 0.80, z -3.1). ROADMAP 2.7 sends a loss at z <= -2.5 on a reported
+  board to Kevin before any promotion; it doesn't block. Picked out of seven tables after looking, so
+  its size may be flattered. The cause is not known; the limp review's training-length lane (#297) reads
+  the same tables at four training lengths, so it can show at $0 whether this comes with training.
+- **Checks**: both files' sha256s as pinned; 15 of 6,146,627 decisions unreplayable; no preemption, no
+  crash. One c4a-highcpu-64 Spot machine, 01:03 to 01:27 UTC, **about $0.60** at the last report; the
+  machine and its disk are deleted. A first launch on 22 Dec was cut off while uploading, before any
+  machine existed and before any hand. The reading is on Kevin's Mac (`~/s1b-bp2/m4r/`) and the records in
+  the bucket.
+
+## S1b, the searcher check on Mark 3: plan, dry run and free check (22 and 23 Dec 2026, $0)
+
+Plan and prep only; nothing launched. `docs/research/runs/s1b/searcher_check/` (`PLAN.md`; since 23 Dec in
+two ways, on Mark 3's 4,096M file or on R+ first, every cap proposed and not approved), tools `tools/s1b_sc/`, seeds
+1,316,451 to 1,316,480. S_off (search in two-player pots only) is the baseline searcher, S_fix (the lab's
+multiway fix) its challenger. S as judged gets no new reading.
+
+- **Dry run** (1M-iteration lab file): 36 of 36 shards end to end; the judged run's code and today's give S
+  the same values to the bit on 294 of 294 hands. `dry_run/README.md`.
+- **Free check** (six-lean, k10, 64M), read once: 237 of 237 shards, no fallback, no illegal action.
+
+| Reading, bb/100 | S_off | S_fix |
+| --- | --- | --- |
+| The seven tuning tables, minus R+ (560 decks) | +7.5 ± 6.7 | +17.8 ± 9.0 |
+| One seat among five R+, minus R+ (500 deals) | +5.0 ± 11.5 | +7.3 ± 13.1 |
+| De, LBR6-wide-T (120 deals) | -235 ± 68 | |
+| De, LBR6-fcpa6 (200 deals) | -10 ± 31 | |
+
+  S_fix minus S_off: +10.3 ± 6.7 at the tables, +2.3 ± 5.4 among copies. Too small to choose anything; it
+  gave the plan its spreads and speeds. `free_check/README.md`.
+- **The bucket probe** (`bucket_probe/`, 23 Dec, $0): does S_fix still train its model of the opponents with
+  Mark 3's 200 buckets instead of the lab's 10? Bar, written first: more than half of the opponents' rows at 10
+  or more regret updates. Passed. On Mark 3's menu 64% on the flop and 80% on the turn (10 buckets: 77% and
+  89%); on the engine's small test spot 74% and 84%. S_fix stays in the plan, in the arena only.
+- **The independent review** (`REVIEW.md`) said not ready, on eight findings. The largest: the rule let
+  winnings from bots outweigh a loss among copies. All eight are answered in `PLAN.md`, "The four
+  safeguards".
+- **Replanned on the 4,096M file** (R4, S1b's base candidate since its formal test; 23 Dec, $0). Run 1 builds
+  its leaf tables (central $7.64), run 2 plays the check on them ($18.26). Checks at $0: today's leaf builder
+  and the judged run's write the same lab table (73,598,400 of 73,598,400 values); both
+  jobs ran one after the other on lab files, 36 of 36 shards; the check between the runs catches a table with the
+  seats swapped, which 1,680 hands of play don't show (+5.6 ± 11.2). `dry_run/README.md`.
+- **The second review** (`REVIEW_2.md`, PR #312) said ready after named fixes, seven findings, no blocker. In answer to
+  it (23 Dec, $0): the play is split in strength first and the exploiters only after a gain; strength on R+ first,
+  whose tables exist until 12 Jan 2027, is planned beside the 4,096M file's own build; the build's machine keeps its disk;
+  the check of its table reads all 16 lanes, stops on five bad starts in a row and compares the bucket tables. Average cost
+  if S_off gains 3 from bots and nothing among copies: $19.86 all on the 4,096M file, $15.25 on R+ first. If
+  search gains nothing: $16.10 and $8.26. Central costs: strength $8.39 or $8.12 on R+, exploiters $8.88, build $7.64.
+  Checks at $0: on two sound lab tables every one of the 16 lanes passes the 99% bar (at most 3 of 1,000 starts at or
+  below 0); all five damaged tables of the review now stop; the reader gives the judged +8.72 ± 1.23 and -14.63 ± 1.13 again
+  from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
+  shards of S that the judged run's code had played.
+
+## L3: the free check under Amendment 1: FC-T, FC-E1 and FC-E2 no stop, stopped at FC-A (16 to 23 Dec 2026)
 
 The L3 worker session, `runs/l3/PREREG_FC.md` Amendment 1 (Kevin, 16 Dec 2026: materiality's
 n_eff counted through the class hierarchy, `n_eff_min` kept at 10) at $0 in the worker's
 container (4 cores, 15.7 GB, a 13.4 GB memory limit), on `claude/l3-free-check` at `6c8a2a5e`
 (main `dfbd21e0` with the change and its tests). Write-up: `runs/l3/RESULTS_FC.md`, "Under
 Amendment 1"; results `runs/l3/fc/results/a1/`. Nothing promoted, tuned or certified; the
-held-out tables untouched. The other conditions are running; this entry grows with them.
+held-out tables untouched. **FC-A stopped the check on 23 Dec**: FC-A2, FC-M, FC-S and FC-K did not
+run, and what follows is Kevin's decision.
 
 - **Pilot** (16 Dec, 02:34 to 03:29 UTC): passed. S_pf's old rows equal the archive byte for
   byte on the new build (main's design B parts leave lab_n's play as it was); X frozen and empty
@@ -11174,6 +11371,24 @@ held-out tables untouched. The other conditions are running; this entry grows wi
   (all-in equity; +50.67 against X, +49.98 against S_pf); the stop needs Δ + 1.96 SE ≥ 20, it
   is +13.8. X restricted 47.8% of its commits against LBR6 and mixed in 23.1% of its decisions
   in pots of two; no fallback or clock skip.
+- **FC-E2** (19 Dec 11:29 to 23 Dec 05:52; 81.4 CPU-hours): no stop. LBR6-wide-T against X frozen with
+  a bait book minus against S_pf, 1,200 deals an arm: (a) stations **-13.34 ± 7.62**, nits 0.00,
+  maniacs **+0.75 ± 7.48** bb/100, the largest Δ + 1.96 SE +15.4 against a stop at 20; (b), safety off,
+  reported: -4.26 ± 8.20, 0.00, -12.35 ± 13.41. The nits book restricted nothing, so its arms test
+  nothing. (b) couldn't open the bait books at first (they record the safety-on constants); the
+  runner now plays it on a copy that records none. Two gaps (the weekly usage limit, 20 to 22 Dec; a
+  container restart, 23 Dec) cut off six shards, played again on the same seeds.
+- **FC-A** (23 Dec 05:52 to 06:59; 3.0 CPU-hours): **stop**. X at one seat among five R (σ* itself), 1,215
+  deals: the book restricted **24.9%** of X's commits, the bar 5%. X - S +1.09 ± 1.42 bb/100, no loss
+  measured. The ledgers also credit R +14.2 ± 1.8 bb of gifts a stream, positive in all 18.
+- **Why** (a diagnostic after the stop, $0, seeds 7 and 8): five bots playing σ* exactly, watched by X's
+  model, have 24.1% of their decisions in material classes at 405 hands, and 26.5% with the model's
+  floor taken out: noise passes the sign bar (P from 0.80), which n_eff hid before Amendment 1. The
+  floor (0.02) is a second, slower bias: at 10,000 hands without forgetting the model puts σ* at
+  aggression -0.34 ± 0.04 and size -0.56 ± 0.05, both -0.01 without the floor. A sign ramp of 0.95 to
+  0.99 leaves 0.1% at 405 hands and keeps stations (89.3%) and nits (20.4%), at a cost at maniacs (34.3%
+  to 10.2%); read on the same books, so a pointer, not a test. Options and a recommendation:
+  `RESULTS_FC.md`, "The options after FC-A".
 - **Runner**: a fish247 session needs about 6 GB (the runner had planned 4.5); the memory limit
   killed one, and the runner was restarted with 6.5 GB for it; the infrastructure restarted the
   container once in FC-T and twice in FC-B. Each time the stopped sessions played again from

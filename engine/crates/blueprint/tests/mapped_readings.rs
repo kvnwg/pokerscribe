@@ -78,7 +78,10 @@ fn mapped_readings_are_the_mapped_decision_points_kept_apart() {
             }
             for (a, p) in &grouped {
                 let q = points.iter().find(|x| x.0 == *a).map(|x| x.1);
-                assert!(q.is_some_and(|q| (p - q).abs() < 1e-12), "{points:?} {readings:?}");
+                assert!(
+                    q.is_some_and(|q| (p - q).abs() < 1e-12),
+                    "{points:?} {readings:?}"
+                );
             }
             // A node left out has no edge of the action's kind.
             for (at, _) in points.iter().filter(|x| grouped.iter().all(|g| g.0 != x.0)) {
@@ -124,7 +127,9 @@ fn mapped_readings_are_the_mapped_decision_points_kept_apart() {
                             let c = deal(&mut rng, 2);
                             [c[0], c[1]]
                         })
-                        .filter(|h| !public.board().contains(&h[0]) && !public.board().contains(&h[1]))
+                        .filter(|h| {
+                            !public.board().contains(&h[0]) && !public.board().contains(&h[1])
+                        })
                         .collect();
                     let mut want = vec![0.0; hands.len()];
                     bp.mapped_action_prob_for_range(&public, action, &hands, &mut want);
