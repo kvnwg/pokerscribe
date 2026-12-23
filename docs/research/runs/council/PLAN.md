@@ -122,6 +122,32 @@ the next six, set 2 the six after those. There are only 16 learned types and 16 
 and each salt the same way: more than 2.5 standard errors. Then the sets grow to 12 of each kind before anything else is done.
 The fixed version as a whole (all nine) against the port is read the same way.
 
+## Part 4's measurement, written before it ran
+
+**The cost.** A few hundred deals of LBR6-fcpa6 and of LBR6-wide-T against the council, on the lab's own file with
+200 card groups. LBR6's report counts the spots it asked about and the time each took. From that: the core hours for the
+exam's sizes, 100,000 deals of fcpa6 and 22,000 of wide-T.
+
+**A small reading.** The same deals against four strategies, LBR6 playing our plain file before the flop each time. It
+can only show something big, and it adopts nothing: the exam reads this question at full size.
+
+| Strategy | What the difference to the first line says |
+| --- | --- |
+| The plain file, its moves truly random | |
+| The plain file, its moves drawn by the salt | What it costs that the file's move is no longer random |
+| The council without notes, the file's own move truly random | What the council itself gives an attacker |
+| The council without notes, every move drawn by the salt | Both |
+
+**The two-step attack on *with*.** A weak player of each of the exam's three kinds sits down with five councils (tuning
+seed 1,316,612, cards 1,317,131). After 50, 150 and 300 hands the councils' notes are written down, and the
+weak player's losses up to then. LBR6 then plays councils with those frozen notes, and the plain file on the same deals.
+
+- A strike starts after N hands and lasts the rest of the 300. For N = 300 it lasts another 300, which is
+  more than a session allows, so that line only shows the trend.
+- What the attack is worth, in bb/100 over the whole session: (what the weak hands lost + what the strike wins
+  more than against the plain file) / all hands.
+- The best line counts. Above +5 bb/100, the exam's bar for an attacker against files, it is a danger that part 6 must name.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
@@ -141,3 +167,5 @@ The fixed version as a whole (all nine) against the port is read the same way.
 | 1,317,112 | The port on a lab file |
 | 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
 | 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
+| 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
+| 1,317,132 to 1,317,139 | Part 4: LBR6's deals |

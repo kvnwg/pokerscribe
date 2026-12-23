@@ -257,9 +257,13 @@ impl Round<'_, '_> {
             return;
         }
         let (f, luck) = (Facts::of(s), (dice.unit(), dice.unit()));
+        if let [w] = ways {
+            w.next = PLANS[w.plan as usize].act(s, &f, self.ours.worth(s, w.hand as usize), luck);
+            return;
+        }
+        let moves = PLANS.each_ref().map(|plan| plan.moves(s, &f, luck));
         for w in ways {
-            let x = self.ours.worth(s, w.hand as usize);
-            w.next = PLANS[w.plan as usize].act(s, &f, x, luck);
+            w.next = moves[w.plan as usize].with(self.ours.worth(s, w.hand as usize));
         }
     }
 
@@ -276,22 +280,18 @@ impl Round<'_, '_> {
             let hand = s.hole_cards(p);
             known.0[p] = (hand[0], rank(hand, s.board()));
         }
+        let them: Vec<u32> = known.0.iter().map(|x| x.1).filter(|&x| x > 0).collect();
         // Only who beats whom counts, so a few cases stand for all our hands.
-        let mut cases: Vec<(u32, i32)> = vec![];
+        let mut cases = [i32::MIN; 3usize.pow(SEATS as u32 - 1)];
         for w in ways {
             let mine = self.ours.rank(s.board(), w.hand as usize);
-            let others = known.0.iter().enumerate().filter(|&(p, x)| p != us && x.1 > 0);
-            let case = others.fold(0, |case, (_, x)| case * 3 + (mine.cmp(&x.1) as i32 + 1) as u32);
-            let chips = match cases.iter().find(|x| x.0 == case) {
-                Some(x) => x.1,
-                None => {
-                    known.0[us] = (s.hole_cards(us)[0], mine);
-                    let chips = s.payouts(&known).expect("the hand is over")[us] as i32;
-                    cases.push((case, chips));
-                    chips
-                }
-            };
-            self.results[w.to as usize] = chips;
+            let case = them.iter().fold(0, |case, x| case * 3 + (mine.cmp(x) as i32 + 1) as usize);
+            let chips = &mut cases[case];
+            if *chips == i32::MIN {
+                known.0[us] = (s.hole_cards(us)[0], mine);
+                *chips = s.payouts(&known).expect("the hand is over")[us] as i32;
+            }
+            self.results[w.to as usize] = *chips;
         }
     }
 }
