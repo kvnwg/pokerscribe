@@ -310,6 +310,7 @@ dependencies = [
  "eval",
  "nlhe",
  "rayon",
+ "search",
  "serde_json",
 ]
 

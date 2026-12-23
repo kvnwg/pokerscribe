@@ -9,8 +9,8 @@
 **PokerScribe is solid work, but it's aimed at the wrong test.** The maths is right, the project catches its own mistakes, and the computers are cheap. This is what I'd change:
 
 - **Fix the exam first.** Our strong test opponents are all relatives of our own bot. Today I built a bot that wins 33 against them and nothing against strangers (-6 ± 3; M, lab). Our strength tests would have let it through.
-- **Search just won the paid test you launched last night:** +8.0 ± 2.0 among strong files, at full size (M). But they were all copies of its own file. A free test against strangers is running now, and I'll add the answer.
-- **Add the council.** That's a set of very different pictures of weaker players. The bot leaves its plan only when all of them agree. It gained at all 16 kinds of weaker tables I tried, by 6 to 59, and hardly ever acts against strong ones (M, lab). A test for $1 to $3 shows whether that holds at full size.
+- **Search just won the paid test you launched last night:** +8.0 ± 2.0 among strong files, at full size (M). But they were all copies of its own file. **Update, the same evening:** it also wins against strangers, +4.3 ± 1.7 (M, lab).
+- **Add the council.** That's a set of very different pictures of weaker players. The bot leaves its plan only when all of them agree. It gained at all 16 kinds of weaker tables I tried, by 6 to 59, and hardly ever acts against strong ones (M, lab). A test for $1 to $3 shows whether that holds at full size. **Update, the same evening:** it holds, +7 to +42 at all 12 kinds tried on the full-size file (M).
 - **Build a faster trainer.** It needs about 24 times less computing (M, lab, one run).
 - **Do fewer things at once.** Our time goes into waiting, not into computers.
 
@@ -66,7 +66,7 @@ I looked hard for a better one, because you asked. **Mostly no.** Two other open
 
 **Against weaker players, the next big gain is at the table: the council.** The file needs one more upgrade, a better tree. Then we should freeze it.
 
-**Against strong players, search is the best hope.** Our file is close to what its design allows. Search's +8.0 is by far the biggest gain among strong files that we've measured at full size. What nobody knows yet is whether it also beats strangers. That test is free, and it's running now.
+**Against strong players, search is the best hope.** Our file is close to what its design allows. Search's +8.0 is by far the biggest gain among strong files that we've measured at full size. **Update, the same evening:** in the lab it also beats strangers, +4.3 ± 1.7, against +5.6 ± 2.6 among copies (M). At full size nobody has tried that yet.
 
 The one truly different route is self-play with a neural network on graphics cards. It now beats or matches one well-known two-player bot for $180 to $420 a run. Nobody has shown it with six players, so I'd keep it as a small side bet.
 
@@ -148,7 +148,7 @@ The one truly different route is self-play with a neural network on graphics car
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **The council** | About 0. It hardly ever acts there (M, lab) | **+6 to +59** (M, lab). Plan with +5 to +10 against real people (E) | Lost at none of 16 kinds of weaker tables | **Yes.** Every test took away the models that knew the players | Eight lab files, two of them with all 200 card groups | $1 to $3 |
 | 2 | **A new exam with real strangers** | No strength of its own | | **The biggest gain here.** It stops us from adopting the wrong bot | It's the only test of that | Checked on nine cases, on paper | $8 to $18 |
-| 3 | **Search** | **+8.0 ± 2.0**, and +10.4 ± 2.2 with big pots too (M, full size), but only among copies of itself | +4.8 ± 0.7 (M, full size) | The attackers haven't been tried on it yet | **Being tested now** | One full-size run, finished today | $0, tonight |
+| 3 | **Search** | **+8.0 ± 2.0**, and +10.4 ± 2.2 with big pots too (M, full size), but only among copies of itself | +4.8 ± 0.7 (M, full size) | The attackers haven't been tried on it yet | **Yes, in the lab:** +4.3 ± 1.7 | One full-size run, finished today | $0, done |
 | 4 | **A better tree, with the faster trainer** | 0 to +1 (M, lab) | -2 to +9 (M, lab) | Odd-size attacker wins about 28 less (R) | Level or better on every test | One training each | $5 to $25 |
 | 5 | A trained attacker as pass or fail | None | None | It caught the worst change so far, which lost 254 to it | Plain files only | Used twice | $2 to $4 a file |
 | 6 | More training on today's tree | +0.65 for $12 (E) | About +1.6 last time (M), most of it at one table | No change | Partly | Full size | Skip for now |
@@ -187,7 +187,7 @@ I tried it at 16 kinds of weaker tables, on lab files with 10 card groups and wi
 
 **What's not proven:**
 
-- **Full size.** These are lab files.
+- **Full size.** These are lab files. (Update, the same evening: tested on the full-size file, and it passed. At copies of single real people it's now +7 and +9 in play, ± 0.6. See `../council_full_size/RESULTS.md`.)
 - **The size of the gain against real people.** Plan with +5 to +10, not +59. At tables of single real people it won 6.4 ± 1.5 over all my runs together, and 3 ± 3 on the finest cards.
 - **B0 is still better against very loose players.** It beats our file by 171 at the loose amateurs. The council gets 23 to 58 there.
 - **An opponent who knows how it works.** In a toy game such an opponent won far more from a bot like this than from a plain one (M).
@@ -220,7 +220,7 @@ All of this stays offline, with recorded hands and bots.
 
 It also won the other way round: a plain file among five thinkers did 33 to 38 worse than a thinker in the same seat. So it would have passed our strength tests. But its win came from knowing our own file's exact mistakes, and a stranger makes other ones.
 
-**All our strong test opponents sort cards the way our bot does.** With six players, our search has only ever met copies of itself and the bot tables. So nobody knows yet whether it helps against strong strangers. I'm testing that now (3, below).
+**All our strong test opponents sort cards the way our bot does.** With six players, our search has only ever met copies of itself and the bot tables. So on the day I wrote this nobody knew whether it helps against strong strangers. The test is read now (3, below).
 
 **Nine straight answers about today's tests:**
 
@@ -270,7 +270,9 @@ Search is the project's own way of thinking at the table: it solves the rest of 
 
 **What it doesn't mean yet:** that search beats strong strangers. The five others were copies, the same kind of test that fooled me today. There's a reason to hope. The quick thinking step hunts for one opponent's mistakes. Search looks for play that nobody can beat, so it should keep more of its win. But hope isn't a test.
 
-**So I started that test.** It plays search against lab files with other card groups, on the free machines, and I wrote down how to read it before it began. It costs nothing and takes about four hours.
+**So I started that test.** It plays search against lab files with other card groups, on the free machines, and I wrote down how to read it before it began. It cost nothing.
+
+**The answer (update, the same evening): search also beats strangers.** It won +4.3 ± 1.7 more than the plain file among strangers and +5.6 ± 2.6 among copies (M, lab, 49,000 deals). By the rule written down before, that counts as "it carries over". It's a yes, not a strong one, and it's on small lab files. The full-size exam still has to confirm it (`programs/x32/README.md`).
 
 **Three faults are left,** all found with free checks (M, lab):
 
@@ -361,7 +363,7 @@ Times are calendar days with AI sessions working. All times and costs are estima
 | **0. Decide and tidy** | 24 to 26 Dec | Your decisions (section J). Finish the limp runs. Park the side projects, one page each. Fix two bugs | Your OK | Half a day, $0 | Nothing is running that no phase needs | |
 | **1. The faster trainer** | 26 Dec to 1 Jan | Build it into the real code, with its tests | 0 | 2 to 3 days, $2 to $5 | Same answers as today's trainer on exact games. At full size it matches our 1,024M file with at least 4 times less computing, and the attackers win no more | Under 2 times at full size: keep it for the lab only |
 | **2. New exam and test job** | Beside phase 1 | Bot tables in the fast engine, three kinds of weaker players, strong strangers that sort cards differently, the outside bot | 0 | 4 to 5 days, $8 to $18 | It repeats the 4,096M result. Known bad bots fail, today's thinking step among them. Known good ones pass | It passes a known bad bot: fix it before use |
-| **3. Two entry tests** | 23 to 30 Dec | **a.** Search against strong strangers, on lab files: running now. **b.** Today's council, unchanged, on our full-size file, with and without its memory | 0 | 1 day, $1 to $3 | **a.** Search gains at least 2 standard errors from strangers. **b.** The council loses at no kind of player left out of its models, and nothing among copies or strangers | **a.** No gain: phase 6 is off. **b.** It clearly loses at one kind, twice |
+| **3. Two entry tests** | 23 to 30 Dec | **Both passed on 23 December.** **a.** Search against strong strangers, on lab files. **b.** Today's council, unchanged, on our full-size file, with and without its memory | 0 | 1 day, $1 to $3 | **a.** Search gains at least 2 standard errors from strangers. **b.** The council loses at no kind of player left out of its models, and nothing among copies or strangers | **a.** No gain: phase 6 is off. **b.** It clearly loses at one kind, twice |
 | **4. Choose the tree, train once** | 2 to 8 Jan | Three free lab trainings each of the two best trees. Then one full-size training of the winner | 1 and 2 | 3 days, $5 to $25 | The new file passes the new exam | Neither is stronger, or as strong and harder to attack |
 | **5. The council in the real code** | 2 to 9 Jan | The code with tests, then the new exam. Memory only if phase 3 shows that it pays | 2 and 3 | 4 to 6 days, $5 to $15 | It passes the new exam, and players who fake weakness can't make it lose | It fails the exam twice |
 | **6. Search on the new base** | 8 to 15 Jan | Only if test 3a passed: more thinking in big pots, better card reading, search tables for the new file, then one paid test | 3a and 4, and the base stays fixed | 3 days, $0 or $20 to $45 | It beats the plain file in the new exam | It fails the free checks twice: ship without it |
@@ -376,8 +378,8 @@ Times are calendar days with AI sessions working. All times and costs are estima
 
 1. **Replace the big exam before anyone buys it, and put real strangers in it.** It decides what everyone works on. Today's version asks the wrong question, and its strong opponents share our bot's mistakes, so it can pass a bot that has gained nothing.
 2. **Build the faster trainer into the project.** It removes the longest wait we have. It makes strangers for the exam cheap, and it lets us train the better tree. Two to three days.
-3. **Test the council on our full-size file.** One day and $1 to $3 decide whether the best new part of this audit is real. If it is, it earns more against weaker players than search did, and needs no new training.
-4. **Play search against strangers before it gets another dollar.** The free test is running. It decides whether the $27 that the search plan asks for next, and the $20 to $45 after that, make sense.
+3. **Test the council on our full-size file.** One day and $1 to $3 decide whether the best new part of this audit is real. If it is, it earns more against weaker players than search did, and needs no new training. Done the same evening for about $2.50: it's real.
+4. **Play search against strangers before it gets another dollar.** Done the same evening, and search passed. That test decided whether the $27 that the search plan asks for next, and the $20 to $45 after that, make sense.
 5. **Three projects, short sessions.** Most of our time goes into waiting and into things that nothing uses yet. Fix the launch tool on the same day, because it still writes the faulty search setting.
 
 ---

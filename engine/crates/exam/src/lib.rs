@@ -4,6 +4,7 @@
 //! - [`people`], [`amateur`]: two of the kinds; the third is the simulator's formula
 //!   ([`arena::simbots`]).
 //! - [`learn`]: fits the learned players to recorded hands.
+//! - [`play`]: one table of the exam, for the test job (`tools/exam`).
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -11,6 +12,7 @@
 pub mod amateur;
 pub mod learn;
 pub mod people;
+pub mod play;
 pub mod shares;
 pub mod spot;
 pub mod tables;
