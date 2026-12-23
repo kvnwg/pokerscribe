@@ -41,7 +41,7 @@ T() { # arm
     t=${TABLES[$k]}
     [ -f "$OUT/T-$1-$t.json" ] && continue
     log "T-$1-$t"
-    (cd "$REPO" && "$PY" tools/compare.py "$(agent "$1")" 60000 --base "$(agent R)" --tables "$t" \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "$(agent "$1")" 60000 --base "$(agent R)" --tables "$t" \
        --seed $((1302811 + k)) --jobs 4 --save "$F/T-$1-$t.json" > "$OUT/T-$1-$t.out" 2>&1)
     "$PY" "$W/../p_lab/reduce_tables.py" "$F/T-$1-$t.json" "$OUT/T-$1-$t.json.tmp"
     mv "$OUT/T-$1-$t.json.tmp" "$OUT/T-$1-$t.json"

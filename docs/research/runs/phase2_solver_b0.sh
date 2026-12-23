@@ -46,7 +46,7 @@ for table in $TABLES; do
     echo "$table $seed"
   done
 done | xargs -P "${JOBS:-4}" -L 1 bash -c 'table=$0; seed=$1
-  "$PY" tools/compare.py "{\"river_solver\": true}" 3000 --tables "$table" --seed "$seed" \
+  "$PY" tools/compare.py --shared-cards "{\"river_solver\": true}" 3000 --tables "$table" --seed "$seed" \
     --save "$OUT/${table}_${seed}.json" > "$OUT/${table}_${seed}.txt" 2>&1
   echo "done $table $seed"'
 "$PY" docs/research/runs/phase2_solver_b0_summary.py "$STAGE" | tee "$OUT/stage$STAGE.md"

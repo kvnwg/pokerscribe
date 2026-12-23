@@ -134,7 +134,7 @@ def command(a, name: str, work: str) -> list:
     s = shard(name)
     return [a.python, os.path.join(a.repo, "tools", "compare.py"), S_PF, str(s["hands"]),
             "--base", S, "--tables", s["table"], "--seed", str(s["seed"]), "--jobs", "1",
-            "--first-hand", str(s["first"]), "--save", os.path.join(work, "result.json")]
+            "--first-hand", str(s["first"]), "--shared-cards", "--save", os.path.join(work, "result.json")]
 
 
 # --- memory ------------------------------------------------------------------------------------

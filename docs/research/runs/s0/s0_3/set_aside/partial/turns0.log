@@ -1,0 +1,9 @@
+t2-3bet-off: 454 candidates, the first 38 in the order kept
+t2-3bet-on: 866 candidates, the first 38 in the order kept
+t2-limped-off: 370 candidates, the first 38 in the order kept
+t2-limped-on: 1946 candidates, the first 38 in the order kept
+t2-raised-off: 948 candidates, the first 38 in the order kept
+t2-raised-on: 2119 candidates, the first 38 in the order kept
+  3467.3 s  t2-raised-on  on-tree-t2-1300832-128421-8  3467.3 s  floor 0.083%  bucket 0.094%  menu 0.040%  translation -
+  5850.5 s  t2-3bet-off  on-tree-t2-1300835-38258-11  2383.1 s  floor 0.492%  bucket 0.000%  menu 0.000%  translation mark3 0.377% route-l 0.377%
+  6897.9 s  t2-3bet-on  on-tree-t2-1300832-132382-11  1047.4 s  floor 0.031%  bucket 0.050%  menu 0.103%  translation -

@@ -48,6 +48,8 @@ def k200(tmp_path_factory):
 
 
 def full(tmp, k200, *args):
+    if "--multiway" not in args:
+        args += ("--multiway", "fix")
     out = os.path.join(str(tmp), "cfg.json")
     assert M.main(["--tables-from", k200, "--allow-dirty", "--out", out, *args]) == 0
     with open(out) as f:
@@ -99,21 +101,70 @@ def test_the_tables_are_the_simulators():
 
 
 def test_the_agents_are_the_labs_searcher_on_mark3():
-    a = M.agents("S", "m.bps")
+    a = M.agents("S", "m.bps", multiway="fix")
     read = "read=never-all-in+near-all-in"
     assert a["C"] == (f"search6:m.bps?{read}&iters=400/300/1000&min=32&multi=average"
-                      f"&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=m.bps.leaf&map=1")
+                      f"&miters=6976/33984/4096&mmin=4096&mcache=32&mfocus=on&mkeys=bucket"
+                      "&leaf=m.bps.leaf&map=1")
     assert a["R0"] == "blueprint:m.bps?read=never-all-in&map=1"
     assert "multi" not in a["CM"] and read in a["CM"]
     assert "read=" not in a["CN"]
     assert "CP" not in a
-    p = M.agents("S_pf", "m.bps")
+    p = M.agents("S_pf", "m.bps", multiway="fix")
     assert p["C"] == a["C"] + "&preflop=two" and "preflop" not in p["CP"]
     assert p["CP"] == a["C"]
     # A component the leave-one-out dropped is left out of the gate's C.
-    assert M.agents("S", "m.bps", "n")["C"] == a["CN"]
-    assert M.agents("S_pf", "m.bps", "p")["C"] == a["C"]
-    assert M.agents("S_pf", "m.bps", "m,p")["C"] == a["CM"]
+    assert M.agents("S", "m.bps", "n", "fix")["C"] == a["CN"]
+    assert M.agents("S_pf", "m.bps", "p", "fix")["C"] == a["C"]
+    assert M.agents("S_pf", "m.bps", "m,p", "fix")["C"] == a["CM"]
+    # S_off has no multiway search, so nothing to leave out: no CM.
+    o = M.agents("S", "m.bps", multiway="off")
+    assert o["C"] == (f"search6:m.bps?{read}&iters=400/300/1000&min=32&multi=off"
+                      f"&leaf=m.bps.leaf&map=1")
+    assert "CM" not in o
+
+
+# --- the multiway setting judged on 13 Dec 2026 must not launch ---
+
+JUDGED = "&multi=average&miters=6976/33984/4096&mmin=4096"
+
+
+@pytest.mark.parametrize("phase", ["bench", "loo", "gate"])
+@pytest.mark.parametrize("searcher", ["S", "S_pf"])
+def test_the_faulty_multiway_setting_is_not_written(tmp_path, k200, capsys, phase, searcher):
+    out = tmp_path / "c.json"
+    with pytest.raises(SystemExit) as e:
+        M.main(["--phase", phase, "--searcher", searcher, "--edge", "10", "--tiny",
+                "--tables-from", k200, "--allow-dirty", "--out", str(out)])
+    assert e.value.code == 2 and not out.exists()
+    err = capsys.readouterr().err
+    assert "docs/research/runs/s1b/launch/PLAN.md, line 70" in err and "must not launch" in err
+
+
+@pytest.mark.parametrize("judged", [JUDGED, JUDGED + "&mcache=32"])
+def test_a_config_with_the_faulty_multiway_setting_is_not_read(tmp_path, k200, capsys, judged):
+    cfg = full(tmp_path, k200, "--phase", "bench", "--searcher", "S")
+    J.check_config(cfg)
+    fixed = M.MULTIWAY["fix"]
+    cfg["agents"] = {k: v.replace(fixed, judged) for k, v in cfg["agents"].items()}
+    assert judged in cfg["agents"]["C"] and "mfocus" not in cfg["agents"]["C"]
+    with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+        J.check_config(cfg)
+    path = tmp_path / "faulty.json"
+    path.write_text(json.dumps(cfg))
+    assert R.main(["--config", str(path), "--results", str(tmp_path)]) == 2
+    assert "launch/PLAN.md, line 70" in capsys.readouterr().err
+
+
+def test_s_off_leaves_no_multiway_search_out(tmp_path, k200):
+    for phase in ("bench", "loo"):
+        cfg = full(tmp_path, k200, "--phase", phase, "--searcher", "S_pf", "--multiway", "off",
+                   "--leaf-sha256", "a" * 64, "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64,
+                   "--pfleaf-bytes", "1")
+        J.check_config(cfg)
+        assert not any("-m-" in c for c in cfg["conditions"])
+        assert any("-n-" in c for c in cfg["conditions"])
+        assert any("-p-" in c for c in cfg["conditions"])
 
 
 @pytest.mark.parametrize("edge", [10, 5])
@@ -310,8 +361,8 @@ def test_the_gate_has_no_default_edge(tmp_path, k200):
 
 def test_a_projection_over_the_cap_exits_2(tmp_path, k200):
     out = str(tmp_path / "c.json")
-    base = ["--phase", "bench", "--searcher", "S", "--tables-from", str(k200), "--allow-dirty",
-            "--out", out]
+    base = ["--phase", "bench", "--searcher", "S", "--multiway", "off", "--tables-from",
+            str(k200), "--allow-dirty", "--out", out]
     assert M.main(base + ["--cap", "1000"]) == 0
     assert M.main(base + ["--cap", "1"]) == 2 and os.path.exists(out)
 
@@ -326,7 +377,8 @@ def tiny_config(tmp):
         with open(os.path.join(d, name), "w") as f:
             f.write(name)
     out = os.path.join(d, "c.json")
-    M.main(["--phase", "gate", "--searcher", "S_pf", "--edge", "10", "--tiny", "--tables-from", d,
+    M.main(["--phase", "gate", "--searcher", "S_pf", "--multiway", "fix", "--edge", "10", "--tiny",
+            "--tables-from", d,
             "--out", out,
             "--leaf-sha256", "a" * 64, "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64,
             "--pfleaf-bytes", "1"])
@@ -429,7 +481,7 @@ class Setup:
     def config(self, phase, searcher="S", *extra):
         part = extra[extra.index("--part") + 1] if "--part" in extra else "all"
         out = os.path.join(self.tmp, f"{phase}-{searcher}-{part}.json")
-        args = ["--phase", phase, "--searcher", searcher, "--tiny", "--strategy-name",
+        args = ["--phase", phase, "--searcher", searcher, "--multiway", "fix", "--tiny", "--strategy-name",
                 "lab_n.bps", "--strategy-bytes", str(os.path.getsize(self.strategy)),
                 "--strategy-sha256", J.sha256_of(self.strategy), "--tables-dir", self.tables,
                 "--tables-from", self.tables, "--tables-header",

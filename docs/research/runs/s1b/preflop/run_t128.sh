@@ -53,7 +53,7 @@ for a in Qre128 Qop128; do
     t=${TABLES[$k]}
     [ -f "$OUT/T-$a-$t.json" ] && continue
     log "T-$a-$t"
-    (cd "$REPO" && "$PY" tools/compare.py "$(agent "$a")" 60000 --base "$(agent R)" --tables "$t" \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "$(agent "$a")" 60000 --base "$(agent R)" --tables "$t" \
        --seed $((1302811 + k)) --jobs 4 --save "$F/T-$a-$t.json" > "$OUT/T-$a-$t.out" 2>&1)
     "$PY" "$W/../p_lab/reduce_tables.py" "$F/T-$a-$t.json" "$OUT/T-$a-$t.json.tmp"
     mv "$OUT/T-$a-$t.json.tmp" "$OUT/T-$a-$t.json"

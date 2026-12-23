@@ -72,7 +72,9 @@ and nowhere fixed below.
 > for the played hand, and 24.0 ± 7.4 bb/100 lost among copies of its blueprint
 > (`../multiway_fix/RESULTS.md`, 17 Dec; diagnosis in `../blueprint2/route_l/free_check/diag/`). The
 > same goes for CN and CP, which keep that setting, and for S_pf. `make_config --searcher S|S_pf`
-> still writes it, so no config from it may be launched until C is replaced by the setting that
+> refuses to write it since 23 Dec 2026, and the job and the reader refuse a config that has it
+> (`tools/multiway_guard.py`; until then the tool still wrote it). `--multiway off|fix` writes a
+> repaired one. No config may be launched until C has the setting that
 > `../searcher_check/PLAN.md` chooses (S_off, `multi=off`, or S_fix, `mcache=32&mfocus=on&mkeys=bucket`)
 > and this plan's exploiter budget is redone for it. The rest of this plan stands as written.
 >

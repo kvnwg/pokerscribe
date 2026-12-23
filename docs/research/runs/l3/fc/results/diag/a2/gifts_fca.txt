@@ -1,0 +1,18 @@
+streams with identical rows 18 ledger total 256.29 gift lines 2605 sum 256.29
+actual hand not in the solve: 16
+per stream, bb (credited, floor .02):  +14.24 ± 1.83
+floor .02 credited  +14.24 ± 1.83  expected for a perfect player   +4.22 ± 0.51
+floor .002 credited   +8.27 ± 1.25  expected for a perfect player   +0.47 ± 0.06
+floor .0002 credited   +7.37 ± 1.12  expected for a perfect player   +0.05 ± 0.01
+floor 0 credited   +7.24 ± 1.09  expected for a perfect player   -0.00 ± 0.00
+true regret of the actual hand (S values)  +46.66 ± 7.42  credited on the same decisions  +14.04 ± 1.79 floor0   +7.24 ± 1.09 credited - true  -32.63 ± 6.47
+by P(action) under S: n, credited .02, floor 0, true
+(-1,1e-09] 0 0 0 0
+(1e-09,0.001] 2 20.2 14.9 16.3
+(0.001,0.01] 35 85.5 67.8 74.0
+(0.01,0.05] 115 80.4 61.1 144.6
+(0.05,0.2] 392 86.2 42.2 217.8
+(0.2,1.01] 2061 -16.0 -55.6 387.3
+street 1 1239 136.5 81.6 37.7 432.5
+street 2 808 57.6 18.2 19.2 214.1
+street 3 558 62.3 30.5 19.1 193.4

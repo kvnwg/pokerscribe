@@ -268,7 +268,7 @@ class Runner:
     def compare(self, name, other, base, table, hands, first, seed, jobs=4, pe=None) -> Task:
         cmd = [sys.executable, os.path.join(os.path.abspath(self.a.repo), "tools", "compare.py"),
                other, hands, "--base", base, "--tables", table, "--seed", seed, "--jobs", jobs,
-               "--first-hand", first, "--save", "{work}/result.json"]
+               "--first-hand", first, "--shared-cards", "--save", "{work}/result.json"]
         return Task(name, cmd, {"json": "result.json"}, self.env(pe) if pe else None)
 
     # --- steps ---

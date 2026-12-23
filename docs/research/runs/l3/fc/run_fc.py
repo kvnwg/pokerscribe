@@ -19,22 +19,24 @@ container's memory limit: a stations shard of T peaked at 7.5 GB). One-core comm
 RAYON_NUM_THREADS=1 and MALLOC_ARENA_MAX=2, as S1b's fourth launch did (results don't depend on
 either).
 
-Steps, in the registration's order:
+Every seed is in SEEDS (PREREG_FC.md, "Seeds", gives what each is for). Under Amendment 2 the
+order is build, pilot, a, a2train, a2, then dev, t, b, e1, e2, m, s, k.
+
+Steps:
   build  the build (PREREG_FC.md, "The build"): the checkout's commit, the binary's, the
          bindings' and l3.json's sha256s, and the lab files checked against their registered
          sha256s (lab_n.bps.pfleaf on its content, as run_b.py checks it). Written to
          OUT/build.json; every later step checks it is the same build.
   pilot  the pilot (PREREG_FC.md, "The pilot"): at each training table X against S in
-         compare.py's session mode, 2 sessions of 10 decks (120 hands), seed 1,311,001 + the
-         table's place; LBR6-wide-T against a learning X, one stream (rotation 0) of 20 deals,
-         1,311,008; X at one seat among five R, one stream of 50 deals, 1,311,009; the latency
-         set recorded on 1,311,010 and its first 50 decisions run with S (L-S) and with X frozen
-         and empty (L-0); N1-6's oracle on 2,000 hands of stations (1,311,002, the stations
-         table's pilot seed) and l3_notes.py compare on the pilot's books. The equivalence
-         checks: X frozen with an empty book against S on the same 20 deals of LBR6 and 50 of
-         the arena (duplicate), deal rows equal byte for byte; and before pairing with old rows,
-         one shard each of S_pf's E (es-000) and A (a-00) played again, equal to
-         results_pf/shards.tar.xz's byte for byte. Then read_fc.py's pilot reading (CPU a hand
+         compare.py's session mode, 2 sessions of 10 decks (120 hands); LBR6-wide-T against a
+         learning X, one stream (rotation 0) of 20 deals; X at one seat among five R, one stream
+         of 50 deals; the latency set and its first 50 decisions run with S (L-S) and with X
+         frozen and empty (L-0); N1-6's oracle on 2,000 hands of stations (the stations table's
+         pilot seed) and l3_notes.py compare on the pilot's books. The equivalence checks: X
+         frozen with an empty book against S on the same 20 deals of LBR6 and 50 of the arena
+         (duplicate), deal rows equal byte for byte; and one shard each of S_pf's E (es-000)
+         and A (a-00) played again, equal to results_pf/shards.tar.xz's byte for byte (this
+         build still plays S_pf). Then read_fc.py's pilot reading (CPU a hand
          for each arm, the share of X's rounds that mix, the projected CPU of each condition).
          It reads no result.
   dev    the development round (--round 1, or 2 on its own seeds): stations, nits and
@@ -43,23 +45,23 @@ Steps, in the registration's order:
          stream's end book kept (FC-E2's baits, FC-M's N1-6).
   b      FC-B: X - B0 and S - B0 (compare.py's other '{}'), two sessions a table.
   e1     FC-E1: LBR6-wide-T against a learning X (one X a place), each shard's six rotations
-         as six streams, on S_pf's E deals (1,301,536), paired with es-k.
+         as six streams, paired with S played fresh on the same deals (e-s-k, duplicate).
   e2     FC-E2: LBR6-wide-T against X frozen with a bait book (FC-T's first stream at
          stations, nits and maniacs; the bait sim:<bot>0's profile on LBR6's seat by alias=),
-         (a) l3.json, (b) a copy with safety off; duplicate, paired with es-k. (b) opens a
+         (a) l3.json, (b) a copy with safety off; duplicate, paired with e-s-k. (b) opens a
          copy of the bait book that records no L3 constants (unbound_copy): X refuses a book
          recorded with constants other than its own, safety included (PREREG_FC.md, "FC-E2's
          (b) arm").
-  a      FC-A: X at one seat among five R, each shard's six rotations as six streams, on
-         (b)'s A deals (1,301,537), paired with a-0k.
-  m      FC-M: N1-6's oracles (200,000 hands a training table, 1,311,251 + its place) and
+  a      FC-A: X at one seat among five R, each shard's six rotations as six streams, paired
+         with S played fresh on the same deals (a-s-k, duplicate).
+  m      FC-M: N1-6's oracles (200,000 hands a training table) and
          l3_notes.py compare on FC-T's books.
   a2train  FC-A2's other abstraction: k20's tables (abstraction-build, 20 buckets a street)
-         and lab_n's spec trained on them (seed 1,311,231, 64M iterations in three stages).
-  a2     FC-A2: X (six streams a shard) and S (duplicate) among five lab_t (1,311,221) and
-         among five of the k20 file (1,311,222).
+         and lab_n's spec trained on them (64M iterations in three stages).
+  a2     FC-A2: X (six streams a shard) and S (duplicate) among five lab_t and among five of
+         the k20 file.
   s      FC-S: L-S, L-0, L-W and L-Wc on S_pf's speed set and on a set recorded at the
-         arena's deviating bots (1,311,241); L-W reads FC-E2's stations bait book.
+         arena's deviating bots; L-W reads FC-E2's stations bait book.
   k      FC-K: tools/l3_kappa.py on FC-T's runs.
 Sizes come from OUT/sizes.json once the pilot has fixed them (only ever smaller than the
 registered ones). Where a step's L3 file is not the checkout's (--l3), it is recorded in
@@ -95,9 +97,17 @@ R_SIM = f"blueprint:{LAB_N}?read=never-all-in+near-all-in&map=1"  # R as compare
 
 PILOT = {"table_hands": 120, "table_decks": 10, "lbr6_deals": 20, "arena_deals": 50,
          "latency_deals": 100, "latency_points": 50, "oracle_hands": 2000}
-SEEDS = {"pilot_tables": 1311001, "pilot_lbr6": 1311008, "pilot_arena": 1311009,
-         "pilot_latency": 1311010, "pilot_oracle": 1311002,
-         "e_old": 1301536, "a_old": 1301537}
+# Amendment 2's seeds (PREREG_FC.md, "Seeds"): each first seed is the first check's plus 300, and
+# FC-E's and FC-A's deals are new, so S plays them fresh. "By table" marks a first seed that
+# each table adds its place in TABLES to (as pilot_tables does). The two repro_ seeds are S_pf's own, only
+# to check that this build still plays S_pf's rows byte for byte (no reading uses them).
+SEEDS = {"pilot_tables": 1311301, "pilot_lbr6": 1311308, "pilot_arena": 1311309,
+         "pilot_latency": 1311310, "pilot_oracle": 1311302,
+         "dev1": 1311401, "dev2": 1311411,                       # by table
+         "t": 1311501, "b": 1311511, "m": 1311551,               # by table
+         "a2_t": 1311521, "a2_k20": 1311522, "a2_train": 1311531, "s_set2": 1311541,
+         "e": 1311601, "a": 1311602,
+         "repro_e": 1301536, "repro_a": 1301537}
 
 REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/sizes.json)
     "dev_sessions": 2, "dev_decks": 300, "t_sessions": 6, "t_decks": 300,
@@ -115,6 +125,11 @@ MCACHE = 128
 # passed the container's 13.4 GB cgroup limit in FC-T and one was killed (PREREG_FC.md,
 # Amendment 1, "FC-T's restart").
 SESSION_GB = {"stations": 6.5, "fish247": 6.5, "mixed": 4.0}
+# FC-E2's shards (X frozen, duplicate) peaked at 5.3 GB under Amendment 1; a learning X's one
+# rotation (FC-E1) at 2.2 GB, S's duplicate shard at 3.8.
+E2_GB = 5.5
+E1_GB = 3.0
+ES_GB = 4.0
 
 K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
 A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages
@@ -540,7 +555,7 @@ class Runner:
         s = self.sizes()
         r = self.a.round
         self.record_l3(f"dev{r}")
-        seed0 = 1311101 if r == 1 else 1311111
+        seed0 = SEEDS[f"dev{r}"]
         self.pool(self.sessions(f"dev{r}", ("stations", "nits", "maniacs"), seed0,
                                 s["dev_sessions"], s["dev_decks"], base=self.x("simulator"),
                                 x_hands=True))
@@ -557,7 +572,7 @@ class Runner:
         s = self.sizes()
         self.record_l3("t")
         # Through dev_compare.py (the same compare.py and play) for the "also reported".
-        self.pool(self.sessions("t", TABLES, 1311201, s["t_sessions"], s["t_decks"],
+        self.pool(self.sessions("t", TABLES, SEEDS["t"], s["t_sessions"], s["t_decks"],
                                 base=self.x("simulator"), x_hands=True))
         self.read("t", ["t", self.out, self.repo], "t.json")
 
@@ -575,25 +590,32 @@ class Runner:
         self.check_build()
         s = self.sizes()
         self.record_l3("b")
-        tasks = (self.sessions("b-x", TABLES, 1311211, s["b_sessions"], s["b_decks"],
+        tasks = (self.sessions("b-x", TABLES, SEEDS["b"], s["b_sessions"], s["b_decks"],
                                base=self.x("simulator"), other="{}", books=False)
-                 + self.sessions("b-s", TABLES, 1311211, s["b_sessions"], s["b_decks"],
+                 + self.sessions("b-s", TABLES, SEEDS["b"], s["b_sessions"], s["b_decks"],
                                  base=S, other="{}", books=False))
         tasks.sort(key=lambda t: -t.mem_gb)
         self.pool(tasks)
         self.read("b", ["b", self.out, self.repo], "b.json")
 
-    # --- LBR6-wide-T: FC-E1 (a learning X, six streams a shard, paired with S_pf's es-k) and
-    # FC-E2 (X frozen with a bait book, duplicate, paired with es-k) ---
+    # --- LBR6-wide-T: FC-E1 (a learning X, six streams a shard) and FC-E2 (X frozen with a bait
+    # book, duplicate), both paired with S played fresh on the same deals (e-s-k, duplicate) ---
+    def s_shards(self, n: int, deals: int) -> list:
+        """LBR6-wide-T against S on FC-E's deals: FC-E1's shards, FC-E2's the first of them."""
+        return [Task(f"e-s-{k:02d}", self.lbr6_cmd(S, deals, SEEDS["e"], first=k * deals),
+                     mem_gb=ES_GB, files={"json": "{work}/result.json",
+                                          "csv": "{work}/result.csv"}) for k in range(n)]
+
     def e1(self) -> None:
         self.check_build()
         s = self.sizes()
         self.record_l3("e1")
         xa = ",".join([self.x("arena")] * 5)
-        tasks = [Task(f"e1-{k:02d}-r{r}", self.lbr6_cmd(xa, s["e1_deals"], SEEDS["e_old"],
-                                                       first=k * s["e1_deals"], rotation=r),
-                      mem_gb=4.0, files={"json": "{work}/result.json", "csv": "{work}/result.csv"})
-                 for k in range(s["e1_shards"]) for r in range(6)]
+        tasks = self.s_shards(s["e1_shards"], s["e1_deals"])
+        tasks += [Task(f"e1-{k:02d}-r{r}", self.lbr6_cmd(xa, s["e1_deals"], SEEDS["e"],
+                                                        first=k * s["e1_deals"], rotation=r),
+                       mem_gb=E1_GB, files={"json": "{work}/result.json", "csv": "{work}/result.csv"})
+                  for k in range(s["e1_shards"]) for r in range(6)]
         self.pool(tasks)
         self.read("e1", ["e1", self.out, self.repo, s["e1_shards"], s["e1_deals"]], "e1.json")
 
@@ -627,7 +649,9 @@ class Runner:
         cfg["l3"]["safety"] = "off"
         cfg["notes"] = {"status": f"FC-E2 (b): {self.l3} with safety off (reported only)"}
         write_json(off, cfg)
-        tasks = []
+        if s["e2_deals"] != s["e1_deals"]:
+            raise SystemExit("FC-E1 and FC-E2 share S's shards: their deals a shard must be equal")
+        tasks = self.s_shards(s["e2_shards"], s["e2_deals"])
         for table, bot in (("stations", "station"), ("nits", "nit"), ("maniacs", "maniac")):
             books = {"a": self.bait_book(table), "b": self.bait_book_unbound(table)}
             for arm, l3 in (("a", self.l3), ("b", off)):
@@ -636,23 +660,27 @@ class Runner:
                 for k in range(s["e2_shards"]):
                     tasks.append(Task(f"e2-{table}-{arm}-{k:02d}",
                                       self.lbr6_cmd(",".join([x] * 5), s["e2_deals"],
-                                                    SEEDS["e_old"], first=k * s["e2_deals"]),
-                                      mem_gb=4.0, files={"json": "{work}/result.json",
+                                                    SEEDS["e"], first=k * s["e2_deals"]),
+                                      mem_gb=E2_GB, files={"json": "{work}/result.json",
                                                          "csv": "{work}/result.csv"}))
         self.pool(tasks)
         self.read("e2", ["e2", self.out, self.repo, s["e2_shards"], s["e2_deals"]], "e2.json")
 
-    # --- the arena: FC-A (X at one seat among five R, six streams a shard, paired with (b)'s
-    # A rows a-0k) ---
+    # --- the arena: FC-A (X at one seat among five R, six streams a shard, paired with S played
+    # fresh in duplicate on the same deals) ---
     def arena(self) -> None:
         self.check_build()
         s = self.sizes()
         self.record_l3("a")
         tasks = [Task(f"a-{k:02d}-r{r}", self.arena_cmd(self.x("arena"), s["a_deals"],
-                                                       SEEDS["a_old"], first=k * s["a_deals"],
+                                                       SEEDS["a"], first=k * s["a_deals"],
                                                        rotation=r),
                       mem_gb=3.5, files={"json": "{work}/result.json", "rows": "{work}/result.rows"})
                  for k in range(s["a_shards"]) for r in range(6)]
+        tasks += [Task(f"a-s-{k:02d}", self.arena_cmd(S, s["a_deals"], SEEDS["a"],
+                                                      first=k * s["a_deals"]),
+                       mem_gb=4.0, files={"json": "{work}/result.json", "rows": "{work}/result.rows"})
+                  for k in range(s["a_shards"])]
         self.pool(tasks)
         self.read("a", ["a", self.out, self.repo, s["a_shards"]], "a.json")
 
@@ -663,7 +691,7 @@ class Runner:
         ox = self.oracle_x()
         tasks = [Task(f"m-oracle-{tb}",
                       [sys.executable, self.notes, "oracle", "--x", ox, "--hero", R_SIM,
-                       "--table", tb, "--hands", s["oracle_hands"], "--seed", 1311251 + i,
+                       "--table", tb, "--hands", s["oracle_hands"], "--seed", SEEDS["m"] + i,
                        "--out", "{work}/oracle.psbook"],
                       mem_gb=2.0, files={"psbook": "{work}/oracle.psbook"})
                  for i, tb in enumerate(TABLES)]
@@ -684,7 +712,7 @@ class Runner:
     # among five of it ---
     def a2train(self) -> None:
         """k20 (abstraction-build's defaults, 20 buckets a street, its seed 1 as k10's), then
-        lab_n's spec on it with training seed 1,311,231, 64M iterations in stages at 16M, 32M
+        lab_n's spec on it with FC-A2's training seed, 64M iterations in stages at 16M, 32M
         and 64M as train_t.sh trains lab_t. The binaries are recorded in OUT/a2-build.json."""
         self.check_build()
         rec = {"blueprint": sha256_of(self.blueprint),
@@ -702,7 +730,7 @@ class Runner:
                         cores=4, mem_gb=4.0, after=tables_check)])
         spec = json.load(open(os.path.join(self.repo, "docs/research/runs/s1b/p_lab/spec.json")))
         spec["abstraction"] = K20
-        spec["training"]["seed"] = 1311231
+        spec["training"]["seed"] = SEEDS["a2_train"]
         spec_path = os.path.join(self.out, "a2-spec.json")
         write_json(spec_path, spec)
         d = os.path.join(self.out, "a2-train")
@@ -731,8 +759,8 @@ class Runner:
         self.check_build()
         s = self.sizes()
         self.record_l3("a2")
-        fields = (("t", "lab_t.bps?read=never-all-in+near-all-in", 1311221, K10),
-                  ("k20", f"{self.k20_file()}?read=never-all-in+near-all-in", 1311222, None))
+        fields = (("t", "lab_t.bps?read=never-all-in+near-all-in", SEEDS["a2_t"], K10),
+                  ("k20", f"{self.k20_file()}?read=never-all-in+near-all-in", SEEDS["a2_k20"], None))
         tasks = []
         for label, field, seed, tables in fields:
             for k in range(s["a_shards"]):
@@ -754,7 +782,7 @@ class Runner:
     # --- FC-S: DESIGN 8's latency runs on two sets ---
     def s(self) -> None:
         """Set 1: S_pf's registered speed set (results_pf's speed-set.json, 800 decisions).
-        Set 2: recorded at the arena's deviating bots on 1,311,241, its first 800 decisions.
+        Set 2: recorded at the arena's deviating bots, its first 800 decisions.
         L-S (S), L-0 (X frozen and empty), L-W (X frozen with FC-E2's stations bait, the end
         book of FC-T's first stations stream: a book opens only with the σ* and the model
         constants it was built with, so FC-M's oracles can't serve; read at every seat by the
@@ -775,7 +803,7 @@ class Runner:
             os.replace(set1 + ".tmp", set1)
         self.pool([Task("s-record2",
                         [self.engine, "table-latency", "record", "--agents", ",".join(S_BOTS),
-                         "--deals", S_SET2_DEALS, "--seed", 1311241, "--tables", K10,
+                         "--deals", S_SET2_DEALS, "--seed", SEEDS["s_set2"], "--tables", K10,
                          "--out", "{work}/set.json"],
                         mem_gb=1.0, files={"json": "{work}/set.json"})])
         set2 = os.path.join(self.out, "s-set2.json")
@@ -826,7 +854,7 @@ class Runner:
                     books=True):
         other, base = capped(other), capped(base)
         cmd = [sys.executable, self.compare, other, hands, "--base", base, "--tables", table,
-               "--seed", seed, "--jobs", 1, "--sessions", sessions,
+               "--seed", seed, "--jobs", 1, "--sessions", sessions, "--shared-cards",
                "--save", "{work}/result.json"]
         if first:
             cmd += ["--first-hand", first]
@@ -903,11 +931,11 @@ class Runner:
                   "--hero", R_SIM, "--table", "stations", "--hands", P["oracle_hands"],
                   "--seed", SEEDS["pilot_oracle"], "--out", "{work}/stations.psbook"],
                  mem_gb=1.5, files={"psbook": "{work}/stations.psbook"}),
-            # Before pairing with old rows: S_pf's E shard es-00 and A shard a-00 again.
-            Task("repro-es-00", self.lbr6_cmd(S, 120, SEEDS["e_old"], first=0), mem_gb=3.8,
+            # This build still plays S_pf: its E shard es-00 and A shard a-00 again, byte for byte.
+            Task("repro-es-00", self.lbr6_cmd(S, 120, SEEDS["repro_e"], first=0), mem_gb=3.8,
                  files={"json": "{work}/result.json", "csv": "{work}/result.csv"},
                  after=lambda r, t: r.same_as_old(t, "es-000.csv", "csv")),
-            Task("repro-a-00", self.arena_cmd(S, 405, SEEDS["a_old"], first=0), mem_gb=2.7,
+            Task("repro-a-00", self.arena_cmd(S, 405, SEEDS["repro_a"], first=0), mem_gb=2.7,
                  files={"json": "{work}/result.json", "rows": "{work}/result.rows"},
                  after=lambda r, t: r.same_as_old(t, "a-00.rows", "rows")),
         ]
