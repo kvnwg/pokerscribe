@@ -4,3 +4,7 @@ population: rho 0.25, same 0, kind people:/root/x19/audit_scratch/x18/pops/small
 2026-12-23T11:17:35Z read P25
 2026-12-23T11:20:20Z P25 done
 2026-12-23T11:20:20Z train P50 (rho 0.50, 9000000)
+population: rho 0.5, same 0, kind people:/root/x19/audit_scratch/x18/pops/small-odd.bin,/root/x19/audit_scratch/x18/pops/big-odd.bin, 16 styles
+2026-12-23T11:27:07Z read P50
+2026-12-23T11:29:59Z P50 done
+2026-12-23T11:29:59Z all done (P25 P50)
