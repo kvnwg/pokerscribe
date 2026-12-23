@@ -63,5 +63,5 @@ def wrapped(name):
 
 
 sim.strategy = wrapped
-sys.argv = ["compare.py"] + argv
+sys.argv = ["compare.py"] + argv + ["--shared-cards"]
 compare.main()

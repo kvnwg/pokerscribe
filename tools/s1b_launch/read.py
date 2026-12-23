@@ -50,6 +50,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
+from tools import multiway_guard  # noqa: E402
 from tools.s1b_launch import job as J  # noqa: E402
 import shards as S  # noqa: E402  (tools/shards.py)
 
@@ -619,6 +620,10 @@ def main(argv=None) -> int:
     for path in a.config:
         with open(path) as f:
             cfgs.append(json.load(f))
+        why = multiway_guard.reason(cfgs[-1]["agents"].values())
+        if why:
+            print(f"not read: {path}: {why}", file=sys.stderr)
+            return 2
     cfg = cfgs[0]
     try:
         if len(cfgs) > 1 or cfg["phase"] == "gate":

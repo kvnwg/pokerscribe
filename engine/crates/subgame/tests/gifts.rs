@@ -147,7 +147,7 @@ fn follow_value(
 
 /// The gift table by brute force: walk the spot's own street, carrying both players' reaches;
 /// at each decision of `player`, every hand's value of each action played out by
-/// [`follow_value`] and the formula of `gift_table`'s documentation.
+/// [`follow_value`] and u(I, a) of `gift_table`'s documentation (before its mean is taken off).
 fn brute_gifts(game: &Game, sigma: &Strategy, player: usize, floor: f64) -> Vec<Option<Vec<f64>>> {
     let mut out = vec![None; game.tree.nodes.len()];
     let own = game.weights[player].clone();
@@ -294,7 +294,17 @@ fn check(make: fn([&[(&str, f64)]; 2]) -> Spot, iterations: u32) {
         assert!(nodes.len() >= 2, "player {player}: {} nodes", nodes.len());
         for floor in [0.0, 0.02, 0.3] {
             let table = gift_table(&game, &solved.strategy, player, floor);
-            let brute = brute_gifts(&game, &solved.strategy, player, floor);
+            let mut brute = brute_gifts(&game, &solved.strategy, player, floor);
+            let mut credited: f64 = 0.0;
+            for &id in &nodes {
+                let probs = pair_probs(&game, &solved.strategy, player, id);
+                let row = brute[id].as_mut().unwrap();
+                let mean: f64 = row.iter().zip(&probs).map(|(g, p)| g * p).sum();
+                row.iter_mut().for_each(|g| *g -= mean);
+                credited = credited.max(mean);
+            }
+            // What the floor alone would credit a player who follows the strategy.
+            assert!(if floor == 0.0 { credited < 1e-9 } else { credited > 1e-6 }, "{floor}: {credited}");
             assert_eq!(table.len(), game.tree.nodes.len());
             let mut nonzero = 0;
             for (id, (t, b)) in table.iter().zip(&brute).enumerate() {
@@ -314,15 +324,13 @@ fn check(make: fn([&[(&str, f64)]; 2]) -> Spot, iterations: u32) {
             }
             assert_eq!(table.iter().filter(|t| t.is_some()).count(), nodes.len());
             assert!(nonzero > 0, "player {player} floor {floor}: every gift is 0");
-            // A player who follows the strategy gives nothing on average (at floor 0).
-            if floor == 0.0 {
-                for &id in &nodes {
-                    let gifts = table[id].as_ref().unwrap();
-                    let probs = pair_probs(&game, &solved.strategy, player, id);
-                    let mean: f64 = gifts.iter().zip(&probs).map(|(g, p)| g * p).sum();
-                    let scale: f64 = gifts.iter().map(|g| g.abs()).fold(1.0, f64::max);
-                    assert!(mean.abs() <= 1e-9 * scale, "player {player} node {id}: mean gift {mean}");
-                }
+            // A player who follows the strategy gives nothing on average, at every floor.
+            for &id in &nodes {
+                let gifts = table[id].as_ref().unwrap();
+                let probs = pair_probs(&game, &solved.strategy, player, id);
+                let mean: f64 = gifts.iter().zip(&probs).map(|(g, p)| g * p).sum();
+                let scale: f64 = gifts.iter().map(|g| g.abs()).fold(1.0, f64::max);
+                assert!(mean.abs() <= 1e-9 * scale, "player {player} node {id} floor {floor}: mean gift {mean}");
             }
         }
         // A hand at weight 0 changes no gift: the same strategy, row for row, in a game that

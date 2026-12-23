@@ -12,6 +12,8 @@ ap.add_argument("--tables")
 ap.add_argument("--seed", type=int)
 ap.add_argument("--jobs", type=int)
 ap.add_argument("--save")
+# A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+ap.add_argument("--shared-cards", action="store_true", required=True)
 a = ap.parse_args()
 if os.environ.get("R0P_FAIL_TABLE") == a.tables:
     print("Traceback: made up", flush=True)

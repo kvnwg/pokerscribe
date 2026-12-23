@@ -571,7 +571,7 @@
       "name": "l3-adaptation",
       "milestone": "later",
       "seeds": [1311001, 1312000],
-      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations.",
+      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations. Since 23 Dec 2026 (Amendment 2) its readings use 1,311,301 to 1,311,603 only, X and S both played fresh; PREREG_FC.md, \"Seeds\", has the split.",
       "registered_in": "docs/research/runs/l3/DESIGN.md",
       "date": "2026-12-11"
     },
@@ -606,6 +606,14 @@
       "use": "S1b Route L, the limped-pot diagnosis at $0 (docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md, section 8): training S_1 1,316,041, M_1 1,316,042, E_1 1,316,043, S_2 1,316,044, M_2 1,316,045, E_2 1,316,046 (six-lean with the small-blind rule, merged limps and every limp, k10, 64M); LBR6-fcpa6 against every file 1,316,047; LBR6-wide-T against the seed-1 files 1,316,048; each file in self-play for its preflop counts 1,316,049; the timing pilot 1,316,059 (deleted, never read); the dry run and the memory check 1,316,060 (deleted, never read; recorded in the diagnosis's README.md, this line corrected on 18 Dec 2026, it had listed 1,316,060 as held). 1,316,050 to 1,316,058 held for reruns. S1b's part of the block has no seed left, so they sit in the later part beside Route L's other diagnostics. Registered before any of them is used but the pilot's.",
       "registered_in": "docs/research/runs/s1b/blueprint2/route_l/diagnosis/PREREG.md",
       "date": "2026-12-17"
+    },
+    {
+      "name": "s0-3-abstraction-errors",
+      "milestone": "later",
+      "seeds": [1316401, 1316440],
+      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md, sections 11 and 14). Moved here on 22 Dec 2026 from 1,300,831 to 1,300,850, which overlapped s0-4-keep-or-revert (1,300,831 to 1,300,860); every result on the old seeds is set aside, never read again or pooled. 1,316,401 trains the lab stand-in; 1,316,402 to 1,316,406 the five harvests, one a lineup; 1,316,407 the sample's order; 1,316,408 to 1,316,440 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_3/PREREG.md",
+      "date": "2026-12-22"
     },
     {
       "name": "s1b-limp-remedies",
@@ -677,6 +685,30 @@
       "seeds": [1316801, 1316900],
       "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used.",
       "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "s1b-limp-review-remedies",
+      "milestone": "later",
+      "seeds": [1316241, 1316320],
+      "use": "S1b limp review, item 5, the targeted remedies screen at lab scale and $0 (docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md, section 7): training S_1 1,316,241, M_1 1,316,242, L2_1 1,316,243, S_2 1,316,244, M_2 1,316,245, L2_2 1,316,246 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M); 1,316,247 to 1,316,260 the remedy arms' trainings, each named in PREREG.md before it is used; the seven tuning tables, table i of TUNING_TABLES on 1,316,261 + i; LBR6-fcpa6 and its diagnostic settings 1,316,268 (every file on the same deals); LBR6-wide-T 1,316,269; self-play 1,316,270; pilots and dry runs 1,316,271 to 1,316,275 (never read). 1,316,276 to 1,316,320 held for fresh-seed repeats and reruns. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "audit-tree-choice",
+      "milestone": "later",
+      "seeds": [1317001, 1317100],
+      "use": "Step 4.2 of the audit's plan, the choice of the tree at lab scale and $0 (docs/research/runs/tree_choice/PLAN.md, i = 1 to 4 for the machine): training S 1,317,000 + i, MW 1,317,010 + i, MWI 1,317,020 + i; the strangers' card tables 1,317,030 + i, their trainings 1,317,040 + i and 1,317,050 + i; matches 1,317,060 + i; weaker tables 1,317,070 + i; LBR6-fcpa6 1,317,080 + i; LBR6-wide-T 1,317,090 + i. The rest held for reruns. 1,316,501 to 1,317,000 are the audit's other lanes', registered on their own branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/tree_choice/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "audit-trainer-repeat",
+      "milestone": "later",
+      "seeds": [1317101, 1317110],
+      "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
       "date": "2026-12-23"
     }
   ]

@@ -1,0 +1,19 @@
+[hu20 D0-ff-a0.006 1305202] checkpoint 0 t 0 E 59.162 H 1.1879 cpu 0.005 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 1 t 17,236,418 E 11.739 H 0.6499 cpu 0.394 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 2 t 34,475,858 E 8.7364 H 0.5607 cpu 0.766 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 3 t 51,711,300 E 7.6797 H 0.5499 cpu 1.131 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 4 t 68,943,984 E 8.0107 H 0.5082 cpu 1.510 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 5 t 86,180,611 E 9.3318 H 0.4337 cpu 1.891 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 6 t 103,418,203 E 8.9892 H 0.4529 cpu 2.270 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 7 t 120,656,025 E 9.1294 H 0.4197 cpu 2.648 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 8 t 137,889,171 E 6.5025 H 0.4261 cpu 3.013 h
+/home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/ff-1305202: resumed at t 137,889,171 (update 31460)
+[hu20 D0-ff-a0.006 1305202] checkpoint 9 t 155,124,429 E 9.9136 H 0.4347 cpu 3.369 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 10 t 172,362,859 E 12.617 H 0.4412 cpu 3.730 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 11 t 189,599,900 E 8.4574 H 0.4241 cpu 4.076 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 12 t 206,834,175 E 8.8472 H 0.3942 cpu 4.426 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 13 t 224,070,213 E 7.3761 H 0.4075 cpu 4.782 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 14 t 241,305,079 E 7.0493 H 0.3878 cpu 5.141 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 15 t 258,542,371 E 6.2917 H 0.3911 cpu 5.494 h
+[hu20 D0-ff-a0.006 1305202] checkpoint 16 t 275,779,259 E 7.3876 H 0.3789 cpu 5.838 h
+/home/user/pokerscribe/docs/research/runs/n1/results/screen/hu20/ff-1305202: done at t 275,779,259, 5.838 CPU hours

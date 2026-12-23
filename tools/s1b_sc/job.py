@@ -47,6 +47,7 @@ import signal
 import sys
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from tools import multiway_guard
 from tools.s1b_b.job import (ENV_KEYS, ENV_VALUE, EXIT_STOPPED, Refused, Stopped, Task,
                              read_json, sha256_of, tree_digest, write_json)
 from tools.s1b_r0s import job as R0
@@ -188,6 +189,12 @@ def check_config(cfg: dict) -> None:
                  f"{cond}: a base, whole decks")
         if c["kind"] == "arena":
             need(c["field"] == base, f"{cond}: the field is the base")
+        # The judged run's S is faulty: only its own shards' replays may play it (condition e).
+        why = multiway_guard.reason(cfg["agents"].get(c.get(x), "") for x in ("agent", "base", "field"))
+        replay = (cond == "e" and judged is not None and c["kind"] == "compare"
+                  and c["base"] == base
+                  and (m["file"] != R0.MARK3 or c["seed"] == R0.FINISHED["judged"][0]))
+        need(not why or replay, f"{cond}: {why}")
         if c["kind"] == "lbr6":
             need(c["settings"] in SETTINGS, f"{cond}: settings")
     need(cfg["slots"] > 0 and cfg["memory"]["reserve_gb"] >= 0
@@ -280,8 +287,8 @@ class Job(R0.Job):
             table = name.split("-")[1]
             cmd = [self.python, os.path.join(ROOT, cfg["compare"]), agent, n, "--base",
                    "{}" if c["base"] == B0 else cfg["agents"][c["base"]], "--tables", table, "--seed",
-                   table_seed(cfg, c, table), "--jobs", 1, "--first-hand", k * n, "--save",
-                   "{work}/result.json"]
+                   table_seed(cfg, c, table), "--jobs", 1, "--first-hand", k * n,
+                   "--shared-cards", "--save", "{work}/result.json"]
             files = {"json": "{work}/result.json"}
         elif c["kind"] == "arena":
             cmd = [self.engine, "table-match", "--strategies",
