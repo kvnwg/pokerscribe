@@ -1,0 +1,870 @@
+{
+  "settings": {
+    "streets": [
+      "play",
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      }
+    ],
+    "equity": {
+      "preflop_boards": 300,
+      "flop_boards": null
+    },
+    "name": "fcpa6"
+  },
+  "against": [
+    "force:limp-utg:blueprint:/home/user/work/train/L2_3/strategy-64000000.bps?read=never-all-in+near-all-in"
+  ],
+  "plays": "force:bbcheck:blueprint:/home/user/work/train/L2_3/strategy-64000000.bps?read=never-all-in+near-all-in",
+  "players": 6,
+  "deals": 20000,
+  "hands": 120000,
+  "replays_per_deal": 6,
+  "stack_bb": 100.0,
+  "rake": null,
+  "seed": 1316168,
+  "approximation": "In pots of three or more players LBR6 takes the opponents' answers to a bet, and their hands at a showdown, as independent given the public actions: the cards their hands share (and a folded hand's cards) are ignored. Heads-up it is lbr's rule exactly. The approximation touches only LBR6's choices (against players who call everything its values come out 1 to 4.5% above what it gets with 3 to 6 players): it is still a legal way to play that sees no hidden card, so what it wins is a lower bound on what a best response wins against these opponents, possibly a looser one.",
+  "actual": {
+    "bb_per_100": 50.9442249999979,
+    "se": 3.5451482882731096
+  },
+  "all_in_equity": {
+    "bb_per_100": 49.308187518816915,
+    "se": 2.4105454876551913
+  },
+  "a6": {
+    "bb_per_100": 49.25832637314018,
+    "se": 1.905512104763978
+  },
+  "a6_minus_all_in_equity": {
+    "bb_per_100": -0.04986114567584967,
+    "se": 1.5558567335546645
+  },
+  "a6_se_ratio": 0.790490000924034,
+  "a6_hands": 4561,
+  "by_players_at_flop": [
+    {
+      "players": 0,
+      "hands": 22828,
+      "contribution": {
+        "bb_per_100": 1.5006666666666792,
+        "se": 0.15372382704300883
+      },
+      "bb_per_100_in_these": 7.888557911337021
+    },
+    {
+      "players": 2,
+      "hands": 75769,
+      "contribution": {
+        "bb_per_100": 24.822052351770242,
+        "se": 1.7209500356897312
+      },
+      "bb_per_100_in_these": 39.31220264504519
+    },
+    {
+      "players": 3,
+      "hands": 19809,
+      "contribution": {
+        "bb_per_100": 18.844626077059633,
+        "se": 1.4957194387433927
+      },
+      "bb_per_100_in_these": 114.15796502837881
+    },
+    {
+      "players": 4,
+      "hands": 1491,
+      "contribution": {
+        "bb_per_100": 2.6206434935110154,
+        "se": 0.8152694115961467
+      },
+      "bb_per_100_in_these": 210.91698136909582
+    },
+    {
+      "players": 5,
+      "hands": 101,
+      "contribution": {
+        "bb_per_100": 1.5218655964789787,
+        "se": 0.44083819654978457
+      },
+      "bb_per_100_in_these": 1808.1571443314597
+    },
+    {
+      "players": 6,
+      "hands": 2,
+      "contribution": {
+        "bb_per_100": -0.0016666666666666668,
+        "se": 0.001178481837353164
+      },
+      "bb_per_100_in_these": -100.0
+    }
+  ],
+  "by_seat": [
+    {
+      "seat": 0,
+      "position": "BTN",
+      "hands": 20000,
+      "bb_per_100": 60.96504925108668,
+      "se": 4.650012196543942
+    },
+    {
+      "seat": 1,
+      "position": "SB",
+      "hands": 20000,
+      "bb_per_100": -5.719295279542041,
+      "se": 4.423958149245027
+    },
+    {
+      "seat": 2,
+      "position": "BB",
+      "hands": 20000,
+      "bb_per_100": 111.221955723818,
+      "se": 6.862880777171302
+    },
+    {
+      "seat": 3,
+      "position": "UTG",
+      "hands": 20000,
+      "bb_per_100": 22.556466485340078,
+      "se": 3.945404992835678
+    },
+    {
+      "seat": 4,
+      "position": "HJ",
+      "hands": 20000,
+      "bb_per_100": 50.63549202257803,
+      "se": 4.134868724249725
+    },
+    {
+      "seat": 5,
+      "position": "CO",
+      "hands": 20000,
+      "bb_per_100": 55.89029003557704,
+      "se": 4.634602354111602
+    }
+  ],
+  "by_line": {
+    "lines": [
+      {
+        "line": "no-flop",
+        "hands": 22828,
+        "contribution": {
+          "bb_per_100": 1.5006666666666792,
+          "se": 0.15372382704300883
+        },
+        "contribution_a6": {
+          "bb_per_100": 1.5006666666666792,
+          "se": 0.15372382704300883
+        },
+        "bb_per_100_in_these": 7.888557911337021
+      },
+      {
+        "line": "sb-limped",
+        "hands": 989,
+        "contribution": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "bb_per_100_in_these": 0.0
+      },
+      {
+        "line": "limped",
+        "hands": 79794,
+        "contribution": {
+          "bb_per_100": 27.462847897898563,
+          "se": 1.7969464329541087
+        },
+        "contribution_a6": {
+          "bb_per_100": 28.14098913139609,
+          "se": 1.3500695685146802
+        },
+        "bb_per_100_in_these": 41.30062094578323
+      },
+      {
+        "line": "limp-raised",
+        "hands": 9430,
+        "contribution": {
+          "bb_per_100": 18.299411283328322,
+          "se": 1.4599976610709053
+        },
+        "contribution_a6": {
+          "bb_per_100": 17.18410949419102,
+          "se": 1.1959748529700212
+        },
+        "bb_per_100_in_these": 232.86631537639434
+      },
+      {
+        "line": "raised",
+        "hands": 6959,
+        "contribution": {
+          "bb_per_100": 2.0452616709259246,
+          "se": 0.8804016884092766
+        },
+        "contribution_a6": {
+          "bb_per_100": 2.4325610808900087,
+          "se": 0.6509601480749572
+        },
+        "bb_per_100_in_these": 35.268199527390564
+      }
+    ],
+    "by_players": [
+      {
+        "line": "no-flop",
+        "players": 0,
+        "hands": 22828,
+        "contribution": {
+          "bb_per_100": 1.5006666666666792,
+          "se": 0.15372382704300883
+        },
+        "contribution_a6": {
+          "bb_per_100": 1.5006666666666792,
+          "se": 0.15372382704300883
+        },
+        "bb_per_100_in_these": 7.888557911337021
+      },
+      {
+        "line": "sb-limped",
+        "players": 2,
+        "hands": 989,
+        "contribution": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "bb_per_100_in_these": 0.0
+      },
+      {
+        "line": "limped",
+        "players": 2,
+        "hands": 60236,
+        "contribution": {
+          "bb_per_100": 9.445214151651442,
+          "se": 1.0868882857458695
+        },
+        "contribution_a6": {
+          "bb_per_100": 9.587833076301647,
+          "se": 0.8202440259565427
+        },
+        "bb_per_100_in_these": 18.81641706285565
+      },
+      {
+        "line": "limped",
+        "players": 3,
+        "hands": 18195,
+        "contribution": {
+          "bb_per_100": 14.909307488738742,
+          "se": 1.2349776378543589
+        },
+        "contribution_a6": {
+          "bb_per_100": 15.20319189464356,
+          "se": 0.9500279054021593
+        },
+        "bb_per_100_in_these": 98.33014007412196
+      },
+      {
+        "line": "limped",
+        "players": 4,
+        "hands": 1286,
+        "contribution": {
+          "bb_per_100": 2.1381854291791793,
+          "se": 0.6727110014577691
+        },
+        "contribution_a6": {
+          "bb_per_100": 2.780415013993177,
+          "se": 0.49294577045637644
+        },
+        "bb_per_100_in_these": 199.519635693236
+      },
+      {
+        "line": "limped",
+        "players": 5,
+        "hands": 75,
+        "contribution": {
+          "bb_per_100": 0.9718074949949949,
+          "se": 0.3217385322491934
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.5712158131232341,
+          "se": 0.20586103341446618
+        },
+        "bb_per_100_in_these": 1554.8919919919917
+      },
+      {
+        "line": "limped",
+        "players": 6,
+        "hands": 2,
+        "contribution": {
+          "bb_per_100": -0.0016666666666666668,
+          "se": 0.001178481837353164
+        },
+        "contribution_a6": {
+          "bb_per_100": -0.0016666666666666668,
+          "se": 0.001178481837353164
+        },
+        "bb_per_100_in_these": -100.0
+      },
+      {
+        "line": "limp-raised",
+        "players": 2,
+        "hands": 8288,
+        "contribution": {
+          "bb_per_100": 14.088783809664633,
+          "se": 1.155146949484152
+        },
+        "contribution_a6": {
+          "bb_per_100": 13.318360104615632,
+          "se": 0.9567114779646495
+        },
+        "bb_per_100_in_these": 203.9881825723644
+      },
+      {
+        "line": "limp-raised",
+        "players": 3,
+        "hands": 955,
+        "contribution": {
+          "bb_per_100": 3.1308790745145165,
+          "se": 0.7781339459312808
+        },
+        "contribution_a6": {
+          "bb_per_100": 2.7073850135482944,
+          "se": 0.6317847657765171
+        },
+        "bb_per_100_in_these": 393.40888894423244
+      },
+      {
+        "line": "limp-raised",
+        "players": 4,
+        "hands": 164,
+        "contribution": {
+          "bb_per_100": 0.5140652976651651,
+          "se": 0.4802855000205174
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.5930090858845143,
+          "se": 0.3849913719066634
+        },
+        "bb_per_100_in_these": 376.1453397549988
+      },
+      {
+        "line": "limp-raised",
+        "players": 5,
+        "hands": 23,
+        "contribution": {
+          "bb_per_100": 0.5656831014839839,
+          "se": 0.30182302475489725
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.5653552901425616,
+          "se": 0.28738067883356055
+        },
+        "bb_per_100_in_these": 2951.3900946990466
+      },
+      {
+        "line": "raised",
+        "players": 2,
+        "hands": 6256,
+        "contribution": {
+          "bb_per_100": 1.288054390452955,
+          "se": 0.8099909148123269
+        },
+        "contribution_a6": {
+          "bb_per_100": 1.7645277601011595,
+          "se": 0.6000590822285161
+        },
+        "bb_per_100_in_these": 24.706925648074584
+      },
+      {
+        "line": "raised",
+        "players": 3,
+        "hands": 659,
+        "contribution": {
+          "bb_per_100": 0.8044395138063066,
+          "se": 0.340040740778619
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.7261133485087292,
+          "se": 0.24732971265419149
+        },
+        "bb_per_100_in_these": 146.48367474469924
+      },
+      {
+        "line": "raised",
+        "players": 4,
+        "hands": 41,
+        "contribution": {
+          "bb_per_100": -0.03160723333333333,
+          "se": 0.05823545851781846
+        },
+        "contribution_a6": {
+          "bb_per_100": -0.04245502771987802,
+          "se": 0.050233382741840374
+        },
+        "bb_per_100_in_these": -92.50897560975609
+      },
+      {
+        "line": "raised",
+        "players": 5,
+        "hands": 3,
+        "contribution": {
+          "bb_per_100": -0.015625,
+          "se": 0.009826688237366203
+        },
+        "contribution_a6": {
+          "bb_per_100": -0.015625,
+          "se": 0.009826688237366203
+        },
+        "bb_per_100_in_these": -625.0
+      }
+    ],
+    "by_position": [
+      {
+        "line": "no-flop",
+        "position": "BTN",
+        "hands": 2894,
+        "contribution": {
+          "bb_per_100": 0.8833833333333301,
+          "se": 0.07326161210013515
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.8833833333333301,
+          "se": 0.07326161210013515
+        },
+        "bb_per_100_in_these": 36.62957843814775
+      },
+      {
+        "line": "no-flop",
+        "position": "SB",
+        "hands": 2825,
+        "contribution": {
+          "bb_per_100": -0.2782249999999996,
+          "se": 0.06909428627799277
+        },
+        "contribution_a6": {
+          "bb_per_100": -0.2782249999999996,
+          "se": 0.06909428627799277
+        },
+        "bb_per_100_in_these": -11.818407079646002
+      },
+      {
+        "line": "no-flop",
+        "position": "BB",
+        "hands": 2332,
+        "contribution": {
+          "bb_per_100": -1.907433333333343,
+          "se": 0.04556178592471799
+        },
+        "contribution_a6": {
+          "bb_per_100": -1.907433333333343,
+          "se": 0.04556178592471799
+        },
+        "bb_per_100_in_these": -98.15265866209312
+      },
+      {
+        "line": "no-flop",
+        "position": "UTG",
+        "hands": 9017,
+        "contribution": {
+          "bb_per_100": 1.3268499999999939,
+          "se": 0.09470312355027719
+        },
+        "contribution_a6": {
+          "bb_per_100": 1.3268499999999939,
+          "se": 0.09470312355027719
+        },
+        "bb_per_100_in_these": 17.65797937229669
+      },
+      {
+        "line": "no-flop",
+        "position": "HJ",
+        "hands": 2867,
+        "contribution": {
+          "bb_per_100": 0.6667833333333296,
+          "se": 0.06062289176598012
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.6667833333333296,
+          "se": 0.06062289176598012
+        },
+        "bb_per_100_in_these": 27.90861527729318
+      },
+      {
+        "line": "no-flop",
+        "position": "CO",
+        "hands": 2893,
+        "contribution": {
+          "bb_per_100": 0.8093083333333281,
+          "se": 0.06232502740455077
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.8093083333333281,
+          "se": 0.06232502740455077
+        },
+        "bb_per_100_in_these": 33.56965088143774
+      },
+      {
+        "line": "sb-limped",
+        "position": "UTG",
+        "hands": 989,
+        "contribution": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "bb_per_100_in_these": 0.0
+      },
+      {
+        "line": "limped",
+        "position": "BTN",
+        "hands": 15278,
+        "contribution": {
+          "bb_per_100": 4.259316597847845,
+          "se": 0.6114479263837633
+        },
+        "contribution_a6": {
+          "bb_per_100": 3.981284867122729,
+          "se": 0.47060329373053417
+        },
+        "bb_per_100_in_these": 33.45450921205272
+      },
+      {
+        "line": "limped",
+        "position": "SB",
+        "hands": 15390,
+        "contribution": {
+          "bb_per_100": -4.387778028028013,
+          "se": 0.4792928525191142
+        },
+        "contribution_a6": {
+          "bb_per_100": -4.043712963032173,
+          "se": 0.35556950728613107
+        },
+        "bb_per_100_in_these": -34.21269417565702
+      },
+      {
+        "line": "limped",
+        "position": "BB",
+        "hands": 16237,
+        "contribution": {
+          "bb_per_100": 21.536435416667356,
+          "se": 1.4631510644224601
+        },
+        "contribution_a6": {
+          "bb_per_100": 21.845284042261355,
+          "se": 1.0711619959918168
+        },
+        "bb_per_100_in_these": 159.16562480754345
+      },
+      {
+        "line": "limped",
+        "position": "UTG",
+        "hands": 2256,
+        "contribution": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "bb_per_100_in_these": 0.0
+      },
+      {
+        "line": "limped",
+        "position": "HJ",
+        "hands": 15324,
+        "contribution": {
+          "bb_per_100": 2.464573967717716,
+          "se": 0.4369250339520047
+        },
+        "contribution_a6": {
+          "bb_per_100": 2.7469561790055366,
+          "se": 0.35453370830985925
+        },
+        "bb_per_100_in_these": 19.299717836473892
+      },
+      {
+        "line": "limped",
+        "position": "CO",
+        "hands": 15309,
+        "contribution": {
+          "bb_per_100": 3.590299943693695,
+          "se": 0.6142190028600542
+        },
+        "contribution_a6": {
+          "bb_per_100": 3.6111770060384276,
+          "se": 0.466797131972003
+        },
+        "bb_per_100_in_these": 28.142660738339764
+      },
+      {
+        "line": "limp-raised",
+        "position": "BTN",
+        "hands": 1828,
+        "contribution": {
+          "bb_per_100": 5.624782890035036,
+          "se": 0.7950258413975843
+        },
+        "contribution_a6": {
+          "bb_per_100": 5.296173341391705,
+          "se": 0.6137765766034416
+        },
+        "bb_per_100_in_these": 369.2417652101774
+      },
+      {
+        "line": "limp-raised",
+        "position": "SB",
+        "hands": 1785,
+        "contribution": {
+          "bb_per_100": 3.756562037422412,
+          "se": 0.7701253433290127
+        },
+        "contribution_a6": {
+          "bb_per_100": 3.3687220831084623,
+          "se": 0.6411731137865111
+        },
+        "bb_per_100_in_these": 252.5419857090697
+      },
+      {
+        "line": "limp-raised",
+        "position": "BB",
+        "hands": 1431,
+        "contribution": {
+          "bb_per_100": -1.1113161261561602,
+          "se": 0.49918453703941007
+        },
+        "contribution_a6": {
+          "bb_per_100": -1.4008580882910602,
+          "se": 0.3897244405752625
+        },
+        "bb_per_100_in_these": -93.19212797955221
+      },
+      {
+        "line": "limp-raised",
+        "position": "UTG",
+        "hands": 779,
+        "contribution": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "contribution_a6": {
+          "bb_per_100": 0.0,
+          "se": 0.0
+        },
+        "bb_per_100_in_these": 0.0
+      },
+      {
+        "line": "limp-raised",
+        "position": "HJ",
+        "hands": 1809,
+        "contribution": {
+          "bb_per_100": 4.8275980922672685,
+          "se": 0.7226815798680738
+        },
+        "contribution_a6": {
+          "bb_per_100": 5.025509158090793,
+          "se": 0.5894489697605246
+        },
+        "bb_per_100_in_these": 320.23867942071433
+      },
+      {
+        "line": "limp-raised",
+        "position": "CO",
+        "hands": 1798,
+        "contribution": {
+          "bb_per_100": 5.201784389759763,
+          "se": 0.761208543832275
+        },
+        "contribution_a6": {
+          "bb_per_100": 4.8945629998910825,
+          "se": 0.6142685909936744
+        },
+        "bb_per_100_in_these": 347.17137195282066
+      },
+      {
+        "line": "raised",
+        "position": "UTG",
+        "hands": 6959,
+        "contribution": {
+          "bb_per_100": 2.0452616709259246,
+          "se": 0.8804016884092766
+        },
+        "contribution_a6": {
+          "bb_per_100": 2.4325610808900087,
+          "se": 0.6509601480749572
+        },
+        "bb_per_100_in_these": 35.268199527390564
+      }
+    ]
+  },
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "stats": {
+    "decisions": [
+      122667,
+      28590,
+      11296,
+      6493
+    ],
+    "local": [
+      0,
+      28590,
+      11296,
+      6493
+    ],
+    "by_opponents": [
+      0,
+      34119,
+      11125,
+      1073,
+      61,
+      1
+    ],
+    "folds": 3183,
+    "passive": 17909,
+    "raises": 25287,
+    "questions": 152526,
+    "unexplained": 0,
+    "local_seconds": 200.008938238,
+    "local_ms_by_opponents": [
+      0.0,
+      1.4448259110173216,
+      10.627483019235955,
+      27.04706617614166,
+      54.29585829508197,
+      148.625028
+    ],
+    "chosen_value": 17492422.27,
+    "by_size": {
+      "flop bet all-in": {
+        "count": 1581,
+        "value": 1577190.5959451748,
+        "over_fcpa": 0.0
+      },
+      "flop bet pot 1": {
+        "count": 12994,
+        "value": 2817262.951213113,
+        "over_fcpa": 0.0
+      },
+      "flop check-call": {
+        "count": 7922,
+        "value": 1202050.5820920402,
+        "over_fcpa": 0.0
+      },
+      "flop fold": {
+        "count": 1129,
+        "value": 0.0,
+        "over_fcpa": 0.0
+      },
+      "flop raise all-in": {
+        "count": 210,
+        "value": 519279.7603460719,
+        "over_fcpa": 0.0
+      },
+      "flop raise pot 1": {
+        "count": 4754,
+        "value": 1557849.5903258545,
+        "over_fcpa": 0.0
+      },
+      "river bet all-in": {
+        "count": 344,
+        "value": 1219055.2059280216,
+        "over_fcpa": 0.0
+      },
+      "river bet pot 1": {
+        "count": 1060,
+        "value": 903592.3567646465,
+        "over_fcpa": 0.0
+      },
+      "river check-call": {
+        "count": 4039,
+        "value": 2436333.2687974665,
+        "over_fcpa": 0.0
+      },
+      "river fold": {
+        "count": 940,
+        "value": 0.0,
+        "over_fcpa": 0.0
+      },
+      "river raise all-in": {
+        "count": 14,
+        "value": 46900.16521476099,
+        "over_fcpa": 0.0
+      },
+      "river raise pot 1": {
+        "count": 96,
+        "value": 79520.4837670658,
+        "over_fcpa": 0.0
+      },
+      "turn bet all-in": {
+        "count": 350,
+        "value": 1005471.3360768576,
+        "over_fcpa": 0.0
+      },
+      "turn bet pot 1": {
+        "count": 2972,
+        "value": 1616939.0318783736,
+        "over_fcpa": 0.0
+      },
+      "turn check-call": {
+        "count": 5948,
+        "value": 2055928.0193720865,
+        "over_fcpa": 0.0
+      },
+      "turn fold": {
+        "count": 1114,
+        "value": 0.0,
+        "over_fcpa": 0.0
+      },
+      "turn raise all-in": {
+        "count": 35,
+        "value": 104891.1383445507,
+        "over_fcpa": 0.0
+      },
+      "turn raise pot 1": {
+        "count": 877,
+        "value": 350157.7652644639,
+        "over_fcpa": 0.0
+      }
+    }
+  },
+  "seconds": 56.352522379,
+  "threads": 4,
+  "hands_per_second": 2129.4521511022635,
+  "hands_per_second_per_thread": 532.3630377755659
+}

@@ -13,6 +13,8 @@
 //!   read through its agent interface ([`crate::AgentStrategy`]).
 //! - `no-own-limp:<spec>`: the opponent `<spec>` names, never limping itself
 //!   ([`crate::no_own_limp`]: the limp remedies' play-time switch).
+//! - `force:<line>:<spec>`: the strategy `<spec>` names, taking one preflop line wherever its
+//!   spot comes ([`crate::force`]: the limp review's line-forced exploiter, for `--play`).
 //!
 //! B0 (`tools/b0_arena.py`) is an arena agent in Python: the same adapter reads it once it is
 //! handed over from the bindings, at a cost that rules out a full reading for now (README.md,
@@ -64,6 +66,20 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
             ));
         }
         let strategy: Shared = Arc::new(crate::NoOwnLimp::new(inner.strategy));
+        return Ok(Opponent::new(spec, strategy));
+    }
+    if let Some(rest) = spec.strip_prefix(crate::force::PREFIX) {
+        let (line, inner) = rest
+            .split_once(':')
+            .ok_or_else(|| format!("{spec}: force:LINE:SPEC"))?;
+        let line = crate::force::Line::parse(line)?;
+        let inner = opponent(inner, tables, load)?;
+        if inner.seat.is_some() {
+            return Err(format!(
+                "{spec}: an opponent with a seat of its own can't be forced"
+            ));
+        }
+        let strategy: Shared = Arc::new(crate::force::Force::new(line, inner.strategy));
         return Ok(Opponent::new(spec, strategy));
     }
     let strategy: Shared = if let Some(rest) = spec.strip_prefix("blueprint:") {
@@ -140,6 +156,15 @@ mod tests {
             let e = err(spec);
             assert!(e.starts_with("/no/such/dir/six.bps: "), "{e}");
         }
+    }
+
+    #[test]
+    fn force_wraps_the_strategy_it_names() {
+        let o = opponent("force:limp-utg+call:call", None, Load::Read).unwrap();
+        assert_eq!(o.name, "force:limp-utg+call:call");
+        assert!(opponent("force:limp-sb:call", None, Load::Read).is_err());
+        assert!(opponent("force:limp-utg", None, Load::Read).is_err());
+        assert!(opponent("force:limp-utg:nobody", None, Load::Read).is_err());
     }
 
     #[test]

@@ -24,6 +24,7 @@ use arena::{all_in_equity_raked, all_in_runout, AllInEquity, HandRecord, Pots, S
 use lbr::{card_mask, combo_cards, PublicState, NUM_COMBOS};
 use nlhe::{Card, Config, Deal, EvalRanker, HandRanker, State, MAX_PLAYERS};
 
+use crate::decisions::{self, DecisionRow};
 use crate::lines::LineHand;
 use crate::player::Shared;
 
@@ -73,6 +74,9 @@ pub struct Lbr6Scorer {
     deals: Mutex<Vec<DealScore>>,
     /// Every deal's hands for the breakdown by line, when asked for ([`Lbr6Scorer::with_lines`]).
     lines: Option<Mutex<Vec<Vec<LineHand>>>>,
+    /// Every deal's local decisions of LBR6's, when asked for
+    /// ([`Lbr6Scorer::with_decisions`]).
+    decisions: Option<Mutex<Vec<Vec<DecisionRow>>>>,
 }
 
 /// What A6 needs: the opponents' strategies by place clockwise from LBR6, and the boards an
@@ -98,6 +102,31 @@ impl Lbr6Scorer {
             first_deal: 0,
             deals: Mutex::new(vec![DealScore::default(); deals as usize]),
             lines: None,
+            decisions: None,
+        }
+    }
+
+    /// Also keeps each of LBR6's local decisions with what it realized
+    /// (`crate::decisions`; the LBR6 player must keep them too,
+    /// `crate::Lbr6Setup::with_decision_rows`).
+    pub fn with_decisions(mut self) -> Lbr6Scorer {
+        let deals = self.deals.lock().expect("not poisoned").len();
+        self.decisions = Some(Mutex::new(vec![Vec::new(); deals]));
+        self
+    }
+
+    /// Every local decision, in deal order, each deal's by replay and then by move (empty
+    /// unless [`Lbr6Scorer::with_decisions`]).
+    pub fn decision_rows(&self) -> Vec<DecisionRow> {
+        match &self.decisions {
+            Some(rows) => {
+                let mut all = rows.lock().expect("not poisoned").clone();
+                for d in &mut all {
+                    d.sort_by_key(|r| (r.replay, r.decision.index));
+                }
+                all.into_iter().flatten().collect()
+            }
+            None => Vec::new(),
         }
     }
 
@@ -176,6 +205,23 @@ impl Scorer for Lbr6Scorer {
         if let Some(lines) = &self.lines {
             let h = LineHand::of(hand.deal, hand.replay, hand.state, me, plain, a6);
             lines.lock().expect("not poisoned")[(hand.deal - self.first_deal) as usize].push(h);
+        }
+        if let Some(rows) = &self.decisions {
+            let made: Vec<DecisionRow> = decisions::take()
+                .into_iter()
+                .map(|d| {
+                    DecisionRow::of(
+                        hand.deal,
+                        hand.replay,
+                        hand.state,
+                        me,
+                        d,
+                        actual_all[me],
+                        plain,
+                    )
+                })
+                .collect();
+            rows.lock().expect("not poisoned")[(hand.deal - self.first_deal) as usize].extend(made);
         }
     }
 }

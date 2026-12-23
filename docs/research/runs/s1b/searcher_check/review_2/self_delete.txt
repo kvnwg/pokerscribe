@@ -1,0 +1,16 @@
+1. the cap comes during the build, DELETE_WHEN_FINISHED=true
+  state: budget (estimated cost $3.21 reached the cap $3.00)
+  the table in the bucket: no
+  the disk: DELETED
+1. the cap comes during the build, DELETE_WHEN_FINISHED=false
+  state: budget (estimated cost $3.21 reached the cap $3.00)
+  the table in the bucket: no
+  the disk: kept, with part-000
+2. the table's upload fails, DELETE_WHEN_FINISHED=true
+  state: done (the trainer finished; 1 big artifact(s) (0.0 GB) not uploaded: the disk keeps them)
+  the table in the bucket: no
+  the disk: DELETED
+2. the table's upload fails, DELETE_WHEN_FINISHED=false
+  state: done (the trainer finished; 1 big artifact(s) (0.0 GB) not uploaded: the disk keeps them)
+  the table in the bucket: no
+  the disk: kept, with part-000, r0s-kept-x.bps.leaf, s1b-r0s-leaf.json, x.bps.leaf

@@ -254,6 +254,10 @@ candidate C on the same seeds:
 - **BR6** (a best response inside one abstract game) is reported, never judged across agents
   with different menus: its values live in each agent's own abstract game.
 - Exploitability need not fall with every improvement (Kevin).
+- **Sizes from 22 Dec 2026 (Kevin)**, for every formal promotion test launched from then on: fcpa6
+  100,000 deals (was 20,000), wide-T 22,000 (was 6,000), strength 150,000 hands a table (was
+  120,000). Every Te and every other bar is unchanged, and no earlier reading is read again.
+  `CLAUDE.md`, ground rules; `runs/s1b/limp_review/lbr6_power/`.
 
 ### 2.3 Screening many ideas, and false discoveries
 

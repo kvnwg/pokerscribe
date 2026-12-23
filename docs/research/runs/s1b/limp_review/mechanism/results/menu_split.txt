@@ -1,0 +1,94 @@
+REPLICATE 3, limped 3+ (bb/100, first 50000 deals)
+  M over S: first bet -0.25 ± 0.32 (z -0.8), raise +4.65 ± 0.42 (z +11.2), both +4.40 ± 0.47; share of the first bet -0.06 ± 0.08
+  M raw: first bet -0.25 ± 0.32 (z -0.8), raise +4.65 ± 0.42 (z +11.2), both +4.40 ± 0.47; share of the first bet -0.06 ± 0.08
+  L2 over S: first bet +0.17 ± 0.21 (z +0.8), raise +1.75 ± 0.26 (z +6.7), both +1.92 ± 0.29; share of the first bet +0.09 ± 0.10
+  L2 raw: first bet +0.17 ± 0.21 (z +0.8), raise +1.75 ± 0.26 (z +6.7), both +1.92 ± 0.29; share of the first bet +0.09 ± 0.10
+    L2 fcpa6  : reached 3.70 per 100, +0.74 ± 0.10 bb a hand, +2.72 ± 0.38
+    L2 potbet6: reached 3.70 per 100, +0.26 ± 0.10 bb a hand, +0.98 ± 0.36
+    L2 menu6  : reached 3.70 per 100, +0.22 ± 0.08 bb a hand, +0.80 ± 0.31
+    L2 fca6   : reached 3.70 per 100, +0.09 ± 0.09 bb a hand, +0.34 ± 0.32
+    M  fcpa6  : reached 9.30 per 100, +0.81 ± 0.06 bb a hand, +7.53 ± 0.59
+    M  potbet6: reached 9.30 per 100, +0.31 ± 0.06 bb a hand, +2.88 ± 0.54
+    M  menu6  : reached 9.30 per 100, +0.34 ± 0.05 bb a hand, +3.13 ± 0.49
+    M  fca6   : reached 9.30 per 100, +0.27 ± 0.05 bb a hand, +2.54 ± 0.49
+REPLICATE 3, all 3+ (bb/100, first 50000 deals)
+  M over S: first bet -0.68 ± 0.69 (z -1.0), raise +4.05 ± 0.67 (z +6.1), both +3.37 ± 0.87; share of the first bet -0.20 ± 0.24
+  M raw: first bet -0.67 ± 0.52 (z -1.3), raise +7.41 ± 0.56 (z +13.1), both +6.74 ± 0.70; share of the first bet -0.10 ± 0.08
+  L2 over S: first bet +0.55 ± 0.65 (z +0.9), raise +1.13 ± 0.58 (z +1.9), both +1.69 ± 0.78; share of the first bet +0.33 ± 0.30
+  L2 raw: first bet +0.57 ± 0.49 (z +1.2), raise +4.49 ± 0.46 (z +9.8), both +5.06 ± 0.61; share of the first bet +0.11 ± 0.09
+  S raw: first bet +0.01 ± 0.47 (z +0.0), raise +3.36 ± 0.43 (z +7.9), both +3.37 ± 0.57; share of the first bet +0.00 ± 0.14
+    S  fcpa6  : reached 3.92 per 100, +2.07 ± 0.20 bb a hand, +8.11 ± 0.79
+    S  potbet6: reached 3.92 per 100, +1.21 ± 0.19 bb a hand, +4.75 ± 0.74
+    S  menu6  : reached 3.92 per 100, +1.21 ± 0.18 bb a hand, +4.74 ± 0.70
+    S  fca6   : reached 3.92 per 100, +0.98 ± 0.17 bb a hand, +3.84 ± 0.65
+    L2 fcpa6  : reached 7.72 per 100, +1.16 ± 0.11 bb a hand, +8.92 ± 0.85
+    L2 potbet6: reached 7.72 per 100, +0.57 ± 0.11 bb a hand, +4.43 ± 0.81
+    L2 menu6  : reached 7.72 per 100, +0.50 ± 0.10 bb a hand, +3.86 ± 0.76
+    L2 fca6   : reached 7.72 per 100, +0.35 ± 0.10 bb a hand, +2.69 ± 0.75
+    M  fcpa6  : reached 13.09 per 100, +1.10 ± 0.08 bb a hand, +14.35 ± 1.00
+    M  potbet6: reached 13.09 per 100, +0.53 ± 0.07 bb a hand, +6.94 ± 0.93
+    M  menu6  : reached 13.09 per 100, +0.58 ± 0.07 bb a hand, +7.60 ± 0.87
+    M  fca6   : reached 13.09 per 100, +0.44 ± 0.07 bb a hand, +5.76 ± 0.87
+REPLICATE 4, limped 3+ (bb/100, first 50000 deals)
+  M over S: first bet +0.26 ± 0.31 (z +0.8), raise +3.34 ± 0.37 (z +9.0), both +3.60 ± 0.42; share of the first bet +0.07 ± 0.08
+  M raw: first bet +0.26 ± 0.31 (z +0.8), raise +3.34 ± 0.37 (z +9.0), both +3.60 ± 0.42; share of the first bet +0.07 ± 0.08
+  L2 over S: first bet +0.34 ± 0.19 (z +1.8), raise +2.10 ± 0.26 (z +8.0), both +2.44 ± 0.30; share of the first bet +0.14 ± 0.07
+  L2 raw: first bet +0.34 ± 0.19 (z +1.8), raise +2.10 ± 0.26 (z +8.0), both +2.44 ± 0.30; share of the first bet +0.14 ± 0.07
+    L2 fcpa6  : reached 3.98 per 100, +0.93 ± 0.10 bb a hand, +3.69 ± 0.41
+    L2 potbet6: reached 3.98 per 100, +0.40 ± 0.09 bb a hand, +1.59 ± 0.37
+    L2 menu6  : reached 3.98 per 100, +0.31 ± 0.09 bb a hand, +1.25 ± 0.34
+    L2 fca6   : reached 3.98 per 100, +0.28 ± 0.08 bb a hand, +1.10 ± 0.34
+    M  fcpa6  : reached 9.30 per 100, +0.72 ± 0.06 bb a hand, +6.74 ± 0.54
+    M  potbet6: reached 9.30 per 100, +0.37 ± 0.05 bb a hand, +3.40 ± 0.50
+    M  menu6  : reached 9.30 per 100, +0.34 ± 0.05 bb a hand, +3.14 ± 0.45
+    M  fca6   : reached 9.30 per 100, +0.22 ± 0.05 bb a hand, +2.09 ± 0.45
+REPLICATE 4, all 3+ (bb/100, first 50000 deals)
+  M over S: first bet +0.93 ± 0.69 (z +1.4), raise +2.40 ± 0.65 (z +3.7), both +3.33 ± 0.85; share of the first bet +0.28 ± 0.17
+  M raw: first bet +0.65 ± 0.52 (z +1.3), raise +6.08 ± 0.54 (z +11.3), both +6.73 ± 0.67; share of the first bet +0.10 ± 0.07
+  L2 over S: first bet +0.85 ± 0.65 (z +1.3), raise +1.32 ± 0.63 (z +2.1), both +2.16 ± 0.84; share of the first bet +0.39 ± 0.23
+  L2 raw: first bet +0.57 ± 0.48 (z +1.2), raise +5.00 ± 0.50 (z +10.1), both +5.56 ± 0.64; share of the first bet +0.10 ± 0.08
+  S raw: first bet -0.28 ± 0.48 (z -0.6), raise +3.68 ± 0.47 (z +7.8), both +3.40 ± 0.61; share of the first bet -0.08 ± 0.15
+    S  fcpa6  : reached 4.06 per 100, +2.06 ± 0.20 bb a hand, +8.37 ± 0.82
+    S  potbet6: reached 4.06 per 100, +1.15 ± 0.19 bb a hand, +4.69 ± 0.79
+    S  menu6  : reached 4.06 per 100, +1.22 ± 0.18 bb a hand, +4.96 ± 0.73
+    S  fca6   : reached 4.06 per 100, +0.85 ± 0.17 bb a hand, +3.45 ± 0.71
+    L2 fcpa6  : reached 8.14 per 100, +1.44 ± 0.11 bb a hand, +11.69 ± 0.90
+    L2 potbet6: reached 8.14 per 100, +0.82 ± 0.10 bb a hand, +6.69 ± 0.84
+    L2 menu6  : reached 8.14 per 100, +0.75 ± 0.10 bb a hand, +6.13 ± 0.78
+    L2 fca6   : reached 8.14 per 100, +0.62 ± 0.09 bb a hand, +5.08 ± 0.75
+    M  fcpa6  : reached 13.21 per 100, +1.21 ± 0.07 bb a hand, +15.93 ± 0.97
+    M  potbet6: reached 13.21 per 100, +0.75 ± 0.07 bb a hand, +9.85 ± 0.91
+    M  menu6  : reached 13.21 per 100, +0.70 ± 0.06 bb a hand, +9.20 ± 0.85
+    M  fca6   : reached 13.21 per 100, +0.53 ± 0.06 bb a hand, +7.00 ± 0.83
+REPLICATE pooled, limped 3+ (bb/100, first 50000 deals)
+  M over S: first bet +0.01 ± 0.23 (z +0.0), raise +3.99 ± 0.31 (z +12.9), both +4.00 ± 0.34; share of the first bet +0.00 ± 0.06
+  M raw: first bet +0.01 ± 0.23 (z +0.0), raise +3.99 ± 0.31 (z +12.9), both +4.00 ± 0.34; share of the first bet +0.00 ± 0.06
+  L2 over S: first bet +0.25 ± 0.15 (z +1.7), raise +1.92 ± 0.21 (z +9.0), both +2.18 ± 0.24; share of the first bet +0.12 ± 0.06
+  L2 raw: first bet +0.25 ± 0.15 (z +1.7), raise +1.92 ± 0.21 (z +9.0), both +2.18 ± 0.24; share of the first bet +0.12 ± 0.06
+    L2 fcpa6  : reached 3.84 per 100, +0.83 ± 0.08 bb a hand, +3.21 ± 0.32
+    L2 potbet6: reached 3.84 per 100, +0.33 ± 0.07 bb a hand, +1.28 ± 0.28
+    L2 menu6  : reached 3.84 per 100, +0.27 ± 0.06 bb a hand, +1.03 ± 0.25
+    L2 fca6   : reached 3.84 per 100, +0.19 ± 0.07 bb a hand, +0.72 ± 0.25
+    M  fcpa6  : reached 9.30 per 100, +0.77 ± 0.05 bb a hand, +7.14 ± 0.45
+    M  potbet6: reached 9.30 per 100, +0.34 ± 0.04 bb a hand, +3.14 ± 0.41
+    M  menu6  : reached 9.30 per 100, +0.34 ± 0.04 bb a hand, +3.14 ± 0.36
+    M  fca6   : reached 9.30 per 100, +0.25 ± 0.04 bb a hand, +2.32 ± 0.37
+REPLICATE pooled, all 3+ (bb/100, first 50000 deals)
+  M over S: first bet +0.12 ± 0.50 (z +0.3), raise +3.23 ± 0.49 (z +6.6), both +3.35 ± 0.63; share of the first bet +0.04 ± 0.14
+  M raw: first bet -0.01 ± 0.38 (z -0.0), raise +6.74 ± 0.43 (z +15.8), both +6.74 ± 0.52; share of the first bet -0.00 ± 0.06
+  L2 over S: first bet +0.70 ± 0.46 (z +1.5), raise +1.22 ± 0.45 (z +2.7), both +1.92 ± 0.59; share of the first bet +0.36 ± 0.19
+  L2 raw: first bet +0.57 ± 0.36 (z +1.6), raise +4.74 ± 0.37 (z +12.8), both +5.31 ± 0.47; share of the first bet +0.11 ± 0.06
+  S raw: first bet -0.13 ± 0.35 (z -0.4), raise +3.52 ± 0.34 (z +10.4), both +3.39 ± 0.43; share of the first bet -0.04 ± 0.11
+    S  fcpa6  : reached 3.99 per 100, +2.07 ± 0.16 bb a hand, +8.24 ± 0.63
+    S  potbet6: reached 3.99 per 100, +1.18 ± 0.15 bb a hand, +4.72 ± 0.59
+    S  menu6  : reached 3.99 per 100, +1.22 ± 0.14 bb a hand, +4.85 ± 0.55
+    S  fca6   : reached 3.99 per 100, +0.91 ± 0.13 bb a hand, +3.65 ± 0.52
+    L2 fcpa6  : reached 7.93 per 100, +1.30 ± 0.09 bb a hand, +10.31 ± 0.68
+    L2 potbet6: reached 7.93 per 100, +0.70 ± 0.08 bb a hand, +5.56 ± 0.63
+    L2 menu6  : reached 7.93 per 100, +0.63 ± 0.07 bb a hand, +4.99 ± 0.59
+    L2 fca6   : reached 7.93 per 100, +0.49 ± 0.07 bb a hand, +3.89 ± 0.57
+    M  fcpa6  : reached 13.15 per 100, +1.15 ± 0.06 bb a hand, +15.14 ± 0.77
+    M  potbet6: reached 13.15 per 100, +0.64 ± 0.05 bb a hand, +8.39 ± 0.71
+    M  menu6  : reached 13.15 per 100, +0.64 ± 0.05 bb a hand, +8.40 ± 0.67
+    M  fca6   : reached 13.15 per 100, +0.49 ± 0.05 bb a hand, +6.38 ± 0.65
+RULE (pooled, limped 3+, over S): M: the first bet is not shown; the raise carries the edge; L2: the first bet is not shown; the raise carries the edge
