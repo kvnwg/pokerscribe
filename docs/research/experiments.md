@@ -11276,10 +11276,11 @@ bb/100, 4,096M minus R+; De is what the exploiter wins from 4,096M minus from R+
 - **Not a rule, noted: where it gains.** Stations gives 79% and 95% of the two pooled gains; the other
   six average +0.48 and +0.09. The head-to-head reading is independent of that: one seat among
   five R+, +1.46 ± 0.17 (A0, 3M deals).
-- **Not a rule, for Kevin: maniacs.** 4,096M is behind R+ there in all four readings, pooled -2.35 ± 0.69
-  (z -3.4; the two fresh ones -2.51 ± 0.80, z -3.1). ROADMAP 2.7 sends a loss at z <= -2.5 on a reported
+- **Not a rule, for Kevin: maniacs.** 4,096M is behind R+ there in all four readings, pooled -2.35 ± 0.68
+  (z -3.4; the two fresh ones -2.50 ± 0.80, z -3.1). ROADMAP 2.7 sends a loss at z <= -2.5 on a reported
   board to Kevin before any promotion; it doesn't block. Picked out of seven tables after looking, so
-  its size may be flattered. The cause is not known; it is cheap to look for at $0.
+  its size may be flattered. The cause is not known; the limp review's training-length lane (#297) reads
+  the same tables at four training lengths, so it can show at $0 whether this comes with training.
 - **Checks**: both files' sha256s as pinned; 15 of 6,146,627 decisions unreplayable; no preemption, no
   crash. One c4a-highcpu-64 Spot machine, 01:03 to 01:27 UTC, **about $0.60** at the last report; the
   machine and its disk are deleted. A first launch on 22 Dec was cut off while uploading, before any

@@ -59,7 +59,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   +2.40 against the 2.5 bar. Nearly all of the gain is at one table (stations). `experiments.md`.
 - **Mark 3's 4,096M passed its fresh formal test** (23 Dec, about $0.60 of the $3 cap): +1.93 ± 0.39,
   repeat +1.55 ± 0.39, De fcpa6 +0.00 ± 1.27, wide-T +0.78 ± 3.52. **It is S1b's base candidate**, in
-  place of R+. It is behind R+ against maniacs in all four readings (pooled -2.35 ± 0.69): reported to
+  place of R+. It is behind R+ against maniacs in all four readings (pooled -2.35 ± 0.68): reported to
   Kevin, doesn't block. Its search needs new leaf tables (R+'s took 4.35 h, about $10).
 - **Spend about $58.9** of the $2,000.
 - **The searcher check moves to the new base** (the manager's recommendation, to be planned at $0 and
