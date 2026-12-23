@@ -3065,7 +3065,7 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
                 if rule.both { let p = o / (1.0 + o); if p < 0.95 { all_weak = false; } if p > 0.2 { all_ours = false; } } else if !rule.open && o / (1.0 + o) < 0.95 { go = false; }
             }
             if rule.both { go = all_weak || all_ours; }
-            a = if rule.think && (rule.open || rule.both && all_ours) { if k == 0 { home } else { think(&s, bp, &wb, t, &Think { heat: 1.0, n: 200, wide: false, at: String::new() }, mix(deal_seed ^ 0x7777, turns[p]), u, &mut (0.0, 0)) } }
+            a = if rule.think && (rule.open || rule.both && all_ours) { if k == 0 { home } else { think(&s, bp, &wb, t, &Think { heat: 1.0, n: 200, wide: false, at: String::new(), liar: 0, salt: 0 }, mix(deal_seed ^ 0x7777, turns[p]), u, &mut (0.0, 0)) } }
                 else if go && (rule.plain || rule.both && all_ours) { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
             if a != home {
                 seen.exploited += 1;
@@ -3233,7 +3233,7 @@ fn council_mode(args: &[String], t: &Tables) {
 // ---------------------------------------------------------------------------------------------
 // AUDIT X28: is a quick thinking step real strength, or does it only beat copies because it knows them? Both seatings, same deals
 // and dice: one thinker among five plain files, and one plain file among five thinkers.
-struct Think { heat: f64, n: usize, wide: bool, at: String }
+struct Think { heat: f64, n: usize, wide: bool, at: String, liar: u8, salt: u64 }
 
 /// One step of improvement over the file: opponents' hands from the file's own reading of their actions, every move played out
 /// `n` times with everyone on the file, then the file's chances (at least 1% each) times exp(value / heat). Heat in big blinds;
@@ -3257,6 +3257,37 @@ fn think(s: &State, bp: &Bp, wb: &[Option<Vec<f32>>], t: &Tables, k: &Think, see
     list[w.iter().rposition(|w| *w > 0.0).unwrap()]
 }
 
+const LIARS: [&str; 8] = ["bluffs half its checks", "big bluffs with a quarter of its checks and folds", "never bluffs", "calls half its folds", "traps with its best hands", "bets big with its best hands and checks or folds the rest", "small bets with half its checks", "bluffs only on the river, half its checks"];
+/// The file's own move after the flop, bent on purpose: an opponent who isn't what the thinkers believe.
+fn lie(kind: u8, file: &Bp, s: &State, u: f64, r: &mut Rng, t: &Tables) -> Action {
+    let hole = s.hole_cards(s.current_player().unwrap());
+    let a = bp_play(file, s, hole, u);
+    let st = s.street().index();
+    if st == 0 { return a; }
+    let mut o = ActionProbs::new();
+    file.action_probs_uncounted(&PublicState::new(s), hole, &mut o);
+    let mut bets: Vec<Action> = o.as_slice().iter().map(|x| x.0).filter(|x| cat_of(*x) == Cat::Raise).collect();
+    let size = |x: &Action| match x { Action::RaiseTo(t) => *t as u64, _ => 0 };
+    bets.sort_by_key(size);
+    let quiet = if s.legal_actions().check { Action::Check } else { Action::Fold };
+    // share of all hands that this one beats on this board, and whether it has a draw
+    let v = place_of(t, hole, s.board()) as f64;
+    let draw = raw_strength(hole, s.board()).1;
+    let (x, k) = (r.f(), cat_of(a));
+    let any = |bets: &Vec<Action>, y: f64| bets[((y * bets.len() as f64) as usize).min(bets.len() - 1)];
+    match kind {
+        1 if k == Cat::Check && !bets.is_empty() && x < 0.5 => any(&bets, r.f()),
+        2 if (k == Cat::Check || k == Cat::Fold) && !bets.is_empty() && x < 0.25 => bets[bets.len() - 1],
+        3 if k == Cat::Raise && v < 0.75 && draw == 0 => quiet,
+        4 if k == Cat::Fold && x < 0.5 => Action::Call,
+        5 if k == Cat::Raise && v >= 0.9 && x < 0.8 => if s.legal_actions().check { Action::Check } else { Action::Call },
+        6 => if v >= 0.9 && !bets.is_empty() { bets[bets.len() - 1] } else if k == Cat::Raise { quiet } else { a },
+        7 if k == Cat::Check && !bets.is_empty() && x < 0.5 => bets[0],
+        8 if st == 3 && k == Cat::Check && !bets.is_empty() && x < 0.5 => any(&bets, r.f()),
+        _ => a,
+    }
+}
+
 /// One hand: seat 0 plays `me`, the others `them`; each may think, always with `base`, the thinkers' file.
 #[allow(clippy::too_many_arguments)]
 fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), mine: &Think, theirs: &Think, h: usize, seed: u64, moved: &mut (f64, u64)) -> f64 {
@@ -3275,7 +3306,7 @@ fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), mine: &
         let live = (0..N).filter(|&q| !s.is_folded(q)).count();
         let here = match st { 0 => k.at.contains('p'), _ if live == 2 => k.at.contains('2'), _ => k.at.contains('m') };
         let a = if thinks && here {
-            let sd = mix(deal_seed ^ 0x7777, (p as u64) << 8 | turns[p]);
+            let sd = mix(deal_seed ^ 0x7777 ^ k.salt.wrapping_mul(0x9E37_79B9_7F4A_7C15), (p as u64) << 8 | turns[p]);
             let a = think(&s, base, &wb, t, k, sd, u, moved);
             if LEAK.get().is_some() {
                 let mut r = Rng(mix(sd, 0x1EAC));
@@ -3295,7 +3326,7 @@ fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), mine: &
                 if a != b { n[2].fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
             }
             a
-        } else { bp_play(file, &s, s.hole_cards(p), u) };
+        } else if p == 0 && k.liar > 0 { lie(k.liar, file, &s, u, &mut Rng(mix(deal_seed ^ 0x9999, turns[p])), t) } else { bp_play(file, &s, s.hole_cards(p), u) };
         if track {
             // the thinkers' reading of this seat, by their own file (the menu the file knows: other sizes are read as a raise)
             let c = ctx(&s, p);
@@ -3314,6 +3345,34 @@ fn think_hand(t: &Tables, base: &Bp, me: (&Bp, bool), them: (&Bp, bool), mine: &
     s.payouts(&EvalRanker).unwrap()[0] as f64 / BB as f64
 }
 
+/// Eight liars, each alone among five plain files and among five thinkers, on the same deals.
+fn liars_mode(t: &Tables, bp: &Bp, k: &Think, threads: usize, secs: f64, seed: u64) {
+    let start = std::time::Instant::now();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let rows: Vec<[f64; 18]> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads).map(|_| sc.spawn(|| {
+            let mut rows = vec![];
+            while start.elapsed().as_secs_f64() < secs {
+                let h = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let mut r = [0f64; 18];
+                for j in 0..9usize {
+                    let me = Think { heat: k.heat, n: k.n, wide: k.wide, at: k.at.clone(), liar: j as u8, salt: k.salt };
+                    r[2 * j] = think_hand(t, bp, (bp, false), (bp, false), &me, k, h, seed, &mut (0.0, 0));
+                    r[2 * j + 1] = think_hand(t, bp, (bp, false), (bp, true), &me, k, h, seed, &mut (0.0, 0));
+                }
+                rows.push(r);
+            }
+            rows
+        })).collect();
+        hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    });
+    let st = |v: Vec<f64>| { let n = v.len() as f64; let m = v.iter().sum::<f64>() / n; format!("[{:.2}, {:.2}]", 100.0 * m, 100.0 * (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (n - 1.0) / n).sqrt()) };
+    for j in 0..9 {
+        println!("{{\"liar\": \"{}\", \"at\": \"{}\", \"seed\": {seed}, \"deals\": {}, \"among five plain\": {}, \"among five thinkers\": {}, \"thinkers minus plain\": {}, \"among thinkers, minus the plain file there\": {}}}", if j == 0 { "the plain file" } else { LIARS[j - 1] }, k.at, rows.len(),
+            st(rows.iter().map(|r| r[2 * j]).collect()), st(rows.iter().map(|r| r[2 * j + 1]).collect()), st(rows.iter().map(|r| r[2 * j + 1] - r[2 * j]).collect()), st(rows.iter().map(|r| r[2 * j + 1] - r[1]).collect()));
+    }
+}
+
 /// decisions tried, of them with other hidden cards, of them with another move (must be 0)
 static LEAK: std::sync::OnceLock<[std::sync::atomic::AtomicU64; 3]> = std::sync::OnceLock::new();
 fn think_mode(args: &[String], t: &Tables) {
@@ -3326,10 +3385,11 @@ fn think_mode(args: &[String], t: &Tables) {
     let open = |f: &str, k: &str| -> Bp { TableBlueprint::open(Path::new(f), Some(Path::new(k)), blueprint::Load::Map).unwrap().with_read_rules(rules) };
     let bp = open(&get("--bp", ""), &k10);
     let opp = open(&get("--opp", &get("--bp", "")), &get("--opp-tables", &k10));
-    let k = Think { heat: num("--heat", "1"), n: num("--n", "200") as usize, wide: get("--menu", "own") == "wide", at: get("--at", "p2m") };
+    let k = Think { heat: num("--heat", "1"), n: num("--n", "200") as usize, wide: get("--menu", "own") == "wide", at: get("--at", "p2m"), liar: 0, salt: num("--salt", "0") as u64 };
     // which seatings: 1 = one thinker among five plain, 5 = one plain among five thinkers
     let seat = get("--seatings", "15");
-    let kw = Think { heat: num("--heat", "1"), n: k.n, wide: true, at: k.at.clone() };
+    let kw = Think { heat: num("--heat", "1"), n: k.n, wide: true, at: k.at.clone(), liar: 0, salt: k.salt };
+    if get("--liars", "no") == "yes" { return liars_mode(t, &bp, &k, threads, secs, seed); }
     let start = std::time::Instant::now();
     let next = std::sync::atomic::AtomicUsize::new(0);
     let res: Vec<(Vec<[f64; 6]>, (f64, u64))> = std::thread::scope(|sc| {
