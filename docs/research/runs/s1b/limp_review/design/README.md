@@ -12,8 +12,11 @@ $0, one cloud session's container. Read `PREREG.md` first.
 | `fallback.py`, `cost.py` | The arithmetic, from published figures; outputs in `results/` |
 | `bench.py`, `analyze_bench.py` | The benchmark and its reading; `results/bench.jsonl`, `results/bench.txt` |
 | `x4_split.py` | Item 9, step 2: Route L's x4 split by where the files part and who limped; for Kevin's Mac (below) |
+| `SYNTHESIS.md` | Item 10, **draft**: the recommendation, the gaps still open (items 1 and 5, Mark 3's 4,096M test, the x4 split) and the pre-registered design if one is triggered. Start here |
+| `synthesis.py` | Item 10's arithmetic: pass probabilities at the formal sizes, costs at measured rates; `results/synthesis.txt`; tested by `app/tests/test_limp_synthesis.py` |
 
-Item 10 (`SYNTHESIS.md`) comes when the manager says the lanes are in.
+Where `SYNTHESIS.md` differs from `DESIGN_DRAFT.md`, `ALTERNATIVES.md` or `FALLBACK.md`, it
+supersedes them (its section 13 lists the changes).
 
 Rerun the benchmark: build `blueprint` and `abstraction-build` (`cargo build --release -p
 blueprint -p abstraction` in `engine/`), `abstraction-build build --out K10 --buckets 10`, then

@@ -1,5 +1,8 @@
 # Item 8: the full-scale limp experiment, draft design (19 Dec 2026, $0)
 
+**Superseded where they differ by `SYNTHESIS.md`** (item 10, 23 Dec): S against L2 is now held,
+not planned; the challenger arm and the selection stage are fixed by the pending results there.
+
 **Draft.** Written before the other lanes report; item 10 finalizes it. Nothing here is launched,
 and every cap goes to Kevin. The co-training benchmark is in `BENCH.md`.
 

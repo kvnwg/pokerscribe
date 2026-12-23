@@ -1,5 +1,11 @@
 # Item 7: the Mark 3 fallback (19 Dec 2026, $0)
 
+**Outcome (22 Dec):** the 2,048M repeat this file planned ran and failed, +0.79 ± 0.33, z 2.40
+against the 2.5 bar (#307). This file's forecast (P about 0.7 at 60,000 hands, about 0.9 at
+120,000) took the first reading as the truth, and that reading had been read because it cleared a
+bar; `SYNTHESIS.md`, section 1, records the lesson. Mark 3's 4,096M is being tested again on fresh
+deals at the new sizes (`../../blueprint2/m4r/`).
+
 Mark 3 is the current blueprint's training run. R+ is its 1,024M file (the comparator), and A0
 read its 2,048M and 4,096M files on 17 Dec. This asks which of them is the cheapest stronger
 fallback if limps are not adopted, and why 4,096M failed the wide-T exploiter while 2,048M passed.

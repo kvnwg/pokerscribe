@@ -110,8 +110,8 @@ section("6. Pass probabilities with more deals (item 9; the gate formula and Te 
 # P(pass) = Phi((Te - 1.96 SE - mu) / sqrt(SE^2 + tau^2)), SE = SD / sqrt(deals); tau, the
 # spread between trainings, only for a file not trained yet. SD per deal: wide-T 510 for Mark
 # 3's files (A0's 4,096M), 669 for limped files (Route L's L4096); fcpa6 478 (Route L's, the
-# limp candidate). tau: wide-T 5.04, fcpa6 2.52 (item 6's planning taus).
-SD_W_MARK3, SD_W_LIMP, SD_F_LIMP, TAU_W, TAU_F = 510.0, 669.0, 478.0, 5.04, 2.52
+# limp candidate). tau: wide-T 5.04, fcpa6 1.16 (item 6's final planning taus; 2.52 before its third replicate).
+SD_W_MARK3, SD_W_LIMP, SD_F_LIMP, TAU_W, TAU_F = 510.0, 669.0, 478.0, 5.04, 1.16
 MU_L2_F = 1.25 + (3.52 / 7.51) * (9.27 - 1.25)  # Mark 3's +1.25 plus 0.47 of Route L's limp part
 print("Item 6's model and planning figures (results/power.txt of the lbr6_power lane).")
 for name, mu, sd, tau, te, deals in (

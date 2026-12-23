@@ -53,6 +53,6 @@ Item 6's model and planning figures (results/power.txt of the lbr6_power lane).
 - wide-T, a fresh L2 training, true mean De 10: 6,000 deals, SE 8.64, P(pass) 0.24
 - wide-T, a fresh L2 training, true mean De 10: 22,000 deals, SE 4.51, P(pass) 0.57
 - wide-T, a fresh L2 training, true mean De 10: 24,000 deals, SE 4.32, P(pass) 0.59
-- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 20,000 deals, SE 3.38, P(pass) 0.35
-- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 80,000 deals, SE 1.69, P(pass) 0.71
-- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 100,000 deals, SE 1.51, P(pass) 0.75
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 20,000 deals, SE 3.38, P(pass) 0.32
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 80,000 deals, SE 1.69, P(pass) 0.79
+- fcpa6, a fresh L2 training at 4,096M, true mean De about 5.0: 100,000 deals, SE 1.51, P(pass) 0.86

@@ -1,5 +1,8 @@
 # Item 9: a better experiment, or a better use of the budget? (19 Dec 2026, $0)
 
+**Superseded where they differ by `SYNTHESIS.md`** (item 10, 23 Dec): rank 1 (the 2,048M repeat)
+failed (+0.79 ± 0.33, z 2.40); rank 3 (more deals) was adopted by Kevin on 22 Dec.
+
 Draft, written before the other lanes report; item 10 revisits it. Figures are from the
 repository; the pass probabilities use item 7's model (`FALLBACK.md`, `results/fallback.txt`)
 and are rough until item 6's lane (power) reports.
@@ -98,8 +101,8 @@ wide-T excess of 10 passes:
 - a fresh L2 training (SD 669, and the spread between trainings): 0.24 at 6,000, 0.57 at 22,000.
 
 L2 at 4,096M on fcpa6 (estimated true excess about +5: Mark 3's +1.25 plus 0.47 of Route L's limp
-part; SD 478 and the spread between trainings) passes with P 0.35 at 20,000 deals and 0.75 at
-100,000. Item 6's cheapest design with a whole-gate pass probability of 0.80 at its planning
+part; SD 478 and the spread between trainings) passes with P 0.32 at 20,000 deals and 0.86 at
+100,000 (item 6's final fcpa6 tau, 1.16; 0.35 and 0.75 with its earlier 2.52). Item 6's cheapest design with a whole-gate pass probability of 0.80 at its planning
 scenario is fcpa6 100,000 deals, wide-T 22,000 and strength 150,000 hands a table a read, about
 $1.20 of reading. The gate formula (De + 1.96 SE < Te) and Te stay as they are; only the number
 of deals changes, which sets the SE. The 6,000-deal count is a decision of 3 Dec tied to the
