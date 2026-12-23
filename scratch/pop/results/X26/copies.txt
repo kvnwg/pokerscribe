@@ -1,0 +1,4 @@
+{"table": "file", "council": "GTDR", "seed": 9955, "hands": 13795, "file": [-15.65, 8.13], "gain": [0.00, 0.00], "priced": [0.00, 0.00], "of it where the file folds": [0.00, 0.00], "moves changed": 0.0000}
+{"table": "file", "council": "GTDR", "by session": [0.00, 0.00], "sessions": 49, "session": 300, "bait": 0}
+{"table": "file", "council": "GTDRpo", "seed": 9955, "hands": 13795, "file": [-15.65, 8.13], "gain": [84.99, 11.07], "priced": [85.61, 3.26], "of it where the file folds": [11.38, 1.43], "moves changed": 0.2927}
+{"table": "file", "council": "GTDRpo", "by session": [84.99, 12.09], "sessions": 49, "session": 300, "bait": 0}
