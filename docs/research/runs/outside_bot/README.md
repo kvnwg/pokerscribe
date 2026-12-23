@@ -156,9 +156,11 @@ More training still helps a lot. On the first deals, the same file after 15 minu
 
 - **Whether our real bot is stronger or weaker than theirs.** Our full-size files were trained far longer. It would be a
   guess to carry the trend on to them.
-- Anything about search. It was off on both sides. By its author's own test, their search adds 8.7 ± 1.4 bb/100 at a table of five copies.
+- Anything about search. It was off on both sides. By its author's own test, their search adds 8.7 ± 1.4
+  bb/100 at a table of five SHARINGAN-1 files without search (the author gives 95% ranges; here they are one standard error).
 - Which part of the gap comes from training, from the bet sizes or from the card groups. The two bots differ in all three.
-- How we do against their best plain file. It is 0.7 or so stronger than the one played here, by the author's numbers.
+- How we do against their best plain file, SHARINGAN-2. Adding up the author's two comparisons, it is about 0.7 stronger than
+  the one played here.
 - How a different training seed would do. Lab files of one recipe differ by some 0.3 to 0.5 bb/100. This is one file.
 
 ## Seeds
