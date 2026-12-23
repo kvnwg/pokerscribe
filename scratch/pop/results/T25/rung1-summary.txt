@@ -1,0 +1,33 @@
+r1-V-B0
+  mixed       +31.5 ± 13.6   (raw base +62.5, other +102.0; 3000 hands)
+  stations    +84.7 ± 24.7   (raw base +88.6, other +133.3; 3000 hands)
+  nits        +42.2 ±  6.4   (raw base +38.4, other +63.9; 3000 hands)
+  tags        +36.8 ±  9.3   (raw base +19.4, other +62.2; 3000 hands)
+  lags        +45.0 ± 12.7   (raw base +38.9, other +94.9; 3000 hands)
+  maniacs     +41.7 ± 17.0   (raw base +64.9, other +61.0; 3000 hands)
+  fish247     -13.1 ± 10.2   (raw base +20.2, other +26.5; 3000 hands)
+  recs       -300.2 ± 25.3   (raw base +170.4, other -114.6; 3000 hands)
+  recmix     -254.6 ± 26.2   (raw base +127.7, other -156.4; 3000 hands)
+  mean of 7   +38.4 ±  5.5
+r1-E-B0
+  mixed       -25.5 ±  9.9   (raw base +62.5, other +58.6; 3000 hands)
+  stations   -120.4 ± 20.4   (raw base +88.6, other -67.5; 3000 hands)
+  nits         -0.9 ±  4.8   (raw base +38.4, other +26.5; 3000 hands)
+  tags         -8.7 ±  7.0   (raw base +19.4, other +20.2; 3000 hands)
+  lags        -23.7 ± 10.3   (raw base +38.9, other -4.0; 3000 hands)
+  maniacs     -47.5 ± 15.2   (raw base +64.9, other +63.8; 3000 hands)
+  fish247     -29.9 ±  8.3   (raw base +20.2, other +19.1; 3000 hands)
+  recs       -276.0 ± 22.7   (raw base +170.4, other -74.8; 3000 hands)
+  recmix     -169.6 ± 18.2   (raw base +127.7, other -86.5; 3000 hands)
+  mean of 7   -36.7 ±  4.5
+r1-V-E
+  mixed       +73.3 ±  9.7   (raw base +29.1, other +111.9; 6000 hands)
+  stations   +217.0 ± 19.1   (raw base -97.6, other +109.2; 6000 hands)
+  nits        +44.5 ±  4.6   (raw base +27.2, other +71.0; 6000 hands)
+  tags        +46.0 ±  5.4   (raw base +29.7, other +80.6; 6000 hands)
+  lags        +58.5 ±  8.4   (raw base +17.7, other +83.5; 6000 hands)
+  maniacs     +80.0 ± 11.0   (raw base +52.0, other +122.8; 6000 hands)
+  fish247     +19.5 ±  7.3   (raw base +12.2, other +22.6; 6000 hands)
+  recs        -11.9 ± 14.9   (raw base -53.8, other -108.6; 6000 hands)
+  recmix      -55.7 ± 12.5   (raw base -88.8, other -138.5; 6000 hands)
+  mean of 7   +77.0 ±  3.9
