@@ -2835,7 +2835,7 @@ fn load_doubles(path: &str) -> Doubles {
 struct Make { lib: Vec<Kind>, logp: Vec<Vec<f64>> }
 /// plain: choose by play-outs against copies of our own file (no reading); blind: forget what this session showed when choosing
 /// (the gate still remembers); open: no gate.
-struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool, share: f64 }
+struct Rule { fold_stays: bool, hedge: f64, plain: bool, blind: bool, open: bool, share: f64, both: bool }
 /// true if the strong opponents are copies of our own file (no --opp)
 static SAME: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 type Post = Vec<(usize, Vec<(Kind, f64, Vec<f64>)>)>;
@@ -3043,6 +3043,8 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
             for &c in s.board() { dead |= 1 << c; }
             let mut posts: Vec<Post> = vec![vec![]; ms.len()];
             let mut go = !(rule.fold_stays && home == Action::Fold);
+            // both: the council against players who aren't our kind, plain play-outs against those who are, the file in between
+            let (mut all_weak, mut all_ours) = (true, true);
             for q in 1..N {
                 if !go || s.is_folded(q) { continue; }
                 let zb = match &wb[q] { None => 1.0, Some(w) => { let (mut a, mut n) = (0.0, 0.0); for (i, h) in t.combos.iter().enumerate() { if dead & (1 << h[0] | 1 << h[1]) == 0 { a += w[i] as f64; n += 1.0; } } a / n } };
@@ -3060,9 +3062,10 @@ fn council_hand(t: &Tables, bp: &Bp, opp: &Bp, opps: &[Opp; N], ms: &mut [Make],
                     o += odds[m][q] * (num / den) / zb.max(1e-9) / ms.len() as f64;
                     posts[m].push((q, ts));
                 }
-                if !rule.open && o / (1.0 + o) < 0.95 { go = false; }
+                if rule.both { let p = o / (1.0 + o); if p < 0.95 { all_weak = false; } if p > 0.2 { all_ours = false; } } else if !rule.open && o / (1.0 + o) < 0.95 { go = false; }
             }
-            a = if go && rule.plain { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
+            if rule.both { go = all_weak || all_ours; }
+            a = if go && (rule.plain || rule.both && all_ours) { plain_choose(&s, home, &blinded(&wb, rule.share, dead, t), bp, t, mix(deal_seed ^ 0x7777, turns[p])) } else if go { council_choose(&s, home, &posts, &wb, bp, t, mix(deal_seed ^ 0x7777, turns[p]), rule.hedge, &mut counts) } else { home };
             if a != home {
                 seen.exploited += 1;
                 let mut truth = [Kind::S(TAG); N];
@@ -3170,7 +3173,7 @@ fn council_mode(args: &[String], t: &Tables) {
                 let opps = match &fixed { Some(f) => { let mut o = [Opp::Bp; N]; o[1..].copy_from_slice(f); o } None => { if name == "types" { assert!(DOUBLES.get().is_none()); } draw_five(q * session, seed).unwrap() } };
                 let mut ms: Vec<(Vec<Make>, Vec<f64>, Rule)> = arms.iter().map(|a| {
                     let mk = a.chars().filter_map(|c| match c { 'G' => Some(gens.clone()), 'T' => Some((nb..nb + nl).map(|i| Kind::T(i as u16)).collect()), 'D' => Some(net.clone()), 'R' => Some(recs.clone()), _ => None }).map(|lib: Vec<Kind>| Make { logp: vec![vec![0.0; lib.len()]; N], lib }).collect();
-                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o'), share: if a.contains('h') { 0.5 } else if a.contains('b') { 0.2 } else { 0.0 } })
+                    (mk, vec![0.0; N], Rule { fold_stays: a.contains('f'), hedge: if a.contains('0') { 0.0 } else { 0.3 }, plain: a.contains('p'), blind: a.contains('u'), open: a.contains('o'), share: if a.contains('h') { 0.5 } else if a.contains('b') { 0.2 } else { 0.0 }, both: a.contains('c') })
                 }).collect();
                 for h in q * session..(q + 1) * session {
                     if start.elapsed().as_secs_f64() >= secs { break; }
