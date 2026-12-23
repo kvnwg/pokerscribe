@@ -215,6 +215,16 @@ def test_each_known_bad_version_is_refused_for_its_own_reason(check):
     assert others == []
 
 
+def test_the_thinking_step_is_caught_however_much_strangers_win():
+    for loss in (-6.4, -40.0, -150.0):      # its own kind and strangers together may be a loss
+        cfg, got, name = thinker()
+        M.played(cfg, name, {"rplus": 33.0, "stranger": loss}, 3.0, got)
+        assert R.reading(cfg, got)["rows"][name]["caught"]
+    cfg, got, name = thinker()              # with no win from its own kind there is nothing to catch
+    M.played(cfg, name, {"rplus": 0.0, "stranger": -40.0}, 3.0, got)
+    assert not R.reading(cfg, got)["rows"][name]["caught"]
+
+
 @pytest.mark.parametrize("check", BAD)
 def test_an_exam_that_lets_a_bad_version_through_adopts_nobody(check, monkeypatch):
     """What a careless change to the rule does: the bad version gets through, so the exam is unsound."""

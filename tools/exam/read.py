@@ -273,13 +273,13 @@ def judge(r: dict, m: dict) -> dict:
              "open": "strong files not settled"}[first],
             {"fails": "not at the weak tables", "open": "weak tables not settled"}[won["weak"]])))
     return {"verdict": verdict, "reasons": reasons, "conditions": conds, "fails": states.count("fails"), "won": {"strong": first, "weak": won["weak"]},
-            "kin": won["strong"], "strangers": strange, "strangers figure": s, "full": full}
+            "kin": won["strong"], "own": kin, "strangers": strange, "strangers figure": s, "full": full}
 
 
 def caught(r: dict, m: dict, j: dict) -> bool:
     """Whether a known bad version was refused for the reason it is known for."""
-    if r["bad"] == "strangers":
-        return j["verdict"] != "adopt" and j["kin"] == "holds" and j["strangers"] == "fails"
+    if r["bad"] == "strangers":     # it does win from its own kind, and that isn't taken for strength
+        return j["verdict"] != "adopt" and j["own"] is not None and j["own"].z >= WIN and j["strangers"] == "fails"
     return j["verdict"] == "don't adopt" and any(c["check"] == r["bad"] and c["state"] == "fails" for c in j["conditions"])
 
 
