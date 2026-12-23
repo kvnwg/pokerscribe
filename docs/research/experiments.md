@@ -11364,10 +11364,14 @@ gate, rule, B0 or LBR6 gate changed.
   pots in place of one), limped pots of three or more: M +9.16 ± 0.35 (one pot: +7.04), MW +6.92, MWI +5.31. Share
   repaired: MW 0.24 (95% 0.17 to 0.32; 0.45 at one pot), **not settled, on the does-not-hold side**; MWI 0.42 (0.36
   to 0.48; 0.57), **holds**. After the fact, both play such a hand about a quarter better than M; MWI also meets
-  fewer. `OFFSIZE2.md` registers S, SW, L2 and L2W at these sizes.
+  fewer.
+- **At those sizes MWI and L2W still pass the screen's rule, MW doesn't** (`OFFSIZE2.md`, read once on 23 Dec). X3
+  over S: M +9.36 ± 0.63, MW +4.96 (0.53 of M's), MWI +2.52 ± 0.61 (0.27), L2 +4.39 (0.47), L2W +2.01 ± 0.59
+  (0.21). **L2W's repair of limped pots does not hold** (0.10 of L2's loss, 95% -0.03 to 0.22; 0.42 at one pot). SW
+  stays below S (total -2.44 ± 0.96).
 - After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
   the same trees without it (z -2.1, SE over decks only). The 256M rung reads it again.
-- Running: `OFFSIZE2.md`, and S, M, MW, MWI, L2W and SW to 256M.
+- Running: S, M, MW, MWI, L2W and SW to 256M.
 - Cost so far: $0 (this container).
 
 ## Research notes (paraphrased, with sources)
