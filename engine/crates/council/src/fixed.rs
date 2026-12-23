@@ -51,11 +51,9 @@ pub fn spot(s: &State) -> u64 {
             Action::RaiseTo(to) => 4 + to as u64,
         });
     }
-    // The three cards of the flop come at once, in no order.
-    let mut board = s.board().to_vec();
-    let flop = board.len().min(3);
-    board[..flop].sort_unstable();
-    board.iter().for_each(|&c| add(1000 + c as u64));
+    // In the order they came: the file rounds a bet it doesn't know by a number made from the cards in
+    // that order, so for it two orders of a flop are two spots.
+    s.board().iter().for_each(|&c| add(1000 + c as u64));
     sum
 }
 
