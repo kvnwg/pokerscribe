@@ -69,13 +69,22 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   place of R+. It is behind R+ against maniacs in all four readings (pooled -2.35 ± 0.68): reported to
   Kevin, doesn't block. Its search needs new leaf tables (R+'s took 4.35 h, about $10).
 - **Spend about $58.9** of the $2,000.
-- **The searcher check** (#306) was replanned on 4,096M and reviewed a second time (#312: ready after
-  named fixes, no blocker). Its run 2 is being split: strength first, the exploiters only after a gain.
-  Two ways are being prepared: (A) leaf tables on 4,096M, then strength; (B) strength on R+ now, whose
-  tables exist until 12 Jan, and tables bought once, on whichever file ends up the base. **Chosen after
-  the remedies screen (#302) reports**, since it may lead to another base; then Kevin gets an exact cap.
-- **For Kevin after #302**: one fresh formal test of Route L's 4,096M against Mark 3's (cap $3; the
-  design lane puts its pass chance at 0.24), before any leaf tables on 4,096M (#299).
+- **The search test is running** (Kevin's approval, 23 Dec: cap **$15**; way (B) of
+  `runs/s1b/searcher_check/PLAN.md`, #306): strength of S_off and S_fix on R+, whose leaf tables exist
+  until 12 Jan 2027. Launched 23 Dec from Kevin's Mac at a1e096fa, machine up about 07:13 UTC, about
+  3.5 hours, central cost $8.12. After a gain, leaf tables ($10 cap) and the exploiters ($17) are bought
+  once, on whichever file ends up the base, each with its own cap from Kevin.
+- **The remedies screen reported** (#302, lab scale, $0; the manager recomputed its main figures from the
+  raw reports). A pot-size raise in pots of three or more (MW) closes the limp hole by the registered
+  rule: X3 +6.87 ± 0.58 to +2.10 ± 0.58; with L2's limps (L2W) +0.09 ± 0.55. It helps the no-limp tree
+  too (SW, -2.55 ± 0.95). Open: whether it holds against raises of other sizes, a second hole in pots
+  limped and then raised (isolation sizes, MI, cut it), and strength (nothing separates the arms at
+  64M). Follow-ups at $0 run to about the night of 24 Dec.
+- **The formal retest of Route L's 4,096M is dropped** by the design lane's rule (#299, section 8: not if
+  the raise is the repair). Next would be a training of the repaired tree (about $12, more than $10, so a
+  free check and an independent review first), only after those follow-ups and with Kevin's cap.
+- **#302 stays a draft** until the manager says so: it changes engine sources that the search test's
+  later configurations (`leaf`, `exploiters`) pin; they are made again when their file is known.
 - **Waiting for Kevin** (22 Dec): four proposed gate changes (`GATE_PROPOSALS_2026-12-22.md`, none adopted).
 - **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
   judged searcher ran a multiway setting later found defective, so the finished agent's strength is
