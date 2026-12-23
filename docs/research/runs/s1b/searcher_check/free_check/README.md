@@ -72,11 +72,14 @@ such decisions in 39 hands, and the first 120 were timed (`speed_multiway_S_fix.
 After 25 shards the job was sent SIGTERM, as a Spot stop sends. It stopped in 2 seconds (exit 75), left no
 failed record and no process, and on the next start kept the 25 done shards and played the other 212.
 
-## The merge of 22 Dec
+## The merges of 22 and 23 Dec
 
-`main` changed LBR6 (a diagnostic, off by default) after this check started. Six of this check's shards were
-played again with the merged engine, two against R+ (60 wide-T and 100 fcpa6 deals) and four against S_off (20
-and 40): every row is the same, so the readings above stand for the engine the paid run pins.
+`main` changed the engine twice after this check started: an LBR6 diagnostic (22 Dec), then the limp review's
+LBR6 options, off by default, and one diagnostic method in the blueprint's play (PR #303, 23 Dec; the rest is
+formatting). After each merge the same six LBR6 shards were played again: two against R+ (60 wide-T and 100
+fcpa6 deals) and four against S_off (20 and 40). After the second, three arena shards too: R+ (500 deals), S_off
+and S_fix (25 each). **Every row is the same**, so the readings above stand for the engine the paid run pins.
+The table hands were not replayed; the paid run's 14 replays of S check that path.
 
 ## What it can't show
 
