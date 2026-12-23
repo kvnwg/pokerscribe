@@ -1,0 +1,298 @@
+{
+ "blueprint": {
+  "b56_14": {
+   "bb_per_100": 136.92040404040404,
+   "big_blind_bb_per_100": 134.32020202020203,
+   "button_bb_per_100": 139.52060606060607,
+   "command": "lbr",
+   "cpu_seconds": 685.23,
+   "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/blueprint.b56_14.s1305023.deals",
+   "decisions": 20033,
+   "extra": {
+    "kind": "blueprint"
+   },
+   "hands": 9900,
+   "hands_per_second": 54.48182930389816,
+   "off_menu_share": 0.7507113263115859,
+   "seconds": 181.711960235,
+   "seed": 1305023,
+   "setting": "b56_14",
+   "setting_name": "56 bets, rounds 1-4",
+   "stack_bb": 20,
+   "std_err": 5.92166982022488,
+   "strategy": "blueprint",
+   "threads": 4
+  },
+  "fcpa14": {
+   "bb_per_100": 12.908000000000001,
+   "big_blind_bb_per_100": 17.914,
+   "button_bb_per_100": 7.902,
+   "command": "lbr",
+   "cpu_seconds": 727.74,
+   "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/blueprint.fcpa14.s1305023.deals",
+   "decisions": 120421,
+   "extra": {
+    "kind": "blueprint"
+   },
+   "hands": 50000,
+   "hands_per_second": 253.96299528244404,
+   "off_menu_share": 0.5827471952566413,
+   "seconds": 196.879076593,
+   "seed": 1305023,
+   "setting": "fcpa14",
+   "setting_name": "fcpa, rounds 1-4",
+   "stack_bb": 20,
+   "std_err": 2.8428750621485137,
+   "strategy": "blueprint",
+   "threads": 4
+  }
+ },
+ "seeds": {
+  "1305007": {
+   "b56_14": {
+    "candidate": {
+     "bb_per_100": 5.466262626262626,
+     "big_blind_bb_per_100": 11.428686868686869,
+     "button_bb_per_100": -0.49616161616161614,
+     "command": "lbr",
+     "cpu_seconds": 7245.13,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305007.b56_14.s1305023.deals",
+     "decisions": 19508,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 9900,
+     "hands_per_second": 5.3656221667512,
+     "off_menu_share": 0.7397990567972114,
+     "seconds": 1845.07959978,
+     "seed": 1305023,
+     "setting": "b56_14",
+     "setting_name": "56 bets, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 7.18083225813782,
+     "strategy": "ff-1305007",
+     "threads": 4
+    },
+    "delta": -131.45414141414142,
+    "passes": true,
+    "se": 7.901259213356921,
+    "te": 24.54226543724117
+   },
+   "fcpa14": {
+    "candidate": {
+     "bb_per_100": 1.6030000000000002,
+     "big_blind_bb_per_100": 7.79,
+     "button_bb_per_100": -4.584,
+     "command": "lbr",
+     "cpu_seconds": 7075.9,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305007.fcpa14.s1305023.deals",
+     "decisions": 109518,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 50000,
+     "hands_per_second": 28.015072873288926,
+     "off_menu_share": 0.6630416917766943,
+     "seconds": 1784.753522725,
+     "seed": 1305023,
+     "setting": "fcpa14",
+     "setting_name": "fcpa, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 2.9115142610421842,
+     "strategy": "ff-1305007",
+     "threads": 4
+    },
+    "delta": -11.305,
+    "passes": true,
+    "se": 3.1136179379728532,
+    "te": 11.879164985238727
+   }
+  },
+  "1305008": {
+   "b56_14": {
+    "candidate": {
+     "bb_per_100": 19.223333333333333,
+     "big_blind_bb_per_100": 16.178989898989897,
+     "button_bb_per_100": 22.267676767676768,
+     "command": "lbr",
+     "cpu_seconds": 7927.009999999999,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305008.b56_14.s1305023.deals",
+     "decisions": 20117,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 9900,
+     "hands_per_second": 4.970416086316002,
+     "off_menu_share": 0.7348014117413133,
+     "seconds": 1991.78495886,
+     "seed": 1305023,
+     "setting": "b56_14",
+     "setting_name": "56 bets, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 6.422046273856132,
+     "strategy": "ff-1305008",
+     "threads": 4
+    },
+    "delta": -117.69707070707071,
+    "passes": true,
+    "se": 7.716213851365854,
+    "te": 24.54226543724117
+   },
+   "fcpa14": {
+    "candidate": {
+     "bb_per_100": 2.3360000000000003,
+     "big_blind_bb_per_100": 8.852,
+     "button_bb_per_100": -4.18,
+     "command": "lbr",
+     "cpu_seconds": 6711.57,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305008.fcpa14.s1305023.deals",
+     "decisions": 111856,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 50000,
+     "hands_per_second": 29.633628460520203,
+     "off_menu_share": 0.6974324131025604,
+     "seconds": 1687.272284817,
+     "seed": 1305023,
+     "setting": "fcpa14",
+     "setting_name": "fcpa, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 2.899851735824519,
+     "strategy": "ff-1305008",
+     "threads": 4
+    },
+    "delta": -10.572,
+    "passes": true,
+    "se": 3.1095334184670627,
+    "te": 11.879164985238727
+   }
+  },
+  "1305009": {
+   "b56_14": {
+    "candidate": {
+     "bb_per_100": 10.762727272727272,
+     "big_blind_bb_per_100": 9.34969696969697,
+     "button_bb_per_100": 12.175757575757576,
+     "command": "lbr",
+     "cpu_seconds": 8381.39,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305009.b56_14.s1305023.deals",
+     "decisions": 20238,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 9900,
+     "hands_per_second": 4.570051968572917,
+     "off_menu_share": 0.7234410514873011,
+     "seconds": 2166.277335155,
+     "seed": 1305023,
+     "setting": "b56_14",
+     "setting_name": "56 bets, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 6.528998283103074,
+     "strategy": "ff-1305009",
+     "threads": 4
+    },
+    "delta": -126.15767676767676,
+    "passes": true,
+    "se": 7.865245116725169,
+    "te": 24.54226543724117
+   },
+   "fcpa14": {
+    "candidate": {
+     "bb_per_100": -7.041,
+     "big_blind_bb_per_100": 0.61,
+     "button_bb_per_100": -14.692,
+     "command": "lbr",
+     "cpu_seconds": 7131.32,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305009.fcpa14.s1305023.deals",
+     "decisions": 110757,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 50000,
+     "hands_per_second": 27.855817281355517,
+     "off_menu_share": 0.6808328141787878,
+     "seconds": 1794.957207501,
+     "seed": 1305023,
+     "setting": "fcpa14",
+     "setting_name": "fcpa, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 2.9630280380323497,
+     "strategy": "ff-1305009",
+     "threads": 4
+    },
+    "delta": -19.949,
+    "passes": true,
+    "se": 3.1889276044355563,
+    "te": 11.879164985238727
+   }
+  }
+ }
+}

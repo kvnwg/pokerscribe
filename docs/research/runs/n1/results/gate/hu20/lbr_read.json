@@ -213,6 +213,46 @@
    }
   },
   "1305009": {
+   "b56_14": {
+    "candidate": {
+     "bb_per_100": 10.762727272727272,
+     "big_blind_bb_per_100": 9.34969696969697,
+     "button_bb_per_100": 12.175757575757576,
+     "command": "lbr",
+     "cpu_seconds": 8381.39,
+     "deals_file": "/home/user/pokerscribe/docs/research/runs/n1/results/gate/hu20/lbr/ff-1305009.b56_14.s1305023.deals",
+     "decisions": 20238,
+     "extra": {
+      "kind": "mixture",
+      "networks": 8,
+      "weights": [
+       0.09,
+       0.1,
+       0.11,
+       0.12,
+       0.13,
+       0.14,
+       0.15,
+       0.16
+      ]
+     },
+     "hands": 9900,
+     "hands_per_second": 4.570051968572917,
+     "off_menu_share": 0.7234410514873011,
+     "seconds": 2166.277335155,
+     "seed": 1305023,
+     "setting": "b56_14",
+     "setting_name": "56 bets, rounds 1-4",
+     "stack_bb": 20,
+     "std_err": 6.528998283103074,
+     "strategy": "ff-1305009",
+     "threads": 4
+    },
+    "delta": -126.15767676767676,
+    "passes": true,
+    "se": 7.865245116725169,
+    "te": 24.54226543724117
+   },
    "fcpa14": {
     "candidate": {
      "bb_per_100": -7.041,
