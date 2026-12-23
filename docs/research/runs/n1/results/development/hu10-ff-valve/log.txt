@@ -1,3 +1,0 @@
-[hu10 D0-ff-a0.009 1305911] checkpoint 0 t 0 E 45.654 H 1.1649 cpu 0.005 h
-[hu10 D0-ff-a0.009 1305911] checkpoint 1 t 17,694,869 E 5.939 H 0.6619 cpu 0.380 h
-docs/research/runs/n1/results/development/hu10-ff-valve: stopped on SIGTERM at t 34,270,738, state saved
