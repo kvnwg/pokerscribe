@@ -79,6 +79,34 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **A searcher, or an agent with memory**: `kind` is `searcher`, and `attack` and `br6` are either
   `true` or the reason why not. An agent the attackers can't read is never adopted.
 
+### On a free container
+
+The whole job at small size, with two trainings of the 10-group game in the place of R+ and a new
+version. It takes about half an hour on 4 cores. `D` is any folder with 5 GB free. Never run it on a judging seed.
+
+```bash
+D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/bins $D/run
+```
+
+The programs, and the audit's quick trainer from a copy of the engine (it isn't part of ours):
+
+```bash
+cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && for e in engine $D/engine; do (cd $e && cargo build --release -p exam -p search -p lbr6 -p blueprint -p abstraction --bins); done && (cd $D/engine && cargo build --release -p blueprint --example vec_lab) && ln -s $PWD/engine/target/release/{exam,search,blueprint,abstraction-build} $D/engine/target/release/examples/vec_lab $D/bins/
+```
+
+Card tables, and one training read after 2 minutes and again after 8:
+
+```bash
+$D/bins/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $D/bins/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
+```
+
+The known reading: `lbr6`, built from an older commit, on both files (4,000 deals, seed 1,316,650).
+Write the difference into `$D/files/known.json`, with the fields of `KNOWN` in `make_config.py`. Then:
+
+```bash
+python3 -m tools.exam.make_config lab $D/files $D/lab.json && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run --bins $D/bins
+```
+
 ## The weak tables
 
 A table is five weak players for a session of 300 hands. Then a new table comes. There are three
