@@ -1,0 +1,9 @@
+river: building, 10 buckets, 4 threads
+river: 123156254 hands in 10 buckets, 7.3 s (features 6.9, seeding 0.0, 18 iterations 0.0, all hands 0.0, rest 0.3), peak memory 709 MB, 123156920 bytes, checksum 3391537dd8f78f56, cost 0.00091, full comparisons 100.0%
+  wrote /root/pop/k10b3/river.abs
+turn: building, 10 buckets, 4 threads
+turn: 13960050 hands in 10 buckets, 20.0 s (features 11.3, seeding 0.2, 30 iterations 7.2, all hands 1.2, rest 0.1), peak memory 1730 MB, 13963106 bytes, checksum 8e89cf8324930c9e, cost 0.05136, full comparisons 10.2%
+  wrote /root/pop/k10b3/turn.abs
+flop: building, 10 buckets, 4 threads
+flop: 1286792 hands in 10 buckets, 2.5 s (features 1.0, seeding 0.1, 10 iterations 1.2, all hands 0.1, rest 0.0), peak memory 1730 MB, 1287792 bytes, checksum 32a1ddcce986ad8f, cost 0.03701, full comparisons 13.3%
+  wrote /root/pop/k10b3/flop.abs
