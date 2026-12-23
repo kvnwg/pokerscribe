@@ -44,3 +44,6 @@ S - R+, tables {'mixed': '+31 +- 18', 'stations': '-15 +- 41', 'nits': '+7 +- 7'
 Dt = S_fix - S_off, tables {'mixed': '+29 +- 20', 'stations': '+64 +- 30', 'nits': '-2 +- 2', 'tags': '-2 +- 4', 'lags': '-6 +- 8', 'maniacs': '-30 +- 22', 'fish247': '+19 +- 17'}
 S_off - S, tables {'mixed': '-31 +- 19', 'stations': '+22 +- 42', 'nits': '-2 +- 2', 'tags': '-7 +- 6', 'lags': '+0 +- 9', 'maniacs': '+13 +- 13', 'fish247': '-24 +- 19'}
 S_fix - S, tables {'mixed': '-2 +- 14', 'stations': '+86 +- 51', 'nits': '-4 +- 3', 'tags': '-10 +- 5', 'lags': '-6 +- 9', 'maniacs': '-17 +- 15', 'fish247': '-5 +- 14'}
+searched by S_off under wide-T {'decisions': 4797, 'searched': 576, 'multiway': 0, 'fallback': 0}
+searched by S_off under fcpa6 {'decisions': 8741, 'searched': 2309, 'multiway': 0, 'fallback': 0}
+hands at the tables 3360 S_off not as R+ in 197 S_fix not as S_off in 122

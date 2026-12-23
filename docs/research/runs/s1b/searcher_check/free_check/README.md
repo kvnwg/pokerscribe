@@ -25,9 +25,19 @@ Mark 3 may be much smaller. No table was a clear loss for any arm (`summary.txt`
 - **Off the abstract tree.** At the tables R+ could not follow 24 of 4,584 decisions (0.5%; preflop 0.1%,
   flop 1.2%, turn 1.8%, river 2.2%); it then checks or calls. In the arena and under LBR6 none was lost:
   it reads a size off the menu as one on it (its read rules).
-- **Search happened everywhere it should.** Arena: 1,098 (S_off) and 1,202 (S_fix) searched decisions, 116
-  of S_fix's in pots of three or more (39 per 1,000 hands). 114 of those 116 had 50 or more regret updates
-  on the played row; the defect was a median of 3.
+- **Search happened in every condition.**
+
+| Condition | Searched | In pots of three or more |
+| --- | --- | --- |
+| Arena, S_off and S_fix (500 deals each) | 1,098 and 1,202 decisions | 0 by design, and **116** (39 per 1,000 hands) |
+| wide-T against S_off (120 deals) | 576 decisions | 0 by design |
+| fcpa6 against S_off (200 deals) | 2,309 decisions | 0 by design |
+| Tables (3,360 hands an arm; the tool saves no counts) | S_off's result differs from R+'s in 197 hands | S_fix's differs from S_off's in **122** |
+| Speed run | 184 timed decisions an arm | none by chance; 120 timed apart (below) |
+
+  S_fix and S_off play alike until a pot of three or more is searched, so it happened in at least those 122
+  hands. 114 of the arena's 116 had 50 or more regret updates on the played row; the defect was a median
+  of 3.
 - **The rule** reads "S_off: no gain shown", both exploiters "not read": their standard errors (68 and 31)
   are above their limits, as they must be at this size.
 
@@ -36,6 +46,7 @@ Mark 3 may be much smaller. No table was a clear loss for any arm (`summary.txt`
 | | Measured here | Was assumed |
 | --- | --- | --- |
 | SD a deck at the tables: S_off, S_fix, S minus R+ | 158, 213, 230 | 126, 207, 230 (S: the judged run) |
+| SD a deck: S_fix minus S_off (Dt); S_off minus S | 159; 178 | estimates |
 | SD a deal among R+: S_off, S_fix minus R+; S_fix minus S_off | 257, 293; 121 | 301, 356; 214 (kept: from six times the deals) |
 | SD a deal of De: wide-T, fcpa6 | 741, 444 | 783, 470 (kept) |
 | CPU seconds a hand at the tables: S_off, S_fix, S | 1.97, 2.46, 2.82 | 0.83 and 0.90 of S; measured 0.70 and 0.87 |
