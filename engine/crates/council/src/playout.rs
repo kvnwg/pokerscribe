@@ -39,7 +39,7 @@ pub const PLANS: [Plan; 4] = [
 ];
 
 /// A hand's strength as the plans count it.
-fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
+pub(crate) fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
     let (made, draw) = strength(hand, board);
     let made = made.powf(2.2);
     match draw {
@@ -50,9 +50,8 @@ fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
 }
 
 impl Plan {
-    /// Our move with a hand of place or strength `x`.
-    fn act(&self, s: &State, f: &Facts, x: f64, dice: &mut Dice) -> Action {
-        let (u, z) = (dice.unit(), dice.unit());
+    /// Our move with a hand of place or strength `x`; `u` and `z` are two random numbers in [0, 1).
+    pub(crate) fn act(&self, s: &State, f: &Facts, x: f64, (u, z): (f64, f64)) -> Action {
         let raise = |to: f64| raise_to(s, f.most.min(to));
         if f.preflop {
             if f.unraised() {
@@ -114,7 +113,7 @@ pub fn against_models(mut s: State, us: usize, plan: &Plan, them: &[Option<&Mode
                 *x = if f.preflop { starts.place[starts.at(hand)] } else { counted(hand, s.board()) };
             }
             let mut dice = Dice::new(mix(seed, (p as u64) << 8 | (turns[p] + 1)));
-            let action = plan.act(&s, &f, *x, &mut dice);
+            let action = plan.act(&s, &f, *x, (dice.unit(), dice.unit()));
             if action == Action::Fold {
                 return lost(&s, us);
             }

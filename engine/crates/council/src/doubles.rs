@@ -4,7 +4,7 @@
 
 use nlhe::{Action, Card, State, Street};
 
-use crate::cards::{kind, mask, strength, Starts, KINDS, STARTS};
+use crate::cards::{kind, made, mask, OnBoard, Starts, KINDS, STARTS};
 use crate::dice::Dice;
 use crate::invented::LEAST;
 use crate::learned::Reader;
@@ -18,7 +18,7 @@ const SECOND: usize = 48;
 
 /// What everybody can see, for the network.
 pub type Situation = [f32; SPOT];
-type Holding = [f32; HOLDING];
+pub(crate) type Holding = [f32; HOLDING];
 type Style = [f32; STYLE];
 
 /// The bet sizes people used, [`Sizes::EACH`] of each kind.
@@ -190,34 +190,28 @@ impl Doubles {
         self.chance_of(&self.spot_part(&o.situation, person), o, &h)
     }
 
-    /// Multiplies each hand's weight by the chance that this person does `o` with it. `on_board`:
-    /// every hand's place and kind then (nothing before the flop).
-    pub fn weigh(&self, person: usize, o: &Seen, on_board: Option<(&[f32], &[u8])>, weights: &mut [f64]) {
+    /// Multiplies each hand's weight by the chance that this person does `o` with it. `on`: the
+    /// board then (nothing before the flop).
+    pub fn weigh(&self, person: usize, o: &Seen, on: Option<&OnBoard>, weights: &mut [f64]) {
         let starts = Starts::get();
         let spot = self.spot_part(&o.situation, person);
-        let mut by_start = [f64::NAN; STARTS];
+        // Hands that look the same to the network are asked once.
+        let mut asked = vec![f64::NAN; on.map_or(STARTS, |b| b.alikes)];
         for (i, w) in weights.iter_mut().enumerate().filter(|(_, w)| **w != 0.0) {
-            *w *= match on_board {
-                Some((place, kinds)) => self.chance_of(&spot, o, &after(place[i], kinds[i])),
-                None => {
-                    let x = &mut by_start[starts.start[i] as usize];
-                    if x.is_nan() {
-                        *x = self.chance_of(&spot, o, &before(starts.hands[i]));
-                    }
-                    *x
-                }
-            };
+            let x = &mut asked[on.map_or(starts.start[i] as usize, |b| b.alike[i] as usize)];
+            if x.is_nan() {
+                let h = on.map_or_else(|| before(starts.hands[i]), |b| after(b.place[i], b.kind[i]));
+                *x = self.chance_of(&spot, o, &h);
+            }
+            *w *= *x;
         }
     }
 
-    /// What the person does with `hand`. After the flop the hand's place is guessed from
-    /// [`GUESSES`] random hands.
-    pub fn act(&self, person: usize, s: &State, f: &Facts, hand: [Card; 2], dice: &mut Dice) -> Action {
-        let board = s.board();
-        let h = if board.is_empty() { before(hand) } else { after(guess(hand, board, dice), kind(hand, board)) };
+    /// What the person does with a hand ([`holding`]).
+    pub(crate) fn act(&self, person: usize, s: &State, f: &Facts, h: &Holding, dice: &mut Dice) -> Action {
         let legal = s.legal_actions();
         let spot = self.spot_part(&situation(s), person);
-        let [fold, stay, _] = self.chances(&spot, &h, !legal.check, legal.raise.is_some());
+        let [fold, stay, _] = self.chances(&spot, h, !legal.check, legal.raise.is_some());
         let x = dice.unit() as f32;
         if x < fold {
             Action::Fold
@@ -235,9 +229,9 @@ const GUESSES: usize = 80;
 /// The share of other hands beaten, from a few random ones.
 fn guess(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f32 {
     let used = mask(&hand) | mask(board);
-    let mine = strength(hand, board).0;
+    let mine = made(hand, board);
     let points = (0..GUESSES).map(|_| {
-        let other = strength(dice.hand(used), board).0;
+        let other = made(dice.hand(used), board);
         if other < mine {
             1.0
         } else if other == mine {
@@ -247,6 +241,15 @@ fn guess(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f32 {
         }
     });
     points.sum::<f32>() / GUESSES as f32
+}
+
+/// A hand as the network sees it. After the flop its place is guessed from [`GUESSES`] random hands.
+pub(crate) fn holding(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Holding {
+    if board.is_empty() {
+        before(hand)
+    } else {
+        after(guess(hand, board, dice), kind(hand, board))
+    }
 }
 
 fn before(hand: [Card; 2]) -> Holding {

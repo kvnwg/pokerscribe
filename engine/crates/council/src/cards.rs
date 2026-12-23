@@ -1,5 +1,6 @@
 //! What a hand is worth, in the few ways the models look at it.
 
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use eval::{Category, Hand};
@@ -34,8 +35,9 @@ pub struct Starts {
     pub looks: Vec<f64>,
     /// Which of the [`STARTS`] it is, best first.
     pub start: Vec<u8>,
-    /// The place of each of the [`STARTS`].
+    /// The place of each of the [`STARTS`], and its place by [`looks`].
     pub places: Vec<f64>,
+    pub each_looks: Vec<f64>,
     index: Vec<u16>,
 }
 
@@ -60,16 +62,19 @@ impl Starts {
         places.sort_by(f64::total_cmp);
         places.dedup();
         assert_eq!(places.len(), STARTS);
-        let start = place.iter().map(|x| places.partition_point(|y| y < x) as u8).collect();
+        let start: Vec<u8> = place.iter().map(|x| places.partition_point(|y| y < x) as u8).collect();
         let points: Vec<f64> = hands.iter().map(|&h| looks(h)).collect();
         let better = |p: &f64| points.iter().filter(|q| **q >= p - 1e-9).count();
-        let looks = points.iter().map(|p| better(p) as f64 / HANDS as f64).collect();
+        let looks: Vec<f64> = points.iter().map(|p| better(p) as f64 / HANDS as f64).collect();
+        let mut each_looks = vec![0.0; STARTS];
+        start.iter().zip(&looks).for_each(|(&s, &x)| each_looks[s as usize] = x);
         Starts {
             hands,
             place,
             looks,
             start,
             places,
+            each_looks,
             index,
         }
     }
@@ -107,6 +112,11 @@ pub const STRONG_DRAW: u8 = 2;
 fn straight(ranks: u16) -> bool {
     let line = (ranks << 1) | (ranks >> 12 & 1);
     line & line >> 1 & line >> 2 & line >> 3 & line >> 4 != 0
+}
+
+/// [`strength`] without the draw.
+pub(crate) fn made(hand: [Card; 2], board: &[Card]) -> f64 {
+    (evaluated(hand, board).value() as f64 - 1.0) / 7461.0
 }
 
 /// How strong a hand is on a board, from 0 (worst) to 1 by the evaluator's order, and its draw.
@@ -236,6 +246,9 @@ pub struct OnBoard {
     pub row: Vec<u16>,
     pub amateur: Vec<u8>,
     pub kind: Vec<u8>,
+    /// The same number for hands of the same place and kind, from 0 to `alikes - 1`.
+    pub alike: Vec<u16>,
+    pub alikes: usize,
 }
 
 impl OnBoard {
@@ -264,9 +277,18 @@ impl OnBoard {
             from += same;
         }
         let row = place.iter().zip(&draw).map(|(p, &d)| (p * 100.0).round() as u16 + 101 * d as u16).collect();
+        let kind = each(&|h| kind(h, board));
+        let mut numbers = HashMap::new();
+        let mut number = |(p, k): (&f32, &u8)| {
+            let next = numbers.len() as u16;
+            *numbers.entry((p.to_bits(), *k)).or_insert(next)
+        };
+        let alike = place.iter().zip(&kind).map(&mut number).collect();
         OnBoard {
             amateur: each(&|h| seen_by_amateur(h, board)),
-            kind: each(&|h| kind(h, board)),
+            alike,
+            alikes: numbers.len(),
+            kind,
             draw,
             place,
             row,

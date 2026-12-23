@@ -10,22 +10,46 @@ use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, State};
 
+use crate::cards::Starts;
 use crate::dice::{mix, Dice};
+use crate::fixed::{judge, spot, turned, Asked, Candidate, Followed, Others};
 use crate::models::{library, Kind, Model};
 use crate::notes::{Notes, GATE};
 use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::spot::SEATS;
-use crate::File;
+use crate::{unlike, File};
 
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
 /// Models of each kind asked about each player.
 const ASKED: usize = 6;
 
+/// How the council becomes a fixed strategy ([`crate::fixed`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fixed {
+    /// Seeds every number that is drawn.
+    pub salt: u64,
+    /// Models of each kind asked about each player.
+    pub asked: usize,
+    /// Which of them: the first `asked` in the order of [`crate::unlike`] (0), the next ones (1), ...
+    pub set: usize,
+    /// Our file mixes its moves. `true`: the number that picks one comes from the spot, our cards and
+    /// the salt. `false`: from the seat's own dice, as the plain file's does.
+    pub home: bool,
+}
+
+impl Fixed {
+    pub fn salted(salt: u64) -> Fixed {
+        Fixed { salt, asked: ASKED, set: 0, home: true }
+    }
+}
+
 /// The switches.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Options {
+    /// Without it, the dice come from the deal, as in the audit's program.
+    pub fixed: Option<Fixed>,
     /// The kinds of model that have a say. A test at a table made from one kind leaves it out.
     pub kinds: Vec<Kind>,
     /// Ask the models that fit what each player did in this session; without it, any of them.
@@ -41,6 +65,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Options {
         Options {
+            fixed: None,
             kinds: Kind::ALL.to_vec(),
             notes: true,
             gate: true,
@@ -54,6 +79,10 @@ impl Default for Options {
 pub struct Council {
     file: Arc<dyn File>,
     library: Vec<Vec<Model>>,
+    /// By kind: the models a fixed council asks when it knows nothing, and after them all the rest.
+    order: Vec<Vec<usize>>,
+    /// Which kind has its say first: the quickest.
+    say: Vec<usize>,
     options: Options,
 }
 
@@ -62,11 +91,18 @@ pub type Known<'a> = [Option<&'a Notes>; SEATS];
 
 impl Council {
     pub fn new(file: Arc<dyn File>, options: Options) -> Council {
-        Council {
-            file,
-            library: library(&options.kinds, options.library_seed),
-            options,
-        }
+        let library = library(&options.kinds, options.library_seed);
+        let order = options.fixed.as_ref().map_or(vec![], |fixed| {
+            let of_kind = |models: &Vec<Model>| {
+                let mut order = unlike::order(models);
+                order.rotate_left(fixed.set * fixed.asked % models.len());
+                order
+            };
+            library.iter().map(of_kind).collect()
+        });
+        let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
+        let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
+        Council { file, library, order, say, options }
     }
 
     pub fn file(&self) -> &dyn File {
@@ -104,6 +140,66 @@ impl Council {
         (0..self.library.len()).map(of_kind).collect()
     }
 
+    /// The move our file makes at `view`, where `s` is what it shows.
+    pub fn home(&self, view: &View<'_>, s: &State, probs: &mut ActionProbs) -> Action {
+        probs.clear();
+        self.file.chances(&PublicState::new(s), view.hole(), probs);
+        if let Some(Fixed { salt, home: true, .. }) = self.options.fixed {
+            let number = mix(mix(salt ^ 0x5555, spot(&turned(s))), Starts::get().at(view.hole()) as u64);
+            return probs.sample(Dice::new(number).unit()).expect("the file has a move");
+        }
+        let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
+        // The same draw as the plain file's in this seat.
+        probs.as_slice()[view.pick(&weights)].0
+    }
+
+    /// The models a fixed council asks about each player: those that fit the notes best, by the fixed
+    /// order where the notes don't say.
+    fn asked_of_all(&self, fixed: &Fixed, s: &State, known: &Known<'_>) -> Vec<[Vec<Candidate<'_>>; SEATS]> {
+        let us = s.current_player();
+        let of_seat = |kind: usize, notes: Option<&Notes>| {
+            let weights = match notes {
+                Some(notes) if self.options.notes => notes.weights(kind),
+                _ => vec![1.0; self.library[kind].len()],
+            };
+            let mut order = self.order[kind].clone();
+            order.sort_by(|&a, &b| weights[b].total_cmp(&weights[a]));
+            order.truncate(fixed.asked);
+            order.into_iter().map(|i| (i, &self.library[kind][i], weights[i])).collect()
+        };
+        let still_in = |seat: usize| seat < s.num_players() && Some(seat) != us && !s.is_folded(seat);
+        let of_kind = |kind| std::array::from_fn(|seat| if still_in(seat) { of_seat(kind, known[seat]) } else { vec![] });
+        (0..self.library.len()).map(of_kind).collect()
+    }
+
+    /// As a fixed strategy: our move at `s` for each hand of `asked` and each move the file may make
+    /// with it. `s` is [`turned`], `followed` has followed it, and no hidden card is looked at.
+    pub fn answer(&self, s: &State, asked: &[Asked], followed: &mut Followed, known: &Known<'_>) -> Vec<Vec<Action>> {
+        let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        let file = &*self.file;
+        let others = Others::at(s, self.asked_of_all(fixed, s, known));
+        if self.options.gate {
+            let unlike_us = others.live().iter().enumerate().all(|(k, &seat)| {
+                let (chances, by_file) = others.chances(k, followed, file);
+                self.unlike_us(known[seat], chances.into_iter(), by_file)
+            });
+            if !unlike_us {
+                return asked.iter().map(|x| x.homes.clone()).collect();
+            }
+        }
+        judge(s, &others, &self.say, asked, followed, file, self.options.hedge, mix(fixed.salt, spot(s)))
+    }
+
+    /// Whether a player is surely unlike us: `chances` are those of each kind to act as it did in this
+    /// hand, `by_file` our own file's.
+    fn unlike_us(&self, notes: Option<&Notes>, chances: impl Iterator<Item = f64>, by_file: f64) -> bool {
+        let kinds = self.library.len() as f64;
+        let by_file = by_file.max(1e-9);
+        let odds = chances.enumerate().map(|(kind, chance)| notes.map_or(1.0, |n| n.odds(kind)) * chance / by_file / kinds);
+        let odds = odds.sum::<f64>();
+        odds / (1.0 + odds) >= GATE
+    }
+
     /// Our move at `s`, where the file would make `home`. `reading` has followed the hand; `seed`
     /// is the hand's.
     pub fn choose(&self, s: &State, home: Action, reading: &Reading, known: &Known<'_>, seed: u64) -> Action {
@@ -111,14 +207,8 @@ impl Council {
         let (table, chances) = reading.table(s, &self.asked(known, us, seed));
         if self.options.gate {
             let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
-            let kinds = chances.len() as f64;
             let unlike_us = table.live.iter().enumerate().all(|(k, &seat)| {
-                let by_file = reading.chance_of_file(seat, dead).max(1e-9);
-                let odds = chances.iter().enumerate().map(|(kind, chance)| {
-                    known[seat].map_or(1.0, |n| n.odds(kind)) * chance[k] / by_file / kinds
-                });
-                let odds = odds.sum::<f64>();
-                odds / (1.0 + odds) >= GATE
+                self.unlike_us(known[seat], chances.iter().map(|chance| chance[k]), reading.chance_of_file(seat, dead))
             });
             if !unlike_us {
                 return home;
@@ -135,6 +225,7 @@ struct Seated {
     /// By [`View::player_id`]; empty in a match, where nobody is known.
     notes: HashMap<u32, Notes>,
     reading: Reading,
+    followed: Followed,
     probs: ActionProbs,
 }
 
@@ -153,16 +244,25 @@ impl Player for Seated {
 
     fn begin_hand(&mut self, _view: &View<'_>) {
         self.reading = Reading::default();
+        self.followed = Followed::default();
     }
 
     fn act(&mut self, view: &View<'_>) -> Action {
-        let s = self.follow(view);
-        self.probs.clear();
-        self.council.file().chances(&PublicState::new(&s), view.hole(), &mut self.probs);
-        let weights: Vec<f64> = self.probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
-        // The same draw as the plain file's in this seat.
-        let home = self.probs.as_slice()[view.pick(&weights)].0;
-        let known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+        let s = visible_state(view);
+        let home = self.council.home(view, &s, &mut self.probs);
+        if self.council.library.is_empty() {
+            return home;
+        }
+        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+        if self.council.options.fixed.is_some() {
+            let (n, button) = (s.num_players(), s.button());
+            let known = std::array::from_fn(|k| known[(k + button) % n]);
+            let s = turned(&s);
+            self.followed.follow(&s, s.current_player().expect("our turn"));
+            let asked = [Asked { hand: view.hole(), homes: vec![home] }];
+            return self.council.answer(&s, &asked, &mut self.followed, &known)[0][0];
+        }
+        self.reading.follow(&s, view.seat(), self.council.file());
         self.council.choose(&s, home, &self.reading, &known, view.seed())
     }
 
@@ -188,6 +288,7 @@ pub fn agent(name: &str, council: Arc<Council>) -> Agent {
             council: Arc::clone(&council),
             notes: HashMap::new(),
             reading: Reading::default(),
+            followed: Followed::default(),
             probs: ActionProbs::new(),
         })
     })
@@ -205,7 +306,9 @@ pub struct Named<'a> {
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
-    /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`.
+    /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
+    /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N` and `home=salt|seat` as in [`Fixed`].
+    /// `kinds=none` asks nobody: the plain file.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let mut named = Named {
@@ -228,6 +331,25 @@ impl<'a> Named<'a> {
                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
                 "notes" => named.options.notes = switch(value)?,
                 "gate" => named.options.gate = switch(value)?,
+                "salt" | "asked" | "set" => {
+                    let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
+                    let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
+                    match key {
+                        "salt" => fixed.salt = number,
+                        "asked" if number == 0 => return Err("asked=0: at least one".into()),
+                        "asked" => fixed.asked = number as usize,
+                        _ => fixed.set = number as usize,
+                    }
+                }
+                "home" => {
+                    let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
+                    fixed.home = match value {
+                        "salt" => true,
+                        "seat" => false,
+                        _ => return Err(format!("{option}: salt or seat")),
+                    }
+                }
+                "kinds" if value == "none" => named.options.kinds = vec![],
                 "kinds" => {
                     let kind = |c| Kind::of_letter(c).ok_or(format!("kinds={value}: {c:?} is no kind of model"));
                     let kinds = value.chars().map(kind).collect::<Result<Vec<_>, _>>()?;
@@ -265,12 +387,16 @@ mod tests {
         assert_eq!((plain.file, plain.tables, plain.load), (Path::new("a/b.bps"), None, Load::Read));
         assert_eq!(plain.options, Options::default());
         assert!(plain.options.notes && plain.options.gate && plain.options.kinds.len() == 4);
+        assert_eq!(plain.options.fixed, None);
+        let fixed = Named::parse("b.bps?salt=7&asked=12&set=1&home=seat").unwrap().options.fixed;
+        assert_eq!(fixed, Some(Fixed { salt: 7, asked: 12, set: 1, home: false }));
+        assert_eq!(Named::parse("b.bps?kinds=none").unwrap().options.kinds, []);
         let core = Named::parse("b.bps?tables=k&read=never-all-in+near-all-in&map=1&kinds=GT&notes=off&gate=off").unwrap();
         assert_eq!((core.tables, core.load), (Some(Path::new("k")), Load::Map));
         assert_eq!(core.read, ReadRules::parse("never-all-in+near-all-in").unwrap());
         assert_eq!(core.options.kinds, [Kind::Invented, Kind::Learned]);
         assert!(!core.options.notes && !core.options.gate);
-        for wrong in ["b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map"] {
+        for wrong in ["b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1"] {
             assert!(Named::parse(wrong).is_err(), "{wrong}");
         }
     }

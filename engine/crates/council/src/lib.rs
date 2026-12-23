@@ -15,8 +15,10 @@
 pub mod agent;
 pub mod amateur;
 pub mod cards;
+pub mod deals;
 pub mod dice;
 pub mod doubles;
+pub mod fixed;
 pub mod invented;
 pub mod learned;
 pub mod models;
@@ -25,6 +27,7 @@ pub mod playout;
 pub mod reading;
 pub mod rule;
 pub mod spot;
+pub mod unlike;
 
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::Card;
