@@ -289,6 +289,8 @@ def lbr6(argv):
 
 def compare(argv):
     o, pos = opts(argv)
+    # A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+    assert o.get("shared-cards") is True, "no --shared-cards"
     other, hands = pos[0], int(pos[1])
     seed, first, tb = int(o["seed"]), int(o.get("first-hand", 0)), o["tables"]
     fail("compare", seed, first)

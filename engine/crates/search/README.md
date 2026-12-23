@@ -1381,7 +1381,7 @@ method.
   out, and restrictions that don't fit, are errors. The gifts' arithmetic: `src/flop.rs`
   (`flop_gifts_match_perturbations_of_the_strategy`: the numerator against the value change of
   moving an action's share back onto the row and of playing the action with every hand, the
-  meeting mass from the combos' cards, zero mean for a follower, and the two best responses
+  meeting mass from the combos' cards, zero mean for a follower at every floor, and the two best responses
   against the unrestricted measure) and `subgame`'s `tests/gifts.rs`.
 - `tests/adapt.rs` (L3, DESIGN 5.7 and 10; a table of four at 20 big blinds, the agent in the
   big blind against a station that limps, calls and bets 40% of the pot (off the menu) or the

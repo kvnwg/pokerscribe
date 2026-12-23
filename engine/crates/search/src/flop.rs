@@ -1324,15 +1324,17 @@ impl<'a> Solver<'a> {
     /// away against `sigma`, in chips per pair of hands reaching the node,
     ///
     /// ```text
-    /// g(I, a) = Σ_h r(h) σ̃(a | h) [v(I, h) - v(I, a, h)] / Σ_h r(h) σ̃(a | h) M(h)
+    /// u(I, a) = Σ_h r(h) σ̃(a | h) [v(I, h) - v(I, a, h)] / Σ_h r(h) σ̃(a | h) M(h)
+    /// g(I, a) = u(I, a) - Σ_b P(b) u(I, b)
     /// ```
     ///
     /// r the player's reach at I (weights included), σ̃ its rows in `sigma` with `floor`
     /// spread over the node's actions, v the counterfactual values (the other player's reach
     /// weighed in; `sigma`'s picks at the leaves), v(I, h) = Σ_a σ(a | h) v(I, a, h), and M(h)
-    /// the other player's reach at I that can meet h. A player who follows `sigma` gives
-    /// nothing on average at `floor` 0. `None` at every other node; 0 for an action no hand
-    /// reaches.
+    /// the other player's reach at I that can meet h, P(b) the action's probability at I. A
+    /// player who follows `sigma` gives nothing on average at any `floor`
+    /// (`subgame::exploit::centre_gifts`). `None` at every other node; at `floor` 0, 0 for an
+    /// action no hand reaches.
     pub fn gift_table(&self, player: usize, sigma: &Sigma, floor: f64) -> Vec<Option<Vec<f64>>> {
         let p = self.p;
         let nodes = &p.tree.nodes;
@@ -1369,7 +1371,7 @@ impl<'a> Solver<'a> {
                         let mut mass = vec![0.0; n];
                         self.meets(player, &reach[1 - player][id], &mut mass);
                         let own = &reach[player][id];
-                        let table = children
+                        let mut table: Vec<f64> = children
                             .iter()
                             .enumerate()
                             .map(|(a, &c)| {
@@ -1386,6 +1388,10 @@ impl<'a> Solver<'a> {
                                 }
                             })
                             .collect();
+                        let taken: Vec<f64> = (0..k)
+                            .map(|a| (0..n).map(|h| own[h] * s[h * k + a] * mass[h]).sum())
+                            .collect();
+                        subgame::exploit::centre_gifts(&mut table, &taken);
                         out[id] = Some(table);
                     } else {
                         for &c in children {
@@ -2400,9 +2406,10 @@ mod tests {
     /// hand's share of action a back onto its row (σ' = σ - σ(a) e_a + σ(a) σ) changes the
     /// player's value per deal by the gift's numerator at floor 0 over the deals, and playing
     /// a with every hand by minus the plain regret sum; the floored numerator is the mix of
-    /// the two. The denominator's meeting mass comes from the combos' cards. A follower's
-    /// gifts average to zero; a best response wins at least the strategy's value, and the
-    /// two best responses give the unrestricted measure.
+    /// the two, less the row's mean over a follower's actions. The denominator's meeting mass
+    /// comes from the combos' cards. A follower's gifts average to zero at every floor; a best
+    /// response wins at least the strategy's value, and the two best responses give the
+    /// unrestricted measure.
     #[test]
     fn flop_gifts_match_perturbations_of_the_strategy() {
         let s = setup();
@@ -2420,7 +2427,7 @@ mod tests {
                     .collect::<Vec<_>>()
             });
             let reach = solver.reaches(&sigma);
-            let mut checked = 0;
+            let (mut checked, mut floored) = (0, 0);
             for player in 0..2 {
                 let base = solver.value_of(player, &sigma);
                 assert!(solver.best_response_to(player, &sigma) >= base - 1e-9);
@@ -2451,7 +2458,7 @@ mod tests {
                             })
                             .collect();
                         let row = &sigma.node[id];
-                        let mut weighted = 0.0;
+                        let (mut raw, mut dens, mut taken) = (vec![], vec![], vec![]);
                         for a in 0..k {
                             let mut moved = sigma.clone();
                             let mut pure = sigma.clone();
@@ -2476,25 +2483,41 @@ mod tests {
                                         * mass[h]
                                 })
                                 .sum();
-                            let tol = 1e-9 * total * (1.0 + base.abs());
-                            assert!(
-                                (g[a] * den - num).abs() <= tol,
-                                "player {player} node {id} action {a} floor {floor}: {} {num}",
-                                g[a] * den
+                            raw.push(num);
+                            dens.push(den);
+                            taken.push(
+                                (0..own.len())
+                                    .map(|h| own[h] * row[h * k + a] * mass[h])
+                                    .sum::<f64>(),
                             );
-                            if den == 0.0 {
-                                assert_eq!(g[a], 0.0);
-                            }
-                            weighted += g[a] * den;
                             checked += 1;
                         }
-                        if floor == 0.0 {
-                            assert!(weighted.abs() <= 1e-9 * total * (1.0 + base.abs()));
+                        let tol = 1e-9 * total * (1.0 + base.abs());
+                        let all: f64 = taken.iter().sum();
+                        let mean = (0..k)
+                            .filter(|&a| dens[a] > 0.0 && all > 0.0)
+                            .map(|a| taken[a] / all * raw[a] / dens[a])
+                            .sum::<f64>();
+                        for a in 0..k {
+                            assert!(
+                                ((g[a] + mean) * dens[a] - raw[a]).abs() <= tol,
+                                "player {player} node {id} action {a} floor {floor}: {} {mean} {}",
+                                g[a],
+                                raw[a]
+                            );
+                            if floor == 0.0 && dens[a] == 0.0 {
+                                assert!(g[a].abs() <= 1e-9 * (1.0 + base.abs()));
+                            }
                         }
+                        let follower: f64 = (0..k).map(|a| g[a] * taken[a]).sum();
+                        assert!(follower.abs() <= tol, "a follower's gift at floor {floor}: {follower}");
+                        floored += (floor > 0.0 && mean > 1e-6) as usize;
                     }
                 }
             }
             assert!(checked > 50, "{checked}");
+            // The floor alone would have credited a follower somewhere.
+            assert!(floored > 0);
             let b = [0, 1].map(|q| solver.best_response_to(q, &sigma));
             let measure = (b[0] + b[1] - p.pot) / 2.0 / p.pot;
             assert!((measure - solver.unrestricted_exploitability_of(&sigma)).abs() < 1e-12);

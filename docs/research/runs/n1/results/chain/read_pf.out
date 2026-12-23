@@ -1,0 +1,172 @@
+{
+ "pf10": {
+  "aqre_floor_at_tau": 0.001234629497765531,
+  "equilibrium": {
+   "exploitability": 7.560336674657109e-07,
+   "iterations": 200,
+   "value_sb": -0.045370929048432346
+  },
+  "flags": {
+   "collapse": false,
+   "cycling": false,
+   "divergence": false
+  },
+  "median_exploitability": 0.0019131122303501398,
+  "passes": true,
+  "seeds": [
+   {
+    "cpu_hours": 0.8536164931738889,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": true,
+    "last_iterate": 0.0014166119006230604,
+    "linear_average": 0.0026956289838591455,
+    "mixture": 0.0019131122303501398,
+    "mixture_entropy": 0.08602382401367605,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305004,
+    "status": "done",
+    "t": 33554646,
+    "value_sb": -0.048213370506084624
+   },
+   {
+    "cpu_hours": 0.8617870608675,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": false,
+    "last_iterate": 0.002032387659084294,
+    "linear_average": 0.002724625154746252,
+    "mixture": 0.002087783441514255,
+    "mixture_entropy": 0.08709285408770277,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305005,
+    "status": "done",
+    "t": 33554543,
+    "value_sb": -0.048234903060171926
+   },
+   {
+    "cpu_hours": 0.8776992946908333,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": false,
+    "last_iterate": 0.0018437564929030571,
+    "linear_average": 0.002604841322125597,
+    "mixture": 0.0017828603774416307,
+    "mixture_entropy": 0.08504084465057737,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305006,
+    "status": "done",
+    "t": 33555488,
+    "value_sb": -0.047958944201504844
+   }
+  ],
+  "target": 0.005,
+  "tau_bb": 0.03948826050347591
+ },
+ "pf20": {
+  "aqre_floor_at_tau": 0.0017095785077565035,
+  "equilibrium": {
+   "exploitability": 9.55606237737494e-07,
+   "iterations": 200,
+   "value_sb": -0.18319007039897242
+  },
+  "flags": {
+   "collapse": false,
+   "cycling": false,
+   "divergence": false
+  },
+  "median_exploitability": 0.0032317298998409544,
+  "passes": true,
+  "seeds": [
+   {
+    "cpu_hours": 0.8864319025155555,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": true,
+    "last_iterate": 0.0024881071683359735,
+    "linear_average": 0.004228387027028754,
+    "mixture": 0.0029778017649877003,
+    "mixture_entropy": 0.09064715368161044,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305001,
+    "status": "done",
+    "t": 33555294,
+    "value_sb": -0.18731756156637305
+   },
+   {
+    "cpu_hours": 0.8973289881175001,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": false,
+    "last_iterate": 0.0024892851033115754,
+    "linear_average": 0.004337493327713007,
+    "mixture": 0.0032317298998409544,
+    "mixture_entropy": 0.09310012153532037,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305002,
+    "status": "done",
+    "t": 33555080,
+    "value_sb": -0.18796765312386038
+   },
+   {
+    "cpu_hours": 0.8930945304119444,
+    "flags": {
+     "collapses": false,
+     "cycles": false,
+     "diverges": false,
+     "nan": false
+    },
+    "interrupted": false,
+    "last_iterate": 0.002258084937434915,
+    "linear_average": 0.004389232576770721,
+    "mixture": 0.0032377268257412634,
+    "mixture_entropy": 0.09485665416923116,
+    "progress": {
+     "stalled": false,
+     "undertrained": true
+    },
+    "seed": 1305003,
+    "status": "done",
+    "t": 33555334,
+    "value_sb": -0.18808220503486894
+   }
+  ],
+  "target": 0.005,
+  "tau_bb": 0.05561950488686537
+ }
+}

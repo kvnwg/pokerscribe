@@ -7,10 +7,13 @@ may only shrink them, with the reason written here), and the development round m
 constants (below); both are recorded here before any judged hand, and nothing judged is read
 before then.
 
-**Status, 23 Dec 2026: stopped at FC-A.** Under Amendment 1 FC-T, FC-E1 and FC-E2 read no stop
-and FC-B is reported; FC-A fired its materiality rule (X's book restricted 24.9% of its commits
-against R, the bar 5%), so FC-A2, FC-M, FC-S and FC-K did not run ("FC-A's reading, and the
-stop" below). What follows is Kevin's decision (`RESULTS_FC.md`, "The options after FC-A").
+**Status: paused by the owner on 23 December 2026 (`PARKED.md`). Amendment 2 is written and not
+run.** The check stopped at FC-A under Amendment 1
+(X's book restricted 24.9% of its commits against R, the bar 5%; "FC-A's reading, and the
+stop"). Amendment 2 raises materiality's bar, halves the model's floor, fixes an accounting
+error in the gifts (this fix is merged) and would start again from the pilot on fresh seeds, with FC-A and FC-A2 first.
+Under Amendment 1 FC-T, FC-E1 and FC-E2 read no stop and FC-B is reported; FC-A2, FC-M, FC-S and
+FC-K did not run.
 Before that: the check had stopped on 15 Dec after the development round's first round
 ("The first round's reading, and the stop"); Kevin chose to count materiality's effective
 sample through the class hierarchy (Amendment 1), the check restarted from the pilot on a new
@@ -58,25 +61,33 @@ are `fc/run_fc.py`'s steps, read by `fc/read_fc.py`; `run_fc.py build` checked a
 ## Seeds
 
 The L3 sub-block, 1,311,001 to 1,312,000 (`docs/research/seeds.json`, `l3-adaptation`), split
-here before any run:
+here before any run. The first check and its rerun under Amendment 1 used the first column;
+Amendment 2 plays the second, and none of the first again.
 
-| Seeds | Use |
-| --- | --- |
-| 1,311,001 to 1,311,007 | the pilot at the training tables (1,311,001 + the table's place in `TUNING_TABLES`) |
-| 1,311,008, 1,311,009, 1,311,010 | the pilot's LBR6-wide-T, arena and latency set |
-| 1,311,101 to 1,311,107 | the development round (1,311,101 + the table's place); 1,311,111 to 1,311,117 its second round, if there is one |
-| 1,311,201 to 1,311,207 | FC-T (1,311,201 + the table's place) |
-| 1,311,211 to 1,311,217 | FC-B (1,311,211 + the table's place) |
-| 1,311,221, 1,311,222 | FC-A2: among five lab_t; among five of the other abstraction |
-| 1,311,231 | FC-A2: the other abstraction's training seed |
-| 1,311,241 | FC-S: the latency set recorded at the training tables' bots |
-| 1,311,242 to 1,311,250, 1,311,258 to 1,311,260 | the stations, nits and maniacs bait books' sources are FC-T's streams (no seed); held for FC-E2's reruns if a book has to be rebuilt |
-| 1,311,251 to 1,311,257 | FC-M: N1-6's oracle books (1,311,251 + the table's place) |
-| 1,311,261 to 1,312,000 | unassigned (later L3 checks: L3.1's free check, M1-6 and N1-6 on development bots) |
+| First check and Amendment 1 | Amendment 2 | Use |
+| --- | --- | --- |
+| 1,311,001 to 1,311,007 | 1,311,301 to 1,311,307 | the pilot at the training tables (the first + the table's place in `TUNING_TABLES`) |
+| 1,311,008, 1,311,009, 1,311,010 | 1,311,308, 1,311,309, 1,311,310 | the pilot's LBR6-wide-T, arena and latency set |
+| 1,311,101 to 1,311,107; 1,311,111 to 1,311,117 | 1,311,401 to 1,311,407; 1,311,411 to 1,311,417 | the development round (by table); its second round, if there is one |
+| 1,311,201 to 1,311,207 | 1,311,501 to 1,311,507 | FC-T (by table) |
+| 1,311,211 to 1,311,217 | 1,311,511 to 1,311,517 | FC-B (by table) |
+| 1,311,221, 1,311,222 (not played) | 1,311,521, 1,311,522 | FC-A2: among five lab_t; among five of the other abstraction |
+| | 1,311,523, 1,311,524 | held: FC-A2 again, if the development round changes a constant |
+| 1,311,231 | 1,311,531 | FC-A2: the other abstraction's training seed |
+| 1,311,241 (not played) | 1,311,541 | FC-S: the latency set recorded at the training tables' bots |
+| 1,311,251 to 1,311,257 (not played) | 1,311,551 to 1,311,557 | FC-M: N1-6's oracle books (by table) |
+| 1,301,536 (S_pf's rows) | 1,311,601 | FC-E1 and FC-E2, X and S both played |
+| 1,301,537 ((b)'s arena rows) | 1,311,602 | FC-A, X and S both played |
+| | 1,311,603 | held: FC-A again, if the development round changes a constant |
+| 1,311,242 to 1,311,250, 1,311,258 to 1,311,260 | 1,311,542 to 1,311,550, 1,311,558 to 1,311,560 | held for FC-E2's reruns if a bait book has to be rebuilt (the books come from FC-T's streams and need no seed) |
 
-Reused on purpose, to pair with existing rows (they stay with their own allocations): S_pf's
-LBR6-wide-T 1,301,536 (FC-E1, FC-E2), (b)'s arena 1,301,537 (FC-A), S_pf's speed set 1,301,538
-(FC-S). Never the final validation's 1,310,001 to 1,310,100; never a held-out table.
+Everything else to 1,312,000 is unassigned (later L3 checks: L3.1's free check, M1-6 and N1-6 on
+development bots).
+
+Reused on purpose (they stay with their own allocations): S_pf's speed set 1,301,538 (FC-S); S_pf's
+LBR6-wide-T 1,301,536 (FC-E1, FC-E2) and (b)'s arena 1,301,537 (FC-A) paired with old rows in the
+first check and Amendment 1, and under Amendment 2 only the pilot's replay of one shard of each
+uses them. Never the final validation's 1,310,001 to 1,310,100; never a held-out table.
 
 ## The pilot (never pooled)
 
@@ -524,6 +535,171 @@ rows pair (the pilot replayed `a-00.rows` byte for byte); the table's name for R
 *Why it fired* (a diagnostic at $0 after the stop; seeds 7 and 8, no condition):
 `RESULTS_FC.md`, "Why X finds classes in R's play".
 
+### Amendment 2 (23 Dec 2026): a higher bar for materiality, a lower model floor, centred gifts
+
+**Not run. Paused by the owner on 23 December 2026** (`PARKED.md`). The pilot had started at 16:03 UTC
+and was stopped at 16:09 with no command finished; nothing was read and nothing from it is kept. No
+condition ran. The gifts' fix below is code and stays. The rest is the plan as it was written.
+
+Decided by the manager on 23 Dec 2026 under Kevin's standing rule for $0 work that changes no
+gate: `RESULTS_FC.md`'s option 1, staged. Written and committed before any run it covers.
+**The 5% rule stays exactly as registered**, and so does every other rule, size and condition
+below, except the one reading marked "Changed reading".
+
+**Why.** FC-A stopped on 23 Dec: X's book restricted 24.9% of its commits against R, whose play
+is σ* itself. The diagnosis (`RESULTS_FC.md`, "Why X finds classes in R's play") found noise
+passing a sign bar that starts at 0.80, and beside it a slower bias from the model's 2% floor.
+The figures behind it (24.1% of σ*'s decisions material at 405 hands, 0.1% with a bar of 0.95)
+**come from the data that exposed the problem** (seeds 7 and 8). They say where to look and prove
+nothing about a rerun, so the constants below were chosen on other, development data.
+
+**The new constants** (`l3.json`, and `l3_oracle.json`, which is the same file without forgetting):
+
+| Constant | Was | Is |
+| --- | --- | --- |
+| `sign_ramp` (materiality's bar on P(sign): 0 below the first figure, full above the second) | 0.80, 0.95 | **0.95, 0.99** |
+| the model's `floor` (what σ* is mixed with before the tilt) | 0.02 | **0.01** |
+
+`size_ramp` (0.25, 0.50), `n_eff_min` (10), `gift_floor` (0.02) and all others stay.
+
+*The bar, from the development data only* (`fc/diag/`, seed 9: twelve streams of 300 hands each
+of the stations, nits and maniacs tables and of σ*'s own play, sixty bots a row, floor 0.01; the share
+of a bot's postflop decisions in pots of two that fall in material classes;
+`fc/results/diag/a2/material_classes.txt`):
+
+| Bar | σ* | stations | nits | maniacs |
+| --- | --- | --- | --- | --- |
+| 0.80 to 0.95 (was) | 20.4% | 91.0% | 20.0% | 38.3% |
+| **0.95 to 0.99** | **0.5%** | 91.0% | 19.4% | 14.4% |
+| 0.96 to 0.992 | 0.3% | 91.0% | 19.2% | 12.6% |
+| 0.97 to 0.994 | 0.1% | 91.0% | 18.8% | 10.3% |
+| 0.98 to 0.996 | 0.0% | 91.0% | 17.4% | 7.2% |
+| 0.99 to 0.998 | 0.0% | 91.0% | 14.7% | 3.9% |
+
+The lowest bar in the range the manager set (95 to 99%) is taken: it already puts σ* at a tenth
+of the 5% rule, and every step above it only gives up real leaks.
+
+*The floor, on the same data and four more streams of 3,000 hands of σ*'s play with
+forgetting on* (seed 8, `streams.json` there):
+
+| Model floor | 0.02 (was) | **0.01** | 0.005 | 0.002 |
+| --- | --- | --- | --- | --- |
+| σ* watched for 3,000 hands: aggression at the root (should be 0; SE 0.04) | -0.29 | -0.20 | -0.13 | -0.08 |
+| the same, size (SE 0.04) | -0.43 | -0.28 | -0.18 | -0.08 |
+| false "confident" notes a bot | 1.2 | 0.1 | 0.0 | 0.0 |
+| the model's score, nats a decision, lower is better: stations (σ* scores 0.772) | 0.444 | 0.450 | 0.455 | 0.463 |
+| nits (σ* 0.541) | 0.433 | 0.441 | 0.447 | 0.452 |
+| maniacs (σ* 1.108) | 0.909 | 0.918 | 0.926 | 0.936 |
+
+This is **not** the 0.002 `RESULTS_FC.md` recommended. That recommendation looked at the bias
+alone; the fit at real opponents, measured since, gets worse as the floor falls (0.002 gives up
+6 to 17% of what the model gains over σ*), and with the new bar the material share of σ* stays
+at or under 0.8% at 300, 1,000 and 3,000 hands at every floor. 0.01 is the largest floor tried
+that all but removes the false confident notes, and it gives up 2 to 8% of the gain. Some drift stays
+(-0.20 and -0.28 at 3,000 hands; the size bar starts at 0.25). "A θ̂ that drifts against R" is on
+this file's list of systematic problems, so it is said here, before the run: what remains is known
+and small, and what it does in play is what the 5% rule reads.
+
+*A flat bar, or one that counts the spots tested at once?* X asks the question at every class of
+a round's tree and for six features at each, so with a flat bar the chance that something passes
+grows with the tree. A bar corrected for that count (0.05 shared over the questions asked) would
+hold the chance of any false find in a round fixed. It would also make one class material in a small
+tree and not in a large one, on the same evidence, and it would ask most of the evidence exactly
+where trees are large, on the flop, where most of the maniacs' leaks were found. The features and the
+neighbouring classes share their parents' evidence, so the tests are far from independent and the
+correction would overshoot. And the rule judged here is itself a share of commits, which at the old bar
+came out where the share of decisions did (24.9% and 24.1%), so the count isn't what drove it.
+**The flat bar is chosen**, and only it is run.
+
+**The gifts: part was an accounting error, now fixed.** X's ledgers credited R with +14.2 ± 1.8 bb
+a stream (18 streams of 405 hands). FC-A's streams were played again with a copy of the build that
+prints each gift's parts (`fc/diag/gifts.py`; all 18 streams' rows equal byte for byte;
+`fc/results/diag/a2/gifts_fca.txt`), bb a stream:
+
+| | |
+| --- | --- |
+| credited | +14.24 (1.83) |
+| of that, credited on average to a player who follows the reference solve exactly, who gives nothing | **+4.22 (0.51)** |
+| what R's actions really cost it, with the hands it held, in the reference solve's values | +46.66 (7.42) |
+
+- *What was wrong.* `DESIGN.md` 5.4 averages an action's regret over the hands that would take it,
+  with a 2% floor on every action. The floor puts in hands that never take the action, at their
+  regret, so even a perfect player is credited. The design called this "a small bias"; it was 30%
+  of the credit.
+- *The fix.* Each action's gift now has the row's mean, over the actions a follower would take,
+  taken off (`subgame::exploit::centre_gifts`, used by both solvers' gift tables), so a player who
+  follows the solve is credited 0 on average at every floor. Tests: `subgame`'s `tests/gifts.rs`
+  (brute force on a river and a turn spot at floors 0, 0.02 and 0.3, with a check that the floor alone
+  would have credited a follower) and `search`'s `flop_gifts_match_perturbations_of_the_strategy`.
+- *What is real.* The rest, about 10 bb a stream. R is lab_n's blueprint, not the search's solve,
+  and against that solve it gives up more than three times the credit.
+- **Changed reading.** "Gifts that grow against R or lab_t" is on this file's list of systematic
+  problems. Read as "any growth" it would stop every run, because these fields do make mistakes. It
+  is read from now on as **gifts the field didn't earn**: after FC-A and each field of FC-A2, the
+  streams are replayed the same way, and the check stops if the total credit is above what the
+  field's actions really cost it, or if the copy's play differs from the run's. This alone would not have
+  caught the error above (14 against 47), which the unit tests now do; the uncentred figures are
+  printed beside it. It is the only reading this amendment changes, and the manager may refuse it
+  in review.
+
+**Trade-offs** (CLAUDE.md, safeguard 1):
+
+| Choice | What it may cost X | How it is measured |
+| --- | --- | --- |
+| The higher bar | Weak leaks are used later or not at all: 34% to 10% of maniacs' decisions material on the development round's books, 38.3% to 14.4% on seed 9's. X - S at maniacs was +1.66 ± 1.15 bb/100 in FC-T, so the expected loss is at most about 1.7, and up to about 3.9 can't be ruled out. Lags (+0.28 ± 0.16) may lose the same way. Nothing at stations, almost nothing at nits. | FC-T's X - S at maniacs and lags beside Amendment 1's. Its SE (about 1.2) can't resolve a loss of 1 to 2 bb/100, so the share of X's commits restricted there is read with it (10.0% and 6.5% then) |
+| The lower floor | 2 to 8% of the model's gain in fit at the three development tables; in bb/100 unknown, expected well under 1 | M1-6 (FC-M) and FC-T |
+| Centred gifts | Smaller budgets, so λ is lower where the budget binds (stations: 8 of 36 budgets fell in FC-T). Not a choice: the credit wasn't earned | FC-T's X - S and λ at stations and fish247 |
+
+The first can pass 2 bb/100 against one group of opponents and no gate would detect it, so it
+is one for Kevin under safeguard 1 before the bar is adopted beyond this $0 check. Running the check
+adopts nothing.
+
+**Fresh deals for every reading.** All seeds are new ("Seeds", above). FC-A, FC-E1 and FC-E2 no longer
+pair with S_pf's old rows: S is played fresh in duplicate on the same deals as X (FC-E2 pairs with the
+first 1,200 of FC-E1's 2,400). That adds about 14 CPU-hours. The pilot still replays
+S_pf's `es-000.csv` and `a-00.rows` byte for byte, to show this build plays S as it was; that
+is a check of the build and no reading. FC-S's first set is S_pf's recorded speed set, a fixed
+measuring set of 800 decisions with no result in it, and stays.
+
+**The order.**
+
+1. *The pilot*, the dry run for the changed code. It reads no result.
+2. **FC-A**, then its gift replay.
+3. **FC-A2** (its training first), then its gift replays.
+4. **If either stops, the check stops there and is written up.** No third amendment without the
+   manager.
+5. If both pass, the registered order goes on without waiting: the development round from its
+   start, then FC-T, FC-B, FC-E1, FC-E2, FC-M, FC-S and FC-K.
+
+FC-A and FC-A2 so play the provisional `l3.json` (p_max 0.8, eps0_bb 0.05), before the round that
+may change those two. If it changes either, FC-A and FC-A2 are played again on the seeds held for
+that, under the same rules, before FC-T. `l3.json` is frozen after the round, as before. Amendment 1's
+readings stay as they are and are pooled with nothing.
+
+**How the runner schedules it** (no effect on what is played): FC-E2's shards are planned at 5.5 GB
+(they peaked at 5.3).
+
+**The build, written 23 Dec 2026 before the pilot.** The code of commit
+`95a071931fc8215db22b83eaeacdc79bb56d72b4` of `claude/l3-amendment-2` (main `f9d61e1b`, #271's merge, with this amendment's change; the
+branch's later commits change no code that plays; `cargo test --release` in `engine/` passes on it: 1,108
+passed, the 41 slow tests aside). Since Amendment 1's build main has taken in N0, N1, the limp
+work (#276 fixes a multiway search setting X and S don't use; #284's merged limp graph is another option
+they don't use), faster AIVAT tables (#296) and counts by agent in `tools/compare.py`. None is meant to
+change S; the pilot's replay of S_pf's two old shards checks that, and if either differs the check stops
+before FC-A. `search` `29974460a4ea6c23fad6e1ba644bd04f22600dac2f2efafc8c51ef06901de6b9`; the bindings
+(`pokerscribe_engine.abi3.so`) `8b07778c4d84d671dfe8fb76c2f7fad6eb36e84d1630932b7cd7127499cdbc5c`;
+`blueprint` `8549f300d602af0d086130692856b791a626d3c56f03fc6485cf11270b4321af`; `abstraction-build`
+`1162c71691e1003f95365d76d2591c8c4221a434e0ae9588ace06d2250c643bd` (as before); `tools/compare.py`
+`a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507`; `l3.json`, provisional,
+`f21727e957f9380e6c0b94054b81b93deee682825961684c987640098ee191f8`; `l3_oracle.json`
+`071ffea11376eab1a1f8a565713c0dc88fb6ddeed81da57d293a49ecdf6bc140`. Results go to
+`fc/results/a2/`. Before the pilot the changed steps ran end to end at tiny sizes on seed 7 (a smoke:
+no result read).
+
+This build is not the one to pick up: `l3.json`'s status line has since been changed to say it was not
+run (sha256 now `20f7a7ea23e04bf094b2be9dc47d2f70e8c80ddfd3d9744d74e543b143ea8d08`; no
+constant changed), and a restart builds again and records its own sha256s here first.
+
 ## The conditions
 
 | | Measure | Size (proposed; the pilot may shrink it) | Reading |
@@ -538,7 +714,7 @@ rows pair (the pilot replayed `a-00.rows` byte for byte); the table's name for R
 | FC-S | `DESIGN.md` 8's latency runs L-S, L-0, L-W, L-Wc, one thread and the app's thread count | 800 decisions | Reported |
 | FC-K | κ's calibration for the `safety=kappa` option (T3, built and off: Kevin's K4): FC-T's measured commits, each street's 0.95 quantile of D / (`p × |θ̂|`) (`tools/l3_kappa.py` on FC-T's saved runs), with each street's commit count and the share covered | from FC-T | Reported; the option is not played in this check (G3, G3f and G4 on it come first) |
 
-**Before pairing with old rows**: one shard of FC-E1's and of FC-A's S_pf rows is played again
+**Before pairing with old rows** (until Amendment 2, which plays S fresh): one shard of FC-E1's and of FC-A's S_pf rows is played again
 with the current build and must equal the old rows bit for bit; otherwise the pairing waits for
 a fix. With an empty frozen book X equals S (the Rust tests show it on a small file; the pilot
 checks it on lab_n on 20 deals of LBR6 and 50 of the arena).

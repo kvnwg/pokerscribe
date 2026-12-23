@@ -66,19 +66,21 @@ cd ~/pokerscribe && K=s1b-r0s-judged && B=$(sed -n 's/^BUCKET=//p' ~/.config/pok
 ```
 It lists the two records. Then the config. Every value in capitals at the start of a command
 is one of Kevin's decisions (PLAN.md, "The switches"): `S` is option B's answer ([B], `S` or
-`S_pf`) and `CAP` this launch's cap in dollars ([CAP]); put his values in before running. Each
+`S_pf`), `MW` the multiway setting that `../searcher_check/PLAN.md` chooses (`off` or `fix`, no
+default: `make_config` refuses the one judged on 13 Dec, which is faulty) and `CAP` this launch's
+cap in dollars ([CAP]); put his values in before running. Each
 command prints the launch's projection (CPU hours, machine hours, dollars, and each condition's
 size): write it down. With `--cap`, a projection over the cap prints "STOP: the projection ..."
 and exits 2 (the config is still written, for the record): then stop and tell Kevin.
 `make_config --kept` refuses records of another build (other deals or seed, not done, or no
 kept copy).
 ```
-cd ~/pokerscribe && S=S && CAP=5 && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher $S --cap $CAP --kept ~/s1b-launch/kept --out ~/s1b-launch/bench/bench.json
+cd ~/pokerscribe && S=S && MW= && CAP=5 && test -n "$MW" && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher $S --multiway $MW --cap $CAP --kept ~/s1b-launch/kept --out ~/s1b-launch/bench/bench.json
 ```
 For B, after A's results are downloaded (step 7) and A's reading says `verdict: GO` (step 8),
 with Kevin's sizes ([LOO]; shown: PLAN.md's proposals, 10,800 hands a table and 12,000 deals):
 ```
-cd ~/pokerscribe && S=S && CAP=0 && LOO_HANDS=10800 && LOO_DEALS=12000 && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher $S --cap $CAP --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands $LOO_HANDS --loo-deals $LOO_DEALS --out ~/s1b-launch/loo/loo.json
+cd ~/pokerscribe && S=S && MW= && CAP=0 && LOO_HANDS=10800 && LOO_DEALS=12000 && test -n "$MW" && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher $S --multiway $MW --cap $CAP --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands $LOO_HANDS --loo-deals $LOO_DEALS --out ~/s1b-launch/loo/loo.json
 ```
 For C, after B's reading, with Kevin's [EDGE] (5 or 10; there is no default, and none is shown
 here on purpose), [PAIRED] (`cheapest`: of the readings Kevin approved on 8 Dec, j `paired`,
@@ -90,7 +92,7 @@ components B dropped, comma-separated (empty if none). One command makes both of
 with the same switches, so that they are the one gate's two parts (`read.py` refuses two that
 aren't); each prints its own projection:
 ```
-cd ~/pokerscribe && S=S && CAP1=0 && CAP2=0 && EDGE= && EXPLOITERS=cheapest && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate-s ~/s1b-launch/gate-e && for P in strength exploiters; do L=gate-${P:0:1}; CAP=$CAP1; [ $P = exploiters ] && CAP=$CAP2; python3 -m tools.s1b_launch.make_config --phase gate --part $P --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --sd-from ~/s1b-launch/bench/reading.json --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/$L/$L.json; echo "exit $?"; done
+cd ~/pokerscribe && S=S && MW= && CAP1=0 && CAP2=0 && EDGE= && EXPLOITERS=cheapest && REG=6000 && WITHOUT= && test -n "$EDGE" && test -n "$MW" && mkdir -p ~/s1b-launch/gate-s ~/s1b-launch/gate-e && for P in strength exploiters; do L=gate-${P:0:1}; CAP=$CAP1; [ $P = exploiters ] && CAP=$CAP2; python3 -m tools.s1b_launch.make_config --phase gate --part $P --searcher $S --multiway $MW --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --sd-from ~/s1b-launch/bench/reading.json --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/$L/$L.json; echo "exit $?"; done
 ```
 `CAP=0`, `CAP1=0` and `CAP2=0` are placeholders that always stop: B's, C1's and C2's caps come
 from A's measured projection, so Kevin sets them after A (`--cap` only checks the projection;
@@ -101,11 +103,11 @@ and on R0 (and β, for `control`); the config keeps them (`exploiter_plan`, the 
 Leave `--kept ...` out everywhere if A built the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
 Mark 3 with the full run's memory budget, taking the leaf tables by A's route: the kept copies,
 ```
-cd ~/pokerscribe && CAP=3 && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --cap $CAP --tiny --full-memory --kept ~/s1b-launch/kept --out ~/s1b-launch/d0/d0.json
+cd ~/pokerscribe && MW= && CAP=3 && test -n "$MW" && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --multiway $MW --cap $CAP --tiny --full-memory --kept ~/s1b-launch/kept --out ~/s1b-launch/d0/d0.json
 ```
 or, if r0_search kept none, 2,000-deal tables built on the machine:
 ```
-cd ~/pokerscribe && CAP=3 && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --cap $CAP --tiny --full-memory --leaf-deals 2000 --pfleaf-deals 2000 --out ~/s1b-launch/d0/d0.json
+cd ~/pokerscribe && MW= && CAP=3 && test -n "$MW" && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --multiway $MW --cap $CAP --tiny --full-memory --leaf-deals 2000 --pfleaf-deals 2000 --out ~/s1b-launch/d0/d0.json
 ```
 
 ## 3. The settings file

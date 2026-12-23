@@ -32,6 +32,8 @@ python -m tools.n1.read pf
 python -m tools.n1.read gate-h2h --form ff
 python -m tools.n1.read gate-lbr --form ff
 python -m tools.n1.read gate --form ff
+# or, after the screen's read and Addendum 2, everything from the gate on in one detached chain
+setsid nohup tools/n1/chain.sh docs/research/runs/n1/results/chain < /dev/null &
 ```
 
 The full game's checkpoints play the tabular blueprint (`blueprint train`, section 8 of the

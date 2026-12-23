@@ -1,7 +1,7 @@
 #!/bin/bash
 cd /home/claude/PokerScribe
 while pgrep -f '"bully": true' > /dev/null; do sleep 5; done
-run() { echo "=== $1 | $2 | stacks $3 | $5" ; python3 tools/compare.py "$1" "$2" --tables "$4" --stacks "$3" $6; }
+run() { echo "=== $1 | $2 | stacks $3 | $5" ; python3 tools/compare.py --shared-cards "$1" "$2" --tables "$4" --stacks "$3" $6; }
 run '{"ev_sizing": true}' 1000 even mixed,fish247 x
 run '{"bucket_sizing": true, "small_bet_from": 0.55}' 1000 even mixed,fish247 x
 run '{"geometric": true}' 1000 even mixed,fish247 x
