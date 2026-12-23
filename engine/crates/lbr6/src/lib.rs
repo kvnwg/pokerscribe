@@ -42,6 +42,7 @@ pub mod bots;
 pub mod cli;
 pub mod config;
 pub mod decisions;
+pub mod force;
 pub mod lab;
 pub mod lines;
 pub mod no_own_limp;
@@ -62,6 +63,7 @@ pub use config::{
     Lbr6Config, StreetPolicy,
 };
 pub use decisions::DecisionRow;
+pub use force::Force;
 pub use lines::{by_line, preflop_line, ByLine, LineCell, LineHand, PreflopLine, LINES};
 pub use no_own_limp::NoOwnLimp;
 pub use opponents::{opponent, Opponent};

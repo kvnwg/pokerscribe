@@ -616,6 +616,14 @@
       "date": "2026-12-18"
     },
     {
+      "name": "s1b-limp-review-mechanism",
+      "milestone": "later",
+      "seeds": [1316161, 1316200],
+      "use": "S1b limp review, items 2 and 3 (mechanism decomposition; stress tests of excluded limp lines), at $0 (docs/research/runs/s1b/limp_review/mechanism/PREREG.md, section 7): training S_3 1,316,161, M_3 1,316,162, L2_3 1,316,163 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M; new replicates of the diagnosis's and the remedies' files); 1,316,164 to 1,316,166 held for second replicates; 1,316,167 held; every LBR6 reading at 100bb that pairs by deal (standard fcpa6, the postflop-only exploiter, fca6 and menu6, the forced lines and their bases) 1,316,168; LBR6-wide-T 1,316,169; self-play counts 1,316,170; the paired tuning tables, table i of TUNING_TABLES on 1,316,171 + i (1,316,171 to 1,316,177); the stack-depth readings 1,316,180; the arms' table counts 1,316,181 + i (1,316,181 to 1,316,187) and B0's 1,316,188 + i (1,316,188 to 1,316,194); dry runs 1,316,199 and 1,316,200 (never read). The rest held for reruns. Registered before any of them is used but the dry run's 1,316,199.",
+      "registered_in": "docs/research/runs/s1b/limp_review/mechanism/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
       "name": "s1b-limp-review-lbr6-power",
       "milestone": "later",
       "seeds": [1316201, 1316240],
