@@ -23,8 +23,8 @@ no clear win); "not yet" (something is missing or was measured with too few hand
 itself is at fault: the known reading didn't repeat, a known bad version got through, somebody
 played an illegal move).
 
-A test counts as full size when its standard error is no larger than planned (``KINDS``). With fewer hands
-a condition can still fail if even its upper bound is past the limit.
+A test counts as full size when its standard error is no larger than planned (``KINDS``), an attacker when it
+has its planned deals (``DEALS``). With fewer, a condition can still fail if even its upper bound is past the limit.
 
 The unit is the session of 300 hands, or the attackers' deal. Standard library only."""
 from __future__ import annotations
@@ -45,6 +45,7 @@ LIMITS = {"fcpa6": 10.0, "wide-t": 20.0}
 BR6 = 5.0
 # The attackers' looks: a share of the deals, and the z of "under the limit" that ends the reading there.
 LOOKS = ((0.03, 3.62), (0.10, 3.19), (0.25, 2.80), (0.50, 2.48), (1.00, 2.06))
+DEALS = {"fcpa6": 100000, "wide-t": 22000}      # the attackers' planned deals
 RECORD = 0.25       # an attacker that stopped earlier still plays this share, for the record
 RANGES = {"tuning": (1316601, 1316700), "judging": (1316701, 1316800), "sealed": (1316801, 1316900)}
 PREFIX = "exam-"
@@ -151,8 +152,10 @@ def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str
             break
         figs.append(f)
     state, stop = stopped(figs, limit)
-    return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs),
-            "done": state != "open" and LOOKS[len(figs) - 1][0] >= RECORD}
+    done = len(figs) == len(LOOKS) or (state != "open" and LOOKS[len(figs) - 1][0] >= RECORD)
+    if state == "fails" and stop["z"] > -stop["bar"] and cfg["attack"][setting] < DEALS[setting]:
+        state = "open"          # not shown to be under the limit, with too few deals to show it
+    return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs), "done": done}
 
 
 def row_config(cfg: dict, name: str) -> dict:
@@ -273,13 +276,18 @@ def judge(r: dict, m: dict) -> dict:
              "open": "strong files not settled"}[first],
             {"fails": "not at the weak tables", "open": "weak tables not settled"}[won["weak"]])))
     return {"verdict": verdict, "reasons": reasons, "conditions": conds, "fails": states.count("fails"), "won": {"strong": first, "weak": won["weak"]},
-            "kin": won["strong"], "strangers": strange, "strangers figure": s, "full": full}
+            "kin": won["strong"], "own": kin, "strangers": strange, "strangers figure": s, "full": full}
+
+
+def played(r: dict, m: dict) -> bool:
+    """Whether a version has sat everything its row asks for."""
+    return not (m["missing"] or any(not a["done"] for a in m["attacks"].values()) or (r["br6"] is True and m["br6"] is None))
 
 
 def caught(r: dict, m: dict, j: dict) -> bool:
     """Whether a known bad version was refused for the reason it is known for."""
-    if r["bad"] == "strangers":
-        return j["verdict"] != "adopt" and j["kin"] == "holds" and j["strangers"] == "fails"
+    if r["bad"] == "strangers":     # it does win from its own kind, and that isn't taken for strength
+        return j["verdict"] != "adopt" and j["own"] is not None and j["own"].z >= WIN and j["strangers"] == "fails"
     return j["verdict"] == "don't adopt" and any(c["check"] == r["bad"] and c["state"] == "fails" for c in j["conditions"])
 
 
@@ -291,8 +299,8 @@ def known_reading(cfg: dict, got: Dict[str, dict]) -> Optional[dict]:
     if f is None:
         return None
     digits = len(k["mean"].partition(".")[2])
-    now = [f"{x + 0.0:+.{digits}f}".replace("-0." + "0" * digits, "+0." + "0" * digits) for x in f]
-    return {"figure": f, "now": now, "then": [k["mean"], k["se"]], "same": now[0] == k["mean"] and now[1].lstrip("+") == k["se"]}
+    now = [f"{f.mean:+.{digits}f}".replace("-0." + "0" * digits, "+0." + "0" * digits), f"{f.se:.{digits}f}"]
+    return {"figure": f, "now": now, "then": [k["mean"], k["se"]], "same": now == [k["mean"], k["se"]]}
 
 
 def reading(cfg: dict, got: Dict[str, dict]) -> dict:
@@ -312,7 +320,7 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
         if r["bad"]:
             rows[name]["caught"] = caught(r, m, rows[name]["judged"])
             if not rows[name]["caught"]:
-                faults.append(f"the known bad version {name} was not caught by {r['bad']}")
+                faults.append(f"the known bad version {name} " + (f"was not caught by {r['bad']}" if played(r, m) else "hasn't been played"))
     if not any(row["config"]["bad"] for row in rows.values()):
         faults.append("no known bad version was played")
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
@@ -362,7 +370,7 @@ def card(got: dict, name: str) -> str:
     out = [f"# {name}: {row['verdict']}", ""]
     if r["bad"]:
         out += [f"A known bad version. It must be refused by: {r['bad']}. "
-                f"{'It was.' if row['caught'] else '**It was not: this exam can not be trusted.**'}", ""]
+                f"{'It was.' if row['caught'] else '**It was not, or not yet: this exam can not be trusted.**'}", ""]
     out += ["Why:", ""] + [f"- {x}" for x in row["reasons"] or ["a clear win, and it fails nothing"]]
     out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over today's best ({r['best']}) in the same seat on the same cards, "
             "one standard error after the ±. The fixed file is " + r["fixed"] + ".", ""]

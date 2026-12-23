@@ -137,12 +137,20 @@ def test_the_first_stop_decides_whatever_comes_after():
     assert a["state"] == "holds" and a["record"].mean > 40
 
 
-def test_at_the_last_look_it_is_decided():
+def test_at_the_last_look_it_is_decided(monkeypatch):
     # 1,000 deals, spread 110: error 3.48. At +2.6 z is 2.13, at +3.2 z is 1.95: the last bar is 2.06.
+    monkeypatch.setitem(R.DEALS, "fcpa6", 1000)
     assert reading_of(2.6, 110.0, 5)["state"] == "holds"
     assert reading_of(3.2, 110.0, 5)["state"] == "fails"
     a = reading_of(3.2, 110.0, 4)
     assert (a["state"], a["done"]) == ("open", False)
+
+
+def test_an_attacker_with_too_few_deals_does_not_fail_a_version_for_lack_of_them():
+    # The same reading when 100,000 deals were planned: nothing shown either way, and nothing left to play.
+    a = reading_of(3.2, 110.0, 5)
+    assert (a["state"], a["done"]) == ("open", True)
+    assert reading_of(30.0, 110.0, 5)["state"] == "fails"       # clearly over the limit fails all the same
 
 
 # --- the exam itself ---------------------------------------------------------------------------------
@@ -165,11 +173,19 @@ def test_an_unsound_exam_adopts_and_refuses_nobody():
         assert R.reading(c, got)["faults"], spoil
 
 
+def test_a_bad_version_that_has_not_played_is_not_called_missed():
+    for check, gone in (("strangers", "exam-play-thinker-2-stranger.json"), ("br6", "exam-br6-likeliest.json")):
+        cfg, got, name = BAD[check]()
+        r = R.reading(cfg, M.without(got, gone))
+        assert r["faults"] == [f"the known bad version {name} hasn't been played"]
+        assert r["rows"]["new"]["verdict"] == "not yet"
+
+
 def test_the_known_reading_must_be_the_same_to_the_last_digit():
     cfg = M.config()
     got = M.good_exam(cfg, {"all": 1.0})
     assert R.known_reading(cfg, got) | {"figure": None} == {
-        "figure": None, "now": ["+1.00", "+0.30"], "then": ["+1.00", "0.30"], "same": True}
+        "figure": None, "now": ["+1.00", "0.30"], "then": ["+1.00", "0.30"], "same": True}
     cfg["known"]["mean"] = "+1.01"
     assert not R.known_reading(cfg, got)["same"]
     cfg["known"].update(mean="+0.00", se="0.00")
@@ -213,6 +229,16 @@ def test_each_known_bad_version_is_refused_for_its_own_reason(check):
     # No other check refuses it: that is why this one has to stay.
     others = [c["check"] for c in r["rows"][name]["judged"]["conditions"] if c["state"] == "fails" and c["check"] != check]
     assert others == []
+
+
+def test_the_thinking_step_is_caught_however_much_strangers_win():
+    for loss in (-6.4, -40.0, -150.0):      # its own kind and strangers together may be a loss
+        cfg, got, name = thinker()
+        M.played(cfg, name, {"rplus": 33.0, "stranger": loss}, 3.0, got)
+        assert R.reading(cfg, got)["rows"][name]["caught"]
+    cfg, got, name = thinker()              # with no win from its own kind there is nothing to catch
+    M.played(cfg, name, {"rplus": 0.0, "stranger": -40.0}, 3.0, got)
+    assert not R.reading(cfg, got)["rows"][name]["caught"]
 
 
 @pytest.mark.parametrize("check", BAD)
