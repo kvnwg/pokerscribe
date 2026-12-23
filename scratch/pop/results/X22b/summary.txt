@@ -1,0 +1,1 @@
+trained MWIre: 4449 CPU s, 7472500 iterations, 1140 s wall, peak 5.4 GB

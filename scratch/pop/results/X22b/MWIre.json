@@ -1,0 +1,17 @@
+{
+ "players": 6,
+ "stack_bb": 100,
+ "menu": "spec:pre_hu=2.5x+1.5l,a/m,3x,1.1,2,a/2.25x,a/a pre_mw=2.5x+1.5l,a/m,3x,1.1,2,a/2.25x,a/a open_sb=3x+1.5l,a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/-",
+ "limp": "merged",
+ "abstraction": "/root/pop/k10",
+ "training": {
+  "seed": 1316242,
+  "threads": 4,
+  "compact_scale": 100.0,
+  "regret_floor": -3100000.0,
+  "linear": [
+   437500,
+   17500000
+  ]
+ }
+}
