@@ -2,7 +2,7 @@
 
 Written on 23 December 2026 from the speeds measured in `README.md`. The manager session decides.
 
-**In short.** Part 1 plays our two full-size files against the outside bot's smallest file: about $2.50 on a rented machine.
+**In short.** Part 1 plays our two full-size files against the outside bot's smallest file: about $2.30 on a rented machine.
 Part 2 buys a bigger opponent, and only makes sense if part 1 is level or better.
 
 ## Part 1: our full-size files against the file we already have
