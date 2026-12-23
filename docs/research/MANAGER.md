@@ -68,12 +68,15 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   repeat +1.55 ± 0.39, De fcpa6 +0.00 ± 1.27, wide-T +0.78 ± 3.52. **It is S1b's base candidate**, in
   place of R+. It is behind R+ against maniacs in all four readings (pooled -2.35 ± 0.68): reported to
   Kevin, doesn't block. Its search needs new leaf tables (R+'s took 4.35 h, about $10).
-- **Spend about $58.9** of the $2,000.
-- **The search test is running** (Kevin's approval, 23 Dec: cap **$15**; way (B) of
-  `runs/s1b/searcher_check/PLAN.md`, #306): strength of S_off and S_fix on R+, whose leaf tables exist
-  until 12 Jan 2027. Launched 23 Dec from Kevin's Mac at a1e096fa, machine up about 07:13 UTC, about
-  3.5 hours, central cost $8.12. After a gain, leaf tables ($10 cap) and the exploiters ($17) are bought
-  once, on whichever file ends up the base, each with its own cap from Kevin.
+- **Spend about $66.9** of the $2,000 (the search test about $8.0).
+- **The search test is done: S_off gains on R+** (23 Dec, cap $15; way (B) of
+  `runs/s1b/searcher_check/PLAN.md`). Figures, checks and cost: `RESULTS_RPLUS.md` there. It goes forward
+  only once LBR6 on S_off is read; S_fix is not chosen. A win among copies of R+ isn't proof against
+  strong files with other card tables: a free lab test of that is running, its result comes separately.
+- **Waiting for Kevin: the base file.** The plan's next two runs, leaf tables (proposed cap $10) and the
+  exploiters ($17), are not launched. They are bought once, on the file he chooses, each with its own cap.
+- **Still to add to the repo:** the search test's raw results and `read.json`, on Kevin's Mac and in the
+  run's bucket (sha256 in `RESULTS_RPLUS.md`). R+'s leaf tables are deleted on 12 Jan 2027, as agreed.
 - **The remedies screen reported** (#302, lab scale, $0; the manager recomputed its main figures from the
   raw reports). A pot-size raise in pots of three or more (MW) closes the limp hole by the registered
   rule: X3 +6.87 ± 0.58 to +2.10 ± 0.58; with L2's limps (L2W) +0.09 ± 0.55. It helps the no-limp tree
@@ -89,8 +92,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **The re-check** (`RECHECK_2026-12-22.md`), with an outside review: the architecture stands. The
   judged searcher ran a multiway setting later found defective, so the finished agent's strength is
   open; S_off is the baseline searcher from now on. Limp decision: L2 at full scale is held.
-- **Running** (all $0): the limp review's lanes (#297 to #303), the searcher check's plan and prep
-  (`claude/searcher-check`), S0.3 (#292), L3's free check (#271), N1 (#305).
+- **Running** (all $0): the limp review's lanes (#297 to #303), the search test's
+  follow-up in the lab (other card tables), S0.3 (#292), L3's free check (#271), N1 (#305).
 - The weekly usage limit ran out on 20 Dec and stopped every session for about 2.5 days: few workers
   at once, and usage is checked at every heartbeat.
 
