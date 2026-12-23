@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
+use arena::simbots::SimBot;
 use arena::{mix, play_hand, Player};
 use blueprint::{Blueprint, Buckets};
 use nlhe::{Config, Deal};
 use oppmodel::observe::ObserveInfo;
 use oppmodel::{HandObs, Observer};
 
-use crate::simbots::SimBot;
 
 pub type Bp = Blueprint<Arc<Buckets>>;
 
@@ -30,7 +30,11 @@ pub fn play_session(bp: &Arc<Bp>, bot: &str, number: u64, hands: usize, seed: u6
     let stack = bp.game().config().stack;
     let (sb, bb) = (bp.game().config().small_blind, bp.game().config().big_blind);
     let ours = blueprint::seat::answering_agent("B", Arc::clone(bp));
-    let mut players: Vec<Box<dyn Player>> = vec![ours.player(), Box::new(SimBot::new(bot, number).expect("a known bot"))];
+    let switches = bot == "switcher";
+    // The wildcards are the five bots of a table; the other styles take any number.
+    let number = if bot == "wildcard" { number % 5 } else { number };
+    let bot = SimBot::named(&format!("{bot}#{number}")).expect("a known bot");
+    let mut players: Vec<Box<dyn Player>> = vec![ours.player(), Box::new(bot)];
     let mut observer = Observer::new(bp.as_ref());
     let mut obs = HandObs::default();
     for i in 0..hands {
@@ -45,7 +49,7 @@ pub fn play_session(bp: &Arc<Bp>, bot: &str, number: u64, hands: usize, seed: u6
             index: i,
             obs: &obs,
             info,
-            phase: if bot == "switcher" { phase } else { 0 },
+            phase: if switches { phase } else { 0 },
         });
     }
 }

@@ -248,15 +248,8 @@ same thing:
 | `pfsearch:<file>` | A table strategy file (Phase 8) played as its blueprint, with the preflop search of pots of two on (`search::table_preflop`, ROADMAP 4.1 item 2c, off in every other agent): before the flop, once the pot is down to two players after another seat's action more than one big blind from every size of the blueprint's menu (a limp where the menu has none included), it solves the rest of the preflop as the heads-up search does, the folded seats' chips dead in the pot; everywhere else it plays the blueprint. It needs the preflop leaf tables `<file>.pfleaf` (`search leaf --start flop --strategy <file>`); without them, or for a heads-up file, it is a `ValueError` naming the file. `?tables=<dir>`, `&read=<rules>` and `&map=1` as for the blueprint |
 | `search6:<file>[?options]` | Mark 4's six-max searcher on a table strategy file (Phase 8b, `engine/crates/search`, "Mark 4 by name"): Mark 3 before the flop, Phase 7's search in pots of two, and in pots of three or more Mark 3 (by default) or the multiway solver (`multi=average`, or `multi=final` for its final iteration). It needs the leaf tables of the file's two-player turn starts, `<file>.leaf` (`search leaf --strategy <file> --lanes 16`) or `leaf=<file>`. The options come in any order, joined by `&`: `tables=<dir>`, `leaf=<file>`, `read=<rules>` (R0 is `read=never-all-in`), `map=1`, `iters=F/T/R` (iteration caps, default 400/300/1000), `work=F/T/R` (work caps, `none` for none), `min=N`, `leaf-choice=both\|opponent` (who picks at the flop's leaves; `both` by default), `leaf-values=f32\|f16` (the leaf tables' values as the file holds them, the default, or rounded to 16-bit floats), `multi=off\|average\|final`, `preflop=off\|two` (the table's preflop search of pots of two before the flop, as `pfsearch:` plays it, from the ranges it played into the flop; needs `<file>.pfleaf`), and with the multiway solver `miters=F/T/R`, `mwork=F/T/R`, `mmin=N`, `mturn=end\|river`, `mthreads=N` (the search README, "Mark 4 by name"). Slow: seconds a decision after the flop in a pot of two. A `Strategy` too (`Strategy("search6:...")`), as `tools/compare.py` uses it. A heads-up file, a file that can't be loaded, a bad option and a file trained with a rake or another ante are a `ValueError` naming it. With `adapt=on` the name is L3's X (opponent adaptation, `docs/research/runs/l3/DESIGN.md`; options `book=`, `env=simulator`, `l3=`, `frozen=1`, `alias=FROM=TO`): a `Strategy` only, in the simulator's environment, for `tools/compare.py --sessions`; `run_match` refuses it, and so does `Strategy` in a process that has loaded any of the app's `app.capture`, `app.recognition`, `app.vision`, `app.interact` or `app.ui` modules (rule 4). Its methods: `set_ids(ids)` before each hand (`"sim:<bot>"` a seat, `None` at its own), `observe_hand(state, ids)` once after all of a hand's plays (only its own cards and those shown at a showdown reach the book), `new_stream(book=None)`, `save_book(path)`, `load_book(path)`, `ledger()`, `report()` and `generation`; for FC-M (`docs/research/runs/l3/PREREG_FC.md`), `set_scoring(on)` and `take_scores()` (M1-6: each opponent's decisions in a hand scored before X learns it, under the model, σ* and two count models), `observe_models(state, ids)` (the hand into the models alone: no rounds, no ledgers, another agent at X's seat; N1-6's oracle books), `notes(id)` and `posterior_means(id)` |
 
-**The hook for new agents** is `rust_agent` in `src/agents.rs`. A Rust agent becomes
-playable from Python, B0 included, with one line there:
-
-```rust
-"mine" => Agent::of(name, MyPlayer::new()),               // anything that implements arena's Player
-"mine-too" => strategy_agent(name, MyStrategy::new()),    // anything that implements lbr's Strategy
-```
-
-The blueprint went in this way, as `blueprint_agent`, with a name that carries the file.
+**New agents** go on the one list of names (`engine/crates/arena/README.md`, "Agents by name")
+with one arm in `engine/crates/search/src/agents.rs`, and are then playable from Python, B0 included.
 
 - A `Player` (the arena's trait) is copied into every seat and thread, as in the arena.
 - A `Strategy` (LBR's trait, which the blueprint implements) gives a probability for
@@ -545,7 +538,6 @@ variants part; two processes give the same comparison as one.
 | `src/hand_eval.rs` | `eval5`, `eval6`, `eval7`, `hand_category`. |
 | `src/game.rs` | `State`, `LegalActions`, `new_hand`. |
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
-| `src/agents.rs` | The Rust agents by name, the hook for a `Strategy`, and `visible_state` (what a player may see). |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |
 | `src/abr6.rs` | `TableEnv`, `abr6_policy_probs`: ABR6's training table and its policy files. |

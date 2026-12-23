@@ -6,7 +6,6 @@
 #![cfg(feature = "python")]
 
 mod abr6;
-mod agents;
 mod arena;
 mod cards;
 mod game;

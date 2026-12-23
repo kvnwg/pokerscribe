@@ -164,6 +164,34 @@ two index runs of the same spec, 64M iterations on 4 threads
 At k200 that projects to about 37.5 GB in training and 54.5 GB at an export's peak, against
 Mark 3's index at 11.65 GB and 32.6 GB.
 
+### Every hand at once (`training.every_hand`)
+
+`"every_hand": true` beside `"dense": {}` in a table spec trains with `cfr`'s every-hand traversal:
+each walk of the tree updates every hand the trained player could hold, not the one it was dealt.
+The game, the tree, the tables, the checkpoint and the strategy file are the same, and everything
+that reads a strategy file reads these.
+
+```json
+{"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+ "training": {"seed": 1, "threads": 64, "compact_scale": 100.0, "regret_floor": -3100000.0,
+              "linear": [20000, 800000], "dense": {}, "every_hand": true}}
+```
+
+- **Iterations don't compare** between the two ways: compare time, and how the files play. Linear
+  weighting's two numbers are iterations too, so they are chosen again for it.
+- Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
+- `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
+  the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and
+  `"report_minutes"` set how often a line reports iterations a second, the situations visited, the
+  bytes of their numbers (`row_bytes`), the memory of the whole process, and how often a thread found
+  a row taken (`lock_waits`). An every-hand run reports each minute unless told otherwise.
+- With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
+- Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
+
+A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
+`StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum
+covers the time, so two runs with the same result differ in it; their fingerprints are the same.
+
 ### On a rented machine (`tools/cloud`)
 
 ```bash
@@ -580,6 +608,13 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   stages, the first version's settings refused by `train` and `export`, and a heads-up spec
   refused; and at full size, `six-lean` with six seats (100 big blinds without limps, 50 with
   everyone's), the index run bit for bit.
+- `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
+  a resume the run in one session, byte for byte; situations never visited or never averaged are
+  exported by today's rule; the files load, map, play in the arena and are answered by BR6; the
+  fingerprint leaves out the time and nothing else; on a small hold'em game the file ties with
+  today's trainer's within a tolerance written down first (a fast test, and a slow one that is
+  ignored). With `BLUEPRINT_TABLES`: the trainer watched, stopped and resumed is the plain run, and
+  the cloud trainer, `export`, `table-match`, `respond` and `train --snapshots` take it.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
   seats, is refused by other tables and by the heads-up game, and measures change; heads-up
   headers are unchanged (no `players`, no `table`), and old ones still read.

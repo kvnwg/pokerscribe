@@ -2,13 +2,13 @@
 //! strategy files (`blueprint table-match`: Phase 8's calibration and gate, on a rented
 //! machine that has the binary and no Python).
 //!
-//! It plays as the py crate's `answering_strategy_agent` (engine/crates/py/src/agents.rs),
+//! It plays as the bindings' `answering_strategy_agent` (engine/crates/search/src/agents.rs),
 //! which seats `blueprint:<file>` from Python: at each decision the strategy is asked for its
 //! action probabilities at what the seat sees ([`visible_state`]), the action is drawn from
 //! them with [`View::pick`] (so a seed repeats a match exactly), the probabilities are
 //! reported for AIVAT ([`Player::probabilities`]), and so are its answers at any other
 //! situation ([`Player::chances_at`]), by which AIVAT values the other seats' actions. The
-//! py crate and the search crate (`search::play`, heads-up) keep their own copies, unchanged.
+//! search crate (`search::agents`, and `search::play` heads-up) keeps its own copies, unchanged.
 
 use std::sync::Arc;
 
