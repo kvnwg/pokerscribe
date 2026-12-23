@@ -9,3 +9,6 @@ file and compares it with the file alone on the same deals. Offline, our own bot
 
 `x12`: the rule bot B0 in one seat among given bots, with a strategy file in the same seat on the same deals. Build it with
 `cargo build --release` in `audit_scratch/x12`, then run `b0_real.py` from the repository's root (its docstring has the command).
+
+`vec`: a prototype trainer that updates every hand a player could hold on each sample of the cards, and the test that asks
+whether its early advantage lasts in long training. `vec/README.md` has the steps, the expected output and how to read it.
