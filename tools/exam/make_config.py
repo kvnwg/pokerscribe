@@ -3,12 +3,17 @@
     python3 -m tools.exam.make_config trial [OUT]           # the exam's own trial (exam/trial/trial.json)
     python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT
                                                             # one new plain file, on R+'s card tables
+    python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
+    python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
     python3 -m tools.exam.make_config lab FOLDER OUT        # a small whole run on a free container
 
-SEED: the first of three in a row from one of the exam's ranges (test 1, test 2, the attackers).
+SEED: the first of three in a row from one of the exam's ranges (test 1, test 2, the attackers). The
+stranger and the small file are trained once, in the trial. Once its ``exam-prepared.json`` is in
+``exam/trial/results/``, every other config asks for those same files instead of training new ones.
 The sha256s are this checkout's: run it last, with nothing uncommitted under ``engine/``. ``lab``
-wants FOLDER to hold ``one.bps``, ``two.bps`` (two trainings of the small game), their card tables
-in ``k10/``, and ``known.json``, the reading to repeat (README.md, "On a free container")."""
+wants FOLDER to hold ``one.bps``, ``two.bps`` (two trainings of the small game), their card tables in
+``k10/``, ``wide.bps`` (one with 200 card groups), its card tables in ``k200/``, and ``known.json``, the
+reading to repeat (README.md, "On a free container")."""
 from __future__ import annotations
 
 import json
@@ -21,6 +26,7 @@ from tools.exam import job as J
 from tools.s1b_b.job import sha256_of, tree_digest
 
 RUN = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "trial")
+KEPT = os.path.join(RUN, "results", "exam-prepared.json")
 VM = "/opt/pscloud"
 FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
@@ -54,21 +60,34 @@ def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, li
     return {**out, "leaf": leaf} if leaf else out
 
 
-def bad_rows(fixed: str, stranger: str, *, think: int, search: int) -> dict:
-    """The three known bad versions. Each is refused by the check named in ``bad``, or the exam
-    itself has failed. They sit only the tables that check needs."""
-    alone = {"pool": [], "weak": [], "sessions": {"strong": 2, "weak": 2}}
+def kept() -> dict:
+    """The small files the trial has made, by name: their sha256 and their card tables'."""
+    if not os.path.exists(KEPT):
+        return {}
+    with open(KEPT, encoding="utf-8") as f:
+        made = json.load(f)
+    return {n: {k: made[n][k] for k in ("sha256", "cards")} for n in ("stranger", "small")}
+
+
+def check_rows(fixed: str, stranger: str, *, think: int, search: int, twin: int = 300) -> dict:
+    """The rows that test the exam itself. Each known bad version is refused by the check named in
+    ``bad``, and the fixed file under a second name reads exactly 0, or the exam has failed. The bad
+    ones sit only the tables their check needs."""
+    alone = {"best": fixed, "pool": [], "weak": [], "sessions": {"strong": 2, "weak": 2}}
+    no = {"attack": "not asked of this row", "br6": "not asked of this row"}
     return {
         "likeliest": {"agent": "likeliest", "bad": "br6", "attack": True, "br6": True, **alone,
                       "about": "The fixed file, playing only its likeliest move."},
-        "thinker": {"agent": "thinker", "bad": "strangers", "best": fixed, "pool": [fixed, stranger], "weak": [],
-                    "sessions": {"strong": think, "weak": 2}, "attack": "not asked of this row",
-                    "br6": "not asked of this row",
+        "cut": {"agent": "cut", "bad": "br6", "attack": True, "br6": True, **alone,
+                "about": "The fixed file without its rare moves (under 10%): a hole of middle size."},
+        "thinker": {"agent": "thinker", "bad": "strangers", "best": fixed, "pool": [fixed, stranger],
+                    "sessions": {"strong": think, "weak": think}, **no,
                     "about": "The audit's quick thinking step on the fixed file: it takes everyone for a copy of itself."},
-        "big-pot": {"agent": "big-pot", "bad": "strong", "kind": "searcher", "best": "small", "fixed": "small",
-                    "pool": ["small"], "weak": [], "sessions": {"strong": search, "weak": 2},
-                    "attack": "not asked of this row", "br6": "it runs on a plain file only",
+        "big-pot": {"agent": "big-pot", "bad": "strong", "best": "small", "fixed": "small", "pool": ["small"], "weak": [],
+                    "sessions": {"strong": search, "weak": 2}, **no,
                     "about": "The searcher with the big-pot fault, on a small file, among copies of that file."},
+        "twin": {"agent": "twin", "same": fixed, "best": fixed, "sessions": {"strong": twin, "weak": twin}, **no,
+                 "about": "The fixed file under a second name, really played: exactly 0 everywhere."},
     }
 
 
@@ -86,45 +105,68 @@ def base(name: str, about: str, seed: int) -> dict:
     }
 
 
-def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str]) -> dict:
-    """An exam on the rented machine: today's best and the fixed file are both R+."""
+def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str], made: dict) -> dict:
+    """An exam on the rented machine: today's best and the fixed file are both R+. ``made``: the small files
+    an earlier exam has kept."""
     agents = {f: FILE % f for f in files}
-    agents.update({"stranger": FILE % "stranger", "small": FILE % "small", "likeliest": FILE % "likeliest",
-                   "thinker": "think:{r-plus}&map=1", "big-pot": FAULTY})
+    agents.update({n: FILE % n for n in ("stranger", "small", "likeliest", "cut")})
+    agents.update({"twin": FILE % "r-plus", "thinker": "think:{r-plus}&map=1", "big-pot": FAULTY})
     return {
         **base(name, about, seed),
         "cards": {"k200": {"dir": FILES + "/k200", "files": K200}}, "files": files,
-        "trained": {"stranger": trained(10, 1),
-                    "small": trained(10, 2, seconds=60, leaf={"deals": 20000, "lanes": 16, "seed": 1})},
-        "likeliest": {"likeliest": "r-plus"}, "agents": agents,
+        "trained": {"stranger": {**trained(10, 1), **made.get("stranger", {})},
+                    "small": {**trained(10, 2, seconds=60, leaf={"deals": 20000, "lanes": 16, "seed": 1}), **made.get("small", {})}},
+        "processed": {"likeliest": {"of": "r-plus", "how": "purify"}, "cut": {"of": "r-plus", "how": "threshold:0.1"}},
+        "agents": agents,
         "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"],
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
-                 **bad_rows("r-plus", "stranger", think=400, search=400)},
+                 **check_rows("r-plus", "stranger", think=3000, search=400)},
         "attack": {"fcpa6": 100000, "wide-t": 22000},
         "br6": {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000},
         "known": KNOWN,
     }
 
 
+TRIAL = {
+    **STRONG,
+    # The start of its sha256, all that was written down (docs/research/runs/s1b/blueprint2/a0r/LAUNCH.md).
+    "m2048": {"file": "strategy-2048000000.bps", "bytes": 5881958696, "cards": "k200", "read": READ,
+              "sha256": "858274c15eaf"},
+    # Its sha256 is in its own run's stage record.
+    "l4096": {"file": "route-l-4096000000.bps", "bytes": 14664264888, "cards": "k200", "read": READ,
+              "sha256": None, "record": "s1b-bp2-stage-s4096.json"},
+}
+NO_BR6 = "its tree is another one (limps), so fcpa6 and wide-T decide. BR6 has never run in it, and may not fit this machine"
+
+
 def trial() -> dict:
-    files = {
-        **STRONG,
-        # The start of its sha256, all that was written down (docs/research/runs/s1b/blueprint2/a0r/LAUNCH.md).
-        "m2048": {"file": "strategy-2048000000.bps", "bytes": 5881958696, "cards": "k200", "read": READ,
-                  "sha256": "858274c15eaf"},
-        # Its sha256 is in its own run's stage record.
-        "l4096": {"file": "route-l-4096000000.bps", "bytes": 14664264888, "cards": "k200", "read": READ,
-                  "sha256": None, "record": "s1b-bp2-stage-s4096.json"},
-    }
-    return strong("trial-1", "The exam's own trial (docs/research/runs/exam/trial/PLAN.md).", 1316701, files, [
+    return strong("trial-1", "The exam's own trial (docs/research/runs/exam/trial/PLAN.md).", 1316701, TRIAL, [
         {"name": "r-plus"}, {"name": "m2048"}, {"name": "r4"},
-        {"name": "l4096", "br6": "its game has other moves, so BR6 can't be compared"}], ["r-plus", "l4096"])
+        {"name": "l4096", "br6": NO_BR6}], ["r-plus", "l4096"], {})
+
+
+def second(name: str) -> dict:
+    """The trial's second look: one file sits a whole exam again, among the same strong files, on fresh seeds."""
+    if not kept():
+        raise SystemExit(f"the second look needs the trial's own small files: {KEPT}")
+    files = {f: x for f, x in TRIAL.items() if f in ("r-plus", "r4", "l4096", name)}
+    return strong(f"trial-1-second-{name}", f"The trial's second look at {name} (exam/trial/PLAN.md).", 1316704, files,
+                  [{"name": name, **({"br6": NO_BR6} if name == "l4096" else {})}], ["r-plus", "l4096"], kept())
+
+
+def longer_br6(iterations: int) -> dict:
+    """Only BR6, on R+ and R+ without its rare moves: does it see that hole when it trains longer?"""
+    cfg = strong("trial-1-br6", "BR6 trained longer (exam/trial/PLAN.md).", 1316707, STRONG, [], ["r-plus"], kept())
+    cfg["rows"] = {"cut": {**cfg["rows"]["cut"], "attack": "not asked again"}}
+    cfg["br6"].update(iterations=iterations, linear=f"{iterations // 30},{iterations // 2}")
+    return {**cfg, "trained": {}, "processed": {"cut": cfg["processed"]["cut"]}, "pool": ["r-plus"], "strangers": [],
+            "faulty": [], "agents": {n: a for n, a in cfg["agents"].items() if n in ("r-plus", "r4", "cut")}}
 
 
 def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
     files = {**STRONG, name: {"file": file, "bytes": size, "sha256": sha, "cards": "k200", "read": READ}}
-    return strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"])
+    return strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept())
 
 
 def lab(folder: str) -> dict:
@@ -132,25 +174,27 @@ def lab(folder: str) -> dict:
     version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
     folder = os.path.abspath(folder)
 
-    def file(name: str) -> dict:
+    def file(name: str, cards: str = "k10") -> dict:
         p = os.path.join(folder, name)
-        return {"file": name, "bytes": os.path.getsize(p), "sha256": sha256_of(p), "cards": "k10", "read": READ}
+        return {"file": name, "bytes": os.path.getsize(p), "sha256": sha256_of(p), "cards": cards, "read": READ}
 
     with open(os.path.join(folder, "known.json"), encoding="utf-8") as f:
         known = json.load(f)
     cfg = strong("lab", "A small whole run on a free container.", 1316651,
-                 {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"])
+                 {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"], {})
     cfg = json.loads(json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"'))
-    cfg["cards"] = {"k10": {"dir": os.path.join(folder, "k10"),
-                            "files": {f: sha256_of(os.path.join(folder, "k10", f)) for f in J.ABS}}}
+    # On a file with 10 card groups the thinking step beats strangers too (README, "What was measured"), so its row
+    # sits on a file with 200, as R+ has.
+    cfg["files"]["wide"] = file("wide.bps", "k200")
+    cfg["agents"].update(wide=FILE % "wide", thinker="think:{wide}&map=1")
+    cfg["rows"]["thinker"].update(best="wide", fixed="wide", pool=["wide", "stranger"])
+    cfg["cards"] = {k: {"dir": os.path.join(folder, k), "files": {f: sha256_of(os.path.join(folder, k, f)) for f in J.ABS}}
+                    for k in ("k10", "k200")}
     cfg["trainer"]["dir"] = os.path.join(J.ROOT, J.TRAINER)
     cfg["engine"]["path"] = os.path.join(J.ROOT, "engine")
     cfg["cargo"] = {"path": shutil.which("cargo") or "cargo", "env": {}}
     cfg["trained"] = {"stranger": trained(8, 1, seconds=120, threads=4),
                       "small": trained(10, 2, seconds=60, threads=4, leaf={"deals": 4000, "lanes": 16, "seed": 1})}
-    # On a file with 10 card groups the thinking step keeps about 4 from strangers (the audit's X31 and the
-    # README, "What was measured"). Long sessions would show that, so the small run keeps this row short.
-    cfg["rows"]["thinker"]["sessions"]["strong"] = 100
     cfg["rows"]["big-pot"]["sessions"]["strong"] = 120
     cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
     cfg["br6"] = {"iterations": 5000000, "linear": "200000,2500000", "value_hands": 4000000}
@@ -164,6 +208,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = trial(), a[1] if len(a) == 2 else os.path.join(RUN, "trial.json")
     elif a[:1] == ["version"] and len(a) == 7:
         cfg, out = version(a[1], a[2], int(a[3]), a[4], int(a[5])), a[6]
+    elif a[:1] == ["second"] and len(a) == 3 and a[1] in ("m2048", "r4", "l4096"):
+        cfg, out = second(a[1]), a[2]
+    elif a[:1] == ["br6"] and len(a) == 3:
+        cfg, out = longer_br6(int(a[1])), a[2]
     elif a[:1] == ["lab"] and len(a) == 3:
         cfg, out = lab(a[1]), a[2]
     else:

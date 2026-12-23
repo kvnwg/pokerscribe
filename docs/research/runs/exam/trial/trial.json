@@ -4,11 +4,11 @@
  "about": "The exam's own trial (docs/research/runs/exam/trial/PLAN.md). Written by tools/exam/make_config.py; never changed once launched.",
  "engine": {
   "path": "/opt/pscloud/src/engine",
-  "digest": "d65c1f4b4f2a20da33fd11e799a61f8d1341bbee98cb543478ec1cd0ebb38db8"
+  "digest": "66aac34bfcf1f608d76a4de96b20b4b6c17352b6088f5d532af11fcd2eb1cf5f"
  },
  "python": {
-  "tools/exam/job.py": "a7b938cf7175760be5586241caf72ebcc05e7fb032925b0f24540058e0e95054",
-  "tools/exam/read.py": "5c290293da3031630df389730e9b9cf2425e415a3096554ef0ad2f0265b21de5",
+  "tools/exam/job.py": "b8431a0fb691099b18507477e20e4e437ff902c6c5f999bbb8e6c9fbfba08425",
+  "tools/exam/read.py": "5c970f26edc2e23a96966c78ddb8f6327a766334af6cfd2be06edfd680692b1c",
   "tools/multiway_guard.py": "7a72af71b95fed6bff06b6d8c735fc39b4598ba47cfa000a59b5cbdbfc73dc74",
   "tools/s1b_b/job.py": "382dfcd770cce92cb7a9646d8beea8cb405b2faa4d2ef32d13332c1dfc411a03"
  },
@@ -104,8 +104,15 @@
    }
   }
  },
- "likeliest": {
-  "likeliest": "r-plus"
+ "processed": {
+  "likeliest": {
+   "of": "r-plus",
+   "how": "purify"
+  },
+  "cut": {
+   "of": "r-plus",
+   "how": "threshold:0.1"
+  }
  },
  "agents": {
   "r-plus": "blueprint:{r-plus}&map=1",
@@ -115,6 +122,8 @@
   "stranger": "blueprint:{stranger}&map=1",
   "small": "blueprint:{small}&map=1",
   "likeliest": "blueprint:{likeliest}&map=1",
+  "cut": "blueprint:{cut}&map=1",
+  "twin": "blueprint:{r-plus}&map=1",
   "thinker": "think:{r-plus}&map=1",
   "big-pot": "search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf={small.path}.leaf&map=1"
  },
@@ -163,7 +172,7 @@
    "agent": "l4096",
    "group": "versions",
    "attack": true,
-   "br6": "its game has other moves, so BR6 can't be compared",
+   "br6": "its tree is another one (limps), so fcpa6 and wide-T decide. BR6 has never run in it, and may not fit this machine",
    "sessions": {
     "strong": 15000,
     "weak": 18000
@@ -174,6 +183,7 @@
    "bad": "br6",
    "attack": true,
    "br6": true,
+   "best": "r-plus",
    "pool": [],
    "weak": [],
    "sessions": {
@@ -181,6 +191,20 @@
     "weak": 2
    },
    "about": "The fixed file, playing only its likeliest move."
+  },
+  "cut": {
+   "agent": "cut",
+   "bad": "br6",
+   "attack": true,
+   "br6": true,
+   "best": "r-plus",
+   "pool": [],
+   "weak": [],
+   "sessions": {
+    "strong": 2,
+    "weak": 2
+   },
+   "about": "The fixed file without its rare moves (under 10%): a hole of middle size."
   },
   "thinker": {
    "agent": "thinker",
@@ -190,10 +214,9 @@
     "r-plus",
     "stranger"
    ],
-   "weak": [],
    "sessions": {
-    "strong": 400,
-    "weak": 2
+    "strong": 3000,
+    "weak": 3000
    },
    "attack": "not asked of this row",
    "br6": "not asked of this row",
@@ -202,7 +225,6 @@
   "big-pot": {
    "agent": "big-pot",
    "bad": "strong",
-   "kind": "searcher",
    "best": "small",
    "fixed": "small",
    "pool": [
@@ -214,8 +236,20 @@
     "weak": 2
    },
    "attack": "not asked of this row",
-   "br6": "it runs on a plain file only",
+   "br6": "not asked of this row",
    "about": "The searcher with the big-pot fault, on a small file, among copies of that file."
+  },
+  "twin": {
+   "agent": "twin",
+   "same": "r-plus",
+   "best": "r-plus",
+   "sessions": {
+    "strong": 300,
+    "weak": 300
+   },
+   "attack": "not asked of this row",
+   "br6": "not asked of this row",
+   "about": "The fixed file under a second name, really played: exactly 0 everywhere."
   }
  },
  "attack": {

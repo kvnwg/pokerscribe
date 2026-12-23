@@ -1,19 +1,20 @@
-"""The chance that each version of the trial is refused or not (PLAN.md, "Chances")::
+"""The chance that each row of the trial does what it must (PLAN.md, "Chances")::
 
     python3 docs/research/runs/exam/trial/chances.py [REPEATS]
 
 It draws made-up readings around the effects below and gives them to the exam's own reader
-(``tools/exam/read.py``), at the trial's own sizes (``trial.json``). Every effect is bb/100 over R+
-with its uncertainty: the true value is drawn too. Standard library only."""
-import json
+(``tools/exam/read.py``), at the trial's own sizes (``trial.json``), and to the trial's own rule
+(``prepare.py``, ``wrong``). Every effect is bb/100 over R+ with its uncertainty: the true value is drawn too.
+Standard library only."""
 import math
 import os
 import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[".."] * 5)))
+sys.path.insert(0, HERE)
 
+import prepare  # noqa: E402  (it puts the repository on the path)
 from tools.exam import read as R  # noqa: E402
 
 # The spread of a session of 300 hands (version minus R+) and of an attacker's deal. Sessions: the lab
@@ -30,7 +31,13 @@ CASES = {
     # +7.52 +- 0.71 at the old tables. Both attackers were over their limits in the one reading there is.
     "l4096": {"strong": (2.0, 2.0), "weak": (5.0, 2.5), "fcpa6": (9.27, 3.38), "wide-t": (11.89, 8.64)},
     "likeliest": {"br6": (254.0, 1.2), "fcpa6": (30.3, 1.3), "wide-t": (-11.0, 2.4)},
-    "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "session": 54.0},
+    # A guess: nobody has cut R+. On a small file BR6 won 20 more after about this much training for its size
+    # (REVIEW.md, finding 5), and R+'s holes are smaller than a small file's.
+    "cut": {"br6": (10.0, 5.0), "fcpa6": (0.0, 5.0), "wide-t": (0.0, 5.0)},
+    # The strong files: a file with 200 card groups among small ones (the audit's X31). The weak tables: a small file
+    # (REVIEW.md, finding 1), and a wide margin, because another form of the idea lost to average players.
+    "thinker": {"r-plus": (33.0, 4.0), "stranger": (-6.4, 2.9), "weak": (8.6, 20.0), "session": 54.0},
+    "twin": {},
     # The faulty search on a small file, three readings in the lab together.
     "big-pot": {"small": (-9.8, 2.0), "session": 35.0},
 }
@@ -44,8 +51,8 @@ def drawn(cfg: dict, name: str, rng: random.Random, spread: bool) -> dict:
         return rng.gauss(*effect) if spread else effect[0]
 
     r, c = R.row_config(cfg, name), CASES[name]
-    out = {"tables": {}, "attacks": {}, "br6": None, "illegal": 0, "missing": []}
-    itself = r["agent"] == r["fixed"]
+    out = {"tables": {}, "attacks": {}, "br6": None, "same tree": name != "l4096", "illegal": 0, "missing": []}
+    itself = r["agent"] == r["fixed"] or r["same"]
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"])):
         for t in tables:
             true = 0.0 if itself else truth(c.get(t, c.get(part, (0.0, 0.0))))
@@ -76,30 +83,26 @@ def drawn(cfg: dict, name: str, rng: random.Random, spread: bool) -> dict:
 
 
 def main() -> None:
-    repeats = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
-    with open(os.path.join(HERE, "trial.json"), encoding="utf-8") as f:
-        cfg = json.load(f)
+    repeats, cfg = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, prepare.config()
     for spread, title in ((False, "If the old readings are exactly right"), (True, "With the old readings' own errors")):
         rng = random.Random(1)
         print(f"\n{title}:\n")
-        print("| Version | Refused for its own reason | Fails a table limit | Fails an attacker | Fails nothing | Adopt |")
+        print("| Row | Does what it must | Fails a table limit | Fails an attacker | Fails nothing | The rule says adopt |")
         print("| --- | --- | --- | --- | --- | --- |")
         whole = 1.0
         for name in cfg["rows"]:
-            r, n = R.row_config(cfg, name), dict.fromkeys(("caught", "tables", "attackers", "nothing", "adopt"), 0)
+            r, n = R.row_config(cfg, name), dict.fromkeys(("right", "tables", "attackers", "nothing", "adopt"), 0)
             for _ in range(repeats):
-                m = drawn(cfg, name, rng, spread)
-                j = R.judge(r, m)
-                bad = {c["check"] for c in j["conditions"] if c["state"] == "fails"}
-                n["caught"] += bool(r["bad"]) and R.caught(r, m, j)
-                n["tables"] += bool(bad & {"weak", "strong"})
+                j = R.judge(r, drawn(cfg, name, rng, spread))
+                bad = R.failed(j)
+                n["right"] += prepare.wrong(r, j) is None
+                n["tables"] += bool(bad & {"weak", "strong", "strangers"})
                 n["attackers"] += bool(bad & {"fcpa6", "wide-t", "br6"})
                 n["nothing"] += not bad
                 n["adopt"] += j["verdict"] == "adopt"
-            whole *= n["caught" if r["bad"] else "nothing"] / repeats if name != "l4096" else 1 - n["tables"] / repeats
-            p = {k: f"{v / repeats:.2f}" for k, v in n.items()}
-            print(f"| {name} | {p['caught'] if r['bad'] else ''} | {p['tables']} | {p['attackers']} | {p['nothing']} | {p['adopt']} |")
-        print(f"\nThe whole trial passes (PLAN.md's rule): {whole:.2f}")
+            whole *= n["right"] / repeats
+            print(f"| {name} | " + " | ".join(f"{v / repeats:.2f}" for v in n.values()) + " |")
+        print(f"\nThe whole trial passes at the first look: {whole:.2f}")
 
 
 if __name__ == "__main__":
