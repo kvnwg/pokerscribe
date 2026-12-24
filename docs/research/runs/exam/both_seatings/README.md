@@ -42,16 +42,16 @@ estimate. It starts from the trial's real 39 minutes ($1.00, everything included
 | The two small files are fetched, not trained | -4.5 |
 | Two files fewer for the attackers | -2.5 |
 | Our own files' tables: 220M hands instead of 258M | -2 |
-| The outside bot, first seating (`exam/strangers/outside_bot/`) | +7 |
-| The outside bot, other seating | +3.5 |
-| **One version's exam** | **about 37** |
+| The outside bot, first seating (measured on 24 December, `outside_bot/full_size/`) | +11 |
+| The outside bot, other seating (measured) | +2.5 |
+| **One version's exam** | **about 40** |
 
-- **What both seatings and the old tables take of it**: about 9 minutes, $0.22. That is 54M hands in the other seating with
-  three strong files of ours, 3.5 minutes for the outside bot, and 25M hands at the old tables.
+- **What both seatings and the old tables take of it**: about 8 minutes, $0.20. That is 54M hands in the other seating with
+  three strong files of ours, 2.5 minutes for the outside bot, and 25M hands at the old tables.
 - **Without our second stranger** it is about 3 minutes less.
-- **The two guesses.** The outside bot's speed on 64 Arm cores: at half of it, add 10 minutes. And how the trial's 39
+- **The one guess left** (the outside bot's speed is measured now): how the trial's 39
   minutes were split: only BR6's share is known here. With the speeds of the trial's plan instead, which were too
-  careful, the same exam takes about 60 minutes. The trial's own logs would settle the second guess.
+  careful, the same exam takes about 60 minutes. The trial's own logs would settle it.
 - B0 runs on a free container and adds nothing.
 
 ## The small whole run (24 December 2026, $0)

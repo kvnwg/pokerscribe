@@ -17,13 +17,14 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 6. Test 1 at every table, then test 2 (``exam play``), ``at_once`` tables at the same time. One file
    a table. A table that is there is never played again. The outside bot's tables run beside them, in parts
    (``exam-part-*``). Only ``tools/outside_bot/bot.py`` starts it: downloaded, checked and locked up
-   (``exam-lock.json``). If the lock doesn't hold, this run never starts it again (``exam-refused.json``).
-   a table. A table that is there is never played again. The other seating's tables come last in each test:
+   (``exam-lock.json``). If the lock doesn't hold, this run never starts it again (``exam-refused.json``). The other seating's tables come last in each test:
    one strong file alone among five of each version. After them the seven old tables, where they are reported.
 7. The attackers (LBR6), look by look, every version and the fixed file on the same deals, all at
    the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
 9. ``exam-scorecard.md``, ``exam-reading.json`` and ``exam-ledger.csv``, rewritten after every step.
+10. BR6 against a file with another betting tree, in that tree. It is reported and decides nothing, so it comes last,
+   and a failure there only puts its reason on the page.
 
 Exits: 0 done, 75 on SIGTERM, 2 on a refusal, 1 on another failure (tools/cloud starts the job
 again). Standard library only.
@@ -65,6 +66,9 @@ BINS = ("exam", "search", "blueprint", "abstraction-build", "vec_lab")
 JOB, SOURCES, PREPARED, LOCK, REFUSED = (R.PREFIX + x + ".json" for x in ("job", "sources", "prepared", "lock", "refused"))
 SKIP = shutil.ignore_patterns("target", ".git", "__pycache__")
 ABS = ("river.abs", "turn.abs", "flop.abs")
+# BR6 in another betting tree: the memory it must find free (GB, and times the file: all that it reserves, so more than it
+# ever uses, docs/research/runs/exam/first/PLAN.md), how long it may take, and how often it is started.
+OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 2400, "tries": 2}
 
 
 # --- the config --------------------------------------------------------------------------------------
@@ -139,10 +143,25 @@ def attacked(cfg: dict) -> Dict[str, str]:
     return {r["agent"]: r["fixed"] for r in rows if r["attack"] is True and r["agent"] != r["fixed"]}
 
 
+def free_memory() -> float:
+    """Bytes that a new program may take without another one losing its own; without limit where nobody says."""
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            return next(int(x.split()[1]) * 1024.0 for x in f if x.startswith("MemAvailable:"))
+    except (OSError, StopIteration):
+        return float("inf")
+
+
 def answered(cfg: dict) -> List[str]:
     """The plain files BR6 is trained against."""
     rows = [R.row_config(cfg, n) for n in cfg["rows"]]
     return list(dict.fromkeys(a for r in rows if r["br6"] is True for a in (r["fixed"], r["agent"])))
+
+
+def own_trees(cfg: dict, got: Dict[str, dict]) -> Dict[str, str]:
+    """Those of them that play another betting tree than the fixed file, and that fixed file."""
+    rows = (R.row_config(cfg, n) for n in cfg["rows"])
+    return {r["agent"]: r["fixed"] for r in rows if r["br6"] is True and R.same_tree(cfg, got, r["agent"], r["fixed"]) is False}
 
 
 def looks(deals: int) -> List[tuple]:
@@ -618,20 +637,54 @@ class Job:
 
     # --- 8: BR6 ---
     def br6(self) -> None:
-        b, seed = self.cfg["br6"], self.cfg["seeds"]["attack"]
         for who in answered(self.cfg):
-            if self.got(R.br6_name(who)):
-                continue
-            w, out = self.where(R.plain_file(self.cfg, who)), os.path.join(self.work, "answer.bps")
+            if who not in self.own_trees() and not self.got(R.br6_name(who)):
+                write_json(self.dir, R.br6_name(who), self.respond(who))
+                self.progress("br6", 1)
+
+    def respond(self, who: str, times: float = 1, **more) -> dict:
+        """What BR6 wins from ``who`` after its training, ``times`` as long as the config's."""
+        b, seed = self.cfg["br6"], self.cfg["seeds"]["attack"]
+        w, out = self.where(R.plain_file(self.cfg, who)), os.path.join(self.work, "answer.bps")
+        try:
             line = json.loads(self.run_one(f"br6-{who}", [
                 self.bins["blueprint"], "respond", "--strategy", w["path"], "--tables", w["cards"], "--out", out,
-                "--iterations", b["iterations"], "--linear", b["linear"], "--threads", self.threads, "--seed", seed,
-                "--value-hands", b["value_hands"], "--value-seed", seed]).strip().splitlines()[-1])
-            os.remove(out)
-            write_json(self.dir, R.br6_name(who), {"value": line["value"]["bb_per_100"], "se": line["value"]["std_err"],
-                                                   "by_seat": line["value"]["by_seat"], "iterations": line["iterations"],
-                                                   "seconds": line["train_seconds"]})
-            self.progress("br6", 1)
+                "--iterations", round(b["iterations"] * times), "--linear", ",".join(str(round(int(x) * times)) for x in b["linear"].split(",")),
+                "--threads", self.threads, "--seed", seed, "--value-hands", b["value_hands"], "--value-seed", seed], **more).strip().splitlines()[-1])
+        finally:
+            if os.path.exists(out):
+                os.remove(out)
+        return {"value": line["value"]["bb_per_100"], "se": line["value"]["std_err"], "by_seat": line["value"]["by_seat"],
+                "iterations": line["iterations"], "seconds": line["train_seconds"], "peak": line.get("peak_resident_bytes")}
+
+    def own_trees(self) -> Dict[str, str]:
+        return own_trees(self.cfg, {SOURCES: read_json(self.dir, SOURCES) or {}})
+
+    # --- 10: BR6 in another betting tree ---
+    def own_tree(self) -> None:
+        """BR6 against a file with another betting tree, in that tree. Nothing rests on it: the page is written before,
+        and a failure is written down instead of stopping the job. A larger tree gets more training in proportion, or
+        BR6 would find less there. If memory runs out, the machine stops the whole job and starts it again, so the
+        starts are counted and the third one gives up."""
+        for who, fixed in self.own_trees().items():
+            had = read_json(self.dir, R.br6_name(who)) or {"tries": 0}
+            if "tries" not in had:
+                continue
+            size, other = (os.path.getsize(self.where(R.plain_file(self.cfg, x))["path"]) for x in (who, fixed))
+            need_gb, free_gb = OWN_TREE["gb"] + OWN_TREE["times"] * size / 1e9, free_memory() / 1e9
+            if had["tries"] >= OWN_TREE["tries"]:
+                got = {"why": f"it was started {had['tries']} times and never came to its end"}
+            elif need_gb > free_gb:
+                got = {"why": f"it needs about {need_gb:.0f} GB of memory and {free_gb:.0f} GB are free"}
+            else:
+                write_json(self.dir, R.br6_name(who), {"tries": had["tries"] + 1})
+                try:
+                    got = self.respond(who, max(1.0, size / other), limit=OWN_TREE["seconds"])
+                except (Failed, OSError, ValueError, KeyError) as e:
+                    self.log(f"br6-{who}: {e}")
+                    got = {"why": "it failed (" + " ".join(str(e).split())[:200].replace("|", "/") + ")"}
+            write_json(self.dir, R.br6_name(who), got)
+            self.progress("own_tree", 1)
 
     # --- 9: the reading ---
     def progress(self, what: str, k: int) -> None:
@@ -654,7 +707,7 @@ class Job:
         os.makedirs(self.work, exist_ok=True)
         try:
             for step in (self.check_job, self.sources, self.build, self.prepare, self.known, self.play,
-                         self.attackers, self.br6, self.read):
+                         self.attackers, self.br6, self.read, self.own_tree):
                 if self.stop.is_set():
                     raise Stopped()
                 t0 = time.monotonic()

@@ -34,7 +34,8 @@ ledger line come out.
      best, and against the fixed file R+.
    - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
      BR6 may win at most 5 more. BR6 runs only on plain files. If the betting tree changes, BR6 can't be
-     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree.
+     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
+     longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
 
 | Verdict | When |
 | --- | --- |
@@ -274,6 +275,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
 | 1,316,624 | Its known reading |
 | 1,316,625 | The thinking step in the other seating |
+| 1,316,626 to 1,316,628 | The dry run of the first real exam (`exam/first/`): test 1, test 2, the attackers |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
