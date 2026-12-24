@@ -108,6 +108,9 @@ Without memory it was +8.2 ± 1.6 (360 sessions) and +4.4 ± 2.1 (200). That ver
 | **4,000** | **0.91** | **0.59** | **$3.30** | **$5.00** |
 | 5,000 | 0.93 | 0.68 | $3.45 | $5.35, over the cap |
 
+The council's own page proposes 1,500 a strong file and 500 at the other seating, about 50 cents cheaper. Then a council that loses 0.5 is adopted in 0.47 of exams, and one that
+loses nothing in 0.73, because bad luck at the other seating refuses it.
+
 The four strong files now have the same size, because each stranger counts the same in the average. The first plan gave the outside bot fewer sessions there and more
 at the other seating, where it costs most.
 

@@ -25,7 +25,7 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
 **0. The free check, $0, on a free container, by the council's session**, with the frozen settings. They play the exam's tables on small files, the other seating too
-(`QUESTIONS.md`, "What does the other seating say?"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
+(`QUESTIONS.md`, "The other seating"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
 end with `Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 300 sessions take about 70 minutes on 4 cores.
 
 ```bash
