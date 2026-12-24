@@ -41,6 +41,9 @@ pub trait File: Strategy + Send + Sync {
     }
 }
 
+/// The outside bot's file, read by us: our council on somebody else's play.
+impl File for outside::plcp::reader::Reader {}
+
 impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprint<B> {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.action_probs_uncounted(public, hand, out)

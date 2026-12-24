@@ -117,6 +117,8 @@ struct Config {
     key: u64,
     /// First index of this configuration.
     offset: u64,
+    /// How many hands it has.
+    size: u64,
     /// `count[suit][round]`.
     count: [[u8; MAX_ROUNDS]; SUITS],
     /// For a suit that starts a group of equal shapes: how many suits are in the group.
@@ -193,6 +195,7 @@ impl HandIndexer {
                         .expect("index fits in a u64");
                 }
             }
+            c.size = size;
             offset = offset.checked_add(size).expect("index fits in a u64");
         }
 
@@ -262,6 +265,23 @@ impl HandIndexer {
     /// `cards.len()` must be [`HandIndexer::cards`].
     #[inline]
     pub fn index(&self, cards: &[u8]) -> u64 {
+        let (config, place) = self.locate(cards);
+        config.offset + place
+    }
+
+    /// The index of a hand when the configurations are counted from the other end: the
+    /// smallest key first, the hands inside a configuration in the same order as in
+    /// [`HandIndexer::index`]. Waugh's own program numbers its hands this way, so tables made
+    /// with it can be read (`crates/outside`, the reader of an outside bot's file).
+    #[inline]
+    pub fn index_smallest_first(&self, cards: &[u8]) -> u64 {
+        let (config, place) = self.locate(cards);
+        self.size - config.offset - config.size + place
+    }
+
+    /// A hand's configuration, and its place among that configuration's hands.
+    #[inline]
+    fn locate(&self, cards: &[u8]) -> (&Config, u64) {
         assert_eq!(cards.len(), self.cards, "wrong number of cards");
         let t = set_tables();
         let low = self.deck.low_rank();
@@ -341,7 +361,7 @@ impl HandIndexer {
             radix *= config.group_size[s];
             s += len;
         }
-        config.offset + index
+        (config, index)
     }
 
     /// The configuration of an index and each sorted suit's number.
@@ -471,6 +491,7 @@ fn enumerate_configs(
                 (k << (SHAPE_BITS * MAX_ROUNDS as u32)) | shape_of(s)
             }),
             offset: 0,
+            size: 0,
             count: *shapes,
             group_len: [0; SUITS],
             group_size: [0; SUITS],
@@ -620,6 +641,24 @@ mod tests {
                     assert!(sq < 1 << (13 - used.count_ones()));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn counted_from_the_other_end_every_index_is_used_once() {
+        let deck = Deck::new(5);
+        let hands = HandIndexer::with_deck(deck, &[2, 3]);
+        let (mut seen, mut cards) = (vec![false; hands.size() as usize], [0u8; 5]);
+        for index in 0..hands.size() {
+            hands.unindex(index, &mut cards);
+            let other = hands.index_smallest_first(&cards) as usize;
+            assert!(!std::mem::replace(&mut seen[other], true));
+        }
+        // The same steps inside a configuration: the last one here is the first one there.
+        let last = hands.configs.last().unwrap();
+        for place in 0..last.size {
+            hands.unindex(last.offset + place, &mut cards);
+            assert_eq!(hands.index_smallest_first(&cards), place);
         }
     }
 

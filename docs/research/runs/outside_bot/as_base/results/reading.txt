@@ -1,0 +1,29 @@
+Weak tables: the outside bot, then minus each of ours (18,000 other sessions of the same tables)
+
+| Seed | Kind | Sessions | It wins | Minus R4 | Minus R+ | Minus L4096 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,316,710 | formula | 6,000 | +25.98 ± 0.62 | -1.14 ± 0.71 | -0.56 ± 0.72 | -5.97 ± 0.72 |
+| 1,316,710 | amateur | 6,000 | +12.99 ± 0.69 | +0.18 ± 0.81 | +2.77 ± 0.81 | -3.18 ± 0.83 |
+| 1,316,710 | learned | 6,000 | +33.42 ± 0.69 | -1.03 ± 0.82 | -1.79 ± 0.82 | -3.08 ± 0.82 |
+| 1,316,711 | formula | 6,000 | +26.49 ± 0.62 | +0.41 ± 0.71 | +0.57 ± 0.71 | -4.71 ± 0.72 |
+| 1,316,711 | amateur | 6,000 | +11.52 ± 0.72 | -0.65 ± 0.84 | +1.56 ± 0.85 | -4.40 ± 0.86 |
+| 1,316,711 | learned | 6,000 | +32.52 ± 0.69 | -1.87 ± 0.82 | -2.12 ± 0.82 | -2.75 ± 0.82 |
+
+| How it answered in the hand | formula | amateur | learned |
+| --- | --- | --- | --- |
+| blueprint | 97.38% of hands, adds +25.17 ± 0.41 | 97.96% of hands, adds +14.37 ± 0.47 | 97.34% of hands, adds +30.94 ± 0.46 |
+| blueprint + blueprint: not stored | 0.19% of hands, adds -0.15 ± 0.16 | 0.19% of hands, adds -3.04 ± 0.17 | 0.12% of hands, adds +0.76 ± 0.14 |
+| decisions: blueprint | 99.71% | 99.75% | 99.83% |
+| decisions: blueprint: not stored | 0.29% | 0.25% | 0.17% |
+| none | 2.44% of hands, adds +1.22 ± 0.01 | 1.85% of hands, adds +0.92 ± 0.00 | 2.54% of hands, adds +1.27 ± 0.00 |
+
+The sessions the exam kept one by one, the outside bot minus R4 on the same cards:
+  1316710 amateur: -1.28 ± 1.88 over 1,000
+  1316710 formula: -1.51 ± 1.68 over 1,000
+  1316710 learned: -1.16 ± 1.89 over 1,000
+  1316711 amateur: -1.04 ± 1.93 over 1,000
+  1316711 formula: +2.52 ± 1.58 over 1,000
+  1316711 learned: -1.18 ± 1.90 over 1,000
+
+Minus R4, both seeds: formula -0.36 ± 0.50 (from -1.35), amateur -0.23 ± 0.58 (from -1.38), learned -1.45 ± 0.58 (from -2.59). The three together: -0.68 ± 0.32
+The reading: open: fcpa6 is missing

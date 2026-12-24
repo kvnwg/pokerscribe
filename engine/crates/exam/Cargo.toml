@@ -7,6 +7,7 @@ publish = false
 
 [dependencies]
 arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 # A bot somebody else made, running as its own program.
