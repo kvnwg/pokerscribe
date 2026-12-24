@@ -7,11 +7,12 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 
 1. ``exam-job.json``: the config's fingerprint. Another config on a started run is refused.
 2. ``exam-sources.json``: the engine source, this package, every strategy file and every card table
-   are the planned ones (sha256). Anything else: exit 2 before a hand is played.
+   are the planned ones (sha256), and which betting tree each strategy file plays (its header).
+   Anything else than planned, or BR6 left out for a file of the same tree: exit 2 before a hand is played.
 3. The programs are built from that source.
 4. ``exam-prepared.json``: what the machine makes itself. Small strangers (their own card groups
-   and a few minutes of training), their leaf tables if a searcher needs them, and files that play
-   only their likeliest move.
+   and a few minutes of training, or the file an earlier exam kept), their leaf tables if a searcher
+   needs them, and the spoiled files: only the likeliest move, or without the rare moves.
 5. The known reading, again on its old seeds. If it doesn't come out the same, the job stops here.
 6. Test 1 at every table, then test 2 (``exam play``), ``at_once`` tables at the same time. One file
    a table. A table that is there is never played again.
@@ -33,6 +34,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import threading
@@ -114,6 +116,20 @@ def faulty(agent: str) -> bool:
     return bool(multiway_guard.find([re.sub(r"{[^}.]*}", "FILE?tables=DIR", agent)]))
 
 
+def tree_of(path: str) -> Optional[str]:
+    """The betting tree a strategy file plays, from its own header: the game without its card groups and
+    without how the file stores it. None if it isn't a strategy file."""
+    try:
+        with open(path, "rb") as f:
+            if f.read(8) != b"PSBLUEP\n":
+                return None
+            game = json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
+    except (OSError, ValueError, KeyError, struct.error):
+        return None
+    game = {k: v for k, v in game.items() if k not in ("buckets", "groups")}
+    return hashlib.sha256(json.dumps(game, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def check_config(cfg: dict) -> None:
     def need(ok: bool, what: str) -> None:
         if not ok:
@@ -121,27 +137,44 @@ def check_config(cfg: dict) -> None:
 
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     files, trained, agents = cfg["files"], cfg["trained"], cfg["agents"]
-    known = set(files) | set(trained) | set(cfg["likeliest"])
-    need(len(known) == len(files) + len(trained) + len(cfg["likeliest"]), "a file's name is used twice")
+    processed = cfg["processed"]
+    known = set(files) | set(trained) | set(processed)
+    need(len(known) == len(files) + len(trained) + len(processed), "a file's name is used twice")
     for n in (*known, *agents, *cfg["rows"], *cfg["cards"]):
         need(NAME.match(n) is not None, f"{n}: names have small letters, digits and dashes")
     for n, f in files.items():
         need("/" not in f["file"] and f["bytes"] > 0 and f["cards"] in cfg["cards"], f"files.{n}")
         need(SHA.match(f.get("sha256") or "") is not None or bool(f.get("record")), f"files.{n}: a sha256 or its run's record")
-    need(all(x in files for x in cfg["likeliest"].values()), "likeliest: of a file in files")
+    for n, x in processed.items():
+        need(x["of"] in files and re.fullmatch(r"purify|threshold:0\.\d+", x["how"]) is not None, f"processed.{n}: of a file in files, and how")
+    for n, x in trained.items():
+        need(SHA.match(x.get("sha256") or "0" * 12) is not None, f"trained.{n}: a kept file's sha256")
     for n, a in agents.items():
         need("," not in a and " " not in a, f"agents.{n}: no commas or spaces")
         need(all(x.partition(".")[0] in known for x in re.findall(r"{([^}]*)}", a)), f"agents.{n}: a file nobody named")
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
+    need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
+    own = {files[f]["cards"] for f in (R.plain_file(cfg, cfg["best"]), R.plain_file(cfg, cfg["fixed"])) if f in files}
+    for n in cfg["strangers"]:
+        f = R.plain_file(cfg, n)
+        need(f not in processed and (f not in files or files[f]["cards"] not in own), f"strangers: {n} sorts cards as today's best or the fixed file does")
     for n in cfg["rows"]:
+        need("kind" not in cfg["rows"][n], f"rows.{n}: its kind comes from its agent's name, not from here")
+        need(cfg["rows"][n]["agent"] in agents, f"rows.{n}: an agent nobody named")
         r = R.row_config(cfg, n)
-        need({r["agent"], r["best"], r["fixed"], *r["pool"]} <= set(agents), f"rows.{n}: an agent nobody named")
-        need(r["kind"] in R.KINDS and set(r["weak"]) <= set(R.WEAK), f"rows.{n}: kind or weak tables")
+        need({r["best"], r["fixed"], *r["pool"]} <= set(agents), f"rows.{n}: an agent nobody named")
+        need(set(r["weak"]) <= set(R.WEAK), f"rows.{n}: weak tables")
         need(r["bad"] in (None, *R.CHECKS), f"rows.{n}: bad names the check that must catch it")
+        need(r["same"] is None or (r["bad"] is None and r["same"] == r["best"] == r["fixed"] != r["agent"]
+                                   and agents[r["same"]] == agents[r["agent"]]),
+             f"rows.{n}: the fixed file under another name")
         for x in ("attack", "br6"):
             need(r[x] is True or (isinstance(r[x], str) and r[x]), f"rows.{n}: {x} is true, or the reason why not")
+        need(r["br6"] is not True or (r["plain"] and R.plain_file(cfg, r["fixed"]) is not None), f"rows.{n}: BR6 runs on plain files only")
         need(r["bad"] is not None or (r["pool"] == cfg["pool"] and r["weak"] == list(R.WEAK)),
              f"rows.{n}: a version sits the whole exam")
+        need(not r["version"] or (r["best"], r["fixed"]) == (cfg["best"], cfg["fixed"]),
+             f"rows.{n}: a version is measured against today's best and the fixed file")
         need(all(v >= 2 for v in r["sessions"].values()), f"rows.{n}: sessions")
         g = groups(cfg)[r["group"]]
         need((g["pool"], g["weak"], g["sessions"]) == (r["pool"], r["weak"], r["sessions"]),
@@ -283,10 +316,17 @@ class Job:
             want[p] = sha
             if not os.path.isfile(p) or os.path.getsize(p) != f["bytes"]:
                 bad.append(f"{f['file']} is not there or has another size")
+        want.update({self.where(n)["path"]: t["sha256"] for n, t in cfg["trained"].items() if t.get("sha256")})
         with ThreadPoolExecutor(8) as ex:
             got = dict(zip(want, ex.map(lambda p: sha256_of(p) if os.path.isfile(p) else None, want)))
         bad += [f"{os.path.basename(p)} is not the planned file" for p in want if not (got[p] or "").startswith(want[p] or "?")]
-        write_json(self.dir, SOURCES, {"bad": bad, "sha256": {os.path.basename(p): s for p, s in got.items()}})
+        found = {"trees": {n: tree_of(self.path(f["file"])) for n, f in cfg["files"].items()}}
+        bad += [f"{cfg['files'][n]['file']} is not a strategy file" for n, t in found["trees"].items() if t is None]
+        for n in cfg["rows"]:
+            r = R.row_config(cfg, n)
+            if r["version"] and r["plain"] and r["br6"] is not True and R.same_tree(cfg, {SOURCES: found}, r["agent"], r["fixed"]) is not False:
+                bad.append(f"{n} plays the same tree as {r['fixed']}, so BR6 can't be left out")
+        write_json(self.dir, SOURCES, {"bad": bad, "sha256": {os.path.basename(p): s for p, s in got.items()}, **found})
         if bad:
             raise Refused("; ".join(bad))
 
@@ -320,7 +360,7 @@ class Job:
         if name in cfg["trained"]:
             return {"path": self.path(f"{R.PREFIX}{name}.bps"), "cards": os.path.join(self.work, name + "-cards"),
                     "read": cfg["trained"][name]["read"]}
-        return {**self.where(cfg["likeliest"][name]), "path": os.path.join(self.work, name + ".bps")}
+        return {**self.where(cfg["processed"][name]["of"]), "path": os.path.join(self.work, name + ".bps")}
 
     def agent(self, name: str) -> str:
         """An agent as the programs know it: ``{file}`` becomes the file with its card tables and
@@ -332,10 +372,13 @@ class Job:
         return re.sub(r"{([^}]*)}", fill, self.cfg["agents"][name])
 
     def prepare(self) -> None:
-        """In three rounds, each side by side: the card tables; the trainings and the files that play
-        only their likeliest move; the leaf tables."""
+        """In three rounds, each side by side: the card tables; the trainings and the spoiled files; the
+        leaf tables."""
         cfg, rec = self.cfg, read_json(self.dir, PREPARED) or {}
-        at = {n: self.where(n) for n in (*cfg["trained"], *cfg["likeliest"])}
+        at = {n: self.where(n) for n in (*cfg["trained"], *cfg["processed"])}
+        for n, s in cfg["trained"].items():
+            if s.get("sha256"):
+                rec.setdefault(n, {"sha256": s["sha256"], "cards": s["cards"], "made": ["kept from an earlier exam"]})
 
         todo = {n: s for n, s in cfg["trained"].items() if not os.path.isfile(os.path.join(at[n]["cards"], "done"))}
         for n in todo:
@@ -353,7 +396,7 @@ class Job:
         new = {n: s for n, s in cfg["trained"].items() if not kept(n)}
         if new and any(self.got(R.play_name(x["group"], x["test"], x["table"])) for x in plays(cfg)):
             raise Refused(f"{', '.join(new)}: the file is gone, and tables were already played")
-        moves = [n for n in cfg["likeliest"] if not os.path.isfile(at[n]["path"] + ".done")]
+        spoiled = [n for n in cfg["processed"] if not os.path.isfile(at[n]["path"] + ".done")]
         made = {n: os.path.join(self.work, n + "-train") for n in new}
         cmds = {}
         for n, s in new.items():
@@ -367,16 +410,16 @@ class Job:
                 self.bins["vec_lab"], "train", "--spec", os.path.join(made[n], "spec.json"), "--rows",
                 os.path.join(made[n], "rows.bin"), "--out", made[n], "--wall", s["seconds"], "--threads",
                 min(s["threads"], self.threads), "--linear", s["linear"], "--seed", s["seed"], "--name", n]
-        for n in moves:
-            of = self.where(cfg["likeliest"][n])
-            cmds[n] = [self.bins["blueprint"], "post-process", "--strategy", of["path"], "--out", at[n]["path"], "--how", "purify",
-                       "--tables", of["cards"]]
+        for n in spoiled:
+            of = self.where(cfg["processed"][n]["of"])
+            cmds[n] = [self.bins["blueprint"], "post-process", "--strategy", of["path"], "--out", at[n]["path"], "--how",
+                       cfg["processed"][n]["how"], "--tables", of["cards"]]
         out = self.run_all(cmds, limit=1800 + sum(s["seconds"] for s in new.values()))
         for n, s in new.items():
             os.replace(os.path.join(made[n], f"{n}-{s['seconds']}.bps"), at[n]["path"])
             shutil.rmtree(made[n], ignore_errors=True)
             rec[n] = {"cards": cards[n], "sha256": sha256_of(at[n]["path"]), "made": out[n + "-train"].strip().splitlines()[-1:]}
-        for n in moves:
+        for n in spoiled:
             sha = sha256_of(at[n]["path"])
             if rec.get(n, {}).get("sha256") not in (None, sha):
                 raise Refused(f"{n} came out different on this machine")
@@ -457,10 +500,7 @@ class Job:
         for who in answered(self.cfg):
             if self.got(R.br6_name(who)):
                 continue
-            file = re.fullmatch(r"blueprint:{([a-z0-9-]+)}&map=1", self.cfg["agents"][who])
-            if file is None:
-                raise Refused(f"BR6 can't run on {who}: it isn't a plain file")
-            w, out = self.where(file[1]), os.path.join(self.work, "answer.bps")
+            w, out = self.where(R.plain_file(self.cfg, who)), os.path.join(self.work, "answer.bps")
             line = json.loads(self.run_one(f"br6-{who}", [
                 self.bins["blueprint"], "respond", "--strategy", w["path"], "--tables", w["cards"], "--out", out,
                 "--iterations", b["iterations"], "--linear", b["linear"], "--threads", self.threads, "--seed", seed,

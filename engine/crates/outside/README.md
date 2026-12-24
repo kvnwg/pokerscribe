@@ -20,6 +20,8 @@ cargo build --release -p outside
 - **It never leaves the machine.** Any address but this machine's own is refused.
 - **Nothing is repaired quietly.** At every decision the bot's list of legal moves must be ours to the
   chip. A refused question or a bad answer is counted, with examples, and shows as an illegal move too.
+- **Where it is won and lost.** The line also has `by_street`: each agent's hands and chips by the
+  street of its last decision in the hand. The match's own figures don't change.
 - **It repeats.** The bot's random number comes from the match seed.
 
 The tests (`tests/stand_in.rs`) use a stand-in server, so they need no download.
