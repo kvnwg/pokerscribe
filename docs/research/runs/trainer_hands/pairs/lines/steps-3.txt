@@ -17,3 +17,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:36:11Z free-nits.json done
 2026-12-24T20:36:33Z free-tags.json done
 2026-12-24T20:37:00Z free-lags.json done
+2026-12-24T20:37:40Z free-maniacs.json done
