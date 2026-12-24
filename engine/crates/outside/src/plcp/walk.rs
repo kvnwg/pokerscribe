@@ -515,4 +515,25 @@ mod tests {
         on.extend([Call, RaiseTo(1200)]);
         assert!(at(&on).0.lost);
     }
+
+    #[test]
+    fn with_shoves_that_raise_is_all_in_and_so_is_the_call() {
+        let mut on = vec![RaiseTo(200), Fold, Fold, Fold, Fold, RaiseTo(400), RaiseTo(700)];
+        let early = |on: &[Action], early| Walk::with_shoves(&PublicState::new(&after(on)), early);
+        // Nothing changes before it.
+        assert_eq!(early(&on, true).0.line(), at(&on).0.line());
+        on.push(RaiseTo(1200));
+        let (walk, real) = early(&on, true);
+        assert!(walk.strange && !walk.lost);
+        let moves = walk.real_moves(&walk.moves(), &real);
+        assert_eq!(moves.as_slice(), [Fold, RaiseTo(10_000)]);
+        // The same place in its game as a real shove, where the call is a call.
+        on[7] = RaiseTo(10_000);
+        let (shove, real) = at(&on);
+        assert_eq!(shove.line(), walk.line());
+        assert_eq!(shove.real_moves(&shove.moves(), &real).as_slice(), [Fold, Call]);
+        // Only after the flop: lost, as the bot is.
+        on[7] = RaiseTo(1200);
+        assert!(early(&on, false).0.lost);
+    }
 }
