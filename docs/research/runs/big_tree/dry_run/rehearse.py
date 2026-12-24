@@ -165,6 +165,11 @@ class Rehearsal:
         with open(os.path.join(self.files(name), J.J.TRAIN_LOG)) as f:
             return [x for x in map(json.loads, f) if x.get("event") == kind]
 
+    def trained(self, name: str) -> int:
+        """The iterations in the trainer's newest whole line."""
+        with open(os.path.join(self.files(name), J.J.TRAIN_LOG)) as f:
+            return max((json.loads(x).get("iterations") or 0 for x in f if x.endswith("}\n")), default=0)
+
     def run(self) -> None:
         cfg = self.config()
         t0 = time.time()
@@ -173,7 +178,9 @@ class Rehearsal:
 
         def past_the_first_file():
             assert p.poll() is None, "machine 1 stopped by itself: see its log"
-            return glob.glob(os.path.join(d1, J.STAGE_PREFIX + "-*.bps")) and remote_checkpoints(self.st)
+            # And training again: a job with a look at the first file plays its matches there, with no trainer to stop.
+            return glob.glob(os.path.join(d1, J.STAGE_PREFIX + "-*.bps")) and remote_checkpoints(self.st) and self.trained(
+                "machine-1") > json.load(open(os.path.join(d1, J.POINTS)))["at"][0]
         wait_for(past_the_first_file, 3600, "machine 1 past the first file", poll=0.2)
         for pid in [p.pid] + descendants(p.pid):    # systemd's control-group stop
             try:
