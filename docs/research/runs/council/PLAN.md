@@ -1,6 +1,7 @@
 # The council in the real code
 
-**Status:** parts 1 to 3 are done: the exact port, and the fixed strategy that doesn't peek. Parts 4 to 6 follow. $0 so far.
+**Status:** parts 1 to 5 are done. **Part 6 waits:** somebody who acts weak for 10 hands and then strikes wins more from the version with
+memory than the line allows (+6.5 ± 1.8, the line is +5). A cure is proposed in part 4's results. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -12,9 +13,9 @@ from here: `HANDOVER.md`.
 | 1 | The models, the rule and the play-outs in tested code. It makes the prototype's exact moves. Notes and gate as switches | done |
 | 2 | A fixed strategy: the same spot always gets the same answer | done: it wins more than the port (+1.7 ± 0.5), with 12 models of each kind |
 | 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
-| 4 | Its move for every hand at once, so that the attackers can play it | designed below |
-| 5 | A time limit, and how long a decision takes | not started |
-| 6 | The lab reading, then the settings written down as frozen | rule below |
+| 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
+| 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
+| 6 | The lab reading, then the settings written down as frozen | waits for the cure |
 
 ## Part 1: the port
 
@@ -274,6 +275,8 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
   would cost against copies of our own file, not against somebody who looks for our mistakes. The extra comes mostly when the attacker is in
   the big blind (+41), and in pots of two.
 - What follows for the choice: step 1b of the rule, added after this figure.
+- ***With* gives fcpa6 nothing more: -0.3 ± 0.2** on the same 20,000 deals, and 0.1% of the deals change. These attackers are strangers in every hand, so
+  the gate stays shut and they meet our file.
 - An idea for later, not tried: a heavier hedge. It would be a new version, with its own measurement.
 
 **The strikes, sizes written before they ran** (fresh deals, seed 1,317,136). Four sessions of each weak kind. After 50 hands 1,200 deals a session, after 150
@@ -314,6 +317,46 @@ worth over the session, in bb/100:
 - **How it is read.** The worth of each length, averaged over the three kinds, because one kind alone has an error of about 5. The better length
   counts, against the same line: above +5, stop before part 6 and look for a cure. A single kind counts too if it is above +5 by two errors.
 
+**The addition's result: above the line. Part 6 waits (24 December 2026).** 14,400 deals a length, the average of the three kinds:
+
+| Acting weak for | It costs, in big blinds | The strike wins more, bb/100 | Worth over the session, bb/100 |
+| --- | --- | --- | --- |
+| 10 hands | 2.4 ± 1.7 | +7.6 ± 1.7 | **+6.5 ± 1.8** |
+| 25 hands | 15.3 ± 2.9 | +10.0 ± 2.3 | +4.1 ± 2.3 |
+
+By kind after 10 hands: learned +7.8 ± 2.9, formula +6.8 ± 3.3, amateur +4.9 ± 3.0.
+
+**Why.** (`warm --odds`, 100 sessions; how often a council's gate is open for the player in question, over all five councils)
+
+| Who | After 10 hands | 25 | 50 | 100 | 150 | What it costs against our own file on the same cards |
+| --- | --- | --- | --- | --- | --- | --- |
+| Formula | 44% | 74% | 94% | 100% | 100% | 61 ± 16 big blinds in 150 hands |
+| Amateur | 46% | 76% | 97% | 100% | 100% | 55 ± 16 |
+| Learned | 19% | 46% | 72% | 92% | 98% | 80 ± 18 |
+| **Our own file, but it limps in every fifth hand** | 63% | 93% | 99% | 100% | 100% | **10 ± 9** |
+| The same, every tenth hand | 12% | 12% | 18% | 34% | 35% | 17 ± 7 |
+| Our own file | 0% | 0% | 0% | 0% | 0% | 0 |
+
+- **One odd hand opens the gate.** Our file never limps, so one limp counts as strongly as e^3 to e^4, and the gate opens at e^2.9. A hand in which a
+  player acts like our file counts only e^0.2 the other way.
+- **So a wait of 50 hands wouldn't be a cure.** It stops who acts weak in earnest. Somebody who knows the rule limps now and then, plays well otherwise,
+  and has the gate open at hand 50 for about 3 big blinds.
+- **The reading is on the high side**, as written before it ran: the notes stand still while the attacker strikes. In truth every hand
+  played like our file closes the gate a little. How much that takes off isn't measured.
+
+**The cure I propose: no hand may say more than e^1.** (`loudest=1`) What a hand says for "unlike us" is capped, the hand being played included. What it
+says for "like us" isn't. So the gate closes faster than it opens, and it takes many odd hands instead of one.
+
+| The gate is open, with the cap at 1 | After 10 hands | 25 | 50 | 100 | 150 |
+| --- | --- | --- | --- | --- | --- |
+| Formula, amateur, learned | 4%, 4%, 1% | 21%, 27%, 8% | 52%, 61%, 27% | 89%, 87%, 66% | 95%, 91%, 78% |
+| Our own file that limps in every fifth hand | 1% | 2% | 2% | 5% | 2% |
+
+- **The price:** the council starts later against real weak players. Over 300 hands that is about a tenth to a fifth of the time it is
+  open today. A cap of 1.5 would cost less, but leaves the limper at 14 to 37%.
+- A heavier hedge until the notes are thick was the other idea. It costs winnings at every table, and an attacker who limps now and then gets thick
+  notes too.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -323,6 +366,18 @@ worth over the session, in bb/100:
 - **The guard is 250 ms.** Told is how many decisions take longer. In research no limit is set, by the owner's rule on
   decision speed. The limit stays a switch.
 
+### Part 5's result
+
+54,000 hands a version, one thread, in milliseconds, the three kinds together (the range over the kinds):
+
+| | Middle | 95% | 99% | Slowest | Notes after a hand, for each decision |
+| --- | --- | --- | --- | --- | --- |
+| *With* | 1.7 to 2.2 | 3.7 to 4.3 | 5.2 to 5.7 | 13.8 | 5.6 to 6.4 |
+| *Without* | 1.6 to 1.8 | 3.6 to 4.0 | 5.2 to 5.5 | 12.7 | none |
+
+- No decision of 150,000 took longer than 250 ms, so the guard never struck. A limit isn't needed for play; the switch `limit=MS` stays, off.
+- These runs also show what the versions won. That isn't read: part 6 has its own tables.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
@@ -330,7 +385,8 @@ worth over the session, in bb/100:
 | A fixed set of models | None seen: +1.7 ± 0.5 over the port. Other kinds of player than the exam's three may still find a blind spot | Part 2, against the port |
 | The file's move no longer truly random | An attacker who knows the salt wins +18 ± 9 more | Part 4. Not taken: the file's move stays random |
 | Hands held less than a thousandth as often as the likeliest get the file's chances, for the attackers | Under 0.05% of what we hold. From a hundredth to a thousandth: +0.0 ± 1.2 | Part 4 |
-| A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
+| A time limit | None: no decision reached 250 ms | Part 5 |
+| *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds

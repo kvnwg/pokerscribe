@@ -113,7 +113,7 @@ def mark(m, e):
 WEAK = ["formula", "amateur", "learned"]
 # What LBR6 fcpa6 wins more from each version than from the plain file, on 20,000 deals (attack.py). Step 1b, which
 # was added after the figure for "without" was seen: above 10 a version is out.
-FCPA6 = {"without": 14.93}
+FCPA6 = {"without": 14.93, "with": -0.28}
 
 
 def choice(tables):
