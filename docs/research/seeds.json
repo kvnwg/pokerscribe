@@ -752,10 +752,18 @@
       "date": "2026-12-23"
     },
     {
+      "name": "exam-strangers",
+      "milestone": "later",
+      "seeds": [1317261, 1317280],
+      "use": "The exam's two full-size strangers (docs/research/runs/exam/strangers/), $0 here. Our own second stranger: its card tables 1,317,261; its full-size training 1,317,262 and what that job plays 1,317,263 to 1,317,267; the free check at lab scale 1,317,268 to 1,317,274 (card tables, trainings, matches, attackers, each named in the plan). The outside bot at the exam's table: speed and dry runs outside the exam's own seeds 1,317,275 to 1,317,277 (timed, never read for strength). 1,317,278 to 1,317,280 held. Exam tables use the exam's tuning seeds 1,316,640 to 1,316,649. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/exam/strangers/README.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "audit-search-next",
       "milestone": "later",
       "seeds": [1317281, 1317340],
-      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
+      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. 1,317,330 to 1,317,332 named a throwaway file and trial runs whose figures decide nothing. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
       "registered_in": "docs/research/runs/search_next/PLAN.md",
       "date": "2026-12-24"
     }

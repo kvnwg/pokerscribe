@@ -53,6 +53,8 @@ So search in pots of two does its job on every street, and the fault is where th
   player can't have what they have.
 - One likely reason: this file comes from the new trainer, whose moves before the flop are much purer. A pure file is
   surer of what a move means, and so more wrong about players who don't play like it. Not tested.
+- **So these figures belong to the lab file.** The next full-size files come from today's trainer after all
+  (`../fast_trainer/full_size/RESULTS.md`), and may read players better or worse. The page has to be run again on the real base file.
 
 **C. Thin rows and all-ins**, over its own decisions.
 
@@ -63,3 +65,25 @@ So search in pots of two does its job on every street, and the fault is where th
 | All in, pots of three or more | 2.5% of 102, the file 2.5% | at most 6.1% | passes |
 
 The all-in line hangs on a few hands: with 162 decisions its error is about 1 point. The page now prints that error.
+
+## Step 6.2: the four repairs
+
+File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting that is off unless a searcher's name asks for it.
+
+### Repair 1, more work on rivers with three players: 32,768 iterations
+
+20 rivers of three at the table of stations, the same rivers for every setting (`results/river-1.md`):
+
+| Iterations | It gives up, % of the pot | Bar A | Big blinds a round | Gained by the step | Seconds a solve |
+| --- | --- | --- | --- | --- | --- |
+| The plain file | 6.0 ± 1.2 | | | | |
+| 4,096, today | 16.1 ± 4.4 | fails | 0.71 | | 0.06 |
+| **32,768** | **3.3 ± 0.7** | **passes** | 0.19 | 0.52 ± 0.12 | 0.45 |
+| 65,536 | 2.4 ± 0.5 | passes | 0.14 | 0.05 ± 0.01 | 0.83 |
+| 131,072 | 1.8 ± 0.5 | passes | 0.10 | 0.04 ± 0.01 | 1.40 |
+| 200,000 | 1.6 ± 0.5 | passes | 0.10 | 0.00 ± 0.01 | 1.95 |
+
+- The plan's rule stops where the next step gains under 0.1 big blinds a round. That is at 32,768.
+- It gives up 12.8 ± 4.1% of the pot less than today's setting, 3.1 errors.
+- It costs 0.4 seconds more on a river of three, on one core.
+- CONFIRM1

@@ -59,6 +59,25 @@ def test_runs_on_other_hands_are_refused(tmp_path):
         written(tmp_path, {"0": run(2.0, -4.0), "0.1": run(1.9, -3.5, looks=3)})
 
 
+def rivers(tmp_path, losses):
+    for n, loss in losses.items():
+        spots = [{"table": "stations", "deal": d, "pot": 1000.0, "file": [200 + 10 * d], "searcher": [1000 * loss + d],
+                  "seconds": [n / 1e5]} for d in range(20)]
+        (tmp_path / f"river-{n}-1.json").write_text(json.dumps({"a_spots": [{"kind": "river3", "spots": spots}]}))
+    return load("repairs_read").spots(tmp_path, 1)
+
+
+def test_more_iterations_stop_paying_under_a_tenth_of_a_big_blind(tmp_path, capsys):
+    # A pot of 10 big blinds: 1% of it is 0.1 of a big blind.
+    runs = rivers(tmp_path, {4096: 0.14, 32768: 0.035, 65536: 0.02, 131072: 0.012, 200000: 0.011})
+    read = load("repairs_read")
+    assert list(runs) == [4096, 32768, 65536, 131072, 200000]
+    assert read.enough(runs) == 65536
+    read.river(tmp_path, 1)
+    out = capsys.readouterr().out
+    assert "The rule's choice: 65,536" in out and out.count("| fails |") == 1
+
+
 TABLES = ("stations", "formula", "amateur", "learned", "strangers")
 
 
