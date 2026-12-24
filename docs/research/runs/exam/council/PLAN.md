@@ -11,11 +11,11 @@ The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to
 
 1. **Is it enough that the attackers never see the council itself?** They are strangers in every hand, so its notes stay empty and they play against R4. The
    lab has played the attack that the exam can't: somebody who knows the council limps at every chance for 5 hands, then strikes. That wins **18.4 ± 4.3 bb/100 more**
-   over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 2.7 more
-   (13.7 from five, in the lab). By that sum it pays as long as fewer than about 4 in 10 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
+   over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 3 more
+   (13.7 and 17.3 from five, in the lab). By that sum it pays as long as fewer than about 4 in 10 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
    players and loses nothing to strong ones, as long as nobody plays against the council on purpose." If the council must also hold against somebody who knows it, no exam
    is needed: the lab has already said no. The config is refused until the owner's word stands in `settings.json`.
-2. **The cap: $5.** Expected $3.00. The usual sizes would cost about $18.
+2. **The cap: $5.** Expected about $3.30. The usual sizes would cost about $18.
 3. **What "today's best" is after an adoption.** *My advice:* the bot is then R4 with the council. But new files go on being compared with R4 alone, file against
    file, and `BEST` stays `r4`. When a new file is adopted, the council sits this exam again on top of it. Otherwise
    every new file would have to beat a council that it could use itself.
@@ -56,8 +56,8 @@ answered in `QUESTIONS.md`.
 - **Somebody who knows the council and fakes weakness doesn't sit here.** What the lab found, bb/100 over a session (the council's own line is 5):
   after acting weak for 10 hands +6.5 ± 1.8, after limping at every chance for 5 hands +18.4 ± 4.3. The notes stood still while the attacker struck, so this is on the
   high side.
-- **All those figures are for five councils or five weak players together.** For one opponent it is about a fifth, on average. That is a sum, not a measurement: what one
-  opponent gives or takes may depend on who else sits there (`QUESTIONS.md`, "For one opponent").
+- **All those figures are for five councils or five weak players together.** For one opponent it is about a fifth. For the faker that is a guess and
+  maybe too low, because among weak players the gate is open more often (`QUESTIONS.md`, "For one opponent").
 - **"Passed the attackers" is a sentence about R4 and not about the council.** The page says it in those words.
 - **The weak players are of the same three ideas as the council's own models**: formulas, written habits, players learned from hands. The numbers and the
   recorded hands are others (`engine/crates/council/data/README.md`), but the ideas aren't. So a win there is a win over players it can
@@ -85,14 +85,14 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 **Over everything that the paid test leaves open there (-0.5 ± 0.4): 0.58.**
 
 - **The weak tables aren't in doubt.** The council wins there clearly in every case.
-- **The sizes are set for the strangers.** 4,000 sessions a strong file instead of 3,000 brought case 1 from 0.78 to 0.90, for ten cents. More of them would buy little: then
+- **The sizes are set for the strangers.** 4,000 sessions a strong file instead of 3,000 brought case 1 from 0.78 to 0.90, for fifteen cents. More of them would buy little: then
   the limit itself decides, 0.75 with the error included.
-- **Overall it stays little better than one in two**, because nobody knows yet how much it loses there. The paid test read -0.5 ± 0.4 and this lab -0.6 ± 0.5, both at small
-  strangers. The exam's outside bot and our second stranger have never met the council.
+- **Overall it stays little better than one in two**, because nobody knows yet how much it loses there. The paid test read -0.5 ± 0.4, this lab -0.6 ± 0.5
+  and then +0.1 ± 0.7, all at small strangers. The gate is nearly always shut there: 3 moves in 1,000 changed. The exam's outside bot and our second stranger have never met the council.
 
 ## Time and price
 
-`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2.0 hours and $3.00. Cap $5** (3.3 hours). On cores half as fast as the lab's: 3.1 hours, $4.75. These are smaller sizes than a plain file's, because the council thinks for
+`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2 hours 10 and $3.30. Cap $5** (3.3 hours). If the rented cores are as fast as in the first exam, 1 hour 45 and $2.65. These are smaller sizes than a plain file's, because the council thinks for
 thousandths of a second where a file needs millionths. What that costs in certainty, and the sum: `QUESTIONS.md`.
 
 A small whole run of the job, $0, stands in `QUESTIONS.md`.

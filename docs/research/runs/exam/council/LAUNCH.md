@@ -10,7 +10,7 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
 | Pull request | What it brings | Why the launch needs it |
 | --- | --- | --- |
-| #355 | The next exam's kit | BR6 trained twice as long, so that a known bad version can't slip through |
+| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through |
 | #351 | The council, with the commit that froze its settings | It is the version |
 | #359 | This folder, with `settings.json` filled | The config, the page's words and these steps |
 

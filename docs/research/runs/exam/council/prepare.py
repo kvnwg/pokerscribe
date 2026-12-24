@@ -105,7 +105,8 @@ def for_each(cfg: dict, row: dict) -> List[str]:
     if won.mean > 0:
         out += (f" By that sum it pays as long as fewer than about {100 * won.mean / 5 / (won.mean / 5 + lost):.0f} in 100 of the players who look weak "
                 "are fakers.")
-    return [out + " A fifth is an average: whether one opponent alone gives or takes a fifth of what five do, nobody has measured."]
+    return [out + " The fifth is a guess for the faker: among weak players the council's gate "
+                  "is open more often, so one faker may take more there. Nobody has measured it."]
 
 
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:

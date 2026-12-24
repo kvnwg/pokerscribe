@@ -39,18 +39,25 @@ done this in the lab (`PLAN.md`). It isn't in the exam, because the exam's rules
 
 So at a stranger the gate lets about one move in ten through, at route L one in five. In sessions of 3,000 hands it is less than half of that.
 
-__HEDGE__
+**Does the hedge change what it loses there? Not visibly.** On the same 80 sessions among five lab strangers with 200 card groups the council read +0.1 ± 0.7 against the file alone at a
+hedge of 0.3, and 0.0 ± 0.8 at 0.6. An earlier 60 sessions at 0.6 read -0.6 ± 0.5. The gate keeps nearly every move out, so there is little left for the hedge to do.
 
 **What if somebody knows the council and fakes weakness?** Not in the exam. The lab's figure stands beside every verdict (`PLAN.md`).
 
 ## For one opponent
 
 The lab's faker wins 18.4 ± 4.3 more **from five councils together**. The figures at the weak tables are what the council wins more **from five weak players together**. So both have to be
-divided by five before they are set beside each other: one council loses about 3.7 to each faker, and wins about 2.7 more from each truly weak player (13.7 in the lab).
+divided by five before they are set beside each other. One council loses about 3.7 to each faker, and wins about 3 more from each truly weak player (2.7 to 3.5: the lab read
++13.7 ± 0.8 and +17.3 ± 1.0 from five).
 
-**Is a fifth right?** As an average yes: five councils share what the faker wins, and five weak players share what the council wins. For a council that sits there *alone* it is a
-guess, because the seats aren't independent. In the lab with the version without memory, one council among five files won 6.4 ± 2.7 more, and one file among five councils won
-8.2 ± 1.6 more. If seats simply added up, the second would have been a loss. With memory nobody has measured it.
+**Is a fifth right?** For the weak tables about right: that is the table the exam plays, and all five are weak. **For the faker it is a guess, and maybe too low**, for two reasons:
+
+- The gate opens only if everybody still in the hand looks unlike our file. With five councils at the table that takes the other four to fold. With one council among weak players the gate is
+  open more often, so there one faker may take more than 3.7 from it. The council's session says the same (`../../council/PLAN.md`, "For the owner").
+- Seats don't simply add up. In the lab, with the version without memory, one council among five files won 6.4 ± 2.7 more, and one file among five councils won 8.2 ± 1.6 more. If they
+  added up, the second would have been a loss.
+
+Nobody has measured one council alone against one faker. The page says all this beside every verdict, with this exam's own figure from the weak tables.
 
 ## The other seating
 
@@ -79,22 +86,26 @@ Without memory it was +8.2 ± 1.6 (360 sessions) and +4.4 ± 2.1 (200). That ver
 | | Minutes | Price |
 | --- | --- | --- |
 | The council, on 64 cores as fast as the lab's | 69 | $1.75 |
-| Everything else, as for a plain file (building, R4 and R+ at the tables, the exam's checks on itself) | about 50 | $1.25 |
-| **The whole exam** | **about 2.0 hours** | **$3.00** |
-| If the rented cores are only half as fast | 3.1 hours | $4.75 |
+| BR6 against R+ and two known bad versions, three times as long as in the first exam (`../br6_length/README.md`) | 30 | $0.75 |
+| The other tables: R4 and R+ in its seat, the known bad versions. The outside bot's own answers take most of it | 18 | $0.45 |
+| Start, build, the known reading, the attackers of the other files | 12 | $0.30 |
+| **The whole exam** | **about 2 hours 10** | **about $3.30** |
+| If the rented cores are 1.6 times as fast as the lab's, as measured below | 1 hour 45 | $2.65 |
+| If they are only half as fast | 3 hours 20 | $5.00: the cap |
 
-- **Cap $5** (3.3 hours). In the audit's runs a rented core was between half and 1.7 times as fast as a lab core. If a run ever reaches the cap, the
-  page says "not yet", and nothing is lost: finished tables stay in the bucket.
-- The 50 minutes are an estimate from the first exam's real 77 for two files. They grow if BR6 trains longer (`../br6_length/README.md`).
+- **How fast is a rented core?** The thinking step on a full-size file, the same program at the same tables, took 0.13 core seconds a session in the first exam (`../first/results/raw.tar.xz`) and
+  0.21 in this lab. So a rented core was 1.6 times as fast. The council on a full-size file is only 2 to 7% slower than on a small one (same sessions side by side). The table counts with neither.
+- **Cap $5** (3.3 hours). It is reached only if the rented cores are half as fast as the lab's. Then the page says "not yet", and nothing is lost: finished tables stay in the bucket.
+- The minutes that aren't the council's come from the first exam's real 77, table by table.
 
 **Why 4,000 sessions among strong files.** The risk is a loss to strangers that is a little under the limit. Case 1 of `PLAN.md` has it at 0.5, the limit is 0.75 with the error included:
 
 | Sessions a strong file | Adopted if it loses 0.5 to strangers | If it loses 0.6 | The whole exam | On cores half as fast |
 | --- | --- | --- | --- | --- |
-| 3,000 (outside bot 1,500), the first plan | 0.78 | 0.39 | $2.90 | $4.55 |
-| 3,500 | 0.89 | 0.53 | $2.92 | $4.58 |
-| **4,000** | **0.91** | **0.59** | **$3.01** | **$4.75** |
-| 5,000 | 0.93 | 0.68 | $3.17 | $5.07, over the cap |
+| 3,000 (outside bot 1,500), the first plan | 0.78 | 0.39 | $3.15 | $4.80 |
+| 3,500 | 0.89 | 0.53 | $3.20 | $4.85 |
+| **4,000** | **0.91** | **0.59** | **$3.30** | **$5.00** |
+| 5,000 | 0.93 | 0.68 | $3.45 | $5.35, over the cap |
 
 The four strong files now have the same size, because each stranger counts the same in the average. The first plan gave the outside bot fewer sessions there and more
 at the other seating, where it costs most.
