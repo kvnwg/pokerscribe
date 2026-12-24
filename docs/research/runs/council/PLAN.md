@@ -1015,6 +1015,83 @@ It is 10.6 errors above the plain file and keeps **84% ± 4%** of the frozen ver
   25 open hands a session among five of ours, 125 for one alone, and every further one has to be paid for. If a better attacker won more than 0.30 a hand from five of ours (fcpa6 wins 0.17), paying would begin to pay.
 - Taking the safer version costs 4.4 bb/100 at the weak tables, more than 2, so this is the owner's decision.
 
+## The attack test again, with search on the river (24 December 2026, 19:16 UTC), written before it ran
+
+**The question.** The safer council can also play its rivers by search (`&river=0.2`, `../search_next/both/PLAN.md`): one bot with both. Does the best trick still win at most 5 bb/100 over a session from five of it? The version is the frozen
+name of `FROZEN_PAYS.md` with `&river=0.2` at the end. Its code comes from the branch that built it and isn't changed here. Only the two attack programs learned to open such a name.
+
+**What plays.** The three attacks that came nearest last time, at the same size or more, on the same deals:
+
+| Attack | Size |
+| --- | --- |
+| Live, wise: limps until the councils open, strikes for as long as the credit lasts, then plays our file | 80 sessions of 300 hands |
+| Limps for 5 hands, then strikes | 8 sessions of 600 deals |
+| Acts like the amateur kind for 10 hands, then strikes | 8 sessions of 600 deals. The version without the river gets its 6 missing sessions too |
+
+The councils' notes are made again with the new bot, on the same cards. What the acting truly gives away is taken from the last test: it is measured among copies of our file, and the actor's moves don't depend on the river search.
+
+**One thing is new: what a strike is compared with.** Last time a council with its gate shut was the plain file. Now it is the file with search on the river, and fcpa6 may win more or less from that than from the file. So every strike is read twice, on the same deals:
+
+- **against the same bot with its gate shut:** what the faking buys;
+- **against the plain file:** the faking and the river search together, in the hands of the strike.
+
+**The rule, read once** (`pays/river.py`): the bar is the same, at most **+5 bb/100** over a session. The highest of all six figures counts (three attacks, each read both ways). Errors by session or by deal, the larger one. If it is
+above 5, this version can't sit an exam as it is, and that goes into the pull request's title.
+
+**Beside the bar:** how much more a strike wins with the river than without, paired; what fcpa6 wins from the bot with its gate shut, against the plain file; who leaves and comes back under a new name.
+
+**What I expect:** no big change, +1 to +2 for the live faker. The credit still limits the open hands to about 28, and search on the river changes only our own move there. It could go wrong if fcpa6 finds the searched rivers much easier to
+hit once it knows the council's hand range from an open gate.
+
+**What it can't show.** The deals are those of the last test, so their luck is the same: good for the difference, no fresh proof of the level. It is our lab file again, not the outside bot's, and no better attacker than fcpa6.
+
+**Checked before the start:** without the new word the programs replay the last test, 1,200 of 1,200 hands of the live faker and all notes after 5 limps. Speed was tried on seed 1,317,128. Expected time: an hour and a half.
+
+### The result (24 December 2026, 20:24 UTC), read once: the bar holds, with less room than without the river
+
+**The best trick wins +3.6 ± 1.3 bb/100 over a session; 5 is allowed.** It is the live faker again. All 80 sessions and all 30 new runs of 600 deals were played. bb/100 over a session, from five of ours:
+
+| Attack | Safer council, no river search | With river search, against the same bot with its gate shut | With river search, against the plain file |
+| --- | --- | --- | --- |
+| Live, wise | +1.6 ± 1.1 | **+3.6 ± 1.3** | +1.4 ± 1.2 |
+| Limps for 5 hands | +0.6 ± 0.6 | +1.6 ± 0.5 | +0.2 ± 0.4 |
+| Amateur for 10 hands | -0.5 ± 0.6 | -0.1 ± 0.6 | -2.3 ± 1.2 |
+
+**Why the first reading grew.** Big blinds a hand that fcpa6 wins from five of ours, paired by deal, with the river search minus without it:
+
+| | |
+| --- | --- |
+| Gate shut | **-0.20 ± 0.04** |
+| Gate open after 5 limps | -0.06 ± 0.04 |
+| Gate open after 10 hands as an amateur | -0.17 ± 0.04 |
+
+- River search makes our file harder to hit. A faker who limps gets most of that protection switched off (0.15 ± 0.05 a hand), so faking buys more. In all, the faker still doesn't win more than from today's safer version: +1.4 beside +1.6.
+  By chips, on the same cards, it wins 1.7 ± 3.5 less.
+- One session of the 80 also had 190 open hands instead of 24. Without it the figure is +3.3.
+
+**What to keep in mind**
+
+- **The room is small:** 1.1 standard errors. With an error like this, the true figure is above 5 with a chance of about one in eight. My guess of +1 to +2 was right only for the reading against the plain file.
+- **I didn't play the attacks that pay for more hands** with this version. On paper, with last time's prices and open hands and the 0.31 ± 0.07 big blinds a hand that fcpa6 now wins (0.17 ± 0.08 without the river): paying at once
+  for the whole session still loses, about -12. Calling everything for 5 hands and then striking comes to about +2 ± 3; last time it was -5.4 ± 2.9. That one should be played before this version sits an exam.
+- **Who leaves and comes back under a new name** (no bar), per 100 hands after 5 limps: against the same bot +18.7 ± 5.5 from five, +4.4 ± 1.3 from one alone. Against the plain file +2.2 ± 5.0 and +0.5 ± 1.2. Without the river it was
+  +7.0 ± 6.3 and +1.7 ± 1.5. "One alone" is a fifth of five here, not measured by itself.
+- The last cell of the amateur row isn't clean: half of those councils were shut, and their river search counts there too. It is far from the bar either way.
+- The amateur attack on the version without the river now has all 8 sessions: -0.5 ± 0.6. The +0.7 ± 0.6 above came from 2.
+- The same cards as last time, the lab file, fcpa6 as the attacker: a good comparison, no fresh proof of the level.
+
+**For an exam's page,** if this version is ever entered (another session's match hasn't shown that both together are at least as good as each alone, pull request 376):
+
+```
+"options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5&river=0.2",
+"fakes weakness": "+3.6 ± 1.3",
+"how": "it limped until the councils opened, struck for as long as the credit of 7.5 big blinds lasted, and then played our file; counted against the same bot with its gate shut (against the plain file +1.4 ± 1.2); paying for more hands wasn't played with this version"
+```
+
+Giving up to 3.6 to a faker is more than 2, so using this version would be the owner's decision. Nothing is adopted.
+
+**The code isn't in main.** River search in the council stays on its branch until it is shown to help. These runs used the programs of commit `e38382e0` on `claude/council-9`; `pays/p9.sh` needs them, `pays/river.py` only reads.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -1073,7 +1150,7 @@ It is 10.6 errors above the plain file and keeps **84% ± 4%** of the frozen ver
 | 1,317,129, 1,317,130, 1,317,148 | "Pays first", bar 1: the cards for formula, amateur, learned (weak tables 1,316,623) |
 | 1,317,149 | "Pays first", bar 3: the cards among strangers |
 | 1,317,150, 1,317,154, 1,317,155 | "Pays first", bar 2: the cards of the acting hands, the live fakers' cards (weak tables 1,316,624), fcpa6's deals |
-| 1,317,156 | "Pays first", bar 2: the two smarter fakers |
+| 1,317,156 | "Pays first", bar 2: the two smarter fakers. This one, 1,317,150 and 1,317,155 play again, on purpose, for the version with search on the river |
 | 1,317,157, 1,317,158 | "Pays first": one council among weak players: the hands before, LBR6's deals (weak tables 1,316,626) |
 | 1,317,117 | "Pays first": the `gut` kind, only if all bars hold (weak tables 1,316,625) |
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |

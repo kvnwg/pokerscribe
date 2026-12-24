@@ -30,6 +30,21 @@ deeper in the hand. That is the old fault's own weak spot. So the lab doesn't an
 
 **If 1 fails on R4, more rounds is the first thing to try**, 131,072 for example. Each is again a setting of its own and has to pass 1 and 2.
 
+## Where the gain at stations comes from (added at 20:40 UTC, a small look, it decides nothing)
+
+200 sessions of 300 hands at the table of stations, big pots too against pots of two alone, on the same cards (lab file of 51.2 million, pilot seed 1,316,660, stream 9):
+
+| Players at the river's start | Hands of 60,000 | Big pots too, minus pots of two, bb/100 |
+| --- | --- | --- |
+| 3 | 18,706 | +4.0 ± 1.7 |
+| 4 | 8,925 | +6.6 ± 1.9 |
+| 5 | 1,691 | +3.4 ± 2.0 |
+| 6 | 38 | +1.3 ± 0.5 |
+| **All** | | **+15.3 ± 3.3** (the match said +19.7 ± 1.4) |
+
+**About three quarters of it (+11.3 ± 2.8) comes from rivers of four players or more. Point 2 above looks at rivers of three only.** So whoever takes this up should look at rivers of four as well.
+`search quality` has no such spots yet. Again: `engine/crates/exam/examples/by_players.rs`.
+
 ## The pull request then
 
 The guard lets exactly this through: `streets=river`, `mkeys=bucket`, at least 32,768 rounds on the river. A test shows that it still refuses the old setting, the old setting on the river only, fewer rounds, and any
