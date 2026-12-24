@@ -358,6 +358,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "gut"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "search",
+ "serde_json",
+]
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
