@@ -342,14 +342,19 @@ THREE = r"(\d+|none)/(\d+|none)/(\d+|none)"
 RIVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+/\d+", "work": THREE, "min": r"\d+", "blind": r"0\.\d+", "multi": "off|average", "miters": r"\d+/\d+/\d+",
                  "mwork": THREE, "mmin": r"\d+", "mcache": r"\d+", "mkeys": "exact|bucket", "mfocus": "off"}
 
+# The same for search on top of the outside bot's file (``over:``, engine/crates/search/src/over.rs), which knows fewer.
+OVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+", "blind": r"0\.\d+", "menu": "six-lean"}
+SITTING = ("b", "b-council", "b-river", "r4-river")
+
 
 def guest_settings(x: Optional[dict] = None) -> dict:
     """Who sits the outside bot's exam (``x``: made-up settings, for tests and the lab), all in words. ``versions``, one switch each, ``OUT`` to leave it
-    out: ``b`` ("yes"), and for ``b-council`` and ``r4-river`` the name of a frozen page in this folder. That file has the version's options, in one line, and
+    out: ``b`` ("yes"), and for ``b-council``, ``b-river`` and ``r4-river`` the name of a frozen page in this folder. That file has the version's options, in one line, and
     what its makers froze with them. So to take another council is one line here. ``no stored answer``: what the outside bot's
     file does where it has none (``OWN_RULE``, or the option our reader has for it). And words of the owner's: that this file may be our base at
     all (``owner on the file``), and ``owner on memory`` (``council_settings``). A blank that somebody on the list needs is refused. Only ``owner on two
-    steps`` may stay blank: it changes how the council's result is read (``read.py``, ``through``), so without the owner's word it is read in one."""
+    steps`` may stay blank: it changes how results are read (``read.py``, ``through``), so without the owner's word they are read in one, and
+    ``b-river`` can't sit."""
     if x is None:
         with open(GUEST, encoding="utf-8") as f:
             x = json.load(f)
@@ -371,30 +376,33 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         return page
 
     words = ("versions", "no stored answer", "owner on the file", "owner on memory", "owner on two steps")
-    need(set(x) == set(words) and set(x["versions"]) == {"b", "b-council", "r4-river"}, f"it has {', '.join(words)}, with b, b-council and r4-river")
+    need(set(x) == set(words) and set(x["versions"]) == set(SITTING), f"it has {', '.join(words)}, with {', '.join(SITTING)}")
     on = {}
     for n, v in x["versions"].items():
         need(bool(v.strip() if isinstance(v, str) else v), f"versions, {n} is still empty: {'yes' if n == 'b' else 'the name of its frozen page'}, or {OUT}")
         if v != OUT:
             on[n] = v
     need(bool(on) and on.get("b", "yes") == "yes", "versions: at least one, and b is yes or no")
-    out = {"b": "b" in on, "alone": None, "council": None, "river": None, "two steps": x["owner on two steps"].strip()}
-    need(not out["two steps"] or {"b", "b-council"} <= set(on), "owner on two steps: that takes both b and b-council, because the second step is b's own many sessions")
-    if "b" in on or "b-council" in on:
+    two = x["owner on two steps"].strip()
+    out = {"b": "b" in on, "alone": "plcp:{b}", "council": None, "b-river": None, "r4-river": None, "two steps": two}
+    need(not two or set(on) != {"b"}, "owner on two steps: b alone has nothing to read in two")
+    need(bool(two) or "b-river" not in on, "owner on two steps is still empty, and b-river is read in two steps or not at all: search is slow, and in one step its few "
+         "sessions would never settle the learned players. Without the owner's word b-river says no")
+    if set(on) - {"r4-river"}:
         need(bool(x["owner on the file"].strip()), "owner on the file is still empty: without the owner's word that the outside bot's file may be our base it can't sit")
         rule = x["no stored answer"]
         need(bool(rule.strip()), f"no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
         need(rule == OWN_RULE or re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", rule) is not None, f"no stored answer: \"{OWN_RULE}\", or one option as name=value")
-        out["alone"] = "plcp:{b}" + ("" if rule == OWN_RULE else "&" + rule)
+        out["alone"] += "" if rule == OWN_RULE else "&" + rule
     if "b-council" in on:
         out["council"] = council_settings({**frozen("b-council", ("options", "frozen in", "label", "fakes weakness", "how")), "owner on memory": x["owner on memory"]})
-    if "r4-river" in on:
-        page = frozen("r4-river", ("options", "frozen in", "label", "speed", "attackers"))
-        pairs = [o.partition("=")[::2] for o in page["options"].split("&")]
-        wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(RIVER_OPTIONS.get(k, "(?!)"), v)]
-        need(not wrong and len(dict(pairs)) == len(pairs) and "streets" in dict(pairs), f"r4-river: {', '.join(wrong) or 'streets=river, and nothing twice'}")
-        need(re.fullmatch(r"[0-9a-f]{7,40}", page["frozen in"]) is not None, "r4-river: frozen in is the commit that froze it")
-        out["river"] = page
+    for n, may in (("b-river", OVER_OPTIONS), ("r4-river", RIVER_OPTIONS)):
+        if n in on:
+            page = out[n] = frozen(n, ("options", "frozen in", "label", "speed", "attackers"))
+            pairs = [o.partition("=")[::2] for o in page["options"].split("&")]
+            wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(may.get(k, "(?!)"), v)]
+            need(not wrong and len(dict(pairs)) == len(pairs) and "streets" in dict(pairs), f"{n}: {', '.join(wrong) or 'streets=river, and nothing twice'}")
+            need(re.fullmatch(r"[0-9a-f]{7,40}", page["frozen in"]) is not None, f"{n}: frozen in is the commit that froze it")
     return out
 
 
@@ -403,6 +411,12 @@ NO_OUTSIDER = ("No bot of somebody else sits here, because the only one we have 
                "with one betting tree, which is also today's best's own")
 IN_TWO_STEPS = ("Its figures are read in two steps, each on this test's own cards: what the council adds to the outside bot's file, on its own few sessions, and how that "
                 "file alone does, on its many more. The first sessions are the same ones, and the errors count that. The owner on this: ")
+SEARCH_TWICE = ("Its figures are read in two steps, each on this test's own cards: what the search adds to the outside bot's file, on its own few sessions, and how that "
+                "file alone does, on its many more. The errors count that some sessions are in both. The owner on this: ")
+AGAINST_FIXED = ("Over today's best its figures come straight from its own sessions. Over the fixed file they are read in two steps: what the search adds to today's best, and how "
+                 "that one does against the fixed file, on the many more sessions of the outside bot's file at the same tables. The errors count that some sessions are in both. "
+                 "The owner on this: ")
+MEASURES = "it sits here only so that others can be read through it"
 MEETS_FILE = "it is another program's file in another tree, and BR6 trains only inside our own, so fcpa6 and wide-T decide"
 
 
@@ -415,8 +429,12 @@ GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 3
 # The council's own sessions if its row is read in two steps: they only have to show what it adds to the outside bot's file (exam/outside/PLAN.md, "Two steps").
 TWO_STEPS = {"strong": 1500, "weak": 1000, "turned": 300, "old": 150}
 # R4 with search on the river: 3 to 4 core seconds a session of 300 hands, 16 with five at the table, and its result differs from the plain file's by 20 to 29 bb/100 a session
-# (exam/outside/PLAN.md, "The sizes"). So each of the two questions is known to about 0.25 in each test, and the other seating to 0.5.
+# (exam/outside/PLAN.md, "The sizes"). So each of the two questions is known to about 0.25 in each test, and the other seating to 0.5. Read in one step, the
+# weak tables need many, because the limit there counts against the fixed file too, and today's best is far from that one in a single session.
 RIVER_SESSIONS = {"strong": 3000, "weak": 5000, "turned": 600, "old": 100}
+RIVER_TWO_STEPS = {"strong": 2500, "weak": 2000, "turned": 400, "old": 50}
+# Search on top of the outside bot's file. Among strong files it is far ahead or not worth having, and the learned players are where it may be refused.
+B_RIVER_TWO_STEPS = {"strong": 1200, "weak": 2000, "learned": 6000, "turned": 250, "old": 50}
 # Before its sessions are paid for: what R4's own river gives up in pots of two, against copies of itself, and how much of it the search repairs. About half of a
 # paper gain has reached the chips so far, so with less than 1.0 the exam couldn't see it (the manager's rule, written down before any figure of R4).
 RIVER_LOOK = {"kind": "river2", "spots": 400, "seed": 1317336, "least": 1.0}
@@ -426,38 +444,55 @@ NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"
 
 
 def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
-    """The outside bot's exam. Up to three versions, each in a group of its own because each has its own size: ``b``, the outside bot's file played by our
-    own reader; ``b-council``, the council on top of it; ``r4-river``, R4 with search on the river. All meet the same cards at the same tables, so one left
-    out changes nothing for the others. Strangers are measured against each version. The outside bot's file (``bot``, always by its own rule) sits
+    """The outside bot's exam. Up to four versions, each in a group of its own because each has its own size: ``b``, the outside bot's file played by our
+    own reader; ``b-council``, the council on top of it; ``b-river``, search on the river on top of it; ``r4-river``, R4 with search on the river. All meet the
+    same cards at the same tables, so one left out changes nothing for the others. If results are read in two steps, ``b`` sits here in any case, and only
+    ``measures`` if it is no version. Strangers are measured against each version. The outside bot's file (``bot``, always by its own rule) sits
     at the tables of those who don't play it: without it ``r4-river`` would have one full-size stranger, and the rule asks for two."""
     have, x = our_files(), guest_settings(made_up)
     files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
-    council, river = x["council"], x["river"]
-    versions = ([{"name": "b", "br6": MEETS_FILE}] if x["b"] else []) + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else []) + (
-        [{"name": "r4-river", "br6": NO_SEARCH}] if river else [])
-    cfg = with_strangers(strong("outside", f"The outside bot's exam: {', '.join(v['name'] for v in versions)}, against {BEST}.", seed, files, versions,
+    council, over, river, two = x["council"], x["b-river"], x["r4-river"], x["two steps"]
+    versions = ([{"name": "b", "br6": MEETS_FILE}] if x["b"] or two else []) + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else []) + [
+        {"name": n, "br6": NO_SEARCH} for n, there in (("b-river", over), ("r4-river", river)) if there]
+    names = [v["name"] for v in versions if v["name"] != "b" or x["b"]]
+    cfg = with_strangers(strong("outside", f"The outside bot's exam: {', '.join(names)}, against {BEST}.", seed, files, versions,
                                 [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
     cfg["fetched"], cfg["same cards"] = ["b"], True
     cfg["agents"]["bot"] = "plcp:{b}"
     cfg["pool"] = cfg["pool"] + ["bot"]
-    cfg["strangers"] = ([BEST] if x["alone"] else []) + cfg["strangers"] + (["bot"] if river else [])
-    if x["b"]:
+    cfg["strangers"] = ([BEST] if x["b"] or two or council else []) + cfg["strangers"] + (["bot"] if river else [])
+    if x["b"] or two:
         cfg["agents"]["b"] = x["alone"]
         cfg["rows"]["b"].update(group="b", sessions=GUEST_SESSIONS, beside=[NO_OUTSIDER])
+        if not x["b"]:
+            cfg["rows"]["b"].update(measures=True, attack=MEASURES, br6=MEASURES, beside=[])
     if council:
         cfg["agents"]["b-council"] = council_on(x["alone"], council["options"])
         cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
                                         beside=[NO_OUTSIDER, *council_beside("the outside bot's file", council)])
-        cfg["last"] = [["council", "strong"]]       # if the time ends, these are what is missing, and everybody else has an answer
-        if x["two steps"]:
+        if two:
             cfg["rows"]["b-council"].update(through="b", sessions=TWO_STEPS)
-            cfg["rows"]["b-council"]["beside"].append(IN_TWO_STEPS + x["two steps"])
+            cfg["rows"]["b-council"]["beside"].append(IN_TWO_STEPS + two)
+
+    def searcher(page: dict) -> List[str]:
+        return [STRICT, f"Its label, in its makers' words from before this exam: \"{page['label']}\"", f"Its decision times (reported, never a gate): {page['speed']}",
+                f"How the attackers read it: {page['attackers']}"]
+
+    if over:
+        cfg["agents"]["b-river"] = f"over:{over['options']}@{x['alone']}"
+        cfg["rows"]["b-river"].update(group="b-river", sessions=B_RIVER_TWO_STEPS, strict=True, through="b", beside=[NO_OUTSIDER, *searcher(over), SEARCH_TWICE + two])
     if river:
         cfg["agents"]["r4-river"] = "search6:{%s}&map=1&%s" % (BEST, river["options"])
-        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, strict=True, look=RIVER_LOOK, beside=[STRICT,
-            f"Its label, in its makers' words from before this exam: \"{river['label']}\"", f"Its decision times (reported, never a gate): {river['speed']}",
-            f"How the attackers read it: {river['attackers']}"])
-    cfg["keep"] = [g for g, there in (("council", council), ("river", river)) if there]
+        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, strict=True, look=RIVER_LOOK, beside=searcher(river))
+        if two:
+            cfg["rows"]["r4-river"].update(through="b", base=BEST, sessions=RIVER_TWO_STEPS)
+            cfg["rows"]["r4-river"]["beside"].append(AGAINST_FIXED + two)
+    # If the time ends, what comes last is missing, and everybody else has an answer: first the council, then search on the outside bot's file, then on R4.
+    cfg["keep"] = sat = [g for g, there in (("council", council), ("b-river", over), ("river", river)) if there]
+    if len(sat) > 1:
+        cfg["last"] = [[sat[-1], part] for part in ("strong", "weak", "turned", "old")]
+    elif council:
+        cfg["last"] = [["council", "strong"]]
     return cfg
 
 

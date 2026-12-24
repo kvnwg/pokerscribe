@@ -1,7 +1,8 @@
 {
  "versions": {
-  "b": "yes",
+  "b": "no",
   "b-council": "council-pays-first.json",
+  "b-river": "b-river.json",
   "r4-river": "river.json"
  },
  "no stored answer": "its own rule",

@@ -17,18 +17,21 @@ FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
 RIVER = {"options": "streets=river&iters=400/300/1000", "frozen in": "def5678", "label": "made up", "speed": "made up", "attackers": "made up"}
-MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "r4-river": RIVER},
+B_RIVER = {**RIVER, "options": "streets=river&iters=300/1000&blind=0.2"}
+MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "b-river": MC.OUT, "r4-river": RIVER},
            "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December", "owner on two steps": ""}
+# With the owner's word on two steps all four can sit.
+WORD = {**MADE_UP, "versions": {**MADE_UP["versions"], "b-river": B_RIVER}, "owner on two steps": "yes, in two steps"}
 
 
-def without(*names, **more):
+def without(*names, settings=MADE_UP, **more):
     """The settings with some versions switched off, and everything that only they need left blank."""
-    x = json.loads(json.dumps({**MADE_UP, **more}))
+    x = json.loads(json.dumps({**settings, **more}))
     for n in names:
         x["versions"][n] = MC.OUT
     if "b-council" in names:
         x["owner on memory"] = ""
-        if "b" in names:
+        if "b" in names and x["versions"]["b-river"] == MC.OUT:
             x["no stored answer"] = x["owner on the file"] = ""
     return x
 
@@ -46,8 +49,8 @@ def refused(x):
     return str(e.value)
 
 
-def changed(where, name, value):
-    x = json.loads(json.dumps(MADE_UP))
+def changed(where, name, value, settings=MADE_UP):
+    x = json.loads(json.dumps(settings))
     x[where][name] = value
     return x
 
@@ -57,13 +60,13 @@ def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
     assert "no stored answer is still empty" in refused({**MADE_UP, "no stored answer": " "})
     assert "one option as name=value" in refused({**MADE_UP, "no stored answer": "ask r4"})
     assert "owner on memory" in refused({**MADE_UP, "owner on memory": ""})
-    for n in ("b", "b-council", "r4-river"):
+    for n in MC.SITTING:
         assert f"versions, {n} is still empty" in refused(changed("versions", n, ""))
-    for n, page in (("b-council", PAGE), ("r4-river", RIVER)):
-        assert "isn't a page in this folder" in refused(changed("versions", n, "nowhere.json")) and "isn't a page in this folder" in refused(changed("versions", n, "../exam/PLAN.md"))
+    for n, page in (("b-council", PAGE), ("b-river", B_RIVER), ("r4-river", RIVER)):
+        assert "isn't a page in this folder" in refused(changed("versions", n, "nowhere.json", WORD)) and "isn't a page in this folder" in refused(changed("versions", n, "../exam/PLAN.md", WORD))
         for one in page:
-            assert f"{n}'s frozen page: {one} still empty" in refused(changed("versions", n, {**page, one: ""}))
-        assert f"{n}'s frozen page has options, " in refused(changed("versions", n, {**page, "more": "x"}))
+            assert f"{n}'s frozen page: {one} still empty" in refused(changed("versions", n, {**page, one: ""}, WORD))
+        assert f"{n}'s frozen page has options, " in refused(changed("versions", n, {**page, "more": "x"}, WORD))
     assert "at least one" in refused(without("b", "b-council", "r4-river")) and "b is yes or no" in refused(changed("versions", "b", "maybe"))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "settings.json").write_text("{}")
@@ -73,12 +76,15 @@ def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
 
 
 def test_a_version_is_swapped_by_one_line():
-    for n, page, new, name in (("b-council", PAGE, OPTIONS + "&pays=0.06&credit=7.5", "council:plcp:{b}&map=1&"), ("r4-river", RIVER, "streets=river", "search6:{r4}&map=1&")):
-        cfg = MC.outside(made_up=changed("versions", n, {**page, "options": new}))
+    for n, page, new, name in (("b-council", PAGE, OPTIONS + "&pays=0.06&credit=7.5", "council:plcp:{b}&map=1&"), ("r4-river", RIVER, "streets=river", "search6:{r4}&map=1&"),
+                               ("b-river", B_RIVER, "streets=river&iters=400/1000", "over:")):
+        cfg = MC.outside(made_up=changed("versions", n, {**page, "options": new}, WORD))
+        if n == "b-river":
+            new += "@plcp:{b}"
         assert cfg["agents"][n] == name + new
         J.check_config(json.loads(json.dumps(cfg)))
         for bad in ("&limit=250", "&clock-ms=100"):
-            assert bad[1:] in refused(changed("versions", n, {**page, "options": new + bad}))
+            assert bad[1:] in refused(changed("versions", n, {**page, "options": page["options"] + bad}, WORD))
     # Another street would need leaf tables, and more time than the plan has.
     assert "streets=river" in refused(changed("versions", "r4-river", {**RIVER, "options": "iters=1/1/1"}))
 
@@ -99,7 +105,7 @@ def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
-    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "r4-river": "river.json"}}))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "b-river": "no", "r4-river": "river.json"}}))
     assert MC.outside() == MC.outside(made_up=MADE_UP)
 
 
@@ -126,12 +132,12 @@ def test_the_pages_that_wait_for_their_freeze_hold_versions_that_may_sit():
     with open(os.path.join(FOLDER, "settings.json"), encoding="utf-8") as f:
         assert json.load(f)["versions"]["b-council"] in ("council-pays-first.json", "council-with-memory.json", MC.OUT)
     pages = {}
-    for n, file in (("b-council", "council-pays-first.json"), ("b-council", "council-with-memory.json"), ("r4-river", "river.json")):
+    for n, file in (("b-council", "council-pays-first.json"), ("b-council", "council-with-memory.json"), ("b-river", "b-river.json"), ("r4-river", "river.json")):
         with open(os.path.join(FOLDER, file), encoding="utf-8") as f:
             page = json.load(f)
         pages[file] = page["options"]
         blank = {"frozen in": "abc1234", "fakes weakness": "+1.0 ± 0.3"}
-        assert MC.outside(made_up=changed("versions", n, {k: v or blank.get(k, "made up") for k, v in page.items()}))["agents"][n].endswith(page["options"])
+        assert page["options"] in MC.outside(made_up=changed("versions", n, {k: v or blank.get(k, "made up") for k, v in page.items()}, WORD))["agents"][n]
     assert pages["council-pays-first.json"] == pages["council-with-memory.json"] + "&pays=0.06&credit=7.5"
 
 
@@ -229,21 +235,28 @@ def test_the_job_fetches_the_file_and_starts_nothing_of_theirs(tmp_path):
     assert "attacker BR6, not asked: it is another program's file" in card and "rplus (stranger)" in card
 
 
-def answered(file, council, river=None):
-    """The whole exam with made-up results. A version without any is switched off."""
-    sits = {n: x for n, x in (("b", file), ("b-council", council), ("r4-river", river)) if x is not None}
-    cfg = json.loads(json.dumps(MC.outside(made_up=without(*({"b", "b-council", "r4-river"} - set(sits))))))
+def answered(file, council, river=None, over=None, two=""):
+    """The whole exam with made-up results. A version without any is switched off. ``over``: B with search on the river, which takes two steps. Then
+    the outside bot's file only measures, if it has no results of its own to be judged by."""
+    sits = {n: x for n, x in (("b", file), ("b-council", council), ("b-river", over), ("r4-river", river)) if x is not None}
+    x = without(*(set(MC.SITTING) - set(sits)), **{"owner on two steps": two or ("yes" if over else "")})
+    x["owner on the file"], x["no stored answer"] = "yes, 24 December", MC.OWN_RULE
+    x["versions"]["b-river"] = B_RIVER if over is not None else MC.OUT
+    cfg = json.loads(json.dumps(MC.outside(made_up=x)))
+    if "b" in cfg["rows"]:
+        sits = {"b": {}, **sits}
     cfg["attack"] = {"fcpa6": 1000, "wide-t": 1000}
     got: dict = {R.PREFIX + "sources.json": {"trees": {n: "lean" for n in cfg["files"]}}}
     for n, x in (*sits.items(), ("thinker", {"r-plus": 33.0, "stranger": -6.0}), ("big-pot", {"small": -24.0}), ("twin", {})):
-        M.played(cfg, n, x, got=got, se=2.5 if n == "big-pot" else 0.001 if n == "twin" else 0.2)
+        under = (file or {}) if R.row_config(cfg, n)["base"] == "b" else None
+        M.played(cfg, n, x, got=got, se=2.5 if n == "big-pot" else 0.001 if n == "twin" else 0.2, under=under)
     for name, line in got.items():      # the second name reads exactly 0
         if "-twin-" in name:
             line["minus"] = [{**m, "sums": [0.0, 0.0]} for m in line["minus"]]
         elif any(f"-{g}-" in name for g in cfg["keep"]):       # its sessions one by one, on cards that everybody shares
             n, r4 = line["sessions"], line["arms"][line["names"].index("r4")][0]
             line["kept"] = [[(a[0] - r4) / n + 9 * (-1) ** i for i in range(n)] for a in line["arms"]]
-    for n, x in (*sits.items(), ("likeliest", {"fcpa6": 30.0}), ("cut", {})):
+    for n, x in (*((n, x) for n, x in sits.items() if R.row_config(cfg, n)["version"]), ("likeliest", {"fcpa6": 30.0}), ("cut", {})):
         for t in R.LIMITS:
             M.attacked(cfg, t, R.row_config(cfg, n)["agent"], x.get(t, 0.0), 20.0, got)
     for n, v in (("r-plus", 0.0), ("likeliest", 259.0), ("cut", 20.0)):
@@ -261,40 +274,49 @@ RIVER_WINS, NOTHING = {"strong": 3.6}, {"strong": 0.0}
 
 @pytest.mark.parametrize("sits, words", [
     ((LOSES, {**TOP, "fcpa6": 25.0}, NOTHING), "R4 stays today's best."),
-    ((WINS, {"strong": -2.0}, NOTHING), "The bot is B alone, and new files are compared with it."),
-    ((LOSES, TOP, NOTHING), "never B alone, because that one didn't pass. New files go on being compared with R4."),
+    ((WINS, {"strong": -2.0}, NOTHING), "The bot is B alone. New files are compared with B alone, file against file."),
+    ((LOSES, TOP, NOTHING), "The bot is B with the council. It is never B alone, because that one didn't pass. New files go on being compared with R4 alone."),
     ((WINS, TOP, NOTHING), "The bot is B with the council. New files are compared with B alone"),
-    ((LOSES, {"strong": -2.0}, RIVER_WINS), "The bot is R4 with search on the river. We don't need the outside file."),
-    ((WINS, {"strong": -2.0}, RIVER_WINS), "B alone or R4 with search on the river. Two bots beat R4."),
-    ((LOSES, TOP, RIVER_WINS), "B with the council (never B alone) or R4 with search on the river. Two bots beat R4."),
-    ((WINS, TOP, RIVER_WINS), "B with the council or R4 with search on the river. Two bots beat R4."),
-    ((WINS, None, None), "The bot is B alone"),
+    ((LOSES, {"strong": -2.0}, RIVER_WINS), "The bot is R4 with search on the river. We don't need the outside file. New files go on being compared with R4 alone."),
+    ((WINS, {"strong": -2.0}, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B alone or R4 with search on the river. The next step is a direct match between them."),
+    ((LOSES, TOP, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or R4 with search on the river. "
+                               "It is never B alone, because that one didn't pass. The next step is a direct match between them, and a version with both ideas: B with the council and search on the river."),
+    ((WINS, TOP, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or R4 with search on the river. The next"),
+    ((WINS, None, None), "The bot is B alone."),
     ((None, None, RIVER_WINS), "The bot is R4 with search on the river."),
+    ((None, TOP, NOTHING, {"strong": 2.5, "weak": 1.0}), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or B with search on the river. "
+                                                         "It is never B alone, because nobody asked about that one."),
+    ((None, {"strong": -2.0}, NOTHING, {"strong": 2.5, "weak": 1.0}), "The bot is B with search on the river. It is never B alone, because nobody asked about that one. New files go on being compared with R4 alone."),
+    ((WINS, TOP, RIVER_WINS, {"strong": 2.5}), "3 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council, B with search on the river or R4 with search"),
+    ((LOSES, None, RIVER_WINS, {"strong": 2.5, "weak": 1.0}), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with search on the river or R4 with search on the river. "
+                                                              "It is never B alone, because that one didn't pass. The next step is a direct match between them. New"),
 ])
 def test_the_answer(sits, words):
-    """One line for each way the versions can pass, and no line about one that doesn't sit."""
+    """The plan's rule for the ways the versions can pass, and no line about one that doesn't sit."""
     cfg, got = answered(*sits)
-    read = R.reading(cfg, got)
+    read, sits = R.reading(cfg, got), (*sits, None)[:4]
     assert read["faults"] == []
     said = " ".join(program("prepare").outcome(cfg, got))
-    assert words in said and said.count("Two bots beat R4") == ("Two bots" in words)
-    names = ("B, the outside bot's file, alone:", "B with the council on top:", "R4 with search on the river: ")
-    assert [n in said for n in names] == [x is not None for x in sits]
-    assert ("No bot of somebody else sits here" in said) == (sits[0] is not None or sits[1] is not None)
-    assert ("yes, 24 December" in said) == (sits[1] is not None) and ("decision times" in said) == (sits[2] is not None)
+    assert words in said and said.count("bots beat R4") == ("bots beat" in words)
+    names, on_b = ("B, the outside bot's file, alone:", "B with the council on top:", "R4 with search on the river: ", "B with search on the river: "), any(sits[k] is not None for k in (0, 1, 3))
+    assert [f"**{n.strip()}" in said for n in names] == [x is not None for x in sits]
+    assert ("No bot of somebody else sits here" in said) == on_b
+    assert ("yes, 24 December" in said) == (sits[1] is not None) and ("decision times" in said) == (sits[2] is not None or sits[3] is not None)
     page = R.page(read)
-    assert ("r4 (stranger)" in page) == (sits[0] is not None or sits[1] is not None) and ("bot (stranger)" in page) == (sits[2] is not None)
-    if sits[1] is not None or sits[2] is not None:
+    assert ("r4 (stranger)" in page) == on_b and ("bot (stranger)" in page) == (sits[2] is not None) and ("| b | only measures | not asked |" in page) == ("nobody asked" in words)
+    if any(x is not None for x in sits[1:]):
         assert "What this exam can't see:" in page
 
 
-def test_the_two_that_think_are_compared_on_the_same_cards():
+def test_the_ones_that_think_are_compared_on_the_same_cards():
     kit = program("prepare")
     cfg, got = answered(WINS, {"strong": 0.9, "weak": 12.0}, {"strong": 3.6, "weak": 1.0})
-    assert kit.side_by_side(cfg, got) == ["**Side by side, on the same cards** (reported, it decides nothing): B with the council on top minus "
-                                          "R4 with search on the river: strong files -2.70 ± 0.00, weak tables +11.00 ± 0.00 bb/100."]
+    assert kit.side_by_side(cfg, got) == ["**Side by side, on the same cards**, bb/100 (reported, it decides nothing). B with the council on top minus "
+                                          "R4 with search on the river: strong files -2.70 ± 0.00, weak tables +11.00 ± 0.00."]
     del got[R.play_name("river", 2, "r4")]
     assert kit.side_by_side(cfg, got) == [] == kit.side_by_side(*answered(WINS, TOP, None))
+    said = kit.side_by_side(*answered(None, {"strong": 0.9, "weak": 12.0}, {"strong": 3.6, "weak": 1.0}, {"strong": 2.0, "weak": 0.5}))[0]
+    assert ". B with the council on top minus B with search on the river: strong files -1.10" in said and "B with search on the river minus R4 with search on the river: strong files -1.60" in said
 
 
 def test_the_river_search_is_held_to_a_plain_files_limits():
@@ -371,22 +393,70 @@ def test_the_job_looks_first(tmp_path):
         assert x["rows"]["new"]["verdict"] == R.READY         # this small exam has no full-size strangers
 
 
-# --- the council's row in two steps ----------------------------------------------------------------------
-
-WORD = {**MADE_UP, "owner on two steps": "yes, in two steps"}
-
+# --- results in two steps ----------------------------------------------------------------------
 
 def test_two_steps_only_with_the_owners_word():
-    one, two = (json.loads(json.dumps(MC.outside(made_up=x))) for x in (MADE_UP, WORD))
+    one, two = (json.loads(json.dumps(MC.outside(made_up=x))) for x in (MADE_UP, {**WORD, "versions": MADE_UP["versions"]}))
     J.check_config(two)
-    a, b = R.row_config(one, "b-council"), R.row_config(two, "b-council")
-    assert (a["through"], a["sessions"]["strong"], b["through"], b["sessions"]) == (None, 4000, "b", MC.TWO_STEPS)
-    assert "two steps" not in " ".join(a["beside"]) and b["beside"][-1].endswith("The owner on this: yes, in two steps")
-    assert {n: R.row_config(two, n) for n in two["rows"] if n != "b-council"} == {n: R.row_config(one, n) for n in one["rows"] if n != "b-council"}
-    # The file underneath sits beside the council on the council's own cards, which are the first of its many.
-    assert J.groups(two)["council"]["arms"] == ["b-council", "b", "r4", "r-plus"]
-    for out in ("b", "b-council"):
-        assert "takes both b and b-council" in refused(without(out, **{"owner on two steps": "yes"}))
+    for n, own, few in (("b-council", 4000, MC.TWO_STEPS), ("r4-river", 3000, MC.RIVER_TWO_STEPS)):
+        a, b = R.row_config(one, n), R.row_config(two, n)
+        assert (a["through"], a["base"], a["sessions"]["strong"], b["through"], b["base"], b["sessions"]) == (None, None, own, "b", "b" if n == "b-council" else "r4", few)
+        assert "two steps" not in " ".join(a["beside"]) and b["beside"][-1].endswith("The owner on this: yes, in two steps")
+    assert {n: R.row_config(two, n) for n in two["rows"] if n not in ("b-council", "r4-river")} == {n: R.row_config(one, n) for n in one["rows"] if n not in ("b-council", "r4-river")}
+    # The file underneath sits beside the council on the council's own cards, which are the first of its many. R4 with search has its own file beside it anyway.
+    assert J.groups(two)["council"]["arms"] == ["b-council", "b", "r4", "r-plus"] and J.groups(two)["river"]["arms"] == ["r4-river", "r4", "r-plus"]
+    assert "nothing to read in two" in refused(without("b-council", "r4-river", **{"owner on two steps": "yes"}))
+    # Search on the outside bot's file sits in two steps or not at all.
+    assert "b-river is read in two steps or not at all" in refused({**WORD, "owner on two steps": ""})
+
+
+def test_all_four_sit_together():
+    cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+    J.check_config(cfg)
+    assert cfg["agents"]["b-river"] == "over:streets=river&iters=300/1000&blind=0.2@plcp:{b}" and [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == list(MC.SITTING)
+    r = R.row_config(cfg, "b-river")
+    # Search on that file is held to a plain file's limits at every table where that has a tighter one, and it meets no copy of itself.
+    assert r["kind"] == "searcher" and r["strict"] is True and r["pool"] == r["turned"] == r["strangers"] == ["r4", "stranger", "second"] and (r["through"], r["base"]) == ("b", "b")
+    assert r["look"] is None and "can't run on search" in r["br6"] and "somebody else" in r["beside"][0] and r["sessions"] == MC.B_RIVER_TWO_STEPS
+    assert J.groups(cfg)["b-river"]["arms"] == ["b-river", "b", "r4", "r-plus"] and cfg["keep"] == ["council", "b-river", "river"]
+    # If the time ends, what is missing is R4 with search first. Without it, the search on the outside bot's file.
+    late = {(x["group"], x["part"]) for x in J.plays(cfg) if J.at_the_end(cfg, x)}
+    assert late == {("river", p) for p in ("strong", "weak", "turned", "old")}
+    less = json.loads(json.dumps(MC.outside(made_up=without("r4-river", settings=WORD))))
+    assert {x[0] for x in less["last"]} == {"b-river"} and MC.outside(made_up=without("b-river", "r4-river", settings=WORD))["last"] == [["council", "strong"]]
+
+
+@pytest.mark.parametrize("out", [(), ("b-council",), ("b-river",), ("r4-river",), ("b-council", "r4-river"), ("b-river", "r4-river")])
+def test_a_file_that_nobody_asks_about_only_measures(out):
+    """With two steps the outside bot's file sits in any case. If it is no version its attackers aren't paid for, and nothing changes for the others."""
+    asked, not_asked = (json.loads(json.dumps(MC.outside(made_up=without(*out, *more, settings=WORD, **({"owner on the file": "yes, 24 December", "no stored answer": MC.OWN_RULE}))))) for more in ((), ("b",)))
+    J.check_config(not_asked)
+    r = R.row_config(not_asked, "b")
+    assert (r["version"], r["measures"], r["attack"]) == (False, True, MC.MEASURES) and "b" not in J.attacked(not_asked) and "b" in J.attacked(asked)
+    assert J.plays(asked) == J.plays(not_asked)
+    for n in ("b-council", "b-river", "r4-river"):
+        assert n in out or R.row_config(asked, n) == R.row_config(not_asked, n)
+    assert "b," not in not_asked["about"]
+    for wrong in ({"measures": "yes"}, {"measures": True, "same": "r4"}):
+        with pytest.raises((J.Refused, KeyError)):
+            J.check_config({**not_asked, "rows": {**not_asked["rows"], "b": {**not_asked["rows"]["b"], **wrong}}})
+    alone = {n: {k: v for k, v in x.items() if k not in ("through", "base")} for n, x in not_asked["rows"].items()}
+    with pytest.raises(J.Refused, match="measures: somebody is read through b"):
+        J.check_config({**not_asked, "rows": alone})
+
+
+def test_r4_with_search_is_read_through_r4():
+    """Straight against R4, and through R4 against R+, on the many sessions of the outside bot's file. At that file's own table nobody plays many, so there it is one step."""
+    cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+    got = M.played(cfg, "r4-river", {"strong": 2.0}, got=M.played(cfg, "b", {"strong": 5.0}))
+    m, row = R.measured(cfg, got, "r4-river"), R.row_config(cfg, "r4-river")
+    assert m["missing"] == []
+    for t in row["pool"]:
+        few, many = got[R.play_name("river", 1, t)], got.get(R.play_name("b", 1, t))
+        fig = m["tables"][t]["tests"][1]
+        assert (fig["best"].mean, fig["best"].se) == pytest.approx((lambda f: (f.mean, f.se))(R.minus(few, "r4-river", "r4")))
+        want = R.minus(few, "r4-river", "r-plus") if t == "bot" else R.through(few, many, "r4-river", "r4", "r-plus")
+        assert (many is None) == (t == "bot") and (fig["fixed"].mean, fig["fixed"].se) == pytest.approx((want.mean, want.se))
 
 
 def test_two_steps_need_the_same_cards_and_as_many_sessions():
@@ -460,8 +530,10 @@ def test_a_council_that_adds_nothing_never_passes_where_its_file_fails():
         assert fails is None or any(fails in t and s == "fails" for t, s in states[1])
 
 
-def test_the_councils_strong_tables_are_the_jobs_last(tmp_path):
+def test_what_may_be_missing_is_played_last(tmp_path):
     cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+    assert {(x["group"], x["part"]) for x in J.plays(cfg) if J.at_the_end(cfg, x)} == {("river", p) for p in ("strong", "weak", "turned", "old")}
+    cfg = json.loads(json.dumps(MC.outside(made_up=without("r4-river"))))
     assert {(x["group"], x["part"]) for x in J.plays(cfg) if J.at_the_end(cfg, x)} == {("council", "strong")}
     with pytest.raises(J.Refused, match="last: a group and a part"):
         J.check_config({**cfg, "last": [["nobody", "strong"]]})
@@ -499,7 +571,8 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
-    typed = {**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "r4-river": "river.json"}}
+    (tmp_path / "b-river.json").write_text(json.dumps({**B_RIVER, "frozen in": "aaaaaaa"}))
+    typed = {**WORD, "versions": {"b": "no", "b-council": "with-memory.json", "b-river": "b-river.json", "r4-river": "river.json"}}
     (tmp_path / "settings.json").write_text(json.dumps(typed))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
@@ -516,14 +589,22 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(kit.subprocess, "run", run)
     assert kit.sources(str(tmp_path)) == ("sources match: commit abc1234, settings.json is in it, the council is the one frozen in abc1234, "
-                                          "the river search is the one frozen in def5678, its row is read in one step: the owner's word on two isn't there")
-    for file, name in (("council/src/rule.rs", "COUNCIL"), ("search/src/lib.rs", "RIVER SEARCH"), ("blueprint/src/lib.rs", "COUNCIL")):
+                                          "the search on B is the one frozen in aaaaaaa, the search on R4 is the one frozen in def5678, results are read in two steps, by the owner's word")
+    for file, name in (("council/src/rule.rs", "COUNCIL"), ("search/src/over.rs", "SEARCH ON B"), ("blueprint/src/lib.rs", "COUNCIL")):
         moved[:] = ["engine/crates/" + file]
         assert kit.sources(str(tmp_path)).startswith(f"THE CODE OF THE {name} CHANGED after ")
     moved[:] = ["engine/crates/gut/src/lib.rs"]         # neither of them plays through it
     assert kit.sources(str(tmp_path)).startswith("sources match")
     (tmp_path / "settings.json").write_text(json.dumps({**typed, "no stored answer": "else={r4}"}))
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+    for x, said in ((MADE_UP, "no search on B sits it, the search on R4 is the one frozen in def5678, results are read in one step: the owner's word on two isn't there"),
+                    (without("b-council", "r4-river"), "no council sits it, no search on B sits it, no search on R4 sits it")):
+        files = {"b-council": "with-memory.json", "r4-river": "river.json"}
+        x = {**x, "versions": {n: files.get(n, v) if v != MC.OUT else v for n, v in x["versions"].items()}}
+        (tmp_path / "settings.json").write_text(json.dumps(x))
+        (tmp_path / kit.CONFIG).write_text(json.dumps(MC.outside()))
+        moved[:] = []
+        assert kit.sources(str(tmp_path)).endswith(said)
 
 
 def test_the_small_whole_run(tmp_path):
@@ -538,5 +619,11 @@ def test_the_small_whole_run(tmp_path):
     cfg = program("dry_run").config(str(tmp_path))
     J.check_config(cfg)
     assert all(R.RANGES["tuning"][0] <= x <= R.RANGES["tuning"][1] for x in (*cfg["seeds"]["test"], cfg["seeds"]["attack"]))
-    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b", "b-council", "r4-river"] and cfg["fetched"] == ["b"]
+    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b-council", "b-river", "r4-river"] and cfg["fetched"] == ["b"]
+    assert "{r4}" not in json.dumps(cfg) and R.row_config(cfg, "b")["measures"] and R.row_config(cfg, "r4-river")["base"] == "mid"
+    # The versions are the ones that the frozen pages describe.
+    real = json.loads(json.dumps(MC.outside(made_up=program("dry_run").MADE_UP)))
+    for n, file in (("b-council", "council-pays-first.json"), ("b-river", "b-river.json"), ("r4-river", "river.json")):
+        with open(os.path.join(FOLDER, file), encoding="utf-8") as f:
+            assert json.load(f)["options"] in cfg["agents"][n] and cfg["agents"][n] == real["agents"][n].replace("{r4}", "{mid}")
     assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)

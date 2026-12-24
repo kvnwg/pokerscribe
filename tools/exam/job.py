@@ -88,7 +88,7 @@ def groups(cfg: dict) -> Dict[str, dict]:
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        out[r["group"]]["arms"] += [*([R.row_config(cfg, r["through"])["agent"]] if r["through"] else []), r["best"], r["fixed"]]
+        out[r["group"]]["arms"] += [*([r["base"]] if r["base"] else []), r["best"], r["fixed"]]
     for g in out.values():
         g["arms"] = list(dict.fromkeys(g["arms"]))
     return out
@@ -285,7 +285,7 @@ def check_config(cfg: dict) -> None:
     need(k["setting"] in R.LIMITS and {k["agent"], k["fixed"]} <= set(agents) and "." in k["mean"], "the known reading")
     # Who is a stranger is measured against the versions themselves, whoever today's best is. A stranger to one of two versions stands in
     # the list, and ``row_config`` leaves it out for the other.
-    versions = [r["agent"] for r in (R.row_config(cfg, n) for n in cfg["rows"]) if r["version"]]
+    versions = [r["agent"] for r in (R.row_config(cfg, n) for n in cfg["rows"]) if r["version"] or r["measures"]]
     for n in cfg["pool"] if versions else ():
         unlike = [v for v in versions if R.cards_of(cfg, n) != R.cards_of(cfg, v)]
         need(bool(unlike) or n not in cfg["strangers"], f"strangers: {n} sorts cards as {versions[0]} does")
@@ -294,13 +294,17 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("same cards") in (None, True), "same cards is true, or left out")
     for n in cfg["rows"]:       # read in two steps: the second one's sessions are the first of the other's many, table by table
         if (r := R.row_config(cfg, n))["through"]:
-            need(r["through"] in cfg["rows"] and r["through"] != n, f"through: {n} names another version")
+            need(r["through"] in cfg["rows"] and r["through"] != n, f"through: {n} names another row")
             v = R.row_config(cfg, r["through"])
-            need(v["version"] and r["version"] and v["through"] is None and v["group"] != r["group"] and cfg.get("same cards") is True
-                 and all(r[k] == v[k] for k in ("best", "fixed", "pool", "weak", "turned", "old", "strangers"))
-                 and all(v["sessions"].get(t, v["sessions"][p]) >= r["sessions"].get(t, r["sessions"][p])
-                         for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p]),
-                 f"through: {n} and {r['through']} sit at the same tables on the same cards, and {r['through']} plays at least as many sessions")
+            shared = [(p, t) for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p] if t in v["pool" if p == "strong" else p]]
+            need((v["version"] or v["measures"]) and r["version"] and v["through"] is None and v["group"] != r["group"] and cfg.get("same cards") is True
+                 and all(r[k] == v[k] for k in ("best", "fixed", "weak", "old")) and set(v["pool"]) <= set(r["pool"]) and r["base"] in (v["agent"], r["best"])
+                 and all(v["sessions"].get(t, v["sessions"][p]) >= r["sessions"].get(t, r["sessions"][p]) for p, t in shared),
+                 f"through: {n} sits wherever {r['through']} does, on the same cards, its base plays there, and {r['through']} plays at least as many sessions")
+        else:
+            need(r["base"] is None, f"base: {n} isn't read through anybody")
+        if r["measures"]:
+            need(r["measures"] is True and not (r["bad"] or r["same"]) and n in [x.get("through") for x in cfg["rows"].values()], f"measures: somebody is read through {n}")
     need(all(r.get("strict") in (None, True) for r in cfg["rows"].values()), "strict is true, or left out")
     for n, r in cfg["rows"].items():
         if (x := r.get("look")) is not None:

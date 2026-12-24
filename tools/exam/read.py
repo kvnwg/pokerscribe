@@ -278,18 +278,21 @@ def row_config(cfg: dict, name: str) -> dict:
     file doesn't sit among copies of itself: a version that plays it leaves that table out of its ``pool``. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
-    tables, in an exam that still reports them. ``through``: see ``measured``. ``strict``: a searcher
+    tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``measures``: no version, it only sits here
+    so that others can be read through it. ``strict``: a searcher
     that may lose no more than a plain file (it can only tighten the rule). ``look``: see ``sits``."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": [], "through": None, "strict": None, "look": None}, **cfg["rows"][name], "name": name}
-    searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
+            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None}, **cfg["rows"][name], "name": name}
+    if r["through"] and r["base"] is None:
+        r["base"] = cfg["rows"][r["through"]]["agent"]
+    searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
     mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
         r["pool"] = [t for t in r["pool"] if not mine == cards_of(cfg, t) == OUTSIDE]
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
     r["old"] = list(OLD) if cfg.get("old_tables") and not (r["bad"] or r["same"]) else []
     r["strangers"] = [t for t in cfg["strangers"] if mine is None or cards_of(cfg, t) != mine]
-    return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
+    return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"] or r["measures"]),
             "plain": plain_file(cfg, r["agent"]) is not None}
 
 
@@ -328,23 +331,23 @@ def cards(line: dict) -> tuple:
 
 
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
-    """Every figure of a version that is there. A row with ``through`` (another version's name: the same agent without what this one
-    adds) is read in two steps, table by table and test by test (``through``): what it adds to that one on its own sessions, and how
-    that one does on its many more."""
+    """Every figure of a version that is there. A row with ``through`` (another row's name) is read in two steps, table by table and test by
+    test (``through``): what it adds to its ``base`` on its own sessions, and how that one does on the other row's many more. The base is that row's own
+    agent, or a file that plays there too: today's best, for a version that is built on it. A table where the other row doesn't sit is read in one step."""
     r = row_config(cfg, name)
     via = row_config(cfg, r["through"]) if r["through"] else None
 
     def over(line: dict, other: Optional[dict]) -> Dict[str, Fig]:
-        return {who: minus(line, r["agent"], r[who]) if via is None else through(line, other or {}, r["agent"], via["agent"], r[who]) for who in ("best", "fixed")}
+        return {who: minus(line, r["agent"], r[who]) if other is None else through(line, other, r["agent"], r["base"], r[who]) for who in ("best", "fixed")}
 
     out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
-            cell, name_of = {}, turned_name if part == "turned" else play_name
+            cell, name_of, two = {}, turned_name if part == "turned" else play_name, via and t in via["pool" if part == "strong" else part]
             for test in (1, 2):
-                line, other = got.get(name_of(r["group"], test, t)), got.get(name_of(via["group"], test, t)) if via else None
-                if line is None or r["agent"] not in line["names"] or via and (other is None or cards(line) != cards(other)):
+                line, other = got.get(name_of(r["group"], test, t)), got.get(name_of(via["group"], test, t)) if two else None
+                if line is None or r["agent"] not in line["names"] or two and (other is None or cards(line) != cards(other)):
                     out["missing"].append(f"{t}{' alone' if part == 'turned' else ''}, test {test}")
                     continue
                 cell[test] = over(line, other)
@@ -354,10 +357,11 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
         lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
-        many = {k: got.get(old_name(via["group"], k, t)) if via else None for k in lines}
+        two = via and t in via["old"]
+        many = {k: got.get(old_name(via["group"], k, t)) if two else None for k in lines}
         out["old"][t] = {"part": "old", "stranger": False, "tests": {
             k: {**over(x, many[k]), "hands": x["sessions"] * x["hands"], "illegal": x["illegal"][x["names"].index(r["agent"])]}
-            for k, x in lines.items() if via is None or many[k] and cards(x) == cards(many[k])}}
+            for k, x in lines.items() if not two or many[k] and cards(x) == cards(many[k])}}
     for t in r["weak"] if r["version"] and cfg.get("b0") else ():
         if cells := [x for k in (1, 2) if (x := beside_b0(cfg, got, r, k, t))]:
             out["b0"][t] = {"sessions": sum(x["sessions"] for x in cells), "tests": len(cells),
@@ -579,7 +583,9 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
         j, r = row["judged"], row["config"]
         full = full_strangers(cfg, r["strangers"])
         row["verdict"], row["reasons"] = j["verdict"], j["reasons"]
-        if r["same"]:
+        if r["measures"]:
+            row["verdict"], row["reasons"] = "only measures", ["others are read through it, so nobody asks whether it is better"]
+        elif r["same"]:
             row["verdict"] = "the same" if row["right"] else "**not the same**"
         elif r["version"] and faults:
             row["verdict"], row["reasons"] = "not yet", ["the exam: " + x for x in faults] + j["reasons"]
@@ -726,9 +732,9 @@ def page(got: dict) -> str:
     out += ["| Version | Verdict | Fails | Strong players | Weaker players |", "| --- | --- | --- | --- | --- |"]
     for name, row in got["rows"].items():
         j = row["judged"]
-        won = [ASKED[j["won"][k]] if row["config"][t] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
+        won = [ASKED[j["won"][k]] if row["config"][t] and not row["config"]["measures"] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
         what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
-        out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
+        out.append(f"| {name}{what} | {row['verdict']} | {'not asked' if row['config']['measures'] else j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
     out += [f"| {name} | not played | | | |" for name in got["not played"]]
     out += [line for name, why in got["not played"].items() for line in ("", f"**{name} wasn't played:** {why}.")]

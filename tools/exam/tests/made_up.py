@@ -56,15 +56,16 @@ def sums(mean, se, n):
     return [n * mean, (n - 1) * n * se * se + n * mean * mean]
 
 
-def played(cfg, name, gains, se=0.35, got=None):
+def played(cfg, name, gains, se=0.35, got=None, under=None):
     """The played tables of a version. ``gains``: over today's best, by table (or ``strong``, ``weak``, ``all``);
     a number, or one for each test. ``("fixed", table)`` for the gain over the fixed file, if it isn't the same.
-    ``turned``, or ``("turned", table)``: how much less a strong file alone wins from five of it."""
+    ``turned``, or ``("turned", table)``: how much less a strong file alone wins from five of it. ``under``: the same for the one that it sits on, if
+    it is read through that one."""
     from tools.exam import job as J
     got = {} if got is None else got
     r = R.row_config(cfg, name)
 
-    def of(table, part, test, who):
+    def of(table, part, test, who, gains=gains):
         own = (("turned", table), (who, part)) if part == "turned" else ((who, table), table, (who, part))
         for key in (*own, part, (who, "all"), "all"):
             if key in gains:
@@ -79,6 +80,8 @@ def played(cfg, name, gains, se=0.35, got=None):
         side = -1 if x["part"] == "turned" else 1       # there the figures are the lone file's
         level = {r["agent"]: 0.0, r["best"]: -side * of(x["table"], x["part"], x["test"], "best"),
                  r["fixed"]: -side * of(x["table"], x["part"], x["test"], "fixed")}
+        if under is not None:
+            level[r["base"]] = level[r["best"]] + side * of(x["table"], x["part"], x["test"], "best", under)
         got[J.result_name(x)] = {
             "names": names, "sessions": n, "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(names),
             "arms": [sums(level.get(a, 0.0), 0.4, n) for a in names],

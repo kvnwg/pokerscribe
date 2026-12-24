@@ -9,12 +9,13 @@
 
 ``settings`` and ``files`` are the council's (``../council/prepare.py``) with this folder's names. Standard library only."""
 import importlib.util
+import itertools
 import json
 import os
 import re
 import subprocess
 import sys
-from typing import Dict, List
+from typing import Dict, List, Sequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("council_prepare", os.path.join(HERE, "..", "council", "prepare.py"))
@@ -22,7 +23,7 @@ K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R, ROOT, CONF = K.MC, K.R, K.ROOT, K.CONF
 EXAMPLE, SETTINGS, CONFIG = "cloud-exam-outside.env.example", "cloud-exam-outside.env", "exam-outside.json"
-FILE, COUNCIL, RIVER = "b", "b-council", "r4-river"
+FILE, COUNCIL, B_RIVER, RIVER = MC.SITTING
 
 
 def config() -> dict:
@@ -61,7 +62,7 @@ def sources(conf: str = CONF) -> str:
     if git("status", "--porcelain", "--", *(os.path.relpath(x, ROOT) for x in typed)):
         return "settings.json OR A FROZEN PAGE ISN'T COMMITTED: stop"
     x, said = MC.guest_settings(), [f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it"]
-    for name, page, code in (("council", x["council"], K.COUNCIL), ("river search", x["river"], uses("search"))):
+    for name, page, code in (("council", x["council"], K.COUNCIL), ("search on B", x["b-river"], uses("search")), ("search on R4", x["r4-river"], uses("search"))):
         if page is None:
             said.append(f"no {name} sits it")
             continue
@@ -72,50 +73,54 @@ def sources(conf: str = CONF) -> str:
         if moved:
             return f"THE CODE OF THE {name.upper()} CHANGED after {page['frozen in']} ({', '.join(moved.splitlines())}): stop"
         said.append(f"the {name} is the one frozen in {page['frozen in']}")
-    if x["council"]:
-        said.append("its row is read in two steps, by the owner's word" if x["two steps"] else "its row is read in one step: the owner's word on two isn't there")
+    if x["council"] or x["b-river"] or x["r4-river"]:
+        said.append("results are read in two steps, by the owner's word" if x["two steps"] else "results are read in one step: the owner's word on two isn't there")
     return ", ".join(said)
 
 
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
 
-# What we then have, by who passed (PLAN.md, "What each verdict means").
-ALONE = "The bot is B alone, and new files are compared with it."
-ON_TOP = "The bot is B with the council, and never B alone, because that one didn't pass. New files go on being compared with {best}."
-SEARCH = "The bot is {best} with search on the river. We don't need the outside file. New files are compared with {best} alone, and the search goes on top of whoever wins."
-DIRECT = " Two bots beat {best}. The figures on the same cards, below, say who is ahead. The next step is a direct match between them, and a version with both ideas: B with search on the river."
-THEN = {
-    (): "{best} stays today's best. B stays a stranger in other versions' exams.",
-    (FILE,): ALONE,
-    (COUNCIL,): ON_TOP,
-    (FILE, COUNCIL): "The bot is B with the council. New files are compared with B alone, file against file.",
-    (RIVER,): SEARCH,
-    (FILE, RIVER): "Until the next step the bot is the one that is ahead below, B alone or {best} with search on the river." + DIRECT,
-    (COUNCIL, RIVER): "Until the next step the bot is the one that is ahead below, B with the council (never B alone) or {best} with search on the river." + DIRECT,
-    (FILE, COUNCIL, RIVER): "Until the next step the bot is the one that is ahead below, B with the council or {best} with search on the river." + DIRECT,
-}
-CALLED = {FILE: "B, the outside bot's file, alone", COUNCIL: "B with the council on top", RIVER: "R4 with search on the river"}
+CALLED = {FILE: "B, the outside bot's file, alone", COUNCIL: "B with the council on top", B_RIVER: "B with search on the river", RIVER: "R4 with search on the river"}
+
+
+def then(yes: Sequence[str], best: str, asked: bool = True) -> str:
+    """What we then have, by who passed (PLAN.md, "What each verdict means"). ``asked``: whether B alone was a version here."""
+    bots = [n for n in yes if n != FILE] or list(yes)
+    if RIVER in yes and FILE in yes and len(bots) == 1:
+        bots = [FILE, RIVER]
+    names = {FILE: "B alone", COUNCIL: "B with the council", B_RIVER: "B with search on the river", RIVER: f"{best} with search on the river"}
+    if not bots:
+        return f"{best} stays today's best. B stays a stranger in other versions' exams."
+    new = "New files are compared with B alone, file against file." if FILE in yes else f"New files go on being compared with {best} alone."
+    why = "that one didn't pass" if asked else "nobody asked about that one"
+    never = "" if FILE in yes or not {COUNCIL, B_RIVER} & set(bots) else f" It is never B alone, because {why}."
+    if len(bots) == 1:
+        return f"The bot is {names[bots[0]]}.{never}" + (" We don't need the outside file." if bots == [RIVER] else "") + " " + new
+    both = " and a version with both ideas: B with the council and search on the river" if COUNCIL in bots else ""
+    return (f"{len(bots)} bots beat {best}. Until the next step the bot is the one that is ahead on the same cards, below: {', '.join(names[n] for n in bots[:-1])} or {names[bots[-1]]}.{never} "
+            f"The next step is a direct match between them{',' if both else ''}{both}. {new}")
 
 
 def side_by_side(cfg: dict, got: Dict[str, dict]) -> List[str]:
-    """``b-council`` minus ``r4-river``, bb/100: the same seat, the same cards, the same opponents, session by session. It decides nothing."""
-    rows, out = {n: R.row_config(cfg, n) for n in (COUNCIL, RIVER) if n in cfg["rows"]}, []
-    if len(rows) < 2:
-        return out
-    for words, part, name, tables in (("strong files", "strong", R.play_name, [t for t in rows[COUNCIL]["pool"] if t in rows[RIVER]["pool"]]),
-                                      ("weak tables", "weak", R.play_name, rows[COUNCIL]["weak"])):
-        figs = []
-        for t in tables:
-            for test in (1, 2):
-                lines = [got.get(name(rows[n]["group"], test, t)) for n in (COUNCIL, RIVER)]
+    """The versions that think, two by two, bb/100: the same seat, the same cards, the same opponents, session by session. It decides nothing."""
+    rows, said = {n: R.row_config(cfg, n) for n in (COUNCIL, B_RIVER, RIVER) if n in cfg["rows"]}, []
+    for one, two in itertools.combinations(rows, 2):
+        out = []
+        for words, part, tables in (("strong files", "pool", [t for t in rows[one]["pool"] if t in rows[two]["pool"]]), ("weak tables", "weak", rows[one]["weak"])):
+            figs = []
+            for t, test in itertools.product(tables, (1, 2)):
+                lines = [got.get(R.play_name(rows[n]["group"], test, t)) for n in (one, two)]
                 if None in lines:
-                    return []
-                a, b = (x["kept"][x["names"].index(rows[n]["agent"])] for n, x in zip((COUNCIL, RIVER), lines))
+                    break
+                a, b = (x["kept"][x["names"].index(rows[n]["agent"])] for n, x in zip((one, two), lines))
                 d = [x - y for x, y in zip(a, b)]       # the shorter one's sessions
                 figs.append(R.figure(len(d), sum(d), sum(v * v for v in d)))
-        f = R.average(figs)
-        out.append(f"{words} {f.mean:+.2f} ± {f.se:.2f}")
-    return [f"**Side by side, on the same cards** (reported, it decides nothing): {CALLED[COUNCIL]} minus {CALLED[RIVER]}: {', '.join(out)} bb/100."]
+            if len(figs) == 2 * len(tables):
+                f = R.average(figs)
+                out.append(f"{words} {f.mean:+.2f} ± {f.se:.2f}")
+        if len(out) == 2:
+            said.append(f"{CALLED[one]} minus {CALLED[two]}: {', '.join(out)}")
+    return [f"**Side by side, on the same cards**, bb/100 (reported, it decides nothing). {'. '.join(said)}."] if said else []
 
 
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
@@ -123,7 +128,7 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
     rows = read["rows"]
-    sat = [n for n in CALLED if n in rows]
+    sat = [n for n in CALLED if n in rows and rows[n]["config"]["version"]]
     out, yes = [], tuple(n for n in sat if rows[n]["verdict"] == "adopt")
     for n in sat:
         row, words = rows[n], CALLED[n]
@@ -137,7 +142,7 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     if any(rows[n]["verdict"] not in ("adopt", "don't adopt") for n in sat):
         out.append("Nothing is switched before everybody has an answer.")
     else:
-        out.append(THEN[yes].format(best=best.upper()))
+        out.append(then(yes, best.upper(), asked=FILE in sat))
         if yes:
             out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
     out += [f"**{CALLED[n]}: not played.** {why[0].upper()}{why[1:]}." for n, why in read["not played"].items()]
