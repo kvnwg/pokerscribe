@@ -147,9 +147,9 @@ impl Notes {
                 *note += chance.max(LEAST_HAND).ln();
             }
         }
-        let by_file = match (hand, &reading.as_file[seat]) {
-            (Some(i), Some(weights)) => weights[i] as f64,
-            _ => reading.chance_of_file(seat, dead),
+        let by_file = match hand.and_then(|i| reading.as_file[seat].most(i)) {
+            Some(chance) => chance as f64,
+            None => reading.chance_of_file(seat, dead),
         };
         self.file += by_file.max(LEAST_HAND).ln();
     }

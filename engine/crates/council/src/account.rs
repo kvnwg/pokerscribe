@@ -6,6 +6,9 @@
 //! which is taken off. The worth of a move is what it wins if everybody plays on by our file, the others' cards being drawn
 //! from what our file would hold after their moves. Their real cards would be wrong: a bluff would count as a
 //! gift when it is called, and nobody would see the same bluff when it works.
+//!
+//! A hand books nothing, neither a gift nor a gain, if at one of the player's moves our file has no stored answer for its cards
+//! ([`crate::gaps`]): there are no moves of ours to compare with.
 
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Config, State};
@@ -13,6 +16,7 @@ use nlhe::{Action, Config, State};
 use crate::cards::Starts;
 use crate::dice::{mix, Dice};
 use crate::fixed::{spot, turned};
+use crate::gaps::unstored;
 use crate::playout::{against_copies, dealt, lost};
 use crate::reading::Reading;
 use crate::File;
@@ -108,10 +112,14 @@ pub fn paid(s: &State, seat: usize, file: &dyn File, salt: u64) -> f64 {
     let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
     let mut at = State::new(&table.expect("a hand that was played"), *s.deal()).expect("the same cards");
     let mut reading = Reading::default();
-    let hand = Starts::get().at(s.hole_cards(seat)) as u64;
+    let hole = s.hole_cards(seat);
+    let hand = Starts::get().at(hole) as u64;
     let mut sum = 0.0;
     for m in s.history() {
         if m.seat as usize == seat {
+            if unstored(file, &at, &[hole])[0] {
+                return 0.0;
+            }
             let seed = mix(mix(salt ^ 0x9A1D, spot(&turned(&at))), hand);
             let compared = compare(&at, m.action, &mut reading, file, seed, DEALS);
             sum += compared.gift(WOULD).0 - compared.gain(WOULD);

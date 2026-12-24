@@ -7,8 +7,12 @@ use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
 use council::account::paid;
 use council::agent::{agent, heard, Council, Named};
 use council::notes::Notes;
-use nlhe::Action;
+use holed::{Hole, Holed};
+use lbr::PublicState;
+use nlhe::{Action, Config, State};
 
+#[path = "common/holed.rs"]
+mod holed;
 #[path = "common/toy.rs"]
 mod toy;
 
@@ -121,4 +125,42 @@ fn a_book_repeats() {
     println!("the caller: {gave:.1} big blinds in {hands} hands; our file: {own:.1}, booked in {odd} of {all}");
     assert!(hands > 10 && gave > 1.0);
     assert!(odd * 10 < all && own.abs() < gave / 5.0);
+}
+
+/// Where our file has no stored answer for the cards that were turned up, the hand books nothing. Taken at its word, the
+/// rule that plays there would book gifts and gains.
+#[test]
+fn a_gap_books_nothing() {
+    for hole in [Hole::Unraised, Hole::SevenDeuce] {
+        let of = |options: &str| Council::new(Arc::new(Holed(hole)), Named::parse(options).expect("options").options);
+        let (told, untold) = (of("x?kinds=none"), of("x?kinds=none&quiet=off"));
+        // hands that met the hole, how many of them the rule would book, hands elsewhere that book something
+        let count: Mutex<[u32; 3]> = Mutex::default();
+        let seen = |x: SessionSeen<'_>| {
+            let s = &x.hand.state;
+            for seat in (0..6).filter(|&p| s.active_mask().count_ones() >= 2 && !s.is_folded(p)) {
+                let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
+                let mut at = State::new(&table.expect("a table"), *s.deal()).expect("the same cards");
+                let mut met = false;
+                for m in s.history() {
+                    met |= m.seat as usize == seat && hole.is_at(&PublicState::new(&at), s.hole_cards(seat));
+                    at.apply(m.action).expect("a legal move");
+                }
+                let booked = paid(s, seat, told.file(), 9);
+                let mut count = count.lock().expect("no thread has died");
+                if met {
+                    assert_eq!(booked, 0.0);
+                    count[0] += 1;
+                    count[1] += (paid(s, seat, untold.file(), 9) != 0.0) as u32;
+                } else {
+                    count[2] += (booked != 0.0) as u32;
+                }
+            }
+        };
+        let config = SessionConfig { hands: 100, threads: 4, ..SessionConfig::new(1_317_111, 4) };
+        play_sessions(&config, &[caller()], &|_| vec![file(); 5], &seen).expect("a table");
+        let [met, by_rule, elsewhere] = count.into_inner().expect("no thread has died");
+        println!("{hole:?}: {met} shown hands met it, the rule would book {by_rule} of them; {elsewhere} others book something");
+        assert!(met > 0 && by_rule > 0 && elsewhere > 0, "too little to say anything");
+    }
 }

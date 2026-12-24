@@ -15,7 +15,7 @@ use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::models::{Boards, Drawer, Model};
 use crate::playout::{lost, PLANS};
-use crate::reading::weigh_as_file;
+use crate::reading::AsFile;
 use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
 use crate::spot::{Seen, SEATS};
 use crate::File;
@@ -75,8 +75,8 @@ pub struct Followed {
     seen: [Vec<(Seen, State)>; SEATS],
     read: usize,
     ranges: Vec<Range>,
-    /// By seat: moves read, and each hand's chance as our own file would play it.
-    as_file: [(usize, Vec<f32>); SEATS],
+    /// By seat: moves read, and what they say if it plays our own file.
+    as_file: [(usize, AsFile); SEATS],
     /// By seat: whether the council was open against it at one of our decisions.
     pub(crate) open: [bool; SEATS],
 }
@@ -117,19 +117,34 @@ impl Followed {
         (drawer, likely)
     }
 
-    /// The same if `seat` plays our file.
-    fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> (Drawer, f64) {
-        let (read, weights) = &mut self.as_file[seat];
-        if weights.is_empty() {
-            weights.resize(HANDS, 1.0);
-        }
+    /// What the moves of `seat` say if it plays our file.
+    fn as_file(&mut self, file: &dyn File, seat: usize) -> &AsFile {
+        let (read, as_file) = &mut self.as_file[seat];
         for (o, before) in &self.seen[seat][*read..] {
-            weigh_as_file(before, o.did, file, weights);
+            as_file.weigh(before, o.did, file);
         }
         *read = self.seen[seat].len();
-        let drawer = Drawer::new(weights.iter().zip(free).map(|(&w, &free)| if free { w as f64 } else { 0.0 }));
-        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
-        (drawer, likely)
+        as_file
+    }
+
+    /// How much of what `seat` could hold met a gap in our file at one of its moves ([`crate::gaps`]).
+    pub fn gap(&mut self, file: &dyn File, seat: usize) -> f64 {
+        self.as_file(file, seat).gap()
+    }
+
+    /// Each hand's weight if `seat` plays our file.
+    fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> Drawer {
+        let as_file = self.as_file(file, seat);
+        let weight = |i: usize| as_file.weight(i).map_or(1.0, |w| w as f64);
+        Drawer::new(free.iter().enumerate().map(|(i, &free)| if free { weight(i) } else { 0.0 }))
+    }
+
+    /// The chance our file had of acting as `seat` did. Where it has gaps, the most it can be.
+    fn chance_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
+        let as_file = self.as_file(file, seat);
+        let most = |i: usize| as_file.most(i).map_or(1.0, |w| w as f64);
+        let sum: f64 = free.iter().enumerate().map(|(i, &free)| if free { most(i) } else { 0.0 }).sum();
+        sum / free.iter().filter(|x| **x).count() as f64
     }
 }
 
@@ -201,7 +216,7 @@ impl<'a> Others<'a> {
     /// How likely each kind of model was to act as `live()[k]` did, and how likely our own file.
     pub fn chances(&self, k: usize, followed: &mut Followed, file: &dyn File) -> (Vec<f64>, f64) {
         let chances = (0..self.kinds.len()).map(|kind| self.of_kind(kind, followed).chances[k]).collect();
-        (chances, followed.range_of_file(file, self.live[k], &self.free).1)
+        (chances, followed.chance_of_file(file, self.live[k], &self.free))
     }
 }
 
@@ -495,7 +510,7 @@ pub fn judge<'a>(
     // What each move brings against copies of our file, all deals together.
     let mut safe = vec![0i64; count * all.len()];
     if hedge > 0.0 && open.contains(&true) {
-        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free).0).collect();
+        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free)).collect();
         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
         let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock };
         let mut chips = vec![];

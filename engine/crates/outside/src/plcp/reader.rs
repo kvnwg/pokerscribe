@@ -242,6 +242,19 @@ impl Reader {
         })
     }
 
+    /// Writes for each of `hands` whether the file has nothing stored for it here, so that the rule makes
+    /// the move ([`Answer::stored`] for many hands at once).
+    pub fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
+        let at = self.situation(public);
+        if at.walk.lost {
+            return out.fill(true);
+        }
+        let (groups, node) = (self.board(public.board()), self.node(&at));
+        for (h, slot) in hands.iter().zip(out) {
+            *slot = node[groups[combo_index(h[0], h[1])] as usize].is_none();
+        }
+    }
+
     /// What the bot does with every hand, in one call.
     pub fn all_hands(&self, public: &PublicState<'_>) -> AllHands {
         let at = self.situation(public);
@@ -504,6 +517,11 @@ mod tests {
                 c.filter(|m| *m.0 == a).map(|m| m.1 as f64).sum()
             };
             let at = reader.situation(&public);
+            let mut unstored = vec![false; NUM_COMBOS];
+            reader.unstored(&public, &hands, &mut unstored);
+            for (&hand, &unstored) in hands.iter().zip(&unstored) {
+                assert_eq!(reader.answer(&at, hand, &[]).stored, !unstored);
+            }
             let mut by_rule = 0;
             for &a in &all.moves {
                 let mut range = vec![0.0; NUM_COMBOS];
