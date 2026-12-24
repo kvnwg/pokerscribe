@@ -25,6 +25,7 @@ arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
 eval = { path = "../eval" }
+exam = { path = "../exam" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }

@@ -378,6 +378,13 @@ touched.
 The river solver is connected in a different way: `app/solver/rust_backend.py` runs the
 program `subgame-solve` as a separate process and does not use this module.
 
+### B0 at the exam's weak tables
+
+`exam_play(table, seed, agents, sessions, stream=0, first=0, hands=300, keep=0)` plays one weak table of the exam
+(`engine/crates/exam`) with Rust or Python agents in the seat, on the exam's own cards, and returns the line `exam
+play` prints. A sealed seed or a held-out table is a `ValueError`. `b0_equity` and `b0_range` are B0's card simulation
+in Rust, number for number (`engine/crates/exam/src/b0.rs`). `tools/exam/b0.py` uses all three.
+
 ## Toy games for learners (N0)
 
 `ToyGame` and `ToyEnv` expose the `toygames` crate's Kuhn (2 to 8 players) and Leduc (2 or 3)
@@ -537,6 +544,7 @@ variants part; two processes give the same comparison as one.
 | `src/cards.rs` | Cards coming in from Python. |
 | `src/hand_eval.rs` | `eval5`, `eval6`, `eval7`, `hand_category`. |
 | `src/game.rs` | `State`, `LegalActions`, `new_hand`. |
+| `src/exam_tables.rs` | `exam_play`, `b0_equity`, `b0_range` (the exam's weak tables, for `tools/exam/b0.py`). |
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
 | `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `src/toy.rs` | `ToyGame`, `ToyEnv`: Kuhn and Leduc for learners, scored exactly. |

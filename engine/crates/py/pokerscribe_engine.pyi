@@ -424,3 +424,28 @@ def run_match(
     rake: Optional[str] = None,
     first_deal: int = 0,
 ) -> MatchReport: ...
+
+def exam_play(
+    table: str,
+    seed: int,
+    agents: Sequence[Union[str, Agent]],
+    sessions: int,
+    *,
+    stream: int = 0,
+    first: int = 0,
+    hands: int = 300,
+    keep: int = 0,
+) -> str:
+    """A weak table of the exam ("formula", "amateur", "learned", "old:NAME"), each agent in the same seat on the
+    same cards: the line `exam play` prints, as JSON (engine/crates/exam)."""
+    ...
+
+def b0_range(range: bytes, seen: bytes) -> bytes:
+    """The hands of `range` (card numbers, two a hand) without a card of `seen`, in order."""
+    ...
+
+def b0_equity(
+    hero: bytes, board: bytes, opponents: int, range: Optional[bytes], deck: bytes, seed: int, iterations: int
+) -> Tuple[float, float, int, bool]:
+    """B0's card simulation, number for number: (total, squares, count, exact). Used by tools/exam/b0.py."""
+    ...
