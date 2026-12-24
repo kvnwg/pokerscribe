@@ -18,7 +18,7 @@ if [ ! -s "$W/new.bps" ]; then
 fi
 if [ ! -s "$W/stranger.bps" ]; then
   log "train the stranger to $OLD"
-  train stranger k10s 1317339 $OLD
+  train stranger k10s 1317340 $OLD
   mv "$W/run-stranger/strategy-$OLD.bps" "$W/stranger.bps" && rm -r "$W/run-stranger"
 fi
 seed=1317334; for f in new old; do
