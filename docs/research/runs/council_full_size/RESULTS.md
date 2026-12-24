@@ -46,9 +46,9 @@ That lead is real but small, and the simpler version has things going for it tha
   change-stations (so only about 43 hands after the change there), and 2,032 to 2,532 in the long sessions.
 - **What it can't show.** The copies of real people come from hands of 2009. Only the "change" tables ever adapt, and
   only in one way. The stranger is a small file trained for 4 minutes. No attacker has tried the council yet.
-- **The raw results** (50 small files, sha256 of the packed file
-  `cda6914f1d6eba11e9a10d006775b305cde1582fca1580a2e4cd75bc4c9802f7`) are on the owner's Mac and with the run's other files in
-  cloud storage, not in the repository yet.
+- **The raw results** are in `results.tar.xz` here (50 small files, sha256
+  `65d5964df7c1163db1376a627721de49c32956fcaf41de09e98390284d3d485e`). Unpack it and run
+  `prepare.py result FOLDER/council`: it gives the print below, word for word.
 
 ## The reader's print, whole
 
