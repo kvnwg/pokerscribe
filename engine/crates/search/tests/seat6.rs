@@ -35,7 +35,7 @@ use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
 use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
-use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
+use search::six::{Flops, MultiPlay, MultiSix, Multiway, SixSettings};
 use search::solve::LeafChoice;
 use search::table_preflop::TablePreflopSettings;
 
@@ -214,6 +214,27 @@ fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
 }
 
 #[test]
+fn the_leaf_tables_are_the_file_s_own_unless_another_is_named() {
+    assert!(parse("f.bps?leaf=g.bps.leaf").leaf_of.is_none());
+    let n = parse("f.bps?min=32&leaf-of=old/g.bps&tables=t");
+    assert_eq!(n.leaf_of.as_deref(), Some(std::path::Path::new("old/g.bps")));
+    assert_eq!(n.label(), "search6:f.bps?leaf-of=g.bps");
+}
+
+#[test]
+fn the_blind_share_is_none_unless_named() {
+    assert_eq!(SixSettings::gate().two.blind, 0.0);
+    let same = parse("f.bps?blind=0");
+    assert_eq!((same.settings.two.blind, same.label()), (0.0, "search6:f.bps".into()));
+    let n = parse("f.bps?leaf-values=f16&blind=0.1");
+    assert_eq!(n.settings.two.blind, 0.1);
+    assert_eq!(n.label(), "search6:f.bps?blind=0.1&leaf-values=f16");
+    for wrong in ["1", "-0.1", "2", "NaN", "a"] {
+        assert!(Named::parse(&format!("f.bps?blind={wrong}")).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     assert_eq!(parse("f.bps").settings.multiway, Multiway::Blueprint);
     assert_eq!(
@@ -281,6 +302,39 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     }
     assert!(on("mwork=0/none/none").contains("flop/turn/river"));
     assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
+}
+
+#[test]
+fn every_flop_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").flops, Flops::All);
+    assert_eq!(parse("f.bps?flops=all").label(), "search6:f.bps");
+    let n = parse("f.bps?flops=big&blind=0.2");
+    assert_eq!((n.flops, n.label()), (Flops::Big, "search6:f.bps?flops=big&blind=0.2".into()));
+    assert!(refused("f.bps?flops=three").contains("all, two or big"));
+    assert!(refused("f.bps?adapt=on&env=arena&flops=two").contains("flops"));
+}
+
+#[test]
+fn every_street_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").streets, [true; 3]);
+    assert_eq!(parse("f.bps?streets=flop+turn+river").label(), "search6:f.bps");
+    let n = parse("f.bps?streets=river&blind=0.2");
+    assert_eq!((n.streets, n.label()), ([false, false, true], "search6:f.bps?streets=river&blind=0.2".into()));
+    assert_eq!(parse("f.bps?streets=river+flop&flops=two").label(), "search6:f.bps?flops=two&streets=flop+river");
+    for bad in ["", "preflop", "flop+flop", "flop,river"] {
+        assert!(refused(&format!("f.bps?streets={bad}")).contains("streets"));
+    }
+    assert!(refused("f.bps?streets=turn+river&leaf-of=g.bps").contains("no leaf tables"));
+    assert_eq!(parse("f.bps?streets=flop&leaf-of=g.bps").streets, [true, false, false]);
+    assert!(refused("f.bps?adapt=on&env=arena&streets=turn").contains("streets="));
+}
+
+#[test]
+fn the_cache_of_pots_of_two_is_bounded_only_when_named_and_is_not_in_the_label() {
+    assert_eq!(parse("f.bps").two_cache, None);
+    let n = parse("f.bps?cache=64");
+    assert_eq!((n.two_cache, n.label()), (Some(64), "search6:f.bps".into()));
+    assert!(refused("f.bps?cache=7").contains("8 or more"));
 }
 
 #[test]

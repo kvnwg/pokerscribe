@@ -78,9 +78,35 @@ pub struct Settings {
     /// for it). `None` (the default): no floor, every range and solve as before, bit for bit.
     /// A strategy change, off until judged.
     pub range_floor: Option<f64>,
+    /// The six-max searcher's blind share (`blind=SHARE`,
+    /// `docs/research/runs/search_next/PLAN.md`, repair 2): this share of every opponent's
+    /// range at the start of a searched round is a blind guess, every hand alike. The ranges
+    /// carried from round to round stay the betting's; only the solves take the mixture, and
+    /// take it whole (each range's small weights are cut before the mixing, not after). 0 (the
+    /// default): every range and solve as before, bit for bit. A strategy change, off until
+    /// judged. Read by [`crate::six`] alone.
+    pub blind: f64,
+    /// Instead of one fixed share, one that grows with how unlike the file a player acts
+    /// ([`crate::grow`], `blind=grow:START:WEIGHT`). `None` (the default): off, bit for bit.
+    pub grow: Option<crate::grow::Grow>,
 }
 
 impl Settings {
+    /// A blind share is 0 (none) or a share strictly between 0 and 1.
+    pub fn check_blind(&self) -> Result<(), String> {
+        if self.blind == 0.0 || (self.blind > 0.0 && self.blind < 1.0) {
+            Ok(())
+        } else {
+            Err(format!("a blind share is at least 0 and under 1, not {}", self.blind))
+        }
+    }
+
+    /// Whether a blind guess goes into the opponents' ranges: then they come cut already, and
+    /// the solves take them whole.
+    pub fn guesses(&self) -> bool {
+        self.blind > 0.0 || self.grow.is_some()
+    }
+
     /// A range floor, when set, is a share strictly between 0 and 1.
     pub fn check_range_floor(&self) -> Result<(), String> {
         match self.range_floor {
@@ -321,6 +347,8 @@ impl Default for Settings {
             method: subgame::Method::DCFR,
             precision: subgame::Precision::F64,
             range_floor: None,
+            blind: 0.0,
+            grow: None,
         }
     }
 }
@@ -393,6 +421,76 @@ pub struct StreetSolve {
     /// per pair of hands there (`subgame::exploit::gift_table`, [`flop::Solver::gift_table`]);
     /// `None` at the other nodes. When asked for.
     pub gifts: Option<Vec<Option<Vec<f64>>>>,
+    /// What the strategies of [`Extras::score`] win against the solved one. When asked for.
+    pub scores: Option<Scores>,
+}
+
+/// Strategies of one player for the street, to score against the solve ([`Extras::score`];
+/// the check of a searcher's play, [`crate::quality`]).
+#[derive(Clone, Copy)]
+pub struct Score<'a> {
+    pub player: usize,
+    /// Each strategy's `[combo][action]` rows by street-tree node, laid out as
+    /// [`StreetSolve::strategy`] (the other player's nodes are not read).
+    pub plays: &'a [Vec<Vec<f32>>],
+}
+
+/// What a [`Score`] found, in chips per deal, against the solved strategy of the other player.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scores {
+    /// The player's best response.
+    pub best: f64,
+    /// Each strategy on the street, with the best play after it (the river after a turn, the
+    /// pick at a flop's leaf). Never above `best`.
+    pub plays: Vec<f64>,
+}
+
+/// Row `rows` of a [`Score`] at a node, `k` actions a row, each made a distribution.
+fn score_rows(rows: &[f32], k: usize) -> Vec<f64> {
+    let mut out: Vec<f64> = rows.iter().map(|&x| x.max(0.0) as f64).collect();
+    for row in out.chunks_exact_mut(k) {
+        let total: f64 = row.iter().sum();
+        if total > 0.0 {
+            row.iter_mut().for_each(|x| *x /= total);
+        } else {
+            row.fill(1.0 / k as f64);
+        }
+    }
+    out
+}
+
+/// The nodes a [`Score`] of `player` holds, with how many actions each has.
+fn score_nodes(tree: &StreetTree, player: usize) -> Vec<(usize, usize)> {
+    let nodes = tree.nodes.iter().enumerate();
+    nodes
+        .filter_map(|(id, n)| match &n.kind {
+            Kind::Decision {
+                player: p, actions, ..
+            } if *p == player => Some((id, actions.len())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Every strategy of a [`Score`] has a row a combo at each of the player's nodes, and none of
+/// them is frozen.
+fn check_score(
+    score: &Score<'_>,
+    tree: &StreetTree,
+    combos: usize,
+    frozen: usize,
+) -> Result<(), SolveError> {
+    if frozen > 0 {
+        return Err(SolveError("a street with frozen decisions can't be scored".into()));
+    }
+    let nodes = score_nodes(tree, score.player);
+    let fits = |play: &Vec<Vec<f32>>| {
+        play.len() == tree.nodes.len() && nodes.iter().all(|&(id, k)| play[id].len() == combos * k)
+    };
+    match score.plays.iter().all(fits) {
+        true => Ok(()),
+        false => Err(SolveError("a strategy to score does not fit the tree".into())),
+    }
 }
 
 impl StreetSolve {
@@ -436,9 +534,10 @@ pub struct Inputs<'a> {
 
 /// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
 /// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
-/// its model's part pruned already ([`crate::floor`]).
+/// its model's part pruned already ([`crate::floor`]); and with a blind share
+/// ([`Settings::blind`]), for the same reason.
 pub(crate) fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
-    if settings.range_floor.is_some() && p != inputs.searcher {
+    if settings.guesses() || (settings.range_floor.is_some() && p != inputs.searcher) {
         0.0
     } else {
         settings.prune
@@ -710,6 +809,9 @@ pub struct Extras<'a> {
     /// A player and a floor: its gift table against the solved strategy
     /// ([`StreetSolve::gifts`]). Flop, turn and river.
     pub gifts: Option<(usize, f64)>,
+    /// Strategies to score against the solved one ([`StreetSolve::scores`]). Flop, turn and
+    /// river.
+    pub score: Option<Score<'a>>,
 }
 
 /// L3's restriction callback ([`Extras::restrict`]): the street's tree, a decision node's id
@@ -840,6 +942,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         best_response: None,
         best_response_value: None,
         gifts: None,
+        scores: None,
     };
     match street {
         Street::Flop => solve_flop(
@@ -1046,6 +1149,23 @@ fn solve_late(
                 })
                 .collect(),
         );
+    }
+    if let Some(score) = extras.score {
+        check_score(&score, tree, out.combos[score.player].len(), frozen.len())?;
+        let (p, probs) = (score.player, &solution.strategy);
+        let nodes = score_nodes(tree, p);
+        let mut held = game.clone();
+        let plays = score.plays.iter().map(|play| {
+            for &(id, k) in &nodes {
+                held.restrict(converted.ids[id], 1.0, score_rows(&play[id], k));
+            }
+            subgame::exploit::restricted_best_response_value(&held, probs, p, threads > 1)
+        });
+        let plays = plays.collect();
+        out.scores = Some(Scores {
+            best: subgame::exploit::best_response_value(&game, probs, p, threads > 1),
+            plays,
+        });
     }
     if let Some((j, w)) = best_response_weights(settings, inputs, extras, &out.combos)? {
         let range = out.combos[j]
@@ -1274,6 +1394,29 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     if solution.clock_stopped && solution.iterations < extras.bound.min_iterations {
         return Err(SolveError::bound());
     }
+    if let Some(score) = extras.score {
+        check_score(&score, tree, out.combos[score.player].len(), frozen.len())?;
+        let sigma = flop::Sigma {
+            node: solution.strategy.clone(),
+            leaf: solution.picks.clone(),
+        };
+        let nodes = score_nodes(tree, score.player);
+        let restricted = std::mem::take(&mut problem.restricted);
+        let mut scored = |play: Option<&Vec<Vec<f32>>>| {
+            problem.restricted = Vec::new();
+            for &(id, k) in nodes.iter().filter(|_| play.is_some()) {
+                problem.restrict(id, 1.0, score_rows(&play.expect("a play")[id], k));
+            }
+            let mut s = flop::Solver::new(&problem);
+            s.parallel = settings.flop_parallel;
+            s.held_response_to(score.player, &sigma)
+        };
+        out.scores = Some(Scores {
+            best: scored(None),
+            plays: score.plays.iter().map(|p| scored(Some(p))).collect(),
+        });
+        problem.restricted = restricted;
+    }
     let br = best_response_weights(settings, inputs, extras, &out.combos)?;
     if extras.gifts.is_some() || br.is_some() {
         let sigma = flop::Sigma {
@@ -1345,7 +1488,7 @@ pub fn solve_street_values_with(
     solve_late_street(menus, settings, inputs, &extras)
 }
 
-fn solve_late_street(
+pub(crate) fn solve_late_street(
     menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
@@ -1399,6 +1542,7 @@ fn solve_late_street(
         best_response: None,
         best_response_value: None,
         gifts: None,
+        scores: None,
     };
     solve_late(
         settings,
@@ -1571,5 +1715,6 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
         best_response: None,
         best_response_value: None,
         gifts: None,
+        scores: None,
     })
 }
