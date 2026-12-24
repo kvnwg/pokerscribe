@@ -1,11 +1,12 @@
-# Launch brief: the bigger tree with 128 hands a deal (cap $6)
+# Launch brief: the bigger tree with 128 hands a deal (cap $7)
 
 **Don't launch while `PLAN.md` says "open" or its answer is no.** The manager launches from the Mac, in this order, after the owner's yes. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **Before step 1:**
 
 - `PLAN.md` has both results and its answer is to train. This folder is on main.
-- The owner has said yes to the cap and to the trade-offs in `PLAN.md`. The outside bot's file isn't today's best (`../../big_tree/LAUNCH.md`, "First of all", has the reason).
+- The owner has said yes to the cap and to the trade-offs in `PLAN.md`, and has seen two figures: such a file is probably about 1 bb/100 behind R4 against the outside bot, and how far behind it
+  is against bots that always raise the pot. The outside bot's file isn't today's best (`../../big_tree/LAUNCH.md`, "First of all", has the reason).
 - The rehearsal has run once on a real Debian 12 (`dry_run/README.md`, "Not done").
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
@@ -26,7 +27,7 @@ cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.p
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py sources
 ```
 
-**3. The checks.** R4 is in the bucket with 5881958700 bytes. `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 520 GB disk and $6.00. If today's Spot price is
+**3. The checks.** R4 is in the bucket with 5881958700 bytes. `leftovers` finds nothing running. `check` passes. The dry run shows `c4a-highcpu-64`, Spot, a 520 GB disk and $7.00. If today's Spot price is
 above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
@@ -51,7 +52,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file.env launch
 ```
 
-**5. Watch over Spot stops**, in its own window, until it says that the run finished: about 2.7 hours.
+**5. Watch over Spot stops**, in its own window, until it says that the run finished: about 3.3 hours. **Leave it running:** after a Spot stop only this
+command starts the machine again, and until then its disk costs about $2.65 a day.
 
 ```bash
 cd ~/pokerscribe && mkdir -p ~/hands-file && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file.env recover 2>&1 | tee -a ~/hands-file/recover.log
@@ -59,10 +61,10 @@ cd ~/pokerscribe && mkdir -p ~/hands-file && caffeinate -i python3 -m tools.clou
 
 | What can go wrong | Then |
 | --- | --- |
-| The speed is under 78,000 rounds a second (155,000 is planned) | The job stops after about 35 minutes: about $0.90. The plan's sums have to be looked at again |
-| It ends "stopped early" | The file was clearly behind R4 at a third or at two thirds. About $2.26 or $3.20. Nothing sits the exam |
-| Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint and loses at most 30 minutes of training and 15 of building |
-| The cap is near | The machine deletes itself 30 minutes before it. The files written so far and the last checkpoint are in the bucket |
+| It ends "stopped early" with a speed | Under 40,000 rounds a second at the start (about $1.27) or under 78,000 between the first two files (about $3.11). 155,000 is planned. The plan's sums have to be looked at again |
+| It ends "stopped early" with a figure beside R4 | The file was clearly behind R4 after the first or the second file. About $2.02 or $3.11. Nothing sits the exam |
+| Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 40 minutes lost. After 30 failed starts in a row it makes a new machine in another zone, from the bucket |
+| The cap is near | The machine stops 30 minutes before it. The files written so far and the last checkpoint are in the bucket, but **the disk stays and goes on billing**: step 6's `leftovers`, then `cleanup`, the same day |
 | Only the third file exists | It doesn't sit the exam. More money is the owner's word (`../../big_tree/LAUNCH.md`, "Going on after the cap", has the way) |
 
 **6. The result: only small files.** Never leave out `--only`: without it four strategy files of 16.5 GB come too.
@@ -74,6 +76,11 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/full_size/prepare.py result ~/hands-file/results
 ```
+
+**If it says `NO EXAM before the owner has seen this`, stop here.** The longest file is 0.6 or more behind R4, and the exam would probably be lost money. The owner gets that figure first.
+
+**The same day, `leftovers` must find nothing.** A normal end deletes the machine and its disk. A run that ended any other way can leave a stopped machine with a 520 GB disk, about $2.65 a day. Once the files
+are in the bucket, this deletes both and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file.env cleanup`.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-hands-file.env leftovers

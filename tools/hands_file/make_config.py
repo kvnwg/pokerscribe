@@ -23,8 +23,8 @@ ROOT = J.ROOT
 HANDS = 128
 # minutes: the four files. speed: rounds a second expected on 64 cores once the memory is warm. slowest: below it the job stops after the
 # first stretch, slowest_again: after the second file (the only run on 64 threads so far started at a third of its later speed).
-# stop_behind: how far behind R4 the early looks allow. The exam allows 0.75 among strong files, and the rest of the training should add 0.4 to
-# 1.0 after the first look and 0.15 to 0.35 after the second (full_size/length.py): with a margin for both guesses.
+# stop_behind: how far behind R4 the early looks allow. On the bigger tree the rest of the training should add 1.0 to 1.5 after the first look and
+# 0.35 to 0.55 after the second (full_size/length.py), and from 0.6 behind on the exam is probably lost: both looks are a check for something broken.
 # seed: the training's, the eight matches' follow it.
 TREES = {
     "today": {"menu": "six-lean", "minutes": [13.5, 27.0, 53.5, 107.0], "speed": 220000, "slowest": 55000, "slowest_again": 110000,

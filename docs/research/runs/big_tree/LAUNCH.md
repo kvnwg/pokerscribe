@@ -115,12 +115,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 The strategy files (66 GB) and the last checkpoint (99 GB, about $2 a month) stay in the bucket. The checkpoint is deleted once the exam is read. The
 manager writes the result and the actual cost into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
 
-**7. One more attacker, reported only. Not a step on the Mac.** `off6` is fcpa6 with half-pot and two-pot raises instead of the pot. It adopts and refuses nothing. It needs the new file,
-R4 and R+ on one machine, 28 GB together, so its place is **the exam's machine while it is up**: a few minutes, about $0.10 (estimated). Copying the files to the Mac
-would cost more than that. The exam's kit has to start it as a last step. For the new file, and the same line again with R4's file and `off6-r4`:
+**7. One more attacker, reported only. Not a step on the Mac.** `off6` is fcpa6 with half-pot and two-pot raises instead of the pot. It adopts and refuses nothing. The next exam's job plays it by itself
+as its last step (`../exam/next/`, `prepare.py`, `MORE`), about $0.03: only that machine has the new file, R4 and R+ together.
 
-```text
-search lbr6 --against "blueprint:NEW.bps?read=never-all-in+near-all-in" --settings off6 --play "blueprint:RPLUS.bps?read=never-all-in+near-all-in" --load map --deals 100000 --seed 1317254 --players 6 --a6 off --by-line on --out off6-new.json --deal-rows off6-new.csv
-```
-
-Read: what it wins from the new file minus what it wins from R4, on the same deals, and the same for limped pots of three or more (`by_line` in the report).
+Read, in `prepare.py result`: what it wins from the new file minus what it wins from R4, on the same deals, in all pots, in flops of three or more, and in limped pots of three or more.

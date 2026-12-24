@@ -129,6 +129,7 @@ known bad version that the config lists under `faulty`.
   before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
   `make_config.py council` refuses until the owner's word stands in `settings.json` there.
 - A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
+- A config may name `one more attacker`: a setting of LBR6 that no question asks for, against two agents or more on the same deals. It is played after everything that decides, and only reported.
 - A config may name a file under `before the flop`. As its very last step the job then keeps that file's play before the flop, packed, for attacks on a free machine later.
   Nothing in the exam uses it, and a failure is only logged.
 

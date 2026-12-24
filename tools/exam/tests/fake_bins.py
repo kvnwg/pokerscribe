@@ -54,8 +54,16 @@ def main():
         print(json.dumps({**kept, "sessions": n, "first": int(get("--first")), "seconds": 1.0, **more, "hands": 300, "illegal": [bad] + [0] * (len(arms) - 1), "arms": [sums(v, se) for v in x], "minus": [
             {"a": i, "b": k, "sums": sums(x[i] - x[k], se if arms[i] != arms[k] else 0.0)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
     elif ME == "outside-lbr6" or ME == "search" and ARGS[0] == "lbr6":
-        first, n = int(get("--first-deal")), int(get("--deals"))
+        first, n = int(get("--first-deal", 0)), int(get("--deals"))
         worth = plan["agents"].get(who(get("--against")), {}).get(get("--settings"), 0.0)
+        if "--line-rows" in ARGS:       # one more attacker: seat 0 plays a limped pot of three, seat 1 a raised one, and the rest see no flop
+            with open(get("--line-rows"), "w") as f:
+                f.write("deal,replay,position,line,players,all_in_equity,a6\n")
+                for d in range(n):
+                    luck = 20 if d % 2 else -20
+                    for seat, (line, players, a6) in enumerate([("limped", 3, 6 * worth + luck), ("raised", 3, 600), ("limp-raised", 2, 60)] + [("no-flop", 0, 0)] * 3):
+                        f.write(f"{d},{seat},BTN,{line},{players},0,{a6}\n")
+            return
         with open(get("--deal-rows"), "w") as f:
             f.write("deal,hands,actual,all_in_equity,a6,averaged\n")
             for d in range(first, first + n):

@@ -26,6 +26,8 @@ Is it worth paying for? The line set before: at least **+0.5 bb/100** over R4 am
 **Read at 17:35 UTC: the three-player table hardly changes it.** The lead lasts, and each doubling of the time leaves 0.61 to 0.68 of it at every table. Carried on at six players that gives +0.4 to +0.8
 over R4, about +0.55 in the middle; the paid run points a bit lower. So about +0.5: at the line, not above it (`RESULTS.md`).
 
+**After the review:** for two hours on the bigger tree the plan now counts with 2.5 to 4.5 times less computing, not 3.5 to 7 (`full_size/PLAN.md`).
+
 **What could change this** (written before that reading)**:** the three-player table. It is the first run here that passes R4's training per situation (`PLAN.md`, corrected at 14:56 UTC).
 If the lead of 128 hands over today's trainer is still well above 0.5 there, I was too low.
 

@@ -11,7 +11,7 @@ bt = importlib.util.module_from_spec(spec)
 with redirect_stdout(io.StringIO()):
     spec.loader.exec_module(bt)
 
-low, high = (float(x) for x in sys.argv[1:3]) if len(sys.argv) > 2 else (3.5, 7.0)
+low, high = (float(x) for x in sys.argv[1:3]) if len(sys.argv) > 2 else (2.5, 4.5)
 print(f"128 hands need {low} to {high} times less computing than today's trainer (which makes {bt.V:,.0f} iterations a second on this tree)")
 print("| Minutes | Training a situation, against R4's | against L4096's | Among strong files, against R4 (training alone) |")
 for m in (15, 30, 45, 60, 90, 120, 150):
@@ -19,10 +19,20 @@ for m in (15, 30, 45, 60, 90, 120, 150):
     print(f"| {m} | {a:.2f} to {b:.2f} | {a * bt.ROUTE_L:.1f} to {b * bt.ROUTE_L:.1f} | {bt.past(a):+.2f} to {bt.past(b):+.2f} |")
 need = bt.R4 / bt.ROUTE_L / bt.V / 60
 print(f"L4096's training a situation: {need / high:.0f} to {need / low:.0f} minutes; R4's: {need * bt.ROUTE_L / high:.0f} to {need * bt.ROUTE_L / low:.0f}")
-parts = {"start and builds": 15, "stop and start to fix the lengths": 6, "training": 90, "two early looks (a save and a start each)": 8, "checkpoints": 5,
-         "four files and their check": 14, "matches": 10, "last uploads": 15}
-total = sum(parts.values())
-for k, v in parts.items():
-    print(f"  {k}: {v} minutes")
-print(f"{total} minutes, ${total / 60 * bt.RATE:.2f} at ${bt.RATE:.3f} an hour; stopped at a third: ${(total - 60 - 4 - 7 - 5) / 60 * bt.RATE:.2f}; "
-      f"a Spot stop costs at most 45 min, ${45 / 60 * bt.RATE:.2f}")
+def minutes(training: float, files: int = 4, looks: int = 2) -> dict:
+    """The whole run. Matches: 2 million deals in both seatings for each file."""
+    return {"start and builds": 15, "stop and start to fix the lengths": 6, "training": training, "early looks (a save and a start each)": 4 * looks,
+            "checkpoints": 5 * training / 90, "files and their check": 3.5 * files, "matches": 2.75 * files, "last uploads": 15}
+
+
+def price(m: float) -> float:
+    return m / 60 * bt.RATE
+
+
+print("| Minutes of training | The whole run | Price |")
+for t in (60, 90, 120, 150):
+    print(f"| {t} | {sum(minutes(t).values()):.0f} minutes | ${price(sum(minutes(t).values())):.2f} |")
+print("120 minutes: " + ", ".join(f"{k} {v:.0f}" for k, v in minutes(120).items()))
+print(f"Stopped at the first look: ${price(sum(minutes(30, 1, 1).values())):.2f}, at the second: ${price(sum(minutes(60, 2, 2).values())):.2f}, "
+      f"under the slowest speed at the start: ${price(15 + 12 + 22):.2f} with the upload of a checkpoint")
+print(f"A Spot stop with the disk kept: ${price(6):.2f} to ${price(40):.2f} (6 to 40 minutes, REVIEW.md)")
