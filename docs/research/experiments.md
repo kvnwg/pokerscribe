@@ -11137,6 +11137,79 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, design lane: the Mark 3 fallback, the full-scale design, the budget (19 Dec 2026, $0)
+
+Items 7, 8 (draft) and 9 of the limp review Kevin asked for on 19 Dec; item 10 (the synthesis)
+waits for the other lanes. `runs/s1b/limp_review/design/` (`PREREG.md` first, then
+`FALLBACK.md`, `BENCH.md`, `DESIGN_DRAFT.md`, `ALTERNATIVES.md`). One container, no cloud spend,
+nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316,321 to 1,316,360.
+
+- **Item 7, the fallback** (re-using published figures; `fallback.py`):
+  - Mark 3's 2,048M is still "a candidate pending a repeat". The repeat is the cheapest stronger
+    fallback by far: $0.3 to $0.6 (cap $2), pass probability about 0.7 at A0's 60,000 hands a
+    table, about 0.9 at 120,000. Planned for Kevin, not launched.
+  - 4,096M failing wide-T while 2,048M passed is mostly evaluation noise: the paired gap is
+    +5.98 with an SE of 4.5 to 6.6 (z +0.9 to +1.3); with equal true excess, a split like this
+    happens about 43% of the time. Under it, probably a real drift of off-menu exploitability with
+    training (the lab control +8 a doubling early, A0 fits about +5; fcpa6 flat). Training
+    variance cannot separate two files of one run. At 6,000 deals a file with a true excess of 10
+    passes wide-T with P about 0.33.
+- **Item 8, the benchmark** (pre-registered, read once): two k10 dense arms (S, L2) trained
+  together on 2 threads each against alone on 4: efficiency 1.046 and 1.072, **no measurable
+  difference** (band ±5%); makespan 0.97; oversubscribed 0.945 to 0.965. Memory adds (nothing
+  shared). rho(L2) 1.13 to 1.22 at lab, about 1.09 at full scale by Route L's shrink. Phase 2's
+  first start failed after training (the copy deleted the file the trainer compares with); fixed
+  and rerun before any reading.
+- **Item 8, the draft design**: fresh S and L2 (and a remedy arm if item 5 finds one) at k200,
+  dense, unpruned, identical but for limps, interleaved stage by stage on one c4a-highcpu-64,
+  read at 1,024M, 2,048M and 4,096M on the same decks, Route L's files as the M reference;
+  futility-only interim stops; one seed each, a second only if the gap is ambiguous. Cost:
+  $1.6 minimum, about $23 expected ($38.5 with the winner on to 16,384M), $62 maximum ($84 with a
+  remedy arm); suggested caps $45 and $25.
+- **Item 9**: limps mostly expose weak multiway play; search would keep their strength but can't
+  be measured by today's exploiters. Best buys in order: the 2,048M repeat; a full-scale split of
+  Route L's +4.61 by seat and line from x4's files (says whether L2 can keep it); more exploiter
+  deals (Kevin's 6,000-deal setting); then the S against L2 run.
+- **The x4 split's script** (`x4_split.py`, rules fixed in `PREREG.md` amendment 2): replays each
+  x4 hand exactly as the run played it, finds where L4096 and Mark 3 part and who limped, checks
+  both recorded results hand by hand, and splits the +4.61 into what L2's tree keeps and what it
+  loses. Tested on synthetic rows, a compare.py round trip, and 240 hands of two lab files (every
+  hand reproduced; figures not read). Not run: the Mac doesn't have the disk (item 10).
+- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; the full-scale caps once
+  the other lanes report.
+- **Outcome of item 7's forecast (22 Dec)**: the 2,048M repeat failed (+0.79 ± 0.33, z 2.40,
+  #307). The forecast took the first reading, read because it had cleared a bar, as the truth.
+- **Item 10, the synthesis, as a draft (23 Dec)** (`SYNTHESIS.md`, arithmetic `synthesis.py`):
+  one plain page for Kevin, then the evidence, against S1b's base candidate, Mark 3's 4,096M
+  (#311). Item 5, the remedies screen (#302), is folded in.
+  - **Recommendation**: nothing is trained or bought now. The candidate is M with the pot-size
+    multiway raise (MW), or with both fixes (MWI); L2 with the raise (L2W) is the cheap fallback.
+    One arm, judged against 4,096M, only after the remedies' next rung (`RUNG.md`, parts A and B).
+    Which tree each outcome picks (MWI, MW, L2W, SW or S) is written in section 9.1 before any part
+    was read.
+  - **Open after the screen**: the repair was tested against the one raise size it was taught; a
+    second hole in limp-raised pots (wide-T, after the fact, one seed) that MW doesn't touch; no
+    limping arm beats S in strength at 64M.
+  - **Price to 4,096M**, from sizes counted at 200 buckets and the screen's visits an iteration:
+    MWI $17.4 central, $23.7 slow; MW $18.8, $25.6; L2W $10.3, $13.9. At most, with the continuation
+    to 16,384M, $65.7, $69.6 and $37.5. **Corrected**: the draft before this said $12.0 for MW, on a
+    machine too small to save its file (about 181 GB).
+  - **All four conditions**, if half of x4 is kept / three quarters or more: MW and MWI 0.64 / 0.70,
+    L2W 0.77 / 0.84. MWI's fcpa6 is taken as MW's until it is read.
+  - **L4096 as it is** ($0.67 to $1.40, all four 0.24): not now, by the rule written before the
+    screen, since a repair that needs training was found. It returns only if the repair fails.
+  - **The router** (4,096M, with L4096 after an opponent's limp): $0.68 to $1.44, about 0.6 on
+    strength. fcpa6 and wide-T never limp first, so today's exploiter condition would pass it
+    without testing it. Proposed beside it, not adopted: fcpa6 with L4096's own preflop, 100,000
+    deals, De + 1.96 SE < 5. Not recommended now.
+  - **The x4 split** can't run on the Mac (disk): $0.38 to $0.56 as an add-on to a paid reading.
+  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact; now
+    0.33); "long files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52
+    doesn't support it, nor item 7's drift of about +5 a doubling).
+  - Gaps: the rung, item 1 (#297) at 512M and the split, each with what its outcomes would change.
+    `fallback.py` now uses item 6's final fcpa6 tau (1.16).
+- **Spend**: $0.
+
 ## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
 
 Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
