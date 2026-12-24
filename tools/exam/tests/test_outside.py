@@ -6,6 +6,7 @@ import threading
 import pytest
 
 from tools.exam import job as J
+from tools.exam import make_config as MC
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
 from tools.exam.tests.test_job import GOOD, Lab
@@ -136,3 +137,18 @@ def test_a_config_that_seats_it_wrongly_is_refused(change, word):
     cfg.update({k: v for k, v in change.items() if k in ("outside", "strangers")})
     with pytest.raises(Refused, match=word):
         J.check_config(cfg)
+
+
+def test_our_own_second_stranger_joins_once_its_file_is_there(tmp_path):
+    base = {"agents": {}, "cards": {}, "files": {}, "pool": ["r-plus"], "strangers": [], "trained": {},
+            "rows": {"new": {"group": "versions", "sessions": {"strong": 15000, "weak": 18000}}, "twin": {"sessions": {"strong": 300}}}}
+    at = tmp_path / "file.json"
+    one = MC.with_strangers(json.loads(json.dumps(base)), str(at))
+    assert one["pool"] == ["r-plus", "outside"] and R.full_strangers(one) == ["outside"]
+    assert one["rows"]["new"]["sessions"] == {"strong": 15000, "weak": 18000, "outside": MC.OUTSIDE_SESSIONS}
+    assert one["rows"]["twin"]["sessions"] == {"strong": 300}
+    sha = {x: x[0].encode().hex() * 32 for x in J.ABS}
+    at.write_text(json.dumps({"file": "second.bps", "bytes": 5, "sha256": "ab" * 32, "cards": sha}))
+    two = MC.with_strangers(json.loads(json.dumps(base)), str(at))
+    assert two["strangers"] == ["outside", "second"] and R.full_strangers(two) == ["outside", "second"]
+    assert two["files"]["second"]["cards"] == "second" and two["cards"]["second"]["files"] == sha
