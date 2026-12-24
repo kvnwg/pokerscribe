@@ -179,6 +179,14 @@ With three players the longer discount is about 9 to 12% closer to perfect play 
 **Check 2, read (24 December 2026, 06:11 UTC): passed.** Against the stranger Z, half the difference of the two seatings: A +8.46 ± 0.04, B +8.44, C +9.47, Last +9.88. C does 1.01 ± 0.06 better than A, more than half of its 1.82. So the training
 of E and F runs, before G and H. Its matches: 1,317,389 at 9M, 1,317,390 at 18M. Against Z and the attackers: the same deals as A and C.
 
+**Check 3, first half, read (24 December 2026, 06:19 UTC): failed.** fcpa6, 100,000 deals, same deals, luck-adjusted: it wins 37.5 from A, 43.2 from C, 74.2 from Last. C loses **5.71 ± 0.83** more than A, 6.9 standard errors, where 2.5 was
+the limit. So the growing weight wins head to head and against the stranger, but is easier to exploit.
+
+**E and F are not trained, a change to the plan.** The section above says to train them. But F is C with more luck: their sums are equal on average (tested), and in Leduc both are equally far from perfect play. F would have to pass this same check, which C misses by 6.9
+standard errors. The four hours of processor go to G and H instead.
+
+**G and H, one more condition, written before either runs.** They still decide nothing here. But I recommend one for the next full-size test only if it does better than A against the stranger by 0.5 or more **and** neither fcpa6 nor wide-T wins more from it than from A by 2.5 standard errors.
+
 ## Reported, never decides
 
 The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time
