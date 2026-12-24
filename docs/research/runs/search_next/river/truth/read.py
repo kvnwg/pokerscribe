@@ -2,6 +2,7 @@
 
 --pilot prints only the time and the swings, no average, for choosing the sizes before anything is read.
 """
+import gzip
 import json
 import math
 import sys
@@ -21,7 +22,7 @@ def load(files):
     """Every table's rows by table number; a number twice is an error."""
     tables = {}
     for name in files:
-        for line in open(name, encoding="utf-8"):
+        for line in (gzip.open if name.endswith(".gz") else open)(name, "rt", encoding="utf-8"):
             part = json.loads(line)
             rows = tables.setdefault(part["table"], {})
             for row in part["rows"]:
@@ -60,6 +61,18 @@ def place(pair, k):
     if k < 3:
         return lambda r: 0.0 if r["before"] else r["parts"][pair][k]
     return lambda r: sum(r["parts"][pair]) if r["before"] == k - 2 else 0.0
+
+
+def of_the_pot(rows, odd_only):
+    """What the guess costs, added up, over the pots, added up, with its error, for one kind of river. And the mean pot."""
+    chosen = [[r for r in row["rivers"] if odd_only is None or bool(r["before"]) == odd_only] for row in rows]
+    cost, pot = [sum(difference(0)(r) for r in x) for x in chosen], [sum(r["pot"] for r in x) for x in chosen]
+    rivers, all_pots = sum(map(len, chosen)), sum(pot)
+    if not rivers:
+        return "none"
+    share, k = sum(cost) / all_pots, len(rows)
+    error = math.sqrt(sum((c - share * p) ** 2 for c, p in zip(cost, pot)) * k / (k - 1)) / all_pots
+    return f"{100 * share:.1f} ± {100 * error:.1f} (pot {all_pots / rivers / BB:.0f})"
 
 
 def odd_rivers(rows):
@@ -116,6 +129,10 @@ def main(args):
     for t, by in sorted(tables.items()):
         rows = list(by.values())
         print(f"| {t} | " + " | ".join("{:+.2f} ± {:.2f}".format(*per_100(rows, place(0, k))) for k in range(5)) + " |")
+    # Not in the plan, added after the reading: odd bets come in bigger pots, so the cost is also given as a share of the pot.
+    print("\n| What the wrong guess costs, in % of the pot at the river's start | every river | only known bets before it | an odd bet before it |")
+    for t, by in sorted(tables.items()):
+        print(f"| {t} | " + " | ".join(of_the_pot(list(by.values()), odd_only) for odd_only in (None, False, True)) + " |")
     failed = sum(row["failed"] for by in tables.values() for row in by.values())
     silent = sum(r["silent"] for by in tables.values() for row in by.values() for r in row["rivers"])
     print(f"\n{failed} rivers couldn't be worked out, {silent} moves said nothing.")

@@ -11986,6 +11986,18 @@ R+ wasn't on the machine, so this isn't the exam's figure.
   `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
 - Nothing is adopted.
 
+## What a wrong guess of the others' hands costs river search (24 Dec 2026, $0)
+
+`docs/research/runs/search_next/river/truth/RESULTS.md`, plan and bars in `river/TRUTH.md`. 17,894 rivers of two from ten tables (tuning seed 1,316,685), each played on in three ways and worked out over all hands: the plain file, today's search
+(20% blind guess), and the same search told what the others really hold. Read once.
+
+- **The outside bot's file at `learned`:** the guess costs 1.57 ± 0.17, but the truth beats the plain file by only 0.21 ± 0.22. Not above zero, so a better reading of weak players stops here.
+- **The same file among five of our lab file:** the guess costs 3.09 ± 0.21, the truth beats the plain file by 1.30 ± 0.28. Both bars hold, so a next step may be proposed. By the rule on bet sizes their reading comes first. In % of the pot,
+  though, the guess costs as much after known sizes (1.7) as after odd ones (1.9).
+- **Our lab file:** the truth beats it by 1.1 to 6.0, today's search by 0.5 to 2.3.
+- The instrument agreed with all five matches of the outside bot's file, within 1.2 joint errors.
+- **Next, proposed:** the same test with R4 in the seat, about an hour on 4 cores, $0. Nothing is adopted.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
