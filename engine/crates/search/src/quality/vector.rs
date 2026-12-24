@@ -1,6 +1,7 @@
 //! The reference for rivers with three or more players: a solver that updates every hand of
 //! every seat at once (vector-form CFR with discounts 1.5, 0.5 and 2), on the multiway search's
-//! own betting tree.
+//! own betting tree. It takes a turn too, played over every river card ([`River::on_turn`]): the
+//! slow judge of repair 4 (`docs/research/runs/search_next/PLAN.md`), in no standing check.
 //!
 //! The search itself samples: an iteration deals one hand a seat. This one walks the whole tree
 //! once a seat a pass, for all hands together, so it converges in a hundred passes or so where the
@@ -13,7 +14,7 @@
 
 use eval::Hand;
 use lbr::{card_mask, combo_cards, NUM_COMBOS};
-use nlhe::{Card, MAX_PLAYERS};
+use nlhe::{Card, Street, MAX_PLAYERS};
 
 use crate::cards::{blocked, eval_card};
 use crate::multi::{DealRange, Kind, MultiTree};
@@ -50,14 +51,73 @@ impl Side {
     }
 }
 
-/// A river with any number of seats, being solved.
+/// One full board: the seats' hands by strength on it, and which of them it leaves (1 or 0).
+struct Board {
+    sides: Vec<Side>,
+    open: Vec<Vec<f32>>,
+}
+
+/// A river with any number of seats, being solved; or a turn, over every river card.
 pub struct River<'a> {
     tree: &'a MultiTree,
+    /// The seats' hands. On a turn their order means nothing: no hand is over before the river
+    /// with more than one seat in, but for all-ins, which are run out on every board.
     sides: Vec<Side>,
-    /// By node: `[action * hands + hand]` for the seat to act, empty at the ends.
+    /// The board, or on a turn one for each river card.
+    boards: Vec<Board>,
+    /// The chance of each of `boards`, the seats' hands given.
+    chance: f32,
+    /// By node: `[action * hands + hand]` for the seat to act, empty at the ends; on a turn's
+    /// river nodes one such block a board.
     regret: Vec<Vec<f32>>,
     sum: Vec<Vec<f32>>,
     passes: u32,
+}
+
+/// The seats of `ranges` with their hands ranked by `rank`, by combo.
+fn sides_by(rank: &dyn Fn(u16) -> u32, ranges: &[DealRange]) -> Vec<Side> {
+    let mut known: Vec<u32> = ranges.iter().flat_map(|r| r.combos.iter().map(|&c| rank(c))).collect();
+    known.sort_unstable();
+    known.dedup();
+    let side = |r: &DealRange| {
+        let class = |&c: &u16| known.binary_search(&rank(c)).expect("a known rank") as u16;
+        let class: Vec<u16> = r.combos.iter().map(class).collect();
+        let mut order: Vec<u16> = (0..r.combos.len() as u16).collect();
+        order.sort_by_key(|&h| class[h as usize]);
+        Side {
+            seat: r.seat,
+            cards: r.combos.iter().map(|&c| combo_cards(c as usize)).collect(),
+            weights: r.weights.iter().map(|&w| w as f32).collect(),
+            combos: r.combos.clone(),
+            order,
+            class,
+        }
+    };
+    ranges.iter().map(side).collect()
+}
+
+impl Board {
+    fn new(board: &[Card], ranges: &[DealRange]) -> Board {
+        let (rank, mask) = (ranks_on(board), card_mask(board));
+        let open = |r: &DealRange| r.combos.iter().map(|&c| !blocked(c as usize, mask) as u8 as f32).collect();
+        Board {
+            sides: sides_by(&|c| rank[c as usize], ranges),
+            open: ranges.iter().map(open).collect(),
+        }
+    }
+
+    /// `reach` with the hands this board blocks taken out.
+    fn left(&self, reach: &[Vec<f32>]) -> Vec<Vec<f32>> {
+        let one = |(r, open): (&Vec<f32>, &Vec<f32>)| r.iter().zip(open).map(|(x, o)| x * o).collect();
+        reach.iter().zip(&self.open).map(one).collect()
+    }
+}
+
+/// How the seat a value is for plays on.
+#[derive(Clone, Copy, PartialEq)]
+enum Plays {
+    Best,
+    Average,
 }
 
 /// For each hand of `me`, the weight in `reach` of the other seat's hands below it, equal to it
@@ -113,31 +173,31 @@ impl<'a> River<'a> {
     /// The river of `tree` on the full `board`, the seats holding `ranges` (a solve's own:
     /// [`crate::multi::MultiGame::ranges`]).
     pub fn new(tree: &'a MultiTree, board: &[Card], ranges: &[DealRange]) -> River<'a> {
+        let boards = vec![Board::new(board, ranges)];
         let rank = ranks_on(board);
-        let mut known: Vec<u32> = ranges.iter().flat_map(|r| r.combos.iter().map(|&c| rank[c as usize])).collect();
-        known.sort_unstable();
-        known.dedup();
-        let side = |r: &DealRange| {
-            let class = |&c: &u16| known.binary_search(&rank[c as usize]).expect("a known rank") as u16;
-            let class: Vec<u16> = r.combos.iter().map(class).collect();
-            let mut order: Vec<u16> = (0..r.combos.len() as u16).collect();
-            order.sort_by_key(|&h| class[h as usize]);
-            Side {
-                seat: r.seat,
-                cards: r.combos.iter().map(|&c| combo_cards(c as usize)).collect(),
-                weights: r.weights.iter().map(|&w| w as f32).collect(),
-                combos: r.combos.clone(),
-                order,
-                class,
-            }
-        };
-        let sides: Vec<Side> = ranges.iter().map(side).collect();
+        River::over(tree, sides_by(&|c| rank[c as usize], ranges), boards, 1.0)
+    }
+
+    /// The turn of `tree` on the four cards of `board`, played to the end of the hand over every
+    /// river card.
+    pub fn on_turn(tree: &'a MultiTree, board: &[Card], ranges: &[DealRange]) -> River<'a> {
+        assert_eq!(board.len(), 4, "a turn's board");
+        let full = |c: Card| board.iter().copied().chain([c]).collect::<Vec<_>>();
+        let cards = (0..52).filter(|c| !board.contains(c));
+        let boards: Vec<Board> = cards.map(|c| Board::new(&full(c), ranges)).collect();
+        // Each combo a rank of its own: nothing before the river reads who is ahead.
+        let chance = 1.0 / (boards.len() - 2 * ranges.len()) as f32;
+        River::over(tree, sides_by(&|c| c as u32, ranges), boards, chance)
+    }
+
+    fn over(tree: &'a MultiTree, sides: Vec<Side>, boards: Vec<Board>, chance: f32) -> River<'a> {
         let size = |id: u32| {
             let n = tree.node(id);
+            let blocks = if tree.state(id).street() == Street::River { boards.len() } else { 1 };
             match n.kind {
-                Kind::Decision => tree.num_actions(id) * sides[side_of(&sides, n.seat as usize)].len(),
-                Kind::Terminal => 0,
-                _ => panic!("a river ends with its betting"),
+                Kind::Decision => blocks * tree.num_actions(id) * sides[side_of(&sides, n.seat as usize)].len(),
+                Kind::Leaf => panic!("a round solved to the end of the hand"),
+                _ => 0,
             }
         };
         let regret: Vec<Vec<f32>> = (0..tree.len() as u32).map(|id| vec![0.0; size(id)]).collect();
@@ -145,9 +205,24 @@ impl<'a> River<'a> {
             sum: regret.clone(),
             tree,
             sides,
+            boards,
+            chance,
             regret,
             passes: 0,
         }
+    }
+
+    /// The board a solve starts on: the river's one; none yet on a turn.
+    fn root(&self) -> Option<usize> {
+        (self.tree.state(0).street() == Street::River).then_some(0)
+    }
+
+    /// The part of a node's numbers that belongs to board `b`.
+    fn block(&self, node: u32, b: Option<usize>) -> std::ops::Range<usize> {
+        let side = side_of(&self.sides, self.tree.node(node).seat as usize);
+        let size = self.tree.num_actions(node) * self.sides[side].len();
+        let from = b.unwrap_or(0) * size;
+        from..from + size
     }
 
     /// `passes` more passes over the whole tree, each updating every seat once.
@@ -156,19 +231,25 @@ impl<'a> River<'a> {
             self.passes += 1;
             for k in 0..self.sides.len() {
                 let reach: Vec<Vec<f32>> = self.sides.iter().map(|s| s.weights.clone()).collect();
-                self.walk(0, k, &reach);
+                self.walk(0, self.root(), k, &reach);
             }
         }
     }
 
-    fn walk(&mut self, node: u32, k: usize, reach: &[Vec<f32>]) -> Vec<f32> {
+    fn walk(&mut self, node: u32, b: Option<usize>, k: usize, reach: &[Vec<f32>]) -> Vec<f32> {
         let tree = self.tree;
-        if tree.node(node).kind == Kind::Terminal {
-            return self.ending(node, k, reach);
+        match tree.node(node).kind {
+            Kind::Decision => {}
+            Kind::Chance => {
+                let next = tree.chance_child(node);
+                return self.over_boards(k, reach, &mut |me, b, left| me.walk(next, Some(b), k, left));
+            }
+            _ => return self.ending(node, b, k, reach),
         }
+        let block = self.block(node, b);
         let j = side_of(&self.sides, tree.node(node).seat as usize);
         let (m, n, nj) = (tree.num_actions(node), self.sides[k].len(), self.sides[j].len());
-        let play = distribution(&self.regret[node as usize], m, nj);
+        let play = distribution(&self.regret[node as usize][block.clone()], m, nj);
         let mut value = vec![0f32; n];
         let mut next = reach.to_vec();
         if j != k {
@@ -179,7 +260,7 @@ impl<'a> River<'a> {
                     any |= next[j][h] != 0.0;
                 }
                 if any {
-                    let below = self.walk(tree.child(node, a), k, &next);
+                    let below = self.walk(tree.child(node, a), b, k, &next);
                     value.iter_mut().zip(below).for_each(|(v, x)| *v += x);
                 }
             }
@@ -190,7 +271,7 @@ impl<'a> River<'a> {
             for h in 0..n {
                 next[k][h] = reach[k][h] * play[a * n + h];
             }
-            let below = self.walk(tree.child(node, a), k, &next);
+            let below = self.walk(tree.child(node, a), b, k, &next);
             for h in 0..n {
                 value[h] += play[a * n + h] * below[h];
             }
@@ -199,7 +280,8 @@ impl<'a> River<'a> {
         let t = self.passes as f64;
         let positive = (t.powf(1.5) / (t.powf(1.5) + 1.0)) as f32;
         let average = (t / (t + 1.0)).powi(2) as f32;
-        let (regret, sum) = (&mut self.regret[node as usize], &mut self.sum[node as usize]);
+        let regret = &mut self.regret[node as usize][block.clone()];
+        let sum = &mut self.sum[node as usize][block];
         for a in 0..m {
             for h in 0..n {
                 let r = &mut regret[a * n + h];
@@ -212,12 +294,50 @@ impl<'a> River<'a> {
         value
     }
 
-    /// Side `k`'s value of every hand at terminal `node`, the others there with `reach`.
-    fn ending(&self, node: u32, k: usize, reach: &[Vec<f32>]) -> Vec<f32> {
-        let me = &self.sides[k];
-        let others: Vec<usize> = (0..self.sides.len()).filter(|&j| j != k).collect();
+    /// Side `k`'s value of every hand before the river card: `below(self, board, reach there)` on
+    /// each board, by its chance, a hand the board blocks worth nothing on it.
+    fn over_boards(
+        &mut self,
+        k: usize,
+        reach: &[Vec<f32>],
+        below: &mut dyn FnMut(&mut Self, usize, &[Vec<f32>]) -> Vec<f32>,
+    ) -> Vec<f32> {
+        let mut out = vec![0f32; reach[k].len()];
+        for b in 0..self.boards.len() {
+            let left = self.boards[b].left(reach);
+            let value = below(self, b, &left);
+            for ((o, v), open) in out.iter_mut().zip(value).zip(&self.boards[b].open[k]) {
+                *o += v * open * self.chance;
+            }
+        }
+        out
+    }
+
+    /// Side `k`'s value of every hand at terminal `node`, the others there with `reach`: on board
+    /// `b`, or before the river card run out on every board when more than one seat is in.
+    fn ending(&self, node: u32, b: Option<usize>, k: usize, reach: &[Vec<f32>]) -> Vec<f32> {
+        if let Some(b) = b {
+            return self.settle(node, &self.boards[b].sides, k, reach);
+        }
+        if self.tree.ending(node).contenders.count_ones() == 1 {
+            return self.settle(node, &self.sides, k, reach);
+        }
+        let mut out = vec![0f32; reach[k].len()];
+        for board in &self.boards {
+            let value = self.settle(node, &board.sides, k, &board.left(reach));
+            for ((o, v), open) in out.iter_mut().zip(value).zip(&board.open[k]) {
+                *o += v * open * self.chance;
+            }
+        }
+        out
+    }
+
+    /// Side `k`'s value of every hand at terminal `node` with the hands ranked as in `sides`.
+    fn settle(&self, node: u32, sides: &[Side], k: usize, reach: &[Vec<f32>]) -> Vec<f32> {
+        let me = &sides[k];
+        let others: Vec<usize> = (0..sides.len()).filter(|&j| j != k).collect();
         let masses: Vec<[Vec<f32>; 3]> =
-            others.iter().map(|&j| masses(me, &self.sides[j], &reach[j])).collect();
+            others.iter().map(|&j| masses(me, &sides[j], &reach[j])).collect();
         let mut out = vec![0f32; me.len()];
         let mut product = vec![0f32; me.len()];
         // Every way the others can stand to this hand: 0 below, 1 equal, 2 above.
@@ -228,7 +348,7 @@ impl<'a> River<'a> {
             let mut places = Vec::with_capacity(others.len());
             for &j in &others {
                 places.push(rest % 3);
-                ranks[self.sides[j].seat] = (rest % 3) as u32;
+                ranks[sides[j].seat] = (rest % 3) as u32;
                 rest /= 3;
             }
             let pays = self.tree.payoff(node, &ranks, me.seat) as f32;
@@ -244,18 +364,52 @@ impl<'a> River<'a> {
         out
     }
 
-    /// The average strategy at decision `node`, `[action * hands + hand]`.
-    fn average_rows(&self, node: u32) -> Vec<f32> {
+    /// The average strategy at decision `node` on board `b`, `[action * hands + hand]`.
+    fn average_rows(&self, node: u32, b: Option<usize>) -> Vec<f32> {
         let n = self.sides[side_of(&self.sides, self.tree.node(node).seat as usize)].len();
-        let sum = &self.sum[node as usize];
+        let sum = &self.sum[node as usize][self.block(node, b)];
         distribution(sum, sum.len() / n, n)
+    }
+
+    /// Side `k`'s value of every hand from `node` on board `b`, the others playing their average
+    /// and `k` as `plays` says.
+    fn reply(&self, node: u32, b: usize, k: usize, reach: &[Vec<f32>], plays: Plays) -> Vec<f32> {
+        let tree = self.tree;
+        if tree.node(node).kind == Kind::Terminal {
+            return self.ending(node, Some(b), k, reach);
+        }
+        let j = side_of(&self.sides, tree.node(node).seat as usize);
+        let (m, n) = (tree.num_actions(node), reach[j].len());
+        let rows = if j == k && plays == Plays::Best { Vec::new() } else { self.average_rows(node, Some(b)) };
+        let mut out = vec![if j == k && plays == Plays::Best { f32::MIN } else { 0.0 }; reach[k].len()];
+        for a in 0..m {
+            let mut next = reach.to_vec();
+            if j != k {
+                next[j].iter_mut().zip(&rows[a * n..]).for_each(|(x, p)| *x *= p);
+            }
+            let below = self.reply(tree.child(node, a), b, k, &next, plays);
+            for (h, (o, v)) in out.iter_mut().zip(below).enumerate() {
+                match (j == k, plays) {
+                    (true, Plays::Best) => *o = o.max(v),
+                    (true, Plays::Average) => *o += rows[a * n + h] * v,
+                    _ => *o += v,
+                }
+            }
+        }
+        out
     }
 
     /// The average strategy of `combo` at decision `node`, for [`crate::multi::exact_on`].
     pub fn average(&self, node: u32, combo: usize, out: &mut [f64]) {
+        self.average_on(node, None, combo, out)
+    }
+
+    /// [`River::average`] at a decision after the river card of a turn: on the `b`th board, the
+    /// cards the turn's board leaves in their order.
+    pub fn average_on(&self, node: u32, b: Option<usize>, combo: usize, out: &mut [f64]) {
         let side = &self.sides[side_of(&self.sides, self.tree.node(node).seat as usize)];
         let h = side.combos.binary_search(&(combo as u16)).expect("a hand of the range");
-        let (n, sum) = (side.len(), &self.sum[node as usize]);
+        let (n, sum) = (side.len(), &self.sum[node as usize][self.block(node, b)]);
         let total: f64 = (0..out.len()).map(|a| sum[a * n + h] as f64).sum();
         for (a, o) in out.iter_mut().enumerate() {
             *o = match total > 0.0 {
@@ -265,12 +419,22 @@ impl<'a> River<'a> {
         }
     }
 
-    /// What `seat` can win against the others' average strategies.
+    /// What `seat` can win against the others' average strategies. From a turn, a play is scored
+    /// up to the river card, with `seat`'s best play after it.
     pub fn against(&self, seat: usize) -> Against<'_> {
+        self.against_with(seat, Plays::Best)
+    }
+
+    /// [`River::against`] from a turn with `seat`'s own average play after the river card.
+    pub fn against_own_rivers(&self, seat: usize) -> Against<'_> {
+        self.against_with(seat, Plays::Average)
+    }
+
+    fn against_with(&self, seat: usize, rivers: Plays) -> Against<'_> {
         let k = side_of(&self.sides, seat);
         let reach: Vec<Vec<f32>> = self.sides.iter().map(|s| s.weights.clone()).collect();
         let mut ends = vec![Vec::new(); self.tree.len()];
-        self.reach_ends(0, k, &reach, &mut ends);
+        self.reach_ends(0, k, &reach, rivers, &mut ends);
         let me = &self.sides[k];
         let mut mass = vec![1f64; me.len()];
         for (j, side) in self.sides.iter().enumerate().filter(|&(j, _)| j != k) {
@@ -289,23 +453,37 @@ impl<'a> River<'a> {
         }
     }
 
-    fn reach_ends(&self, node: u32, k: usize, reach: &[Vec<f32>], ends: &mut [Vec<f32>]) {
+    fn reach_ends(&self, node: u32, k: usize, reach: &[Vec<f32>], rivers: Plays, ends: &mut [Vec<f32>]) {
         let tree = self.tree;
-        if tree.node(node).kind == Kind::Terminal {
-            ends[node as usize] = self.ending(node, k, reach);
-            return;
+        match tree.node(node).kind {
+            Kind::Decision => {}
+            Kind::Chance => {
+                let mut out = vec![0f32; reach[k].len()];
+                for (b, board) in self.boards.iter().enumerate() {
+                    let value = self.reply(tree.chance_child(node), b, k, &board.left(reach), rivers);
+                    for ((o, v), open) in out.iter_mut().zip(value).zip(&board.open[k]) {
+                        *o += v * open * self.chance;
+                    }
+                }
+                ends[node as usize] = out;
+                return;
+            }
+            _ => {
+                ends[node as usize] = self.ending(node, self.root(), k, reach);
+                return;
+            }
         }
         let j = side_of(&self.sides, tree.node(node).seat as usize);
-        let rows = if j == k { Vec::new() } else { self.average_rows(node) };
+        let rows = if j == k { Vec::new() } else { self.average_rows(node, self.root()) };
         for a in 0..tree.num_actions(node) {
             if j == k {
-                self.reach_ends(tree.child(node, a), k, reach, ends);
+                self.reach_ends(tree.child(node, a), k, reach, rivers, ends);
                 continue;
             }
             let mut next = reach.to_vec();
             let row = &rows[a * next[j].len()..];
             next[j].iter_mut().zip(row).for_each(|(x, p)| *x *= p);
-            self.reach_ends(tree.child(node, a), k, &next, ends);
+            self.reach_ends(tree.child(node, a), k, &next, rivers, ends);
         }
     }
 }
@@ -365,7 +543,7 @@ impl Against<'_> {
 
     fn walk(&self, node: u32, h: usize, row: &mut Option<&mut dyn FnMut(u32, &mut [f64])>) -> f64 {
         let n = self.tree.node(node);
-        if n.kind == Kind::Terminal {
+        if n.kind != Kind::Decision {
             return self.ends[node as usize][h] as f64;
         }
         let m = self.tree.num_actions(node);

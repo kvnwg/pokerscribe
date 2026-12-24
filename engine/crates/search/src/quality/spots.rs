@@ -219,7 +219,7 @@ fn by_ranges<B: Bucketer + Sync + Send + 'static>(
 
 /// `probs` as a row over `actions` at `state`: a raise goes to the nearest size (in ratio), an
 /// action the tree hasn't to the check or call.
-fn on_tree(probs: &ActionProbs, actions: &[Action], out: &mut [f64]) {
+pub(super) fn on_tree(probs: &ActionProbs, actions: &[Action], out: &mut [f64]) {
     out.fill(0.0);
     let passive = actions.iter().position(|a| matches!(a, Action::Check | Action::Call));
     for &(action, p) in probs.as_slice() {
@@ -333,7 +333,7 @@ fn two<B: Bucketer + Sync + Send + 'static>(
 }
 
 /// `count` hands by their chance of being dealt, spread evenly from the weakest to the strongest.
-fn spread(dealt: &[f64], rank: &[u32], count: usize, draw: f64) -> Vec<usize> {
+pub(super) fn spread(dealt: &[f64], rank: &[u32], count: usize, draw: f64) -> Vec<usize> {
     let mut order: Vec<usize> = (0..dealt.len()).collect();
     order.sort_by_key(|&h| rank[h]);
     let total: f64 = dealt.iter().sum();
@@ -436,7 +436,7 @@ fn three<B: Bucketer + Sync + Send + 'static>(
 }
 
 /// A number of the real cards of a spot, for its seeds.
-fn combo_seed(state: &State) -> u64 {
+pub(super) fn combo_seed(state: &State) -> u64 {
     let [a, b] = state.hole_cards(HERO);
     let cards = state.board().iter().fold(combo_index(a, b) as u64, |h, &c| h * 53 + c as u64);
     cards % (NUM_COMBOS as u64 * 418_195_493)

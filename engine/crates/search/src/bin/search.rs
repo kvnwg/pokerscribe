@@ -18,6 +18,8 @@
 //! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2] [--spots N]
 //!                [--hands F/T/R] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
 //!                (is a searcher any good: docs/research/runs/search_next/)
+//! search turn-judge --agent NAME [--spots N] [--hands N] [--scored N] [--passes N] [--seed S] [--tables DIR]
+//!                [--threads T] [--out FILE]   (turns of three: to the end, or cut at the river card)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
 //! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
@@ -535,6 +537,7 @@ fn main() -> ExitCode {
         "trees" => trees(&opts),
         "scale" => scale(&opts),
         "quality" => quality(&opts),
+        "turn-judge" => turn_judge(&opts),
         "serve" => serve(&opts),
         "netfile" => netfile(&opts),
         "valuedata" => valuedata(&opts),
@@ -590,6 +593,39 @@ fn quality(opts: &HashMap<String, String>) {
     }
     if let Some(out) = opts.get("out") {
         std::fs::write(out, format!("{}\n", found.json(&plan))).expect("--out is written");
+    }
+}
+
+/// `search turn-judge`: repair 4's judge (`search::quality::turns`), one searcher's turns with
+/// three players solved to the end of the hand and cut at the river card.
+fn turn_judge(opts: &HashMap<String, String>) {
+    use search::quality::turns::{judge, page, Judge};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let name = need(opts, "agent");
+    let work = Judge {
+        spots: get(opts, "spots", 20),
+        hands: get(opts, "hands", 150),
+        scored: get(opts, "scored", 6),
+        passes: get(opts, "passes", 128),
+        seed: get(opts, "seed", 1_317_303),
+    };
+    let named = search::seat6::Named::parse(name.strip_prefix(search::seat6::PREFIX).unwrap_or(&name));
+    let scores = named
+        .and_then(|n| n.open(tables(opts).as_deref(), blueprint::Load::Map))
+        .and_then(|agent| judge(&agent, &work))
+        .unwrap_or_else(|e| {
+            eprintln!("search turn-judge: {e}");
+            std::process::exit(1)
+        });
+    println!("{}", page(&name, &scores));
+    if let Some(out) = opts.get("out") {
+        let row = |s: &search::quality::turns::TurnScore| {
+            json!({"deal": s.deal, "pot": s.pot, "reference": s.reference, "file": s.file,
+                   "end": s.end, "cut": s.cut, "seconds": s.seconds})
+        };
+        let rows: Vec<serde_json::Value> = scores.iter().map(row).collect();
+        let all = json!({"agent": name, "work": format!("{work:?}"), "turns": rows});
+        std::fs::write(out, format!("{all}\n")).expect("--out is written");
     }
 }
 

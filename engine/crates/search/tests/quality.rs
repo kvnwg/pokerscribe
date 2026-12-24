@@ -378,8 +378,11 @@ fn a_blind_share_goes_into_the_opponents_ranges_and_nowhere_else() {
             out.as_slice().to_vec()
         };
         assert_eq!(probs(&off), probs(&plain), "no share, the same play");
-        let (tracked, mixed) = (start(&plain), start(&on));
-        assert_eq!(*on.round_ranges_for(&public, Street::River, HERO, hole), *tracked, "carried as before");
+        // What is carried to the first searched round is the betting's, share or no share. (Later
+        // rounds are read by the searcher's own play since, and that did start from the mixture.)
+        let carried = |a: &Search6<Category>, s| a.round_ranges_for(&public, s, HERO, hole);
+        assert_eq!(*carried(&on, Street::Flop), *carried(&plain, Street::Flop), "carried as before");
+        let (tracked, mixed) = (carried(&on, Street::River), start(&on));
         let board = search::cards::card_mask(public.board());
         let live = |c: &usize| !search::cards::blocked(*c, board);
         for seat in (0..6).filter(|&s| !spot.state.is_folded(s)) {
@@ -397,4 +400,62 @@ fn a_blind_share_goes_into_the_opponents_ranges_and_nowhere_else() {
         }
     }
     assert!(seen >= 3, "opponents looked at: {seen}");
+}
+
+/// A checked-down limped pot of three at the turn, from seed `seed`, and a small menu for it.
+fn turn_of_three(seed: u64) -> (State, search::multi::Rung) {
+    let config = Config::new(&[2_000; 3], 50, 100, 0, 0).unwrap();
+    let mut s = State::new(&config, Cards::from_seed(seed, 3, 2)).unwrap();
+    while s.street() != Street::Turn {
+        let a = if s.legal_actions().check { Action::Check } else { Action::Call };
+        s.apply(a).unwrap();
+    }
+    (s, search::multi::ladder(Street::Turn).pop().unwrap())
+}
+
+/// The all-hands solver's average on a turn, for the exact measure: the river card is the only one
+/// dealt since the root.
+struct Averages<'a>(&'a River<'a>, Vec<Card>);
+
+impl search::multi::MultiPolicy for Averages<'_> {
+    fn probs(&self, node: u32, combo: usize, out: &mut [f64]) {
+        self.0.average(node, combo, out)
+    }
+    fn later_probs(&self, node: u32, later: u16, hand: u32, out: &mut [f64]) {
+        let b = self.1.iter().position(|&c| c as u16 + 1 == later).unwrap();
+        self.0.average_on(node, Some(b), hand as usize, out)
+    }
+}
+
+/// The judge of repair 4: solved over every river card, a turn nears an equilibrium by the exact
+/// measure; its best reply and its own play stand on the right sides of each other.
+#[test]
+fn the_turn_judge_nears_an_equilibrium_by_the_exact_measure() {
+    let (state, rung) = turn_of_three(4);
+    let weights = ranges(12, 9);
+    let spot = MultiSpot {
+        start: &state,
+        board: state.board(),
+        ranges: weights.iter().map(|w| Some(w.as_slice())).collect(),
+        extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
+        frozen: &[],
+    };
+    let empty = MultiSolve::new(&spot, &rung.menus, ExactHands, &MultiSettings::default()).unwrap();
+    let cards: Vec<Card> = (0..52).filter(|c| !state.board().contains(c)).collect();
+    let mut turn = River::on_turn(empty.tree(), state.board(), empty.game().ranges());
+    let mut share = |passes| {
+        turn.run(passes);
+        exact_on(empty.game(), &Averages(&turn, cards.clone()), 2).nash_conv_share()
+    };
+    let (early, late) = (share(4), share(76));
+    assert!(late < 0.4 * early, "{early} then {late}");
+    assert!(late < 0.08, "{late} of the pot");
+    let (best, own) = (turn.against(0), turn.against_own_rivers(0));
+    for h in 0..best.combos.len() {
+        let c = best.combos[h] as usize;
+        let value = |a: &search::quality::vector::Against<'_>| a.value(h, &mut |n, o| turn.average(n, c, o));
+        assert!(value(&own) <= value(&best) + 1e-3 && value(&best) <= best.best(h) + 1e-3);
+    }
 }

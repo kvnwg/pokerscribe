@@ -6,6 +6,9 @@
 //! - [`reading`]: how well the searcher guesses the others' cards;
 //! - [`decisions`]: thin rows and all-ins in its own play.
 //!
+//! [`turns`] is no part of the page: the slow judge of one question, whether turns with three players
+//! should stop at the river card.
+//!
 //! The bars are the plan's and are printed beside each figure. The hands come from the seven
 //! tuning tables and from copies of the file, never from a held-out table ([`hands`]).
 //! [`vector`] is the reference for rivers with three players.
@@ -17,6 +20,7 @@ pub mod hands;
 pub mod page;
 pub mod reading;
 pub mod spots;
+pub mod turns;
 pub mod vector;
 
 /// The fewest spots of a kind, or hands at a table, that a bar is read on.
