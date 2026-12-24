@@ -55,4 +55,7 @@ the attacker's play before the flop too.
 **A weak yardstick** (written before, and not borne out, see above): a file with 10 card groups should be much easier to attack than R+. So "fine" here says little, and only "can't pass" would be strong news. That is why
 what fcpa6 wins from B by itself is shown too. wide-T is reported, not judged.
 
+**Added at 13:20 UTC, after fcpa6 was read and before this ran:** fcpa6 once more, 100,000 deals on the next tuning seed 1,316,677, but it plays **B's own play before the flop**
+instead of the lab file's. That is a better player, nearer to what R+ gives it in the exam. The same rule is reported beside the first reading. It doesn't replace it.
+
 Raw results: `attackers/`. Played with `outside-lbr6` as in `READER.md`; the reader is B's own play, unchanged.
