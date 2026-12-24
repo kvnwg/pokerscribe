@@ -413,8 +413,9 @@ GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 3
 
 # The council's own sessions if its row is read in two steps: they only have to show what it adds to the outside bot's file (exam/outside/PLAN.md, "Two steps").
 TWO_STEPS = {"strong": 1500, "weak": 1000, "turned": 300, "old": 150}
-# R4 with search on the river thinks a second in 100 hands, and it differs from R4 only there. A guess until its spread is measured; fixed before the launch.
-RIVER_SESSIONS = {"strong": 2000, "weak": 4000, "turned": 400, "old": 100}
+# R4 with search on the river: 3 to 4 core seconds a session of 300 hands, 16 with five at the table, and its result differs from the plain file's by 20 to 29 bb/100 a session
+# (exam/outside/PLAN.md, "The sizes"). So each of the two questions is known to about 0.25 in each test, and the other seating to 0.5.
+RIVER_SESSIONS = {"strong": 3000, "weak": 5000, "turned": 600, "old": 100}
 STRICT = ("It is held to a plain file's limits: 0.75 among strong files, 2 at a weak kind. The exam's rule lets a searcher lose 3, for slow ones that play few sessions. "
           "This one is quick (written down before any figure of it existed)")
 NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"

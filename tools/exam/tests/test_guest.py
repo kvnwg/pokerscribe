@@ -149,7 +149,7 @@ def test_the_config():
     assert all(len(v) == 1 for v in seats.values()) and len({(k[0], *v) for k, v in seats.items()}) == len(seats)
     arms = {x["group"]: x["arms"] for x in J.plays(cfg)}
     assert [arms[g] for g in ("b", "council", "river")] == [[n, "r4", "r-plus"] for n in ("b", "b-council", "r4-river")]
-    assert [R.row_config(cfg, n)["sessions"]["strong"] for n in ("b", "b-council", "r4-river")] == [30000, 4000, 2000] and cfg["keep"] == ["council", "river"]
+    assert [R.row_config(cfg, n)["sessions"]["strong"] for n in ("b", "b-council", "r4-river")] == [30000, 4000, 3000] and cfg["keep"] == ["council", "river"]
 
 
 def test_a_better_answer_where_nothing_is_stored_is_part_of_the_version():
@@ -404,10 +404,10 @@ def test_the_chances_page_plays_the_real_exam():
     assert m.chances("b", m.truth(good), 40, rng)["adopt"] > 0.8
     assert m.chances("b", m.truth(good, fcpa6=25.0), 40, rng)["fails fcpa6"] > 0.9
     assert m.chances("b", m.truth({**good, "learned": -4.0}), 40, rng)["fails weak"] > 0.9
-    assert m.chances("b-council", m.truth(m.with_council(m.B)), 40, rng)["adopt"] > 0.7
-    # Its real spread isn't known yet, and with the page's wide guess it can't show a plain file's limits at these sizes.
-    m.RIVER_SPREAD.update(dict.fromkeys(("strong", "turned", *R.WEAK), 12))
-    assert m.chances("r4-river", m.river(3.6), 40, rng)["adopt"] > 0.5 and m.chances("r4-river", m.river(0.0), 40, rng)["adopt"] < 0.1
+    # Of 4,000 exams 0.76 and 0.97 pass (the plan's page); of 40, now and then a few less.
+    assert m.chances("b-council", m.truth(m.with_council(m.B)), 40, rng)["adopt"] > 0.5
+    assert m.chances("b-council", m.truth(m.with_council(m.B)), 40, rng, two=True)["adopt"] > 0.85
+    assert m.chances("r4-river", m.river(3.0), 40, rng)["adopt"] > 0.5 and m.chances("r4-river", m.river(0.0), 40, rng)["adopt"] < 0.1
 
 
 def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
@@ -454,5 +454,5 @@ def test_the_small_whole_run(tmp_path):
     cfg = program("dry_run").config(str(tmp_path))
     J.check_config(cfg)
     assert all(R.RANGES["tuning"][0] <= x <= R.RANGES["tuning"][1] for x in (*cfg["seeds"]["test"], cfg["seeds"]["attack"]))
-    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b", "b-council"] and cfg["fetched"] == ["b"]
+    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b", "b-council", "r4-river"] and cfg["fetched"] == ["b"]
     assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
