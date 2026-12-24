@@ -14,6 +14,7 @@ ledger line come out.
 | `make_config.py` | Writes the config: the files with their sizes and sha256s, the strong files to play against, the seeds, the sizes |
 | `job.py` | Plays and measures, step by step. It goes on after a Spot stop |
 | `read.py` | Decides. Every rule and every bar is here and nowhere else |
+| `b0.py` | Plays B0, the old rule engine, at the same weak tables. Decides nothing |
 
 **The rule** (the audit's appendix, section 5, as `OUTSIDE_REVIEW.md` changed it):
 
@@ -63,6 +64,14 @@ other seating: five of it think at a table instead of one.
 page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
 becomes False. The held-out tables are refused by name.
 
+**B0 beside it.** B0 still beats our files at some bot tables, so nobody may say that a version beats weak players
+without B0's score beside it. B0 takes the version's seat at the three kinds of weak tables: the same seeds, players
+and cards, 1,000 sessions a kind and test. The page shows the version minus B0, session by session. The page allows
+the sentence "it beats weak players better than B0" only if the version is clearly ahead (z over 2) at every kind in both
+tests. It decides nothing and costs nothing: about 1.1 core hours, so about 17 minutes on a free container, and it needs
+no strategy file. B0's settings are frozen and untouched. Only its card simulation is computed in Rust
+(`src/b0.rs`), with the same random numbers in the same order. It gives the same answers to the last digit, about 45 times faster.
+
 **The exam checks itself first.** If one of these goes wrong, no version is adopted or refused:
 
 - It repeats a known reading on its old seeds. It must come out the same to the last digit written
@@ -86,7 +95,7 @@ known bad version that the config lists under `faulty`.
 - Two full-size strangers are in: the outside bot, and one of our own files on other card tables.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
-- B0's score at the three weak kinds, before anybody claims to beat weak players.
+- B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
 - For the council: pull request #333 (not merged yet) lets LBR6 read it. Without memory its answers are fixed, and LBR6
   plays it like a file. With memory, LBR6 reads it only with its notes frozen. The owner decides before that version's
   exam whether this is enough to adopt it.
@@ -103,6 +112,12 @@ The job, by hand (tools/cloud runs the same command):
 
 ```bash
 python3 -m tools.exam.job --config exam.json --checkpoint-dir RUN
+```
+
+B0 at the same weak tables, on a free container, into the folder with the exam's results (it goes on after a stop):
+
+```bash
+python -m pip install treys ./engine/crates/py && python3 -m tools.exam.b0 --config exam.json RUN
 ```
 
 The page again, and the ledger line:
@@ -130,6 +145,11 @@ sessions a strong file and 18,000 a kind of weak table give an error of about 0.
 **In the other seating** the spread is about the same: 40 and 44 with one of the two small files alone, where the first
 seating read 38 and 42 (120 sessions each, seed 1,316,620). So 15,000 sessions a strong file are enough there too. At the
 old tables it is 43 (`mixed`) to 96 (`stations`), so their 3,000 sessions give an error of 0.8 to 1.8 a table and test.
+
+**B0** (seed 1,316,620). As it is, it plays 12 hands a second, because 98% of its time goes into one card simulation in
+Python. With that simulation in Rust it plays 320 to 620. On 1,463 random questions both gave the same answer to the last digit. A
+session of a small file minus B0 spreads by 46 (`formula`), 77 (`amateur`) and 66 (`learned`). So 1,000 sessions a kind and test
+give an error of 1.0, 1.7 and 1.5 with both tests together.
 
 **The bad versions** in the small whole run. Each is refused, and by the check it is there for:
 
@@ -244,7 +264,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,616 | The thinking step on a file with 200 card groups, against a 10-group stranger, copies and the weak tables |
 | 1,316,617 | The repaired multiway search on the small file (the healthy twin of `big-pot`) |
-| 1,316,620 | The spread and the speed in the other seating and at the old tables |
+| 1,316,620 | The spread and the speed in the other seating, at the old tables and of B0 |
 | 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
 | 1,316,624 | Its known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
