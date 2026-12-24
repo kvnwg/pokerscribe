@@ -32,8 +32,8 @@ def read_collected(text):
         if count is None and "::" in line and not line.startswith((" ", "=")):
             names.append(report_name(line))
         words = line.split()
-        if len(words) >= 3 and words[0].isdigit() and words[1] in ("test", "tests") and words[2] == "collected":
-            count = int(words[0])
+        if len(words) >= 3 and words[1] in ("test", "tests") and words[2] == "collected":
+            count = int(words[0].split("/")[0])  # "20/25 tests collected (5 deselected)" lists 20
     if not names or count != len(names):
         raise ValueError(f"the list of tests is not whole: {len(names)} names, and pytest counted {count}")
     return names

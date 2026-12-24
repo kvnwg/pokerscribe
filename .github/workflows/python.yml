@@ -19,9 +19,11 @@ concurrency:
   group: python-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+# The suite runs in two parts on two machines, for each Python: app/tests, and every other folder
+# in pytest.ini. "pytest (Python 3.12)" and "pytest (Python 3.13)" are green only if all parts are.
 jobs:
-  pytest:
-    name: pytest (Python ${{ matrix.python }})
+  part:
+    name: Python ${{ matrix.python }}, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     # The limit stops a hung job, not a slow one.
     timeout-minutes: 50
@@ -32,6 +34,11 @@ jobs:
         # They don't get the same text reader: pip installs RapidOCR 1.4 on 3.12 and older,
         # and RapidOCR 1.2 on 3.13 and newer. Both are tested.
         python: ["3.12", "3.13"]
+        # The second part is the first one's opposite, so a new folder in pytest.ini is in it.
+        part: [app, tools]
+        include:
+          - {part: app, select: app/tests}
+          - {part: tools, select: --deselect app/tests}
     # The Ubuntu packages the tests need. Xvfb is the virtual display (test_capture.py starts
     # it with xvfb-run). The lib* packages are what PySide6 (Qt) and the screen grabber load.
     # tesseract-ocr is the third text reader. The fonts are the ones app/tests/synthetic.py
@@ -180,19 +187,19 @@ jobs:
           python -m pip install ./engine/crates/py
           cargo build --release --locked --bin subgame-solve --bin valuenet --bin lbr6 --bin arena --bin policynet --manifest-path engine/Cargo.toml
 
-      # The list every report is checked against, below.
+      # This part's list, which every report is checked against, below.
       - name: List the tests
-        run: python -m pytest --collect-only > "$RUNNER_TEMP/collected.txt" || { cat "$RUNNER_TEMP/collected.txt"; exit 1; }
+        run: python -m pytest ${{ matrix.select }} --collect-only > "$RUNNER_TEMP/collected.txt" || { cat "$RUNNER_TEMP/collected.txt"; exit 1; }
 
       # The runner has 4 cores: 4 processes (pytest-xdist) share the tests. worksteal: a process
       # that is through takes tests from the one with the most left.
       - name: python -m pytest, on 4 processes
-        run: python -m pytest -n 4 --dist worksteal -m "not alone" -rfEs --durations=25 --junitxml="$RUNNER_TEMP/parallel.xml"
+        run: python -m pytest ${{ matrix.select }} -n 4 --dist worksteal -m "not alone" -rfEs --durations=25 --junitxml="$RUNNER_TEMP/parallel.xml"
 
       # Tests that measure time are marked "alone" (pytest.ini): here nothing runs beside them.
       - name: python -m pytest, the tests that run alone
         if: ${{ !cancelled() }}
-        run: python -m pytest -m alone -rfEs --durations=15 --junitxml="$RUNNER_TEMP/alone.xml"
+        run: python -m pytest ${{ matrix.select }} -m alone -rfEs --durations=15 --junitxml="$RUNNER_TEMP/alone.xml"
 
       # Several tests skip themselves when a program or package is missing (Xvfb, RapidOCR,
       # Tesseract, PokerKit, PyTorch, the Rust engine). Everything they need is installed above, so a
@@ -204,3 +211,20 @@ jobs:
         run: |
           python -m pytest tools/ci/tests/test_check_pytest.py
           python tools/ci/check_pytest.py "$RUNNER_TEMP/collected.txt" "$RUNNER_TEMP/parallel.xml" "$RUNNER_TEMP/alone.xml"
+
+  pytest:
+    name: pytest (Python ${{ matrix.python }})
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      # GitHub gives one result for all the parts, so a failure in either Python turns both red.
+      - name: Every part passed
+        run: |
+          echo "The parts: ${{ needs.part.result }}"
+          test "${{ needs.part.result }}" = success

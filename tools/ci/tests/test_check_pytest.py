@@ -92,6 +92,11 @@ def test_a_missing_or_cut_report_and_missing_tests_are_told(runs):
     assert sum(p.startswith("Ran more often") for p in problems) == 24
 
 
+def test_a_list_of_a_part_counts_the_part():
+    text = "a/test_b.py::test_c[x y]\na/test_b.py::D::test_e\n\n2/7 tests collected (5 deselected) in 0.10s\n"
+    assert C.read_collected(text) == ["a.test_b::test_c[x y]", "a.test_b.D::test_e"]
+
+
 def test_a_list_that_is_not_whole_is_refused(runs):
     runs()
     listed = runs.path / "collected.txt"
