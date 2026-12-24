@@ -1,8 +1,9 @@
 # The council in the real code
 
-**Status:** parts 1 to 5 are done. **Part 6 waits for a decision.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
+**Status:** parts 1 to 5 are done. **Neither version is safe against somebody who knows it.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
 memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
-(+16.0 ± 4.3). The next idea, a heavier hedge, is being measured. $0 so far.
+(+16.0 ± 4.3). The second, a heavier hedge, doesn't make the open council safe either (+12.5 ± 2.6 and +11.4 ± 2.5, the line is 5). **The owner decides: "For the owner"
+below.** Part 6 goes on for the version with memory, so that everything is ready. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -16,7 +17,7 @@ from here: `HANDOVER.md`.
 | 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
 | 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
-| 6 | The lab reading, then the settings written down as frozen | not started, waits for a decision about the attack |
+| 6 | The lab reading, then the settings written down as frozen | running, for the version with memory. The freeze is no adoption |
 
 ## Part 1: the port
 
@@ -494,7 +495,52 @@ Point 3 stays: if no weight passes point 1, stop. No third cure.
 - **Why so little, as I read it (not measured):** the hedge asks what a move loses against copies of our file. An attacker isn't one. It knows with which hands we
   leave the file, and plays to that.
 
-## Part 6, written before it ran (24 December 2026, 10:20 UTC)
+**Run 2: the three weak kinds.** The same 167 sessions a kind for all six, priced, bb/100. Reader: `hedge.py --weak`.
+
+| Version | Hedge | Formula | Amateur | Learned | Average | Against 0.3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| *With* | 0.3 | +17.2 ± 1.6 | +20.2 ± 2.1 | +14.4 ± 1.5 | **+17.3 ± 1.0** | |
+| *With* | 0.6 | +15.5 ± 1.5 | +18.3 ± 1.8 | +13.0 ± 1.4 | +15.6 ± 0.9 | -1.6 ± 0.4 |
+| *With* | 0.9 | +14.9 ± 1.4 | +17.0 ± 1.7 | +12.1 ± 1.4 | +14.7 ± 0.9 | -2.6 ± 0.5 |
+| *Without* | 0.3 | +13.7 ± 1.6 | +18.2 ± 1.9 | +16.3 ± 1.6 | **+16.1 ± 1.0** | |
+| *Without* | 0.6 | +12.7 ± 1.4 | +18.4 ± 1.8 | +14.3 ± 1.4 | +15.1 ± 0.9 | -0.9 ± 0.5 |
+| *Without* | 0.9 | +12.3 ± 1.4 | +17.3 ± 1.8 | +13.2 ± 1.4 | +14.2 ± 0.9 | -1.8 ± 0.6 |
+
+- *Without* keeps 94% of its gain at 0.6 and 89% at 0.9, so the hedge is cheap. It just doesn't do the job.
+- *With* minus *without* at 0.3: +1.2 ± 1.0.
+- **These tables were kinder than the earlier ones:** *with* read +13.7 ± 0.8 when the cap's price was measured, mostly because of amateur (+11.7 then). The program is the
+  same: eight of the old sessions played again gave the same figures to the last digit. Both readings together: about +15.5 ± 0.6. Part 6 reads it once more.
+
+## For the owner: what the council wins and what it gives away (24 December 2026)
+
+**The decision: may the version with memory, hedge 0.3, sit the exam, with a sentence about fakers on its label?** No cure is known that makes either version safe.
+
+| Version | From five weak players, bb/100 | From each | To one attacker, five councils at the table | From each council |
+| --- | --- | --- | --- | --- |
+| Our plain file | 0 | 0 | 0 | 0 |
+| *With* memory, 0.3 | +17.3 ± 1.0 (+13.7 ± 0.8 on other tables) | **2.7 to 3.5** | -0.3 ± 0.2 to a stranger; **+18.4 ± 4.3 to a faker who knows it** | **3.7** |
+| *With* and the cap | 2.6 less than *with* | 2.2 to 2.9 | +16.0 ± 4.3 to a faker who knows it | 3.2 |
+| *Without*, 0.3 | +16.1 ± 1.0 | 3.2 | +14.9 ± 2.7 to anybody who knows it, no faking needed | 3.0 |
+| *Without*, 0.6 | +15.1 ± 0.9 | 3.0 | +12.5 ± 2.6 | 2.5 |
+| *Without*, 0.9 | +14.2 ± 0.9 | 2.8 | +11.4 ± 2.5 | 2.3 |
+
+All figures are more than the plain file's. *With* at 0.6 and 0.9 wins 15.6 and 14.7 from weak players; what a faker takes from it there wasn't measured.
+
+- **By opponent it is nearly even.** The council wins about 3 from each weak player and gives about 3.7 to each faker. So *with* pays as long as fewer than about
+  four in ten of the players who look unlike our file are such fakers.
+- **The division is rough, and for *with* it may flatter us.** The gate opens only if everybody still in the hand looks unlike our file. With five councils at the
+  table that is only so when the other four have folded. With one council among weak players it is open more often, so a faker may take more than 3.7
+  from it. That table wasn't measured.
+- **Who the faker is.** A program that holds our strategy file, knows the chance of every move with every hand, and knows the council's rule. It limps for five hands, which
+  costs nothing we could see, and then plays against us. Somebody without our file can't do that. It isn't the best possible attacker, though, so a better one could take more.
+- **The strikes read high for one reason:** our notes stand still while it strikes.
+- **What the exam would say.** Its attackers never fake, so they meet the plain file. A pass there says nothing about the council.
+
+**My view:** let it sit the exam, but as a second product for tables of weaker players, not as the new base file. The label says: "Wins about 3 bb/100 from each weak
+player. Somebody who has our file and knows this rule can take about as much back. Off when that is possible." If that sentence isn't acceptable, the council stays
+off, and the plain file loses nothing by it.
+
+## Part 6, written before it ran (24 December 2026, 10:13 UTC)
 
 The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3, the version tested at full size.
 
@@ -539,6 +585,53 @@ and it grows by itself with a real weak player.
 - **The first test, if it is ever wanted:** no council at all. The hands of the three weak kinds, of our own file and of the limper can be played again from their seeds. The
   estimate is worked out for each after 10, 25, 50 and 150 hands and laid beside what they truly lost. $0.
 
+## "Pay first" with shown cards: a measurement, written before it ran (24 December 2026)
+
+The manager's word, 10:12 UTC: one estimate can't be faked. Book only what a player gives away in hands where the cards are shown at the end. **The
+question: could the council stay open on that alone?** No council is at the table and nothing is changed in it. $0. It runs after part 6.
+
+**What a gift is.** For each decision: what our file's move is worth there (the average over its chances), minus what the player's move is worth. Both are
+played out with the player's own cards, and everybody plays on by our file. The gift of a hand is the sum.
+
+**One change to the proposal: the others' cards are drawn from what our file would hold, not taken as they were.** With the real cards the book
+would lie. A bluff that is called looks like a big gift and is shown; the same bluff that works looks like a gain and nobody sees it. So our own file, which
+gives nothing away, would seem to give a lot.
+
+| | |
+| --- | --- |
+| Players | The three weak kinds, our own file, our file limping at every chance, the same but only for the first 20 hands, the stranger |
+| Table | Each with five copies of our file; the same cards for all seven |
+| Size | 200 sessions of 300 hands a player; 100 deals a decision, 400 in a hand that is shown |
+| Seeds | Cards 1,317,119, weak tables 1,316,618 |
+| Programs | `examples/gifts.rs`, `shown.py` |
+
+**The rule for opening.** The council may act in a hand if the account covers that hand's price. The account is: the gifts booked so far, less two
+errors, less the price of each hand it was open before. The error is the root of the sum of the squared gifts. **The two errors are my addition.** Without
+them luck opens the council: the book of a player who gives nothing goes up and down around zero, and is above it half of the time.
+
+**A second book beside it, the strict one** (the manager's, added at 10:24 UTC, before the run). A move counts as a gift only if it is worth less than *every* move our file
+would make there with that hand (a chance of 5% or more), and only by the difference to the worst of them. All else is 0, never a minus. A player who makes only
+our file's moves then books nothing, whatever luck does, so nothing is taken off for luck. It is told twice: every such gift, and only those above two
+errors of their own play-outs (the clear book). The bar stays with the first book.
+
+- **What to watch:** counting only what is above zero also counts half of the noise. A limp that costs nothing books a little each time. The clear book is there for that.
+- **It has a hole the first one lacks:** a player who gives something away early in a hand and earns it back later in the same hand still books the gift.
+
+**The prices.** 0.03 big blinds a hand for one council, 0.15 for five, and twice each.
+
+**The bar, the manager's:** at twice the price of one council (0.06) the council is open in at least two thirds of the hands on the average of the three weak
+kinds, and in at most 5% for our own file, and for the limper after the limping stops. Read at two errors. One error and none are told too, and so is what would come
+out if every card were seen. That last one says whether the hidden cards are the problem or the luck.
+
+**What I had seen before.** A trial of 240 hands a player (seed 1,317,118): only 3 to 5% of the hands were shown, 9% for the limper. A booked hand
+varies by 1 to 2.5 big blinds. **So I expect it to fail:** about 15 shown hands a session are few, and the weak kinds' gift is about 0.3 to 0.6 a hand.
+
+**And for the strict book,** on the same trial's 240 hands: our own file booked in 2 hands, the limper in 67. With shown cards only, the council was open in about 40% of the 60
+hands for the weak kinds, never for our file, and in 29% for the limper. Far too few hands to say more, but it looks better than the first book.
+
+**A limit of the idea itself.** A player chooses which hands get shown. What is booked was truly paid, but what the same player gains in hidden hands isn't
+in the book.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -570,6 +663,7 @@ and it grows by itself with a real weak player.
 | A time limit | None: no decision reached 250 ms | Part 5 |
 | *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
 | A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
+| A heavier hedge (`hedge=0.6`, `0.9`), switches, not taken | -1.6 ± 0.4 and -2.6 ± 0.5 at the weak kinds for *with*, -0.9 ± 0.5 and -1.8 ± 0.6 for *without* | The heavier hedge, run 2 |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds
@@ -590,6 +684,7 @@ and it grows by itself with a real weak player.
 | 1,317,185 to 1,317,192 | Part 4, the cure: LBR6's deals |
 | 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
+| 1,317,118, 1,317,119 | "Pay first" with shown cards: a trial, and the measurement (weak tables 1,316,618) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
