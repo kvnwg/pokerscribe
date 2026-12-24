@@ -28,9 +28,10 @@ commit into `frozen in`.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
-**0. The free check, $0, on a free container, by the council's session**, with the frozen settings. They play the exam's tables on small files, the other seating too
+**0. The free check: done and passed** on 24 December with the frozen settings (`QUESTIONS.md`, "The free check"). Nothing to do here unless the council changes.
+Then it is played again, $0, on a free container: the council and the file alone play the exam's tables on small files, the other seating too
 (`QUESTIONS.md`, "The other seating"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
-end with `Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 300 sessions take about 70 minutes on 4 cores.
+end with `Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 300 sessions took 90 minutes on 4 cores, beside other work.
 
 ```bash
 cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 300
