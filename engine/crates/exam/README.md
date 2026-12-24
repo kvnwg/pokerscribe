@@ -37,6 +37,22 @@ ledger line come out.
      compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
      longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
 
+**Today's best and the fixed file** are two files since 24 December 2026.
+
+| | Which file | What it does |
+| --- | --- | --- |
+| Today's best | R4, adopted by the first real exam (`docs/research/runs/exam/first/RESULTS.md`) | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
+| The fixed file | R+, always | Plays the same seat too. The attackers and BR6 are read against it, and the exam's checks on itself use it |
+
+- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/` can be named there
+  at once.
+- **R4 has R+'s chair at the strong tables**, so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
+  for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
+  tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
+  sizes are the same.
+- **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
+  still are.
+
 | Verdict | When |
 | --- | --- |
 | adopt | It clearly wins question 1 or 2, and fails nothing |
@@ -75,7 +91,7 @@ no strategy file. B0's settings are frozen and untouched. Only its card simulati
 
 - It repeats a known reading on its old seeds. It must come out the same to the last digit written
   down. If not, the job stops before it plays a table.
-- R+ sits at every table under a second name (`twin`). It must read exactly 0.
+- R+ sits at every table of a version under a second name (`twin`). It must read exactly 0.
 - Four known bad versions sit in every exam. Each must be refused for its own reason:
 
 | Bad version | What it is | Refused by |
@@ -84,6 +100,16 @@ no strategy file. B0's settings are frozen and untouched. Only its card simulati
 | `cut` | R+ without its rare moves (under 10%): a hole of middle size | BR6 |
 | `thinker` | The audit's quick thinking step on R+ (`think:`, `engine/crates/search/src/think.rs`) | The strangers' own limit |
 | `big-pot` | The searcher with the big-pot fault, on a small file | The limit among strong files |
+
+**All of these stay on R+**, also now that today's best is another file:
+
+| Check | Why it still proves what it is there for |
+| --- | --- |
+| The known reading | It is R4 against R+ on old seeds. Every config holds both files |
+| `twin` | It shows that the same file in the same seat on the same cards reads exactly 0, at every table and in both seatings. Any file shows that. The small whole run also plays today's best under a second name |
+| `likeliest`, `cut` | They are made from R+ and read against R+, by the attackers and BR6, which use R+ anyway. So their figures can be compared from exam to exam |
+| `thinker` | It takes everyone for a copy of R+. So it must win among copies of R+ and lose to strangers, in R+'s seat |
+| `big-pot` | It plays a small file, among copies of that file. No file of ours is in it |
 
 `tools/multiway_guard.py` refuses the faulty searcher everywhere. The exam may play it only as a
 known bad version that the config lists under `faulty`.
@@ -103,7 +129,8 @@ known bad version that the config lists under `faulty`.
 
 ### Use
 
-A new plain file on R+'s card tables (SEED is the first of three in a row):
+A new plain file on R+'s card tables, against today's best (SEED is the first of three in a row). The bigger tree's file has a kit of its own,
+`docs/research/runs/exam/next/`:
 
 ```bash
 python3 -m tools.exam.make_config version mark-5 FILE.bps BYTES SHA256 SEED exam.json
@@ -184,8 +211,10 @@ give an error of 1.0, 1.7 and 1.5 with both tests together.
 
 ### On a free container
 
-The whole job at small size. Two trainings of the 10-group game stand in for R+ and for a new version.
-It takes about 45 minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+The whole job at small size, with today's best and the fixed file different. One training of the 10-group game, saved four times,
+stands in for them (after 2 minutes the fixed file, after 4 today's best) and for three versions with known answers: `two` (8 minutes) is
+better than both, `again` is today's best under a second name, `half` (3 minutes) is better than the fixed file only.
+It takes about __LAB__ minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
 disk. Seeds: the table below. Never a judging seed.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
@@ -194,10 +223,10 @@ The audit's quick trainer isn't part of our engine, so it is built in a copy:
 D=/tmp/exam-lab; A=docs/research/runs/audit_2026_12_23/programs/vec; mkdir -p $D/files $D/out $D/run && cp -r engine $D/engine && cp $A/vec_lab.rs $D/engine/crates/blueprint/examples/ && (cd $D/engine && cargo build --release -p blueprint --example vec_lab && cargo build --release -p abstraction --bin abstraction-build)
 ```
 
-The card tables, and one training read after 2 minutes (`one.bps`) and after 8 (`two.bps`):
+The card tables, and one training read after 2, 3, 4 and 8 minutes:
 
 ```bash
-P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-480.bps $D/files/two.bps
+P=$D/engine/target/release; $P/abstraction-build build --out $D/files/k10 --buckets 10 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k10#" $A/spec-k10.json > $D/spec.json && $P/examples/vec_lab train --spec $D/spec.json --rows $D/rows.bin --out $D/out --wall 120,180,240,480 --threads 4 --linear 20000,800000 --seed 1 --name s1 && ln $D/out/s1-120.bps $D/files/one.bps && ln $D/out/s1-180.bps $D/files/half.bps && ln $D/out/s1-240.bps $D/files/mid.bps && ln $D/out/s1-480.bps $D/files/two.bps
 ```
 
 The file with 200 card groups, for the thinking step's row:
@@ -206,7 +235,7 @@ The file with 200 card groups, for the thinking step's row:
 $P/abstraction-build build --out $D/files/k200 --buckets 200 --seed 1 --threads 4 && sed "s#K10_DIR#$D/files/k200#" $A/spec-k10.json > $D/wide.json && $P/examples/vec_lab train --spec $D/wide.json --rows $D/rows200.bin --out $D/out --wall 3600 --threads 4 --linear 20000,800000 --seed 5 --name wide && ln $D/out/wide-3600.bps $D/files/wide.bps
 ```
 
-The known reading: play `lbr6`, built from an older commit, against both files (fcpa6, 4,000 deals, seed
+The known reading: play `lbr6`, built from an older commit, against `one` and `two` (fcpa6, 4,000 deals, seed
 1,316,650) and write the difference into `$D/files/known.json`, with the fields of `KNOWN` in
 `tools/exam/make_config.py`. Then the job, which builds its own programs:
 
@@ -276,6 +305,9 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,624 | Its known reading |
 | 1,316,625 | The thinking step in the other seating |
 | 1,316,626 to 1,316,628 | The dry run of the first real exam (`exam/first/`): test 1, test 2, the attackers |
+| 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
+| 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
+| 1,316,634 | Its known reading |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |

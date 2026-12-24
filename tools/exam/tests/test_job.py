@@ -385,7 +385,7 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     for cfg in (trial, second, version):
         J.check_config(copy.deepcopy(cfg))
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
-        assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
+        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("r4" if cfg is version else "r-plus")
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         # The two full-size strangers that the exam needs sit at a version's exam only.
         assert R.full_strangers(cfg) == (["outside", "second"] if cfg is version else [])
@@ -399,6 +399,47 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     longer = MC.longer_br6(2400000000)
     J.check_config(longer)
     assert J.plays(longer) == [] and J.answered(longer) == ["r-plus", "cut"]
+
+
+def without_pins(cfg):
+    """A config's text without the sha256s of this checkout's code."""
+    cfg = json.loads(json.dumps(cfg))
+    cfg["engine"]["digest"], cfg["python"], cfg["trainer"]["files"] = "", {}, {}
+    return json.dumps(cfg, indent=1) + "\n"
+
+
+def test_the_exams_that_were_played_keep_their_configs():
+    """To the last byte, but for the pins on the code: the trial's is in the repo, the first real exam's was made on 24 December 2026."""
+    with open(os.path.join(MC.RUN, "trial.json"), encoding="utf-8") as f:
+        assert without_pins(json.load(f)) == without_pins(MC.trial())
+    assert sha(without_pins(MC.first())) == "afc22edfe6f0b21c168af38dc6b52ee215c688aa32a9fe32682f6c821e16d40c"
+
+
+def test_a_new_version_meets_todays_best_and_the_fixed_file():
+    cfg = MC.version("new-one", "new.bps", 7, "a" * 64, 1316601)
+    J.check_config(cfg)
+    assert (cfg["best"], cfg["fixed"]) == ("r4", "r-plus") and cfg["pool"] == ["r4", "stranger", "outside", "second"]
+    # At every table the version, today's best and the fixed file sit in the same seat on the same cards.
+    mine = [x for x in J.plays(cfg) if x["group"] == "versions"]
+    assert mine and all(x["arms"] == ["new-one", "r4", "r-plus"] for x in mine) and "r-plus" not in {x["table"] for x in mine}
+    # Whatever the exam checks itself with stays on the fixed file, and so do the attackers and BR6.
+    rows = {n: R.row_config(cfg, n) for n in cfg["rows"]}
+    assert {n: (r["best"], r["fixed"]) for n, r in rows.items()} == {
+        "new-one": ("r4", "r-plus"), "big-pot": ("small", "small"), **dict.fromkeys(("likeliest", "cut", "thinker", "twin"), ("r-plus", "r-plus"))}
+    assert cfg["agents"]["twin"] == cfg["agents"]["r-plus"] and rows["twin"]["turned"] == cfg["pool"] and rows["thinker"]["pool"] == ["r-plus", "stranger"]
+    assert {x["of"] for x in cfg["processed"].values()} == {"r-plus"} and (cfg["known"]["agent"], cfg["known"]["fixed"]) == ("r4", "r-plus")
+    assert set(J.attacked(cfg).values()) == {"r-plus"} and J.answered(cfg) == ["r-plus", "new-one", "likeliest", "cut"]
+    assert cfg["br6"] == MC.BR6 and MC.first()["br6"] == MC.BR6_THEN == {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000}
+
+
+def test_the_next_adoption_is_a_change_of_one_line(tmp_path, monkeypatch):
+    (tmp_path / "file.json").write_text(json.dumps({"name": "bigger", "file": "b.bps", "bytes": 9, "sha256": "b" * 64, "run": "r"}))
+    monkeypatch.setattr(MC, "NEXT", str(tmp_path / "file.json"))
+    monkeypatch.setattr(MC, "BEST", "bigger")
+    cfg = MC.version("newer", "new.bps", 7, "a" * 64, 1316601)
+    J.check_config(cfg)
+    assert cfg["best"] == "bigger" and cfg["pool"][0] == "bigger" and list(cfg["files"]) == ["r-plus", "bigger", "r4", "newer", "second"]
+    assert "against bigger" in cfg["about"]
 
 
 def test_a_new_machine_uses_the_same_made_files(tmp_path):

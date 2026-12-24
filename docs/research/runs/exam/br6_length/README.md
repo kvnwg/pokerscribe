@@ -4,7 +4,7 @@
 600M iterations it read +5.93 and +5.55, each ± 0.67, and the limit is 5. So in about 1 exam of 7 `cut` would slip through by luck, and the
 money would be lost. BR6 also sees more of a hole the longer it trains.
 
-## The rule, written before anything was measured (08:45 UTC)
+## The rule, written before anything was measured (08:29 UTC)
 
 1. **The aim:** the chance that `cut` slips through is under 1%, at the lowest price on the rented machine. The limit of 5 stays.
 2. **What may change:** the iterations (600M, 900M, 1,200M, 1,800M, 2,400M, 3,600M or 7,000M) and the hands that value the answer (6M, 24M
