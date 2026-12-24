@@ -670,11 +670,11 @@ def page(got: dict) -> str:
 
 LEDGER = ("exam", "seeds", "version", "verdict", "fails", "strong", "strong_se", "strangers", "strangers_se", "weak", "weak_se",
           "worst_weak_table", "worst_weak", "fcpa6", "fcpa6_se", "wide_t", "wide_t_se", "br6", "sound", "why", "one_among_five",
-          "one_among_five_se", "old_seven", "old_seven_se")
+          "one_among_five_se", "old_seven", "old_seven_se", "best")
 
 
 def ledger(got: dict) -> str:
-    """One line for each version (the exam's own checks aren't versions), under a header."""
+    """One line for each version (the exam's own checks aren't versions), under a header. ``best``: whom its gains are over."""
     def two(f: Optional[Fig]) -> List[str]:
         return ["", ""] if f is None else [f"{f.mean:.2f}", f"{f.se:.2f}"]
 
@@ -693,7 +693,7 @@ def ledger(got: dict) -> str:
                     *two(j["strangers figure"]), *two(pooled(m, "weak", "best", (1, 2))), worst or "",
                     f"{weak[worst].mean:.2f}" if worst else "", *two(a[0]), *two(a[1]), two(m["br6"])[0],
                     "no" if got["faults"] else "yes", "; ".join(row["reasons"]), *two(pooled(m, "turned", "best", (1, 2))),
-                    *two(pooled(m, "old", "best", (1, 2)))])
+                    *two(pooled(m, "old", "best", (1, 2))), row["config"]["best"]])
     return buf.getvalue()
 
 

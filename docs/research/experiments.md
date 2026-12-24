@@ -8457,7 +8457,6 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
   nothing.
 - **Cost**: $0.
 
-
 ## S1b step 3(b): read once, neither preflop menu passes (4 Dec 2026)
 
 S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`, "Reading
@@ -11783,6 +11782,24 @@ groups, 18M rounds on 4 threads, several averages from one training. Rule writte
 - **A longer discount (27% or 100% of the run, not 7%)** is worth about 0.25 against the stranger (+0.27 and +0.25, ± 0.06), with nothing seen by fcpa6 or wide-T. Real or luck between trainings: not measured. Not the main bottleneck.
 - **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
 - The engine is unchanged. The two repairs are kept as patches with their tests.
+
+## The next exam is ready: R4 is today's best, and BR6 trains longer (24 Dec 2026, $0)
+
+Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today's best and the fixed file"; `runs/exam/br6_length/`; `runs/exam/next/`.
+
+- **R4 is the file to beat, R+ stays the fixed file.** The next adoption is a change of one line. The configs of the trial and of the first exam come out as before, to
+  the last byte.
+- **BR6 trains for 1,800M iterations now, not 600M**, by a rule written down before anything was measured. At 600M the known bad file `cut` would have slipped through in
+  21% of exams (its two readings, +5.93 and +5.55, were just over the limit of 5). Now in 0.7%. That is stricter for every file, never looser. About $0.66 more an exam.
+- **Measured on two small files, seeds 1,316,629 and 1,316,630:** twice the training finds 1.20 and 1.24 times the hole, four times 1.44 and 1.41 times. BR6 still finds more at the
+  longest length, so its figure isn't the real size of a hole.
+- **The kit for the bigger tree's file is ready** (`runs/exam/next/`, about $3.25, cap $4). Not launched. Its chances with R4 as the best agree with the training plan's own:
+  adopted 1.00, 0.90 or 0.25, by three guesses.
+- **A small whole run with today's best and the fixed file different** (72 minutes on 4 cores, small files, seeds 1,316,631 to 1,316,634, practice only):
+  - today's best under a second name reads exactly 0 at every table and seating, and isn't adopted;
+  - a version that beats the fixed file (+1.10 ± 0.12 among strong files) but not today's best (-0.99 ± 0.10) isn't adopted: four limits refuse it;
+  - a version better than both wins both questions and fails nothing. It ends at "not yet", because two attackers play too few deals at this size to settle;
+  - the four bad versions are refused, `twin` reads 0, the known reading is the same, no illegal moves.
 
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
