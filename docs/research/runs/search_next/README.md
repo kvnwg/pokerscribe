@@ -109,6 +109,26 @@ the seven tables and three streets, in bits over a blind guess (`results/blind-1
 - **Confirmed on file 2**, on fresh hands: the average goes from -3.51 ± 0.23 to -0.42 ± 0.10, a gain of 3.09 ± 0.15 bits. It keeps 90, 83
   and 93% among copies. Bar B still fails there, at 12 of 21 places instead of 18 (`results/blind-2.md`).
 
+### Repair 2's second idea, a share that grows: very close, but it doesn't pass either
+
+The share starts low and grows for a player who keeps doing what our file would rarely do (formula and settings in `PLAN.md`,
+written before any share was read). 600 hands a table in two sessions, every hand looked at, on file 1 (`results/grow-1.md`):
+
+| Start, and how many hands it counts for | The seven tables | Kept among copies: flop, turn, river | Clearly worse than blind | Bar B |
+| --- | --- | --- | --- | --- |
+| No share | -3.50 ± 0.25 | 100, 82, 87% | at 15 of 21 places | fails |
+| **0.1, 10 hands** | +0.13 ± 0.08 | 91, **79**, 83% | 3: river at stations, lags, fish | fails |
+| 0.1, 30 hands | +0.08 ± 0.08 | 90, 78, 81% | 4 | fails |
+| 0.3, 10 hands | +0.19 ± 0.06 | 81, 71, 82% | 3 | fails |
+| 0.3, 30 hands | +0.20 ± 0.06 | 78, 68, 77% | 2 | fails |
+
+- **None passes, and none keeps 80% among copies on all three streets.** So by the plan nothing is kept, and there is nothing to choose.
+- **It is clearly the better idea all the same.** It is the only one that beats a blind guess on average and still keeps most of the score
+  among copies. The nearest setting misses by 1 point on the copies' turn and by 0.3 to 0.9 bits at three rivers.
+- Among copies the turn loses 18% even without any share. That part comes from the solves of big pots, which read the others from
+  the flop on, and not from the share.
+- CONFIRM3
+
 ### Repair 3, limps read as limps: nothing to repair
 
 The first question was how many limps the plain reading still takes for raises. **None of 4,077** on file 1 and none
