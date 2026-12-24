@@ -3,6 +3,7 @@ changes the discounts when it should, and a missing result is never a pass."""
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 
@@ -159,3 +160,25 @@ def test_the_page_has_the_plans_rules_word_for_word_and_the_scripts_seeds():
     assert "seat raise 1317255 bots:raise" in script and "$((1317239+i))" in script and "seat formula 1316663; seat amateur 1316664; seat learned 1316665" in script
     for words in ("1,317,239 to 1,317,245", "1,316,663 to 1,316,665", "1,317,255"):
         assert words in page and words in open(os.path.join(folder, *[".."] * 3, "seeds.json")).read()
+
+
+def test_the_script_finds_its_own_program_and_plays_every_table(tmp_path):
+    """Called by a relative path, as on the page, with a made-up program in a made-up checkout."""
+    here = tmp_path / "main" / os.path.relpath(os.path.dirname(READ), os.path.join(HERE, *[".."] * 3))
+    program = tmp_path / "main" / "engine" / "target" / "release" / "examples" / "free_check"
+    os.makedirs(here), os.makedirs(program.parent), os.makedirs(tmp_path / "K10")
+    shutil.copy(os.path.join(os.path.dirname(READ), "at_256m.sh"), here)
+    program.write_text('#!/bin/bash\necho "$@"\n')
+    program.chmod(0o755)
+    for x in ("S_1", "M_1", "MWI_1"):
+        os.makedirs(tmp_path / "runs" / x)
+        (tmp_path / "runs" / x / "strategy-256000000.bps").write_text("x")
+    cmd = ["bash", os.path.relpath(here / "at_256m.sh", tmp_path / "main"), "../runs", "../K10", str(tmp_path / "out")]
+    env = {k: v for k, v in os.environ.items() if k not in ("BIN", "SESSIONS", "THREADS", "AT")}
+    p = subprocess.run(cmd, cwd=tmp_path / "main", capture_output=True, text=True, env=env)
+    assert p.returncode == 0, p.stdout + p.stderr
+    said = {t: (tmp_path / "out" / f"free-{t}.json").read_text() for t in FROM_302}
+    assert all("--sessions 20000" in x for x in said.values()) and "--at bots:raise --seed 1317255" in said["raise"]
+    assert "--at mixed --seed 1317239" in said["mixed"] and "--at fish247 --seed 1317245" in said["fish247"]
+    os.remove(tmp_path / "runs" / "MWI_1" / "strategy-256000000.bps")
+    assert subprocess.run(cmd, cwd=tmp_path / "main", capture_output=True, env=env).returncode == 1
