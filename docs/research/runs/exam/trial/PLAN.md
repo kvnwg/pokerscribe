@@ -177,9 +177,16 @@ All of these, besides this trial:
 3. **The seven old tables**, played and reported for two more cycles.
 4. **B0's score at the three weak kinds**, before anybody claims to beat weak players.
 
-For some agents one thing more: **the attackers can't read an agent with memory**, so by this rule the council stays
-at "not yet" and can never be adopted. For a searcher or an agent with memory ABR6 was meant to take BR6's place, once
-it has passed its own check on Mark 3. Both are the owner's to decide before the council's exam.
+For the council one thing more. Pull request #333 (not merged yet) lets LBR6 read it:
+
+- **Without memory**, its answers are fixed: the same spot always gets the same answer. LBR6 plays it like a file, so
+  fcpa6 and wide-T can decide.
+- **With memory**, LBR6 can read it only with its notes frozen as they are at one moment. That shows what an attacker
+  wins who first acts weak and then strikes, not what one wins while the notes go on changing. **Whether that is enough
+  to adopt the version with memory is the owner's decision**, and comes before its exam.
+
+BR6 runs on plain files only. For a searcher or an agent with memory ABR6 was meant to take its place, once it has
+passed its own check on Mark 3. That is the owner's to decide, too.
 
 ## The review, answered line by line
 

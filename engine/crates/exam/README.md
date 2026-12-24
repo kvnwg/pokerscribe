@@ -72,8 +72,9 @@ known bad version that the config lists under `faulty`.
 - Both seatings: one old among five new, too. A no-loss limit of its own, the same numbers, never counted as a win.
 - The seven old tables, played and reported for two more cycles.
 - B0's score at the three weak kinds, before anybody claims to beat weak players.
-- For an agent with memory: the attackers can't read it, so by this rule it is never adopted. The owner decides what
-  replaces them before the council's exam.
+- For the council: pull request #333 (not merged yet) lets LBR6 read it. Without memory its answers are fixed, and LBR6
+  plays it like a file. With memory, LBR6 reads it only with its notes frozen. The owner decides before that version's
+  exam whether this is enough to adopt it.
 
 ### Use
 
