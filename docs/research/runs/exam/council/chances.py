@@ -27,25 +27,19 @@ R4_SPREAD = {"strong": 33, "turned": 35, "formula": 32, "amateur": 38, "learned"
 # The attackers: the council's own readings (docs/research/runs/council/PLAN.md); with memory they meet the file underneath.
 SPREAD = {False: {"strong": 34, "turned": 28, "formula": 31, "amateur": 34, "learned": 37, "fcpa6": 382, "wide-t": 660},
           True: {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}}
-# bb/100 more than R4 alone in the same seat (the attackers: what they win more from it). The weak tables and fcpa6: the council's lab at
-# the hedge of 0.3. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). wide-T: half of what 400 deals
-# read. With a heavier hedge its rule asks for at least two thirds of the gain, and fcpa6 may win at most 5 more. "turned": what one strong
-# file, a copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab, 360 and 200 sessions.
+# bb/100 more than R4 alone in the same seat (the attackers: what they win more from it), at the hedge of 0.3. The weak tables and fcpa6: the
+# council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). wide-T: half of what 400 deals
+# read without memory. "turned": what one strong file, a copy of ours and then a stranger, wins more from five councils than from five of our
+# files: this folder's lab, 360 and 200 sessions without memory, 60 and 24 with it.
 WITHOUT = {"formula": 16.2, "amateur": 15.2, "learned": 16.0, "ours": 4.1, "strangers": 1.3, "turned": (8.2, 4.4), "fcpa6": 14.9, "wide-t": -64.0}
 WITH = {"formula": 16.6, "amateur": 11.7, "learned": 12.7, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
-
-
-def two_thirds(x: dict, **more: float) -> dict:
-    return {**x, **{k: round(x[k] * 2 / 3, 2) for k in (*R.WEAK, "ours", "strangers")}, **more}
-
-
 CASES = {
-    "1. Without memory, as in the lab, just as good as its own rule asks": (False, two_thirds(WITHOUT, fcpa6=5.0)),
-    "2. The same, but the other seating costs only a quarter of it at full size": (False, two_thirds(WITHOUT, fcpa6=5.0, turned=(2.0, 1.1))),
-    "3. The same, and the other seating costs nothing": (False, two_thirds(WITHOUT, fcpa6=5.0, turned=(0.0, 0.0))),
-    "4. As 3, and fcpa6 wins only 3 more": (False, two_thirds(WITHOUT, fcpa6=3.0, turned=(0.0, 0.0))),
-    "5. With memory, as in the lab, two thirds of the gain": (True, two_thirds(WITH)),
-    "6. The same, but at strangers as the paid test read it": (True, two_thirds(WITH, strangers=-0.5)),
+    "1. With memory, as the lab and the paid test read it": (True, WITH),
+    "2. The same, but it loses nothing to strangers": (True, {**WITH, "strangers": 0.0}),
+    "3. The same, but it loses 0.8 to strangers": (True, {**WITH, "strangers": -0.8}),
+    "4. As 1, but half of the gain at the weak tables": (True, {**WITH, **{k: WITH[k] / 2 for k in R.WEAK}}),
+    "5. As 1, but one strong file wins 1 more from five of it": (True, {**WITH, "turned": (1.0, 1.0)}),
+    "6. Without memory, as in the lab (for the record)": (False, WITHOUT),
 }
 
 
@@ -91,9 +85,11 @@ def main() -> None:
         why = ", ".join(f"{plain.get(k[6:], k[6:])} {v:.2f}" for k, v in c.most_common() if k.startswith("fails") and v >= 0.005) or "nothing"
         print(f"| {name} | {sum(true[k] for k in R.WEAK) / 3:+.1f}, {true['strangers']:+.1f} | {true['fcpa6']:+.1f} | **{c['adopt']:.2f}** | "
               f"{c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {why} |")
-    name = next(n for n in CASES if n.startswith("3."))
-    print(f"\nWithout memory, as in case 3, at fcpa6's truth of so much more than from R4: " + ", ".join(
-        f"{x:+d}: {chances(False, {**CASES[name][1], 'fcpa6': x}, repeats, rng)['adopt']:.2f}" for x in (3, 4, 5, 6, 7, 8, 9)))
+    name = next(iter(CASES))
+    print("\nCase 1, but at strangers it is really so much worse than R4: " + ", ".join(
+        f"{x:.1f}: {chances(True, {**CASES[name][1], 'strangers': -x}, repeats, rng)['adopt']:.2f}" for x in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)))
+    known = sum(chances(True, {**CASES[name][1], "strangers": rng.gauss(-0.5, 0.4)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
+    print(f"\nOver everything that the paid test leaves open there (-0.5 ± 0.4): {known:.2f}")
 
 
 if __name__ == "__main__":

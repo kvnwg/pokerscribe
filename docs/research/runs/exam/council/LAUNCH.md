@@ -9,19 +9,18 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **Before step 1, all of these:**
 
 - The council's session has filled `settings.json` in this folder and frozen them, and its code is on main (pull request 351), with this folder.
-- The owner has said yes to this launch and its cap. If the version has memory, also the owner's word that it is enough if the attackers read it with empty notes
-  (`PLAN.md`, "Needs a decision", 2). It stands in `settings.json`, `owner on memory`.
+- The owner has said yes to this launch and its cap, and has answered whether it is enough that the attackers never see the council itself
+  (`PLAN.md`, "Needs a decision", 1). The answer stands in `settings.json`, `owner on memory`, in the owner's own words.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If the bigger tree's file was adopted first, stop: this page has R4's figures.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
-**0. The free check, $0, on a free container, by the council's session** (`PLAN.md`, "Needs a decision", 1). The frozen settings play the exam's tables on small
-files, the other seating too. `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must end with
-`Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 1,000 sessions take about an hour on 4 cores without memory. With memory take
-300, which is also about an hour.
+**0. The free check, $0, on a free container, by the council's session**, with the frozen settings. They play the exam's tables on small files, the other seating too
+(`QUESTIONS.md`, "What does the other seating say?"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
+end with `Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 300 sessions take about 70 minutes on 4 cores.
 
 ```bash
-cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 1000
+cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 300
 ```
 
 **1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
@@ -94,7 +93,7 @@ cd ~/pokerscribe && .venv/bin/python -m pip install treys ./engine/crates/py && 
 cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/exam-council.json --ledger docs/research/exam_ledger.csv ~/exam-council/results
 ```
 
-**Afterwards, one pull request** with the result. `BEST` in `tools/exam/make_config.py` stays `"r4"`, whatever the answer is (`PLAN.md`, "Needs a decision", 4).
+**Afterwards, one pull request** with the result. `BEST` in `tools/exam/make_config.py` stays `"r4"`, whatever the answer is (`PLAN.md`, "Needs a decision", 3).
 `OLD_TABLES` there becomes `False` if this was the second exam with the seven old tables.
 
 **If something isn't as it must be**
