@@ -1,0 +1,18 @@
+
+## line limped & players 3+, bb/100
+
+  G = M - MW, fcpa6                s1   +1.96 ± 0.49   s2   +4.41 ± 0.50   pooled   +3.19 ± 0.35  z +9.10
+  MWx - MW, fcpa6                  s1   +2.28 ± 0.26   s2   +3.07 ± 0.24   pooled   +2.68 ± 0.18  z +15.15
+  MWx - MW, menu6 (side effect)    s1   +0.05 ± 0.07   s2   -0.09 ± 0.07   pooled   -0.02 ± 0.05  z -0.42
+  B                                s1   +2.24 ± 0.25   s2   +3.16 ± 0.24   pooled   +2.70 ± 0.17  z +15.57
+  MWx - M, fcpa6                   s1   +0.32 ± 0.47   s2   -1.34 ± 0.49   pooled   -0.51 ± 0.34  z -1.50
+  share b = 0.85 ± 0.09, 95% 0.66 to 1.03: leans to (b), reading it right
+
+## players 3+, bb/100
+
+  G = M - MW, fcpa6                s1   +3.20 ± 0.88   s2   +6.34 ± 0.89   pooled   +4.77 ± 0.63  z +7.61
+  MWx - MW, fcpa6                  s1   +3.93 ± 0.35   s2   +4.42 ± 0.34   pooled   +4.18 ± 0.24  z +17.20
+  MWx - MW, menu6 (side effect)    s1   +0.17 ± 0.11   s2   -0.13 ± 0.10   pooled   +0.02 ± 0.07  z +0.24
+  B                                s1   +3.77 ± 0.34   s2   +4.56 ± 0.33   pooled   +4.16 ± 0.24  z +17.41
+  MWx - M, fcpa6                   s1   +0.73 ± 0.87   s2   -1.92 ± 0.87   pooled   -0.59 ± 0.62  z -0.96
+  share b = 0.87 ± 0.11, 95% 0.65 to 1.10: leans to (b), reading it right

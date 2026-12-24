@@ -284,3 +284,53 @@ def test_the_match_among_the_outside_bot_is_read_by_its_rule(tmp_path, capsys):
         read.main([among_b(tmp_path, 3.0, sessions=2300)])
     with pytest.raises(SystemExit, match="illegal"):
         read.main([among_b(tmp_path, 3.0, illegal=1)])
+
+
+def guess_tables(tmp_path, step, names, gains, cost=3.0, noise=1.0, short=None):
+    """A made-up file for every table of river/better: each candidate's gain over today's guess there, in bb/100."""
+    read, files = load("river/better/read"), []
+    most, weak = read.NUMBERS[step]
+    for t in read.STRONG + read.COPIES + (read.WEAK if weak else []):
+        rng, rows = random.Random(t), []
+        for n in range(weak if t in read.WEAK else most):
+            luck = [rng.gauss(0, noise) for _ in range(2 + len(names))]
+            of = lambda x, l: (x + l) * 30  # bb/100 to chips in 30 hands
+            values = [0.0, 0.0, of(cost, luck[0])] + [of(gains.get((t, name), gains.get(name, 0.0)), l) for name, l in zip(names, luck[2:])]
+            rows.append({"number": n, "hands": 30, "failed": 0, "seconds": 1.0, "rivers": [{"values": values, "silent": 0}]})
+        rows = rows[:-1] if t == short else rows
+        files.append(tmp_path / f"{step}-{t}.jsonl")
+        files[-1].write_text(json.dumps({"first": 0, "table": t, "step": step, "also": [f"streets=river&{x}" for x in names], "rows": rows}) + "\n")
+    return read, [str(f) for f in files]
+
+
+def test_a_better_guess_passes_by_a_third_among_strangers_and_half_among_copies(tmp_path, capsys):
+    names = ["odd=raise", "safe=0.6", "blind=0.1/0.3"]
+    gains = {"odd=raise": 0.2, "safe=0.6": 1.6, "blind=0.1/0.3": 1.3,
+             ("B-same", "safe=0.6"): -0.2, ("lab-same", "safe=0.6"): -0.9, ("lab-stranger", "blind=0.1/0.3"): 1.01, ("B-same", "blind=0.1/0.3"): 0.0}
+    read, files = guess_tables(tmp_path, "test", names, gains)
+    read.main(files)
+    said = capsys.readouterr().out
+    assert "B, odd=raise: fails (B-ours: -0.8" in said and "looser" not in said.split("B, odd=raise")[1].split("\n")[0]
+    assert "B, safe=0.6: passes" in said and "B, blind=0.1/0.3: passes" in said and "B: the winner is safe=0.6" in said
+    # On the lab file the safeguard costs too much among copies, and the third one wins back a third, but not by 2 errors.
+    assert "lab, safe=0.6: fails (lab-same: -0." in said
+    assert "lab, blind=0.1/0.3: fails (lab-stranger" in said and "would pass by the looser reading" in said.split("lab, blind=0.1/0.3")[1]
+    assert "lab: the winner" not in said
+
+
+def test_a_better_guess_is_not_read_before_every_table_is_there(tmp_path):
+    read, files = guess_tables(tmp_path, "test", ["safe=0.6"], {}, short="lab-same")
+    with pytest.raises(SystemExit, match="lab-same has 1499 of 1500"):
+        read.main(files)
+    with pytest.raises(SystemExit, match="twice"):
+        read.main(files + files[:1])
+
+
+def test_the_setting_chosen_wins_back_most_and_keeps_to_half_among_copies(tmp_path, capsys):
+    names = ["odd=raise", "safe=0.3", "safe=0.9", "blind=0.1/0.3", "blind=0.1/0.5"]
+    gains = {"safe=0.3": 1.0, "safe=0.9": 2.0, ("B-same", "safe=0.9"): -1.5, "blind=0.1/0.3": 0.4, "blind=0.1/0.5": 0.8,
+             ("lab-same", "blind=0.1/0.3"): -0.7, ("B-same", "blind=0.1/0.5"): -0.9}
+    read, files = guess_tables(tmp_path, "choose", names, gains)
+    read.main(files)
+    # The stricter safeguard loses too much among copies. Neither blind share keeps to the half, so the one that loses least there.
+    assert "Chosen: safe=0.3, blind=0.1/0.3" in capsys.readouterr().out

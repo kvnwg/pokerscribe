@@ -220,7 +220,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?;
         let over = match base.table {
             Some(file) => over.read_by(file),
             None => over,

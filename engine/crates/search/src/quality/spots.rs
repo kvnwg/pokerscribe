@@ -224,7 +224,7 @@ fn by_ranges<B: Bucketer + Sync + Send + 'static>(
 
 /// `probs` as a row over `actions` at `state`: a raise goes to the nearest size (in ratio), an
 /// action the tree hasn't to the check or call.
-pub(super) fn on_tree(probs: &ActionProbs, actions: &[Action], out: &mut [f64]) {
+pub(crate) fn on_tree(probs: &ActionProbs, actions: &[Action], out: &mut [f64]) {
     out.fill(0.0);
     let passive = actions.iter().position(|a| matches!(a, Action::Check | Action::Call));
     for &(action, p) in probs.as_slice() {
