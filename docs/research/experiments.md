@@ -11330,7 +11330,7 @@ multiway fix) its challenger. S as judged gets no new reading.
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
 
-## S1b limp review, item 5: the targeted remedies screen (19 to 23 Dec 2026, $0)
+## S1b limp review, item 5: the targeted remedies screen (19 to 24 Dec 2026, $0)
 
 `docs/research/runs/s1b/limp_review/remedies_screen/` (PREREG.md committed before any reading; seeds
 1,316,241 to 1,316,270; analysis run once, on 23 Dec). Lab scale (k10, 64M), two trainings an arm: S,
@@ -11370,9 +11370,16 @@ gate, rule, B0 or LBR6 gate changed.
   (0.21). **L2W's repair of limped pots does not hold** (0.10 of L2's loss, 95% -0.03 to 0.22; 0.42 at one pot). SW
   stays below S (total -2.44 ± 0.96).
 - After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
-  the same trees without it (z -2.1, SE over decks only). The 256M rung reads it again.
-- Running: S, M, MW, MWI, L2W and SW to 256M.
-- Cost so far: $0 (this container).
+  the same trees without it (z -2.1, SE over decks only).
+- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI keeps M's
+  strength and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
+  +0.04 ± 0.76), MW +1.48 ± 0.71, R +1.76 ± 0.47. **L2W (-0.28 ± 0.68) and SW (-0.37 ± 0.67) lose M's strength** (z -3.26
+  and -3.34). MW minus SW +1.85 ± 0.78. X3: M +6.87 ± 0.74, MW +2.65 ± 0.77, MWI +0.26 ± 0.73, L2W -0.42 ± 0.71, SW
+  -1.98 ± 0.65: "still closed" for all four. Limped pots of three or more didn't change with four times the
+  training (M +6.47, then +6.51). The multiway raise's cost: MW minus M -0.78 ± 0.74.
+- Recommendation: MWI in the full-scale design. L2W is no longer an equal fallback. The other raise sizes and wide-T
+  weren't read at 256M.
+- Cost: $0 (this container).
 
 ## Research notes (paraphrased, with sources)
 

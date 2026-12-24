@@ -1,12 +1,11 @@
-# S1b limp review, item 5: the targeted remedies screen (19 to 23 Dec 2026, $0)
+# S1b limp review, item 5: the targeted remedies screen (19 to 24 Dec 2026, $0)
 
 A lab screen, not a gate. Nothing here promotes an agent or changes a gate, a rule, B0 or LBR6's
 gates. Pre-registered in `PREREG.md`; the registered analysis was run once, on 23 Dec, when both
 seeds were in (`results/analysis.txt`). Anything looked at afterwards is marked **after the fact**
-(`after.py`, `after_a.py`, `after_off.py`). Follow-ups, each registered first and read once on 23 Dec:
-**part A** of `RUNG.md` (wide-T on seed 2, and both fixes together), the split (`SPLIT.md`) and the
-off-size tests (`OFFSIZE.md`, `OFFSIZE2.md`). Still running: **part B** of `RUNG.md`, 256M iterations.
-Section 7 says what it could still change.
+(`after.py`, `after_a.py`, `after_off.py`, `after_b.py`). Follow-ups, each registered first and read once:
+**part A** of `RUNG.md` (wide-T on seed 2, and both fixes together), the split (`SPLIT.md`) and the off-size
+tests (`OFFSIZE.md`, `OFFSIZE2.md`) on 23 Dec, and **part B** of `RUNG.md`, four times the training, on 24 Dec.
 
 ## 1. In plain words
 
@@ -16,7 +15,8 @@ team was never taught. We could limp less (fewer crowded pots, same clumsiness) 
 move. This test taught it the move. The team got clearly better in crowded pots, though not perfect.
 Then we found a second trick, and taught the team that one too. Knowing both works better than either.
 But when the bully uses a smaller or bigger raise than the one we practised, the lesson helps only about
-half as much.
+half as much. Last, we let every team practise four times longer. The team that limps and knows both tricks now
+wins as much as the one that only limps, and is much harder to bully. The team that limps less wins less.
 
 **The answers.**
 
@@ -25,7 +25,12 @@ half as much.
   of L2's loss, 0.42 at the trained size), is **not settled** for MW, on the bad side (0.24, was 0.45), and
   **holds** for MWI (0.42, was 0.57). MWI's lead comes from meeting fewer of these pots: hand for hand MW and
   MWI both lose about a quarter less than M (after the fact).
-- **Even so, MWI and L2W still pass the screen's rule at those sizes; MW doesn't.** Over all multiway flops
+- **With four times the training, MWI keeps all of limping's strength, and the hole stays closed** (256M
+  iterations, one training each). At the seven tuning tables M beats the no-limp tree S by 2.26 ± 0.71 bb/100
+  and MWI by 2.30 ± 0.71. The exploiter's extra gain in multiway pots is +6.87 from M and +0.26 from MWI.
+- **L2W loses M's strength there**: −0.28 ± 0.68 against S, 2.54 ± 0.78 behind M. It is safe, but no stronger
+  than not limping, so it is no longer an equal choice.
+- **At the attacker's other raise sizes MWI and L2W still pass the screen's rule; MW doesn't.** Over all multiway flops
   the exploiter wins 9.36 bb/100 more from M than from the no-limp tree, 2.52 more from MWI and 2.01 more
   from L2W. MW's 4.96 is just over half of M's. The raise still helps in raised pots, and MWI and L2W also
   play fewer limped ones.
@@ -52,30 +57,35 @@ half as much.
   almost half, not closed: 31 bb/100 of 56 stays. And MWI's tree is smaller than MW's.
 - **wide-T couldn't settle the sizes question** (−4.86 ± 2.55 for MW against M, just short of the bar): it
   plays a limped multiway pot in only 0.8% of its hands. That is why the off-size test above was run.
-- **A warning on strength** (after the fact). Across the four trees that got the multiway raise, strength at
-  the tables is 1.44 ± 0.68 bb/100 lower than without it. That may be a bigger tree needing more training,
-  or a real cost. At this training length no limping tree beats S either. The 256M runs measure both.
+- **The raise's cost in strength is no longer visible.** At 64M the trees with the multiway raise looked 1.44 ±
+  0.68 bb/100 weaker (after the fact). At 256M MW is 0.78 ± 0.74 behind M and MWI 0.04 ± 0.76 ahead of it. For
+  MW a cost of about 2 can't be ruled out.
+- **Most of that strength may come from handling other people's limps, not from limping ourselves.** The router R
+  plays S's tree, where only the small blind limps first, and switches to M's once an opponent limps. It beats S by
+  1.76 ± 0.47, only 0.50 ± 0.53 behind M. The tuning tables' weak players limp a lot, so this may not carry over to
+  stronger opponents.
 
-**Which remedy goes into the full-scale design?** Both raises together, on the M tree (MWI), if limping's
-strength is the goal; L2 with the pot raise (L2W) is the cheap fallback. Both remove about three
-quarters or more of M's excess at both sets of raise sizes tried. Neither removes all of it: an attacker free to pick its size still wins at least 5.3
-bb/100 from MWI in limped multiway pots (at least 9.2 from M, 3.6 from L2W). Don't pay for a training yet: the
-256M strength readings finish first, at $0.
+**Which remedy goes into the full-scale design?** Both raises together, on the M tree: **MWI**. Of the arms read
+at both sets of raise sizes, it is the only one that passes the hole's rule at both and keeps M's strength at 256M.
+It doesn't close everything: at 64M an attacker free to pick its size still wins at least 5.3 bb/100 from MWI in
+limped multiway pots, against at least 9.2 from M. This is a lab with 10 card groups and one training of each tree
+at 256M, so it is a reason to put MWI in the design, not proof that it will hold at full size.
 
 ## 2. The options, ranked
 
 bb/100. **X3** is what LBR6-fcpa6 wins against the arm minus what it wins against S, in hands with
 three or more players at the flop; M's is +6.87 ± 0.58. **T − T(M)** is strength at the seven tuning
 tables against M's. Tree size is in slots, times S's. X3 and the verdicts are at the trained raise size. At
-half a pot and two pots (section 4) MWI and L2W still close the hole by the rule and MW doesn't.
+half a pot and two pots (section 4) MWI and L2W still close the hole by the rule and MW doesn't. The table is the
+64M screen, two trainings an arm; section 6 has 256M.
 
 | # | Option | Arm | X3 | T − T(M) | Tree | Code | Verdict |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| 1 | **A and B together**, limps everywhere | MWI | **+0.67 ± 0.56** | −1.22 ± 1.43 | 3.15 (M 2.48) | `Size::Iso`, done | **Closes the hole, and cuts the second one by almost half.** Lead candidate |
+| 1 | **A and B together**, limps everywhere | MWI | **+0.67 ± 0.56** | −1.22 ± 1.43 | 3.15 (M 2.48) | `Size::Iso`, done | **Closes the hole, and cuts the second one by almost half. Keeps M's strength at 256M.** The pick |
 | 2 | **B. Multiway pot-size raise**, limps everywhere | MW | **+2.10 ± 0.58** | −1.28 ± 1.39 | 3.94 | menu text only | **Closes the hole by the rule**; leaves the second one. A bigger tree than MWI |
-| 3 | **B with L2's limps** | L2W | **+0.09 ± 0.55** | −0.72 ± 1.41 | 1.42 | menu text only | **Closes it, and adds to L2** (−3.69 ± 0.56). Cheapest; keeps only L2's limps |
+| 3 | **B with L2's limps** | L2W | **+0.09 ± 0.55** | −0.72 ± 1.41 | 1.42 | menu text only | **Closes it, and adds to L2** (−3.69 ± 0.56). Cheapest, but **loses M's strength at 256M** |
 | 4 | **A. Isolation raises that grow with limpers** | MI | +5.65 ± 0.55 | +1.53 ± 1.38 | 2.13 | `Size::Iso`, done | Fails this hole's rule (18% closed). The fix for the second hole, on both seeds. Makes M's tree smaller |
-| 5 | **E. Understand limps, never limp** (router) | R | +3.67 ± 0.29 of +13.14 † | +1.78 ± 0.97 | S and M files | none | Passes as written, but it gives up our own limps, and the gate's exploiters never limp first, so they can't see its weak side |
+| 5 | **E. Understand limps, never limp** (router) | R | +3.67 ± 0.29 of +13.14 † | +1.78 ± 0.97 | S and M files | none | Passes as written, and keeps M's strength at 256M (+1.76 ± 0.47 over S). But it needs two files, gives up our own limps, and the gate's exploiters never limp first, so they can't see its weak side: M's hole, whenever an opponent limps |
 | 6 | **F. Expand only limped multiway lines** | not run | | | under 3.94 | tree builder | Weaker case now: the raise helps raised multiway pots about as much, and F would drop that |
 | 7 | **C. More buckets on limped multiway flops** | not run | | | up to the bucket factor | new lookup | No evidence for it: the excess is as large at 200 buckets and 4,096M as at 10 and 64M |
 | 8 | **D. Better handling of excluded limps** | not run | | | 1.0 | new read rule | Only matters for trees that leave limps out. L2's one gap is rare (#303) |
@@ -121,9 +131,9 @@ lack it: +3.99 ± 0.31 against M and +1.92 ± 0.21 against L2 in limped pots of 
 sensitivity to the attacker's raise. Whether adding the raise to our own menu **repairs** anything
 needed a training, and this is it.
 
-**It does repair it, for the most part, at the size it trained on.** In the same pots the loss falls by 3.19 ± 0.35 in M's tree
-(MW) and by 1.29 ± 0.24 in L2's (L2W). Set beside #303's figures, from other trainings, that is
-roughly four fifths and two thirds of what the raise was worth. The rest of the loss stays.
+**It does repair it, for the most part, at the size it trained on.** In the same pots the loss falls by
+3.19 ± 0.35 in M's tree (MW) and by 1.29 ± 0.24 in L2's (L2W). Set beside #303's figures, from other
+trainings, that is roughly four fifths and two thirds of what the raise was worth. The rest of the loss stays.
 
 After the fact, fcpa6, both seeds; reach is the share of the exploiter's hands:
 
@@ -211,7 +221,7 @@ Four causes were on the table for the limped multiway leak.
 | --- | --- |
 | (a) A size missing from our multiway menu | **The smaller part, by the split below.** Having trained against the raise adds little once the raise is misread again |
 | (b) Translation of off-menu raises | **Leans to the larger part**: 0.85 of the repair (0.66 to 1.03). What it isn't: checking and calling after the misread, since M_ln, which plays on normally, changes these pots by −0.07 ± 0.07 |
-| (c) Too few training visits | **Not the part that closed**: MW had the same iterations and meets these pots no more often, and still loses less. It could be in what's left. The training-length lane's preliminary figures (#297) have M's excess going from +7.54 to +6.32 with four times the training, no clear change |
+| (c) Too few training visits | **Not the part that closed**: MW had the same iterations and meets these pots no more often, and still loses less. **Nor does more training shrink what's left**: from 64M to 256M, on the same deals, limped pots of three or more cost M +6.47 and then +6.51, MW +4.52 and +4.41, MWI +3.09 and +3.12 |
 | (d) Card buckets | **Not the part that closed**: every arm has the same 10 buckets. It could be in what's left. Nothing here varies it |
 
 What is left in limped pots still comes from the exploiter's own bets and raises: without them (fc6)
@@ -229,11 +239,37 @@ This doesn't mean a play-time rule could do the job without training. M's tree h
 these pots, so there is nothing else to read a raise as. The menu needs the raise so that it can be read,
 and each size it lacks stays partly misread.
 
-**What would split the rest, at $0.** For (c), the rung reads M and MW at four times the training. For (d),
-S, L2 and L2W at 30 buckets, one training each: about 5 to 6 container hours (an estimate from the
-10-bucket times).
+**What would split the rest, at $0.** For (d), S, L2 and L2W at 30 buckets, one training each: about 5 to 6
+container hours (an estimate from the 10-bucket times).
 
-## 6. Strength
+## 6. Strength, and the hole, at 256M
+
+**Part B of `RUNG.md`, read once on 24 Dec** (`results/rung_b.txt`): seed 1's files trained on from 64M to 256M, 60,030
+hands a table at the seven tuning tables, fcpa6 on the screen's 100,000 deals. bb/100:
+
+| | Strength against S | Against M | Loses M's strength | X3 over S (64M) | Share of M's | Hole still closed | fcpa6 total over S |
+| --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
+| M | **+2.26 ± 0.71** | | | +6.87 ± 0.74 (+6.09) | | | +4.38 ± 1.36 |
+| MW | +1.48 ± 0.71 | −0.78 ± 0.74 | no | +2.65 ± 0.77 (+2.89) | 0.39 | yes | +1.11 ± 1.38 |
+| **MWI** | **+2.30 ± 0.71** | **+0.04 ± 0.76** | **no** | **+0.26 ± 0.73** (+1.62) | 0.04 | **yes** | **−1.80 ± 1.32** |
+| L2W | −0.28 ± 0.68 | −2.54 ± 0.78 | **yes** (z −3.26) | −0.42 ± 0.71 (+1.32) | under 0 | yes | +0.28 ± 1.32 |
+| SW | −0.37 ± 0.67 | −2.64 ± 0.79 | yes (z −3.34) | −1.98 ± 0.65 (−2.35) | under 0 | yes | −2.42 ± 1.25 |
+| R | +1.76 ± 0.47 | −0.50 ± 0.53 | no | not read | | | |
+
+- **Limping everywhere is worth about 2 bb/100 at this length**, as #297 found (M +2.18 ± 0.27, preliminary). At
+  64M nothing showed yet. R, which limps first only in the small blind, gets +1.76 ± 0.47: at these tables most of
+  the gain may be knowing what to do after someone else limps. R with MWI's tree in place of M's wasn't tried.
+- **MWI keeps it, with the hole closed.** Both of its registered conditions hold.
+- **The raise doesn't replace limps.** MW beats SW, the no-limp tree with the same raise, by 1.85 ± 0.78 (registered
+  figure). MWI beats SW by 2.68 ± 0.77 (after the fact, `results/after_b.txt`).
+- **L2W is as strong as S, not as M.** L2 wasn't trained to 256M here, so this can't say whether its fewer limps or
+  the raise cost it.
+- **In limped pots of three or more nothing moved** with four times the training: M +6.51, MW +4.41, MWI +3.12, L2W
+  +2.17. MWI's total is below S's because the exploiter wins less from it in raised multiway pots (−3.15 ± 0.65).
+- **What these errors leave out:** they count the cards, not the luck of one training. As far as the cards go, MWI
+  could still be about 1.5 bb/100 behind M.
+
+**At 64M** (the screen, two trainings an arm) nothing could be told apart:
 
 | Against S at the seven tables | Seed 1 | Seed 2 | Pooled |
 | --- | ---: | ---: | ---: |
@@ -246,43 +282,33 @@ S, L2 and L2W at 30 buckets, one training each: about 5 to 6 container hours (an
 | SW | −1.01 ± 1.73 | −2.37 ± 1.70 | −1.69 ± 1.21 |
 | R | −1.04 ± 1.24 | +3.13 ± 1.16 | +1.04 ± 0.85 |
 
-**64M is not enough for a case that rests on strength.** No arm differs from S. "Keeps M's strength"
-passed because no loss is significant, and MW or MWI could still be about 4 bb/100 behind M.
+"Keeps M's strength" passed there only because no loss was significant. After the fact, the four trees with the
+multiway raise were on average **1.44 ± 0.68** weaker than the same trees without it, z −2.1. At 256M the two
+pairs that can be compared are −0.78 ± 0.74 (MW against M) and −0.37 ± 0.67 (SW against S): smaller, and
+neither differs from zero. That fits a bigger tree needing more training, but doesn't prove it.
 
-**The raise may cost strength** (after the fact). Each tree with it against the same tree without it: MW −1.28 ±
-1.41, SW −1.69 ± 1.20, L2W −0.03 ± 1.30, MWI −2.75 ± 1.43 (against MI). The mean of the four is **−1.44 ±
-0.68**, z −2.1 (seed 1 −0.47, seed 2 −2.41). The SE counts the decks, not the luck of each training. A
-bigger tree gets fewer visits a spot at 64M, so this could shrink with training; the 256M rung reads it
-for MW against M, MWI and SW. Limps gain on S
-only from about 256M (#297, preliminary: M +2.18 ± 0.27), hence the 256M rung.
-
-Both seeds meet the same decks and deals. Counting that (after the fact) moves the SEs by at most
+Both seeds meet the same decks and deals. Counting that (after the fact) moves the 64M SEs by at most
 0.07 and changes no rule.
 
 ## 7. For the full-scale design
 
-1. **Carry both raises: the pot-size raise in multiway pots (B2) and isolation raises that grow with the
-   limpers (A).** Each fixes its own hole and they work together. Both are menu text now that `Size::Iso`
-   is in.
-2. **Tree: M with both (MWI)**, 3.15 times S's slots, less than MW's 3.94. **Fallback: L2W**, at 1.42 times
-   S's tree with the lowest exploiter excess of any limping arm. L2 with both fixes would be 1.39 times S's; it
-   has not been trained.
-3. **Consider the raise for the no-limp line too.** SW is harder to exploit than S at 1.36 times the
-   tree. Its strength is unknown (−1.69 ± 1.21).
-4. **Don't launch on this alone.** Of the two open questions one is read; the other is being measured at $0:
-   - *How safe are MWI and L2W against other sizes?* **Read: both still pass the screen's rule**, with about a
-     quarter of M's excess left, but in limped pots the raise is a partial fix (section 4). If the design wants
-     more than that, the next arm to screen, also at $0, is MWI with a second multiway raise size. That tree is
-     bigger, and nothing here says how much a second size would repair.
-   - *Does strength survive, and does the raise cost any?* S, M, MW, MWI, L2W and SW to 256M, read on 60,030
-     hands a table. **If the raise's cost stays at 256M, it has to be weighed against the hole it closes.**
-
-Expected finish, estimated at 15:10 UTC on 23 Dec if the container stays up: S, M and MW at 256M around midday
-on 24 Dec, the rest that night.
+1. **Carry both raises on the M tree (MWI)**: the pot-size raise in multiway pots (B2) and isolation raises that grow
+   with the limpers (A). Each fixes its own hole and they work together. 3.15 times S's slots, less than
+   MW's 3.94. Both are menu text now that `Size::Iso` is in.
+2. **L2W is not an equal fallback any more.** It is as safe as MWI and less than half the size, but at 256M it is only
+   as strong as S. It would make sense only if MWI's tree can't be paid for.
+3. **For a no-limp tree, the raise makes it safer at no strength cost we can see**: SW against S −0.37 ± 0.67 at
+   1.36 times the tree, and 2.42 ± 1.25 less for fcpa6.
+4. **The two questions that were open are read.** Does strength survive? Yes for MWI, no for L2W. Is it safe at other raise
+   sizes? By the screen's rule yes for both, but in limped pots the raise is a partial fix (section 4), and that was
+   read at 64M only. If the design wants more of the hole closed, the next arm to screen at $0 is MWI with a
+   second multiway raise size. It isn't registered or started, and nothing here says how much it would repair.
+5. **Whether to pay for training it is decided in `docs/research/runs/big_tree/PLAN.md`**, not here. This page answers
+   that plan's two conditions on this lab: MWI doesn't lose M's strength, and the hole is still closed.
 
 ## 8. Limits
 
-- Lab scale: 10 buckets, 64M iterations, two trainings an arm. The sizes may not carry to 200 buckets
+- Lab scale: 10 buckets; 64M iterations with two trainings an arm, 256M with one. The sizes may not carry to 200 buckets
   and 4,096M; the lab's M excess did (+7.25 lab, +9.27 ± 3.38 full scale in total).
 - LBR6 is a local best response with S's preflop, not the worst case. #301 and #303 found an exploiter
   playing the arm's own preflop wins about twice as much from M. MW was not read that way.
@@ -290,6 +316,7 @@ on 24 Dec, the rest that night.
   attacker free to choose wins at least the larger of the two readings.
 - MWI was put together after seeing seed 1's results. Its trainings are new and seed 2's wide-T deals are fresh,
   but its fcpa6 deals and tables are the screen's.
+- Not read at 256M: `off6` and wide-T, so the other raise sizes and the second hole are known at 64M only.
 - Never read: held-out tables. Tuning tables only.
 
 ## 9. What ran, and what went wrong
@@ -313,6 +340,9 @@ on 24 Dec, the rest that night.
   them, and the second run gave the same lines up to that point.
 - **The split and the two off-size tests** (23 Dec): 20 readings, no training. The split and `off6` each
   have their own build of `lbr6`, which first matched the screen's build row for row on 2,000 deals.
+- **Part B** (23 and 24 Dec): 6 trainings from 64M to 256M (27.7 hours) and 12 readings, seeds 1,316,268 and
+  1,316,276 to 1,316,282. S, M, MW and R's readings were on disk from 05:15 UTC on 24 Dec and stayed unread until
+  the last run ended, as registered.
 - No reading was cut short, repeated or replaced, and there is no deviation from PREREG.md.
 
 Details with times: `NOTES.md`.
@@ -321,7 +351,7 @@ Details with times: `NOTES.md`.
 
 `PREREG.md`; `RUNG.md`, `SPLIT.md`, `OFFSIZE.md` and `OFFSIZE2.md` (the addenda), with `rung.py`,
 `rung_analyze.py`, `split.py`, `offsize.py` and `offsize2.py`; `specs/`, `train.py`, `readings.py`, `analyze.py`
-(the registered analysis); `after.py`, `after_a.py` and `after_off.py` (looks after the fact); `results/`.
+(the registered analysis); `after.py`, `after_a.py`, `after_off.py` and `after_b.py` (looks after the fact); `results/`.
 The per-hand rows (`--raw`) stay in the container. Engine changes, each off unless named:
 `Size::Iso` (`2.5x+1.5l` in a menu spec); `lbr6 --settings fc6` and `off6`, and the read rule
 `multiway-raise-all-in`, all diagnostics in no gate and no agent.

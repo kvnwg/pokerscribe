@@ -43,3 +43,9 @@
   L2W train against. Check these figures against #303 before quoting them. Say plainly whether
   training the raise closes that gap, and keep "sensitive to the attacker's raise" apart from
   "adding the raise repairs it". This arrived before any figure here was analyzed.
+- **24 Dec 2026, part B.** `rung.py` ended at 19:23 UTC with every step at exit 0, no container stop since 22 Dec
+  20:10. S, M, MW and R's readings were on disk from 05:15 and stayed unread. `rung_analyze.py --part B` was
+  run once at 19:25. `after_b.py` was written after that reading (comparisons with SW and L2W, no rule uses them).
+- **24 Dec 2026, the bigger tree's check** (`docs/research/runs/big_tree/free_check/AT_256M.md` on main, #343). It asks for S_1,
+  M_1 and MWI_1 at 256M to be played at ten weaker tables after the readings above. Run from a separate worktree
+  of main, as that page says, started at 19:26 after part B had been read and committed.
