@@ -636,6 +636,78 @@ impl Regrets {
         normalize(sets, out, total);
     }
 
+    /// [`Regrets::matching_rows`] for some of the `sets` sets: row place `m` is set `of[m]`.
+    #[inline]
+    pub fn matching_some(
+        &self,
+        offset: usize,
+        sets: usize,
+        of: &[u8],
+        out: &mut [Row],
+        total: &mut Row,
+    ) {
+        let n = out.len();
+        match self {
+            Regrets::F64 { cells, .. } => {
+                let cells = cells.slice(offset, sets * n);
+                for (m, &set) in of.iter().enumerate().take(ROW) {
+                    let set = &cells[set as usize * n..][..n];
+                    for (row, cell) in out.iter_mut().zip(set) {
+                        row[m] = f64::from_bits(cell.load(Ordering::Relaxed)).max(0.0) as f32;
+                    }
+                }
+            }
+            Regrets::I32 { cells, .. } => {
+                let cells = cells.slice(offset, sets * n);
+                for (m, &set) in of.iter().enumerate().take(ROW) {
+                    let set = &cells[set as usize * n..][..n];
+                    for (row, cell) in out.iter_mut().zip(set) {
+                        row[m] = cell.load(Ordering::Relaxed).max(0) as f32;
+                    }
+                }
+            }
+        }
+        normalize(of.len(), out, total);
+    }
+
+    /// [`Regrets::add_rows`] for some of the `sets` sets: row place `m` is set `of[m]`, no set
+    /// twice.
+    #[inline]
+    pub fn add_some(&self, offset: usize, sets: usize, of: &[u8], delta: &[Row]) {
+        let n = delta.len();
+        match self {
+            Regrets::F64 { cells, floor } => {
+                let floor = floor.unwrap_or(f64::NEG_INFINITY);
+                let cells = cells.slice(offset, sets * n);
+                for (m, &set) in of.iter().enumerate().take(ROW) {
+                    let set = &cells[set as usize * n..][..n];
+                    for (row, cell) in delta.iter().zip(set) {
+                        let r = f64::from_bits(cell.load(Ordering::Relaxed)) + row[m] as f64;
+                        cell.store(r.max(floor).to_bits(), Ordering::Relaxed);
+                    }
+                }
+            }
+            Regrets::I32 {
+                cells,
+                scale,
+                floor,
+            } => {
+                let scale = *scale as f32;
+                let cells = cells.slice(offset, sets * n);
+                for (m, &set) in of.iter().enumerate().take(ROW) {
+                    let set = &cells[set as usize * n..][..n];
+                    for (row, cell) in delta.iter().zip(set) {
+                        // Rounded as in `add_rows`.
+                        let x = row[m] * scale;
+                        let step = (x + 0.5f32.copysign(x)) as i32;
+                        let r = cell.load(Ordering::Relaxed).saturating_add(step);
+                        cell.store(r.max(*floor), Ordering::Relaxed);
+                    }
+                }
+            }
+        }
+    }
+
     /// Adds `delta[a][m]` (in the game's units) to action `a` of set `m`, for `sets` sets in a
     /// row from `offset`: the regret update of one decision point for every bucket. Integers
     /// are rounded to the nearest unit and stop at the floor and at the largest `i32`, as

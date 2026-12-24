@@ -129,6 +129,7 @@ known bad version that the config lists under `faulty`.
   before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
   `make_config.py council` refuses until the owner's word stands in `settings.json` there.
 - A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
+- A config may name `one more attacker`: a setting of LBR6 that no question asks for, against two agents or more on the same deals. It is played after everything that decides, and only reported.
 - A config may name a file under `before the flop`. As its very last step the job then keeps that file's play before the flop, packed, for attacks on a free machine later.
   Nothing in the exam uses it, and a failure is only logged.
 
@@ -371,6 +372,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
+| 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
 | 1,316,699 | Trying `free_check` on a tiny file |
 
 ## How they compare with real people

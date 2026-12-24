@@ -11,6 +11,12 @@
 //! strategy sums (added at the others' decision points, weight 1) and the average strategy
 //! are the same. What changes is how much is learned from one sample of the cards.
 //!
+//! **Some of the hands** ([`MccfrConfig::hands_per_deal`](crate::MccfrConfig)): a traversal then
+//! draws that many of the hands and updates only those. Each hand is as likely as any other, so
+//! an information set gets the same update on average, up to one factor for all of them, which
+//! regret matching doesn't see. A betting round's rows then hold only the buckets that the drawn
+//! hands fall into, so a deal costs less and more of them fit in the same time.
+//!
 //! It needs three things from a game ([`HandGame`]): a public betting tree that doesn't
 //! depend on the cards, information sets that are a decision point and a *bucket* (at most
 //! [`ROW`] a decision point), and endings that pay by fold or by comparing ranks. All hands
@@ -105,6 +111,10 @@ pub trait HandGame: Game + Sync {
     /// could hold, at most [`MAX_HANDS`].
     fn deal_others(&self, deal: &mut Self::Deal, player: usize, rng: &mut Rng) -> usize;
 
+    /// Leaves `keep` of the `hands` hands [`HandGame::deal_others`] left for the player, every
+    /// choice of them equally likely ([`draw_hands`]).
+    fn keep_hands(&self, deal: &mut Self::Deal, hands: usize, keep: usize, rng: &mut Rng);
+
     /// The bucket of each of `player`'s hands in `round`, `out` being as long as there are
     /// hands. Called at most once a round for each deal.
     fn hand_buckets(&self, deal: &Self::Deal, round: usize, out: &mut [u8]);
@@ -118,6 +128,14 @@ pub trait HandGame: Game + Sync {
 
     /// What ending `ending` pays `player`.
     fn payoff(&self, deal: &mut Self::Deal, ending: u32, player: usize) -> Payoff;
+}
+
+/// Moves `keep` of `hands` hands to the front, every choice of them equally likely: `swap`
+/// exchanges two hands, wherever the game keeps them.
+pub fn draw_hands(hands: usize, keep: usize, rng: &mut Rng, mut swap: impl FnMut(usize, usize)) {
+    for i in 0..keep.min(hands) {
+        swap(i, i + rng.below(hands - i));
+    }
 }
 
 /// Whether the traversal can run `game` with `layout`: rows of at most [`ROW`] buckets, and
@@ -205,12 +223,18 @@ impl Drop for Held<'_> {
     }
 }
 
-/// The hands in one betting round of the deal.
+/// The hands in one betting round of the deal. A bucket's *place* in the round's rows is the
+/// bucket itself with all hands, and the order in which the hands first meet it with some.
 struct Round {
     ready: bool,
+    /// Each hand's bucket, by its place.
     bucket: [u8; MAX_HANDS],
-    /// Hands in each bucket.
+    /// Hands in each place.
     count: Row,
+    /// Places in use.
+    places: usize,
+    /// With some of the hands: the bucket at each place.
+    of: [u8; ROW],
 }
 
 /// The hands against one rank to beat.
@@ -242,6 +266,8 @@ impl<D: Default> Scratch<D> {
                     ready: false,
                     bucket: [0; MAX_HANDS],
                     count: [0.0; ROW],
+                    places: 0,
+                    of: [0; ROW],
                 })
                 .collect(),
             ranks: vec![0; MAX_HANDS],
@@ -286,8 +312,14 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
         };
     for player in 0..core.game.num_players() {
         let s = &mut *scratch;
-        let hands = core.game.deal_others(&mut s.deal, player, &mut w.rng);
+        let mut hands = core.game.deal_others(&mut s.deal, player, &mut w.rng);
         assert!(hands <= MAX_HANDS, "at most {MAX_HANDS} hands");
+        let keep = core.cfg.hands_per_deal.map_or(hands, |k| k as usize);
+        let some = keep < hands;
+        if some {
+            core.game.keep_hands(&mut s.deal, hands, keep, &mut w.rng);
+            hands = keep;
+        }
         s.rounds.iter_mut().for_each(|r| r.ready = false);
         let Places::Dense(layout) = &core.places else {
             unreachable!("every-hand runs have the dense layout");
@@ -300,6 +332,7 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             locks: (core.cfg.threads > 1).then_some(&every.locks),
             player,
             hands,
+            some,
             deal: &mut s.deal,
             rounds: &mut s.rounds,
             ranks: &mut s.ranks[..hands],
@@ -331,6 +364,8 @@ struct Traversal<'a, G: HandGame> {
     locks: Option<&'a Locks>,
     player: usize,
     hands: usize,
+    /// Only some of the player's hands are there: rows hold the buckets they fall into.
+    some: bool,
     deal: &'a mut G::Deal,
     rounds: &'a mut [Round],
     ranks: &'a mut [u32],
@@ -353,6 +388,7 @@ struct Traversal<'a, G: HandGame> {
 /// pays alike, and [`Traversal::enter`] adds it all up for each hand.
 struct Entry<'a> {
     round: usize,
+    /// The round's places in use: all buckets, or those the hands fall into.
     buckets: usize,
     /// Each hand's value from the later rounds.
     value: &'a mut [f32],
@@ -387,6 +423,15 @@ fn gather(buckets: usize, bucket: &[u8], x: &[f32], out: &mut Row) {
     }
 }
 
+/// [`gather`] for the few hands and places of a traversal with some of the hands.
+#[inline(always)]
+fn gather_some(places: usize, bucket: &[u8], x: &[f32], out: &mut Row) {
+    out[..places].fill(0.0);
+    for (&b, &x) in bucket.iter().zip(x) {
+        out[b as usize] += x;
+    }
+}
+
 impl<G: HandGame> Traversal<'_, G> {
     /// Makes sure the hands' buckets in `round` are there.
     fn need_round(&mut self, round: usize) {
@@ -397,6 +442,24 @@ impl<G: HandGame> Traversal<'_, G> {
         r.ready = true;
         let bucket = &mut r.bucket[..self.hands];
         self.game.hand_buckets(self.deal, round, bucket);
+        if self.some {
+            const NONE: u16 = u16::MAX;
+            let mut place = [NONE; ROW];
+            r.places = 0;
+            for b in bucket {
+                let p = &mut place[*b as usize];
+                if *p == NONE {
+                    *p = r.places as u16;
+                    r.of[r.places] = *b;
+                    r.count[r.places] = 0.0;
+                    r.places += 1;
+                }
+                *b = *p as u8;
+                r.count[*b as usize] += 1.0;
+            }
+            return;
+        }
+        r.places = self.game.buckets(round);
         let ones = [1.0; MAX_HANDS];
         r.count = [0.0; ROW];
         gather(
@@ -434,8 +497,10 @@ impl<G: HandGame> Traversal<'_, G> {
         let cut = &mut self.cuts[k];
         if !cut.ready[round] {
             cut.ready[round] = true;
-            let count = cut.count[round].as_flattened_mut();
-            count.fill(0.0);
+            let places = self.rounds[round].places;
+            let count = &mut cut.count[round];
+            count.iter_mut().for_each(|row| row[..places].fill(0.0));
+            let count = count.as_flattened_mut();
             let bucket = &self.rounds[round].bucket[..self.hands];
             for (&class, &b) in cut.class.iter().zip(bucket) {
                 count[class as usize + b as usize] += 1.0;
@@ -449,7 +514,7 @@ impl<G: HandGame> Traversal<'_, G> {
     fn enter(&mut self, id: u32, value: &mut [f32], rows: &mut [Row]) {
         let round = self.game.point(id).round as usize;
         self.need_round(round);
-        let buckets = self.game.buckets(round);
+        let buckets = self.rounds[round].places;
         let seats = self.game.num_players();
         let (mine, rows) = rows.split_at_mut(3 + 4 * seats);
         let [likely, out, same, shown @ ..] = mine else {
@@ -556,9 +621,15 @@ impl<G: HandGame> Traversal<'_, G> {
         let (values, next) = mine.split_at_mut(actions);
         let next = &mut next[0];
         let place = self.layout.member(p.group, 0, actions);
-        self.core
-            .regret
-            .matching_rows(place.offset, buckets, strategy, next);
+        let sets = self.game.buckets(e.round);
+        let core = self.core;
+        let regret = &core.regret;
+        if self.some {
+            let of = &self.rounds[e.round].of[..buckets];
+            regret.matching_some(place.offset, sets, of, strategy, next);
+        } else {
+            regret.matching_rows(place.offset, sets, strategy, next);
+        }
         for a in 0..actions {
             let s = &strategy[a];
             for b in 0..buckets {
@@ -581,7 +652,12 @@ impl<G: HandGame> Traversal<'_, G> {
             }
         }
         let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
-        self.core.regret.add_rows(place.offset, buckets, values);
+        if self.some {
+            let of = &self.rounds[e.round].of[..buckets];
+            regret.add_some(place.offset, sets, of, values);
+        } else {
+            regret.add_rows(place.offset, sets, values);
+        }
     }
 
     /// The betting round is over and `id` starts the next one: on to single hands and back.
@@ -598,7 +674,11 @@ impl<G: HandGame> Traversal<'_, G> {
         let value = &mut value.as_flattened_mut()[..self.hands];
         self.enter(id, value, rows);
         let bucket = &self.rounds[e.round].bucket[..self.hands];
-        gather(e.buckets, bucket, value, out);
+        if self.some {
+            gather_some(e.buckets, bucket, value, out);
+        } else {
+            gather(e.buckets, bucket, value, out);
+        }
         for ((v, x), &b) in e.value.iter_mut().zip(value.iter()).zip(bucket) {
             *v += likely[b as usize] * x;
         }
@@ -613,7 +693,7 @@ impl<G: HandGame> Traversal<'_, G> {
                 let count = &self.rounds[e.round].count;
                 if !e.any_same {
                     e.any_same = true;
-                    e.same.fill(0.0);
+                    e.same[..buckets].fill(0.0);
                 }
                 for b in 0..buckets {
                     out[b] = x * count[b];
@@ -634,7 +714,7 @@ impl<G: HandGame> Traversal<'_, G> {
                 let shown = &mut e.shown[4 * k..4 * k + 4];
                 if e.shown_used >> k & 1 == 0 {
                     e.shown_used |= 1 << k;
-                    shown.as_flattened_mut().fill(0.0);
+                    shown[..3].iter_mut().for_each(|r| r[..buckets].fill(0.0));
                 }
                 for (row, x) in shown.iter_mut().zip([win, tie, lose]) {
                     for b in 0..buckets {

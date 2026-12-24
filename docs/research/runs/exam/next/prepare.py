@@ -25,14 +25,19 @@ OLD, EXAMPLE, SETTINGS, CONFIG = "cloud-s1b-bp2-a0.env", "cloud-exam-next.env.ex
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from tools.exam import job as J  # noqa: E402
 from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
 NAME = "big-tree"               # the new file's name on every page
-TRAINING = "big-tree-1"         # the run that trains it (its RUN_NAME, docs/research/runs/big_tree/)
+# The run that trains it, by its record's kind: with today's trainer (docs/research/runs/big_tree/), or with 128 hands a deal
+# (docs/research/runs/trainer_hands/full_size/). Each is that kit's RUN_NAME.
+TRAININGS = {"big-tree": "big-tree-1", "hands-file": "hands-file-1"}
 SUMMARY = "s1b-bp2-summary.json"        # that run's own record
 SECOND_RUN = "stranger2"        # the run that trained our second stranger
 SEED = 1316713                  # the first of three judging seeds that nobody has used
+# fcpa6 with half-pot and two-pot raises, which the bigger tree doesn't have. Reported only (docs/research/runs/big_tree/PLAN.md, "Trade-offs").
+MORE = {"setting": "off6", "against": [NAME, MC.BEST], "deals": 100000, "seed": 1317254}
 
 
 def new_file() -> dict:
@@ -44,7 +49,7 @@ def new_file() -> dict:
 
 def config() -> dict:
     x = new_file()
-    return json.loads(json.dumps(MC.version(x["name"], x["file"], x["bytes"], x["sha256"], SEED)))
+    return json.loads(json.dumps({**MC.version(x["name"], x["file"], x["bytes"], x["sha256"], SEED), J.MORE: MORE}))
 
 
 def file(folder: str) -> str:
@@ -60,7 +65,7 @@ def file(folder: str) -> str:
     if "/" in x["file"] or not isinstance(x["bytes"], int) or x["bytes"] <= 0 or not re.fullmatch(r"[0-9a-f]{64}", x["sha256"]):
         return "THE RECORD NAMES NO WHOLE FILE: stop"
     with open(MC.NEXT, "x", encoding="utf-8") as f:
-        json.dump({"name": NAME, **{k: x[k] for k in ("file", "bytes", "sha256")}, "run": TRAINING}, f, indent=1)
+        json.dump({"name": NAME, **{k: x[k] for k in ("file", "bytes", "sha256")}, "run": TRAININGS[got.get("kind", "big-tree")]}, f, indent=1)
         f.write("\n")
     return f"wrote {MC.NEXT}: {x['file']}, {x['bytes']:,} bytes, {x['iterations']:,} iterations"
 
@@ -148,11 +153,25 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     return [f"No answer yet: {row['verdict']}."]
 
 
+def one_more(cfg: dict, got: Dict[str, dict]) -> List[str]:
+    """The attacker with other raises, for the owner to know. It adopts and refuses nothing."""
+    x = cfg.get(J.MORE)
+    if not x:
+        return []
+    have, (new, best) = got.get(f"{R.PREFIX}more-{x['setting']}.json") or {"why": "it isn't done yet"}, x["against"]
+    if "why" in have:
+        return [f"Reported only: {x['setting']} wasn't read, because {have['why']}."]
+    show = lambda v: R.show(R.Fig(*v))      # noqa: E731
+    return [f"Reported only: {x['setting']}, the attacker with half-pot and two-pot raises, wins {show(have['wins']['all'][new])} from {new} and "
+            f"{show(have['wins']['all'][best])} from {best}. More from {new}: " + ", ".join(f"{show(w['more'][best])} ({pot})" for pot, w in have["wins"].items())
+            + ". It decides nothing."]
+
+
 def result(folder: str, conf: str = CONF) -> str:
     with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
         cfg = json.load(f)
     got = R.load(os.path.expanduser(folder))
-    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"
+    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got) + one_more(cfg, got)) + "\n"
 
 
 if __name__ == "__main__":

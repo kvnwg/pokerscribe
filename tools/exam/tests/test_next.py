@@ -42,6 +42,15 @@ def test_the_new_file_comes_from_the_trainings_own_record(kit, tmp_path):
     assert "already exists" in kit.file(record(tmp_path))
 
 
+def test_each_kits_file_comes_from_its_own_run(kit, tmp_path):
+    from tools.cloud import settings as cloud
+    for kind, folder in (("big-tree", "big_tree/cloud-big-tree.env.example"), ("hands-file", "trainer_hands/full_size/cloud-hands-file.env.example")):
+        kit.file(record(tmp_path, kind=kind))
+        example = cloud.load(os.path.join(FOLDER, "..", "..", folder), environ={}, require_file=True)
+        assert kit.new_file()["run"] == example.RUN_NAME == kit.TRAININGS[kind]
+        os.remove(MC.NEXT)
+
+
 def test_the_config(kit, tmp_path):
     kit.file(record(tmp_path))
     cfg = kit.config()
@@ -118,6 +127,18 @@ def test_br6_in_the_new_tree_can_hold_the_switch(kit):
         said = answer(kit, {"all": 2.0}, own)
         held = own.get("value") != 9.9
         assert words in said and "**new is adopted.**" in said and ("**Not switched yet.**" in said) == held == ("Until then best stays today's best" in said)
+
+
+def test_one_more_attacker_is_said_beside_the_answer(kit, tmp_path):
+    kit.file(record(tmp_path))
+    cfg = kit.config()
+    assert cfg[J.MORE] == {"setting": "off6", "against": ["big-tree", "r4"], "deals": 100000, "seed": 1317254}
+    assert kit.one_more(cfg, {}) == ["Reported only: off6 wasn't read, because it isn't done yet."]
+    wins = {pot: {"big-tree": [40.0 + i, 0.5], "r4": [38.0, 0.5], "more": {"r4": [2.0 + i, 0.6]}} for i, pot in enumerate(J.POTS)}
+    said = kit.one_more(cfg, {"exam-more-off6.json": {**cfg[J.MORE], "wins": wins}})[0]
+    assert "wins +40.00 ± 0.50 from big-tree and +38.00 ± 0.50 from r4" in said and "+4.00 ± 0.60 (limped pots of three or more)" in said and said.endswith("It decides nothing.")
+    assert "because it failed" in kit.one_more(cfg, {"exam-more-off6.json": {"why": "it failed (x)"}})[0]
+    assert kit.one_more({}, {}) == []
 
 
 def test_the_chances_page_plays_the_real_exam():

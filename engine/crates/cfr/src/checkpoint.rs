@@ -20,7 +20,8 @@
 //! ```text
 //! "PSCFRCK1"                                  8 bytes
 //! version                                     u32: 1, or 2 for the dense layout
-//! sampling 0 external, 1 outcome, 2 every hand  u8, then epsilon f64
+//! sampling 0 external, 1 outcome, 2 every hand,
+//!   3 every hand with some of the hands a deal   u8, then epsilon f64 (3: how many hands)
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -272,10 +273,17 @@ impl<G: Game> Mccfr<G> {
                 out.u8(1)?;
                 out.f64(epsilon)?;
             }
-            Sampling::EveryHand => {
-                out.u8(2)?;
-                out.f64(0.0)?;
-            }
+            // 3 is a tag of its own so that older builds refuse the file.
+            Sampling::EveryHand => match cfg.hands_per_deal {
+                None => {
+                    out.u8(2)?;
+                    out.f64(0.0)?;
+                }
+                Some(hands) => {
+                    out.u8(3)?;
+                    out.f64(hands as f64)?;
+                }
+            },
         }
         out.u64(cfg.seed)?;
         let linear = cfg.linear.unwrap_or(LinearWeighting {
@@ -454,8 +462,12 @@ impl<G: Game> Mccfr<G> {
             0 => Sampling::External,
             1 if epsilon > 0.0 && epsilon <= 1.0 => Sampling::Outcome { epsilon },
             2 => Sampling::EveryHand,
+            3 if (1.0..=u32::MAX as f64).contains(&epsilon) && epsilon.fract() == 0.0 => {
+                Sampling::EveryHand
+            }
             _ => return Err(bad("unknown sampling")),
         };
+        let hands_per_deal = (tag == 3).then_some(epsilon as u32);
         let seed = inp.u64()?;
         let (has, interval, until) = (inp.flag()?, inp.u64()?, inp.u64()?);
         if has && interval == 0 {
@@ -495,6 +507,7 @@ impl<G: Game> Mccfr<G> {
             regret_floor,
             storage,
             threads,
+            hands_per_deal,
         };
         let players = inp.u32()? as usize;
         if players != game.num_players() {
