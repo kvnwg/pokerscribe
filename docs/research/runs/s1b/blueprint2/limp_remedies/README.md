@@ -11,6 +11,10 @@ appear. The held-out tables were not used.
 
 Everything ran in one cloud session's container (4 cores, 15 GB): **no cloud spend ($0)**.
 
+**Added 24 Dec 2026:** everything below is at 64M iterations. `length/README.md` trains the same trees to
+512M: M then does beat S, L2 keeps about 0.4 of that lead, and the exploiter's excess does not train
+away.
+
 ## The answer
 
 **At lab scale, one rule passes as written: L2.** In L2, only the cutoff, the button and the

@@ -1,0 +1,17 @@
+{
+ "about": "The training-length addendum (../PREREG_LENGTH.md): the reference R's checkpoint sha256 at each stage (the crossover's, results/C_a/R-train.jsonl), and the binaries built from the pre-registration's commit (run.py check --record).",
+ "R_checkpoint_sha256": {
+  "16000000": "caf7db7a685081dc5164be72cc4ab5eac082bfe8c67aad27f3439015ddc6c881",
+  "32000000": "7b35d1936f174e734bec08aade896620a5fd319860d7a1023bc99311dd26f29d",
+  "64000000": "2a7dd438448b4535504e54f1b357d06c6b29c95606842d31dbae3c606978a8a3"
+ },
+ "R_strategy_sha256_crossover": {
+  "64000000": "fc5da1d1a9b0ea7b23b3b196c9c702e781890eb232343c2842f14d41dd195ae2"
+ },
+ "binaries_sha256": {
+  "blueprint": "3de3d03487cf48870c45e3884b26f75aad45db577ab333100773b4b2bfe95cd1",
+  "lbr6": "9a3e8670e8511c33163209ade001a3d6c041b83bc7463180e05a87c3ac82ce4d",
+  "preflop_lines": "1383de996c021cbcbf507c48d699ba2fa2d45a396e17c867a77b3feb6d44d4c4",
+  "bindings": "a474388e36a9e957ced8c8d87d24972a56bb4a576bc7a0ede306ea75abb72fcf"
+ }
+}

@@ -11901,6 +11901,48 @@ iterations each (117 million for today's tree, the same time). Rules written bef
 - **After the fact, deciding nothing:** against today's early file, with as much training a situation, this tree is ahead at all ten tables (+6.69 ± 0.14).
 - **Next, $0:** the same tables with #302's files at 256 million iterations, by four rules written before anybody read that tree there (`runs/big_tree/free_check/AT_256M.md`).
 
+## S1b limp review, item 1: does longer training change the picture? (19 to 24 Dec 2026, $0)
+
+S (only the small blind may limp, today's rule), M (every seat) and L2 (cutoff, button and small blind, two a pot), each trained
+to 64M, 128M, 256M and 512M at lab scale. Not a gate: nothing is promoted, stopped or changed. **`runs/s1b/blueprint2/limp_remedies/length/README.md`**,
+pre-registered in `../PREREG_LENGTH.md`. Seeds 1, 3 and 4 at 512M, 1 to 4 below it (`s1b-limp-length`, 1,316,101 to 1,316,160).
+
+- **M's lead over S grows with training:** +0.47 ± 0.36 at 64M, +2.03 ± 0.25 at 256M, +2.59 ± 0.31 at 512M against the fixed reference at
+  the tables of bots (change +2.15 ± 0.37). The crossover's finding repeats on fresh seeds.
+- **No sign that L2 matures later:** +1.25 ± 0.43, +1.05 ± 0.34, +1.09 ± 0.37 (change -0.04 ± 0.78). It is behind M from 256M on (-0.98 ± 0.21,
+  -1.50 ± 0.34). By the registered rule its growth against M's reads "no clear difference" to 512M (-2.18 ± 0.85, 95% -4.95 to +0.58, three
+  L2 runs); to 256M, with four, it is less (-1.76 ± 0.55).
+- **Training doesn't remove what the exploiter wins.** fcpa6's excess over S in flops of three or more, 64M to 512M: M +7.59 ± 0.41 to +7.47 ±
+  0.12, L2 +3.28 ± 0.23 to +2.60 ± 0.35, no clear change for either. It dips at 128M and 256M and comes partly back.
+- **At 512M L2 is a smaller version of M's trade:** 0.4 of its lead for 0.4 of its extra loss to fcpa6.
+- **It fits L4096's exam** (24 Dec): better against weak players, refused by fcpa6. The lab's strength figures are against bots only, so they
+  say nothing about strong opponents, where L4096 gained nothing.
+- **After the fact, by table:** longer training gains most at stations at every length. At maniacs it gains to 256M, nearly stops by 512M and
+  points down after it (-2.26 ± 0.98 to 2,048M, 95% -4.8 to +0.3).
+- `analyze.py`'s rules block stops at 256M while seed 2 has no 512M; `rules_512.py` applies the same rules at the registered top.
+- Seed 2 at 512M, a registered extra, was called off after this reading (no new limp work) and stopped unread. What the reading changes in
+  the synthesis draft (#299) is in the README.
+- Cost: $0 (three containers). Five gaps, no reading opened twice (the README's table).
+
+## Where the outside bot's file has nothing stored: its own rule is hard to beat (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/GAPS.md`. Tuning seeds 1,316,672 to 1,316,675, the three weak kinds, on the same cards.
+
+- **0.16% of the hands.** 38% of them: a fourth raise before the flop that isn't all in, which B's game doesn't have.
+- **Other answers against B's rule** (trial seed): always check or fold -3.01 ± 0.13 bb/100, the nearest stored hand -0.29 ± 0.05, the rule against stronger hands
+  -0.62 ± 0.09, such a raise read as all in (`shove`) +0.12 ± 0.08.
+- **`shove`, chosen before the fresh seeds: +0.14 ± 0.03** (36,000 sessions a kind, 4.3 errors). The hoped-for 1 bb/100 isn't there.
+- **wide-T wins 12.7 ± 5.2 less from B with it** (4,200 deals, the trial seed, not repeated), fcpa6 the same. Nothing is adopted.
+
+## The attackers on the outside bot's file, a first look: doubtful, not hopeless (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/ATTACKERS.md`. Tuning seeds 1,316,676 and 1,316,677, B (our reader) against a lab file of ours with 10 card groups, the same deals.
+R+ wasn't on the machine, so this isn't the exam's figure.
+
+- **fcpa6, 100,000 deals: +2.46 ± 1.61 bb/100 more from B** (37.75 against 35.29). By the rule written before: doubtful (fine if the range ends at +5 or below, hopeless above +12).
+- **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
+- **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
