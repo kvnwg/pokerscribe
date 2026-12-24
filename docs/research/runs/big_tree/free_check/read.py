@@ -1,0 +1,89 @@
+"""The free check's reader: README.md has the rules, written before the first result.
+    python3 -I read.py RESULTS_DIR
+Every number is bb/100, ± one standard error."""
+import csv, json, math, os, sys
+
+D = sys.argv[1]
+TEN = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247", "formula", "amateur", "learned"]
+OFF = ["odd-S", "odd-MWI", "minraise", "raise"]
+LUCK = math.sqrt(1.5) / math.sqrt(2)  # one file against the average of two, from the gap between those two
+
+
+def last(name):
+    with open(os.path.join(D, name)) as f:
+        return json.loads([x for x in f if x.startswith("{")][-1])
+
+
+def show(x): return f"{x[0]:+.2f} ± {x[1]:.2f}"
+
+
+def mean(rows): return sum(x for x, _ in rows) / len(rows), math.sqrt(sum(s * s for _, s in rows)) / len(rows)
+
+
+def free():
+    print("| Table | MWI minus S | S wins | MWI wins | Off the tree: S | MWI |\n| --- | --- | --- | --- | --- | --- |")
+    rows, bad = [], []
+    for t in TEN + OFF:
+        r = last(f"free-{t}.json"); d, f = r["minus"]["MWI minus S"], r["files"]
+        print(f"| {t} | {show(d)} | {f['S']['bb_per_100'][0]:+.1f} | {f['MWI']['bb_per_100'][0]:+.1f} | {f['S']['off_tree_share']:.2%} | {f['MWI']['off_tree_share']:.2%} |")
+        if t in TEN:
+            rows.append(d)
+            if d[0] < -3 * d[1]: bad.append(f"MWI is behind by 3 errors at {t}")
+        if any(x["illegal_at_the_table"] for x in f.values()): bad.append(f"an illegal move at {t}")
+        if t in TEN[7:] and f["MWI"]["off_tree_share"] > 0.05: bad.append(f"over 5% off the tree at {t}")
+    m = mean(rows)
+    if m[0] < -2 * m[1]: bad.append("MWI is behind over the ten tables")
+    print(f"\nThe ten tables together: {show(m)}. Rule: {'; '.join(bad) or 'nothing to stop for'}")
+    print("\nHow each file enters a pot nobody is in yet (fold, limp, raise), at the table `formula`:")
+    for n, x in last("free-formula.json")["files"].items():
+        print(f"  {n}: " + "; ".join(f"{p} " + "/".join(f"{y:.0%}" for y in v) for p, v in zip(("UTG", "HJ", "CO", "BTN", "SB"), x["first_in_fold_limp_raise"])))
+    s = last("search.json"); print("\nSearch on MWI, illegal moves:", [x["illegal_actions"] for x in s["report"]["results"]], {k: s["other_seats"][0][k] for k in ("decisions", "searched", "solves", "multiway", "unsolved", "fallback")})
+
+
+def against(a, b):
+    """x minus the average of the two files at 100, from (x minus a) and (x minus b), whose difference is the gap between a and b."""
+    return (a[0] + b[0]) / 2, max((a[1] + b[1]) / 2, LUCK * abs(a[0] - b[0]))
+
+
+def seat(a, among):
+    r = last(f"m-{a}-among-{among}.json")["report"]["results"][1]
+    assert r["seats"] == 1 and r["illegal_actions"] == 0
+    return r["bb_per_100"], r["se"]
+
+
+def copies(a, b):
+    x, y = seat(a, b), seat(b, a)
+    return (x[0] - y[0]) / 2, math.hypot(x[1], y[1]) / 2
+
+
+def deals(name):
+    with open(os.path.join(D, f"wide-t-{name}.csv")) as f:
+        return {r["deal"]: float(r["a6"]) / float(r["hands"]) for r in csv.DictReader(f)}
+
+
+def paired(a, b):
+    assert a.keys() == b.keys()
+    d = [a[k] - b[k] for k in a]; m = sum(d) / len(d)
+    return m, math.sqrt(sum((x - m) ** 2 for x in d) / (len(d) - 1) / len(d))
+
+
+def scale():
+    print("\n| Against the two files at 100 | At 25 | At 1.25 | The two at 100 apart |\n| --- | --- | --- | --- |")
+    wins, values = {n: deals(n) for n in ("MWI", "MWIb", "MWI25", "MWI1")}, {n: last(f"br6-{n}.json")["value"] for n in ("MWI", "MWIb", "MWI25", "MWI1")}
+    b6 = lambda a, b: (values[a]["bb_per_100"] - values[b]["bb_per_100"], math.hypot(values[a]["std_err"], values[b]["std_err"]))
+    ten = lambda a, b: mean([last(f"scale-{t}.json")["minus"][f"{a} minus {b}"] for t in TEN])
+    for name, f, ok in (("In a seat among copies", copies, lambda v: v[0] - 1.96 * v[1] > -0.5),
+                              ("The ten tables", ten, lambda v: v[0] - 1.96 * v[1] > -2),
+                              ("What wide-T wins", lambda a, b: paired(wins[a], wins[b]), lambda v: v[0] <= 2 * v[1]),
+                              ("What BR6 wins", b6, lambda v: v[0] <= 2 * v[1])):
+        out, gap = [], f("MWIb", "MWI")
+        for n in ("MWI25", "MWI1"):
+            v = against(f(n, "MWI"), f(n, "MWIb")); out.append(f"{show(v)} ({'passes' if ok(v) else 'fails'})")
+        print(f"| {name} | {out[0]} | {out[1]} | {show(gap)} |")
+    for t in TEN:
+        r = last(f"scale-{t}.json")["files"]; print(f"  {t}: " + ", ".join(f"{n} {x['bb_per_100'][0]:+.1f}" for n, x in r.items()))
+
+
+free()
+if os.path.exists(os.path.join(D, "wide-t-MWI1.csv")): scale()
+else: print("\nThe test of smaller numbers isn't finished.")

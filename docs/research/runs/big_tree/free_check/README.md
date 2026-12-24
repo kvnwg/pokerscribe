@@ -55,4 +55,4 @@ Not in yet. `run.sh` makes them.
 
 ## Files
 
-`run.sh` runs everything after the two trainings. The seats are played by `engine/crates/exam/examples/free_check.rs`.
+`run.sh` runs everything after the two trainings, `read.py` applies the rules to its results. The seats are played by `engine/crates/exam/examples/free_check.rs`.
