@@ -47,7 +47,7 @@ pub use game::{
 };
 pub use hands::{BoardRows, HandDeal};
 pub use mapping::{map_size, pseudo_harmonic, Mapping};
-pub use menu::{pot_fraction, raises_this_street, MenuError, Menus, Size};
+pub use menu::{isolated_limpers, pot_fraction, raises_this_street, MenuError, Menus, Size};
 pub use menu_spec::{parse_table_menus, write_table_menus, BP2_MENU_NAMES};
 pub use ranker::EvalRanker;
 pub use share::{

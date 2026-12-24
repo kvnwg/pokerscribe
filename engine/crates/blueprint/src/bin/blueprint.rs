@@ -428,13 +428,20 @@ fn fingerprint(path: &Path) -> Result<String, String> {
 /// trained, not after.
 fn streamed_option<S: RunSpec>(a: &Args, name: &str, spec: &S) -> Result<bool, String> {
     let on = on_off(a, name, false)?;
-    if on && spec.training().dense.is_none() {
+    if on {
+        needs_dense(&format!("--{name} on"), spec)?;
+    }
+    Ok(on)
+}
+
+fn needs_dense<S: RunSpec>(what: &str, spec: &S) -> Result<(), String> {
+    if spec.training().dense.is_none() {
         return Err(format!(
-            "--{name} on writes the strategy file in the dense layout's order: the spec needs \
+            "{what} writes the strategy file in the dense layout's order: the spec needs \
              `training.dense`"
         ));
     }
-    Ok(on)
+    Ok(())
 }
 
 /// The streamed export (`blueprint::export_streamed`, design B's E3) of `solver` to `path`,
@@ -1049,6 +1056,10 @@ struct CloudConfig<S> {
     /// each save, as before, except for an every-hand run, which reports each minute.
     #[serde(default)]
     report_minutes: Option<f64>,
+    /// Write the strategy files block by block, as `train --streamed-export on`: the same
+    /// files and lines, without a file and its weights in memory. Needs `training.dense`.
+    #[serde(default)]
+    streamed_export: bool,
 }
 
 fn strategy_prefix() -> String {
@@ -1151,58 +1162,85 @@ fn pruning_counters<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
 /// Writes the strategy of the run as it is now, as the stage `strategy-<iterations>.bps`
 /// in `dir`, and a line in `dir/stages.jsonl`. The change is measured against the latest
 /// earlier stage whose file is in `dir` (the stage before, unless a file is missing).
-fn stage<S: RunSpec>(
+/// `streamed`: written block by block ([`streamed_export`]), the change measured with it, so
+/// `measure_seconds` is then in `export_seconds`; everything else is the same.
+fn stage<S: RunSpec + 'static>(
     run: &Trainer<S>,
     dir: &Path,
     stages: &[u64],
     until: u64,
     prefix: &str,
+    streamed: bool,
 ) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
-    let started = Instant::now();
-    let export = run.export().map_err(|e| e.to_string())?;
     let name = stage_file(prefix, at);
-    let bytes = export
-        .file
-        .save(&dir.join(&name))
-        .map_err(|e| e.to_string())?;
-    let export_seconds = started.elapsed().as_secs_f64();
+    let path = dir.join(&name);
     let before = stages
         .iter()
         .rev()
         .copied()
         .filter(|&s| s < at)
         .find(|&s| dir.join(stage_file(prefix, s)).exists());
-    let measured = Instant::now();
-    let change = match before {
-        Some(b) => {
-            let earlier =
-                StrategyFile::load(&dir.join(stage_file(prefix, b))).map_err(|e| e.to_string())?;
-            let layout = run.solver.game().layout();
-            Some(export.file.change_from(&earlier, &layout, &export.weights))
-        }
-        None => None,
+    let earlier = before.map(|b| dir.join(stage_file(prefix, b)));
+    let started = Instant::now();
+    let (export, export_seconds, measured) = if streamed {
+        // Under a temporary name first: a stage file on the disk is taken as whole, and a stop
+        // in the middle of a large one must not leave half of it.
+        let part = dir.join(format!("{name}.part"));
+        let export = streamed_export(
+            &run.spec,
+            &run.solver,
+            run.buckets.info().clone(),
+            run.train_seconds(),
+            &part,
+            earlier.as_deref(),
+        )?;
+        fs::rename(&part, &path).map_err(|e| e.to_string())?;
+        (export, started.elapsed().as_secs_f64(), Instant::now())
+    } else {
+        let export = run.export().map_err(|e| e.to_string())?;
+        let bytes = export.file.save(&path).map_err(|e| e.to_string())?;
+        let export_seconds = started.elapsed().as_secs_f64();
+        let measured = Instant::now();
+        let change = match earlier {
+            Some(p) => {
+                let earlier = StrategyFile::load(&p).map_err(|e| e.to_string())?;
+                let layout = run.solver.game().layout();
+                Some(export.file.change_from(&earlier, &layout, &export.weights))
+            }
+            None => None,
+        };
+        let export = StreamedExport {
+            header: export.file.header,
+            bytes,
+            from_regrets: export.from_regrets,
+            change,
+        };
+        (export, export_seconds, measured)
     };
     let mut line = json!({
         "event": "stage",
         "iterations": at,
         "target_iterations": until,
         "strategy": name,
-        "strategy_bytes": bytes,
-        "fingerprint": fingerprint(&dir.join(&name))?,
+        "strategy_bytes": export.bytes,
+        "fingerprint": fingerprint(&path)?,
         "export_seconds": export_seconds,
-        "change": change,
+        "change": export.change,
         "change_from": before.map(|b| stage_file(prefix, b)),
-        "info_sets": export.file.header.info_sets,
-        "visited": export.file.header.visited,
+        "info_sets": export.header.info_sets,
+        "visited": export.header.visited,
         "from_regrets": export.from_regrets,
-        "train_seconds": export.file.header.train_seconds,
+        "train_seconds": export.header.train_seconds,
         "regrets": RegretSummary::of(&run.solver, run.spec.training()).json(),
         "pruning": pruning_counters(run),
         "measure_seconds": measured.elapsed().as_secs_f64(),
         "resident_bytes": blueprint::resident_bytes(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    if streamed {
+        line["streamed"] = json!(true);
+    }
     dense_fields(run, &mut line);
     groups_fields(run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)?;
@@ -1227,7 +1265,7 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
     }
 }
 
-fn cloud_with<S: RunSpec>(
+fn cloud_with<S: RunSpec + 'static>(
     mut config: CloudConfig<S>,
     a: &Args,
     resume: bool,
@@ -1246,6 +1284,13 @@ fn cloud_with<S: RunSpec>(
         return Err("--config: report_minutes must be more than 0".into());
     }
     check_stage_prefix(&config.stage_prefix)?;
+    let streamed = config.streamed_export;
+    if streamed {
+        needs_dense("streamed_export", &config.spec).map_err(|e| format!("--config: {e}"))?;
+        if config.strategies.is_none() {
+            return Err("--config: streamed_export writes the files of `strategies`".into());
+        }
+    }
     if let Some(t) = a.get("threads") {
         config.spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
@@ -1291,11 +1336,19 @@ fn cloud_with<S: RunSpec>(
         && stages.contains(&started_at)
         && !dir.join(stage_file(&prefix, started_at)).exists()
     {
-        stage(&run, &dir, &stages, until, &prefix)?;
+        stage(&run, &dir, &stages, until, &prefix, streamed)?;
     }
     if let Some(m) = report_minutes {
         let every = minutes(config.every_minutes);
-        let stop = watched(&mut run, &dir, &stages, until, &prefix, every, minutes(m))?;
+        let stop = watched(
+            &mut run,
+            &dir,
+            &stages,
+            until,
+            &prefix,
+            streamed,
+            [every, minutes(m)],
+        )?;
         if stop == Stop::Requested {
             return Ok(ExitCode::from(STOPPED));
         }
@@ -1342,7 +1395,7 @@ fn cloud_with<S: RunSpec>(
             && !stages.is_empty()
             && !dir.join(stage_file(&prefix, s.to)).exists()
         {
-            stage(&run, &dir, &stages, until, &prefix)?;
+            stage(&run, &dir, &stages, until, &prefix, streamed)?;
         }
         if s.iterations_per_second > 0.0 {
             chunk = ((s.iterations_per_second * config.every_minutes * 60.0) as u64).max(1_000);
@@ -1356,7 +1409,7 @@ fn cloud_with<S: RunSpec>(
         // The last stage is the end: its file is strategy.bps too (a hard link, so no
         // second copy on the disk).
         if !dir.join(stage_file(&prefix, until)).exists() {
-            stage(&run, &dir, &stages, until, &prefix)?;
+            stage(&run, &dir, &stages, until, &prefix, streamed)?;
         }
         let last = dir.join(stage_file(&prefix, until));
         let _ = fs::remove_file(&path);
@@ -1382,14 +1435,14 @@ fn cloud_with<S: RunSpec>(
 
 /// The cloud trainer's training with a line every `report`: a stage's file is written as the
 /// run passes it, and a checkpoint every `save` and at the end.
-fn watched<S: RunSpec>(
+fn watched<S: RunSpec + 'static>(
     run: &mut Trainer<S>,
     dir: &Path,
     stages: &[u64],
     until: u64,
     prefix: &str,
-    save: Duration,
-    report: Duration,
+    streamed: bool,
+    [save, report]: [Duration; 2],
 ) -> Result<Stop, String> {
     let other = |e: String| std::io::Error::other(e);
     let stop = run
@@ -1411,7 +1464,7 @@ fn watched<S: RunSpec>(
                         .join(stage_file(prefix, run.solver.iterations()))
                         .exists()
                     {
-                        stage(run, dir, stages, until, prefix).map_err(other)?;
+                        stage(run, dir, stages, until, prefix, streamed).map_err(other)?;
                     }
                     Ok(())
                 },
