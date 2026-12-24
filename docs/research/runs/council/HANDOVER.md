@@ -65,7 +65,7 @@ python3 shown.py hands.csv
   `frozen=NOTES@SESSION@HANDS`, one council a place. The price is what 100 sessions lose. For a player who mostly plays our file, take `--weak file`
   on the same cards off.
 - **Players with a memory can't be priced as they are.** `lab` plays out hands with fresh players. For the kind of pull request 339, whose players have moods, each
-  play-out has to start from a copy of the player as they were (done once, in a branch that wasn't kept).
+  play-out has to start from a copy of the player as they were (done once: `blind/lab.patch`).
 - **Notes files written before the cap don't load any more**: a line holds one number more.
 - The weak tables: `exam::tables::table(kind, seed, number)`, seeds 1,316,601 to 1,316,700 only.
 - `cargo test --release -p council` runs the crate's tests. `cargo test council` is a name filter and skips most of them.
