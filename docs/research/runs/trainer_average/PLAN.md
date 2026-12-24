@@ -165,7 +165,7 @@ errors, same sign at 9M), **and** checks 2 and 3 with the same numbers as C. The
 new trainer carry more old play than R+ does. **G** is today's trainer code with only the setting changed: discounts every 121,500 rounds up to 4.86M (27% of 18M), regrets and average alike. Seed 1,317,387. It is read against
 the stranger, beside A. It decides nothing here. If it does better than A by 0.5 or more, the next full-size test should use it.
 
-**Leduc on G, exact, 6 seeds (24 December 2026, 05:55 UTC).** Discounts in 40 steps during so much of the run: S 6.75% (as p3 of the failed run), G 27% (as R+), H all of it. F and C for comparison.
+**Leduc on G, exact, 6 seeds (24 December 2026, 05:37 UTC).** Discounts in 40 steps during so much of the run: S 6.75% (as p3 of the failed run), G 27% (as R+), H all of it. F and C for comparison.
 
 | Distance from perfect play | None | S | G | H | C | F |
 | --- | --- | --- | --- | --- | --- | --- |
