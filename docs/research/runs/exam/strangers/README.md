@@ -7,7 +7,7 @@ is launched.
 | | What it is | Knows limps? | Where |
 | --- | --- | --- | --- |
 | 1 | The outside bot (Poker Sharingan, file B, 28.3 GB), search off | Yes, from every seat | `outside_bot/` |
-| 2 | Our own file on other card tables, 200 groups, the fast trainer | No, today's tree | `second/` |
+| 2 | Our own file on other card tables, 200 groups, today's trainer, twice R+'s length | No, today's tree | `second/` |
 
 **Why one of each kind.** The lab's tree test read +0.68 against strangers that know limps and -0.51 against those that
 don't (`docs/research/runs/tree_choice/RESULTS.md`). Two strangers of one kind would favour one kind of version. The

@@ -86,14 +86,19 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 The two strategy files (5.9 GB each) stay in the bucket under this run. The manager writes the result and the actual cost
 into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
 
-**8. Into the exam**, only if the outcome is `IT IS A STRANGER`. This writes `file.json` in this folder: the last file's name,
-bytes and sha256, and the card tables' sha256s. It refuses if the reading didn't pass.
+**8. Into the exam**, only if the outcome is `IT IS A STRANGER`. It refuses if the reading didn't pass.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results
 ```
 
-- **Never commit `file.json` before that.** From the moment it is in the repo, every version's exam seats this
-  stranger (`tools/exam/make_config.py`, `with_strangers`).
-- The exam's machine then needs two things more in its cloud settings: `stranger2:` with the file's name in
-  `REUSE_ARTIFACTS`, and `~/abstraction/k200-second` in `TRAINER_FILES`.
+- **What it writes and where:** `docs/research/runs/exam/strangers/second/file.json`, in the repo. It holds the last file's name, bytes
+  and sha256, and the card tables' sha256s. Commit it by a pull request, and never before this step.
+- **The first real exam's kit takes the stranger from there with one command**, the one that writes the exam's config:
+  `python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT`. Nothing about the stranger is typed in. Every version's
+  exam seats it from then on (`with_strangers`).
+- That exam's machine needs two things more in its cloud settings: `stranger2:` with the file's name in `REUSE_ARTIFACTS`, and
+  `~/abstraction/k200-second` in `TRAINER_FILES`.
+
+**If the outcome is `NOT A STRANGER`**, whichever mark was missed, `file.json` isn't written and nothing is tried a second time. The
+figures go to the owner, who decides (`PLAN.md`, "Will the second mark hold?").

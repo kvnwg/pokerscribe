@@ -31,7 +31,7 @@ A file that is stronger than R+ passes too. The half-way file decides nothing, a
 missed, nothing goes into the exam and the figures go to the manager.
 
 **How sure it is.** One standard error is about 0.23 for a seating. A file 1 bb/100 behind R+ both ways passes 98 times in 100, one 1.5 behind 34
-times, one 2 behind almost never. For the thinker it is about @TSE@: a true loss of 2 is seen @TPOW@ times in 100.
+times, one 2 behind almost never. For the thinker it is about 0.42: a true loss of 2 is seen 99 times in 100.
 
 ## Decided, and why
 
@@ -46,7 +46,29 @@ times, one 2 behind almost never. For the thinker it is about @TSE@: a true loss
 
 ## The cards
 
-@CARDS@
+R+ sorts the hands of a street into 200 groups by how strong they are against eight groups of opponents' hands. The new tables sort them by strength
+against a random hand alone, on another seed: `--buckets 200 --seed 1317261 --river-feature equity --turn-histogram equity`. Same number of groups, same
+program, another idea of what makes two hands alike.
+
+**How different are they?** Take two hands that R+ puts in one group. How often are they together in the new tables too (and the other way round)?
+
+| | New tables | R+'s own recipe on another seed | Pure chance |
+| --- | --- | --- | --- |
+| Flop | 22% (25%) | not built | 0.5% |
+| Turn | 21% (26%) | not built | 0.5% |
+| River | 12% (18%) | 51% (53%) | 0.5% |
+
+So this is a real difference, not only the luck of a seed (`free_check/sorting.py`).
+
+| File | Bytes | sha256 |
+| --- | --- | --- |
+| `flop.abs` | 1,449,681 | `b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3` |
+| `turn.abs` | 14,163,754 | `488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064` |
+| `river.abs` | 123,160,725 | `c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8` |
+
+Their checksums are 56e559a65279ddfb, 5848928b509baad7 and f3a72b15b7a91f83. `abstraction-build check` passes (20 checks). The same program rebuilt R+'s
+own tables here with exactly R+'s sha256s. Too large for the repo, so `LAUNCH.md` step 2 builds them on the Mac in minutes and compares the sha256s. **Not
+tested:** this recipe on a Mac. R+'s recipe gave the same checksums there.
 
 ## The free check, before paying ($0)
 
@@ -56,7 +78,7 @@ times, one 2 behind almost never. For the thinker it is about @TSE@: a true loss
 
 | Choice | What it may cost, in bb/100 | Who would see it |
 | --- | --- | --- |
-| Cards described by equity alone, not by strength against 8 groups of hands | @TCARDS@ | The strength mark |
+| Cards described by equity alone, not by strength against 8 groups of hands | Measured small: -0.15 ± 0.14 at 40M iterations. At full length unknown | The strength mark |
 | Pruning as R+ had it, not the later version that is fair to rarely played moves | Unknown. R+ has the same | The strength mark, for what R+'s play reaches |
 | 2,048M and not 4,096M | About 0.9 less strong than it could be (+0.92 ± 0.46 with R+'s cards) | The half-way file's matches show the trend |
 | No attackers and no BR6 | Unknown: how easy the file is to attack isn't measured. It costs a version nothing: the file is only an opponent, and is never adopted | Nobody here |
@@ -79,17 +101,17 @@ Unknown costs count as over the line of 2 bb/100. The owner sees this table befo
 | Start, 5.9 GB of R+, builds | 10 |
 | Training at 754,613 iterations a second (measured, the first minute, same machine type and tree) | 45 |
 | Four checkpoints of 35 GB (41 to 45 seconds each, measured), reports, two files | 5 |
-| Matches of the last file, 6 million deals | @MMATCH@ |
-| The thinking step, 5 tables | @MTHINK@ |
-| Matches of the half-way file (about $@CHALF@) | @MMATCH@ |
+| Matches of the last file, 6 million deals | 2 |
+| The thinking step, 5 tables | 2 |
+| Matches of the half-way file (about $0.05) | 2 |
 | Last uploads | 3 |
 
-**About @MIN@ minutes and $@COST@** at $1.52 an hour: the machine $1.445888 on Spot, the rest its disk and address (Google's public price
+**About 70 minutes and $1.75** at $1.52 an hour: the machine $1.445888 on Spot, the rest its disk and address (Google's public price
 page, 24 December 2026).
 
 - **The speed is the weak spot of this estimate.** One minute at the start isn't the whole run. R+'s own log took 112 minutes for 2,048M. Today's
-  program is 1.71 times as fast on 4 cores without counting the layout, which makes 66 minutes. Then the whole is about @MSLOW@ minutes and $@CSLOW@.
-- **Cap $4**, @HCAP@: the machine stops itself before that, so everything stays under 3 hours. A Spot stop loses little: training goes on
+  program is 1.71 times as fast on 4 cores without counting the layout, which makes 66 minutes. Then the whole is about 90 minutes and $2.30.
+- **Cap $4**, 2 hours and 37 minutes: the machine stops itself before that, so everything stays under 3 hours. A Spot stop loses little: training goes on
   from its last checkpoint (every 15 minutes), the rest from the last finished shard or table.
 - **Memory: 128 GB is enough.** The numbers take at most 37.5 GB in training and 54.5 while a file is written (the dense layout's bounds; its bench
   read 29 GB at 64M iterations). The last file is compared with the half-way one, 6 GB more. The matches map three files of 5.9 GB.
