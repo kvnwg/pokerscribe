@@ -336,8 +336,11 @@ OWN_RULE = "its own rule"       # what the outside bot does where its file has n
 
 
 OUT = "no"      # a version that is left out
-# The options that a search on R4's river may have. No clock (a match must repeat), no other street, no pots of three.
-RIVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+/\d+", "work": r"(\d+|none)/(\d+|none)/(\d+|none)", "min": r"\d+", "multi": "off"}
+# The options that a search on R4's river may have, in pots of two, or in bigger ones too (``multi=average``). No clock (a match must repeat), no other
+# street, no blind guess that grows, and no focus on its own hand: with it every hand has a solve of its own, and no attacker could read it.
+THREE = r"(\d+|none)/(\d+|none)/(\d+|none)"
+RIVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+/\d+", "work": THREE, "min": r"\d+", "blind": r"0\.\d+", "multi": "off|average", "miters": r"\d+/\d+/\d+",
+                 "mwork": THREE, "mmin": r"\d+", "mcache": r"\d+", "mkeys": "exact|bucket", "mfocus": "off"}
 
 
 def guest_settings(x: Optional[dict] = None) -> dict:

@@ -26,7 +26,7 @@ get better if it thinks on the river. All three meet the same exam on the same c
 | --- | --- |
 | `b` | B alone, read by our own reader. No search |
 | `b-council` | The same with our council on top |
-| `r4-river` | R4, which searches on the river in pots of two, and plays its file everywhere else. It needs no leaf tables |
+| `r4-river` | R4, which searches on the river, and plays its file everywhere else. It needs no leaf tables. In pots of two, or in bigger ones too: the search session's match decides that today |
 | Today's best | R4, in the same seat on the same cards. A win is a win over R4 |
 | The fixed file | R+, in the same seat too. The attackers are read against it, and **every limit counts against R+ as well** |
 | Strong files | R4, our second stranger, the small stranger, and for `r4-river` B as well. Both seatings |
@@ -73,7 +73,8 @@ through its server isn't needed: our reader gave the server's answer 2.1 million
 | `owner on memory` | The owner's word on decision 3. Only if the council plays | The owner |
 | `owner on two steps` | The owner's word on decision 4. **It may stay blank**: then the council's row is read in one step, with more sessions | The owner |
 
-**To swap a version**, change its line and its frozen page. One without the other is refused. The switches of the council that "pays first" (`pays`, `credit`, `shared`) are allowed already.
+**To swap a version**, change its line and its frozen page. One without the other is refused. The switches of the council that "pays first" (`pays`, `credit`, `shared`) are allowed already, and so are both
+searches that today's match can send. A search with the focus on its own hand is refused: every hand would have a solve of its own, and no attacker could read it.
 
 **Why the council's freeze isn't simply taken over from its own exam.** There it is frozen on R4 (`../../council/FROZEN.md`). On B one thing is different: where B has no stored answer it plays a
 simple rule, and the council takes such a player for a weak one. On a small model that opened its gate against 94% of equally good players (`../../outside_bot/COUNCIL_ON_B.md`). The cure changes the
@@ -291,7 +292,7 @@ No illegal moves. The search session's own figure among strangers is 23, and 17 
 **Coverage.** Three strong files with one menu that isn't B's, weak players of three kinds and seven old bots, two attackers with bets off the menu. No outside bot, nobody who knows
 the council, no real people.
 
-**For `r4-river`:** searching in pots of two only, and never before the river, leaves out what more search might bring: that is the search session's
+**For `r4-river`:** never searching before the river, and maybe only in pots of two, leaves out what more search might bring: that is the search session's
 choice, and it costs nothing against R4.
 
 ## B as a stranger in other exams

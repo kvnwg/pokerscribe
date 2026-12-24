@@ -87,6 +87,19 @@ def test_a_version_is_swapped_by_its_line_and_its_frozen_page():
     assert "streets=river" in refused(x)            # another street would need leaf tables, and more time than the plan has
 
 
+def test_the_two_searches_that_the_river_match_can_send():
+    two = "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=off"          # (docs/research/runs/search_next/river/run.sh, on its way to main)
+    big = two.replace("multi=off", "multi=average&miters=6976/33984/32768&mmin=4096&mcache=32&mkeys=bucket")
+    for options, ok in ((two, True), (big, True), (big + "&mfocus=on", False), (two.replace("0.2", "grow:0.1:2"), False), (big.replace("average", "final"), False),
+                        (two.replace("=river", "=turn+river"), False)):
+        x = changed("versions", "r4-river", options)
+        x["frozen pages"]["r4-river"] = {**RIVER, "options": options}
+        if ok:
+            assert MC.outside(made_up=x)["agents"]["r4-river"] == "search6:{r4}&map=1&" + options
+        else:
+            assert "r4-river: " in refused(x)
+
+
 def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
