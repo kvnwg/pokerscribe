@@ -112,18 +112,33 @@ def test_the_plan():
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
     assert t["trainer"]["streamed_export"] and "pruning" not in spec["training"]
     assert "every_hand" not in spec["training"]
-    # 40 discounts, ending before the first file at the expected speed, which is well inside the limits.
+    # 40 discounts, ending between the second and the third file at the expected speed, which is well inside the limits.
     every, end = spec["training"]["linear"]
     at = J.points(MC.plan(), MC.SPEED)["at"]
-    assert end == 40 * every < at[0] and 1.5 * at[3] < t["max_iterations"]
+    assert at[1] < end == 40 * every < 0.6 * at[2] and 1.5 * at[3] < t["max_iterations"]
     assert 2 * MC.SLOWEST < MC.SPEED
 
 
-def test_the_discounts_last_as_long_a_situation_as_r4s():
+def test_the_discounts_last_as_long_a_share_as_r_pluss_and_the_fallbacks_as_long_a_situation():
     r4 = os.path.join(ROOT, "docs", "research", "runs", "phase8", "trainer.json")
     with open(r4) as f:
-        end = json.load(f)["spec"]["training"]["linear"][1]
-    assert MC.LINEAR[1] / 2.81 == pytest.approx(end, rel=0.02)
+        end = json.load(f)["spec"]["training"]["linear"][1]     # R+'s and R4's: one training, R+ at 1,024 million of it
+    whole = J.points(MC.plan(), MC.SPEED)["at"][3]
+    assert MC.LINEAR == MC.DISCOUNTS["27%"] and MC.LINEAR[1] / whole == pytest.approx(end / 1024e6, rel=0.02)
+    assert MC.DISCOUNTS["10%"][1] / 2.81 == pytest.approx(end, rel=0.02)
+
+
+def test_the_fallback_is_ready_too(monkeypatch):
+    monkeypatch.setattr(MC, "LINEAR", MC.DISCOUNTS["10%"])
+    cfg = MC.launch()
+    assert cfg["training"]["trainer"]["spec"]["training"]["linear"] == [20000000, 800000000]
+    assert J.points(cfg, MC.SPEED)["at"][0] > 800000000
+
+
+def test_a_speed_that_leaves_the_third_file_inside_the_discounts_is_refused():
+    assert J.points(MC.plan(), 245000)["at"][2] > MC.LINEAR[1]
+    with pytest.raises(J.Refused, match="the third pass 2,200,000,000"):
+        J.points(MC.plan(), 244000)
 
 
 def test_every_seed_is_this_runs_own():
