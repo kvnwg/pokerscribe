@@ -5,8 +5,8 @@ outside bot's file 8.4. What more would bring is only an estimate there. This re
 
 **The training.** One, with today's trainer: today's tree (`six-lean`), 10 card groups, 75.5 million situations, 4 threads. Files at 113, 226, 453 and
 1,132 million rounds: **1.5, 3, 6 and 15 rounds a situation**. About 7 hours. (The training stood still from 08:53 to 09:55 UTC, frozen in memory, for
-  the outside bot's measurement, and ran slowly until 11:05 beside the work on our own reader. That changes nothing in the files. Half of it is done.
-  The answer is expected about 16:30 UTC on 24 December, if nothing else runs here.)
+  the outside bot's measurement, and has run slowly since then beside the work on our own reader and what it is used for. That changes nothing in the files.
+  The answer is expected in the evening of 24 December, about 18:00 UTC: other measurements share the machine until about 14:00.)
 - **Discounts** (early rounds count less) end at 19.35 million rounds, 1.7% of the last file, as R4's did. For the earlier files that is 17%, 8.5% and 4.3%.
   So they are cut-offs of one long training, as R+ (6.8%) is of R4's. A training planned to stop at 3 rounds would discount for less time. What that is worth isn't known.
 - **No pruning**: the owner's choice for the next file (`ROADMAP.md`, item 30). R4 had it.
