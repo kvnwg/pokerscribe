@@ -20,7 +20,7 @@ each() { # part, options, settings
   for s in "$@"; do
     while [ "$(jobs -rp | wc -l)" -ge "$t" ]; do wait -n; done
     case $part in river) name=$(river "$s");; *) name=$(river 4096 "$([ "$s" = 0 ] || echo "&blind=$s")");; esac
-    run "$part-$s" quality $options --agent "$name" &
+    run "$part-${s//:/_}" quality $options --agent "$name" &
   done
   wait; T=$t
 }

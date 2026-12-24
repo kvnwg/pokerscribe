@@ -86,4 +86,68 @@ File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting 
 - The plan's rule stops where the next step gains under 0.1 big blinds a round. That is at 32,768.
 - It gives up 12.8 ± 4.1% of the pot less than today's setting, 3.1 errors.
 - It costs 0.4 seconds more on a river of three, on one core.
-- CONFIRM1
+- **Confirmed on file 2**, on 20 fresh rivers: 4.3 ± 0.9% of the pot instead of 13.0 ± 2.8%, 4.2 errors apart. The file gives up
+  6.6 ± 1.0% there, so bar A is passed again (`results/river-2.md`).
+
+### Repair 2, a share of blind guess: no fixed share passes, 20% is the best of them
+
+A searcher mixes some "I don't know" into what it thinks the others hold. All six runs read the same hands. The figure is the mean over
+the seven tables and three streets, in bits over a blind guess (`results/blind-1.md` has every table):
+
+| Share | The seven tables | Kept among copies: flop, turn, river | Clearly worse than blind | Bar B |
+| --- | --- | --- | --- | --- |
+| None, today | -3.29 ± 0.25 | 100, 97, 94% | at 14 of 21 places | fails |
+| 5% | -1.13 ± 0.15 | 98, 85, 66% | 13 | fails |
+| 10% | -0.74 ± 0.13 | 96, 92, 92% | 12 | fails |
+| **20%** | **-0.29 ± 0.11** | 91, 89, 82% | 8 | fails |
+| 30% | -0.10 ± 0.09 | 85, 81, 76% | 6 | fails |
+| 50% | +0.16 ± 0.07 | 71, 71, 70% | 4 | fails |
+
+- **No fixed share passes bar B.** The handover said this could happen. A share that is big enough for stations and maniacs costs too much
+  among copies, who really do play like the file.
+- **The rule's choice is 20%**: the biggest one that keeps 80% among copies on every street. It gains 3.00 ± 0.16 bits over no share.
+- **Confirmed on file 2**, on fresh hands: the average goes from -3.51 ± 0.23 to -0.42 ± 0.10, a gain of 3.09 ± 0.15 bits. It keeps 90, 83
+  and 93% among copies. Bar B still fails there, at 12 of 21 places instead of 18 (`results/blind-2.md`).
+
+### Repair 2's second idea, a share that grows: very close, but it doesn't pass either
+
+The share starts low and grows for a player who keeps doing what our file would rarely do (formula and settings in `PLAN.md`,
+written before any share was read). 600 hands a table in two sessions, every hand looked at, on file 1 (`results/grow-1.md`):
+
+| Start, and how many hands it counts for | The seven tables | Kept among copies: flop, turn, river | Clearly worse than blind | Bar B |
+| --- | --- | --- | --- | --- |
+| No share | -3.50 ± 0.25 | 100, 82, 87% | at 15 of 21 places | fails |
+| **0.1, 10 hands** | +0.13 ± 0.08 | 91, **79**, 83% | 3: river at stations, lags, fish | fails |
+| 0.1, 30 hands | +0.08 ± 0.08 | 90, 78, 81% | 4 | fails |
+| 0.3, 10 hands | +0.19 ± 0.06 | 81, 71, 82% | 3 | fails |
+| 0.3, 30 hands | +0.20 ± 0.06 | 78, 68, 77% | 2 | fails |
+
+- **None passes, and none keeps 80% among copies on all three streets.** So by the plan nothing is kept, and there is nothing to choose.
+- **It is clearly the better idea all the same.** It is the only one that beats a blind guess on average and still keeps most of the score
+  among copies. The nearest setting misses by 1 point on the copies' turn and by 0.3 to 0.9 bits at three rivers.
+- Among copies the turn loses 18% even without any share. That part comes from the solves of big pots, which read the others from
+  the flop on, and not from the share.
+- CONFIRM3
+
+### Repair 3, limps read as limps: nothing to repair
+
+The first question was how many limps the plain reading still takes for raises. **None of 4,077** on file 1 and none
+of 4,123 on file 2, over all eight tables. The new tree knows limps, so no switch was built.
+
+### Repair 4, turns of three cut off at the river card: no clear gain, so it stays off
+
+20 real turns with three players at the table of stations, 6 hands each. The judge solves every hand at once over all 48 river
+cards, with a small menu and 150 hands a player. It takes 158 seconds a turn, so it's no standing check (`results/turn-1.md`).
+
+| The play on the turn | Gives up, % of the pot | Seconds a solve |
+| --- | --- | --- |
+| The plain file | 5.8 ± 1.5 | |
+| Search to the end of the hand, today | 4.6 ± 1.0 | 0.8 |
+| Search cut off at the river card | 3.3 ± 1.0 | 6.7 |
+| The judge's own play, to the end | 0.6 ± 0.1 | 158 |
+
+- **The judge is settled**: its own play gives up less than the 1% the plan asks for.
+- **The cut gains 1.3 ± 1.3%**, one error. The plan asks for two, so file 2 wasn't read.
+- In big blinds it is nothing: 0.02 ± 0.07 a turn. And it costs 6 seconds more a solve.
+- **Worth knowing:** on these turns search isn't clearly better than the plain file either way: 1.2 ± 1.8% less to the end of the hand,
+  2.5 ± 1.8% less with the cut. The page has no spots of this kind. The lab match is what tests it.
