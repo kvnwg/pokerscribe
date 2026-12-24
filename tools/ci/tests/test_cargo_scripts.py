@@ -88,22 +88,24 @@ class Programs(unittest.TestCase):
         self.assertEqual([(p.key, p.folder) for p in T.built(text)],
                          [(("cfr", n), "/e/crates/cfr") for n in ("lib cfr", "bin run", "kuhn2")])
 
-    def test_the_two_parts_are_everything_and_share_nothing(self):
+    def test_the_parts_are_everything_and_share_nothing(self):
         def package(name, *targets):
             return {"name": name, "manifest_path": f"/e/crates/{name}/Cargo.toml",
-                    "targets": [{"kind": [k], "name": n, "test": k not in ("example", "bench") or n == "tested"} for k, n in targets]}
+                    "targets": [{"kind": [k], "name": n, "test": k not in ("example", "bench") or n == "tested"}
+                                for k, n in targets]}
         metadata = {"packages": [
             package("search", ("lib", "search"), ("bin", "search"), ("test", "adapt"), ("test", "rake"), ("example", "e")),
             package("cfr", ("lib", "cfr"), ("example", "tested"), ("test", "rake"), ("test", "kuhn2"), ("bench", "b")),
             package("py", ("cdylib", "pokerscribe_engine")), package("new", ("test", "new"))]}
-        one, two, both = (T.known(metadata, part) for part in (1, 2, None))
-        self.assertEqual(one, [("search", "adapt"), ("search", "rake"), ("cfr", "rake")])
-        self.assertEqual(T.selection(1, one), ["--test", "adapt", "--test", "rake"])
-        self.assertEqual(T.selection(2, two), ["--lib", "--bins", "--example", "tested", "--test", "kuhn2",
-                                               "--test", "new"])
-        self.assertEqual(T.selection(None, both), [])
-        self.assertEqual(sorted(one + two), sorted(both))
-        self.assertEqual(len(both), 10)
+        one, two, three, everything = (T.known(metadata, part) for part in (1, 2, 3, None))
+        self.assertEqual(one, [("search", "adapt")])
+        self.assertEqual(two, [("search", "rake"), ("cfr", "rake")])
+        self.assertEqual(T.selection(1, one), ["--test", "adapt"])
+        self.assertEqual(T.selection(3, three), ["--lib", "--bins", "--example", "tested", "--test", "kuhn2",
+                                                 "--test", "new"])
+        self.assertEqual(T.selection(None, everything), [])
+        self.assertEqual(sorted(one + two + three), sorted(everything))
+        self.assertEqual(len(everything), 10)
 
     def test_the_longest_come_first_and_none_is_lost(self):
         programs = [T.Program(*key, [], "") for key in [("z", "z"), T.LONGEST[1], T.LONGEST[0]]]

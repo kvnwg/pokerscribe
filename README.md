@@ -275,10 +275,10 @@ GitHub Actions tests every pull request and every push to `main`. The workflows 
 
 All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped, or if any test of the suite didn't run. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
 
-The checks run the same tests as those commands, several at a time (24 Dec 2026):
+The checks run the same tests as those commands, spread over several machines and processes (24 Dec 2026). Each check named above is green only if all its parts are, and each part fails unless every test it lists ran.
 
-- Python: `python -m pytest -n 4 -m "not alone"`, then `python -m pytest -m alone`. Mark a test `@pytest.mark.alone` if it measures time: it then runs with nothing beside it. `tools/ci/check_pytest.py` compares what ran with the full list, name by name.
-- Rust: `tools/ci/cargo_tests.py` builds what `cargo test --release` builds and runs three test programs side by side. A program that measures time goes on its `ALONE` list. It fails unless every program accounts for every test it lists.
+- Python runs in two parts, `app/tests` and every other folder. In each, `python -m pytest -n 4 -m "not alone"` runs most tests on 4 processes, then `python -m pytest -m alone` the rest one after another. Mark a test `@pytest.mark.alone` if it measures time. `tools/ci/check_pytest.py` compares what ran with the list, name by name.
+- Rust runs in three parts, three test programs side by side (`tools/ci/cargo_tests.py`). A program that measures time goes on its `ALONE` list.
 - `tools/ci/cargo_freshness.py` lets cargo reuse `main`'s cached build for the files that haven't changed, so a pull request rebuilds only the crates it touches and the ones that use them.
 
 A red check means a test failed. Fix the cause: never skip, disable or loosen a test to turn a check green.

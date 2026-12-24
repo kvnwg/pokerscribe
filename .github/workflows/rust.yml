@@ -22,16 +22,16 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
 
-# The tests keep all 4 cores busy, so they run in two parts on two machines
-# (tools/ci/cargo_tests.py says what is in each). "cargo test --release" is green only if both are.
+# The tests keep all 4 cores busy, so they run in three parts on three machines
+# (tools/ci/cargo_tests.py says what is in each). "cargo test --release" is green only if all are.
 jobs:
   part:
-    name: cargo test, part ${{ matrix.part }} of 2
+    name: cargo test, part ${{ matrix.part }} of 3
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
+        part: [1, 2, 3]
     # The limit stops a hung job, not a slow one. Tests are never skipped to fit it.
     timeout-minutes: 50
     defaults:
@@ -79,7 +79,7 @@ jobs:
           python3 -m unittest discover -s ../tools/ci/tests -p 'test_cargo_*.py'
           python3 ../tools/ci/cargo_freshness.py restore
 
-      # The two parts together are what cargo test --release runs, all of it.
+      # The three parts together are what cargo test --release runs, all of it.
       - name: cargo test --release, this part
         run: python3 ../tools/ci/cargo_tests.py --part ${{ matrix.part }} --jobs 3
 
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Both parts passed
+      - name: Every part passed
         run: |
           echo "The parts: ${{ needs.part.result }}"
           test "${{ needs.part.result }}" = success

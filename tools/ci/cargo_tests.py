@@ -1,16 +1,17 @@
 """Everything `cargo test --release` runs, with the test programs side by side
 (.github/workflows/rust.yml).
 
-    python3 tools/ci/cargo_tests.py [--part 1|2] [--jobs 3] [--report times.json]
+    python3 tools/ci/cargo_tests.py [--part 1|2|3] [--jobs 3] [--report times.json]
 
 `cargo test` builds the test programs, then runs one after another. This has cargo build the same
 programs (`cargo test --release --locked --no-run`, the release profile untouched), then runs
 several at once: the longest first, then the ones that measure time, each by itself. The
 documentation's tests run through cargo (`cargo test --doc`) among the others.
 
-GitHub runs it in two parts, each on a machine of its own, since the tests keep every core busy.
-Part 1 is every tests/NAME.rs whose name the search crate has (two thirds of the work). Part 2 is
-everything else: whatever isn't in part 1, a new crate or file included, is in part 2.
+GitHub runs it in three parts, each on a machine of its own, since the tests keep every core busy.
+The search crate's tests are two thirds of the work: part 1 is every tests/NAME.rs named in
+HEAVY, part 2 every other one whose name the search crate has. Part 3 is everything else, so
+whatever isn't in the first two, a new crate or file included, is in part 3.
 
 It can't look green with a test missing. The programs built are compared with the ones cargo knows. Each program is first asked for its list of tests; a
 program that fails, dies, or doesn't account for every test on its list fails the run. All the
@@ -38,6 +39,9 @@ ALONE = {
     ("search", "latency"),        # the search agent behind the guard
     ("subgame", "answer_keys"),   # the river's p95
 }
+
+# Part 1's files.
+HEAVY = {"adapt", "agent", "hidden_info", "preflop"}
 
 # Started first, the longest first, so none is left running by itself at the end. Only the order
 # depends on this list: a program that isn't on it runs too.
@@ -89,14 +93,15 @@ def built(messages):
 def known(metadata, part):
     """The test programs cargo knows (`cargo metadata`) that belong to this part (None: all). An
     example is one only if its Cargo.toml says `test = true`."""
-    keys, first = [], {t["name"] for p in metadata["packages"] if p["name"] == "search"
-                       for t in p["targets"] if t["kind"] == ["test"]}
+    keys, search = [], {t["name"] for p in metadata["packages"] if p["name"] == "search"
+                        for t in p["targets"] if t["kind"] == ["test"]}
     for p in metadata["packages"]:
         for t in p["targets"]:
             kind = "lib" if set(t["kind"]) & LIBRARY else t["kind"][0]
             if not t["test"] or kind not in ("lib", "bin", "test", "example"):
                 continue
-            if part in (None, 1 if kind == "test" and t["name"] in first else 2):
+            place = 3 if kind != "test" else 1 if t["name"] in HEAVY else 2 if t["name"] in search else 3
+            if part in (None, place):
                 keys.append((os.path.basename(os.path.dirname(p["manifest_path"])),
                              t["name"] if kind == "test" else f"{kind} {t['name']}"))
     return keys
@@ -106,7 +111,7 @@ def selection(part, keys):
     """The arguments that have cargo build this part's programs, `keys`, and no others."""
     if part is None:
         return []
-    out = ["--lib", "--bins"] if part == 2 else []
+    out = ["--lib", "--bins"] if part == 3 else []
     for name in sorted({name for _, name in keys}):
         kind, _, rest = name.rpartition(" ")
         if kind in ("", "example"):
@@ -119,7 +124,7 @@ def build(part, keys):
     `cargo test` does, to see that they compile."""
     p = subprocess.run([CARGO, "test", "--release", "--locked", "--no-run", "--message-format=json-render-diagnostics",
                         *selection(part, keys)], cwd=ENGINE, stdout=subprocess.PIPE, text=True)
-    if p.returncode == 0 and part == 2:
+    if p.returncode == 0 and part == 3:
         p.returncode = subprocess.run([CARGO, "build", "--release", "--locked", "--examples"], cwd=ENGINE).returncode
     if p.returncode != 0:
         sys.exit("The tests didn't build.")
@@ -218,7 +223,7 @@ def order(programs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--part", type=int, choices=(1, 2), help="one of the two parts (default: everything)")
+    ap.add_argument("--part", type=int, choices=(1, 2, 3), help="one of the three parts (default: everything)")
     ap.add_argument("--jobs", type=int, default=3, help="programs side by side (each runs its tests on every core)")
     ap.add_argument("--report", help="write each program's times and counts here (JSON)")
     a = ap.parse_args()
@@ -227,7 +232,8 @@ def main():
     metadata = json.loads(subprocess.run([CARGO, "metadata", "--locked", "--no-deps", "--format-version=1"],
                                          cwd=ENGINE, stdout=subprocess.PIPE, check=True).stdout)
     expected = known(metadata, a.part)
-    lost = (ALONE | set(LONGEST)) - set(known(metadata, None))
+    everything = known(metadata, None)
+    lost = (ALONE | set(LONGEST) | {("search", name) for name in HEAVY}) - set(everything)
     if lost:  # a renamed program would otherwise quietly lose its place, ALONE's above all
         sys.exit(f"No such test program, correct the lists in tools/ci/cargo_tests.py: {sorted(lost)}")
     programs = built(build(a.part, expected))
@@ -237,7 +243,7 @@ def main():
     built_s = time.time() - started
     print(f"Built {len(programs)} test programs in {built_s:.0f} s.", flush=True)
 
-    if a.part != 1:
+    if a.part in (None, 3):
         programs.append(Program(*DOC, [CARGO, "test", "--release", "--locked", "--doc"], ENGINE))
     programs = order(programs)
     run_all(programs, a.jobs)
@@ -247,7 +253,7 @@ def main():
     for p in sorted(programs, key=lambda p: -p.seconds)[:15]:
         print(f"  {p.seconds:6.1f} s  {p.cpu:6.1f} s of processor time  {' '.join(p.key)}")
     print(f"\nBuild {built_s:.0f} s, tests {time.time() - started - built_s:.0f} s. {len(programs)} programs"
-          f"{'' if a.part == 1 else ', the doc tests among them'}: {sum(p.passed for p in programs)} passed, {sum(p.ignored for p in programs)} ignored.")
+          f"{', the doc tests among them' if a.part in (None, 3) else ''}: {sum(p.passed for p in programs)} passed, {sum(p.ignored for p in programs)} ignored.")
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump([{"program": " ".join(p.key), "seconds": round(p.seconds, 2), "cpu": round(p.cpu, 2),
