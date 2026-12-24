@@ -54,3 +54,5 @@
 2026-12-24T19:13:38Z formula from 400260 done
 2026-12-24T19:16:33Z amateur from 400260 done
 2026-12-24T19:18:59Z learned from 400260 done
+2026-12-24T19:20:21Z strangers from 400130 done
+2026-12-24T19:20:21Z machine 4 finished
