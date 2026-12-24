@@ -11810,6 +11810,21 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
 - Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
 - **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
 
+## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
+
+Should `six-mwi` (today's tree, limps from every seat, two extra raises) be trained once at full size, for about $10? Six trainings at 10 card groups with today's trainer, 83 million
+iterations each (117 million for today's tree, the same time). Rules written beforehand. **`runs/big_tree/free_check/README.md`**, plan in `runs/big_tree/PLAN.md`. Seeds 1,317,204 to 1,317,253.
+
+- **Result: stop, by two rules. Nothing is trained.** The tree is **2.44 ± 0.13** behind today's of the same time over ten weaker tables, by 3 errors at five of them, and 1.69 ± 0.22 behind at
+  the exam's three kinds. Winning there is all it could be adopted for. Also 29.6 ± 1.0 behind against five bots that always raise the pot.
+- **Weak evidence against the tree, though: the check was too short.** It also has limps alone behind (-2.7 at the seven old tables), and at full size they are +4.2 ahead (L4096 minus R4). #297 had it: in the lab
+  limps pay from about 256 million iterations (preliminary). **Lesson: a free check needs a question with a known answer, and has to get it right first.**
+- **What held:** fcpa6 wins 6.75 ± 1.10 less from this tree than from Route L's. The two extra raises cost nothing seen among strangers (+0.28 ± 0.16), and 0.65 ± 0.14 at the ten tables. No illegal move, and
+  search runs on it.
+- **Discounts to 27% of the training, not 8%, on today's trainer:** +1.04 ± 0.15 between four pairs of files, +0.77 ± 0.16 among strangers, about +1.0 at the weak tables, and fcpa6 wins no more (+0.60 ± 1.07).
+- **After the fact, deciding nothing:** against today's early file, with as much training a situation, this tree is ahead at all ten tables (+6.69 ± 0.14).
+- **Next, $0:** the same tables with #302's files at 256 million iterations, by four rules written before anybody read that tree there (`runs/big_tree/free_check/AT_256M.md`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

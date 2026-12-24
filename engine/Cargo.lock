@@ -308,6 +308,7 @@ name = "exam"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "blueprint",
  "eval",
  "nlhe",
  "outside",
