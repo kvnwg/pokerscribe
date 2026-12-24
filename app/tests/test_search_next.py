@@ -178,3 +178,73 @@ def test_the_river_match_passes_only_ahead_of_strangers_and_nowhere_clearly_behi
     assert say(3.0, {}, big=1.0).endswith("For the exam: river, big pots too.")
     assert say(3.0, {}, big=-0.5).endswith("For the exam: river.")
     assert say(3.0, {}, illegal=1).startswith("an illegal move")
+
+
+def truth_row(number, rng, cost, most, before=0, late=0.0):
+    """One table number of the truth test: two rivers in 30 hands. `cost` is what the guess costs and `most` what the truth is worth,
+    in bb per 100 hands. `late`: the share of both that sits after an odd bet on the river."""
+    rivers = []
+    for k in range(2):
+        a, b = [100 * 30 / 100 / 2 * (x + rng.gauss(0, 6)) for x in (cost, most)]
+        split = lambda d: [d * (1 - late), 0.0, d * late]
+        rivers.append({"deal": number * 30 + k, "pot": 1500, "before": before, "values": [0.0, b - a, b], "parts": [split(a), split(b), split(b - a)],
+                       "odd": [[0.8, 0.0, 0.2]] * 3, "rare": 0.0, "solves": 8, "silent": 0})
+    return {"number": number, "hands": 30, "failed": 0, "seconds": 5.0, "rivers": rivers}
+
+
+def truth_file(tmp_path, table, count, **kinds):
+    rng = random.Random(7)
+    rows = [truth_row(n, rng, **kinds) for n in range(count)]
+    path = tmp_path / f"{table}.jsonl"
+    path.write_text("".join(json.dumps({"first": f, "table": table, "rows": rows[f:f + 20]}) + "\n" for f in range(0, count, 20)))
+    return str(path)
+
+
+def test_the_truth_test_reads_each_half_by_its_two_bars(tmp_path, capsys):
+    read = load("river/truth/read")
+    # The guess is the trouble among the weak: it costs 3, and the truth wins 1.4 where today's search loses 1.6.
+    weak = truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4)
+    # Among strangers it costs little, and what is lost is lost with the truth too.
+    ours = truth_file(tmp_path, "B-ours", 270, cost=0.3, most=-1.0)
+    assert read.main([weak, ours]) == 0
+    out = capsys.readouterr().out
+    lines = [x for x in out.splitlines() if x.startswith(("Weak", "Strong"))]
+    assert "Step 2 may be proposed." in lines[0] and "This half stops here." in lines[1], out
+    # Not complete: nothing is read. The pilot's mode never prints an average.
+    cut = truth_file(tmp_path, "B-ours", 269, cost=0.3, most=-1.0)
+    with pytest.raises(SystemExit, match="not complete"):
+        read.main([cut])
+    capsys.readouterr()
+    read.main(["--pilot", cut])
+    said = capsys.readouterr().out
+    assert "error at 5,400 hands" in said and "+" not in said and "minus" not in said
+
+
+def test_the_truth_test_concludes_nothing_where_its_search_isnt_the_matchs(tmp_path, capsys):
+    read = load("river/truth/read")
+    # Today's search wins 4 here, and lost 1.64 in the match.
+    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=7.0)])
+    assert "nothing is concluded" in capsys.readouterr().out
+
+
+def test_the_truth_test_keeps_the_two_suspects_apart(tmp_path, capsys):
+    read = load("river/truth/read")
+    first = "the reading of sizes comes first"
+    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, late=0.9)])
+    assert first in capsys.readouterr().out
+    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, late=0.2)])
+    assert first not in capsys.readouterr().out
+    # Where every river has an odd bet before it, all of the loss sits after one and that says nothing.
+    path = truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, before=2)
+    read.main([path])
+    assert first not in capsys.readouterr().out
+    rows = list(read.load([path])["B-learned"].values())
+    assert read.odd_rivers(rows) == (1.0, 1.0)
+    assert read.per_100(rows, read.odd(0)) == read.per_100(rows, read.difference(0))
+
+
+def test_a_table_number_read_twice_stops_the_truth_test(tmp_path):
+    read = load("river/truth/read")
+    path = truth_file(tmp_path, "B-learned", 20, cost=1.0, most=1.0)
+    with pytest.raises(SystemExit, match="twice"):
+        read.load([path, path])

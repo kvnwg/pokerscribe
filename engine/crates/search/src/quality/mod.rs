@@ -7,7 +7,8 @@
 //! - [`decisions`]: thin rows and all-ins in its own play.
 //!
 //! [`turns`] is no part of the page: the slow judge of one question, whether turns with three players
-//! should stop at the river card.
+//! should stop at the river card. Nor is [`rest`]: what the rest of a river is worth to several ways of playing it against
+//! somebody whose hands and habits are known (`docs/research/runs/search_next/river/TRUTH.md`).
 //!
 //! The bars are the plan's and are printed beside each figure. The hands come from the seven
 //! tuning tables and from copies of the file, never from a held-out table ([`hands`]).
@@ -19,6 +20,7 @@ pub mod decisions;
 pub mod hands;
 pub mod page;
 pub mod reading;
+pub mod rest;
 pub mod spots;
 pub mod turns;
 pub mod vector;
