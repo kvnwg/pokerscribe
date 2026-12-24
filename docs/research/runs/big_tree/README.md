@@ -14,7 +14,7 @@ The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_gam
 
 | File | What it is |
 | --- | --- |
-| `PLAN.md` | The plan, in two pages: two ways to do it, how one is chosen, the chances, the run, the four safeguards |
+| `PLAN.md` | The plan, in two pages: what the money buys, train it or not, the chances, the run, the four safeguards, the review's findings answered |
 | `DETAILS.md` | The sums and the reasons behind it |
 | `free_check/` | Safeguard 2, at lab scale and $0: questions and rules first, then the results |
 | `length.py` | The sums behind the length and the price |

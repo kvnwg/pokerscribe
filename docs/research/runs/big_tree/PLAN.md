@@ -1,7 +1,7 @@
 # One full-size training of a bigger tree (cap $12)
 
 Draft of 24 December 2026, before the run. Step 4.3 of the audit's plan. The job adopts nothing: the new exam decides, in a job of its own.
-The sums and the reasons are in `DETAILS.md`. An independent review read this plan (`REVIEW.md`, on the branch claude/big-tree-review). Its eight findings are answered at the end.
+The sums and the reasons are in `DETAILS.md`. An independent review read this plan (#354, `REVIEW.md`). Its eight findings are answered at the end.
 
 **What the money buys: more wins against weaker players.** Not strength against strong ones. Among strong files the new file should be about level with R4, today's
 best. Against the outside bot, the strongest real opponent we have, it is probably about 1 bb/100 behind R4 (1.06 ± 0.41, estimated). If the exam adopts it, it
@@ -35,7 +35,7 @@ The answer: ____
 **Training L4096 further is out.** From 64 to 256 million iterations, two doublings, what fcpa6 wins extra from Route L's tree fell by 1.17 ± 0.32 and still
 stood at +6.42 (#297, four trainings, preliminary). It would need about 2 for each doubling. The new trainer is out too: its repair read "don't build" (#345).
 
-**Three free results come first,** all due by tonight or tomorrow: this tree at three times the free check's length (#302, whose page says not to pay for a
+**Three free results come first,** all expected today: this tree at three times the free check's length (#302, whose page says not to pay for a
 training before it), whether training past 3 rounds a situation still pays (branch claude/trainer-length), and the outside bot's own file as a base (branch claude/outside-base-1).
 
 ## The chances: what $9.70 buys

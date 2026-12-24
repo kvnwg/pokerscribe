@@ -91,7 +91,8 @@ def route_l(among):
     if os.path.exists(os.path.join(D, "fcpa6-MWI-early.csv")):
         half = {n: paired(deals(f"fcpa6-{n}-early"), wins[n]) for n in ("M", "MWI")}
         print("fcpa6 wins less after twice the training: " + ", ".join(f"{n} {show(x)}" for n, x in half.items()))
-        print("Rule:", "option C stays possible" if half["M"][0] > 2 * half["M"][1] else "option C is out: more training doesn't clearly help Route L's tree")
+        print("Reported only (training Route L's file further is out on #297's figures): more training "
+              + ("clearly helps" if half["M"][0] > 2 * half["M"][1] else "doesn't clearly help") + " Route L's tree here")
 
 
 def discounts():

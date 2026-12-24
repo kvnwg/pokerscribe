@@ -20,17 +20,22 @@ L4096 minus R4 on the same cards: -0.25 ± 0.12 among strong files, +3.33 ± 0.1
 reading of L4096: +9.27 ± 3.38, +0.42 ± 3.01, +8.04 ± 1.51. BR6, which only knows a tree's own bets, finds nothing in L4096 (-1.15 ± 0.43). So its hole is
 probably in bets that Route L's tree doesn't have, and this tree has two more.
 
-**What this tree has that Route L's hasn't:** the two extra raises. It is 13% bigger. **In the lab they bought safety, not winnings:**
+**What this tree has that Route L's hasn't:** the two extra raises. It is 13% bigger. **In the lab they bought safety and cost winnings:**
 
 | In the lab, against today's tree | Route L's tree | This tree |
 | --- | --- | --- |
 | fcpa6 wins (one training each) | +6.4 ± 1.1 | 0.0 ± 1.1 |
 | wide-T wins (two each, today's trainer) | -13.7 ± 5.3 | -28.2 ± 5.2 |
-| Weaker players (one each) | +7.2 ± 2.2 | +6.1 ± 2.0 |
-| Among strong strangers | never played | +0.09 ± 0.12 |
+| Six weaker tables, on average (one each) | +9.4 | +4.0 |
+| Among strong files of one kind (one each) | +1.2 ± 0.2 | +0.2 ± 0.2 |
+| Among strong strangers (four each) | never played | +0.09 ± 0.12 |
+| Ten weaker tables (four each) | never played | +3.66 ± 0.33 |
 
 The lab's +6.4 for Route L's tree came true at full size (+8.0). Whether its 0.0 for this tree does is the question of this run. The free check repeats both on new
 trainings, and plays the two trees among strangers for the first time (questions 5 and 7 of `free_check/README.md`).
+
+**What the two raises may cost.** At the weak tables 5.4 less than Route L's tree in the lab. Limps gave 3.3 at full size where the lab said 9.4, so in that measure it is about 1.9. Among strong
+files 1.0 ± 0.3 less. That one is unsure: such figures among files of one kind also put another tree above this one, and strangers turned it round.
 
 ## How long: 5 hours of training, saved at 37.5, 75, 150 and 300 minutes
 
@@ -121,29 +126,12 @@ file and plays with them (`PLAN.md`).
 | Last uploads | 15 |
 | **Together** | **about 6.2 hours, $9.70** |
 
+The budget's stop comes 30 minutes before the cap is spent, at about minute 432. One Spot stop at its worst (70 minutes) puts the last file at about minute 420.
+
 The checkpoint costs $2 a month in the bucket and is deleted once the exam is read, unless more training is wanted.
 
 **Option B, the new trainer, is out:** neither repair of its average passed its rule (`../trainer_average/RESULTS.md`, #345).
 
-## Option C: train Route L's file further
-
-L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion on 16 January. Today's trainer could go on from it.
-
-| | A: this tree, from nothing | C: Route L's tree, from 4.1 billion |
-| --- | --- | --- |
-| Training | 5 hours, about 8.1 billion iterations | 4 hours, about 6.5 billion more, 10.6 in all (in the lab an iteration of its tree costs as much as one of this tree) |
-| Training a situation, against L4096's | 1.8 times | 2.6 times |
-| More than L4096 among strong files, from training alone (estimate) | +0.25 to +0.45 | +0.3 to +0.65 |
-| The whole run | 6.2 hours, $9.70 | 5.3 hours, $8.30. For A's training a situation 2 hours would do |
-| The two extra raises | Yes | No |
-| What is known of it | The lab only | The exam refused it on fcpa6, above. Its last doubling gave +0.18 ± 0.47 at the tuning tables. **Whether more training makes fcpa6 win less from this tree is question 8 of the free check** |
-| Memory, a checkpoint, a file | 99, 99 and 16.5 GB | 88, 88 and 14.7 GB |
-
-**Does today's trainer read that checkpoint?** Yes, tested. Route L's own program trained its tree at 10 groups to
-400,000 iterations and today's went on to 800,000. The checkpoint was the same, byte for byte, as one from Route L's program that never stopped (one
-thread; `free_check/option_c.sh`).
-**Is it the same training as a run that never stopped?** Yes. The discounts ended at 280 million, long before the checkpoint. Neither run
-prunes. The checkpoint holds the state of every thread's random numbers, so it needs 64 threads again, which this machine has.
-
-**What C still needs:** the checkpoint copied into the new run's folder (bucket to bucket, about $2 a month), Route L's settings and lengths
-counted from 4.1 billion in the job, and one more dry run. No new seed: it goes on with its own.
+**Option C, training Route L's file L4096 further, is out** (independent review, finding 2). What fcpa6 wins extra from that tree in flops of three or more fell from
+7.59 to 6.73 to 6.42 at 64, 128 and 256 million iterations: 1.17 ± 0.32 over two doublings (#297, four trainings, preliminary). It would need about 2 for each. One
+thing stays useful: today's trainer goes on from Route L's checkpoint exactly, tested byte for byte at 10 groups (`free_check/option_c.sh`).
