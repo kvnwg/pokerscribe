@@ -220,7 +220,7 @@ really wins so much more from B than from R+, they let it through with this chan
 So fcpa6 must really win less than about 5 more from B than from R+, and wide-T less than about 8.
 **fcpa6 can be had first, for $0.** It needs only R+'s play before the
 flop, 28 MB. With that and our reader, 100,000 deals against B take about 40 minutes on a free machine. **I would do that before this is launched.** wide-T needs all of R+'s file, which is only on the owner's Mac and in our storage: on the exam's
-machine both attackers alone would cost __ATTACKFIRST__.
+machine both attackers alone would cost about 70 cents.
 
 ## Does it fit, how long, what price
 

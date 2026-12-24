@@ -11841,6 +11841,18 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 - **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
 - **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
 
+## The next exam's kit: the outside bot's file, with the council, and R4 with river search (24 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/outside/`.
+
+- **Up to three versions meet R4 on the same cards**: B alone, B with the council, R4 with search on the river. One switch each, and one left out changes nothing for the others.
+- **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
+- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass.
+- **The council's row can be read in two steps**, what it adds to B and how B does by itself. Its chance goes from 0.77 to 0.97, for less than half the time. Off until the owner's word.
+- **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
+  there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was
+  not:** -3.7 ± 1.5 in 240 sessions, where the run before read -9.9 ± 2.0. The real exam plays 800 on a kept file. So the page said that this exam can't be trusted, as it should.
+
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
 `engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.

@@ -33,7 +33,7 @@ WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
 COUNCIL = {**{k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}, "formula": 14.8, "amateur": 16.0, "learned": 12.0}
 # One session's spread of B against one of our files, measured with B's real file (dry_run.py; the weak kinds agree with AS_BASE.md's errors), and one
 # attacker's deal, B against R+.
-SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 550, "wide-t": 700}
+SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 540, "wide-t": 840}
 # The council's page adds R4's own spread against R+ to an attacker's. Here that is already in it.
 SPREAD.update({k: math.sqrt(SPREAD[k] ** 2 - K.R4_SPREAD[k] ** 2) for k in ("fcpa6", "wide-t")})
 ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
