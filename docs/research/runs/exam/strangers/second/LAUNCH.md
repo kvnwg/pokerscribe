@@ -94,10 +94,11 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/strangers/second/prepare.py 
 
 - **What it writes and where:** `docs/research/runs/exam/strangers/second/file.json`, in the repo. It holds the last file's name, bytes
   and sha256, and the card tables' sha256s. Commit it by a pull request, and never before this step.
-- **The first real exam's kit takes the stranger from there** (`../../first/LAUNCH.md`, step 2): its config, and `stranger2:` with the file's
-  name and `~/abstraction/k200-second` in its cloud settings. Nothing about the stranger is typed in. That exam may start before the
-  pull request is merged.
-- Every later version's exam seats it too (`with_strangers`). Its cloud settings need the same two things.
+- **The first real exam's kit takes the stranger from there with one command**, the one that writes the exam's config:
+  `python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT`. Nothing about the stranger is typed in. Every version's
+  exam seats it from then on (`with_strangers`).
+- That exam's machine needs two things more in its cloud settings: `stranger2:` with the file's name in `REUSE_ARTIFACTS`, and
+  `~/abstraction/k200-second` in `TRAINER_FILES`.
 
 **If the outcome is `NOT A STRANGER`**, whichever mark was missed, `file.json` isn't written and nothing is tried a second time. The
 figures go to the owner, who decides (`PLAN.md`, "Will the second mark hold?").

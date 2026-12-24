@@ -115,22 +115,21 @@ two attackers with bets off the menu.
 
 ## The dry run
 
-24 Dec 2026, $0: the whole job on 4 cores with small files in place of the real ones (`dry_run.py`). **Bare Debian 12, Python 3.11.2, Rust
-outside the PATH, as on the rented machine.** 19 minutes from nothing to the page. Tuning seeds, tiny tables, so its figures say nothing.
+24 Dec 2026, $0: the whole job on 4 cores with small files in place of the real ones (`dry_run.py`), **on the final code and a bare Debian 12
+with Python 3.11.2 and Rust outside the PATH, as on the rented machine.** 13 minutes from nothing to the end. Tuning seeds, tiny tables, so its
+figures say nothing.
 
 | Step | Seen |
 | --- | --- |
 | Build, prepare, known reading | The small files were taken by sha256, not trained again. The known reading came out the same to the last digit |
-| The outside bot | Downloaded (28 GB) and locked up: 25 addresses tried and none reached, 17 of our paths tried and none readable, no rights |
-| Its tables, both seatings | 791,503 decisions, 0 unusable. `twin` reads exactly 0 in both seatings |
-| The launch's own setting, 16 servers and 128 askers from one program (tried by itself, not on Debian) | Both seatings played, 901,653 decisions, 0 unusable. The same results to the last digit as with 16 askers |
-| Attackers, BR6, the page | Done. BR6 in the other tree came in afterwards and was tried on this run's results: once cut off, with the reason on the page, and once to its end |
+| The outside bot, 16 servers and 128 askers as in the launch | Downloaded (28 GB) and locked up: 22 addresses tried and none reached, 17 of our paths tried and none readable |
+| Its tables, both seatings | 791,503 decisions, 0 unusable. `twin` reads exactly 0 in both seatings. The same figures to the last digit as with 1 server |
+| Attackers, BR6, the page, then BR6 in the other tree | Done. Cut off on purpose, it put its reason on the page and the job still ended well |
 | The answer (`prepare.py result`) | "No answer: the exam itself can't be trusted", as it must be with 40 sessions a table |
-| B0 beside it | Done, 37 seconds |
+| Started again | Nothing was played twice |
+| B0 beside it | Done, 32 seconds |
 
 **An earlier try stopped twice, and both times rightly.** The Debian copy wasn't the real root of its file tree, so the bot's lock
-couldn't be made, and then didn't hold. The job never started the bot. The fault was the test's, not the lock's. It also showed that a
-stopped job goes on without playing a finished table again.
+couldn't be made, and then didn't hold. The job never started the bot. The fault was the test's, not the lock's.
 
-**What it can't show:** the speed on 64 cores with several servers (the match of 24 December did), the real files' memory, and the second stranger's
-real card tables.
+**What it can't show:** the speed on 64 cores (the match of 24 December did), the real files' memory, and the second stranger's real card tables.

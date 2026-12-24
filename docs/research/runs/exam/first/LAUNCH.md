@@ -22,7 +22,8 @@ cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
 This fills in the blank, and refuses if the stranger didn't pass. It must print `wrote` and the file's path. Leave it out if `file.json` is
-on main already. Commit the file by a pull request, at the latest while the exam runs.
+on main already. Commit the file by a pull request, at the latest while the exam runs. The stranger's own page names another command for the
+config after this one: for this exam it is step 2 here.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results
