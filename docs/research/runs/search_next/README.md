@@ -86,4 +86,10 @@ File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting 
 - The plan's rule stops where the next step gains under 0.1 big blinds a round. That is at 32,768.
 - It gives up 12.8 ± 4.1% of the pot less than today's setting, 3.1 errors.
 - It costs 0.4 seconds more on a river of three, on one core.
-- CONFIRM1
+- **Confirmed on file 2**, on 20 fresh rivers: 4.3 ± 0.9% of the pot instead of 13.0 ± 2.8%, 4.2 errors apart. The file gives up
+  6.6 ± 1.0% there, so bar A is passed again (`results/river-2.md`).
+
+### Repair 3, limps read as limps: nothing to repair
+
+The first question was how many limps the plain reading still takes for raises. **None of 4,077**, over all eight tables. The new tree
+knows limps, so no switch was built.
