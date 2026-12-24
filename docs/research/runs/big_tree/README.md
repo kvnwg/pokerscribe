@@ -9,7 +9,6 @@ The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_gam
 (`engine/crates/blueprint/tests/big_tree.rs`).
 
 **Seeds:** 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree", with the use of each).
-<<<<<<< HEAD
 
 ## Files
 
@@ -18,5 +17,3 @@ The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_gam
 | `PLAN.md` | The plan: length, machine, number scale, search, the four safeguards, price |
 | `free_check/` | Safeguard 2, at lab scale and $0: questions and rules first, then the results |
 | `length.py` | The sums behind the length and the price |
-=======
->>>>>>> origin/main
