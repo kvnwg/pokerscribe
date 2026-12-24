@@ -51,3 +51,8 @@
 2026-12-24T18:07:09Z amateur from 600240 done
 2026-12-24T18:08:59Z learned from 600240 done
 2026-12-24T18:10:07Z strangers from 600120 done
+2026-12-24T18:11:56Z formula from 600260 done
+2026-12-24T18:13:41Z amateur from 600260 done
+2026-12-24T18:15:10Z learned from 600260 done
+2026-12-24T18:16:13Z strangers from 600130 done
+2026-12-24T18:16:13Z machine 6 finished
