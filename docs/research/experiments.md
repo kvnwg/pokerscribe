@@ -8457,7 +8457,6 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
   nothing.
 - **Cost**: $0.
 
-
 ## S1b step 3(b): read once, neither preflop menu passes (4 Dec 2026)
 
 S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`, "Reading
@@ -11598,11 +11597,22 @@ gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
 - **By opponent it is nearly even:** *with* wins about 3 from each weak player and gives about 3.7 to each faker who has our file and knows the rule.
 - **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
 - **Frozen: *with* memory, hedge 0.3** (`runs/council/FROZEN.md`). It passed step 1 of its rule: **+16.4 ± 0.5** at the three weak kinds (500 sessions a kind,
-  seeds 1,317,141 to 143; *without* +16.1 ± 0.6), +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
+  seeds 1,317,141 to 143; *without* +16.1 ± 0.6; with 100 more sessions a kind the rule as first written picks *with* too), +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
   players who turn into our own file after 150 hands (seeds 1,317,151 to 153).
 - **The blind check holds: +32.3 ± 2.8** priced (chips +39.9 ± 5.2) at a fourth kind of weak player, written by a session that knew nothing of the council and opened after the freeze (167 sessions, cards
   1,317,126, tables 1,316,619; the bar, written before, was +7.5). Read once.
 - Nothing is adopted. Whether *with* may sit the exam with the attack on its label is the owner's decision.
+
+## May a council spend only what a player has given away in shown hands? Not proven (24 Dec 2026, $0)
+
+Plan and rule, written before: `runs/council/PLAN.md`, "Pay first with shown cards". No council at the table; seven kinds of player with five copies of our file, 200 sessions of 300 hands
+each (cards 1,317,119, weak tables 1,316,618). Each move is priced against our file's own, with the player's cards and with what our file would hold in the other seats.
+
+- **The bar isn't met.** The first book (gifts and gains, two errors off) would open the council in 1.5% of the hands with the weak kinds; two thirds were asked for.
+- **The strict book**, read beside it (only moves worse than every move our file would make): 69.6% with the weak kinds, 5.3 ± 0.9% with our own file and 8.3 ± 1.1% with somebody who limped for 20 hands and stopped (5% was the
+  line). It books 10.3 ± 0.9 big blinds a session for a good player who gives only 5.9 ± 2.6, so it isn't honest yet.
+- **The prices check out:** formula gives 0.33 a hand by the sums and loses 0.30 ± 0.04 at the table, amateur 0.17 and 0.16 ± 0.05, learned 0.34 and 0.41 ± 0.05.
+- Nothing is built. It is the best next idea if a safer council is wanted.
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
@@ -11795,6 +11805,72 @@ B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the att
   (over the server 0.44), wide-T 0.31 s (2.3).
 - **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
   score. Repeated on 1,316,912. Whether 1,316,801 stays sealed is to be decided.
+
+## Search checks: one page that says whether a searcher is any good (24 Dec 2026, $0)
+
+- **What**: `search quality --agent NAME` gives three checks without a match: what a played move gives up on real spots (A), how well
+  the searcher guesses the others' cards (B), thin rows and all-ins (C). Bars written beforehand, a lab file with 10 card groups,
+  seeds 1,317,281 to 1,317,340. **`runs/search_next/README.md`.**
+- **The two known faults fail it.** On rivers with three players the searcher of 13 December gives up 76.4 ± 15.5% of the pot, the
+  repaired one with 4,096 iterations 14.2 ± 2.8%. The bar is 5%.
+- **Pots of two are fine**: 0.3 to 0.6% of the pot on every street, where the plain file gives up 1.8 to 3.3%.
+- **The card reading is bad outside copies and tight players**: at stations about 5 bits worse than a blind guess, and more than half of
+  the hands they really hold are left out of the solve. Lab file only: the next base file comes from another trainer.
+- Nothing is adopted, and the searchers play as before, to the bit.
+
+## Four repairs of search in big pots, one at a time (24 Dec 2026, $0)
+
+- **What**: the four repairs of the audit's step 6.2, each a setting that is off by default. File 1 chooses, file 2 confirms on fresh
+  spots. Rules written beforehand. **`runs/search_next/README.md`.**
+- **Kept: 32,768 iterations on rivers of three** instead of 4,096. It gives up 3.3 ± 0.7% of the pot instead of 16.1 ± 4.4%, and on file 2
+  4.3 ± 0.9% instead of 13.0 ± 2.8%. It passes the bar and costs 0.4 seconds a solve.
+- **Kept, but short of its bar: 20% blind guess in the reading of the others.** It gains 3.00 ± 0.16 bits, 3.09 ± 0.15 on file 2. No fixed share
+  passes. A share that grows with what a player does comes much closer (+0.13 ± 0.08 bits on average) and still misses at three places,
+  so it stays off.
+- **Nothing to repair: limps.** A tree with limps reads none of 8,200 as raises. A tree without them, like R4's, is another matter.
+- **Not kept: turns of three cut at the river card.** 1.3 ± 1.3% of the pot better, 6 seconds a solve more.
+
+## The next exam is ready: R4 is today's best, and BR6 trains longer (24 Dec 2026, $0)
+
+Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today's best and the fixed file"; `runs/exam/br6_length/`; `runs/exam/next/`.
+
+- **R4 is the file to beat, R+ stays the fixed file.** The next adoption is a change of one line. The configs of the trial and of the first exam come out as before, to
+  the last byte.
+- **BR6 trains for 1,800M iterations now, not 600M**, by a rule written down before anything was measured. At 600M the known bad file `cut` would have slipped through in
+  21% of exams (its two readings, +5.93 and +5.55, were just over the limit of 5). Now in 0.7%. That is stricter for every file, never looser. About $0.66 more an exam.
+- **Measured on two small files, seeds 1,316,629 and 1,316,630:** twice the training finds 1.20 and 1.24 times the hole, four times 1.44 and 1.41 times. BR6 still finds more at the
+  longest length, so its figure isn't the real size of a hole.
+- **The kit for the bigger tree's file is ready** (`runs/exam/next/`, about $3.25, cap $4). Not launched. Its chances with R4 as the best agree with the training plan's own:
+  adopted 1.00, 0.90 or 0.25, by three guesses.
+- **A small whole run with today's best and the fixed file different** (72 minutes on 4 cores, small files, seeds 1,316,631 to 1,316,634, practice only):
+  - today's best under a second name reads exactly 0 at every table and seating, and isn't adopted;
+  - a version that beats the fixed file (+1.10 ± 0.12 among strong files) but not today's best (-0.99 ± 0.10) isn't adopted: four limits refuse it;
+  - a version better than both wins both questions and fails nothing. It ends at "not yet", because two attackers play too few deals at this size to settle;
+  - the four bad versions are refused, `twin` reads 0, the known reading is the same, no illegal moves.
+
+## A fourth kind of weak player, written blind (24 Dec 2026, $0)
+
+`engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.
+
+- **Who they are:** players who go by feeling. They picture a few hands, hate losing more than they like winning, and have good and bad evenings. No rule about any kind of hand.
+- **They look like loose real players** (39% of hands played, real loose ones 45%; 40% see a flop, real 39%; 30% of flops go to a showdown, real 29%), and unlike the exam's three kinds (23% to 28% played).
+- Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
+- **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
+
+## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
+
+Should `six-mwi` (today's tree, limps from every seat, two extra raises) be trained once at full size, for about $10? Six trainings at 10 card groups with today's trainer, 83 million
+iterations each (117 million for today's tree, the same time). Rules written beforehand. **`runs/big_tree/free_check/README.md`**, plan in `runs/big_tree/PLAN.md`. Seeds 1,317,204 to 1,317,253.
+
+- **Result: stop, by two rules. Nothing is trained.** The tree is **2.44 ± 0.13** behind today's of the same time over ten weaker tables, by 3 errors at five of them, and 1.69 ± 0.22 behind at
+  the exam's three kinds. Winning there is all it could be adopted for. Also 29.6 ± 1.0 behind against five bots that always raise the pot.
+- **Weak evidence against the tree, though: the check was too short.** It also has limps alone behind (-2.7 at the seven old tables), and at full size they are +4.2 ahead (L4096 minus R4). #297 had it: in the lab
+  limps pay from about 256 million iterations (preliminary). **Lesson: a free check needs a question with a known answer, and has to get it right first.**
+- **What held:** fcpa6 wins 6.75 ± 1.10 less from this tree than from Route L's. The two extra raises cost nothing seen among strangers (+0.28 ± 0.16), and 0.65 ± 0.14 at the ten tables. No illegal move, and
+  search runs on it.
+- **Discounts to 27% of the training, not 8%, on today's trainer:** +1.04 ± 0.15 between four pairs of files, +0.77 ± 0.16 among strangers, about +1.0 at the weak tables, and fcpa6 wins no more (+0.60 ± 1.07).
+- **After the fact, deciding nothing:** against today's early file, with as much training a situation, this tree is ahead at all ten tables (+6.69 ± 0.14).
+- **Next, $0:** the same tables with #302's files at 256 million iterations, by four rules written before anybody read that tree there (`runs/big_tree/free_check/AT_256M.md`).
 
 ## Research notes (paraphrased, with sources)
 

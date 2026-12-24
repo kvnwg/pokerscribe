@@ -9,10 +9,11 @@ use std::process::ExitCode;
 use arena::MatchConfig;
 use blueprint::Load;
 
-use crate::{opponent, run, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent};
+use crate::{opponent, opponents, run, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent};
 
 /// What an [`OpponentHook`] is asked for: a spec, with the command's `--tables` and
 /// `--load`, and where it plays.
+#[derive(Clone, Copy)]
 pub struct Ask<'a> {
     pub spec: &'a str,
     pub tables: Option<&'a Path>,
@@ -64,9 +65,11 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      wide-t (LBR6-wide-T: every street, 0.2/0.5/1/1.1/2 pots, min-raises, all
                      in, limps, opens of 2, 3.5 and 5 bb; also \"wide\"), wide-h (LBR6-wide-H,
                      the held-out grid: never run it before a gate, ROADMAP 2.6), fcpa-all,
-                     fcpa-flop, fcpa-river (check or call until then), fc-all.
+                     fcpa-flop, fcpa-river (check or call until then), fc-all, off6 (fcpa6
+                     with 0.5 and 2 pots in place of one: a diagnostic, in no gate).
   --play SPEC        LBR6's own strategy on the streets it plays (fcpa6: before the flop).
-                     Default: the first opponent's.
+                     Default: the first opponent's. With fcpa6 it can be a file cut down to
+                     the play before the flop (blueprint post-process --how before-the-flop).
   --players N        Table size, 2 to 6 (default 6).
   --deals N          Deals (default 1000), each played once from every seat.
   --first-deal K     Play deals K to K+N-1 of the seed's match (default 0): a shard of a
@@ -228,21 +231,17 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     }
     let specs: Vec<String> = against.split(',').map(str::to_string).collect();
     let per_place = specs.len() > 1;
-    let ask = |spec: &'_ str, place: Option<usize>| -> Result<Opponent, String> {
-        opponent_or(
-            hook,
-            &Ask {
-                spec,
-                tables: tables.as_deref(),
-                load,
-                place,
-                against: &specs,
-                players,
-                settings: &settings,
-                rotation,
-            },
-        )
+    let asked = Ask {
+        spec: "",
+        tables: tables.as_deref(),
+        load,
+        place: None,
+        against: &specs,
+        players,
+        settings: &settings,
+        rotation,
     };
+    let ask = |spec: &str, place| opponent_or(hook, &Ask { spec, place, ..asked });
     let mut opponents = Vec::new();
     for (k, spec) in specs.iter().enumerate() {
         match ask(spec, per_place.then_some(k + 1)) {
@@ -253,9 +252,14 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
             }
         }
     }
+    // Only LBR6 itself may use a file cut down to the play before the flop.
+    let own_play = |spec: &str| {
+        let read = if config.plays_only_before_the_flop() { opponents::play_before_the_flop } else { opponent };
+        hook(&Ask { spec, ..asked }).unwrap_or_else(|| read(spec, tables.as_deref(), load))
+    };
     let play_strategy = if config.plays() {
         match &play {
-            Some(spec) => match ask(spec, None) {
+            Some(spec) => match own_play(spec) {
                 Ok(o) => Some(o.strategy),
                 Err(e) => {
                     eprintln!("{e}");

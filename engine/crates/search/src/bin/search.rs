@@ -15,6 +15,11 @@
 //!                [--prune P] [--spots K] [--threads T] [--out FILE]   (a table blueprint's range check)
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
+//! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2] [--spots N]
+//!                [--hands F/T/R] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
+//!                (is a searcher any good: docs/research/runs/search_next/)
+//! search turn-judge --agent NAME [--spots N] [--hands N] [--scored N] [--passes N] [--seed S] [--tables DIR]
+//!                [--threads T] [--out FILE]   (turns of three: to the end, or cut at the river card)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
 //! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
@@ -406,7 +411,7 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
+/// `search lbr6`: LBR6 with `search6:`, `over:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
 /// names with `adapt=on`, one instance a place), whose counts are added to the report after
 /// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
@@ -432,6 +437,18 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                 let report: Report = Box::new(move || counted.report().into_iter().collect());
                 kept.borrow_mut().push(("council", spec.to_string(), report));
                 lbr6::Opponent::new(spec, strategy)
+            }));
+        }
+        // Search over any strategy: its base opens by its own name.
+        if let Some(r) = search::agents::over_reader(spec) {
+            return Some(r.map(|(over, _)| {
+                let counted = Arc::clone(&over);
+                let report: Report = Box::new(move || {
+                    let c = counted.counts();
+                    serde_json::json!({"decisions": c.decisions, "searched": c.searched, "solves": c.solves, "left": c.left})
+                });
+                kept.borrow_mut().push(("over", spec.to_string(), report));
+                lbr6::Opponent::new(spec, over)
             }));
         }
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {
@@ -540,6 +557,8 @@ fn main() -> ExitCode {
         "table-ranges" => table_ranges(&opts),
         "trees" => trees(&opts),
         "scale" => scale(&opts),
+        "quality" => quality(&opts),
+        "turn-judge" => turn_judge(&opts),
         "serve" => serve(&opts),
         "netfile" => netfile(&opts),
         "valuedata" => valuedata(&opts),
@@ -556,6 +575,81 @@ fn main() -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+/// `search quality`: one page on each searcher (`search::quality`), the figures in `--out`.
+fn quality(opts: &HashMap<String, String>) {
+    use search::quality::{page, spots::SpotKind};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let split = |key: &str| -> Option<Vec<String>> {
+        Some(opts.get(key)?.split(',').map(|x| x.trim().to_string()).collect())
+    };
+    let mut plan = page::Plan::default();
+    plan.agents = split("agent").expect("--agent NAME[,NAME...]");
+    plan.checks = get(opts, "checks", plan.checks);
+    if let Some(kinds) = split("kinds") {
+        let kind = |k: &String| SpotKind::ALL.into_iter().find(|s| s.key() == k);
+        plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,turn2,flop2")).collect();
+    }
+    plan.spots = get(opts, "spots", plan.spots);
+    plan.table = opts.get("table").cloned();
+    if let Some(hands) = opts.get("hands") {
+        let hands: Vec<usize> = hands.split('/').map(|n| n.parse().expect("--hands F/T/R")).collect();
+        plan.hands = hands.try_into().expect("--hands F/T/R: hands a table on each street");
+    }
+    plan.deals = get(opts, "deals", plan.deals);
+    plan.decisions = get(opts, "decisions", plan.decisions);
+    if let Some(seeds) = split("seeds") {
+        let seeds: Vec<u64> = seeds.iter().map(|s| s.parse().expect("--seeds A,B,C")).collect();
+        plan.seeds = seeds.try_into().expect("--seeds A,B,C: one for each check");
+    }
+    let found = page::run(&plan, tables(opts).as_deref(), &|line| eprintln!("{line}"));
+    let found = found.unwrap_or_else(|e| {
+        eprintln!("search quality: {e}");
+        std::process::exit(1)
+    });
+    for i in 0..found.names.len() {
+        println!("{}", found.page(i));
+        if i > 0 {
+            println!("{}", found.against_first(i));
+        }
+    }
+    if let Some(out) = opts.get("out") {
+        std::fs::write(out, format!("{}\n", found.json(&plan))).expect("--out is written");
+    }
+}
+
+/// `search turn-judge`: repair 4's judge (`search::quality::turns`), one searcher's turns with
+/// three players solved to the end of the hand and cut at the river card.
+fn turn_judge(opts: &HashMap<String, String>) {
+    use search::quality::turns::{judge, page, Judge};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let name = need(opts, "agent");
+    let work = Judge {
+        spots: get(opts, "spots", 20),
+        hands: get(opts, "hands", 150),
+        scored: get(opts, "scored", 6),
+        passes: get(opts, "passes", 128),
+        seed: get(opts, "seed", 1_317_303),
+    };
+    let named = search::seat6::Named::parse(name.strip_prefix(search::seat6::PREFIX).unwrap_or(&name));
+    let scores = named
+        .and_then(|n| n.open(tables(opts).as_deref(), blueprint::Load::Map))
+        .and_then(|agent| judge(&agent, &work))
+        .unwrap_or_else(|e| {
+            eprintln!("search turn-judge: {e}");
+            std::process::exit(1)
+        });
+    println!("{}", page(&name, &scores));
+    if let Some(out) = opts.get("out") {
+        let row = |s: &search::quality::turns::TurnScore| {
+            json!({"deal": s.deal, "pot": s.pot, "reference": s.reference, "file": s.file,
+                   "end": s.end, "cut": s.cut, "seconds": s.seconds})
+        };
+        let rows: Vec<serde_json::Value> = scores.iter().map(row).collect();
+        let all = json!({"agent": name, "work": format!("{work:?}"), "turns": rows});
+        std::fs::write(out, format!("{all}\n")).expect("--out is written");
+    }
 }
 
 /// `search netfile`: an untrained network (random weights) for timing.
