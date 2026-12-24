@@ -23,10 +23,10 @@ SETTINGS = {memory: {"options": f"salt=1&home=seat&asked=12&set=0&notes={x}&gate
 R4 = {"ours": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formula": 0.37, "amateur": 2.40, "learned": -0.51, "turned": -1.00,
       "fcpa6": -0.7, "wide-t": 5.3}
 R4_SPREAD = {"strong": 33, "turned": 35, "formula": 32, "amateur": 38, "learned": 38, "fcpa6": 402, "wide-t": 522}
-# One session's spread of the council against R4, by memory, and one attacker's deal. The tables: this folder's lab runs (PLAN.md, "Time and price").
+# One session's spread of the council against R4, by memory, and one attacker's deal. The tables: this folder's lab runs (QUESTIONS.md, "Time and price").
 # The attackers: the council's own readings (docs/research/runs/council/PLAN.md); with memory they meet the file underneath.
 SPREAD = {False: {"strong": 34, "turned": 28, "formula": 31, "amateur": 34, "learned": 37, "fcpa6": 382, "wide-t": 660},
-          True: {"strong": 14, "turned": 14, "formula": 24, "amateur": 24, "learned": 24, "fcpa6": 28, "wide-t": 100}}
+          True: {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}}
 # bb/100 more than R4 alone in the same seat (the attackers: what they win more from it). The weak tables and fcpa6: the council's lab at
 # the hedge of 0.3. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). wide-T: half of what 400 deals
 # read. With a heavier hedge its rule asks for at least two thirds of the gain, and fcpa6 may win at most 5 more. "turned": what one strong
@@ -84,10 +84,11 @@ def chances(memory: bool, true: dict, repeats: int, rng: random.Random) -> Count
 
 def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
+    plain = {"turned": "the other seating", "strong": "strong files", "wide-t": "wide-T"}
     print("| The truth | Over R4: weak tables, strangers | fcpa6 | Adopted | Refused | Not yet | What stops it |\n| --- | --- | --- | --- | --- | --- | --- |")
     for name, (memory, true) in CASES.items():
         c = chances(memory, true, repeats, rng)
-        why = ", ".join(f"{k[6:]} {v:.2f}" for k, v in c.most_common() if k.startswith("fails") and v >= 0.005) or "nothing"
+        why = ", ".join(f"{plain.get(k[6:], k[6:])} {v:.2f}" for k, v in c.most_common() if k.startswith("fails") and v >= 0.005) or "nothing"
         print(f"| {name} | {sum(true[k] for k in R.WEAK) / 3:+.1f}, {true['strangers']:+.1f} | {true['fcpa6']:+.1f} | **{c['adopt']:.2f}** | "
               f"{c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {why} |")
     name = next(n for n in CASES if n.startswith("3."))

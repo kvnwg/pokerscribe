@@ -284,10 +284,10 @@ def council_settings(x: Optional[dict] = None) -> dict:
     return {**x, "memory": memory}
 
 
-# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/PLAN.md, "Time and
+# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/QUESTIONS.md, "Time and
 # price"). By memory: with it, the notes after each hand cost more than the decisions.
-COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 1500, "turned": 2500, "old": 300, "outside": 5000},
-                    True: {"strong": 3000, "weak": 1000, "turned": 900, "old": 150, "outside": 3000}}
+COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 1500, "turned": 2500, "old": 300, "outside": 3500},
+                    True: {"strong": 3000, "weak": 1000, "turned": 900, "old": 150, "outside": 1500}}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
 
 

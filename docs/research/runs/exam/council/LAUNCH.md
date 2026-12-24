@@ -1,4 +1,4 @@
-# Launch: the council's exam (cap $__CAP__)
+# Launch: the council's exam (cap $5)
 
 `PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything
 unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
@@ -17,7 +17,8 @@ On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokers
 
 **0. The free check, $0, on a free container, by the council's session** (`PLAN.md`, "Needs a decision", 1). The frozen settings play the exam's tables on small
 files, the other seating too. `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must end with
-`Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first.
+`Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 1,000 sessions take about an hour on 4 cores without memory. With memory take
+300, which is also about an hour.
 
 ```bash
 cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 1000
@@ -42,7 +43,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/council/prepare.py settings 
 cd ~/pokerscribe && python3 docs/research/runs/exam/council/prepare.py files
 ```
 
-**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $__CAP2__
+**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $5.00
 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash

@@ -8,13 +8,13 @@ once they are frozen) and the owner's yes.** After that the launch takes minutes
 
 1. **The version without memory would very probably be refused, so don't pay for its exam unless a free check says otherwise.** The exam also seats one strong
    file among five councils. In the lab that file won more from five councils than from five plain files: **8.2 ± 1.6 bb/100 more** if it was a copy of ours, 4.4 ± 2.1 if
-   it was a stranger. The limit is 0.75. A heavier hedge doesn't help (0.6 above; 0.9: +8.5 ± 1.8). Nobody had read this seating before. These were small files
-   and made-up settings, so it isn't proof for R4. *My advice:* the council's session plays this seating with its frozen settings on its own larger lab file, $0, about an hour
+   it was a stranger. The limit is 0.75. A heavier hedge doesn't help (0.6 above; 0.9: +8.5 ± 1.8). No earlier reading of this seating was found. These were small files
+   and made-up settings, so it isn't proof for R4. *My advice:* the council's session plays this seating with its frozen settings on its own larger lab file, $0, about an hour without memory
    (`free_check.py`, `LAUNCH.md`, step 0). If that says STOP, no launch.
 2. **Only if the version with memory is chosen: is it enough that the attackers never see the council itself?** They are strangers in every hand, so
    its notes stay empty and it plays plain R4 against them. *My advice: only if the lab's own attack, where somebody acts weak first and then
    strikes, wins at most 5 bb/100 with the frozen settings.* Until now it wins more (below). Without the owner's word in `settings.json` the config is refused.
-3. **The cap: $__CAP__**, for the smaller sizes below. The usual sizes would cost about __USUAL__.
+3. **The cap: $5**, for the smaller sizes below. The usual sizes would cost about $7 without memory and $18 with it.
 4. **What "today's best" is after an adoption.** *My advice:* the bot is then R4 with the council. But new files go on being compared with R4 alone, file against
    file, and `BEST` stays `r4`. When a new file is adopted, the council sits this exam again on top of it. Otherwise
    every new file would have to beat a council that it could use itself.
@@ -31,7 +31,8 @@ once they are frozen) and the owner's yes.** After that the launch takes minutes
 | Attackers | fcpa6 100,000 deals, wide-T 22,000. No BR6 |
 | Judging seeds, never used | 1,316,716 (test 1), 1,316,717 (test 2), 1,316,718 (attackers) |
 
-The rules and the limits are the exam's own (`engine/crates/exam/README.md`). Nothing in them is changed.
+The rules and the limits are the exam's own (`engine/crates/exam/README.md`). Nothing in them is changed. The questions a council raises that a plain file doesn't are
+answered in `QUESTIONS.md`.
 
 | Question | What it asks of the council |
 | --- | --- |
@@ -60,47 +61,41 @@ The rules and the limits are the exam's own (`engine/crates/exam/README.md`). No
   recorded hands are others (`engine/crates/council/data/README.md`), but the ideas aren't. So a win there is a win over players it can
   picture. The seven old tables stand beside it.
 
-## The questions that a plain file doesn't raise
-
-**Is it slower? Yes, about a hundred times and more.** R4 needs __FILEUS__ a hand. The council plays the rest of the hand out many times before it moves. Measured in the
-lab on one core, a hand of the exam: __WOMS__ *without* memory, __WMS__ *with* it, because the notes after each hand cost more than the decisions. In
-the other seating five councils think, so five times that. "Time and price" has the sum. No clock is involved: the council has no
-time limit here, because then its moves would depend on the machine. A setting with a limit is refused.
-
-**Does every new table start its memory fresh? Yes.** Each session of 300 hands makes its own players, and a council begins with empty notes. Five
-councils at one table keep five separate notebooks. Tested in `engine/crates/exam/tests/council.rs`.
-
-**Is a figure the same whatever the order and the number of threads? Yes, to the last digit.** The same sessions played together on 4 threads, and one by one
-backwards on one thread by councils that had never played, gave the same results, in both seatings, with memory and without. Also with the
-versions in another order. So it doesn't matter how the job splits the work, or whether a Spot stop falls in between. A council without a single model
-is the file itself: it reads exactly 0 against it.
-
-**BR6 can't run on it.** The owner's rule: plain files only. The page says "not asked" and why, and fcpa6 and wide-T decide.
-
-**What can fcpa6 and wide-T see?**
-
-| | What they meet | What a pass says |
-| --- | --- | --- |
-| *Without* memory | The very council we would field. Its answers to a spot are fixed, and the attacker is told the chances of every move, as with a file | Something about the council |
-| *With* memory | A council with empty notes, in every hand. The gate stays shut: in the lab 0.1% of the deals changed and fcpa6 won -0.3 ± 0.2 more | **Something about R4 only.** Nothing about what happens once the notes say "weak" |
-
-To see the second, the notes have to be frozen after some hands of acting weak, and the attacker then plays against that. The council's session has
-done this in the lab (above). It isn't in the exam, because the exam's rules don't change for one version.
-
-**What if somebody knows the council and fakes weakness?** Not in the exam. The lab's figure stands beside every verdict (above).
-
 ## The chances
 
-__CHANCES__
+Six guesses about the truth, 4,000 made-up exams each, through the exam's own reader with this exam's real config and sizes (`chances.py`). The gains at the weak
+tables are two thirds of the lab's at the hedge of 0.3: the least its own rule asks for.
+
+| The truth | Over R4: weak tables, strangers | fcpa6 | Adopted | Refused | Not yet | What stops it |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. Without memory, as in the lab, just as good as its own rule asks | +10.5, +0.9 | +5.0 | **0.00** | 1.00 | 0.00 | the other seating 1.00, fcpa6 0.12 |
+| 2. The same, but the other seating costs only a quarter of it at full size | +10.5, +0.9 | +5.0 | **0.00** | 0.87 | 0.13 | the other seating 0.85, fcpa6 0.12 |
+| 3. The same, and the other seating costs nothing | +10.5, +0.9 | +5.0 | **0.82** | 0.11 | 0.07 | fcpa6 0.11 |
+| 4. As 3, and fcpa6 wins only 3 more | +10.5, +0.9 | +3.0 | **0.92** | 0.01 | 0.07 | fcpa6 0.01 |
+| 5. With memory, as in the lab, two thirds of the gain | +9.1, -0.3 | -0.3 | **0.95** | 0.05 | 0.00 | the other seating 0.03, wide-T 0.02 |
+| 6. The same, but at strangers as the paid test read it | +9.1, -0.5 | -0.3 | **0.79** | 0.21 | 0.00 | strangers 0.18, the other seating 0.02, wide-T 0.02 |
+
+**fcpa6 decides, if the other seating doesn't.** Without memory, as in case 3, at fcpa6's truth of so much more than from R4: +3: 0.92, +4: 0.90, +5: 0.82, +6: 0.70, +7: 0.49, +8: 0.30, +9: 0.14.
+
+- **The weak tables aren't in doubt.** The council wins there clearly in every case.
+- **Without memory everything hangs on the other seating.** Even a quarter of what the lab read would refuse it.
+- **With memory the strangers are the risk.** The paid test read -0.5 ± 0.4 there and this lab -0.6 ± 0.5. The limit is 0.75, error included.
 
 ## Time and price
 
-__TIME__
+`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2.2 hours and $3.40 without memory, 1.9 hours and $2.90 with it. Cap $5** (3.3 hours). These are smaller sizes than a
+plain file's, because the council thinks for thousandths of a second where a file needs millionths. What that costs in certainty, and the sum: `QUESTIONS.md`.
 
-## The small whole run
-
-__DRY__
+A small whole run of the job, $0, stands in `QUESTIONS.md`.
 
 ## Trade-offs
 
-__TRADE__
+| Choice | What it may cost, in bb/100 | What catches it |
+| --- | --- | --- |
+| Fewer sessions than usual | Nothing in play. More good councils get no yes (above) | The limits count the error |
+| No BR6 | **Unknown**, so over the line of 2 | fcpa6 and wide-T. *With* memory nothing catches it: decision 2 |
+| Attackers with empty notes, *with* memory | Up to about 18 in the lab, against somebody who knows it | Only the lab's own attack. Decision 2 |
+| A council made for weaker players at strong tables | About 0.5 *with* memory. *Without*: 4 to 8 in the other seating | The strong limits, error included |
+
+**Coverage.** Four strong files with other menus or other cards, weak players of three kinds and seven old bots, two attackers with bets off the menu. Nobody who changes
+during a session, nobody who knows the council, no real people.
