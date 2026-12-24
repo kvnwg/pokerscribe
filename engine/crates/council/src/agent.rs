@@ -413,6 +413,7 @@ impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
     /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
     /// `loudest=X`, the most a single hand may say for "not like us" ([`Options::loudest`]);
+    /// `hedge=X` from 0 to 1, how much a move's worth against copies of our file counts ([`Options::hedge`]);
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`].
     /// `kinds=none` asks nobody: the plain file.
@@ -441,6 +442,10 @@ impl<'a> Named<'a> {
                 "loudest" => match value.parse::<f64>() {
                     Ok(x) if x > 0.0 => named.options.loudest = Some(x),
                     _ => return Err(format!("{option}: a number above 0")),
+                },
+                "hedge" => match value.parse::<f64>() {
+                    Ok(x) if (0.0..=1.0).contains(&x) => named.options.hedge = x,
+                    _ => return Err(format!("{option}: a number from 0 to 1")),
                 },
                 "salt" | "asked" | "set" | "limit" => {
                     let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
@@ -511,7 +516,8 @@ mod tests {
         assert_eq!(core.options.kinds, [Kind::Invented, Kind::Learned]);
         assert!(!core.options.notes && !core.options.gate);
         assert_eq!((plain.options.loudest, Named::parse("b.bps?loudest=1").unwrap().options.loudest), (None, Some(1.0)));
-        for wrong in ["b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
+        assert_eq!((plain.options.hedge, Named::parse("b.bps?hedge=0.6").unwrap().options.hedge), (HEDGE, 0.6));
+        for wrong in ["b.bps?hedge=1.1", "b.bps?hedge=a", "b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
             assert!(Named::parse(wrong).is_err(), "{wrong}");
         }
     }

@@ -26,7 +26,7 @@ Twelve of each kind are asked about each opponent (six in the audit's program).
    First 24 deals a kind, then 72 more for the moves still in the race. We play on in four simple ways,
    and the best one counts.
 3. **Compare** (`rule.rs`). Every kind must see a gain of more than one standard error.
-4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3.
+4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3. `hedge=X` sets another weight.
 
 **As a fixed strategy** (`salt=N`: `fixed.rs`, `deals.rs`), the same spot always gets the same answer. It hangs on what
 everybody can see, our two cards, the salt and the notes, and on nothing else.

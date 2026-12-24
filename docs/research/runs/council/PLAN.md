@@ -2,7 +2,7 @@
 
 **Status:** parts 1 to 5 are done. **Part 6 waits for a decision.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
 memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
-(+16.0 ± 4.3). The next idea, a heavier hedge, is at the end of "The cure's result". $0 so far.
+(+16.0 ± 4.3). The next idea, a heavier hedge, is being measured. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -430,6 +430,37 @@ It costs 1.7 core hours for 100,000 deals.
   weak kinds against today's 0.3. About two hours on the free container, $0. It is a new version of the council, so it waits for a word.
 - **The cap alone isn't worth its price.** It stops who acts weak without knowing the rule, and costs 2.6 against real weak players.
 - How likely such an attacker is, is another question. The exam's attackers are strangers in every hand and never open the gate.
+## The heavier hedge, written before it ran (24 December 2026)
+
+The manager's word, 08:06 UTC: measure it, and leave the cap off. **The question: can the open council be made safe by itself?** Then the notes
+and the gate may not be needed at all, and the trick with them is gone too. The weight is the switch `hedge=X`; today it is 0.3.
+
+| Run | What | Hands |
+| --- | --- | --- |
+| 1 | fcpa6 against *without* at 0.6 and 0.9, on the deals of the +14.9 ± 2.7 reading (seed 1,317,135) | 20,000 deals each |
+| 2 | *With* and *without* at 0.3, 0.6 and 0.9 at the three weak kinds, the same sessions for all six (tables 1,316,617, cards 1,317,123), priced | 167 sessions a kind |
+| 3 | The weight taken, once more: fcpa6 on fresh deals (seed 1,317,124), and wide-T once (seed 1,317,125), each beside the plain file | 20,000 and 2,000 deals |
+
+**The rule. The numbers are the manager's.**
+
+1. Take the lightest weight for which all of this is true:
+   - fcpa6 wins at most 5 bb/100 more from *without* than from the plain file, in run 1 and again in run 3;
+   - the upper 95% bound of both runs together is under 10, the exam's limit;
+   - *without* keeps at least two thirds of what it gains at 0.3, on the average of the three weak kinds.
+   If the lighter one falls in run 3, the heavier one gets the same fresh deals, if it passed the rest.
+2. If a weight passes, *without* is the choice, unless *with* at that weight is clearly ahead: z above 2 and more than 1 bb/100 on
+   the average of the three weak kinds. Part 6 then goes on with that weight.
+3. If no weight passes, stop. Then half a page says what each version wins from weak players and what it gives to somebody who knows it, and the
+   owner decides. No third cure.
+
+- **Wide-T is told, without a bar.** It won much less from the council than from the file so far (-128 ± 33).
+- **What changes in the rule for the choice:** point 2 takes the place of step 2. The first rule had been accepted "as written, whatever the
+  results say", so this too is a change after a look at results. Part 6 tells the verdict of both.
+- **What I expect.** A heavier weight can only refuse more moves for a hand when there is a single better one, so the gain will shrink. It
+  measures the loss against copies of our file, not against an attacker. So it is open whether the +14.9 shrinks as well.
+- **For the owner.** The rule lets a weight cost up to a third of the gain, about 4 bb/100 against weak players. Safeguard 1 draws the line at 2. So if the
+  weight taken costs more than that, the owner is asked before it is adopted, whatever the rule says.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -481,6 +512,7 @@ It costs 1.7 core hours for 100,000 deals.
 | 1,317,185 to 1,317,192 | Part 4, the cure: LBR6's deals |
 | 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
+| 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
 | 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |
