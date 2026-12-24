@@ -7,14 +7,14 @@ file is on the machine with the right checksum, but B itself doesn't run here ye
 
 | What stops it | What would free it |
 | --- | --- |
-| **B's program can't be built here.** This session may read our own repository only. Its request to add B's (`markokraemer/poker-sharingan`) was refused by the session's permission check, and it didn't go around that | Somebody allows that repository for the session. Then both parts can start within the hour |
+| **B's program can't be built here.** This session may read our own repository only. Its request to add B's (`markokraemer/poker-sharingan`) was refused by the session's permission check, and it didn't go around that | Somebody allows that repository for the session. Then part 1 can start after a build and the short run |
 | **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it |
 
 ## Found on the way
 
 **Our adapter can't see when B has no stored answer.** In one and the same match, against five calling stations, the author's program counted
 34% of B's decisions without one (`results/bench-station.txt`). Ours counted 0 of 211,955 (`results/station.json`): the answer's `source` says
-"blueprint" either way. So "it always had a stored answer", in `full_size/RESULTS.md` and in the exam's pages, **isn't shown**.
+"blueprint" either way. So "always with a stored answer", in `full_size/RESULTS.md` and in the exam's `first/RESULTS.md`, **isn't shown**.
 Their scores aren't touched. The new code splits B's result by how it answered, but it first has to be told where B says so.
 
 ## The reading, fixed before the first real session
