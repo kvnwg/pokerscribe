@@ -57,3 +57,40 @@ def test_a_gain_is_paired_hand_by_hand(tmp_path):
 def test_runs_on_other_hands_are_refused(tmp_path):
     with pytest.raises(ValueError, match="same hands"):
         written(tmp_path, {"0": run(2.0, -4.0), "0.1": run(1.9, -3.5, looks=3)})
+
+
+TABLES = ("stations", "formula", "amateur", "learned", "strangers")
+
+
+def line(table, first, gains, base="M1", illegal=0):
+    """What `exam play` prints for the arms file, two, all: each session's results, as sums and sums of squares."""
+    arms = [[0.0, two, both] for two, both in gains]
+    sums = lambda a, b: [sum(x[a] - x[b] for x in arms), sum((x[a] - x[b]) ** 2 for x in arms)]
+    return {"table": table, "base": base, "first": first, "sessions": len(arms), "illegal": [0, 0, illegal], "seconds": 1.0,
+            "minus": [{"a": a, "b": b, "sums": sums(a, b)} for a, b in ((0, 1), (0, 2), (1, 2))]}
+
+
+def lines(gain_two, gain_all, **more):
+    wobble = (-3.0, -1.0, 1.0, 3.0)
+    gains = [(gain_two + w, gain_all + w / 2) for w in wobble]
+    return [line(t, 100_000 * m, gains, **more) for t in TABLES for m in range(3)]
+
+
+def test_the_match_leaves_big_pots_to_the_file_unless_both_leads_are_clear():
+    read = load("match/read")
+    say = lambda ls: read.verdict(read.pool(ls))
+    assert say(lines(5.0, 9.0)).startswith("search all pots")
+    assert "search in pots of two" not in say(lines(5.0, 5.1)) and say(lines(5.0, 5.1)).startswith("leave big pots")
+    assert "isn't clearly ahead of the file" in say(lines(-9.0, -5.0))
+    assert say(lines(5.0, 9.0, illegal=1)).startswith("an illegal move")
+    mean, error = read.average(read.pool(lines(5.0, 9.0)), ("two", "all"))
+    assert mean == pytest.approx(4.0) and error > 0
+
+
+def test_a_session_is_never_counted_twice():
+    read = load("match/read")
+    twice = [line("stations", 0, [(1.0, 2.0)] * 4), line("stations", 3, [(1.0, 2.0)] * 4)]
+    with pytest.raises(ValueError, match="twice"):
+        read.pool(twice)
+    # The same numbers on another base file are other hands.
+    read.pool([twice[0], dict(twice[1], base="M2")])
