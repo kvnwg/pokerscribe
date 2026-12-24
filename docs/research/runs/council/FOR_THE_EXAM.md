@@ -18,7 +18,7 @@ every new table. The time of a decision needs no limit (99% under 9 ms, slowest 
 | --- | --- | --- | --- |
 | 1. Strong players, strangers among them | +0.4 ± 0.3; it changes 1 or 2 moves in 1,000 | It stays out of the way | That it is a stronger player. A clear win here isn't expected |
 | 1, the other seating: one strong file among five councils | Nothing: against a player like us the gate stays shut | The same | |
-| 2. Weaker players, a new table every 300 hands | +12 to +20 a kind, about +15 on average; +32 at a kind it had never met | It wins more from weak players it has never met, within 300 hands | Anything about players who change on purpose |
+| 2. Weaker players, a new table every 300 hands | +14 to +18 a kind, +16.4 ± 0.5 on average; +32 at a kind it had never met | It wins more from weak players it has never met, within 300 hands | Anything about players who change on purpose |
 | 3. Attackers (LBR6 fcpa6 and wide-T) | -0.3 ± 0.2 for fcpa6 | **Something about our plain file, and nothing about the council** | See below |
 | BR6 | It can't run: the council has a memory | | |
 
