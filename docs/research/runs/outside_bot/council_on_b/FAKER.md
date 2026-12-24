@@ -1,6 +1,6 @@
 # The trick against the safer council, on the outside bot's file B
 
-24 December 2026, $0. **Status: the sizes and the rule are fixed, nothing has been read.**
+24 December 2026, $0. **Status, 17:34 UTC: trick 1 is played, trick 2 is playing until about 18:10. Nothing has been read.**
 
 **The question.** Somebody holds the council's file, knows its rule, acts weak on purpose and then strikes. On our lab file the best of eight such tricks is worth +1.6 ± 0.9 bb/100 over a session, and +5 is allowed
 (`../../council/PLAN.md`, "The result of bar 2", on `claude/council-8`). On B nobody has tried, and B is public. So anybody can hold it.
@@ -23,6 +23,6 @@
 
 **It holds if the better of the two is worth less than +5 bb/100 over a session.** Its upper 95% bound is told too. Beside it, without a bar: somebody who leaves and comes back under a new name.
 
-Seeds: 1,317,159 the hands of acting weak, 1,317,160 the live faker's cards and fcpa6's deals (two programs that deal differently). The weak tables' number 1,316,627 has to be given and isn't used.
+Scripts and raw rows: `faker/`. Seeds: 1,317,159 the hands of acting weak, 1,317,160 the live faker's cards and fcpa6's deals (two programs that deal differently). The weak tables' number 1,316,627 has to be given and isn't used.
 
 **What it can't show:** other attackers than fcpa6, other tricks, and one council among weak players.
