@@ -400,7 +400,10 @@ says for "like us" isn't. So the gate closes faster than it opens, and it takes 
 - That is about a fifth of the gain, the upper end of my estimate. Four fifths of the loss fall in the first 150 hands. In chips won: -3.5 ± 0.8.
 - **It is above the 2 bb/100 of safeguard 1, so the owner decides whether the cap is taken.** Until then it stays a switch, off.
 
-**3 and 4** are running.
+**3. The small attacker wins nothing more: 0.0.** On the same 20,000 deals not one changed, so it meets our plain file. (*With* gave -0.3 ± 0.2.)
+It costs 1.7 core hours for 100,000 deals.
+
+**4** is running.
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
