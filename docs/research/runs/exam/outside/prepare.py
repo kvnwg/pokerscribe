@@ -35,7 +35,8 @@ settings, files = K.settings, K.files
 
 
 def uses(crate: str) -> List[str]:
-    """The source folders that an agent's moves come from: its crate and every crate of ours that it uses."""
+    """The folders that an agent's moves come from: the source of its crate and of every crate of ours that it uses, and the data they are built with.
+    Read from the crates' own lists, so nobody has to keep one here."""
     seen: List[str] = []
     todo = [crate]
     while todo:
@@ -44,7 +45,7 @@ def uses(crate: str) -> List[str]:
             seen.append(c)
             with open(os.path.join(ROOT, "engine", "crates", c, "Cargo.toml"), encoding="utf-8") as f:
                 todo += re.findall(r'path = "\.\./([a-z0-9_-]+)"', re.split(r"\[(?:dev|build)-dependencies\]", f.read())[0])
-    return [f"engine/crates/{c}/src" for c in sorted(seen)]
+    return [f for c in sorted(seen) for f in (f"engine/crates/{c}/src", f"engine/crates/{c}/data") if os.path.isdir(os.path.join(ROOT, f))]
 
 
 def sources(conf: str = CONF) -> str:
@@ -62,12 +63,12 @@ def sources(conf: str = CONF) -> str:
     if git("status", "--porcelain", "--", *(os.path.relpath(x, ROOT) for x in typed)):
         return "settings.json OR A FROZEN PAGE ISN'T COMMITTED: stop"
     x, said = MC.guest_settings(), [f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it"]
-    for name, page, code in (("council", x["council"], K.COUNCIL), ("search on B", x["b-river"], uses("search")), ("search on R4", x["r4-river"], uses("search"))):
+    for name, page, crate in (("council", x["council"], "council"), ("search on B", x["b-river"], "search"), ("search on R4", x["r4-river"], "search")):
         if page is None:
             said.append(f"no {name} sits it")
             continue
         try:
-            moved = git("diff", "--name-only", page["frozen in"], "HEAD", "--", *code)
+            moved = git("diff", "--name-only", page["frozen in"], "HEAD", "--", *uses(crate))
         except subprocess.CalledProcessError:
             return f"the commit that froze the {name}, {page['frozen in']}, isn't on this computer: git fetch origin, then again"
         if moved:

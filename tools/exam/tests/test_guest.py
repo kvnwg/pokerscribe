@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import re
 
 import pytest
 
@@ -605,6 +606,30 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
         (tmp_path / kit.CONFIG).write_text(json.dumps(MC.outside()))
         moved[:] = []
         assert kit.sources(str(tmp_path)).endswith(said)
+
+
+def test_every_crate_a_version_uses_is_held_to_its_freeze():
+    """The council on the outside bot's file, search on top of it, and search on R4: what their moves come from, the data they are built with too."""
+    kit = program("prepare")
+    crates = os.path.join(J.ROOT, "engine", "crates")
+    council, search = (kit.uses(c) for c in ("council", "search"))
+    assert set(kit.K.COUNCIL) <= set(council) <= set(search)            # the council's own kit holds nothing that this one forgets
+    for c in ("council", "outside", "lbr6", "blueprint", "arena"):
+        assert f"engine/crates/{c}/src" in council
+    assert {"engine/crates/search/src", "engine/crates/subgame/src", "engine/crates/search/data"} <= set(search)
+    for folders in (council, search):
+        used = {f.split("/")[2] for f in folders}
+        for c in used:
+            with open(os.path.join(crates, c, "Cargo.toml"), encoding="utf-8") as f:
+                needs = set(re.findall(r'path = "\.\./([a-z0-9_-]+)"', re.split(r"\[(?:dev|build)-dependencies\]", f.read())[0]))
+            assert needs <= used, c
+            for at, _, names in os.walk(os.path.join(crates, c, "src")):
+                for n in names:
+                    with open(os.path.join(at, n), encoding="utf-8") as f:
+                        built_in = re.findall(r'include_bytes!\("([^"]+)"\)', f.read())
+                    for x in built_in:
+                        there = os.path.relpath(os.path.normpath(os.path.join(at, x)), J.ROOT)
+                        assert os.path.isfile(os.path.join(J.ROOT, there)) and there.startswith(tuple(f + "/" for f in folders)), there
 
 
 def test_the_small_whole_run(tmp_path):

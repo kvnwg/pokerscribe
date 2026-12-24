@@ -18,6 +18,8 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+# examples/free_check.rs counts the decisions a file's tree couldn't follow.
+blueprint = { path = "../blueprint" }
 council = { path = "../council" }
 lbr = { path = "../lbr" }
 

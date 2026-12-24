@@ -139,14 +139,28 @@ jobs:
           key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       # Crimson Text is not in Ubuntu's packages. It comes from the Google Fonts repository at
-      # a fixed commit, and the download is checked before it is installed.
+      # a fixed commit, and the file is checked before it is installed. A copy is cached: with many
+      # checks at once the site answers "too many requests" (24 December 2026).
+      - name: Restore the cached Crimson Text font
+        id: font-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/crimson-text
+          key: crimson-text-bold-a3a0765fc5e8d0b4
+
       - name: Install the Crimson Text font and check every test font is there
         run: |
-          curl --fail --silent --show-error --location --retry 3 \
-            --output "$RUNNER_TEMP/CrimsonText-Bold.ttf" \
-            https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/crimsontext/CrimsonText-Bold.ttf
-          echo "a3a0765fc5e8d0b49b540a23aefe0184887dd79f06a0bdf4db7035cea6befa93  $RUNNER_TEMP/CrimsonText-Bold.ttf" | sha256sum --check
-          sudo install -D -m 644 "$RUNNER_TEMP/CrimsonText-Bold.ttf" /usr/share/fonts/truetype/crimsontext/CrimsonText-Bold.ttf
+          mkdir -p ~/crimson-text
+          crimson=~/crimson-text/CrimsonText-Bold.ttf
+          checked() {
+            echo "a3a0765fc5e8d0b49b540a23aefe0184887dd79f06a0bdf4db7035cea6befa93  $crimson" | sha256sum --check
+          }
+          if ! checked; then
+            curl --fail --silent --show-error --location --retry 8 --output "$crimson" \
+              https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/crimsontext/CrimsonText-Bold.ttf
+            checked
+          fi
+          sudo install -D -m 644 "$crimson" /usr/share/fonts/truetype/crimsontext/CrimsonText-Bold.ttf
           for font in texgyreadventor-bold.otf GilliusADF-Bold.otf Loma-Bold.otf lmsans10-bold.otf \
                       CrimsonText-Bold.ttf texgyreschola-bold.otf NotoSerifCJK-Regular.ttc \
                       DejaVuSans.ttf DejaVuSans-Bold.ttf Inter-SemiBold.otf FreeSansBold.ttf \
@@ -156,6 +170,13 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Save the font for the next runs
+        if: github.ref == 'refs/heads/main' && steps.font-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/crimson-text
+          key: ${{ steps.font-cache.outputs.cache-primary-key }}
 
       # tools/phh/requirements.txt adds PokerKit, which test_phh_pipeline.py needs. Without it
       # that file would be skipped.
