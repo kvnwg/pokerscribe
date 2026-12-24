@@ -10,8 +10,8 @@ import pytest
 
 PART_1 = (  # the learners, whose tests train on PyTorch, and long tests of the app
     "tools/abr6/", "tools/n0/", "tools/n1/", "tools/valuenet/",
-    "app/tests/test_avatar_tables.py", "app/tests/test_camera.py", "app/tests/test_camera_bench.py",
-    "app/tests/test_camera_ocr.py", "app/tests/test_fanned.py", "app/tests/test_l3.py",
+    "app/tests/test_avatar_tables.py", "app/tests/test_camera.py", "app/tests/test_camera_ocr.py",
+    "app/tests/test_fanned.py",
 )
 PART_3 = (  # beside every folder but app/: more long tests of the app
     "app/tests/test_advice_fuzz.py", "app/tests/test_b0_arena.py",
