@@ -16,7 +16,7 @@ python3 docs/research/runs/big_tree/dry_run/rehearse.py --root DIR --tables K10 
 
 **The real tree, too** (`--menu six-mwi --threads 4 --minutes 0.5,1,2,4`, `report-real-tree.json`): the same steps with `six-mwi` at 10
 card groups, 1 GB a strategy file and 5 GB a checkpoint. It was stopped at 365,000 rounds, just as it reached the first saving
-point, and the second machine went on from there. Its training was 2.3 times slower than the 13 seconds it had measured, because a
+point, and the second machine went on from there. Its training was 2.5 times slower than the 13 seconds it had measured, because a
 training that young still runs fast. The real run measures at 30 million rounds and more, where the lab's speed was level.
 
 The seconds of training went on over the stop (the log has no hole), and all four strategy files were written block by block, as
