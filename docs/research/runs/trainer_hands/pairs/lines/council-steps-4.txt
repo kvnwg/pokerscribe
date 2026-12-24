@@ -17,3 +17,9 @@
 2026-12-24T22:03:08Z council-mwi-amateur-50 done
 2026-12-24T22:04:38Z council-lean-learned-50 done
 2026-12-24T22:06:22Z council-mwi-learned-50 done
+2026-12-24T22:08:30Z council-lean-formula-100 done
+2026-12-24T22:10:36Z council-mwi-formula-100 done
+2026-12-24T22:12:29Z council-lean-amateur-100 done
+2026-12-24T22:14:35Z council-mwi-amateur-100 done
+2026-12-24T22:15:57Z council-lean-learned-100 done
+2026-12-24T22:17:40Z council-mwi-learned-100 done
