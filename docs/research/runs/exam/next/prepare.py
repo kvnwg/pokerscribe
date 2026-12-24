@@ -29,7 +29,9 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
 NAME = "big-tree"               # the new file's name on every page
-TRAINING = "big-tree-1"         # the run that trains it (its RUN_NAME, docs/research/runs/big_tree/)
+# The run that trains it, by its record's kind: with today's trainer (docs/research/runs/big_tree/), or with 128 hands a deal
+# (docs/research/runs/trainer_hands/full_size/). Each is that kit's RUN_NAME.
+TRAININGS = {"big-tree": "big-tree-1", "hands-file": "hands-file-1"}
 SUMMARY = "s1b-bp2-summary.json"        # that run's own record
 SECOND_RUN = "stranger2"        # the run that trained our second stranger
 SEED = 1316713                  # the first of three judging seeds that nobody has used
@@ -60,7 +62,7 @@ def file(folder: str) -> str:
     if "/" in x["file"] or not isinstance(x["bytes"], int) or x["bytes"] <= 0 or not re.fullmatch(r"[0-9a-f]{64}", x["sha256"]):
         return "THE RECORD NAMES NO WHOLE FILE: stop"
     with open(MC.NEXT, "x", encoding="utf-8") as f:
-        json.dump({"name": NAME, **{k: x[k] for k in ("file", "bytes", "sha256")}, "run": TRAINING}, f, indent=1)
+        json.dump({"name": NAME, **{k: x[k] for k in ("file", "bytes", "sha256")}, "run": TRAININGS[got.get("kind", "big-tree")]}, f, indent=1)
         f.write("\n")
     return f"wrote {MC.NEXT}: {x['file']}, {x['bytes']:,} bytes, {x['iterations']:,} iterations"
 

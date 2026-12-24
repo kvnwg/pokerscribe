@@ -1,6 +1,7 @@
 """A full-size file by the new trainer with 128 hands a deal (tools/hands_file): the config of both
 trees, the whole run and a restart on tools/big_tree's stand-in program, and the refusals. What the
 two jobs share is tested in tools/big_tree/tests."""
+import importlib.util
 import json
 import os
 
@@ -9,6 +10,7 @@ import pytest
 from tools.big_tree import job as B
 from tools.big_tree import make_config as BMC
 from tools.big_tree.tests import test_big_tree as T
+from tools.cloud import settings as cloud
 from tools.hands_file import job as J
 from tools.hands_file import make_config as MC
 
@@ -148,3 +150,44 @@ def test_the_two_jobs_refuse_each_others_configs(machine):
     cfg["sources"]["python"].pop("tools/hands_file/job.py")
     with pytest.raises(J.Refused, match="sha256s"):
         J.check_config(cfg)
+
+
+# --- the launch's small steps ------------------------------------------------------------------
+
+FOLDER = os.path.join(T.ROOT, "docs", "research", "runs", "trainer_hands", "full_size")
+
+
+def prepare():
+    spec = importlib.util.spec_from_file_location("hands_file_prepare", os.path.join(FOLDER, "prepare.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_committed_config_is_the_plan():
+    with open(os.path.join(FOLDER, "hands-file.json")) as f:
+        assert json.load(f) == MC.plan(prepare().TREE)
+
+
+def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_check(tmp_path):
+    prep = prepare()
+    with open(tmp_path / "cloud-fast64.env", "w") as f:
+        f.write("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=s\nBUDGET_USD=9\n")
+    assert prep.settings(str(tmp_path)) == "ready"
+    s = cloud.load(str(tmp_path / "cloud-hands-file.env"), environ={}, require_file=True)
+    assert s.problems(for_launch=False) == []
+    assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "hands-file-1")
+    assert s.BUDGET_USD == 6.0 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot
+    assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
+    assert s.TRAINER_PYTHON_MODULE == "tools.hands_file.job"
+    assert {"log.jsonl", "stages.jsonl", "hands-file-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
+    cfg = json.load(open(s.TRAINER_CONFIG))
+    J.check_config(cfg)
+    assert MC.same_plan(cfg, MC.plan(prep.TREE)) and cfg["sources"]["python"] == J.python_sources()
+    assert "stop" in prep.settings(str(tmp_path))       # never written over
+
+
+def test_the_result_in_words(machine):
+    assert machine.run(FAKE_TIES="p1=-9,p2=-4", FAKE_SE=0.1).returncode == 0
+    text = prepare().result(machine.dir)
+    assert "STOPPED EARLY at p2: -4.00 ± 0.05 beside R4, the plan allows -2.00" in text and "DONE" not in text

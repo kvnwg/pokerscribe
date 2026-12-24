@@ -30,7 +30,7 @@ TREES = {
                "slowest": 78000, "calibration": 720, "seed": 1317451},
 }
 # How far behind R4 the second and the third file may be. The exam allows 0.75 among strong files, and the rest of the training
-# should add 0.6 to 0.9 after a third, 0.15 to 0.25 after two thirds (PLAN.md): with a margin for both guesses.
+# should add 0.6 to 1.0 after a third, 0.15 to 0.3 after two thirds (full_size/length.py): with a margin for both guesses.
 STOP_BEHIND = {"p2": 2.0, "p3": 1.25}
 SHARE, STEPS, UNIT = 0.27, 40, 250000       # the discounts end at 27% of the training, as R+'s did
 
