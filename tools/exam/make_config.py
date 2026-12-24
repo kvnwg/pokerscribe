@@ -256,9 +256,9 @@ COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unl
 
 
 def council_settings(x: Optional[dict] = None) -> dict:
-    """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they were ``frozen in``, what somebody wins who
-    knows the council and ``fakes weakness``, and, with memory, the ``owner on memory``: that it is enough if the attackers
-    read it with empty notes. ``memory`` follows from the options."""
+    """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they
+    were ``frozen in``, what somebody wins who knows the council and ``fakes weakness``, and, with memory, the ``owner on
+    memory``: that it is enough if the attackers read it with empty notes. ``memory`` follows from the options."""
     if x is None:
         with open(COUNCIL, encoding="utf-8") as f:
             x = json.load(f)
@@ -284,8 +284,8 @@ def council_settings(x: Optional[dict] = None) -> dict:
     return {**x, "memory": memory}
 
 
-# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/QUESTIONS.md, "Time and
-# price"). By memory: with it, the notes after each hand cost more than the decisions.
+# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/QUESTIONS.md,
+# "Time and price"). By memory: with it, the notes after each hand cost more than the decisions.
 COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 1500, "turned": 2500, "old": 300, "outside": 3500},
                     True: {"strong": 3000, "weak": 1000, "turned": 900, "old": 150, "outside": 1500}}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"

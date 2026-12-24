@@ -30,8 +30,8 @@ cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 doc
 cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
-**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, and that
-`settings.json` is in it. While a setting is blank it refuses and names it.
+**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, that
+`settings.json` is in it, and that the council is the one that was frozen. While a setting is blank it refuses and names it.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/council/prepare.py settings && python3 docs/research/runs/exam/council/prepare.py sources

@@ -115,11 +115,15 @@ def test_the_settings_and_the_files(filled, tmp_path, monkeypatch):
     cfg = json.loads((tmp_path / kit.CONFIG).read_text())
     there = {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
     assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps"} == there
-    changed, size = [], {f["file"]: f["bytes"] for f in cfg["files"].values()}
+    changed, moved, size = [], [], {f["file"]: f["bytes"] for f in cfg["files"].values()}
 
     def run(cmd, **_):
         if cmd[0] == "git":
-            out = "abc1234" if cmd[1] == "log" else "\n".join(f"?? {x}" for x in changed if any(x.startswith(p) for p in cmd[4:]))
+            if cmd[1] == "diff":
+                assert cmd[3:5] == ["abc1234", "HEAD"] and "engine/crates/council/src" in cmd
+                if moved is None:
+                    raise kit.subprocess.CalledProcessError(128, cmd)
+            out = "abc1234" if cmd[1] == "log" else "\n".join(moved) if cmd[1] == "diff" else "\n".join(f"?? {x}" for x in changed if any(x.startswith(p) for p in cmd[4:]))
         else:
             assert cmd[:4] == ["gcloud", "storage", "ls", "-l"] and cmd[4].startswith("gs://secret-bucket/runs/")
             out = f"  {size.get(cmd[4].rsplit('/', 1)[1], 7)}  2026-12-24T00:00:00Z  {cmd[4]}"
@@ -130,7 +134,15 @@ def test_the_settings_and_the_files(filled, tmp_path, monkeypatch):
     assert said.endswith("all 5 files are there") and "secret" not in said
     size[cfg["files"]["r4"]["file"]] = 5
     assert kit.files(str(tmp_path)).endswith("1 WRONG: stop")
-    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, and settings.json is in it"
+    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, settings.json is in it, and the council is the one frozen in abc1234"
+    moved.append("engine/crates/council/src/rule.rs")          # another council than the one that was measured
+    assert kit.sources(str(tmp_path)).startswith("THE COUNCIL CHANGED after abc1234")
+    moved = None
+    assert "isn't on this computer" in kit.sources(str(tmp_path))
+    moved = []
+    changed.append(os.path.relpath(MC.COUNCIL, J.ROOT))
+    assert kit.sources(str(tmp_path)) == "settings.json ISN'T COMMITTED: stop"
+    changed.clear()
     changed.append("engine/crates/council/src/rule.rs")
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
     changed.clear()

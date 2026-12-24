@@ -2,8 +2,9 @@
 
     python3 docs/research/runs/exam/council/prepare.py settings        # this run's tools/cloud file, with the account lines of
                                                                        # an earlier run's, and the config beside it
-    python3 docs/research/runs/exam/council/prepare.py sources         # the config was made from exactly this checkout, and
-                                                                       # which commit that is
+    python3 docs/research/runs/exam/council/prepare.py sources         # the config was made from exactly this checkout,
+                                                                       # which commit that is, and the council in it is
+                                                                       # the one that was frozen
     python3 docs/research/runs/exam/council/prepare.py files           # every file the run takes from the bucket: name, size
     python3 docs/research/runs/exam/council/prepare.py result DIR      # the scorecards, then the answer
 
@@ -26,6 +27,7 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
 SECOND_RUN = "stranger2"        # the run that trained our second stranger
+COUNCIL = ("engine/crates/council/src", "engine/crates/council/data")
 
 
 def config() -> dict:
@@ -60,8 +62,17 @@ def sources(conf: str = CONF) -> str:
 
     if git("status", "--porcelain", "--", "engine", "tools") or got != config():
         return "SOURCES DIFFER: stop"
-    changed = git("status", "--porcelain", "--", os.path.relpath(MC.COUNCIL, ROOT))
-    return f"sources match: commit {git('log', '-1', '--format=%h')}, and settings.json " + ("ISN'T COMMITTED: stop" if changed else "is in it")
+    if git("status", "--porcelain", "--", os.path.relpath(MC.COUNCIL, ROOT)):
+        return "settings.json ISN'T COMMITTED: stop"
+    # The council that plays must be the one its session measured and froze.
+    frozen = MC.council_settings()["frozen in"]
+    try:
+        moved = git("diff", "--name-only", frozen, "HEAD", "--", *COUNCIL)
+    except subprocess.CalledProcessError:
+        return f"the commit that froze the settings, {frozen}, isn't on this computer: git fetch origin, then again"
+    if moved:
+        return f"THE COUNCIL CHANGED after {frozen} ({', '.join(moved.splitlines())}): stop"
+    return f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it, and the council is the one frozen in {frozen}"
 
 
 def files(conf: str = CONF) -> str:
