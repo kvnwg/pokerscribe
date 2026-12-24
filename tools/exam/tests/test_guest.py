@@ -90,16 +90,35 @@ def test_a_version_is_swapped_by_one_line():
     assert "streets=river" in refused(changed("versions", "r4-river", {**RIVER, "options": "iters=1/1/1"}))
 
 
-def test_the_two_searches_that_the_river_match_can_send():
+def test_the_searches_that_the_river_match_can_send():
+    """In bigger pots without the focus on its own hand is the setting that must not launch (tools/multiway_guard.py), and with it no attacker can read the search. So
+    only pots of two can sit."""
     two = "streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2"          # docs/research/runs/search_next/river/FOR_THE_EXAM.md, on its way to main
     big = "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=average&miters=6976/33984/32768&mmin=4096&mkeys=bucket"
     for options, ok in ((two, True), (big, True), (big + "&mfocus=on", False), (two.replace("0.2", "grow:0.1:2"), False), (big.replace("average", "final"), False),
                         (two.replace("=river", "=turn+river"), False)):
         x = changed("versions", "r4-river", {**RIVER, "options": options})
         if ok:
-            assert MC.outside(made_up=x)["agents"]["r4-river"] == "search6:{r4}&map=1&" + options
+            cfg = json.loads(json.dumps(MC.outside(made_up=x)))
+            assert cfg["agents"]["r4-river"] == "search6:{r4}&map=1&" + options
+            if options == two:
+                J.check_config(cfg)
+            else:
+                with pytest.raises(J.Refused, match="must not launch"):
+                    J.check_config(cfg)
         else:
             assert "r4-river: " in refused(x)
+
+
+def test_what_the_rented_machine_would_refuse_is_refused_before_the_launch(tmp_path, monkeypatch):
+    kit = program("prepare")
+    monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "no", "b-river": "no", "r4-river": "river.json", "fifth": "no"}}))
+    (tmp_path / "river.json").write_text(json.dumps(RIVER))
+    assert kit.config()["agents"]["r4-river"].endswith(RIVER["options"])
+    (tmp_path / "river.json").write_text(json.dumps({**RIVER, "options": "streets=river&multi=average&miters=6976/33984/32768&mkeys=bucket"}))
+    with pytest.raises(SystemExit, match="refused: the config: rows.r4-river: .*must not launch"):
+        kit.config()
 
 
 def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):

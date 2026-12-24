@@ -33,9 +33,9 @@ WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
 # What the council adds. At the weak kinds: measured on B itself (../../outside_bot/COUNCIL_ON_B.md, section 4: +14.3 ± 0.9). The rest is measured on R4 only
 # (../council/chances.py, its case 1): 0.5 lost to strangers.
 COUNCIL = {**{k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}, "formula": 14.8, "amateur": 16.0, "learned": 12.0}
-# One session's spread, what the council adds. Among strong files measured with B's real file and the repair of the council's draw (PLAN.md, "Two steps"): 14. The rest is
-# measured on R4 (../council/chances.py).
-COUNCIL_SPREAD = {**K.SPREAD, "strong": 14}
+# One session's spread, what the council adds. "strong" and "turned": measured with B's real file and the repair of the council's draw (PLAN.md, "The small whole run"):
+# 10 to 14, and 15 where five of it sit. The weak kinds are from R4 (../council/chances.py), and on B they were smaller: 20 to 27.
+COUNCIL_SPREAD = {**K.SPREAD, "strong": 14, "turned": 15}
 # One session's spread of B against one of our files, measured with B's real file (dry_run.py; the weak kinds agree with AS_BASE.md's errors), and one
 # attacker's deal, B against R+.
 SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 540, "wide-t": 840}
@@ -160,6 +160,9 @@ def main() -> None:
     for x in (0, 0.5, 1, 1.5, 2, 3):
         c = [chances("r4-river", river(x), repeats, rng, two) for two in (True, False)]
         print(f"| {x:+} | " + " | ".join(f"{y[k]:.2f}" for y in c for k in ("adopt", "don't adopt", "not yet")) + " |")
+    print("\nIf it wins at the weak kinds too (adopted, in two steps and in one)")
+    for gain, weak in ((0.45, 0.3), (0.9, 0.65), (1.8, 1.3)):       # the last: what the lab files say (../../search_next/river/RESULTS.md)
+        print(f"{gain:+} among strong files, {weak:+} at every weak kind: " + ", ".join(f"{chances('r4-river', river(gain, weak), repeats, rng, two)['adopt']:.2f}" for two in (True, False)))
     print("\nThe same at +2, in two steps, if something else gets worse")
     for what, more in (("1 lost at every weak kind", {"weak": -1.0}), ("a strong file wins as much from five of it as from five of R4", {"turned": 0.0}), ("the attackers win 5 more", {"attackers": 5.0}),
                        ("the attackers win 10 more", {"attackers": 10.0})):

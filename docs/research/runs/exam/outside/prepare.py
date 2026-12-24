@@ -23,13 +23,20 @@ _spec = importlib.util.spec_from_file_location("council_prepare", os.path.join(H
 K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R, ROOT, CONF = K.MC, K.R, K.ROOT, K.CONF
+from tools.exam import job as J  # noqa: E402
 EXAMPLE, SETTINGS, CONFIG = "cloud-exam-outside.env.example", "cloud-exam-outside.env", "exam-outside.json"
 FILE, COUNCIL, B_RIVER, RIVER = MC.SITTING
 FIFTH = MC.FIFTH
 
 
 def config() -> dict:
-    return json.loads(json.dumps(MC.outside()))
+    """The exam's config, looked over here as the rented machine does before it plays. What it would refuse is refused on the Mac, for nothing."""
+    cfg = json.loads(json.dumps(MC.outside()))
+    try:
+        J.check_config(cfg)
+    except J.Refused as e:
+        raise SystemExit(f"refused: {e}") from None
+    return cfg
 
 
 K.HERE, K.EXAMPLE, K.SETTINGS, K.CONFIG, K.config = HERE, EXAMPLE, SETTINGS, CONFIG, config

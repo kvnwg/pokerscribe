@@ -11846,23 +11846,24 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 
 A kit, no strength result, and nothing launched. `runs/exam/outside/`.
 
-- **Two versions are proposed, on the same cards as R4**: B with the council, and R4 with search on the river if its free match passes. The kit can seat B alone and B with search on the river too. **B with search is out: its own free
+- **Two versions are proposed, on the same cards as R4**: B with the safer council, and R4 with search on the river. The kit can seat B alone and B with search on the river too. **B with search is out: its own free
   match failed** (`runs/outside_bot/river/`). One switch each, and one left out changes nothing for the others.
 - **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
-- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.76 to 0.96, for less than half the time.
+- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.73 to 0.96, for less than half the time.
   Off until the owner's word.
-- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass. **B with search passes 3 times in 4 if the search adds 1 at the weak
-  kinds, and 1 in 6 if it adds nothing there.**
+- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass.
 - **fcpa6 plays up to 300,000 deals in this exam, not 100,000**, fixed before any judging deal. Two readings say that it wins 2.46 ± 1.61 and 5.67 ± 1.72 more from B than from a lab file of ours, and the limit is 10 more
   than from R+. With 100,000 deals it would stop a version on B in 1 exam of 6 by bad luck, with 300,000 in 1 of 25. One that is really past the limit gets through as rarely as before.
 - **If two or three pass**, the largest average over R4 leads, half strong files and half weak kinds. Whoever is less than two errors behind counts as level, and of those the simplest is the bot. A yes to a bot on B changes
   nothing for our own files. The version after these, the council and search in one, needs one page and no code: seeds 1,316,722 to 1,316,724 are kept for it.
-- **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It passes 2 times in 3 if it truly wins 1 among strong files, 9 in 10 from 1.5 on. Both searches are held to a
-  plain file's limits. One session says 20 to 29 bb/100, measured on a lab file (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
+- **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It passes 19 times in 20 if it gains as much as the lab files did (+1.8 among strangers, +1.3 at the weak kinds), 3 in 5 with half of that. It is held to a
+  plain file's limits. It searches in pots of two only: the match's better version searches big pots in the way that `tools/multiway_guard.py` forbids. One session says 20 to 29 bb/100, measured on a lab file (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
 - **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
   there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was
   not:** -3.7 ± 1.5 in 240 sessions, where the run before read -9.9 ± 2.0. The real exam plays 800 on a kept file. So the page said that this exam can't be trusted, as it should.
-- **A second small whole run**, with the real code of all three (the safer council, both searches), is playing.
+- **A second small whole run**, over exactly the frozen code (main at `97198bb2`), with the safer council and both searches, went through: the known reading repeats, `twin` reads 0, no illegal move, three of the four bad files refused, `big-pot` again not
+  settled in 240 sessions (-5.8 ± 1.9). What the council adds to B differs by 10 to 14 bb/100 a session among strong files.
+- **The safer council thinks 1.8 times as long as the other one**, and twice as long where five of it sit. So the exam costs about $3.25 with both versions and $2.30 with the council alone, at the speed of the first exam. Cap $5.
 
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 

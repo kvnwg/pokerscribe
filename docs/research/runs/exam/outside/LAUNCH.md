@@ -12,8 +12,8 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 - The code of every version that sits is on main, with this folder. **The council needs the repair of pull request 370** (`PLAN.md`, "Two steps"): without it its few sessions say far too little.
 - The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages in this folder have no blanks left, and the council's is the one of decision 5.
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
-  `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step, and `b-council` with `r4-river` takes 3 h 19 at the lab's speed, a bit more than fits.
-- `b-river` says `no`: its free match failed. `r4-river` says `no` unless its own free match passed by its own rule. `b` says `no`: it then only measures.
+  `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step. That takes much longer: `b-council` alone 2 to 3 hours, and with `r4-river` it may not fit (`PLAN.md`, "Does it fit"). Ask the manager first.
+- `b-river` says `no`: its free match failed. `r4-river` passed its match, and says `no` if the test among five of B fails (`PLAN.md`, "What can still stop them"). `b` says `no`: it then only measures.
 - The size of the search is set already. If a frozen page names more than 5 core seconds a session, stop: the times in `PLAN.md` are then wrong.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 

@@ -1,7 +1,7 @@
 # The next exam: the outside bot's file with our council, and R4 with search on the river
 
 **The question.** Two bots may beat R4, today's best. One sits on the outside bot's file B, which beat R4 by 1.41 ± 0.15 bb/100 in the paid match: our council adds a lot to it at weak tables. The other is R4 itself with search on the
-river. Both meet the same exam on the same cards. **Not launched.** Missing are the owner's words and what R4's search still lacks ("`settings.json`" below).
+river. Both meet the same exam on the same cards. **Not launched.** Missing are the owner's words, and two free tests that can still say no ("What can still stop them").
 
 **B with search on the river is out** (24 December, 16:40 UTC). Its free match failed by its own rule: +3.63 ± 0.58 among copies of B, but -1.26 ± 0.58 among our own files and -1.64 ± 0.41 at the learned players
 (`../../outside_bot/river/`). The kit can still seat it, with its switch on `no`.
@@ -11,22 +11,28 @@ river. Both meet the same exam on the same cards. **Not launched.** Missing are 
 | | Passes with chance | What stops it |
 | --- | --- | --- |
 | `b-council`: B with the council | about 19 in 20 | Only the attacker fcpa6 |
-| `r4-river`: R4 with search on the river | about 2 in 3 if it truly wins 1 among strong files, 9 in 10 from 1.5 on, next to nothing below 0.5 | Before it is paid for, the job looks at R4's own river. If there is less than 1.0 to repair on paper, it isn't played ("The look at R4's river") |
+| `r4-river`: R4 with search on the river | 19 in 20 if R4 gains as much as the lab files did, 3 in 5 if it gains half of that, 1 in 30 if a quarter | R4's river is finer than a lab file's. Before it is paid for, the job looks at it. If there is less than 1.0 to repair on paper, it isn't played ("The look at R4's river") |
 | `b`: B alone. Not proposed, `no` in `settings.json` | about 1 in 3 | The same learned players |
+
+**What can still stop them, both free and both today:**
+
+| | What is tested | When | If it fails |
+| --- | --- | --- | --- |
+| `b-council` | Somebody who holds B, knows the council's rule and fakes weakness wins less than +5 bb/100 over a session (`../../outside_bot/council_on_b/FAKER.md`). On our own file it was +1.6 ± 0.9 | This evening | The owner decides again (decision 3) |
+| `r4-river` | A lab file with the same search among five of B, who really play differently (`../../search_next/river/AMONG_B.md`). On B's own file this search lost among others | About 19:00 UTC | Its line says `no`. **Its makers ask not to pay for it before** |
 
 ## Needs a decision (the owner)
 
 1. **May B be our base at all?** He is being asked. Until his word stands in `settings.json`, the config refuses to run.
-2. **Launch it, with a cap of $5?** With both: $2.90 and 1 hour 54 at the speed of the first exam, $3.95 and 2 hours 35 at the lab's. With `b-council` alone: $1.95 and 1 hour 16, or $2.40 and 1 hour 34. Either fits under the cap, also if
-   fcpa6 plays all its deals: then at most $4.25 ("Does it fit").
+2. **Launch it, with a cap of $5?** With both: $3.25 and 2 hours 8 at the speed of the first exam, $4.50 and 2 hours 58 at the lab's. With `b-council` alone: $2.30 and 1 hour 30, or $2.95 and 1 hour 57 ("Does it fit").
 3. **Is it enough that the attackers never see the council itself?** The same question as in `../council/PLAN.md`, decision 1. With empty notes they meet B alone. Here that has a good
    side: it is just what we want to know about B. The bad side is worse here than on R4: B's file is public, so anybody can have it and practise against it.
 4. **May the exam read its results in two steps?** Built, and **off until the owner's word stands in `settings.json`** (`owner on two steps`), because it changes how a result is read. The
-   manager is for it, and puts it to him with the launch. Without it both need more sessions, and the chance of `b-council` falls from 0.96 to 0.76. "Two steps", below.
+   manager is for it, and puts it to him with the launch. Without it both need more sessions, and the chance of `b-council` falls from 0.96 to 0.73. "Two steps", below.
 5. **Which council sits on B?** Prepared is the safer one, "pays first": it acts only against players who have paid for it. It keeps 73% ± 2 of the gain at weak tables (+12.2 instead of +16.6 on a lab file). So it
-   costs about 4 bb/100 there, which is over the line of 2, and makes it the owner's choice. It has passed all three of its bars.
+   costs 3.7 ± 0.4 bb/100 there on B, which is over the line of 2, and makes it the owner's choice. It has passed all three of its bars.
    Somebody who has our file, knows its rule and fakes weakness wins 1.6 ± 0.9 from five of them over a session, where five were allowed. From the other council, which wins more at weak tables, such a player takes 18.
-   What is left is its trial on B itself, today. One line in `settings.json` swaps them.
+   On B itself it wins 10.6 ± 0.8 at the three weak kinds, the other one 14.3 ± 0.9 (`../../outside_bot/COUNCIL_ON_B.md`). One line in `settings.json` swaps them.
 
 ## What sits it
 
@@ -34,7 +40,7 @@ river. Both meet the same exam on the same cards. **Not launched.** Missing are 
 | --- | --- |
 | `b-council` | B, read by our own reader, with our council on top. First choice: the safer one, "pays first" (decision 5) |
 | `b-river` | B, which searches on the river. **`no`: its free match failed** |
-| `r4-river` | R4, which searches on the river, and plays its file everywhere else. It needs no leaf tables. For now it searches in pots of two only |
+| `r4-river` | R4, which searches on the river, and plays its file everywhere else. It needs no leaf tables. It searches in pots of two only ("Big pots", below) |
 | `b` | B alone. It plays in any case if results are read in two steps, because `b-council` is read through it. **It is only a version of its own if its switch says `yes`.** Else its page says "only measures", and nobody is asked to judge it |
 | Today's best | R4, in the same seat on the same cards. A win is a win over R4 |
 | The fixed file | R+, in the same seat too. The attackers are read against it, and **every limit counts against R+ as well** |
@@ -48,7 +54,12 @@ river. Both meet the same exam on the same cards. **Not launched.** Missing are 
 whoever else sits the exam. A test holds this for every way to leave versions out.
 
 **The safer council is the first choice**, because B's file is public, so anybody can practise against it (the manager). Its page is `council-pays-first.json`, the other one's `council-with-memory.json`.
-**`r4-river` sits only if its free match passes**, today.
+**`r4-river` passed its free match** (`../../search_next/river/RESULTS.md`, on `claude/river-match-1`): +1.8 ± 0.3 among strangers, +0.7, +0.8 and +2.4 at the three weak kinds, on six lab files.
+
+**Big pots: the match's rule sends a version that this kit can't seat.** The one that searches pots of three or more too won 0.1 more among strangers, about 0.9 more at the weak kinds and 20 more at the calling stations, so by the match's rule it should go. But
+its way to search big pots, `multi=average` without the focus on its own hand, is what the project forbade to launch after 13 December (`tools/multiway_guard.py`). With the focus no attacker could read it. So the version for pots of two sits, which passed by itself too.
+The match's setting isn't quite the forbidden one: it searches the river only, with eight times the work, and it was measured. Whether the ban should say so is the owner's and the manager's to decide. I haven't touched it. **The kit now asks the ban before it writes a
+config.** Until today only the rented machine did.
 
 **Nothing of the outside program runs on the rented machine.** The job downloads the file and its card tables, checks both against pinned checksums, and our own reader plays them. The way
 through its server isn't needed: our reader gave the server's answer 2.1 million times out of 2.1 million (`../../outside_bot/READER.md`), and is much faster.
@@ -60,8 +71,8 @@ through its server isn't needed: our reader gave the server's answer 2.1 million
 | | One session differs by | Sessions a test: a strong file, a weak kind, the other seating | So each question is known to |
 | --- | --- | --- | --- |
 | `b` | 55 to 64 bb/100, L4096 39 to 54 | 30,000, 36,000 (learned 144,000), 30,000 | 0.19 to 0.2 |
-| `b-council` | 14 to 38 from B | 1,500, 1,000, 300 | 0.24 among strong files, 0.6 at the weak kinds |
-| `r4-river` | 20 to 29 from R4 in this lab, 17 to 23 in the search session's | 2,500, 2,000, 400 | 0.3 among strong files, 0.3 at the weak kinds, 0.6 at the other seating |
+| `b-council` | 10 to 29 from B | 1,500, 1,000, 300 | 0.3 among strong files, 0.6 at the weak kinds, 0.9 at the other seating |
+| `r4-river` | 16 to 33 from R4 in this lab, 17 to 25 in the search session's | 2,500, 2,000, 400 | 0.3 among strong files, 0.3 at the weak kinds, 0.6 at the other seating |
 | In one step: `b-council`, `r4-river` | | 4,000, 1,000, 900 and 3,000, 5,000, 600 | |
 
 - At the usual sizes B alone would end at "not yet" in 95 of 100 exams. That is why it plays twice as many sessions.
@@ -76,16 +87,15 @@ through its server isn't needed: our reader gave the server's answer 2.1 million
 | `versions`, `b` | `yes` or `no`. It says `no` | The manager |
 | `versions`, `b-council` | The name of its frozen page: `council-pays-first.json`, or `council-with-memory.json`, or `no` | The manager, after decision 5 |
 | `versions`, `b-river` | `no`: its free match failed | Done |
-| `versions`, `r4-river` | The name of its frozen page, `river.json`, or `no` | The manager, after its free match |
+| `versions`, `r4-river` | The name of its frozen page, `river.json`, or `no` | The manager, after the test among five of B |
 | A council's page | Its options in one line, the commit that froze it, its label, what a faker wins from it, and how | Done, from `../../council/FROZEN_PAYS.md` |
-| `river.json` | The same for the search: its options, its speed and how the attackers read it (there already), the commit and its label | The search session |
+| `river.json` | The same for the search: its options, its speed, how the attackers read it, the commit and its label | Done, from `../../search_next/river/FOR_THE_EXAM.md` |
 | `owner on the file` | The owner's word on decision 1. Only if something on B is a version | The owner |
 | `no stored answer` | What B does where its file has no answer. It is `its own rule`: the best other answer we found brings 0.14 ± 0.03, too little to matter | Filled in, on the manager's word |
 | `owner on memory` | The owner's word on decision 3. Only if the council plays | The owner |
 | `owner on two steps` | The owner's word on decision 4. **It may stay blank**: then results are read in one step, with more sessions | The owner |
 
-**To swap or leave out a version is one line.** Its options stand on its page alone. A page with a blank on it is refused, and so is an option that isn't on the list. If its match says
-that R4's search should search big pots too, `river.json` gets that line instead; it is allowed already. A search with the focus on its own hand is refused: every hand would have a solve of its own, and no attacker could read it.
+**To swap or leave out a version is one line.** Its options stand on its page alone. A page with a blank on it is refused, and so is an option that isn't on the list. A search with the focus on its own hand is refused: every hand would have a solve of its own, and no attacker could read it.
 
 **Why the council's freeze isn't simply taken over from its own exam.** There it is frozen on R4 (`../../council/FROZEN.md`). On B one thing is different: where B has no stored answer it plays a
 simple rule, and the council takes such a player for a weak one. On a small model that opened its gate against 94% of equally good players (`../../outside_bot/COUNCIL_ON_B.md`). The cure changes the
@@ -108,7 +118,7 @@ It was tried with the real program on a lab file. The sum is the search session'
 ## Two steps
 
 **What is asked:** is B with something on top better than R4? In one step, the few sessions of the one that thinks must answer all of it. But B's play differs a lot from R4's, by 58 bb/100 in a session, and
-with the council or the search it differs from B's by only 10 to 38. So nearly all of the doubt is about B, and B alone can play thousands of cheap sessions beside it.
+with the council or the search it differs from B's by only 10 to 30. So nearly all of the doubt is about B, and B alone can play thousands of cheap sessions beside it.
 
 **In two steps:** what is added to B, on the few sessions, plus what B wins more than R4, on its many. Every limit, every bar and the two tests stay as they are.
 
@@ -124,8 +134,8 @@ hands. One session then differed by 44 bb/100 among strong files. With the repai
 
 | | One step | Two steps |
 | --- | --- | --- |
-| Chance that `b-council` passes | 0.76 | 0.96 |
-| Its tables at the lab's speed | 50 minutes | 23 minutes |
+| Chance that `b-council` passes | 0.73 | 0.96 |
+| Its tables at the lab's speed | 1 hour 51 | 49 minutes |
 | Chance that `r4-river` passes if it truly wins 1.0, 1.5, 2.0 | 0.73, 0.86, 0.87 | 0.66, 0.90, 0.91 |
 | Its tables at the lab's speed | 75 minutes | 46 minutes |
 
@@ -203,31 +213,31 @@ for two that pass says which of them is the bot. Its sizes are set already, it i
 ## The chances
 
 1,500 made-up exams each, through the exam's own reader with this exam's real config and sizes (`chances.py`). So a chance is known to about 0.01. The attackers are as in "The attackers":
-fcpa6 wins around 4 more from B than from R+, give or take 2. The council's sessions are counted at the 14 bb/100 that its repair left among strong files.
+fcpa6 wins around 4 more from B than from R+, give or take 2. The council's sessions are counted at the spreads that the small whole run measured.
 
 | The truth | Adopted | Refused | Not yet | What stops it | What leaves it open |
 | --- | --- | --- | --- | --- | --- |
 | B with the safer council ("pays first"), in two steps: two thirds of the gain | **0.96** | 0.04 | 0.00 | fcpa6 0.04 | nothing |
-| The same in one step | **0.76** | 0.04 | 0.20 | fcpa6 0.04 | the other seating 0.19, a weak kind 0.01 |
+| The same in one step | **0.73** | 0.04 | 0.23 | fcpa6 0.04 | the other seating 0.22, a weak kind 0.01 |
 | B with the other council, as measured on B at the weak kinds, in two steps | **0.96** | 0.04 | 0.00 | fcpa6 0.04 | nothing |
-| The same in one step | **0.78** | 0.03 | 0.19 | fcpa6 0.03 | the other seating 0.19 |
+| The same in one step | **0.76** | 0.03 | 0.21 | fcpa6 0.03 | the other seating 0.21 |
 | The safer council, if only a third of the gain is left on B, in two steps | **0.96** | 0.03 | 0.00 | fcpa6 0.03 | nothing |
-| The same in one step | **0.33** | 0.05 | 0.63 | fcpa6 0.05 | a weak kind 0.40, the other seating 0.20 |
+| The same in one step | **0.31** | 0.05 | 0.64 | fcpa6 0.05 | a weak kind 0.40, the other seating 0.22 |
 | B alone, exactly as measured | **0.05** | 0.95 | 0.00 | a weak kind 0.95, fcpa6 0.04 | nothing |
 | B alone, over what the weak tables leave open | **0.35** | 0.65 | 0.00 | a weak kind 0.64, fcpa6 0.03 | nothing |
 
-- **The council's chance rests on fcpa6 alone**, as long as a third of its gain at the weak kinds is there on B too. If nothing of it were left, it would pass in 1 exam of 50. Its trial on B, today, says more.
+- **The council's chance rests on fcpa6 alone**, as long as a third of its gain at the weak kinds is there on B too. If nothing of it were left, it would pass in 1 exam of 50. On B itself it keeps 74% ± 2.
 
 - **B alone stands or falls with them too** (below).
 - **A better answer where nothing is stored doesn't help B.** The best one we found brings 0.14 ± 0.03. To be allowed at the learned players, it must win about 0.25 there.
-- **With the council the weak kinds are no risk.** On B itself it wins 14.3 ± 0.9 more there (`../../outside_bot/COUNCIL_ON_B.md`), and on fresh sessions 14.3 ± 1.2 again. The safer council's two thirds of
-  that are enough too: it keeps 73%, so about 10 on B. Among strong files nobody has measured either of them on B: the table takes what the first one does on R4.
+- **With the council the weak kinds are no risk.** On B itself it wins 14.3 ± 0.9 more there (`../../outside_bot/COUNCIL_ON_B.md`), and on fresh sessions 14.3 ± 1.2 again. The safer council
+  wins 10.6 ± 0.8 there on B: formula 11.5, amateur 11.8, learned 8.5. The table counts with two thirds of 14.3, so a bit less. Among strong files the table takes what the first one does on R4, 0.5 lost at most. The small whole run says +2.0 ± 1.2 on B, too few sessions to count.
 - **Among strong files nothing is in doubt.** B's lead there, 1.41, is three times what a clear win takes (0.48).
 
 ### R4 with search on the river
 
-On paper the search repairs 3.6 ± 0.4 bb/100 of a lab file among strong players. What it brings on R4 is being measured today. The sums, if it loses nothing at the weak kinds, a strong
-file alone among five of it loses what it wins, and the attackers win no more from it than from R4:
+On paper the search repairs 3.6 ± 0.4 bb/100 of a lab file among strong players, and about half of it reached the chips: +1.8 ± 0.3 in the free match. **R4 may gain less.** It has 20 times as many card groups, so its river has less to repair.
+And the strangers in that match are relatives: the same tree and the same trainer. The sums, if it loses nothing at the weak kinds, a strong file alone among five of it loses what it wins, and the attackers win no more from it than from R4:
 
 | It truly wins | In two steps: adopted | Refused | In one step: adopted | Refused |
 | --- | --- | --- | --- | --- |
@@ -238,6 +248,7 @@ file alone among five of it loses what it wins, and the attackers win no more fr
 | +2 | 0.91 | 0.09 | 0.87 | 0.13 |
 | +3 | 0.91 | 0.09 | 0.87 | 0.13 |
 
+- **If it wins at the weak kinds too, it passes more easily**, in two steps: +1.8 among strong files and +1.3 at the weak kinds, as on the lab files: 0.94. Half of both: 0.58. A quarter of both: 0.03. In one step 0.95, 0.84 and 0.05.
 - **0.5 is about the least that can pass, by the exam's own bar**: a clear win twice.
 - **If something else gets worse, at +2:** 1 lost at every weak kind: 0.13. No gain at all in the other seating: 0.24. The attackers win 5 more: 0.61. 10 more: 0.02.
 - **It starts with a handicap that isn't its own.** wide-T already wins 5.3 more from R4 than from R+, R4 is 0.51 behind R+ at the learned players, and the limits count from R+ too. That is 1 refusal in 11.
@@ -300,7 +311,7 @@ All times a hand are the lab's, on a free container. A rented core was 1.6 times
 | BR6 on R+ and two known bad files | | 30 | 30 |
 | The known bad files at the tables | 7 | 7 | 4 |
 | `b`: its tables | 10 | 10 | 6 |
-| `b-council`: its tables | 28 | 26 | 16 |
+| `b-council`: its tables | 52 | 49 | 30 |
 | The attackers on it: they meet B alone | 3 | 3 | 2 |
 | `r4-river`: its tables, the job's very last | 49 | 46 | 29 |
 | The attackers on it | 12 | 12 | 7 |
@@ -308,22 +319,41 @@ All times a hand are the lab's, on a free container. A rented core was 1.6 times
 
 | What sits it | At the lab's speed | At the speed of the first exam |
 | --- | --- | --- |
-| **`b-council` and `r4-river`** | **2 h 35, $3.95** | **1 h 54, $2.90** |
-| **`b-council` alone** | **1 h 34, $2.40** | **1 h 16, $1.95** |
-| Both, read in one step | 3 h 19, $5.05: the end of `r4-river` doesn't fit | 2 h 21, $3.60 |
-| `b-council` alone, read in one step | 1 h 50, $2.80 | 1 h 25, $2.15 |
+| **`b-council` and `r4-river`** | **2 h 58, $4.50** | **2 h 08, $3.25** |
+| **`b-council` alone** | **1 h 57, $2.95** | **1 h 30, $2.30** |
+| Both, read in one step | 4 h 20: far more than fits | 2 h 59, $4.55 |
+| `b-council` alone, read in one step | 2 h 51, $4.35 | 2 h 03, $3.10 |
 
-- **The cap is $5 in both cases. Read in two steps, neither uses it up.** The machine works about 3 hours at most and keeps a quarter of an hour of the money to save and stop. If fcpa6 plays all 300,000 deals to the end against every file, that is up to
-  12 minutes more: $4.25 with both, $2.65 with the council alone, at the lab's speed.
+- **The cap is $5 in all cases.** The machine works about 3 hours at most and keeps a quarter of an hour of the money to save and stop. Read in two steps, both fit, just so at the lab's speed. If fcpa6 plays all 300,000 deals to the end against every file, that is up to
+  12 minutes more. Then the last minutes of `r4-river` wouldn't fit at the lab's speed. `b-council` alone always fits: $3.25 at most.
 - **If the time ends all the same, R4 with search is what is missing.** Its tables are the job's very last, after everybody's attackers and BR6. Then `b-council` has its answer, `r4-river` says "not yet", and
   everything finished stays in the bucket. That is the manager's order.
-- **The council thinks as long on B's file as on ours:** 63 against 63 core seconds for the same 16 sessions, 80 against 80 with five of it at the table. In the lab it took up to twice as long by the clock, only because
-  B's 28 GB don't fit into 15 GB of memory. The rented machine has 128.
+- **The safer council thinks about 1.8 times as long as the other one**, because it keeps an account for every player: 7.5 core seconds a session among strong files instead of 4.1, 6 to 9 at the weak kinds, and 35 instead of 17 where five of it play one strong file. Measured
+  on B's real file. The first version of this page had counted with the other council's times. By the clock the lab was slower still, only because B's 28 GB don't fit into 15 GB of memory. The rented machine has 128.
 - **The river search:** 3.9 core seconds a session for one, 15 for five, 0.26 for a deal of fcpa6 and 0.81 for one of wide-T (the search session's figures; this lab's are 4.1 and 16). The attackers play once in this exam, not once a test.
 
 ## The small whole run
 
-**Playing now**, with the real code of all three, B's real file and small lab files in place of ours. Its figures come here.
+**It is through** (24 December, 15:19 to 17:28 UTC, $0): the job from start to end over exactly the frozen code, with the safer council, both searches, B's real file, and small lab files in place of ours. Tuning seeds 1,316,635 to 1,316,637. It stopped once
+at this lab's own time limit and went on with its last nine tables. **Practice, no strength result.**
+
+| What it had to show | |
+| --- | --- |
+| The known reading | Repeats to the last digit |
+| `twin`, the same file under a second name | 0 at every table |
+| `likeliest`, `cut`, `thinker` | Refused |
+| `big-pot` | -5.8 ± 1.9 in 240 sessions, too few to refuse it. So the page says that this exam can't be trusted, as it should. The real exam plays 800: the two so far read -5.9 ± 0.9 and -7.1 ± 0.9, and refused it |
+| Illegal moves | None, in any table |
+| The look at the stand-in's river | +2.90 ± 0.38 on paper, so it was played |
+| Tables and attackers in two steps | Read. fcpa6 played 2,000 deals against the files and 700 against those that think, as set |
+| `r4-river`'s tables | The job's very last |
+
+| What is added to B, one session differs by | Among strong files | At the weak kinds | Five of it, one strong file |
+| --- | --- | --- | --- |
+| The council | 14, 11, 11, 10 | 20 to 29 | 14, 23, 2, 12 |
+| Search on the river | 28 to 29 | 17 to 31 | 23 to 34 |
+
+So the sizes hold. Only the other seating was counted too small for the council, 5 instead of about 15. Its chance stays 0.96 with that, also with 20.
 
 **R4 with search on the river, how much one session says.** R4 itself doesn't fit here, so a lab file with 10 card groups stood in for it, with the search and without, on the same cards (seed 1,316,639, 240 sessions
 a table, 80 in the last line). **Practice, no strength result:** this file is much coarser than R4, so the search has more to repair.
@@ -346,9 +376,9 @@ No illegal moves. The search session's own figure among strangers is 23, and 17 
 | No BR6 on B | **Unknown**, so over the line of 2. In the trial only BR6 found the hole `cut` | fcpa6 and wide-T decide, by the exam's rule for another tree |
 | The council's attackers have empty notes | Up to about 18 from five councils, about 4 from one, against somebody who has the file and knows the council. **Over the line of 2.** B's file is public, so anybody can have it | Nothing in the exam. Decision 3 |
 | Few sessions for everyone that thinks | Nothing in play. In one step a good council is left open in 1 of 5 exams | The limits count the error. Decision 4 |
-| The safer council instead of the other | 4.4 at weak tables on a lab file, about 4 on B. **Over the line of 2** | Decision 5. The exam reads what is left of the gain |
+| The safer council instead of the other | 4.4 at weak tables on a lab file, 3.7 ± 0.4 on B. **Over the line of 2** | Decision 5. The exam reads what is left of the gain |
 | `r4-river` isn't played if the look says under 1.0 | Up to about 0.5 among strong files, which the exam couldn't see | The look's figure is reported |
-| The search stops at the river, and only in pots of two | What more search might bring. Nothing against B or R4 alone | The free matches measure what it does bring |
+| The search stops at the river | What more search might bring. Nothing against R4 alone | Nothing here |
 | Search only the attackers can read, without a focus on its own hand | Unknown, the search session's choice | Its match plays the very version that sits here |
 | No outside bot at the tables | Unknown, but every table leans towards R4 | Nothing here |
 | B can't be trained further | Nothing now | It isn't the exam's question (`../../outside_bot/WHY_AND_WHAT_NOW.md`) |
