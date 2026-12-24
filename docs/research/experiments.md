@@ -11592,8 +11592,12 @@ gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
 - **A first cure, a cap on what one hand may say:** the same attack falls to -0.9 ± 0.8. It costs 2.6 ± 0.5 against weak players. **But somebody who
   knows it** limps at every chance for 20 hands, and then the attack is worth **+16.0 ± 4.3** (without the cap +18.4 ± 4.3 after 5 hands). So it is no cure.
 - **Decision times**, one thread, about 150,000 decisions: middle 2 ms, 99% under 6 ms, slowest 14 ms. Notes add about 6 ms a decision, after the hand.
+- **A second cure, a heavier hedge** (seed 1,317,135, the same 20,000 deals; the line, written before, was +5): fcpa6 still wins **+12.5 ± 2.6** more from *without* at
+  0.6 and **+11.4 ± 2.5** at 0.9. At the three weak kinds (seed 1,317,123, 167 sessions a kind, priced, average) *without* wins +16.1 ± 1.0 at 0.3, +15.1 ± 0.9 at 0.6 and
+  +14.2 ± 0.9 at 0.9; *with* +17.3 ± 1.0, +15.6 ± 0.9 and +14.7 ± 0.9. Cheap, but no cure. Not taken, and no third cure was tried.
+- **By opponent it is nearly even:** *with* wins about 3 from each weak player and gives about 3.7 to each faker who has our file and knows the rule.
 - **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
-- Nothing is adopted. Part 6, the choice, waits for a decision about the attack.
+- Nothing is adopted. Whether *with* may sit the exam with that on its label is the owner's decision.
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 

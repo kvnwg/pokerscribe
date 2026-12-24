@@ -26,7 +26,8 @@ Twelve of each kind are asked about each opponent (six in the audit's program).
    First 24 deals a kind, then 72 more for the moves still in the race. We play on in four simple ways,
    and the best one counts.
 3. **Compare** (`rule.rs`). Every kind must see a gain of more than one standard error.
-4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3. `hedge=X` sets another weight.
+4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3. `hedge=X` sets
+   another weight. A heavier one is cheap, but it doesn't make the council safe without the gate.
 
 **As a fixed strategy** (`salt=N`: `fixed.rs`, `deals.rs`), the same spot always gets the same answer. It hangs on what
 everybody can see, our two cards, the salt and the notes, and on nothing else.
@@ -73,6 +74,9 @@ council:FILE?tables=DIR&salt=1
 **The lab program**, `cargo run --release -p council --example lab`, plays versions and the plain file at the exam's weak tables
 (tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
 `docs/research/runs/council/read.py` reads its rows.
+
+**What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
+with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
 
 ## For the attackers
 
