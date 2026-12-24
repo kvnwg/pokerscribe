@@ -15,4 +15,5 @@ outside = { path = "../outside" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 
 [dev-dependencies]
+exam = { path = "../exam" }
 rayon = "1"

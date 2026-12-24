@@ -1,16 +1,18 @@
 //! Invented players: soft thresholds on a hand's place among all hands on the very board. Their
 //! numbers are drawn wide, so that some of them are like nobody and some like almost anybody.
 
+use std::sync::{Arc, OnceLock};
+
 use nlhe::{Action, State};
 
-use crate::cards::{GUTSHOT, STRONG_DRAW};
+use crate::cards::{Starts, GUTSHOT, STARTS, STRONG_DRAW};
 use crate::dice::Dice;
 use crate::spot::{drawn, raise_to, Did, Facts};
 
 /// The least chance a model gives to anything a player may do: nobody is ever ruled out.
 pub const LEAST: f64 = 0.004;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Invented {
     limp: f64,
     open: f64,
@@ -33,7 +35,21 @@ pub struct Invented {
     gutshot: f64,
     /// Bets, in pots, from the first to the second.
     size: (f64, f64),
+    kept: Arc<Kept>,
 }
+
+/// Chances worked out once: before the flop, and after it when nobody has bet, a spot has only a few
+/// cases for these players.
+#[derive(Debug)]
+struct Kept {
+    /// By case and what was done, then by starting hand.
+    before: [OnceLock<Box<[f64; STARTS]>>; 64],
+    /// The same for [`ROWS`] when checking is free.
+    free: [OnceLock<Box<[f64; ROWS]>>; 8],
+}
+
+/// Hands after the flop by hundredths of their place and by draw ([`crate::cards::OnBoard::row`]).
+pub const ROWS: usize = 3 * 101;
 
 fn soft(x: f64) -> f64 {
     1.0 / (1.0 + (-x).exp())
@@ -61,7 +77,45 @@ impl Invented {
             strong_draw: u(0.45, 0.9),
             gutshot: u(0.3, 0.7),
             size: (u(0.25, 0.65), u(0.65, 1.4)),
+            kept: Arc::new(Kept {
+                before: std::array::from_fn(|_| OnceLock::new()),
+                free: std::array::from_fn(|_| OnceLock::new()),
+            }),
         }
+    }
+
+    /// How a bet before the flop frightens: the number of the case and what thresholds shrink to.
+    fn tight(f: &Facts) -> (usize, f64) {
+        match f.bet / f.bb {
+            b if b < 12.0 => (0, 1.0),
+            b if b < 30.0 => (1, 0.6),
+            _ => (2, 0.35),
+        }
+    }
+
+    /// The chance of doing `did` before the flop, by starting hand.
+    pub fn before(&self, f: &Facts, did: Did) -> &[f64; STARTS] {
+        let bet = if f.unraised() { 3 } else { Invented::tight(f).0 };
+        let case = (bet * 2 + f.free() as usize) * 2 + f.can_raise as usize;
+        self.kept.before[case * 4 + did as usize].get_or_init(|| {
+            let places = &Starts::get().places;
+            Box::new(std::array::from_fn(|k| self.chances(f, places[k])[did as usize].max(LEAST)))
+        })
+    }
+
+    /// The chance of doing `did` after the flop, for the `rows` that count (the others stay 0).
+    pub fn after(&self, f: &Facts, did: Did, rows: &[u16]) -> [f64; ROWS] {
+        let chance = |row: usize| {
+            let x = self.worth((row % 101) as f64 / 100.0, (row / 101) as u8);
+            self.chances(f, x)[did as usize].max(LEAST)
+        };
+        if f.free() {
+            let kept = &self.kept.free[f.can_raise as usize * 4 + did as usize];
+            return **kept.get_or_init(|| Box::new(std::array::from_fn(chance)));
+        }
+        let mut all = [0.0; ROWS];
+        rows.iter().for_each(|&r| all[r as usize] = chance(r as usize));
+        all
     }
 
     /// What a hand counts for after the flop: its place, or more with a draw.
@@ -80,11 +134,7 @@ impl Invented {
             if f.unraised() {
                 (self.open_often * soft((self.open - x) / self.soft_start), soft((self.limp - x) / self.soft_start))
             } else {
-                let tight = match f.bet / f.bb {
-                    b if b < 12.0 => 1.0,
-                    b if b < 30.0 => 0.6,
-                    _ => 0.35,
-                };
+                let tight = Invented::tight(f).1;
                 (
                     soft((self.reraise * tight - x) / (0.5 * self.soft_start * tight)),
                     soft((self.call_raise * tight - x) / (self.soft_start * tight)),

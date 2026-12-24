@@ -17,7 +17,7 @@ results: `docs/research/runs/council/PLAN.md`.
 | D | Doubles of single real people, by a small network | 16 |
 | R | Hand-written amateurs, who think in "top pair" and "a draw" | 200 |
 
-Six of each kind are asked about each opponent.
+Twelve of each kind are asked about each opponent (six in the audit's program).
 
 ## One decision
 
@@ -26,13 +26,30 @@ Six of each kind are asked about each opponent.
    First 24 deals a kind, then 72 more for the moves still in the race. We play on in four simple ways,
    and the best one counts.
 3. **Compare** (`rule.rs`). Every kind must see a gain of more than one standard error.
-4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3.
+4. **Hedge** (`rule.rs`). Play the same moves out against copies of our own file, 100 deals, with a weight of 0.3. `hedge=X` sets
+   another weight. A heavier one is cheap, but it doesn't make the council safe without the gate.
+
+**As a fixed strategy** (`salt=N`: `fixed.rs`, `deals.rs`), the same spot always gets the same answer. It hangs on what
+everybody can see, our two cards, the salt and the notes, and on nothing else.
+
+- The deals of a spot come from one stream, dealt as if we held nothing. A hand of ours uses the first 24, then
+  the next 72, that share no card with it. So nothing hidden can have a say, and all our hands can be asked about at once,
+  each with exactly the answer it gets alone.
+- Before the flop the suits don't count, as they don't for the file: all hands of a kind get one answer.
+- The twelve models of a kind are always the same ones: the most unlike ones (`unlike.rs`). With six it mattered which six.
+- The kinds have their say one after the other, the quickest first. A move that one kind sees no gain in is out.
+
+Without a salt it is the audit's program, whose dice come from the deal. That one stays as the thing to measure against.
 
 Two switches come on top (`notes.rs`):
 
-- **Notes.** After each hand of a session, how well did each model foretell each player? The six that fit
+- **Notes.** After each hand of a session, how well did each model foretell each player? The twelve that fit
   best are asked. Notes end with the session.
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
+  - `loudest=1` caps what a single hand may say for "not like us": a factor of e at most, the hand being played included. What it says for
+    "like us" isn't capped, so the gate closes faster than it opens. Without the cap one odd hand can open it, a limp for example,
+    and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
+    every chance for 20 hands opens the gate all the same.
 
 ## Use
 
@@ -42,18 +59,52 @@ As an agent (`engine/crates/arena/agents.json`), wherever a program takes a name
 council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
 council:FILE?tables=DIR&notes=off&gate=off
 council:FILE?tables=DIR&kinds=GTD
+council:FILE?tables=DIR&salt=1
 ```
 
-`kinds=` leaves a kind out, for a test at a table made from that kind.
+- `kinds=` leaves a kind out, for a test at a table made from that kind. `kinds=none` is the plain file.
+- `salt=N` makes it a fixed strategy. `asked=N` (12) is how many models of each kind it asks, `set=N` (0) which ones: the
+  first twelve in order of unlikeness, the next twelve, and so on.
+- `home=salt` (the default with a salt) draws the file's own move from the spot, our cards and the salt.
+  `home=seat` draws it at the table like the plain file, with the same number, for comparisons.
+
+- `limit=MS` is the time for one decision at the table. When it is up, the file's move is made. Whoever reads the
+  council's chances gets the answer without a clock.
+
+**The lab program**, `cargo run --release -p council --example lab`, plays versions and the plain file at the exam's weak tables
+(tuning seeds only), at five strangers, or at players who change after 150 hands: the same cards and dice for all.
+`docs/research/runs/council/read.py` reads its rows.
+
+**What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
+with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
+
+## For the attackers
+
+LBR6 reads a fixed council as it reads a file (`strategy.rs`, `search lbr6`):
+
+```
+search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&home=seat&notes=off&gate=off' --play blueprint:FILE
+```
+
+- **Its chances for every hand at once.** With `home=seat` our file still mixes at the table, so a hand has a chance for each
+  move. With `home=salt` every hand has one move, and the attacker knows it.
+- **Only the hands it may still hold are judged.** A hand that its own moves so far would have brought here less than a
+  thousandth as often as its likeliest one gets the file's chances. It hardly weighs in anybody's sums. A hand that is
+  really held is always judged. `seldom=N` sets another bar than 0.001, and 0 judges every hand.
+- **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
+  they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
+  Its `--odds` tells after every hand how sure each council is that a player isn't like our file.
+
+LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
 ## What is checked
 
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
   makes the same move each time.
+- **The fixed strategy** (`tests/fixed.rs`). The cards nobody sees are dealt again and the chairs moved: no answer may
+  differ, with notes and gate or without. All hands at once get the answers they get one by
+  one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
+- **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
+  notes in the next hand of a session.
+- `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
-
-## What isn't there yet
-
-- The dice still come from the deal, as in the prototype. So the same spot can get another answer on
-  another deal, and the attackers (LBR6) can't play it. That is the next step.
-- No time limit yet.
