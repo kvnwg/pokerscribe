@@ -5,7 +5,9 @@ wins more. Is R4 with the council better than R4 alone? **Not launched. Its sett
 24 December, 10:35 UTC) and stand in `settings.json`. Only the owner's word is missing (below).** After that the launch takes minutes (`LAUNCH.md`).
 
 **Which council.** The one *with memory* at a hedge of 0.3: it keeps notes on each player, and a gate stays shut until somebody looks weak. 12 models of each kind, no time limit.
-Its session suggested R+ as the file underneath. This exam takes R4, which became today's best on the same morning. The reason is the same: whatever it then wins more comes from the council.
+**The file underneath is R4, not R+.** The council's own page says "best the exam's fixed file, R+", and the manager's session asked. I agree with R4, for three reasons. The owner's question is whether the bot gets better, and
+the bot is R4 since this morning. A council on R+ would have to beat R4 with a weaker file, and a win or a loss would mix two things. And its paid test at full size was on R4. What that page wants
+is kept: plain R4 plays in the same seat on the same cards, so every difference to it comes from the council. R+ stays the fixed file.
 The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to 15 bb/100 more from it, and the exam allows 10 (`../../council/PLAN.md`).
 
 ## Needs a decision (the owner)
@@ -52,7 +54,8 @@ answered in `QUESTIONS.md`.
 | not yet | Something is missing, or a figure is too loose to say | No answer. R4 alone stays. More cards only with a new plan |
 | (the exam itself is at fault) | A check of the exam on itself failed | No answer about anybody. The owner hears it first |
 
-**With every verdict stands what the exam can't see**, printed by the page itself (`beside` in the config), for five opponents and for one:
+**With every verdict stands what the exam can't see**, printed by the page itself (`beside` in the config), for five opponents and for one. First comes the label above, word for word from the council's own
+page (`../../council/FOR_THE_EXAM.md`), also beside a refusal:
 
 - **Somebody who has our file, knows the council and fakes weakness doesn't sit here.** What the lab found, bb/100 over a session (the council's own line is 5):
   after acting weak for 10 hands +6.5 ± 1.8, after limping at every chance for 5 hands +18.4 ± 4.3. The notes stood still while the attacker struck, so this is on the

@@ -128,6 +128,12 @@ at the other seating, where it costs most.
 
 So a good council is refused or left open a little more often. A bad one isn't adopted more often: every limit counts the error against it.
 
+## On another file
+
+`COUNCIL_ON` in `tools/exam/make_config.py` is the one place that names the file underneath. For a file that its own reader opens, like the outside bot's, `council_on` puts the council on any player's
+name: `plcp:{b}` becomes `council:plcp:{b}&map=1&...` with the same frozen options. `council_beside` gives the page's sentences for it. **Two things don't come along by themselves:** the council's program has to know that reader, which
+it does only on that session's branch today, and all the figures here are the council's on our own files.
+
 ## The small whole run
 
 **Sound, from the first step to the page.** 24 December 2026, 81 minutes on a free container with 4 cores, $0, tuning seeds 1,316,644 to 1,316,646. The real job with the real reader: small files, few
@@ -150,5 +156,5 @@ sessions, and the council with the settings that were frozen while it ran (`dry_
 | The seven old tables, average | +21.1 ± 3.3 |
 
 - **Its verdict was "don't adopt", as it must be at this size:** 100 sessions a strong file can't show that it is above the limits against the fixed file. At the real size that error is 0.19 instead of 1.5.
-- **The page prints both sentences** about what the exam can't see, and the sum for one opponent, beside that refusal too.
+- **The page prints what the exam can't see**, and the sum for one opponent, beside that refusal too. The council's label came later, and a test holds it to the council's page word for word.
 - The page was printed again with the words as they are now. The figures are the run's own.

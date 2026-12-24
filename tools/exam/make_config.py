@@ -262,8 +262,9 @@ FIGURE = r"\+(\d+\.\d) ± \d+\.\d"
 
 def council_settings(x: Optional[dict] = None) -> dict:
     """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they
-    were ``frozen in``, what somebody wins more from five councils who knows them and ``fakes weakness`` (a figure like +1.2 ± 0.3), ``how``
-    that player did it, and the ``owner on memory``: that it is enough if the attackers meet it with empty notes."""
+    were ``frozen in``, its ``label`` in its makers' own words, what somebody wins more from five councils who knows them and ``fakes
+    weakness`` (a figure like +1.2 ± 0.3), ``how`` that player did it, and the ``owner on memory``: that it is enough if the attackers meet
+    it with empty notes."""
     if x is None:
         with open(COUNCIL, encoding="utf-8") as f:
             x = json.load(f)
@@ -272,9 +273,9 @@ def council_settings(x: Optional[dict] = None) -> dict:
         if not ok:
             raise SystemExit(f"{COUNCIL}: {what}")
 
-    words = ("options", "frozen in", "fakes weakness", "how", "owner on memory")
+    words = ("options", "frozen in", "label", "fakes weakness", "how", "owner on memory")
     need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
-    blank = [k for k in words[:4] if not x[k].strip()]
+    blank = [k for k in words[:-1] if not x[k].strip()]
     need(not blank, f"{', '.join(blank)} still empty. The council's session fills them once its settings are frozen")
     pairs = [o.partition("=")[::2] for o in x["options"].split("&")]
     options, may = dict(pairs), {**COUNCIL_OPTIONS, **COUNCIL_MORE}
@@ -294,20 +295,33 @@ COUNCIL_SESSIONS = {"strong": 4000, "weak": 1000, "turned": 900, "old": 150}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
 
 
+def council_on(player: str, options: str) -> str:
+    """The council on top of a file's own player, as a config names that one: ``blueprint:{r4}&map=1``, or ``plcp:{b}`` for the outside
+    bot's file, which its own reader opens."""
+    file = player.removeprefix("blueprint:")
+    return "council:" + file + ("" if "map=1" in file.split("&") else "&map=1") + "&" + options
+
+
+def council_beside(on: str, x: dict) -> List[str]:
+    """What the page says of a council on ``on`` whatever the verdict, from its settings ``x``."""
+    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
+    return [f"Its label, in its makers' words from before this exam: \"{x['label']}\"",
+            f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
+            f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
+            "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
+            "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
+            f"{on} and not about the council.** The owner on this: {x['owner on memory']}"]
+
+
 def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     """The exam of the council on ``COUNCIL_ON``, against that file alone. There is no new file."""
     have, on, x = our_files(), COUNCIL_ON, council_settings(made_up)
     files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
     cfg = with_strangers(strong("council", f"The exam of the council on {on}, against {on} alone. Its settings were frozen in {x['frozen in']}.",
                                 seed, files, [{"name": "council", "br6": NOT_A_FILE}], [on], kept(), best=on, br6=BR6, old_tables=OLD_TABLES))
-    cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (on, x["options"])
-    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
-    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=[
-        f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
-        f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
-        "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
-        "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
-        f"{on} and not about the council.** The owner on this: {x['owner on memory']}"])
+    cfg["agents"]["council"] = council_on(cfg["agents"][on], x["options"])
+    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=council_beside(on, x))
+    cfg[J.BEFORE] = FIXED       # for attacks on a free machine later (exam/council/LAUNCH.md, "Afterwards")
     return cfg
 
 
