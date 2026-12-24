@@ -14,3 +14,5 @@ push failed, the lines are kept
 18:29 B-same from 300
 18:30 B-same from 450
 18:31 B-same from 600
+finished
+2026-12-24T18:31:23Z machine 1 finished
