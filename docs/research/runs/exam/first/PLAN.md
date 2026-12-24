@@ -78,7 +78,7 @@ At half the outside bot's assumed speed: 65 minutes, $1.65. With everything half
 | BR6 isn't asked about L4096 | **Unknown**, so over the line of 2. The owner decides it with this plan | fcpa6 and wide-T only. The record run above |
 | L4096 passes fcpa6 with a true loss of up to about 7 | That much against such an attacker | Limit 10, error included, is the approved rule |
 | The outside bot plays 9,000 sessions, not 15,000 | Nothing on average. The error is 0.19 to 0.20 | The limit of 0.22 |
-| Two versions in one exam | Two chances of a false win. Each needs 2.5 standard errors twice, so under 0.0001 together | The second test |
+| Two versions in one exam | Two chances of a false win, at two questions each. Each needs 2.5 standard errors twice, so about 0.0002 in all | The second test |
 | BR6 only just saw `cut` in the trial (+5.9, limit 5) | A smaller hole in R4 would pass | Nothing here |
 
 **Coverage.** Strong files with the same menu (R+, the second stranger), with another menu (the outside bot), weak players of three kinds,
