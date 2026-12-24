@@ -1105,6 +1105,68 @@ On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`
 deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
 flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
 
+### Is a searcher any good (`quality/`)
+
+`search quality --agent NAME [--tables DIR] [--threads T] [--out FILE]` prints one page about a
+`search6:` name, with a bar beside each figure. It plays no match, so there is no luck of the cards in
+it. The bars and the seeds are `docs/research/runs/search_next/PLAN.md`'s; the results are in that
+folder. Two names joined by a comma get the same spots and hands, and the second page says how it
+compares with the first.
+
+- **A, what the played move gives up** (`quality/spots.rs`). Real spots at the start of a round, from
+  hands at the seven tuning tables and among copies of the file. The searcher's play for the round is
+  scored against a best reply to a converged solve of the same spot, from the ranges the searcher
+  itself starts from. Pots of two: the same solver, run on until it is within 0.1% of the pot (river)
+  or 0.25% (turn, flop). Rivers of three: `quality/vector.rs`, a solver that updates every hand at
+  once. The bar: less than the plain file gives up, by 2 standard errors, and at most 5% of the pot.
+  There is no cheap reference for rivers of four or more and for turns and flops of three or more, and
+  the page says so.
+- **B, how well it guesses the others' cards** (`quality/reading.rs`). The weight on the real hand
+  against a blind guess, in bits, at the start of the flop, the turn and the river.
+- **C, thin rows and all-ins** (`quality/decisions.rs`). Over its own decisions: the share of rows with
+  under 50 updates, and how often it goes all in, against the file.
+
+`--checks`, `--kinds`, `--spots`, `--hands F/T/R` and `--decisions` choose what to check and how much of
+it. `--table NAME` takes check A's spots from one table, every one its hands have from the first deal on, so that a street's
+gain can be counted a hand. Under 10 spots or hands, or 50 decisions, the page says "not judged". The checks call the functions
+that the play calls (`Search6::start_ranges_for`, `solve_two`, `solve_multi`), so they can't test a
+different searcher by mistake, and they change nothing in how it plays.
+
+### The four repairs of pots of three (`docs/research/runs/search_next/PLAN.md`, step 6.2)
+
+Each is one setting in a searcher's name and off unless named. With none of them a searcher plays as
+before, to the bit.
+
+- **More work on rivers of three**: `miters=FLOP/TURN/RIVER`, which was there.
+- **A share of blind guess in the reading of opponents**: `blind=0.2`. At the start of a searched round
+  every opponent's range is mixed with that share of a flat one (`Search6::start_ranges_for`). What is
+  carried from round to round stays the betting's. Small weights are cut before the mixing, and the
+  solve then cuts nothing.
+- **A share that grows**: `blind=grow:START:WEIGHT` (`grow.rs`). Each opponent is seen as one who, hand
+  by hand, plays like the file or plays blindly. The share is the chance of the second, from how
+  likely the file is to do what the player did, and it is learned over a session. Seated in a session
+  (`agents::KnowingPlayer`) the searcher keeps a note on every player. Asked as a plain strategy, by an
+  attacker for example, it meets everybody for the first time.
+- **Turns of three cut at the river card**: `mturn=river`, which was there. `search turn-judge --agent
+  NAME` is its judge (`quality/turns.rs`): real turns with a sample of hands, solved for every hand at
+  once over all rivers, against the searcher's turn solved to the end and cut at the river card.
+
+Limps need no repair of their own when the file's tree has them: check B counts how many limps the file
+still reads as raises.
+
+### For lab matches: which hands are searched, whose leaf tables, how much is kept
+
+Four more settings in a searcher's name (`docs/research/runs/search_next/MATCH.md`, `old_tables/PLAN.md`). All are off unless named.
+
+- `flops=big` or `flops=two`: only hands whose flop three or more players, or just two, see are searched. The file plays the
+  rest. When two searchers differ in big pots alone, `flops=big` in both leaves the difference between them the same to
+  the last digit, and a match costs an eighth to a third. It doesn't go with `adapt=on`.
+- `streets=river`, `streets=flop+river` and so on: only these streets are searched. The file plays the others and reads everybody
+  there. Without the flop no leaf tables are needed. `docs/research/runs/search_next/streets/` asks what each street brings.
+- `leaf-of=FILE`: the leaf tables are FILE's, not the strategy's own. Refused unless both files have the same tree and card
+  tables. Without it, tables of another file are refused as before.
+- `cache=N`: how many solves of pots of two are kept (at least 8; 1,024 without it). It bounds memory and never changes play.
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
@@ -1745,6 +1807,15 @@ method.
   twice, a missing action played, the frozen probabilities matched by position and not by
   action, and no size check.
 
+- `tests/quality.rs` (`search quality`, a small six-seat file): the river reference nears an equilibrium
+  by the exact measure (`multi/exact.rs`), gives up little against its own best reply, and no play beats
+  that reply; a hand that always wins or always folds is worth what it should be; every kind of spot is
+  scored the same on one thread and on several; a searcher as good as the reference gives up next to
+  nothing; bits count from a blind guess; a searcher of pots of two reads the others as the file does;
+  decisions are counted by the size of the pot, and a solve of 64 iterations fails the bar on thin rows;
+  the hands come from the tuning tables and from copies, never from a held-out table. In `page.rs`: a
+  bar isn't read on a handful.
+
 ## To do
 
 - **Bound `Search6`'s caches by memory, not by entries.** `Search6` (`src/six.rs`, `Caches`)
@@ -1809,6 +1880,9 @@ method.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
+- `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,
+  `decisions.rs`), their hands (`hands.rs`), the reference for rivers of three (`vector.rs`) and the
+  page (`page.rs`).
 - `src/census.rs`: `search census`, the counts of a file among copies of itself (ROADMAP 4.5).
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.

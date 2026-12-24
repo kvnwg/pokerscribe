@@ -11783,6 +11783,30 @@ groups, 18M rounds on 4 threads, several averages from one training. Rule writte
 - **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
 - The engine is unchanged. The two repairs are kept as patches with their tests.
 
+## Search checks: one page that says whether a searcher is any good (24 Dec 2026, $0)
+
+- **What**: `search quality --agent NAME` gives three checks without a match: what a played move gives up on real spots (A), how well
+  the searcher guesses the others' cards (B), thin rows and all-ins (C). Bars written beforehand, a lab file with 10 card groups,
+  seeds 1,317,281 to 1,317,340. **`runs/search_next/README.md`.**
+- **The two known faults fail it.** On rivers with three players the searcher of 13 December gives up 76.4 ± 15.5% of the pot, the
+  repaired one with 4,096 iterations 14.2 ± 2.8%. The bar is 5%.
+- **Pots of two are fine**: 0.3 to 0.6% of the pot on every street, where the plain file gives up 1.8 to 3.3%.
+- **The card reading is bad outside copies and tight players**: at stations about 5 bits worse than a blind guess, and more than half of
+  the hands they really hold are left out of the solve. Lab file only: the next base file comes from another trainer.
+- Nothing is adopted, and the searchers play as before, to the bit.
+
+## Four repairs of search in big pots, one at a time (24 Dec 2026, $0)
+
+- **What**: the four repairs of the audit's step 6.2, each a setting that is off by default. File 1 chooses, file 2 confirms on fresh
+  spots. Rules written beforehand. **`runs/search_next/README.md`.**
+- **Kept: 32,768 iterations on rivers of three** instead of 4,096. It gives up 3.3 ± 0.7% of the pot instead of 16.1 ± 4.4%, and on file 2
+  4.3 ± 0.9% instead of 13.0 ± 2.8%. It passes the bar and costs 0.4 seconds a solve.
+- **Kept, but short of its bar: 20% blind guess in the reading of the others.** It gains 3.00 ± 0.16 bits, 3.09 ± 0.15 on file 2. No fixed share
+  passes. A share that grows with what a player does comes much closer (+0.13 ± 0.08 bits on average) and still misses at three places,
+  so it stays off.
+- **Nothing to repair: limps.** A tree with limps reads none of 8,200 as raises. A tree without them, like R4's, is another matter.
+- **Not kept: turns of three cut at the river card.** 1.3 ± 1.3% of the pot better, 6 seconds a solve more.
+
 ## The next exam is ready: R4 is today's best, and BR6 trains longer (24 Dec 2026, $0)
 
 Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today's best and the fixed file"; `runs/exam/br6_length/`; `runs/exam/next/`.

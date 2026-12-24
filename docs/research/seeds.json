@@ -760,6 +760,14 @@
       "date": "2026-12-24"
     },
     {
+      "name": "audit-search-next",
+      "milestone": "later",
+      "seeds": [1317281, 1317340],
+      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. 1,317,330 to 1,317,332 named a throwaway file and trial runs whose figures decide nothing. Whether older leaf tables will do (old_tables/PLAN.md): the training 1,317,333 and the leaf tables 1,317,334 and 1,317,335. Which street brings search's gain (streets/): the paper estimate's spots 1,317,336, base trainings 1,317,337 and 1,317,338, stranger trainings 1,317,339 and 1,317,340. The leaf-table question plays the first of these strangers too. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/search_next/PLAN.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "trainer-average",
       "milestone": "later",
       "seeds": [1317361, 1317400],
