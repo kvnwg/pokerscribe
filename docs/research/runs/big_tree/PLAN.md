@@ -83,7 +83,7 @@ December), $1.56 with its disk. It takes 64 of the project's 72 cores, so nothin
 | While writing a file | the same. Files are written in blocks (`streamed_export`, new in part 1). In memory it would be 47 GB more, too much for this machine |
 | A strategy file | 16.5 GB, four of them |
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
-| Disk | 500 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files and 30 GB spare |
+| Disk | 520 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files, L4096 and 30 GB spare |
 
 **Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes. So a
 Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary machine would

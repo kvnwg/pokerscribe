@@ -3,7 +3,7 @@ output."""
 import math
 
 SPOT, ORDINARY = 1.445888, 2.42432      # c4a-highcpu-64, us-central1, Google's pages, 24 Dec 2026
-DISK = (500 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140 * 1.048576) * 0.04) / 730
+DISK = (520 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140 * 1.048576) * 0.04) / 730
 SITUATIONS, ROUTE_L = 2.81, 2.49        # the bigger tree's and Route L's, against today's
 R4 = 4.096e9 * SITUATIONS               # iterations that give this tree R4's training a situation
 
