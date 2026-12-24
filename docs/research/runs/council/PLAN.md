@@ -797,7 +797,7 @@ measured against a move our file does make.
 ### The bars, all three needed
 
 **Bar 1: the weak kinds.** 300 sessions a kind, the same cards for the plain file, the frozen version and this one, priced. This one keeps at least two thirds of what the frozen one wins, on
-the average of the three kinds, and is above the plain file at each kind by 2.5 errors. The version as asked plays along and decides nothing.
+the average of the three kinds, and is above the plain file at each kind by 2.5 errors. The version as asked (0.06, not shared, no credit, but with the 5% line) plays along and decides nothing.
 
 **Bar 2: the two-step attack, five councils at the table, at most +5 bb/100 over the session.** The highest of all the readings below counts.
 
