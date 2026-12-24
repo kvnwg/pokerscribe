@@ -1,6 +1,6 @@
 # A first look: what the attackers win from the outside bot's file B
 
-24 December 2026, $0. **fcpa6 is read. wide-T is still playing: 2,000 of 5,000 deals so far.**
+24 December 2026, $0. **Both attackers are read. A second reading of fcpa6, with a better play before the flop, is running.**
 
 **fcpa6 wins 2.46 ± 1.61 bb/100 more from B than from our lab file. By the rule below that is "doubtful", and only just:** the range is -0.7 to +5.6, and "fine"
 ended at 5. **wide-T wins far less from B** than from our file or from R+. Nothing here says that B can't pass.
@@ -8,7 +8,7 @@ ended at 5. **wide-T wins far less from B** than from our file or from R+. Nothi
 | bb/100, the same deals (seed 1,316,676) | From B | From our lab file | Difference |
 | --- | --- | --- | --- |
 | **fcpa6**, 100,000 deals | 37.75 ± 1.29 | 35.29 ± 1.22 | **+2.46 ± 1.61** (95%: -0.69 to +5.61) |
-| wide-T, the first 2,000 deals | 188 ± 16 | 323 ± 18 | -135 ± 18 |
+| wide-T, 5,000 deals | 193.1 ± 9.9 | 330.9 ± 11.0 | **-137.8 ± 11.7** |
 
 No illegal move.
 
@@ -21,8 +21,8 @@ From the raw files of the first exam (seed 1,316,712, other deals):
 | fcpa6 | 43.35 ± 1.34 (100,000 deals) | 43.67 ± 2.70 (25,000) |
 | wide-T | 313.1 ± 7.7 (11,000 deals) | 316.7 ± 7.7 (11,000) |
 
-- **wide-T can be compared.** It has the exam's settings here and plays no file of its own. From R+ it wins 313, from our lab file 323, from B only 188: about
-  **125 ± 17 less than from R+**, on other deals. The exam allows 20 *more*. So this condition should hold easily.
+- **wide-T can be compared.** It has the exam's settings here and plays no file of its own. From R+ it wins 313, from our lab file 331, from B only 193: about
+  **120 ± 13 less than from R+**, on other deals. The exam allows 20 *more*. So this condition should hold easily.
 - **fcpa6 can't be compared with R+ through these levels, and the sum asked for can't be done.** Before the flop fcpa6 plays R+ in the exam and our lab file here. So 35 here
   against 43 there mixes two things: another victim and a weaker attacker. I had written that a lab file would be much easier to attack than R+. The figures don't show that.
 - **What it means for the exam:** the limit is 10 more than from R+, error included. If B stood to R+ as it stands to our file, it would pass with +2.5. That "if"
@@ -37,6 +37,8 @@ From the raw files of the first exam (seed 1,316,712, other deals):
 
 Each ± 2.4 to 4.3. The most B gives more is in the big blind and one seat after the first (4.6 and 4.8), within the errors. Pots of two on the flop bring 32.5 from B and 28.8 from ours, pots of
 three 5.5 and 6.1. B sees more flops: 309,000 hands with two players, against 260,000. No single leak stands out.
+
+wide-T wins less from B in every seat (125 to 274, from our file 285 to 383). Half of the distance is won before the flop: 79 against 158.
 
 ## The rule, written before the first deal
 
