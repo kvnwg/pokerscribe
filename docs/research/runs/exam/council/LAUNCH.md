@@ -11,8 +11,8 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 | Pull request | What it brings | Why the launch needs it |
 | --- | --- | --- |
 | #351 | The council, frozen | It is the version. **Merged on 24 December, 11:32 UTC** |
-| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through |
-| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps. After #355 |
+| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through. **Merged on 24 December, 12:59 UTC** |
+| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps. **The only one still to come** |
 
 **What must wait until this run is started:** #357 (the outside bot's file as a base), and that file's reader inside the council. Both change crates the council is built from. Step 2 would
 then say `THE COUNCIL CHANGED` and stop, and rightly so. If one of them is on main already, the council's session first shows that its moves are the same to the last digit, and then puts the newer
