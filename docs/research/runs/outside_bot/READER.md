@@ -6,8 +6,8 @@ our programs, `plcp:FILE?tables=DIR`, and needs no server any more.**
 **A mistake of mine first.** The first run of two checks used the seeds 1,316,800 and 1,316,801. They belong to the exam: the first to its judging
 range, the second to its **sealed** range. I hadn't looked them up in `seeds.json`. Only random players played there, no version of ours was seated and
 no score was printed, so nothing about any version was learned. But some deals may be the ones a later exam match on those seeds would use.
-Both checks were run again on 1,316,912, this bot's own debugging seed. Those are the figures below. **To decide: does 1,316,801 stay in the sealed
-range?** The safe way is to leave it out, 99 others remain.
+Both checks were run again on 1,316,912, this bot's own debugging seed. Those are the figures below. **Decided by the manager
+that morning: both seeds are left out of the exam for good** (`docs/research/seeds.json`, `engine/crates/exam/README.md`).
 
 ## Is it right?
 
