@@ -11825,6 +11825,23 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
   - a version better than both wins both questions and fails nothing. It ends at "not yet", because two attackers play too few deals at this size to settle;
   - the four bad versions are refused, `twin` reads 0, the known reading is the same, no illegal moves.
 
+## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
+
+R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone. Not launched, and on hold since 13:13 UTC: the next exam is #362. Plan, launch page and every figure:
+`runs/exam/council/`. Small lab files, tuning seeds 1,316,642 to 1,316,649. bb/100, one standard error.
+
+- **The small whole run is sound:** 81 minutes on a free container, from the first step to the page. The four known bad versions were refused, each by its own check. The fixed file under a second
+  name and a council without models read exactly 0, and the known reading repeated.
+- **The other seating refuses the council *without* memory.** One strong file among five of it wins +8.2 ± 1.6 more than among five plain files (a copy of ours, 360 sessions, hedge 0.6), +8.5 ± 1.8 at
+  0.9, and a stranger +4.4 ± 2.1. The exam allows 0.75. Yet one such council among five files wins +6.4 ± 2.7: **a win in one seating says nothing about the other.** *With* memory: 0.00 and -0.35 ± 0.22.
+- **A figure doesn't depend on the order or the threads,** and the notes begin empty at every new table. Tests hold that.
+- **The attackers nearly always meet the file underneath:** 9 of 4,000 deals changed at fcpa6, 6 of 200 at wide-T, where odd sizes can open the gate within one hand.
+- **Price:** 73 core hours for the council, the whole exam about 2 hours 10 and $3.30, cap $5. A rented core was 1.6 times as fast as the lab's at the same table.
+- **The free check with the frozen settings passed** (seed 1,316,648, 300 sessions a table): 0.00 among copies, +0.49 ± 0.40 among strangers, 0.00 and -0.27 ± 0.35 in the other seating (limits 0.75), and
+  +18.6, +18.0 and +15.3 at the weak tables.
+- **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
+- **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
+
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
 `engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.
@@ -11834,9 +11851,32 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
 - Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
 - **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
 
+## The outside bot's file at our weak tables: close behind R4 (24 Dec 2026, $0)
+
+Could the outside bot's file B be the base of our own bot? Plan, rule and figures: `runs/outside_bot/AS_BASE.md`; raw results in its `as_base/results/`.
+
+- **Weak tables** (the exam's, seeds 1,316,710 and 1,316,711, 6,000 sessions a kind and seed, 36,000 in all): B minus R4 is -0.36 ± 0.50 (formula),
+  -0.23 ± 0.58 (amateur), -1.45 ± 0.58 (learned), together **-0.68 ± 0.32**. No illegal move, no unusable answer.
+- **By the rule fixed before:** "Only with the council on top", if fcpa6 wins at most 10 more from B than from R+. That isn't measured, so the answer is open.
+- **B's server doesn't say when it has no stored answer.** The adapter counts it now: 34.08% against five calling stations (the author's program: 34.16%), and
+  0.17 to 0.29% at our weak tables.
+- **Attackers, speed only** (seed 1,316,640): fcpa6 needs 0.44 s a deal on 4 cores, wide-T 2.3 s.
+
+## Our own reader of the outside bot's file: the same answers as its server (24 Dec 2026, $0)
+
+B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the attackers, the council and the table match. `runs/outside_bot/READER.md`; raw results in `reader/` there.
+
+- **Against the server, no difference:** 238,132 decisions without strange bets and 573,546 with any bets (seed 1,316,912), 1,320,136 in real matches
+  (1,316,902 and 1,316,904 to 1,316,906). Every chance to the last digit sent, and the same move drawn.
+- **Played again:** all 36,000 sessions of the weak tables the same, in 2.4 minutes. The match of #346 wasn't: R4's and R+'s files aren't on that machine.
+- **Speed, file in memory:** all 1,326 hands at a new situation in 56 (before the flop) to 170 microseconds (river), one thread. fcpa6 0.024 s a deal on 4 cores
+  (over the server 0.44), wide-T 0.31 s (2.3).
+- **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
+  score. Repeated on 1,316,912. Both seeds are left out of the exam for good (`seeds.json`).
+
 ## The council on the outside bot's file: it pays there too (24 Dec 2026, $0)
 
-Our council on top of file B, read by our own reader. Page, rule and raw results: `runs/outside_bot/COUNCIL_ON_B.md`, `council_on_b/` there. The code is a patch there until the reader is on main.
+Our council on top of file B, read by our own reader. Page, rule and raw results: `runs/outside_bot/COUNCIL_ON_B.md`, `council_on_b/` there. The code is on main (#367).
 
 - **The council (frozen, *with* memory) against plain B at the three weak kinds: +14.3 ± 0.9 priced** (formula +14.8 ± 1.4, amateur +16.0 ± 1.7, learned +12.0 ± 1.3), chips +13.0 ± 1.3.
   167 sessions a kind, tuning tables 1,316,636, cards 1,317,191. The rule was pushed before it ran. Nothing is adopted by it.

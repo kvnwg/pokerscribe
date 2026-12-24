@@ -28,6 +28,12 @@ cargo build --release -p outside
 - **For the exam** (`outside::seat`): inside one session the same question is asked once and its answer kept. It can't be
   used with `?search=on`, where an answer isn't fixed. `asked` in the counts is what the bot was really asked.
 
+## Its file, read by us
+
+`plcp:FILE?tables=DIR` plays the bot's published strategy file without the bot (`src/plcp/`): the same answers as its server on 2.1 million
+decisions. It is a `Strategy` like our own files, so the exam, `outside-lbr6`, `council:plcp:...` and `outside-match` seat it.
+Proofs, speed and the commands of `outside-reader`: `docs/research/runs/outside_bot/READER.md`.
+
 ## The attackers against it
 
 `outside-lbr6` is `lbr6` with one more kind of opponent, `outside:127.0.0.1:PORT`. An attacker asks for the chances of all the

@@ -1488,7 +1488,7 @@ pub fn solve_street_values_with(
     solve_late_street(menus, settings, inputs, &extras)
 }
 
-fn solve_late_street(
+pub(crate) fn solve_late_street(
     menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,

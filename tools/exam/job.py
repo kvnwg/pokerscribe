@@ -25,6 +25,8 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 9. ``exam-scorecard.md``, ``exam-reading.json`` and ``exam-ledger.csv``, rewritten after every step.
 10. BR6 against a file with another betting tree, in that tree. It is reported and decides nothing, so it comes last,
    and a failure there only puts its reason on the page.
+11. If the config names a file under ``before the flop``: that file's play before the flop, small enough to keep
+   (``exam-before-the-flop.pack``), for attacks on a free machine later. No question of the exam uses it, and a failure is only logged.
 
 Exits: 0 done, 75 on SIGTERM, 2 on a refusal, 1 on another failure (tools/cloud starts the job
 again). Standard library only.
@@ -69,6 +71,7 @@ ABS = ("river.abs", "turn.abs", "flop.abs")
 # BR6 in another betting tree: the memory it must find free (GB, and times the file: all that it reserves, so more than it
 # ever uses, docs/research/runs/exam/first/PLAN.md), how long it may take, and how often it is started.
 OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2}
+BEFORE = "before the flop"      # the config's key for the last step
 
 
 # --- the config --------------------------------------------------------------------------------------
@@ -214,6 +217,7 @@ def check_config(cfg: dict) -> None:
         need(all(x.partition(".")[0] in known for x in re.findall(r"{([^}]*)}", a)), f"agents.{n}: a file nobody named")
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
     need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
+    need(cfg.get(BEFORE) is None or cfg[BEFORE] in files, f"{BEFORE}: a file in files")
     guests = [n for n in agents if R.outside(cfg, n)]
     own = {files[f]["cards"] for f in (R.plain_file(cfg, cfg["best"]), R.plain_file(cfg, cfg["fixed"])) if f in files}
     for n in cfg["strangers"]:
@@ -686,6 +690,22 @@ class Job:
             write_json(self.dir, R.br6_name(who), got)
             self.progress("own_tree", 1)
 
+    # --- 11: for later, not for this exam ---
+    def before_the_flop(self) -> None:
+        """One file's play before the flop, cut out and packed (``blueprint``'s ``before-the-flop`` and ``pack``). A program that can't
+        do that yet refuses at once, and the exam is done all the same."""
+        name, out = self.cfg.get(BEFORE), R.PREFIX + "before-the-flop.pack"
+        if name is None or self.got(out):
+            return
+        cut, packed = os.path.join(self.work, "before-the-flop.bps"), os.path.join(self.work, out)
+        try:
+            self.run_one("before-the-flop", [self.bins["blueprint"], "post-process", "--strategy", self.where(name)["path"], "--out", cut,
+                                             "--how", "before-the-flop"], limit=180)
+            self.run_one("before-the-flop-pack", [self.bins["blueprint"], "pack", "--strategy", cut, "--out", packed], limit=60)
+            os.replace(packed, self.path(out))
+        except (Failed, OSError) as e:
+            self.log(f"{name}'s play before the flop wasn't kept, and nothing here needs it: {e}")
+
     # --- 9: the reading ---
     def progress(self, what: str, k: int) -> None:
         cfg, self.step = self.cfg, self.step + 1
@@ -707,7 +727,7 @@ class Job:
         os.makedirs(self.work, exist_ok=True)
         try:
             for step in (self.check_job, self.sources, self.build, self.prepare, self.known, self.play,
-                         self.attackers, self.br6, self.read, self.own_tree):
+                         self.attackers, self.br6, self.read, self.own_tree, self.before_the_flop):
                 if self.stop.is_set():
                     raise Stopped()
                 t0 = time.monotonic()

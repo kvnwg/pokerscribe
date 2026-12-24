@@ -9,8 +9,8 @@
 //! ```
 //!
 //! `file` plays our own file and `limps:N` too, but in every Nth hand it limps where it can: the cheapest thing found
-//! that our file never does. `--odds` writes, after each hand and for each council and each player, the logarithm of the
-//! odds that the player isn't like our file, as the gate reads them. `--chips` writes what the player won, by session.
+//! that our file never does. `calls`, `stays` and `station` are other ways to act weak (`players/mod.rs`). `--odds` writes, after each hand and for each council and each player, the logarithm of the
+//! odds that the player isn't like our file, as the gate reads them, and what the account holds. `--chips` writes what the player won, by session.
 //!
 //! It prints what acting weak costs: the chips of the weak player, over all sessions, up to each number of
 //! hands. The notes of the first `--write` sessions are kept. Seeds: as for `lab`.
@@ -25,7 +25,7 @@ use council::strategy::Frozen;
 
 #[path = "players/mod.rs"]
 mod players;
-use players::{Limps, Weak};
+use players::{Acts, How, Weak};
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -36,9 +36,9 @@ fn main() {
     assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let who = get("weak", "").to_string();
-    let every = who.strip_prefix("limps:").map(|n| n.parse::<u32>().expect("--weak limps:N"));
+    let acts = How::named(&who);
     let kind = exam::Kind::named(&who);
-    assert!(kind.is_some() || every.is_some() || who == "file", "--weak: one of the exam's kinds, file or limps:N");
+    assert!(kind.is_some() || acts.is_some() || who == "file", "--weak: one of the exam's kinds, file, or somebody who acts");
     let after: Vec<u32> = get("hands", "50,150,300").split(',').map(|x| x.parse().expect("--hands: numbers")).collect();
     let write = number("write", "4");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
@@ -63,7 +63,7 @@ fn main() {
             }
             if wanted {
                 let sure = |notes: &Notes| ((0..kinds).map(|kind| notes.odds(kind)).sum::<f64>() / kinds as f64).ln();
-                let all = notes.iter().map(|(about, notes)| format!("{session} {hands} {me} {about} {:.3}\n", sure(notes)));
+                let all = notes.iter().map(|(about, notes)| format!("{session} {hands} {me} {about} {:.3} {:.4}\n", sure(notes), notes.paid()));
                 odds.lock().expect("no thread has died").extend(all);
             }
         })
@@ -80,9 +80,10 @@ fn main() {
     };
     let plain = Arc::new(Named::parse(&format!("{}{sep}kinds=none&notes=off&gate=off", get("file", ""))).and_then(|x| x.open()).expect("the file"));
     let plain = council::agent::agent("plain", plain);
-    let weak = Agent::new("weak", move || match kind {
-        Some(kind) => Box::new(Weak { kind, tables, now: None }) as Box<dyn Player>,
-        None => Box::new(Limps { file: plain.player(), every, since: 0, until: u32::MAX, hands: 0 }),
+    let weak = Agent::new("weak", move || match (kind, acts) {
+        (Some(kind), _) => Box::new(Weak { kind, tables, now: None }) as Box<dyn Player>,
+        (_, Some((how, until))) => Box::new(Acts::new(plain.player(), how, until)),
+        _ => plain.player(),
     });
     play_sessions(&config, &[weak], &|_| vec![councils.clone(); 5], &seen).expect("a table");
     let chips = chips.into_inner().expect("no thread has died");

@@ -15,6 +15,7 @@
 //! `docs/research/runs/outside_bot/README.md` has the steps, the versions and the rule check.
 
 pub mod http;
+pub mod plcp;
 pub mod strategy;
 pub mod streets;
 
@@ -81,6 +82,11 @@ impl Settings {
     }
 }
 
+/// How an answer is counted whose only listed move has chance 1 while its `source` says "blueprint". The bot
+/// lists every move of its menu when it has a stored answer, those with chance 0 too. With none it
+/// plays a rule on hand strength, lists that one move, and calls it "blueprint" all the same.
+pub const NOT_STORED: &str = "blueprint: not stored";
+
 /// What the bot did over a match, all seats and threads together.
 #[derive(Default, Debug)]
 pub struct Counts {
@@ -92,7 +98,7 @@ pub struct Counts {
     pub refused: u64,
     /// Answers whose legal moves were not ours, or whose move or chances we can't use.
     pub bad_answers: u64,
-    /// `source`, and `fallback_reason` where there is one (the part before a colon).
+    /// `source`, and `fallback_reason` where there is one (the part before a colon), or [`NOT_STORED`].
     pub sources: BTreeMap<String, u64>,
     /// Answers with a note (its own repairs of a history or a move).
     pub notes: u64,
@@ -129,6 +135,7 @@ impl Counts {
                     let source = v["source"].as_str().unwrap_or("none");
                     let key = match v["fallback_reason"].as_str() {
                         Some(r) => format!("{source}: {}", r.split([':', '>']).next().unwrap_or(r)),
+                        None if source == "blueprint" && a.chances.len() == 1 => NOT_STORED.into(),
                         None => source.to_string(),
                     };
                     *self.sources.entry(key.clone()).or_default() += 1;
@@ -392,7 +399,8 @@ fn table() -> TableSpec {
 }
 
 /// `table-match`'s seats for the names this crate knows: `outside:127.0.0.1:PORT[?search=on]`
-/// (the outside bot) and `bot:NAME` (the arena's test bots, such as `bot:call`).
+/// (the outside bot), `plcp:FILE?tables=DIR` (its file, read by us: [`plcp`]) and `bot:NAME` (the
+/// arena's test bots, such as `bot:call`).
 pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String>> {
     if let Some(bot) = name.strip_prefix("bot:") {
         let bot = bot.to_string();
@@ -406,6 +414,9 @@ pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String
             spec: table(),
             report: Box::new(|| json!({})),
         }));
+    }
+    if let Some(seat) = plcp::check::table_seat(name).or_else(|| plcp::reader::table_seat(name)) {
+        return Some(seat);
     }
     Some(seat(name.strip_prefix("outside:")?, false))
 }

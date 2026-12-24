@@ -121,6 +121,25 @@ def test_a_whole_run(tmp_path):
     assert len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond")) == before
 
 
+def test_the_play_before_the_flop_is_kept_for_later_and_nothing_waits_for_it(tmp_path):
+    lab = Lab(tmp_path, {**GOOD, "fail": ["--how before-the-flop"]})        # a program that doesn't know how
+    lab.cfg[J.BEFORE] = "rplus"
+    code, err = lab.run()
+    assert code == 0 and "wasn't kept, and nothing here needs it" in err
+    kept, card = lab.dir / "exam-before-the-flop.pack", (lab.dir / "exam-scorecard.md").read_text()
+    assert not kept.exists() and not lab.calls("blueprint pack")
+    lab.plan(GOOD)
+    assert lab.run()[0] == 0
+    cut, packed = lab.calls()[-2:]
+    assert "post-process" in cut and lab.cfg["files"]["rplus"]["file"] in cut and cut.endswith("--how before-the-flop") and packed.startswith("blueprint pack")
+    assert kept.exists() and (lab.dir / "exam-scorecard.md").read_text() == card
+    before = len(lab.calls())
+    assert lab.run()[0] == 0 and not any("before-the-flop" in c for c in lab.calls()[before:])
+    lab.cfg[J.BEFORE] = "nobody"
+    with pytest.raises(J.Refused, match="before the flop: a file in files"):
+        J.check_config(lab.cfg)
+
+
 def in_another_tree(tmp_path, plan=GOOD):
     lab = Lab(tmp_path, plan)
     lab.file("new", lab.cfg["files"]["new"], menu="limps")

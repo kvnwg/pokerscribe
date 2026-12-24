@@ -128,11 +128,11 @@ sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables
 | --- | --- |
 | The council on our reader, by name: `council:plcp:FILE?tables=DIR&...`, for the exam, the arena and the attackers (`search lbr6`) | Built |
 | The treatment, with tests on the toy with the hole and on a made-up file in B's format | Built |
-| Nothing changes on our own files | Checked against #351 on a lab file, with the patch's own program: the same rows to the last digit in 16 sessions with memory, 16 without and 16 without a salt, and the same 40 deals of fcpa6 |
+| Nothing changes on our own files | Checked against #351 on a lab file, with the program as it went to main: the same rows to the last digit in 16 sessions with memory, 16 without and 16 without a salt, and the same 40 deals of fcpa6 |
 | Tests of the arena, council, exam and outside crates, search's own and the new one on the name | 220 pass, 2 are the usual slow ones left for the night |
 | Speed (the trial, 4 threads) | A decision takes 6 to 12 ms in the middle and 42 to 78 at 99%. 3 of 209,000 took more than 250 ms, the slowest 275. The notes are 32 to 54 ms more for each decision. The higher figures are from the first kind, when tests ran beside it |
 | The trial | Played: +14.3 ± 0.9, and +14.3 ± 1.2 on fresh sessions |
-| The same for the safer version (#363), its account included | Built, in the same patch |
+| The same for the safer version (#363), its account included | Built, on main with the rest (#367) |
 | **Next, in this order** | |
 | 1. The same trial for the safer version, on the same tables and cards | **Running since 13:50 UTC.** #363's bars 1 and 3 hold, so it goes on. The rule and the command are below |
 | 2. fcpa6 against plain B, with R+'s play before the flop | The program for the cut is on main (#364). R+'s own cut comes from the next paid run. A first look without it is on `claude/outside-gaps` (`ATTACKERS.md`, another session's work): fcpa6 wins 2.5 ± 1.6 more from B than from our lab file, wide-T about 120 less than from R+ |
@@ -141,18 +141,9 @@ sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables
 **The trial of the safer version, written before it runs.** As in section 4, with `--arms 'salt=1&home=seat&pays=0.06&credit=7.5'` (what #363 settled on), tables 1,316,636 and cards 1,317,191 again, on purpose:
 then the two versions meet the same players with the same cards. It pays on B if its priced average is above 0 by 2.5 errors. What the safety costs is the difference between the two versions, session by session; that
 is reported and decides nothing here. **It takes about 1 hour 40 minutes on 4 cores, not 50:** its account plays out 400 deals for each move of a shown hand (8 sessions took 96 s, with nothing else
-running). Checked before: the patch's program gives the trial's first rows again with the frozen version, and on a lab file the safer version plays the same as #363's own program, to the last digit.
+running). Checked before: the program gives the trial's first rows again with the frozen version, and on a lab file the safer version plays the same as #363's own program, to the last digit.
 
-**Where the code is.** On branches that aren't on main yet, so my part lies here as one patch with its tests: `council_on_b/council-on-b-pays.patch`. It goes onto `claude/council-7` (#363, `e83d0a96`) with
-`claude/outside-reader-1` (#365, `8f15c2d2`) merged in, or onto main once both are in. Those two branches meet in one place, the list of experiments, and both entries stay. The raw output is in `council_on_b/results.txt` and `trial/`.
+**Where the code is.** On main since #367, with the reader (#365) and the safer version (#363). The raw output is in `council_on_b/results.txt` and `trial/`.
 
-```
-git show origin/claude/outside-base-1:docs/research/runs/outside_bot/council_on_b/council-on-b-pays.patch | git am
-```
-
-- **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** The patch replaces it.
-- **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. The patch refuses it.
-- **The freeze:** the patch adds the lines to `FROZEN.md`. It names the whole `engine/` folder, and that has changed. Under the frozen name not one move does, so the version is the same.
-
-**What left this pull request:** the council's way through the server (`council/src/outside.rs` and its test), the two programs that counted its questions, and the first trial of the
-treatment. The adapter for the attackers and the exam's `outside:` arm stay, because the reader was checked with them.
+- **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. Now it is refused.
+- **The freeze:** `FROZEN.md` names the whole `engine/` folder, and that has changed. Under the frozen name not one move has, so the version is the same; the page says so now.

@@ -174,5 +174,5 @@ On the stand-in only, never on the bot: 1,316,931 and 1,316,932 (`AS_BASE.md`), 
 
 `download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file),
 `results/` (every match, the training's line in `train.txt`, its settings in `spec.txt`), `PLAN_FULL_SIZE.md`,
-`AS_BASE.md` (should its file be our base? not measured yet) and `as_base/` (the scripts for that),
-`COUNCIL_ON_B.md` (can our council play on top of it?) and `council_on_b/` (its code as a patch, and the raw output).
+`AS_BASE.md` (should its file be our base?) and `as_base/` (the scripts for that),
+`COUNCIL_ON_B.md` (our council on top of it: it pays) and `council_on_b/` (the reader and the raw output).

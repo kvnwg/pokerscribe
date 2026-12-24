@@ -25,6 +25,8 @@ pub struct Notes {
     /// How sure it is that the player isn't like us, where no hand may say more than so much
     /// ([`Notes::add_capped`]): the logarithm of the odds.
     pub(crate) sure: f64,
+    /// What it has paid and we haven't used yet, in big blinds ([`crate::account`]); 0 without `pays=`.
+    pub(crate) paid: f64,
 }
 
 impl Notes {
@@ -33,12 +35,19 @@ impl Notes {
             models: library.iter().map(|kind| vec![0.0; kind.len()]).collect(),
             file: 0.0,
             sure: 0.0,
+            paid: 0.0,
         }
     }
 
-    /// As one line of numbers, and back.
+    /// With `credit` big blinds in the account.
+    pub fn with_credit(self, credit: f64) -> Notes {
+        Notes { paid: credit, ..self }
+    }
+
+    /// As one line of numbers, and back. The account comes last, and only if there is something in it.
     pub fn line(&self) -> String {
-        let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten());
+        let paid = Some(&self.paid).filter(|&&x| x != 0.0);
+        let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
         all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ")
     }
 
@@ -47,12 +56,28 @@ impl Notes {
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
         let mut notes = Notes::new(library);
         let places = notes.models.iter().map(|x| x.len()).sum::<usize>() + 2;
-        if numbers.len() != places {
+        if numbers.len() != places && numbers.len() != places + 1 {
             return Err(format!("notes on {} models, the council has {}", numbers.len().saturating_sub(2), places - 2));
         }
         (notes.sure, notes.file) = (numbers[0], numbers[1]);
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
+        notes.paid = numbers.get(places).copied().unwrap_or(0.0);
         Ok(notes)
+    }
+
+    /// What the player has paid and we haven't used yet, in big blinds.
+    pub fn paid(&self) -> f64 {
+        self.paid
+    }
+
+    /// Whether the account covers a hand at `price`.
+    pub fn covers(&self, price: f64) -> bool {
+        self.paid >= price
+    }
+
+    /// The hand is over: takes off what it cost and adds what the player gave away in it. The account never goes below 0.
+    pub fn settle(&mut self, cost: f64, gave: f64) {
+        self.paid = (self.paid - cost + gave).max(0.0);
     }
 
     /// How much each model of a kind counts: 1 for the one that fits best.
@@ -122,9 +147,9 @@ impl Notes {
                 *note += chance.max(LEAST_HAND).ln();
             }
         }
-        let by_file = match (hand, &reading.as_file[seat]) {
-            (Some(i), Some(weights)) => weights[i] as f64,
-            _ => reading.chance_of_file(seat, dead),
+        let by_file = match hand.and_then(|i| reading.as_file[seat].most(i)) {
+            Some(chance) => chance as f64,
+            None => reading.chance_of_file(seat, dead),
         };
         self.file += by_file.max(LEAST_HAND).ln();
     }

@@ -41,5 +41,5 @@ up to $10 and half a day. R+ has some: the same tree, the same card tables, the 
 
 SIZE2
 
-Seeds: training 1,317,333, the stranger 1,317,339 (the same file as the street match's stranger 1), leaf tables 1,317,334 and 1,317,335, the match on the exam's tuning seed 1,316,662. The pilot used 1,316,660.
+Seeds: training 1,317,333, the stranger 1,317,340 (both files are the river match's, `../river/run.sh`), leaf tables 1,317,334 and 1,317,335, the match on the exam's tuning seed 1,316,662. The pilot used 1,316,660.
 Run it with `run.sh`, read it with `read.py`.

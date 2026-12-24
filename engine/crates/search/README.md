@@ -1167,6 +1167,20 @@ Four more settings in a searcher's name (`docs/research/runs/search_next/MATCH.m
   tables. Without it, tables of another file are refused as before.
 - `cache=N`: how many solves of pots of two are kept (at least 8; 1,024 without it). It bounds memory and never changes play.
 
+### Search over any strategy (`over.rs`)
+
+`over:streets=river&blind=0.2@NAME` searches the river (or `turn+river`) of pots of two on top of any agent that can say its chances: our
+own files, and a file of another program once it has a reader. It asks two things of it, how it plays a hand and how
+likely it makes a move with each hand, and it needs no tree, no card groups and no leaf tables.
+
+- **On our own files it is `search6:` with the same streets, to the last digit** (`tests/quality.rs`,
+  `search_over_a_strategy_plays_as_the_files_own_searcher_does`). Use `search6:` there: it does more.
+- **A bet that the strategy never makes** is read as a mix of its two nearest raises (`over::nearest`), or by a reading of its own
+  (`Over::read_by`), which our files bring.
+- Options: `streets=` (needed), `iters=T/R`, `blind=SHARE`, `menu=NAME` (the bets of a solve; `six-lean` if the strategy isn't a file of ours).
+- `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
+- Not in it: the flop (it would need leaf tables), pots of three or more, the growing blind share, a clock.
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
@@ -1879,6 +1893,7 @@ method.
   item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
+- `src/over.rs`: search over any strategy, on the turn and the river (`over:OPTIONS@NAME`).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,
   `decisions.rs`), their hands (`hands.rs`), the reference for rivers of three (`vector.rs`) and the

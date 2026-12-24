@@ -11,7 +11,7 @@ use arena::{
 use common::{answer, stand_in, Mood};
 use nlhe::{card_string, parse_card, Action, Card, Config, Deal, Rng, State};
 use outside::streets::ByStreet;
-use outside::{http, read_answer, request, Counts, Outside, Settings};
+use outside::{http, read_answer, request, Counts, Outside, Settings, NOT_STORED};
 use serde_json::{json, Value};
 
 /// The stand-in at two seats among bots that bet every size, `deals` deals.
@@ -55,6 +55,19 @@ fn a_match_has_no_illegal_move_and_repeats_exactly() {
         json!(again.results),
         "the same deals and seed, another number of threads"
     );
+}
+
+#[test]
+fn a_single_listed_move_means_that_nothing_was_stored() {
+    let (report, counts) = play(Mood::OneMove, 400, 2);
+    let of = |k: &str| counts.sources[k];
+    assert_eq!((counts.refused, counts.bad_answers), (0, 0));
+    assert_eq!(counts.sources.len(), 2);
+    assert_eq!(of("blueprint") + of(NOT_STORED), counts.decisions);
+    // A pair comes in one hand of 17.
+    let share = of(NOT_STORED) as f64 / counts.decisions as f64;
+    assert!((0.03..0.10).contains(&share), "{share}");
+    assert_eq!(report.result("outside").unwrap().illegal_actions, 0);
 }
 
 #[test]
