@@ -8457,7 +8457,6 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
   nothing.
 - **Cost**: $0.
 
-
 ## S1b step 3(b): read once, neither preflop menu passes (4 Dec 2026)
 
 S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`, "Reading
