@@ -12,8 +12,8 @@ The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to
 
 1. **Is it enough that the attackers never see the council itself?** They are strangers in every hand, so its notes stay empty and they play against R4. The
    lab has played the attack that the exam can't: somebody who has our file and knows the council limps at every chance for 5 hands, then strikes. That wins **18.4 ± 4.3 bb/100 more**
-   over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 3 more
-   (13.7 and 17.3 from five, in the lab). By that sum it pays as long as fewer than about 4 in 10 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
+   over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 3.3 more
+   (16.4 ± 0.5 from five, in the lab). By that sum it pays as long as fewer than about 45 in 100 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
    players and loses nothing to strong ones, as long as nobody plays against the council on purpose." If the council must also hold against somebody who knows it, no exam
    is needed: the lab has already said no. The config is refused until the owner's word stands in `settings.json`.
 2. **The cap: $5.** Expected about $3.30. The usual sizes would cost about $18.
@@ -71,11 +71,11 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 
 | The truth | Over R4: weak tables, strangers | fcpa6 | Adopted | Refused | Not yet | What stops it |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. As the lab and the paid test read it | +13.7, -0.5 | -0.3 | **0.90** | 0.10 | 0.00 | the other seating 0.06, strangers 0.03, wide-T 0.02 |
-| 2. The same, but it loses nothing to strangers | +13.7, +0.0 | -0.3 | **0.94** | 0.06 | 0.00 | the other seating 0.04, wide-T 0.02 |
-| 3. The same, but it loses 0.8 to strangers | +13.7, -0.8 | -0.3 | **0.00** | 1.00 | 0.00 | strangers 1.00, strong files 0.24, the other seating 0.05, wide-T 0.02 |
-| 4. As 1, but half of the gain at the weak tables | +6.8, -0.5 | -0.3 | **0.91** | 0.09 | 0.00 | the other seating 0.04, strangers 0.03, wide-T 0.02 |
-| 5. As 1, but one strong file wins 1 more from five of it | +13.7, -0.5 | -0.3 | **0.00** | 1.00 | 0.00 | the other seating 1.00, strangers 0.03, wide-T 0.02 |
+| 1. As the lab and the paid test read it | +16.4, -0.5 | -0.3 | **0.90** | 0.10 | 0.00 | the other seating 0.06, strangers 0.03, wide-T 0.02 |
+| 2. The same, but it loses nothing to strangers | +16.4, +0.0 | -0.3 | **0.94** | 0.06 | 0.00 | the other seating 0.04, wide-T 0.02 |
+| 3. The same, but it loses 0.8 to strangers | +16.4, -0.8 | -0.3 | **0.00** | 1.00 | 0.00 | strangers 1.00, strong files 0.24, the other seating 0.05, wide-T 0.02 |
+| 4. As 1, but half of the gain at the weak tables | +8.2, -0.5 | -0.3 | **0.91** | 0.09 | 0.00 | the other seating 0.04, strangers 0.03, wide-T 0.02 |
+| 5. As 1, but one strong file wins 1 more from five of it | +16.4, -0.5 | -0.3 | **0.00** | 1.00 | 0.00 | the other seating 1.00, strangers 0.03, wide-T 0.02 |
 
 **The strangers decide.** The chance of adoption, if the council is really so much worse than R4 there:
 

@@ -48,8 +48,8 @@ council's own session read +0.4 ± 0.3 over 200 sessions at 0.3, with 1 or 2 mov
 ## For one opponent
 
 The lab's faker wins 18.4 ± 4.3 more **from five councils together**. The figures at the weak tables are what the council wins more **from five weak players together**. So both have to be
-divided by five before they are set beside each other. One council loses about 3.7 to each faker, and wins about 3 more from each truly weak player (2.7 to 3.5: the lab read
-+13.7 ± 0.8 and +17.3 ± 1.0 from five).
+divided by five before they are set beside each other. One council loses about 3.7 to each faker, and wins about 3.3 more from each truly weak player (the lab read
++16.4 ± 0.5 from five, over 1,500 sessions).
 
 **Is a fifth right?** For the weak tables about right: that is the table the exam plays, and all five are weak. **For the faker it is a guess, and maybe too low**, for two reasons:
 

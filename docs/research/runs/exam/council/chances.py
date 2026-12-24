@@ -27,10 +27,10 @@ R4_SPREAD = {"strong": 33, "turned": 35, "formula": 32, "amateur": 38, "learned"
 # One session's spread of the council against R4, and one attacker's deal. The tables: this folder's lab runs (QUESTIONS.md, "Time and price"), and at
 # strangers the paid test. The attackers: the council's own readings (docs/research/runs/council/PLAN.md); they meet the file underneath.
 SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}
-# bb/100 more than R4 alone in the same seat (the attackers: what they win more from it), at the hedge of 0.3. The weak tables and fcpa6: the
-# council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
+# bb/100 more than R4 alone in the same seat (the attackers: what they win more from it), at the hedge of 0.3. The weak tables (500 sessions a
+# kind) and fcpa6: the council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
 # copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab.
-LAB = {"formula": 16.6, "amateur": 11.7, "learned": 12.7, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
+LAB = {"formula": 17.7, "amateur": 17.4, "learned": 14.2, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
 # Every reading among strangers: the paid test, this folder's lab twice, and the council's own session (docs/research/runs/council/PLAN.md, part 6).
 STRANGERS = ((-0.5, 0.4), (-0.6, 0.5), (0.1, 0.7), (0.4, 0.3))
 CASES = {
