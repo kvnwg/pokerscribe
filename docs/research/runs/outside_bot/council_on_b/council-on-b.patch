@@ -1,6 +1,6 @@
-From dc8fbe90751d74de791c6a9c2e43c3bc4d48f9ed Mon Sep 17 00:00:00 2001
+From 55d034d8acc9f81ab0b3f023a254d74058f799a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 12:08:07 +0000
+Date: Thu, 24 Dec 2026 12:07:59 +0000
 Subject: [PATCH] The council on the outside bot's file:
  council:plcp:FILE?tables=DIR, and what it does where nothing is stored
 
@@ -32,9 +32,9 @@ Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
  engine/crates/council/tests/common/holed.rs |  70 ++++++++
  engine/crates/council/tests/gaps.rs         | 167 ++++++++++++++++++++
  engine/crates/outside/src/plcp/reader.rs    |  18 +++
- engine/crates/search/src/agents.rs          |  41 ++++-
+ engine/crates/search/src/agents.rs          |  32 ++--
  engine/crates/search/tests/council_name.rs  |  93 +++++++++++
- 16 files changed, 801 insertions(+), 80 deletions(-)
+ 16 files changed, 787 insertions(+), 85 deletions(-)
  create mode 100644 engine/crates/council/examples/gaps.rs
  create mode 100644 engine/crates/council/src/gaps.rs
  create mode 100644 engine/crates/council/tests/common/holed.rs
@@ -1147,10 +1147,10 @@ index 9c8bee9b..43b49cbc 100644
              for &a in &all.moves {
                  let mut range = vec![0.0; NUM_COMBOS];
 diff --git a/engine/crates/search/src/agents.rs b/engine/crates/search/src/agents.rs
-index 430587de..0584cc51 100644
+index fe5d7319..0584cc51 100644
 --- a/engine/crates/search/src/agents.rs
 +++ b/engine/crates/search/src/agents.rs
-@@ -360,23 +360,52 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+@@ -360,17 +360,30 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
      let rest = name.strip_prefix(council::agent::PREFIX)?;
      let open = || {
          let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
@@ -1183,24 +1183,24 @@ index 430587de..0584cc51 100644
 +    }
 +}
 +
-+/// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
-+/// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
-+pub fn council_reader(
-+    name: &str,
-+    place: Option<usize>,
-+) -> Option<Result<Arc<council::strategy::Readable>, String>> {
-+    let rest = name.strip_prefix(council::agent::PREFIX)?;
-+    let open = || {
+ /// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
+ /// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
+ pub fn council_reader(
+@@ -379,11 +392,8 @@ pub fn council_reader(
+ ) -> Option<Result<Arc<council::strategy::Readable>, String>> {
+     let rest = name.strip_prefix(council::agent::PREFIX)?;
+     let open = || {
+-        // An outside bot's file (`council:plcp:...`) knows no ante.
+-        if !rest.starts_with(outside::plcp::reader::PREFIX) {
+-            let file = Path::new(rest.split('?').next().unwrap_or(rest));
+-            check_ante(name, trained_ante(name, file, None)?, 0)?;
+-        }
 +        let file = Path::new(rest.split('?').next().unwrap_or(rest));
 +        check_council_ante(name, file, 0)?;
-+        let council = council::strategy::Readable::named(rest, place);
-+        Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
-+    };
-+    Some(open())
-+}
-+
- /// The agent a name `plcp:<file>?tables=<dir>` asks for: an outside bot's strategy file and its card
- /// groups, read by us (`outside::plcp`). It draws its moves as the bot's own server does. `None` for any
+         let council = council::strategy::Readable::named(rest, place);
+         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
+     };
+@@ -395,7 +405,7 @@ pub fn council_reader(
  /// other name; an error when a file can't be opened, or at a table with an ante.
  pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
      let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;

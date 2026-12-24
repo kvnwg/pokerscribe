@@ -1,7 +1,7 @@
 # The council on the outside bot's file B
 
-24 December 2026, $0. **Status: built, and tried on B's real file with our own reader. The trial that says how much the council wins there is ready
-to start and hasn't been played.** No question goes to a server any more. The older page for the server route is in this file's history.
+24 December 2026, $0. **Status: the council pays on B. At the three weak kinds it wins 14.3 ± 0.9 bb/100 more than plain B** (section 4), played on B's real file with our own reader.
+Nothing is adopted by it. One check of that figure is still running. The older page, for the way through B's server, is in this file's history.
 
 **Three things to know:**
 
@@ -90,10 +90,32 @@ lab --file 'plcp:WEIGHTS/B-local-2e10.plcp?tables=DATA/buckets-200' --arms 'salt
   Nothing is adopted by it.
 - **Time: about 45 minutes on 4 cores, $0.** Measured: 20 core seconds a session with the pricing.
 - **Don't expect the +16.4 ± 0.5 of #351.** That was on a lab file, which is far weaker than B. In the 24 sessions that measured the time (tables 1,316,638, cards 1,317,130) the
-  council was at +1.6 ± 3.2. That is far too few to read, but it isn't a hint of 16.
+  council was at +1.6 ± 3.8. That is far too few to read, but it isn't a hint of 16.
 
-**Where it runs.** The plan was for the reader's session to run it. This session still has B's file from its first job (checksum checked again), and our reader needs nothing
-else, so it runs here, on this command. Whoever runs it again gets the same rows.
+### The result: it pays
+
+501 sessions of 300 hands, 47 minutes on 4 cores. bb/100, the council minus plain B, one standard error (`council_on_b/trial/`, `read.py`):
+
+| | Priced | In chips | Moves changed |
+| --- | --- | --- | --- |
+| formula | +14.8 ± 1.4 | +13.5 ± 2.0 | 4.6% |
+| amateur | +16.0 ± 1.7 | +15.9 ± 2.2 | 4.2% |
+| learned | +12.0 ± 1.3 | +9.6 ± 2.1 | 4.1% |
+| **The average, by session** | **+14.3 ± 0.9** (z 15.4) | +13.0 ± 1.3 | |
+
+- **By the rule above it pays on B**, and the chips say the same as the pricing. No illegal move in 423,000 decisions.
+- **It is nearly what the council wins on our lab file** (+16.4 ± 0.5), and at the top of what `AS_BASE.md` had assumed "on any file" (11 to 14). I had warned not to expect that. The
+  warning was wrong.
+- **With `claude/outside-weak-1`'s figure:** plain B is 0.68 ± 0.32 behind R4 at these kinds, so the council on B would be some 13 to 14 ahead of plain R4 there. That is a sum, not a match.
+- **What it doesn't say.** These are three kinds the council was chosen with, on tuning tables. It says nothing about strong players or attackers: the faker of #351 (+18.4 ± 4.3 for
+  somebody who has our file and knows the rule) hasn't been tried on B.
+- **Where it ran.** The plan was for the reader's session to run it. This session still has B's file from its first job (checksum checked again), so it ran here. The first four sessions
+  played again on 2 threads gave the same rows, so anybody who runs the command should get them too.
+
+**A check, written before it runs.** The 24 sessions that measured the time had said +1.6 ± 3.8, about three errors below the trial. That may be luck, or something may differ between the two (the reader
+listed its moves in another order then, and the tables were others). So the same seeds as then are played on with the trial's program: tables 1,316,638, cards 1,317,130, 88 sessions a kind. The first
+8 are read beside the old ones. **The 80 new ones are the check:** if their priced average is within 2.5 errors of the difference from +14.3, the early figure was luck. If not, the trial isn't to be used before
+the cause is found.
 
 ## 5. What is built, and what isn't
 
@@ -103,22 +125,19 @@ else, so it runs here, on this command. Whoever runs it again gets the same rows
 | The treatment, with tests on the toy with the hole and on a made-up file in B's format | Built |
 | Nothing changes on our own files | Checked against #351 on a lab file: the same rows to the last digit in 16 sessions with memory, without, and without a salt (again after the last merge); the same 40 deals of fcpa6 (before it) |
 | Tests of the arena, council, exam and outside crates, search's own and the new one on the name | 220 pass, 2 are the usual slow ones left for the night |
-| Speed (24 sessions, 4 threads, with the reader before it was made faster) | A decision takes 6 to 9 ms in the middle. At 99% 64 to 100 ms while B's file still comes from the disk, 27 to 37 once it is in memory, 234 at worst. The notes are 28 to 52 ms more for each decision |
-| The trial | See section 4 |
+| Speed (the trial, 4 threads) | A decision takes 6 to 12 ms in the middle and 42 to 78 at 99%. 3 of 209,000 took more than 250 ms, the slowest 275. The notes are 32 to 54 ms more for each decision. The higher figures are from the first kind, when tests ran beside it |
+| The trial | Played: +14.3 ± 0.9 |
 | **Next, in this order** | |
 | 1. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
-| 2. The exam's settings file for the council on B | After the trial, if it pays. #359 has the kit |
+| 2. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
 
-**Where the code is.** The council is on main since today, the reader (`claude/outside-reader-1`) isn't yet. Until this has a branch of its own it lies here as a patch (the raw output is in
-`council_on_b/results.txt`):
+**Where the code is.** On the reader's branch, which isn't on main yet. Until this has a branch of its own it lies here as a patch, one commit (the raw output is in `council_on_b/results.txt`):
 
 ```
-git checkout -b claude/council-on-b origin/main          # ccc45b0d
-git merge -X theirs origin/claude/outside-reader-1       # dccc1dda
+git checkout -b claude/council-on-b origin/claude/outside-reader-1       # 8f15c2d2
 git show origin/claude/outside-base-1:docs/research/runs/outside_bot/council_on_b/council-on-b.patch | git am
 ```
 
-- **Main and the reader's branch don't merge cleanly:** both add a function at the same place of `search/src/agents.rs`, and both have to stay. The patch puts back what `-X theirs` drops.
 - **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** This patch replaces it.
 - **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. The patch refuses it.
 - **The freeze:** `FROZEN.md` names the whole `engine/` folder. On our own files not one move changes, so the version is the same; but the folder isn't, and the freeze needs a line
