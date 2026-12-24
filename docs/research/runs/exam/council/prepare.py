@@ -72,7 +72,7 @@ def sources(conf: str = CONF) -> str:
     try:
         moved = git("diff", "--name-only", frozen, "HEAD", "--", *COUNCIL)
     except subprocess.CalledProcessError:
-        return f"the commit that froze the settings, {frozen}, isn't on this computer: git fetch origin, then again"
+        return f"the commit that froze the settings, {frozen}, isn't on this computer: git fetch origin pull/351/head, then again"
     if moved:
         return f"THE COUNCIL CHANGED after {frozen} ({', '.join(moved.splitlines())}): stop"
     return f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it, and the council is the one frozen in {frozen}"

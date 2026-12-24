@@ -84,13 +84,23 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 | Adopted | 0.94 | 0.93 | 0.93 | 0.91 | 0.61 | 0.11 | 0.00 |
 | The same, if its results there vary as much as at the paid test's other table | 0.93 | 0.93 | 0.91 | 0.74 | 0.36 | 0.07 | 0.01 |
 
-**Over everything that the paid test leaves open there (-0.5 ± 0.4): 0.58.**
+**How much does it lose there? Four readings so far**, all at small strangers, bb/100 against the file alone:
+
+| Who read it | Reading |
+| --- | --- |
+| The paid test, on R4 at full size | -0.5 ± 0.4 |
+| This folder's lab, hedge 0.6 and then 0.3 | -0.6 ± 0.5, +0.1 ± 0.7 |
+| The council's own session, 200 sessions | +0.4 ± 0.3 |
+| **Together** | **0.0 ± 0.2** |
+
+**So the chance that it is adopted is about 5 in 6 (0.83).** That lets the exam's full-size strangers differ from the small ones by 0.4 or so. If they don't differ, it is 0.93. With the paid test alone it
+would be 0.58.
 
 - **The weak tables aren't in doubt.** The council wins there clearly in every case.
+- **The gate is nearly always shut among strangers:** 1 to 3 moves in 1,000 changed. The outside bot and our second stranger have never met the council, so that is the open question.
 - **The sizes are set for the strangers.** 4,000 sessions a strong file instead of 3,000 brought case 1 from 0.78 to 0.90, for fifteen cents. More of them would buy little: then
-  the limit itself decides, 0.75 with the error included.
-- **Overall it stays little better than one in two**, because nobody knows yet how much it loses there. The paid test read -0.5 ± 0.4, this lab -0.6 ± 0.5
-  and then +0.1 ± 0.7, all at small strangers. The gate is nearly always shut there: 3 moves in 1,000 changed. The exam's outside bot and our second stranger have never met the council.
+  the limit itself decides, 0.75 with the error included. The council's page proposed fewer (1,500). That is enough to see the gate stay shut, and not enough to pass that limit safely.
+- **About 1 in 20 is plain bad luck** at the other seating. R+ is compared there too, and that figure is loose.
 
 ## Time and price
 

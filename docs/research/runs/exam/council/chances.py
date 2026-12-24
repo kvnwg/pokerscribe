@@ -4,6 +4,7 @@
 
 Made-up readings around a true effect go to the exam's own reader, at the sizes and with the tables of the council's real config: R4 alone is
 today's best and sits at the strong tables, R+ is the fixed file. The exam's checks on itself are taken as passed. Standard library only."""
+import functools
 import math
 import os
 import random
@@ -30,6 +31,8 @@ SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33
 # council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
 # copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab.
 LAB = {"formula": 16.6, "amateur": 11.7, "learned": 12.7, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
+# Every reading among strangers: the paid test, this folder's lab twice, and the council's own session (docs/research/runs/council/PLAN.md, part 6).
+STRANGERS = ((-0.5, 0.4), (-0.6, 0.5), (0.1, 0.7), (0.4, 0.3))
 CASES = {
     "1. As the lab and the paid test read it": LAB,
     "2. The same, but it loses nothing to strangers": {**LAB, "strangers": 0.0},
@@ -63,8 +66,13 @@ def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> d
     return out
 
 
+@functools.lru_cache
+def config() -> dict:
+    return MC.council(made_up=MADE_UP)
+
+
 def chances(true: dict, repeats: int, rng: random.Random, spread: dict = SPREAD) -> Counter:
-    cfg = MC.council(made_up=MADE_UP)
+    cfg = config()
     row, said = R.row_config(cfg, "council"), Counter()
     for _ in range(repeats):
         j = R.judge(row, drawn(row, cfg, true, spread, rng))
@@ -84,8 +92,12 @@ def main() -> None:
     for words, spread in (("", SPREAD), (", and its results there vary as much as at the paid test's other table (14 a session, not 10)", {**SPREAD, "strong": 14})):
         print(f"\nCase 1, but at strangers it is really so much worse than R4{words}: " + ", ".join(
             f"{x:.1f}: {chances({**LAB, 'strangers': -x}, repeats, rng, spread)['adopt']:.2f}" for x in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)))
-    known = sum(chances({**LAB, "strangers": rng.gauss(-0.5, 0.4)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
-    print(f"\nOver everything that the paid test leaves open there (-0.5 ± 0.4): {known:.2f}")
+    w = [1 / se ** 2 for _, se in STRANGERS]
+    mean, se = sum(x * m for x, (m, _) in zip(w, STRANGERS)) / sum(w), 1 / math.sqrt(sum(w))
+    for words, m, s in (("the paid test alone", *STRANGERS[0]), ("all four readings together", mean, se),
+                        ("the same, if the exam's own strangers differ from the small ones by 0.4 or so", mean, math.hypot(se, 0.4))):
+        known = sum(chances({**LAB, "strangers": rng.gauss(m, s)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
+        print(f"\nOver everything left open there, by {words} ({round(m, 1) + 0.0:.1f} ± {s:.1f}): {known:.2f}")
 
 
 if __name__ == "__main__":

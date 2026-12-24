@@ -32,10 +32,10 @@ end with `Nothing here stops the launch.` If it says STOP: no launch, and the ow
 cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 300
 ```
 
-**1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
+**1. The code**, and the commit that froze the council, which a squashed merge leaves out of main. After the pull nothing may be listed. Until step 5 don't pull anything else.
 
 ```bash
-cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
+cd ~/pokerscribe && git switch main && git pull --ff-only && git fetch origin pull/351/head && git status --short
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, that
