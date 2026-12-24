@@ -21,7 +21,7 @@
 | 3. Both together, once more | Only if 1 says yes. Read the plain difference, not my shortcut (`both/RESULTS.md`, last section). The code isn't in main: commit `2cb995e5` on `claude/council-river-1` | 3 to 4 hours, six machines |
 | 4. May search on R4's flop use R+'s leaf tables? | `old_tables/run.sh`, never started | a night, one machine |
 | 5. Which street brings search's gain, in chips? | `streets/run.sh`, never started. On paper: flop 43%, river 37%, turn 20% (`streets/PAPER.md`) | ten machines |
-| 6. Does longer training leave the river less to repair? | `river/LONGER.md`. The training wasn't finished. Question 1 answers it for R4 itself, so it may be dropped | 4 hours, one machine |
+| 6. Does longer training leave the river less to repair? | `river/LONGER.md`. The training was stopped at 129 of 204.8 million and isn't kept. Question 1 answers it for R4 itself, so it may be dropped | 4 hours, one machine |
 
 ## Good to know
 
