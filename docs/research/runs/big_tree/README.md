@@ -17,3 +17,8 @@ The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_gam
 | `PLAN.md` | The plan: length, machine, number scale, search, the four safeguards, price |
 | `free_check/` | Safeguard 2, at lab scale and $0: questions and rules first, then the results |
 | `length.py` | The sums behind the length and the price |
+| `LAUNCH.md` | The manager's steps, in order, and what can go wrong |
+| `big-tree.json` | The run's config, written by `tools/big_tree/make_config.py` |
+| `cloud-big-tree.env.example` | The machine, the disk and the cap; the account lines are empty |
+| `prepare.py` | `LAUNCH.md`'s small steps: the settings, the check of the sources, the result in words |
+| `dry_run/` | The whole job at $0 on a small game, with a stop in the middle |
