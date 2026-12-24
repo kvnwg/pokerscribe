@@ -1,5 +1,5 @@
 {
- "format": "exam-stranger/1",
+ "format": "exam-stranger/2",
  "kind": "exam-stranger",
  "phase": "launch",
  "build": null,
@@ -41,10 +41,12 @@
  },
  "tables_run": [],
  "stages": [],
- "slots": 32,
+ "slots": 64,
  "training": {
-  "iterations": null,
-  "linear": null,
+  "iterations": [
+   1024000000,
+   2048000000
+  ],
   "calibration": {},
   "trainer": {
    "spec": {
@@ -54,15 +56,23 @@
     "abstraction": "/opt/pscloud/bundle/files/k200-second",
     "training": {
      "seed": 1317262,
-     "threads": 32,
+     "threads": 64,
      "compact_scale": 100.0,
      "regret_floor": -3100000.0,
-     "dense": {},
-     "every_hand": true
+     "linear": [
+      7000000,
+      280000000
+     ],
+     "pruning": {
+      "warmup": 140000000,
+      "threshold": -3000000.0,
+      "probability": 0.95
+     },
+     "dense": {}
     }
    },
-   "every_minutes": 10.0,
-   "report_minutes": 2.0,
+   "every_minutes": 15.0,
+   "report_minutes": 5.0,
    "huge_pages": true
   }
  },
@@ -90,7 +100,6 @@
   "module": "pokerscribe_engine.abi3.so"
  },
  "compare": "tools/compare.py",
- "fast64": null,
  "stranger_tables": {
   "dir": "/opt/pscloud/bundle/files/k200-second",
   "files": {
@@ -121,6 +130,24 @@
    "kind": "arena",
    "agent": "R",
    "field": "N",
+   "deals": 3000000,
+   "seed": 1317264,
+   "shard_deals": 50000
+  }
+ },
+ "half": {
+  "a": {
+   "kind": "arena",
+   "agent": "H",
+   "field": "R",
+   "deals": 3000000,
+   "seed": 1317263,
+   "shard_deals": 50000
+  },
+  "b": {
+   "kind": "arena",
+   "agent": "R",
+   "field": "H",
    "deals": 3000000,
    "seed": 1317264,
    "shard_deals": 50000

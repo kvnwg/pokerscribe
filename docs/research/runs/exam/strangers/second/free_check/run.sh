@@ -1,13 +1,13 @@
 #!/bin/bash
 # The free check (PLAN.md): one training on R+'s kind of card tables, one on the new kind, both of
-# 200 groups, on 4 threads, with an early file each. Then who beats whom, and the thinking step.
+# 200 groups, with today's trainer on 4 threads, an early file each. Then who beats whom, and the thinking step.
 #   run.sh tables|train old|train new|match NAME A B DEALS SEED|think SESSIONS SEED   (one at a time)
 # W: a folder outside the repo with 25 GB free. BIN: engine/target/release of this checkout.
 # In a container of 16 GB the trainer needs noreserve.c, its first lines say why.
 set -euo pipefail
 W=${W:?}; BIN=${BIN:?}
 READ='read=never-all-in+near-all-in'
-EARLY=${EARLY:-4000000}; LATE=${LATE:-8000000}
+EARLY=${EARLY:-20000000}; LATE=${LATE:-40000000}
 
 file() { echo "$W/$1/strategy-$2.bps"; }
 
@@ -20,12 +20,13 @@ tables)
 train)
   case $2 in old) CARDS=k200; SEED=1317268;; new) CARDS=k200-second; SEED=1317269;; esac
   mkdir -p "$W/$2"
-  # The full-size run's discounts: 40 of them, over by 27% of an eighth of the training.
-  EVERY=$((LATE / 8 * 27 / 100 / 40))
+  # R+'s settings (docs/research/runs/phase8/trainer.json) with the dense layout. Its discounts end at 280M
+  # and its pruning starts at 140M: both cut here as 2,048M is cut to this length.
+  EVERY=$((LATE / 2048 * 7)); WARM=$((LATE / 2048 * 140))
   cat > "$W/$2.json" <<JSON
 {"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "$W/$CARDS", "training": {"seed": $SEED,
- "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0, "dense": {}, "every_hand": true,
- "linear": [$EVERY, $((EVERY * 40))]}}
+ "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0, "linear": [$EVERY, $((EVERY * 40))],
+ "pruning": {"warmup": $WARM, "threshold": -3000000.0, "probability": 0.95}, "dense": {}}}
 JSON
   cc -shared -fPIC -O2 -o "$W/noreserve.so" "$(dirname "$0")/noreserve.c"
   # The trainer ends with a checkpoint of the whole tree, 35 GB. So its end is far away, and it is

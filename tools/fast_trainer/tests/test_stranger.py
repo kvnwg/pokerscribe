@@ -1,6 +1,7 @@
 """Our own stranger's training (tools/fast_trainer/stranger.py) on stand-in commands
 (fake_stranger.py): the config is the plan's; the run through each of its ends; a stop and a restart;
-the refusals; the reading's arithmetic; the launch's small steps."""
+the refusals; the reading's arithmetic; the launch's small steps. The trainer is today's, so nothing
+here may ask for ``every_hand``."""
 import importlib.util
 import json
 import math
@@ -19,17 +20,8 @@ from tools.s1b_b.job import tree_digest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECOND = os.path.join(T.ROOT, "docs", "research", "runs", "exam", "strangers", "second")
 FAKE = os.path.join(HERE, "fake_stranger.py")
-AT = 86000000
-
-
-def fast64(end="build", complete=True, both=(-1.2, -0.6, 0.2, 0.7)):
-    """The faster trainer's own summary, in the parts that decide this run's length."""
-    at = [AT // 8, AT // 4, AT // 2, AT]
-    return {"complete": complete, "outcome": {"end": end}, "build": "1" * 40,
-            "points": {"at": at, "linear": [70000, 2800000]},
-            "training": {"files": [{"iterations": x, "train_seconds": x / 120000} for x in at]},
-            "verdict": {"points": [{"iterations": x, "both": {"bb100": y, "se": 0.16}}
-                                   for x, y in zip(at, both)]}}
+HALF, LAST = 1024000000, 2048000000
+FILES = [f"stranger-{x}.bps" for x in (HALF, LAST)]
 
 
 class Machine(T.Machine):
@@ -42,8 +34,9 @@ class Machine(T.Machine):
         for name in ("blueprint", "exam", "cargo"):
             os.symlink(FAKE, os.path.join(self.bin, name))
         cfg = C.plan()
-        for c in cfg["matches"].values():
-            c.update(deals=4, shard_deals=2)
+        for part in ("matches", "half"):
+            for c in cfg[part].values():
+                c.update(deals=4, shard_deals=2)
         cfg["thinker"]["sessions"] = 1000
         cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
         r = cfg["files"]["R"]
@@ -54,7 +47,6 @@ class Machine(T.Machine):
             for name, rec in cfg[k]["files"].items():
                 self.write(os.path.join(tdir, name), k + name, rec)
         cfg["training"]["trainer"]["spec"]["abstraction"] = cfg["stranger_tables"]["dir"]
-        cfg["training"].update(iterations=AT, linear=[70000, 2800000])
         self.write(os.path.join(src, "Cargo.toml"), "[workspace]\n", {})
         d = tree_digest(src)
         cfg.update(build="0" * 40, sources={
@@ -88,14 +80,25 @@ def test_the_committed_config_is_the_plan():
         cfg = json.load(f)
     assert cfg == C.plan()
     assert cfg["rules"] == {"within": 2.0, "z95": 1.96, "thinker_z": 2.5}
-    spec = cfg["training"]["trainer"]["spec"]
-    assert (spec["players"], spec["stack_bb"], spec["menu"]) == (6, 100, "six-lean")
-    assert "limp" not in spec and spec["training"]["every_hand"] is True
-    assert spec["training"]["threads"] == cfg["slots"] == 32
-    # What only the faster trainer's own run can say is blank, and a config with blanks can't run.
-    assert cfg["training"]["iterations"] is cfg["training"]["linear"] is cfg["fast64"] is None
+    assert cfg["training"]["iterations"] == [HALF, LAST] and cfg["slots"] == 64
+    # Only the last file is judged; the half-way one plays the same matches on the same deals.
+    for k in "ab":
+        x, y = cfg["matches"][k], cfg["half"][k]
+        assert {**x, "agent": 0, "field": 0} == {**y, "agent": 0, "field": 0}
     with pytest.raises(S.Refused, match="LAUNCH.md"):
-        S.check_config({**cfg, "build": "0" * 40, "sources": {}})
+        S.check_config(cfg)
+
+
+def test_the_trainer_is_todays_with_r_plus_settings():
+    """R+'s own spec but for the seed, the card tables and the dense layout."""
+    with open(os.path.join(T.ROOT, "docs", "research", "runs", "phase8", "trainer.json")) as f:
+        old = json.load(f)["spec"]
+    new = C.plan()["training"]["trainer"]["spec"]
+    assert "every_hand" not in new["training"] and new["training"].pop("dense") == {}
+    assert new["training"].pop("seed") == 1317262 and old["training"].pop("seed") == 1
+    assert new.pop("abstraction") == C.TABLES["dir"] and old.pop("abstraction").endswith("/k200")
+    assert new == old
+    assert new["training"]["linear"] == [7000000, 280000000] and new["training"]["pruning"]["warmup"] == 140000000
 
 
 def test_the_seeds_are_the_registered_ones():
@@ -108,71 +111,44 @@ def test_the_seeds_are_the_registered_ones():
     assert all(1316640 <= s <= 1316649 for s in cfg["thinker"]["seeds"])       # the exam's tuning range
 
 
-def test_the_length_is_twice_what_drew_level_and_never_below_the_longest_file():
-    # Level three quarters of the way from the second file to the third: twice that is under the longest.
-    got = C.from_fast64(fast64())
-    assert got["fast64"]["level_at"] == pytest.approx(AT / 4 * 2 ** 0.75, abs=1)
-    assert got["iterations"] == AT and got["linear"] == [72562, 40 * 72562]
-    # The faster trainer's own discounts, for its own length (tools/fast_trainer/read.py, points).
-    assert got["linear"][0] == round(AT / 8 * 0.27 / 40)
-    # Level only at three quarters of the way to the last file: longer than it. Never level: twice it.
-    x = C.from_fast64(fast64(both=(-3, -2, -0.6, 0.2)))["iterations"]
-    assert x % 250000 == 0 and 0 <= x - AT * 2 ** 0.75 < 250000
-    assert C.from_fast64(fast64(both=(-3, -2, -1, -0.1)))["iterations"] == 2 * AT
-    # Level from the first file on: still the longest file's length.
-    assert C.from_fast64(fast64(both=(0.1, -0.2, 0.3, 0.4)))["iterations"] == AT
-
-
-def test_the_minutes_come_from_the_long_training_past_its_start():
-    s = fast64()
-    for f in s["training"]["files"]:
-        f["train_seconds"] += 60                    # a slow start: it doesn't count
-    assert C.from_fast64(s)["fast64"]["iterations_per_second"] == pytest.approx(120000)
-    assert C.from_fast64(s)["fast64"]["minutes"] == pytest.approx(AT / 120000 / 60)
-    for f in s["training"]["files"]:
-        f["train_seconds"] *= 4                     # 48 minutes: not this plan's price
-    with pytest.raises(SystemExit, match="price is wrong"):
-        C.from_fast64(s)
-
-
-def test_only_a_passed_run_gives_a_length():
-    for bad in (fast64("lab"), fast64("easier-to-attack"), fast64(complete=False),
-                {**fast64(), "outcome": None}):
-        with pytest.raises(SystemExit, match="has not passed"):
-            C.from_fast64(bad)
-
-
 # --- the run through its ends ----------------------------------------------------------------
 
 def test_a_strong_file_that_the_thinker_loses_to_is_a_stranger(machine):
-    r = machine.run(FAKE_TIES="N=-0.5")
+    r = machine.run(FAKE_TIES="N=-0.5,H=-3")
     assert r.returncode == 0, r.stderr
     s = machine.read("summary")
     assert s["complete"] and s["outcome"] == {"end": "stranger"}
     # One training to the length, no speeds, no attackers, no BR6.
-    assert machine.calls("train") == [["0", str(AT)]]
+    assert machine.calls("train") == [["0", str(LAST)]]
     assert not any(machine.calls(k) for k in ("bench", "lbr6", "respond", "value"))
     assert [x[0] for x in machine.calls("cargo")] == ["exam"]
-    assert s["training"]["file"] == f"stranger-{AT}.bps" and s["training"]["linear"] == [70000, 2800000]
+    assert [x["file"] for x in s["training"]["files"]] == FILES
+    asked = json.load(open(os.path.join(machine.dir, "s1b-bp2-trainer.json")))
+    assert asked["until"] == LAST and asked["strategies"] == {"at": [HALF]}
+    assert "every_hand" not in asked["spec"]["training"]
     # Both seatings, and the thinker's five tables: R+'s cards for R+, its own for the new file.
-    assert {tuple(x[:2]) for x in machine.calls("arena")} == {("N", "R"), ("R", "N")}
+    order = [tuple(x[:2]) for x in machine.calls("arena")]
+    assert set(order[:4]) == {("N", "R"), ("R", "N")} and set(order[4:]) == {("H", "R"), ("R", "H")}
     tables = machine.calls("exam")
     assert [int(x[0]) for x in tables] == C.SEEDS["thinker"]
-    assert all(f"stranger-{AT}.bps?tables={machine.tmp}/stranger_tables&" in x[2]
+    assert all(FILES[1] + f"?tables={machine.tmp}/stranger_tables&" in x[2]
                and x[2].startswith("strong:blueprint:/")
                and f"?tables={machine.tmp}/tables&" in x[3] for x in tables)
     v = s["verdict"]
     assert v["sides"]["r_plus_alone"]["bb100"] == pytest.approx(-0.5)
     assert v["thinker"]["sessions"] == 5000 and v["thinker"]["bb100"] == pytest.approx(-6)
     assert v["thinker"]["se"] == pytest.approx(54 / math.sqrt(5000), rel=1e-3)
-    assert "IT IS A STRANGER" in prepare().result(machine.dir)
+    # The half-way file is far behind, and that decides nothing.
+    assert s["half"]["both"]["bb100"] == pytest.approx(-3) and not s["half"]["sides"]["r_plus_alone"]["holds"]
+    text = prepare().result(machine.dir)
+    assert "IT IS A STRANGER" in text and "-3.00 ± 0.07" in text and "FAILS" not in text
     # A second start does nothing again.
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n
 
 
 @pytest.mark.parametrize("env, end", [
-    ({"FAKE_TIES": "N=-3"}, "too-weak"), ({"FAKE_THINK": "2"}, "thinker-gets-through"),
+    ({"FAKE_TIES": "N=-3,H=3"}, "too-weak"), ({"FAKE_THINK": "2"}, "thinker-gets-through"),
     ({"FAKE_THINK": "-1"}, "thinker-gets-through")])
 def test_a_file_that_misses_a_mark_is_no_stranger(machine, env, end):
     r = machine.run(**env)
@@ -184,8 +160,8 @@ def test_a_file_that_misses_a_mark_is_no_stranger(machine, env, end):
 def test_a_stop_goes_on_where_it_was(machine):
     p = machine.start(FAKE_TRAIN_SLEEP=2)
     end = time.time() + 60
-    while not machine.calls("train") and time.time() < end:
-        time.sleep(0.02)
+    while not os.path.exists(os.path.join(machine.dir, FILES[0])) and time.time() < end:
+        time.sleep(0.02)                            # stopped between the two files
     p.send_signal(signal.SIGTERM)
     p.communicate(timeout=60)
     assert p.returncode == 75 and "NOT FINISHED" in prepare().result(machine.dir)
@@ -193,7 +169,8 @@ def test_a_stop_goes_on_where_it_was(machine):
     assert machine.run(FAKE_FAIL=f"exam:{seed}:0=1").returncode == 1
     assert machine.run().returncode == 0
     assert machine.read("summary")["outcome"] == {"end": "stranger"}
-    assert len(machine.calls("train")) == 2 and len(machine.calls("arena")) == 4
+    assert machine.calls("train") == [["0", str(LAST)], [str(HALF), str(LAST)]]
+    assert len(machine.calls("arena")) == 8
     assert [int(x[0]) for x in machine.calls("exam")] == C.SEEDS["thinker"][:3] + C.SEEDS["thinker"][2:]
 
 
@@ -216,11 +193,14 @@ def test_illegal_actions_stop_the_reading(machine, env):
 
 @pytest.mark.parametrize("change", [
     lambda c: c.update(sources=None),
-    lambda c: c["training"].update(iterations=None),
-    lambda c: c["training"].update(linear=[1, AT + 1]),
+    lambda c: c["training"].update(iterations=[LAST]),
+    lambda c: c["training"].update(iterations=[LAST, HALF]),
+    lambda c: c["training"]["trainer"]["spec"]["training"].update(every_hand=True),
+    lambda c: c["training"]["trainer"]["spec"]["training"].pop("dense"),
     lambda c: c.update(stranger_tables=c["tables"]),            # R+'s own cards: no stranger
     lambda c: c["training"]["trainer"]["spec"].update(abstraction=c["tables"]["dir"]),
     lambda c: c["matches"].pop("b"),
+    lambda c: c["matches"]["a"].update(agent="H"),              # the half-way file is never judged
     lambda c: c["thinker"].update(seeds=[]),
 ])
 def test_a_config_that_isnt_the_plans_is_refused(machine, change):
@@ -254,21 +234,14 @@ def test_the_thinkers_sessions_add_up_over_the_seeds():
 
 # --- the launch's small steps ------------------------------------------------------------------
 
-def test_the_settings_step_takes_the_length_from_the_faster_trainers_run(tmp_path):
-    prep, res = prepare(), tmp_path / "results"
-    res.mkdir()
+def test_the_settings_step_fills_in_the_account_and_the_commit(tmp_path):
+    prep = prepare()
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=b\nSERVICE_ACCOUNT=s\nBUDGET_USD=9\n")
-    summary = res / "s1b-bp2-summary.json"
-    summary.write_text(json.dumps(fast64("stop")))
-    with pytest.raises(SystemExit, match="has not passed"):
-        prep.settings(str(res), str(tmp_path))
-    assert not (tmp_path / "cloud-stranger2.env").exists()
-    summary.write_text(json.dumps(fast64()))
-    assert f"ready: {AT:,} rounds, about 12 minutes" in prep.settings(str(res), str(tmp_path))
+    assert prep.settings(str(tmp_path)) == "ready: 2,048,000,000 iterations, with a file at 1,024,000,000 too"
     env = dict(x.strip().split("=", 1) for x in open(tmp_path / "cloud-stranger2.env")
                if "=" in x and not x.startswith("#"))
     assert (env["PROJECT"], env["BUCKET"], env["SERVICE_ACCOUNT"]) == ("p", "b", "s")
-    assert float(env["BUDGET_USD"]) <= 5.0 and env["MACHINE_TYPE"] == "c4a-standard-32"
+    assert float(env["BUDGET_USD"]) <= 5.0 and env["MACHINE_TYPE"] == "c4a-highcpu-64"
     assert env["PROVISIONING"] == "SPOT" and env["DELETE_WHEN_FINISHED"] == "true"
     assert {"stranger-*.bps", "log.jsonl", "stages.jsonl"} <= set(env["ARTIFACT_PATTERNS"].split(","))
     # Both sets of card tables go up under the names the config gives them.
@@ -277,8 +250,8 @@ def test_the_settings_step_takes_the_length_from_the_faster_trainers_run(tmp_pat
         os.path.basename(cfg[k]["dir"]) for k in ("tables", "stranger_tables")]
     S.check_config(cfg)
     assert cfg["training"]["trainer"]["spec"]["training"]["threads"] == int(env["MACHINE_TYPE"].split("-")[-1])
-    assert C.same_plan(cfg, C.plan()) and cfg["training"]["iterations"] == AT
-    assert "stop" in prep.settings(str(res), str(tmp_path))       # never written over
+    assert C.MC.same_plan(cfg, C.plan()) and cfg["phase"] == "launch"
+    assert "stop" in prep.settings(str(tmp_path))       # never written over
 
 
 def test_the_card_tables_step_checks_every_file(tmp_path, monkeypatch):
@@ -296,7 +269,8 @@ def test_the_card_tables_step_checks_every_file(tmp_path, monkeypatch):
 def test_only_a_pass_is_written_for_the_exam(tmp_path):
     prep, out = prepare(), tmp_path / "file.json"
     s = {"phase": "launch", "complete": True, "outcome": {"end": "stranger"}, "tables": C.TABLES,
-         "training": {"file": f"stranger-{AT}.bps", "bytes": 5, "sha256": "a" * 64, "iterations": AT}}
+         "training": {"files": [{"file": n, "bytes": 5, "sha256": x * 64, "iterations": 1}
+                                for n, x in zip(FILES, "ba")]}}
     for bad in ({"outcome": {"end": "too-weak"}}, {"outcome": {"end": "thinker-gets-through"}},
                 {"complete": False, "outcome": None}, {"phase": "dry-run"}):
         (tmp_path / "s1b-bp2-summary.json").write_text(json.dumps({**s, **bad}))
@@ -304,7 +278,7 @@ def test_only_a_pass_is_written_for_the_exam(tmp_path):
     (tmp_path / "s1b-bp2-summary.json").write_text(json.dumps(s))
     assert prep.exam(str(tmp_path), str(out)).startswith("wrote")
     assert json.loads(out.read_text()) == {
-        "file": f"stranger-{AT}.bps", "bytes": 5, "sha256": "a" * 64,
+        "file": FILES[1], "bytes": 5, "sha256": "a" * 64,
         "cards": {n: x["sha256"] for n, x in C.TABLES["files"].items()}}
     assert "stop" in prep.exam(str(tmp_path), str(out))
 

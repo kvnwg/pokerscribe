@@ -3,17 +3,20 @@
 
     python3 -m tools.fast_trainer.stranger --config F --checkpoint-dir D [--resume]
 
-It is the faster trainer's job (``job.py``: its checks, its builds, its trainer and its pool of
-shards) with other steps. No speeds, no attackers, no BR6. Each step's result is a file in D, so a
-machine after the first goes on where the last one stopped:
+**It trains with today's trainer, not with the fast one.** It lives in this folder only because it
+borrows the fast trainer's job (``job.py``): its checks, its builds, its call of the trainer, its
+pool of shards and its reading of a match. No speeds, no attackers, no BR6. Each step's result is a
+file in D, so a machine after the first goes on where the last one stopped:
 
 1. The config, the code, R+ and both sets of card tables are the planned ones; ``exam`` is built.
-2. ``s1b-bp2-training.json``: one training to a length fixed before the launch. Its file is
-   ``stranger-<iterations>.bps``.
-3. ``s1b-bp2-verdict.json``: the file against R+ in both seatings, the quick thinking step against
-   R+ among five of the file (``exam play``, a seed at a time, ``s1b-bp2-thinker-<seed>.json``),
+2. ``s1b-bp2-training.json``: one training to a length fixed in the plan, with a file at half of it:
+   ``stranger-<iterations>.bps``, twice.
+3. ``s1b-bp2-verdict.json``: the last file against R+ in both seatings, the quick thinking step
+   against R+ among five of it (``exam play``, a seed at a time, ``s1b-bp2-thinker-<seed>.json``),
    and what ``verdict`` says of them.
-4. ``s1b-bp2-summary.json``: rewritten after every step, complete at the end.
+4. ``s1b-bp2-half.json``: the half-way file in the same two matches, on the same deals. Reported,
+   it decides nothing and is played after the verdict is written.
+5. ``s1b-bp2-summary.json``: rewritten after every step, complete at the end.
 
 Exits as ``job.py``'s: 0 when the run ends by its rules, 75 on SIGTERM, 2 on a refusal, 1 on a
 failure. Standard library only.
@@ -36,12 +39,12 @@ from tools.s1b_bp2 import job as J
 from tools.s1b_bp2 import read as R
 from tools.s1b_r0s import job as R0
 
-FORMAT = "exam-stranger/1"
+FORMAT = "exam-stranger/2"
 PREFIX = F.PREFIX
-TRAINING, VERDICT = F.TRAINING, F.VERDICT
+TRAINING, VERDICT, HALF = F.TRAINING, F.VERDICT, PREFIX + "half.json"
 EXAM, EXAM_BIN = PREFIX + "exam.json", PREFIX + "exam"
 STAGE_PREFIX = "stranger"
-LABEL = "str"                    # the matches' shards
+LABELS = {"matches": "str", "half": "half"}      # the matches' shards
 PYTHON_FILES = F.PYTHON_FILES + ("tools/fast_trainer/stranger.py",)
 HANDS = 300                      # a session, the exam's unit
 
@@ -67,15 +70,16 @@ def check_config(cfg: dict) -> None:
     need(all(cfg["tables"]["files"][t] != cfg["stranger_tables"]["files"][t] for t in J.TABLES),
          "a stranger's card tables are not R+'s")
     t = cfg["training"]
-    spec = t["trainer"]["spec"]
-    need(isinstance(t["iterations"], int) and t["iterations"] > 0 and len(t["linear"] or []) == 2
-         and t["linear"][1] <= t["iterations"],
-         "no length: LAUNCH.md's settings step takes it from the faster trainer's own run")
-    need(spec["training"].get("every_hand") is True and "linear" not in spec["training"]
-         and spec["abstraction"] == cfg["stranger_tables"]["dir"], "the training")
-    need(sorted(cfg["matches"]) == ["a", "b"]
-         and all(c["deals"] % c["shard_deals"] == 0 for c in cfg["matches"].values())
-         and [cfg["matches"][k]["agent"] for k in "ab"] == ["N", "R"], "both seatings")
+    spec, at = t["trainer"]["spec"], t["iterations"]
+    need(len(at) == 2 and 0 < at[0] < at[1], "the length and the half-way file")
+    need(not spec["training"].get("every_hand") and spec["training"].get("dense") == {}
+         and spec["abstraction"] == cfg["stranger_tables"]["dir"],
+         "today's trainer with the dense layout, on the new card tables")
+    for part, agent in (("matches", "N"), ("half", "H")):
+        c = cfg[part]
+        need(sorted(c) == ["a", "b"] and all(x["deals"] % x["shard_deals"] == 0 for x in c.values())
+             and [(c[k]["agent"], c[k]["field"]) for k in "ab"] == [(agent, "R"), ("R", agent)],
+             f"both seatings of {part}")
     th = cfg["thinker"]
     need(len(set(th["seeds"])) == len(th["seeds"]) > 0 and th["sessions"] >= 2, "the thinker's tables")
 
@@ -92,23 +96,28 @@ def thinker(lines: List[dict]) -> dict:
             "sessions": n, "by_seed": [x["minus"][0]["sums"][0] / x["sessions"] for x in lines]}
 
 
+def sides(cfg: dict, figs: Dict[str, dict]) -> dict:
+    """``figs``: ``a``, a file alone among five of R+, and ``b``, R+ alone among five of it. Each
+    seating from the file's side, with the lower end of its 95% range, and whether that is above
+    ``-within``."""
+    r, (a, b) = cfg["rules"], (figs["a"], figs["b"])
+    out = {"new_file_alone": {"bb100": a["bb100"], "se": a["se"]},
+           "r_plus_alone": {"bb100": -b["bb100"], "se": b["se"]}}
+    for x in out.values():
+        x["lower"] = x["bb100"] - r["z95"] * x["se"]
+        x["holds"] = x["lower"] > -r["within"]
+    return {"sides": out, "both": {"bb100": (a["bb100"] - b["bb100"]) / 2,
+                                   "se": math.hypot(a["se"], b["se"]) / 2}}
+
+
 def verdict(cfg: dict, figs: Dict[str, dict], think: dict) -> dict:
-    """``figs``: ``a``, the file alone among five of R+, and ``b``, R+ alone among five of it.
-    Strong enough: in each seating the lower end of the 95% range is above ``-within``. A
-    stranger: the thinking step loses to it by ``thinker_z`` standard errors."""
-    r = cfg["rules"]
-    a, b = figs["a"], figs["b"]
-    sides = {"new_file_alone": {"bb100": a["bb100"], "se": a["se"]},
-             "r_plus_alone": {"bb100": -b["bb100"], "se": b["se"]}}      # the new file's side of it
-    for s in sides.values():
-        s["lower"] = s["bb100"] - r["z95"] * s["se"]
-        s["holds"] = s["lower"] > -r["within"]
-    strong = all(s["holds"] for s in sides.values())
-    caught = think["bb100"] <= -r["thinker_z"] * think["se"] and think["bb100"] < 0
+    """Of the last file only. Strong enough: both seatings hold (``sides``). A stranger: the
+    thinking step loses to it by ``thinker_z`` standard errors."""
+    got = sides(cfg, figs)
+    strong = all(x["holds"] for x in got["sides"].values())
+    caught = think["bb100"] <= -cfg["rules"]["thinker_z"] * think["se"] and think["bb100"] < 0
     return {"end": "stranger" if strong and caught else "thinker-gets-through" if strong
-            else "too-weak", "strong": strong, "thinker_caught": caught, "sides": sides,
-            "both": {"bb100": (a["bb100"] - b["bb100"]) / 2,
-                     "se": math.hypot(a["se"], b["se"]) / 2}, "thinker": think}
+            else "too-weak", "strong": strong, "thinker_caught": caught, **got, "thinker": think}
 
 
 # --- the job -------------------------------------------------------------------------------------
@@ -151,15 +160,14 @@ class Job(F.Job):
         return task
 
     # --- 2: the training ---
-    def train(self) -> dict:
+    def train(self) -> None:
         t = self.cfg["training"]
         at = t["iterations"]
-        name = f"{STAGE_PREFIX}-{at}.bps"
+        names = [f"{STAGE_PREFIX}-{x}.bps" for x in at]
         rec = read_json(self.dir, TRAINING)
         if rec is None:
             c = json.loads(json.dumps(t["trainer"]))
-            c["spec"]["training"]["linear"] = t["linear"]
-            c.update(until=at, stage_prefix=STAGE_PREFIX, strategies={"at": [at]})
+            c.update(until=at[-1], stage_prefix=STAGE_PREFIX, strategies={"at": at[:-1]})
             cname = PREFIX + "trainer.json"
             write_json(self.dir, cname, c)
             if self.stop.is_set():
@@ -170,21 +178,24 @@ class Job(F.Job):
             if rc != 0:
                 raise Failed(f"the trainer exited with status {rc}: "
                              f"{J.tail(os.path.join(self.scratch, 'trainer.err'))}")
-            line = next((x for x in J.read_jsonl(self.path("stages.jsonl"))
-                         if x.get("strategy") == name), None)
-            if line is None or not os.path.isfile(self.path(name)):
-                raise Failed(f"the trainer finished without {name} and its line")
-            rec = {"file": name, "iterations": at, "bytes": os.path.getsize(self.path(name)),
-                   "sha256": sha256_of(self.path(name)), "linear": t["linear"],
-                   **{k: line.get(k) for k in ("fingerprint", "visited", "train_seconds")},
-                   "edges": read.edges(line.get("regrets")),
-                   "peak_resident_bytes": max(peak, line.get("peak_resident_bytes") or 0)}
+            lines = {x.get("strategy"): x for x in J.read_jsonl(self.path("stages.jsonl"))}
+            files = []
+            for n, name in zip(at, names):
+                line, full = lines.get(name), self.path(name)
+                if line is None or not os.path.isfile(full):
+                    raise Failed(f"the trainer finished without {name} and its line")
+                peak = max(peak, line.get("peak_resident_bytes") or 0)
+                files.append({"file": name, "iterations": n, "bytes": os.path.getsize(full),
+                              "sha256": sha256_of(full),
+                              **{k: line.get(k) for k in ("fingerprint", "visited", "train_seconds")}})
+            rec = {"files": files, "peak_resident_bytes": peak}
             write_json(self.dir, TRAINING, rec)
             self.summarize()
-        elif not os.path.isfile(self.path(name)) or sha256_of(self.path(name)) != rec["sha256"]:
-            raise Refused(f"{name} is not the file this run trained")
-        self.cfg["agents"]["N"] = name
-        return rec
+        for x in rec["files"]:
+            full = self.path(x["file"])
+            if not os.path.isfile(full) or sha256_of(full) != x["sha256"]:
+                raise Refused(f"{x['file']} is not the file this run trained")
+        self.cfg["agents"].update(zip("HN", names))
 
     # --- 3: the matches and the thinking step ---
     def named(self, key: str) -> str:
@@ -216,23 +227,30 @@ class Job(F.Job):
             lines.append(x)
         return thinker(lines)
 
+    def seatings(self, part: str) -> Dict[str, dict]:
+        self.play({"label": LABELS[part], "conditions": self.cfg[part]})
+        return {k: read.matches(self.cfg, self.dir, LABELS[part], k, c)
+                for k, c in self.cfg[part].items()}
+
     def steps(self) -> dict:
         self.train()
         rec = read_json(self.dir, VERDICT)
         if rec is None:
-            self.play({"label": LABEL, "conditions": self.cfg["matches"]})
-            figs = {k: read.matches(self.cfg, self.dir, LABEL, k, c)
-                    for k, c in self.cfg["matches"].items()}
+            figs = self.seatings("matches")
             rec = {**verdict(self.cfg, figs, self.think()), "matches": figs}
             write_json(self.dir, VERDICT, rec)
+            self.summarize()
+        if read_json(self.dir, HALF) is None:
+            figs = self.seatings("half")
+            write_json(self.dir, HALF, {**sides(self.cfg, figs), "matches": figs})
         return {"end": rec["end"]}
 
     def summarize(self, complete: bool = False, outcome: Optional[dict] = None) -> None:
         write_json(self.dir, J.SUMMARY, {
             "format": FORMAT, "kind": self.cfg["kind"], "phase": self.cfg["phase"],
             "build": self.cfg["build"], "complete": complete, "outcome": outcome,
-            "fast64": self.cfg["fast64"], "tables": self.cfg["stranger_tables"],
-            "training": read_json(self.dir, TRAINING), "verdict": read_json(self.dir, VERDICT),
+            "tables": self.cfg["stranger_tables"], "training": read_json(self.dir, TRAINING),
+            "verdict": read_json(self.dir, VERDICT), "half": read_json(self.dir, HALF),
             "machine": {"cores": os.cpu_count(), "memory_bytes": R0.total_memory()}})
 
 

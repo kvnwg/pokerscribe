@@ -7,11 +7,12 @@ result: the figures check the pipeline, never a file's strength.
 It is the faster trainer's rehearsal (``fast_trainer/full_size/dry_run/rehearse.py``: the engine as
 tools/cloud ships it, the stand-in R+, the bucket as a folder) with this job. What stands in for what:
 - the game: ``six-test`` (the engine's small six-max menu) with 10 card groups, on two sets of tables;
-- the faster trainer's results: made up here (``--until`` iterations), read by the launch's own code;
+- the length: ``--until`` iterations of today's trainer, with a file at half of them; the discounts
+  and the pruning's start are cut to it as R+'s settings stand to 2,048M;
 - the machine: this container, ``--threads`` threads for 64; the sizes: a few deals and sessions.
 The pass mark is the real one, so the outcome may be any of the three.
 
-Machine 1 is stopped as Google stops a Spot machine while it trains. Machine 2 starts empty, trains on
+Machine 1 is stopped as Google stops a Spot machine while it trains, between the two files. Machine 2 starts empty, trains on
 from the saved iteration, and is stopped between two of the thinking step's tables. Machine 3 has no
 engine source, as every machine after the first, and runs to the end. Writes ``report.json`` in --root.
 """
@@ -56,25 +57,21 @@ class Rehearsal(R.Rehearsal):
 
     def config(self) -> str:
         n, until = self.a.threads, self.a.until
-        at = [until // 8, until // 4, until // 2, until]
-        every = max(1, round(at[0] * 0.27 / 40))
-        cfg = C.launch({"complete": True, "outcome": {"end": "build"}, "build": self.report["commit"],
-                        "points": {"at": at, "linear": [every, every * 40]},
-                        "training": {"files": [{"iterations": x, "train_seconds": x / 10000} for x in at]},
-                        "verdict": {"ties_at_times_less": {"about": 5.0}, "points": [
-                            {"iterations": x, "both": {"bb100": 0.0, "se": 1.0}} for x in at]}},
-                       engine=self.src, path=self.src)
+        cfg = C.launch(engine=self.src, path=self.src)
         cfg.update(phase="dry-run", slots=n)
         cfg["files"]["R"].update(bytes=os.path.getsize(self.r), sha256=sha256_of(self.r))
         for key, folder in (("tables", self.a.tables), ("stranger_tables", self.a.stranger)):
             cfg[key] = {"dir": folder, "files": {
                 t: {"bytes": os.path.getsize(os.path.join(folder, t)),
                     "sha256": sha256_of(os.path.join(folder, t))} for t in S.J.TABLES}}
+        cfg["training"]["iterations"] = [until // 2, until]
         t = cfg["training"]["trainer"]
         t.update(every_minutes=0.2, report_minutes=0.1, huge_pages=False)
         t["spec"].update(menu="six-test", abstraction=self.a.stranger)
-        t["spec"]["training"]["threads"] = n
-        for c in cfg["matches"].values():
+        tr, part = t["spec"]["training"], until / C.LENGTH[-1]
+        tr.update(threads=n, linear=[int(x * part) for x in tr["linear"]])
+        tr["pruning"]["warmup"] = int(tr["pruning"]["warmup"] * part)
+        for c in list(cfg["matches"].values()) + list(cfg["half"].values()):
             c.update(deals=20000, shard_deals=5000)
         cfg["thinker"].update(sessions=self.a.sessions)
         cfg["memory"] = {"reserve_gb": 1, "sample_seconds": 2, "shard_gb": {"arena": 0.5}}
@@ -129,10 +126,12 @@ class Rehearsal(R.Rehearsal):
                                                          f"{S.PREFIX}thinker-{seeds[k]}.json"))
         t0 = time.time()
         p = self.machine("machine-1", cfg)
-        self.until_there(p, lambda: remote_checkpoints(self.st), "a checkpoint in the bucket")
+        half = f"{ARTIFACTS}{S.STAGE_PREFIX}-{self.a.until // 2}.bps"
+        self.until_there(p, lambda: remote_checkpoints(self.st) and half in dict(self.st.list(ARTIFACTS)),
+                         "a checkpoint and the half-way file in the bucket")
         self.stop(p)
         at = self.events("machine-1", "saved on SIGTERM")[-1]["iterations"]
-        assert 0 < at < self.a.until and not third("machine-1", 0)
+        assert self.a.until // 2 < at < self.a.until and not third("machine-1", 0)
         self.report["machine_1"] = {"seconds": time.time() - t0, "saved_at": at}
 
         t0 = time.time()
@@ -159,10 +158,14 @@ class Rehearsal(R.Rehearsal):
             assert open(os.path.join(d3, f)).read() == open(os.path.join(self.files("machine-2"), f)).read()
         # The seconds before the stop are still in the file's cost.
         log = [json.loads(x) for x in open(os.path.join(d3, "log.jsonl"))]
-        assert len(log) >= 2 and abs(sum(x["seconds"] for x in log) - s["training"]["train_seconds"]) < 5
-        assert ARTIFACTS + s["training"]["file"] in dict(self.st.list(ARTIFACTS))
+        assert len(log) >= 2 and abs(sum(x["seconds"] for x in log) - s["training"]["files"][-1]["train_seconds"]) < 5
+        names = [x["file"] for x in s["training"]["files"]]
+        assert len(names) == 2 and all(ARTIFACTS + x in dict(self.st.list(ARTIFACTS)) for x in names)
+        # The half-way file is machine 1's, not written a second time.
+        stages = [json.loads(x)["strategy"] for x in open(os.path.join(d3, "stages.jsonl"))]
+        assert stages == names
         self.report["machine_3"] = {"seconds": time.time() - t0}
-        self.report["summary"] = {k: s[k] for k in ("training", "verdict", "outcome")}
+        self.report["summary"] = {k: s[k] for k in ("training", "verdict", "half", "outcome")}
 
 
 def main() -> int:
@@ -171,7 +174,7 @@ def main() -> int:
     p.add_argument("--tables", required=True, help="R+'s kind of card tables with 10 groups a street")
     p.add_argument("--stranger", required=True, help="the new kind with 10 groups a street")
     p.add_argument("--threads", type=int, default=4)
-    p.add_argument("--until", type=int, default=1000000, help="the training's length")
+    p.add_argument("--until", type=int, default=24000000, help="the training's length")
     p.add_argument("--sessions", type=int, default=100, help="the thinking step's, a seed")
     r = Rehearsal(p.parse_args())
     r.prepare()

@@ -1,9 +1,8 @@
 """LAUNCH.md's small steps for our own stranger's training: ``cards [DIR]`` (the new card tables are
-the planned ones), ``settings DIR`` (this run's tools/cloud file, with the account lines of an earlier
-run, and beside it the config: this checkout's commit and digests, and the length from the faster
-trainer's results in DIR), ``sources`` (the two still belong to this checkout), ``result DIR`` (the
-outcome in words) and ``exam DIR`` (writes file.json here, which seats the file in the exam, and only if
-it has passed). Standard library only."""
+the planned ones), ``settings`` (this run's tools/cloud file, with the account lines of an earlier run,
+and beside it the config: this checkout's commit and digests), ``sources`` (the two still belong to this
+checkout), ``result DIR`` (the outcome in words) and ``exam DIR`` (writes file.json here, which seats the
+file in the exam, and only if it has passed). Standard library only."""
 import json
 import os
 import subprocess
@@ -35,13 +34,13 @@ def cards(folder: str = CARDS) -> str:
     return "card tables match"
 
 
-def settings(results: str, conf: str = CONF) -> str:
+def settings(conf: str = CONF) -> str:
     from tools.fast_trainer import stranger_config as C
     new, cfg = os.path.join(conf, SETTINGS), os.path.join(conf, CONFIG)
     for f in (new, cfg):
         if os.path.exists(f):
             return f"{f} already exists: stop"
-    launch = C.launch(load(results, SUMMARY))
+    launch = C.launch()
     with open(os.path.join(conf, "cloud-s1b-bp2-a0.env"), encoding="utf-8") as f:
         old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
     out = []
@@ -55,10 +54,8 @@ def settings(results: str, conf: str = CONF) -> str:
         f.write("\n")
     with open(new, "x", encoding="utf-8") as f:
         f.writelines(out)
-    x = launch["fast64"]
-    return (f"it drew level with R+ at about {x['level_at'] / 1e6:.1f}M rounds, its longest file has "
-            f"{x['longest'] / 1e6:.1f}M\nready: {launch['training']['iterations']:,} rounds, about "
-            f"{x['minutes']:.0f} minutes at the {x['iterations_per_second']:,.0f} a second of its long training")
+    half, end = launch["training"]["iterations"]
+    return f"ready: {end:,} iterations, with a file at {half:,} too"
 
 
 def sources(conf: str = CONF) -> str:
@@ -69,7 +66,7 @@ def sources(conf: str = CONF) -> str:
     got, plan = load(conf, CONFIG), load(HERE, "stranger.json")
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "engine", "tools"], cwd=ROOT,
                            capture_output=True, text=True).stdout.strip()
-    if dirty or not C.same_plan(got, plan) or got["build"] != C.MC.MC.commit() \
+    if dirty or not C.MC.same_plan(got, plan) or got["build"] != C.MC.MC.commit() \
             or got["sources"]["python"] != S.python_sources() \
             or got["sources"]["engine"]["digest"] != tree_digest(os.path.join(ROOT, "engine"))["digest"]:
         return "SOURCES DIFFER: stop"
@@ -83,21 +80,28 @@ END = {"stranger": "IT IS A STRANGER: it goes into the exam (LAUNCH.md, the last
 
 def result(folder: str) -> str:
     s = load(folder, SUMMARY)
-    lines, t, v = [], s["training"], s["verdict"]
-    if t:
-        lines.append(f"{t['file']}: {t['iterations']:,} iterations in {t['train_seconds'] / 60:.1f} minutes, "
-                     f"{t['peak_resident_bytes'] / 1e9:.1f} GB at the most")
-        if t["edges"]:
-            lines.append(f"the highest regret is at {100 * t['edges']['highest']:.1f}% of the largest number it "
-                         f"can hold; {t['edges']['at_ceiling']:,} are cut off there")
-    if v:
+    lines, t, v, h = [], s["training"], s["verdict"], s["half"]
+
+    def both(got: dict, judged: bool) -> None:
         for k, what in (("new_file_alone", "alone among five of R+"), ("r_plus_alone", "five of it, R+ alone")):
-            x = v["sides"][k]
-            lines.append(f"{what}: {x['bb100']:+.2f} ± {x['se']:.2f} for the new file, at worst {x['lower']:+.2f} "
-                         f"(must be above -2): {'holds' if x['holds'] else 'FAILS'}")
+            x = got["sides"][k]
+            lines.append(f"  {what}: {x['bb100']:+.2f} ± {x['se']:.2f} for the new file" + (
+                f", at worst {x['lower']:+.2f} (must be above -2): {'holds' if x['holds'] else 'FAILS'}"
+                if judged else ""))
+
+    if t:
+        for x in t["files"]:
+            lines.append(f"{x['file']}: {x['iterations']:,} iterations in {x['train_seconds'] / 60:.1f} minutes")
+        lines.append(f"{t['peak_resident_bytes'] / 1e9:.1f} GB of memory at the most")
+    if v:
+        lines.append("The last file, the only one judged:")
+        both(v, True)
         x = v["thinker"]
-        lines.append(f"the thinking step among five of it: {x['bb100']:+.2f} ± {x['se']:.2f} against R+ in the same "
+        lines.append(f"  the thinking step among five of it: {x['bb100']:+.2f} ± {x['se']:.2f} against R+ in the same "
                      f"seat: {'loses clearly' if v['thinker_caught'] else 'DOES NOT LOSE CLEARLY'}")
+    if h:
+        lines.append("The half-way file, reported only:")
+        both(h, False)
     lines.append(END[s["outcome"]["end"]] if s["complete"] and s["outcome"] else "NOT FINISHED: no outcome yet")
     return "\n".join(lines)
 
@@ -110,7 +114,7 @@ def exam(folder: str, out: str = os.path.join(HERE, "file.json")) -> str:
         return "NOTHING WRITTEN: this run has not passed, so nothing goes into the exam"
     if os.path.exists(out):
         return f"{out} already exists: stop"
-    x = {k: s["training"][k] for k in ("file", "bytes", "sha256")}
+    x = {k: s["training"]["files"][-1][k] for k in ("file", "bytes", "sha256")}      # the one judged
     x["cards"] = {name: t["sha256"] for name, t in s["tables"]["files"].items()}
     with open(out, "x", encoding="utf-8") as f:
         json.dump(x, f, indent=1)
