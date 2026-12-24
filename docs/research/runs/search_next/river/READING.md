@@ -4,7 +4,7 @@
 
 **Step 1 is planned: `TRUTH.md`.**
 
-**Added at 18:25 UTC, before any figure of that test: the reason below is in doubt.** Our lab file's searcher also wins among five of the outside bot, +2.2 ± 0.5 (`AMONG_B.md`), and they play nothing like it. So the table below holds for
+**Added at 18:23 UTC, before any figure of that test: the reason below is in doubt.** Our lab file's searcher also wins among five of the outside bot, +2.2 ± 0.5 (`AMONG_B.md`), and they play nothing like it. So the table below holds for
 the outside bot's file, not for search in general. The simplest reading now: search wins what a file's own river leaves to repair, and pays for its wrong guess. A lab file leaves a lot, B little. `TRUTH.md` measures
 both sides, on both files.
 
