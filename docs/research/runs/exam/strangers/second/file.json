@@ -1,0 +1,10 @@
+{
+ "file": "stranger-2048000000.bps",
+ "bytes": 5881958721,
+ "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287",
+ "cards": {
+  "flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3",
+  "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8",
+  "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064"
+ }
+}

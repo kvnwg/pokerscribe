@@ -1,0 +1,12 @@
+stranger-1024000000.bps: 1,024,000,000 iterations in 26.4 minutes
+stranger-2048000000.bps: 2,048,000,000 iterations in 53.2 minutes
+37.2 GB of memory at the most
+The last file, the only one judged:
+  alone among five of R+: -0.25 ± 0.18 for the new file, at worst -0.59 (must be above -2): holds
+  five of it, R+ alone: -0.32 ± 0.18 for the new file, at worst -0.67 (must be above -2): holds
+  the thinking step among five of it: +0.44 ± 0.25 against R+ in the same seat, at best +0.93 (must be below +2): holds
+  reported only, the strict reading: it does not lose by 2.5 standard errors or more
+The half-way file, reported only:
+  alone among five of R+: -0.62 ± 0.18 for the new file
+  five of it, R+ alone: -0.84 ± 0.18 for the new file
+IT IS A STRANGER: it goes into the exam (LAUNCH.md, the last step)

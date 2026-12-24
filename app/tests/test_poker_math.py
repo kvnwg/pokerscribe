@@ -62,6 +62,7 @@ def test_range_parsing():
     assert preflop_percentile("AA") < 0.01 and preflop_percentile("72o") > 0.9
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_known_equities():
     assert abs(equity(["As", "Ah"], [], 1, None, budget_s=0.6).equity - 0.852) < 0.012
     assert abs(equity(["As", "Ah"], [], 1, parse_range("KK"), budget_s=0.6).equity - 0.82) < 0.012

@@ -9,6 +9,8 @@ publish = false
 arena = { path = "../arena" }
 eval = { path = "../eval" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+# A bot somebody else made, running as its own program.
+outside = { path = "../outside" }
 rayon = "1"
 # Every agent by name (search::agents).
 search = { path = "../search" }

@@ -13,6 +13,9 @@ from PySide6.QtWidgets import QWidget
 from app.interact import (Backend, BackendError, Click, Expect, Plan, PlanError, PressKey, Runner, Settings, Step,
                           Target, TypeText, plan_for_move)
 
+# It measures time: run by itself, never beside other tests (pytest.ini, "alone").
+pytestmark = pytest.mark.alone
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
