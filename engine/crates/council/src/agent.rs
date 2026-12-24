@@ -177,9 +177,8 @@ impl Council {
         if matches!(self.options.fixed, Some(Fixed { home: true, .. })) {
             return self.drawn(spot(&turned(s)), view.hole(), probs).expect("a fixed draw");
         }
-        let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
         // The same draw as the plain file's in this seat.
-        probs.as_slice()[view.pick(&weights)].0
+        self.file.draw(view, probs)
     }
 
     /// The file's move with `hand` at `spot`, where the salt draws it from its chances.

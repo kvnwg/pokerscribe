@@ -412,6 +412,41 @@ fn counted(name: &str, reader: Arc<Reader>, counts: Arc<Counts>) -> Agent {
     })
 }
 
+/// Another strategy that draws its moves as the bot does, so that a version of the bot that plays one part of the hand
+/// differently makes the same moves as the bot everywhere else, on the same cards.
+struct Beside(Arc<dyn Strategy + Send + Sync>, Vec<(Action, f64)>);
+
+impl Player for Beside {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let state = lbr6::visible_state(view);
+        let mut probs = ActionProbs::new();
+        self.0
+            .action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+        self.1 = probs.as_slice().to_vec();
+        drawn_as_the_bot(view, &mut self.1)
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        Some(&self.1)
+    }
+}
+
+/// The move that the bot itself draws from `chances` at `view`: the same random number, over the moves in the file's order (fold, check or
+/// call, then the raises by size). `chances` are put into that order.
+pub fn drawn_as_the_bot(view: &View<'_>, chances: &mut [(Action, f64)]) -> Action {
+    chances.sort_by_key(|&(a, _)| match a {
+        Action::Fold => (0, 0),
+        Action::Check | Action::Call => (1, 0),
+        Action::RaiseTo(to) => (2, to),
+    });
+    drawn(chances, rule::move_draw(view.rng().next_u64()))
+}
+
+/// `strategy`, built on the bot's file, as an agent that draws as [`agent`] does.
+pub fn agent_beside(name: &str, strategy: Arc<dyn Strategy + Send + Sync>) -> Agent {
+    Agent::new(name, move || Box::new(Beside(Arc::clone(&strategy), Vec::new())))
+}
+
 /// The bot, read by us, as an agent of the arena.
 pub fn agent(name: &str, reader: Arc<Reader>) -> Agent {
     counted(name, reader, Arc::default())
@@ -540,6 +575,23 @@ mod tests {
             assert_eq!(at.lost(), name == "lost");
             assert!(by_rule > 0);
         }
+    }
+
+    #[test]
+    fn a_version_built_on_the_bot_makes_the_bots_moves() {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+        let reader = Arc::new(made_up("beside", &State::from_seed(&config, 1)));
+        let played = |bot: Agent| {
+            let mut agents = vec![bot];
+            agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).unwrap()));
+            let mut match_config = arena::MatchConfig::new(&[0, 1, 2, 0, 1, 2], 300, 7);
+            match_config.threads = 2;
+            json!(arena::run_match(&match_config, &agents).unwrap().results)
+        };
+        let bot = played(agent("bot", Arc::clone(&reader)));
+        assert_eq!(bot, played(agent_beside("bot", reader.clone())));
+        // The usual way of seating a strategy draws other moves from the same chances.
+        assert_ne!(bot, played(lbr6::agent::strategy_agent("bot", reader)));
     }
 
     #[test]

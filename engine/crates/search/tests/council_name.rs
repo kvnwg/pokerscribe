@@ -1,5 +1,5 @@
 //! `council:plcp:FILE?tables=DIR`: the council on the outside bot's file, opened by its name as an agent and as
-//! a strategy that the attackers read. The file here is a made-up one without a single entry, so the bot
+//! a strategy that the attackers read. The files here are made up. One is without a single entry, so the bot
 //! plays its rule everywhere, and the council has to be quiet everywhere.
 
 use std::fs::{self, File};
@@ -9,8 +9,11 @@ use arena::{Agent, View};
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Config, Rake, State};
 
-/// A file in the bot's format that holds nothing, and card groups that put every hand in the first one.
-fn empty(name: &str) -> PathBuf {
+/// Where the file notes the place of an entry: at every so many.
+const STEP: usize = 64;
+
+/// A file in the bot's format with these entries (each a key and its chances), and card groups that put every hand after the flop in the first one.
+fn written(name: &str, mut entries: Vec<(u64, Vec<u8>)>) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("council-name-{}-{name}", std::process::id()));
     fs::create_dir_all(&dir).expect("a folder");
     fs::write(dir.join("meta.txt"), "buckets 200 200 200\n").expect("the groups");
@@ -19,17 +22,50 @@ fn empty(name: &str) -> PathBuf {
         let file = File::create(dir.join(format!("{street}.u16"))).expect("the groups");
         file.set_len(hands * 2).expect("the groups");
     }
-    // The marker, no entries, one bit of the directory, no blob; then where the five parts lie.
-    let end = 4096 + 3 * 8;
-    let mut words = vec![0u64; end / 8];
-    words[0] = u64::from_le_bytes(*b"PLCP1\0\0\0");
-    words[2] = 1;
-    words[4] = 4096;
-    words[5..9].fill(end as u64);
-    words[14] = end as u64;
-    let bytes: Vec<u8> = words.iter().flat_map(|x| x.to_le_bytes()).collect();
-    fs::write(dir.join("empty.plcp"), bytes).expect("the file");
+    entries.sort();
+    let words = |v: Vec<u64>| -> Vec<u8> { v.iter().flat_map(|x| x.to_le_bytes()).collect() };
+    let blob: Vec<u8> = entries.iter().flat_map(|e| e.1.clone()).collect();
+    let n = entries.len() as u64;
+    // A directory of one bit, the keys, the length of each entry, where every so many start, and the chances.
+    let parts = [
+        words(vec![0, entries.iter().filter(|e| e.0 >> 63 == 0).count() as u64, n]),
+        words(entries.iter().map(|e| e.0).collect()),
+        entries.iter().map(|e| e.1.len() as u8).collect(),
+        words((0..entries.len()).step_by(STEP).map(|j| entries[..j].iter().map(|e| e.1.len() as u64).sum()).collect()),
+        blob.clone(),
+    ];
+    let (mut at, mut body) = (4096, Vec::new());
+    let mut header = vec![u64::from_le_bytes(*b"PLCP1\0\0\0"), n, 1, blob.len() as u64];
+    for mut p in parts {
+        header.push(at);
+        p.resize(p.len().next_multiple_of(4096), 0);
+        at += p.len() as u64;
+        body.extend(p);
+    }
+    header.extend([n, 0, 0, 0, 0, at]);
+    let mut bytes = words(header);
+    bytes.resize(4096, 0);
+    bytes.extend(body);
+    fs::write(dir.join("made-up.plcp"), bytes).expect("the file");
     dir
+}
+
+/// Mixed chances for the first move of a hand, whoever makes it after folds only: every group of cards has an entry there.
+fn mixed_first_moves() -> Vec<(u64, Vec<u8>)> {
+    let mut entries = vec![];
+    let mut s = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1);
+    for _ in 0..5 {
+        let (walk, _) = outside::plcp::walk::Walk::to(&PublicState::new(&s));
+        let n = walk.moves().as_slice().len();
+        entries.extend((0..169).map(|g| {
+            let mut chances = vec![0u8; n];
+            chances[g % n] = 155;
+            chances[(g + 1) % n] = 100;
+            (walk.key(g), chances)
+        }));
+        s.apply(Action::Fold).expect("a fold");
+    }
+    entries
 }
 
 fn act(agent: &Agent, s: &State) -> Action {
@@ -59,10 +95,10 @@ fn spots() -> Vec<State> {
 
 #[test]
 fn the_council_sits_on_the_outside_bots_file_by_its_name() {
-    let dir = empty("seat");
+    let dir = written("seat", vec![]);
     let name = |options: &str| {
         let path = dir.display();
-        format!("council:plcp:{path}/empty.plcp?tables={path}&notes=off&gate=off&salt=3&home=seat{options}")
+        format!("council:plcp:{path}/made-up.plcp?tables={path}&notes=off&gate=off&salt=3&home=seat{options}")
     };
     let open = |options| search::agents::agent(&name(options), 0, &Rake::NONE).expect("the council");
     let (council, file, untold) = (open(""), open("&kinds=none"), open("&quiet=off"));
@@ -84,10 +120,32 @@ fn the_council_sits_on_the_outside_bots_file_by_its_name() {
     assert!(why(&name("&read=never-all-in")).contains("read="));
     assert!(why("council:plcp:nowhere.plcp").contains("tables="));
     let path = dir.display();
-    for name in [name(""), format!("plcp:{path}/empty.plcp?tables={path}")] {
+    for name in [name(""), format!("plcp:{path}/made-up.plcp?tables={path}")] {
         assert!(search::agents::agent(&name, 0, &Rake::NONE).is_ok());
         let ante = search::agents::agent(&name, 100, &Rake::NONE).err().expect("a refusal");
         assert!(ante.contains("ante"), "{ante}");
     }
+    fs::remove_dir_all(dir).expect("the folder goes");
+}
+
+/// Where the council makes the file's move it must be the very move that the bot alone draws there, or the two play different hands and nothing
+/// can be read from their difference. Whole matches of a council without a single model, which always makes the file's move, beside the bot alone.
+#[test]
+fn a_council_that_does_nothing_plays_the_bots_own_hands() {
+    let dir = written("draws", mixed_first_moves());
+    let path = dir.display();
+    let played = |name: String| {
+        let mut agents = vec![search::agents::agent(&name, 0, &Rake::NONE).expect("an agent")];
+        agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).expect("a test player")));
+        let mut config = arena::MatchConfig::new(&[0, 1, 2, 0, 1, 2], 300, 1_317_111_760);
+        config.threads = 2;
+        format!("{:?}", arena::run_match(&config, &agents).expect("a match").results.iter().map(|x| &x.bb_per_100).collect::<Vec<_>>())
+    };
+    let bot = played(format!("plcp:{path}/made-up.plcp?tables={path}"));
+    for options in ["&kinds=none", "&quiet=off&kinds=none"] {
+        assert_eq!(played(format!("council:plcp:{path}/made-up.plcp?tables={path}&notes=off&gate=off&salt=3&home=seat{options}")), bot, "{options}");
+    }
+    // Another draw from the same chances is another match: `home=salt` draws by the salt.
+    assert_ne!(played(format!("council:plcp:{path}/made-up.plcp?tables={path}&notes=off&gate=off&salt=3&home=salt")), bot);
     fs::remove_dir_all(dir).expect("the folder goes");
 }
