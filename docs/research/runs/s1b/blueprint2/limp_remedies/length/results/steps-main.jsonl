@@ -327,3 +327,5 @@
 {"step": "read seed 1 128M", "done": true, "at": "2026-12-23T23:25:27Z"}
 {"step": "read seed 1 256M", "done": true, "at": "2026-12-23T23:25:43Z"}
 {"step": "train S_1 512M", "start": true, "at": "2026-12-23T23:25:43Z"}
+{"step": "train S_1 512M", "exit": 0, "seconds": 11667.5, "at": "2026-12-24T02:40:11Z"}
+{"step": "train M_1 512M", "start": true, "at": "2026-12-24T02:40:11Z"}
