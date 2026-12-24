@@ -10,9 +10,11 @@
 //! that pieces of a table can be added up afterwards without rounding.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Mutex;
 use std::time::Instant;
 
-use arena::{mix, play_sessions, Agent, SessionConfig, SessionRow};
+use arena::{mix, play_sessions, Agent, SessionConfig, SessionRow, SessionSeen};
+use blueprint::table_match::OtherSeat;
 use serde_json::{json, Value};
 
 use crate::tables::{old_table, table, Kind, OTHERS};
@@ -54,10 +56,82 @@ pub fn open(names: &[&str]) -> Result<Vec<Agent>, String> {
     names.iter().map(|n| opened[n].clone()).collect()
 }
 
+/// The arms of a table, and which of them are a bot of somebody else.
+pub struct Arms {
+    pub agents: Vec<Agent>,
+    /// Its place among `agents`, and the bot.
+    pub guests: Vec<(usize, OtherSeat)>,
+}
+
+/// [`open`], where a name may also be `outside:127.0.0.1:PORT[-LAST_PORT]`: a bot of somebody else
+/// (`crates/outside`) sits where a version would.
+pub fn open_arms(names: &[&str]) -> Result<Arms, String> {
+    let ours: Vec<&str> = names.iter().copied().filter(|n| !n.starts_with("outside:")).collect();
+    let mut ours = open(&ours)?.into_iter();
+    let mut arms = Arms { agents: Vec::new(), guests: Vec::new() };
+    for (i, name) in names.iter().enumerate() {
+        arms.agents.push(match name.strip_prefix("outside:") {
+            Some(at) => {
+                // Every question is really asked: nobody else at the table asks the same.
+                let bot = outside::seat(at, false)?;
+                let agent = (bot.make)(name);
+                arms.guests.push((i, bot));
+                agent
+            }
+            None => ours.next().expect("as many as were opened"),
+        });
+    }
+    Ok(arms)
+}
+
+/// What an arm won in the hands where the outside bot answered in one way (`outside::answered`):
+/// the hands, and the chips by session.
+type Won = (u64, BTreeMap<u64, f64>);
+
+/// The result of the arms that are somebody else's bot, split by how it answered in the hand. So a hand where
+/// it had no stored move is told from the others, as far as the bot says so itself.
+#[derive(Default)]
+pub struct ByAnswer(Mutex<BTreeMap<(usize, String), Won>>);
+
+impl ByAnswer {
+    /// Told of every hand, on the thread that played it.
+    pub fn seen(&self, guests: &[usize], hand: &SessionSeen<'_>) {
+        if guests.contains(&hand.arm) {
+            let how = outside::answered().into_iter().collect::<Vec<_>>().join(" + ");
+            let mut all = self.0.lock().expect("no panics");
+            let (hands, won) = all.entry((hand.arm, how)).or_default();
+            *hands += 1;
+            *won.entry(hand.session).or_default() += hand.won;
+        }
+    }
+
+    /// One arm's hands by how the bot answered in them (`none`: it decided nothing), each with the sum and
+    /// the sum of squares over sessions of what they add to its bb/100. The sums add up to the arm's own.
+    pub fn to_json(&self, arm: usize, config: &SessionConfig) -> Value {
+        let per_100 = 100.0 / config.big_blind as f64 / config.hands as f64;
+        let all = self.0.lock().expect("no panics");
+        let mine = all.iter().filter(|((a, _), _)| *a == arm);
+        let line = |(hands, won): &Won| json!({"hands": hands, "sums": sums(won.values().map(|x| x * per_100))});
+        let name = |how: &str| if how.is_empty() { "none".to_string() } else { how.to_string() };
+        mine.map(|((_, how), won)| (name(how), line(won))).collect::<serde_json::Map<_, _>>().into()
+    }
+}
+
 /// The table's sessions, played by every arm. `config.seed` is the exam's seed and names the
 /// players. The cards also depend on `stream`, the table's number in its test, so that two tables
 /// of one test never share them and their errors can be added up.
 pub fn play(config: &SessionConfig, stream: u64, others: &Others, arms: &[Agent]) -> Result<Vec<SessionRow>, String> {
+    play_seen(config, stream, others, arms, &|_| {})
+}
+
+/// [`play`], and `seen` is told of every hand (from many threads at once).
+pub fn play_seen(
+    config: &SessionConfig,
+    stream: u64,
+    others: &Others,
+    arms: &[Agent],
+    seen: &(dyn Fn(SessionSeen<'_>) + Sync),
+) -> Result<Vec<SessionRow>, String> {
     let seed = config.seed;
     let config = SessionConfig { seed: mix(mix(seed, 7), stream), ..config.clone() };
     let five = |s: u64| match others {
@@ -65,7 +139,7 @@ pub fn play(config: &SessionConfig, stream: u64, others: &Others, arms: &[Agent]
         Others::Strong(agent) => vec![agent.clone(); OTHERS],
         Others::Five(five) => five.clone(),
     };
-    play_sessions(&config, arms, &five, &|_| {}).map_err(|e| e.to_string())
+    play_sessions(&config, arms, &five, seen).map_err(|e| e.to_string())
 }
 
 /// The other seating: `one` sits alone among five copies of each arm, every arm on the same cards.

@@ -15,10 +15,11 @@
 //! `docs/research/runs/outside_bot/README.md` has the steps, the versions and the rule check.
 
 pub mod http;
+pub mod strategy;
 pub mod streets;
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -105,6 +106,46 @@ impl Counts {
         if self.examples.len() < EXAMPLES {
             self.examples.push(text);
         }
+    }
+
+    /// Reads one answer to `asked`, checks it ([`read_answer`]) and counts what it was: the answer
+    /// and its source, or `None` if it can't be used.
+    fn read(
+        &mut self,
+        legal: &LegalActions,
+        status: u16,
+        text: &str,
+        asked: &str,
+    ) -> Option<(Answer, String)> {
+        let trouble = if status != 200 {
+            self.refused += 1;
+            format!("refused with {status}: {text}")
+        } else {
+            let read = serde_json::from_str::<Value>(text)
+                .map_err(|e| format!("not JSON: {e}"))
+                .and_then(|v| read_answer(&v, legal).map(|a| (v, a)));
+            match read {
+                Ok((v, a)) => {
+                    let source = v["source"].as_str().unwrap_or("none");
+                    let key = match v["fallback_reason"].as_str() {
+                        Some(r) => format!("{source}: {}", r.split([':', '>']).next().unwrap_or(r)),
+                        None => source.to_string(),
+                    };
+                    *self.sources.entry(key.clone()).or_default() += 1;
+                    if v["notes"].as_array().is_some_and(|n| !n.is_empty()) {
+                        self.notes += 1;
+                        self.example(format!("note {}", v["notes"]));
+                    }
+                    return Some((a, key));
+                }
+                Err(e) => {
+                    self.bad_answers += 1;
+                    e
+                }
+            }
+        };
+        self.example(format!("{trouble}; asked {asked}"));
+        None
     }
 
     pub fn to_json(&self) -> Value {
@@ -233,6 +274,15 @@ type Kept = (u64, HashMap<String, (u16, String)>);
 thread_local! {
     /// A session is played on one thread from its first arm to its last.
     static KEPT: RefCell<Kept> = RefCell::default();
+    /// How the bot's seats at this thread's table answered in the hand being played.
+    static ANSWERED: RefCell<BTreeSet<String>> = RefCell::default();
+}
+
+/// How the bot answered in the hand this thread has just played: the different `sources` (as in
+/// [`Counts::sources`]) of its decisions there, `trouble` for an answer that can't be used. Empty if it
+/// decided nothing. For a caller that is told of every hand (`exam play`).
+pub fn answered() -> BTreeSet<String> {
+    ANSWERED.with_borrow(BTreeSet::clone)
 }
 
 /// The bot in one seat, on one connection.
@@ -285,6 +335,10 @@ impl Player for Outside {
         });
     }
 
+    fn begin_hand(&mut self, _view: &View<'_>) {
+        ANSWERED.with_borrow_mut(BTreeSet::clear);
+    }
+
     fn act(&mut self, view: &View<'_>) -> Action {
         let body = request(view, self.settings.search).to_string();
         let (status, text, ms) = self.answer(&body);
@@ -296,39 +350,21 @@ impl Player for Outside {
             c.worst_ms = c.worst_ms.max(ms);
         }
         self.chances.clear();
-        let trouble = if status != 200 {
-            c.refused += 1;
-            format!("refused with {status}: {text}")
-        } else {
-            let read = serde_json::from_str::<Value>(&text)
-                .map_err(|e| format!("not JSON: {e}"))
-                .and_then(|v| read_answer(&v, &view.legal()).map(|a| (v, a)));
-            match read {
-                Ok((v, a)) => {
-                    let source = v["source"].as_str().unwrap_or("none");
-                    let key = match v["fallback_reason"].as_str() {
-                        Some(r) => {
-                            format!("{source}: {}", r.split([':', '>']).next().unwrap_or(r))
-                        }
-                        None => source.to_string(),
-                    };
-                    *c.sources.entry(key).or_default() += 1;
-                    if v["notes"].as_array().is_some_and(|n| !n.is_empty()) {
-                        c.notes += 1;
-                        c.example(format!("note {}", v["notes"]));
-                    }
-                    self.chances = a.chances;
-                    return a.action;
-                }
-                Err(e) => {
-                    c.bad_answers += 1;
-                    e
-                }
+        let read = c.read(&view.legal(), status, &text, &body);
+        drop(c);
+        let source = read
+            .as_ref()
+            .map_or("trouble", |r| r.1.as_str())
+            .to_string();
+        ANSWERED.with_borrow_mut(|a| a.insert(source));
+        match read {
+            Some((answer, _)) => {
+                self.chances = answer.chances;
+                answer.action
             }
-        };
-        c.example(format!("{trouble}; asked {body}"));
-        // Never legal: the arena counts it and plays a check or a fold.
-        Action::RaiseTo(0)
+            // Never legal: the arena counts it and plays a check or a fold.
+            None => Action::RaiseTo(0),
+        }
     }
 
     fn probabilities(&self) -> Option<&[(Action, f64)]> {

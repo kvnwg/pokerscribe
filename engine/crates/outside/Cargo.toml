@@ -8,9 +8,16 @@ publish = false
 [dependencies]
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
+# The attackers read the bot as a strategy (src/strategy.rs).
+lbr = { path = "../lbr" }
+lbr6 = { path = "../lbr6" }
 nlhe = { path = "../nlhe" }
 serde_json = "1"
 
 [[bin]]
 name = "outside-match"
 path = "src/bin/outside_match.rs"
+
+[[bin]]
+name = "outside-lbr6"
+path = "src/bin/outside_lbr6.rs"

@@ -3,8 +3,12 @@
 24 December 2026, $0, reading only. Our best file R4 is **1.41 ± 0.15** behind its file B (`full_size/RESULTS.md`, #346). Results are in
 bb/100. Theirs are divided by 10 from their unit and have 95% ranges. Paths marked T are in their code at commit `6a11d9b`.
 
-**In short:** more training and a tree with limps explain it best, and we can do both ourselves. Building on B is allowed and possible, but
+**In short:** more training explains it best of what is known, and we can do that ourselves. Building on B is allowed and possible, but
 it's a week of work, and B can't be trained any further. Train our own file first.
+
+**Corrected later on 24 December**, after the first real exam (#353). This page said that limps from every seat bring us closer to B. **They
+didn't.** Among five of B, bb/100 over R+: R4 **+0.84 ± 0.25**, L4096 (limps from every seat) **-0.57 ± 0.32**. Also new: our adapter can't
+see when B has no stored answer (`AS_BASE.md`), so "it always had one" was never shown. The rows below say so now.
 
 ## 1. Why are they ahead?
 
@@ -15,13 +19,13 @@ it's a week of work, and B can't be trained any further. Train our own file firs
 | Average strategy after the flop | About 53 snapshots, none from the first 7% (T `sharingan-1/blueprint/src/snapshot.rs:3`) | Every visit | Ours, lab: no difference in matches (-0.01 ± 0.59), but BR6 wins 19 to 43 from snapshots and 4 to 6 from ours (`../phase8b/s1a/NO_WORSE.md`) |
 | Numbers in the file | One byte a chance, nothing cut (T `compact.rs:19`, same folder) | Two bytes, nothing cut | Nobody measured it |
 | Card groups | 169, then 200 a street. Flop, turn: spread of final strength. River: against 8 kinds of hands (T `sharingan-1/abstraction/src/tables.rs:8`) | 169, then 200. Flop, turn: which groups come next. River: the same | Recipes never compared. Ours cost us 0.26 ± 0.06 on turn and river |
-| **Calling before the flop** | Every seat (T `arena/bench/src/bp.rs:65`) | Small blind only | **Our tree with limps read 0.55 better than R4 among strong files** (exam's trial, #346) |
+| **Calling before the flop** | Every seat (T `arena/bench/src/bp.rs:65`) | Small blind only | **Didn't bring us closer.** Among five of B our tree with limps is about 1.4 behind R4, and 0.25 ± 0.12 behind it among all four strong files (first real exam, #353). The trial's +0.55 had only two strong files |
 | **Bet sizes** | Opens to 2, 2.5, 3.5, 6 big blinds; then two sizes, then one. After the flop: half pot, pot; raises of a pot. All in always | Opens to 2.5; then one size. Two players: three sizes. **Three or more: one, and raises only all in** | Ours, lab: other trees gave 0 to 1.2 among strong files (the audit) |
 | Unknown sizes | The nearer known size, by a formula | The same formula, with a draw | Theirs: an attacker won 2,601, after a repair 70 ± 15 (T `docs/RESULTS.md:3553`) |
-| Playing | The stored chances. None stored: a rule on hand strength | The stored chances | It always had an answer in our match |
+| Playing | The stored chances. None stored: a rule on hand strength | The stored chances | Our matches counted no missing answer, but our adapter can't see one |
 
-**The best candidates: rounds, then the tree.** Five times the rounds is worth perhaps 0.4 to 0.8, and limps about 0.55. That is most of the 1.4 *if*
-they add up, which nobody has tested.
+**The best candidate: rounds.** Five times the rounds is worth perhaps 0.4 to 0.8, so about half of the 1.4. **Limps are out:** they pay against weaker
+players (+3.33 ± 0.15 over R4), not against B. The rest may be in the bet sizes, the card groups or the average. Nobody has tested which.
 
 **Free test for rounds: about 9 hours on 4 cores.** One lab training (10 card groups, today's trainer), saved at 220 million rounds (3 a situation, as R4) and
 at 1.1 billion: 7 hours. Then both files play strangers on the same deals. If five times the rounds brings less than 0.4, rounds aren't the answer.
@@ -64,7 +68,7 @@ same card groups, so they are relatives by our rule. And BR6's limit couldn't be
 | | Build on B | Train our own further |
 | --- | --- | --- |
 | Work and money | 5 to 6 days of one session, $8 to $12 | 1 day. 20 billion rounds: $11 on today's tree, $15 on the bigger one |
-| Gain among strong files | **+1.41 ± 0.15 over R4, measured** | +0.3 to +0.7 from rounds, a guess. Limps on top |
+| Gain among strong files | **+1.41 ± 0.15 over R4, measured** | +0.3 to +0.7 from rounds, a guess. Limps add nothing here |
 | Later | No training. Their biggest file, about 0.7 better, could use the same reader | Can go on. Search, BR6 and the stranger stay |
 
 **The three biggest risks.** (1) **Weaker players:** nobody has measured B at our weaker tables, and against calling stations it has no stored answer for 34% of its decisions. (2) **Attackers:**
