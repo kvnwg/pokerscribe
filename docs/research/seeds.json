@@ -758,6 +758,14 @@
       "use": "The exam's two full-size strangers (docs/research/runs/exam/strangers/), $0 here. Our own second stranger: its card tables 1,317,261; its full-size training 1,317,262 and what that job plays 1,317,263 to 1,317,267; the free check at lab scale 1,317,268 to 1,317,274 (card tables, trainings, matches, attackers, each named in the plan). The outside bot at the exam's table: speed and dry runs outside the exam's own seeds 1,317,275 to 1,317,277 (timed, never read for strength). 1,317,278 to 1,317,280 held. Exam tables use the exam's tuning seeds 1,316,640 to 1,316,649. Registered before any of them is used.",
       "registered_in": "docs/research/runs/exam/strangers/README.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "trainer-average",
+      "milestone": "later",
+      "seeds": [1317361, 1317400],
+      "use": "Whether the new trainer's average is too thin at 200 card groups, and the repair (docs/research/runs/trainer_average/PLAN.md, $0): Leduc trainings 1,317,361 to 1,317,370; the side-by-side training on today's tree 1,317,371; speeds 1,317,372 (timed, never read for strength); matches 1,317,373 to 1,317,379; LBR6-fcpa6 1,317,380 and LBR6-wide-T 1,317,381; tests and pilots 1,317,382 to 1,317,385 (never read for strength); longer discounts, trainings 1,317,387 and 1,317,388 (1,317,386, 1,317,389 and 1,317,390, meant for a combined version, not used); a stranger file from today's trainer 1,317,391, matches against it 1,317,392. 1,317,393 to 1,317,400 not used. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_average/PLAN.md",
+      "date": "2026-12-24"
     }
   ]
 }
