@@ -9,9 +9,9 @@ ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd); BIN=${BIN:-$ROOT/engine/targ
 ARMS="plcp:$B,over:streets=river&blind=0.2@plcp:$B"
 for ((r = 0; r < 100; r++)); do
   for t in $TABLES; do
-    most=800
+    most=1600
     case $t in ours) k=1; table="strong:${LAB:?}"; most=2200;; copies) k=2; table="strong:plcp:$B"; most=2200;;
-      formula) k=3; table=$t;; amateur) k=4; table=$t;; learned) k=5; table=$t;; *) echo "no table $t"; exit 2;; esac
+      formula) k=3; table=$t;; amateur) k=4; table=$t;; learned) k=5; table=$t; most=3200;; *) echo "no table $t"; exit 2;; esac
     most=${SESSIONS:-$most}; first=$((r * N)); [ $first -ge $most ] && continue
     n=$N; [ $((first + n)) -gt $most ] && n=$((most - first))
     grep -q "^{\"round\": \"$t-$first\"" "$OUT/lines.jsonl" 2>/dev/null && continue

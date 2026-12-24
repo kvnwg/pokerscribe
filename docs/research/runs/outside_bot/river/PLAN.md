@@ -18,10 +18,14 @@ One seat of six changes hands between two versions, on the same cards:
 | --- | --- | --- | --- |
 | `ours`: our lab file, 452.8 million rounds, 10 card groups | 2,200 | 1 | this session |
 | `copies`: plain B | 2,200 | 2 | this session |
-| `formula`, `amateur`, `learned`: the exam's three weak kinds | 800 each | 3, 4, 5 | the second machine |
+| `formula`, `amateur`: two of the exam's three weak kinds | 1,600 each | 3, 4 | the second machine |
+| `learned`: the third | 3,200 | 5 | this session, after the strong tables |
 
 Seed 1,316,681 (the exam's tuning range, unused before). `river` draws its moves with the same numbers as `file`, so the two play the same hand until the first
 river decision that is searched.
+
+**Changed at 14:25 UTC, before the first hand at a weak table:** the weak tables had 800 sessions each. With the pilot's spreads a version that truly gains 1 bb/100 would have
+passed all three only 27 times in 100. The strong tables had started and nobody had looked at their figures. The rule is unchanged.
 
 ## The rule, read once, when everything is played
 
@@ -47,8 +51,8 @@ Seed 1,316,682. **Their results aren't read, only whether it works, the spread a
 - The search session's own match had 23 among strangers and 17 to 22 at weak tables (`../../search_next/river/`).
 
 **What that can show:** an error of about 0.4 to 0.5 at `ours`, 0.4 to 0.7 at `copies` and 0.35 together. A true gain of 1 bb/100 over the two passes condition 1 about 6 times in 10, one
-of 1.3 about 9 times in 10. At a weak table the error is 0.6 to 1.1. **So with the larger errors a version that is exactly as good as plain B can fail condition 3 by bad luck** (at 1.1
-it fails about 9 times in 10, at 0.6 about 6). It needs a real gain there too.
+of 1.3 about 9 times in 10. At the weak tables the errors should be about 0.45, 0.57 and 0.53. A version that gains 1 bb/100 at each then passes all three
+89 times in 100. **One that is exactly as good as plain B passes only 11 times in 100**, so it needs a real gain there too.
 
 ## What it can't show
 
@@ -58,21 +62,22 @@ it fails about 9 times in 10, at 0.6 about 6). It needs a real gain there too.
 
 ## The commands
 
-Once: `cd engine && cargo build --release -p exam`. The same command goes on after a stop. `OUT` is a folder outside the repo.
+Once, **on this branch**: `cd engine && cargo build --release -p exam`. Only here does `river` draw its moves as `file` does (`agent_beside` in
+`engine/crates/outside/src/plcp/reader.rs`). Without that the two play different hands from the start and the errors are larger. The exam needs it too if it seats `b-river`. The same command goes on after a stop. `OUT` is a folder outside the repo.
 
 This session:
 
 ```
 B="FILE.plcp?tables=DIR" LAB="blueprint:LAB.bps?tables=DIR&read=never-all-in+near-all-in&map=1" OUT=~/river TABLES="ours copies" T=4 \
-  bash docs/research/runs/outside_bot/river/run.sh
+  bash docs/research/runs/outside_bot/river/run.sh      # and then the same with TABLES="learned"
 ```
 
 **The second machine**, on the branch `claude/outside-river-1`, with B's file and its card tables (200 groups) where they are there:
 
 ```
-B="/path/to/B-local-2e10.plcp?tables=/path/to/buckets-200" OUT=~/river TABLES="formula amateur learned" T=4 \
+B="/path/to/B-local-2e10.plcp?tables=/path/to/buckets-200" OUT=~/river TABLES="formula amateur" T=4 \
   bash docs/research/runs/outside_bot/river/run.sh
 ```
 
-It needs about 45 minutes. It writes `~/river/lines.jsonl`: one line for 100 sessions of one table. Push that file as `docs/research/runs/outside_bot/river/results/weak.jsonl` on
-its own branch. Mine is `results/strong.jsonl`. Then: `python3 -I read.py results/strong.jsonl results/weak.jsonl`.
+It needs about 65 minutes. It writes `~/river/lines.jsonl`: one line for 100 sessions of one table. Push that file as `docs/research/runs/outside_bot/river/results/weak.jsonl` on
+its own branch. Mine is `results/strong.jsonl`, with `learned` in it too. Then: `python3 -I read.py results/strong.jsonl results/weak.jsonl`.

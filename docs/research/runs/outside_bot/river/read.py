@@ -3,7 +3,7 @@ import json
 import math
 import sys
 
-STRONG, WEAK = {"ours": 2200, "copies": 2200}, {"formula": 800, "amateur": 800, "learned": 800}
+STRONG, WEAK = {"ours": 2200, "copies": 2200}, {"formula": 1600, "amateur": 1600, "learned": 3200}
 
 
 def tables(lines):
