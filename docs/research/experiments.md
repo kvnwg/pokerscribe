@@ -11808,7 +11808,11 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
   longest length, so its figure isn't the real size of a hole.
 - **The kit for the bigger tree's file is ready** (`runs/exam/next/`, about $3.25, cap $4). Not launched. Its chances with R4 as the best agree with the training plan's own:
   adopted 1.00, 0.90 or 0.25, by three guesses.
-- **A small whole run with today's best and the fixed file different:** still running; its result comes in here before the pull request leaves draft.
+- **A small whole run with today's best and the fixed file different** (72 minutes on 4 cores, small files, seeds 1,316,631 to 1,316,634, practice only):
+  - today's best under a second name reads exactly 0 at every table and seating, and isn't adopted;
+  - a version that beats the fixed file (+1.10 ± 0.12 among strong files) but not today's best (-0.99 ± 0.10) isn't adopted: four limits refuse it;
+  - a version better than both wins both questions and fails nothing. It ends at "not yet", because two attackers play too few deals at this size to settle;
+  - the four bad versions are refused, `twin` reads 0, the known reading is the same, no illegal moves.
 
 ## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
 
