@@ -55,8 +55,9 @@ Still running.
 - **And a list of bet sizes for the solve.** Today it comes from the file's own tree. Any table menu will do. Bets that were really made are added.
 - **A turn or river solve goes to the end of the hand with real cards**: every hand, every river card. So B's card groups don't matter there. They matter
   only in how B itself plays, and so in the ranges the solve starts from.
-- **The code isn't ready for it yet.** `Search6` is tied to our own file type. It needs a small searcher beside it that takes any `lbr::Strategy` and a menu, and
-  uses the same solver: about 300 lines and their tests, for pots of two on the turn and the river. Pots of three stay with the file.
+- **The code is there since 24 December, 14:00 UTC**: `over:streets=river&blind=0.2@NAME` (`engine/crates/search/src/over.rs`), for pots of two on the river, the
+  turn as a switch. On our own file it plays the same as our own searcher to the last digit. Pots of three stay with the file. B's reader isn't on main yet, so nobody has
+  tried it on B.
 - **On the flop** the solve also needs what each hand is worth at every turn card. That is the leaf tables, and that is what B can't have.
 
 ## What it can't say

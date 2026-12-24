@@ -411,7 +411,7 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
+/// `search lbr6`: LBR6 with `search6:`, `over:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
 /// names with `adapt=on`, one instance a place), whose counts are added to the report after
 /// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
@@ -437,6 +437,18 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                 let report: Report = Box::new(move || counted.report().into_iter().collect());
                 kept.borrow_mut().push(("council", spec.to_string(), report));
                 lbr6::Opponent::new(spec, strategy)
+            }));
+        }
+        // Search over any strategy: its base opens by its own name.
+        if let Some(r) = search::agents::over_reader(spec) {
+            return Some(r.map(|(over, _)| {
+                let counted = Arc::clone(&over);
+                let report: Report = Box::new(move || {
+                    let c = counted.counts();
+                    serde_json::json!({"decisions": c.decisions, "searched": c.searched, "solves": c.solves, "left": c.left})
+                });
+                kept.borrow_mut().push(("over", spec.to_string(), report));
+                lbr6::Opponent::new(spec, over)
             }));
         }
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {

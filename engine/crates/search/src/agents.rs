@@ -23,7 +23,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
 
 use crate::grow::{self, Grow, Note};
-use crate::six::Search6;
+use crate::over::Over;
+use crate::six::{Limit, Search6};
 
 /// A strategy every seat and thread shares.
 pub type Shared = Arc<dyn Strategy + Send + Sync>;
@@ -51,6 +52,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
+        .or_else(|| over_agent(name, ante))
     {
         return made;
     }
@@ -126,6 +128,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     if let Some(read) = council_reader(name, None) {
         return read.map(|council| opened(council, 0));
     }
+    if let Some(over) = over_reader(name) {
+        return over.map(|(agent, ante)| opened(agent, ante));
+    }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
 }
@@ -194,6 +199,40 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
         Ok(crate::think::agent(name, Arc::new(base.with_read_rules(read)), n, heat))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
+/// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
+#[allow(clippy::type_complexity)]
+pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let open = || {
+        let named = crate::over::Named::parse(rest)?;
+        let base = strategy(&named.base)?;
+        let menus = match (&named.menu, &base.table) {
+            (None, Some(file)) => file.game().menus().clone(),
+            (menu, _) => {
+                let menu = menu.as_deref().unwrap_or("six-lean");
+                abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
+            }
+        };
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
+        let over = match base.table {
+            Some(file) => over.read_by(file),
+            None => over,
+        };
+        Ok((Arc::new(over), base.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`over_reader`]'s searcher at the table, at this ante.
+pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    over_reader(name).map(|r| {
+        let (over, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(crate::play::strategy_agent(name, over))
+    })
 }
 
 /// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
