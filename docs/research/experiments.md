@@ -11842,6 +11842,29 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 - **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
 - **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
 
+## The next exam's kit: the outside bot's file with the council or with river search, and R4 with river search (24 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/outside/`.
+
+- **Two versions are proposed, on the same cards as R4**: B with the safer council, and R4 with search on the river. The kit can seat B alone and B with search on the river too. **B with search is out: its own free
+  match failed** (`runs/outside_bot/river/`). One switch each, and one left out changes nothing for the others.
+- **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
+- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.73 to 0.96, for less than half the time.
+  Off until the owner's word.
+- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass.
+- **fcpa6 plays up to 300,000 deals in this exam, not 100,000**, fixed before any judging deal. Two readings say that it wins 2.46 ± 1.61 and 5.67 ± 1.72 more from B than from a lab file of ours, and the limit is 10 more
+  than from R+. With 100,000 deals it would stop a version on B in 1 exam of 6 by bad luck, with 300,000 in 1 of 25. One that is really past the limit gets through as rarely as before.
+- **If two or three pass**, the largest average over R4 leads, half strong files and half weak kinds. Whoever is less than two errors behind counts as level, and of those the simplest is the bot. A yes to a bot on B changes
+  nothing for our own files. The version after these, the council and search in one, needs one page and no code: seeds 1,316,722 to 1,316,724 are kept for it.
+- **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It passes 19 times in 20 if it gains as much as the lab files did (+1.8 among strangers, +1.3 at the weak kinds), 3 in 5 with half of that. It is held to a
+  plain file's limits. It searches in pots of two only: the match's better version searches big pots in the way that `tools/multiway_guard.py` forbids. One session says 20 to 29 bb/100, measured on a lab file (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
+- **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
+  there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was
+  not:** -3.7 ± 1.5 in 240 sessions, where the run before read -9.9 ± 2.0. The real exam plays 800 on a kept file. So the page said that this exam can't be trusted, as it should.
+- **A second small whole run**, over exactly the frozen code (main at `97198bb2`), with the safer council and both searches, went through: the known reading repeats, `twin` reads 0, no illegal move, three of the four bad files refused, `big-pot` again not
+  settled in 240 sessions (-5.8 ± 1.9). What the council adds to B differs by 10 to 14 bb/100 a session among strong files.
+- **The safer council thinks 1.8 times as long as the other one**, and twice as long where five of it sit. So the exam costs about $3.25 with both versions and $2.30 with the council alone, at the speed of the first exam. Cap $5.
+
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
 `engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.
@@ -11945,6 +11968,23 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - **fcpa6, 100,000 deals: +2.46 ± 1.61 bb/100 more from B** (37.75 against 35.29). By the rule written before: doubtful (fine if the range ends at +5 or below, hopeless above +12).
 - **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
 - **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
+
+## Which street brings search's gain, on paper (24 Dec 2026, $0)
+
+- **What**: at every pot of two that one seat reaches, a long solve says what the file's play on that street gives up and what the searcher's does. Lab file with 10 card groups, five copies of it at the table.
+  Method written first. **`runs/search_next/streets/PAPER.md`.**
+- **River +3.6 ± 0.4, turn +1.9 ± 0.3, flop +4.1 ± 0.9 bb/100.** About half of a paper gain has reached the chips so far. A river solve costs a tenth of a core second, a flop solve 1.7, a turn solve 14.
+
+## Search on the river alone: passes on our lab files, fails on the outside bot's (24 Dec 2026, $0)
+
+- **What**: the plain file, the same with search on the river in pots of two, and with search in bigger pots on the river too. One seat of six, the same cards, 12,000 sessions of 300 hands on six free machines, each with a base
+  and a stranger of its own (51.2 million iterations, 10 card groups). Rule written first, read once. Seed 1,316,678. **`runs/search_next/river/RESULTS.md`.**
+- **Among strangers +1.8 ± 0.3, with big pots +1.9 ± 0.3.** Stations +2.4 and +22.1, formula +0.7 and +1.6, amateur +0.8 and +2.3, learned +2.4 and +2.5. **Both pass, and big pots go with it.** All six bases agree. No illegal move.
+- **On the outside bot's file the same search failed on the same day** (`runs/outside_bot/river/RESULTS.md`): +3.6 among its copies, -1.3 among our lab file, -1.6 at the learned players. Our strangers share our tree and trainer, so there the guess at the
+  others' hands is nearly right.
+- **Our searcher among five of the outside bot: +2.19 ± 0.54, with big pots +2.38 ± 0.55. The gain holds** (2,400 sessions, seed 1,316,669, the lab file of training 1,317,333, rule written first, read once;
+  `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
+- Nothing is adopted.
 
 ## Research notes (paraphrased, with sources)
 
