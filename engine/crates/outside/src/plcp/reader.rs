@@ -138,6 +138,11 @@ impl Reader {
         Reader::open(Path::new(file), Path::new(tables)).map_err(|e| format!("{PREFIX}{rest}: {e}"))
     }
 
+    /// Drops what this thread keeps (for a measurement).
+    pub fn forget() {
+        KEPT.with_borrow_mut(|k| *k = Kept::default());
+    }
+
     pub fn entries(&self) -> &Entries {
         &self.entries
     }
@@ -162,15 +167,17 @@ impl Reader {
         Situation { real, walk, moves }
     }
 
-    fn stored(&self, at: &Situation, group: usize) -> Option<Stored> {
-        let stored = self.entries.get(at.walk.key(group))?;
-        // An entry with another number of moves is another situation with the same key.
-        if stored.len() != at.moves().len() {
-            return None;
-        }
+    /// An entry's chances, if it is one for this many moves. With another number it belongs to another
+    /// situation that happens to have the same key.
+    fn fits(stored: Option<&[u8]>, moves: usize) -> Option<Stored> {
+        let stored = stored.filter(|s| s.len() == moves)?;
         let mut out = [0; MAX_MOVES];
-        out[..stored.len()].copy_from_slice(stored);
+        out[..moves].copy_from_slice(stored);
         Some(out)
+    }
+
+    fn stored(&self, at: &Situation, group: usize) -> Option<Stored> {
+        Self::fits(self.entries.get(at.walk.key(group)), at.moves().len())
     }
 
     /// What the bot does with `hole`, to the last bit of its own arithmetic.
@@ -225,9 +232,12 @@ impl Reader {
         // The number of the betting so far tells the street too.
         KEPT.with_borrow_mut(|k| {
             kept(&mut k.nodes, NODES, (self.id, at.walk.line()), || {
-                (0..self.groups.counts[at.real.street().index()])
-                    .map(|g| self.stored(at, g))
-                    .collect()
+                let groups = 0..self.groups.counts[at.real.street().index()];
+                let keys: Vec<u64> = groups.map(|g| at.walk.key(g)).collect();
+                let mut out: Node = vec![None; keys.len()].into();
+                self.entries
+                    .get_many(&keys, |g, s| out[g] = Self::fits(s, at.moves().len()));
+                out
             })
         })
     }
@@ -270,8 +280,13 @@ impl Reader {
 
 impl Strategy for Reader {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        let answer = self.answer(&self.situation(public), hole, public.board());
-        for (a, p) in answer.chances {
+        let mut chances = self
+            .answer(&self.situation(public), hole, public.board())
+            .chances;
+        // The server's order, the likeliest first: a seat that draws from this list then draws what it
+        // would draw from the server's.
+        chances.sort_by(|a, b| b.1.total_cmp(&a.1));
+        for (a, p) in chances {
             if p > 0.0 {
                 out.push(a, p);
             }
@@ -373,36 +388,50 @@ pub fn drawn(chances: &[(Action, f64)], mut u: f64) -> Action {
     chances.last().expect("at least one move").0
 }
 
+/// Seats that play from `reader`, and what they do counted in `counts`.
+fn counted(name: &str, reader: Arc<Reader>, counts: Arc<Counts>) -> Agent {
+    Agent::new(name, move || {
+        Box::new(Seat {
+            reader: Arc::clone(&reader),
+            counts: Arc::clone(&counts),
+            chances: Vec::new(),
+        })
+    })
+}
+
+/// The bot, read by us, as an agent of the arena.
+pub fn agent(name: &str, reader: Arc<Reader>) -> Agent {
+    counted(name, reader, Arc::default())
+}
+
+/// `lbr6`'s opponent for `plcp:FILE?tables=DIR`; `None` for other names.
+pub fn opponent(spec: &str) -> Option<Result<lbr6::Opponent, String>> {
+    let reader = Reader::named(spec.strip_prefix(PREFIX)?);
+    Some(reader.map(|r| lbr6::Opponent::new(spec, Arc::new(r))))
+}
+
 /// `table-match`'s seat for `plcp:FILE?tables=DIR`; `None` for other names.
 pub fn table_seat(name: &str) -> Option<Result<OtherSeat, String>> {
     let rest = name.strip_prefix(PREFIX)?;
-    Some(Reader::named(rest).map(|reader| {
-        let (reader, counts) = (Arc::new(reader), Arc::new(Counts::default()));
-        let shared = Arc::clone(&counts);
-        let entries = reader.entries.len();
-        OtherSeat {
-            label: "plcp".into(),
-            make: Box::new(move |n| {
-                let (reader, counts) = (Arc::clone(&reader), Arc::clone(&shared));
-                Agent::new(n, move || {
-                    Box::new(Seat {
-                        reader: Arc::clone(&reader),
-                        counts: Arc::clone(&counts),
-                        chances: Vec::new(),
-                    })
-                })
-            }),
-            spec: crate::table(),
-            report: Box::new(move || {
-                let n = |x: &AtomicU64| x.load(Ordering::Relaxed);
-                json!({
-                    "decisions": n(&counts.stored) + n(&counts.by_rule),
-                    "sources": {"blueprint": n(&counts.stored), NOT_STORED: n(&counts.by_rule)},
-                    "after_a_strange_bet": n(&counts.strange),
-                    "entries": entries,
-                })
-            }),
-        }
+    let reader = match Reader::named(rest) {
+        Ok(r) => Arc::new(r),
+        Err(e) => return Some(Err(e)),
+    };
+    let counts = Arc::new(Counts::default());
+    let (shared, entries) = (Arc::clone(&counts), reader.entries.len());
+    Some(Ok(OtherSeat {
+        label: "plcp".into(),
+        make: Box::new(move |n| counted(n, Arc::clone(&reader), Arc::clone(&shared))),
+        spec: crate::table(),
+        report: Box::new(move || {
+            let n = |x: &AtomicU64| x.load(Ordering::Relaxed);
+            json!({
+                "decisions": n(&counts.stored) + n(&counts.by_rule),
+                "sources": {"blueprint": n(&counts.stored), NOT_STORED: n(&counts.by_rule)},
+                "after_a_strange_bet": n(&counts.strange),
+                "entries": entries,
+            })
+        }),
     }))
 }
 

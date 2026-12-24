@@ -296,3 +296,35 @@ pub fn table_seat(name: &str) -> Option<Result<OtherSeat, String>> {
     };
     Some(open())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_difference_is_seen_and_six_digits_are_enough() {
+        let ours = |chances: &[(Action, f64)]| Answer {
+            chances: chances.to_vec(),
+            stored: true,
+        };
+        let server = [(Action::Call, 0.666667), (Action::Fold, 0.333333)];
+        let third = 1.0 / 3.0;
+        let same = ours(&[(Action::Fold, third), (Action::Call, 2.0 * third)]);
+        assert_eq!(gap(&server, &same), 0.0);
+        let other = ours(&[(Action::Fold, 0.333331), (Action::Call, 0.666669)]);
+        assert!((gap(&server, &other) - 2e-6).abs() < 1e-9);
+        // A move that only one of them lists counts, with chance 0 too.
+        let more = [
+            (Action::Call, 2.0 * third),
+            (Action::Fold, third),
+            (Action::RaiseTo(300), 0.0),
+        ];
+        assert_eq!(gap(&server, &ours(&more)), 1.0);
+        assert_eq!(gap(&more.map(|m| (m.0, six_digits(m.1))), &same), 1.0);
+    }
+
+    #[test]
+    fn nothing_compared_is_not_a_pass() {
+        assert!(!Tally::default().all_the_same());
+    }
+}

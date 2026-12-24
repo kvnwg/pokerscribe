@@ -481,9 +481,22 @@ impl<'a> Named<'a> {
         Ok(named)
     }
 
-    /// Opens the strategy file, for a table of six.
+    /// The outside bot's file, when it is one.
+    pub fn outside(&self) -> Option<&Path> {
+        self.file.to_str()?.strip_prefix(outside::plcp::reader::PREFIX).map(Path::new)
+    }
+
+    /// Opens the strategy file, for a table of six. `plcp:FILE` with `tables=` is an outside bot's file.
     pub fn open(&self) -> Result<Council, String> {
         let path = self.file.display();
+        if let Some(file) = self.outside() {
+            if self.read != ReadRules::default() {
+                return Err(format!("{path}: read= is for our own files"));
+            }
+            let tables = self.tables.ok_or(format!("{path}: it needs tables=DIR"))?;
+            let reader = outside::plcp::reader::Reader::open(file, tables).map_err(|e| format!("{path}: {e}"))?;
+            return Ok(Council::new(Arc::new(reader), self.options.clone()));
+        }
         let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
         let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
         if spec.players != SEATS {
