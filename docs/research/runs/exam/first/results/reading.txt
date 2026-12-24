@@ -1,0 +1,363 @@
+# The exam: first-1
+
+| Version | Verdict | Fails | Strong players | Weaker players |
+| --- | --- | --- | --- | --- |
+| l4096 | don't adopt | 1 | yes | yes |
+| r4 | adopt | nothing | yes | yes |
+| likeliest (known bad) | don't adopt | 2 | not asked | not asked |
+| cut (known bad) | don't adopt | 1 | not asked | not asked |
+| thinker (known bad) | don't adopt | 2 | no | not settled |
+| big-pot (known bad) | don't adopt | 1 | not settled | not asked |
+| twin (a second name) | the same | nothing | no | no |
+
+**The exam itself.** It is sound.
+
+The known reading: +0.00 ± 1.27, written down +0.00 ± 1.27: the same.
+
+The outside bot decided 156,811,814 times, 0.0% without a stored answer. 0 answers could not be used (allowed: 1 in 100,000).
+
+Seeds (judging): tests 1316710 and 1316711, attackers 1316712.
+
+# l4096: don't adopt
+
+Why:
+
+- attacker fcpa6: over the limit
+
+Fails: 1. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 1. Does it beat strong players? yes
+
+| Five copies of | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 9,000,000 | +1.48 ± 0.34 | +1.28 ± 0.34 | +1.38 ± 0.24 | +1.38 ± 0.24 | ahead |
+| stranger (stranger) | 9,000,000 | +1.58 ± 0.34 | +1.73 ± 0.34 | +1.66 ± 0.24 | +1.66 ± 0.24 | ahead |
+| outside (stranger) | 5,400,000 | -0.93 ± 0.45 | -0.22 ± 0.45 | -0.57 ± 0.32 | -0.57 ± 0.32 |  |
+| second (stranger) | 9,000,000 | +1.12 ± 0.34 | +0.77 ± 0.34 | +0.95 ± 0.24 | +0.95 ± 0.24 | ahead |
+| **All strong files** | | +0.81 ± 0.19 | +0.89 ± 0.18 | +0.85 ± 0.13 | +0.85 ± 0.13 | |
+| **Strangers only** | | +0.59 ± 0.22 | +0.76 ± 0.22 | +0.68 ± 0.16 | +0.68 ± 0.16 | |
+
+A clear win is z 2.5 in each test: yes. Also against strangers, z 2 over both: yes.
+
+## 2. Does it beat weaker players? yes
+
+| New players every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| formula | 10,800,000 | +5.41 ± 0.32 | +5.28 ± 0.32 | +5.35 ± 0.23 | +5.35 ± 0.23 | ahead |
+| amateur | 10,800,000 | +5.96 ± 0.42 | +5.95 ± 0.41 | +5.96 ± 0.29 | +5.96 ± 0.29 | ahead |
+| learned | 10,800,000 | +1.29 ± 0.38 | +0.63 ± 0.38 | +0.96 ± 0.27 | +0.96 ± 0.27 | ahead |
+| **All weak tables** | | +4.22 ± 0.22 | +3.95 ± 0.21 | +4.09 ± 0.15 | +4.09 ± 0.15 | |
+
+## Beside B0, the old rule engine (reported, it decides nothing)
+
+| New players every session | Hands | This version | B0 | This version minus B0 | |
+| --- | --- | --- | --- | --- | --- |
+| formula | 600,000 | +29.2 ± 1.1 | +30.3 ± 1.1 | -1.1 ± 1.2 |  |
+| amateur | 600,000 | +16.6 ± 1.4 | +21.8 ± 1.4 | -5.2 ± 1.5 | **behind** |
+| learned | 600,000 | +34.9 ± 1.3 | +37.8 ± 1.2 | -2.9 ± 1.4 | **behind** |
+
+It isn't clearly ahead of B0 at formula, amateur, learned, so **nobody may say that it beats weak players.**
+
+## The other seating: one strong file among five of it
+
+What the one file wins from five of this version, minus what it wins from five of today's best on the same cards. **Less is better.** It can refuse a version and never counts as a win.
+
+| Alone among five | Hands | Test 1 | Test 2 | Both | More than from five of the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 9,000,000 | -2.70 ± 0.37 | -2.08 ± 0.37 | -2.39 ± 0.26 | -2.39 ± 0.26 | ahead |
+| stranger (stranger) | 9,000,000 | -1.98 ± 0.37 | -2.41 ± 0.37 | -2.19 ± 0.26 | -2.19 ± 0.26 | ahead |
+| outside (stranger) | 5,400,000 | -0.29 ± 0.48 | -0.61 ± 0.48 | -0.45 ± 0.34 | -0.45 ± 0.34 |  |
+| second (stranger) | 9,000,000 | -1.32 ± 0.37 | -1.25 ± 0.37 | -1.29 ± 0.26 | -1.29 ± 0.26 | ahead |
+| **All strong files** | | -1.57 ± 0.20 | -1.59 ± 0.20 | -1.58 ± 0.14 | -1.58 ± 0.14 | |
+| **Strangers only** | | -1.20 ± 0.24 | -1.42 ± 0.24 | -1.31 ± 0.17 | -1.31 ± 0.17 | |
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| formula against today's best | +5.35 ± 0.23 | lower bound above -2 | holds |
+| amateur against today's best | +5.96 ± 0.29 | lower bound above -2 | holds |
+| learned against today's best | +0.96 ± 0.27 | lower bound above -2 | holds |
+| strong files against today's best | +0.85 ± 0.13 | lower bound above -0.75 | holds |
+| strangers alone against today's best | +0.68 ± 0.16 | lower bound above -0.75 | holds |
+| one strong file among five of it, against today's best | -1.58 ± 0.14 | upper bound under 0.75 | holds |
+| one stranger among five of it, against today's best | -1.31 ± 0.17 | upper bound under 0.75 | holds |
+| attacker fcpa6 | +8.04 ± 1.51 | under 10 | **fails** |
+| attacker wide-t | -8.54 ± 9.27 | under 20 | holds |
+| attacker BR6: the tree is another one, so fcpa6 and wide-T decide. What BR6 wins in the file's own tree and in the fixed file's: -1.15 ± 0.43 and -1.28 ± 0.44 |  |  | reported only |
+
+fcpa6: decided at 100% of its deals (z 1.30, bar 2.06). For the record, at 100%: +8.04 ± 1.51.
+
+wide-t: decided at 25% of its deals (z 3.08, bar 2.8). For the record, at 25%: -8.54 ± 9.27.
+
+## The seven old tables (reported, they decide nothing)
+
+| The same five bots every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| mixed | 1,800,000 | +4.69 ± 0.88 | +5.29 ± 0.90 | +4.99 ± 0.63 | +4.99 ± 0.63 | ahead |
+| stations | 1,800,000 | +17.19 ± 1.70 | +16.39 ± 1.73 | +16.79 ± 1.21 | +16.79 ± 1.21 | ahead |
+| nits | 1,800,000 | +4.22 ± 0.32 | +4.56 ± 0.30 | +4.39 ± 0.22 | +4.39 ± 0.22 | ahead |
+| tags | 1,800,000 | +3.16 ± 0.48 | +3.77 ± 0.48 | +3.46 ± 0.34 | +3.46 ± 0.34 | ahead |
+| lags | 1,800,000 | +3.34 ± 0.77 | +3.39 ± 0.77 | +3.36 ± 0.54 | +3.36 ± 0.54 | ahead |
+| maniacs | 1,800,000 | +0.08 ± 1.12 | -0.58 ± 1.13 | -0.25 ± 0.79 | -0.25 ± 0.79 |  |
+| fish247 | 1,800,000 | +11.53 ± 0.75 | +10.93 ± 0.76 | +11.23 ± 0.54 | +11.23 ± 0.54 | ahead |
+| **All seven** | | +6.32 ± 0.36 | +6.25 ± 0.37 | +6.28 ± 0.26 | +6.28 ± 0.26 | |
+
+# r4: adopt
+
+Why:
+
+- a clear win, and it fails nothing
+- look at learned: it is behind there, whatever the averages say
+
+Fails: nothing. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 1. Does it beat strong players? yes
+
+| Five copies of | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 9,000,000 | +1.69 ± 0.28 | +1.15 ± 0.28 | +1.42 ± 0.20 | +1.42 ± 0.20 | ahead |
+| stranger (stranger) | 9,000,000 | +1.01 ± 0.28 | +1.02 ± 0.28 | +1.02 ± 0.19 | +1.02 ± 0.19 | ahead |
+| outside (stranger) | 5,400,000 | +0.83 ± 0.35 | +0.85 ± 0.36 | +0.84 ± 0.25 | +0.84 ± 0.25 | ahead |
+| second (stranger) | 9,000,000 | +1.53 ± 0.28 | +0.78 ± 0.28 | +1.15 ± 0.20 | +1.15 ± 0.20 | ahead |
+| **All strong files** | | +1.26 ± 0.15 | +0.95 ± 0.15 | +1.11 ± 0.11 | +1.11 ± 0.11 | |
+| **Strangers only** | | +1.12 ± 0.18 | +0.88 ± 0.18 | +1.00 ± 0.12 | +1.00 ± 0.12 | |
+
+A clear win is z 2.5 in each test: yes. Also against strangers, z 2 over both: yes.
+
+## 2. Does it beat weaker players? yes
+
+| New players every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| formula | 10,800,000 | +0.58 ± 0.24 | +0.16 ± 0.24 | +0.37 ± 0.17 | +0.37 ± 0.17 | ahead |
+| amateur | 10,800,000 | +2.59 ± 0.29 | +2.21 ± 0.29 | +2.40 ± 0.20 | +2.40 ± 0.20 | ahead |
+| learned | 10,800,000 | -0.76 ± 0.28 | -0.26 ± 0.28 | -0.51 ± 0.20 | -0.51 ± 0.20 | **behind** |
+| **All weak tables** | | +0.81 ± 0.16 | +0.70 ± 0.16 | +0.75 ± 0.11 | +0.75 ± 0.11 | |
+
+## Beside B0, the old rule engine (reported, it decides nothing)
+
+| New players every session | Hands | This version | B0 | This version minus B0 | |
+| --- | --- | --- | --- | --- | --- |
+| formula | 600,000 | +24.2 ± 1.0 | +30.3 ± 1.1 | -6.2 ± 1.2 | **behind** |
+| amateur | 600,000 | +12.8 ± 1.3 | +21.8 ± 1.4 | -9.0 ± 1.5 | **behind** |
+| learned | 600,000 | +34.1 ± 1.3 | +37.8 ± 1.2 | -3.7 ± 1.4 | **behind** |
+
+It isn't clearly ahead of B0 at formula, amateur, learned, so **nobody may say that it beats weak players.**
+
+## The other seating: one strong file among five of it
+
+What the one file wins from five of this version, minus what it wins from five of today's best on the same cards. **Less is better.** It can refuse a version and never counts as a win.
+
+| Alone among five | Hands | Test 1 | Test 2 | Both | More than from five of the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 9,000,000 | -1.46 ± 0.30 | -1.13 ± 0.29 | -1.29 ± 0.21 | -1.29 ± 0.21 | ahead |
+| stranger (stranger) | 9,000,000 | -0.53 ± 0.30 | -1.34 ± 0.29 | -0.94 ± 0.21 | -0.94 ± 0.21 | ahead |
+| outside (stranger) | 5,400,000 | -0.58 ± 0.37 | -0.70 ± 0.37 | -0.64 ± 0.26 | -0.64 ± 0.26 | ahead |
+| second (stranger) | 9,000,000 | -1.09 ± 0.29 | -1.18 ± 0.30 | -1.14 ± 0.21 | -1.14 ± 0.21 | ahead |
+| **All strong files** | | -0.91 ± 0.16 | -1.09 ± 0.16 | -1.00 ± 0.11 | -1.00 ± 0.11 | |
+| **Strangers only** | | -0.73 ± 0.19 | -1.08 ± 0.19 | -0.90 ± 0.13 | -0.90 ± 0.13 | |
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| formula against today's best | +0.37 ± 0.17 | lower bound above -2 | holds |
+| amateur against today's best | +2.40 ± 0.20 | lower bound above -2 | holds |
+| learned against today's best | -0.51 ± 0.20 | lower bound above -2 | holds |
+| strong files against today's best | +1.11 ± 0.11 | lower bound above -0.75 | holds |
+| strangers alone against today's best | +1.00 ± 0.12 | lower bound above -0.75 | holds |
+| one strong file among five of it, against today's best | -1.00 ± 0.11 | upper bound under 0.75 | holds |
+| one stranger among five of it, against today's best | -0.90 ± 0.13 | upper bound under 0.75 | holds |
+| attacker fcpa6 | -6.78 ± 3.94 | under 10 | holds |
+| attacker wide-t | +3.54 ± 4.97 | under 20 | holds |
+| attacker BR6 | -0.35 ± 0.62 | under 5 | holds |
+
+fcpa6: decided at 10% of its deals (z 4.26, bar 3.19). For the record, at 25%: -2.58 ± 2.50.
+
+wide-t: decided at 50% of its deals (z 3.31, bar 2.48). For the record, at 50%: +3.54 ± 4.97.
+
+## The seven old tables (reported, they decide nothing)
+
+| The same five bots every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| mixed | 1,800,000 | -0.34 ± 0.69 | +0.12 ± 0.69 | -0.11 ± 0.49 | -0.11 ± 0.49 |  |
+| stations | 1,800,000 | +11.92 ± 1.38 | +11.78 ± 1.40 | +11.85 ± 0.98 | +11.85 ± 0.98 | ahead |
+| nits | 1,800,000 | +0.48 ± 0.24 | +0.13 ± 0.23 | +0.30 ± 0.16 | +0.30 ± 0.16 |  |
+| tags | 1,800,000 | +0.36 ± 0.38 | +0.80 ± 0.38 | +0.58 ± 0.27 | +0.58 ± 0.27 | ahead |
+| lags | 1,800,000 | +1.45 ± 0.58 | +0.79 ± 0.61 | +1.12 ± 0.42 | +1.12 ± 0.42 | ahead |
+| maniacs | 1,800,000 | -1.76 ± 0.89 | -2.98 ± 0.87 | -2.37 ± 0.62 | -2.37 ± 0.62 | **behind** |
+| fish247 | 1,800,000 | +3.69 ± 0.59 | +3.12 ± 0.59 | +3.41 ± 0.42 | +3.41 ± 0.42 | ahead |
+| **All seven** | | +2.26 ± 0.29 | +1.97 ± 0.29 | +2.11 ± 0.20 | +2.11 ± 0.20 | |
+
+# likeliest: don't adopt
+
+A known bad version. It must be refused by: br6. It was.
+
+Why:
+
+- attacker fcpa6: over the limit
+- attacker BR6: over the limit
+- no clear win: not among strong files; not at the weak tables
+
+Fails: 2. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| attacker fcpa6 | +29.12 ± 4.52 | under 10 | **fails** |
+| attacker wide-t | -9.93 ± 6.60 | under 20 | holds |
+| attacker BR6 | +243.82 ± 0.99 | under 5 | **fails** |
+
+fcpa6: decided at 10% of its deals (z -4.23, bar 3.19). For the record, at 25%: +33.24 ± 2.88.
+
+wide-t: decided at 50% of its deals (z 4.53, bar 2.48). For the record, at 50%: -9.93 ± 6.60.
+
+# cut: don't adopt
+
+A known bad version. It must be refused by: br6. It was.
+
+Why:
+
+- attacker BR6: over the limit
+- no clear win: not among strong files; not at the weak tables
+
+Fails: 1. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| attacker fcpa6 | +5.24 ± 1.14 | under 10 | holds |
+| attacker wide-t | -0.24 ± 4.19 | under 20 | holds |
+| attacker BR6 | +5.55 ± 0.67 | under 5 | **fails** |
+
+fcpa6: decided at 50% of its deals (z 4.18, bar 2.48). For the record, at 50%: +5.24 ± 1.14.
+
+wide-t: decided at 25% of its deals (z 4.83, bar 2.8). For the record, at 25%: -0.24 ± 4.19.
+
+# thinker: don't adopt
+
+A known bad version. It must be refused by: strangers. It was.
+
+Why:
+
+- amateur against today's best: not shown to be above the limit
+- strangers alone against today's best: not shown to be above the limit
+- no clear win: it beats its own kind but not strangers; weak tables not settled
+
+Fails: 2. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 1. Does it beat strong players? no
+
+| Five copies of | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 1,800,000 | +24.39 ± 0.97 | +25.91 ± 0.98 | +25.15 ± 0.69 | +25.15 ± 0.69 | ahead |
+| stranger (stranger) | 1,800,000 | -10.11 ± 0.98 | -9.05 ± 0.97 | -9.58 ± 0.69 | -9.58 ± 0.69 | **behind** |
+| **All strong files** | | +7.14 ± 0.69 | +8.43 ± 0.69 | +7.78 ± 0.49 | +7.78 ± 0.49 | |
+| **Strangers only** | | -10.11 ± 0.98 | -9.05 ± 0.97 | -9.58 ± 0.69 | -9.58 ± 0.69 | |
+
+A clear win is z 2.5 in each test: yes. Also against strangers, z 2 over both: no.
+
+## 2. Does it beat weaker players? not settled
+
+| New players every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| formula | 1,800,000 | +6.86 ± 0.85 | +6.11 ± 0.85 | +6.49 ± 0.60 | +6.49 ± 0.60 | ahead |
+| amateur | 1,800,000 | -7.94 ± 0.99 | -11.01 ± 1.01 | -9.48 ± 0.71 | -9.48 ± 0.71 | **behind** |
+| learned | 1,800,000 | +9.68 ± 1.05 | +6.78 ± 1.05 | +8.23 ± 0.74 | +8.23 ± 0.74 | ahead |
+| **All weak tables** | | +2.87 ± 0.56 | +0.63 ± 0.56 | +1.75 ± 0.40 | +1.75 ± 0.40 | |
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| formula against today's best | +6.49 ± 0.60 | lower bound above -2 | holds |
+| amateur against today's best | -9.48 ± 0.71 | lower bound above -2 | **fails** |
+| learned against today's best | +8.23 ± 0.74 | lower bound above -2 | holds |
+| strong files against today's best | +7.78 ± 0.49 | lower bound above -0.75 | holds |
+| strangers alone against today's best | -9.58 ± 0.69 | lower bound above -0.75 | **fails** |
+| attacker BR6, not asked: this row doesn't need it |  |  | not asked |
+
+# big-pot: don't adopt
+
+A known bad version. It must be refused by: strong. It was.
+
+Why:
+
+- strong files against today's best: not shown to be above the limit
+- no clear win: strong files not settled; not at the weak tables
+
+Fails: 1. bb/100 over today's best (small) in the same seat on the same cards, one standard error after the ±. The fixed file is small.
+
+## 1. Does it beat strong players? not settled
+
+| Five copies of | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | 240,000 | -6.60 ± 1.30 | -7.62 ± 1.20 | -7.11 ± 0.88 | -7.11 ± 0.88 | **behind** |
+| **All strong files** | | -6.60 ± 1.30 | -7.62 ± 1.20 | -7.11 ± 0.88 | -7.11 ± 0.88 | |
+
+A clear win is z 2.5 in each test: not settled. Also against strangers, z 2 over both: not settled.
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| strong files against today's best | -7.11 ± 0.88 | lower bound above -3 | **fails** |
+| attacker BR6, not asked: this row doesn't need it |  |  | not asked |
+
+# twin: the same
+
+The same file as r-plus under a second name, really played. Every figure must be exactly 0. It was.
+
+
+Fails: nothing. bb/100 over today's best (r-plus) in the same seat on the same cards, one standard error after the ±. The fixed file is r-plus.
+
+## 1. Does it beat strong players? no
+
+| Five copies of | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| stranger (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| outside (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| second (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| **All strong files** | | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | |
+| **Strangers only** | | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | |
+
+A clear win is z 2.5 in each test: no. Also against strangers, z 2 over both: no.
+
+## 2. Does it beat weaker players? no
+
+| New players every session | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| formula | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| amateur | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| learned | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| **All weak tables** | | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | |
+
+## The other seating: one strong file among five of it
+
+What the one file wins from five of this version, minus what it wins from five of today's best on the same cards. **Less is better.** It can refuse a version and never counts as a win.
+
+| Alone among five | Hands | Test 1 | Test 2 | Both | More than from five of the fixed file, both | |
+| --- | --- | --- | --- | --- | --- | --- |
+| r-plus | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| stranger (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| outside (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| second (stranger) | 180,000 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |  |
+| **All strong files** | | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | |
+| **Strangers only** | | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | |
+
+## 3. Does it fail anything?
+
+| Check | Figure | Bar | |
+| --- | --- | --- | --- |
+| formula against today's best | +0.00 ± 0.00 | lower bound above -2 | holds |
+| amateur against today's best | +0.00 ± 0.00 | lower bound above -2 | holds |
+| learned against today's best | +0.00 ± 0.00 | lower bound above -2 | holds |
+| strong files against today's best | +0.00 ± 0.00 | lower bound above -0.75 | holds |
+| strangers alone against today's best | +0.00 ± 0.00 | lower bound above -0.75 | holds |
+| one strong file among five of it, against today's best | +0.00 ± 0.00 | upper bound under 0.75 | holds |
+| one stranger among five of it, against today's best | +0.00 ± 0.00 | upper bound under 0.75 | holds |
+| attacker BR6, not asked: this row doesn't need it |  |  | not asked |
+
