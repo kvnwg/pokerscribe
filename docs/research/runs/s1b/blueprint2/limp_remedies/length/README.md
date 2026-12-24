@@ -1,73 +1,133 @@
-# Limped pots: training length (item 1 of the limp review)
+# Limped pots: does longer training change the picture? (item 1 of the limp review)
 
-Status, 23 Dec 2026, 23:40 UTC: running, $0. All four seeds are read to 256M (seeds 3 and 4 in the
-helpers' containers, #300 and #298, copied here from be4b327 and 8af614f). Seed 1 is training to 512M;
-the helpers' 512M readings are in or nearly in and have not been analysed. **The figures below are
-preliminary**: the reading that `../PREREG_LENGTH.md` section 9 fixes is made once, at 512M. Draft PR #297.
+**Read at 512M on 24 Dec 2026, $0.** Pre-registered in `../PREREG_LENGTH.md`; three trees (in S
+only the small blind may limp, today's rule; in M every seat may; in L2 only the cutoff, button and small
+blind, two a pot), each trained to 64M, 128M, 256M and 512M iterations at lab scale. Seeds 1, 3 and 4 at 512M,
+seeds 1 to 4 below it. Draft PR #297. It decides nothing: no gate, rule, agent or B0 changes.
 
-## Preliminary: 64M to 256M, four seeds
+## The answer
 
-`results/prelim-256M.txt` (`analyze.py`, unchanged since its registration). No rule stops or changes
-the study on it. bb/100, mean ± SE with training noise. The version with seeds 1, 3 and 4 only is in
-3351b67; what seed 2 changed is said below.
+- **No sign that L2 matures later.** Its lead over S at the tables of bots is about +1.1 bb/100 at every
+  length: +1.25, +1.05 and +1.09 at 64M, 256M and 512M (change -0.04 ± 0.78).
+- **M's lead grows**, from +0.47 ± 0.36 at 64M to +2.59 ± 0.31 at 512M (+2.15 ± 0.37). The crossover's
+  finding repeats on fresh seeds. From 256M on L2 is behind M.
+- **Training does not remove what the exploiter wins.** LBR6-fcpa6 wins 7.63 ± 0.14 bb/100 more from M
+  than from S at 512M (8.17 at 64M), and 3.08 ± 0.58 more from L2 (3.37 at 64M). No clear change for
+  either between 64M and 512M.
+- **L2 does not keep M's strength.** The remedy study could not tell, because at its 64M M had no lead
+  to keep. Where M has one, L2 has about half of it (256M) or 0.4 (512M).
+- **So reading L2 at 64M did not undersell it.** L2 is a smaller version of the same trade: at 512M
+  it has 0.4 of M's lead for 0.4 of M's extra loss to the exploiter.
+- **Full size agrees.** The first real exam (`../../../../exam/first/RESULTS.md`) read L4096, M's limp rule
+  at 200 buckets, which this lab's size rule puts near 256M: +3.33 ± 0.15 over R4 against weak players,
+  -0.25 ± 0.12 among strong files, and refused because fcpa6 won 8.04 ± 1.51 more from it than from R+
+  (about 10.6 more than from R4). Here at 256M: M +2.03 ± 0.25 over S at the tables of bots, fcpa6 +6.84 ±
+  0.58.
 
-**Strength against the fixed reference R**, pooled with the crossover's runs (check 7.3 passed; 7 runs
-of M, 7 of S, 4 of L2):
+**What this lab cannot say:** both strength figures are against tables of bots. Whether a limp tree
+gains among strong files was only measured at full size, and there it did not.
 
-| Gap | 64M | 256M | Change |
-|---|---|---|---|
-| M less S | +0.47 ± 0.36 | +2.03 ± 0.25, ahead | +1.56 ± 0.28, grows |
-| L2 less S | +1.25 ± 0.43, ahead | +1.05 ± 0.34, ahead | -0.20 ± 0.53, no clear change |
-| L2 less M | +0.78 ± 0.45 | -0.98 ± 0.21, behind | -1.76 ± 0.55, shrinks |
+## The registered reading (section 9)
 
-- M's growth is replicated: +1.38 ± 0.28 on this study's four seeds alone, +1.80 ± 0.54 on the
-  crossover's.
-- L2 is ahead of S at both lengths by about the same amount. Up to 256M its lead does not grow as M's
-  does: with seed 2 in, the interval on L2 less M's change is -3.26 to -0.26 (it included 0 before).
-- The registered SE is over new trainings on the same decks. With the noise of the shared decks put
-  back (`r_deck_se.py`, after the fact, not a rule) the SEs at 256M are 0.42 for M less S, 0.34 for L2
-  less S and 0.39 for L2 less M, and 0.58 for L2 less M's change. L2 being behind M at 256M is then
-  about 2.5 SE, and the two changes hardly move.
+bb/100, mean ± SE with training noise [95% interval]. "Ahead", "grows" and so on are the registered
+labels: the interval excludes 0.
 
-**Strength against S at the seven tables** (Tab):
+### Strength against the fixed reference R (rules 1 to 4)
 
-| Arm | 64M | 256M | Change |
-|---|---|---|---|
-| M | -0.37 ± 0.77 | +2.14 ± 1.19 | +2.51 ± 1.47, no clear change |
-| L2 | +1.69 ± 0.64 | +1.42 ± 0.31 | -0.27 ± 0.91, no clear change |
+Pooled with the crossover's runs (check 7.3 passed): 7 runs each of S and M and 4 of L2 at 64M and 256M;
+6, 6 and 3 at 512M.
 
-`analyze.py` prints "ahead" for L2 at 256M. **It should not be leaned on**: the four seeds happen to lie
-closer together (SE 0.31) than the noise of the hands they were read on allows (0.74), and against 0.74
-the lead is 1.9 SE. The changes point the same way as on R.
+| Gap | 64M | 256M | 512M | 64M to 512M |
+|---|---|---|---|---|
+| M less S | +0.47 ± 0.36 | +2.03 ± 0.25, ahead | +2.59 ± 0.31, ahead | +2.15 ± 0.37 [+1.23, +3.06], grows |
+| L2 less S | +1.25 ± 0.43, ahead | +1.05 ± 0.34, ahead | +1.09 ± 0.37, ahead | -0.04 ± 0.78 [-3.28, +3.20], no clear change |
+| L2 less M | +0.78 ± 0.45 | -0.98 ± 0.21, behind | -1.50 ± 0.34, behind | -2.18 ± 0.85 [-4.95, +0.58], no clear change |
 
-**The exploiter's excess over S in flops of three or more players** (LBR6-fcpa6):
+- **Rule 3, L2's growth against M's: "no clear difference" to 512M, and it should not be read as "the
+  same".** L2 has three runs there and one of them (seed 3) grew 2 bb/100 less than the others, so the
+  interval is wide. Up to 256M, with four runs, L2 grew less than M (-1.76 ± 0.55 [-3.26, -0.26]).
+- **Section 9's note on this outcome does not fit.** It says that "no clear difference" with a smaller
+  excess would mean the 64M reading undersold L2. That assumed L2's lead grows as M's does, and its
+  estimate is zero.
+- **Rule 4, still rising at the top:** not shown for any gap. 256M to 512M: M less S +0.42 ± 0.21 [-0.10,
+  +0.93], L2 less S -0.20 ± 0.17 [-0.79, +0.39]. M is not read as having levelled off: the crossover's
+  three runs an arm go on to +2.76 ± 0.46 at 1,024M and +3.48 ± 0.74 at 2,048M.
+- **Rule 7, replication:** M less S on this study's runs alone is +0.62, +1.99 and +2.89 at the three
+  lengths, on the crossover's +0.28, +2.08 and +2.29. L2 less S on this study's runs alone is +1.18 ± 0.47 at 512M
+  [-0.12, +2.48]: the "ahead" there leans on the crossover's S runs.
+- These SEs are over new trainings on the same decks. With the shared decks' noise put back
+  (`r_deck_se.py`, after the fact) they are 0.47 (M less S), 0.36 (L2 less S) and 0.47 (L2 less M) at 512M,
+  so L2 is behind M there by about 3 SE.
 
-| Arm | 64M | 128M | 256M | 64M to 256M | Evaluation-only SE of the change |
+### Strength against S at the seven tuning tables (Tab)
+
+In brackets, the SE from the evaluation alone (section 8.1).
+
+| Arm | 64M | 128M | 256M | 512M | 64M to 512M |
 |---|---|---|---|---|---|
-| M | +7.59 | +6.73 | +6.42 | -1.17 ± 0.32, falls | 0.49 |
-| L2 | +3.28 | +1.94 | +2.01 | -1.26 ± 0.27, falls | 0.47 |
-| L2 less M | -4.32 | -4.79 | -4.41 | -0.09 ± 0.29, no clear change | 0.53 |
+| M | -0.37 ± 0.77 (1.01) | +0.83 ± 0.86 (0.93) | +2.14 ± 1.19 (0.93) | +3.30 ± 0.81 (0.86) | +3.67 ± 1.15 (1.21) |
+| L2 | +1.69 ± 0.64 (0.89) | +1.14 ± 0.42 (0.77) | +1.42 ± 0.31 (0.74), ahead | +0.96 ± 1.08 (0.82) | -1.14 ± 0.69 (1.15) |
+| L2 less M | +2.06 ± 0.80 (1.13) | +0.31 ± 0.78 (0.98) | -0.72 ± 1.05 (0.95) | -2.34 ± 1.29 (0.95) | -4.81 ± 1.47 (1.34) |
 
-- L2 gives the exploiter about 0.3 of M's excess at 128M and 256M (0.43 at 64M), and training neither
-  closes nor widens the distance in bb/100.
-- Both arms' excess falls with training, most of it before 128M. More than half of that is S's own loss
-  in these flops rising (+0.69 ± 0.24, no clear change); M's and L2's own losses fall by only about 0.5
-  and 0.6. Against the larger, evaluation-only SE the falls are 2.4 (M) and 2.7 (L2) SE.
+Every label is "no clear difference" or "no clear change" but one, L2 ahead at 256M, and that one
+**should not be leaned on**: its four seeds lie closer together than the noise of the hands allows. The
+points move as they do against R: M up at every step, L2 flat.
 
-**A correction to the first version of this section.** It said the Tab and exploiter SEs were too small
-because the correction for shared decks was missing until seed 2 was read. Seed 2 is in, and that
-correlation is small (-0.02 to 0.14 on Tab, -0.01 to 0.26 on the exploiter's figures). The SEs were
-small mostly because the seeds agree more closely than their evaluation noise, and many still do (38 of
-the 49 figures). The evaluation SE itself is right (`se_check.py`, `results/se_check.txt`: block means
-over 2 to 1,000 deals give the same SE), so that agreement is luck. The final report will show the
-evaluation-only SE beside each of these figures, as section 8.1 asks; no rule changes.
+### The exploiter's excess over S in flops of three or more players (rule 5)
 
-**Multiway flops in self-play** (share of hands, 64M to 256M): S 3.9% to 3.7%, M 15.7% to 16.9%, L2
-9.5% to 8.9%.
+| Arm | 64M | 128M | 256M | 512M | 64M to 512M |
+|---|---|---|---|---|---|
+| M | +7.59 ± 0.41 (0.43) | +6.73 ± 0.51 (0.43) | +6.42 ± 0.66 (0.44) | +7.47 ± 0.12 (0.42) | -0.07 ± 0.63 (0.58), no clear change |
+| L2 | +3.28 ± 0.23 (0.40) | +1.94 ± 0.17 (0.37) | +2.01 ± 0.24 (0.37) | +2.60 ± 0.35 (0.37) | -0.82 ± 0.47 (0.54), no clear change |
+| L2 less M | -4.32 ± 0.38 (0.44) | -4.79 ± 0.51 (0.44) | -4.41 ± 0.50 (0.44) | -4.87 ± 0.29 (0.43) | -0.75 ± 0.23 (0.60), no clear change |
 
-**At 64M against the remedy study** (rule 7): M's Tab and both arms' exploiter excess repeat. L2's Tab is
-+1.69 ± 0.64 here and -1.30 ± 1.21 there, on other training seeds, about 2 SE apart, and seed 2 (+0.47)
-did not settle it.
+- M and L2 are above S, and L2 below M, at every length. L2 gives up about a third of what M does.
+- The preliminary version of this page said both excesses fall with training. They do to 256M (M -1.17
+  ± 0.32, L2 -1.26 ± 0.27, four seeds), but by 512M almost all of M's fall
+  and part of L2's is undone.
+- Over all hands the excess at 64M, 256M and 512M is +8.17, +6.84 and +7.63 for M and +3.37, +3.02 and
+  +3.08 for L2.
+
+**Multiway flops in self-play (rule 6)**, share of all hands, 64M to 512M on the same seeds: S 3.9% to
+3.7%, M 15.6% to 16.9%, L2 9.5% to 8.7%.
+
+**At 64M against the remedy study (rule 7):** M's Tab and both arms' exploiter excess repeat. L2's Tab
+is +1.69 ± 0.64 here and -1.30 ± 1.21 there, about 2 SE apart. If L2 looked weak there, it was that
+study's two trainings, not their length.
+
+### Two limits of the statistics
+
+- **The script's own rules block stops at 256M**, the longest length that all four seeds have. The
+  registered text says the top is 512M, on seeds 1, 3 and 4. `rules_512.py` applies the same rules to
+  `analyze.py`'s figures there; it was written after the reading, when the block was seen to stop. The
+  one place it matters is rule 5: "falls" to 256M on four seeds, "no clear change" to 512M on three.
+- **The shared-deck term is missing from the Tab and exploiter figures at 512M**: it is measured from
+  seeds 1 and 2, and seed 2 is not there yet. With the 256M value put in, no label changes
+  (`results/rules-512M.txt`). Below 512M it is small, and the evaluation SE itself is checked
+  (`se_check.py`).
+
+**Seed 2 at 512M** is the registered extra ("and 2 if time allows"). It is training and should be read
+about 06:00 UTC on 25 Dec. It will be added by the same rules whatever it shows, beside this reading,
+which stays.
+
+## Transfer to full size (section 10)
+
+If a run matures by iterations per information set, these lengths match:
+
+| Lab length (10 buckets) | S and L2 at 200 buckets | M at 200 buckets |
+|---|---|---|
+| 64M | 1,174M | 1,002M |
+| 256M | 4,698M | 4,006M |
+| 512M | 9,395M | 8,013M |
+
+- So 256M is about the length of the full-size files so far (4,096M), and 512M is about twice that.
+  Longer runs were not tested here for L2.
+- The rule itself is untested. The check at a second bucket count (5 buckets, optional) was not run:
+  its deadline passed. Two things speak to it. L4096's exam agrees with M at 256M on both signs,
+  with larger sizes. The look by table below does not: the full-size loss at maniacs shows here only
+  after 512M.
+- M has 2.8 times S's information sets here and 2.4 times at full size, so the lab makes M relatively
+  harder to train than full size does.
 
 ## Gaps in the run (seed 1 and 2 container)
 
@@ -82,42 +142,53 @@ checkpoint on disk, and a reading that was cut off is run again with the same re
 | 23 Dec, about 02:06 to 02:16 | The container was restarted with both waits open; the cause is not known | About 10 minutes of L2_1's training |
 | 23 Dec, about 03:17 to 03:29 | The same: a container restart with both waits open | About 12 minutes of L2_1's training |
 
-From 23 Dec 01:21 two overlapping background waits stay open for as long as the ladder runs.
+From 23 Dec 01:21 two overlapping background waits stay open for as long as the ladder runs. No gap
+since 23 Dec 03:29.
 
 ## A look after the fact: which tables does longer training gain at?
 
-Asked for by the manager on 23 Dec 2026, after the full-scale 4,096M file's gain over the 1,024M file
+Asked for by the manager on 23 Dec 2026, after the full-size 4,096M file's gain over the 1,024M file
 proved to sit at the stations table with a loss at maniacs (PR #311). It is not in
 `PREREG_LENGTH.md`, no rule reads it and it decides nothing. `by_table.py` takes each run's bb/100
-against the fixed reference R at each table. Every run and length meets the same decks, so the change
-between two lengths is what training did to that run.
+against R at each table. Every run and length meets the same decks, so the change between two lengths is
+what training did to that run.
 
-From 64M to 256M this has eighteen runs: this study's four seeds of S, M and L2 and the
-crossover's three each of S's and M's specs. After 256M it has only the crossover's six (S and M,
-no L2) until the 512M readings are in. Changes, mean of the runs ± SE with training noise (* = 95% t
-interval excludes 0, one table at a time, no correction for seven tables):
+Mean change over the runs ± SE with training noise (* = 95% t interval excludes 0, one table at a time,
+no correction for seven tables). 18 runs: this study's S, M and L2 and the crossover's S and M. After
+512M only the crossover's six.
 
-| Table | 64M to 256M (18 runs) | 256M to 512M (6) | 512M to 2,048M (6) | 64M to 2,048M (6) |
+| Table | 64M to 256M (18 runs) | 256M to 512M (15) | 512M to 2,048M (6) | 64M to 2,048M (6) |
 |---|---|---|---|---|
-| stations | +18.38 ± 1.46* | +3.79 ± 1.51 | +8.66 ± 1.80* | +31.44 ± 3.63* |
-| maniacs | +6.36 ± 0.87* | +1.30 ± 0.52 | -2.26 ± 0.98 | +5.50 ± 1.49* |
-| fish247 | +7.46 ± 0.62* | +2.13 ± 0.27* | +3.67 ± 0.58* | +13.37 ± 1.32* |
-| lags | +4.76 ± 0.55* | +1.38 ± 0.60 | +0.44 ± 0.68 | +5.97 ± 1.29* |
-| mixed | +3.86 ± 0.68* | +0.10 ± 0.50 | -0.41 ± 0.75 | +4.53 ± 1.02* |
-| tags | +2.43 ± 0.37* | +0.58 ± 0.33 | +0.36 ± 0.26 | +3.14 ± 0.63* |
-| nits | +1.53 ± 0.28* | +0.92 ± 0.20* | +0.61 ± 0.35 | +2.41 ± 0.53* |
+| stations | +18.38 ± 1.46* | +4.43 ± 0.85* | +8.66 ± 1.80* | +31.44 ± 3.63* |
+| maniacs | +6.36 ± 0.87* | +1.10 ± 0.54 | -2.26 ± 0.98 | +5.50 ± 1.49* |
+| fish247 | +7.46 ± 0.62* | +2.18 ± 0.27* | +3.67 ± 0.58* | +13.37 ± 1.32* |
+| lags | +4.76 ± 0.55* | +1.17 ± 0.35* | +0.44 ± 0.68 | +5.97 ± 1.29* |
+| mixed | +3.86 ± 0.68* | +0.16 ± 0.45 | -0.41 ± 0.75 | +4.53 ± 1.02* |
+| tags | +2.43 ± 0.37* | +0.86 ± 0.25* | +0.36 ± 0.26 | +3.14 ± 0.63* |
+| nits | +1.53 ± 0.28* | +0.67 ± 0.15* | +0.61 ± 0.35 | +2.41 ± 0.53* |
 
-By arm, 64M to 256M: stations S +17.13 ± 1.53, M +21.57 ± 1.82, L2 +14.97 ± 2.09; maniacs S +5.68 ±
-0.94, M +7.55 ± 1.26, L2 +5.48 ± 1.08.
+Stations and maniacs by arm:
 
-- **The same shape shows at lab scale, but only late.** From 512M to 2,048M the gain is at stations and
-  fish247 and nowhere else clearly, and maniacs falls in five of the six runs (-4.5 to -0.1; the
-  sixth +0.3). The fall's interval still includes 0 (-4.8 to +0.3).
-- **Not at the matching length.** By information sets, 1,024M to 4,096M at 200 buckets is about 56M to
-  223M here, and from 64M to 256M all eighteen runs gained at maniacs (+2.8 to +11.5), L2's four
-  included. So the lab does not reproduce the full-scale loss at maniacs at the length the size ratio
-  points to.
-- Over the whole range maniacs is still a net gain; what is lost after 512M is part of an earlier gain.
+| Arm | Stations, 64M to 256M | 256M to 512M | Maniacs, 64M to 256M | 256M to 512M |
+|---|---|---|---|---|
+| S | +17.13 ± 1.53* | +5.45 ± 1.14* | +5.68 ± 0.94* | +0.25 ± 0.65 |
+| M | +21.57 ± 1.82* | +3.88 ± 1.48* | +7.55 ± 1.26* | +2.30 ± 0.61* |
+| L2 | +14.97 ± 2.09* | +3.50 ± 1.08 | +5.48 ± 1.08* | +0.39 ± 1.14 |
 
-Every table by arm, and each run apart: `results/by_table-prelim-256M.txt`; the crossover's runs alone:
+- **Toward callers: yes, at every length.** Stations gains most at every step.
+- **Losing to maniacs: only after 512M, and not proven.** All eighteen runs gain there to 256M, S and L2
+  stop gaining by 512M (M still gains), and from 512M to 2,048M five of the six runs lose (-2.26 ± 0.98,
+  95% -4.8 to +0.3). Over the whole range maniacs is still a net gain.
+- **Not at the matching length.** 1,024M to 4,096M at 200 buckets is about 56M to 223M here, where every
+  run gained at maniacs. Full size behaves like a later stage of the lab than the size rule says.
+
+Every table by arm, and each run and seed apart: `results/by_table.txt`; the crossover's runs alone:
 `results/by_table-crossover.txt`.
+
+## Files
+
+`run.py` (the ladder), `analyze.py` (the registered analysis, unchanged since registration),
+`rules_512.py`, `r_deck_se.py`, `se_check.py`, `by_table.py` (after the fact, each says so).
+`results/analysis.txt` and `.json` are the reading; `results/rules-512M.txt` the rules at the top. Seeds 3
+and 4 were trained and read in the helpers' containers (#300 at afd429cc, #298 at 738a20c4) and copied
+here. The preliminary four-seed page is in 30a41df.
