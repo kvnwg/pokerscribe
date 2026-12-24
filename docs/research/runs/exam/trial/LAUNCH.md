@@ -1,0 +1,79 @@
+# Launch: the exam's own trial (cap $4)
+
+**Not before a fresh session has reviewed `PLAN.md` and its findings are answered.** Run from the
+owner's Mac, in order, by the owner or by a session with that Mac attached. Stop at anything
+unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the
+same time.
+
+**1. The code.** It must end with `sources match`.
+
+```bash
+cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short && python3 docs/research/runs/exam/trial/prepare.py sources
+```
+
+If it says `SOURCES DIFFER`, the engine or the exam's tools have changed on `main` since `trial.json` was
+written. Check with `git log` that the changes are meant to be in it, write the config again
+(`python3 -m tools.exam.make_config trial`), and merge that through a pull request before going on.
+
+**2. The settings.** Copies the account lines of an earlier run's settings into this run's file,
+outside the repo. It must print `ready`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/trial/prepare.py settings
+```
+
+**3. The files in the bucket.** It must print five lines: `strategy-1024000000.bps 5881958696`,
+`strategy-2048000000.bps 5881958696`, `strategy-4096000000.bps 5881958700`,
+`route-l-4096000000.bps 14664264888`, and `s1b-bp2-stage-s4096.json` with a small size.
+
+```bash
+cd ~/pokerscribe && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-exam-trial.env) && gcloud storage ls -l "gs://$B/runs/six-lean-1/artifacts/strategy-1024000000.bps" "gs://$B/runs/six-lean-1/artifacts/strategy-2048000000.bps" "gs://$B/runs/six-lean-1/artifacts/strategy-4096000000.bps" "gs://$B/runs/s1b-bp2-route-l/artifacts/route-l-4096000000.bps" "gs://$B/runs/s1b-bp2-route-l/artifacts/s1b-bp2-stage-s4096.json" | awk '/gs:/ {n = split($NF, p, "/"); print p[n], $1}'
+```
+
+**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must
+show `c4a-highcpu-64`, Spot, and a $4.00 budget. If today's Spot price is above
+`SPOT_PRICE_PER_HOUR`, put today's in the settings file.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env launch --dry-run
+```
+
+**5. Launch.** This step spends the money. A session runs it in the background, never under a
+10-minute limit. (A launch cut off before `created` made no machine and can simply be run again.)
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env launch
+```
+
+**6. Watch over Spot stops**, in its own window, until it says the run finished.
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/exam-trial && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env recover 2>&1 | tee -a ~/exam-trial/recover.log
+```
+
+**7. The result.** Prints the scorecards. It works during the run too: it then says what is missing.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env artifacts --download ~/exam-trial/results --only 'exam-*.json' && python3 docs/research/runs/exam/trial/prepare.py result ~/exam-trial/results
+```
+
+**8. The clean-up check.** It must find no machine and no disk.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-trial.env leftovers
+```
+
+**If the job stops with "the known reading didn't repeat"**, it has played no table and cost about 15
+minutes. Don't launch again: the engine plays differently from the one that made the old reading.
+
+The manager adds the ledger lines (`python3 -m tools.exam.read --config
+docs/research/runs/exam/trial/trial.json --ledger docs/research/exam_ledger.csv ~/exam-trial/results`), the
+result and the actual cost to `docs/research/experiments.md` and `MANAGER.md`, "Spend".
