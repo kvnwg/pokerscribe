@@ -22,6 +22,9 @@
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
 //!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
+//! blueprint post-process --strategy FILE --out FILE --how before-the-flop
+//! blueprint pack --strategy FILE --out FILE
+//! blueprint unpack --packed FILE --out FILE
 //! blueprint latency record|run|hardest --option value ... (agents blueprint:FILE[?read=RULES])
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -1562,13 +1565,18 @@ fn export_with<S: RunSpec + 'static>(spec: S, a: &Args) -> Result<(), String> {
 /// `post-process`: a table strategy file thresholded or purified (`blueprint::post`), written
 /// as a strategy file of the same game with the post-processing in its header. One JSON line:
 /// what changed, over the file and by street.
+///
+/// `--how before-the-flop` makes another kind of file, not for play: the tree with the numbers
+/// before the flop only (`blueprint::before_flop`). It needs no bucket tables.
 fn post_process(a: &Args) -> Result<(), String> {
     let path = PathBuf::from(a.need("strategy")?);
     let out = PathBuf::from(a.need("out")?);
-    let how = blueprint::PostProcess::parse(a.need("how")?)?;
+    let cut = a.need("how")? == "before-the-flop";
+    let how = if cut { None } else { Some(blueprint::PostProcess::parse(a.need("how")?)?) };
     if fs::canonicalize(&path).ok() == fs::canonicalize(&out).ok() || path == out {
         return Err("--out must be another file than --strategy".into());
     }
+    let Some(how) = how else { return cut_before_the_flop(a, &path, &out) };
     let tables = a.get("tables").map(PathBuf::from);
     let started = Instant::now();
     let (_, game, mut file) =
@@ -1602,6 +1610,57 @@ fn post_process(a: &Args) -> Result<(), String> {
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    append(a.get("log"), &line)
+}
+
+/// `post-process --how before-the-flop`. One JSON line, with both files' fingerprints.
+fn cut_before_the_flop(a: &Args, path: &Path, out: &Path) -> Result<(), String> {
+    let started = Instant::now();
+    let file = blueprint::before_flop::cut(path).map_err(|e| e.to_string())?;
+    let bytes = file.save(out).map_err(|e| e.to_string())?;
+    let line = json!({
+        "command": "post-process",
+        "strategy": path,
+        "out": out,
+        "how": file.header.post,
+        "of": fingerprint(path)?,
+        "fingerprint": fingerprint(out)?,
+        "bytes": bytes,
+        "iterations": file.header.iterations,
+        "info_sets": file.header.info_sets,
+        "visited": file.header.visited,
+        "seconds": started.elapsed().as_secs_f64(),
+        "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
+/// `pack`: a file made by `post-process --how before-the-flop`, as small as it gets
+/// (`blueprint::pack`). It is written only after it was unpacked again to the same bytes.
+fn pack(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let out = PathBuf::from(a.need("out")?);
+    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file = StrategyFile::from_bytes(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    let packed = blueprint::pack::pack(&file).map_err(|e| e.to_string())?;
+    if blueprint::pack::unpack(&packed).map_err(|e| e.to_string())?.to_bytes() != bytes {
+        return Err(format!("{} doesn't come back the same", path.display()));
+    }
+    fs::write(&out, &packed).map_err(|e| format!("{}: {e}", out.display()))?;
+    let line = json!({"command": "pack", "strategy": path, "out": out, "fingerprint": fingerprint(&path)?,
+                      "bytes": bytes.len(), "packed_bytes": packed.len()});
+    append(a.get("log"), &line)
+}
+
+/// `unpack`: the strategy file that was packed, byte for byte.
+fn unpack(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("packed")?);
+    let out = PathBuf::from(a.need("out")?);
+    let packed = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file = blueprint::pack::unpack(&packed).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = file.save(&out).map_err(|e| e.to_string())?;
+    let line = json!({"command": "unpack", "packed": path, "out": out, "fingerprint": fingerprint(&out)?,
+                      "bytes": bytes, "packed_bytes": packed.len()});
     append(a.get("log"), &line)
 }
 
@@ -1821,11 +1880,13 @@ fn main() -> ExitCode {
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
             "post-process" => post_process(&a),
+            "pack" => pack(&a),
+            "unpack" => unpack(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
             "a command: train, lbr, reference, bench, size, compare, gate, export, \
-                     respond, respond-value, table-match, post-process, latency or info"
+                     respond, respond-value, table-match, post-process, pack, unpack, latency or info"
                 .into(),
         ),
     };

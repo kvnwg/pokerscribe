@@ -1,5 +1,8 @@
 # Launch: the council's exam (cap $5)
 
+**24 December, 13:13 UTC: on hold.** The next exam is `../outside/` (#362). This kit is kept for the council on R4. The council's code changes on main from today on, so step 2 below will
+say `THE COUNCIL CHANGED`, and rightly so: whoever launches this kit later freezes the council again first, and fills `settings.json` from that freeze.
+
 `PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything
 unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
 
@@ -11,12 +14,12 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 | Pull request | What it brings | Why the launch needs it |
 | --- | --- | --- |
 | #351 | The council, frozen | It is the version. **Merged on 24 December, 11:32 UTC** |
-| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through |
-| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps. After #355 |
+| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through. **Merged on 24 December, 12:59 UTC** |
+| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps |
 
-**What must wait until this run is started:** #357 (the outside bot's file as a base), and that file's reader inside the council. Both change crates the council is built from. Step 2 would
-then say `THE COUNCIL CHANGED` and stop, and rightly so. If one of them is on main already, the council's session first shows that its moves are the same to the last digit, and then puts the newer
-commit into `frozen in`.
+**The council must be frozen again first.** The outside bot's reader, pieces of #357 and perhaps the safer council (#363) go into crates the council is built from. Step 2 then says
+`THE COUNCIL CHANGED` and stops. The council's session shows that its moves are the same to the last digit, or measures the new version, and writes the new freeze into `settings.json`. The free check
+(step 0) is played again too, unless every move is the same.
 
 **And three words before step 1:**
 
@@ -108,7 +111,7 @@ cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/ex
 ```
 
 **R+'s play before the flop, if it is there.** The job's last step tries to cut it out of R+ and pack it, 16 seconds in the lab (`exam-before-the-flop.pack`, 2 MB for a lab file, 15 at most). With it, later files can be attacked
-on a free machine. It needs the program of #357. Without it the job logs one line and is done all the same, so in this exam it will most likely be missing. The next paid run with #357 on main brings it.
+on a free machine. The program for it is on main since 24 December (#364).
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env artifacts --download ~/exam-council/kept --only 'exam-*.pack'

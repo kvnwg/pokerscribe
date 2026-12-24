@@ -126,7 +126,7 @@ known bad version that the config lists under `faulty`.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
 - For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
-  before its exam whether this is enough to adopt it. The exam is ready (`docs/research/runs/exam/council/PLAN.md`), its settings are frozen, and
+  before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
   `make_config.py council` refuses until the owner's word stands in `settings.json` there.
 - A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
 - A config may name a file under `before the flop`. As its very last step the job then keeps that file's play before the flop, packed, for attacks on a free machine later.
