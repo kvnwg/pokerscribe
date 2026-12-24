@@ -124,10 +124,9 @@ known bad version that the config lists under `faulty`.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
-- For the council: LBR6 can read it. Without memory its answers are fixed, and LBR6 plays it like a file. With memory, the attackers of the exam
-  meet it with empty notes, so they meet the file underneath. The owner decides before that version's exam whether this is enough to adopt it.
-  Its exam is ready but for its settings (`docs/research/runs/exam/council/PLAN.md`): `make_config.py council` refuses while
-  `settings.json` there is empty.
+- For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
+  before its exam whether this is enough to adopt it. The exam is ready (`docs/research/runs/exam/council/PLAN.md`), its settings are frozen, and
+  `make_config.py council` refuses until the owner's word stands in `settings.json` there.
 - A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
 
 ### Use
