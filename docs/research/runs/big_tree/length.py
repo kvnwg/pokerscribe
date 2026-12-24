@@ -44,19 +44,7 @@ print(f"c4a-highcpu-64: ${RATE:.3f} an hour on Spot, ${ORDINARY + 0.005 + DISK:.
 V = 636694 * 0.71                       # today's trainer on today's tree, the second half of a real training
 # (../exam/strangers/second/RESULTS.md; its first half ran at 646,750), times the lab's ratio
 print(f"by situations L4096 would be {past(1 / ROUTE_L):+.2f} from R4, by iterations 0.00")
-print(f"A, {V:,.0f} iterations a second:")
+print(f"{V:,.0f} iterations a second:")
 table(V * 3600, R4, RATE, (2, 3, 4, 5, 6, 7, 8))
 price({"start and builds": 15, "stop and start to fix the lengths": 6, "training": 300, "10 checkpoints": 17,
        "four files": 10, "matches": 10, "last uploads": 15}, RATE, 12)
-
-# C, more training for L4096 from its checkpoint at 4,096 million. An iteration of its tree costs as much as one of A's.
-VC = V
-print(f"C, {VC:,.0f} iterations a second:")
-for h in (2, 3, 4, 5):
-    t = 1 + h * 3600 * VC / 4.096e9     # times L4096's training, a situation as well as an iteration
-    a = [((past(x) - past(1 / d)), (past(x) - past(y)) / RATE) for d in (ROUTE_L, 1)
-         for x, y in [(t / d, (t - 3600 * VC / 4.096e9) / d)]]
-    print(f"  {h} h: {h * 3600 * VC / 1e9:.1f} billion more, {t:.1f} times L4096's in all; {a[0][0]:+.2f} (situations) or "
-          f"{a[1][0]:+.2f} (iterations); the last hour {a[0][1]:.3f} or {a[1][1]:.3f} a $")
-price({"start and builds": 15, "fetching the checkpoint": 20, "training": 240, "8 checkpoints": 13,
-       "three files": 7, "matches": 10, "last uploads": 15}, RATE, 12)

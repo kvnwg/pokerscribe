@@ -71,7 +71,8 @@ def strangers():
         d = [(a[0] - b[0], math.hypot(a[1], b[1])) for a, b in zip(got["MWI"], got[f])]; m = gaps[f] = mean(d)
         print(f"| MWI minus {f} {what} | {show(d[0])} | {show(d[1])} | {show(m)} |")
     m = gaps["S-early"]
-    print("Rule:", "MWI is behind S's early file: stop and report" if m[0] < -2 * m[1] and m[0] < -0.5 else "nothing to stop for")
+    print("Rule:", "MWI is behind S's early file: stop and report" if m[0] < -2 * m[1] and m[0] < -0.5 else
+          "MWI reads over 0.3 behind S's early file: ask the owner" if m[0] < -0.3 else "nothing to stop for")
     return gaps["M"]
 
 
@@ -84,11 +85,14 @@ def route_l(among):
           f"{show(paired(wins['M'], wins['S']))} more from M than from S, {show(paired(wins['MWI'], wins['S']))} more from MWI than from S")
     ahead = ten[0] < -2 * ten[1] or among[0] < -2 * among[1]
     print("Rule:", "M is ahead and no easier to attack: stop and report" if ahead and not f6[0] > 2 * f6[1] else "nothing to stop for")
+    behind = [w for w, x, most in (("among strangers", among, 0.3), ("over the ten tables", ten, 2)) if x[0] < -most]
+    print("Rule:", f"more behind Route L's tree than allowed {' and '.join(behind)}: stop and ask the owner" if behind else "nothing to stop for")
     print("Rule:", "nothing to stop for" if f6[0] > 2 * f6[1] else "fcpa6 doesn't win less from this tree: stop and report")
     if os.path.exists(os.path.join(D, "fcpa6-MWI-early.csv")):
         half = {n: paired(deals(f"fcpa6-{n}-early"), wins[n]) for n in ("M", "MWI")}
         print("fcpa6 wins less after twice the training: " + ", ".join(f"{n} {show(x)}" for n, x in half.items()))
-        print("Rule:", "option C stays possible" if half["M"][0] > 2 * half["M"][1] else "option C is out: more training doesn't clearly help Route L's tree")
+        print("Reported only (training Route L's file further is out on #297's figures): more training "
+              + ("clearly helps" if half["M"][0] > 2 * half["M"][1] else "doesn't clearly help") + " Route L's tree here")
 
 
 def discounts():
@@ -98,7 +102,7 @@ def discounts():
     short = (v("LONG", "MWI") + v("LONG2", "MWI") - v("LONG", "MWI2") - v("LONG2", "MWI2")) / 2
     m = m[0], max(m[1], math.hypot(long, short) / 2)    # one training's variance, from the two gaps
     print("\nDiscounts to 27% minus to 8%:", ", ".join(f"{a}-{b} {show(x)}" for (a, b), x in d.items()), f"; together {show(m)}.")
-    print("Rule:", "they end at 27%" if m[0] > 2.5 * m[1] else "they end at 8%")
+    print("Rule:", "they end at 8%" if m[0] <= -m[1] else "they end at 27%")
 
 
 free()

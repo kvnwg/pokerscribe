@@ -226,15 +226,23 @@ class Job(FT.Job):
         files = []
         for label, at in zip(LABELS, pts["at"]):
             name, line = f"{STAGE_PREFIX}-{at}.bps", lines.get(at)
-            if line is None or not line.get("train_seconds") or not os.path.isfile(self.path(name)):
-                raise Failed(f"the trainer finished without {name} and its line")
+            if not os.path.isfile(self.path(name)):
+                raise Failed(f"the trainer finished without {name}")
+            if line is None or not line.get("train_seconds"):
+                # A machine lost after the file was in the bucket and before its line was. The file is whole: the
+                # trainer renames it into place once it is complete, and what comes from the bucket has its size checked.
+                self.log(f"{name} has no line in stages.jsonl: its cost is unknown")
+                line = {}
             files.append({"label": label, "iterations": at, "file": name,
                           "bytes": os.path.getsize(self.path(name)),
                           "sha256": sha256_of(self.path(name)),
                           "fingerprint": line.get("fingerprint"), "visited": line.get("visited"),
                           "edges": F.edges(line.get("regrets")),
-                          "train_seconds": line["train_seconds"],
-                          "core_hours": line["train_seconds"] * cores / 3600})
+                          "train_seconds": line.get("train_seconds"),
+                          "core_hours": line["train_seconds"] * cores / 3600 if line else None})
+        sizes = [x["bytes"] for x in files]
+        if max(sizes) - min(sizes) > 4096:      # one tree's files are as long as each other, but for their notes
+            raise Failed(f"one tree's files should be as big as each other: {sizes}")
         return {"files": files, "cores": cores, "log_misses": gap,
                 "peak_resident_bytes": max([peak] + [x.get("peak_resident_bytes") or 0
                                                       for x in log + list(lines.values())]),

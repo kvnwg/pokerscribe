@@ -72,7 +72,8 @@ def result(folder: str) -> str:
     curve = {x["label"]: x for x in s["curve"] or []}
     for x in (s["training"] or {}).get("files", []):
         e, c = x["edges"], curve.get(x["label"])
-        line = f"{x['label']}: {x['iterations']:,} iterations, {x['train_seconds'] / 3600:.2f} hours"
+        line = f"{x['label']}: {x['iterations']:,} iterations, "
+        line += f"{x['train_seconds'] / 3600:.2f} hours" if x["train_seconds"] else "hours unknown (its line was lost with a machine)"
         if e:
             line += (f"; the highest number is at {100 * e['highest']:.1f}% of the top, "
                      f"{e['at_ceiling']:,} cut off there")

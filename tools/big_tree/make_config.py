@@ -29,7 +29,9 @@ HOURS = 5
 SPEED = 452000          # iterations a second expected once the memory is warm (DETAILS.md)
 FACTOR = 1.0            # the whole training's speed against the stretch it is read in
 SLOWEST = 150000        # below it the job stops
-LINEAR = [20000000, 800000000]      # a discount every so many iterations, and where they end
+# A discount every so many iterations, and where they end: at 27% of the 5 hours, as R+'s, or at 10%, close to R4's 7%.
+DISCOUNTS = {"27%": [55000000, 2200000000], "10%": [20000000, 800000000]}
+LINEAR = DISCOUNTS["27%"]           # "10%" is the fallback, if the free check says so (its README.md, question 6)
 
 
 def matches(deals: int = 1000000) -> dict:

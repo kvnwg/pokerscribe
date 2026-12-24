@@ -117,7 +117,7 @@ class Rehearsal:
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu == "six-test":
             spec.pop("limp")
-        spec["training"].update(threads=n, linear=[1000, 40000])
+        spec["training"].update(threads=n, linear=[50000, 2000000])
         t["trainer"].update(every_minutes=self.a.minutes[0] * 0.8, report_minutes=0.02,
                             huge_pages=False)
         for c in cfg["matches"].values():

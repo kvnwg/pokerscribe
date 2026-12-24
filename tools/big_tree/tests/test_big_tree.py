@@ -112,18 +112,33 @@ def test_the_plan():
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
     assert t["trainer"]["streamed_export"] and "pruning" not in spec["training"]
     assert "every_hand" not in spec["training"]
-    # 40 discounts, ending before the first file at the expected speed, which is well inside the limits.
+    # 40 discounts, ending between the second and the third file at the expected speed, which is well inside the limits.
     every, end = spec["training"]["linear"]
     at = J.points(MC.plan(), MC.SPEED)["at"]
-    assert end == 40 * every < at[0] and 1.5 * at[3] < t["max_iterations"]
+    assert at[1] < end == 40 * every < 0.6 * at[2] and 1.5 * at[3] < t["max_iterations"]
     assert 2 * MC.SLOWEST < MC.SPEED
 
 
-def test_the_discounts_last_as_long_a_situation_as_r4s():
+def test_the_discounts_last_as_long_a_share_as_r_pluss_and_the_fallbacks_as_long_a_situation():
     r4 = os.path.join(ROOT, "docs", "research", "runs", "phase8", "trainer.json")
     with open(r4) as f:
-        end = json.load(f)["spec"]["training"]["linear"][1]
-    assert MC.LINEAR[1] / 2.81 == pytest.approx(end, rel=0.02)
+        end = json.load(f)["spec"]["training"]["linear"][1]     # R+'s and R4's: one training, R+ at 1,024 million of it
+    whole = J.points(MC.plan(), MC.SPEED)["at"][3]
+    assert MC.LINEAR == MC.DISCOUNTS["27%"] and MC.LINEAR[1] / whole == pytest.approx(end / 1024e6, rel=0.02)
+    assert MC.DISCOUNTS["10%"][1] / 2.81 == pytest.approx(end, rel=0.02)
+
+
+def test_the_fallback_is_ready_too(monkeypatch):
+    monkeypatch.setattr(MC, "LINEAR", MC.DISCOUNTS["10%"])
+    cfg = MC.launch()
+    assert cfg["training"]["trainer"]["spec"]["training"]["linear"] == [20000000, 800000000]
+    assert J.points(cfg, MC.SPEED)["at"][0] > 800000000
+
+
+def test_a_speed_that_leaves_the_third_file_inside_the_discounts_is_refused():
+    assert J.points(MC.plan(), 245000)["at"][2] > MC.LINEAR[1]
+    with pytest.raises(J.Refused, match="the third pass 2,200,000,000"):
+        J.points(MC.plan(), 244000)
 
 
 def test_every_seed_is_this_runs_own():
@@ -208,6 +223,34 @@ def test_a_stop_in_the_first_stretch_reads_the_speed_again_from_there(machine):
     assert [x[0] for x in machine.calls("stretch")] == ["0", "7000000"]
     s = machine.read("speed")
     assert s["iterations_per_second"] == pytest.approx(machine.speed) and s["trained"] == 14000000
+
+
+@pytest.mark.parametrize("n", [2, 4])
+def test_a_machine_lost_between_a_file_and_its_line_costs_only_the_line(machine, n):
+    assert machine.run(FAKE_LOSE_MACHINE=n).returncode == -signal.SIGKILL
+    at = machine.read("points")["at"]
+    with open(os.path.join(machine.dir, "stages.jsonl")) as f:
+        assert [json.loads(x)["iterations"] for x in f] == at[:n - 1]
+    assert os.path.exists(os.path.join(machine.dir, f"big-tree-{at[n - 1]}.bps"))
+    r = machine.run()
+    assert r.returncode == 0, r.err
+    s = machine.read("summary")
+    assert s["complete"] and s["outcome"]["exam"] == f"big-tree-{at[3]}.bps"
+    files = s["training"]["files"]
+    assert [x["train_seconds"] is None for x in files] == [i == n - 1 for i in range(4)]
+    assert files[n - 1]["sha256"] and s["curve"][n - 1]["core_hours"] is None
+    text = prepare().result(machine.dir)
+    assert text.count("hours unknown (its line was lost with a machine)") == 1 and "NOT FINISHED" not in text
+
+
+def test_a_file_that_isnt_as_big_as_its_tree_is_refused(machine):
+    points = os.path.join(machine.dir, J.POINTS)
+    stop_when(machine, lambda: os.path.exists(points) and len(machine.calls("train")) == 1 and os.path.exists(
+        os.path.join(machine.dir, "stages.jsonl")), FAKE_TRAIN_SLEEP=0.7)
+    with open(os.path.join(machine.dir, f"big-tree-{machine.read('points')['at'][0]}.bps"), "a") as f:
+        f.write("x" * 5000)
+    r = machine.run()
+    assert r.returncode != 0 and "as big as each other" in r.err
 
 
 def test_a_lost_log_is_reported_and_loses_no_file(machine):

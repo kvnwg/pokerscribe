@@ -11,7 +11,7 @@ iterations for today's tree, about 80 minutes, and 83 million for each of the ot
 | Name | Tree | Training | The discounts end at | Seed |
 | --- | --- | --- | --- | --- |
 | S | Today's | 80 minutes, and a file after a quarter of that | 8% | 1,317,226 |
-| MWI | `six-mwi` | 80 minutes | 8%, as R4's did (7%) and as the plan says | 1,317,227 |
+| MWI | `six-mwi` | 80 minutes | 8%, as R4's did (7%) | 1,317,227 |
 | M | Route L's: today's, plus limps from every seat | As many hands as MWI | 8% | 1,317,252 |
 | MWI2 | `six-mwi` | As many hands as MWI | 8% | 1,317,229 |
 | LONG, LONG2 | `six-mwi` | As many hands as MWI | 27%, as R+'s did | 1,317,228 and 1,317,246 |
@@ -32,9 +32,9 @@ minutes. It was trained again from the start, alone, with the same seed and leng
 5. **Does the bigger tree still hold among strong strangers with today's trainer?** The tree was picked with the new one, which
    learns more from a minute. One seat among five of Sb, and among five of Mb, 4 million deals each. Two comparisons: MWI against
    S after the same time, and against S's early file, which has about the same training for each situation. The full-size run
-   is of the second kind: it gives the tree about as much a situation as R4 had.
+   is close to the second kind: it gives the tree about 0.7 times as much a situation as R4 had.
 6. **When should the discounts end?** The trainer weighs its early rounds down, up to a point. R4's point came at 7% of its
-   training, R+'s at 27%. Nobody has tested the choice.
+   training, R+'s at 27%. Nobody had tested the choice when this was written.
 
 7. **What do its two extra raises add to Route L's tree?** `six-mwi` is Route L's tree (M here) plus a pot-size raise in pots of three
    or more, and raises that grow with the limpers. Route L's file L4096 is now the one to beat, and the lab never played these two
@@ -55,11 +55,19 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
   Then the two raises bought nothing here, and training Route L's file further is the rival plan.
 - **Added with question 8, before any result was read. Stop and report** if fcpa6 doesn't win less from MWI than from M by 2 errors: then the
   reason for this tree hasn't repeated.
+- **Added after the independent review (its finding 1), 24 December, 08:30 UTC. Stop and ask the owner** if this tree reads more than 0.3 behind Route L's
+  among strangers, or more than 2 behind over the ten tables. The two raises may cost strength among strong files, and the rules above couldn't stop for it.
+  **Also from the review: ask the owner** if MWI reads 0.3 to 0.5 behind S's early file among strangers, or if the searcher makes an illegal move or doesn't run.
+  When these lines were written, the ten tables of question 7 had been played, but nobody had opened them. The rest of question 7 hadn't started.
 - **Also added: training Route L's file further (option C) is out** unless fcpa6 wins less from M than from M's half-way file by 2 errors. An error is
   about 1, so that means at least 2 less for a doubling. Option C is 1.4 doublings, and has to bring +8 down to about 5 to pass the exam safely.
-- **The discounts end at 8%, unless the lab says 27% by a clear margin.** Each long file plays each short one, one among five of
-  the other, both ways, half the difference, 2 million deals. The plan changes only if the average of the four pairs is ahead by 2.5 errors.
+  **Since 08:33 UTC it is out whatever question 8 says:** four trainings in #297 answered it already. Question 8 is still played, and only reported.
+- **The discounts end at 27%, unless the lab says that 8% is ahead by 1 error or more.** Each long file plays each short one, one among five of
+  the other, both ways, half the difference, 2 million deals. What counts is the average of the four pairs.
   The error is the larger of two: the cards', and the trainings' (from how far the four pairs lie apart).
+  **Changed on 24 December, 09:00 UTC, before any of these matches was played** (the last file was still training). Until then the rule was "8%, unless 27% is ahead by
+  2.5 errors". The reason: at 200 card groups, 27% instead of 7% gave +0.27 ± 0.06 against a stranger and +0.48 ± 0.02 head to head, and neither attacker saw a price (fcpa6 -0.87 ± 1.16,
+  wide-T +5.1 ± 6.2; `RESULTS.md` in #345). It costs nothing at run time. The limits: that was the other trainer, one training of each, and its errors cover the cards only.
 - One training of each: a gap of 1 to 4 at a single table can be training luck (`../../tree_choice/PLAN.md`).
 
 ## Results
