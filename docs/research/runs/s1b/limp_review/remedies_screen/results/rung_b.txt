@@ -1,0 +1,3 @@
+# Part B: seed 1 at 256M, bb/100
+
+fcpa6, over S and over M (64M beside it, the same deals)
