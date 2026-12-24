@@ -1,6 +1,6 @@
 # The next full-size file: what would it gain? (paper, 24 December 2026, $0)
 
-Written at 15:05 UTC, before the three-player table and the bigger tree below were run. Nothing here is launched.
+Written at 14:58 UTC, before the three-player table and the bigger tree below were run. Nothing here is launched.
 
 ## The proposal on the table
 
@@ -20,7 +20,7 @@ Is it worth paying for? The line set before: at least **+0.5 bb/100** over R4 am
 | **Gain over R4** | **+0.4 to +0.5 (first figure), +0.55 to +0.7 (second)** | The same sums |
 
 - **It can't be much more, however good the trainer is.** R4 already has two thirds of what is left past R+ on this tree.
-- **The exam would often not see it.** Its error among strong files was 0.11 over both tests together. A gain of 0.45 passes 2.5 errors in both tests only about half of the time (estimated).
+- **The exam would often not see it.** Its error among strong files was 0.11 over both tests together. A gain of 0.45 passes 2.5 errors in both tests about 4 times in 10, one of 0.6 about 8 times (estimated).
 - Better: **R4's strength for 3.5 to 7 times less money.** That is worth little on a file that costs $2.30, and a lot on a bigger tree.
 
 **What could change this:** the three-player table. It is the first run here that passes R4's training per situation (`PLAN.md`, corrected at 14:56 UTC).

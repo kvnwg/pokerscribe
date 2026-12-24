@@ -118,7 +118,7 @@ the first half and gets near R4's 134 at the end. It is read as before, against 
 What decides now is the lead of 128 hands and of all hands over today's trainer there, and how it changes from quarter to
 quarter. It runs before the second six-player trainings.
 
-**Also added at 15:05 UTC: the bigger tree with 128 hands**, after the three-player table and before the second six-player
+**Also added at 14:58 UTC: the bigger tree with 128 hands**, after the three-player table and before the second six-player
 trainings. Why, and the rule it is read by, are in `NEXT.md`, written first. 10 or 50 card groups are dropped: their seeds
 go to this. With it the computing runs past the planned 8 hours, to about 20:30 UTC. It costs nothing.
 

@@ -7,6 +7,7 @@ FAKE_LOSE_MACHINE (a number): the machine is gone once that many strategy files 
 the last one and its line in stages.jsonl."""
 import json
 import os
+import re
 import signal
 import sys
 import time
@@ -15,14 +16,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), *["
 
 from tools.fast_trainer.tests import fake_tools as F  # noqa: E402
 
+STAGE = re.compile(r"(?:big-tree|hands-file)-(\d+)\.bps$")       # this job's files and tools/hands_file's
+
 
 def label(agent):
     """R4, or the point (p1 to p4) whose file it is."""
-    name = os.path.basename(agent.split("?")[0])
-    if not name.startswith("big-tree-"):
+    file = STAGE.match(os.path.basename(agent.split("?")[0]))
+    if not file:
         return "R4"
     at = json.load(open("s1b-bp2-points.json"))["at"]
-    return f"p{at.index(int(name[len('big-tree-'):-len('.bps')])) + 1}"
+    return f"p{at.index(int(file[1])) + 1}"
 
 
 def first_stretch(o, cfg):
@@ -61,10 +64,10 @@ def lose_machine(path, mode="r"):
     (as the engine does it), the file is there, and then the job and the trainer die at once."""
     if os.path.basename(path) == "stages.jsonl" and mode == "a":
         d = os.path.dirname(path)
-        files = [x for x in os.listdir(d) if x.startswith("big-tree-") and x.endswith(".bps")]
+        files = [int(m[1]) for m in map(STAGE.match, os.listdir(d)) if m]
         if len(files) == int(os.environ["FAKE_LOSE_MACHINE"]):
             with open(os.path.join(d, "checkpoint.ckpt"), "w") as f:
-                json.dump({"iterations": max(int(x[len("big-tree-"):-len(".bps")]) for x in files)}, f)
+                json.dump({"iterations": max(files)}, f)
             os.kill(os.getppid(), signal.SIGKILL)
             os.kill(os.getpid(), signal.SIGKILL)
     return open(path, mode)

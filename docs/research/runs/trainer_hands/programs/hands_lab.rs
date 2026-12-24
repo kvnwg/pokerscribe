@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use blueprint::{export_streamed, resident_bytes, Buckets, RunSpec, TableSpec};
+use blueprint::{export_streamed, resident_bytes, Buckets, RegretSummary, RunSpec, TableSpec};
 use cfr::{Game, Mccfr, Solver};
 use serde_json::json;
 
@@ -75,7 +75,7 @@ fn main() {
                 let (path, t) = (format!("{base}-{part}.bps"), Instant::now());
                 let e = export_streamed(&s, None, Some(spec.clone()), Some(buckets.info().clone()), seconds, Path::new(&path), None).unwrap();
                 println!("{}", json!({"way": name, "file": path, "rounds": s.iterations(), "seconds": (seconds * 10.0).round() / 10.0,
-                    "visited": e.header.visited, "without_average": e.from_regrets, "export_took": t.elapsed().as_secs_f64().round()}));
+                    "visited": e.header.visited, "without_average": e.from_regrets, "regrets": RegretSummary::of(&s, &spec.training).json(), "export_took": t.elapsed().as_secs_f64().round()}));
                 if part < parts {
                     std::fs::write(format!("{base}-{part}.ready"), "").unwrap();
                     while !Path::new(&format!("{base}-{part}.go")).exists() {
