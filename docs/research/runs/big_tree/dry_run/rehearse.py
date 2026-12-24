@@ -9,7 +9,7 @@ What stands in for what (everything else is the launch config's own, from make_c
   container with little memory (``six-mwi`` needs 7 GB and 25 GB of disk);
 - R+: a few seconds of today's trainer on today's tree (or on ``six-test``);
 - the bucket: a local folder; the machine: this container, ``--threads`` threads for 64;
-- the sizes: ``--minutes`` for the four lengths and a few deals; the plan's seeds, on a game that
+- the sizes: ``--minutes`` for the four lengths, no slowest speed, and a few deals; the plan's seeds, on a game that
   isn't the run's.
 
 Machine 1 measures the speed, trains past the first file and is stopped as Google stops a Spot
@@ -111,7 +111,7 @@ class Rehearsal:
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in TABLES}}
         t = cfg["training"]
         t.update(cores=n, round=1000, minutes=self.a.minutes,
-                 calibration={"after_seconds": self.a.minutes[0] * 40})
+                 slowest=1, calibration={"after_seconds": self.a.minutes[0] * 40})
         spec = t["trainer"]["spec"]
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu == "six-test":

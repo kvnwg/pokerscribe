@@ -1,0 +1,87 @@
+{
+ "format": "outside-bot/1",
+ "about": "Our full-size files against the outside bot (docs/research/runs/outside_bot/full_size/PLAN.md). Written by tools/outside_bot/make_config.py; never changed once launched.",
+ "engine": {
+  "path": "/opt/pscloud/src/engine",
+  "digest": null
+ },
+ "python": null,
+ "cards": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
+   "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+   "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+  }
+ },
+ "cargo": {
+  "path": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  }
+ },
+ "files": {
+  "r4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8",
+   "label": "R4 (4,096M)"
+  },
+  "r-plus": {
+   "file": "strategy-1024000000.bps",
+   "bytes": 5881958696,
+   "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445",
+   "label": "R+ (1,024M)"
+  }
+ },
+ "read": "never-all-in+near-all-in",
+ "tests": [
+  {
+   "ours-alone": 1316913,
+   "theirs-alone": 1316914
+  },
+  {
+   "ours-alone": 1316915,
+   "theirs-alone": 1316916
+  }
+ ],
+ "deals": 1000000,
+ "part_deals": 25000,
+ "part_limit_seconds": 3600,
+ "arrangements": [
+  [
+   1,
+   64
+  ],
+  [
+   4,
+   16
+  ],
+  [
+   8,
+   8
+  ],
+  [
+   16,
+   4
+  ],
+  [
+   16,
+   6
+  ],
+  [
+   16,
+   8
+  ]
+ ],
+ "speed": {
+  "seed": 1316917,
+  "deals": 19200
+ },
+ "money": {
+  "cap": 5.0,
+  "price_per_hour": 1.52,
+  "before_the_job": 0.2
+ }
+}

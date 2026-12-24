@@ -11,7 +11,7 @@
 - **Fix the exam first.** Our strong test opponents are all relatives of our own bot. Today I built a bot that wins 33 against them and nothing against strangers (-6 ± 3; M, lab). Our strength tests would have let it through.
 - **Search just won the paid test you launched last night:** +8.0 ± 2.0 among strong files, at full size (M). But they were all copies of its own file. **Update, the same evening:** it also wins against strangers, +4.3 ± 1.7 (M, lab).
 - **Add the council.** That's a set of very different pictures of weaker players. The bot leaves its plan only when all of them agree. It gained at all 16 kinds of weaker tables I tried, by 6 to 59, and hardly ever acts against strong ones (M, lab). A test for $1 to $3 shows whether that holds at full size. **Update, the same evening:** it holds, +7 to +42 at all 12 kinds tried on the full-size file (M).
-- **Build a faster trainer.** It needs about 24 times less computing (M, lab, one run).
+- **Build a faster trainer.** It needs about 24 times less computing (M, lab, one run). **Update, the same evening:** two more runs say the same, about 23 times (22.6 to 23.5).
 - **Do fewer things at once.** Our time goes into waiting, not into computers.
 
 Against strong players, search is our best hope. Nothing else I tried did much there. My plan takes about a month and $50 to $170 (E).
@@ -82,7 +82,7 @@ The one truly different route is self-play with a neural network on graphics car
 
 | Assumption | What I found |
 | --- | --- |
-| Training bigger trees costs too much | It costs about 24 times less with the new trainer at lab size (M, one run) |
+| Training bigger trees costs too much | It costs about 23 times less with the new trainer at lab size (M, three runs: 22.6 to 23.5) |
 | The gap to B0 will close as the bot gets stronger | Four times more training closed about 2 of 15, and search closed 5. Nearly all of the rest is at one table, the calling stations: without it we're 1.8 behind (M) |
 | Scores at bot tables show strength | You can gain 45 to 231 there by learning the recipe of the bots, and get worse everywhere else (M, lab) |
 | Playing among copies of itself shows strength | It can be badly wrong. The same bot read +33 ± 4 among copies and -6 ± 3 among strong strangers (M, lab) |

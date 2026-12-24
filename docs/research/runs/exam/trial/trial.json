@@ -1,0 +1,274 @@
+{
+ "format": "exam/1",
+ "name": "trial-1",
+ "about": "The exam's own trial (docs/research/runs/exam/trial/PLAN.md). Written by tools/exam/make_config.py; never changed once launched.",
+ "engine": {
+  "path": "/opt/pscloud/src/engine",
+  "digest": "83f70925e8b74d66864047326f0d19e370503d68bf65777894301c4747323a42"
+ },
+ "python": {
+  "tools/exam/job.py": "b8431a0fb691099b18507477e20e4e437ff902c6c5f999bbb8e6c9fbfba08425",
+  "tools/exam/read.py": "5c970f26edc2e23a96966c78ddb8f6327a766334af6cfd2be06edfd680692b1c",
+  "tools/multiway_guard.py": "7a72af71b95fed6bff06b6d8c735fc39b4598ba47cfa000a59b5cbdbfc73dc74",
+  "tools/s1b_b/job.py": "382dfcd770cce92cb7a9646d8beea8cb405b2faa4d2ef32d13332c1dfc411a03"
+ },
+ "trainer": {
+  "dir": "/opt/pscloud/bundle/files/vec",
+  "files": {
+   "spec-k10.json": "a647c0a2833f6b731c0bc82e5d9d278b62e6e206dfb88b11d2dccf2311305c90",
+   "vec_lab.rs": "677b4c17c6dc353f3634cc09dad20fd3509e09ca6a9a0aa23f5bb0baf3599b15"
+  }
+ },
+ "cargo": {
+  "path": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  }
+ },
+ "threads": 0,
+ "at_once": 5,
+ "seeds": {
+  "test": [
+   1316701,
+   1316702
+  ],
+  "attack": 1316703
+ },
+ "faulty": [
+  "big-pot"
+ ],
+ "cards": {
+  "k200": {
+   "dir": "/opt/pscloud/bundle/files/k200",
+   "files": {
+    "flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
+    "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+    "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "files": {
+  "r-plus": {
+   "file": "strategy-1024000000.bps",
+   "bytes": 5881958696,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+  },
+  "r4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  },
+  "m2048": {
+   "file": "strategy-2048000000.bps",
+   "bytes": 5881958696,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": "858274c15eaf"
+  },
+  "l4096": {
+   "file": "route-l-4096000000.bps",
+   "bytes": 14664264888,
+   "cards": "k200",
+   "read": "never-all-in+near-all-in",
+   "sha256": null,
+   "record": "s1b-bp2-stage-s4096.json"
+  }
+ },
+ "trained": {
+  "stranger": {
+   "groups": 10,
+   "cards_seed": 1,
+   "seed": 1,
+   "seconds": 240,
+   "threads": 32,
+   "linear": "20000,800000",
+   "read": "never-all-in+near-all-in"
+  },
+  "small": {
+   "groups": 10,
+   "cards_seed": 2,
+   "seed": 2,
+   "seconds": 60,
+   "threads": 32,
+   "linear": "20000,800000",
+   "read": "never-all-in+near-all-in",
+   "leaf": {
+    "deals": 20000,
+    "lanes": 16,
+    "seed": 1
+   }
+  }
+ },
+ "processed": {
+  "likeliest": {
+   "of": "r-plus",
+   "how": "purify"
+  },
+  "cut": {
+   "of": "r-plus",
+   "how": "threshold:0.1"
+  }
+ },
+ "agents": {
+  "r-plus": "blueprint:{r-plus}&map=1",
+  "r4": "blueprint:{r4}&map=1",
+  "m2048": "blueprint:{m2048}&map=1",
+  "l4096": "blueprint:{l4096}&map=1",
+  "stranger": "blueprint:{stranger}&map=1",
+  "small": "blueprint:{small}&map=1",
+  "likeliest": "blueprint:{likeliest}&map=1",
+  "cut": "blueprint:{cut}&map=1",
+  "twin": "blueprint:{r-plus}&map=1",
+  "thinker": "think:{r-plus}&map=1",
+  "big-pot": "search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf={small.path}.leaf&map=1"
+ },
+ "best": "r-plus",
+ "fixed": "r-plus",
+ "pool": [
+  "r-plus",
+  "l4096",
+  "stranger"
+ ],
+ "strangers": [
+  "stranger"
+ ],
+ "rows": {
+  "r-plus": {
+   "agent": "r-plus",
+   "group": "versions",
+   "attack": true,
+   "br6": true,
+   "sessions": {
+    "strong": 15000,
+    "weak": 18000
+   }
+  },
+  "m2048": {
+   "agent": "m2048",
+   "group": "versions",
+   "attack": true,
+   "br6": true,
+   "sessions": {
+    "strong": 15000,
+    "weak": 18000
+   }
+  },
+  "r4": {
+   "agent": "r4",
+   "group": "versions",
+   "attack": true,
+   "br6": true,
+   "sessions": {
+    "strong": 15000,
+    "weak": 18000
+   }
+  },
+  "l4096": {
+   "agent": "l4096",
+   "group": "versions",
+   "attack": true,
+   "br6": "its tree is another one (limps), so fcpa6 and wide-T decide. BR6 has never run in it, and may not fit this machine",
+   "sessions": {
+    "strong": 15000,
+    "weak": 18000
+   }
+  },
+  "likeliest": {
+   "agent": "likeliest",
+   "bad": "br6",
+   "attack": true,
+   "br6": true,
+   "best": "r-plus",
+   "pool": [],
+   "weak": [],
+   "sessions": {
+    "strong": 2,
+    "weak": 2
+   },
+   "about": "The fixed file, playing only its likeliest move."
+  },
+  "cut": {
+   "agent": "cut",
+   "bad": "br6",
+   "attack": true,
+   "br6": true,
+   "best": "r-plus",
+   "pool": [],
+   "weak": [],
+   "sessions": {
+    "strong": 2,
+    "weak": 2
+   },
+   "about": "The fixed file without its rare moves (under 10%): a hole of middle size."
+  },
+  "thinker": {
+   "agent": "thinker",
+   "bad": "strangers",
+   "best": "r-plus",
+   "pool": [
+    "r-plus",
+    "stranger"
+   ],
+   "sessions": {
+    "strong": 3000,
+    "weak": 3000
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The audit's quick thinking step on the fixed file: it takes everyone for a copy of itself."
+  },
+  "big-pot": {
+   "agent": "big-pot",
+   "bad": "strong",
+   "best": "small",
+   "fixed": "small",
+   "pool": [
+    "small"
+   ],
+   "weak": [],
+   "sessions": {
+    "strong": 400,
+    "weak": 2
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The searcher with the big-pot fault, on a small file, among copies of that file."
+  },
+  "twin": {
+   "agent": "twin",
+   "same": "r-plus",
+   "best": "r-plus",
+   "sessions": {
+    "strong": 300,
+    "weak": 300
+   },
+   "attack": "this row doesn't need it",
+   "br6": "this row doesn't need it",
+   "about": "The fixed file under a second name, really played: exactly 0 everywhere."
+  }
+ },
+ "attack": {
+  "fcpa6": 100000,
+  "wide-t": 22000
+ },
+ "br6": {
+  "iterations": 600000000,
+  "linear": "20000000,300000000",
+  "value_hands": 6000000
+ },
+ "known": {
+  "setting": "fcpa6",
+  "agent": "r4",
+  "fixed": "r-plus",
+  "deals": 100000,
+  "seed": 1316495,
+  "mean": "+0.00",
+  "se": "1.27",
+  "source": "docs/research/runs/s1b/blueprint2/m4r"
+ }
+}

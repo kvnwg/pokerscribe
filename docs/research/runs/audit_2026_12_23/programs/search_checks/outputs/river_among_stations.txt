@@ -1,0 +1,9 @@
+station,station,station,station,station: 232 deals, 22 rivers of three or more with the hero in (9.48 per 100 hands); 15 solved (three players), 0 trees over 320 decision points left out; median 300 decision points, mean 702 hands a seat, mean pot 11.7 bb; reference NashConv mean 5.18% of the pot
+  opponents' real hands at the river: 30 looks, 0.0% at weight 0, 16.7% under the prune
+  S's rows never met: 56.9% of the tree's (played by the blueprint)
+  the blueprint's own play               loss  25.06 ± 5.72 % of the pot, 2.563 ± 0.728 bb a round; 0.000 s a solve
+  S (exact hands), 4096                  loss  61.52 ± 17.44 % of the pot, 3.612 ± 0.492 bb a round; 0.081 s a solve
+  reference (128 vector iterations)      loss   0.85 ± 0.20 % of the pot, 0.055 ± 0.008 bb a round; 13.993 s a solve
+  S_fix (focus, buckets), 4096           loss  12.61 ± 5.25 % of the pot, 0.610 ± 0.148 bb a round; 0.073 s a solve
+  S_fix (focus, buckets), 32768          loss   3.64 ± 1.05 % of the pot, 0.249 ± 0.066 bb a round; 0.530 s a solve
+done10

@@ -1,4 +1,4 @@
-"""The free check's reader: README.md has the rules, written before the first result.
+"""The free check's reader: README.md and OPTION_B.md have the rules, written before the first result.
     python3 -I read.py RESULTS_DIR
 Every number is bb/100, ± one standard error."""
 import csv, json, math, os, sys
@@ -84,6 +84,28 @@ def scale():
         r = last(f"scale-{t}.json")["files"]; print(f"  {t}: " + ", ".join(f"{n} {x['bb_per_100'][0]:+.1f}" for n, x in r.items()))
 
 
+def strangers():
+    print("\n| One seat among five strangers | Of today's tree | That know limps | Both |\n| --- | --- | --- | --- |")
+    got = {f: [seat(f, x) for x in ("Sb", "Mb")] for f in ("MWI", "S", "S-early")}
+    for f, v in got.items(): print(f"| {f} | {show(v[0])} | {show(v[1])} | {show(mean(v))} |")
+    # The two share their cards but not their play, so adding the errors as if they didn't is on the safe side.
+    for f, what in (("S", "after the same time"), ("S-early", "with as much training a situation")):
+        d = [(a[0] - b[0], math.hypot(a[1], b[1])) for a, b in zip(got["MWI"], got[f])]; m = mean(d)
+        print(f"| MWI minus S {what} | {show(d[0])} | {show(d[1])} | {show(m)} |")
+    print("Rule:", "MWI is behind S's early file: stop and report" if m[0] < -2 * m[1] and m[0] < -0.5 else "nothing to stop for")
+
+
+def discounts():
+    d = {(a, b): copies(a, b) for a in ("LONG", "LONG2") for b in ("MWI", "MWI2")}; m = mean(list(d.values()))
+    v = lambda a, b: d[a, b][0]
+    long = (v("LONG", "MWI") + v("LONG", "MWI2") - v("LONG2", "MWI") - v("LONG2", "MWI2")) / 2
+    short = (v("LONG", "MWI") + v("LONG2", "MWI") - v("LONG", "MWI2") - v("LONG2", "MWI2")) / 2
+    m = m[0], max(m[1], math.hypot(long, short) / 2)    # one training's variance, from the two gaps
+    print("\nDiscounts to 27% minus to 8%:", ", ".join(f"{a}-{b} {show(x)}" for (a, b), x in d.items()), f"; together {show(m)}.")
+    print("Rule:", "they end at 27%" if m[0] > 2.5 * m[1] else "they end at 8%")
+
+
 free()
+if os.path.exists(os.path.join(D, "m-MWI-among-Mb.json")): strangers()
+if os.path.exists(os.path.join(D, "m-MWI2-among-LONG2.json")): discounts()
 if os.path.exists(os.path.join(D, "wide-t-MWI1.csv")): scale()
-else: print("\nThe test of smaller numbers isn't finished.")
