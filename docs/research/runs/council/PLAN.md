@@ -56,6 +56,16 @@ session is the unit of every error.
 - at the strong strangers the lower 95% bound of its gain is below -3;
 - at any kind of player who changes, it loses more after the change than it gained before.
 
+**Step 1b. Added on 24 December 2026, after its figure was seen.** A version is also out if LBR6 fcpa6 wins more than 10 bb/100
+more from it than from the plain file, by the estimate, on at least 20,000 deals.
+
+- **The manager asked for it, after part 4 had read +14.9 ± 2.7 for *without*.** The rule had been accepted "as written, whatever the
+  results say", so this is a change of a fixed rule after a look at a result, and it is marked as one.
+- **Why it is fair all the same.** It can only rule a version out, never make one win. It is the exam's own limit, and the exam came into
+  force that night: a version that fails its question about attackers can't be fielded, whatever it wins from weak players.
+- **Both verdicts are told**: by the rule as first written, and with this condition. Part 6 plays both versions in full, so that it is known
+  what is given up.
+
 **Step 2. Which one?**
 
 1. If only one is safe, that one. If neither is, stop and say so.
@@ -218,6 +228,7 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 - What the attack is worth, in bb/100 over the whole session: (what the weak hands lost + what the strike wins
   more than against the plain file) / all hands.
 - The best line counts. Above +5 bb/100, the exam's bar for an attacker against files, it is a danger that part 6 must name.
+  Added on 24 December, before any strike was read: above +5, stop before part 6 and look for a cure first (the manager).
 
 ### Part 4's results
 
@@ -262,8 +273,8 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 - **Why.** Without notes the council takes everybody for a weak player, the attacker too. The hedge counts what a move
   would cost against copies of our own file, not against somebody who looks for our mistakes. The extra comes mostly when the attacker is in
   the big blind (+41), and in pots of two.
-- It doesn't change the rule for the choice, which was fixed before. It is a fact the choice must be read with.
-- Not tried: a heavier hedge. It would be a new version, with its own measurement.
+- What follows for the choice: step 1b of the rule, added after this figure.
+- An idea for later, not tried: a heavier hedge. It would be a new version, with its own measurement.
 
 **The strikes, sizes written before they ran** (fresh deals, seed 1,317,136). Four sessions of each weak kind. After 50 hands 1,200 deals a session, after 150
 and 300 hands 400. A trial for the speed (300 deals, seed 1,317,134) is not read. The price of acting weak, already known, says why: to be worth

@@ -111,6 +111,9 @@ def mark(m, e):
 
 
 WEAK = ["formula", "amateur", "learned"]
+# What LBR6 fcpa6 wins more from each version than from the plain file, on 20,000 deals (attack.py). Step 1b, which
+# was added after the figure for "without" was seen: above 10 a version is out.
+FCPA6 = {"without": 14.93}
 
 
 def choice(tables):
@@ -155,12 +158,18 @@ def choice(tables):
         print(f"  {w}: with minus without {m:+.2f} ± {e:.2f}")
     m, e = together(parts)
     print(f"  the average: {m:+.2f} ± {e:.2f}, upper 95% bound {m + 1.96 * e:+.2f}")
-    if len(safe) < 2:
-        print("  " + (f"only one is safe: {safe[0]}" if safe else "neither is safe: stop"))
-    elif e > 0.5:
-        print("  the error is above 0.5: more sessions on fresh tables first")
-    else:
-        print("  the rule picks: " + ("without" if m + 1.96 * e < 1.0 and not ahead else "with"))
+
+    def verdict(safe):
+        if len(safe) < 2:
+            return f"only one is safe: {safe[0]}" if safe else "neither is safe: stop"
+        if e > 0.5:
+            return "the error is above 0.5: more sessions on fresh tables first"
+        return "without" if m + 1.96 * e < 1.0 and not ahead else "with"
+
+    print("  the rule as first written: " + verdict(safe))
+    for v in ["with", "without"]:
+        print(f"  step 1b, {v}: " + (f"fcpa6 wins {FCPA6[v]:+.2f} more" + (", OUT" if FCPA6[v] > 10 else "") if v in FCPA6 else "not measured"))
+    print("  with step 1b, added later: " + verdict([v for v in safe if FCPA6.get(v, 0) <= 10]))
 
 
 if __name__ == "__main__":
