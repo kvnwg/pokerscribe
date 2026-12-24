@@ -720,6 +720,46 @@ hands for the weak kinds, never for our file, and in 29% for the limper. Far too
 **A limit of the idea itself.** A player chooses which hands get shown. What is booked was truly paid, but what the same player gains in hidden hands isn't
 in the book.
 
+### The result: not passed, but the strict book comes close (24 December 2026)
+
+200 sessions of 300 hands a player, 420,000 hands in all, 6 minutes. **The bar, at 0.06 big blinds a hand:** open in two thirds of the hands for the weak kinds, in 5% at most for our
+own file and for the limper after the limping stops.
+
+| Share of hands the council is open | First book, two errors off (**the bar's**) | Strict book | Clear book |
+| --- | --- | --- | --- |
+| Formula, amateur, learned | 2%, 1%, 1% | 66%, 69%, 74% | 51%, 55%, 61% |
+| **The weak kinds, average** | **1.5%** | **69.6%** | 55.7% |
+| Our own file | 0.0% | 5.3% ± 0.9 | 3.8% ± 0.9 |
+| The limper of 20 hands, after hand 20 | 0.0% | 8.3% ± 1.1 | 5.3% ± 1.0 |
+| The limper at every chance | 0.7% | 67% | 27% |
+| The stranger, a good player | 0.1% | **30%** | 22% |
+| | **It fails, by far** | It misses the 5% narrowly | It misses the two thirds |
+
+**The first book fails because of luck, not because of hidden cards.** With every card seen it would open in only 12%. A session is too short to be sure of a player's average by that sum.
+
+**What was truly given, and what was booked**, big blinds a session:
+
+| | Truly given, all hands | Strict book, shown hands only |
+| --- | --- | --- |
+| Formula, amateur, learned | 100 ± 6, 50 ± 5, 100 ± 5 | 39 ± 3, 45 ± 3, 46 ± 2 |
+| Our own file | 0.4 ± 1.8 | 1.3 ± 0.3 |
+| The limper of 20 hands | 2.7 ± 1.9 | 2.1 ± 0.3 |
+| The stranger | **5.9 ± 2.6** | **10.3 ± 0.9** |
+
+- **The sums are right:** what a player gives by them is what the player loses at the table (formula 0.33 and 0.30 ± 0.04 a hand, amateur 0.17 and 0.16 ± 0.05, learned 0.34 and 0.41 ± 0.05).
+- **6% of the hands are shown, and they are enough.** They hold two fifths to nine tenths of what the weak kinds give away.
+- **What speaks for it.** The council can never spend more than is booked. The limper's trick, worth +18 bb/100 today, would be worth at most what was booked: about 2 big blinds in a
+  session, or 0.7 bb/100. That is a sum that takes the price of 0.03 a hand for granted. No attack was played.
+- **What speaks against it: the strict book isn't honest with a good player.** The stranger books 10 and gives about 6. It plays differently from our file, some of its moves look like gifts, and what
+  it gains with others isn't counted. So "whoever books something has truly paid at least that much" doesn't hold. A good player who isn't like our file would open the council in three hands of ten.
+- **The start is slow.** The middle session books its first gift after 21 to 25 hands. With the weak kinds the council is open in 23% of the first 25 hands, 61% of hands 51 to 100 and 84% of the last hundred.
+- Our own file books something because it makes moves with less than 5% chance. A lower line, 1%, would take most of that away. Not tried.
+- For five councils at one table each books the same gift, so the price is five times as high. Then the strict book is open in 35% for the weak kinds, at twice the price.
+
+**What I make of it.** By the rule written before, the idea isn't proven, so nothing is built. But it is the first cure that goes to the root: it pays for itself. **If the owner wants a safer council, this is the
+one to try next,** with three steps, each free: a line of 1% instead of 5%; a book that also counts a good player's gains; then a council that spends from it, against the limper and
+at the weak kinds. What it would win from weak players isn't known: certainly less than today's.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
