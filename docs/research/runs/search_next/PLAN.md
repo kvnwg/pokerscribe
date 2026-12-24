@@ -80,6 +80,9 @@ share was read. Every player is seen as one who, hand by hand, either plays like
 **Repair 4's judge.** On three-player turns, a solve that updates every hand at once, over all rivers, with a small menu and a
 sample of hands. Scored: the turn's play only, with the best play on the river after it, since both versions solve the river
 again anyway. It counts as settled when its own play gives up at most 1% of the pot. If that reference doesn't settle in the time there is, repair 4 stays undecided and off, and this page says so.
+Its size was set on 24 December, 04:59 UTC, on a held seed (1,317,331) and before the real turns were looked at: 20 turns, 150 hands a
+seat, 500 passes, 6 hands scored a turn. On one small, deep pot the reference stood still at 12% with 40 hands a seat, and came down to
+2.2% with 150 hands and 400 passes; ordinary pots were at 0.1 to 0.4%.
 
 ## Step 6.3
 
