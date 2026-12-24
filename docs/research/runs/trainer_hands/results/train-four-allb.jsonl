@@ -1,3 +1,9 @@
 {"gb":0.82,"per_second":3018.0,"rounds":362240,"seconds":120.0,"way":"all"}
 {"gb":0.86,"per_second":1965.0,"rounds":598144,"seconds":240.0,"way":"all"}
 {"gb":0.89,"per_second":1886.0,"rounds":824512,"seconds":360.0,"way":"all"}
+{"gb":0.91,"per_second":2016.0,"rounds":1066496,"seconds":480.0,"way":"all"}
+{"gb":0.92,"per_second":2000.0,"rounds":1306496,"seconds":600.0,"way":"all"}
+{"gb":0.92,"per_second":2274.0,"rounds":1579392,"seconds":720.0,"way":"all"}
+{"gb":0.93,"per_second":1761.0,"rounds":1790720,"seconds":840.0,"way":"all"}
+{"gb":0.93,"per_second":1617.0,"rounds":1887552,"seconds":900.0,"way":"all"}
+{"export_took":2.0,"file":"four-allb-1.bps","rounds":1887552,"seconds":900.0,"visited":13561940,"way":"all","without_average":5809293}

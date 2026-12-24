@@ -19,6 +19,7 @@ done; done; echo "$(date -u +%T) strangers played"
 i=0; for t in mixed stations nits tags lags maniacs fish247; do seat $t $t $(echo 1317414 1317415 1317416 1317421 1317431 1317434 1317435 | cut -d" " -f$((i+1))) 10000; i=$((i+1)); done
 seat formula formula 1316668 10000; seat amateur amateur 1316669 10000; seat learned learned 1316670 10000
 seat odd odd:six-128-2.bps 1317439 10000; seat minraise bots:minraise 1317440 5000; seat raise bots:raise 1317440 5000
-for x in mwi-128 six-128-2; do step "fcpa6-$x.txt" $B/lbr6 --against "blueprint:$x.bps?$R" --settings fcpa6 --play "blueprint:S.bps?$R" --deals 100000 --seed 1317417 --players 6 --threads 4 --out tree/fcpa6-$x.json --deal-rows tree/fcpa6-$x.csv; done
+for x in mwi-128 six-128-2; do step "fcpa6-$x.txt" $B/lbr6 --against "blueprint:$x.bps?$R" --settings fcpa6 --play "blueprint:S.bps?$R" --deals 100000 --seed 1317417 --players 6 --threads 4 --out tree/fcpa6-$x.json --deal-rows tree/fcpa6-$x.csv --line-rows tree/fcpa6-$x.lines.csv; done
 python3 -I /home/user/pokerscribe/docs/research/runs/audit_2026_12_23/programs/x22/paired.py tree/fcpa6-mwi-128.csv tree/fcpa6-six-128-2.csv "fcpa6 wins, the bigger tree minus today's"
+python3 -I lines.py tree/fcpa6-mwi-128.lines.csv tree/fcpa6-six-128-2.lines.csv; gzip -f tree/*.lines.csv
 echo "$(date -u +%T) TREE DONE"

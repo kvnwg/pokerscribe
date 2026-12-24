@@ -118,6 +118,21 @@ the first half and gets near R4's 134 at the end. It is read as before, against 
 What decides now is the lead of 128 hands and of all hands over today's trainer there, and how it changes from quarter to
 quarter. It runs before the second six-player trainings.
 
+**The rule for the three-player table, written at 15:08 UTC, before its first training** (0.5 is the manager's proposal, the rest is mine). The stage of
+a training is its traversals for each situation reached, as in the table above. All readings are leads over today's trainer at the same
+processor time, against the stranger, after each of the four quarters.
+
+1. **A full-size file on today's tree is worth its $2.30 only if** the best of 128 and all hands leads by at least 0.5 bb/100 and 2.5 errors after the last
+   quarter, **and** still would by 0.5 at R4's stage: if today's trainer ends short of 134 traversals a situation, the lead is carried on to there with the
+   fall it showed over its last doubling (after a half and after the whole).
+2. **If the lead is 0 or below** at the end, or on the way there by point 1, we don't pay. Then the trainer saves time, not more.
+3. **In time instead of bb/100,** which doesn't depend on how large pots and edges are with three players: how many times earlier 128 hands has the strength that today's
+   trainer has at the end. `NEXT.md` turns that into bb/100 at six players. Passing point 1 is needed, not enough: with fewer players the same gap in skill is worth more a hand.
+
+**Does it speak for six players?** With three there are few pots of three or more, and today's trainer may do better or worse there for reasons of its own.
+So the leads of all three tables are put side by side, by stage. A lead in bb/100 isn't one scale over the tables, so each is also given in doublings of today's trainer's time.
+**Only if the three lie near one curve does the three-player table speak for full size.** If they don't, it doesn't, and that is said.
+
 **Also added at 14:58 UTC: the bigger tree with 128 hands**, after the three-player table and before the second six-player
 trainings. Why, and the rule it is read by, are in `NEXT.md`, written first. 10 or 50 card groups are dropped: their seeds
 go to this. With it the computing runs past the planned 8 hours, to about 20:30 UTC. It costs nothing.
