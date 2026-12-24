@@ -309,5 +309,11 @@ def test_the_chances_page_plays_the_real_exam():
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     rng = m.random.Random(1)
-    assert m.chances(m.CASES["1. As in the lab"], 40, rng)["adopt"] > 0.9
-    assert m.chances({**m.CASES["1. As in the lab"], "fcpa6": 20.0}, 40, rng)["fails fcpa6"] > 0.9
+    best, (middle, *_) = m.CASES["2. The best of it"], m.CASES["1. The middle of what is expected"]
+    c = m.chances(best, 60, rng)
+    assert c["plain yes"] > 0.9 and c["council yes"] > 0.8 and c["plain wins weak"] > 0.9
+    # An attacker's word is about the file, so it stops both. A council that loses among strong files stops only itself.
+    c = m.chances(({**middle, "fcpa6": 20.0}, 1.0, 0.0), 40, rng)
+    assert c["plain fails fcpa6"] > 0.9 and c["council yes"] == 0
+    c = m.chances((best[0], 1.0, -2.0), 40, rng)
+    assert c["plain yes"] > 0.9 and c["council yes"] == 0 and c["council no"] == 1
