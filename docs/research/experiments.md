@@ -11718,7 +11718,9 @@ R+. Rule written beforehand. **`runs/exam/first/RESULTS.md`.** Judging seeds 1,3
 - **The lab's figure for this tree came true:** fcpa6 +6.4 ± 1.1 there. For the bigger tree with two extra raises the lab said 0.0 ± 1.1.
 - BR6 in L4096's own tree: -1.15 ± 0.43, R+ in its own -1.28 ± 0.44. Reported only.
 - The four known bad versions were refused, each by its own check. `cut` again only just: BR6 +5.55 ± 0.67, limit 5.
-- **R4 is today's best in the exams that follow.** R+ stays the fixed file. 77 minutes, no Spot stop. B0 beside it is still to come ($0).
+- **R4 is today's best in the exams that follow.** R+ stays the fixed file. 77 minutes, no Spot stop.
+- **B0 beside it ($0): the old rule engine still beats weak players better.** On the same cards R4 is 6.3 ± 0.8 behind it over the three kinds (-6.2, -9.0
+  and -3.7), L4096 3.1 ± 0.8.
 
 ## Research notes (paraphrased, with sources)
 

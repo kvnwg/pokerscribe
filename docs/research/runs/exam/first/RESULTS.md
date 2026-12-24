@@ -54,10 +54,24 @@ Yes. The four known bad versions were each refused by the check that is there fo
 A second copy of R+ read exactly 0 everywhere, and the known reading came out the same to the last digit. The outside bot decided 156.8 million times, always
 with a stored answer, and no answer was bad.
 
-## Still open
+## B0 beside it: our old rule engine still beats weak players better
 
-- **B0 beside it** ($0, decides nothing): not played yet. Until then nobody may say that R4 beats weak players better than B0 does.
-- **The raw files** (8 MB, 150 small files) are in the bucket and on the owner's computer. They join this folder next, packed.
+B0 in the same seat on the same cards, 600,000 hands a kind, both tests together. $0, 1.7 core hours, no illegal move. It decides nothing.
+
+| | R4 | L4096 | B0 | R4 minus B0 | L4096 minus B0 |
+| --- | --- | --- | --- | --- | --- |
+| `formula` | +24.2 ± 1.0 | +29.2 ± 1.1 | +30.3 ± 1.1 | **-6.2 ± 1.2** | -1.1 ± 1.2 |
+| `amateur` | +12.8 ± 1.3 | +16.6 ± 1.4 | +21.8 ± 1.4 | **-9.0 ± 1.5** | **-5.2 ± 1.5** |
+| `learned` | +34.1 ± 1.3 | +34.9 ± 1.3 | +37.8 ± 1.2 | **-3.7 ± 1.4** | **-2.9 ± 1.4** |
+| All three | | | | **-6.3 ± 0.8** | **-3.1 ± 0.8** |
+
+So R4 is the best base we have, and **nobody may say that it beats weak players well**: B0 wins 6 bb/100 more from them. It is the gap that the
+council was meant to close (+13.7 at these kinds of tables in the lab, but it can't be used before somebody who fakes weakness can no longer beat it).
+
+## The files
+
+`results/raw.tar.xz` holds all 148 small result files, every session of every table (sha256 `5734b04d...`), `results/b0.tar.xz` B0's, `results/reading.txt` the page
+that the exam's own program prints from both. It was printed again from these files, with the same result.
 
 ## The run
 
