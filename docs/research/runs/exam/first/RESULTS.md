@@ -51,8 +51,9 @@ Yes. The four known bad versions were each refused by the check that is there fo
 | `thinker` | The strangers' limit. Among copies of R+ it won 25.15 ± 0.69 | -9.58 ± 0.69 | -0.75 |
 | `big-pot` | The limit among strong files | -7.11 ± 0.88 | -3 |
 
-A second copy of R+ read exactly 0 everywhere, and the known reading came out the same to the last digit. The outside bot decided 156.8 million times, always
-with a stored answer, and no answer was bad.
+A second copy of R+ read exactly 0 everywhere, and the known reading came out the same to the last digit. The outside bot decided 156.8 million times,
+and no answer was unusable. (The page below says that none came without a stored answer. That isn't shown: its answers name their source as
+"blueprint" even when its file holds nothing for the situation. Found the same day, `../../outside_bot/AS_BASE.md`, being written. No score changes.)
 
 ## B0 beside it: our old rule engine still beats weak players better
 
