@@ -56,7 +56,7 @@ in the background. A launch cut off before `created` made no machine and can be 
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-big-tree.env launch
 ```
 
-**5. Watch over Spot stops**, in its own window, until it says the run finished (about 7.5 hours, longer
+**5. Watch over Spot stops**, in its own window, until it says the run finished (about 7.4 hours, longer
 after a stop).
 
 ```bash
@@ -67,8 +67,8 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 
 | What | Then |
 | --- | --- |
-| The machine is too small | The speed step fails in the first 25 minutes: about $0.40. Go back to the plan, blank M |
-| The speed asks for over 3 billion iterations | The job refuses before training, about $0.50. The number scale has to be chosen again |
+| The machine is too small | Training fails at its second start, after about 45 minutes: about $0.75. Go back to the plan, blank M |
+| The speed asks for over 3 billion iterations, or is under a quarter of the planned 55,000 a second | The job stops after about 45 minutes: about $0.75. The number scale, or the machine, has to be looked at again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is reached | The machine deletes itself. The files written so far and the last checkpoint are in the bucket |
 
