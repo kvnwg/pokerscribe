@@ -17,6 +17,8 @@ R4 became the base file on 24 December, while this work ran. These lab files dif
 - **Which street brings search's gain?** On paper the flop is the biggest part: 43% among strong opponents, the river 37%, the turn 20% (`streets/PAPER.md`).
   That is about 1.9 ± 0.8 bb/100 of the +4.3 that search won in the lab. It doesn't settle whether a file that can't be searched on the flop is good
   enough. A match for ten free machines is ready and waits (`streets/PLAN.md`).
+- **Search on the river alone may sit the next exam on R4** (`river/`): cheap, no leaf tables. A match against the plain file is running, and
+  `river/FOR_THE_EXAM.md` has what the exam needs. On paper it is worth about as much at weak tables as among strong opponents.
 - **Flop and river without the turn** would bring four fifths of the gain on paper for a sixth of the computing (`streets=flop+river`).
 
 ## Step 6.1: one page that says whether a searcher is any good
