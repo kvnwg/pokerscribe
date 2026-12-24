@@ -41,11 +41,11 @@ Strangers, the ten other weaker tables and the attackers are measured already (`
 
 | Instead | Memory at full size | What it needs |
 | --- | --- | --- |
-| A scale of 50 | None | Nothing. The highest number would stand at 26 to 29% of the top |
+| A scale of 50 | None | Nothing. The highest number would stand at 23 to 32% of the top |
 | Start at 100, and halve every number once when the highest passes a quarter of the top | None | New code, and the scale saved with the checkpoint. The numbers are large by then, so rounding matters less |
 | Let the few hottest numbers stop at the top (they do that today) | None | Nothing, but nobody has measured what it costs |
 | A wider number for the hottest places only | 16 bytes for each of them. How many: unknown | New code in the trainer's innermost loop |
-| 8 bytes instead of 4 for every regret | 33 GB more, 132 GB in all | c4a-standard-64, about $1.40 more |
+| 8 bytes instead of 4 for every regret | 33 GB more, 132 GB in all | c4a-highmem-32, about $2.00 more |
 
 - One training of each: a gap of 1 to 4 at a single table can be training luck (`../../tree_choice/PLAN.md`).
 
