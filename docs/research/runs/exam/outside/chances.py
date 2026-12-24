@@ -35,6 +35,9 @@ SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 6
 # The council's page adds R4's own spread against R+ to an attacker's. Here that is already in it.
 SPREAD.update({k: math.sqrt(SPREAD[k] ** 2 - K.R4_SPREAD[k] ** 2) for k in ("fcpa6", "wide-t")})
 ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
+# R4 with search on the river, one session against R4 in the same seat. Nobody has measured it. Taken from the exam's known bad thinker, which searches
+# more than the river and differs from its own file by 44 to 57: so this is rather too wide.
+RIVER_SPREAD = {**{k: 52 for k in ("strong", "turned", "formula", "amateur", "learned")}, "fcpa6": 400, "wide-t": 500}
 
 
 def truth(over: dict, fcpa6: float = 0.0, wide: float = 0.0) -> dict:
@@ -47,11 +50,17 @@ def with_council(b: dict, gain: float = 1.0) -> dict:
     return {**out, "turned": tuple(x + y for x, y in zip(b["turned"], COUNCIL["turned"]))}
 
 
+def river(gain: float, weak: float = 0.0, turned: float = 0.0, attackers: float = 0.0) -> dict:
+    """R4 with search on the river, over R4: at every strong table, at the weak tables, what a strong file wins more from five of it, and what the
+    attackers win more from it than from R4."""
+    return {"ours": gain, "strangers": gain, **dict.fromkeys(R.WEAK, weak), "turned": (turned, turned), "fcpa6": attackers, "wide-t": attackers}
+
+
 def chances(name: str, true, repeats: int, rng: random.Random) -> Counter:
     """``true``: the truth, or a program that draws one for every exam."""
     cfg = MC.outside(made_up=SETTINGS)
     row, said = R.row_config(cfg, name), Counter()
-    spread = SPREAD if name == "b" else ON_TOP
+    spread = {"b": SPREAD, "b-council": ON_TOP, "r4-river": RIVER_SPREAD}[name]
     for _ in range(repeats):
         j = R.judge(row, K.drawn(row, cfg, true() if callable(true) else true, spread, rng))
         said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
@@ -94,6 +103,15 @@ def main() -> None:
     for what, steps in (("fcpa6", (0, 2, 4, 5, 6, 7, 8, 10, 15)), ("wide-T", (0, 5, 10, 15, 20, 30))):
         print(f"\nIf {what} really wins so much more from B than from R+: how often the attackers let B through")
         print(", ".join(f"+{x}: {1 - chances('b', truth(B, **({'fcpa6': x} if what == 'fcpa6' else {'wide': x})), repeats, rng)['fails ' + what.lower()]:.2f}" for x in steps))
+    print("\nR4 with search on the river, by what it truly wins more than R4 at the strong tables; nothing lost anywhere else\n| It truly wins | Adopted | Refused | Not yet |\n| --- | --- | --- | --- |")
+    for x in (0, 1, 1.5, 2, 2.5, 3, 3.6):
+        c = chances("r4-river", river(x), repeats, rng)
+        print(f"| {x:+} | {c['adopt']:.2f} | {c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} |")
+    print("\nThe same at +3.6, if something else gets worse")
+    for what, more in (("2 lost at every weak kind", {"weak": -2.0}), ("a strong file wins 2 more from five of it", {"turned": 2.0}), ("the attackers win 5 more", {"attackers": 5.0}),
+                       ("the attackers win 10 more", {"attackers": 10.0})):
+        c = chances("r4-river", river(3.6, **more), repeats, rng)
+        print(f"{what}: {c['adopt']:.2f}", {k[6:]: round(v, 2) for k, v in c.items() if k.startswith("fails ")}, {k[5:]: round(v, 2) for k, v in c.items() if k.startswith("open ")})
     steps = (-0.5, -1.0, -1.25, -1.45, -1.75)
     print("\nHow often B alone is refused for the learned players, by what it truly is behind R4 there\n| Sessions a test | " + " | ".join(map(str, steps)) + " |")
     print("| --- |" + " --- |" * len(steps))

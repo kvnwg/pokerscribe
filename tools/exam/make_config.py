@@ -407,8 +407,8 @@ MEETS_FILE = "it is another program's file in another tree, and BR6 trains only 
 GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 30000, "old": 3000}
 
 
-# R4 with search on the river thinks a second in 100 hands, and it differs from R4 only there, so fewer sessions tell as much.
-RIVER_SESSIONS = {"strong": 2000, "weak": 1000, "turned": 300, "old": 100}
+# R4 with search on the river thinks a second in 100 hands, and it differs from R4 only there. A guess until its spread is measured; fixed before the launch.
+RIVER_SESSIONS = {"strong": 2000, "weak": 4000, "turned": 400, "old": 100}
 NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"
 
 

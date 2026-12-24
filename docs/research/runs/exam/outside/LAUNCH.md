@@ -1,4 +1,4 @@
-# Launch: the outside bot's file as a version (cap $5)
+# Launch: the outside bot's file as a version, and R4 with search on the river (cap $5)
 
 `PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything
 unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
@@ -8,11 +8,12 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
 **Before step 1, all of these:**
 
-- `settings.json` in this folder is filled (`PLAN.md`, "The settings that are still blank"), and the reader's and the council's code are on main, with this folder.
-- The council on this file has had its own free check and its own freeze. fcpa6 has been tried on B for $0 (`PLAN.md`, "The chances").
+- `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has a switch there: what isn't ready says `no`, and changes nothing for the others.
+- The code of every version that sits is on main, with this folder.
+- The council on this file, and the search, have each had their own free check and their own freeze. fcpa6 has been tried on B for $0 (`PLAN.md`, "The chances").
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. Two answers stand in `settings.json` in the owner's own words: `owner on the file` and
   `owner on memory`.
-- The council in `settings.json` is the one on its `frozen page`. If none is ready, `council` is `none`, and only B alone sits the exam.
+- The sizes of `r4-river` in `tools/exam/make_config.py` have been set from its measured spread, before anything is played.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. The outside bot's file isn't needed there: the machine
@@ -25,7 +26,7 @@ cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, that
-`settings.json` is in it, and that the council is the one that was frozen. While a setting is blank it refuses and names it.
+`settings.json` is in it, and that the council and the search are the ones that were frozen, or that none sits it. While a setting is blank it refuses and names it.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/outside/prepare.py settings && python3 docs/research/runs/exam/outside/prepare.py sources
@@ -64,7 +65,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/exam-outside && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-outside.env recover 2>&1 | tee -a ~/exam-outside/recover.log
 ```
 
-**7. The answer.** The scorecards of both versions, then the plan's own rule, and what the exam can't see. During the run it says what is missing.
+**7. The answer.** The scorecards of all versions, then the plan's own rule, and what the exam can't see. During the run it says what is missing.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-outside.env artifacts --download ~/exam-outside/results --only 'exam-*.json' && python3 docs/research/runs/exam/outside/prepare.py result ~/exam-outside/results
@@ -89,7 +90,7 @@ cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/ex
 ```
 
 **Afterwards, one pull request** with the result. `BEST` in `tools/exam/make_config.py` changes only after the owner's yes, and to `b` only if B alone passed
-(`PLAN.md`, "Needs a decision", 3). `OLD_TABLES` there becomes `False` if this was the second exam with the seven old tables.
+(`PLAN.md`, "What each verdict means"). `OLD_TABLES` there becomes `False` if this was the second exam with the seven old tables.
 
 **If something isn't as it must be**
 
