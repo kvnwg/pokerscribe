@@ -121,6 +121,28 @@ def gain(rows):
     return g, max(error([d - g * o for d, o, _ in x.values()]), by_deal) / is_open
 
 
+def over_a_session(g, its, price, every, hands):
+    """What acting weak for so many hands and then striking for as long as the account pays is worth over a session, bb/100, with its
+    error; how often they pay again, and the open hands that the first round and a later one buy. `price`: by session, what the acting
+    truly gave away; `every`: the councils after it."""
+    left = HANDS - hands
+    first = mean(covered(c, left) for c in every)
+    later = mean(covered(c, left, CREDIT) for c in every)
+    net, again = g * first - mean(price), g * later - mean(price)
+    rounds = int((left - first) // (hands + later)) if again > 0 else 0
+    wrong = math.hypot(error(price) * (1 + rounds), its * (first + rounds * later)) * 100 / HANDS
+    return (net + rounds * again) * 100 / HANDS, wrong, rounds, first, later
+
+
+def lived(path):
+    """A live faker's hands (`faker`), by session."""
+    rows = defaultdict(list)
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            rows[r["session"]].append({k: float(v) for k, v in r.items()})
+    return rows
+
+
 def attack(folder):
     truly = gave(Path(folder) / "acts_gave.csv")
     worst, gains, leaves = [], defaultdict(list), []
@@ -133,15 +155,10 @@ def attack(folder):
             price = [sum(x[:hands]) for x in sessions]
             left = HANDS - hands
             every = [c for (_, h), x in told.items() if h == hands for c in x]
-            first = mean(covered(c, left) for c in every)
-            later = mean(covered(c, left, CREDIT) for c in every)
             row = won(folder, who, hands, told)
             g, its = gain([row])
             gains[who].append(row)
-            net, again = g * first - mean(price), g * later - mean(price)
-            rounds = int((left - first) // (hands + later)) if again > 0 else 0
-            worth = (net + rounds * again) * 100 / HANDS
-            wrong = math.hypot(error(price) * (1 + rounds), its * (first + rounds * later)) * 100 / HANDS
+            worth, wrong, rounds, first, later = over_a_session(g, its, price, every, hands)
             # who leaves when the councils close and sits down under a new name: per 100 hands, against five councils and against one alone,
             # whose price is that of a table where nobody else may be a council
             alone = mean(covered((c[0], PAYS, c[2]), left) for c in every)
@@ -169,10 +186,7 @@ def attack(folder):
     for path, who in [("faker_never", "limps1"), ("faker_atonce", "station"), ("faker_atonce_asked", "station"), ("wise_never", "limps1"), ("wise_atonce", "station"), ("wise_atonce_asked", "station")]:
         if not (Path(folder) / f"{path}.csv").exists():
             continue
-        rows = defaultdict(list)
-        with open(Path(folder) / f"{path}.csv", newline="") as f:
-            for r in csv.DictReader(f):
-                rows[r["session"]].append({k: float(v) for k, v in r.items()})
+        rows = lived(Path(folder) / f"{path}.csv")
         g, its = pooled[who]
         paid = [sum(r["gave"] for r in x) for x in rows.values()]
         struck = [sum(r["open"] / 5 for r in x if r["struck"]) for x in rows.values()]
