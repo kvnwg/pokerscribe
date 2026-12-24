@@ -8,15 +8,21 @@
 //! - [`reading`] turns the moves everybody saw into what each model says about the hidden cards.
 //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
 //! - [`notes`] remembers how each player of a session has played (a switch).
-//! - [`agent`] seats it at a table, by the name `council:FILE`.
+//! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
+//! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
+//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
 //!
 //! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
 
+pub mod account;
 pub mod agent;
 pub mod amateur;
 pub mod cards;
+pub mod deals;
 pub mod dice;
 pub mod doubles;
+pub mod fixed;
+pub mod gaps;
 pub mod invented;
 pub mod learned;
 pub mod models;
@@ -25,6 +31,8 @@ pub mod playout;
 pub mod reading;
 pub mod rule;
 pub mod spot;
+pub mod strategy;
+pub mod unlike;
 
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::Card;
@@ -34,6 +42,17 @@ use nlhe::Card;
 pub trait File: Strategy + Send + Sync {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.action_probs(public, hand, out)
+    }
+
+    /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.
+    fn has_gaps(&self) -> bool {
+        false
+    }
+
+    /// Writes for each of `hands` whether nothing is stored for it here, so that the answer comes from
+    /// somewhere else than the strategy ([`gaps`]).
+    fn unstored(&self, _public: &PublicState<'_>, _hands: &[[Card; 2]], out: &mut [bool]) {
+        out.fill(false);
     }
 }
 

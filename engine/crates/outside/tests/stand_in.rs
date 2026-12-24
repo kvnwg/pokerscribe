@@ -1,183 +1,18 @@
-//! The adapter against a stand-in server: a few lines of HTTP that rebuild the hand from the
-//! request with our own rules and answer in the outside bot's format. No download is needed.
+//! The adapter against a stand-in server (`common`), so no download is needed.
 
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+mod common;
+
 use std::sync::{Arc, Mutex};
 
 use arena::{
     bots, play_sessions, run_match, run_match_scored, Agent, MatchConfig, MatchReport,
     SessionConfig, SessionRow, View,
 };
+use common::{answer, stand_in, Mood};
 use nlhe::{card_string, parse_card, Action, Card, Config, Deal, Rng, State};
 use outside::streets::ByStreet;
-use outside::{http, read_answer, request, Counts, Outside, Settings};
+use outside::{http, read_answer, request, Counts, Outside, Settings, NOT_STORED};
 use serde_json::{json, Value};
-
-/// What the stand-in does wrong, if anything.
-#[derive(Clone, Copy, PartialEq)]
-enum Mood {
-    Fine,
-    /// Its rules allow a smaller raise than ours.
-    OtherRules,
-    /// It raises by more than its stack.
-    IllegalMove,
-    /// It refuses every request.
-    Refuses,
-    /// It answers, then closes the connection without saying so.
-    HangsUp,
-}
-
-fn cards(v: &Value) -> Vec<Card> {
-    let list = v.as_array().expect("a list of cards");
-    list.iter()
-        .map(|c| parse_card(c.as_str().unwrap()).unwrap())
-        .collect()
-}
-
-/// The hand the request describes. The cards it doesn't tell are filled from the rest of the
-/// deck: a legal move never depends on them.
-fn rebuild(q: &Value) -> State {
-    let n = |v: &Value| v.as_u64().unwrap() as u32;
-    let stacks: Vec<u32> = q["players"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|p| n(&p["stack_start"]))
-        .collect();
-    let button = n(&q["button_seat"]) as usize;
-    let config = Config::new(&stacks, n(&q["small_blind"]), n(&q["big_blind"]), 0, button).unwrap();
-    let (hole, mut board) = (cards(&q["hole_cards"]), cards(&q["board"]));
-    let used: Vec<Card> = hole.iter().chain(&board).copied().collect();
-    let mut rest = (0..52u8).filter(|c| !used.contains(c));
-    let mut holes: Vec<[Card; 2]> = stacks
-        .iter()
-        .map(|_| [rest.next().unwrap(), rest.next().unwrap()])
-        .collect();
-    let told = board.len();
-    holes[n(&q["hero_seat"]) as usize] = [hole[0], hole[1]];
-    board.extend(rest.take(5 - told));
-    let deal = Deal::new(&holes, board.try_into().unwrap()).unwrap();
-    let mut s = State::new(&config, deal).unwrap();
-    let history = q["history"].as_array().unwrap();
-    assert_eq!(history[0]["type"], "post_sb");
-    assert_eq!(history[0]["seat"], json!(s.small_blind_seat()));
-    assert_eq!(history[1]["type"], "post_bb");
-    assert_eq!(history[1]["seat"], json!(s.big_blind_seat()));
-    for m in &history[2..] {
-        assert_eq!(m["seat"], json!(s.current_player().unwrap()));
-        let street = ["preflop", "flop", "turn", "river"][s.street().index()];
-        assert_eq!(m["street"], street);
-        let action = match m["type"].as_str().unwrap() {
-            "fold" => Action::Fold,
-            "check" => Action::Check,
-            "call" => Action::Call,
-            "raise" => Action::RaiseTo(n(&m["to"])),
-            other => panic!("{other}"),
-        };
-        s.apply(action).unwrap();
-    }
-    assert_eq!(s.current_player(), Some(n(&q["hero_seat"]) as usize));
-    assert_eq!(s.board().len(), told, "the board of the street and no more");
-    s
-}
-
-fn describe(a: Action) -> Value {
-    match a {
-        Action::Fold => json!({"type": "fold"}),
-        Action::Check => json!({"type": "check"}),
-        Action::Call => json!({"type": "call"}),
-        Action::RaiseTo(to) => json!({"type": "raise", "to": to}),
-    }
-}
-
-fn answer(q: &Value, mood: Mood) -> Value {
-    let s = rebuild(q);
-    let l = s.legal_actions();
-    let mut moves = vec![if l.check { Action::Check } else { Action::Call }];
-    if l.fold {
-        moves.push(Action::Fold);
-    }
-    if let Some(r) = l.raise {
-        moves.push(Action::RaiseTo(r.min_to));
-        if r.max_to > r.min_to {
-            moves.push(Action::RaiseTo(r.max_to.min(r.min_to * 2)));
-        }
-    }
-    let seed = q["options"]["seed"].as_u64().unwrap();
-    let mut action = moves[Rng::new(seed).below(moves.len() as u64) as usize];
-    if mood == Mood::IllegalMove {
-        action = Action::RaiseTo(1_000_000);
-    }
-    let p = 1.0 / moves.len() as f64;
-    let slack = u32::from(mood == Mood::OtherRules);
-    json!({
-        "action": describe(action),
-        "source": "blueprint",
-        "fallback_reason": null,
-        "probs": moves.iter().map(|&a| {
-            let mut v = describe(a);
-            v["p"] = json!(p);
-            v
-        }).collect::<Vec<_>>(),
-        "legal": {
-            "fold": l.fold,
-            "check": l.check,
-            "call": l.call.map(|c| json!({"to": 0, "added": c, "all_in": false})),
-            "raise": l.raise.map(|r| json!({"min_to": r.min_to - slack, "max_to": r.max_to})),
-        },
-        "notes": [],
-    })
-}
-
-fn talk(stream: TcpStream, mood: Mood) {
-    let mut conn = BufReader::new(stream);
-    loop {
-        let (mut line, mut length) = (String::new(), 0);
-        loop {
-            line.clear();
-            if conn.read_line(&mut line).unwrap_or(0) == 0 {
-                return;
-            }
-            if let Some(n) = line.strip_prefix("content-length:") {
-                length = n.trim().parse().unwrap();
-            }
-            if line == "\r\n" {
-                break;
-            }
-        }
-        let mut body = vec![0; length];
-        conn.read_exact(&mut body).unwrap();
-        let (status, text) = if mood == Mood::Refuses {
-            ("422 Unprocessable Entity", "{}".to_string())
-        } else if body.is_empty() {
-            ("200 OK", json!({"model_id": "stand-in"}).to_string())
-        } else {
-            let q = serde_json::from_slice(&body).unwrap();
-            ("200 OK", answer(&q, mood).to_string())
-        };
-        let head = format!(
-            "HTTP/1.1 {status}\r\nContent-Length: {}\r\n\r\n",
-            text.len()
-        );
-        conn.get_mut().write_all((head + &text).as_bytes()).unwrap();
-        if mood == Mood::HangsUp {
-            return;
-        }
-    }
-}
-
-fn stand_in(mood: Mood) -> SocketAddr {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let addr = listener.local_addr().unwrap();
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let stream = stream.unwrap();
-            std::thread::spawn(move || talk(stream, mood));
-        }
-    });
-    addr
-}
 
 /// The stand-in at two seats among bots that bet every size, `deals` deals.
 fn play(mood: Mood, deals: u64, threads: usize) -> (MatchReport, Counts) {
@@ -220,6 +55,19 @@ fn a_match_has_no_illegal_move_and_repeats_exactly() {
         json!(again.results),
         "the same deals and seed, another number of threads"
     );
+}
+
+#[test]
+fn a_single_listed_move_means_that_nothing_was_stored() {
+    let (report, counts) = play(Mood::OneMove, 400, 2);
+    let of = |k: &str| counts.sources[k];
+    assert_eq!((counts.refused, counts.bad_answers), (0, 0));
+    assert_eq!(counts.sources.len(), 2);
+    assert_eq!(of("blueprint") + of(NOT_STORED), counts.decisions);
+    // A pair comes in one hand of 17.
+    let share = of(NOT_STORED) as f64 / counts.decisions as f64;
+    assert!((0.03..0.10).contains(&share), "{share}");
+    assert_eq!(report.result("outside").unwrap().illegal_actions, 0);
 }
 
 #[test]
@@ -376,7 +224,11 @@ fn only_this_machine_is_asked() {
     assert!(Settings::parse("127.0.0.1:8080?serach=on").is_err());
     let many = Settings::parse("127.0.0.1:8080-8083?search=off").unwrap();
     assert_eq!((many.addr.port(), many.servers), (8080, 4));
-    for a in ["127.0.0.1:8080-8079", "127.0.0.1:8080-x", "127.0.0.1:8080-9999"] {
+    for a in [
+        "127.0.0.1:8080-8079",
+        "127.0.0.1:8080-x",
+        "127.0.0.1:8080-9999",
+    ] {
         assert!(Settings::parse(a).is_err(), "{a}");
     }
 }

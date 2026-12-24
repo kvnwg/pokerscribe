@@ -44,12 +44,14 @@
 //! [`Bucketer`]: abstract_game::Bucketer
 //! [`Strategy`]: lbr::Strategy
 
+pub mod before_flop;
 pub mod buckets;
 pub mod dense;
 pub mod file;
 pub mod gate;
 pub mod latency;
 pub mod matches;
+pub mod pack;
 pub mod play;
 pub mod post;
 pub mod probs;
@@ -71,7 +73,7 @@ pub use file::{
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
 pub use post::{PostProcess, PostStats};
-pub use probs::{resident_split, Load, Probs, ResidentSplit};
+pub use probs::{map_file, resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{

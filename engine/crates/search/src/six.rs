@@ -94,7 +94,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use abstract_game::Bucketer;
-use blueprint::{Buckets, Load, ReadRules, TableBlueprint, TablesInfo};
+use blueprint::{Buckets, Load, ReadRules, StrategyFile, TableBlueprint, TablesInfo};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
@@ -106,7 +106,9 @@ use crate::multi::{
 use crate::agent::{
     extras_for, leaf_path, load_tables, plan_probs, Bounded, Plan, SolveRecord, CACHE_ENTRIES,
 };
-use crate::cards::combo_index;
+use crate::cards::{card_mask, combo_index};
+use crate::floor;
+use crate::grow;
 use crate::cells::{Cells, WithCells};
 use crate::equity::{flop_equity, Equity};
 use crate::leaf::{Header, LeafTables, Start};
@@ -202,7 +204,7 @@ impl MultiSix {
         }
     }
 
-    fn bound(&self, street: Street, deadline: Option<Instant>) -> MultiBound {
+    pub(crate) fn bound(&self, street: Street, deadline: Option<Instant>) -> MultiBound {
         MultiBound {
             work: self.work[street_index(street)],
             deadline,
@@ -339,6 +341,40 @@ impl SixSettings {
     }
 }
 
+/// Which hands are searched, by how many players see the flop ([`Search6::with_flops`]). Mark 3 plays the
+/// others whole.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Flops {
+    #[default]
+    All,
+    /// Hands whose flop two players see.
+    Two,
+    /// Hands whose flop three or more see, on every street.
+    Big,
+}
+
+impl Flops {
+    pub fn named(name: &str) -> Option<Flops> {
+        [Flops::All, Flops::Two, Flops::Big].into_iter().find(|f| f.name() == name)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Flops::All => "all",
+            Flops::Two => "two",
+            Flops::Big => "big",
+        }
+    }
+
+    fn has(self, players: usize) -> bool {
+        match self {
+            Flops::All => true,
+            Flops::Two => players == 2,
+            Flops::Big => players > 2,
+        }
+    }
+}
+
 struct Caches<B: Bucketer + Sync + Send> {
     ranges: Bounded<Arc<TableRanges>>,
     solves: Bounded<Arc<StreetSolve>>,
@@ -350,11 +386,12 @@ struct Caches<B: Bucketer + Sync + Send> {
 }
 
 impl<B: Bucketer + Sync + Send> Caches<B> {
-    /// The caches, keeping `multi` multiway rounds and [`CACHE_ENTRIES`] of the others.
-    fn new(multi: usize) -> Caches<B> {
+    /// The caches, keeping `two` solves of pots of two, `multi` multiway rounds and
+    /// [`CACHE_ENTRIES`] of the others.
+    fn new(two: usize, multi: usize) -> Caches<B> {
         Caches {
             ranges: Bounded::new(CACHE_ENTRIES),
-            solves: Bounded::new(CACHE_ENTRIES),
+            solves: Bounded::new(two),
             multi: Bounded::new(multi),
             fallbacks: Bounded::new(CACHE_ENTRIES),
             equity: Bounded::new(64),
@@ -434,6 +471,15 @@ impl<B: Bucketer + Sync + Send> MultiRound<B> {
             }
             _ => self.solve.strategy(node, combo, out),
         }
+    }
+
+    /// Whether the solve plays `combo` of its seat at decision `node` of the root's round: it
+    /// was dealt, and met there. Otherwise Mark 3 plays it ([`Unplayed`]).
+    pub fn met(&self, node: u32, combo: usize) -> bool {
+        let game = self.solve.game();
+        let seat = game.tree().node(node).seat as usize;
+        let dealt = game.ranges().iter().any(|r| r.seat == seat && r.weight(combo) > 0.0);
+        dealt && self.solve.solver().table().get(game.decision_key(node, combo)).is_some()
     }
 
     /// The searcher's decision `node` frozen to the strategy it played there, for every
@@ -602,7 +648,19 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// ([`Search6::with_preflop`]); `None` (the default): Mark 3 plays them. Its solves are
     /// recorded by its own `keep_records` and counted by its own counts.
     pub preflop: Option<TablePreflop<B>>,
+    /// The base share of every seat for [`crate::grow`] ([`Search6::knowing`]); `None`: nobody
+    /// is known.
+    bases: Option<Vec<f64>>,
     caches: Mutex<Caches<B>>,
+    /// Reads only the other seats' ranges right ([`Search6::reading_others`]).
+    others_only: bool,
+    /// Which hands it searches ([`Search6::with_flops`]).
+    flops: Flops,
+    /// Whether it searches the flop, the turn, the river ([`Search6::with_streets`]).
+    streets: [bool; 3],
+    /// How many solves of pots of two the cache keeps ([`Search6::with_two_cache`];
+    /// [`CACHE_ENTRIES`] by default).
+    two_cache: usize,
     /// How many multiway rounds the cache keeps ([`Search6::with_multi_cache`];
     /// [`CACHE_ENTRIES`] by default).
     multi_cache: usize,
@@ -653,6 +711,24 @@ impl Search6<Arc<Buckets>> {
         settings: SixSettings,
         load: Load,
     ) -> std::io::Result<Search6> {
+        Search6::open_with_leaf_of(strategy, tables, leaf, None, cells, read, settings, load)
+    }
+
+    /// [`Search6::open_with_cells`] with leaf tables built from another strategy file, `leaf_of`
+    /// (`leaf-of=FILE` in a `search6:` name; `None`: from `strategy` itself, any others are refused).
+    /// That file must have the same tree and the same card tables ([`same_game`]), and the leaf tables
+    /// must have been built from exactly it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn open_with_leaf_of(
+        strategy: &Path,
+        tables: Option<&Path>,
+        leaf: Option<&Path>,
+        leaf_of: Option<&Path>,
+        cells: Option<&Path>,
+        read: ReadRules,
+        settings: SixSettings,
+        load: Load,
+    ) -> std::io::Result<Search6> {
         let invalid = |e: String| std::io::Error::new(std::io::ErrorKind::InvalidInput, e);
         settings.two.check_rake().map_err(invalid)?;
         if settings.two.preflop.is_some() {
@@ -662,9 +738,13 @@ impl Search6<Arc<Buckets>> {
                     .into(),
             ));
         }
+        let source = leaf_of.unwrap_or(strategy);
+        if leaf_of.is_some() {
+            same_game(strategy, source)?;
+        }
         let path = leaf
             .map(Path::to_path_buf)
-            .unwrap_or_else(|| leaf_path(strategy));
+            .unwrap_or_else(|| leaf_path(source));
         let none = || {
             std::io::Error::new(
                 std::io::ErrorKind::NotFound,
@@ -686,7 +766,7 @@ impl Search6<Arc<Buckets>> {
         let groups = bp.game().group_map().map(|m| &**m);
         let storage = |h: &Header| check_storage(h, groups, cells.as_ref());
         let Some(tables_loaded) =
-            load_tables(&path, strategy, Start::Turn, &settings.two, load, &storage)?
+            load_tables(&path, source, Start::Turn, &settings.two, load, &storage)?
         else {
             return Err(none());
         };
@@ -696,6 +776,25 @@ impl Search6<Arc<Buckets>> {
             cells,
             settings,
         ))
+    }
+
+    /// The agent that searches `streets`, not the flop ([`Search6::with_streets`]): it never reads leaf
+    /// tables, so it opens none.
+    pub fn open_without_leaf(
+        strategy: &Path,
+        tables: Option<&Path>,
+        streets: [bool; 3],
+        read: ReadRules,
+        settings: SixSettings,
+        load: Load,
+    ) -> std::io::Result<Search6> {
+        let invalid = |e: String| std::io::Error::new(std::io::ErrorKind::InvalidInput, e);
+        settings.two.check_rake().map_err(invalid)?;
+        if streets[0] {
+            return Err(invalid("a searched flop needs leaf tables".into()));
+        }
+        let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
+        Ok(Search6::new(bp, None, settings).with_streets(streets))
     }
 
     /// [`Search6::with_preflop`] with the preflop leaf tables of `strategy` (this agent's
@@ -717,6 +816,19 @@ impl Search6<Arc<Buckets>> {
         self.with_preflop(leaf, settings)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
     }
+}
+
+/// An error unless the strategy files `a` and `b` are of one game: the same tree at the same stakes,
+/// on the same card tables. Their training may differ.
+fn same_game(a: &Path, b: &Path) -> std::io::Result<()> {
+    let (x, y) = (StrategyFile::read_header(a)?, StrategyFile::read_header(b)?);
+    let cards = |h: &blueprint::Header| h.tables.as_ref().map(|t| (t.buckets, t.checksums.clone()));
+    if x.game == y.game && cards(&x) == cards(&y) {
+        return Ok(());
+    }
+    let what = if x.game == y.game { "card tables" } else { "tree" };
+    let text = format!("{}: another {what} than {}, so its leaf tables can't be used", b.display(), a.display());
+    Err(std::io::Error::new(std::io::ErrorKind::InvalidData, text))
 }
 
 /// The cell tables in `dir` ([`Cells::load`]) for a blueprint trained on `blueprint` tables:
@@ -797,8 +909,38 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             cells,
             settings,
             preflop: None,
-            caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
+            bases: None,
+            caches: Mutex::new(Caches::new(CACHE_ENTRIES, CACHE_ENTRIES)),
+            others_only: false,
+            flops: Flops::All,
+            streets: [true; 3],
+            two_cache: CACHE_ENTRIES,
             multi_cache: CACHE_ENTRIES,
+            records: Mutex::new(Vec::new()),
+            counts: Mutex::new(LimitCounts::default()),
+            keep_records: false,
+        }
+    }
+
+    /// The same searcher for one hand with players it knows: `bases` is the base share of every
+    /// seat ([`crate::grow::Note::base`]). It shares the files and starts with empty caches, since
+    /// what it solves depends on who sits where.
+    pub fn knowing(&self, bases: Vec<f64>) -> Search6<B> {
+        assert!(self.preflop.is_none(), "the preflop search reads nobody's notes");
+        assert_eq!(bases.len(), self.bp.game().players());
+        Search6 {
+            bp: Arc::clone(&self.bp),
+            leaf: self.leaf.clone(),
+            cells: self.cells.clone(),
+            settings: self.settings.clone(),
+            preflop: None,
+            bases: Some(bases),
+            others_only: self.others_only,
+            caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            flops: self.flops,
+            streets: self.streets,
+            two_cache: self.two_cache,
+            multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
             keep_records: false,
@@ -872,6 +1014,31 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         self.counts.lock().unwrap().solves += 1;
     }
 
+    /// This searcher for the checks that look at the other seats' ranges alone (`search quality`,
+    /// check B), with caches of its own. In a pot of two the others' actions are read by Mark 3 and only
+    /// the searcher's own by its solves, so those solves are left out: the others' ranges stay the
+    /// same to the bit, and the searcher's own is Mark 3's reading. Not for play. None with the preflop
+    /// search, whose own reading a pot of three starts from.
+    pub fn reading_others(&self) -> Option<Search6<B>> {
+        self.preflop.is_none().then(|| Search6 {
+            bp: Arc::clone(&self.bp),
+            leaf: self.leaf.clone(),
+            cells: self.cells.clone(),
+            settings: self.settings.clone(),
+            preflop: None,
+            bases: self.bases.clone(),
+            others_only: true,
+            caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            flops: self.flops,
+            streets: self.streets,
+            two_cache: self.two_cache,
+            multi_cache: self.multi_cache,
+            records: Mutex::new(Vec::new()),
+            counts: Mutex::new(LimitCounts::default()),
+            keep_records: false,
+        })
+    }
+
     /// Keeps at most `rounds` multiway rounds in the cache (at least [`MIN_MULTI_CACHE`]),
     /// first in, first out, instead of [`CACHE_ENTRIES`]; the caches start empty. A round's
     /// whole solve is kept for its re-solves (about 7 MB at k10), so the default's 1,024 can
@@ -889,6 +1056,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         Ok(self)
     }
 
+    /// Keeps at most `solves` solves of pots of two in the cache (at least [`MIN_MULTI_CACHE`]), as
+    /// [`Search6::with_multi_cache`] does for bigger pots and with the same promise: the play is the
+    /// same bit for bit. A solve is a few MB, so the default's 1,024 reach several GB over a long match.
+    pub fn with_two_cache(mut self, solves: usize) -> Result<Search6<B>, String> {
+        if solves < MIN_MULTI_CACHE {
+            return Err(format!("the cache keeps at least {MIN_MULTI_CACHE} solves, not {solves}"));
+        }
+        self.two_cache = solves;
+        self.clear();
+        Ok(self)
+    }
+
     /// How many multiway rounds the cache keeps.
     pub fn multi_cache(&self) -> usize {
         self.multi_cache
@@ -896,7 +1075,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
 
     /// Forget every cached range, solve and fallback (the preflop search's too).
     pub fn clear(&self) {
-        *self.caches.lock().unwrap() = Caches::new(self.multi_cache);
+        *self.caches.lock().unwrap() = Caches::new(self.two_cache, self.multi_cache);
         if let Some(pre) = &self.preflop {
             pre.clear();
         }
@@ -905,7 +1084,34 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// How the round being played at `public` is played: `None` before the flop and in the
     /// rounds Mark 3 plays, else the subgame it is searched with.
     pub fn searched(&self, public: &PublicState<'_>) -> Option<Subgame> {
-        searched_round(public, public.street(), self.settings.multiway)
+        self.searched_at(public, public.street())
+    }
+
+    /// The same for the round of `street`.
+    fn searched_at(&self, public: &PublicState<'_>, street: Street) -> Option<Subgame> {
+        if street > Street::Preflop && !self.streets[street_index(street)] {
+            return None;
+        }
+        if self.flops != Flops::All && !self.flops.has(RoundRoot::at(public, Street::Flop)?.players()) {
+            return None;
+        }
+        searched_round(public, street, self.settings.multiway)
+    }
+
+    /// This searcher, searching only the hands `flops` says: for a match about those hands alone. Two
+    /// searchers that part only in big pots play the same moves in every other hand, so with both on
+    /// [`Flops::Big`] their difference is what it is without, and the rest costs nothing.
+    pub fn with_flops(mut self, flops: Flops) -> Search6<B> {
+        self.flops = flops;
+        self
+    }
+
+    /// This searcher, searching only these of the flop, the turn and the river: the others are the file's,
+    /// in its play and in every range it reads. Only a searched flop looks anything up in the leaf tables, so
+    /// without it none are needed ([`Search6::open_without_leaf`]).
+    pub fn with_streets(mut self, streets: [bool; 3]) -> Search6<B> {
+        self.streets = streets;
+        self
     }
 
     /// Every seat's weights over the 1,326 combos at the start of the round of `street`, for
@@ -965,7 +1171,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                 .filter(|s| s.index() < street.index())
                 .any(|s| {
                     matches!(
-                        searched_round(public, s, self.settings.multiway),
+                        self.searched_at(public, s),
                         Some(Subgame::Multiway(_))
                     )
                 })
@@ -974,6 +1180,67 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             format!("h{c}|")
         } else {
             String::new()
+        }
+    }
+
+    /// The ranges the searcher holding `hole` solves the round of `street` from: the one place
+    /// a round's solves take them ([`crate::quality`] checks the same ones):
+    /// [`Search6::round_ranges_for`], and in every opponent's the blind share
+    /// ([`Settings::blind`]).
+    pub fn start_ranges_for(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        me: usize,
+        hole: [Card; 2],
+    ) -> Arc<TableRanges> {
+        let hand = self.focus_hand(hole);
+        self.start_ranges(public, street, me, hand, None, &Tally::default())
+    }
+
+    fn start_ranges(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        me: usize,
+        hand: Option<usize>,
+        deadline: Option<Instant>,
+        tally: &Tally,
+    ) -> Arc<TableRanges> {
+        let tracked = self.ranges_within(public, street, me, hand, deadline, tally);
+        let two = &self.settings.two;
+        if !two.guesses() || street == Street::Preflop {
+            return tracked;
+        }
+        let evidence = two.grow.map(|g| {
+            let len = street_start(public.history(), street);
+            (g, grow::evidence(public, len, &*self.bp, &|_| None))
+        });
+        let share = |seat: usize| match &evidence {
+            Some((g, e)) => grow::share(self.bases.as_ref().map_or(g.start, |b| b[seat]), e[seat]),
+            None => two.blind,
+        };
+        let cut = match self.searched_at(public, street) {
+            Some(Subgame::Multiway(_)) => self.multi_prune(),
+            _ => two.prune,
+        };
+        let board = card_mask(board_at(public.board(), street));
+        let mut mixed = (*tracked).clone();
+        for seat in 0..mixed.players() {
+            let w = mixed.seat_mut(seat);
+            floor::prune(w, board, cut);
+            if seat != me {
+                floor::apply(w, &floor::uniform(), board, share(seat));
+            }
+        }
+        Arc::new(mixed)
+    }
+
+    /// The cut on small weights in a pot of three or more ([`MultiSix::prune`]).
+    fn multi_prune(&self) -> f64 {
+        match self.settings.multiway {
+            Multiway::Search(m) => m.prune,
+            Multiway::Blueprint => 0.0,
         }
     }
 
@@ -1018,7 +1285,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         let history = public.history();
         let cfg = config(public);
         let (mut from, to) = (street_start(history, prev), street_start(history, street));
-        let searched = searched_round(public, prev, self.settings.multiway);
+        let searched = self.searched_at(public, prev);
         // In a searched multiway round every seat's actions are read by the searcher's last
         // solve there, as far as its tree and its play go; Mark 3 reads the rest.
         if let Some(Subgame::Multiway(_)) = searched {
@@ -1035,7 +1302,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         }
         // In a searched pot of two the searcher's own actions are read by its solves; before
         // the flop, with the preflop search on, by what it played.
-        let own_by_solve = searched == Some(Subgame::TwoPlayer);
+        let own_by_solve = searched == Some(Subgame::TwoPlayer) && !self.others_only;
         let own = Own {
             agent: self,
             hand,
@@ -1108,7 +1375,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         street: Street,
         me: usize,
     ) -> Option<(Arc<MultiRound<B>>, usize)> {
-        if !matches!(searched_round(public, street, self.settings.multiway), Some(Subgame::Multiway(_))) {
+        if !matches!(self.searched_at(public, street), Some(Subgame::Multiway(_))) {
             return None;
         }
         let history = public.history();
@@ -1279,7 +1546,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 return Decide::Unsolved;
                             };
                             let ranges =
-                                self.ranges_within(public, street, me, hand, deadline, tally);
+                                self.start_ranges(public, street, me, hand, deadline, tally);
                             let weights = [ranges.seat(seats[0]), ranges.seat(seats[1])];
                             let inputs = Inputs {
                                 start: &start_state,
@@ -1289,33 +1556,15 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 frozen: frozen.clone(),
                                 searcher: player,
                             };
-                            let eq = |f: &[Card], c: [&[usize]; 2]| self.equity(f, c);
                             let solve_extras = Extras {
                                 bound: self.settings.limit.bound(street, deadline),
                                 ..Extras::default()
                             };
                             self.count_solve();
-                            // With cells, a hand's flop bucket at the flop's leaves is its
-                            // cell, as the tables were built.
-                            let with_cells;
-                            let leaf_bp: &dyn LeafBlueprint = match &self.cells {
-                                Some(cells) => {
-                                    with_cells = WithCells {
-                                        blueprint: &*self.bp,
-                                        cells,
-                                    };
-                                    &with_cells
-                                }
-                                None => &*self.bp,
-                            };
-                            let solved = match solve_street_with(
-                                leaf_bp,
-                                self.leaf.as_deref(),
-                                &solve_extras,
-                                menus,
-                                &self.settings.two,
+                            let solved = match self.solve_two(
                                 &inputs,
-                                Some(&eq),
+                                &self.settings.two,
+                                &solve_extras,
                             ) {
                                 Ok(solved) => solved,
                                 Err(e) if e.is_bound() => {
@@ -1376,6 +1625,86 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         }
     }
 
+    /// One solve of a round of a pot of two: `inputs` with this agent's menus, leaf tables,
+    /// cells and cached equities, under `settings`.
+    pub(crate) fn solve_two(
+        &self,
+        inputs: &Inputs<'_>,
+        settings: &Settings,
+        extras: &Extras<'_>,
+    ) -> Result<StreetSolve, crate::solve::SolveError> {
+        let eq = |f: &[Card], c: [&[usize]; 2]| self.equity(f, c);
+        // With cells, a hand's flop bucket at the flop's leaves is its cell, as the tables
+        // were built.
+        let with_cells;
+        let leaf_bp: &dyn LeafBlueprint = match &self.cells {
+            Some(cells) => {
+                with_cells = WithCells {
+                    blueprint: &*self.bp,
+                    cells,
+                };
+                &with_cells
+            }
+            None => &*self.bp,
+        };
+        let (leaf, menus) = (self.leaf.as_deref(), self.bp.game().menus());
+        solve_street_with(leaf_bp, leaf, extras, menus, settings, inputs, Some(&eq))
+    }
+
+    /// One solve of a multiway round: `spot` on `rung` with the settings `m`, focused on
+    /// `focus` (the searcher's seat and hand), its seed `seed`, within `bound`. The leaves are
+    /// played out by Mark 3. `None` when the round can't be solved.
+    pub(crate) fn solve_multi(
+        &self,
+        m: &MultiSix,
+        spot: &MultiSpot<'_>,
+        rung: &Rung,
+        focus: Option<(usize, usize)>,
+        seed: u64,
+        bound: &MultiBound,
+    ) -> Option<MultiRound<B>> {
+        let budget = m.iterations[street_index(spot.start.street())];
+        let rollout: Arc<dyn Rollout> = Arc::new(StrategyRollout::new(Arc::new(Mark3Rollouts(
+            Arc::clone(&self.bp),
+        ))));
+        let spot = MultiSpot {
+            start: spot.start,
+            board: spot.board,
+            ranges: spot.ranges.clone(),
+            extras: spot.extras,
+            depth: spot.depth,
+            rollout: Some(rollout),
+            frozen: spot.frozen,
+        };
+        let settings = MultiSettings {
+            iterations: budget,
+            batch: m.batch,
+            threads: m.threads,
+            seed,
+            prune: if self.settings.two.guesses() { 0.0 } else { m.prune },
+            ..MultiSettings::default()
+        };
+        // The row updates are counted for the report (they change nothing).
+        let fix = MultiFix {
+            focus,
+            keys: m.keys,
+            count: true,
+        };
+        let later = Mark3Hands(Arc::clone(&self.bp));
+        let mut solve = MultiSolve::new_with(&spot, &rung.menus, later, &settings, &fix).ok()?;
+        self.count_solve();
+        let run = solve.run_bounded(budget, bound);
+        Some(MultiRound {
+            solve,
+            rung: rung.clone(),
+            depth: spot.depth,
+            extras: spot.extras.to_vec(),
+            settings,
+            run,
+            play: m.play,
+        })
+    }
+
     /// [`Search6::decide`] in a multiway round (1.4 to 1.7): at the searcher's first decision
     /// of the round, the round solved from its start on the widest rung that fits; later
     /// decisions reuse the solve while every action is in its tree; an action that isn't is
@@ -1415,7 +1744,6 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             .filter(|&k| history[start + k].seat as usize == me)
             .chain(std::iter::once(actions.len()))
             .collect();
-        let budget = m.iterations[street_index(street)];
         let mut prev: Option<Arc<MultiRound<B>>> = None;
         let mut frozen: Vec<Frozen> = Vec::new();
         let tag = self.hand_tag(public, street, hand, true);
@@ -1448,10 +1776,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 return Decide::Unsolved;
                             };
                             let ranges =
-                                self.ranges_within(public, street, me, hand, deadline, tally);
-                            let rollout: Arc<dyn Rollout> = Arc::new(StrategyRollout::new(
-                                Arc::new(Mark3Rollouts(Arc::clone(&self.bp))),
-                            ));
+                                self.start_ranges(public, street, me, hand, deadline, tally);
                             let spot = MultiSpot {
                                 start: &start_state,
                                 board: board_at(public.board(), street),
@@ -1460,48 +1785,21 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                     .collect(),
                                 extras: &extras,
                                 depth,
-                                rollout: Some(rollout),
+                                rollout: None,
                                 frozen: &frozen,
                             };
-                            let settings = MultiSettings {
-                                iterations: budget,
-                                batch: m.batch,
-                                threads: m.threads,
-                                seed: seed_of(&ck),
-                                prune: m.prune,
-                                ..MultiSettings::default()
-                            };
-                            // The row updates are counted for the report (they change nothing).
-                            let fix = MultiFix {
-                                focus: hand.map(|c| (me, c)),
-                                keys: m.keys,
-                                count: true,
-                            };
-                            let Ok(mut solve) = MultiSolve::new_with(
-                                &spot,
-                                &rung.menus,
-                                Mark3Hands(Arc::clone(&self.bp)),
-                                &settings,
-                                &fix,
-                            ) else {
+                            let (focus, seed) = (hand.map(|c| (me, c)), seed_of(&ck));
+                            let bound = m.bound(street, deadline);
+                            let solved = self.solve_multi(m, &spot, &rung, focus, seed, &bound);
+                            let Some(solved) = solved else {
                                 return Decide::Unsolved;
                             };
-                            self.count_solve();
-                            let run = solve.run_bounded(budget, &m.bound(street, deadline));
-                            tally.work.fetch_add(run.work, Relaxed);
-                            if !run.playable() {
+                            tally.work.fetch_add(solved.run.work, Relaxed);
+                            if !solved.run.playable() {
                                 self.caches.lock().unwrap().fallbacks.insert(ck, true);
                                 return Decide::Fallback;
                             }
-                            Arc::new(MultiRound {
-                                solve,
-                                rung,
-                                depth,
-                                extras,
-                                settings,
-                                run,
-                                play: m.play,
-                            })
+                            Arc::new(solved)
                         }
                     };
                     self.caches.lock().unwrap().multi.insert(ck, Arc::clone(&r));

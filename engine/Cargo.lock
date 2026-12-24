@@ -218,8 +218,11 @@ dependencies = [
  "arena",
  "blueprint",
  "eval",
+ "exam",
  "lbr",
+ "lbr6",
  "nlhe",
+ "outside",
  "rayon",
 ]
 
@@ -307,7 +310,10 @@ name = "exam"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "blueprint",
+ "council",
  "eval",
+ "lbr",
  "nlhe",
  "outside",
  "rayon",
@@ -352,6 +358,18 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gut"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "search",
+ "serde_json",
 ]
 
 [[package]]
@@ -511,8 +529,13 @@ dependencies = [
 name = "outside"
 version = "0.1.0"
 dependencies = [
+ "abstraction",
  "arena",
  "blueprint",
+ "eval",
+ "lbr",
+ "lbr6",
+ "memmap2",
  "nlhe",
  "serde_json",
 ]
@@ -767,6 +790,7 @@ dependencies = [
  "memmap2",
  "nlhe",
  "oppmodel",
+ "outside",
  "rayon",
  "serde",
  "serde_json",

@@ -16,15 +16,95 @@ pub fn turn(s: &State, us: usize) -> u64 {
     1 + s.history().iter().filter(|m| m.seat as usize == us).count() as u64
 }
 
+/// What a player's moves in a hand say if the player is a copy of our own file.
+#[derive(Default)]
+pub(crate) struct AsFile {
+    /// By hand: how likely our file would hold it and act as this player did. Empty before the first move.
+    weights: Vec<f32>,
+    /// The same if every move without a stored answer counts as 1: the most it can be, whatever somebody
+    /// put in the gap. `None` while every answer was stored.
+    most: Option<Vec<f32>>,
+    /// See [`AsFile::gap`].
+    gap: f64,
+}
+
+impl AsFile {
+    /// The player to act in `s` does `did`. Multiplies each hand's weight by the chance that our own file
+    /// does the same with it, a raise being whatever isn't something else, whatever its size. Hands with a
+    /// card of the board get 0.
+    pub(crate) fn weigh(&mut self, s: &State, did: Did, file: &dyn File) {
+        let hands = &Starts::get().hands;
+        let board = mask(s.board());
+        let weights = &mut self.weights;
+        if weights.is_empty() {
+            weights.resize(HANDS, 1.0);
+        }
+        for (w, h) in weights.iter_mut().zip(hands) {
+            if board & mask(h) != 0 {
+                *w = 0.0;
+            }
+        }
+        let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
+        let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
+        let kinds: &[Action] = match did {
+            Did::Raise if Facts::of(s).free() => &[Action::Check],
+            Did::Raise => &[Action::Fold, Action::Call],
+            Did::Fold => &[Action::Fold],
+            Did::Check => &[Action::Check],
+            Did::Call => &[Action::Call],
+        };
+        let public = lbr::PublicState::new(s);
+        let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
+        for &kind in kinds {
+            file.action_prob_for_range(&public, kind, &held, &mut one);
+            chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
+        }
+        let mut gaps = vec![false; held.len()];
+        if file.has_gaps() {
+            file.unstored(&public, &held, &mut gaps);
+        }
+        if gaps.contains(&true) && self.most.is_none() {
+            self.most = Some(weights.clone());
+        }
+        if let Some(most) = &self.most {
+            let sum = |all: bool| live.iter().zip(&gaps).filter(|x| all || *x.1).map(|x| most[*x.0] as f64).sum::<f64>();
+            self.gap = self.gap.max(sum(false) / sum(true).max(f64::MIN_POSITIVE));
+        }
+        for ((&i, x), gap) in live.iter().zip(chance).zip(gaps) {
+            let x = if did == Did::Raise { 1.0 - x } else { x };
+            let x = x.max(LEAST_OF_FILE) as f32;
+            weights[i] *= x;
+            if let Some(most) = self.most.as_mut().filter(|_| !gap) {
+                most[i] *= x;
+            }
+        }
+    }
+
+    /// How likely a copy would hold hand `i` and act so; `None` before the player's first move.
+    pub(crate) fn weight(&self, i: usize) -> Option<f32> {
+        self.weights.get(i).copied()
+    }
+
+    /// The most that [`AsFile::weight`] can be, whatever fills the gaps. The same number without any.
+    pub(crate) fn most(&self, i: usize) -> Option<f32> {
+        self.most.as_ref().unwrap_or(&self.weights).get(i).copied()
+    }
+
+    /// The largest part, at one of the player's moves, of the hands the player could hold for which our file has
+    /// no stored answer there. Hands count by how likely a copy would hold them, with the gaps at their most.
+    pub(crate) fn gap(&self) -> f64 {
+        self.gap
+    }
+}
+
 /// What the table saw in this hand.
 #[derive(Default)]
 pub struct Reading {
     pub(crate) boards: Boards,
     /// By seat.
     pub(crate) seen: [Vec<Seen>; SEATS],
-    /// How likely our own file would hold each hand and act as this seat did; `None` before it
-    /// has acted.
-    pub(crate) as_file: [Option<Vec<f32>>; SEATS],
+    /// By seat: what its moves say if it is a copy of our own file.
+    pub(crate) as_file: [AsFile; SEATS],
     /// Moves of the hand already read.
     read: usize,
 }
@@ -49,44 +129,21 @@ impl Reading {
         let p = s.current_player().expect("somebody is to act");
         self.boards.see(s.board());
         self.seen[p].push(Seen::new(s, action));
-        let hands = &Starts::get().hands;
-        let weights = self.as_file[p].get_or_insert_with(|| vec![1.0; HANDS]);
-        let board = mask(s.board());
-        for (w, h) in weights.iter_mut().zip(hands) {
-            if board & mask(h) != 0 {
-                *w = 0.0;
-            }
-        }
-        let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
-        let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
-        // A raise is whatever isn't something else, whatever its size.
-        let raised = Did::of(action) == Did::Raise;
-        let kinds: &[Action] = match action {
-            Action::RaiseTo(_) if Facts::of(s).free() => &[Action::Check],
-            Action::RaiseTo(_) => &[Action::Fold, Action::Call],
-            Action::Fold => &[Action::Fold],
-            Action::Check => &[Action::Check],
-            Action::Call => &[Action::Call],
-        };
-        let public = lbr::PublicState::new(s);
-        let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
-        for &kind in kinds {
-            file.action_prob_for_range(&public, kind, &held, &mut one);
-            chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
-        }
-        for (&i, x) in live.iter().zip(chance) {
-            let x = if raised { 1.0 - x } else { x };
-            weights[i] *= x.max(LEAST_OF_FILE) as f32;
-        }
+        self.as_file[p].weigh(s, Did::of(action), file);
     }
 
     /// The mean of a seat's weights as a copy of our file over the hands without a card of `dead`:
-    /// the chance our file had of acting as this seat did.
+    /// the chance our file had of acting as this seat did. Where the file has gaps, the most it can be.
     pub(crate) fn chance_of_file(&self, seat: usize, dead: u64) -> f64 {
-        let Some(weights) = &self.as_file[seat] else { return 1.0 };
-        let free = weights.iter().zip(&Starts::get().hands).filter(|(_, h)| dead & mask(&h[..]) == 0);
-        let (sum, count) = free.fold((0.0, 0.0), |(sum, n), (&w, _)| (sum + w as f64, n + 1.0));
+        let hands = Starts::get().hands.iter().enumerate();
+        let free = hands.filter(|(_, h)| dead & mask(&h[..]) == 0).map(|(i, _)| self.as_file[seat].most(i));
+        let (sum, count) = free.fold((0.0, 0.0), |(sum, n), w| (sum + w.unwrap_or(1.0) as f64, n + 1.0));
         sum / count
+    }
+
+    /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).
+    pub fn gap(&self, seat: usize) -> f64 {
+        self.as_file[seat].gap()
     }
 
     /// What `asked` (by kind, then by seat: the models a player may be and how much each counts)
@@ -125,7 +182,7 @@ impl Reading {
             chances.push(chance);
         }
         let copy = |&p: &usize| {
-            let weight = |i: usize| self.as_file[p].as_ref().map_or(1.0, |w| w[i] as f64) * free(i);
+            let weight = |i: usize| self.as_file[p].weight(i).map_or(1.0, |w| w as f64) * free(i);
             Drawer::new((0..HANDS).map(weight))
         };
         let copies = live.iter().map(copy).collect();

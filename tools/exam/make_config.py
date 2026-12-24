@@ -2,8 +2,10 @@
 
     python3 -m tools.exam.make_config trial [OUT]           # the exam's own trial (exam/trial/trial.json)
     python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT
-                                                            # one new plain file, on R+'s card tables. The outside
-                                                            # bot sits in, and our second stranger once it is trained
+                                                            # one new plain file, on R+'s card tables, against today's
+                                                            # best (BEST) and the fixed file R+
+    python3 -m tools.exam.make_config council OUT           # the council on today's best (exam/council/PLAN.md), with the
+                                                            # settings in exam/council/settings.json
     python3 -m tools.exam.make_config first OUT             # the first real exam: L4096 and R4 (exam/first/PLAN.md)
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
@@ -13,13 +15,14 @@ SEED: the first of three in a row from one of the exam's ranges (test 1, test 2,
 stranger and the small file are trained once, in the trial. Once its ``exam-prepared.json`` is in
 ``exam/trial/results/``, every other config asks for those same files instead of training new ones.
 The sha256s are this checkout's: run it last, with nothing uncommitted under ``engine/``. ``lab``
-wants FOLDER to hold ``one.bps``, ``two.bps`` (two trainings of the small game), their card tables in
-``k10/``, ``wide.bps`` (one with 200 card groups), its card tables in ``k200/``, and ``known.json``, the
-reading to repeat (README.md, "On a free container")."""
+wants FOLDER to hold one training of the small game, saved four times: ``one.bps``, ``half.bps``, ``mid.bps`` and
+``two.bps``, its card tables in ``k10/``, ``wide.bps`` (one with 200 card groups), its card tables in ``k200/``, and
+``known.json``, the reading to repeat (README.md, "On a free container")."""
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 from typing import List, Optional
@@ -37,6 +40,17 @@ VM = "/opt/pscloud"
 FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
 FILE = "blueprint:{%s}&map=1"
+# Today's best. It plays a new version's seat on the same cards, and it is the file of ours at the strong tables. **The
+# next adoption changes this line and nothing else.** R4 since 24 December 2026 (docs/research/runs/exam/first/RESULTS.md).
+BEST = "r4"
+# The file that the attackers' limits are read against, and that the known bad versions are made from. It stays R+.
+FIXED = "r-plus"
+# The file the next exam is about, once its training has passed: name, file, bytes, sha256 and run, written from the training's own
+# record (docs/research/runs/exam/next/prepare.py). It keeps its name here, so BEST can name it.
+NEXT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "next", "file.json")
+# The council's settings. Its own session fills them once they are frozen; until then no config is written.
+COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council", "settings.json")
+COUNCIL_SEED = 1316716      # the first of three judging seeds that nobody has used
 # Mark 3's own card tables, as its fresh-deals run pinned them (docs/research/runs/s1b/blueprint2/m4r/m4r.json).
 K200 = {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
         "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
@@ -56,6 +70,14 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 # are m4r.json's).
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
+# BR6's training, the same for every file of an exam. The trial and the first exam had 600M iterations, and `cut` was only just
+# refused there. The length since then, chosen by a rule: docs/research/runs/exam/br6_length/README.md.
+def br6(millions: int, hands: int) -> dict:
+    n = millions * 1000000
+    return {"iterations": n, "linear": f"{n // 30},{n // 2}", "value_hands": hands * 1000000}
+
+
+BR6_THEN, BR6 = br6(600, 6), br6(1800, 6)
 # Sessions a table and test: a standard error of 0.22 or less a question. "turned": one strong file among five of it.
 # "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
 FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
@@ -120,9 +142,11 @@ def base(name: str, about: str, seed: int) -> dict:
     }
 
 
-def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str], made: dict) -> dict:
-    """An exam on the rented machine: today's best and the fixed file are both R+. ``made``: the small files
-    an earlier exam has kept. ``as_in_the_trial`` takes out what the trial didn't have."""
+def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str], made: dict, *,
+           best: str = FIXED, br6: dict = BR6_THEN, old_tables: bool = True) -> dict:
+    """An exam on the rented machine. What isn't named is as it was in the first real exam, so that its config and the trial's
+    can still be written: today's best was R+ then. ``made``: the small files an earlier exam has kept.
+    ``as_in_the_trial`` takes out what the trial didn't have."""
     agents = {f: FILE % f for f in files}
     agents.update({n: FILE % n for n in ("stranger", "small", "likeliest", "cut")})
     agents.update({"twin": FILE % "r-plus", "thinker": "think:{r-plus}&map=1", "big-pot": FAULTY})
@@ -133,13 +157,13 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
                     "small": {**trained(10, 2, seconds=60, leaf={"deals": 20000, "lanes": 16, "seed": 1}), **made.get("small", {})}},
         "processed": {"likeliest": {"of": "r-plus", "how": "purify"}, "cut": {"of": "r-plus", "how": "threshold:0.1"}},
         "agents": agents,
-        "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"], "both_seatings": True,
-        "old_tables": OLD_TABLES, "b0": {"sessions": B0_SESSIONS},
+        "best": best, "fixed": FIXED, "pool": pool + ["stranger"], "strangers": ["stranger"], "both_seatings": True,
+        "old_tables": old_tables, "b0": {"sessions": B0_SESSIONS},
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
-                 **check_rows("r-plus", "stranger", think=3000, search=400)},
+                 **check_rows(FIXED, "stranger", think=3000, search=400)},
         "attack": {"fcpa6": 100000, "wide-t": 22000},
-        "br6": {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000},
+        "br6": dict(br6),
         "known": KNOWN,
     }
 
@@ -205,9 +229,100 @@ def with_strangers(cfg: dict, second: str = SECOND) -> dict:
     return cfg
 
 
+def our_files() -> dict:
+    """Our full-size files that have sat an exam, or are about to, by name."""
+    if not os.path.exists(NEXT):
+        return STRONG
+    with open(NEXT, encoding="utf-8") as f:
+        x = json.load(f)
+    return {**STRONG, x["name"]: {**{k: x[k] for k in ("file", "bytes", "sha256")}, "cards": "k200", "read": READ}}
+
+
 def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
-    files = {**STRONG, name: {"file": file, "bytes": size, "sha256": sha, "cards": "k200", "read": READ}}
-    return with_strangers(strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept()))
+    """The exam of one new plain file: against today's best in its seat, among today's best and the strangers. R+ has no table of its
+    own then. It plays in the version's seat at every table, and the attackers and the known bad versions use it."""
+    have = our_files()
+    files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
+    files[name] = {"file": file, "bytes": size, "sha256": sha, "cards": "k200", "read": READ}
+    return with_strangers(strong(name, f"The exam of {name}, against {BEST}.", seed, files, [{"name": name}], [BEST], kept(),
+                                 best=BEST, br6=BR6, old_tables=OLD_TABLES))
+
+
+# The file underneath the council, in this one place. Alone it is also what the council has to beat. Another base later: change it here
+# (and give it to our_files), nowhere else. A base that is one of the strangers can't sit among them too.
+COUNCIL_ON = BEST
+# Every option of the council that its settings must name, and what each may be. Whatever isn't here is refused: a time
+# limit (on a slower machine it would play other moves), a kind of model left out, frozen notes, and the file, its card
+# tables and its reading rules, which the config names itself. Without memory (notes and gate off) it doesn't come here either:
+# fcpa6 wins 11 to 15 bb/100 more from it, whatever its hedge (docs/research/runs/council/PLAN.md).
+COUNCIL_OPTIONS = {"kinds": "GTDR", "salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on", "gate": "on", "hedge": r"0\.\d+|1"}
+COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
+FIGURE = r"\+(\d+\.\d) ± \d+\.\d"
+
+
+def council_settings(x: Optional[dict] = None) -> dict:
+    """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they
+    were ``frozen in``, its ``label`` in its makers' own words, what somebody wins more from five councils who knows them and ``fakes
+    weakness`` (a figure like +1.2 ± 0.3), ``how`` that player did it, and the ``owner on memory``: that it is enough if the attackers meet
+    it with empty notes."""
+    if x is None:
+        with open(COUNCIL, encoding="utf-8") as f:
+            x = json.load(f)
+
+    def need(ok: bool, what: str) -> None:
+        if not ok:
+            raise SystemExit(f"{COUNCIL}: {what}")
+
+    words = ("options", "frozen in", "label", "fakes weakness", "how", "owner on memory")
+    need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
+    blank = [k for k in words[:-1] if not x[k].strip()]
+    need(not blank, f"{', '.join(blank)} still empty. The council's session fills them once its settings are frozen")
+    pairs = [o.partition("=")[::2] for o in x["options"].split("&")]
+    options, may = dict(pairs), {**COUNCIL_OPTIONS, **COUNCIL_MORE}
+    wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(may.get(k, "(?!)"), v)]
+    need(not wrong and len(options) == len(pairs), f"options: {', '.join(wrong) or 'one named twice'} isn't allowed here")
+    need(set(COUNCIL_OPTIONS) <= set(options), f"options: {', '.join(k for k in COUNCIL_OPTIONS if k not in options)} not named")
+    need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
+    need(re.fullmatch(FIGURE, x["fakes weakness"]) is not None, "fakes weakness is a figure in bb/100, like +1.2 ± 0.3")
+    need(bool(x["owner on memory"].strip()), "the attackers nearly always meet the file underneath. Without the owner's word that this is enough "
+         "(owner on memory) nobody can be adopted, so there is nothing to launch")
+    return x
+
+
+# The council thinks for milliseconds where a file needs microseconds, and its notes after each hand cost more than its decisions, so it
+# plays fewer sessions (exam/council/QUESTIONS.md, "Time and price"). "strong" is large enough to tell a loss of 0.5 bb/100 to strangers from 0.75.
+COUNCIL_SESSIONS = {"strong": 4000, "weak": 1000, "turned": 900, "old": 150}
+NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
+
+
+def council_on(player: str, options: str) -> str:
+    """The council on top of a file's own player, as a config names that one: ``blueprint:{r4}&map=1``, or ``plcp:{b}`` for the outside
+    bot's file, which its own reader opens."""
+    file = player.removeprefix("blueprint:")
+    return "council:" + file + ("" if "map=1" in file.split("&") else "&map=1") + "&" + options
+
+
+def council_beside(on: str, x: dict) -> List[str]:
+    """What the page says of a council on ``on`` whatever the verdict, from its settings ``x``."""
+    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
+    return [f"Its label, in its makers' words from before this exam: \"{x['label']}\"",
+            f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
+            f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
+            "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
+            "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
+            f"{on} and not about the council.** The owner on this: {x['owner on memory']}"]
+
+
+def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
+    """The exam of the council on ``COUNCIL_ON``, against that file alone. There is no new file."""
+    have, on, x = our_files(), COUNCIL_ON, council_settings(made_up)
+    files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
+    cfg = with_strangers(strong("council", f"The exam of the council on {on}, against {on} alone. Its settings were frozen in {x['frozen in']}.",
+                                seed, files, [{"name": "council", "br6": NOT_A_FILE}], [on], kept(), best=on, br6=BR6, old_tables=OLD_TABLES))
+    cfg["agents"]["council"] = council_on(cfg["agents"][on], x["options"])
+    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=council_beside(on, x))
+    cfg[J.BEFORE] = FIXED       # for attacks on a free machine later (exam/council/LAUNCH.md, "Afterwards")
+    return cfg
 
 
 def first(second: str = SECOND) -> dict:
@@ -220,8 +335,10 @@ def first(second: str = SECOND) -> dict:
 
 
 def lab(folder: str, seed: int = 1316651) -> dict:
-    """The same exam on a free container: two files of the 10-group game, the first as R+ and as a
-    version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
+    """The same exam on a free container, with today's best and the fixed file different, as in a new version's exam. One training of
+    the 10-group game, saved after 2, 3, 4 and 8 minutes: ``one`` is the fixed file, ``mid`` today's best. Three versions
+    with known answers: ``two`` is better than both, ``again`` is today's best under a second name (exactly 0 against it),
+    ``half`` is better than the fixed file only. The tables have their full sizes, the attackers small ones."""
     folder = os.path.abspath(folder)
 
     def file(name: str, cards: str = "k10") -> dict:
@@ -230,8 +347,9 @@ def lab(folder: str, seed: int = 1316651) -> dict:
 
     with open(os.path.join(folder, "known.json"), encoding="utf-8") as f:
         known = json.load(f)
-    cfg = strong("lab", "A small whole run on a free container.", seed,
-                 {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"], {})
+    cfg = strong("lab", "A small whole run on a free container.", seed, {n: file(n + ".bps") for n in ("one", "half", "mid", "two")},
+                 [{"name": "two"}, {"name": "again"}, {"name": "half"}], ["mid"], {}, best="mid")
+    cfg["agents"]["again"] = FILE % "mid"
     cfg = json.loads(json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"'))
     # On a file with 10 card groups the thinking step beats strangers too (README, "What was measured"), so its row
     # sits on a file with 200, as R+ has.
@@ -248,7 +366,7 @@ def lab(folder: str, seed: int = 1316651) -> dict:
     cfg["rows"]["thinker"]["sessions"] = {"strong": 1000, "weak": 1000}
     cfg["rows"]["big-pot"]["sessions"]["strong"] = 120
     cfg["attack"] = {"fcpa6": 20000, "wide-t": 400}
-    cfg["br6"] = {"iterations": 10000000, "linear": "400000,5000000", "value_hands": 4000000}
+    cfg["br6"] = br6(10, 4)
     cfg.update(known=known, at_once=2)
     return cfg
 
@@ -259,6 +377,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = trial(), a[1] if len(a) == 2 else os.path.join(RUN, "trial.json")
     elif a[:1] == ["version"] and len(a) == 7:
         cfg, out = version(a[1], a[2], int(a[3]), a[4], int(a[5])), a[6]
+    elif a[:1] == ["council"] and len(a) == 2:
+        cfg, out = council(), a[1]
     elif a[:1] == ["first"] and len(a) == 2:
         cfg, out = first(), a[1]
     elif a[:1] == ["second"] and len(a) == 3 and a[1] in ("m2048", "r4", "l4096"):

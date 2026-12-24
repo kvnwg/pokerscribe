@@ -487,7 +487,7 @@ mod tests {
 
 #[cfg(test)]
 mod settings_tests {
-    //! The limp review's settings (`play6`, `fca6`, `menu6`, `potbet6`) and `Bet::BetPot`.
+    //! The limp review's settings (`play6`, `fca6`, `menu6`, `potbet6`, `off6`) and `Bet::BetPot`.
     use crate::config::{Bet, Lbr6Config, StreetPolicy};
     use crate::player::raise_targets;
     use nlhe::{Action, Config, Deal, State, Street};
@@ -571,6 +571,28 @@ mod settings_tests {
             assert_eq!(facing[2], vec![9_900], "facing a bet: all in only");
             assert_eq!(facing[2], facing[1], "the raises of menu6");
             assert_ne!(facing[2], facing[0]);
+        }
+    }
+
+    #[test]
+    fn off6_never_bets_or_raises_one_pot() {
+        let c = Lbr6Config::named("off6").unwrap();
+        assert_eq!(c.name, "off6");
+        assert_eq!(c.streets[0], StreetPolicy::Play);
+        for street in 1..4 {
+            let StreetPolicy::Local { bets } = &c.streets[street] else {
+                panic!("a local decision after the flop");
+            };
+            let mut out = Vec::new();
+            let mut s = flop();
+            let me = s.current_player().unwrap();
+            raise_targets(bets, &s, me, s.legal_actions().raise.unwrap(), &mut out);
+            assert_eq!(out, vec![150, 600, 9_900], "half of 300, twice 300, all in");
+            s.apply(Action::RaiseTo(300)).unwrap();
+            let me = s.current_player().unwrap();
+            raise_targets(bets, &s, me, s.legal_actions().raise.unwrap(), &mut out);
+            // The pot is 900 after a call of 300: one pot, fcpa6's raise, would be to 1,200.
+            assert_eq!(out, vec![750, 2_100, 9_900]);
         }
     }
 }

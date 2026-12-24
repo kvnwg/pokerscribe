@@ -18,7 +18,7 @@ use crate::real::rebuild;
 /// agent each would be a search.
 pub fn strategy_agent<S>(name: &str, strategy: Arc<S>) -> Agent
 where
-    S: Strategy + Send + Sync + 'static,
+    S: Strategy + Send + Sync + ?Sized + 'static,
 {
     seat(name, strategy, false)
 }
@@ -36,7 +36,7 @@ where
 
 fn seat<S>(name: &str, strategy: Arc<S>, answers: bool) -> Agent
 where
-    S: Strategy + Send + Sync + 'static,
+    S: Strategy + Send + Sync + ?Sized + 'static,
 {
     Agent::new(name, move || {
         Box::new(Seated {
@@ -47,13 +47,13 @@ where
     })
 }
 
-struct Seated<S> {
+struct Seated<S: ?Sized> {
     strategy: Arc<S>,
     probs: ActionProbs,
     answers: bool,
 }
 
-impl<S: Strategy + Send + Sync> Player for Seated<S> {
+impl<S: Strategy + Send + Sync + ?Sized> Player for Seated<S> {
     fn act(&mut self, view: &View<'_>) -> Action {
         let state = rebuild(&view.config(), view.history(), view.board());
         self.probs.clear();

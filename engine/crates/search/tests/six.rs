@@ -551,6 +551,34 @@ fn seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly() {
     );
 }
 
+/// `leaf-of=FILE`: another run of the same tree may lend its leaf tables, another tree may not.
+#[test]
+fn leaf_tables_come_only_from_a_file_of_the_same_tree() {
+    let dir = std::env::temp_dir().join(format!("search-leaf-of-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let saved = |name: &str, stack: u32, seed: u64| {
+        let game = TableGame::new(PLAYERS, stack, &menus(), Category, 1 << 22).unwrap();
+        let mut solver = Mccfr::new(game, MccfrConfig::new(Sampling::External, seed));
+        solver.run(20);
+        let path = dir.join(name);
+        StrategyFile::from_table_solver(&solver, None, None, 0.0).file.save(&path).unwrap();
+        path
+    };
+    let (new, old, deeper) = (saved("new.bps", 20, 1), saved("old.bps", 20, 2), saved("deeper.bps", 25, 1));
+    let open = |of: &std::path::Path| {
+        Search6::open_with_leaf_of(&new, None, None, Some(of), None, ReadRules::default(), SixSettings::gate(), Load::Read)
+            .err()
+            .unwrap()
+            .to_string()
+    };
+    // The same tree gets past the check, and then its own leaf tables are looked for.
+    let e = open(&old);
+    assert!(e.contains("old.bps.leaf") && e.contains("no leaf tables"), "{e}");
+    let e = open(&deeper);
+    assert!(e.contains("deeper.bps") && e.contains("another tree"), "{e}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn loading_needs_the_leaf_tables_and_no_preflop_search() {
     let missing = std::path::Path::new("/nonexistent/mark3.strategy");
