@@ -11703,6 +11703,18 @@ One training of 2,048M iterations with today's trainer and tree on the new cards
 - **The second half of the training** brought +0.44 ± 0.10. Speed 641,000 iterations a second over the whole training, 15% under the first minute's figure.
 - Launched from a branch before its merge, because the Mac's battery was nearly empty. Main was the same code afterwards. 65 minutes, no Spot stop.
 
+## The new trainer's average isn't too thin (24 Dec 2026, $0)
+
+Why did the every-hand trainer miss its mark at 200 card groups? The suspect was its average, which only gets the hand each other player was dealt. Tested on today's tree, all 200
+groups, 18M rounds on 4 threads, several averages from one training. Rule written beforehand. **`runs/trainer_average/RESULTS.md`.** Seeds 1,317,361 to 1,317,392.
+
+- **Result: neither repair is built.** An average that every hand adds to: **-0.03 ± 0.01** bb/100 against today's at 18M (-0.06 at 4.5M, -0.02 at 9M), for 2.40 times the time a round.
+- **A weight that grows with the round:** +1.82 ± 0.02 against today's average and 1.01 ± 0.06 better against a stranger file, but fcpa6 wins **5.71 ± 0.83** more from it on the same 100,000 deals. The last
+  strategy: +5.56 head to head, and fcpa6 wins 36.6 ± 1.2 more. By matches alone both would have looked like progress.
+- **A longer discount (27% or 100% of the run, not 7%)** is worth about 0.25 against the stranger (+0.27 and +0.25, ± 0.06), with nothing seen by fcpa6 or wide-T. Real or luck between trainings: not measured. Not the main bottleneck.
+- **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
+- The engine is unchanged. The two repairs are kept as patches with their tests.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -1,9 +1,9 @@
 #!/bin/bash
 # After after.sh: the longer discounts G and H (18M rounds each), against the stranger and A on the same deals as the others, and the attackers.
-cd /root/run; M=main; P=18000000; q=/root/run/main; RES=/home/user/pokerscribe/docs/research/runs/trainer_average/results/k200; B=/root/lab-target/release; R="read=never-all-in+near-all-in"
+cd /root/run; M=main; P=18000000; q=/root/run/main; RES=/root/run/results; B=/root/lab-target/release; R="read=never-all-in+near-all-in"
 PAIR=/home/user/pokerscribe/docs/research/runs/audit_2026_12_23/programs/x22/paired.py
 say() { echo "$(date -u +%T) $*"; }
-until grep -q "EF DONE\|training is gone" $M/ef.log; do sleep 3; done
+until grep -q "ALL DONE" $M/after.log; do sleep 3; done
 attack() { $B/lbr6 --against "blueprint:$q/$2.bps?$R" --settings "$1" "${@:5}" --deals "$3" --seed "$4" --players 6 --threads 4 --tables /root/abstraction/k200 --out $M/$1-$2.json --deal-rows $M/$1-$2.csv 2> $M/$1-$2.err || tail -c 300 $M/$1-$2.err; cp $M/$1-$2.json $RES/; }
 for x in G H; do
   say "training $x"; $B/examples/stranger spec-$x.json $q/$x.bps $P > $M/train-$x.log 2>&1; tail -1 $M/train-$x.log; cp $M/train-$x.log $RES/train-$x.txt
