@@ -742,6 +742,14 @@
       "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
       "date": "2026-12-23"
+    },
+    {
+      "name": "weak-kind-gut",
+      "milestone": "later",
+      "seeds": [1317341, 1317360],
+      "use": "A fourth kind of weak player, written blind, at $0 (engine/crates/gut/DECISIONS.md): players while building 1,317,341 to 1,317,343; tests 1,317,344 and 1,317,345; the figures of the README, read once the players are frozen, 1,317,346 (shares), 1,317,347 (against the simple player), 1,317,348 (speed); 1,317,349 to 1,317,360 held for whoever uses the players. Registered before any of them is used.",
+      "registered_in": "engine/crates/gut/DECISIONS.md",
+      "date": "2026-12-24"
     }
   ]
 }
