@@ -136,6 +136,8 @@ sessions a strong file and 18,000 a kind of weak table give an error of about 0.
 **In the other seating** the spread is about the same: 40 and 44 with one of the two small files alone, where the first
 seating read 38 and 42 (120 sessions each, seed 1,316,620). So 15,000 sessions a strong file are enough there too. At the
 old tables it is 43 (`mixed`) to 96 (`stations`), so their 3,000 sessions give an error of 0.8 to 1.8 a table and test.
+The whole run with both seatings is in `docs/research/runs/exam/both_seatings/`: a better file reads +3.09 ± 0.16 in one
+seating and -3.11 ± 0.18 in the other.
 
 **The bad versions** in the small whole run. Each is refused, and by the check it is there for:
 
@@ -250,11 +252,12 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,616 | The thinking step on a file with 200 card groups, against a 10-group stranger, copies and the weak tables |
 | 1,316,617 | The repaired multiway search on the small file (the healthy twin of `big-pot`) |
-| 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
-| 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,620 | The spread and the speed in the other seating and at the old tables |
 | 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
 | 1,316,624 | Its known reading |
+| 1,316,625 | The thinking step in the other seating |
+| 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
+| 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 
 ## How they compare with real people
