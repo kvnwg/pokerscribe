@@ -9,7 +9,8 @@
 //!
 //! `--arms`: options of the council's name, a comma between two. The plain file always plays too.
 //! `--tables` is the exam's seed for the weak players, `--seed` the council's own for the cards
-//! (docs/research/runs/council/PLAN.md has both lists).
+//! (docs/research/runs/council/PLAN.md has both lists). With `--seed` the same as `--tables` the sessions are
+//! those of the exam's free check (`exam/examples/free_check.rs`): the same players, cards and dice.
 //!
 //! **Played** is the chips won. **Priced** is quieter and means the same in the long run: every time an
 //! arm makes another move than the file, both moves are played out `--price` times against the
@@ -212,7 +213,7 @@ fn main() {
     let table = get("table", "");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let (seed, weak) = (number("seed", "0"), number("tables", "0"));
-    assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
+    assert!((1_317_111..=1_317_200).contains(&seed) || (seed == weak && (1_316_601..=1_316_700).contains(&seed)), "--seed: one of the council's, or the same as --tables");
     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
         (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
         (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
