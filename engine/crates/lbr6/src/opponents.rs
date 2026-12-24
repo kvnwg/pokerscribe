@@ -30,7 +30,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use arena::names;
-use blueprint::{Load, ReadRules, TableBlueprint};
+use blueprint::{before_flop, Load, ReadRules, TableBlueprint};
 use lbr::{AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, RaiseSize, UniformRandom};
 
 use crate::bots::Overfold;
@@ -64,8 +64,18 @@ impl Opponent {
 
 /// The opponent `spec` names (module docs).
 pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
+    named(spec, tables, load, false)
+}
+
+/// The strategy `spec` names for LBR6 to play itself before the flop, and nowhere else: as
+/// [`opponent`], and a file cut down to that play will do ([`blueprint::before_flop`]).
+pub fn play_before_the_flop(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
+    named(spec, tables, load, true)
+}
+
+fn named(spec: &str, tables: Option<&Path>, load: Load, cut_will_do: bool) -> Result<Opponent, String> {
     if let Some(rest) = spec.strip_prefix(crate::no_own_limp::PREFIX) {
-        let inner = opponent(rest, tables, load)?;
+        let inner = named(rest, tables, load, cut_will_do)?;
         if inner.seat.is_some() {
             return Err(format!(
                 "{spec}: an opponent with a seat of its own can't be switched"
@@ -79,7 +89,7 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
             .split_once(':')
             .ok_or_else(|| format!("{spec}: force:LINE:SPEC"))?;
         let line = crate::force::Line::parse(line)?;
-        let inner = opponent(inner, tables, load)?;
+        let inner = named(inner, tables, load, cut_will_do)?;
         if inner.seat.is_some() {
             return Err(format!(
                 "{spec}: an opponent with a seat of its own can't be forced"
@@ -98,7 +108,10 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
         let path = Path::new(path);
         let header = blueprint::StrategyFile::read_header(path)
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        if header.table.is_some() {
+        if cut_will_do && before_flop::is_cut(&header) {
+            let cut = before_flop::open(path, load).map_err(|e| format!("{}: {e}", path.display()))?;
+            Arc::new(cut.with_read_rules(rules))
+        } else if header.table.is_some() {
             Arc::new(
                 TableBlueprint::open(path, tables, load)
                     .map_err(|e| format!("{}: {e}", path.display()))?
