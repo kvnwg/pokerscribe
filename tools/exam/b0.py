@@ -114,6 +114,7 @@ def tables(cfg: dict) -> List[dict]:
 
 def play(cfg: dict, folder: str, sessions: int, processes: int) -> None:
     """Every table; the finished pieces are kept in ``folder/b0-pieces``, so it goes on after a stop."""
+    cfg = R.sits(cfg, R.load(folder))[0]
     pieces = os.path.join(folder, "b0-pieces")
     os.makedirs(pieces, exist_ok=True)
     todo, parts = [], {}

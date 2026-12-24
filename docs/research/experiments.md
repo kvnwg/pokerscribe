@@ -11842,6 +11842,29 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 - **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
 - **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
 
+## The next exam's kit: the outside bot's file with the council or with river search, and R4 with river search (24 Dec 2026, $0)
+
+A kit, no strength result, and nothing launched. `runs/exam/outside/`.
+
+- **Two versions are proposed, on the same cards as R4**: B with the safer council, and R4 with search on the river. The kit can seat B alone and B with search on the river too. **B with search is out: its own free
+  match failed** (`runs/outside_bot/river/`). One switch each, and one left out changes nothing for the others.
+- **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
+- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.73 to 0.96, for less than half the time.
+  Off until the owner's word.
+- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass.
+- **fcpa6 plays up to 300,000 deals in this exam, not 100,000**, fixed before any judging deal. Two readings say that it wins 2.46 ± 1.61 and 5.67 ± 1.72 more from B than from a lab file of ours, and the limit is 10 more
+  than from R+. With 100,000 deals it would stop a version on B in 1 exam of 6 by bad luck, with 300,000 in 1 of 25. One that is really past the limit gets through as rarely as before.
+- **If two or three pass**, the largest average over R4 leads, half strong files and half weak kinds. Whoever is less than two errors behind counts as level, and of those the simplest is the bot. A yes to a bot on B changes
+  nothing for our own files. The version after these, the council and search in one, needs one page and no code: seeds 1,316,722 to 1,316,724 are kept for it.
+- **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It passes 19 times in 20 if it gains as much as the lab files did (+1.8 among strangers, +1.3 at the weak kinds), 3 in 5 with half of that. It is held to a
+  plain file's limits. It searches in pots of two only: the match's better version searches big pots in the way that `tools/multiway_guard.py` forbids. One session says 20 to 29 bb/100, measured on a lab file (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
+- **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
+  there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was
+  not:** -3.7 ± 1.5 in 240 sessions, where the run before read -9.9 ± 2.0. The real exam plays 800 on a kept file. So the page said that this exam can't be trusted, as it should.
+- **A second small whole run**, over exactly the frozen code (main at `97198bb2`), with the safer council and both searches, went through: the known reading repeats, `twin` reads 0, no illegal move, three of the four bad files refused, `big-pot` again not
+  settled in 240 sessions (-5.8 ± 1.9). What the council adds to B differs by 10 to 14 bb/100 a session among strong files.
+- **The safer council thinks 1.8 times as long as the other one**, and twice as long where five of it sit. So the exam costs about $3.25 with both versions and $2.30 with the council alone, at the speed of the first exam. Cap $5.
+
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
 `engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.
@@ -11874,6 +11897,21 @@ B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the att
 - **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
   score. Repeated on 1,316,912. Both seeds are left out of the exam for good (`seeds.json`).
 
+## The council on the outside bot's file: it pays there too, and so does its safer version (24 Dec 2026, $0)
+
+Our council on top of file B, read by our own reader. Page, rule and raw results: `runs/outside_bot/COUNCIL_ON_B.md`, `council_on_b/` there. The code is on main (#367).
+
+- **The council (frozen, *with* memory) against plain B at the three weak kinds: +14.3 ± 0.9 priced** (formula +14.8 ± 1.4, amateur +16.0 ± 1.7, learned +12.0 ± 1.3), chips +13.0 ± 1.3.
+  167 sessions a kind, tuning tables 1,316,636, cards 1,317,191. The rule was pushed before it ran. Nothing is adopted by it.
+- **Fresh sessions say the same: +14.3 ± 1.2** (80 a kind, tables 1,316,638, cards 1,317,130). They were played because the 8 sessions a kind before them, for the time, had said +1.6 ± 3.8.
+- **The safer version (`pays=0.06&credit=7.5`), same tables and cards: +10.6 ± 0.8 priced** (formula +11.5 ± 1.3, amateur +11.8 ± 1.4, learned +8.5 ± 1.3), chips +10.0 ± 1.1. It pays by the same rule. The safety costs
+  3.7 ± 0.4 and leaves 74% ± 2% of the gain (73% on our lab file).
+- **Where B has no stored answer it plays a rule**, and the council took equally good players for weak ones because of it (on a toy 94% of them after 300 hands). Now such a move never speaks against
+  anybody and the council is quiet for the rest of the hand: 0 of 200. On B that is 0.24 to 0.32% of the decisions at the weak kinds, 35% among five calling stations.
+- **Tried and worse:** writing nothing into the notes about such a hand. The gate then opened against 0.5 to 1% of the good players.
+- Not measured: strong players, attackers, and the faker who knows the council's rule, on B.
+- **B needs a machine that holds its 28 GB in memory.** With 14 GB the safer version's trial took 2 hours 50 minutes, most of it waiting for the disk.
+
 ## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
 
 Should `six-mwi` (today's tree, limps from every seat, two extra raises) be trained once at full size, for about $10? Six trainings at 10 card groups with today's trainer, 83 million
@@ -11888,6 +11926,48 @@ iterations each (117 million for today's tree, the same time). Rules written bef
 - **Discounts to 27% of the training, not 8%, on today's trainer:** +1.04 ± 0.15 between four pairs of files, +0.77 ± 0.16 among strangers, about +1.0 at the weak tables, and fcpa6 wins no more (+0.60 ± 1.07).
 - **After the fact, deciding nothing:** against today's early file, with as much training a situation, this tree is ahead at all ten tables (+6.69 ± 0.14).
 - **Next, $0:** the same tables with #302's files at 256 million iterations, by four rules written before anybody read that tree there (`runs/big_tree/free_check/AT_256M.md`).
+
+## S1b limp review, item 1: does longer training change the picture? (19 to 24 Dec 2026, $0)
+
+S (only the small blind may limp, today's rule), M (every seat) and L2 (cutoff, button and small blind, two a pot), each trained
+to 64M, 128M, 256M and 512M at lab scale. Not a gate: nothing is promoted, stopped or changed. **`runs/s1b/blueprint2/limp_remedies/length/README.md`**,
+pre-registered in `../PREREG_LENGTH.md`. Seeds 1, 3 and 4 at 512M, 1 to 4 below it (`s1b-limp-length`, 1,316,101 to 1,316,160).
+
+- **M's lead over S grows with training:** +0.47 ± 0.36 at 64M, +2.03 ± 0.25 at 256M, +2.59 ± 0.31 at 512M against the fixed reference at
+  the tables of bots (change +2.15 ± 0.37). The crossover's finding repeats on fresh seeds.
+- **No sign that L2 matures later:** +1.25 ± 0.43, +1.05 ± 0.34, +1.09 ± 0.37 (change -0.04 ± 0.78). It is behind M from 256M on (-0.98 ± 0.21,
+  -1.50 ± 0.34). By the registered rule its growth against M's reads "no clear difference" to 512M (-2.18 ± 0.85, 95% -4.95 to +0.58, three
+  L2 runs); to 256M, with four, it is less (-1.76 ± 0.55).
+- **Training doesn't remove what the exploiter wins.** fcpa6's excess over S in flops of three or more, 64M to 512M: M +7.59 ± 0.41 to +7.47 ±
+  0.12, L2 +3.28 ± 0.23 to +2.60 ± 0.35, no clear change for either. It dips at 128M and 256M and comes partly back.
+- **At 512M L2 is a smaller version of M's trade:** 0.4 of its lead for 0.4 of its extra loss to fcpa6.
+- **It fits L4096's exam** (24 Dec): better against weak players, refused by fcpa6. The lab's strength figures are against bots only, so they
+  say nothing about strong opponents, where L4096 gained nothing.
+- **After the fact, by table:** longer training gains most at stations at every length. At maniacs it gains to 256M, nearly stops by 512M and
+  points down after it (-2.26 ± 0.98 to 2,048M, 95% -4.8 to +0.3).
+- `analyze.py`'s rules block stops at 256M while seed 2 has no 512M; `rules_512.py` applies the same rules at the registered top.
+- Seed 2 at 512M, a registered extra, was called off after this reading (no new limp work) and stopped unread. What the reading changes in
+  the synthesis draft (#299) is in the README.
+- Cost: $0 (three containers). Five gaps, no reading opened twice (the README's table).
+
+## Where the outside bot's file has nothing stored: its own rule is hard to beat (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/GAPS.md`. Tuning seeds 1,316,672 to 1,316,675, the three weak kinds, on the same cards.
+
+- **0.16% of the hands.** 38% of them: a fourth raise before the flop that isn't all in, which B's game doesn't have.
+- **Other answers against B's rule** (trial seed): always check or fold -3.01 ± 0.13 bb/100, the nearest stored hand -0.29 ± 0.05, the rule against stronger hands
+  -0.62 ± 0.09, such a raise read as all in (`shove`) +0.12 ± 0.08.
+- **`shove`, chosen before the fresh seeds: +0.14 ± 0.03** (36,000 sessions a kind, 4.3 errors). The hoped-for 1 bb/100 isn't there.
+- **wide-T wins 12.7 ± 5.2 less from B with it** (4,200 deals, the trial seed, not repeated), fcpa6 the same. Nothing is adopted.
+
+## The attackers on the outside bot's file, a first look: doubtful, not hopeless (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/ATTACKERS.md`. Tuning seeds 1,316,676 and 1,316,677, B (our reader) against a lab file of ours with 10 card groups, the same deals.
+R+ wasn't on the machine, so this isn't the exam's figure.
+
+- **fcpa6, 100,000 deals: +2.46 ± 1.61 bb/100 more from B** (37.75 against 35.29). By the rule written before: doubtful (fine if the range ends at +5 or below, hopeless above +12).
+- **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
+- **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
 
 ## Research notes (paraphrased, with sources)
 
