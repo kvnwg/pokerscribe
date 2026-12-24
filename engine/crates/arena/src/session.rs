@@ -73,8 +73,12 @@ pub struct SessionSeen<'a> {
     pub session: u64,
     /// Which arm was playing.
     pub arm: usize,
+    /// The hand's number in the session, from 0.
+    pub number: u64,
     /// The player in each seat (0: the arm).
     pub ids: &'a [u32],
+    /// Each seat's private random number for the hand ([`crate::View::seed`]).
+    pub seeds: &'a [u64],
     pub hand: &'a PlayedHand,
 }
 
@@ -152,7 +156,9 @@ fn session(
             seen(SessionSeen {
                 session: s,
                 arm,
+                number: h,
                 ids: &ids,
+                seeds: &seeds[..n],
                 hand: &hand,
             });
             players.rotate_right(1);
