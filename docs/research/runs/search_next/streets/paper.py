@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 STREETS = (("river2", "River"), ("turn2", "Turn"), ("flop2", "Flop"))
+APART = ("river3", "River, pots of three")  # its own question: not in the sum of a table's three streets
 TABLES = ("copies", "stations", "fish247", "mixed")
 
 
@@ -20,15 +21,17 @@ def street(path):
 
 
 def main(folder):
-    print("| Table | Street | Spots | Pots of two, per 100 hands | The file gives up, bb a spot | The searcher | **Gain, bb/100** | Seconds a solve |")
+    print("| Table | Street | Spots | Pots, per 100 hands | The file gives up, bb a spot | The searcher | **Gain, bb/100** | Seconds a solve |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for t in TABLES:
         found = {}
-        for key, name in STREETS:
+        for key, name in (*STREETS, APART):
             p = Path(folder) / f"{t}-{key}.json"
             if not p.exists() or not p.stat().st_size:
                 continue
-            g, e, often, file, own, sec = found[key] = street(p)
+            g, e, often, file, own, sec = row = street(p)
+            if key != APART[0]:
+                found[key] = row
             n = len(json.load(open(p))["a_spots"][0]["spots"])
             print(f"| {t} | {name} | {n} | {often:.1f} | {file:.3f} | {own:.3f} | **{g:+.2f} ± {e:.2f}** | {sec:.2f} |")
         if len(found) == 3:

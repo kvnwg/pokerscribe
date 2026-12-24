@@ -15,6 +15,7 @@ up to $10 and half a day. R+ has some: the same tree, the same card tables, the 
 - Saved at 51.2 million iterations (**old**) and at 204.8 million (**new**). R+ and R4 have 1,024 and 4,096 million with 200 card groups.
   With a twentieth of the groups, a twentieth of the iterations visits each spot as often. So the files are as far apart as R+ and R4 are.
 - Leaf tables of each, built the same way.
+- The stranger: the same tree and trainer on other card groups, 51.2 million iterations.
 - `leaf-of=FILE` in a searcher's name lets it use the tables of FILE. It is off by default, and refused unless both files have the same
   tree and card tables.
 
@@ -40,5 +41,5 @@ up to $10 and half a day. R+ has some: the same tree, the same card tables, the 
 
 SIZE2
 
-Seeds: training 1,317,333, leaf tables 1,317,334 and 1,317,335, the match on the exam's tuning seed 1,316,662. The pilot used 1,316,660.
+Seeds: training 1,317,333, the stranger 1,317,339 (the same file as the street match's stranger 1), leaf tables 1,317,334 and 1,317,335, the match on the exam's tuning seed 1,316,662. The pilot used 1,316,660.
 Run it with `run.sh`, read it with `read.py`.
