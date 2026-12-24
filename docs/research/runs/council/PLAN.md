@@ -461,6 +461,40 @@ and the gate may not be needed at all, and the trick with them is gone too. The 
 - **For the owner.** The rule lets a weight cost up to a third of the gain, about 4 bb/100 against weak players. Safeguard 1 draws the line at 2. So if the
   weight taken costs more than that, the owner is asked before it is adopted, whatever the rule says.
 
+## "Pay first", on paper only (24 December 2026)
+
+The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
+what the open council could cost us. Nothing of it is built. My view: **the rule is right, and the estimate it needs is the hard part.**
+
+**Why the rule is right.** It asks the question that counts. The gate asks "is this player unlike our file?", and that can be faked for almost nothing.
+Here a faker has to pay in advance, and can win back at most that much. For two players this is known in theory as safe exploitation: risk only what
+the other has given away. With six players there is no such proof, only the sum.
+
+**The numbers are on its side.** The weak kinds gave away 0.5 to 0.6 big blinds a hand over 50 hands and 0.3 to 0.5 over 300. The open council
+costs about 0.15 a hand against fcpa6. So an estimate that sees only half of what is given away would still keep the council open against real weak
+players nearly all the time. That number is from one attacker, though. A better one may take more, so the bill should be set at twice that.
+
+**What doesn't work as an estimate:**
+
+- **The chips.** One hand swings by about 11 big blinds. After 50 hands that is about 80, and the gift is 25 to 30.
+- **Hand by hand, the average over the hands the player may hold.** A faker chooses. Limping costs something with an average hand and nearly nothing with
+  one that is just too weak to raise. The average would book a payment that was never made.
+- **Hand by hand, the cheapest hand that explains the move.** That is honest, but it sees almost nothing: for nearly every single mistake there is a
+  hand with which it is cheap. Real weak players wouldn't open the council either.
+
+**What could work: count over many hands.** A player who limps once may have had the right hand for it. One who limps four times in ten can't have had
+it each time. So: count how often a player makes each move in each kind of spot, and look for the cheapest way to deal the hands out to the
+moves so that these counts come out. The cost of that cheapest way is the least the player has given away. A faker can't get below it except by luck,
+and it grows by itself with a real weak player.
+
+- **Before the flop this is cheap.** There are 169 kinds of hands and a few common spots. What each move is worth with each hand can be played out against
+  copies of our file once and stored. After the flop it is much harder, and I would leave it out at first: what isn't seen isn't booked, so
+  leaving it out is safe.
+- **Open, and it decides:** how much of the 0.5 a hand is given away before the flop; how many hands the counts need before luck stops
+  looking like a gift; and how large a gift our own file would seem to give, since it isn't perfect either.
+- **The first test, if it is ever wanted:** no council at all. The hands of the three weak kinds, of our own file and of the limper can be played again from their seeds. The
+  estimate is worked out for each after 10, 25, 50 and 150 hands and laid beside what they truly lost. $0.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
