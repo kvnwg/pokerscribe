@@ -9,13 +9,14 @@ several at once: the longest first, then the ones that measure time, each by its
 documentation's tests run through cargo (`cargo test --doc`) among the others.
 
 GitHub runs it in three parts, each on a machine of its own, since the tests keep every core busy.
-The search crate's tests are two thirds of the work: part 1 is every tests/NAME.rs named in
-HEAVY, part 2 every other one whose name the search crate has. Part 3 is everything else, so
-whatever isn't in the first two, a new crate or file included, is in part 3.
+The search crate's tests are two thirds of the work, and cargo chooses tests by name alone, whatever
+their crate. Part 1 is every tests/NAME.rs named in HEAVY, part 2 every other one whose name the
+search crate has, and part 1 also has the remaining names of the cfr crate. Part 3 is everything
+else, so a new crate or file that isn't in the first two is in part 3.
 
-It can't look green with a test missing. The programs built are compared with the ones cargo knows. Each program is first asked for its list of tests; a
-program that fails, dies, or doesn't account for every test on its list fails the run. All the
-others still run, so one push shows every failure.
+It can't look green with a test missing. The programs built are compared with the ones cargo knows.
+Each program is first asked for its list of tests; a program that fails, dies, or doesn't account
+for every test on its list fails the run. All the others still run, so one push shows every failure.
 """
 import argparse
 import json
@@ -40,7 +41,7 @@ ALONE = {
     ("subgame", "answer_keys"),   # the river's p95
 }
 
-# Part 1's files.
+# Part 1's files of the search crate.
 HEAVY = {"adapt", "agent", "hidden_info", "preflop"}
 
 # Started first, the longest first, so none is left running by itself at the end. Only the order
@@ -93,14 +94,16 @@ def built(messages):
 def known(metadata, part):
     """The test programs cargo knows (`cargo metadata`) that belong to this part (None: all). An
     example is one only if its Cargo.toml says `test = true`."""
-    keys, search = [], {t["name"] for p in metadata["packages"] if p["name"] == "search"
-                        for t in p["targets"] if t["kind"] == ["test"]}
+    search, cfr = ({t["name"] for p in metadata["packages"] if p["name"] == crate
+                    for t in p["targets"] if t["kind"] == ["test"]} for crate in ("search", "cfr"))
+    keys = []
     for p in metadata["packages"]:
         for t in p["targets"]:
             kind = "lib" if set(t["kind"]) & LIBRARY else t["kind"][0]
             if not t["test"] or kind not in ("lib", "bin", "test", "example"):
                 continue
-            place = 3 if kind != "test" else 1 if t["name"] in HEAVY else 2 if t["name"] in search else 3
+            name = t["name"] if kind == "test" else None
+            place = 1 if name in HEAVY else 2 if name in search else 1 if name in cfr else 3
             if part in (None, place):
                 keys.append((os.path.basename(os.path.dirname(p["manifest_path"])),
                              t["name"] if kind == "test" else f"{kind} {t['name']}"))

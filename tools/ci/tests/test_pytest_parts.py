@@ -17,5 +17,5 @@ def test_the_parts_are_the_suite_and_share_nothing():
     assert all(parts) and sorted(whole) == sorted(sum(parts, []))
 
 
-def test_every_name_of_part_1_exists():
-    assert [n for n in P.PART_1 if not os.path.exists(os.path.join(ROOT, n))] == []
+def test_every_name_on_the_lists_exists():
+    assert [n for n in P.PART_1 + P.PART_3 if not os.path.exists(os.path.join(ROOT, n))] == []

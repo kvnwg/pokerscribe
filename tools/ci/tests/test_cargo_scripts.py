@@ -98,11 +98,10 @@ class Programs(unittest.TestCase):
             package("cfr", ("lib", "cfr"), ("example", "tested"), ("test", "rake"), ("test", "kuhn2"), ("bench", "b")),
             package("py", ("cdylib", "pokerscribe_engine")), package("new", ("test", "new"))]}
         one, two, three, everything = (T.known(metadata, part) for part in (1, 2, 3, None))
-        self.assertEqual(one, [("search", "adapt")])
+        self.assertEqual(sorted(one), [("cfr", "kuhn2"), ("search", "adapt")])
         self.assertEqual(two, [("search", "rake"), ("cfr", "rake")])
-        self.assertEqual(T.selection(1, one), ["--test", "adapt"])
-        self.assertEqual(T.selection(3, three), ["--lib", "--bins", "--example", "tested", "--test", "kuhn2",
-                                                 "--test", "new"])
+        self.assertEqual(T.selection(1, one), ["--test", "adapt", "--test", "kuhn2"])
+        self.assertEqual(T.selection(3, three), ["--lib", "--bins", "--example", "tested", "--test", "new"])
         self.assertEqual(T.selection(None, everything), [])
         self.assertEqual(sorted(one + two + three), sorted(everything))
         self.assertEqual(len(everything), 10)
