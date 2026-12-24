@@ -1,0 +1,53 @@
+Our files against the outside bot, bb/100 from our side (above 0 is good for us), ± one standard error
+Plain: all-in luck removed; it decides the word. Luck-corrected (AIVAT) stands beside it.
+
+base.bps, a lab file
+                                                       plain    luck-corrected
+  test 1, one of ours among five of theirs     -17.61 ± 5.03     -12.71 ± 3.73
+  test 1, one of theirs among five of ours      -3.65 ± 5.08      -6.40 ± 3.79
+  test 1, the average of the two seatings       -10.63 ± 3.57      -9.56 ± 2.66
+  test 2, one of ours among five of theirs     -10.47 ± 5.07      -8.77 ± 3.75
+  test 2, one of theirs among five of ours      -5.58 ± 5.02      -8.08 ± 3.72
+  test 2, the average of the two seatings        -8.03 ± 3.57      -8.42 ± 2.64
+  both tests together                           -9.33 ± 2.53      -8.99 ± 1.87
+  95% range of the plain score: -14.28 to -4.38
+  THE WORD: UNCLEAR: neither clearly apart nor shown to be close
+  The luck-corrected score alone would say: behind
+  Where: how much more ours wins than theirs in the same match, all matches together, plain
+    from this position              last decision
+    UTG     -3.13 ± 2.17            before the flop     -2.31 ± 0.31
+    HJ      -9.23 ± 5.41            on the flop         +4.88 ± 0.95
+    CO     -26.62 ± 3.46            on the turn         +0.72 ± 1.69
+    BTN     -7.72 ± 5.27            on the river       -14.48 ± 1.18
+    SB      -9.63 ± 4.50            no decision         -0.01 ± 0.01
+    BB     -10.83 ± 4.76
+    The positions average, and the streets add up, to 1.2 times the score.
+  The outside bot decided 448,954 times, 0.0% without a stored answer; 0 refused questions, 0 bad answers, 0 illegal moves
+  Our file could not follow the betting at 0.03% of its decisions
+
+second.bps, a lab file
+                                                       plain    luck-corrected
+  test 1, one of ours among five of theirs      -8.22 ± 5.32      -7.86 ± 4.11
+  test 1, one of theirs among five of ours      +1.17 ± 5.08      -3.65 ± 3.71
+  test 1, the average of the two seatings        -3.53 ± 3.68      -5.75 ± 2.77
+  test 2, one of ours among five of theirs     -18.02 ± 5.41     -16.47 ± 4.08
+  test 2, one of theirs among five of ours     -12.54 ± 5.37     -14.48 ± 4.02
+  test 2, the average of the two seatings       -15.28 ± 3.81     -15.47 ± 2.87
+  both tests together                           -9.40 ± 2.65     -10.61 ± 1.99
+  95% range of the plain score: -14.59 to -4.21
+  THE WORD: UNCLEAR: neither clearly apart nor shown to be close
+  Where: how much more ours wins than theirs in the same match, all matches together, plain
+    from this position              last decision
+    UTG     -2.32 ± 6.79            before the flop     -3.41 ± 0.44
+    HJ      -8.97 ± 4.76            on the flop         +5.55 ± 0.70
+    CO     -24.41 ± 6.83            on the turn         +2.37 ± 1.33
+    BTN     -7.70 ± 5.63            on the river       -15.78 ± 2.92
+    SB     -14.88 ± 3.40            no decision         -0.02 ± 0.01
+    BB      -9.44 ± 6.87
+    The positions average, and the streets add up, to 1.2 times the score.
+  The outside bot decided 449,398 times, 0.0% without a stored answer; 0 refused questions, 0 bad answers, 0 illegal moves
+  Our file could not follow the betting at 0.03% of its decisions
+
+On the same deals, base.bps, a lab file minus second.bps, a lab file: +0.08 ± 3.34 (an extra, no word belongs to it)
+
+It is a reading, not a gate: nothing is adopted or refused on it.

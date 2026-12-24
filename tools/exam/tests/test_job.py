@@ -16,16 +16,20 @@ from tools.exam import make_config as MC
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
 
+SHA = "0" * 64
 FAKE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_bins.py")
 GOOD = {"agents": {
-    "new": {"all": 2.0}, "likeliest": {"br6": 259.0, "fcpa6": 30.0},
+    "new": {"all": 2.0}, "likeliest": {"br6": 259.0, "fcpa6": 30.0}, "cut": {"br6": 20.0},
     "think-rplus": {"rplus": 33.0, "stranger": -6.0}, "search6-small": {"small": -24.0}}}
+VERDICTS = {"new": R.READY, "likeliest": "don't adopt", "cut": "don't adopt", "thinker": "don't adopt", "big-pot": "don't adopt",
+            "twin": "the same"}
 
 
 class Lab:
-    """A run's folder: strategy files, card tables, stand-ins and the config."""
+    """A run's folder: strategy files, card tables, stand-ins and the config. The rows are the real ones;
+    the one stranger is a small file trained on the machine, as in the trial."""
 
-    def __init__(self, tmp, plan=GOOD, rows=None):
+    def __init__(self, tmp, plan=GOOD):
         self.dir, self.bins = tmp / "run", tmp / "bins"
         self.dir.mkdir()
         self.bins.mkdir()
@@ -37,18 +41,26 @@ class Lab:
         k200.mkdir()
         for x in J.ABS:
             (k200 / x).write_text(x)
-        cfg = M.config(rows if rows is not None else {
-            k: v for k, v in MC.bad_rows("rplus", "stranger", think=400, search=400).items() if k != "likeliest"})
-        cfg["cards"]["k200"] = {"dir": str(k200), "files": {x: sha(x) for x in J.ABS}}
+        cfg = M.config()
+        cfg["rows"] = {"new": cfg["rows"]["new"], **MC.check_rows("rplus", "stranger", think=3000, search=400)}
+        cfg["cards"] = {"k200": {"dir": str(k200), "files": {x: sha(x) for x in J.ABS}}}
+        del cfg["files"]["stranger"], cfg["agents"]["outsider"]
+        cfg.update(pool=["rplus", "cousin", "stranger"], strangers=["stranger"])
         for n, f in cfg["files"].items():
-            (self.dir / f["file"]).write_text(n)
-            f.update(bytes=len(n), sha256=sha(n))
-        cfg["trained"]["small"] = MC.trained(10, 2, seconds=1, threads=2, leaf={"deals": 5, "lanes": 16, "seed": 1})
-        cfg["agents"].update(small="blueprint:{small}&map=1", **{"big-pot": MC.FAULTY})
+            self.file(n, f)
+        cfg["trained"] = {"stranger": MC.trained(10, 1, seconds=2, threads=2),
+                          "small": MC.trained(10, 2, seconds=1, threads=2, leaf={"deals": 5, "lanes": 16, "seed": 1})}
+        cfg["processed"]["cut"] = {"of": "rplus", "how": "threshold:0.1"}
+        cfg["agents"].update(small="blueprint:{small}&map=1", cut="blueprint:{cut}&map=1", **{"big-pot": MC.FAULTY})
         cfg.update(faulty=["big-pot"], trainer={"dir": os.path.join(J.ROOT, J.TRAINER), "files": {}})
         cfg["known"].update(mean="+0.00", se="0.00")
         cfg["attack"] = {"fcpa6": 200, "wide-t": 200}
         self.cfg = cfg
+
+    def file(self, name, f, menu="lean"):
+        data = M.strategy(name, menu)
+        (self.dir / f["file"]).write_bytes(data)
+        f.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 
     def plan(self, plan):
         (self.bins / "fake.json").write_text(json.dumps(plan))
@@ -81,17 +93,17 @@ def test_a_whole_run(tmp_path):
     assert code == 0, err
     got = lab.reading()
     assert got["faults"] == [] and got["range"] == "tuning"
-    assert {n: r["verdict"] for n, r in got["rows"].items()} == {
-        "new": "adopt", "likeliest": "don't adopt", "thinker": "don't adopt", "big-pot": "don't adopt"}
+    assert {n: r["verdict"] for n, r in got["rows"].items()} == VERDICTS
     card = (lab.dir / "exam-scorecard.md").read_text()
-    assert "# new: adopt" in card and card.index("# new: adopt") < card.index("# likeliest")
+    assert f"# new: {R.READY}" in card and card.index("# new: ") < card.index("# likeliest")
+    assert "0 full-size strangers and needs 2" in card
     assert len((lab.dir / "exam-ledger.csv").read_text().splitlines()) == 2
     # The known reading comes before any table, and no two tables of a test share cards.
     calls = lab.calls()
     first = [i for i, c in enumerate(calls) if c.startswith("exam ")][0]
     assert sum("lbr6" in c for c in calls[:first]) == 2
     streams = [(c.split("--seed ")[1].split()[0], c.split("--stream ")[1].split()[0]) for c in lab.calls("exam play")]
-    assert len(set(streams)) == len(streams) == 2 * (3 + 3 + 2 + 1)
+    assert len(set(streams)) == len(streams) == 2 * ((3 + 3) + (2 + 3) + 1 + (3 + 3))
     # The fixed file's deals are played once, whoever is measured against it.
     asked = [c.split("--deal-rows")[0] for c in lab.calls("search lbr6")]
     assert len(set(asked)) == len(asked)
@@ -150,17 +162,51 @@ def test_a_wrong_file_is_refused_before_anything_runs(tmp_path):
     lab = Lab(tmp_path)
     (lab.dir / "rplus.bps").write_text("other")
     code, err = lab.run()
-    assert code == 2 and "rplus.bps is not the planned file" in err and lab.calls() == []
+    assert code == 2 and "rplus.bps is not the planned file" in err and "rplus.bps is not a strategy file" in err and lab.calls() == []
 
 
 def test_a_sha256_can_come_from_the_files_own_run(tmp_path):
     lab = Lab(tmp_path)
-    lab.cfg["files"]["new"]["sha256"] = sha("new")[:12]         # the start of one is enough
-    lab.cfg["files"]["cousin"].update(sha256=None, record="stage.json")
+    new, cousin = lab.cfg["files"]["new"], lab.cfg["files"]["cousin"]
+    new["sha256"] = new["sha256"][:12]         # the start of one is enough
+    record = {k: cousin[k] for k in ("file", "bytes", "sha256")}
+    cousin.update(sha256=None, record="stage.json")
     assert "is not the stage record" in lab.run()[1]
     os.remove(lab.dir / J.JOB)
-    (lab.dir / "stage.json").write_text(json.dumps({"file": "cousin.bps", "bytes": 6, "sha256": sha("cousin")}))
+    (lab.dir / "stage.json").write_text(json.dumps(record))
     assert lab.run()[0] == 0
+
+
+def test_br6_is_left_out_only_when_the_tree_in_the_files_header_is_another_one(tmp_path):
+    lab = Lab(tmp_path)
+    lab.cfg["rows"]["new"]["br6"] = "there was no time"
+    code, err = lab.run()
+    assert code == 2 and "new plays the same tree as rplus, so BR6 can't be left out" in err and lab.calls() == []
+    lab.file("new", lab.cfg["files"]["new"], menu="limps")
+    assert lab.run()[0] == 2            # another config on a started run
+    os.remove(lab.dir / J.JOB)
+    code, err = lab.run()
+    assert code == 0, err
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY
+    assert "| attacker BR6, not asked: there was no time |" in (lab.dir / "exam-scorecard.md").read_text()
+    assert lab.reading()["rows"]["cut"]["right"]        # a spoiled file has the tree of the file it was made of
+
+
+def test_the_small_files_of_an_earlier_exam_are_used_again(tmp_path):
+    (tmp_path / "1").mkdir()
+    (tmp_path / "2").mkdir()
+    first = Lab(tmp_path / "1")
+    assert first.run()[0] == 0
+    made = json.loads((first.dir / J.PREPARED).read_text())
+    lab = Lab(tmp_path / "2")
+    lab.cfg["trained"]["stranger"].update({k: made["stranger"][k] for k in ("sha256", "cards")})
+    code, err = lab.run()
+    assert code == 2 and "exam-stranger.bps is not the planned file" in err and lab.calls() == []
+    shutil.copy(first.dir / "exam-stranger.bps", lab.dir)
+    code, err = lab.run()
+    assert code == 0, err
+    assert len(lab.calls("vec_lab")) == 1 and "--name small" in lab.calls("vec_lab")[0]
+    assert len(lab.calls("abstraction-build")) == 2        # its card tables are built, and must be the same
 
 
 def refused(change):
@@ -184,27 +230,63 @@ def test_configs_that_are_refused():
     assert "a sha256 or its run's record" in refused(lambda c: c["files"]["new"].update(sha256=None))
 
 
+def test_nothing_that_loosens_the_rule_can_be_typed_in():
+    assert "its kind comes from its agent's name" in refused(lambda c: c["rows"]["new"].update(kind="searcher"))
+    assert "against today's best and the fixed file" in refused(lambda c: c["rows"]["new"].update(best="cousin"))
+    assert "against today's best and the fixed file" in refused(lambda c: c["rows"]["new"].update(fixed="cousin"))
+    assert "BR6 runs on plain files only" in refused(lambda c: c["agents"].update(new="think:{new}&map=1"))
+    assert "cousin sorts cards as today's best" in refused(lambda c: c["strangers"].append("cousin"))
+    assert "likeliest sorts cards as today's best" in refused(lambda c: c["strangers"].append("likeliest") or c["pool"].append("likeliest"))
+    assert "the fixed file under another name" in refused(lambda c: c["agents"].update(twin="blueprint:{cousin}&map=1"))
+    assert "the fixed file under another name" in refused(lambda c: c["rows"]["new"].update(same="rplus"))
+    assert "how" in refused(lambda c: c["processed"].update(cut={"of": "rplus", "how": "polish"}))
+
+
+def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
+    for name, menu in (("a", "lean"), ("longer", "lean"), ("b", "limps")):
+        (tmp_path / name).write_bytes(M.strategy(name, menu))
+    a, longer, b = (J.tree_of(str(tmp_path / x)) for x in ("a", "longer", "b"))
+    assert a == longer != b and None not in (a, b)
+    (tmp_path / "c").write_text("something else")
+    assert J.tree_of(str(tmp_path / "c")) is J.tree_of(str(tmp_path / "none")) is None
+
+
 def test_the_faulty_searcher_is_played_only_on_purpose_and_by_name():
-    row = M.bad("big-pot", "strong", kind="searcher", pool=["rplus"], sessions={"strong": 40, "weak": 2})
+    row = M.bad("big-pot", "strong", pool=["rplus"], sessions={"strong": 40, "weak": 2})
 
     def put(cfg, faulty, **more):
-        cfg["agents"]["big-pot"] = MC.FAULTY.replace("small", "stranger")
         cfg["rows"]["big-pot"] = {**row, **more}
         cfg["faulty"] = faulty
     assert "must not launch" in refused(lambda c: put(c, []))
-    assert "must not launch" in refused(lambda c: put(c, ["big-pot"], bad=None, pool=c["pool"], weak=list(R.WEAK)))
+    assert "must not launch" in refused(lambda c: put(c, ["big-pot"], bad=None, best="best", pool=c["pool"], weak=list(R.WEAK)))
     assert "as an opponent" in refused(lambda c: put(c, ["big-pot"], pool=["big-pot"]) or c.update(strangers=["stranger"]))
     cfg = M.config()
     put(cfg, ["big-pot"])
     J.check_config(cfg)
 
 
-def test_the_configs_that_are_written(tmp_path):
-    for cfg in (MC.trial(), MC.version("mark-5", "m5.bps", 7, "a" * 64, 1316704)):
+def test_the_configs_that_are_written(tmp_path, monkeypatch):
+    made = {n: {"sha256": n[0].encode().hex() * 32, "cards": {x: SHA for x in J.ABS}, "made": []} for n in ("stranger", "small")}
+    (tmp_path / "made.json").write_text(json.dumps(made))
+    with pytest.raises(SystemExit):
+        MC.second("r4")         # not before the trial has made its small files
+    trial = MC.trial()
+    monkeypatch.setattr(MC, "KEPT", str(tmp_path / "made.json"))
+    second, version = MC.second("r4"), MC.version("mark-5", "m5.bps", 7, "a" * 64, 1316711)
+    J.check_config(MC.second("l4096"))
+    for cfg in (trial, second, version):
         J.check_config(copy.deepcopy(cfg))
-        assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == {"br6", "strangers", "strong"}
+        assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
         assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
+        assert R.full_strangers(cfg) == []
+    # The stranger is trained once. The second look has the same strong files and other seeds.
+    assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
+    assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]
+    assert second["pool"] == trial["pool"] and not {*second["seeds"]["test"], second["seeds"]["attack"]} & {*trial["seeds"]["test"], trial["seeds"]["attack"]}
+    longer = MC.longer_br6(2400000000)
+    J.check_config(longer)
+    assert J.plays(longer) == [] and J.answered(longer) == ["r-plus", "cut"]
 
 
 def test_a_new_machine_uses_the_same_made_files(tmp_path):

@@ -45,7 +45,7 @@ def main():
             return [n * mean, (n - 1) * n * se * se + n * mean * mean]
         x, se = [level(plan, a, t) for a in arms], plan.get("sd", 40.0) / n ** 0.5
         print(json.dumps({"sessions": n, "hands": 300, "illegal": [0] * len(arms), "arms": [sums(v, se) for v in x], "minus": [
-            {"a": i, "b": k, "sums": sums(x[i] - x[k], se)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
+            {"a": i, "b": k, "sums": sums(x[i] - x[k], se if arms[i] != arms[k] else 0.0)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
     elif ME == "search" and ARGS[0] == "lbr6":
         first, n = int(get("--first-deal")), int(get("--deals"))
         worth = plan["agents"].get(who(get("--against")), {}).get(get("--settings"), 0.0)
@@ -76,7 +76,7 @@ def main():
             print(json.dumps({"iterations": int(get("--iterations")), "train_seconds": 1.0,
                               "value": {"bb_per_100": v, "std_err": 0.3, "by_seat": []}}))
         else:
-            assert ARGS[0] == "post-process" and get("--how") == "purify"
+            assert ARGS[0] == "post-process" and get("--how") in ("purify", "threshold:0.1")
             print("{}")
 
 
