@@ -84,3 +84,23 @@ At half the outside bot's assumed speed: 65 minutes, $1.65. With everything half
 **Coverage.** Strong files with the same menu (R+, the second stranger), with another menu (the outside bot), weak players of three kinds,
 two attackers with bets off the menu.
 
+## The dry run
+
+24 Dec 2026, $0: the whole job on 4 cores with small files in place of the real ones (`dry_run.py`). **Bare Debian 12, Python 3.11.2, Rust
+outside the PATH, as on the rented machine.** 19 minutes from nothing to the page. Tuning seeds, tiny tables, so its figures say nothing.
+
+| Step | Seen |
+| --- | --- |
+| Build, prepare, known reading | The small files were taken by sha256, not trained again. The known reading came out the same to the last digit |
+| The outside bot | Downloaded (28 GB) and locked up: 25 addresses tried and none reached, 17 of our paths tried and none readable, no rights |
+| Its tables, both seatings | 791,503 decisions, 0 unusable. `twin` reads exactly 0 in both seatings |
+| Attackers, BR6, the page | Done. L4096's page says why BR6 isn't asked |
+| The answer (`prepare.py result`) | "No answer: the exam itself can't be trusted", as it must be with 40 sessions a table |
+| B0 beside it | Done, 37 seconds |
+
+**An earlier try stopped twice, and both times rightly.** The Debian copy wasn't the real root of its file tree, so the bot's lock
+couldn't be made, and then didn't hold. The job never started the bot. The fault was the test's, not the lock's. It also showed that a
+stopped job goes on without playing a finished table again.
+
+**What it can't show:** the speed on 64 cores with several servers (tonight's match does), the real files' memory, and the second stranger's
+real card tables.
