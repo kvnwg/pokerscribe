@@ -80,7 +80,7 @@ and it is given for this size and for the smaller table separately.
   get the same 400,000 deals, so two files are compared deal by deal. One match is repeated with the project's own
   evaluator (`blueprint table-match`).
 - **The smaller table:** four players, the same menu and card tables. It has 29.0M situations, against 1,385M
-  with six, 48 times as many. So 10 minutes on 4 threads give each situation about as much computing as R+'s 24 to 34
+  with six, 48 times as many. **(Wrong reasoning, corrected below at 14:56 UTC.)** So 10 minutes on 4 threads give each situation about as much computing as R+'s 24 to 34
   core hours did (10 minutes on 4 threads, 48 times over, are 32). It gets a stranger of its own, trained the same way for the same time.
 - **The setting is off by default and changes nothing then:** a one-thread training of the four-player table gives the
   same file as main's code, for the new trainer (off, and with k = 990) and for today's.
@@ -90,7 +90,7 @@ and it is given for this size and for the smaller table separately.
 - The four-player settings file still said one thread, from the exact check in the morning. The first start was
   stopped after seven minutes; nothing had been read. Its trainings now run **on one thread each, four side by side,
   1,800 seconds**, so that every setting meets the same machine at the same moment. That is 0.5 core hours, 24 in
-  six-player terms (48 times): the low end of R+'s 24 to 34.
+  six-player terms (48 times): the low end of R+'s 24 to 34. **(Wrong too, corrected below.)**
 - Two batches. First the stranger, today's trainer, 128 and all hands. Then second trainings of those three settings,
   which show the luck between two trainings, and 32 hands. 8 hands is left out: it lost to all hands at six.
 - The second six-player trainings are of 128 and **all** hands. Today's trainer is 7 bb/100 behind, which luck can't
@@ -117,5 +117,9 @@ the stranger, today's trainer, 128 and all hands side by side. Expected (estimat
 the first half and gets near R4's 134 at the end. It is read as before, against a stranger on the second card tables.
 What decides now is the lead of 128 hands and of all hands over today's trainer there, and how it changes from quarter to
 quarter. It runs before the second six-player trainings.
+
+**Also added at 15:05 UTC: the bigger tree with 128 hands**, after the three-player table and before the second six-player
+trainings. Why, and the rule it is read by, are in `NEXT.md`, written first. 10 or 50 card groups are dropped: their seeds
+go to this. With it the computing runs past the planned 8 hours, to about 20:30 UTC. It costs nothing.
 
 Seeds: 1,317,401 to 1,317,440, in `docs/research/seeds.json`.

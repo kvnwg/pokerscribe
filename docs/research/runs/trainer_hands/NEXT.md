@@ -1,0 +1,56 @@
+# The next full-size file: what would it gain? (paper, 24 December 2026, $0)
+
+Written at 15:05 UTC, before the three-player table and the bigger tree below were run. Nothing here is launched.
+
+## The proposal on the table
+
+One full-size file with the new trainer and 128 hands a deal, on today's tree and card tables, for R4's processor time (about 1.5 hours, $2.30).
+Is it worth paying for? The line set before: at least **+0.5 bb/100** over R4 among strangers.
+
+## My expectation: about +0.45, so just under the line (estimated)
+
+| Step | Figure | Where it comes from |
+| --- | --- | --- |
+| Today's trainer still gains | 256M to 1,024M: +3.45. 1,024M to 4,096M (R4): +1.17, or +1.42 against R+ alone | Measured, the exams |
+| So each doubling is worth 0.58 to 0.64 of the one before | The last one before R4: 0.43 to 0.55 | Sum |
+| **Everything still to be had past R4, with endless training** | **+0.6 to +1.0** | Sum. The tree and the 200 card groups set this limit, not the trainer |
+| All hands against today's trainer, full size | 2.2 to 2.6 times less computing as paid. At its later speed 7 times for 4.5M rounds, 4 times for 36M: it shrinks with length | Measured in the paid run, turned into time by the row above |
+| 128 hands against all hands | About 1.75 times less at six players here, 2 at four | Measured here, at short trainings |
+| Together, at R4's time | 3.5 to 7 times R4's training | Estimated |
+| **Gain over R4** | **+0.4 to +0.5 (first figure), +0.55 to +0.7 (second)** | The same sums |
+
+- **It can't be much more, however good the trainer is.** R4 already has two thirds of what is left past R+ on this tree.
+- **The exam would often not see it.** Its error among strong files was 0.11 over both tests together. A gain of 0.45 passes 2.5 errors in both tests only about half of the time (estimated).
+- Better: **R4's strength for 3.5 to 7 times less money.** That is worth little on a file that costs $2.30, and a lot on a bigger tree.
+
+**What could change this:** the three-player table. It is the first run here that passes R4's training per situation (`PLAN.md`, corrected at 14:56 UTC).
+If the lead of 128 hands over today's trainer is still well above 0.5 there, I was too low.
+
+## Where the trainer is worth more: the bigger tree
+
+`six-mwi` was stopped this morning because it learns too slowly: with today's trainer it needs 2.8 times R4's iterations, about 7 hours of the rented machine (`../big_tree/PLAN.md`).
+What it promises is larger than half a big blind: limps from every seat gave **+3.33 ± 0.15** at the exam's weak tables at full size, and in the lab this tree doesn't have the hole that got Route L's file refused.
+
+**Part of question 6 is answered by files we have.** Both labs gave each tree 160 core minutes, at 10 card groups:
+
+| `six-mwi` minus today's tree, same time | New trainer, all hands (`../tree_choice/`) | Today's trainer (`../big_tree/free_check/`) |
+| --- | --- | --- |
+| Among strong strangers | **+0.09 ± 0.12** | -1.97 ± 0.15 |
+| Ten weaker tables (not the same ten) | **+3.66 ± 0.33** | -2.44 ± 0.13 |
+
+So with the new trainer the bigger tree isn't behind at equal time. But at 10 groups that trainer is 22.9 times better than today's. At 200 it is about 4 to 7. So it has to be shown at 200.
+
+### The test at 200 groups (written before it runs)
+
+One training of `six-mwi` with 128 hands, 40 minutes on 4 threads, as today's tree had (`six-128-2`). By the paid run's points `six-128-2` stands about 1.6 behind R+ (estimated), so the stage is a realistic one.
+Then both files, with today's trainer's file beside them, on the same cards (`programs/tree.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
+bets off the menu (resized bets, always the minimum raise, always the pot), and fcpa6 with 100,000 deals. The held-out tables aren't used.
+
+**The bigger tree should be the next full-size file if all of this holds** (the lab's own rule from `../tree_choice/PLAN.md`):
+
+1. ahead of today's tree by 2 errors over the ten tables, and over the exam's three weak kinds;
+2. among the strangers it can't be more than 0.75 behind (its gap less 2 errors);
+3. fcpa6 doesn't win more from it by 2 errors;
+4. behind by 3 errors and more than 2 against any of the bets off the menu: then the owner sees that figure first.
+
+**What it can't show:** the stranger knows no limps and reads one as a raise (this tree lost 0.51 to such a stranger in the lab, and won 0.68 from one that knows limps). One training of each tree. A stage before R+'s, not R4's.

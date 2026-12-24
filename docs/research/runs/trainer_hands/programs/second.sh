@@ -1,5 +1,5 @@
 #!/bin/bash
-# second.sh : after the smaller table: a second evaluator, the attacker at four players, the long three-player table, then second trainings of 128 and all hands.
+# second.sh : after the smaller table: a second evaluator, the attacker at four players, the long three-player table, the bigger tree, then second trainings of 128 and all hands.
 cd /root/hands; until ! pgrep -f "\./small2.sh" > /dev/null; do sleep 2; done
 grep -q "ALL DONE" small2.log || { echo "THE SMALLER TABLE DID NOT FINISH"; exit 1; }
 R="read=never-all-in+near-all-in"
@@ -18,5 +18,6 @@ for x in ("six-128-2",):
 P
 PLAYERS=4 PLAY=S4-2 ./attack.sh 1317418 four-one-2 four-128-2 four-all-2
 ./small3.sh
+./tree.sh
 SUFFIX=b ./queue.sh six spec6.json S.bps 2400 1317411 400000 128:1317409 all:1317410
 echo "$(date -u +%T) SECOND TRAININGS DONE"
