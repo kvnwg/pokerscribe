@@ -4,6 +4,7 @@
     python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT
                                                             # one new plain file, on R+'s card tables. The outside
                                                             # bot sits in, and our second stranger once it is trained
+    python3 -m tools.exam.make_config first OUT             # the first real exam: L4096 and R4 (exam/first/PLAN.md)
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
     python3 -m tools.exam.make_config lab FOLDER OUT [SEED] # a small whole run on a free container
@@ -208,6 +209,15 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
     return with_strangers(strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept()))
 
 
+def first(second: str = SECOND) -> dict:
+    """The first real exam: L4096 and R4 side by side, on the same cards (docs/research/runs/exam/first/PLAN.md)."""
+    if not (os.path.exists(second) and kept()):
+        raise SystemExit(f"the first real exam needs our own second stranger ({second}) and the trial's small files ({KEPT})")
+    files = {f: TRIAL[f] for f in ("r-plus", "r4", "l4096")}
+    return with_strangers(strong("first-1", "The first real exam (docs/research/runs/exam/first/PLAN.md).", 1316710, files,
+                                 [{"name": "l4096", "br6": NO_BR6}, {"name": "r4"}], ["r-plus"], kept()), second)
+
+
 def lab(folder: str, seed: int = 1316651) -> dict:
     """The same exam on a free container: two files of the 10-group game, the first as R+ and as a
     version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
@@ -248,6 +258,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = trial(), a[1] if len(a) == 2 else os.path.join(RUN, "trial.json")
     elif a[:1] == ["version"] and len(a) == 7:
         cfg, out = version(a[1], a[2], int(a[3]), a[4], int(a[5])), a[6]
+    elif a[:1] == ["first"] and len(a) == 2:
+        cfg, out = first(), a[1]
     elif a[:1] == ["second"] and len(a) == 3 and a[1] in ("m2048", "r4", "l4096"):
         cfg, out = second(a[1]), a[2]
     elif a[:1] == ["br6"] and len(a) == 3:

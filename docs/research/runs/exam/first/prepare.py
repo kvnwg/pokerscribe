@@ -1,0 +1,105 @@
+"""LAUNCH.md's small steps for the first real exam, and its answer in words (PLAN.md, "What each verdict means")::
+
+    python3 docs/research/runs/exam/first/prepare.py settings       # this run's tools/cloud file, with the account lines
+                                                                    # of an earlier run's, and the config beside it
+    python3 docs/research/runs/exam/first/prepare.py sources        # the config was made from exactly this checkout
+    python3 docs/research/runs/exam/first/prepare.py result DIR     # the scorecards, then: which file is the new base?
+
+The config needs our own second stranger: its training's one command writes ``../strangers/second/file.json``.
+Standard library only."""
+import json
+import os
+import subprocess
+import sys
+from typing import Dict, List, Optional
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
+CONF = os.path.expanduser("~/.config/pokerscribe")
+ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
+EXAMPLE, SETTINGS, CONFIG = "cloud-exam-first.env.example", "cloud-exam-first.env", "exam-first.json"
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from tools.exam import read as R  # noqa: E402
+
+FIRST, OTHER = "l4096", "r4"
+SECOND_RUN = "stranger2"        # the run that trains our second stranger (its RUN_NAME)
+
+
+def config() -> dict:
+    from tools.exam import make_config as MC
+    return json.loads(json.dumps(MC.first()))
+
+
+def settings(conf: str = CONF) -> str:
+    new, cfg = os.path.join(conf, SETTINGS), os.path.join(conf, CONFIG)
+    for f in (new, cfg):
+        if os.path.exists(f):
+            return f"{f} already exists: stop"
+    made = config()
+    with open(os.path.join(conf, "cloud-s1b-bp2-a0.env"), encoding="utf-8") as f:
+        old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+    change = {k: old[k] for k in ACCOUNT} | {"TRAINER_CONFIG": cfg}
+    with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
+        lines = [f"{k}={change[k]}\n" if (k := x.split("=", 1)[0]) in change else x for x in f]
+    lines = [f"{x.rstrip()},{SECOND_RUN}:{made['files']['second']['file']}\n" if x.startswith("REUSE_ARTIFACTS=") else x for x in lines]
+    for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):
+        with open(path, "x", encoding="utf-8") as f:
+            f.write(text)
+    return "ready"
+
+
+def sources(conf: str = CONF) -> str:
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        got = json.load(f)
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "engine", "tools"], cwd=ROOT, capture_output=True,
+                           text=True, check=True).stdout.strip()
+    return "SOURCES DIFFER: stop" if dirty or got != config() else "sources match"
+
+
+# --- the answer, by the plan's rule -----------------------------------------------------------------------
+
+def direct(cfg: dict, got: Dict[str, dict], part: str, a: str = FIRST, b: str = OTHER) -> Optional[R.Fig]:
+    """``a`` minus ``b`` in the same seat on the same cards, over all tables of a question and both tests."""
+    r = R.row_config(cfg, a)
+    lines = [got.get(R.play_name(r["group"], k, t)) for t in r["pool" if part == "strong" else "weak"] for k in (1, 2)]
+    return None if None in lines else R.average([R.minus(x, a, b) for x in lines])
+
+
+def ahead(strong: Optional[R.Fig], weak: Optional[R.Fig]) -> tuple:
+    """Which of the two is the base if both are adopted, and why. Strong players come first."""
+    for f, where in ((strong, "among strong files"), (weak, "at the weak tables")):
+        if f is not None and abs(f.z) >= R.WIN:
+            return (FIRST if f.mean > 0 else OTHER), f"clearly ahead {where} ({R.show(f)} for {FIRST} minus {OTHER})"
+    return OTHER, "neither is clearly ahead, and BR6 has seen this one"
+
+
+def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
+    read = R.reading(cfg, got)
+    said = {n: read["rows"][n]["judged"]["verdict"] for n in (FIRST, OTHER)}
+    yes = [n for n, v in said.items() if v == "adopt"]
+    if read["faults"]:
+        return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
+    if set(said.values()) - {"adopt", "don't adopt"}:
+        return ["No answer yet: " + "; ".join(f"{n}: {v}" for n, v in said.items()) + "."]
+    if not yes:
+        return ["Neither is adopted. R+ stays the base."]
+    strong, weak = direct(cfg, got, "strong"), direct(cfg, got, "weak")
+    base, why = ahead(strong, weak) if len(yes) == 2 else (yes[0], "the only one that passed")
+    return [f"**The new base is {base}**: {why}.", f"{FIRST} minus {OTHER} on the same cards: {R.show(strong)} among strong files, "
+            f"{R.show(weak)} at the weak tables."]
+
+
+def result(folder: str, conf: str = CONF) -> str:
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        cfg = json.load(f)
+    got = R.load(os.path.expanduser(folder))
+    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"
+
+
+if __name__ == "__main__":
+    what = {"settings": settings, "sources": sources, "result": result}
+    if len(sys.argv) < 2 or sys.argv[1] not in what:
+        raise SystemExit(__doc__)
+    print(what[sys.argv[1]](*sys.argv[2:]))
