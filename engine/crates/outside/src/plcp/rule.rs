@@ -118,8 +118,59 @@ fn eval_card(c: Card) -> eval::Card {
     eval::Card::from_index(c).expect("a card")
 }
 
+/// How often `hole` wins against players who hold one of `range` each, a hand and its strength, by 400 draws of our
+/// own: always the same ones for the same cards. The range is the same for all of them.
+pub fn wins_against(hole: [Card; 2], board: &[Card], opponents: usize, range: &[usize]) -> f64 {
+    let bit = |c: Card| 1u64 << c;
+    let dead = hole.iter().chain(board).fold(0u64, |m, &c| m | bit(c));
+    let range: Vec<[Card; 2]> = range.iter().map(|&h| combo_cards(h)).filter(|h| dead & (bit(h[0]) | bit(h[1])) == 0).collect();
+    if range.is_empty() {
+        return wins(hole, board, opponents);
+    }
+    let mut draws = Draws::new(dead ^ range.len() as u64);
+    let eval_all = |c: &[Card]| Hand::from_cards(&c.iter().map(|&c| eval_card(c)).collect::<Vec<_>>());
+    let mut won = 0.0;
+    let mut all = board.to_vec();
+    for _ in 0..DRAWS {
+        let mut used = dead;
+        let mut theirs = [[0; 2]; 6];
+        for slot in &mut theirs[..opponents] {
+            // Two opponents can't hold the same card. After ten tries they may.
+            for _ in 0..10 {
+                *slot = range[draws.below(range.len())];
+                if used & (bit(slot[0]) | bit(slot[1])) == 0 {
+                    break;
+                }
+            }
+            used |= bit(slot[0]) | bit(slot[1]);
+        }
+        all.truncate(board.len());
+        while all.len() < 5 {
+            let c = draws.below(52) as Card;
+            if used & bit(c) == 0 {
+                used |= bit(c);
+                all.push(c);
+            }
+        }
+        let board = eval_all(&all);
+        let of = |h: [Card; 2]| h.iter().fold(board, |b, &c| b.add(eval_card(c))).eval7();
+        let mine = of(hole);
+        let best = theirs[..opponents].iter().map(|&h| of(h)).max().expect("an opponent");
+        let ties = 1 + theirs[..opponents].iter().filter(|&&h| of(h) == mine).count();
+        if best <= mine {
+            won += 1.0 / ties as f64;
+        }
+    }
+    won / DRAWS as f64
+}
+
 /// The bot's move by its rule, for the player to act in `real` whose hand wins this often.
 pub fn answer(real: &State, wins: f64) -> Action {
+    answer_with(real, wins, 0.12)
+}
+
+/// [`answer`], and a call must win `margin` more often than the price asks.
+pub fn answer_with(real: &State, wins: f64, margin: f64) -> Action {
     let legal = real.legal_actions();
     let call = legal.call.unwrap_or(0) as f64;
     let pot = real.pot() as f64;
@@ -134,7 +185,7 @@ pub fn answer(real: &State, wins: f64) -> Action {
     }
     match raise(1.0) {
         Some(all) if wins > 0.85 => all,
-        _ if wins > call / (pot + call) + 0.12 => Action::Call,
+        _ if wins > call / (pot + call) + margin => Action::Call,
         _ => Action::Fold,
     }
 }

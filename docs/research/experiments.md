@@ -11912,6 +11912,25 @@ pre-registered in `../PREREG_LENGTH.md`. Seeds 1, 3 and 4 at 512M, 1 to 4 below 
   the synthesis draft (#299) is in the README.
 - Cost: $0 (three containers). Five gaps, no reading opened twice (the README's table).
 
+## Where the outside bot's file has nothing stored: its own rule is hard to beat (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/GAPS.md`. Tuning seeds 1,316,672 to 1,316,675, the three weak kinds, on the same cards.
+
+- **0.16% of the hands.** 38% of them: a fourth raise before the flop that isn't all in, which B's game doesn't have.
+- **Other answers against B's rule** (trial seed): always check or fold -3.01 ± 0.13 bb/100, the nearest stored hand -0.29 ± 0.05, the rule against stronger hands
+  -0.62 ± 0.09, such a raise read as all in (`shove`) +0.12 ± 0.08.
+- **`shove`, chosen before the fresh seeds: +0.14 ± 0.03** (36,000 sessions a kind, 4.3 errors). The hoped-for 1 bb/100 isn't there.
+- **wide-T wins 12.7 ± 5.2 less from B with it** (4,200 deals, the trial seed, not repeated), fcpa6 the same. Nothing is adopted.
+
+## The attackers on the outside bot's file, a first look: doubtful, not hopeless (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/ATTACKERS.md`. Tuning seeds 1,316,676 and 1,316,677, B (our reader) against a lab file of ours with 10 card groups, the same deals.
+R+ wasn't on the machine, so this isn't the exam's figure.
+
+- **fcpa6, 100,000 deals: +2.46 ± 1.61 bb/100 more from B** (37.75 against 35.29). By the rule written before: doubtful (fine if the range ends at +5 or below, hopeless above +12).
+- **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
+- **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
