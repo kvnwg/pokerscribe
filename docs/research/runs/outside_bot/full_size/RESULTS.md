@@ -15,7 +15,8 @@ tests and both seatings say the same. The gap is small, but it's real. Search wa
 | **The word** | **Behind** | **Behind** |
 
 - 8 matches of 1,000,000 deals, 48 million hands in all. The outside bot answered 226 million questions: none refused, no bad
-  answer, no illegal move, and it had a stored answer every time.
+  answer, no illegal move, and it had a stored answer every time. (24 December, later: the last part isn't shown,
+  `../AS_BASE.md`. No score changes.)
 - **R4 minus R+ on the same deals: +0.75 ± 0.12.** So four times the training is worth something against a stranger too, not only among
   relatives.
 
