@@ -2,6 +2,7 @@
 LOW and HIGH: how many times less computing 128 hands needs than today's trainer for the same strength."""
 import importlib.util
 import io
+import math
 import os
 import sys
 from contextlib import redirect_stdout
@@ -36,3 +37,20 @@ print("120 minutes: " + ", ".join(f"{k} {v:.0f}" for k, v in minutes(120).items(
 print(f"Stopped at the first look: ${price(sum(minutes(30, 1, 1).values())):.2f}, at the second: ${price(sum(minutes(60, 2, 2).values())):.2f}, "
       f"under the slowest speed at the start: ${price(15 + 12 + 22):.2f} with the upload of a checkpoint")
 print(f"A Spot stop with the disk kept: ${price(6):.2f} to ${price(40):.2f} (6 to 40 minutes, REVIEW.md)")
+
+# The other purchase: the same job on today's tree, a third of the size, for as long as today's trainer needed for R4.
+R4_MINUTES = 4.096e9 / (bt.V / 0.71) / 60
+other = {"start and builds": 15, "stop and start to fix the lengths": 4, "training": R4_MINUTES, "early looks": 6, "checkpoints of 35 GB": 3, "files of 5.9 GB and their check": 5,
+         "matches": 11, "last uploads": 9}
+CARRIED = (0.4, 0.55, 0.8)      # the six-player lead over today's trainer, carried on to R4's length (../RESULTS.md)
+ERROR = 0.11 * math.sqrt(2)     # one of the exam's two tests, among strong files
+
+
+def adopted(gain: float) -> float:
+    """The chance of 2.5 errors in both tests, among strong files alone."""
+    return (0.5 * math.erfc((2.5 - gain / ERROR) / math.sqrt(2))) ** 2
+
+
+print(f"\nToday's tree, {R4_MINUTES:.0f} minutes of training: {sum(other.values()):.0f} minutes in all, ${price(sum(other.values())):.2f}")
+print("Gain over R4 among strong files, by the range above: " + ", ".join(f"{bt.past(f):+.2f} (chance to show it twice {adopted(bt.past(f)):.2f})" for f in (low, high)))
+print("By the lead carried on from the lab: " + ", ".join(f"{x:+.2f} ({adopted(x):.2f})" for x in CARRIED) + f"; endless training: {bt.whole:+.2f}")

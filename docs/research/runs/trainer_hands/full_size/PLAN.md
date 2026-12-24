@@ -1,7 +1,7 @@
 # One full-size file: the bigger tree, 128 hands a deal (cap $7)
 
-**Not launched. Only worth launching if two free tests pass**, both on 24 December 2026: the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`, part B), and with it the older rules of
-`../../big_tree/PLAN.md` on #302's files (part A). **RESULT: open.** The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
+**Not launched. Only worth launching if three free tests pass**, all on 24 December 2026: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/README.md`, part C). **RESULT: open.** If C fails, the other purchase below is on the table instead. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
 less computing for the same strength (`../RESULTS.md`).
 
 Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the end.
@@ -49,6 +49,17 @@ nobody has seen yet of 0, 0.3 or 0.5:
 | 150 | $5.91 | 0.81, 0.72, 0.47 | 0.67 | $13.50 |
 
 **120 minutes are the best buy**, though 90 to 150 are nearly level. The weights are a judgement: trust the steps between the rows, not the chances themselves.
+
+## The other purchase: the same job on today's tree
+
+| | The bigger tree | Today's tree |
+| --- | --- | --- |
+| Training, the whole run, price | 120 minutes, 196, **$5.08** (cap $7) | 107 minutes (R4's time with today's trainer), 160, **$4.16** (cap $6) |
+| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, part of which the council may bring anyway (part C) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
+| Chance that the exam adopts it | 0.63 | **0.1 to 0.3** by the range, 0.7 if the gain is +0.55 (by the strong question alone, its error 0.16 in each of the two tests) |
+
+All estimated (`length.py`, last lines). **So today's tree is a smaller and less certain gain than "about +0.5" sounds:** the review's range for the trainer lowers it. The kit would differ in one word, `TREE = "today"` in `prepare.py` (lengths, stops and seeds 1,317,441 to 1,317,449 are
+there), and in the settings file: a run name of its own, `CHECKPOINT_GB` 35.3, `ARTIFACTS_GB` 30, a smaller disk, `BUDGET_USD` 6.
 
 ## When it stops by itself
 

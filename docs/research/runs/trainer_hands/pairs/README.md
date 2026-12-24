@@ -55,6 +55,10 @@ Until then only the steps and the missing files are looked at.
 
 **Shown beside it, no rules:** what fcpa6 wins in flops of three or more players and in limped ones among them, whether the bigger tree gains on today's in the second half of the training, how often each file limps, and the memory.
 
+**Part C, added by the manager at 19:28 UTC, before any figure of the pairs was read.** This tree's gain is all against weaker players, and there the safer council already wins on any file. So the safer council plays on `mwi-2.bps` and
+on `lean-2.bps`, on the same cards, at the exam's three weak kinds, on each machine right after its pair (`council.sh`, written by the session that tested the council on the outside bot's file; about 45 minutes a machine).
+**The rule: the bigger tree has to be ahead by 2 errors there too, or this training isn't proposed as it is.** The other purchase is then today's tree with the same trainer (`../full_size/PLAN.md`).
+
 **The machines may differ in nothing but their seeds** (and in which tree they train first). The reader checks it from their lines and refuses the whole reading otherwise: the same card tables, each machine's own seeds, the same
 number of sessions and seconds of training, and errors of the cards that fit the same number of deals (the number itself isn't in the lines). How many rounds each made in its time is shown.
 
