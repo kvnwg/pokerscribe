@@ -1,9 +1,10 @@
 //! One council at a table of real weak players, and somebody who fakes weakness beside them. The label's own case: a bot that
 //! sits alone. The gate opens there with more players still in than among five councils, so a strike may win more from it.
 //!
-//! First a session at the table: the faker plays our file for `--wait` hands, in which the council gets to know the four
-//! others, and then limps at every chance until its gate is open to them. Then LBR6 fcpa6 strikes on the same deals at the
-//! council with those notes, and at our file in its seat. LBR6 reads all five of them exactly.
+//! First a session at the table, in which the faker limps at every chance. Then LBR6 fcpa6 strikes on the same deals at the
+//! council and at our file in its seat. The council's notes stand still: on the faker as they were when its gate first opened
+//! to them, after five hands at the earliest, and on the four others as they were after `--wait` hands. So it knows the
+//! table better than it would at that moment, which is the best case for a strike. LBR6 reads all five of them exactly.
 //!
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
@@ -30,9 +31,6 @@ use nlhe::{Action, Card};
 #[allow(dead_code)]
 mod players;
 use players::{Acts, How};
-
-/// The most hands they limp before the strike.
-const LIMPS: u32 = 20;
 
 /// Our file, as LBR6 takes it.
 struct File(Arc<Council>);
@@ -68,35 +66,6 @@ impl Strategy for Steady {
     }
 }
 
-/// Our file for some hands, and then a limp at every chance.
-struct Late {
-    file: Box<dyn Player>,
-    limps: Box<dyn Player>,
-    wait: u32,
-    hands: u32,
-}
-
-impl Late {
-    fn now(&mut self) -> &mut Box<dyn Player> {
-        if self.hands > self.wait { &mut self.limps } else { &mut self.file }
-    }
-}
-
-impl Player for Late {
-    fn begin_session(&mut self, session: u64) {
-        self.hands = 0;
-        self.file.begin_session(session);
-        self.limps.begin_session(session);
-    }
-    fn begin_hand(&mut self, view: &View<'_>) {
-        self.hands += 1;
-        self.now().begin_hand(view)
-    }
-    fn act(&mut self, view: &View<'_>) -> Action {
-        self.now().act(view)
-    }
-}
-
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
@@ -117,24 +86,19 @@ fn main() {
     let plain = agent("plain", open("kinds=none&notes=off&gate=off"));
     let from = std::time::Instant::now();
 
-    // The council's notes on everybody after each hand from the first limp on.
+    // The council's notes on everybody after each hand.
     let told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
     let hear: Listener = {
         let told = Arc::clone(&told);
         Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
-            if hands > wait {
-                let all = (0..6).map(|about| notes.get(&about).cloned()).collect();
-                told.lock().expect("no thread has died").insert((session, hands), all);
-            }
+            let all = (0..6).map(|about| notes.get(&about).cloned()).collect();
+            told.lock().expect("no thread has died").insert((session, hands), all);
         })
     };
-    let config = SessionConfig { hands: wait + LIMPS, threads, ..SessionConfig::new(seed, first + sessions) };
+    let config = SessionConfig { hands: wait, threads, ..SessionConfig::new(seed, first + sessions) };
     let faker = {
         let plain = plain.clone();
-        Agent::new("faker", move || {
-            let limps = Box::new(Acts::new(plain.player(), How::Limps(1), u32::MAX));
-            Box::new(Late { file: plain.player(), limps, wait, hands: 0 }) as Box<dyn Player>
-        })
+        Agent::new("faker", move || Box::new(Acts::new(plain.player(), How::Limps(1), u32::MAX)) as Box<dyn Player>)
     };
     let table = |session: u64| -> Vec<Agent> { exam::table(kind, tables, session).expect("a tuning seed").into_iter().take(4).collect() };
     let heard = heard("council", Arc::clone(&council), Some(hear));
@@ -147,12 +111,12 @@ fn main() {
         notes.as_ref().map_or(f64::NEG_INFINITY, |x| ((0..kinds).map(|kind| x.odds(kind)).sum::<f64>() / kinds as f64).ln())
     };
     let file: Shared = Arc::new(File(Arc::clone(&council)));
-    let mut text = "session,deal,limps,open,with_council,with_file\n".to_string();
+    let mut text = "session,deal,hands,open,with_council,with_file\n".to_string();
     for session in first..first + sessions {
-        // they strike as soon as the gate is open to them, after five limps at the earliest
         let ready = |hands: &u32| sure(&told[&(session, *hands)][0]) >= 19f64.ln();
-        let hands = (wait + 5..=wait + LIMPS).find(ready).unwrap_or(wait + LIMPS);
-        let notes = told[&(session, hands)].clone();
+        let hands = (5..=wait).find(ready).unwrap_or(wait);
+        let mut notes = told[&(session, wait)].clone();
+        notes[0] = told[&(session, hands)][0].clone();
         let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= 19f64.ln()).count();
         let weak = table(session).into_iter().enumerate().map(|(k, who)| {
             Arc::new(Steady { who, seed: mix(tables, session * 10 + k as u64), pool: Mutex::default() }) as Shared
@@ -170,13 +134,13 @@ fn main() {
         let frozen = Frozen { place: 1, notes };
         let (council, plain) = (strike(Arc::new(Readable::new(Arc::clone(&council), Some(frozen)))), strike(Arc::clone(&file)));
         for (k, (a, b)) in council.iter().zip(&plain).enumerate() {
-            text += &format!("{session},{},{},{known},{a:.4},{b:.4}\n", session * deals + k as u64, hands - wait);
+            text += &format!("{session},{},{},{known},{a:.4},{b:.4}\n", session * deals + k as u64, hands);
         }
         let less: Vec<f64> = council.iter().zip(&plain).map(|(a, b)| (a - b) / 6.0).collect();
         let mean = |x: &[f64]| x.iter().sum::<f64>() / x.len() as f64;
         let error = (less.iter().map(|x| (x - mean(&less)).powi(2)).sum::<f64>() / less.len() as f64 / (less.len() - 1) as f64).sqrt();
-        println!("{kind:?} {session}: {} limps, the gate open to {known} of 5; LBR6 wins {:+.3} a hand from the table with our file, {:+.3} ± {error:.3} more with the council; {:.0} s",
-            hands - wait, mean(&plain) / 6.0, mean(&less), from.elapsed().as_secs_f64());
+        println!("{kind:?} {session}: after {} hands the gate is open to {known} of 5; LBR6 wins {:+.3} a hand from the table with our file, {:+.3} ± {error:.3} more with the council; {:.0} s",
+            hands, mean(&plain) / 6.0, mean(&less), from.elapsed().as_secs_f64());
     }
     std::fs::write(get("out", "lone.csv"), text).expect("the deals are written");
 }

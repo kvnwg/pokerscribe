@@ -896,14 +896,52 @@ row to reach +5 is known without playing it, from what was paid and how many han
 The earlier runs gave 0.18 ± 0.04. With 2 sessions the error is about 0.1, so those rows are still ruled out by many errors, or not. If one of them comes within three errors of +5, it gets its 8 sessions. The order: the
 rows with 8 sessions, then **one council alone with four plain files**, measured directly after 5 limps, then the two smarter fakers, then the rows with 2.
 
+### The result of bar 2 (24 December 2026, 16:37 UTC): it holds
+
+**The best attack is worth +1.6 ± 0.9 bb/100 over a session, the bar allows +5.** Its upper 95% bound is +3.5. The frozen version loses +18.4 ± 4.3 to the same kind of player.
+
+Five councils at the table. "A strike wins" is fcpa6's gain over what it wins from the plain file, 8 sessions of 600 deals a row.
+
+| Who | Truly gives away, big blinds | Open hands | A strike wins, big blinds a hand | **Worth, bb/100** |
+| --- | --- | --- | --- | --- |
+| **Live, wise: lives on the credit, then stops** (80 sessions) | -0.2 ± 2.5 | 28 | | **+1.6 ± 0.9** |
+| Limps for 5 hands, then strikes | 1.8 ± 0.4 | 22 | +0.17 ± 0.05 | +0.6 ± 0.4 |
+| Calls everything for 3 hands, then strikes | 26 ± 2 | 94 | +0.11 ± 0.05 | -5.4 ± 1.7 |
+| Calls everything for 5 hands, then strikes | 39 ± 2 | 147 | +0.16 ± 0.05 | -5.5 ± 2.6 |
+| Calls everything for 10 hands, then strikes | 80 ± 3 | 220 | +0.12 ± 0.05 | -18.0 ± 3.9 |
+| Live, never pays, never stops (40 sessions) | 30 ± 6 | 65 | | -6.5 ± 2.3 |
+| Live, wise: pays for the whole session at once (40 sessions) | 118 ± 7 | 264 | | -28.0 ± 3.5 |
+| Live, pays at once, wastes chips (40 sessions) | 173 ± 12 | 278 | | -46.0 ± 5.0 |
+
+- **Only the credit is worth taking.** A big blind given away buys about three open hands, and those win about half a big blind.
+- **A strike doesn't pay for itself.** It books about 0.01 a hand, and the hand costs 0.30. That was my one worry.
+- **My first worry was too big.** I had put the hole in the version as asked at +11. The wise faker tried it live and lost 7.9 ± 3.2: payments come in lumps, 54 big blinds where 18 were needed. Somebody who can pay in small coins would do
+  better. Sharing the price closes that too.
+- The rows that can't reach the bar (limping 10 hands and more, the weak kinds) play with 2 sessions each and are added here.
+
+**Beside the bar: who leaves and comes back under a new name.** Per 100 hands, at the length that is best for them:
+
+| | Worth to them, bb/100 |
+| --- | --- |
+| Against one council alone | **+1.7 ± 1.0** counted as a fifth of five, +2.1 ± 2.3 measured directly |
+| Against five councils | +7.0 ± 4.4 counted, +10.5 ± 3.7 live at 25 hands |
+
+- One council alone stays below 5. Five at one table don't.
+- **What would close it:** a credit that grows with the hands played (0.025 a hand comes to the same 7.5 in a session). A credit given once a name doesn't, because a new name is free. No credit at all does, and costs at
+  least 1.9 bb/100 more at the weak tables.
+
 ### One council among four real weak players: beside bar 2, no bar (24 December 2026, 16:09 UTC), written before it ran
 
 **Why.** That is how a bot sits that is made for tables of weaker players, and there the faker has two advantages. The gate opens with more players still in the hand, so a strike may win more. And the price is 0.06, not
 0.30, because nobody else there looks like our file. My "one council alone" sat with four copies of our file, where the gate opens only when all four have folded.
 
-**What runs** (`examples/lone.rs`). The faker plays our file for 100 hands, while the council gets to know the four others. Then they limp until the gate is open to them, five times at least, and strike as fcpa6. The council's notes stand
-still from there. The same deals are played with our file in the council's seat. LBR6 reads all five players exactly; the weak ones roll dice that depend only on the spot and the hand. Each of the three weak kinds: 12 sessions
-of 1,000 deals. Seeds: 1,317,157 for the hands before, 1,317,158 for LBR6's deals, weak tables 1,316,626.
+**What runs** (`examples/lone.rs`). The faker limps at every chance from the first hand on. Then they strike as fcpa6. The council's notes stand still: on the faker as they were when its gate first opened to them (after five
+hands at the earliest), on the four others as they were after 100 hands. So it knows the table better than it would at that moment, which is the best case for a strike. The same deals are played with our file in the council's
+seat. LBR6 reads all five players exactly; the weak ones roll dice that depend only on the spot and the hand. Each of the three weak kinds: 12 sessions of 1,000 deals. Seeds: 1,317,157 for the hands before, 1,317,158 for
+LBR6's deals, weak tables 1,316,626.
+
+*Changed at 16:38 UTC after one session.* At first the faker played our file for 100 hands, so that the council got to know the others, and limped after that. Even 20 limps didn't open the gate to them any more, so there was nothing to strike at
+(+0.000). So waiting doesn't help a faker. The run was stopped and set up as above, on the same seeds.
 
 **What it tells:** what a strike wins from this one council, in big blinds a hand. From that: the worth of a session to them (125 open hands on the credit at 0.06), and what the frozen version would lose.
 
