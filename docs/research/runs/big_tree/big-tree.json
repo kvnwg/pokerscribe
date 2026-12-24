@@ -1,0 +1,155 @@
+{
+ "format": "big-tree/1",
+ "kind": "big-tree",
+ "phase": "launch",
+ "build": null,
+ "sources": null,
+ "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. Written by tools/big_tree/make_config.py; never changed once launched.",
+ "files": {
+  "R4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  }
+ },
+ "agents": {
+  "R4": "strategy-4096000000.bps"
+ },
+ "read": "never-all-in+near-all-in",
+ "tables": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": {
+    "bytes": 1449675,
+    "sha256": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc"
+   },
+   "turn.abs": {
+    "bytes": 14289343,
+    "sha256": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e"
+   },
+   "river.abs": {
+    "bytes": 123332276,
+    "sha256": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "stages": [],
+ "slots": 64,
+ "training": {
+  "cores": 64,
+  "calibration": {
+   "after_seconds": 1200
+  },
+  "minutes": [
+   37.5,
+   75.0,
+   150.0,
+   300.0
+  ],
+  "factor": 1.0,
+  "slowest": 150000,
+  "round": 250000,
+  "max_iterations": 20000000000,
+  "trainer": {
+   "spec": {
+    "players": 6,
+    "stack_bb": 100,
+    "menu": "six-mwi",
+    "limp": "merged",
+    "abstraction": "/opt/pscloud/bundle/files/k200",
+    "training": {
+     "seed": 1317230,
+     "threads": 64,
+     "compact_scale": 100.0,
+     "regret_floor": -3100000.0,
+     "linear": [
+      55000000,
+      2200000000
+     ],
+     "dense": {}
+    }
+   },
+   "every_minutes": 30.0,
+   "report_minutes": 2.0,
+   "huge_pages": true,
+   "streamed_export": true
+  }
+ },
+ "matches": {
+  "p1a": {
+   "kind": "arena",
+   "agent": "p1",
+   "field": "R4",
+   "deals": 1000000,
+   "seed": 1317231,
+   "shard_deals": 50000
+  },
+  "p1b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p1",
+   "deals": 1000000,
+   "seed": 1317232,
+   "shard_deals": 50000
+  },
+  "p2a": {
+   "kind": "arena",
+   "agent": "p2",
+   "field": "R4",
+   "deals": 1000000,
+   "seed": 1317233,
+   "shard_deals": 50000
+  },
+  "p2b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p2",
+   "deals": 1000000,
+   "seed": 1317234,
+   "shard_deals": 50000
+  },
+  "p3a": {
+   "kind": "arena",
+   "agent": "p3",
+   "field": "R4",
+   "deals": 1000000,
+   "seed": 1317235,
+   "shard_deals": 50000
+  },
+  "p3b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p3",
+   "deals": 1000000,
+   "seed": 1317236,
+   "shard_deals": 50000
+  },
+  "p4a": {
+   "kind": "arena",
+   "agent": "p4",
+   "field": "R4",
+   "deals": 1000000,
+   "seed": 1317237,
+   "shard_deals": 50000
+  },
+  "p4b": {
+   "kind": "arena",
+   "agent": "R4",
+   "field": "p4",
+   "deals": 1000000,
+   "seed": 1317238,
+   "shard_deals": 50000
+  }
+ },
+ "memory": {
+  "reserve_gb": 30,
+  "sample_seconds": 10,
+  "shard_gb": {
+   "arena": 0.8
+  }
+ },
+ "shard_env": {
+  "RAYON_NUM_THREADS": "1",
+  "MALLOC_ARENA_MAX": "2"
+ }
+}
