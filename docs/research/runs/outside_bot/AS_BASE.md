@@ -78,17 +78,25 @@ of about +24, and a "yes" from one night says little. An error of 3 needs some 2
 | Situations (with the hand) | 6,563,284 | 1,384,710,084 |
 | Size | **28.1 MB** | 5.88 GB |
 
-Two ways:
+**How it gets here: the cut (built 24 December 2026).** On a machine that has R+:
 
-1. **Cut it out.** No program does this today. `blueprint post-process` is the place for it: a third way beside `purify` and `threshold`, that wipes every
-   number after the flop. Some 15 lines and a test. The file keeps its form, so `--play` takes it as it is. It is still 5.88 GB unpacked, but packed about
-   30 MB at most. It also wants R+'s card tables beside it (139 MB, only to open the file). It needs a machine that has R+ for about 20
-   seconds, and 6.4 GB of memory. It can be any later run on the rented machine, or the owner's Mac if R+ is there (`../a4/MAC.md` puts it there).
-   A file cut like this must never be seated: after the flop it plays at random.
-2. **Attack B where R+ already is.** The exam's job runs B beside R+ on the rented machine. 25,000 deals are about 600 million questions: some
-   1.6 hours on 64 cores at 0.6 ms each, or about $2.40 at the first exam's price. That is an estimate, and it leaves an error of about 3.
+```
+blueprint post-process --how before-the-flop --strategy R+.bps --out rplus-before-the-flop.bps
+blueprint pack --strategy rplus-before-the-flop.bps --out rplus-before-the-flop.pack      # small enough to keep
+blueprint unpack --packed rplus-before-the-flop.pack --out rplus-before-the-flop.bps      # anywhere else
+outside-lbr6 --settings fcpa6 --play blueprint:rplus-before-the-flop.bps?read=never-all-in+near-all-in --against ...
+```
 
-**My advice: the first.** Once it is cut, every later file can be attacked on a free machine with R+'s own play before the flop.
+- **It isn't a full-size file with zeros**, as I had proposed, but an ordinary strategy file of the same tree without any number after the flop. So it is 28.1 MB
+  from the start and needs no card tables.
+- **Tried on two lab files of R+'s own tree** (6,929,570 decisions, trained for 2 and 8 minutes): the cut takes 6 seconds and 0.7 GB of memory. 400 deals of fcpa6 with
+  the whole file and with the cut one are the same to the last digit.
+- **Packed: 1.9 and 2.2 MB** (with `xz`: 2.5 and 2.9). R+ itself will take more, because its long training has visited far more hands: at most about 15 MB, an estimate.
+  The packed file carries the checksum, and unpacking gives the same file byte for byte.
+- **It can't be seated by mistake.** Every program refuses it as a player. Only LBR6 takes it, as `--play`, and only with settings that read nothing after the
+  flop (fcpa6, not wide-T).
+
+**Not done:** R+ isn't on this machine, so its own cut is made in the next paid run. After that every later file can be attacked on a free machine.
 
 ## Part 3: our own reader of B's file
 
