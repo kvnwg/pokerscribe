@@ -26,7 +26,7 @@ seat free-minraise.json S=S.bps,MWI=MWI.bps bots:minraise 1317213
 seat free-raise.json S=S.bps,MWI=MWI.bps bots:raise 1317214
 
 # 2. Can search stand on six-mwi? Coarse tables: the question is whether it runs, never how well it plays.
-step leaf.txt "$B/search" leaf --strategy MWI.bps --tables "$K" --deals 1000 --seed 1317224 --threads "$T"
+step leaf.txt "$B/search" leaf --strategy MWI.bps --tables "$K" --lanes 16 --deals "${LEAF:-1000}" --seed 1317224 --threads "$T"
 step search.json "$B/search" table-match --strategies "MWI.bps?$R,search6:MWI.bps?$R&multi=average" --tables "$K" --deals 300 --seed 1317224 --threads "$T" --aivat off --map on
 rm -f MWI.bps.leaf
 
