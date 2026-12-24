@@ -20,3 +20,5 @@
 2026-12-24T20:33:28Z free-amateur.json done
 2026-12-24T20:33:45Z free-learned.json done
 2026-12-24T20:38:04Z fcpa6-mwi.txt done
+2026-12-24T20:41:13Z fcpa6-lean.txt done
+2026-12-24T20:41:47Z free-odd.json done
