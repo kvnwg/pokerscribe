@@ -52,6 +52,27 @@ def test_the_settings(kit, tmp_path):
     assert "already exists" in kit.settings(str(tmp_path))
 
 
+def test_the_sources_may_have_an_uncommitted_stranger_and_nothing_else(kit, tmp_path, monkeypatch):
+    (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=b\nSERVICE_ACCOUNT=s\n")
+    kit.settings(str(tmp_path))
+    changed = []
+
+    def git(cmd, **_):
+        out = "abc1234" if cmd[1] == "log" else "\n".join(f"?? {x}" for x in changed if any(x.startswith(p) for p in cmd[4:]))
+        return kit.subprocess.CompletedProcess(cmd, 0, out + "\n", "")
+
+    monkeypatch.setattr(kit.subprocess, "run", git)
+    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, and the second stranger's file.json is in it"
+    changed.append(kit.STRANGER)
+    assert kit.sources(str(tmp_path)).endswith("isn't committed yet") and os.path.join(J.ROOT, kit.STRANGER) == MC.SECOND
+    changed.append("tools/exam/job.py")
+    assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+    changed.clear()
+    cfg = kit.config()
+    monkeypatch.setattr(kit, "config", lambda: {**cfg, "threads": 1})       # another checkout would make another config
+    assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+
+
 def test_the_files_step_names_no_bucket(kit, tmp_path, monkeypatch):
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\n")
     kit.settings(str(tmp_path))

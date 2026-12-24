@@ -9,18 +9,27 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **A. Long before** (none of it waits for the second stranger): the owner's yes, and on main this folder, the outside bot's fix (#346) and the
 second stranger's kit (#349). Its card tables are in `~/abstraction/k200-second` since its own launch.
 
-**B. Within minutes of the second stranger's pass.** Steps 1 to 5 take about five minutes. No merge is waited for: the config pins the new file by
-its sha256.
+**B. Within minutes of the second stranger's pass.** Steps 1 to 5 take about five minutes, and no merge is waited for.
 
-**1. The code and the second stranger.** The last command is the one that fills in the blank: it writes `file.json`, and refuses if the
-stranger didn't pass. Afterwards `git status` must list exactly one line, `?? docs/research/runs/exam/strangers/second/file.json`. Commit
-that file by a pull request while the exam runs.
+**Which commit the config is made from:** main as step 1 pulls it. The config pins the content of `engine/`, of the exam's own programs in
+`tools/` and of `file.json`, not a commit's name. So `file.json` may still be uncommitted, or come in by a commit of its own before or after
+step 2: the config is the same. From step 1 to step 5 don't pull anything else. If `engine/` or `tools/` changes, step 2 says `SOURCES DIFFER`.
+
+**1. The code, then the second stranger.** After the pull nothing may be listed.
 
 ```bash
-cd ~/pokerscribe && git switch main && git pull --ff-only && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results && git status --short
+cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
-**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match`.
+This fills in the blank, and refuses if the stranger didn't pass. It must print `wrote` and the file's path. Leave it out if `file.json` is
+on main already. Commit the file by a pull request, at the latest while the exam runs.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results
+```
+
+**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, which goes into the
+result. Before the launch the same second command may be repeated at any time.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/first/prepare.py settings && python3 docs/research/runs/exam/first/prepare.py sources

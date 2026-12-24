@@ -2,7 +2,8 @@
 
     python3 docs/research/runs/exam/first/prepare.py settings       # this run's tools/cloud file, with the account lines
                                                                     # of an earlier run's, and the config beside it
-    python3 docs/research/runs/exam/first/prepare.py sources        # the config was made from exactly this checkout
+    python3 docs/research/runs/exam/first/prepare.py sources        # the config was made from exactly this checkout, and which
+                                                                    # commit that is
     python3 docs/research/runs/exam/first/prepare.py files          # every file the run takes from the bucket: name, size
     python3 docs/research/runs/exam/first/prepare.py result DIR     # the scorecards, then: which file is the new base?
 
@@ -25,6 +26,7 @@ if ROOT not in sys.path:
 from tools.exam import read as R  # noqa: E402
 
 FIRST, OTHER = "l4096", "r4"
+STRANGER = "docs/research/runs/exam/strangers/second/file.json"
 SECOND_RUN = "stranger2"        # the run that trains our second stranger (its RUN_NAME)
 
 
@@ -54,9 +56,14 @@ def settings(conf: str = CONF) -> str:
 def sources(conf: str = CONF) -> str:
     with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
         got = json.load(f)
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "engine", "tools"], cwd=ROOT, capture_output=True,
-                           text=True, check=True).stdout.strip()
-    return "SOURCES DIFFER: stop" if dirty or got != config() else "sources match"
+
+    def git(*x: str) -> str:
+        return subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    if git("status", "--porcelain", "--", "engine", "tools") or got != config():
+        return "SOURCES DIFFER: stop"
+    new = git("status", "--porcelain", "--", STRANGER)
+    return f"sources match: commit {git('log', '-1', '--format=%h')}, and the second stranger's file.json " + ("isn't committed yet" if new else "is in it")
 
 
 def files(conf: str = CONF) -> str:
