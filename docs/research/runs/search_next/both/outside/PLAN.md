@@ -1,5 +1,8 @@
 # One bot with both, on the outside bot's file
 
+**Not started, because search on the river alone failed on B** (24 December, 16:45 UTC; `../../../outside_bot/river/RESULTS.md`, on `claude/outside-river-1` until that is in main).
+With nothing won by the river there is nothing to add to the council. The script and the reading are tested and stay for a better searcher.
+
 24 December 2026, $0, two free machines. **Written and pushed before the first hand.** Passing here adopts nothing: the exam does.
 
 B is the outside bot's file of 28 GB, played by our own reader. The question is the one of `../PLAN.md`, asked on B: is the council plus search on the river at least as good as the
