@@ -58,6 +58,10 @@ Until then only the steps and the missing files are looked at.
 **The machines may differ in nothing but their seeds** (and in which tree they train first). The reader checks it from their lines and refuses the whole reading otherwise: the same card tables, each machine's own seeds, the same
 number of sessions and seconds of training, and errors of the cards that fit the same number of deals (the number itself isn't in the lines). How many rounds each made in its time is shown.
 
+**Stopped once, and why (19:03 UTC).** The first `train mwi` failed at once on machines 1, 3 and 5: `memory allocation of 17179869184 bytes failed`. The trainer asks for one block of 17.2 GB of address space and touches only part
+of it, and Linux refuses a single request larger than the machine's memory. It is my omission: my own machine had `vm.overcommit_memory=1` since the morning, so the trial didn't show it, and `run.sh` doesn't say it. The machines set
+it for themselves (`echo 1 > /proc/sys/vm/overcommit_memory`) and gave the same command again; 2, 4 and 6 were to set it before. No figure had been made. Script, sizes and seeds are unchanged, and it changes no result: only when memory is granted.
+
 ## What it can't show
 
 - **200 card groups**, and a long training. A full-size file gets about 20 times these rounds for 3.3 times the groups (estimated).
