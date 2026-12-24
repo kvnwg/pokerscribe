@@ -121,7 +121,8 @@ impl<'a> View<'a> {
         self
     }
 
-    pub(crate) fn finished(state: &'a State, seat: usize, seed: u64, net: i64) -> View<'a> {
+    /// What `seat` sees once the hand is over, with its result `net`: the view of [`Player::end_hand`].
+    pub fn finished(state: &'a State, seat: usize, seed: u64, net: i64) -> View<'a> {
         View {
             net: Some(net),
             ..View::new(state, seat, seed)
