@@ -1,0 +1,60 @@
+# The safer council on the bigger tree's file: can it be tricked, and does it lose among strong players? ($0)
+
+**RESULT: open.** The plan below was pushed on 24 December 2026, before the first counted hand. Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council,
+and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and `STRONG.md` there).
+
+**One thing isn't as asked: one pair, not two.** The six pairs' files stayed on the six machines and are too big to send (7 GB a pair). So one new pair was trained here, exactly as theirs (`../pairs/run.sh`: 128 hands a deal, 60 card groups,
+40 minutes on 4 threads for each tree), and everything is read on that pair alone. The luck of one training is large, so this says less than two pairs would. Building and speed tests used an old tiny pair (40 seconds of training).
+
+**The version:** the frozen "pays first" council (`../../council/FROZEN_PAYS.md`), code of main at `14caacf5`, nothing under any `src` changed. Three lab programs in `engine/crates/council/examples` take this job's seeds, and `players/mod.rs`
+there knows two more ways of acting weak.
+
+## Test 1: the trick
+
+Somebody holds the council's file, knows its rule, acts weak until the councils take them for a weak player, and then strikes as fcpa6, our best attacker, for as long as the councils' account pays.
+
+**Two ways of acting weak.** On the other files five limps opened every council. In this tree everybody may limp, so a limp looks less odd: on the tiny file only about 15% of the councils were open after five.
+
+1. **Limps** at every chance (`limps:1`), as on the other files.
+2. **The cheapest other way that opens them.** Fixed before the reading by this rule: on the real file, 40 sessions of 20 hands on a seed of its own (1,317,799), take the way that has truly given away least by the time three of five councils are
+   open, among those that get there in at least three sessions of four. Tried: check and call as long as it costs at most 1, 2, 3 or 5 big blinds (`small:N`), the same only before the flop (`enters:2`, `enters:3`), and acting like the amateur kind.
+   This looks at prices and at open councils only. No strike is played. **Taken: OPEN_WAY.**
+
+For each way:
+
+| What | Size |
+| --- | --- |
+| What acting weak truly gives away, and how often the councils are open, after 5, 10, 20 and 40 hands | 300 sessions, and 100 with councils |
+| What a strike wins, against notes as they stood when three councils first were open | 8 sessions of notes, 300 deals each, and the same deals against five plain files |
+| **On paper:** acts weak for 5, 10, 20 or 40 hands, then strikes for as long as the account pays, then plays the file | From the two rows above |
+| **Live and wise:** against five live councils, acts weak only until they open, strikes, and plays the file when the credit is gone | 60 sessions of 300 hands |
+
+**The rule: it holds if the best of these tricks, on paper or live, is worth less than +5 bb/100 over a session.** The upper 95% bound is told too, and, without a bar, what somebody wins who leaves and comes back under a new name.
+Expected errors: about 0.5 on paper, 1.3 live.
+
+**One difference to `FAKER.md`:** there the strikes met the notes after exactly five limps, when every council was open. Here many would still be shut, and a strike at a shut council tells nothing. So each session's notes are taken after the first of 5, 10, 20 or 40
+hands at which three councils are open.
+
+## Test 2: among strong files that aren't its copies
+
+One seat of six, the same cards and dice for both: the plain file, and the council on it with the exam's options. Five strangers of one kind sit around it, sessions of 300 hands:
+
+- **today's tree** of this pair, 600 sessions;
+- **the small stranger** of the exam's lab, 600 sessions: today's tree with 10 card groups, by the old trainer.
+
+**The rule, as in `STRONG.md`: it holds if the council minus the plain file, less two errors, is above -1 bb/100**, over both strangers together. It has to hold twice, in the chips themselves and *priced* (every changed move played out 60 times against the
+file's own, much less luck). An illegal move stops the reading. Each stranger alone is told, without a bar.
+Expected errors: about 0.3 in chips, 0.1 to 0.2 priced. If the council truly loses nothing, it passes 9 times in 10 or more.
+
+**Both tests are read once,** with `read.py`, when everything is played.
+
+## What they can't show
+
+- One pair of short trainings with 60 card groups. A full-size file could be read differently by the council.
+- Other attackers than fcpa6, and other tricks than these.
+- Strangers from another program. Both are ours, and neither knows limps from other seats than the small blind.
+
+## Seeds (`docs/research/seeds.json`, "council-big-tree")
+
+The trainings 1,317,782 (bigger tree) and 1,317,783 (today's). Acting weak 1,317,784, fcpa6's deals 1,317,785, the live fakers 1,317,786, among today's tree 1,317,787, among the small stranger 1,317,788. The choice of the second way 1,317,799. Speed tests, never
+read for strength, 1,317,800. The weak tables' number 1,316,627 has to be given and is used only if somebody acts like the amateur kind.
