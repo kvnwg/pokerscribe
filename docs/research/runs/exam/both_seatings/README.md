@@ -22,6 +22,33 @@ is judged twice: with one seating, then with both. The attackers are taken as pa
 
 - A version that is better among strong files loses nothing.
 - A version that is better only at the weak tables loses 14 points of chance with one stranger. The limit is close to
-  the error there: 0.75 against 0.35. With the two strangers the exam needs before it decides anyway, it loses 1 point.
-- The effects are made up. How much a real version gains in the other seating isn't known yet.
+  the error there: 0.75 against 0.25. With the two strangers the exam needs before it decides anyway, it loses 1 point.
+- The effects are made up. The small files below did about as well in one seating as in the other.
 - The seven old tables change no chance. They decide nothing.
+
+## The small whole run (24 December 2026, $0)
+
+The whole job on 4 cores with small files (README of the crate, "On a free container"), tuning seeds 1,316,621 to
+1,316,624. It took 44 minutes: building 2, preparing 6, the tables 29, the attackers 4, BR6 3. **The exam was sound:**
+the known reading came out the same to the last digit, all four bad versions were refused by the check that is there for
+them, and `twin` read exactly 0 everywhere, in the other seating too. Nobody made an illegal move.
+
+The longer-trained small file (`two`) against the shorter-trained one, in bb/100:
+
+| | First seating: one of it among five F | Other seating: what F wins more from five of it |
+| --- | --- | --- |
+| F is the shorter-trained file | +3.65 ± 0.23 | -3.36 ± 0.25 |
+| F is the stranger | +2.54 ± 0.22 | -2.86 ± 0.24 |
+| Both | +3.09 ± 0.16 | -3.11 ± 0.18, must be under 0.75: holds |
+
+The two seatings give nearly the same size, so the same limit fits both.
+
+**A real bad version.** The quick thinking step beats copies of its own file and loses to strangers. In the other seating
+the stranger wins 10.2 ± 2.2 more from five thinkers than from five of the file they think on (500 sessions, seed 1,316,625).
+In the first seating the thinker lost 10.7 ± 1.2 to that stranger. So the new limit refuses it too. This is a reading by
+hand: the thinker's row in the exam still plays the first seating only.
+
+**The seven old tables**, `two` over `one`: +3.19 ± 0.24 on average, from -0.46 ± 0.73 (`maniacs`) to +13.48 ± 1.14
+(`stations`).
+
+**Time in this run**: the other seating 3 minutes, the old tables 1.5.
