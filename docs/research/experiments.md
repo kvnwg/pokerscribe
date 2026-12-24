@@ -11627,6 +11627,9 @@ Lab file, bb/100, one standard error, seeds 1,317,117, 1,317,128 to 130 and 1,31
   them at one table.
 - **Who leaves and comes back under a new name** gets the credit again: about 2 per 100 hands from one council alone (+1.7 ± 1.5, the highest row +2.4 ± 2.7), 7 to 11 from five. A credit that grows with the hands would close it.
 - **It costs 4.4 at the weak tables**, more than 2, so which of the two is used is the owner's decision. Frozen at 97198bb2 (`runs/council/FROZEN_PAYS.md`). Nothing is adopted.
+- **The attack test with search on the river in the same bot** (`&river=0.2`, code on a branch, not in main; the same deals, seeds 1,317,150, 155 and 156): the bar of 5 holds, **+3.6 ± 1.3** for the best of three attacks, counted against
+  the same bot with its gate shut; +1.4 ± 1.2 against the plain file, where the version without the river has +1.6 ± 1.1. River search makes the shut bot harder to hit (fcpa6 wins 0.20 ± 0.04 big blinds a hand less from five) and a faker who
+  limps switches most of that off. `runs/council/PLAN.md`, "The attack test again".
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
@@ -11988,6 +11991,18 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - **What**: at every pot of two that one seat reaches, a long solve says what the file's play on that street gives up and what the searcher's does. Lab file with 10 card groups, five copies of it at the table.
   Method written first. **`runs/search_next/streets/PAPER.md`.**
 - **River +3.6 ± 0.4, turn +1.9 ± 0.3, flop +4.1 ± 0.9 bb/100.** About half of a paper gain has reached the chips so far. A river solve costs a tenth of a core second, a flop solve 1.7, a turn solve 14.
+
+## What a wrong guess of the others' hands costs river search (24 Dec 2026, $0)
+
+`docs/research/runs/search_next/river/truth/RESULTS.md`, plan and bars in `river/TRUTH.md`. 17,894 rivers of two from ten tables (tuning seed 1,316,685), each played on in three ways and worked out over all hands: the plain file, today's search
+(20% blind guess), and the same search told what the others really hold. Read once.
+
+- **The outside bot's file at `learned`:** the guess costs 1.57 ± 0.17, but the truth beats the plain file by only 0.21 ± 0.22. Not above zero, so a better reading of weak players stops here.
+- **The same file among five of our lab file:** the guess costs 3.09 ± 0.21, the truth beats the plain file by 1.30 ± 0.28. Both bars hold, so a next step may be proposed. By the rule on bet sizes their reading comes first. In % of the pot,
+  though, the guess costs as much after known sizes (1.7) as after odd ones (1.9).
+- **Our lab file:** the truth beats it by 1.1 to 6.0, today's search by 0.5 to 2.3.
+- The instrument agreed with all five matches of the outside bot's file, within 1.2 joint errors.
+- **Next, proposed:** the same test with R4 in the seat, about an hour on 4 cores, $0. Nothing is adopted.
 
 ## Search on the river alone: passes on our lab files, fails on the outside bot's (24 Dec 2026, $0)
 

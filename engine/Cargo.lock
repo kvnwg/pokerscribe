@@ -224,7 +224,6 @@ dependencies = [
  "nlhe",
  "outside",
  "rayon",
- "search",
 ]
 
 [[package]]
@@ -310,6 +309,7 @@ dependencies = [
 name = "exam"
 version = "0.1.0"
 dependencies = [
+ "abstract_game",
  "arena",
  "blueprint",
  "council",

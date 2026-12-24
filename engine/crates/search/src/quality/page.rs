@@ -11,10 +11,8 @@ use serde_json::{json, Value};
 use super::decisions::{count, DecisionCounts, Pots};
 use super::hands::{tables, Table, COPIES};
 use super::reading::{read_table, TableLooks, STREETS};
-use super::spots::{collect, score, score_two, KindReading, OnAny, Reference, Scored, Spot, SpotKind};
+use super::spots::{collect, score, KindReading, Reference, Scored, Spot, SpotKind};
 use super::{Mean, FEWEST, FEWEST_DECISIONS};
-use crate::agents::over_reader;
-use crate::over::PREFIX as OVER;
 use crate::seat6::{Named, PREFIX};
 use crate::six::Search6;
 
@@ -68,44 +66,8 @@ pub struct Findings {
     pub seconds: [f64; 3],
 }
 
-/// Check A for searchers over any strategy: pots of two on the river and the turn, which is all they search.
-fn run_over(plan: &Plan, say: &(dyn Fn(&str) + Sync)) -> Result<Findings, String> {
-    if plan.checks != "a" || plan.kinds.iter().any(|k| !matches!(k, SpotKind::River2 | SpotKind::Turn2)) {
-        return Err("search over any strategy (over:) has check A only, on pots of two: --checks a --kinds river2,turn2".into());
-    }
-    let base = |name: &str| name.split_once('@').map(|x| x.1.to_string());
-    if plan.agents.iter().any(|a| !a.starts_with(OVER) || base(a) != base(&plan.agents[0])) {
-        return Err("searchers checked together search on one strategy".into());
-    }
-    let open = |name: &String| over_reader(name).expect("an over: name").map(|o| OnAny { over: o.over, table: o.table });
-    let agents: Vec<OnAny<_>> = plan.agents.iter().map(open).collect::<Result<_, _>>()?;
-    let t0 = Instant::now();
-    let spots: Vec<Spot> = plan
-        .kinds
-        .iter()
-        .flat_map(|&k| collect(&agents[0], k, plan.spots, plan.seeds[0], 400_000, plan.table.as_deref()))
-        .collect();
-    let scored = score_two(&agents, &spots, &plan.reference);
-    let spots = by_kind(plan, scored, say);
-    Ok(Findings { names: plan.agents.clone(), spots, tables: Vec::new(), decisions: Vec::new(), seconds: [t0.elapsed().as_secs_f64(), 0.0, 0.0] })
-}
-
-fn by_kind(plan: &Plan, mut scored: Vec<Scored>, say: &(dyn Fn(&str) + Sync)) -> Vec<(SpotKind, Vec<Scored>)> {
-    let mut out = Vec::new();
-    for &kind in &plan.kinds {
-        let (of_kind, others) = scored.into_iter().partition(|s| s.kind == kind);
-        say(&format!("{}: {} spots", kind.name(), Vec::len(&of_kind)));
-        out.push((kind, of_kind));
-        scored = others;
-    }
-    out
-}
-
 /// Opens the searchers of `plan` (files mapped unless a name says otherwise) and runs its checks.
 pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync)) -> Result<Findings, String> {
-    if plan.agents.iter().any(|a| a.starts_with(OVER)) {
-        return run_over(plan, say);
-    }
     let named = |name: &String| Named::parse(name.strip_prefix(PREFIX).unwrap_or(name));
     let named: Vec<Named> = plan.agents.iter().map(named).collect::<Result<_, _>>()?;
     let first = named.first().ok_or("a searcher to check (--agent)")?;
@@ -128,7 +90,13 @@ pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync
         // Every kind's spots in one go, so that the last slow one of a kind holds nobody up.
         let spots: Vec<Spot> =
             plan.kinds.iter().flat_map(|&k| collect(file, k, plan.spots, plan.seeds[0], 400_000, plan.table.as_deref())).collect();
-        found.spots = by_kind(plan, score(&agents, &spots, &plan.reference), say);
+        let mut scored = score(&agents, &spots, &plan.reference);
+        for &kind in &plan.kinds {
+            let (of_kind, others) = scored.into_iter().partition(|s| s.kind == kind);
+            say(&format!("{}: {} spots", kind.name(), Vec::len(&of_kind)));
+            found.spots.push((kind, of_kind));
+            scored = others;
+        }
         clear();
         found.seconds[0] = t0.elapsed().as_secs_f64();
     }

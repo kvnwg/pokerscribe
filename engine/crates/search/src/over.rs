@@ -36,6 +36,7 @@ use nlhe::{Action, Card, Chips, Street};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{card_mask, combo_index};
 use crate::floor;
+use crate::quality::rest::{by_hand, Moves};
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
 use crate::solve::{solve_late_street, Extras, Inputs, Settings, StreetSolve};
@@ -115,12 +116,14 @@ struct Caches {
 
 /// A strategy with search on top ([module](self)).
 pub struct Over<S: ?Sized> {
-    pub(crate) base: Arc<S>,
-    pub(crate) menus: Arc<dyn Offers + Send + Sync>,
-    pub(crate) settings: Settings,
+    base: Arc<S>,
+    menus: Arc<dyn Offers + Send + Sync>,
+    settings: Settings,
     limit: Limit,
     turn: bool,
     reader: Option<Arc<dyn ActionModel + Send + Sync>>,
+    /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
+    given: Option<Arc<TableRanges>>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -134,13 +137,36 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, limit, turn, reader: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, limit, turn, reader: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
     pub fn read_by(mut self, reader: Arc<dyn ActionModel + Send + Sync>) -> Over<S> {
         self.reader = Some(reader);
         self
+    }
+
+    /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
+    /// those chances of every seat's hands, not from its own reading: no guess and no blind share. Only for measuring
+    /// what the guess costs ([`crate::quality::rest`]); at a table nobody knows them.
+    pub fn beside(&self, given: Option<Arc<TableRanges>>) -> Over<S> {
+        let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
+        Over {
+            base: Arc::clone(&self.base),
+            menus: Arc::clone(&self.menus),
+            settings: self.settings.clone(),
+            limit: self.limit,
+            turn: self.turn && given.is_none(),
+            reader: self.reader.clone(),
+            given,
+            caches: Mutex::new(caches),
+            asked: Default::default(),
+        }
+    }
+
+    /// The strategy it searches on.
+    pub fn base(&self) -> &Arc<S> {
+        &self.base
     }
 
     pub fn counts(&self) -> Counts {
@@ -185,7 +211,10 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The ranges a solve starts from: small weights cut, and the blind share in every other seat's.
-    pub(crate) fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+    fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+        if let Some(given) = &self.given {
+            return Arc::clone(given);
+        }
         let tracked = self.ranges(public, street, me);
         if !self.settings.guesses() {
             return tracked;
@@ -203,7 +232,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
-    pub(crate) fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
+    fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
         let (me, street, history) = (public.current_player()?, public.street(), public.history());
         if !self.searches(public, street) {
             return None;
@@ -337,6 +366,19 @@ fn small_share(before: &PublicState<'_>, a: Chips, b: Chips, x: Chips) -> f64 {
     let pot = (before.pot() + call - before.bets()[seat]) as f64;
     let [a, b, x] = [a, b, x].map(|size| (size - call) as f64 / pot);
     ((b - x) * (1.0 + a) / ((b - a) * (1.0 + x))).clamp(0.0, 1.0)
+}
+
+/// One solve answers for every hand, so it is looked for once.
+impl<S: Strategy + Send + Sync + ?Sized> Moves for Over<S> {
+    fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
+        let plan = self.plan(public);
+        by_hand(hands, weights, &mut |hand, out| {
+            if !plan.as_ref().is_some_and(|plan| plan_probs(plan, public, hand, out)) {
+                out.clear();
+                self.base.action_probs(public, hand, out);
+            }
+        })
+    }
 }
 
 impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {

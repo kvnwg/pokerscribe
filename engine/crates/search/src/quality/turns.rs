@@ -18,7 +18,7 @@ use lbr::{PublicState, NUM_COMBOS};
 use nlhe::{Action, State, Street};
 use rayon::prelude::*;
 
-use super::hands::{file_action, play, table, Plain, HERO};
+use super::hands::{file_action, file_probs, play, table, HERO};
 use super::spots::{combo_seed, on_tree, spread};
 use super::vector::{Against, River};
 use super::Mean;
@@ -162,7 +162,7 @@ fn one<B: Bucketer + Sync + Send + 'static>(
     let hands = spread(&dealt, &order, j.scored, rng.next_f64());
     let file_row = |node: u32, combo: usize, out: &mut [f64]| {
         let actions: Vec<Action> = tree.actions(node).collect();
-        on_tree(&agent.bp.probs(tree.state(node), combo_cards(combo)), &actions, out);
+        on_tree(&file_probs(&agent.bp, tree.state(node), combo_cards(combo)), &actions, out);
     };
     let mean = |value: &mut dyn FnMut(usize, usize) -> f64| {
         let lost = |&h: &usize| best.best(h) - value(h, best.combos[h] as usize);

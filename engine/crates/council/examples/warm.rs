@@ -22,7 +22,6 @@ use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen};
 use council::agent::{heard, Listener, Named};
 use council::notes::Notes;
 use council::strategy::Frozen;
-use search::agents::open_council;
 
 #[path = "players/mod.rs"]
 mod players;
@@ -44,7 +43,7 @@ fn main() {
     let write = number("write", "4");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let name = format!("{}{sep}{}", get("file", ""), get("council", ""));
-    let council = Arc::new(Named::parse(&name).and_then(|x| open_council(&x)).unwrap_or_else(|e| panic!("{name}: {e}")));
+    let council = Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
     assert!(council.remembers(), "a council without notes has nothing to fool");
     let config = SessionConfig {
         hands: after.iter().copied().max().expect("--hands"),

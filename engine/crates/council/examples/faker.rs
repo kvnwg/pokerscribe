@@ -30,7 +30,6 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::agent::Lbr6Setup;
 use lbr6::config::Lbr6Config;
 use nlhe::{Action, Card, Config, State};
-use search::agents::open_council;
 
 #[path = "players/mod.rs"]
 mod players;
@@ -184,7 +183,7 @@ fn main() {
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let open = |options: &str| {
         let name = format!("{}{sep}{options}", get("file", ""));
-        Named::parse(&name).and_then(|x| open_council(&x)).unwrap_or_else(|e| panic!("{name}: {e}"))
+        Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}"))
     };
     let council = Arc::new(open(get("council", "")));
     let plain = agent("plain", Arc::new(open("kinds=none&notes=off&gate=off")));

@@ -61,7 +61,7 @@ fn main() -> Result<(), String> {
     let (path, tables) = file.split_once("?tables=").ok_or("FILE?tables=DIR")?;
     let reader = Reader::open(Path::new(path), Path::new(tables)).map_err(|e| e.to_string())?;
     let name = format!("over:{options}@plcp:{file}");
-    let over = search::agents::over_reader(&name).ok_or("not a searcher's name")??.over;
+    let (over, _) = search::agents::over_reader(&name).ok_or("not a searcher's name")??;
     let mut arms = open(&[&format!("plcp:{file}")])?;
     arms.push(agent_beside(&name, over.clone()));
     let others = match table.strip_prefix("strong:") {

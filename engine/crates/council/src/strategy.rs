@@ -126,18 +126,13 @@ impl Readable {
     /// `frozen=FILE@SESSION@HANDS`, notes that stay as they are ([`Frozen`]); `place` is then our seat,
     /// counted from the attacker's. `seldom=N`: another bar than [`SELDOM`].
     pub fn named(rest: &str, place: Option<usize>) -> Result<Readable, String> {
-        Readable::named_by(rest, place, &|named| named.open())
-    }
-
-    /// The same, with the council itself opened by `open`.
-    pub fn named_by(rest: &str, place: Option<usize>, open: &dyn Fn(&Named<'_>) -> Result<Council, String>) -> Result<Readable, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let (frozen, options): (Vec<_>, Vec<_>) = options.split('&').partition(|x| x.starts_with("frozen="));
         let (seldom, options): (Vec<_>, Vec<_>) = options.into_iter().partition(|x| x.starts_with("seldom="));
         let share = |x: &&str| x["seldom=".len()..].parse().ok().filter(|x| (0.0..=1.0).contains(x));
         let seldom = seldom.first().map_or(Some(SELDOM), share).ok_or("seldom=: a number from 0 to 1")?;
         let name = format!("{file}?{}", options.join("&"));
-        let council = open(&Named::parse(&name)?)?;
+        let council = Named::parse(&name)?.open()?;
         if !council.is_fixed() {
             return Err("only a fixed council can be read: give it salt=N".into());
         }
@@ -164,10 +159,10 @@ impl Readable {
         Readable { seldom, ..self }
     }
 
-    /// The file's moves with `hand` at `s`, and their chances; on the river ours by search, if we have one.
+    /// The file's moves with `hand` at `s`, and their chances.
     fn homes(&self, s: &State, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
         probs.clear();
-        self.council.own(s, hand, probs);
+        self.council.file().chances(&PublicState::new(s), hand, probs);
         match self.council.drawn(spot, hand, probs) {
             Some(home) => vec![(home, 1.0)],
             None => {

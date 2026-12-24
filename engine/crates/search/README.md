@@ -1893,7 +1893,6 @@ method.
   item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
-- `examples/gate.rs`: does the council take copies of a bot for somebody else?
 - `src/over.rs`: search over any strategy, on the turn and the river (`over:OPTIONS@NAME`).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,

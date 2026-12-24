@@ -9,8 +9,8 @@ use std::time::Duration;
 use arena::{Agent, Player, View};
 use blueprint::seat::visible_state;
 use blueprint::{Load, ReadRules, TableBlueprint};
-use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, State, Street};
+use lbr::{ActionProbs, PublicState};
+use nlhe::{Action, Card, State};
 use outside::plcp::reader::Reader;
 
 use crate::account::paid;
@@ -82,9 +82,6 @@ pub struct Options {
     pub quiet: Option<f64>,
     /// Draws the invented players and the amateurs.
     pub library_seed: u64,
-    /// Our own move on the river of a pot of two comes from search on top of the file, with this blind share, instead of
-    /// from the file ([`Council::with_river`]). The searcher lives in the `search` crate, which opens such a name.
-    pub river: Option<f64>,
 }
 
 impl Default for Options {
@@ -101,7 +98,6 @@ impl Default for Options {
             hedge: HEDGE,
             quiet: Some(QUIET),
             library_seed: 1,
-            river: None,
         }
     }
 }
@@ -109,8 +105,6 @@ impl Default for Options {
 /// The council, shared by every seat and thread that plays it.
 pub struct Council {
     file: Arc<dyn File>,
-    /// Who makes our own move on the river, if not the file.
-    river: Option<Arc<dyn Strategy + Send + Sync>>,
     library: Vec<Vec<Model>>,
     /// By kind: the models a fixed council asks when it knows nothing, and after them all the rest.
     order: Vec<Vec<usize>>,
@@ -119,8 +113,6 @@ pub struct Council {
     options: Options,
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
-    /// Decisions a fixed council was asked about, and those at which nothing kept it quiet ([`Council::acted`]).
-    acted: [AtomicU64; 2],
 }
 
 /// What is known of each seat's player. `None`: nothing.
@@ -140,23 +132,7 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, river: None, library, order, say, options, struck: AtomicU64::new(0), acted: Default::default() }
-    }
-
-    /// The same council, with `river` for its own move on the river: the move it falls back on, and the one that the others
-    /// are compared with. Everything it asks about the other players stays the file's: who is like us, what they hold, what
-    /// a move is worth against copies of us, and how a hand is played out.
-    pub fn with_river(self, river: Arc<dyn Strategy + Send + Sync>) -> Council {
-        Council { river: Some(river), ..self }
-    }
-
-    /// The chances of our own moves with `hand` at `s`, before anybody else is asked.
-    pub fn own(&self, s: &State, hand: [Card; 2], out: &mut ActionProbs) {
-        let public = PublicState::new(s);
-        match &self.river {
-            Some(river) if s.street() == Street::River => river.action_probs(&public, hand, out),
-            _ => self.file.chances(&public, hand, out),
-        }
+        Council { file, library, order, say, options, struck: AtomicU64::new(0) }
     }
 
     pub fn file(&self) -> &dyn File {
@@ -194,10 +170,10 @@ impl Council {
         (0..self.library.len()).map(of_kind).collect()
     }
 
-    /// The move we make by ourselves at `view`, the file's, where `s` is what it shows.
+    /// The move our file makes at `view`, where `s` is what it shows.
     pub fn home(&self, view: &View<'_>, s: &State, probs: &mut ActionProbs) -> Action {
         probs.clear();
-        self.own(s, view.hole(), probs);
+        self.file.chances(&PublicState::new(s), view.hole(), probs);
         if matches!(self.options.fixed, Some(Fixed { home: true, .. })) {
             return self.drawn(spot(&turned(s)), view.hole(), probs).expect("a fixed draw");
         }
@@ -215,12 +191,6 @@ impl Council {
     /// How many decisions at the table ran out of time ([`Fixed::limit`]) and made the file's move.
     pub fn struck(&self) -> u64 {
         self.struck.load(Ordering::Relaxed)
-    }
-
-    /// Decisions a fixed council was asked about, and those at which it compared moves: everybody still in had paid and was surely
-    /// unlike us.
-    pub fn acted(&self) -> [u64; 2] {
-        [0, 1].map(|i: usize| self.acted[i].load(Ordering::Relaxed))
     }
 
     pub fn is_fixed(&self) -> bool {
@@ -296,7 +266,6 @@ impl Council {
         if self.library.is_empty() {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
-        self.acted[0].fetch_add(1, Ordering::Relaxed);
         let file = &*self.file;
         if !self.everybody_paid(s, known) {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -314,7 +283,6 @@ impl Council {
                 return asked.iter().map(|x| x.homes.clone()).collect();
             }
         }
-        self.acted[1].fetch_add(1, Ordering::Relaxed);
         others.live().iter().for_each(|&seat| followed.open[seat] = true);
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         if unstored.iter().all(|gap| *gap) {
@@ -552,8 +520,7 @@ impl<'a> Named<'a> {
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`].
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
-    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups. `river=X` from 0 to 1 is
-    /// [`Options::river`].
+    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let mut named = Named {
@@ -598,10 +565,6 @@ impl<'a> Named<'a> {
                     Ok(x) if (0.0..=1.0).contains(&x) => named.options.quiet = Some(x),
                     _ => return Err(format!("{option}: a number from 0 to 1, or off")),
                 },
-                "river" => match value.parse::<f64>() {
-                    Ok(x) if (0.0..=1.0).contains(&x) => named.options.river = Some(x),
-                    _ => return Err(format!("{option}: a number from 0 to 1")),
-                },
                 "salt" | "asked" | "set" | "limit" => {
                     let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
                     let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
@@ -644,21 +607,13 @@ impl<'a> Named<'a> {
         self.file.to_str()?.strip_prefix(PLCP)
     }
 
-    /// Opens the council on its file, for a table of six; but for `river=`, which `search::agents` opens.
+    /// Opens the council on its file, for a table of six.
     pub fn open(&self) -> Result<Council, String> {
-        if self.options.river.is_some() {
-            return Err("river= needs the searcher: search::agents opens this name".into());
-        }
         Ok(Council::new(self.open_file()?, self.options.clone()))
     }
 
     /// The strategy file alone.
     pub fn open_file(&self) -> Result<Arc<dyn File>, String> {
-        Ok(self.base()?.file())
-    }
-
-    /// The strategy file, and whose it is.
-    pub fn base(&self) -> Result<Base, String> {
         let path = self.file.display();
         if let Some(file) = self.outside() {
             let tables = self.tables.ok_or(format!("{path}: tables=DIR, its folder of card groups"))?;
@@ -666,7 +621,7 @@ impl<'a> Named<'a> {
                 return Err(format!("{path}: read= is for our own files, this one has its own way"));
             }
             let reader = Reader::open(Path::new(file), tables).map_err(|e| format!("{path}: {e}"))?;
-            return Ok(Base::Outside(Arc::new(reader)));
+            return Ok(Arc::new(reader));
         }
         let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
         let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
@@ -674,22 +629,7 @@ impl<'a> Named<'a> {
             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
         }
         let file = TableBlueprint::open(self.file, self.tables, self.load).map_err(|e| format!("{path}: {e}"))?;
-        Ok(Base::Ours(Arc::new(file.with_read_rules(self.read))))
-    }
-}
-
-/// A strategy file the council stands on.
-pub enum Base {
-    Ours(Arc<TableBlueprint<Arc<blueprint::Buckets>>>),
-    Outside(Arc<Reader>),
-}
-
-impl Base {
-    pub fn file(&self) -> Arc<dyn File> {
-        match self {
-            Base::Ours(file) => Arc::clone(file) as Arc<dyn File>,
-            Base::Outside(file) => Arc::clone(file) as Arc<dyn File>,
-        }
+        Ok(Arc::new(file.with_read_rules(self.read)))
     }
 }
 
@@ -707,7 +647,7 @@ mod tests {
         let measured = Named::parse("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat").unwrap();
         assert_eq!(full, measured);
         let fixed = Fixed { salt: 1, asked: 12, set: 0, home: false, limit: None };
-        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, quiet: Some(QUIET), library_seed: 1, river: None };
+        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, quiet: Some(QUIET), library_seed: 1 };
         assert_eq!(full.options, all);
     }
 

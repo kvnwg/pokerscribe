@@ -1,5 +1,6 @@
 #!/bin/bash
 # Bar 2 again for the safer council with search on the river: p9.sh warm|strikes WHO:HANDS...|shut|wise (PLAN.md). Seeds and deals as in p7b.sh.
+# Its programs (faker, warm, search) are those of commit e38382e0 on claude/council-9: main can't open a council with river=.
 cd "$(dirname "$0")"; mkdir -p p9/strikes p9/bare
 B=run200/strategy-16000000.bps; F="$B?tables=k200&read=never-all-in+near-all-in&map=1"; P="blueprint:$B?read=never-all-in+near-all-in"
 OLD="salt=1&home=seat"; NEW="$OLD&pays=0.06&credit=7.5&river=0.2"; T="--tables 1316624 --threads 4"

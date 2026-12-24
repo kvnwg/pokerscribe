@@ -60,47 +60,18 @@ impl Played {
     }
 }
 
-/// The plain player under a searcher: what the checks' hands are played with.
-pub trait Plain: Sync + Send {
-    /// Its probabilities with `hole` for the seat to act at `state`.
-    fn probs(&self, state: &State, hole: [Card; 2]) -> ActionProbs;
-    /// Its table: the seats, and the stacks in big blinds.
-    fn table(&self) -> (usize, u32);
-}
-
-impl<B: Bucketer + Sync + Send> Plain for TableBlueprint<B> {
-    fn probs(&self, state: &State, hole: [Card; 2]) -> ActionProbs {
-        let mut out = ActionProbs::new();
-        self.action_probs_uncounted(&PublicState::new(state), hole, &mut out);
-        out
-    }
-
-    fn table(&self) -> (usize, u32) {
-        (self.game().players(), self.game().stack_bb())
-    }
-}
-
-impl<P: Plain + ?Sized> Plain for Arc<P> {
-    fn probs(&self, state: &State, hole: [Card; 2]) -> ActionProbs {
-        (**self).probs(state, hole)
-    }
-
-    fn table(&self) -> (usize, u32) {
-        (**self).table()
-    }
-}
-
 /// Deal `deal` of the stream `seed` at `table`, the button moving a seat a deal. `hero` plays the
 /// hero's seat: the state, and a uniform draw for its choice.
-pub fn play<P: Plain + ?Sized>(
-    file: &P,
+pub fn play<B: Bucketer + Sync + Send>(
+    file: &Arc<TableBlueprint<B>>,
     table: &Table,
     seed: u64,
     deal: u64,
     hero: &mut dyn FnMut(&State, f64) -> Action,
 ) -> Played {
-    let (players, stack) = file.table();
-    let config = Config::new(&vec![stack * 100; players], 50, 100, 0, deal as usize % players);
+    let players = file.game().players();
+    let stack = file.game().stack_bb() * 100;
+    let config = Config::new(&vec![stack; players], 50, 100, 0, deal as usize % players);
     let deal_seed = mix(mix(seed) ^ deal);
     let mut state = State::from_seed(&config.expect("a table"), deal_seed);
     let mut draws = Rng::new(mix(deal_seed ^ 0x6472_6177));
@@ -124,9 +95,17 @@ pub fn play<P: Plain + ?Sized>(
 }
 
 /// What the file plays at `state`, chosen by the uniform `draw`.
-pub fn file_action<P: Plain + ?Sized>(file: &P, state: &State, draw: f64) -> Action {
+pub fn file_action<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, state: &State, draw: f64) -> Action {
     let seat = state.current_player().expect("somebody to act");
-    file.probs(state, state.hole_cards(seat)).sample(draw).expect("a play")
+    let probs = file_probs(file, state, state.hole_cards(seat));
+    probs.sample(draw).expect("a play")
+}
+
+/// The file's probabilities with `hole` for the seat to act at `state`.
+pub fn file_probs<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, state: &State, hole: [Card; 2]) -> ActionProbs {
+    let mut out = ActionProbs::new();
+    file.action_probs_uncounted(&PublicState::new(state), hole, &mut out);
+    out
 }
 
 /// `state`, at the start of a round after the flop, moved to the hero's first decision by checks

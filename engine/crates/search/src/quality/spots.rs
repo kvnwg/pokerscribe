@@ -5,21 +5,20 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use abstract_game::Bucketer;
+use blueprint::TableBlueprint;
 use cfr::Rng;
-use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
-use nlhe::{Action, Card, State, Street};
+use lbr::{ActionProbs, PublicState, NUM_COMBOS};
+use nlhe::{Action, State, Street};
 use rayon::prelude::*;
 
-use super::hands::{file_action, hero_to_act, play, table, tables, Plain, HERO};
+use super::hands::{file_probs, hero_to_act, play, table, tables, file_action, HERO};
 use super::vector::{ranks_on, River};
 use super::Mean;
 use crate::cards::{combo_cards, combo_index, mix};
-use crate::agent::Plan;
 use crate::multi::{choose, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
-use crate::over::Over;
 use crate::real::{config, rebuild};
 use crate::six::{Multiway, Search6};
-use crate::solve::{solve_late_street, Extras, Inputs, Score, Settings, SolveError, StreetSolve};
+use crate::solve::{Extras, Inputs, Score, Settings};
 use crate::street::{self, player_of, pot_seats, StreetTree};
 use crate::table::{RoundRoot, Subgame, TableRanges};
 
@@ -121,8 +120,8 @@ fn per_table(count: usize) -> usize {
 ///
 /// With `only`, every such spot of that table's deals from the first on: what a street gives up a
 /// hand is then the sum over the spots by the deals up to the last one.
-pub fn collect<P: Plain + ?Sized>(
-    file: &P,
+pub fn collect<B: Bucketer + Sync + Send>(
+    file: &Arc<TableBlueprint<B>>,
     kind: SpotKind,
     count: usize,
     seed: u64,
@@ -183,102 +182,17 @@ pub struct Scored {
     pub outcomes: Vec<Outcome>,
 }
 
-/// What check A asks of a searcher in a pot of two. [`Search6`] and [`crate::over::Over`] answer it.
-pub trait PotsOfTwo: Sync + Send {
-    /// The player it searches on.
-    fn plain(&self) -> &dyn Plain;
-    fn settings(&self) -> &Settings;
-    /// The ranges the searcher in seat `me` starts `street` from, holding `hole`.
-    fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize, hole: [Card; 2]) -> Arc<TableRanges>;
-    /// The solve it plays its decision at `public` from; `None` when the plain player makes it.
-    fn plan(&self, public: &PublicState<'_>, hole: [Card; 2]) -> Option<Plan>;
-    /// One solve of a round, with its menus.
-    fn solve(&self, inputs: &Inputs<'_>, settings: &Settings, extras: &Extras<'_>) -> Result<StreetSolve, SolveError>;
-}
-
-impl<B: Bucketer + Sync + Send + 'static> PotsOfTwo for Search6<B> {
-    fn plain(&self) -> &dyn Plain {
-        &self.bp
-    }
-
-    fn settings(&self) -> &Settings {
-        &self.settings.two
-    }
-
-    fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize, hole: [Card; 2]) -> Arc<TableRanges> {
-        self.start_ranges_for(public, street, me, hole)
-    }
-
-    fn plan(&self, public: &PublicState<'_>, hole: [Card; 2]) -> Option<Plan> {
-        self.plan_for(public, hole)
-    }
-
-    fn solve(&self, inputs: &Inputs<'_>, settings: &Settings, extras: &Extras<'_>) -> Result<StreetSolve, SolveError> {
-        self.solve_two(inputs, settings, extras)
-    }
-}
-
-/// A searcher over any strategy ([`crate::over`]) with its table, for check A: the seats, and the stacks in big blinds.
-pub struct OnAny<S: ?Sized> {
-    pub over: Arc<Over<S>>,
-    pub table: (usize, u32),
-}
-
-impl<S: Strategy + Send + Sync + ?Sized> Plain for OnAny<S> {
-    fn probs(&self, state: &State, hole: [Card; 2]) -> ActionProbs {
-        let mut out = ActionProbs::new();
-        self.over.base.action_probs(&PublicState::new(state), hole, &mut out);
-        out
-    }
-
-    fn table(&self) -> (usize, u32) {
-        self.table
-    }
-}
-
-impl<S: Strategy + Send + Sync + ?Sized> PotsOfTwo for OnAny<S> {
-    fn plain(&self) -> &dyn Plain {
-        self
-    }
-
-    fn settings(&self) -> &Settings {
-        &self.over.settings
-    }
-
-    fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize, _: [Card; 2]) -> Arc<TableRanges> {
-        self.over.start_ranges(public, street, me)
-    }
-
-    fn plan(&self, public: &PublicState<'_>, _: [Card; 2]) -> Option<Plan> {
-        self.over.plan(public)
-    }
-
-    fn solve(&self, inputs: &Inputs<'_>, settings: &Settings, extras: &Extras<'_>) -> Result<StreetSolve, SolveError> {
-        solve_late_street(&*self.over.menus, settings, inputs, extras)
-    }
-}
-
 /// Every searcher at every spot; a spot that can't be solved is left out.
 pub fn score<B: Bucketer + Sync + Send + 'static>(
     agents: &[Search6<B>],
     spots: &[Spot],
     reference: &Reference,
 ) -> Vec<Scored> {
-    each(spots, |spot| match spot.kind {
-        SpotKind::River3 => three(agents, spot, reference),
-        _ => two(agents, spot, reference),
-    })
-}
-
-/// [`score`] for spots of two players only.
-pub fn score_two<A: PotsOfTwo>(agents: &[A], spots: &[Spot], reference: &Reference) -> Vec<Scored> {
-    assert!(spots.iter().all(|s| s.kind != SpotKind::River3), "spots of two players");
-    each(spots, |spot| two(agents, spot, reference))
-}
-
-fn each(spots: &[Spot], outcomes: impl Fn(&Spot) -> Option<Vec<Outcome>> + Sync) -> Vec<Scored> {
     let one = |spot: &Spot| {
-        let outcomes = outcomes(spot)?;
+        let outcomes = match spot.kind {
+            SpotKind::River3 => three(agents, spot, reference),
+            _ => two(agents, spot, reference),
+        }?;
         Some(Scored {
             kind: spot.kind,
             table: spot.table,
@@ -291,15 +205,15 @@ fn each(spots: &[Spot], outcomes: impl Fn(&Spot) -> Option<Vec<Outcome>> + Sync)
 }
 
 /// The searchers by the ranges they start the round from: each group shares a reference.
-fn by_ranges<A: PotsOfTwo>(
-    agents: &[A],
+fn by_ranges<B: Bucketer + Sync + Send + 'static>(
+    agents: &[Search6<B>],
     spot: &Spot,
 ) -> Vec<(Arc<TableRanges>, Vec<usize>)> {
     let public = PublicState::new(&spot.state);
     let hole = spot.state.hole_cards(HERO);
     let mut groups: Vec<(Arc<TableRanges>, Vec<usize>)> = Vec::new();
     for (i, agent) in agents.iter().enumerate() {
-        let ranges = PotsOfTwo::start_ranges(agent, &public, spot.state.street(), HERO, hole);
+        let ranges = agent.start_ranges_for(&public, spot.state.street(), HERO, hole);
         match groups.iter_mut().find(|(r, _)| **r == *ranges) {
             Some((_, members)) => members.push(i),
             None => groups.push((ranges, vec![i])),
@@ -331,8 +245,8 @@ pub(super) fn on_tree(probs: &ActionProbs, actions: &[Action], out: &mut [f64]) 
 }
 
 /// The file's play on the hero's nodes of a two-player round's tree.
-fn file_rows(
-    file: &dyn Plain,
+fn file_rows<B: Bucketer + Sync + Send>(
+    file: &TableBlueprint<B>,
     tree: &StreetTree,
     player: usize,
     combos: &[usize],
@@ -342,7 +256,7 @@ fn file_rows(
             let mut row = vec![0.0; actions.len()];
             let mut out = Vec::with_capacity(combos.len() * row.len());
             for &c in combos {
-                on_tree(&file.probs(&node.state, combo_cards(c)), actions, &mut row);
+                on_tree(&file_probs(file, &node.state, combo_cards(c)), actions, &mut row);
                 out.extend(row.iter().map(|&p| p as f32));
             }
             out
@@ -353,8 +267,8 @@ fn file_rows(
 }
 
 /// A two-player spot: the whole range, exactly.
-fn two<A: PotsOfTwo>(
-    agents: &[A],
+fn two<B: Bucketer + Sync + Send + 'static>(
+    agents: &[Search6<B>],
     spot: &Spot,
     reference: &Reference,
 ) -> Option<Vec<Outcome>> {
@@ -366,7 +280,7 @@ fn two<A: PotsOfTwo>(
     let mut plans = Vec::new();
     for agent in agents {
         let t0 = Instant::now();
-        let plan = agent.plan(&PublicState::new(&turn), hole);
+        let plan = agent.plan_for(&PublicState::new(&turn), hole);
         plans.push((plan, t0.elapsed().as_secs_f64()));
     }
     let public = PublicState::new(state);
@@ -377,7 +291,7 @@ fn two<A: PotsOfTwo>(
         let solved: Vec<usize> = members.iter().copied().filter(|&i| plans[i].0.is_some()).collect();
         let first = plans[*solved.first()?].0.as_ref()?;
         let agent = &agents[members[0]];
-        let mut plays = vec![file_rows(agent.plain(), &first.solve.tree, player, &first.solve.combos[player])];
+        let mut plays = vec![file_rows(&agent.bp, &first.solve.tree, player, &first.solve.combos[player])];
         plays.extend(solved.iter().map(|&i| plans[i].0.as_ref().expect("solved").solve.strategy.clone()));
         let inputs = Inputs {
             start: &start,
@@ -400,14 +314,14 @@ fn two<A: PotsOfTwo>(
             // measured exactly either way.
             method: subgame::Method::DCFR_PLUS,
             precision: subgame::Precision::F32,
-            ..agent.settings().clone()
+            ..agent.settings.two.clone()
         };
         let extras = Extras {
             score: Some(Score { player, plays: &plays }),
             ..Extras::default()
         };
         let t0 = Instant::now();
-        let solve = agent.solve(&inputs, &settings, &extras).ok()?;
+        let solve = agent.solve_two(&inputs, &settings, &extras).ok()?;
         let scores = solve.scores.as_ref()?;
         for &i in &members {
             let k = solved.iter().position(|&s| s == i);
@@ -479,7 +393,7 @@ fn three<B: Bucketer + Sync + Send + 'static>(
         let hands = spread(&dealt, &ranked, reference.hands, Rng::new(seed).next_f64());
         let file_row = |node: u32, combo: usize, out: &mut [f64]| {
             let actions: Vec<Action> = tree.actions(node).collect();
-            on_tree(&file.probs(tree.state(node), combo_cards(combo)), &actions, out);
+            on_tree(&file_probs(file, tree.state(node), combo_cards(combo)), &actions, out);
         };
         let mean = |value: &mut dyn FnMut(usize, usize) -> f64| {
             let lost = |&h: &usize| against.best(h) - value(h, against.combos[h] as usize);
