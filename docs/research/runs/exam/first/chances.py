@@ -25,8 +25,9 @@ SPREAD = {"l4096": {"strong": 42, "turned": 44, "formula": 44, "amateur": 55, "l
 WEAK = {"formula": 5.57, "amateur": 5.88, "learned": 1.33}
 HALF = {k: v / 2 for k, v in WEAK.items()}
 # "own": against R+. "strangers": against each stranger. The other seating mirrors the first, as in the lab. R4's
-# attackers: the average of its readings of 23 and 24 December.
-R4 = {"own": 1.4, "strangers": 0.96, "formula": 0.67, "amateur": 2.32, "learned": -0.65, "fcpa6": -0.25, "wide-t": 5.6}
+# attackers: the average of its readings of 23 and 24 December. The outside bot: from the match of 24 December
+# (docs/research/runs/outside_bot/full_size/results/), R4 minus R+ in each seating. L4096 has never met it.
+R4 = {"own": 1.4, "strangers": 0.96, "outside": 0.94, "outside turned": 0.58, "formula": 0.67, "amateur": 2.32, "learned": -0.65, "fcpa6": -0.25, "wide-t": 5.6}
 CASES = {
     "1. The trial's readings are the truth": {"own": 1.8, "strangers": 1.67, **WEAK, "fcpa6": 0.42, "wide-t": -14.8},
     "2. Worse: half the gains, attackers at the average of both readings":
@@ -41,7 +42,9 @@ def drawn(r: dict, cfg: dict, true: dict, rng: random.Random) -> dict:
     spread = SPREAD[r["name"]]
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
-            mean = true[t if part == "weak" else "strangers" if t in STRANGERS else "own"] * (-1 if part == "turned" else 1)
+            mean = true[t if part == "weak" else "strangers" if t in STRANGERS else "own"]
+            if part != "weak":
+                mean = true.get(t, mean) if part == "strong" else -true.get(f"{t} turned", mean)
             se = spread[t if part == "weak" else part] / math.sqrt(r["sessions"].get(t, r["sessions"][part]))
             tests = {k: {"best": (f := R.Fig(rng.gauss(mean, se), se)), "fixed": f, "hands": 0} for k in (1, 2)}
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": tests}
@@ -66,7 +69,7 @@ def main() -> None:
     print("| The truth about L4096 | L4096 is adopted | What stops it | R4 is adopted | The new base: L4096, R4, still R+ |\n| --- | --- | --- | --- | --- |")
     for name, true in CASES.items():
         said, stops, base = Counter(), Counter(), Counter()
-        gap = [(true["own"] + 3 * true["strangers"] - R4["own"] - 3 * R4["strangers"]) / 4, sum(true[k] - R4[k] for k in R.WEAK) / 3]
+        gap = [(true["own"] + 3 * true["strangers"] - R4["own"] - 2 * R4["strangers"] - R4["outside"]) / 4, sum(true[k] - R4[k] for k in R.WEAK) / 3]
         for _ in range(repeats):
             j = {n: R.judge(rows[n], drawn(rows[n], cfg, t, rng)) for n, t in ((P.FIRST, true), (P.OTHER, R4))}
             yes = [n for n in rows if j[n]["verdict"] == "adopt"]

@@ -60,7 +60,7 @@ def test_which_of_two_adopted_files_is_the_base(kit, monkeypatch):
         n: {"judged": {"verdict": says[n]}} for n in ("l4096", "r4")}})
     monkeypatch.setattr(kit, "direct", lambda cfg, got, part: f(1.0, 0.1))
     for a, b, words in (("adopt", "adopt", "new base is l4096"), ("don't adopt", "adopt", "new base is r4"),
-                        ("don't adopt", "don't adopt", "R+ stays"), ("adopt", "not yet", "No answer yet")):
+                        ("don't adopt", "don't adopt", "R+ stays"), ("adopt", "not yet", "No answer yet"), (R.READY, R.READY, "No answer yet")):
         says.update(l4096=a, r4=b)
         assert words in kit.outcome({}, {})[0]
     says["faults"] = ["the known reading didn't repeat"]

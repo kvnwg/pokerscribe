@@ -25,6 +25,9 @@ They cost about 20 minutes and $0.50 here. Leaving them out would be a change of
 | not yet | Something is missing or has too few hands | No answer. The job goes on from where it was |
 | (the exam itself is at fault) | A check of the exam on itself failed | No answer about anybody. The owner hears it first |
 
+**Adopted doesn't mean unbeatable.** The exam asks who is better than R+. In the match of 24 December the outside bot beat both files we
+have: R4 by 1.41 ± 0.15 and R+ by 2.16 ± 0.16. L4096 has never met it.
+
 **If both pass**, the two are compared directly: L4096 minus R4 in the same seat on the same cards, both tests together.
 
 1. Over all strong files: whoever is ahead by 2.5 standard errors is the base.
@@ -33,14 +36,21 @@ They cost about 20 minutes and $0.50 here. Leaving them out would be a change of
 
 `prepare.py result` prints this answer. It is code, with tests (`tools/exam/tests/test_first.py`). No second try on other seeds.
 
+## If it ran today, with the outside bot alone
+
+**Nobody could be adopted.** The rule asks for two full-size strangers, and our own second one isn't trained yet. The best the page could say is
+"ready to adopt, strangers missing", and the answer "No answer yet". It could still refuse a file. It would cost nearly as much
+($1.35) and use up the fresh judging seeds, so the whole exam would have to be paid again on others. The kit therefore refuses to write its
+config until `strangers/second/file.json` exists. **From then on the launch takes minutes** (`LAUNCH.md`, part B).
+
 ## The chances
 
-4,000 made-up exams each, through the exam's own reader (`chances.py`). R4's truth is always its own readings.
+4,000 made-up exams each, through the exam's own reader (`chances.py`). R4's truth is always its own readings, against the outside bot too.
 
 | The truth about L4096 | L4096 is adopted | What stops it | R4 is adopted | The new base: L4096, R4, still R+ |
 | --- | --- | --- | --- | --- |
 | 1. The trial's readings | 1.00 | nothing | 0.98 | 1.00, 0.00, 0.00 |
-| 2. Worse: half the gains, attackers at the average of both readings (fcpa6 +4.3, wide-T -0.6) | 0.95 | fcpa6 0.04 | 0.98 | 0.77, 0.23, 0.00 |
+| 2. Worse: half the gains, attackers at the average of both readings (fcpa6 +4.3, wide-T -0.6) | 0.95 | fcpa6 0.04 | 0.98 | 0.78, 0.21, 0.00 |
 | 3. Much worse: the attackers of 17 December (+9.3, +11.9), and 0.5 behind every stranger | 0.00 | fcpa6 0.94, strangers 0.65, other seating 0.65, wide-T 0.59 | 0.98 | 0.00, 0.98, 0.02 |
 
 **fcpa6 is the likeliest to stop it.** Its error at full size is about 1.5. So L4096 passes for sure at a true +4, has an even
@@ -60,16 +70,18 @@ should be a small run of its own afterwards. It has no limit to be held against.
 
 ## Time and cost
 
-`c4a-highcpu-64`, Spot, about $1.52 an hour. **About 50 minutes and $1.30. Cap $4** (2.6 hours). From the trial's real 39 minutes:
+`c4a-highcpu-64`, Spot, about $1.52 an hour. **About 55 minutes and $1.40. Cap $4** (2.6 hours). From the trial's real 39 minutes:
 
 | Compared with the trial | Minutes |
 | --- | --- |
 | One BR6 less, nothing trained, one file fewer for the attackers | -9 |
 | Our own files' tables: 319M hands instead of 258M | +4 |
-| The outside bot in both seatings, three files in its seat | +15 |
-| **This exam** | **about 50** |
+| The outside bot in both seatings, three files in its seat | +21 |
+| **This exam** | **about 55** |
 
-At half the outside bot's assumed speed: 65 minutes, $1.65. With everything half as fast: 1 hour 40, $2.55.
+**The outside bot's share is measured, not guessed:** 17 minutes for five of it at a table, 4 for one of it, half a minute for the ends of
+its parts, or about $0.55. The match on the same machine held 2,734 and 12,113 deals a second (six hands each) from start to end, with 16 servers
+and 8 askers each. The exam now uses the same 16 and 128. With everything half as fast: 1 hour 50, $2.80.
 
 ## Trade-offs
 
@@ -102,5 +114,5 @@ outside the PATH, as on the rented machine.** 19 minutes from nothing to the pag
 couldn't be made, and then didn't hold. The job never started the bot. The fault was the test's, not the lock's. It also showed that a
 stopped job goes on without playing a finished table again.
 
-**What it can't show:** the speed on 64 cores with several servers (tonight's match does), the real files' memory, and the second stranger's
+**What it can't show:** the speed on 64 cores with several servers (the match of 24 December did), the real files' memory, and the second stranger's
 real card tables.

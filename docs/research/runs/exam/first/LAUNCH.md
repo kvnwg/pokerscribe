@@ -6,14 +6,18 @@ unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
 or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1**, all merged into main: this folder, the exam's parts 5 and 6, the outside bot's fix (#346) with its number of servers
-(`OUTSIDE` in `tools/exam/make_config.py`), and **`../strangers/second/file.json`**. The one command that writes it is in
-`../strangers/second/LAUNCH.md` (`prepare.py exam DIR`). Its card tables are in `~/abstraction/k200-second`.
+**A. Long before** (none of it waits for the second stranger): the owner's yes, and on main this folder, the outside bot's fix (#346) and the
+second stranger's kit (#349). Its card tables are in `~/abstraction/k200-second` since its own launch.
 
-**1. The code.** Nothing may be listed after the pull.
+**B. Within minutes of the second stranger's pass.** Steps 1 to 5 take about five minutes. No merge is waited for: the config pins the new file by
+its sha256.
+
+**1. The code and the second stranger.** The last command is the one that fills in the blank: it writes `file.json`, and refuses if the
+stranger didn't pass. Afterwards `git status` must list exactly one line, `?? docs/research/runs/exam/strangers/second/file.json`. Commit
+that file by a pull request while the exam runs.
 
 ```bash
-cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
+cd ~/pokerscribe && git switch main && git pull --ff-only && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results && git status --short
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match`.

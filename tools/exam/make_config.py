@@ -63,8 +63,9 @@ OLD_TABLES = True
 # B0 plays so many sessions of each weak table and test (tools/exam/b0.py): both tests give an error of 1 to 1.7 a kind.
 B0_SESSIONS = 1000
 # The outside bot answers slowly. With this many sessions the question still has its 0.22, even with only two other
-# strong files in the pool (docs/research/runs/exam/strangers/outside_bot/README.md).
-OUTSIDE, OUTSIDE_SESSIONS = {"servers": 8, "threads": 64, "part": 1500}, 9000
+# strong files in the pool (docs/research/runs/exam/strangers/outside_bot/README.md). 16 servers and 128 askers in all
+# (8 a server) were the fastest of six on the rented machine (docs/research/runs/outside_bot/full_size/results/speed.json).
+OUTSIDE, OUTSIDE_SESSIONS = {"servers": 16, "threads": 128, "part": 1500}, 9000
 
 
 def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, linear: str = "20000,800000",

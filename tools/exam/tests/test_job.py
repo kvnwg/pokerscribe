@@ -303,7 +303,8 @@ def test_the_faulty_searcher_is_played_only_on_purpose_and_by_name():
 def test_the_configs_that_are_written(tmp_path, monkeypatch):
     made = {n: {"sha256": n[0].encode().hex() * 32, "cards": {x: SHA for x in J.ABS}, "made": []} for n in ("stranger", "small")}
     (tmp_path / "made.json").write_text(json.dumps(made))
-    monkeypatch.setattr(MC, "KEPT", str(tmp_path / "not yet.json"))
+    J.check_config(MC.second("r4"))         # with the files that the trial made on 24 December 2026
+    monkeypatch.setattr(MC, "KEPT", str(tmp_path / "not-made-yet.json"))
     with pytest.raises(SystemExit):
         MC.second("r4")         # not before the trial has made its small files
     trial = MC.trial()
