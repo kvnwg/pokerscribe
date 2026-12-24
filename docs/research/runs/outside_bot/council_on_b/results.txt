@@ -1,0 +1,14 @@
+on_bot.rs, on the stand-in server, one session a kind (cards 1,316,935, tables 1,316,640):
+Formula salt=1&home=seat&notes=off&gate=off: illegal 0, bb/100 [81.4], decisions 633 (2.11 a hand), hedged 53 (8.4%), questions 137223 = range 93929 + single 43294 + after the hand 0; a hedge 808 single; a decision middle 1 90% 1 99% 4949 most 8606; seconds 16, in the bot 11
+Amateur salt=1&home=seat&notes=off&gate=off: illegal 0, bb/100 [-55.6], decisions 653 (2.18 a hand), hedged 75 (11.5%), questions 169912 = range 119859 + single 50053 + after the hand 0; a hedge 661 single; a decision middle 1 90% 901 99% 4394 most 7810; seconds 20, in the bot 14
+Learned salt=1&home=seat&notes=off&gate=off: illegal 0, bb/100 [-1.2], decisions 682 (2.27 a hand), hedged 70 (10.3%), questions 162663 = range 111052 + single 51611 + after the hand 0; a hedge 731 single; a decision middle 1 90% 582 99% 4532 most 6454; seconds 17, in the bot 12
+Formula salt=1&home=seat: illegal 0, bb/100 [15.7], decisions 636 (2.12 a hand), hedged 62 (9.7%), questions 893049 = range 353654 + single 52285 + after the hand 487110; a hedge 837 single; a decision middle 170 90% 1950 99% 3259 most 5354; seconds 55, in the bot 39
+Amateur salt=1&home=seat: illegal 0, bb/100 [-39.8], decisions 652 (2.17 a hand), hedged 77 (11.8%), questions 857101 = range 356669 + single 57417 + after the hand 443015; a hedge 740 single; a decision middle 170 90% 1792 99% 3529 most 5289; seconds 50, in the bot 32
+Learned salt=1&home=seat: illegal 0, bb/100 [50.0], decisions 685 (2.28 a hand), hedged 80 (11.7%), questions 778376 = range 341132 + single 61498 + after the hand 375746; a hedge 764 single; a decision middle 170 90% 1548 99% 2571 most 4170; seconds 46, in the bot 31
+
+holes.rs, 24 sessions, with treatment.patch (cards 1,316,935). "open": players for whom the gate is open:
+no hole, against copies: council minus plain +0.00 +- 0.00; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole, against copies: council minus plain +0.00 +- 0.00; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole, against the player without: council minus plain +14.27 +- 2.96; open after 1: 10.0%, 10: 20.0%, 25: 26.7%, 50: 30.8%, 100: 63.3%, 150: 83.3%, 300: 94.2%
+hole TOLD, against the player without: council minus plain -0.04 +- 0.04; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole TOLD, against copies: council minus plain -0.04 +- 0.04; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%

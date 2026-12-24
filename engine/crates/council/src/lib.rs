@@ -21,6 +21,7 @@ pub mod invented;
 pub mod learned;
 pub mod models;
 pub mod notes;
+pub mod outside;
 pub mod playout;
 pub mod reading;
 pub mod rule;
