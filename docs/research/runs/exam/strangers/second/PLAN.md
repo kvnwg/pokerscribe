@@ -25,10 +25,10 @@ No attackers, no BR6, no speed tests.
 | | Must be | Why |
 | --- | --- | --- |
 | Strong enough | In each of the two seatings, the lower end of the 95% range is above -2 bb/100 against R+ | A weak file would be beaten by anybody, and its table would say little |
-| Really strange | `thinker` reads at least 2.5 standard errors below R+ | It wins only from copies. The audit's X31 and the exam's own check used it the same way |
+| Really strange | `thinker` reads at least 2.5 standard errors below R+ | It wins from copies. The audit's X31 and the exam's own check used it the same way, against files with fewer groups ("Will the second mark hold?") |
 
 A file that is stronger than R+ passes too. The half-way file decides nothing, and nobody picks the better of the two afterwards. If a mark is
-missed, nothing goes into the exam and the figures go to the manager.
+missed, nothing goes into the exam and the figures go to the owner.
 
 **How sure it is.** One standard error is about 0.23 for a seating. A file 1 bb/100 behind R+ both ways passes 98 times in 100, one 1.5 behind 34
 times, one 2 behind almost never. For the thinker it is about 0.42: a true loss of 2 is seen 99 times in 100.
@@ -68,11 +68,46 @@ So this is a real difference, not only the luck of a seed (`free_check/sorting.p
 
 Their checksums are 56e559a65279ddfb, 5848928b509baad7 and f3a72b15b7a91f83. `abstraction-build check` passes (20 checks). The same program rebuilt R+'s
 own tables here with exactly R+'s sha256s. Too large for the repo, so `LAUNCH.md` step 2 builds them on the Mac in minutes and compares the sha256s. **Not
-tested:** this recipe on a Mac. R+'s recipe gave the same checksums there.
+tested:** this recipe on a Mac. R+'s recipe gave the same checksums there (`docs/research/runs/phase6/calibration/notes.md`), and the builder uses only
+whole-number sums, plain float steps and square roots, so nothing depends on the machine's math library.
 
 ## The free check, before paying ($0)
 
-@FREE@
+On this container, on today's full-size tree with 200 groups: one small training on R+'s cards and one on the new cards, both with today's trainer and
+R+'s settings, the discounts and the pruning's start cut to the length. 40 million iterations each (a file at 20 million too), a 51st of the real length.
+About 23 minutes each on 4 threads. The fast trainer made the same pair as a second look (8 million rounds each, no matches). `free_check/run.sh` runs
+it, `free_check/read.py` prints these figures.
+
+**1. Are the new cards as good? Yes, as far as this shows.** 3 million deals a seating:
+
+| Files of | New file alone among five old | Old file alone among five new | New minus old |
+| --- | --- | --- | --- |
+| 20M iterations | +0.27 ± 0.21 | -0.03 ± 0.21 | +0.15 ± 0.15 |
+| 40M iterations | -0.33 ± 0.20 | -0.02 ± 0.20 | **-0.15 ± 0.14** |
+
+**2. Does the thinking step lose among the new files? Not in any of three readings.** The thinking step on the old file, against the old file itself in
+the same seat, 8,000 sessions:
+
+| Files of | Among five copies of the old file | Among five of the new file |
+| --- | --- | --- |
+| 20M iterations | not run | +1.89 ± 0.58 |
+| 40M iterations | +25.24 ± 0.60 | **+0.05 ± 0.58** |
+| The fast trainer, 8M rounds | +25.17 ± 0.62 | **+1.23 ± 0.58** |
+
+Among copies it wins 25, among the new files almost nothing. So the new cards do expose it. But the second mark asks for a clear loss, and there is none
+here.
+
+## Will the second mark hold?
+
+**More likely not than yes. My guess is one chance in four.** It is a guess, not a measurement.
+
+- **Against it:** the three readings above. And every clear loss so far (-6.4 ± 2.9, -8.0 ± 1.4, -11.6 ± 1.2) was a file with 200 groups among files with
+  only 10. Between files with equally many groups it never lost clearly: +4.0 ± 2.6 with 10 groups in the audit, and the three here with 200.
+- **For it:** the real files are trained 25 to 50 times longer, so R+ leaves the thinking step less to improve. From 20M to 40M its figure fell by
+  1.8 ± 0.8. Nobody has measured it on files as good as R+.
+
+**If the file is strong but the thinking step isn't caught**, the outcome is `NOT A STRANGER`. The mark stays as it is written, now and after the run. There is no
+automatic pass and no second reading of the same thing. `file.json` isn't written, and the figures go to the owner, who decides what the file is used for.
 
 ## Trade-offs
 
@@ -131,6 +166,10 @@ At $5 or less and under 3 hours this is a small paid run: this plan, the free ch
 | 1,317,262 | The full-size training |
 | 1,317,263, 1,317,264 | The matches against R+, the same deals for both files. 1,317,265 to 1,317,267 are free |
 | 1,316,645 to 1,316,649 | The thinking step, the exam's tuning seeds |
-@SEEDS@
+| 1,317,268, 1,317,269 | The free check's trainings: R+'s cards and the new ones, with each trainer. Two earlier tries with the fast trainer were deleted unread |
+| 1,317,271 to 1,317,274 | The free check's matches. 1,317,270 wasn't used |
+| 1,316,645 on other cards (`--stream 1`) | The free check's thinking step |
+
+The two dry runs use the plan's own seeds on a toy game.
 
 No judging or sealed seed, no held-out table and no LBR6-wide-H.
