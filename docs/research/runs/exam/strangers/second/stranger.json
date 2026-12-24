@@ -8,6 +8,7 @@
  "rules": {
   "within": 2.0,
   "z95": 1.96,
+  "thinker_below": 2.0,
   "thinker_z": 2.5
  },
  "files": {
@@ -161,7 +162,7 @@
    1316648,
    1316649
   ],
-  "sessions": 3000
+  "sessions": 9000
  },
  "exam": {
   "package": "exam",

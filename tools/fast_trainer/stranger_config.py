@@ -59,11 +59,11 @@ def plan() -> dict:
         format=S.FORMAT, kind="exam-stranger",
         about="Our own stranger for the exam: docs/research/runs/exam/strangers/second/PLAN.md. Written by "
               "tools/fast_trainer/stranger_config.py; never changed once launched.",
-        rules={"within": 2.0, "z95": 1.96, "thinker_z": 2.5},
+        rules={"within": 2.0, "z95": 1.96, "thinker_below": 2.0, "thinker_z": 2.5},
         stranger_tables=json.loads(json.dumps(TABLES)),
         training={"iterations": list(LENGTH), "calibration": {}, "trainer": trainer()},
         matches=seatings("N"), half=seatings("H"),       # the same deals, so the two files compare
-        thinker={"seeds": list(SEEDS["thinker"]), "sessions": 3000},
+        thinker={"seeds": list(SEEDS["thinker"]), "sessions": 9000},
         exam={"package": "exam", "bin": "exam"})
     return cfg
 

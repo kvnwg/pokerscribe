@@ -11655,8 +11655,9 @@ on 4 cores, one on R+'s cards and one on the new ones. **`runs/exam/strangers/se
   R+'s own recipe on another seed it is 51%.
 - **The quick thinking step loses its win there, but doesn't clearly lose:** +25.24 ± 0.60 among copies, +0.05 ± 0.58 among the new files (40M).
   At 20M +1.89 ± 0.58. With the fast trainer +25.17 ± 0.62 and +1.23 ± 0.58.
-- **So the full-size run (cap $4, not launched) will probably miss its second mark**, which asks for a clear loss. The guess is one chance in
-  four that it meets it. The owner is told before saying yes.
+- **The second mark was changed after these figures were read, and before the run** (24 December, by the manager; the owner is told before
+  saying yes). It asked for a clear loss of the thinking step. Now it asks that the win is gone: the upper end of the 95% range below +2
+  bb/100, on 45,000 sessions instead of 15,000. The strict reading is still printed. The full-size run (cap $4) isn't launched.
 
 ## Research notes (paraphrased, with sources)
 

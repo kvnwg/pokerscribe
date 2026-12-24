@@ -75,7 +75,7 @@ def sources(conf: str = CONF) -> str:
 
 END = {"stranger": "IT IS A STRANGER: it goes into the exam (LAUNCH.md, the last step)",
        "too-weak": "NOT A STRANGER: it may be more than 2 bb/100 behind R+",
-       "thinker-gets-through": "NOT A STRANGER: the thinking step doesn't clearly lose to it"}
+       "thinker-gets-through": "NOT A STRANGER: the thinking step may still win 2 bb/100 or more among five of it"}
 
 
 def result(folder: str) -> str:
@@ -98,7 +98,9 @@ def result(folder: str) -> str:
         both(v, True)
         x = v["thinker"]
         lines.append(f"  the thinking step among five of it: {x['bb100']:+.2f} ± {x['se']:.2f} against R+ in the same "
-                     f"seat: {'loses clearly' if v['thinker_caught'] else 'DOES NOT LOSE CLEARLY'}")
+                     f"seat, at best {x['upper']:+.2f} (must be below +2): {'holds' if v['win_gone'] else 'FAILS'}")
+        lines.append(f"  reported only, the strict reading: it {'loses' if x['loses_clearly'] else 'does not lose'} "
+                     "by 2.5 standard errors or more")
     if h:
         lines.append("The half-way file, reported only:")
         both(h, False)

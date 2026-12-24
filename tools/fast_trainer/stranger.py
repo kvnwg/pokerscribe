@@ -112,12 +112,17 @@ def sides(cfg: dict, figs: Dict[str, dict]) -> dict:
 
 def verdict(cfg: dict, figs: Dict[str, dict], think: dict) -> dict:
     """Of the last file only. Strong enough: both seatings hold (``sides``). A stranger: the
-    thinking step loses to it by ``thinker_z`` standard errors."""
-    got = sides(cfg, figs)
+    thinking step's win is gone, that is, the upper end of its 95% range is below
+    ``thinker_below``. ``loses_clearly``, a loss of ``thinker_z`` standard errors, is the plan's
+    first mark: reported, it decides nothing (PLAN.md, "The second mark was changed")."""
+    got, r = sides(cfg, figs), cfg["rules"]
     strong = all(x["holds"] for x in got["sides"].values())
-    caught = think["bb100"] <= -cfg["rules"]["thinker_z"] * think["se"] and think["bb100"] < 0
-    return {"end": "stranger" if strong and caught else "thinker-gets-through" if strong
-            else "too-weak", "strong": strong, "thinker_caught": caught, **got, "thinker": think}
+    upper = think["bb100"] + r["z95"] * think["se"]
+    gone = upper < r["thinker_below"]
+    return {"end": "stranger" if strong and gone else "thinker-gets-through" if strong
+            else "too-weak", "strong": strong, "win_gone": gone, **got, "thinker": {
+                **think, "upper": upper,
+                "loses_clearly": 0 > think["bb100"] <= -r["thinker_z"] * think["se"]}}
 
 
 # --- the job -------------------------------------------------------------------------------------

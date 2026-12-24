@@ -79,7 +79,8 @@ def test_the_committed_config_is_the_plan():
     with open(os.path.join(SECOND, "stranger.json")) as f:
         cfg = json.load(f)
     assert cfg == C.plan()
-    assert cfg["rules"] == {"within": 2.0, "z95": 1.96, "thinker_z": 2.5}
+    assert cfg["rules"] == {"within": 2.0, "z95": 1.96, "thinker_below": 2.0, "thinker_z": 2.5}
+    assert cfg["thinker"]["sessions"] == 9000
     assert cfg["training"]["iterations"] == [HALF, LAST] and cfg["slots"] == 64
     # Only the last file is judged; the half-way one plays the same matches on the same deals.
     for k in "ab":
@@ -149,12 +150,21 @@ def test_a_strong_file_that_the_thinker_loses_to_is_a_stranger(machine):
 
 @pytest.mark.parametrize("env, end", [
     ({"FAKE_TIES": "N=-3,H=3"}, "too-weak"), ({"FAKE_THINK": "2"}, "thinker-gets-through"),
-    ({"FAKE_THINK": "-1"}, "thinker-gets-through")])
+    ({"FAKE_THINK": "1"}, "thinker-gets-through")])        # at best +2.5: it may still win 2
 def test_a_file_that_misses_a_mark_is_no_stranger(machine, env, end):
     r = machine.run(**env)
     assert r.returncode == 0, r.stderr
     assert machine.read("summary")["outcome"] == {"end": end}
     assert "NOT A STRANGER" in prepare().result(machine.dir)
+
+
+def test_a_win_that_is_gone_is_enough_and_the_strict_reading_only_prints(machine):
+    r = machine.run(FAKE_THINK="0")
+    assert r.returncode == 0, r.stderr
+    s, text = machine.read("summary"), prepare().result(machine.dir)
+    assert s["outcome"] == {"end": "stranger"} and not s["verdict"]["thinker"]["loses_clearly"]
+    assert "at best +1.50 (must be below +2): holds" in text and "IT IS A STRANGER" in text
+    assert "reported only, the strict reading: it does not lose by 2.5 standard errors or more" in text
 
 
 def test_a_stop_goes_on_where_it_was(machine):
@@ -214,13 +224,16 @@ def test_a_config_that_isnt_the_plans_is_refused(machine, change):
 
 # --- the reading -----------------------------------------------------------------------------
 
-@pytest.mark.parametrize("a, b, think, end", [
-    (-1.5, 1.5, -2.5, "stranger"), (-1.7, 0.0, -9.0, "too-weak"),       # one seating is enough to fail
-    (0.0, 1.7, -9.0, "too-weak"), (4.0, -4.0, -9.0, "stranger"),        # stronger than R+ passes
-    (0.0, 0.0, -2.4, "thinker-gets-through"), (0.0, 0.0, 9.0, "thinker-gets-through")])
-def test_the_pass_mark(a, b, think, end):
+@pytest.mark.parametrize("a, b, think, end, loses", [
+    (-1.5, 1.5, -0.63, "stranger", True), (-1.7, 0.0, -9.0, "too-weak", True),  # one seating is enough to fail
+    (0.0, 1.7, -9.0, "too-weak", True), (4.0, -4.0, -9.0, "stranger", True),    # stronger than R+ passes
+    (0.0, 0.0, -0.62, "stranger", False), (0.0, 0.0, 1.5, "stranger", False),   # at best +1.99
+    (0.0, 0.0, 1.52, "thinker-gets-through", False), (0.0, 0.0, 9.0, "thinker-gets-through", False)])
+def test_the_pass_mark(a, b, think, end, loses):
     figs = {"a": {"bb100": a, "se": 0.23}, "b": {"bb100": b, "se": 0.23}}
-    assert S.verdict(C.plan(), figs, {"bb100": think, "se": 1.0})["end"] == end
+    v = S.verdict(C.plan(), figs, {"bb100": think, "se": 0.25})
+    assert v["end"] == end and v["thinker"]["loses_clearly"] == loses
+    assert v["thinker"]["upper"] == pytest.approx(think + 0.49)
 
 
 def test_the_thinkers_sessions_add_up_over_the_seeds():
