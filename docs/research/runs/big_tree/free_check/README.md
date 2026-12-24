@@ -4,13 +4,15 @@ Safeguard 2 of `../PLAN.md`. The questions and the rules below were written on 2
 trainer that day, so the files are made again with **today's trainer**. A first check on the new trainer's files was stopped
 half way and nobody read it.
 
-**The files**, all with 10 card groups and 2 threads each:
+**The files**, all with 10 card groups and 2 threads each. The lengths were fixed at the start, after three minutes of trying each tree: 117 million
+iterations for today's tree, about 80 minutes, and 83 million for each of the others, 0.71 of that. Route L's tree costs as much an iteration as
+`six-mwi` (783 decision points against 768 at the same moment), so the same number is the same time.
 
 | Name | Tree | Training | The discounts end at | Seed |
 | --- | --- | --- | --- | --- |
 | S | Today's | 80 minutes, and a file after a quarter of that | 8% | 1,317,226 |
 | MWI | `six-mwi` | 80 minutes | 8%, as R4's did (7%) and as the plan says | 1,317,227 |
-| M | Route L's: today's, plus limps from every seat | 80 minutes | 8% | 1,317,252 |
+| M | Route L's: today's, plus limps from every seat | As many hands as MWI | 8% | 1,317,252 |
 | MWI2 | `six-mwi` | As many hands as MWI | 8% | 1,317,229 |
 | LONG, LONG2 | `six-mwi` | As many hands as MWI | 27%, as R+'s did | 1,317,228 and 1,317,246 |
 | Sb, Mb | Today's and one with limps | The strangers: other card groups, 15 minutes of the new trainer on 4 threads | | 1,317,249 and 1,317,250 |

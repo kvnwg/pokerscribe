@@ -143,7 +143,7 @@ L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion o
 
 | | A: this tree, from nothing | C: Route L's tree, from 4.1 billion |
 | --- | --- | --- |
-| Training | 5 hours, 9.6 to 13 billion iterations | 4 hours, about 7.8 billion more, 11.9 in all (estimate: Route L's speed at its end times 1.71) |
+| Training | 5 hours, 9.6 to 13 billion iterations | 4 hours, about 7.8 billion more, 11.9 in all (estimate, two ways: Route L's speed at its end times 1.71, or today's tree's speed times 0.71; in the lab an iteration of its tree costs as much as one of this tree) |
 | Training a situation, against L4096's | 2.1 to 2.8 times | 2.9 times |
 | More than L4096, from training alone (estimate) | +0.3 to +0.7 | +0.4 to +0.7 |
 | The whole run | 6.2 hours, $9.70 | 5.3 hours, $8.30. For A's training a situation 2.3 to 3.8 hours would do |
