@@ -826,6 +826,25 @@ that sits alone. If it is above 5, it goes into the first lines of the result.
 
 **What it doesn't cover:** attackers other than fcpa6; a table with a council and four players who only look like our file would pay less than five councils ask; and it is a lab file.
 
+### The result of bars 1 and 3 (24 December 2026, 13:34 UTC): both hold
+
+Priced, in bb/100 against the plain file on the same cards. The plain file itself wins +22.0, +5.1 and +31.8 at the three kinds.
+
+| At the table | Frozen version | **This one** | As asked (not shared, no credit) |
+| --- | --- | --- | --- |
+| formula, 300 sessions | +17.10 ± 1.13 | **+13.00 ± 1.03** | +11.12 ± 0.97 |
+| amateur, 300 sessions | +17.99 ± 1.42 | **+13.69 ± 1.12** | +11.44 ± 1.05 |
+| learned, 300 sessions | +14.61 ± 0.93 | **+9.81 ± 0.80** | +8.36 ± 0.74 |
+| the three together | +16.57 ± 0.68 | **+12.16 ± 0.57** | +10.31 ± 0.54 |
+| five strong strangers, 200 sessions | +0.38 ± 0.23 | **+0.28 ± 0.16** | +0.36 ± 0.20 |
+
+- **Bar 1 holds.** This version keeps 73.4% ± 2.0% of what the frozen one wins. The bar was 66.7%. At each kind it is above the plain file by 12 errors or more; 2.5 were needed. The chips themselves
+  say the same (+13.8, +13.9 and +8.7). My guess was that it would be close, and it was better than that.
+- **Bar 3 holds.** The lower 95% bound among strangers is -0.05. The bar was -1.
+- **What the safety costs:** 4.4 bb/100 at the weak tables. That is above 2, so taking this version is the owner's decision, whatever the bars say.
+- The version as asked would have kept 62%, below the bar. The credit makes the difference.
+- **Decisions:** the middle one takes 1.8 ms or less, 95% take 5.9 ms or less, the slowest 31 ms. None ran out of time. After a hand, the notes and the book take 12 to 17 ms for each decision in it.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -858,7 +877,7 @@ that sits alone. If it is above 5, it goes into the first lines of the result.
 | *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
 | A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
 | A heavier hedge (`hedge=0.6`, `0.9`), switches, not taken | -1.6 ± 0.4 and -2.6 ± 0.5 at the weak kinds for *with*, -0.9 ± 0.5 and -1.8 ± 0.6 for *without* | The heavier hedge, run 2 |
-| `pays=0.06&credit=7.5`, a switch, off: the council acts only against players who have paid | On paper a quarter to a third of what it wins from weak players, 4 to 6. **Above 2, so taking it is the owner's decision** | "Pays first", bar 1 |
+| `pays=0.06&credit=7.5`, a switch, off: the council acts only against players who have paid | Measured: 4.4 of the 16.6 it wins from weak players. **Above 2, so taking it is the owner's decision** | "Pays first", bar 1 |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds
