@@ -71,7 +71,7 @@ same card groups, so they are relatives by our rule. And BR6's limit couldn't be
 | Gain among strong files | **+1.41 ± 0.15 over R4, measured** | +0.3 to +0.7 from rounds, a guess. Limps add nothing here |
 | Later | No training. Their biggest file, about 0.7 better, could use the same reader | Can go on. Search, BR6 and the stranger stay |
 
-**The three biggest risks.** (1) **Weaker players:** nobody has measured B at our weaker tables, and against calling stations it has no stored answer for 34% of its decisions. (2) **Attackers:**
+**The three biggest risks.** (1) **Weaker players:** measured since: 0.68 ± 0.32 behind R4 at our weaker tables (`AS_BASE.md`). Against calling stations it has no stored answer for 34% of its decisions, at our tables for 0.2 to 0.3%. (2) **Attackers:**
 its author's own attacker wins 231 ± 8 from the sister file SHARINGAN-1 (T `docs/TRAINING.md:91`), and ours haven't tried B. (3) **A file we can't improve**, on a licence that rests on one line.
 
 **Recommendation.** Train our own bigger tree first, with about 20 billion rounds if the free test says that rounds still pay, and keep B as the stranger. If the new file is still more than about
