@@ -112,3 +112,50 @@ def test_a_failed_step_is_never_a_pass(tmp_path, where):
     open(os.path.join(tmp_path, "lab", where, "failed.txt"), "w").close()
     rc, answer, _, _ = read(d)
     assert rc == 1 and "failed.txt is there" in answer
+
+
+# The check again with longer files: free_check/AT_256M.md, at_256m.sh and at_256m.py.
+AGAIN = os.path.join(os.path.dirname(READ), "at_256m.py")
+FROM_302 = TEN + ["raise"]
+
+
+def again(tmp, tables=None, route_l=None, gone=(), illegal=0):
+    for t in FROM_302:
+        if t in gone:
+            continue
+        a, b = {t: 2.0, **(tables or {})}[t], {t: 3.0, **(route_l or {})}[t]
+        with open(os.path.join(tmp, f"free-{t}.json"), "w") as f:
+            json.dump({"files": {n: {"illegal_at_the_table": illegal} for n in ("S", "M", "MWI")}, "minus": {"MWI minus S": [a, 0.4], "M minus S": [b, 0.4]}}, f)
+    p = subprocess.run([sys.executable, "-I", AGAIN, tmp], capture_output=True, text=True)
+    return p.returncode, (p.stdout.strip().splitlines() or [p.stderr])[-1], p.stdout
+
+
+@pytest.mark.parametrize("change, rc, answer", [
+    ({}, 0, "ANSWER: the tables pass"),
+    ({"route_l": {t: 0.1 for t in TEN}}, 0, "ANSWER: this lab can't answer"),
+    ({"route_l": {t: 0.1 for t in TEN[7:]}}, 0, "ANSWER: this lab can't answer"),
+    ({"tables": {t: 0.1 for t in TEN}}, 0, "ANSWER: this tree isn't trained"),
+    ({"tables": {t: 0.1 for t in TEN[7:]}}, 0, "ANSWER: this tree isn't trained"),
+    ({"gone": ["raise"]}, 1, "ANSWER: NOT COMPLETE"),
+    ({"gone": ["learned"]}, 1, "ANSWER: NOT COMPLETE"),
+    ({"illegal": 1}, 1, "ANSWER: NOT COMPLETE"),
+])
+def test_the_check_at_256_million(tmp_path, change, rc, answer):
+    got = again(str(tmp_path), **change)
+    assert got[0] == rc and got[1].startswith(answer), got[2]
+
+
+def test_the_raising_bots_go_to_the_owner_and_never_into_the_average(tmp_path):
+    _, answer, text = again(str(tmp_path), tables={"raise": -29.6})
+    assert "Rule 3" in text and "the owner decides" in text and answer.endswith("with rule 3's figure as an open question")
+    assert "| **All ten** | +3.00 ± 0.13 | +2.00 ± 0.13 |" in text
+
+
+def test_the_page_has_the_plans_rules_word_for_word_and_the_scripts_seeds():
+    folder = os.path.dirname(READ)
+    page, plan, script = (open(os.path.join(folder, x)).read() for x in ("AT_256M.md", "../PLAN.md", "at_256m.sh"))
+    rules = page[page.index("1. **The known answer first.**"):page.index("Put the reader's whole output")].strip()
+    assert rules in plan and rules.count("\n4. ") == 1
+    assert "seat raise 1317255 bots:raise" in script and "$((1317239+i))" in script and "seat formula 1316663; seat amateur 1316664; seat learned 1316665" in script
+    for words in ("1,317,239 to 1,317,245", "1,316,663 to 1,316,665", "1,317,255"):
+        assert words in page and words in open(os.path.join(folder, *[".."] * 3, "seeds.json")).read()

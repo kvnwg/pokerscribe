@@ -108,7 +108,7 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
 So "no gain at the weak tables" isn't shown to be true at full size. The lab couldn't see a gain that we know is there.
 
 **The reason is known, and I missed it when I fixed the lengths: the check was too short.** #297 trained today's tree and Route L's four times each, with today's trainer and 10 card
-groups. Limps gave +0.47 ± 0.36 at 64 million iterations and **+2.03 ± 0.25 at 256 million** (preliminary, against one fixed file). This check stopped at 83 million. And the rule compared
+groups. Limps gave +0.47 ± 0.36 at 64 million iterations and **+2.03 ± 0.25 at 256 million** (a preliminary reading, against one fixed file). This check stopped at 83 million. And the rule compared
 files of the same time, so today's tree had 4.5 times the training a situation. Rounds of training for each situation (iterations over stored numbers):
 
 | | Today's tree | Route L's | This tree | This tree's share of today's |
@@ -119,7 +119,7 @@ files of the same time, so today's tree had 4.5 times the training a situation. 
 The lab gave this tree a sixth of the planned training. The weak tables feel that: at `stations`, four times the training alone gave +11.85 ± 0.98 at full size, on one and the
 same tree (R4 minus R+). So the stop says "not shown here", not "shown to be bad". One figure has no such excuse yet: nobody has played the five bots that always raise the pot at full size.
 
-**It doesn't change the answer.** The rules were written first, and they say stop. A better check needs its own rules, written before it runs (`../PLAN.md`, "What could settle it").
+**It doesn't change the answer.** The rules were written first, and they say stop. A better check has its own rules, written before it runs (`AT_256M.md`).
 
 ### One look afterwards (it changes no rule and no answer)
 
@@ -154,5 +154,5 @@ seed 1,317,223, nothing read for strength (`option_c.sh`).
 
 ## Files
 
-`run.sh` runs everything after the trainings, `after.sh` and `after.py` the look afterwards, `read.py` applies the rules to the results in a folder, `results/` holds them, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
+`run.sh` runs everything after the trainings, `after.sh` and `after.py` the look afterwards, `read.py` applies the rules to the results in a folder, `results/` holds them, `train.sh` makes the files, `option_c.sh` is the checkpoint test. `AT_256M.md` is the check again with #302's longer files, with its own `at_256m.sh` and `at_256m.py`. The
 seats are played by `engine/crates/exam/examples/free_check.rs`.

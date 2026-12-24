@@ -4,7 +4,8 @@ One full-size training of `six-mwi`: today's tree, plus limps from every seat, a
 raises that grow with the limpers. The lab picked this tree (`../tree_choice/`). Nothing here is launched without the plan, its
 free check and an independent review.
 
-**Status, 24 December 2026: stopped by its free check, nothing launched, nothing spent.** `PLAN.md` begins with why, and with what could settle it.
+**Status, 24 December 2026: stopped by its free check, nothing launched, nothing spent.** `PLAN.md` begins with why. The check is asked again with longer
+files, for $0: `free_check/AT_256M.md`.
 
 The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_game/README.md`), exactly the lab's
 `../audit_2026_12_23/programs/x21/specs/MWI.json`: 19,325,402 decision points and 8.25 billion slots at 200 card groups

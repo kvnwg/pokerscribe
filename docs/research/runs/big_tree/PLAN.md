@@ -4,7 +4,7 @@
 adopted for. It showed the opposite: 2.44 ± 0.13 bb/100 behind today's tree over ten weaker tables. By the rules written before, that ends this plan as it stands.
 
 **But the check was too short to see that gain, a mistake in how its length was fixed.** On the same tables it also says that limps alone lose, and at full size we know that they win (+4.2). Limps start to pay in
-the lab at about 256 million iterations (#297). The check had 83 million. A look afterwards fits that: against today's file with as much training a situation, this tree is ahead at all
+the lab at about 256 million iterations (#297, a preliminary reading). The check had 83 million. A look afterwards fits that: against today's file with as much training a situation, this tree is ahead at all
 ten tables (+6.69 ± 0.14). That question was chosen after the result, so it decides nothing. So the tree isn't shown to be bad. It isn't shown to be good either, and $12 needs more than that.
 
 **The files for the right test are already being made, for $0:** #302 trains this tree, Route L's and today's to 256 million. "What could settle it" below says how to use them. Everything else
@@ -57,8 +57,8 @@ and nothing more from this one (0.0 ± 1.1). The first half of that has now come
 ## What could settle it, for $0
 
 #302 trains today's tree, Route L's and this one to 256 million iterations each. That gives today's tree and Route L's as much training a situation as R4 and L4096 had, and this tree
-half of what the paid run would. Its own tables have an error of about 0.8, too coarse for this. This check's program, on those three files, has about 0.13, and takes about 25 minutes
-on that machine (`free_check/run.sh`, part 1). **Proposed rules, not in force until the manager or the owner says so:**
+half of what the paid run would. Its own tables have an error of about 0.8, too coarse for this. This check's program, on those three files, has about 0.13, and takes about 75 minutes
+on that machine (`free_check/AT_256M.md` has the commands). **The rules, in force since 24 December, 11:51 UTC, by the manager's word. Point 4 is the owner's:**
 
 1. **The known answer first.** Route L's file has to be ahead of today's by 2 errors, over the ten tables and over the exam's three weak kinds, as at full size. If it isn't, that lab can't answer
    either, and this run stays stopped.
