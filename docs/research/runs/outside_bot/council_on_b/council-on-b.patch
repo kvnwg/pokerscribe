@@ -1,6 +1,6 @@
-From 1556b08e15e9689db462e5bd51030b2f3ccbbd09 Mon Sep 17 00:00:00 2001
+From dc8fbe90751d74de791c6a9c2e43c3bc4d48f9ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:47:57 +0000
+Date: Thu, 24 Dec 2026 12:08:07 +0000
 Subject: [PATCH] The council on the outside bot's file:
  council:plcp:FILE?tables=DIR, and what it does where nothing is stored
 
@@ -9,6 +9,7 @@ Subject: [PATCH] The council on the outside bot's file:
 - Where the file has no stored answer the bot plays a rule, and the council took that for "our file always does
   this". Now such a move counts for the gate and the notes as if our file would surely have made it, and the
   council is quiet for the rest of the hand (`gaps.rs`). `quiet=X|off` is the switch.
+- One place says "this hand doesn't count" (`Council::hand_counts`), before any gate, so that an account of gifts can ask it too.
 - Our own files always have an answer, so nothing changes on them: the same rows to the last digit on a lab file,
   with memory and without, with a salt and without.
 - The outside bot's file refuses a table with an ante, under the council and by itself (`plcp:` alone was let in).
@@ -19,21 +20,21 @@ Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
 ---
  engine/crates/arena/agents.json             |   2 +-
  engine/crates/council/Cargo.toml            |   2 +-
- engine/crates/council/README.md             |  14 ++
+ engine/crates/council/README.md             |  15 ++
  engine/crates/council/examples/gaps.rs      | 119 ++++++++++++++
  engine/crates/council/examples/lab.rs       |  17 +-
- engine/crates/council/src/agent.rs          |  85 ++++++++--
+ engine/crates/council/src/agent.rs          |  88 +++++++++--
  engine/crates/council/src/fixed.rs          |  45 ++++--
  engine/crates/council/src/gaps.rs           |  60 +++++++
  engine/crates/council/src/lib.rs            |  16 +-
  engine/crates/council/src/notes.rs          |   6 +-
- engine/crates/council/src/reading.rs        | 122 +++++++++++----
- engine/crates/council/tests/common/holed.rs |  70 +++++++++
- engine/crates/council/tests/gaps.rs         | 165 ++++++++++++++++++++
+ engine/crates/council/src/reading.rs        | 122 ++++++++++----
+ engine/crates/council/tests/common/holed.rs |  70 ++++++++
+ engine/crates/council/tests/gaps.rs         | 167 ++++++++++++++++++++
  engine/crates/outside/src/plcp/reader.rs    |  18 +++
  engine/crates/search/src/agents.rs          |  41 ++++-
  engine/crates/search/tests/council_name.rs  |  93 +++++++++++
- 16 files changed, 795 insertions(+), 80 deletions(-)
+ 16 files changed, 801 insertions(+), 80 deletions(-)
  create mode 100644 engine/crates/council/examples/gaps.rs
  create mode 100644 engine/crates/council/src/gaps.rs
  create mode 100644 engine/crates/council/tests/common/holed.rs
@@ -68,10 +69,10 @@ index 60cc018b..11bec17a 100644
  [dev-dependencies]
  exam = { path = "../exam" }
 diff --git a/engine/crates/council/README.md b/engine/crates/council/README.md
-index 0da2f721..5721443c 100644
+index 0da2f721..64eb2924 100644
 --- a/engine/crates/council/README.md
 +++ b/engine/crates/council/README.md
-@@ -51,6 +51,19 @@ Two switches come on top (`notes.rs`):
+@@ -51,6 +51,20 @@ Two switches come on top (`notes.rs`):
      and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
      every chance for 20 hands opens the gate all the same.
  
@@ -83,6 +84,7 @@ index 0da2f721..5721443c 100644
 +- **A gap never speaks against anybody.** For the gate and the notes it counts as if the file would surely have made the player's move.
 +- **The council is quiet:** the file's own move is made if our hand has no stored answer, and for the rest of the hand if at a move of somebody still in
 +  more than one in twenty of the hands that player could hold had none.
++- **One place says "this hand doesn't count":** `Council::hand_counts`. It is asked before any gate, and an account of what players give away has to ask it too.
 +- `quiet=X` sets another share, `quiet=1` leaves only the first rule, `quiet=off` neither.
 +
 +Our own files always have an answer. On them nothing changes. `--example gaps` counts how often it happens at a table.
@@ -91,7 +93,7 @@ index 0da2f721..5721443c 100644
  ## Use
  
  As an agent (`engine/crates/arena/agents.json`), wherever a program takes a name:
-@@ -60,6 +73,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
+@@ -60,6 +74,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
  council:FILE?tables=DIR&notes=off&gate=off
  council:FILE?tables=DIR&kinds=GTD
  council:FILE?tables=DIR&salt=1
@@ -288,7 +290,7 @@ index 447507ba..4d08f0a9 100644
      println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
      for (arm, a) in arms.iter().enumerate() {
 diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
-index 1d45f255..48dbc84a 100644
+index 1d45f255..f901e91f 100644
 --- a/engine/crates/council/src/agent.rs
 +++ b/engine/crates/council/src/agent.rs
 @@ -11,10 +11,12 @@ use blueprint::seat::visible_state;
@@ -334,13 +336,13 @@ index 1d45f255..48dbc84a 100644
          }
          let file = &*self.file;
          let others = Others::at(s, self.asked_of_all(fixed, s, known));
-+        if others.live().iter().any(|&seat| self.gap_in(|| followed.gap(file, seat))) {
++        if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
 +            return asked.iter().map(|x| x.homes.clone()).collect();
 +        }
          if self.options.gate {
              let unlike_us = others.live().iter().enumerate().all(|(k, &seat)| {
                  let (chances, by_file) = others.chances(k, followed, file);
-@@ -260,7 +270,30 @@ impl Council {
+@@ -260,7 +270,33 @@ impl Council {
                  return asked.iter().map(|x| x.homes.clone()).collect();
              }
          }
@@ -357,9 +359,12 @@ index 1d45f255..48dbc84a 100644
 +        answers
 +    }
 +
-+    /// Whether too much of what a player could hold met a gap in the file for the council to speak.
-+    fn gap_in(&self, gap: impl FnOnce() -> f64) -> bool {
-+        self.file.has_gaps() && self.options.quiet.is_some_and(|quiet| gap() > quiet)
++    /// **The one place that says "this hand doesn't count".** False if at one of a player's moves in the hand too much
++    /// of what the player could hold met a gap in the file ([`Options::quiet`]); `gap` is that player's
++    /// [`Reading::gap`] or [`Followed::gap`]. The council is then quiet for the rest of the hand, before any gate is
++    /// asked. An account of what a player gives away has to ask here too, once the hand is over, and book nothing.
++    pub fn hand_counts(&self, gap: impl FnOnce() -> f64) -> bool {
++        !(self.file.has_gaps() && self.options.quiet.is_some_and(|quiet| gap() > quiet))
 +    }
 +
 +    /// For which of `hands` the file has no stored answer at `s`.
@@ -372,20 +377,20 @@ index 1d45f255..48dbc84a 100644
      }
  
      /// Whether a player is surely unlike us: `chances` are those of each kind to act as it did in this
-@@ -285,6 +318,12 @@ impl Council {
+@@ -285,6 +321,12 @@ impl Council {
      /// is the hand's.
      pub fn choose(&self, s: &State, home: Action, reading: &Reading, known: &Known<'_>, seed: u64) -> Action {
          let us = s.current_player().expect("our turn");
 +        let still_in = |seat: &usize| *seat != us && !s.is_folded(*seat);
 +        if self.unstored(s, vec![s.hole_cards(us)])[0]
-+            || (0..s.num_players()).filter(still_in).any(|seat| self.gap_in(|| reading.gap(seat)))
++            || !(0..s.num_players()).filter(still_in).all(|seat| self.hand_counts(|| reading.gap(seat)))
 +        {
 +            return home;
 +        }
          let (table, chances) = reading.table(s, &self.asked(known, us, seed));
          if self.options.gate {
              let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
-@@ -414,9 +453,11 @@ impl<'a> Named<'a> {
+@@ -414,9 +456,11 @@ impl<'a> Named<'a> {
      /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
      /// `loudest=X`, the most a single hand may say for "not like us" ([`Options::loudest`]);
      /// `hedge=X` from 0 to 1, how much a move's worth against copies of our file counts ([`Options::hedge`]);
@@ -398,7 +403,7 @@ index 1d45f255..48dbc84a 100644
      pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
          let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
          let mut named = Named {
-@@ -447,6 +488,11 @@ impl<'a> Named<'a> {
+@@ -447,6 +491,11 @@ impl<'a> Named<'a> {
                      Ok(x) if (0.0..=1.0).contains(&x) => named.options.hedge = x,
                      _ => return Err(format!("{option}: a number from 0 to 1")),
                  },
@@ -410,7 +415,7 @@ index 1d45f255..48dbc84a 100644
                  "salt" | "asked" | "set" | "limit" => {
                      let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
                      let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
-@@ -481,21 +527,26 @@ impl<'a> Named<'a> {
+@@ -481,21 +530,26 @@ impl<'a> Named<'a> {
          Ok(named)
      }
  
@@ -445,7 +450,7 @@ index 1d45f255..48dbc84a 100644
          }
          let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
          let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
-@@ -503,7 +554,7 @@ impl<'a> Named<'a> {
+@@ -503,7 +557,7 @@ impl<'a> Named<'a> {
              return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
          }
          let file = TableBlueprint::open(self.file, self.tables, self.load).map_err(|e| format!("{path}: {e}"))?;
@@ -454,7 +459,7 @@ index 1d45f255..48dbc84a 100644
      }
  }
  
-@@ -521,7 +572,7 @@ mod tests {
+@@ -521,7 +575,7 @@ mod tests {
          let measured = Named::parse("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat").unwrap();
          assert_eq!(full, measured);
          let fixed = Fixed { salt: 1, asked: 12, set: 0, home: false, limit: None };
@@ -463,7 +468,7 @@ index 1d45f255..48dbc84a 100644
          assert_eq!(full.options, all);
      }
  
-@@ -544,7 +595,15 @@ mod tests {
+@@ -544,7 +598,15 @@ mod tests {
          assert!(!core.options.notes && !core.options.gate);
          assert_eq!((plain.options.loudest, Named::parse("b.bps?loudest=1").unwrap().options.loudest), (None, Some(1.0)));
          assert_eq!((plain.options.hedge, Named::parse("b.bps?hedge=0.6").unwrap().options.hedge), (HEDGE, 0.6));
@@ -934,10 +939,10 @@ index 00000000..3d78ce7a
 +}
 diff --git a/engine/crates/council/tests/gaps.rs b/engine/crates/council/tests/gaps.rs
 new file mode 100644
-index 00000000..6cdeb248
+index 00000000..8ad6694f
 --- /dev/null
 +++ b/engine/crates/council/tests/gaps.rs
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,167 @@
 +//! Where the file has no stored answer, the council is quiet, and nobody is taken for a stranger because of it.
 +
 +use std::collections::HashMap;
@@ -1059,7 +1064,9 @@ index 00000000..6cdeb248
 +            let (now, before) = (answers(&told, &s, &hands), answers(&untold, &s, &hands));
 +            let public = PublicState::new(&s);
 +            let file_moves = if s.legal_actions().check { Action::Check } else { Action::Fold };
-+            let quiet = gap(&Holed(hole), &s) > QUIET;
++            let gap = gap(&Holed(hole), &s);
++            let quiet = gap > QUIET;
++            assert_eq!((told.hand_counts(|| gap), untold.hand_counts(|| gap)), (!quiet, true));
 +            let mut count = [0; 4];
 +            for ((hand, now), before) in hands.iter().zip(&now).zip(&before) {
 +                let ours = hole.is_at(&public, *hand);

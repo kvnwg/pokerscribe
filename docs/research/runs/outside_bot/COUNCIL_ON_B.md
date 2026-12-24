@@ -70,6 +70,10 @@ another one". A strong player who doesn't follow the rule to the letter then loo
 - The other session counted the same through the server: 0.29, 0.25 and 0.17% of B's decisions.
 - **What it leaves lying:** being quiet doesn't mend B's rule. At a table of calling stations a third of B's decisions come from it. That is a matter of the base, not of the council.
 
+**For the second version of the council ("pays first"): one place says "this hand doesn't count", `Council::hand_counts`.** It is asked before any gate, so it doesn't matter
+which gate there is. An account has to ask it once the hand is over, with that player's `Reading::gap`, and book nothing if it says no. One thing is left for them: a hand whose cards are shown can
+have met a gap even if few others did. An account that books by the shown cards should also ask `File::unstored` for exactly that hand.
+
 ## 4. The trial
 
 **Written before it ran.** The council as it is frozen in #351 (with memory, hedge 0.3) against plain B, at the three weak kinds, tuning tables 1,316,636, cards 1,317,191
@@ -105,16 +109,16 @@ else, so it runs here, on this command. Whoever runs it again gets the same rows
 | 1. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
 | 2. The exam's settings file for the council on B | After the trial, if it pays. #359 has the kit |
 
-**Where the code is.** It stands on two branches that aren't on main yet, `claude/council-5` (the council, frozen) and `claude/outside-reader-1` (the reader). Until it has a branch
-of its own it lies here as a patch (the raw output is in `council_on_b/results.txt`):
+**Where the code is.** The council is on main since today, the reader (`claude/outside-reader-1`) isn't yet. Until this has a branch of its own it lies here as a patch (the raw output is in
+`council_on_b/results.txt`):
 
 ```
-git checkout -b claude/council-on-b 12dfd64b             # claude/council-5
-git merge -X theirs dccc1dda                             # claude/outside-reader-1
-git am docs/research/runs/outside_bot/council_on_b/council-on-b.patch
+git checkout -b claude/council-on-b origin/main          # ccc45b0d
+git merge -X theirs origin/claude/outside-reader-1       # dccc1dda
+git show origin/claude/outside-base-1:docs/research/runs/outside_bot/council_on_b/council-on-b.patch | git am
 ```
 
-- **The two branches don't merge cleanly with each other:** both change `search/src/agents.rs` at the same place. The patch puts back what `-X theirs` drops there.
+- **Main and the reader's branch don't merge cleanly:** both add a function at the same place of `search/src/agents.rs`, and both have to stay. The patch puts back what `-X theirs` drops.
 - **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** This patch replaces it.
 - **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. The patch refuses it.
 - **The freeze:** `FROZEN.md` names the whole `engine/` folder. On our own files not one move changes, so the version is the same; but the folder isn't, and the freeze needs a line

@@ -9,7 +9,8 @@ this one: it has what B itself has shown so far.
 
 | What stops it | What would free it |
 | --- | --- |
-| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it. **How: "fcpa6 and R+", below** |
+| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's. wide-T doesn't need it | R+'s play before the flop as a small file. The program that cuts it out is built (**"fcpa6 and R+", below**) and has to be on main before the next paid run |
+| **The cut has no pull request of its own.** This session may push to this branch only, and may open no pull request without the owner's own word | On today's main (`ccc45b0d`): `git show origin/claude/outside-base-1:docs/research/runs/outside_bot/cut-before-the-flop.patch \| git am`. That is the whole of it, one commit; it goes on without a conflict. The owner's word to this session would do as well |
 
 ## Found on the way
 

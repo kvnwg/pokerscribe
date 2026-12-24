@@ -1,0 +1,1236 @@
+From e561fb12825f46c4963cd551ba37d131f72dabbc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:33:59 +0000
+Subject: [PATCH] blueprint: a file with only the play before the flop, for
+ LBR6's --play, and a packed form of it
+
+fcpa6 reads nothing after the flop from the file it plays by, so it no longer needs the 5.9 GB one.
+
+- `blueprint post-process --how before-the-flop` makes a strategy file of the same tree without any number
+  after the flop. For the full-size tree it is 28.1 MB, takes 6 seconds and needs no card tables.
+- `blueprint pack` and `unpack`: the same file as small as it gets, with its checksum, byte for byte again
+  after unpacking (1.9 and 2.2 MB for two lab files of the full-size tree, against 2.5 and 2.9 MB with xz).
+- Such a file can't be seated by mistake: every way to open it for play refuses it. Only LBR6 takes it, as
+  --play, with settings that read nothing after the flop.
+- Tests: fcpa6 gets the same result with it to the last bit, and the refusals.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
+---
+ engine/crates/blueprint/README.md             |   4 +
+ engine/crates/blueprint/src/before_flop.rs    | 150 ++++++++++
+ engine/crates/blueprint/src/bin/blueprint.rs  |  65 ++++-
+ engine/crates/blueprint/src/lib.rs            |   2 +
+ engine/crates/blueprint/src/pack.rs           | 264 ++++++++++++++++++
+ engine/crates/blueprint/src/post.rs           |   8 +-
+ engine/crates/blueprint/src/train.rs          |  10 +-
+ engine/crates/blueprint/tests/before_flop.rs  | 181 ++++++++++++
+ engine/crates/lbr6/README.md                  |   4 +
+ engine/crates/lbr6/src/cli.rs                 |  37 +--
+ engine/crates/lbr6/src/config.rs              |   6 +
+ engine/crates/lbr6/src/opponents.rs           |  21 +-
+ .../crates/lbr6/tests/play_before_the_flop.rs | 190 +++++++++++++
+ 13 files changed, 915 insertions(+), 27 deletions(-)
+ create mode 100644 engine/crates/blueprint/src/before_flop.rs
+ create mode 100644 engine/crates/blueprint/src/pack.rs
+ create mode 100644 engine/crates/blueprint/tests/before_flop.rs
+ create mode 100644 engine/crates/lbr6/tests/play_before_the_flop.rs
+
+diff --git a/engine/crates/blueprint/README.md b/engine/crates/blueprint/README.md
+index efc24387..5890f87a 100644
+--- a/engine/crates/blueprint/README.md
++++ b/engine/crates/blueprint/README.md
+@@ -69,6 +69,8 @@ A run is a spec (JSON) and a directory:
+ | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
+ | `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--first-deal K] [--rotation R] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--first-deal K` plays deals K to K + N - 1 of the seed's match, a shard of a longer one (the arena's "Rows"; the line then has `first_deal`). `--rotation R` plays only rotation R of the duplicate match, every deal in order on one thread (`arena::MatchConfig::fixed_rotation`; refused with `--threads` above 1): one stream, for an agent that learns from hand to hand (L3's X in `search table-match`); the line then has `rotation`. `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report. `--aivat off` leaves AIVAT out: every other figure is the same to the bit (`tests/aivat_opt_in.rs`; the line's decision counts leave out AIVAT's questions), and on the lab blueprints the match ran 7 to 10 times faster (`docs/research/runs/speed/`) |
+ | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
++| `post-process --strategy F --out O --how before-the-flop` | Not for play: `F`'s numbers before the flop and none after it (`src/before_flop.rs`), 28 MB instead of 5.9 GB for `six-lean`. LBR6's fcpa6 needs no more of the file it plays. It needs no card tables, nor does the result. Every seat refuses the result, only `lbr6 --play` takes it |
++| `pack --strategy F --out O`, `unpack --packed P --out O` | Such a cut file as small as it gets, and the same file again, byte for byte (`src/pack.rs`). The checksum of the strategy file is in the packed one. `pack` unpacks it once before it writes it |
+ | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
+ 
+ Every command prints one JSON object per result. Menus by name: `abstract_game`'s
+@@ -713,6 +715,8 @@ preflop classes, then the 9 hand categories), so they need no built tables:
+ | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
+ | `src/respond.rs` | BR6: the response game and its measure |
+ | `src/post.rs` | Thresholding and purification for play (`post-process`) |
++| `src/before_flop.rs` | A file cut down to its play before the flop, and who may open it |
++| `src/pack.rs` | Such a file packed: an arithmetic coder that knows the chart of starting hands |
+ | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
+ | `src/latency.rs` | `latency` as a library: table strategy files in the arena's latency harness, and the `LatencyHook` other crates seat their agents through (`search table-latency`) |
+ | `src/table_match.rs` | `table-match` as a library: its flags, the match, the line, and the `SeatHook` other crates seat their agents through (`search table-match`) |
+diff --git a/engine/crates/blueprint/src/before_flop.rs b/engine/crates/blueprint/src/before_flop.rs
+new file mode 100644
+index 00000000..2408660b
+--- /dev/null
++++ b/engine/crates/blueprint/src/before_flop.rs
+@@ -0,0 +1,150 @@
++//! A table strategy file cut down to its play before the flop: the same tree, with no numbers
++//! after the flop. For `six-lean` that is 28 MB instead of 5.9 GB.
++//!
++//! **What it is for.** `lbr6`'s fcpa6 plays a strategy before the flop and works out its own
++//! moves after it. So with this file it needs neither the whole strategy nor its card tables
++//! (`docs/research/runs/outside_bot/AS_BASE.md`, "fcpa6 and R+").
++//!
++//! **What it is not.** A player. It has nothing to say after the flop, so nothing that seats
++//! strategy files opens it ([`REFUSAL`]). Only [`open`] does, and `lbr6` calls that for `--play`
++//! alone, and only with settings that ask nothing after the flop. If something does ask, it
++//! stops with a message instead of answering.
++//!
++//! It is an ordinary strategy file of a game with no card groups after the flop, so it has the
++//! ordinary checksum. Its header names the file it comes from ([`PostProcess::BeforeTheFlop`]).
++
++use std::io;
++use std::path::Path;
++
++use abstract_game::{Bucketer, Card, Street, TableGame};
++use abstraction::{Deck, Preflop};
++
++use crate::file::{GameInfo, Header, Layout, StrategyFile};
++use crate::post::PostProcess;
++use crate::probs::Load;
++use crate::table_play::TableBlueprint;
++use crate::train::build_table_game;
++
++/// Why such a file isn't seated.
++pub const REFUSAL: &str = "holds only the play before the flop, so it can't be played: \
++                           it is for lbr6's --play, with settings like fcpa6 that use nothing after the flop";
++
++/// The kinds of hand before the flop, numbered as the card tables number them. After it, only
++/// how many groups there are: none in a cut file.
++pub struct BeforeTheFlop {
++    kinds: Preflop,
++    after: [u64; 3],
++}
++
++impl BeforeTheFlop {
++    fn with_groups_after(after: [u64; 3]) -> BeforeTheFlop {
++        BeforeTheFlop { kinds: Preflop::with_deck(Deck::new(13)), after }
++    }
++}
++
++impl Bucketer for BeforeTheFlop {
++    fn num_buckets(&self, street: Street) -> u64 {
++        match street {
++            Street::Preflop => self.kinds.classes() as u64,
++            street => self.after[street.index() - 1],
++        }
++    }
++
++    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
++        assert!(board.is_empty(), "asked about a hand after the flop, but the strategy file {REFUSAL}");
++        self.kinds.class(hole[0], hole[1]) as u64
++    }
++}
++
++/// Whether the file with this header holds only the play before the flop.
++pub fn is_cut(header: &Header) -> bool {
++    matches!(header.post, Some(PostProcess::BeforeTheFlop { .. }))
++}
++
++fn bad(problem: String) -> io::Error {
++    io::Error::new(io::ErrorKind::InvalidData, problem)
++}
++
++/// The play before the flop of the strategy file at `path`, number for number. It needs no card
++/// tables. The whole file is read through once, to check it, but not into memory.
++pub fn cut(path: &Path) -> io::Result<StrategyFile> {
++    let file = StrategyFile::open(path, Load::Map)?;
++    let whole = &file.header;
++    if let Some(before) = whole.post {
++        return Err(bad(format!("{} was post-processed already ({before:?})", path.display())));
++    }
++    let missing = || bad(format!("{} is not a table strategy file with a spec", path.display()));
++    let spec = whole.table.as_ref().ok_or_else(missing)?;
++    let [_, flop, turn, river] = whole.game.buckets;
++    let from = {
++        let game: TableGame<_> = build_table_game(spec, BeforeTheFlop::with_groups_after([flop, turn, river]))?;
++        file.check_game(&game).map_err(bad)?
++    };
++    let game = build_table_game(spec, BeforeTheFlop::with_groups_after([0; 3]))?;
++    let to = Layout::of_table(&game);
++    let mut probs = Vec::with_capacity(to.slots() as usize);
++    let mut visited = 0;
++    for block in (0..to.len() as u32).filter(|&b| to.block_street(b) == 0) {
++        for bucket in 0..to.block_buckets(block) {
++            debug_assert_eq!(probs.len(), to.block_start(block, bucket));
++            file.probs.with(from.block_start(block, bucket), to.block_actions(block), |set| {
++                visited += set.iter().any(|&q| q > 0) as u64;
++                probs.extend_from_slice(set);
++            });
++        }
++    }
++    let header = Header {
++        built_by: format!("blueprint {}", env!("CARGO_PKG_VERSION")),
++        game: GameInfo::of_table(&game),
++        info_sets: to.info_sets(),
++        visited,
++        slots: to.slots(),
++        post: Some(PostProcess::BeforeTheFlop { of: StrategyFile::fingerprint(path)? }),
++        ..whole.clone()
++    };
++    let cut = StrategyFile { header, probs };
++    cut.check_game(&game).map_err(bad)?;
++    Ok(cut)
++}
++
++/// The numbers' places in a cut file, by its header.
++pub(crate) fn layout_of(header: &Header) -> io::Result<Layout> {
++    let game = game_of(header)?;
++    let layout = Layout::of_table(&game);
++    if GameInfo::of_table(&game) != header.game || layout.slots() != header.slots {
++        return Err(bad("the header is for another game than its spec".into()));
++    }
++    Ok(layout)
++}
++
++/// How many moves each decision before the flop has, in the file's order.
++pub(crate) fn actions(layout: &Layout) -> impl Iterator<Item = usize> + '_ {
++    (0..layout.len() as u32).filter(|&b| layout.block_street(b) == 0).map(|b| layout.block_actions(b))
++}
++
++/// The number of each kind of hand, by its place in the usual chart: aces first, suited hands
++/// above the pairs, the others below.
++pub(crate) fn kinds_in_chart_order() -> Vec<usize> {
++    let kinds = Preflop::with_deck(Deck::new(13));
++    let kind = |place: u8| {
++        let (row, column) = (place / 13, place % 13);
++        kinds.class((12 - row) * 4, (12 - column) * 4 + (row >= column) as u8) as usize
++    };
++    (0..169).map(kind).collect()
++}
++
++/// The game of a cut file, by its header.
++fn game_of(header: &Header) -> io::Result<TableGame<BeforeTheFlop>> {
++    if !is_cut(header) {
++        return Err(bad("it is a whole strategy file, not one cut down to the play before the flop".into()));
++    }
++    let spec = header.table.as_ref().ok_or_else(|| bad("it has no spec".into()))?;
++    build_table_game(spec, BeforeTheFlop::with_groups_after([0; 3]))
++}
++
++/// Opens a file made by [`cut`], to be asked before the flop only.
++pub fn open(path: &Path, load: Load) -> io::Result<TableBlueprint<BeforeTheFlop>> {
++    let file = StrategyFile::open(path, load)?;
++    let game = game_of(&file.header)?;
++    TableBlueprint::from_open(game, file).map_err(bad)
++}
+diff --git a/engine/crates/blueprint/src/bin/blueprint.rs b/engine/crates/blueprint/src/bin/blueprint.rs
+index 945ef3e2..70b30065 100644
+--- a/engine/crates/blueprint/src/bin/blueprint.rs
++++ b/engine/crates/blueprint/src/bin/blueprint.rs
+@@ -22,6 +22,9 @@
+ //!                       [--threads T] [--tables DIR] [--aivat on|off]
+ //!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
+ //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
++//! blueprint post-process --strategy FILE --out FILE --how before-the-flop
++//! blueprint pack --strategy FILE --out FILE
++//! blueprint unpack --packed FILE --out FILE
+ //! blueprint latency record|run|hardest --option value ... (agents blueprint:FILE[?read=RULES])
+ //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
+ //! ```
+@@ -1562,13 +1565,18 @@ fn export_with<S: RunSpec + 'static>(spec: S, a: &Args) -> Result<(), String> {
+ /// `post-process`: a table strategy file thresholded or purified (`blueprint::post`), written
+ /// as a strategy file of the same game with the post-processing in its header. One JSON line:
+ /// what changed, over the file and by street.
++///
++/// `--how before-the-flop` makes another kind of file, not for play: the tree with the numbers
++/// before the flop only (`blueprint::before_flop`). It needs no bucket tables.
+ fn post_process(a: &Args) -> Result<(), String> {
+     let path = PathBuf::from(a.need("strategy")?);
+     let out = PathBuf::from(a.need("out")?);
+-    let how = blueprint::PostProcess::parse(a.need("how")?)?;
++    let cut = a.need("how")? == "before-the-flop";
++    let how = if cut { None } else { Some(blueprint::PostProcess::parse(a.need("how")?)?) };
+     if fs::canonicalize(&path).ok() == fs::canonicalize(&out).ok() || path == out {
+         return Err("--out must be another file than --strategy".into());
+     }
++    let Some(how) = how else { return cut_before_the_flop(a, &path, &out) };
+     let tables = a.get("tables").map(PathBuf::from);
+     let started = Instant::now();
+     let (_, game, mut file) =
+@@ -1605,6 +1613,57 @@ fn post_process(a: &Args) -> Result<(), String> {
+     append(a.get("log"), &line)
+ }
+ 
++/// `post-process --how before-the-flop`. One JSON line, with both files' fingerprints.
++fn cut_before_the_flop(a: &Args, path: &Path, out: &Path) -> Result<(), String> {
++    let started = Instant::now();
++    let file = blueprint::before_flop::cut(path).map_err(|e| e.to_string())?;
++    let bytes = file.save(out).map_err(|e| e.to_string())?;
++    let line = json!({
++        "command": "post-process",
++        "strategy": path,
++        "out": out,
++        "how": file.header.post,
++        "of": fingerprint(path)?,
++        "fingerprint": fingerprint(out)?,
++        "bytes": bytes,
++        "iterations": file.header.iterations,
++        "info_sets": file.header.info_sets,
++        "visited": file.header.visited,
++        "seconds": started.elapsed().as_secs_f64(),
++        "peak_resident_bytes": peak_resident_bytes(),
++    });
++    append(a.get("log"), &line)
++}
++
++/// `pack`: a file made by `post-process --how before-the-flop`, as small as it gets
++/// (`blueprint::pack`). It is written only after it was unpacked again to the same bytes.
++fn pack(a: &Args) -> Result<(), String> {
++    let path = PathBuf::from(a.need("strategy")?);
++    let out = PathBuf::from(a.need("out")?);
++    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
++    let file = StrategyFile::from_bytes(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
++    let packed = blueprint::pack::pack(&file).map_err(|e| e.to_string())?;
++    if blueprint::pack::unpack(&packed).map_err(|e| e.to_string())?.to_bytes() != bytes {
++        return Err(format!("{} doesn't come back the same", path.display()));
++    }
++    fs::write(&out, &packed).map_err(|e| format!("{}: {e}", out.display()))?;
++    let line = json!({"command": "pack", "strategy": path, "out": out, "fingerprint": fingerprint(&path)?,
++                      "bytes": bytes.len(), "packed_bytes": packed.len()});
++    append(a.get("log"), &line)
++}
++
++/// `unpack`: the strategy file that was packed, byte for byte.
++fn unpack(a: &Args) -> Result<(), String> {
++    let path = PathBuf::from(a.need("packed")?);
++    let out = PathBuf::from(a.need("out")?);
++    let packed = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
++    let file = blueprint::pack::unpack(&packed).map_err(|e| format!("{}: {e}", path.display()))?;
++    let bytes = file.save(&out).map_err(|e| e.to_string())?;
++    let line = json!({"command": "unpack", "packed": path, "out": out, "fingerprint": fingerprint(&out)?,
++                      "bytes": bytes, "packed_bytes": packed.len()});
++    append(a.get("log"), &line)
++}
++
+ /// `--seat K`: a seat of the table, or every seat when left out.
+ fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
+     a.get("seat")
+@@ -1821,11 +1880,13 @@ fn main() -> ExitCode {
+             "respond" => respond(&a),
+             "respond-value" => respond_value(&a),
+             "post-process" => post_process(&a),
++            "pack" => pack(&a),
++            "unpack" => unpack(&a),
+             _ => Err(format!("unknown command {cmd:?}")),
+         }),
+         None => Err(
+             "a command: train, lbr, reference, bench, size, compare, gate, export, \
+-                     respond, respond-value, table-match, post-process, latency or info"
++                     respond, respond-value, table-match, post-process, pack, unpack, latency or info"
+                 .into(),
+         ),
+     };
+diff --git a/engine/crates/blueprint/src/lib.rs b/engine/crates/blueprint/src/lib.rs
+index d2ca1a60..de1cc9a2 100644
+--- a/engine/crates/blueprint/src/lib.rs
++++ b/engine/crates/blueprint/src/lib.rs
+@@ -44,12 +44,14 @@
+ //! [`Bucketer`]: abstract_game::Bucketer
+ //! [`Strategy`]: lbr::Strategy
+ 
++pub mod before_flop;
+ pub mod buckets;
+ pub mod dense;
+ pub mod file;
+ pub mod gate;
+ pub mod latency;
+ pub mod matches;
++pub mod pack;
+ pub mod play;
+ pub mod post;
+ pub mod probs;
+diff --git a/engine/crates/blueprint/src/pack.rs b/engine/crates/blueprint/src/pack.rs
+new file mode 100644
+index 00000000..4f505662
+--- /dev/null
++++ b/engine/crates/blueprint/src/pack.rs
+@@ -0,0 +1,264 @@
++//! A file cut down to its play before the flop ([`crate::before_flop`]), packed as small as it gets
++//! without losing a bit, so that it can travel.
++//!
++//! The numbers go through an arithmetic coder. What it knows beforehand:
++//!
++//! - an information set adds up to 65,535, so its last number isn't written;
++//! - most numbers are nothing or all that is left;
++//! - neighbours in the chart of starting hands (one rank lower) are mostly played alike.
++//!
++//! The packed file: [`MAGIC`], the header's length and the header as in the strategy file, the
++//! coded numbers, and the strategy file's own checksum. [`unpack`] gives the same strategy file
++//! again, byte for byte, or an error.
++
++use std::io;
++
++use crate::before_flop::{self, kinds_in_chart_order};
++use crate::file::{Header, StrategyFile, ONE};
++
++pub const MAGIC: &[u8; 8] = b"PSCUT01\n";
++
++/// The chance that a bit is 0, in 65,536ths, learned on the way.
++#[derive(Clone, Copy)]
++struct Bit(u16);
++
++impl Bit {
++    const NEW: Bit = Bit(1 << 15);
++
++    fn split(self, range: u32) -> u32 {
++        (range >> 16) * (self.0 as u32).max(1 << 6)
++    }
++
++    fn learn(&mut self, one: bool) {
++        if one {
++            self.0 -= self.0 >> 5;
++        } else {
++            self.0 += (u16::MAX - self.0) >> 5;
++        }
++    }
++}
++
++/// Writes or reads one bit. Writing takes `one` and gives it back; reading ignores it. So one walk
++/// over the numbers ([`walk`]) does both, and they can't disagree.
++trait Coder {
++    fn bit(&mut self, chance: &mut Bit, one: bool) -> bool;
++}
++
++struct Writer {
++    low: u64,
++    range: u32,
++    /// The last byte, which a carry may still change, and how many bytes of 255 follow it.
++    held: Option<u8>,
++    full: usize,
++    out: Vec<u8>,
++}
++
++impl Writer {
++    fn new(out: Vec<u8>) -> Writer {
++        Writer { low: 0, range: u32::MAX, held: None, full: 0, out }
++    }
++
++    fn shift(&mut self) {
++        let carry = (self.low >> 32) as u8;
++        let byte = (self.low >> 24) as u8;
++        if carry == 0 && byte == 255 {
++            self.full += 1;
++        } else {
++            self.out.extend(self.held.map(|x| x.wrapping_add(carry)));
++            self.out.extend(std::iter::repeat_n(255u8.wrapping_add(carry), self.full));
++            (self.held, self.full) = (Some(byte), 0);
++        }
++        self.low = (self.low & 0x00FF_FFFF) << 8;
++    }
++
++    fn finish(mut self) -> Vec<u8> {
++        (0..5).for_each(|_| self.shift());
++        self.out
++    }
++}
++
++impl Coder for Writer {
++    fn bit(&mut self, chance: &mut Bit, one: bool) -> bool {
++        let split = chance.split(self.range);
++        if one {
++            self.low += split as u64;
++            self.range -= split;
++        } else {
++            self.range = split;
++        }
++        while self.range < 1 << 24 {
++            self.shift();
++            self.range <<= 8;
++        }
++        chance.learn(one);
++        one
++    }
++}
++
++struct Reader<'a> {
++    code: u32,
++    range: u32,
++    rest: std::slice::Iter<'a, u8>,
++}
++
++impl<'a> Reader<'a> {
++    fn new(bytes: &'a [u8]) -> Reader<'a> {
++        let mut reader = Reader { code: 0, range: u32::MAX, rest: bytes.iter() };
++        (0..4).for_each(|_| reader.shift());
++        reader
++    }
++
++    /// Past the end it reads zeros: the checksum finds out.
++    fn shift(&mut self) {
++        self.code = self.code << 8 | self.rest.next().copied().unwrap_or(0) as u32;
++    }
++}
++
++impl Coder for Reader<'_> {
++    fn bit(&mut self, chance: &mut Bit, _: bool) -> bool {
++        let split = chance.split(self.range);
++        let one = self.code >= split;
++        if one {
++            self.code -= split;
++            self.range -= split;
++        } else {
++            self.range = split;
++        }
++        while self.range < 1 << 24 {
++            self.shift();
++            self.range <<= 8;
++        }
++        chance.learn(one);
++        one
++    }
++}
++
++/// What is learned about the numbers.
++struct Model {
++    /// Whether training never came here, by whether it came to the two neighbours.
++    empty: [Bit; 9],
++    /// Whether a number is 0, and whether it is all that is left, by the neighbours' ([`like`]) and
++    /// the action's place.
++    none: [[Bit; 4]; 25],
++    all: [[Bit; 4]; 25],
++    /// Any other number, from its highest bit: the first six by those before them, the neighbours'
++    /// mean and whether anything is gone already.
++    high: Vec<[Bit; 64]>,
++    low: [Bit; 10],
++}
++
++/// What a neighbour did with an action: no neighbour or never met, nothing, all, less than half, more.
++fn like(neighbour: Option<u16>) -> usize {
++    match neighbour {
++        None => 0,
++        Some(0) => 1,
++        Some(q) if q as u32 == ONE => 2,
++        Some(q) if q < 1 << 15 => 3,
++        Some(_) => 4,
++    }
++}
++
++/// Goes over the numbers of every information set, `actions` a decision, and codes them.
++fn walk(coder: &mut impl Coder, actions: impl Iterator<Item = usize>, numbers: &mut [u16]) {
++    let mut model = Model {
++        empty: [Bit::NEW; 9],
++        none: [[Bit::NEW; 4]; 25],
++        all: [[Bit::NEW; 4]; 25],
++        high: vec![[Bit::NEW; 64]; 36],
++        low: [Bit::NEW; 10],
++    };
++    let chart = kinds_in_chart_order();
++    let mut rest = numbers;
++    for n in actions {
++        let (decision, after) = std::mem::take(&mut rest).split_at_mut(n * chart.len());
++        rest = after;
++        // By place in the chart: whether training came here.
++        let mut met = [false; 169];
++        for (place, &kind) in chart.iter().enumerate() {
++            let left = (place % 13 > 0).then(|| place - 1);
++            let above = (place >= 13).then(|| place - 13);
++            let state = |x: Option<usize>| x.map_or(0, |x| 1 + met[x] as usize);
++            let at = kind * n;
++            let set = &decision[at..at + n];
++            let empty = coder.bit(&mut model.empty[state(left) * 3 + state(above)], set.iter().all(|&q| q == 0));
++            if empty {
++                decision[at..at + n].fill(0);
++                continue;
++            }
++            met[place] = true;
++            let mut left_over = ONE as u16;
++            for a in 0..n - 1 {
++                let of = |x: Option<usize>| x.filter(|&x| met[x]).map(|x| decision[chart[x] * n + a]);
++                let (l, u) = (of(left), of(above));
++                let seen = like(l) * 5 + like(u);
++                let q = decision[at + a];
++                let q = if coder.bit(&mut model.none[seen][a.min(3)], q == 0) {
++                    0
++                } else if coder.bit(&mut model.all[seen][a.min(3)], q == left_over) {
++                    left_over
++                } else {
++                    let about = match (l, u) {
++                        (None, None) => 17,
++                        (Some(x), None) | (None, Some(x)) => (x >> 12) as usize,
++                        (Some(x), Some(y)) => ((x as u32 + y as u32) >> 13) as usize,
++                    };
++                    let high = &mut model.high[about + 18 * (left_over < ONE as u16) as usize];
++                    let mut x = 1usize;
++                    for k in (0..16).rev() {
++                        let one = q >> k & 1 == 1;
++                        let chance = if k >= 10 { &mut high[x] } else { &mut model.low[k] };
++                        x = x << 1 | coder.bit(chance, one) as usize;
++                    }
++                    x as u16
++                };
++                decision[at + a] = q;
++                left_over = left_over.saturating_sub(q);
++            }
++            decision[at + n - 1] = left_over;
++        }
++    }
++}
++
++fn bad(problem: &str) -> io::Error {
++    io::Error::new(io::ErrorKind::InvalidData, format!("packed play before the flop: {problem}"))
++}
++
++/// The packed file of a cut one.
++pub fn pack(cut: &StrategyFile) -> io::Result<Vec<u8>> {
++    let layout = before_flop::layout_of(&cut.header)?;
++    let header = serde_json::to_vec(&cut.header)?;
++    let mut out = MAGIC.to_vec();
++    out.extend((header.len() as u32).to_le_bytes());
++    out.extend(header);
++    let mut writer = Writer::new(out);
++    let mut numbers = cut.probs.clone();
++    walk(&mut writer, before_flop::actions(&layout), &mut numbers);
++    if numbers != cut.probs {
++        return Err(bad("an information set doesn't add up to 65,535"));
++    }
++    let mut out = writer.finish();
++    out.extend(checksum(cut));
++    Ok(out)
++}
++
++/// The last eight bytes of the strategy file.
++fn checksum(cut: &StrategyFile) -> [u8; 8] {
++    *cut.to_bytes().last_chunk().expect("a strategy file ends with its checksum")
++}
++
++/// The strategy file again, byte for byte.
++pub fn unpack(bytes: &[u8]) -> io::Result<StrategyFile> {
++    let rest = bytes.strip_prefix(MAGIC).ok_or_else(|| bad("not such a file"))?;
++    let short = || bad("it is cut short");
++    let (length, rest) = rest.split_first_chunk::<4>().ok_or_else(short)?;
++    let (header, rest) = rest.split_at_checked(u32::from_le_bytes(*length) as usize).ok_or_else(short)?;
++    let (coded, check) = rest.split_last_chunk::<8>().ok_or_else(short)?;
++    let header: Header = serde_json::from_slice(header)?;
++    let layout = before_flop::layout_of(&header)?;
++    let mut cut = StrategyFile { header, probs: vec![0; layout.slots() as usize] };
++    walk(&mut Reader::new(coded), before_flop::actions(&layout), &mut cut.probs);
++    if checksum(&cut) != *check {
++        return Err(bad("its checksum is wrong"));
++    }
++    Ok(cut)
++}
+diff --git a/engine/crates/blueprint/src/post.rs b/engine/crates/blueprint/src/post.rs
+index 013ebaef..9fe64271 100644
+--- a/engine/crates/blueprint/src/post.rs
++++ b/engine/crates/blueprint/src/post.rs
+@@ -31,6 +31,9 @@ pub enum PostProcess {
+     Threshold { at: f64 },
+     /// Only the most likely action (ties share equally).
+     Purify,
++    /// Not for play: cut down to the play before the flop ([`crate::before_flop`]), number for
++    /// number, from the file with the fingerprint `of`.
++    BeforeTheFlop { of: u64 },
+ }
+ 
+ impl PostProcess {
+@@ -53,12 +56,14 @@ impl PostProcess {
+         Ok(how)
+     }
+ 
+-    /// A threshold must be a probability strictly between 0 and 1.
++    /// A threshold must be a probability strictly between 0 and 1. A cut makes another file
++    /// ([`crate::before_flop::cut`]), so it isn't done in place.
+     pub fn check(&self) -> Result<(), String> {
+         match *self {
+             PostProcess::Threshold { at } if !(at > 0.0 && at < 1.0) => {
+                 Err(format!("a threshold is between 0 and 1, not {at}"))
+             }
++            PostProcess::BeforeTheFlop { .. } => Err("a cut makes another file: before_flop::cut".into()),
+             _ => Ok(()),
+         }
+     }
+@@ -93,6 +98,7 @@ impl PostProcess {
+             PostProcess::Purify => {
+                 weights.extend(stored.iter().map(|&q| if q == max { 1.0 } else { 0.0 }));
+             }
++            PostProcess::BeforeTheFlop { .. } => return 0.0,
+         }
+         out.clear();
+         out.resize(stored.len(), 0);
+diff --git a/engine/crates/blueprint/src/train.rs b/engine/crates/blueprint/src/train.rs
+index ac958a16..e96b3a9d 100644
+--- a/engine/crates/blueprint/src/train.rs
++++ b/engine/crates/blueprint/src/train.rs
+@@ -40,11 +40,12 @@ use std::path::{Path, PathBuf};
+ use std::sync::Arc;
+ use std::time::{Duration, Instant};
+ 
+-use abstract_game::{AbstractGame, BoardRows, TableGame};
++use abstract_game::{AbstractGame, BoardRows, Bucketer, TableGame};
+ use cfr::{Checkpoints, Mccfr, Solver, Stop};
+ use serde::de::DeserializeOwned;
+ use serde::{Deserialize, Serialize};
+ 
++use crate::before_flop;
+ use crate::buckets::{Buckets, TablesInfo};
+ use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
+ use crate::probs::Load;
+@@ -319,8 +320,8 @@ pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGam
+     AbstractGame::new(config, buckets).map_err(|e| bad(e.to_string()))
+ }
+ 
+-/// Builds the game of a table spec with tables already loaded.
+-pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
++/// Builds the game of a table spec with tables already loaded, or with other card groups.
++pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result<TableGame<B>> {
+     let menus = spec.menus().map_err(bad)?;
+     let rules = spec.rules().map_err(bad)?;
+     let game = TableGame::with_rules(
+@@ -377,6 +378,9 @@ fn table_game_for(
+             path.display()
+         ))
+     })?;
++    if before_flop::is_cut(header) {
++        return Err(bad(format!("{} {}", path.display(), before_flop::REFUSAL)));
++    }
+     let dir = tables.unwrap_or(&spec.abstraction);
+     let buckets = Arc::new(Buckets::load(dir)?);
+     if let Some(info) = &header.tables {
+diff --git a/engine/crates/blueprint/tests/before_flop.rs b/engine/crates/blueprint/tests/before_flop.rs
+new file mode 100644
+index 00000000..e5e24a80
+--- /dev/null
++++ b/engine/crates/blueprint/tests/before_flop.rs
+@@ -0,0 +1,181 @@
++//! A strategy file cut down to its play before the flop (`blueprint::before_flop`): every number before
++//! the flop is there and nothing else, and it says where it comes from. That it plays the same for
++//! fcpa6, and that nobody else may play it, is tested in `lbr6/tests/play_before_the_flop.rs`.
++
++use std::path::Path;
++use std::process::Command;
++
++use abstract_game::{Bucketer, Card, Street};
++use blueprint::before_flop::{cut, open, REFUSAL};
++use blueprint::pack::{pack, unpack};
++use blueprint::spec::ShareRule;
++use blueprint::{build_table_game, quantize, FileGame, Header, Load, PostProcess, StrategyFile, TableSpec, Training};
++
++/// Only the counts matter here.
++struct Counts;
++
++impl Bucketer for Counts {
++    fn num_buckets(&self, street: Street) -> u64 {
++        [169, 5, 4, 3][street.index()]
++    }
++    fn bucket(&self, _: [Card; 2], _: &[Card]) -> u64 {
++        unreachable!("no hand is dealt")
++    }
++}
++
++/// A file of made-up numbers: some information sets empty, some with one move only, most mixed.
++fn whole(share: Option<ShareRule>) -> StrategyFile {
++    let spec = TableSpec {
++        players: 4,
++        stack_bb: 30,
++        menu: "six-test".into(),
++        abstraction: "/nowhere".into(),
++        training: Training::default(),
++        ante: 0,
++        rake: Default::default(),
++        limp: None,
++        share,
++    };
++    let game = build_table_game(&spec, Counts).unwrap();
++    let layout = game.layout();
++    let mut probs = vec![0; layout.slots() as usize];
++    let mut set = 0;
++    for block in 0..layout.len() as u32 {
++        let n = layout.block_actions(block);
++        for bucket in 0..layout.block_buckets(block) {
++            let at = layout.block_start(block, bucket);
++            let number = |a| arena::mix(set, a);
++            let weights: Vec<f64> = match number(99) % 10 {
++                0..=2 => vec![0.0; n],
++                3..=5 => (0..n as u64).map(|a| (number(98) % n as u64 == a) as u8 as f64).collect(),
++                _ => (0..n as u64).map(|a| (number(a) % 5_000).saturating_sub(1_000) as f64).collect(),
++            };
++            if weights.iter().sum::<f64>() > 0.0 {
++                quantize(&weights, &mut probs[at..at + n]);
++            }
++            set += 1;
++        }
++    }
++    let info = game.game_info();
++    let header = Header {
++        format: info.format_version(),
++        built_by: "made up".into(),
++        game: info,
++        spec: None,
++        table: Some(spec),
++        tables: None,
++        info_sets: layout.info_sets(),
++        visited: 0,
++        slots: layout.slots(),
++        iterations: 77,
++        train_seconds: 1.5,
++        post: None,
++        snapshots: None,
++    };
++    StrategyFile { header, probs }
++}
++
++fn folder(name: &str) -> std::path::PathBuf {
++    let dir = std::env::temp_dir().join(format!("cut-{}-{name}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    dir
++}
++
++#[test]
++fn it_holds_every_number_before_the_flop_and_nothing_else() {
++    for (name, share) in [("own", None), ("shared", Some(ShareRule::Spr6))] {
++        let dir = folder(name);
++        let (from, to) = (dir.join("whole.bps"), dir.join("cut.bps"));
++        let file = whole(share);
++        file.save(&from).unwrap();
++        let game = build_table_game(file.header.table.as_ref().unwrap(), Counts).unwrap();
++        let layout = file.check_game(&game).unwrap();
++
++        let small = cut(&from).unwrap();
++        small.save(&to).unwrap();
++        let read = open(&to, Load::Read).unwrap();
++        let (mut slots, mut sets, mut visited) = (0, 0, 0);
++        for node in (0..layout.nodes() as u32).filter(|&n| layout.node_street(n) == 0) {
++            for kind in 0..169 {
++                let (a, b) = (layout.node_start(node, kind), read.layout().node_start(node, kind));
++                let n = layout.node_actions(node);
++                assert_eq!(file.probs[a..a + n], small.probs[b..b + n], "{name}, decision {node}, kind {kind}");
++                (slots, sets) = (slots + n, sets + 1);
++                visited += file.probs[a..a + n].iter().any(|&q| q > 0) as u64;
++            }
++        }
++        // No two decisions share numbers before the flop, so this is all there is.
++        assert_eq!((small.probs.len(), small.header.slots), (slots, slots as u64), "{name}");
++        assert_eq!((small.header.info_sets, small.header.visited), (sets, visited));
++        assert_eq!(small.header.game.buckets, [169, 0, 0, 0]);
++        assert_eq!(small.header.iterations, 77);
++        assert_eq!(small.header.post, Some(PostProcess::BeforeTheFlop { of: StrategyFile::fingerprint(&from).unwrap() }));
++
++        assert!(open(&from, Load::Read).is_err(), "a whole file isn't a cut one");
++        assert!(cut(&to).is_err(), "it is cut once");
++        assert!(small.check_game(&game).is_err(), "it isn't a file of the whole game");
++        let in_place = PostProcess::BeforeTheFlop { of: 1 };
++        assert!(file.clone().post_process(&layout, in_place).is_err(), "a cut makes another file");
++    }
++}
++
++#[test]
++fn packed_and_unpacked_it_is_the_same_file() {
++    for (name, share) in [("pack", None), ("pack-shared", Some(ShareRule::Spr6))] {
++        let from = folder(name).join("whole.bps");
++        let file = whole(share);
++        file.save(&from).unwrap();
++        let small = cut(&from).unwrap();
++        let packed = pack(&small).unwrap();
++        assert!(packed.len() * 3 < small.to_bytes().len(), "{name}: {} bytes", packed.len());
++        assert!(unpack(&packed).unwrap().to_bytes() == small.to_bytes(), "{name}");
++        assert!(pack(&file).is_err(), "only a cut file is packed");
++
++        // A broken one never gives another file. (The coder's last bytes may not matter: then it is the same.)
++        for at in (0..packed.len()).step_by(packed.len() / 40).chain([packed.len() - 1]) {
++            let mut broken = packed.clone();
++            broken[at] ^= 16;
++            let read = unpack(&broken);
++            assert!(read.is_err() || (at + 16 > packed.len() - 8 && read.unwrap() == small), "{name}, byte {at}");
++        }
++        for length in [0, 5, 10, 300, packed.len() / 2, packed.len() - 1] {
++            assert!(unpack(&packed[..length]).is_err(), "{name}, {length} bytes");
++        }
++        // Numbers that don't add up can't be packed.
++        let mut odd = small.clone();
++        let last = odd.probs.iter().rposition(|&q| q > 0).unwrap();
++        odd.probs[last] -= 1;
++        assert!(pack(&odd).is_err(), "{name}");
++    }
++}
++
++#[test]
++fn the_program_cuts_and_refuses_to_play_the_result() {
++    let dir = folder("program");
++    let (from, to) = (dir.join("whole.bps"), dir.join("cut.bps"));
++    whole(None).save(&from).unwrap();
++    let blueprint = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_blueprint")).args(args).output().unwrap();
++    let text = |path: &Path| path.to_str().unwrap().to_string();
++    let (from_text, to_text) = (text(&from), text(&to));
++    let made = blueprint(&["post-process", "--how", "before-the-flop", "--strategy", &from_text, "--out", &to_text]);
++    assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
++    let line: serde_json::Value = serde_json::from_slice(&made.stdout).unwrap();
++    let print = |path| format!("{:016x}", StrategyFile::fingerprint(path).unwrap());
++    assert_eq!((&line["of"], &line["fingerprint"]), (&print(&from).into(), &print(&to).into()));
++    assert_eq!(line["bytes"], std::fs::metadata(&to).unwrap().len());
++    assert_eq!(StrategyFile::load(&to).unwrap(), cut(&from).unwrap());
++
++    let (packed, back) = (dir.join("cut.pack"), dir.join("back.bps"));
++    for args in [["pack", "--strategy", &to_text, "--out", &text(&packed)], ["unpack", "--packed", &text(&packed), "--out", &text(&back)]] {
++        let out = blueprint(&args);
++        assert!(out.status.success(), "{args:?}: {out:?}");
++    }
++    assert!(std::fs::read(&to).unwrap() == std::fs::read(&back).unwrap());
++
++    let match_ = ["table-match", "--strategies", &format!("{to_text},{to_text}"), "--deals", "1"];
++    let more = ["post-process", "--how", "purify", "--strategy", &to_text, "--out", &from_text];
++    for args in [&match_[..], &more[..]] {
++        let out = blueprint(args);
++        assert!(!out.status.success() && String::from_utf8_lossy(&out.stderr).contains(REFUSAL), "{args:?}: {out:?}");
++    }
++}
+diff --git a/engine/crates/lbr6/README.md b/engine/crates/lbr6/README.md
+index 42823bb3..c15b6648 100644
+--- a/engine/crates/lbr6/README.md
++++ b/engine/crates/lbr6/README.md
+@@ -78,6 +78,10 @@ LBR6 reads anything that implements `lbr::Strategy`:
+   `tools/battery.py` passes them on. The arena's own name for a file works too
+   (`blueprint:FILE?tables=DIR&read=RULES&map=1`): then two files with different card groups can
+   meet, one as `--against` and one as `--play`.
++- **Only the play before the flop**, for `--play` with settings like fcpa6: a file made by
++  `blueprint post-process --how before-the-flop` gives the same result to the last bit, without the 5.9 GB and
++  without the card tables. It is refused everywhere else, and it stops if something asks it after the flop
++  (`tests/play_before_the_flop.rs`).
+ - **Any arena agent** through its agent interface alone (`AgentStrategy`): the public state is
+   rebuilt with each hand of the range in the agent's seat and the agent is asked for its chances
+   (`chances_at`) or, failing that, its action (`act`, taken as a pure strategy). `agent:tag`,
+diff --git a/engine/crates/lbr6/src/cli.rs b/engine/crates/lbr6/src/cli.rs
+index 72fe153e..5909c604 100644
+--- a/engine/crates/lbr6/src/cli.rs
++++ b/engine/crates/lbr6/src/cli.rs
+@@ -9,10 +9,11 @@ use std::process::ExitCode;
+ use arena::MatchConfig;
+ use blueprint::Load;
+ 
+-use crate::{opponent, run, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent};
++use crate::{opponent, opponents, run, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent};
+ 
+ /// What an [`OpponentHook`] is asked for: a spec, with the command's `--tables` and
+ /// `--load`, and where it plays.
++#[derive(Clone, Copy)]
+ pub struct Ask<'a> {
+     pub spec: &'a str,
+     pub tables: Option<&'a Path>,
+@@ -66,7 +67,8 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
+                      the held-out grid: never run it before a gate, ROADMAP 2.6), fcpa-all,
+                      fcpa-flop, fcpa-river (check or call until then), fc-all.
+   --play SPEC        LBR6's own strategy on the streets it plays (fcpa6: before the flop).
+-                     Default: the first opponent's.
++                     Default: the first opponent's. With fcpa6 it can be a file cut down to
++                     the play before the flop (blueprint post-process --how before-the-flop).
+   --players N        Table size, 2 to 6 (default 6).
+   --deals N          Deals (default 1000), each played once from every seat.
+   --first-deal K     Play deals K to K+N-1 of the seed's match (default 0): a shard of a
+@@ -228,21 +230,17 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
+     }
+     let specs: Vec<String> = against.split(',').map(str::to_string).collect();
+     let per_place = specs.len() > 1;
+-    let ask = |spec: &'_ str, place: Option<usize>| -> Result<Opponent, String> {
+-        opponent_or(
+-            hook,
+-            &Ask {
+-                spec,
+-                tables: tables.as_deref(),
+-                load,
+-                place,
+-                against: &specs,
+-                players,
+-                settings: &settings,
+-                rotation,
+-            },
+-        )
++    let asked = Ask {
++        spec: "",
++        tables: tables.as_deref(),
++        load,
++        place: None,
++        against: &specs,
++        players,
++        settings: &settings,
++        rotation,
+     };
++    let ask = |spec: &str, place| opponent_or(hook, &Ask { spec, place, ..asked });
+     let mut opponents = Vec::new();
+     for (k, spec) in specs.iter().enumerate() {
+         match ask(spec, per_place.then_some(k + 1)) {
+@@ -253,9 +251,14 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
+             }
+         }
+     }
++    // Only LBR6 itself may use a file cut down to the play before the flop.
++    let own_play = |spec: &str| {
++        let read = if config.plays_only_before_the_flop() { opponents::play_before_the_flop } else { opponent };
++        hook(&Ask { spec, ..asked }).unwrap_or_else(|| read(spec, tables.as_deref(), load))
++    };
+     let play_strategy = if config.plays() {
+         match &play {
+-            Some(spec) => match ask(spec, None) {
++            Some(spec) => match own_play(spec) {
+                 Ok(o) => Some(o.strategy),
+                 Err(e) => {
+                     eprintln!("{e}");
+diff --git a/engine/crates/lbr6/src/config.rs b/engine/crates/lbr6/src/config.rs
+index 91190b16..f8b605d5 100644
+--- a/engine/crates/lbr6/src/config.rs
++++ b/engine/crates/lbr6/src/config.rs
+@@ -208,6 +208,12 @@ impl Lbr6Config {
+         self.streets.contains(&StreetPolicy::Play)
+     }
+ 
++    /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
++    /// down to that is enough ([`blueprint::before_flop`]).
++    pub fn plays_only_before_the_flop(&self) -> bool {
++        self.streets[0] == StreetPolicy::Play && !self.streets[1..].contains(&StreetPolicy::Play)
++    }
++
+     /// The setting by name: `fcpa6`, `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on
+     /// every street), `fcpa-flop` and `fcpa-river` (check or call before the flop or the
+     /// river, then fcpa), `fc-all` (fold or call on every street). For the limp review
+diff --git a/engine/crates/lbr6/src/opponents.rs b/engine/crates/lbr6/src/opponents.rs
+index 7e9fb03d..ffe8b07d 100644
+--- a/engine/crates/lbr6/src/opponents.rs
++++ b/engine/crates/lbr6/src/opponents.rs
+@@ -30,7 +30,7 @@ use std::path::Path;
+ use std::sync::Arc;
+ 
+ use arena::names;
+-use blueprint::{Load, ReadRules, TableBlueprint};
++use blueprint::{before_flop, Load, ReadRules, TableBlueprint};
+ use lbr::{AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, RaiseSize, UniformRandom};
+ 
+ use crate::bots::Overfold;
+@@ -64,8 +64,18 @@ impl Opponent {
+ 
+ /// The opponent `spec` names (module docs).
+ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
++    named(spec, tables, load, false)
++}
++
++/// The strategy `spec` names for LBR6 to play itself before the flop, and nowhere else: as
++/// [`opponent`], and a file cut down to that play will do ([`blueprint::before_flop`]).
++pub fn play_before_the_flop(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
++    named(spec, tables, load, true)
++}
++
++fn named(spec: &str, tables: Option<&Path>, load: Load, cut_will_do: bool) -> Result<Opponent, String> {
+     if let Some(rest) = spec.strip_prefix(crate::no_own_limp::PREFIX) {
+-        let inner = opponent(rest, tables, load)?;
++        let inner = named(rest, tables, load, cut_will_do)?;
+         if inner.seat.is_some() {
+             return Err(format!(
+                 "{spec}: an opponent with a seat of its own can't be switched"
+@@ -79,7 +89,7 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
+             .split_once(':')
+             .ok_or_else(|| format!("{spec}: force:LINE:SPEC"))?;
+         let line = crate::force::Line::parse(line)?;
+-        let inner = opponent(inner, tables, load)?;
++        let inner = named(inner, tables, load, cut_will_do)?;
+         if inner.seat.is_some() {
+             return Err(format!(
+                 "{spec}: an opponent with a seat of its own can't be forced"
+@@ -98,7 +108,10 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
+         let path = Path::new(path);
+         let header = blueprint::StrategyFile::read_header(path)
+             .map_err(|e| format!("{}: {e}", path.display()))?;
+-        if header.table.is_some() {
++        if cut_will_do && before_flop::is_cut(&header) {
++            let cut = before_flop::open(path, load).map_err(|e| format!("{}: {e}", path.display()))?;
++            Arc::new(cut.with_read_rules(rules))
++        } else if header.table.is_some() {
+             Arc::new(
+                 TableBlueprint::open(path, tables, load)
+                     .map_err(|e| format!("{}: {e}", path.display()))?
+diff --git a/engine/crates/lbr6/tests/play_before_the_flop.rs b/engine/crates/lbr6/tests/play_before_the_flop.rs
+new file mode 100644
+index 00000000..8df3cdd4
+--- /dev/null
++++ b/engine/crates/lbr6/tests/play_before_the_flop.rs
+@@ -0,0 +1,190 @@
++//! What fcpa6 needs from the file it plays (`--play`): the chances before the flop, and nothing else
++//! (`docs/research/runs/outside_bot/AS_BASE.md`, "fcpa6 and R+"). A file whose numbers after the flop
++//! are all wiped, or all others, gives the same result to the last bit, and so does one cut down
++//! to the play before the flop (`blueprint::before_flop`), which nothing else may play. The files are made up.
++
++use std::path::PathBuf;
++use std::process::{Command, Output};
++use std::sync::Arc;
++
++use abstract_game::{Bucketer, Card, Street, TableGame};
++use abstraction::{Deck, Preflop};
++use arena::MatchConfig;
++use blueprint::before_flop::{self, REFUSAL};
++use blueprint::spec::ShareRule;
++use blueprint::{
++    build_table_game, quantize, FileGame, Header, Load, ReadRules, StrategyFile, TableBlueprint, TableSpec, Training,
++};
++use lbr6::opponents::play_before_the_flop;
++use lbr6::{opponent, run, DealScore, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent, Shared};
++
++const STACK_BB: u32 = 20;
++const RULES: &str = "never-all-in+near-all-in";
++
++/// The kinds of hand before the flop with the card tables' numbers, and nine groups after it.
++struct Groups(Preflop);
++
++impl Bucketer for Groups {
++    fn num_buckets(&self, street: Street) -> u64 {
++        if street == Street::Preflop { 169 } else { 9 }
++    }
++
++    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
++        if board.is_empty() {
++            return self.0.class(hole[0], hole[1]) as u64;
++        }
++        let cards = hole.iter().chain(board).map(|&c| eval::Card::from_index(c).unwrap());
++        cards.fold(eval::Hand::new(), |hand, c| hand.add(c)).eval().category() as u64
++    }
++}
++
++fn game(share: Option<ShareRule>) -> (TableSpec, TableGame<Groups>) {
++    let spec = TableSpec {
++        players: 3,
++        stack_bb: STACK_BB,
++        menu: "six-test".into(),
++        abstraction: "/nowhere".into(),
++        training: Training::default(),
++        ante: 0,
++        rake: Default::default(),
++        limp: None,
++        share,
++    };
++    let game = build_table_game(&spec, Groups(Preflop::with_deck(Deck::new(13)))).unwrap();
++    (spec, game)
++}
++
++/// A made-up file. `seed(street)` draws the numbers of a street, `None` wipes them.
++fn file(share: Option<ShareRule>, seed: impl Fn(usize) -> Option<u64>) -> (TableGame<Groups>, StrategyFile) {
++    let (spec, game) = game(share);
++    let layout = FileGame::layout(&game);
++    let mut probs = vec![0u16; layout.slots() as usize];
++    for block in 0..layout.len() as u32 {
++        let Some(seed) = seed(layout.block_street(block)) else { continue };
++        let n = layout.block_actions(block);
++        for bucket in 0..layout.block_buckets(block) {
++            let at = layout.block_start(block, bucket);
++            let of = |i| (arena::mix(arena::mix(seed, block as u64), bucket * 16 + i) >> 40) as f64;
++            let weights: Vec<f64> = (0..n as u64).map(of).collect();
++            quantize(&weights, &mut probs[at..at + n]);
++        }
++    }
++    let info = game.game_info();
++    let header = Header {
++        format: info.format_version(),
++        built_by: "made up".into(),
++        game: info,
++        spec: None,
++        table: Some(spec),
++        tables: None,
++        info_sets: layout.info_sets(),
++        visited: 0,
++        slots: layout.slots(),
++        iterations: 0,
++        train_seconds: 0.0,
++        post: None,
++        snapshots: None,
++    };
++    (game, StrategyFile { header, probs })
++}
++
++fn played((game, file): (TableGame<Groups>, StrategyFile)) -> Shared {
++    let rules = ReadRules::parse(RULES).unwrap();
++    Arc::new(TableBlueprint::new(game, file).unwrap().with_read_rules(rules))
++}
++
++/// The file `file(share, Some(1))` cut down, on disk.
++fn cut(name: &str, share: Option<ShareRule>) -> PathBuf {
++    let dir = std::env::temp_dir().join(format!("before-the-flop-{}-{name}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    let (whole, small) = (dir.join("whole.bps"), dir.join("cut.bps"));
++    file(share, |_| Some(1)).1.save(&whole).unwrap();
++    before_flop::cut(&whole).unwrap().save(&small).unwrap();
++    std::fs::remove_file(whole).unwrap();
++    small
++}
++
++fn won(play: Shared) -> Vec<DealScore> {
++    let against = played(file(None, |_| Some(9)));
++    let mut config = Lbr6Config::fcpa6();
++    config.equity.flop_boards = Some(30);
++    let setup = Lbr6Setup::new(config, vec![Arc::clone(&against)], Some(play));
++    let mut arena = MatchConfig::new(&[0; 3], 2000, 41);
++    arena.stack = 100 * STACK_BB;
++    let m = Lbr6Match { arena, a6: false, by_line: false };
++    let (report, rows, _) = run(&setup, &[Opponent::new("made up", against)], Some("made up"), &m).unwrap();
++    assert!(report.stats.local.iter().sum::<u64>() > 100, "it often got to the flop");
++    rows
++}
++
++#[test]
++fn fcpa6_reads_only_the_play_before_the_flop() {
++    let of = |seed: &dyn Fn(usize) -> Option<u64>| won(played(file(None, seed)));
++    let whole = of(&|_| Some(1));
++    assert_eq!(whole, of(&|street| (street == 0).then_some(1)), "wiped after the flop");
++    assert_eq!(whole, of(&|street| Some(if street == 0 { 1 } else { 2 })), "others after the flop");
++    assert_ne!(whole, of(&|street| Some(if street == 0 { 2 } else { 1 })), "others before it");
++}
++
++/// Also when the whole file shares its numbers after the flop between situations.
++#[test]
++fn a_file_cut_down_to_it_gives_the_same_result() {
++    for (name, share) in [("own", None), ("shared", Some(ShareRule::Spr6))] {
++        let whole = won(played(file(share.clone(), |_| Some(1))));
++        let path = cut(name, share);
++        for load in [Load::Read, Load::Map] {
++            let spec = format!("blueprint:{}?read={RULES}", path.display());
++            let small = play_before_the_flop(&spec, None, load).unwrap();
++            assert_eq!(whole, won(small.strategy), "{name}, {load:?}");
++        }
++    }
++}
++
++#[test]
++fn nobody_else_may_play_a_cut_file() {
++    let path = cut("refused", None);
++    let spec = format!("blueprint:{}", path.display());
++    let refused = |e: Option<String>, what: &str| {
++        let e = e.unwrap_or_else(|| panic!("{what} opened it"));
++        assert!(e.contains(REFUSAL), "{what}: {e}");
++    };
++    refused(TableBlueprint::open(&path, None, Load::Map).err().map(|e| e.to_string()), "a seat");
++    let route = format!("{0};{0}", path.display());
++    refused(blueprint::open_route(&route, Load::Map).err(), "a route");
++    for prefix in ["", "no-own-limp:", "force:limp-utg:"] {
++        let spec = format!("{prefix}{spec}");
++        refused(opponent(&spec, None, Load::Map).err(), &spec);
++        assert!(play_before_the_flop(&spec, None, Load::Map).is_ok(), "{spec}");
++    }
++}
++
++#[test]
++#[should_panic(expected = "holds only the play before the flop")]
++fn asked_after_the_flop_it_stops() {
++    let small: Shared = Arc::new(before_flop::open(&cut("asked", None), Load::Read).unwrap());
++    let mut config = Lbr6Config::named("play6").unwrap();
++    config.equity.flop_boards = Some(30);
++    let setup = Lbr6Setup::new(config, vec![Arc::new(lbr::AlwaysCall)], Some(small));
++    let mut arena = MatchConfig::new(&[0; 3], 50, 41);
++    arena.stack = 100 * STACK_BB;
++    arena.threads = 1;
++    let m = Lbr6Match { arena, a6: false, by_line: false };
++    let _ = run(&setup, &[Opponent::new("call", Arc::new(lbr::AlwaysCall))], Some("cut"), &m);
++}
++
++#[test]
++fn the_program_takes_it_for_play_and_only_with_settings_like_fcpa6() {
++    let small = format!("blueprint:{}", cut("program", None).display());
++    let run = |settings: &str, against: &str, play: &str| -> Output {
++        let mut c = Command::new(env!("CARGO_BIN_EXE_lbr6"));
++        c.args(["--settings", settings, "--against", against, "--play", play, "--players", "3", "--stack-bb", "20"]);
++        c.args(["--deals", "20", "--flop-boards", "30", "--a6", "off"]).output().unwrap()
++    };
++    let fine = run("fcpa6", "call", &small);
++    assert!(fine.status.success(), "{}", String::from_utf8_lossy(&fine.stderr));
++    for (settings, against, play) in [("play6", "call", &*small), ("fcpa6", &*small, "call"), ("wide-t", &*small, "call")] {
++        let out = run(settings, against, play);
++        assert!(!out.status.success(), "{settings} against {against}");
++        assert!(String::from_utf8_lossy(&out.stderr).contains(REFUSAL), "{settings} against {against}");
++    }
++}
+-- 
+2.43.0
+
