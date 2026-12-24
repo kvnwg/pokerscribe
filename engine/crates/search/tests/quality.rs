@@ -1,14 +1,17 @@
 //! `search quality` (`docs/research/runs/search_next/PLAN.md`): its references are right, its
 //! scores are on the right side of them, and its hands never come from a held-out table.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
+use arena::{play_sessions, Agent, Player, SessionConfig, View};
 use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, Deal as Cards, State};
+use search::agents::KnowingPlayer;
 use search::cards::{combo_cards, NUM_COMBOS};
+use search::grow::{evidence, share, Grow, Note};
 use search::multi::{choose, exact_on, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
 use search::quality::hands::{file_action, play, tables, COPIES, HERO};
 use search::quality::reading::{bits, read_table};
@@ -463,7 +466,6 @@ fn the_turn_judge_nears_an_equilibrium_by_the_exact_measure() {
 /// Repair 2's second idea: the share is Bayes' rule on what a player did, and it is learned.
 #[test]
 fn a_growing_share_follows_what_a_player_does() {
-    use search::grow::{evidence, share, Grow, Note};
     // Bayes' rule, and a base share that is the mean of the shares so far.
     assert!((share(0.2, 0.0) - 0.2).abs() < 1e-12);
     assert!((share(0.2, (3.0f64).ln()) - 0.6 / 1.4).abs() < 1e-12);
@@ -509,7 +511,6 @@ fn a_growing_share_follows_what_a_player_does() {
 /// knows nobody starts everybody at the start share.
 #[test]
 fn a_searcher_mixes_in_what_it_knows_of_each_player() {
-    use search::grow::{evidence, share, Grow};
     let file = file();
     let grow = Grow { start: 0.1, weight: 10.0 };
     let mut settings = searcher(&file, Multiway::Blueprint).settings.clone();
@@ -544,4 +545,53 @@ fn a_searcher_mixes_in_what_it_knows_of_each_player() {
         }
     }
     assert!(seen > 0, "a hand the file never plays so");
+}
+
+/// A player that writes down what it thinks of player 1 at the start of a session and after every hand.
+struct Watched(KnowingPlayer<Category>, Arc<Mutex<Vec<(bool, f64)>>>);
+
+impl Player for Watched {
+    fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session);
+        self.1.lock().unwrap().push((true, self.0.base(Some(1))));
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.0.begin_hand(view)
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view);
+        self.1.lock().unwrap().push((false, self.0.base(Some(1))));
+    }
+}
+
+/// Seated, that searcher learns its players over a session, forgets them at the next, and repeats.
+#[test]
+fn a_seated_searcher_learns_its_players_and_forgets_them() {
+    let file = file();
+    let mut settings = searcher(&file, Multiway::Blueprint).settings.clone();
+    settings.two.grow = Some(Grow { start: 0.2, weight: 10.0 });
+    let searcher = Arc::new(Search6::new(Arc::clone(&file), None, settings));
+    let stations = || (0..5).map(|k| arena::simbots::agent(&format!("sim:station#{k}")).unwrap()).collect();
+    let config = SessionConfig { hands: 40, stack: 2_000, threads: 1, ..SessionConfig::new(7, 2) };
+    let run = || {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let (seat, kept) = (Arc::clone(&searcher), Arc::clone(&log));
+        let arm = Agent::new("watched", move || Box::new(Watched(KnowingPlayer::new(Arc::clone(&seat)), Arc::clone(&kept))));
+        let rows = play_sessions(&config, &[arm], &|_| stations(), &|_| {}).unwrap();
+        let log = log.lock().unwrap().clone();
+        (rows, log)
+    };
+    let (rows, log) = run();
+    assert!(rows.iter().all(|r| r.illegal == [0]));
+    let starts: Vec<usize> = (0..log.len()).filter(|&i| log[i].0).collect();
+    assert_eq!(starts.len(), 2);
+    for &i in &starts {
+        assert_eq!(log[i].1, 0.2, "nobody is known at the start of a session");
+        assert!(log[i + 1..=i + 40].iter().all(|&(start, _)| !start), "40 hands follow");
+        assert_ne!(log[i + 40].1, 0.2, "something was learned");
+    }
+    assert_eq!((rows, log), run(), "the same again");
 }

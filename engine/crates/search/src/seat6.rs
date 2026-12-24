@@ -415,6 +415,9 @@ impl Named {
 
     /// S's agent for the name, with or without `adapt=on` (X is built on it).
     pub(crate) fn open_s(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
+        if self.preflop.is_some() && self.settings.two.grow.is_some() {
+            return Err(format!("{}: blind=grow doesn't go with preflop=two, which reads nobody's notes", self.label()));
+        }
         let load = self.load.unwrap_or(load);
         let agent = Search6::open_with_cells(
             &self.strategy,
