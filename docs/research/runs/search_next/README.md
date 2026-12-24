@@ -3,6 +3,18 @@
 The plan and its bars are in `PLAN.md`, written before anything ran. $0, one free machine with 4 cores, lab files of `six-mwi`
 with 10 card groups. Nothing here adopts a version. ± is one standard error.
 
+## What this means for R4
+
+R4 became the base file on 24 December, while this work ran. These lab files differ from it in two ways: they have a bigger tree
+(`six-mwi`, every seat may limp), and they come from the new trainer. So:
+
+- **Run the page on R4 before search on it is paid for.** One command, about 20 minutes. The bars stay.
+- **The two repairs that worked go with it**: 32,768 iterations on rivers of three, and 20% blind guess. Neither hangs on the tree.
+- **The card reading may come out better or worse on R4**: how badly a file reads weak players depends on the file.
+- **"Limps: nothing to repair" doesn't hold for R4.** Its tree has no limps from most seats, so it still reads them as raises, as the audit
+  found on R+. Check B counts them.
+- **May search on R4 use R+'s leaf tables?** Being tested in the lab (`old_tables/PLAN.md`). No answer yet.
+
 ## Step 6.1: one page that says whether a searcher is any good
 
 `search quality --agent NAME` runs three checks on a searcher and prints one page (`engine/crates/search/src/quality/`).
@@ -153,3 +165,8 @@ cards, with a small menu and 150 hands a player. It takes 158 seconds a turn, so
 - In big blinds it is nothing: 0.02 ± 0.07 a turn. And it costs 6 seconds more a solve.
 - **Worth knowing:** on these turns search isn't clearly better than the plain file either way: 1.2 ± 1.8% less to the end of the hand,
   2.5 ± 1.8% less with the cut. The page has no spots of this kind. The lab match is what tests it.
+
+## Step 6.3: the lab match
+
+`MATCH.md` has the plan, written before the match. The repaired search meets the plain file in hands whose flop three or more players see,
+at five tables. It isn't read yet.
