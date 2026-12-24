@@ -89,8 +89,9 @@ Communication expectations (Kevin, 3 Dec 2026):
   materially worse: the exploiter condition, `docs/research/ROADMAP.md` section 2.2 (Kevin,
   2 Dec 2026). Log every run in `docs/research/experiments.md`.
 - The new exam (Kevin, 23 Dec 2026; `docs/research/runs/audit_2026_12_23/APPENDIX.md`, section 5, as
-  changed by `OUTSIDE_REVIEW.md` there) replaces S1b's gate once it is built and has passed its own
-  trial; until then the rules here stand as written, and S1b as registered isn't bought. It asks
+  changed by `OUTSIDE_REVIEW.md` there) replaces S1b's gate: it is built (`tools/exam`) and passed
+  its own trial on 24 Dec 2026 (`docs/research/runs/exam/trial/RESULTS.md`). S1b as registered
+  isn't bought, and nobody is adopted before two full-size strangers sit in the exam. It asks
   three questions: strong players, with real strangers among them (files that sort cards
   differently, an outside bot); weaker players of at least three kinds, a new table every 300
   hands; attackers, measured against one fixed file (R+). A version is adopted if it clearly wins

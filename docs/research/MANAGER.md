@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 01:40 UTC.
+history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 02:35 UTC.
 
 ## Standing rules (Kevin)
 
@@ -68,14 +68,14 @@ history belongs in `experiments.md`, not here. Updated 24 Dec 2026, 01:40 UTC.
 `runs/audit_2026_12_23/`: `REPORT.md` section E, step by step in `APPENDIX.md` section 13. `OUTSIDE_REVIEW.md`
 overrules both where they differ. 23 January is the best case, early to mid February more likely.
 
-| Phase | Lane | Seeds | State on 24 Dec, 01:40 UTC |
+| Phase | Lane | Seeds | State on 24 Dec, 02:35 UTC |
 | --- | --- | --- | --- |
 | 0. Tidy | Two bug fixes (#320). Parked pages: L3 (#317), N1 (#305), spot bank (#292) | | Done |
 | 1. Faster trainer | `claude/fast-trainer-1` (#323, merged), `-2` (#325, merged: today's trainer is 1.7 times faster too), `-3` (#326, merged: the full-size run's kit) | 1,316,501 to 600 | **Missed its mark at full size** ($0.63, `runs/fast_trainer/full_size/RESULTS.md`): 1.6 behind R+ at 6.8 times less computing, 0.5 behind at 4.2 times. Lab only for now. Full-size files use today's trainer with the speed-ups: about $0.60 for one like R+, $2.30 for one like R4 (estimated) |
 | 1b. Repairing it, $0 | `claude/trainer-average-1`: an average that every hand adds to, tested at full size on a free machine | 1,317,361 to 400 | Running. If it reads "build", one repeat of the full-size test with a new mark (the owner's yes first) |
 | 1a. Its speed test again, $0 | `runs/trainer_repeat/RESULTS.md` | 1,317,101 to 110 | **It repeats:** 22.9 times (22.6 to 23.5) |
-| 2. New exam | Parts 1 to 3 merged (#319, #322, #324). Part 4 (#329): its own trial, cap $4 | 1,316,601 to 900 | Reviewed by a fresh session (#332), its fixes built and checked. **The trial runs since 24 Dec, 01:30 UTC** (cap $4, the owner's yes) |
-| 2a. The outside bot | Poker Sharingan's smallest file, merged (#321). The match with our full-size files: #330, about $2.30, cap $5 | 1,316,901 to 950 | Lab reading: our one-hour file is behind, -3.4 ± 0.5 and +2.0 ± 0.5 in the two seatings. The full-size kit (merged) is launched when the exam's trial is off its machine (the owner's yes is in) |
+| 2. New exam | Parts 1 to 3 merged (#319, #322, #324). Part 4 (#329): its own trial, cap $4 | 1,316,601 to 900 | **The trial passed on 24 Dec** ($1.00, `runs/exam/trial/RESULTS.md`): in force. It adopts nobody before two full-size strangers sit in it: the outside bot (#342) and our own (`claude/strangers-2`, cap $4). Parts 5 and 6 (#340, #341): both seatings, the old tables, B0 |
+| 2a. The outside bot | Poker Sharingan's smallest file, merged (#321). The match with our full-size files: #330, about $2.30, cap $5 | 1,316,901 to 950 | Lab reading: our one-hour file is behind, -3.4 ± 0.5 and +2.0 ± 0.5 in the two seatings. **The full-size match runs since 24 Dec, 02:27 UTC** |
 | 3a. Search against strangers | X32, seven free machines | outside the block | **Passed:** +4.3 ± 1.7 (lab), `runs/audit_2026_12_23/programs/x32/` |
 | 3b. The council at full size | `claude/council-full-size` (#318), cap $5, about $2.70 | 1,316,951 to 1,317,000 | **Passed**, about $2.50: `runs/council_full_size/RESULTS.md` |
 | 4. Choose the tree, train once | Chosen: **MWI**, `runs/tree_choice/RESULTS.md`, $0. Then one full-size training (up to $25): a fresh session writes its plan and kit, `claude/big-tree-1` and `-2` | 1,317,001 to 100; the training 1,317,201 to 260 | MWI is level with today's tree among strangers and +3.7 at weaker tables (+1.4 where they are learned from recorded hands). The training is planned again with today's trainer (about 6 hours, cap $12). It needs a free check, an independent review and the owner's yes |
@@ -95,7 +95,7 @@ towards more care:
 - The trainer's speed test is repeated before anybody relies on it.
 - The match with the outside bot moves to the front of phase 2.
 
-In force since then (`CLAUDE.md`): the new exam replaces S1b's gate once it has passed its own trial; BR6 is a pass
+In force since then (`CLAUDE.md`): the new exam replaces S1b's gate (it passed its own trial on 24 December); BR6 is a pass
 or fail check for plain files (at most 5 more than from R+); recorded hands may be used offline; the searcher
 check's next two paid runs wait for the new base file. Of the four gate proposals of 22 Dec, varied opponents,
 both seatings and one fixed reference file are part of the new exam; fcpa6 keeps its veto.
@@ -104,7 +104,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 - **Base files.** Mark 3's 4,096M file (R4) passed its fresh formal test on 23 Dec: +1.93 ± 0.39 over R+, repeat
   +1.55 ± 0.39, fcpa6 +0.00 ± 1.27, wide-T +0.78 ± 3.52. It's behind R+ at the maniacs (-2.35 ± 0.68 pooled).
-  R+ (1,024M) is the exam's fixed reference.
+  R+ (1,024M) is the exam's fixed reference. **L4096** (Route L's tree with limps) read best in the exam's trial: over R+ by
+  +1.78 ± 0.14 among strong files, +1.67 ± 0.24 from the stranger, +4.26 ± 0.15 at weak tables. Not adopted: its real exam needs the two strangers.
 - **Search.** S_off gains on R+: +4.82 ± 0.75 at the seven tuning tables, +8.04 ± 2.00 among five copies of R+
   (`runs/s1b/searcher_check/RESULTS_RPLUS.md`). In the lab it also beats strangers, +4.33 ± 1.69 (X32). The setting
   judged on 13 December is faulty in pots of three or more and must not launch.
@@ -118,7 +119,7 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Spend
 
-**About $70.0** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $3.1 of
+**About $71.0** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $4.1 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -126,6 +127,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | Search on R+ (23 Dec, before the plan) | $15 | about $8.0 |
 | The council at full size (23 Dec, step 3b) | $5 | about $2.5 |
 | The faster trainer at full size (24 Dec, steps 1.3 and 1.4): missed its mark | $5 | $0.63 |
+| The exam's own trial (24 Dec, step 2.5): passed | $4 | $1.00 |
 
 ## Deadlines and loose ends
 

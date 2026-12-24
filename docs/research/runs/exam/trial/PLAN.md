@@ -3,7 +3,7 @@
 Before the new exam may decide about a version, it sits an exam itself. Known good files must fail
 nothing, and one of them must be found better. Known bad versions must be refused. It decides nothing
 about the files in it. Approved in the audit's plan (step 2.5, `../../audit_2026_12_23/APPENDIX.md`,
-section 13). **Not launched.** A fresh session has reviewed this plan (`REVIEW.md`, pull request #332): launch
+section 13). **It ran on 24 December 2026 and passed: `RESULTS.md`.** A fresh session had reviewed this plan (`REVIEW.md`, pull request #332): launch
 after its fixes. They are in, and answered line by line at the end. `LAUNCH.md` has the commands, `trial.json`
 every setting, and `engine/crates/exam/README.md` the exam's rule.
 

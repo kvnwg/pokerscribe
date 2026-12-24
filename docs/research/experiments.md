@@ -11629,6 +11629,19 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
   dealt, one card group in 200 at full size. 54% of the situations p3 visited have no average, against 18% in R+.
 - The attackers didn't run (they waited for a pass). Nothing is adopted.
 
+## The new exam passes its own trial (24 Dec 2026, $1.00)
+
+The audit's step 2.5: the exam sits an exam. Known good files must fail nothing, known bad versions must be refused. Rule written
+beforehand, reviewed by a fresh session. **`runs/exam/trial/RESULTS.md`.** Judging seeds 1,316,701 to 1,316,703, ledger `exam_ledger.csv`.
+
+- **Result: passed, so the exam is in force.** The three good files failed nothing and R4 was found better. All four bad versions were
+  refused. A second copy of R+ read exactly 0, and the old known reading came out the same to the last digit.
+- **One warning:** the mildest bad version was refused by BR6 only, at +5.93 ± 0.67 with a limit of 5. A smaller hole would pass.
+- **More than R+, bb/100** (strong files / the stranger / weak tables): R4 +1.23 ± 0.11, +0.96 ± 0.19, +0.78 ± 0.11. **L4096, the tree with limps:
+  +1.78 ± 0.14, +1.67 ± 0.24, +4.26 ± 0.15.** The first sign at full size that a tree with limps is worth it.
+- R4 and the 2,048M file are 0.5 to 0.65 behind R+ at the tables learned from recorded hands.
+- Nobody is adopted: two full-size strangers are still missing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
