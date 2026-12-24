@@ -1,6 +1,7 @@
 # Should the outside bot's file B be our base?
 
-24 December 2026, $0. **Status: part 1 is read. Of part 2 only the speed is measured, so the final word is still open.**
+24 December 2026, $0. **Status: part 1 is read. Part 3, our own reader, is done (`READER.md`). Of part 2 only the speed is measured, so the final word is
+still open.**
 
 **B holds up at our weak tables: 0.68 ± 0.32 bb/100 behind R4 over the three kinds.** So part 1 doesn't say "No". It says **"Only with the council on
 top"**, and only just: one of the three bounds, at the learned players, is -2.59, and "Yes, as it is" needs -2. That word stands only if
@@ -72,6 +73,9 @@ they are outside the exam's ranges.
 
 ## Part 2: attackers
 
+**Our own reader replaces the server here** (`READER.md`): the same answers, fcpa6 about 18 times and wide-T about 7 times as fast. On this machine, at $0,
+fcpa6's 100,000 deals take about 40 minutes and wide-T's 22,000 about 1.9 hours. The tables below are the old way, over the server.
+
 **Only the speed is measured**, on the tuning seed 1,316,640. What the attackers won there is far too few deals to read. The check on B passed
 (top of the page). fcpa6 played a lab file of ours before the flop instead of R+, so its number of questions may shift a little.
 
@@ -97,19 +101,8 @@ seats' work. Loading and warming up come on top, and the attackers haven't been 
 
 ## Part 3: our own reader of B's file
 
-An outline from `WHY_AND_WHAT_NOW.md`, not checked against the source again. The days are guesses.
-
-| Order | To write | Days |
-| --- | --- | --- |
-| 1 | Open the file as it is: find a situation by its scrambled key, read its chances (one byte each) | 1 |
-| 2 | Their numbering of situations: which bets are in the tree, and how a hand's history becomes a key | 1 |
-| 3 | Their card groups, 200 a street, in our format | 1 |
-| 4 | Their reading of bets that aren't in the tree, and their rule for a missing answer | 1 |
-| 5 | The proof: the same chances as their program on a million questions, then the match of #346 again, the same to the last digit | 1 |
-| 6 | A name for it in our programs, so that the exam, the attackers and the council can use it | 0.5 to 1 |
-| **Together** | | **5 to 6 days, $0**, then an exam: **$2 to $4** |
-
-The proof comes piece by piece: after steps 1 to 3 every hand without strange bets must already agree. If it doesn't, stop there.
+**Done on 24 December, $0: `READER.md`.** No difference from B's own server on 2.1 million decisions, and all of part 1 again, session by session the same.
+Its name is `plcp:FILE?tables=DIR`, in the exam, the attackers, the council and the table match. An exam of B is still **$2 to $4**.
 
 **What the exam then needs:**
 
