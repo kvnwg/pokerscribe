@@ -1,0 +1,119 @@
+# The play table
+
+A window with a poker table. You sit in one seat, our bots sit in the other five. It is play chips only, on your own computer,
+without the internet.
+
+![Your turn, dark](play_table_dark.png)
+
+## Start it
+
+In the Terminal, in PokerScribe's folder. The first two steps are done once.
+
+**1. The engine part.** It needs Rust, a free programming language. If Rust or Apple's command line tools are missing, the script
+says so and prints the line that installs them.
+
+```
+./tools/play/setup_engine.sh
+```
+
+**2. A small bot of your own.** Your Mac makes it by itself: the bot plays six million rounds against itself. You can go on
+working. The weak players need no such file, so you can also skip this step and play them first.
+
+```
+./tools/play/make_bot.sh
+```
+
+**3. The table.**
+
+```
+./run_mac.sh --play
+```
+
+Or press **Play our bots** in PokerScribe's window. While PokerScribe watches the screen it won't open the table: the two never run
+together.
+
+| Step | How long | On the disk while it works | On the disk afterwards |
+| --- | --- | --- | --- |
+| Rust, if it isn't there | a few minutes | 0.6 GB | 0.6 GB (more with Apple's tools, if those are missing too) |
+| The engine part | @ENGINE_TIME@ | @ENGINE_DISK@ | @ENGINE_SIZE@ |
+| The small bot | @BOT_TIME@ | @BOT_DISK@ | 0.46 GB |
+
+These were measured on a Linux machine with 4 processor cores, not on a Mac. Making the bot took 1.7 GB of memory there. At the
+table the program took about 0.5 GB, and most of that is the file, which the computer can put aside when it needs the room.
+
+## Play
+
+Everybody has 100 big blinds, 10,000 chips, full again every hand. The blinds are 50 and 100.
+
+| Do | Button | Key |
+| --- | --- | --- |
+| Fold | Fold | F |
+| Check or call | Check, Call | C |
+| Bet or raise | Half pot, Pot, All in, the slider or the number, then the green button | R, then type, then Enter |
+| Next hand | Next hand | Enter |
+
+The green button always says what it will do: "Raise to 850". While checking is free, Fold is grey.
+
+**Against whom** (top left):
+
+| Choice | Who sits there | Needs a file |
+| --- | --- | --- |
+| Our bot with the council | Five of our bots. Each watches how you play for the whole session and uses it | yes |
+| Our bot alone | Five of our bots that play the same against everybody | yes |
+| Weak players, simple | Five made-up players with fixed habits | no |
+| Weak players, amateurs | Five typical beginners | no |
+| Weak players, like real people | Five players who learned from recorded hands | no |
+| A mix | Two of our bots with the council, and one weak player of each kind | yes |
+
+A new choice starts a new session: new players, a new score, and the council has forgotten everything. The weak players are new
+every time.
+
+**What would our bot do here?** Shows how often our bot would make each move with your cards in your seat. The hand is then marked
+as one where you asked, and the score says in how many hands you did.
+
+**The score** counts big blinds won, and per 100 hands with one standard error after the ±. A few hundred hands still say little.
+"Without all-in luck" counts what you would win on average when everything was in before the last card.
+
+**Show all cards afterwards** turns up everybody's cards once a hand is over. Without it you see what you would see at a real table.
+
+**Your hands** are kept on your computer only, in `Documents/PokerScribe hands`, one file a session. There is no name in them: you
+are "You". It is the PHH format, which `tools/phh` reads.
+
+![The hand is over, light](play_table_light.png)
+
+## How strong is the small bot?
+
+@STRENGTH@
+
+## Another file
+
+Settings, Choose. Or on the command line, with the same names as everywhere in the engine:
+
+```
+./run_mac.sh --play --against council --bot "FILE.bps?tables=FOLDER"
+```
+
+`FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
+is taken as it is. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
+disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
+
+## What it can't do yet
+
+- **Our full-size files don't fit on your Mac today** (5.9 GB and 28.3 GB). The small bot is a stand-in.
+- Nobody has tried it on a Mac yet. It was built and tested on Linux.
+- B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
+- Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.
+- With equal chips for everybody there are no side pots. The engine would split them right.
+- The council's memory ends with the session. It doesn't know you from yesterday.
+- No review of old hands in the window. The files are there for it.
+
+## What it never does
+
+It has no contact with a poker site, reads no screen and clicks nowhere (rule 4). Its bots remember a player and use it, so it runs as a
+program of its own: the engine refuses to open the table in a program that has the screen reader loaded.
+
+## For whoever works on it
+
+The window is `app/play`, the engine part `engine/crates/play`. Tests: `app/tests/test_play_table.py` (a robot plays 300 hands with the
+window's own buttons) and `cargo test --release -p play` (the council plays here move for move as in the exam). Seeds: 1,317,701 to
+1,317,720 (`docs/research/seeds.json`, "play-table"): 1,317,701 the small bot's card groups, 1,317,702 its training, 1,317,703 its match against B0.

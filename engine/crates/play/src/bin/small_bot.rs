@@ -107,7 +107,12 @@ fn work() -> Outcome<()> {
         let leg = run.solver.train_for(next, Duration::from_secs(20));
         let (done, seconds) = (run.solver.iterations(), training.elapsed().as_secs_f64());
         let left = seconds / done.max(1) as f64 * (rounds - done.min(rounds)) as f64;
-        println!("  {} rounds, about {:.0} minutes left", thousands(done), (left / 60.0).ceil());
+        let left = match (left / 60.0).ceil() as u64 {
+            0 => "done".to_string(),
+            1 => "about a minute left".to_string(),
+            n => format!("about {n} minutes left"),
+        };
+        println!("  {} rounds, {left}", thousands(done));
         if leg.is_some() {
             if done >= rounds {
                 break;
