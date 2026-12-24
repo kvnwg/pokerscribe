@@ -6,6 +6,9 @@ commands.
 **What it is for.** The exam adopts nobody before two full-size strangers sit in it: strong files that sort cards in another way than
 ours. One is an outside bot. This is the other (`../README.md`).
 
+**Know before saying yes:** the file will probably be strong enough, but it will more likely miss the second mark than meet it. Then the exam
+still lacks its second stranger (below, "Will the second mark hold?").
+
 **Why the plan changed.** It was first written for the fast trainer. That trainer failed its full-size run on 24 December: its file with 18
 million rounds was 1.57 bb/100 behind R+, the one with 36 million 0.5 behind. So this file is made with today's trainer, as R+ was.
 
