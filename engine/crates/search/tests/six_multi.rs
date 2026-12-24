@@ -623,6 +623,35 @@ fn a_smaller_multiway_cache_plays_the_same_match_bit_for_bit() {
     assert!(agent(&bp, m).with_multi_cache(MIN_MULTI_CACHE - 1).is_err());
 }
 
+/// The same for the solves of pots of two (`with_two_cache`, `cache=N`).
+#[test]
+fn a_smaller_cache_of_pots_of_two_plays_the_same_match_bit_for_bit() {
+    let bp = blueprint();
+    let play = |solves: Option<usize>| {
+        let mut agent = agent(&bp, multi(256));
+        if let Some(n) = solves {
+            agent = agent.with_two_cache(n).unwrap();
+        }
+        let agent = Arc::new(agent);
+        let agents = vec![
+            strategy_agent("search6", Arc::clone(&agent)),
+            strategy_agent("mark3", Arc::clone(&bp)),
+        ];
+        let mut config = MatchConfig::new(&[0, 1, 1, 1], if cfg!(debug_assertions) { 12 } else { 60 }, 13);
+        config.stack = STACK;
+        config.threads = 1;
+        (run_match(&config, &agents).unwrap(), agent.take_counts())
+    };
+    let ((a, ca), (b, cb)) = (play(None), play(Some(MIN_MULTI_CACHE)));
+    let two = ca.searched - ca.multiway;
+    assert!(two > MIN_MULTI_CACHE as u64 || cfg!(debug_assertions), "more decisions than the cache holds: {ca:?}");
+    for (x, y) in a.results.iter().zip(&b.results) {
+        assert_eq!((x.hands, x.bb_per_100.to_bits()), (y.hands, y.bb_per_100.to_bits()), "{}", x.agent);
+    }
+    assert_eq!((ca.decisions, ca.searched, ca.multiway), (cb.decisions, cb.searched, cb.multiway));
+    assert!(agent(&bp, multi(256)).with_two_cache(MIN_MULTI_CACHE - 1).is_err());
+}
+
 /// A multiway round is solved once for the searcher, whatever hand it holds and at whichever
 /// of its decisions in the round it is asked (LBR6 asks hundreds of questions a deal): the
 /// `solves` count says how many solves ran.

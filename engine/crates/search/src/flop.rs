@@ -1314,6 +1314,13 @@ impl<'a> Solver<'a> {
         self.value_against(player, sigma, Mode::Best)
     }
 
+    /// [`Solver::best_response_to`], keeping to the problem's restrictions: at a node held with
+    /// probability 1 the player follows the fixed rows, and it plays its best everywhere else,
+    /// its picks at the leaves included.
+    pub fn held_response_to(&mut self, player: usize, sigma: &Sigma) -> f64 {
+        self.value_against(player, sigma, Mode::Held)
+    }
+
     /// What `player` gets per deal when both players follow `sigma`.
     pub fn value_of(&mut self, player: usize, sigma: &Sigma) -> f64 {
         self.value_against(player, sigma, Mode::Update)
