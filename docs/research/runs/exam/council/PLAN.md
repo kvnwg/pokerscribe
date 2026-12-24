@@ -18,7 +18,8 @@ The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to
    (16.4 ± 0.5 from five, in the lab). By that sum it pays as long as fewer than about 45 in 100 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
    players and loses nothing to strong ones, as long as nobody plays against the council on purpose." If the council must also hold against somebody who knows it, no exam
    is needed: the lab has already said no. The config is refused until the owner's word stands in `settings.json`.
-2. **The cap: $5.** Expected about $3.30. The usual sizes would cost about $18.
+2. **The cap: $5.** Expected about $3.30. The usual sizes would cost about $18. `MANAGER.md` records the owner's yes to $5 *if the council passes its free test*. It is over its own line against somebody
+   who knows it (18.4, the line is 5), so that yes doesn't settle question 1.
 3. **What "today's best" is after an adoption.** *My advice:* the bot is then R4 with the council. But new files go on being compared with R4 alone, file against
    file, and `BEST` stays `r4`. When a new file is adopted, the council sits this exam again on top of it. Otherwise
    every new file would have to beat a council that it could use itself.
