@@ -14,8 +14,11 @@ One seat of six. The same cards, the same five others, three players who take th
 | Name | Pots of two after the flop | Pots of three or more |
 | --- | --- | --- |
 | `file` | the plain file | the plain file |
-| `two` | search | the plain file |
-| `all` | search | **the repaired search** (SETTING) |
+| `two` | search, with 20% blind guess | the plain file |
+| `all` | the same search | **the repaired search**: 32,768 iterations on the river, 20% blind guess |
+
+Both searchers have the blind share, since it is a confirmed repair. So `all` minus `two` is the big pots and nothing else: in every other
+hand the two play the same moves. Repairs 3 and 4 and the growing share aren't in (`README.md`, step 6.2).
 
 ## The tables
 
