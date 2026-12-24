@@ -1,0 +1,20 @@
+[package]
+name = "gut"
+version = "0.1.0"
+edition = "2021"
+description = "A fourth kind of weak player: they picture a few hands, feel the money, and have an evening. A generator that makes many of them from a seed, and the figures that hold them beside real people."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+eval = { path = "../eval" }
+# The three kinds of weak players of today, to be told apart from.
+exam = { path = "../exam" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+# Every agent by name (search::agents), for `gut play`.
+search = { path = "../search" }
+serde_json = "1"
+
+[[bin]]
+name = "gut"
+path = "src/bin/gut.rs"
