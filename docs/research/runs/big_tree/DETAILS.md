@@ -4,7 +4,7 @@ What stands behind `PLAN.md`. `length.py` prints the sums on length and price.
 
 ## What was known before the free check
 
-**The first real exam** (24 December; the figures are the manager's, its page isn't on main yet). In bb/100 more than R+, same seat, same cards:
+**The first real exam** (24 December, `../exam/first/RESULTS.md`). In bb/100 more than R+, same seat, same cards:
 
 | Against | R4, today's tree: **adopted** | L4096, with limps: **refused** |
 | --- | --- | --- |
@@ -16,8 +16,9 @@ What stands behind `PLAN.md`. `length.py` prints the sums on length and price.
 | What fcpa6 wins more | -2.58 ± 2.50 | **+8.04 ± 1.51** (the limit is 10, error included) |
 | What wide-T wins more | +3.54 ± 4.97 | -8.54 ± 9.27 |
 
-L4096 minus R4 on the same cards: -0.25 ± 0.12 among strong files, +3.33 ± 0.15 at the weak tables. The exam's trial had read the limps the same way at the
-weak tables, and fcpa6 at +0.42 ± 3.01.
+L4096 minus R4 on the same cards: -0.25 ± 0.12 among strong files, +3.33 ± 0.15 at the weak tables. It was fcpa6's third
+reading of L4096: +9.27 ± 3.38, +0.42 ± 3.01, +8.04 ± 1.51. BR6, which only knows a tree's own bets, finds nothing in L4096 (-1.15 ± 0.43). So its hole is
+probably in bets that Route L's tree doesn't have, and this tree has two more.
 
 **What this tree has that Route L's hasn't:** the two extra raises. It is 13% bigger. **In the lab they bought safety, not winnings:**
 

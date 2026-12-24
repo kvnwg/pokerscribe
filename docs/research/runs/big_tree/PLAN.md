@@ -6,8 +6,8 @@ The sums and the reasons are in `DETAILS.md`.
 **What is trained.** `six-mwi`, the tree the lab picked (`../tree_choice/RESULTS.md`): today's tree, plus limps from every seat, a
 pot-size raise in pots of three or more, and raises that grow with the limpers. 200 card groups, one seed, from nothing.
 
-**The file to beat is R4**, adopted on 24 December: today's tree, 4.1 billion iterations. That day's first real exam refused L4096, Route L's file
-(today's tree plus the limps). The figures are the manager's, the exam's page isn't on main yet:
+**The file to beat is R4**, adopted on 24 December: today's tree, 4.1 billion iterations. That day's first real exam (`../exam/first/RESULTS.md`)
+refused L4096, Route L's file: today's tree plus the limps.
 
 | bb/100 over R+ | R4 | L4096 |
 | --- | --- | --- |
@@ -15,7 +15,8 @@ pot-size raise in pots of three or more, and raises that grow with the limpers. 
 | Weak tables | +0.75 ± 0.11 | **+4.09 ± 0.15** |
 | What fcpa6 wins more (at most 10, error included) | -2.58 ± 2.50 | **+8.04 ± 1.51: refused** |
 
-So limps win a lot from weaker players at full size, and they give an attacker too much.
+On the same cards L4096 is 0.25 ± 0.12 behind R4 among strong files and 3.33 ± 0.15 ahead at the weak tables. So limps win a lot from weaker players at
+full size, and they give an attacker too much.
 
 **Why this tree.** It has Route L's limps and two raises that Route L's tree hasn't. In the lab, fcpa6 won 6.4 ± 1.1 more from Route L's tree than from today's,
 and nothing more from this one (0.0 ± 1.1). The first half of that has now come true at full size. The free check measures both again: ____
@@ -48,7 +49,7 @@ two raises:
 | The truth | Against R4: strong files, weak tables | fcpa6 | Adopted | Wins the strong question | Wins the weak one | What stops it |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1. As in the lab | +0.1, +2.6 | +1.6 | **1.00** | 0.00 | 1.00 | nothing |
-| 2. Half of the gains, all of the loss | -0.1, +2.4 | +4.8 | **0.88** | 0.00 | 1.00 | fcpa6 0.09, turned 0.02, strangers 0.01 |
+| 2. Half of the gains, all of the loss | -0.1, +2.4 | +4.8 | **0.90** | 0.00 | 1.00 | fcpa6 0.09, strangers 0.01 |
 | 3. The two raises do nothing at full size | +0.1, +3.7 | +8.0 | **0.25** | 0.00 | 1.00 | fcpa6 0.75 |
 
 **Probably adopted, and then only by the weak tables.** Among strong files it should be about level with R4. To win that question it would have to be about 0.6 ahead,

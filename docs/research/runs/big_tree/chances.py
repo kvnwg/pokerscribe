@@ -16,10 +16,10 @@ sys.path.insert(0, ROOT)
 from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
-# The first real exam (24 Dec 2026), in bb/100 over R+. The small stranger and R+ itself follow from its averages. `formula` and
-# `amateur` were only read together: split as in the exam's trial.
-L4096 = {"r-plus": 1.36, "stranger": 1.66, "outside": -0.57, "second": 0.95, "formula": 5.50, "amateur": 5.81, "learned": 0.96, "fcpa6": 8.04, "wide-t": -8.54}
-R4 = {"r-plus": 1.44, "stranger": 1.01, "outside": 0.84, "second": 1.15, "formula": 0.62, "amateur": 2.14, "learned": -0.51}
+# The first real exam (../exam/first/RESULTS.md), in bb/100 over R+. "turned": what one strong file wins more from five of them, all four together.
+L4096 = {"r-plus": 1.38, "stranger": 1.66, "outside": -0.57, "second": 0.95, "formula": 5.35, "amateur": 5.96, "learned": 0.96, "fcpa6": 8.04, "wide-t": -8.54,
+         "turned": -1.58}
+R4 = {"r-plus": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formula": 0.37, "amateur": 2.40, "learned": -0.51, "turned": -1.00}
 # One session's spread, L4096's minus R+ and minus R4 (its errors in that exam), and one attacker's deal.
 SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur": (55, 55), "learned": (51, 51), "fcpa6": 478, "wide-t": 669}
 # What the five hours add to L4096's level (length.py, the middle), and what the two raises change in the lab: this tree minus Route L's.
@@ -30,7 +30,7 @@ CASES = {"1. As in the lab": (1, 1, 1), "2. Half of the gains, all of the loss":
 
 
 def truth(training: float, safety: float, weaker: float) -> dict:
-    t = {k: v + training * TRAINING for k, v in L4096.items()}
+    t = {k: v + training * (-TRAINING if k == "turned" else TRAINING) for k, v in L4096.items()}
     t.update({k: v + training * TRAINING + weaker * LAB["weak"] for k, v in L4096.items() if k in R.WEAK})
     return {**t, **{k: L4096[k] + safety * LAB[k] for k in R.LIMITS}}
 
@@ -40,12 +40,13 @@ def drawn(r: dict, cfg: dict, true: dict, rng: random.Random) -> dict:
            "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
-            sign, n = -1 if part == "turned" else 1, r["sessions"].get(t, r["sessions"][part])
+            n = r["sessions"].get(t, r["sessions"][part])
+            new, old = (x["turned" if part == "turned" else t] for x in (true, R4))     # turned: no figure for each table
             fixed, best = (x / math.sqrt(n) for x in SPREAD[t if part == "weak" else part])
             tests = {}
             for k in (1, 2):        # the two differences share the new file's luck: about half of it
                 a = rng.gauss(0, 1); b = 0.6 * a + 0.8 * rng.gauss(0, 1)
-                tests[k] = {"fixed": R.Fig(sign * true[t] + fixed * a, fixed), "best": R.Fig(sign * (true[t] - R4[t]) + best * b, best), "hands": 0}
+                tests[k] = {"fixed": R.Fig(new + fixed * a, fixed), "best": R.Fig(new - old + best * b, best), "hands": 0}
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": tests}
     for s, limit in R.LIMITS.items():
         figs, total, n = [], 0.0, 0
