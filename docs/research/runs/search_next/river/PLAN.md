@@ -1,5 +1,7 @@
 # Search on the river alone: is it better than the plain file?
 
+**Played and read: it passes, big pots too (`RESULTS.md`).** Played on six machines instead of one, with six bases (`SPLIT.md`).
+
 Written on 24 December 2026, before a hand of the match was played. $0, one free machine, lab files only. Nothing here adopts a version: the exam does.
 
 ## The question

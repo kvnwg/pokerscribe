@@ -1,6 +1,6 @@
 # Does the gain hold where the others really play differently?
 
-Written on 24 December 2026, 17:35 UTC, after the river match was read (`RESULTS.md`) and before a hand of this. $0, one free machine, a lab file. It adopts nothing.
+Written on 24 December 2026, 17:15 UTC, after the river match was read (`RESULTS.md`) and before a hand of this. $0, one free machine, a lab file. It adopts nothing.
 
 ## Why
 

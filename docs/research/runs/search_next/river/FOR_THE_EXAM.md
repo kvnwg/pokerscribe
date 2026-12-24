@@ -1,7 +1,24 @@
 # R4 with search on the river: what the exam needs to seat it
 
-24 December 2026. $0, a free machine with 4 cores, lab files. **It takes its seat only if tonight's match says it passes** (`PLAN.md`; the answer will stand
-here).
+24 December 2026. $0, a free machine with 4 cores, lab files.
+
+**The match is read, and it passes** (`RESULTS.md`, 17:13 UTC): +1.9 ± 0.3 among strangers, behind at no weaker table. By the rule the version **with big pots** sits. **But one thing
+is still open:** on the outside bot's own file the same search lost where the others play differently, so our searcher now meets five of that bot in the lab (`AMONG_B.md`, answer
+about 19:00 UTC). Please don't pay for this seat before that is read.
+
+## The text for `river.json`
+
+```json
+{
+ "options": "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=average&miters=6976/33984/32768&mmin=4096&mcache=128&mkeys=bucket",
+ "frozen in": "97198bb2",
+ "label": "Works out its move on the river on the spot, in place of reading it from the file. On our lab files that won 1.9 bb/100 among strong files with other card groups, and 2.1 at the three weak kinds. On the outside bot's file the same search failed: it lost where the others play differently.",
+ "speed": "about 1 core second in 100 hands. Half of its solves take under 0.12 seconds on one core, 99 of 100 under 0.75, the longest of 1,200 took 0.9. With three players in the pot half take under 0.26. No clock is set",
+ "attackers": "they ask it what it does with every hand, and one solve answers for all of them. Tried with five of them at the table: no illegal move, nothing unsolved"
+}
+```
+
+`mcache` is how many big pots it keeps in memory for all threads together. It changes no move. The match had 32 for 4 threads.
 
 ## The name
 
@@ -9,13 +26,10 @@ here).
 search6:{r4}&map=1&streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2
 ```
 
-- The options line for `settings.json`, `versions`, `r4-river`: **`streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2`**
-- **`blind=0.2` has to be let in.** The kit's list (`RIVER_OPTIONS` in `tools/exam/make_config.py`) doesn't know it yet: `"blind": r"0\.\d+"`. It is the
-  repair of the card reading: without it search is far too sure of itself at weak tables (`../README.md`, check B).
+- That is the version for pots of two alone. **The one that passed for the exam is above.**
+- `blind=0.2` is the repair of the card reading: without it search is far too sure of itself at weak tables (`../README.md`, check B).
 - Leave `cache` alone. Its default holds 1,024 solves for all threads together, which 64 threads need, and river solves are small.
-- **If the version for big pots wins tonight**, the line is
-  `streets=river&iters=400/300/1000&min=32&blind=0.2&multi=average&miters=6976/33984/32768&mmin=4096&mkeys=bucket`, and the kit must let in `multi=average`, `miters`,
-  `mmin` and `mkeys`. Never `mfocus=on`: attackers can't read it.
+- Never `mfocus=on`: attackers can't read it.
 - It needs no leaf tables, and it doesn't ask for them.
 
 ## Speed and memory
@@ -46,7 +60,7 @@ They ask it what it does with every hand, and one solve answers for all of them.
 
 - So 12 minutes a test, 24 for both. The kit's plan has set aside 8.
 - BR6 can't run on search. That stays so.
-- Whether `fcpa6` and `wide-t` win more from it than from the plain file: measured on the lab file after the match. The first 400 deals say -14 ± 11 for `fcpa6`, so
+- Whether `fcpa6` and `wide-t` win more from it than from the plain file: still to be measured on the lab file. The first 400 deals say -14 ± 11 for `fcpa6`, so
   nothing alarming.
 
 ## How many sessions
@@ -64,6 +78,5 @@ search quality --agent "search6:R4.bps?tables=CARDS&read=never-all-in+near-all-i
 python3 docs/research/runs/search_next/streets/paper.py .
 ```
 
-- A minute or two on 4 cores with a lab file. It prints the paper gain in bb/100. The lab files say +3.6. In chips about half of it was real for search on all streets (`../streets/PAPER.md`); tonight's match
-  says how much of it is for the river alone.
+- A minute or two on 4 cores with a lab file. It prints the paper gain in bb/100. The lab files say +3.6. In chips about half of it was real: +1.8 in the match (`RESULTS.md`).
 - If R4 says under about 1, the exam can't see it with 2,000 sessions.
