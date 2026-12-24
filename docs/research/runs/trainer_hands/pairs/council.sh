@@ -18,7 +18,7 @@ save() { # what for
   python3 -I "$D/council.py" pack "$W" "$M" "$SESSIONS" "$MANY" > "$W/council.json" 2>> "$W/push.log" || log "pack FAILED: $(tail -1 "$W/push.log")"
   [ -n "${NOPUSH:-}" ] && return
   mkdir -p "$D/lines" && cp "$W/council-steps.txt" "$D/lines/council-steps-$M.txt" && cp "$W/council.json" "$D/lines/council-$M.json"
-  (cd "$ROOT" && git add "$D/lines" && git commit -qm "The council on the pairs, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>" \
+  (cd "$ROOT" && git add "$D/lines" && { git diff --cached --quiet || git commit -qm "The council on the pairs, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } \
     && { git push -q origin "HEAD:claude/pair-lines-$M" || { git fetch -q origin "claude/pair-lines-$M" && git merge -q --no-edit FETCH_HEAD && git push -q origin "HEAD:claude/pair-lines-$M"; }; }) \
     2>> "$W/push.log" || log "push failed, the lines are kept"
 }
