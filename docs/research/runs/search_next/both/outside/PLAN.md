@@ -59,7 +59,7 @@ From a pilot of 12 sessions a table (seed 1,316,660, with a lab file of mine at 
 | `learned` | 600 | 23 | 0.5 | 1.4 |
 
 - **No illegal move** in 60 sessions. Among copies of B the council never acted: `both` played just like `river`. At `ours` it hardly ever did.
-- **Point 1:** if the river adds 1 bb/100 at every weak kind and nothing is lost, all three pass 83 times in 100. At 1.5 it is 97. If it adds nothing, about 1 in 12.
+- **Point 1:** if the river adds 1 bb/100 at every weak kind and nothing is lost, all three pass 82 times in 100. At 1.5 it is 97. If it adds nothing, about 1 in 12.
 - **Point 2:** the error over the two tables is about 0.4. A true lead of 1 passes about 55 times in 100, one of 1.3 about 8 in 10, one of 1.5 over 9 in 10. More hands here wouldn't help much,
   the river match's own error is most of it.
 - **Time:** about 55 core seconds a session, so **about 4 hours for each of two machines**. On a machine with 16 GB of memory the file doesn't fit in, and the first quarter of an hour goes
