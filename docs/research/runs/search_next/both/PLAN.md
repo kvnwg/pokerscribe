@@ -1,5 +1,7 @@
 # One bot with both: the council, and search on the river
 
+**Played and read: not shown, at one weak table (`RESULTS.md`).**
+
 24 December 2026, $0, lab files. **Status at 15:40 UTC: ordered by the manager for tonight on the six machines of the
 river match, right after it.** Their bases and strangers are there, it takes about 2.6 hours each, and `run.sh` does it all. It is read once, when all six are done
 
