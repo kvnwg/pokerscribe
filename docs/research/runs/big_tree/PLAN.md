@@ -4,7 +4,8 @@
 adopted for. It showed the opposite: 2.44 ± 0.13 bb/100 behind today's tree over ten weaker tables. By the rules written before, that ends this plan as it stands.
 
 **But the check was too short to see that gain, a mistake in how its length was fixed.** On the same tables it also says that limps alone lose, and at full size we know that they win (+4.2). Limps start to pay in
-the lab at about 256 million iterations (#297). The check had 83 million. So the tree isn't shown to be bad. It isn't shown to be good either, and $12 needs more than that.
+the lab at about 256 million iterations (#297). The check had 83 million. A look afterwards fits that: against today's file with as much training a situation, this tree is ahead at all
+ten tables (+6.69 ± 0.14). That question was chosen after the result, so it decides nothing. So the tree isn't shown to be bad. It isn't shown to be good either, and $12 needs more than that.
 
 **The files for the right test are already being made, for $0:** #302 trains this tree, Route L's and today's to 256 million. "What could settle it" below says how to use them. Everything else
 is ready: the job, the config, the launch steps.
@@ -67,7 +68,7 @@ on that machine (`free_check/run.sh`, part 1). **Proposed rules, not in force un
 4. If all of that passes, the plan goes to the owner again, with new first lines. Any other outcome: this tree isn't trained.
 
 Seen before these rules were written: a line in #302's log with three of the seven tables of Route L's file at 256 million (+3.75 ± 0.94, +2.26 ± 1.61, -3.64 ± 2.39 against today's). Nothing of this
-tree at that length.
+tree at that length. The look afterwards was opened after them, and changed none of them.
 
 **Training L4096 further is out.** From 64 to 256 million iterations, two doublings, what fcpa6 wins extra from Route L's tree fell by 1.17 ± 0.32 and still
 stood at +6.42 (#297, four trainings, preliminary). It would need about 2 for each doubling. The new trainer is out too: its repair read "don't build" (#345).

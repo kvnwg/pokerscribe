@@ -124,7 +124,23 @@ same tree (R4 minus R+). So the stop says "not shown here", not "shown to be bad
 ### One look afterwards (it changes no rule and no answer)
 
 Written at 11:45 UTC, before it was opened. `after.sh` plays the same ten tables on the same cards with every file the lab has: the early files and the second trainings too ($0). Two questions:
-does this tree beat today's early file, which has about as much training a situation? And how much does each tree gain from more training? OPEN
+does this tree beat today's early file, which has about as much training a situation? And how much does each tree gain from more training?
+
+Read at 12:12 UTC (`results/after.txt` has every table). The question was chosen because of the result above, so it explains, it doesn't decide:
+
+| | The ten tables | The exam's three kinds |
+| --- | --- | --- |
+| **This tree against today's early file** (as much training a situation) | **+6.69 ± 0.14**, ahead at all ten | +4.01 ± 0.24 |
+| This tree against today's file of the same time (what the rule asked) | -2.44 ± 0.13 | -1.69 ± 0.22 |
+| Today's tree, four times the training | +9.13 ± 0.12 | +5.70 ± 0.19 |
+| This tree, twice the training | +5.38 ± 0.11 | +3.74 ± 0.18 |
+| This tree, a second training (MWI2; LONG2 against LONG) | -0.09 ± 0.14; -0.19 ± 0.13 | -0.39 ± 0.22; -0.17 ± 0.22 |
+| Discounts to 27%, not 8% (LONG; LONG2 against MWI2) | +1.07 ± 0.14; +0.97 ± 0.14 | +1.10 ± 0.22; +1.32 ± 0.22 |
+| This tree with the plan's own discounts (LONG) against today's of the same time | -1.37 ± 0.13 | -0.59 ± 0.22 |
+
+- **The amount of training decides the sign.** The paid run lies between the first two rows: this tree would get 0.62 of R4's training a situation, against 0.9 and 0.22 there. Where in between, this lab can't say.
+- **The stop isn't one training's luck.** Second trainings agree within 0.2 over the ten. With the plan's own discounts the same rules would have stopped it too.
+- The longer discounts also help at the weak tables, in both pairs. Nothing had measured that before.
 
 ### Measured before
 
@@ -138,5 +154,5 @@ seed 1,317,223, nothing read for strength (`option_c.sh`).
 
 ## Files
 
-`run.sh` runs everything after the trainings, `after.sh` the look afterwards, `read.py` applies the rules to the results in a folder, `results/` holds them, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
+`run.sh` runs everything after the trainings, `after.sh` and `after.py` the look afterwards, `read.py` applies the rules to the results in a folder, `results/` holds them, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
 seats are played by `engine/crates/exam/examples/free_check.rs`.
