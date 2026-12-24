@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Sequence, Tuple
 
-from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
@@ -69,34 +69,34 @@ class ScoreCard(Card):
 class Bars(QWidget):
     """Each move with a bar as long as its chance."""
 
-    ROW = 34
-
     def __init__(self, colours: Look):
         super().__init__()
         self.colours = colours
         self.rows: List[Tuple[str, float]] = []
+        self.row = 34
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setFixedHeight(0)
 
     def show_rows(self, rows: Sequence[Tuple[str, float]]) -> None:
         self.rows = list(rows)
-        self.setFixedHeight(self.ROW * len(self.rows))
+        self.row = 34 if len(self.rows) <= 4 else 27  # many moves stand closer, so that the hand below keeps its room
+        self.setFixedHeight(self.row * len(self.rows))
         self.update()
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         for k, (what, chance) in enumerate(self.rows):
-            y, w = k * self.ROW, self.width()
+            y, w = k * self.row, self.width()
             p.setPen(QColor(self.colours.text))
-            row = QRectF(0, y, w, self.ROW - 12)
+            row = QRectF(0, y, w, self.row - (12 if self.row > 30 else 8))
             p.drawText(row, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, what[:1].upper() + what[1:])
             p.drawText(row, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, words.percent(chance))
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(self.colours.border))
-            p.drawRoundedRect(QRectF(0, y + self.ROW - 11, w, 5), 2.5, 2.5)
+            p.drawRoundedRect(QRectF(0, y + self.row - (11 if self.row > 30 else 7), w, 5), 2.5, 2.5)
             p.setBrush(QColor(self.colours.accent))
-            p.drawRoundedRect(QRectF(0, y + self.ROW - 11, max(5.0, w * chance), 5), 2.5, 2.5)
+            p.drawRoundedRect(QRectF(0, y + self.row - (11 if self.row > 30 else 7), max(5.0, w * chance), 5), 2.5, 2.5)
 
 
 class AdviceCard(Card):
@@ -115,13 +115,15 @@ class AdviceCard(Card):
 
     def say(self, text: str) -> None:
         self.bars.show_rows([])
+        self.button.show()
         self.note.setText(text)
         self.note.setVisible(bool(text))
 
     def show_advice(self, rows: Sequence[Tuple[str, float]]) -> None:
+        self.button.hide()  # the answer stands where the question was
         self.bars.show_rows(rows)
         self.bars.setAccessibleName(words.sentence(rows))
-        self.note.setText("With your cards, in your seat. This hand is marked as one where you asked.")
+        self.note.setText("The hand is marked: you asked.")
         self.note.setVisible(True)
 
 
@@ -139,8 +141,8 @@ class HandCard(Card):
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.area.setWidget(self.text)
         self.area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        bar = self.area.verticalScrollBar()
-        bar.rangeChanged.connect(lambda _low, high: bar.setValue(high))
+        self.area.verticalScrollBar().rangeChanged.connect(lambda *_: self._to_the_end())
+        self.setMinimumHeight(100)
         self.box.addWidget(self.area, 1)
 
     def show_hand(self, seen: Dict, who: Sequence[str], muted: str) -> None:
@@ -170,4 +172,14 @@ class HandCard(Card):
         if seen["over"]:
             lines.append(head("Result"))
             lines += [f"<div><b>{line}</b></div>" for line in words.ending(seen, who)]
+            winners = {w for pot in seen["result"]["pots"] for w in pot["winners"]}
+            for place, category in enumerate(seen["result"]["made"]):
+                if category and place not in winners:
+                    held = words.made(category, seen["places"][place]["cards"] + seen["board"])
+                    lines.append(f"<div>{who[place]} had {held}</div>")
         self.text.setText("".join(lines))
+        QTimer.singleShot(0, self._to_the_end)
+
+    def _to_the_end(self) -> None:
+        bar = self.area.verticalScrollBar()
+        bar.setValue(bar.maximum())

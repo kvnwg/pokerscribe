@@ -8,7 +8,7 @@ from typing import List, Optional
 
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
 from . import bots, look, words
@@ -18,6 +18,7 @@ from .hands import HandFile
 from .panels import AdviceCard, HandCard, ScoreCard
 from .prefs import Prefs
 from .score import Score
+from .small import Choice, Tick
 from .table_view import Picture, TableView
 
 NEXT_HAND_MS = {"at once": 1500, "normal": 4000, "slow": 7000}
@@ -45,12 +46,12 @@ class SettingsDialog(QDialog):
         help_.setObjectName("muted")
         help_.setWordWrap(True)
         form.addRow("", help_)
-        self.look = QComboBox()
+        self.look = Choice()
         for key, text in (("system", "As the computer"), ("light", "Light"), ("dark", "Dark")):
             self.look.addItem(text, key)
         self.look.setCurrentIndex(self.look.findData(prefs.look))
         form.addRow("Colours", self.look)
-        self.by_itself = QCheckBox("The next hand comes by itself")
+        self.by_itself = Tick("The next hand comes by itself")
         self.by_itself.setChecked(prefs.by_itself)
         form.addRow("", self.by_itself)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -83,7 +84,7 @@ class PlayWindow(QMainWindow):
         self.setWindowTitle("PokerScribe: play against our bots")
         self._build()
         self.resize(1280, 800)
-        self.setMinimumSize(1060, 660)
+        self.setMinimumSize(1060, 720)
         self._next = QTimer(self)
         self._next.setSingleShot(True)
         self._next.timeout.connect(self.next_hand)
@@ -99,7 +100,7 @@ class PlayWindow(QMainWindow):
         row = QHBoxLayout(top)
         row.setContentsMargins(16, 8, 16, 8)
         row.setSpacing(10)
-        self.lineup = QComboBox()
+        self.lineup = Choice()
         for x in bots.LINEUPS:
             self.lineup.addItem(x.title, x.key)
             self.lineup.setItemData(self.lineup.count() - 1, x.about, Qt.ItemDataRole.ToolTipRole)
@@ -107,7 +108,7 @@ class PlayWindow(QMainWindow):
         self.lineup.activated.connect(lambda _: self._choose_lineup(self.lineup.currentData()))
         self.about = QLabel()
         self.about.setObjectName("muted")
-        self.speed = QComboBox()
+        self.speed = Choice()
         for key, text in (("at once", "Bots: at once"), ("normal", "Bots: normal"), ("slow", "Bots: slow")):
             self.speed.addItem(text, key)
         self.speed.setCurrentIndex(self.speed.findData(self.prefs.speed))
@@ -128,7 +129,7 @@ class PlayWindow(QMainWindow):
         self.problem.hide()
         self.score_card, self.advice_card, self.hand_card = ScoreCard(), AdviceCard(self.colours), HandCard()
         self.advice_card.asked.connect(self.ask)
-        self.all_cards = QCheckBox("Show all cards afterwards")
+        self.all_cards = Tick("Show all cards afterwards")
         self.all_cards.setChecked(self.prefs.all_cards)
         self.all_cards.toggled.connect(self._set_all_cards)
         side = QWidget()
@@ -208,9 +209,10 @@ class PlayWindow(QMainWindow):
         if strategy is None:
             if bots.BY_KEY[key].needs_file:
                 key = "learned"
-            self.problem.setText(f"{problem} Make a small one with this command in the Terminal, in PokerScribe's folder:\n\n{bots.MAKE}\n\n"
+            self.problem.setText(f"{problem}\n\nTo make a small one, type this in the Terminal, in PokerScribe's folder:\n{bots.MAKE}\n\n"
                                  "Or choose a file in the settings. The weak players need none.")
         self.problem.setVisible(strategy is None)
+        self.advice_card.setVisible(strategy is not None)
         for k, x in enumerate(bots.LINEUPS):
             self.lineup.model().item(k).setEnabled(strategy is not None or not x.needs_file)
         self.lineup.setCurrentIndex(self.lineup.findData(key))
@@ -220,8 +222,6 @@ class PlayWindow(QMainWindow):
         self.labels = ["", *(c.label for c in chairs)] if key == "mix" else [""] * 6
         self.adviser = bots.adviser(key, strategy)
         self.advice_card.button.setEnabled(False)
-        if self.adviser is None:
-            self.advice_card.say("Needs a strategy file.")
         seed = self.seed if self.seed is not None else secrets.randbits(63)
         self.table.show_picture(Picture(message="The players sit down…"))
         self.bar.shut("One moment…")

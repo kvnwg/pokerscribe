@@ -94,7 +94,12 @@ fn open_one(name: &str) -> Result<Opened, String> {
         check_ante(name, opened.ante, 0)?;
         return Ok(Opened { agent: shared_agent(name, opened.strategy.clone(), true), ask: Some(Ask::File(opened.strategy)) });
     }
-    agent(name, 0, &Rake::NONE).map(only)
+    let mut opened = agent(name, 0, &Rake::NONE).map(only)?;
+    if !name.contains(':') {
+        // A test player: it takes no file, so asking for its strategy opens nothing twice.
+        opened.ask = strategy(name).ok().map(|x| Ask::File(x.strategy));
+    }
+    Ok(opened)
 }
 
 /// Opens a table: each chair's name (`None`: the person), and the adviser's, if there is one. The names are the arena's

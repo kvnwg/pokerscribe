@@ -52,9 +52,10 @@ class ActionBar(QFrame):
 
         middle = QGridLayout()
         middle.setHorizontalSpacing(8)
-        middle.setVerticalSpacing(8)
+        middle.setVerticalSpacing(6)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setMinimumWidth(280)
+        self.slider.setFixedHeight(26)
         self.slider.setAccessibleName("Size of the raise")
         self.number = QSpinBox()
         self.number.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
@@ -158,6 +159,8 @@ class ActionBar(QFrame):
         self.pages.setCurrentIndex(0)
         for w in (self.fold, self.call, self.raise_, self.slider, self.number, *self.sizes.values()):
             w.setEnabled(False)
+        self.call.setText("Check or call")
+        self.raise_.setText("Raise")
 
     def _one(self, does: str, text: str, under: str, enabled: bool = True) -> None:
         self.legal = None

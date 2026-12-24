@@ -31,6 +31,7 @@ class Look:
     on_gold: str
     good: str
     bad: str
+    turn: str         # words that say whose turn it is
     card: str
     card_edge: str
     black: str
@@ -43,14 +44,14 @@ DARK = Look(
     bg="#111418", panel="#171b21", raised="#212730", border="#2d3540", text="#e9ebee", muted="#98a2b0",
     accent="#23a56b", accent_hover="#2ab979", on_accent="#ffffff", accent_soft="#1a3b2d",
     felt="#1d4a3a", felt_edge="#12302a", felt_line="#2a5e4b", on_felt="#eef5f1", on_felt_muted="#a9c8bb",
-    pod="#1a1f26", pod_border="#343d49", gold="#e8b94a", on_gold="#231a04", good="#48c78e", bad="#f07f7c",
+    pod="#1a1f26", pod_border="#343d49", gold="#e8b94a", on_gold="#231a04", good="#48c78e", bad="#f07f7c", turn="#48c78e",
     card="#fbfaf7", card_edge="#c9c7c0", black="#1b1e23", red="#cf2e2e", back="#345a86", back_line="#5a80ad")
 
 LIGHT = Look(
     bg="#f1f2f0", panel="#ffffff", raised="#f5f6f4", border="#d6d9d5", text="#1d2126", muted="#5f6873",
     accent="#16794c", accent_hover="#126740", on_accent="#ffffff", accent_soft="#dcefe5",
     felt="#3d8468", felt_edge="#2c6650", felt_line="#5a9b81", on_felt="#ffffff", on_felt_muted="#d9ebe3",
-    pod="#ffffff", pod_border="#c5cac6", gold="#f0c04e", on_gold="#2c2105", good="#16794c", bad="#b8332f",
+    pod="#ffffff", pod_border="#c5cac6", gold="#f0c04e", on_gold="#2c2105", good="#16794c", bad="#b8332f", turn="#16794c",
     card="#ffffff", card_edge="#b9bcb6", black="#1b1e23", red="#cb2626", back="#3f6796", back_line="#7f9fc4")
 
 
@@ -94,12 +95,17 @@ QSpinBox:disabled, QFrame#bar QSpinBox:disabled {{ color: {c.muted}; background:
 QComboBox::drop-down {{ border: none; width: 22px; }}
 QComboBox QAbstractItemView {{ background: {c.panel}; color: {c.text}; border: 1px solid {c.border};
     selection-background-color: {c.accent_soft}; selection-color: {c.text}; outline: none; }}
+QComboBox QAbstractItemView::item:disabled {{ color: {c.muted}; }}
+QSlider {{ background: transparent; }}
 QSlider::groove:horizontal {{ height: 6px; border-radius: 3px; background: {c.border}; }}
 QSlider::sub-page:horizontal {{ height: 6px; border-radius: 3px; background: {c.accent}; }}
 QSlider::sub-page:horizontal:disabled {{ background: {c.border}; }}
 QSlider::handle:horizontal {{ width: 20px; height: 20px; margin: -8px 0; border-radius: 10px; background: {c.panel}; border: 2px solid {c.accent}; }}
 QSlider::handle:horizontal:disabled {{ border-color: {c.border}; }}
-QCheckBox, QRadioButton {{ background: transparent; spacing: 8px; }}
+QCheckBox {{ background: transparent; spacing: 8px; }}
+QCheckBox::indicator {{ width: 17px; height: 17px; border: 1px solid {c.muted}; border-radius: 5px; background: {c.raised}; }}
+QCheckBox::indicator:hover {{ border-color: {c.accent}; }}
+QCheckBox::indicator:checked {{ background: {c.accent}; border-color: {c.accent}; }}
 QScrollArea {{ border: none; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
 QScrollBar::handle:vertical {{ background: {c.border}; border-radius: 4px; min-height: 24px; }}

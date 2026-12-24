@@ -28,7 +28,7 @@ SPOTS = [
     Spot(QPointF(490, 598), QPointF(490, 500), QPointF(330, 484), QPointF(612, 484)),
     Spot(QPointF(118, 476), QPointF(118, 404), QPointF(282, 416), QPointF(224, 440)),
     Spot(QPointF(118, 206), QPointF(118, 134), QPointF(282, 226), QPointF(224, 196)),
-    Spot(QPointF(490, 112), QPointF(490, 40), QPointF(620, 170), QPointF(396, 170)),
+    Spot(QPointF(490, 116), QPointF(490, 44), QPointF(620, 170), QPointF(396, 170)),
     Spot(QPointF(862, 206), QPointF(862, 134), QPointF(698, 226), QPointF(756, 196)),
     Spot(QPointF(862, 476), QPointF(862, 404), QPointF(698, 416), QPointF(756, 440)),
 ]
@@ -244,19 +244,22 @@ class TableView(QWidget):
         won = over and any(place in pot["winners"] for pot in result["pots"])
         everybody = self.picture.all_cards if over else None
         codes = chair["cards"] or (everybody[place] if everybody else None)
+        if codes:  # the higher card first, as people hold them
+            codes = sorted(codes, key=lambda x: words.RANKS.index(x[0]), reverse=True)
         faded = chair["folded"]
 
         p.setOpacity(0.45 if faded and not (me and not over) else 0.75 if faded else 1.0)
         if codes or not faded:
             size = MY_CARD if me else CARD
             self._cards(p, spot.cards, size, codes or [None, None], 8 if me else 4)
-        p.setOpacity(0.6 if faded else 1.0)
+        p.setOpacity(1.0)
 
         box = QRectF(spot.pod.x() - w / 2, spot.pod.y() - h / 2, w, h)
         ring = c.gold if won else c.accent if turn else c.pod_border
         p.setBrush(QColor(c.pod))
         p.setPen(QPen(QColor(ring), 3 if won or turn else 1))
         p.drawRoundedRect(box, 12, 12)
+        p.setOpacity(0.65 if faded else 1.0)
         label = self.picture.labels[place]
         left, right = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         inner = box.adjusted(13, 5, -13, -5)
@@ -271,7 +274,7 @@ class TableView(QWidget):
             status = f"{'+' if net > 0 else ''}{words.chips(net)}".replace("-", "\u2212") if net else "\u00b1 0"
             colour = c.good if net > 0 else c.bad if net < 0 else c.muted
         elif turn:
-            status, colour = ("Your turn" if me else "thinking \u2026"), c.accent if self.colours.bg != "#111418" else c.good
+            status, colour = ("Your turn" if me else "thinking \u2026"), c.turn
         else:
             status = self._last_move(seen, place) or label
         self._text(p, lower, status, 13, colour, left, weight=QFont.Weight.Medium)
@@ -280,7 +283,6 @@ class TableView(QWidget):
             if room > 40:
                 self._text(p, QRectF(lower.right() - room, lower.y(), room, lower.height()), label, 11, c.muted, right, weight=QFont.Weight.Normal)
         p.setOpacity(1.0)
-
         if seen["button"] == place:
             p.setPen(QPen(QColor(c.card_edge), 1))
             p.setBrush(QColor(c.card))

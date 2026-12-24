@@ -42,7 +42,7 @@ fn anything(seen: &Value, rng: &mut Rng) -> Action {
 fn the_chips_add_up_and_the_cards_stay_hidden() {
     for kind in ["formula", "amateur", "learned"] {
         let (mut table, mut rng) = (table(&weak(kind)), Rng::new(3));
-        let (mut showdowns, mut side_pots) = (0, 0);
+        let mut showdowns = 0;
         for h in 0..400 {
             table.deal().unwrap();
             assert_eq!(table.seen()["button"], h % 6, "the button goes round clockwise");
@@ -71,7 +71,7 @@ fn the_chips_add_up_and_the_cards_stay_hidden() {
             assert_eq!(of("stacks").iter().sum::<f64>(), 60_000.0);
             let pots = result["pots"].as_array().unwrap();
             assert_eq!(pots.iter().map(|p| p["amount"].as_i64().unwrap()).sum::<i64>(), seen["pot"].as_i64().unwrap());
-            side_pots += (pots.len() > 1) as u32;
+            assert_eq!(pots.len(), 1, "everybody starts with the same chips, so nobody is all in for less");
             let showdown = result["showdown"] == true;
             showdowns += showdown as u32;
             for (p, chair) in seen["places"].as_array().unwrap().iter().enumerate() {
@@ -80,7 +80,7 @@ fn the_chips_add_up_and_the_cards_stay_hidden() {
             assert_eq!(table.all_cards().unwrap().len(), 6);
             assert!(table.bot_moves().is_err() && table.person_moves(Action::Fold).is_err());
         }
-        assert!(showdowns > 40 && side_pots > 10, "{kind}: {showdowns} showdowns, {side_pots} hands with side pots");
+        assert!(showdowns > 40, "{kind}: {showdowns} showdowns");
     }
 }
 
@@ -123,6 +123,20 @@ fn only_players_anybody_may_know_sit_down() {
     assert!(Table::new(two, None, Settings::new(1)).is_err());
     let (seats, _) = open(&names(["call"; 5]), None).unwrap();
     assert!(Table::new(seats, None, Settings { order: Order::Clockwise(6), ..Settings::new(1) }).is_err());
+}
+
+#[test]
+fn a_plain_strategy_advises_with_its_own_chances() {
+    let (seats, adviser) = open(&names(["call"; 5]), Some("lbr-random")).unwrap();
+    let mut table = Table::new(seats, adviser, Settings::new(5)).unwrap();
+    table.deal().unwrap();
+    while table.to_act() != Some(0) {
+        assert!(table.advice().is_err(), "not the person's turn");
+        table.bot_moves().unwrap();
+    }
+    let chances = table.advice().unwrap().to_vec();
+    assert!(chances.len() >= 3 && (chances.iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-9);
+    assert!(chances.iter().any(|x| x.0 == Action::Call) && chances.iter().all(|x| x.1 > 0.0));
 }
 
 #[test]
