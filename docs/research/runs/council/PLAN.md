@@ -337,10 +337,11 @@ By kind after 10 hands: learned +7.8 ± 2.9, formula +6.8 ± 3.3, amateur +4.9 �
 | The same, every tenth hand | 12% | 12% | 18% | 34% | 35% | 17 ± 7 |
 | Our own file | 0% | 0% | 0% | 0% | 0% | 0 |
 
-- **One odd hand opens the gate.** Our file never limps, so one limp counts as strongly as e^3 to e^4, and the gate opens at e^2.9. A hand in which a
+- **One odd hand opens the gate.** Our file never limps, so one limp counts about e^4, and the gate opens at e^2.9. A hand in which a
   player acts like our file counts only e^0.2 the other way.
-- **So a wait of 50 hands wouldn't be a cure.** It stops who acts weak in earnest. Somebody who knows the rule limps now and then, plays well otherwise,
-  and has the gate open at hand 50 for about 3 big blinds.
+- **So a wait of 50 hands wouldn't be a cure.** It stops who acts weak in earnest. Somebody who knows the rule plays well and limps three or four
+  times just before hand 50. A limp cost about 0.6 big blinds here (27 for 45 limps), so that is about 2 big blinds instead of 18. This is a
+  sum, not a played attack, and what a strike wins from such notes isn't measured yet.
 - **The reading is on the high side**, as written before it ran: the notes stand still while the attacker strikes. In truth every hand
   played like our file closes the gate a little. How much that takes off isn't measured.
 
