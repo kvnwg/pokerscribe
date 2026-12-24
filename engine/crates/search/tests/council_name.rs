@@ -69,8 +69,13 @@ fn mixed_first_moves() -> Vec<(u64, Vec<u8>)> {
 }
 
 fn act(agent: &Agent, s: &State) -> Action {
+    act_with(agent, s, 7)
+}
+
+/// Its move at `s` when its numbers are drawn from `seed`.
+fn act_with(agent: &Agent, s: &State, seed: u64) -> Action {
     let mut player = agent.player();
-    let view = View::new(s, s.current_player().expect("our turn"), 7);
+    let view = View::new(s, s.current_player().expect("our turn"), seed);
     player.begin_hand(&view);
     player.act(&view)
 }
@@ -147,5 +152,57 @@ fn a_council_that_does_nothing_plays_the_bots_own_hands() {
     }
     // Another draw from the same chances is another match: `home=salt` draws by the salt.
     assert_ne!(played(format!("council:plcp:{path}/made-up.plcp?tables={path}&notes=off&gate=off&salt=3&home=salt")), bot);
+    fs::remove_dir_all(dir).expect("the folder goes");
+}
+
+/// With search on the river its own move there is the searcher's, and drawn with the bot's own numbers too: it plays the same hands as search on
+/// top of the bot, and the bot's own hands up to the first searched river.
+#[test]
+fn with_search_on_the_river_it_plays_the_hands_of_search_on_top_of_the_bot() {
+    let dir = written("river", mixed_first_moves());
+    let path = dir.display();
+    let bot = format!("plcp:{path}/made-up.plcp?tables={path}");
+    let (over, council) = (format!("over:streets=river&blind=0.2@{bot}"), format!("council:{bot}&notes=off&gate=off&salt=3&home=seat&kinds=none&river=0.2"));
+    let open = |name: &str| search::agents::agent(name, 0, &Rake::NONE).expect("an agent");
+    let (alone, searcher, both) = (open(&bot), open(&over), open(&council));
+
+    // The first move of a hand, after so many folds, is the bot's, whatever numbers are drawn.
+    let mut first = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 2);
+    let mut mixed = 0;
+    for _ in 0..5 {
+        let moves: Vec<Action> = (0..40).map(|seed| act_with(&alone, &first, seed)).collect();
+        for agent in [&searcher, &both] {
+            assert_eq!((0..40).map(|seed| act_with(agent, &first, seed)).collect::<Vec<_>>(), moves);
+        }
+        mixed += moves.iter().any(|m| *m != moves[0]) as usize;
+        first.apply(Action::Fold).expect("a fold");
+    }
+    assert!(mixed > 0, "nothing was drawn");
+
+    let (mut rivers, mut others) = (0, 0);
+    for s in spots() {
+        if s.board().len() < 5 {
+            assert_eq!(act(&both, &s), act(&alone, &s));
+        } else if rivers < 12 {
+            rivers += 1;
+            for seed in 0..10 {
+                let action = act_with(&both, &s, seed);
+                assert_eq!(action, act_with(&searcher, &s, seed));
+                others += (action != act_with(&alone, &s, seed)) as usize;
+            }
+        }
+    }
+    assert!(rivers == 12 && others > 0, "{rivers} rivers, {others} moves that aren't the bot's");
+
+    let played = |agent: Agent| {
+        let mut agents = vec![agent];
+        agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).expect("a test player")));
+        let mut config = arena::MatchConfig::new(&[0, 1, 2, 0, 1, 2], 40, 1_317_111_760);
+        config.threads = 2;
+        format!("{:?}", arena::run_match(&config, &agents).expect("a match").results.iter().map(|x| &x.bb_per_100).collect::<Vec<_>>())
+    };
+    let (alone, searcher, both) = (played(alone), played(searcher), played(both));
+    assert_eq!(both, searcher);
+    assert_ne!(both, alone, "no river was searched");
     fs::remove_dir_all(dir).expect("the folder goes");
 }

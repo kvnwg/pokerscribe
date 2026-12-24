@@ -5,7 +5,7 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, State};
 use rayon::prelude::*;
 
-use super::hands::{file_action, file_probs, play, tables, HERO};
+use super::hands::{file_action, play, tables, Plain, HERO};
 use crate::cards::{combo_index, mix};
 use crate::six::Search6;
 use crate::table::{RoundRoot, Subgame};
@@ -124,7 +124,7 @@ pub fn count<B: Bucketer + Sync + Send + 'static>(
                     let mine = all_in(&probs, state);
                     pots.all_in += mine;
                     pots.squares += mine * mine;
-                    pots.file_all_in += all_in(&file_probs(file, state, hole), state);
+                    pots.file_all_in += all_in(&file.probs(state, hole), state);
                     if let Some(plan) = agent.multi_plan_for(&public, hole) {
                         let combo = combo_index(hole[0], hole[1]);
                         let updates = plan.round.solve.updates(plan.node, combo);
