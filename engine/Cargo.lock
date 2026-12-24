@@ -310,10 +310,7 @@ version = "0.1.0"
 dependencies = [
  "arena",
  "blueprint",
-<<<<<<< HEAD
  "council",
-=======
->>>>>>> origin/main
  "eval",
  "lbr",
  "nlhe",
