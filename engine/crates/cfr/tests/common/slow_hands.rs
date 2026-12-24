@@ -4,7 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use cfr::{After, Average, HandGame, Mccfr, Node, Rng, Solver};
+use cfr::{After, HandGame, Mccfr, Node, Rng, Solver};
 
 /// A decision point's group and a bucket.
 type Set = (u32, usize);
@@ -22,20 +22,9 @@ pub struct Slow<'a, G: Dealt> {
     game: &'a G,
     groups: u64,
     pub regrets: HashMap<Set, Vec<f64>>,
-    /// The strategy sums, by [`Slow::average`].
     pub sums: HashMap<Set, Vec<f64>>,
-    pub average: Average,
-    /// Leaves the regrets as they are (to look at the sums alone).
-    pub frozen: bool,
-    iteration: u64,
-    /// The traversing player's hands in this deal.
-    hands: usize,
     rng: Rng,
 }
-
-/// What each player's hands have played with so far on a path: a chance for each hand that
-/// player could hold, the traversing player's hands first, then [`HandGame::more_buckets`].
-type Chances = Vec<Vec<f64>>;
 
 impl<'a, G: Dealt> Slow<'a, G> {
     pub fn new(game: &'a G, groups: usize, seed: u64) -> Self {
@@ -44,10 +33,6 @@ impl<'a, G: Dealt> Slow<'a, G> {
             groups: groups as u64,
             regrets: HashMap::new(),
             sums: HashMap::new(),
-            average: Average::Dealt,
-            frozen: false,
-            iteration: 0,
-            hands: 0,
             rng: Rng::new(seed),
         }
     }
@@ -68,74 +53,27 @@ impl<'a, G: Dealt> Slow<'a, G> {
             .collect()
     }
 
-    fn add(&mut self, set: Set, probs: &[f64], weight: f64) {
-        let sums = self
-            .sums
-            .entry(set)
-            .or_insert_with(|| vec![0.0; probs.len()]);
-        sums.iter_mut()
-            .zip(probs)
-            .for_each(|(s, p)| *s += weight * p);
-    }
-
-    /// The buckets in `round` of all the hands player `seat` could hold.
-    fn buckets_of(&self, deal: &G::Deal, hands: usize, seat: usize, round: usize) -> Vec<u8> {
-        let mut out = vec![0; hands + 128];
-        self.game.hand_buckets(deal, round, &mut out[..hands]);
-        let more = self
-            .game
-            .more_buckets(deal, seat, round, &mut out[hands..]);
-        out.truncate(hands + more);
-        out
-    }
-
-    /// The others' sampled actions, in the order the traversal draws them, and the sums.
-    fn draw(
-        &mut self,
-        id: u32,
-        player: usize,
-        deal: &G::Deal,
-        chances: &Chances,
-        drawn: &mut HashMap<u32, usize>,
-    ) {
+    /// The others' sampled actions, in the order the traversal draws them.
+    fn draw(&mut self, id: u32, player: usize, deal: &G::Deal, drawn: &mut HashMap<u32, usize>) {
         let p = self.game.point(id);
-        let mut after = chances.clone();
         let mut actions = 0..p.actions as usize;
         if p.seat as usize != player {
             let bucket = self
                 .game
                 .other_bucket(deal, p.seat as usize, p.round as usize);
             let probs = self.strategy((p.group, bucket), actions.len());
+            let sums = self
+                .sums
+                .entry((p.group, bucket))
+                .or_insert_with(|| vec![0.0; probs.len()]);
+            sums.iter_mut().zip(&probs).for_each(|(s, p)| *s += p);
             let a = self.rng.sample(&probs);
-            if self.average == Average::Dealt {
-                self.add((p.group, bucket), &probs, 1.0);
-            }
-            // Each hand's strategy, one hand at a time.
-            let chances = &mut after[p.seat as usize];
-            let all: f64 = chances.iter().sum();
-            let buckets = self.buckets_of(
-                deal,
-                self.hands,
-                p.seat as usize,
-                p.round as usize,
-            );
-            for (chance, b) in chances.iter_mut().zip(buckets) {
-                let set = (p.group, b as usize);
-                let probs = self.strategy(set, actions.len());
-                if let Average::Range { every, growing } = self.average {
-                    if self.iteration.is_multiple_of(every as u64) {
-                        let weight = if growing { self.iteration as f64 } else { 1.0 };
-                        self.add(set, &probs, weight * *chance / all);
-                    }
-                }
-                *chance *= probs[a];
-            }
             drawn.insert(id, a);
             actions = a..a + 1;
         }
         for a in actions {
             if let After::Point(m) = self.game.after(id, a) {
-                self.draw(m, player, deal, &after, drawn);
+                self.draw(m, player, deal, drawn);
             }
         }
     }
@@ -184,22 +122,11 @@ impl<'a, G: Dealt> Slow<'a, G> {
     }
 
     pub fn iterate(&mut self) {
-        self.iteration += 1;
         for player in 0..self.game.num_players() {
             let mut deal = G::Deal::default();
             let hands = self.game.deal_others(&mut deal, player, &mut self.rng);
             let mut drawn = HashMap::new();
-            let chances = (0..self.game.num_players())
-                .map(|q| match q == player {
-                    true => Vec::new(),
-                    false => vec![1.0; self.buckets_of(&deal, hands, q, 0).len()],
-                })
-                .collect();
-            self.hands = hands;
-            self.draw(self.game.first(), player, &deal, &chances, &mut drawn);
-            if self.frozen {
-                continue;
-            }
+            self.draw(self.game.first(), player, &deal, &mut drawn);
             let mut steps = Vec::new();
             for hand in 0..hands {
                 let s = self.game.state(&deal, player, hand);

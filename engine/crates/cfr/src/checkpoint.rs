@@ -20,7 +20,8 @@
 //! ```text
 //! "PSCFRCK1"                                  8 bytes
 //! version                                     u32: 1, or 2 for the dense layout
-//! sampling 0 external, 1 outcome, 2 every hand  u8, then epsilon f64
+//! sampling 0 external, 1 outcome, 2 every hand,
+//!   3 every hand with a growing average        u8, then epsilon f64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -71,7 +72,7 @@ use std::time::{Duration, Instant};
 
 use crate::dense::DenseLayout;
 use crate::game::Game;
-use crate::hands::{Average, EveryHand, HandGame};
+use crate::hands::{EveryHand, HandGame};
 use crate::mccfr::{
     LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Places, Pruning, Sampling, Worker,
 };
@@ -272,18 +273,11 @@ impl<G: Game> Mccfr<G> {
                 out.u8(1)?;
                 out.f64(epsilon)?;
             }
-            // An earlier build knows 2 only and refuses the others, as it must: it would go on
-            // with another average.
-            Sampling::EveryHand => match cfg.average {
-                Average::Dealt => {
-                    out.u8(2)?;
-                    out.f64(0.0)?;
-                }
-                Average::Range { every, growing } => {
-                    out.u8(if growing { 4 } else { 3 })?;
-                    out.f64(every as f64)?;
-                }
-            },
+            Sampling::EveryHand => {
+                // 3: with an average that grows, which older builds refuse.
+                out.u8(if cfg.growing_average { 3 } else { 2 })?;
+                out.f64(0.0)?;
+            }
         }
         out.u64(cfg.seed)?;
         let linear = cfg.linear.unwrap_or(LinearWeighting {
@@ -458,18 +452,11 @@ impl<G: Game> Mccfr<G> {
             }
         }
         let (tag, epsilon) = (inp.u8()?, inp.f64()?);
-        let mut average = Average::Dealt;
+        let growing_average = tag == 3;
         let sampling = match tag {
             0 => Sampling::External,
             1 if epsilon > 0.0 && epsilon <= 1.0 => Sampling::Outcome { epsilon },
-            2 => Sampling::EveryHand,
-            3 | 4 if epsilon >= 1.0 && epsilon <= u32::MAX as f64 && epsilon.fract() == 0.0 => {
-                average = Average::Range {
-                    every: epsilon as u32,
-                    growing: tag == 4,
-                };
-                Sampling::EveryHand
-            }
+            2 | 3 => Sampling::EveryHand,
             _ => return Err(bad("unknown sampling")),
         };
         let seed = inp.u64()?;
@@ -511,7 +498,7 @@ impl<G: Game> Mccfr<G> {
             regret_floor,
             storage,
             threads,
-            average,
+            growing_average,
         };
         let players = inp.u32()? as usize;
         if players != game.num_players() {

@@ -243,8 +243,6 @@ pub struct HandDeal {
     /// The hands left for the traversing seat, each with its lower card first.
     pub hands: Vec<[Card; 2]>,
     ids: Vec<u16>,
-    /// The cards nobody was dealt, the traversing seat's among them.
-    left: Vec<Card>,
     /// The others' ranks by seat, 0 until a showdown asks.
     ranks: Vec<u32>,
 }
@@ -256,7 +254,6 @@ impl Default for HandDeal {
             board: [0; 5],
             hands: Vec::with_capacity(MOST_HANDS),
             ids: Vec::with_capacity(MOST_HANDS),
-            left: Vec::with_capacity(52),
             ranks: Vec::with_capacity(MAX_PLAYERS),
         }
     }
@@ -364,10 +361,16 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
         deal.ranks.resize(self.players(), 0);
         deal.hands.clear();
         deal.ids.clear();
-        deal.left.clear();
-        deal.left.extend((0..52).filter(|card| out >> card & 1 == 0));
-        for (i, &hi) in deal.left.iter().enumerate() {
-            for &lo in &deal.left[..i] {
+        let mut left = [0 as Card; 52];
+        let mut n = 0;
+        for card in 0..52 {
+            if out >> card & 1 == 0 {
+                left[n] = card;
+                n += 1;
+            }
+        }
+        for (i, &hi) in left[..n].iter().enumerate() {
+            for &lo in &left[..i] {
                 deal.hands.push([lo, hi]);
                 deal.ids.push(hand_id(lo, hi) as u16);
             }
@@ -398,28 +401,6 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
             Some(rows) => rows.bucket(deal.hole[seat], board) as usize,
             None => self.bucketer().bucket(deal.hole[seat], board) as usize,
         }
-    }
-
-    fn more_buckets(&self, deal: &HandDeal, seat: usize, round: usize, out: &mut [u8]) -> usize {
-        let board = &deal.board[..Street::ALL[round].board_len()];
-        let [a, b] = deal.hole[seat];
-        // Its own hand, then each of its cards with every card nobody has.
-        let one = |c: Card| deal.left.iter().map(move |&x| [c, x]);
-        let hands = std::iter::once([a, b]).chain(one(a)).chain(one(b));
-        match self.board_rows() {
-            Some(rows) => {
-                let bucket = rows.on(board);
-                for (b, h) in out.iter_mut().zip(hands) {
-                    *b = bucket(hand_id(h[0], h[1]));
-                }
-            }
-            None => {
-                for (b, h) in out.iter_mut().zip(hands) {
-                    *b = small(self.bucketer().bucket(h, board));
-                }
-            }
-        }
-        1 + 2 * deal.left.len()
     }
 
     fn hand_ranks(&self, deal: &HandDeal, out: &mut [u32]) {

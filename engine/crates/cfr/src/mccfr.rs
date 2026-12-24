@@ -28,7 +28,7 @@ use std::time::Instant;
 
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{Average, EveryHand, HandGame};
+use crate::hands::{EveryHand, HandGame};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -124,8 +124,9 @@ pub struct MccfrConfig {
     /// Threads that traverse at once. 1 (the default) is deterministic.
     /// More needs external sampling and gives a run that depends on timing.
     pub threads: usize,
-    /// What an every-hand run adds to the average strategy; the others know one way only.
-    pub average: Average,
+    /// Iteration `t`'s strategies weigh `t` in the average, so that late play counts for more
+    /// (every-hand runs only). The regrets don't depend on it. Off (the default) they weigh 1.
+    pub growing_average: bool,
 }
 
 impl MccfrConfig {
@@ -138,13 +139,14 @@ impl MccfrConfig {
             regret_floor: None,
             storage: RegretStorage::F64,
             threads: 1,
-            average: Average::Dealt,
+            growing_average: false,
         }
     }
 
-    /// How an every-hand run averages.
-    pub fn average(mut self, average: Average) -> Self {
-        self.average = average;
+    /// The average weighs iteration `t` by `t` (every-hand runs only). Linear weighting then
+    /// discounts the regrets alone.
+    pub fn growing_average(mut self) -> Self {
+        self.growing_average = true;
         self
     }
 
@@ -746,13 +748,10 @@ impl<G: Game> Mccfr<G> {
                 "outcome sampling needs 0 < epsilon <= 1"
             );
         }
-        if let Average::Range { every, .. } = cfg.average {
-            assert!(
-                cfg.sampling == Sampling::EveryHand,
-                "only an every-hand run averages over the others' ranges"
-            );
-            assert!(every > 0, "an average needs iterations to be taken in");
-        }
+        assert!(
+            !cfg.growing_average || cfg.sampling == Sampling::EveryHand,
+            "a growing average is for every-hand runs only"
+        );
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(
             cfg.threads == 1 || cfg.sampling.many_threads(),
@@ -1038,8 +1037,8 @@ impl<G: Game> Mccfr<G> {
         self.core
             .regret
             .scale_all(self.core.places.used_slots(), d, threads);
-        if matches!(self.core.cfg.average, Average::Range { growing: true, .. }) {
-            // The iterations' own weights grow already.
+        if self.core.cfg.growing_average {
+            // Late iterations weigh more in the sums already.
             return;
         }
         self.core

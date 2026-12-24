@@ -201,7 +201,10 @@ fn the_focused_hand_learns_once_more_an_iteration_and_nobody_else_learns_there()
     }
     // The focused traversal's states are counted: the deal, player 0's node, and for each of
     // its two actions player 1's node and an end, 6 an iteration.
-    assert_eq!(with.nodes_touched(), without.nodes_touched() + 6 * ITERATIONS);
+    assert_eq!(
+        with.nodes_touched(),
+        without.nodes_touched() + 6 * ITERATIONS
+    );
     // The focused hand is the top half's: betting wins (2 called, 1 folded to) against a
     // pass's 1, so its row learns to bet.
     let mut p = [0.0; 2];

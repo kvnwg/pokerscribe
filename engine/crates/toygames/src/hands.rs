@@ -232,11 +232,6 @@ impl<G: ToyCards> HandGame for Toy<G> {
         self.bucket(deal.others[seat], deal.public, round)
     }
 
-    fn more_buckets(&self, deal: &ToyDeal, seat: usize, round: usize, out: &mut [u8]) -> usize {
-        out[0] = self.other_bucket(deal, seat, round) as u8;
-        1
-    }
-
     fn hand_ranks(&self, deal: &ToyDeal, out: &mut [u32]) {
         for (r, &card) in out.iter_mut().zip(&deal.hands) {
             *r = self.inner.rank(card, deal.public);

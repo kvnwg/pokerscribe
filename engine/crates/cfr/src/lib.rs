@@ -47,7 +47,7 @@ pub use crate::checkpoint::{Checkpoints, Stop, TrainReport};
 pub use crate::dense::{DenseGroup, DenseLayout};
 pub use crate::eval::{best_response_value, expected_values, exploitability, nash_conv};
 pub use crate::game::{child, Action, Game, InfoKey, Node};
-pub use crate::hands::{After, Average, HandGame, Payoff, Point};
+pub use crate::hands::{After, HandGame, Payoff, Point};
 pub use crate::mccfr::{
     LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Memory, Pruning, Sampling,
 };

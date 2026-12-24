@@ -10,9 +10,7 @@ use abstract_game::{
     class_combos, class_from_name, winnings, BoardRows, Bucketer, HandDeal, Limp, Lossless,
     ShareSpec, Size, TableGame, TableMenus, TableRules, TableState, PREFLOP_CLASSES,
 };
-use cfr::{
-    Average, DenseGroup, DenseLayout, HandGame, Mccfr, MccfrConfig, Payoff, Rng, Sampling, Solver,
-};
+use cfr::{DenseGroup, DenseLayout, HandGame, Mccfr, MccfrConfig, Payoff, Rng, Sampling, Solver};
 use nlhe::{Card, HandRanker, Rake, Street};
 use slow_hands::{Dealt, Slow};
 
@@ -203,72 +201,19 @@ fn train(game: TableGame<Made>, cfg: MccfrConfig) -> Mccfr<TableGame<Made>> {
 /// through the game's own rules.
 #[test]
 fn an_update_is_the_sum_over_the_hands() {
-    let range = Average::Range {
-        every: 1,
-        growing: false,
-    };
-    for (players, stack_bb, rules, rounds, average) in [
-        (2, 12, rules(false, 0), 6, Average::Dealt),
-        (3, 8, rules(true, 10), 4, Average::Dealt),
-        (6, 4, rules(false, 0), 3, Average::Dealt),
-        (2, 12, rules(false, 0), 6, range),
-        (3, 8, rules(true, 10), 4, range),
-        (6, 4, rules(false, 0), 3, range),
+    let cfg = MccfrConfig::new(Sampling::EveryHand, 5);
+    for (players, stack_bb, rules, rounds) in [
+        (2, 12, rules(false, 0), 6),
+        (3, 8, rules(true, 10), 4),
+        (6, 4, rules(false, 0), 3),
     ] {
-        let cfg = MccfrConfig::new(Sampling::EveryHand, 5).average(average);
         let slow_game = game(players, stack_bb, rules);
         let mut slow = Slow::new(&slow_game, slow_game.groups(), 5);
-        slow.average = average;
         let mut fast = train(game(players, stack_bb, rules), cfg);
         for _ in 0..rounds {
             slow.iterate();
             fast.run(1);
             slow.check(&format!("{players} seats"), &fast, 0.02);
-        }
-    }
-}
-
-/// The hands another player could hold: every one that has no card of the board or of the
-/// other hands dealt, and no other. 741 with six players, 1,081 with two.
-#[test]
-fn another_player_s_hands_are_all_that_nobody_else_blocks() {
-    for (players, count) in [(2, 1_081), (3, 990), (6, 741)] {
-        let plain = game(players, 10, rules(false, 0));
-        let quick = game(players, 10, rules(false, 0)).with_board_rows(made_rows());
-        let mut rng = Rng::new(11);
-        let mut deal = HandDeal::default();
-        for deal_no in 0..30 {
-            let player = deal_no % players;
-            let hands = plain.deal_others(&mut deal, player, &mut rng);
-            for seat in (0..players).filter(|&q| q != player) {
-                let mut out: Vec<Card> = deal.board.to_vec();
-                for q in (0..players).filter(|&q| q != player && q != seat) {
-                    out.extend(deal.hole[q]);
-                }
-                for (round, street) in Street::ALL.into_iter().enumerate() {
-                    let board = &deal.board[..street.board_len()];
-                    let mut want = Vec::new();
-                    for hi in 0..52 {
-                        for lo in 0..hi {
-                            if !out.contains(&lo) && !out.contains(&hi) {
-                                want.push(Made.bucket([lo, hi], board) as u8);
-                            }
-                        }
-                    }
-                    want.sort_unstable();
-                    for game in [&plain, &quick] {
-                        let mut got = vec![0; hands + cfr::hands::MAX_MORE];
-                        game.hand_buckets(&deal, round, &mut got[..hands]);
-                        let more = game.more_buckets(&deal, seat, round, &mut got[hands..]);
-                        // Its own hand is the first of them.
-                        assert_eq!(got[hands] as usize, game.other_bucket(&deal, seat, round));
-                        got.truncate(hands + more);
-                        assert_eq!(got.len(), count);
-                        got.sort_unstable();
-                        assert_eq!(got, want);
-                    }
-                }
-            }
         }
     }
 }
