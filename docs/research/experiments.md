@@ -11598,11 +11598,22 @@ gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
 - **By opponent it is nearly even:** *with* wins about 3 from each weak player and gives about 3.7 to each faker who has our file and knows the rule.
 - **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
 - **Frozen: *with* memory, hedge 0.3** (`runs/council/FROZEN.md`). It passed step 1 of its rule: **+16.4 ± 0.5** at the three weak kinds (500 sessions a kind,
-  seeds 1,317,141 to 143; *without* +16.1 ± 0.6), +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
+  seeds 1,317,141 to 143; *without* +16.1 ± 0.6; with 100 more sessions a kind the rule as first written picks *with* too), +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
   players who turn into our own file after 150 hands (seeds 1,317,151 to 153).
 - **The blind check holds: +32.3 ± 2.8** priced (chips +39.9 ± 5.2) at a fourth kind of weak player, written by a session that knew nothing of the council and opened after the freeze (167 sessions, cards
   1,317,126, tables 1,316,619; the bar, written before, was +7.5). Read once.
 - Nothing is adopted. Whether *with* may sit the exam with the attack on its label is the owner's decision.
+
+## May a council spend only what a player has given away in shown hands? Not proven (24 Dec 2026, $0)
+
+Plan and rule, written before: `runs/council/PLAN.md`, "Pay first with shown cards". No council at the table; seven kinds of player with five copies of our file, 200 sessions of 300 hands
+each (cards 1,317,119, weak tables 1,316,618). Each move is priced against our file's own, with the player's cards and with what our file would hold in the other seats.
+
+- **The bar isn't met.** The first book (gifts and gains, two errors off) would open the council in 1.5% of the hands with the weak kinds; two thirds were asked for.
+- **The strict book**, read beside it (only moves worse than every move our file would make): 69.6% with the weak kinds, 5.3 ± 0.9% with our own file and 8.3 ± 1.1% with somebody who limped for 20 hands and stopped (5% was the
+  line). It books 10.3 ± 0.9 big blinds a session for a good player who gives only 5.9 ± 2.6, so it isn't honest yet.
+- **The prices check out:** formula gives 0.33 a hand by the sums and loses 0.30 ± 0.04 at the table, amateur 0.17 and 0.16 ± 0.05, learned 0.34 and 0.41 ± 0.05.
+- Nothing is built. It is the best next idea if a safer council is wanted.
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
