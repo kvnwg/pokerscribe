@@ -236,25 +236,27 @@ def cards_of(cfg: dict, agent: str) -> Optional[str]:
 
 def row_config(cfg: dict, name: str) -> dict:
     """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``strangers``: those of
-    the exam's that sort cards differently from this very row (R4 is one to the outside bot's file, and not to R+). ``turned``: the
+    the exam's that sort cards differently from this very row (R4 is one to the outside bot's file, and not to R+). The outside bot's
+    file doesn't sit among copies of itself: a version that plays it leaves that table out of its ``pool``. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
             "group": name, "turned": [], "beside": []}, **cfg["rows"][name], "name": name}
     searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
+    mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
+        r["pool"] = [t for t in r["pool"] if not mine == cards_of(cfg, t) == OUTSIDE]
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
     r["old"] = list(OLD) if cfg.get("old_tables") and not (r["bad"] or r["same"]) else []
-    mine = cards_of(cfg, r["agent"])
     r["strangers"] = [t for t in cfg["strangers"] if mine is None or cards_of(cfg, t) != mine]
     return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
             "plain": plain_file(cfg, r["agent"]) is not None}
 
 
-def full_strangers(cfg: dict) -> List[str]:
-    """The strangers that aren't small files of the exam's own."""
-    return [s for s in cfg["strangers"] if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
+def full_strangers(cfg: dict, strangers: Optional[Sequence[str]] = None) -> List[str]:
+    """The strangers (the exam's, or a row's own) that aren't small files of the exam's own."""
+    return [s for s in (cfg["strangers"] if strangers is None else strangers) if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
 
 
 def unusable(line: dict) -> int:
@@ -520,9 +522,9 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
     out = guest(got)
     if out and out["too many"]:
         faults.append(f"too many of the outside bot's answers could not be used: {out['unusable']} of {out['decisions']:,}")
-    full = full_strangers(cfg)
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
         j, r = row["judged"], row["config"]
+        full = full_strangers(cfg, r["strangers"])
         row["verdict"], row["reasons"] = j["verdict"], j["reasons"]
         if r["same"]:
             row["verdict"] = "the same" if row["right"] else "**not the same**"

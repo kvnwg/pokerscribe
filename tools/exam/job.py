@@ -48,7 +48,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from tools import multiway_guard
 from tools.exam import read as R
@@ -98,18 +98,26 @@ def plays(cfg: dict) -> List[dict]:
     """Every table in the order played. ``stream``: the table's number in its test, so that no two
     tables of a test share cards. The other seating (``turned``) comes after everybody's first one and the
     ``old`` tables last, so the numbers of the tables that were there before stay as they are.
-    A row's ``sessions`` may name a table that has a size of its own."""
-    out = []
+    A row's ``sessions`` may name a table that has a size of its own. With ``same cards`` in the config the number belongs to the table
+    instead, so all rows meet the same cards there, and a row more or less changes nothing for the others."""
+    out, own = [], numbers(cfg) if cfg.get("same cards") else None
     for test in (1, 2):
         stream = 0
         for parts in (("strong", "weak"), ("turned",), ("old",)):
             for name, g in groups(cfg).items():
                 for part in parts:
                     for t in g["pool" if part == "strong" else part]:
-                        out.append({"group": name, "test": test, "part": part, "table": t, "stream": stream,
+                        out.append({"group": name, "test": test, "part": part, "table": t, "stream": stream if own is None else own[part, t],
                                     "arms": g["arms"], "sessions": g["sessions"].get(t, g["sessions"][part])})
                         stream += 1
     return out
+
+
+def numbers(cfg: dict) -> Dict[Tuple[str, str], int]:
+    """A number for every table that can be in this exam, whichever versions sit it."""
+    strong = [*cfg["pool"], *sorted({t for r in cfg["rows"].values() for t in r.get("pool", ())} - set(cfg["pool"]))]
+    seats = [("strong", t) for t in strong] + [("weak", t) for t in R.WEAK] + [("turned", t) for t in strong] + [("old", t) for t in R.OLD]
+    return {x: k for k, x in enumerate(seats)}
 
 
 def result_name(x: dict) -> str:
@@ -240,7 +248,7 @@ def check_config(cfg: dict) -> None:
         for x in ("attack", "br6"):
             need(r[x] is True or (isinstance(r[x], str) and r[x]), f"rows.{n}: {x} is true, or the reason why not")
         need(r["br6"] is not True or (r["plain"] and R.plain_file(cfg, r["fixed"]) is not None), f"rows.{n}: BR6 runs on plain files only")
-        need(r["bad"] is not None or (r["pool"] == cfg["pool"] and r["weak"] == list(R.WEAK)),
+        need(r["bad"] is not None or (cfg["rows"][n].get("pool", cfg["pool"]) == cfg["pool"] and r["weak"] == list(R.WEAK)),
              f"rows.{n}: a version sits the whole exam")
         need(not r["version"] or (r["best"], r["fixed"]) == (cfg["best"], cfg["fixed"]),
              f"rows.{n}: a version is measured against today's best and the fixed file")
@@ -270,13 +278,15 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["attack"]) == set(R.LIMITS) and all(v >= 34 for v in cfg["attack"].values()), "attack: deals for each attacker")
     k = cfg["known"]
     need(k["setting"] in R.LIMITS and {k["agent"], k["fixed"]} <= set(agents) and "." in k["mean"], "the known reading")
-    # Who is a stranger is measured against the version itself, whoever today's best is.
-    for v in [r["agent"] for r in (R.row_config(cfg, n) for n in cfg["rows"]) if r["version"]]:
-        for n in cfg["pool"]:
-            alike = R.cards_of(cfg, n) == R.cards_of(cfg, v)
-            need(not (alike and n in cfg["strangers"]), f"strangers: {n} sorts cards as {v} does")
-            need(alike or n in cfg["strangers"], f"strangers: {n} sorts cards differently from {v}, so it is one")
-
+    # Who is a stranger is measured against the versions themselves, whoever today's best is. A stranger to one of two versions stands in
+    # the list, and ``row_config`` leaves it out for the other.
+    versions = [r["agent"] for r in (R.row_config(cfg, n) for n in cfg["rows"]) if r["version"]]
+    for n in cfg["pool"] if versions else ():
+        unlike = [v for v in versions if R.cards_of(cfg, n) != R.cards_of(cfg, v)]
+        need(bool(unlike) or n not in cfg["strangers"], f"strangers: {n} sorts cards as {versions[0]} does")
+        need(not unlike or n in cfg["strangers"], f"strangers: {n} sorts cards differently from {unlike[0] if unlike else ''}, so it is one")
+    need(set(cfg.get("keep", ())) <= {R.row_config(cfg, n)["group"] for n in cfg["rows"]}, "keep: a group nobody named")
+    need(cfg.get("same cards") in (None, True), "same cards is true, or left out")
 
 def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
     names = list(wanted)
@@ -581,8 +591,11 @@ class Job:
     def table(self, x: dict, threads: int) -> List[object]:
         """The command that plays a table, or a part of one."""
         more = ["--open-sealed", self.cfg["open_sealed"]] if self.cfg.get("open_sealed") else []
-        if self.cfg.get("b0") and x["part"] == "weak":
-            more += ["--keep", self.cfg["b0"]["sessions"]]      # session by session, to set beside B0's
+        keep = self.cfg["b0"]["sessions"] if self.cfg.get("b0") and x["part"] == "weak" else 0       # session by session, to set beside B0's
+        if x["group"] in self.cfg.get("keep", ()):
+            keep = max(keep, x["sessions"])         # to set two versions side by side
+        if keep:
+            more += ["--keep", keep]
         return [self.bins["exam"], "play", "--seed", self.cfg["seeds"]["test"][x["test"] - 1], "--stream", x["stream"], "--table",
                 self.seated(x), "--arms",
                 ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--first", x.get("first", 0),

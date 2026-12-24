@@ -14,7 +14,23 @@ from tools.exam.tests.test_job import Lab
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
-MADE_UP = {"no stored answer": MC.OWN_RULE, "council": OPTIONS, "frozen page": PAGE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December"}
+RIVER = {"options": "streets=river&iters=400/300/1000", "frozen in": "def5678", "label": "made up", "speed": "made up", "attackers": "made up"}
+MADE_UP = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": RIVER["options"]}, "frozen pages": {"b-council": PAGE, "r4-river": RIVER},
+           "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December"}
+
+
+def without(*names, **more):
+    """The settings with some versions switched off, and everything that only they need left blank."""
+    x = json.loads(json.dumps({**MADE_UP, **more}))
+    for n in names:
+        x["versions"][n] = MC.OUT
+        x["frozen pages"].pop(n, None)
+    x["frozen pages"] = {"b-council": "", "r4-river": "", **x["frozen pages"]}
+    if "b-council" in names:
+        x["owner on memory"] = ""
+        if "b" in names:
+            x["no stored answer"] = x["owner on the file"] = ""
+    return x
 
 
 def program(name):
@@ -24,58 +40,84 @@ def program(name):
     return m
 
 
-def refused(**change):
+def refused(x):
     with pytest.raises(SystemExit) as e:
-        MC.outside(made_up={**MADE_UP, **change})
+        MC.outside(made_up=x)
     return str(e.value)
 
 
+def changed(where, name, value):
+    x = json.loads(json.dumps(MADE_UP))
+    x[where][name] = value
+    return x
+
+
 def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
-    assert "may be our base there is nothing to launch" in refused(**{"owner on the file": " "})
-    assert "no stored answer is still empty" in refused(**{"no stored answer": " "})
-    assert "one option as name=value" in refused(**{"no stored answer": "ask r4"})
-    assert "council is still empty" in refused(council="") and "frozen page is still empty" in refused(**{"frozen page": ""})
-    assert "isn't there" in refused(**{"frozen page": "nowhere.json"})
-    for one in ("frozen in", "label", "fakes weakness", "how"):
-        assert f"{one} still empty" in refused(**{"frozen page": {**PAGE, one: ""}})
-    assert "owner on memory" in refused(**{"owner on memory": ""})
-    # The council is swapped by its one line and the page of its freeze. One without the other is refused.
-    other = OPTIONS + "&pays=0.06&credit=7.5"
-    assert "isn't the one on its frozen page" in refused(council=other)
-    cfg = MC.outside(made_up={**MADE_UP, "council": other, "frozen page": {**PAGE, "options": other}})
-    assert cfg["agents"]["b-council"] == "council:plcp:{b}&map=1&" + other
-    slow = OPTIONS + "&limit=250"
-    assert "limit=250 isn't allowed" in refused(council=slow, **{"frozen page": {**PAGE, "options": slow}})
+    assert "may be our base it can't sit" in refused({**MADE_UP, "owner on the file": " "})
+    assert "no stored answer is still empty" in refused({**MADE_UP, "no stored answer": " "})
+    assert "one option as name=value" in refused({**MADE_UP, "no stored answer": "ask r4"})
+    assert "owner on memory" in refused({**MADE_UP, "owner on memory": ""})
+    for n in ("b", "b-council", "r4-river"):
+        assert f"versions, {n} is still empty" in refused(changed("versions", n, ""))
+    for n, page in (("b-council", PAGE), ("r4-river", RIVER)):
+        assert f"frozen pages, {n} is still empty" in refused(changed("frozen pages", n, "")) and "isn't there" in refused(changed("frozen pages", n, "nowhere.json"))
+        for one in set(page) - {"options"}:
+            assert one in (said := refused(changed("frozen pages", n, {**page, one: ""}))) and ("still empty" in said or "none empty" in said)
+    assert "at least one" in refused(without("b", "b-council", "r4-river")) and "b is yes or no" in refused(changed("versions", "b", "maybe"))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "settings.json").write_text("{}")
-    with pytest.raises(SystemExit, match="it has no stored answer, council, frozen page"):
+    with pytest.raises(SystemExit, match="it has versions, frozen pages"):
         MC.main(["outside", str(tmp_path / "out.json")])
     assert not (tmp_path / "out.json").exists()
 
 
-def test_the_frozen_page_is_a_file_beside_the_settings(tmp_path, monkeypatch):
+def test_a_version_is_swapped_by_its_line_and_its_frozen_page():
+    for n, page, new, name in (("b-council", PAGE, OPTIONS + "&pays=0.06&credit=7.5", "council:plcp:{b}&map=1&"), ("r4-river", RIVER, "streets=river", "search6:{r4}&map=1&")):
+        assert f"{n} isn't the one on its frozen page" in refused(changed("versions", n, new))
+        x = changed("versions", n, new)
+        x["frozen pages"][n] = {**page, "options": new}
+        assert MC.outside(made_up=x)["agents"][n] == name + new
+        for bad in ("&limit=250", "&clock-ms=100"):
+            x["versions"][n] = x["frozen pages"][n]["options"] = new + bad
+            assert bad[1:] in refused(x)
+    x = changed("versions", "r4-river", "iters=1/1/1")
+    x["frozen pages"]["r4-river"] = {**RIVER, "options": "iters=1/1/1"}
+    assert "streets=river" in refused(x)            # another street would need leaf tables, and more time than the plan has
+
+
+def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
-    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "frozen page": "with-memory.json"}))
+    (tmp_path / "river.json").write_text(json.dumps(RIVER))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "frozen pages": {"b-council": "with-memory.json", "r4-river": "river.json"}}))
     assert MC.outside() == MC.outside(made_up=MADE_UP)
 
 
-def test_without_a_council_the_file_sits_alone():
-    cfg = json.loads(json.dumps(MC.outside(made_up={**MADE_UP, "council": MC.NO_COUNCIL, "frozen page": "", "owner on memory": ""})))
-    J.check_config(cfg)
-    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b"] and not any(a.startswith("council:") for a in cfg["agents"].values())
-    whole = MC.outside(made_up=MADE_UP)
-    assert cfg["rows"]["b"] == json.loads(json.dumps(whole["rows"]["b"])) and cfg["seeds"] == json.loads(json.dumps(whole["seeds"]))
+@pytest.mark.parametrize("out", [("b",), ("b-council",), ("r4-river",), ("b", "b-council"), ("b", "r4-river"), ("b-council", "r4-river")])
+def test_one_version_left_out_changes_nothing_for_the_others(out):
+    whole, less = (json.loads(json.dumps(MC.outside(made_up=x))) for x in (MADE_UP, without(*out)))
+    J.check_config(less)
+    left = [n for n in ("b", "b-council", "r4-river") if n not in out]
+    assert [n for n in less["rows"] if R.row_config(less, n)["version"]] == left and not set(out) & set(less["agents"])
+    for n in less["rows"]:
+        a, b = R.row_config(less, n), R.row_config(whole, n)
+        if not a["version"]:        # the exam's own bad versions keep their tables: only which of them are called strangers can differ
+            a, b = ({k: v for k, v in x.items() if k != "strangers"} for x in (a, b))
+        assert a == b
+    seats = [{(x["group"], x["test"], x["part"], x["table"]): (x["stream"], x["sessions"], x["arms"]) for x in J.plays(c)} for c in (less, whole)]
+    assert seats[0] == {k: v for k, v in seats[1].items() if k in seats[0]} and {k[0] for k in seats[1]} - {k[0] for k in seats[0]} == {
+        {"b": "b", "b-council": "council", "r4-river": "river"}[n] for n in out}
+    for n in left:
+        assert len(R.full_strangers(less, R.row_config(less, n)["strangers"])) == 2        # so each can be adopted
 
 
 def test_the_repositorys_own_settings_are_whole_or_refused():
-    with open(MC.GUEST, encoding="utf-8") as f:
-        mine = json.load(f)
-    if all(v for k, v in mine.items() if mine["council"] != MC.NO_COUNCIL or k not in ("frozen page", "owner on memory")):
-        J.check_config(MC.outside())
+    try:
+        cfg = MC.outside()
+    except SystemExit as e:
+        assert "still empty" in str(e)
     else:
-        with pytest.raises(SystemExit, match="still empty|nothing to launch|nobody can be adopted"):
-            MC.outside()
+        J.check_config(cfg)
 
 
 def test_the_config():
@@ -83,32 +125,41 @@ def test_the_config():
     J.check_config(cfg)
     assert cfg["seeds"] == {"test": [1316719, 1316720], "attack": 1316721} and (cfg["best"], cfg["fixed"]) == ("r4", "r-plus")
     assert (cfg["agents"]["b"], cfg["agents"]["b-council"]) == ("plcp:{b}", "council:plcp:{b}&map=1&" + OPTIONS)
-    # It doesn't meet itself, so its program doesn't run. Two of the three strong files are full-size strangers to it.
-    assert "outside" not in cfg and R.OUTSIDE not in cfg["agents"].values() and cfg["pool"] == ["r4", "stranger", "second"]
-    assert R.full_strangers(cfg) == ["r4", "second"]
+    assert cfg["agents"]["r4-river"] == "search6:{r4}&map=1&" + RIVER["options"] and cfg["agents"]["bot"] == "plcp:{b}"
+    # The outside bot's program doesn't run, and its file never sits among copies of itself.
+    assert "outside" not in cfg and R.OUTSIDE not in cfg["agents"].values() and cfg["pool"] == ["r4", "stranger", "second", "bot"]
     for n in ("b", "b-council"):
         r = R.row_config(cfg, n)
-        assert r["strangers"] == r["pool"] == r["turned"] == cfg["pool"] and r["version"] and r["kind"] == "file" and r["attack"] is True
-        assert "somebody else" in r["beside"][0] and len(r["beside"]) == (1 if n == "b" else 4)
+        assert r["strangers"] == r["pool"] == r["turned"] == ["r4", "stranger", "second"] and r["version"] and r["kind"] == "file" and r["attack"] is True
+        assert "somebody else" in r["beside"][0] and len(r["beside"]) == (1 if n == "b" else 4) and R.full_strangers(cfg, r["strangers"]) == ["r4", "second"]
         assert n not in J.answered(cfg) and J.attacked(cfg)[n] == "r-plus"
-    # The exam's checks on itself stay on R+, and there R4 is no stranger.
-    assert R.row_config(cfg, "twin")["strangers"] == ["stranger", "second"]
+    # For R4 with search R4 is no stranger, and the outside bot's file is one.
+    r = R.row_config(cfg, "r4-river")
+    assert r["kind"] == "searcher" and r["pool"] == r["turned"] == cfg["pool"] and r["strangers"] == ["stranger", "second", "bot"] and r["attack"] is True
+    assert R.full_strangers(cfg, r["strangers"]) == ["second", "bot"] and "can't run on search" in r["br6"]
+    # The exam's checks on itself stay on R+.
+    assert R.row_config(cfg, "twin")["strangers"] == ["stranger", "second", "bot"]
     assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH) and J.answered(cfg) == ["r-plus", "likeliest", "cut"]
-    # Each at its own size, on the same players, beside the same two files.
+    # Each at its own size, all on the same cards at the same tables, and the two that think keep every session.
+    seats = {}
+    for x in J.plays(cfg):
+        seats.setdefault((x["test"], x["part"], x["table"]), set()).add(x["stream"])
+    assert all(len(v) == 1 for v in seats.values()) and len({(k[0], *v) for k, v in seats.items()}) == len(seats)
     arms = {x["group"]: x["arms"] for x in J.plays(cfg)}
-    assert arms["versions"] == ["b", "r4", "r-plus"] and arms["council"] == ["b-council", "r4", "r-plus"]
-    assert R.row_config(cfg, "b")["sessions"] == MC.GUEST_SESSIONS and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS["strong"]
+    assert [arms[g] for g in ("b", "council", "river")] == [[n, "r4", "r-plus"] for n in ("b", "b-council", "r4-river")]
+    assert [R.row_config(cfg, n)["sessions"]["strong"] for n in ("b", "b-council", "r4-river")] == [30000, 4000, 2000] and cfg["keep"] == ["council", "river"]
 
 
 def test_a_better_answer_where_nothing_is_stored_is_part_of_the_version():
     cfg = MC.outside(made_up={**MADE_UP, "no stored answer": "else={r4}"})
     J.check_config(cfg)
+    assert cfg["agents"]["bot"] == "plcp:{b}"           # the stranger stays the bot as it is
     assert cfg["agents"]["b"] == "plcp:{b}&else={r4}" and cfg["agents"]["b-council"].startswith("council:plcp:{b}&else={r4}&map=1&")
     assert R.cards_of(cfg, "b") == R.cards_of(cfg, "b-council") == R.OUTSIDE         # still its own cards, whoever helps out
 
 
 def test_a_stranger_is_measured_against_the_version(tmp_path):
-    cfg = MC.outside(made_up=MADE_UP)
+    cfg = MC.outside(made_up=without("r4-river"))
     with pytest.raises(J.Refused, match="r4 sorts cards differently from b, so it is one"):
         J.check_config({**cfg, "strangers": ["stranger", "second"]})
     # For a file on R+'s cards the same list is wrong the other way round, and the outside bot is no stranger to its own file.
@@ -153,18 +204,23 @@ def test_the_job_fetches_the_file_and_starts_nothing_of_theirs(tmp_path):
     assert "attacker BR6, not asked: it is another program's file" in card and "rplus (stranger)" in card
 
 
-def answered(file, council):
-    cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+def answered(file, council, river=None):
+    """The whole exam with made-up results. A version without any is switched off."""
+    sits = {n: x for n, x in (("b", file), ("b-council", council), ("r4-river", river)) if x is not None}
+    cfg = json.loads(json.dumps(MC.outside(made_up=without(*({"b", "b-council", "r4-river"} - set(sits))))))
     cfg["attack"] = {"fcpa6": 1000, "wide-t": 1000}
     got: dict = {R.PREFIX + "sources.json": {"trees": {n: "lean" for n in cfg["files"]}}}
-    for n, x in (("b", file), ("b-council", council), ("thinker", {"r-plus": 33.0, "stranger": -6.0}), ("big-pot", {"small": -24.0}), ("twin", {})):
+    for n, x in (*sits.items(), ("thinker", {"r-plus": 33.0, "stranger": -6.0}), ("big-pot", {"small": -24.0}), ("twin", {})):
         M.played(cfg, n, x, got=got, se=2.5 if n == "big-pot" else 0.001 if n == "twin" else 0.2)
     for name, line in got.items():      # the second name reads exactly 0
         if "-twin-" in name:
             line["minus"] = [{**m, "sums": [0.0, 0.0]} for m in line["minus"]]
-    for n, x in (("b", file), ("b-council", council), ("likeliest", {"fcpa6": 30.0}), ("cut", {})):
-        for s in R.LIMITS:
-            M.attacked(cfg, s, n, x.get(s, 0.0), 20.0, got)
+        elif any(f"-{g}-" in name for g in cfg["keep"]):       # its sessions one by one, on cards that everybody shares
+            n, r4 = line["sessions"], line["arms"][line["names"].index("r4")][0]
+            line["kept"] = [[(a[0] - r4) / n + 9 * (-1) ** i for i in range(n)] for a in line["arms"]]
+    for n, x in (*sits.items(), ("likeliest", {"fcpa6": 30.0}), ("cut", {})):
+        for t in R.LIMITS:
+            M.attacked(cfg, t, R.row_config(cfg, n)["agent"], x.get(t, 0.0), 20.0, got)
     for n, v in (("r-plus", 0.0), ("likeliest", 259.0), ("cut", 20.0)):
         got[R.br6_name(n)] = {"value": v, "se": 0.5}
     k = cfg["known"]
@@ -174,25 +230,59 @@ def answered(file, council):
     return cfg, got
 
 
-@pytest.mark.parametrize("file, council, words", [
-    ({"strong": 1.4}, {"strong": 0.9, "weak": 12.0}, "New files are compared with the file alone"),
-    ({"strong": 1.4}, {"strong": -2.0}, "The bot is the file alone"),
-    ({"strong": 1.4, "learned": -2.5}, {"strong": 0.9, "weak": 12.0}, "new files go on being compared with r4"),
-    ({"strong": 1.4, "fcpa6": 25.0}, {"strong": 0.9, "weak": 12.0, "fcpa6": 25.0}, "r4 stays today's best"),
+WINS, LOSES, TOP = {"strong": 1.4}, {"strong": 1.4, "learned": -2.5}, {"strong": 0.9, "weak": 12.0}
+RIVER_WINS, NOTHING = {"strong": 3.6}, {"strong": 0.0}
+
+
+@pytest.mark.parametrize("sits, words", [
+    ((LOSES, {**TOP, "fcpa6": 25.0}, NOTHING), "R4 stays today's best."),
+    ((WINS, {"strong": -2.0}, NOTHING), "The bot is B alone, and new files are compared with it."),
+    ((LOSES, TOP, NOTHING), "never B alone, because that one didn't pass. New files go on being compared with R4."),
+    ((WINS, TOP, NOTHING), "The bot is B with the council. New files are compared with B alone"),
+    ((LOSES, {"strong": -2.0}, RIVER_WINS), "The bot is R4 with search on the river. We don't need the outside file."),
+    ((WINS, {"strong": -2.0}, RIVER_WINS), "B alone or R4 with search on the river. Two bots beat R4."),
+    ((LOSES, TOP, RIVER_WINS), "B with the council (never B alone) or R4 with search on the river. Two bots beat R4."),
+    ((WINS, TOP, RIVER_WINS), "B with the council or R4 with search on the river. Two bots beat R4."),
+    ((WINS, None, None), "The bot is B alone"),
+    ((None, None, RIVER_WINS), "The bot is R4 with search on the river."),
 ])
-def test_the_answer(file, council, words):
-    cfg, got = answered(file, council)
+def test_the_answer(sits, words):
+    """One line for each way the versions can pass, and no line about one that doesn't sit."""
+    cfg, got = answered(*sits)
     read = R.reading(cfg, got)
     assert read["faults"] == []
     said = " ".join(program("prepare").outcome(cfg, got))
-    assert words in said and "No bot of somebody else sits here" in said and "yes, 24 December" in said
+    assert words in said and said.count("Two bots beat R4") == ("Two bots" in words)
+    names = ("B, the outside bot's file, alone:", "B with the council on top:", "R4 with search on the river: ")
+    assert [n in said for n in names] == [x is not None for x in sits]
+    assert ("No bot of somebody else sits here" in said) == (sits[0] is not None or sits[1] is not None)
+    assert ("yes, 24 December" in said) == (sits[1] is not None) and ("decision times" in said) == (sits[2] is not None)
     page = R.page(read)
-    assert "r4 (stranger)" in page and "What this exam can't see:" in page
+    assert ("r4 (stranger)" in page) == (sits[0] is not None or sits[1] is not None) and ("bot (stranger)" in page) == (sits[2] is not None)
+    if sits[1] is not None or sits[2] is not None:
+        assert "What this exam can't see:" in page
+
+
+def test_the_two_that_think_are_compared_on_the_same_cards():
+    kit = program("prepare")
+    cfg, got = answered(WINS, {"strong": 0.9, "weak": 12.0}, {"strong": 3.6, "weak": 1.0})
+    assert kit.side_by_side(cfg, got) == ["**Side by side, on the same cards** (reported, it decides nothing): B with the council on top minus "
+                                          "R4 with search on the river: strong files -2.70 ± 0.00, weak tables +11.00 ± 0.00 bb/100."]
+    del got[R.play_name("river", 2, "r4")]
+    assert kit.side_by_side(cfg, got) == [] == kit.side_by_side(*answered(WINS, TOP, None))
+
+
+def test_a_searcher_is_also_read_by_a_plain_files_limits():
+    kit = program("prepare")
+    for more, words in (({}, "holds everything too"), ({"learned": -2.5}, "doesn't hold: learned against")):
+        cfg, got = answered(WINS, TOP, {**RIVER_WINS, **more})
+        row = R.reading(cfg, got)["rows"]["r4-river"]
+        assert row["verdict"] == "adopt" and words in kit.as_a_file(row)[0]
 
 
 def test_the_fixed_file_counts_too():
     """Behind today's best by less than the limit, but further behind R+: refused."""
-    cfg, got = answered({"strong": 1.4, "learned": -1.4, ("fixed", "learned"): -2.5}, {"weak": 12.0, "strong": 0.9})
+    cfg, got = answered({"strong": 1.4, "learned": -1.4, ("fixed", "learned"): -2.5}, TOP)
     row = R.reading(cfg, got)["rows"]["b"]
     assert row["verdict"] == "don't adopt" and [c["text"] for c in row["judged"]["conditions"] if c["state"] == "fails"] == ["learned against the fixed file"]
 
@@ -211,7 +301,8 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     kit = program("prepare")
     (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
-    typed = {**MADE_UP, "frozen page": "with-memory.json"}
+    (tmp_path / "river.json").write_text(json.dumps(RIVER))
+    typed = {**MADE_UP, "frozen pages": {"b-council": "with-memory.json", "r4-river": "river.json"}}
     (tmp_path / "settings.json").write_text(json.dumps(typed))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
@@ -223,13 +314,17 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     moved: list = []
 
     def run(cmd, **_):
-        out = "abc1234" if cmd[1] == "log" else "\n".join(moved) if cmd[1] == "diff" else ""
+        out = "abc1234" if cmd[1] == "log" else "\n".join(x for x in moved if any(x.startswith(c) for c in cmd[5:])) if cmd[1] == "diff" else ""
         return kit.subprocess.CompletedProcess(cmd, 0, out + "\n", "")
 
     monkeypatch.setattr(kit.subprocess, "run", run)
-    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, settings.json is in it, and the council is the one frozen in abc1234"
-    moved.append("engine/crates/council/src/rule.rs")
-    assert kit.sources(str(tmp_path)).startswith("THE COUNCIL CHANGED after abc1234")
+    assert kit.sources(str(tmp_path)) == ("sources match: commit abc1234, settings.json is in it, the council is the one frozen in abc1234, "
+                                          "the river search is the one frozen in def5678")
+    for file, name in (("council/src/rule.rs", "COUNCIL"), ("search/src/lib.rs", "RIVER SEARCH"), ("blueprint/src/lib.rs", "COUNCIL")):
+        moved[:] = ["engine/crates/" + file]
+        assert kit.sources(str(tmp_path)).startswith(f"THE CODE OF THE {name} CHANGED after ")
+    moved[:] = ["engine/crates/gut/src/lib.rs"]         # neither of them plays through it
+    assert kit.sources(str(tmp_path)).startswith("sources match")
     (tmp_path / "settings.json").write_text(json.dumps({**typed, "no stored answer": "else={r4}"}))
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
 

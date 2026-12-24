@@ -335,14 +335,17 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
 OWN_RULE = "its own rule"       # what the outside bot does where its file has no answer: 400 random endings against the price
 
 
-NO_COUNCIL = "none"
+OUT = "no"      # a version that is left out
+# The options that a search on R4's river may have. No clock (a match must repeat), no other street, no pots of three.
+RIVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+/\d+", "work": r"(\d+|none)/(\d+|none)/(\d+|none)", "min": r"\d+", "multi": "off"}
 
 
 def guest_settings(x: Optional[dict] = None) -> dict:
-    """How the outside bot's file is played (``x``: made-up ones, for tests and the lab), all in words. ``no stored answer``: what it does where its file
-    has none (``OWN_RULE``, or the option our reader has for it). ``council``: the options of the council on top, in one line, or ``NO_COUNCIL``.
-    ``frozen page``: the file (from this folder) that its freeze wrote, with those very options and the facts of ``council_settings``. And two
-    words of the owner's: that this file may be our base at all (``owner on the file``), and ``owner on memory``."""
+    """Who sits the outside bot's exam (``x``: made-up settings, for tests and the lab), all in words. ``versions``, one switch each, ``OUT`` to leave it
+    out: ``b`` ("yes"), ``b-council`` (the council's options, in one line), ``r4-river`` (the search's options, in one line). ``frozen pages``: for
+    the last two the file (from this folder) that their freeze wrote, with those very options. ``no stored answer``: what the outside bot's
+    file does where it has none (``OWN_RULE``, or the option our reader has for it). And two words of the owner's: that this file may be our base at
+    all (``owner on the file``), and ``owner on memory`` (``council_settings``). A blank that somebody on the list needs is refused."""
     if x is None:
         with open(GUEST, encoding="utf-8") as f:
             x = json.load(f)
@@ -351,24 +354,45 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         if not ok:
             raise SystemExit(f"{GUEST}: {what}")
 
-    words = ("no stored answer", "council", "frozen page", "owner on the file", "owner on memory")
-    need(set(x) == set(words), f"it has {', '.join(words)}")
-    need(bool(x["owner on the file"].strip()), "owner on the file is still empty: without the owner's word that the outside bot's file may be our base there is nothing to launch")
-    need(bool(x["no stored answer"].strip()), f"no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
-    need(x["no stored answer"] == OWN_RULE or re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", x["no stored answer"]) is not None,
-         f"no stored answer: \"{OWN_RULE}\", or one option as name=value")
-    need(bool(x["council"].strip()), f"council is still empty: its options in one line, or \"{NO_COUNCIL}\"")
-    if x["council"] == NO_COUNCIL:
-        return {**x, "council": None}
-    page = x["frozen page"]
-    if isinstance(page, str):
-        need(bool(page.strip()), "frozen page is still empty: the file that the council's freeze wrote")
-        at = os.path.join(os.path.dirname(GUEST), page)
-        need(os.path.exists(at), f"frozen page: {page} isn't there")
-        with open(at, encoding="utf-8") as f:
-            page = json.load(f)
-    need(page.get("options") == x["council"], "council isn't the one on its frozen page")
-    return {**x, "council": council_settings({**page, "owner on memory": x["owner on memory"]})}
+    def frozen(name: str) -> dict:
+        page = x["frozen pages"][name]
+        if isinstance(page, str):
+            need(bool(page.strip()), f"frozen pages, {name} is still empty: the file that its freeze wrote")
+            at = os.path.join(os.path.dirname(GUEST), page)
+            need(os.path.exists(at), f"frozen pages, {name}: {page} isn't there")
+            with open(at, encoding="utf-8") as f:
+                page = json.load(f)
+        need(page.get("options") == on[name], f"{name} isn't the one on its frozen page")
+        return page
+
+    words = ("versions", "frozen pages", "no stored answer", "owner on the file", "owner on memory")
+    need(set(x) == set(words) and set(x["versions"]) == {"b", "b-council", "r4-river"} and set(x["frozen pages"]) == {"b-council", "r4-river"},
+         f"it has {', '.join(words)}, with b, b-council and r4-river")
+    on = {}
+    for n, v in x["versions"].items():
+        need(bool(v.strip()), f"versions, {n} is still empty: {'yes' if n == 'b' else 'its options in one line'}, or {OUT}")
+        if v != OUT:
+            on[n] = v
+    need(bool(on) and on.get("b", "yes") == "yes", "versions: at least one, and b is yes or no")
+    out = {"b": "b" in on, "alone": None, "council": None, "river": None}
+    if "b" in on or "b-council" in on:
+        need(bool(x["owner on the file"].strip()), "owner on the file is still empty: without the owner's word that the outside bot's file may be our base it can't sit")
+        rule = x["no stored answer"]
+        need(bool(rule.strip()), f"no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
+        need(rule == OWN_RULE or re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", rule) is not None, f"no stored answer: \"{OWN_RULE}\", or one option as name=value")
+        out["alone"] = "plcp:{b}" + ("" if rule == OWN_RULE else "&" + rule)
+    if "b-council" in on:
+        out["council"] = council_settings({**frozen("b-council"), "owner on memory": x["owner on memory"]})
+    if "r4-river" in on:
+        page = frozen("r4-river")
+        facts = ("options", "frozen in", "label", "speed", "attackers")
+        need(set(page) == set(facts) and all(isinstance(v, str) and v.strip() for v in page.values()), f"r4-river's frozen page has {', '.join(facts)}, none empty")
+        pairs = [o.partition("=")[::2] for o in page["options"].split("&")]
+        wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(RIVER_OPTIONS.get(k, "(?!)"), v)]
+        need(not wrong and len(dict(pairs)) == len(pairs) and "streets" in dict(pairs), f"r4-river: {', '.join(wrong) or 'streets=river, and nothing twice'}")
+        need(re.fullmatch(r"[0-9a-f]{7,40}", page["frozen in"]) is not None, "r4-river: frozen in is the commit that froze it")
+        out["river"] = page
+    return out
 
 
 # Two sentences that stand on the page of both versions.
@@ -383,23 +407,40 @@ MEETS_FILE = "it is another program's file in another tree, and BR6 trains only 
 GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 30000, "old": 3000}
 
 
+# R4 with search on the river thinks a second in 100 hands, and it differs from R4 only there, so fewer sessions tell as much.
+RIVER_SESSIONS = {"strong": 2000, "weak": 1000, "turned": 300, "old": 100}
+NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"
+
+
 def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
-    """The exam of the outside bot's file ``b``, played by our own reader, and of the council on top of it, ``b-council``, if one is named. The two are groups of
-    their own, because the council thinks slowly and plays fewer sessions. Strangers are measured against the version: today's best is one here."""
+    """The outside bot's exam. Up to three versions, each in a group of its own because each has its own size: ``b``, the outside bot's file played by our
+    own reader; ``b-council``, the council on top of it; ``r4-river``, R4 with search on the river. All meet the same cards at the same tables, so one left
+    out changes nothing for the others. Strangers are measured against each version. The outside bot's file (``bot``, always by its own rule) sits
+    at the tables of those who don't play it: without it ``r4-river`` would have one full-size stranger, and the rule asks for two."""
     have, x = our_files(), guest_settings(made_up)
     files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
-    council = x["council"]
-    versions = [{"name": "b", "br6": MEETS_FILE}] + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else [])
-    cfg = with_strangers(strong("outside", f"The exam of the outside bot's file{', alone and with the council on top,' if council else ''} against {BEST}.",
-                                seed, files, versions, [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
-    cfg["fetched"], cfg["strangers"] = ["b"], [BEST] + cfg["strangers"]
-    alone = "plcp:{b}" + ("" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"])
-    cfg["agents"]["b"] = alone
-    cfg["rows"]["b"].update(sessions=GUEST_SESSIONS, beside=[NO_OUTSIDER])
+    council, river = x["council"], x["river"]
+    versions = ([{"name": "b", "br6": MEETS_FILE}] if x["b"] else []) + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else []) + (
+        [{"name": "r4-river", "br6": NO_SEARCH}] if river else [])
+    cfg = with_strangers(strong("outside", f"The outside bot's exam: {', '.join(v['name'] for v in versions)}, against {BEST}.", seed, files, versions,
+                                [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
+    cfg["fetched"], cfg["same cards"] = ["b"], True
+    cfg["agents"]["bot"] = "plcp:{b}"
+    cfg["pool"] = cfg["pool"] + ["bot"]
+    cfg["strangers"] = ([BEST] if x["alone"] else []) + cfg["strangers"] + (["bot"] if river else [])
+    if x["b"]:
+        cfg["agents"]["b"] = x["alone"]
+        cfg["rows"]["b"].update(group="b", sessions=GUEST_SESSIONS, beside=[NO_OUTSIDER])
     if council:
-        cfg["agents"]["b-council"] = council_on(alone, council["options"])
+        cfg["agents"]["b-council"] = council_on(x["alone"], council["options"])
         cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
                                         beside=[NO_OUTSIDER, *council_beside("the outside bot's file", council)])
+    if river:
+        cfg["agents"]["r4-river"] = "search6:{%s}&map=1&%s" % (BEST, river["options"])
+        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, beside=[
+            f"Its label, in its makers' words from before this exam: \"{river['label']}\"", f"Its decision times (reported, never a gate): {river['speed']}",
+            f"How the attackers read it: {river['attackers']}"])
+    cfg["keep"] = [g for g, there in (("council", council), ("river", river)) if there]
     return cfg
 
 

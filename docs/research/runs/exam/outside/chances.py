@@ -17,8 +17,11 @@ K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R = K.MC, K.R
 
-SETTINGS = {"no stored answer": MC.OWN_RULE, "council": K.MADE_UP["options"], "owner on the file": "made up", "owner on memory": "made up",
-            "frozen page": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}}
+OPTIONS = K.MADE_UP["options"]
+SETTINGS = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": "streets=river"}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up",
+            "owner on memory": "made up", "frozen pages": {"b-council": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}, "r4-river": {
+                "options": "streets=river", "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"}}}
+K.R4["bot"] = K.R4["outside"]
 # B over R4, bb/100 (docs/research/runs/outside_bot/). "ours": B among five of R4, the paid match (full_size/RESULTS.md). "strangers": B never met
 # these two files; taken as its lead over R4 in that whole match. The weak kinds: AS_BASE.md, part 1, and their errors. "turned": what R4, and then
 # another file, wins more from five of B than from five of R4: the paid match again. The attackers haven't tried B: 0 more than from R+.

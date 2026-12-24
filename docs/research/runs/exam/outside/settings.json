@@ -1,7 +1,14 @@
 {
+ "versions": {
+  "b": "",
+  "b-council": "",
+  "r4-river": ""
+ },
+ "frozen pages": {
+  "b-council": "",
+  "r4-river": ""
+ },
  "no stored answer": "",
- "council": "",
- "frozen page": "",
  "owner on the file": "",
  "owner on memory": ""
 }

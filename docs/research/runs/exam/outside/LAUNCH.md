@@ -10,8 +10,9 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
 - `settings.json` in this folder is filled (`PLAN.md`, "The settings that are still blank"), and the reader's and the council's code are on main, with this folder.
 - The council on this file has had its own free check and its own freeze. fcpa6 has been tried on B for $0 (`PLAN.md`, "The chances").
-- The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answer about the council's notes stands in `settings.json`,
-  `owner on memory`, in the owner's own words.
+- The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. Two answers stand in `settings.json` in the owner's own words: `owner on the file` and
+  `owner on memory`.
+- The council in `settings.json` is the one on its `frozen page`. If none is ready, `council` is `none`, and only B alone sits the exam.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. The outside bot's file isn't needed there: the machine

@@ -11,6 +11,7 @@
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from typing import Dict, List
@@ -21,7 +22,7 @@ K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R, ROOT, CONF = K.MC, K.R, K.ROOT, K.CONF
 EXAMPLE, SETTINGS, CONFIG = "cloud-exam-outside.env.example", "cloud-exam-outside.env", "exam-outside.json"
-FILE, COUNCIL = "b", "b-council"
+FILE, COUNCIL, RIVER = "b", "b-council", "r4-river"
 
 
 def config() -> dict:
@@ -30,6 +31,19 @@ def config() -> dict:
 
 K.HERE, K.EXAMPLE, K.SETTINGS, K.CONFIG, K.config = HERE, EXAMPLE, SETTINGS, CONFIG, config
 settings, files = K.settings, K.files
+
+
+def uses(crate: str) -> List[str]:
+    """The source folders that an agent's moves come from: its crate and every crate of ours that it uses."""
+    seen: List[str] = []
+    todo = [crate]
+    while todo:
+        c = todo.pop()
+        if c not in seen:
+            seen.append(c)
+            with open(os.path.join(ROOT, "engine", "crates", c, "Cargo.toml"), encoding="utf-8") as f:
+                todo += re.findall(r'path = "\.\./([a-z0-9_-]+)"', re.split(r"\[(?:dev|build)-dependencies\]", f.read())[0])
+    return [f"engine/crates/{c}/src" for c in sorted(seen)]
 
 
 def sources(conf: str = CONF) -> str:
@@ -42,32 +56,72 @@ def sources(conf: str = CONF) -> str:
     if git("status", "--porcelain", "--", "engine", "tools") or got != config():
         return "SOURCES DIFFER: stop"
     with open(MC.GUEST, encoding="utf-8") as f:
-        page = json.load(f)["frozen page"]
-    typed = [MC.GUEST] + ([os.path.normpath(os.path.join(os.path.dirname(MC.GUEST), page))] if page else [])
+        pages = [p for p in json.load(f)["frozen pages"].values() if p]
+    typed = [MC.GUEST, *(os.path.normpath(os.path.join(os.path.dirname(MC.GUEST), p)) for p in pages)]
     if git("status", "--porcelain", "--", *(os.path.relpath(x, ROOT) for x in typed)):
-        return "settings.json OR ITS FROZEN PAGE ISN'T COMMITTED: stop"
-    match, council = f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it, ", MC.guest_settings()["council"]
-    if council is None:
-        return match + "and no council sits on the file"
-    frozen = council["frozen in"]
-    try:
-        moved = git("diff", "--name-only", frozen, "HEAD", "--", *K.COUNCIL)
-    except subprocess.CalledProcessError:
-        return f"the commit that froze the council, {frozen}, isn't on this computer: git fetch origin, then again"
-    if moved:
-        return f"THE COUNCIL CHANGED after {frozen} ({', '.join(moved.splitlines())}): stop"
-    return match + f"and the council is the one frozen in {frozen}"
+        return "settings.json OR A FROZEN PAGE ISN'T COMMITTED: stop"
+    x, said = MC.guest_settings(), [f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it"]
+    for name, page, code in (("council", x["council"], K.COUNCIL), ("river search", x["river"], uses("search"))):
+        if page is None:
+            said.append(f"no {name} sits it")
+            continue
+        try:
+            moved = git("diff", "--name-only", page["frozen in"], "HEAD", "--", *code)
+        except subprocess.CalledProcessError:
+            return f"the commit that froze the {name}, {page['frozen in']}, isn't on this computer: git fetch origin, then again"
+        if moved:
+            return f"THE CODE OF THE {name.upper()} CHANGED after {page['frozen in']} ({', '.join(moved.splitlines())}): stop"
+        said.append(f"the {name} is the one frozen in {page['frozen in']}")
+    return ", ".join(said)
 
 
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
 
 # What we then have, by who passed (PLAN.md, "What each verdict means").
+ALONE = "The bot is B alone, and new files are compared with it."
+ON_TOP = "The bot is B with the council, and never B alone, because that one didn't pass. New files go on being compared with {best}."
+SEARCH = "The bot is {best} with search on the river. We don't need the outside file. New files are compared with {best} alone, and the search goes on top of whoever wins."
+DIRECT = " Two bots beat {best}. The figures on the same cards, below, say who is ahead. The next step is a direct match between them, and a version with both ideas: B with search on the river."
 THEN = {
-    (FILE, COUNCIL): "The bot is the file with the council on top. New files are compared with the file alone.",
-    (FILE,): "The bot is the file alone. New files are compared with it.",
-    (COUNCIL,): "The bot is the file with the council on top, and never the file alone: that one failed. So new files go on being compared with {best}.",
-    (): "{best} stays today's best, and the outside bot's file stays what it was: a stranger in other versions' exams.",
+    (): "{best} stays today's best. B stays a stranger in other versions' exams.",
+    (FILE,): ALONE,
+    (COUNCIL,): ON_TOP,
+    (FILE, COUNCIL): "The bot is B with the council. New files are compared with B alone, file against file.",
+    (RIVER,): SEARCH,
+    (FILE, RIVER): "Until the next step the bot is the one that is ahead below, B alone or {best} with search on the river." + DIRECT,
+    (COUNCIL, RIVER): "Until the next step the bot is the one that is ahead below, B with the council (never B alone) or {best} with search on the river." + DIRECT,
+    (FILE, COUNCIL, RIVER): "Until the next step the bot is the one that is ahead below, B with the council or {best} with search on the river." + DIRECT,
 }
+CALLED = {FILE: "B, the outside bot's file, alone", COUNCIL: "B with the council on top", RIVER: "R4 with search on the river"}
+
+
+def side_by_side(cfg: dict, got: Dict[str, dict]) -> List[str]:
+    """``b-council`` minus ``r4-river``, bb/100: the same seat, the same cards, the same opponents, session by session. It decides nothing."""
+    rows, out = {n: R.row_config(cfg, n) for n in (COUNCIL, RIVER) if n in cfg["rows"]}, []
+    if len(rows) < 2:
+        return out
+    for words, part, name, tables in (("strong files", "strong", R.play_name, [t for t in rows[COUNCIL]["pool"] if t in rows[RIVER]["pool"]]),
+                                      ("weak tables", "weak", R.play_name, rows[COUNCIL]["weak"])):
+        figs = []
+        for t in tables:
+            for test in (1, 2):
+                lines = [got.get(name(rows[n]["group"], test, t)) for n in (COUNCIL, RIVER)]
+                if None in lines:
+                    return []
+                a, b = (x["kept"][x["names"].index(rows[n]["agent"])] for n, x in zip((COUNCIL, RIVER), lines))
+                d = [x - y for x, y in zip(a, b)]       # the shorter one's sessions
+                figs.append(R.figure(len(d), sum(d), sum(v * v for v in d)))
+        f = R.average(figs)
+        out.append(f"{words} {f.mean:+.2f} ± {f.se:.2f}")
+    return [f"**Side by side, on the same cards** (reported, it decides nothing): {CALLED[COUNCIL]} minus {CALLED[RIVER]}: {', '.join(out)} bb/100."]
+
+
+def as_a_file(row: dict) -> List[str]:
+    """A searcher has looser limits by the exam's rule. This one is quick enough to be held to a plain file's too: reported."""
+    strict = R.judge({**row["config"], "kind": "file"}, row["measured"])
+    over = [c["text"] for c in strict["conditions"] if c["state"] != "holds" and c["state"] not in ("reported", "not asked")]
+    return ["The exam's rule lets a searcher lose up to 3 at a limit where a plain file may lose 0.75 or 2. By a plain file's limits this one " +
+            ("holds everything too." if not over else "doesn't hold: " + "; ".join(over) + ".")]
 
 
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
@@ -75,10 +129,10 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
     rows = read["rows"]
-    called = {n: words for n, words in ((FILE, "The outside bot's file alone"), (COUNCIL, "The file with the council on top")) if n in rows}
-    out, yes = [], [n for n in called if rows[n]["verdict"] == "adopt"]
-    for n, words in called.items():
-        row = rows[n]
+    sat = [n for n in CALLED if n in rows]
+    out, yes = [], tuple(n for n in sat if rows[n]["verdict"] == "adopt")
+    for n in sat:
+        row, words = rows[n], CALLED[n]
         if n in yes:
             won = " and ".join(w for k, w in (("strong", "among strong files"), ("weak", "at the weak tables")) if row["judged"]["won"][k] == "holds")
             out.append(f"**{words}: passes.** It clearly beats {best} {won}, and fails nothing.")
@@ -86,13 +140,14 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
             out.append(f"**{words}: " + ("refused.**" if row["judged"]["fails"] else "not shown to be better.** It breaks no limit, but it has no clear win."))
         else:
             out.append(f"**{words}: no answer yet** ({row['verdict']}).")
-    if any(rows[n]["verdict"] not in ("adopt", "don't adopt") for n in called):
-        out.append("Nothing is switched before both have an answer.")
+    if any(rows[n]["verdict"] not in ("adopt", "don't adopt") for n in sat):
+        out.append("Nothing is switched before everybody has an answer.")
     else:
-        out.append(THEN[tuple(yes)].format(best=best))
+        out.append(THEN[yes].format(best=best.upper()))
         if yes:
             out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
-    return out + list(dict.fromkeys(x for n in called for x in rows[n]["config"]["beside"]))
+    out += side_by_side(cfg, got) + (as_a_file(rows[RIVER]) if RIVER in sat else [])
+    return out + list(dict.fromkeys(x for n in sat for x in rows[n]["config"]["beside"]))
 
 
 def result(folder: str, conf: str = CONF) -> str:

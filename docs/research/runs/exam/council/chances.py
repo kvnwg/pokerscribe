@@ -54,7 +54,7 @@ def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> d
                 a, b = spread[k] / root * rng.gauss(0, 1), R4_SPREAD[k] / root * rng.gauss(0, 1)
                 # Against R+ both differences count: the council's from R4 and R4's from R+.
                 tests[test] = {"best": R.Fig(more + a, spread[k] / root), "fixed": R.Fig(more + base + a + b, math.hypot(spread[k], R4_SPREAD[k]) / root), "hands": 0}
-            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": tests}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": tests}
     for s, limit in R.LIMITS.items():
         figs, total, n, sd = [], 0.0, 0, math.hypot(spread[s], R4_SPREAD[s])
         for share, _ in R.LOOKS:

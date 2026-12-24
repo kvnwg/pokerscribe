@@ -5,7 +5,7 @@
 
 FILES is the folder of engine/crates/exam/README.md, "On a free container". It is that small run with the outside bot's real file as the version, alone
 and with the council on top, against our small lab files. So its results say nothing about R4. It shows that the job works, how fast it is, and how
-wide the spread is. The settings are made up. Tuning seeds only."""
+wide the spread is. R4 with river search isn't in it yet: its code isn't here. The settings are made up. Tuning seeds only."""
 import importlib.util
 import json
 import os
@@ -21,8 +21,9 @@ _spec.loader.exec_module(prepare)                   # type: ignore[union-attr]
 MC, R = prepare.MC, prepare.R
 SEED = 1316635
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
-MADE_UP = {"no stored answer": MC.OWN_RULE, "council": OPTIONS, "owner on the file": "made up", "owner on memory": "made up for the small run.", "frozen page": {
-    "options": OPTIONS, "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3", "how": "measured on our own small files"}}
+MADE_UP = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": MC.OUT}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up",
+           "owner on memory": "made up for the small run.", "frozen pages": {"r4-river": "", "b-council": {
+               "options": OPTIONS, "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3", "how": "measured on our own small files"}}}
 SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}
 
@@ -32,10 +33,10 @@ def config(folder: str, made_up: dict = MADE_UP) -> dict:
     for n in ("half", "again", "two"):
         del cfg["rows"][n], cfg["agents"][n]
     del cfg["files"]["half"]
-    versions = {n: {**real["rows"][n], "sessions": SESSIONS[n]} for n in ("b", "b-council")}
+    versions = {n: {**real["rows"][n], "sessions": SESSIONS[n]} for n in SESSIONS}
     cfg["agents"].update({n: real["agents"][n] for n in versions}, two=MC.FILE % "two")
     return {**cfg, "name": "outside-lab", "about": "The outside bot's exam, small.", "rows": {**versions, **cfg["rows"]}, "attack": DEALS,
-            "fetched": real["fetched"], "strangers": list(cfg["pool"])}
+            "fetched": real["fetched"], "same cards": True, "keep": real["keep"], "strangers": list(cfg["pool"])}
 
 
 def page(path: str, folder: str) -> str:
