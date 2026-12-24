@@ -10,14 +10,15 @@ python3 docs/research/runs/big_tree/dry_run/rehearse.py --root DIR --tables K10 
 
 | Step | What happened |
 | --- | --- |
-| Machine 1 | Took a stand-in for L4096 from the other run's folder and trained for 10 seconds (20 minutes in the real run). It read the speed: 170,810 iterations a second in the first half, 147,117 in all. It fixed the four saving points (2.2, 4.4, 8.8 and 17.7 million) and trained on. Past the first point it was stopped the way Google stops a Spot machine, and saved at 2,217,483 |
-| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the four points, went on at 2,217,483, wrote the other three files, played each against the stand-in, both ways round, wrote the summary and deleted itself |
+| Machine 1 | Took a stand-in for R4 from the other run's folder and trained for 10 seconds (20 minutes in the real run). It read the speed, 43,711 iterations a second, fixed the four saving points (0.66, 1.31, 2.62 and 5.25 million) and trained on. Past the first point it was stopped the way Google stops a Spot machine, and saved at 663,565 |
+| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the four points, went on at 663,565, wrote the other three files, played each against the stand-in, both ways round, wrote the summary and deleted itself |
 | The end | Outcome `trained`, the longest file named for the exam |
 
 **The real tree, too** (`--menu six-mwi --threads 4 --minutes 0.5,1,2,4`, `report-real-tree.json`): the same steps with `six-mwi` at 10
 card groups, 1.02 GB a strategy file and 6.1 GB a checkpoint. It was stopped at 1,454,000 iterations, just as it reached the first saving
-point, and the second machine went on from there to the end. The whole process took 6.53 GB for 6.15 GB of numbers. (It played against a
-stand-in for R+; the job was changed to L4096 while it ran, and only the small game was played again after that.)
+point, and the second machine went on from there to the end. The whole process took 6.53 GB for 6.15 GB of numbers. It played against a
+stand-in on today's tree, as the real run plays R4. After that only names and the planned speed changed in the job, and only the small game was practised again.
+(The free check ran beside it, so its speed is a third of an earlier practice's.)
 
 **Its training took 11 minutes, not the 4 it had planned.** The dry run counts all its numbers every second or two and saves every 24 seconds:
 the counts alone took 234 seconds. The real run counts every 2 minutes, about 1 second each by the lab's figure (1.5 seconds for 11 GB on
