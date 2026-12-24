@@ -50,7 +50,21 @@ The evaluator behind all the matches was checked with the project's own `table-m
 
 ## What else looks like the bottleneck
 
-RUNNING: longer discounts (G and H), see `PLAN.md`.
+**1. Old rounds are discounted for too short a time: true, but small.** The failed run stopped discounting after 1.2M rounds, 7% of p3. R+ did it during 27% of its training. Two new trainings of 18M rounds change only that setting:
+
+| 18M rounds | Discounts during | Against the stranger, more than A | Against A | fcpa6 wins, more than from A | wide-T, more than from A |
+|---|---|---|---|---|---|
+| G | 27% of the run | +0.27 ± 0.06 | +0.48 ± 0.02 | -0.87 ± 1.16 | +5.1 ± 6.2 |
+| H | all of it | RUNNING | | | |
+
+G has no visible price, but misses the 0.5 against the stranger that I had asked for. These errors cover the luck of the cards only. G and A are two separate trainings, and the luck between trainings wasn't measured.
+
+**2. An idea, not tested: all hands learn from the same few cards.** In one traversal all of the trained player's groups learn from the same board and the same five opposing hands. If those are unusual, all 200 groups err in the same
+direction at once. In today's trainer each group learns from deals of its own, so such errors partly cancel over the range that an opponent faces. More groups then help today's trainer and not the new one, which would fit a gain that shrinks from 22.9
+times with 10 groups to about 4 with 200. Counting samples doesn't explain it: per group the new trainer's regrets had 3.5 times more rounds than R+'s and still lost. A free test: several boards or opposing hands for each round at the same total cost, in the lab with 10, 50 and 200 groups.
+
+**3. The slow first minutes on 64 threads, an idea, not tested.** Each of the 40 discounts reads the whole table, also the parts nobody has used. That probably leaves them in small memory pages, so that every first write costs more and large pages can't be used later
+(0.6 of 6.5 GB were large). It ends at 1.2M rounds, so it can't explain the slower stretch up to 18M. Skipping unused parts would be a small change, worth it for short trainings only.
 
 ## Limits
 
