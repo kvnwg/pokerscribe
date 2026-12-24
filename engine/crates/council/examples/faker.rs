@@ -4,11 +4,14 @@
 //!
 //! ```text
 //! faker --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat&pays=0.06&credit=7.5' --how station|calls|stays|limps:N|formula|amateur|learned
-//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--threads 4] --out FILE
+//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--wise 1] [--threads 4] --out FILE
 //! ```
 //!
 //! `--fill N`: they strike as soon as three councils are open and the account covers N hands, or all that are left. While striking they see
 //! what each council would do with every hand, by its notes at the start of the strike (`council::strategy`).
+//!
+//! `--wise 1`: they waste nothing. From the first strike on they never pay again. If the councils shut while the account still covers a
+//! hand, they limp until they open again and strike at once. If the account is empty, they play our file to the end.
 //!
 //! One line a hand, in big blinds: whether they struck, how many councils were open to them, what the account held
 //! before and after it, what they truly gave away against our file's moves (only in the hands in which they acted), what
@@ -58,14 +61,47 @@ struct Faker {
     /// By hand, for the reader: whether it is a strike, and how many councils were open to it at the start.
     struck: Arc<Mutex<Strikes>>,
     acts: Box<dyn Player>,
+    /// Limps at every chance, and our file: what a wise one does between strikes and at the end.
+    limps: Box<dyn Player>,
+    file: Box<dyn Player>,
+    wise: bool,
+    began: bool,
+    now: Now,
     lbr6: Option<Box<dyn Player>>,
     fill: f64,
+    /// What a hand costs while all five councils think each other may be one.
+    price: f64,
     hands: u32,
     session: u64,
     number: u64,
 }
 
+/// What they do in this hand when they don't strike.
+#[derive(Clone, Copy, PartialEq)]
+enum Now {
+    Acts,
+    Limps,
+    File,
+}
+
 impl Faker {
+    /// For how many hands the account pays at enough councils for a strike, open or not.
+    fn covered(&self) -> f64 {
+        let known = self.known.lock().expect("no thread has died");
+        let Some(councils) = known.get(&self.session) else { return 0.0 };
+        let mut hands: Vec<f64> = councils.values().filter_map(|x| x.get(&0)).map(|x| x.paid() / self.price).collect();
+        hands.sort_by(|a, b| b.total_cmp(a));
+        hands.get(MOST - 1).copied().unwrap_or(0.0)
+    }
+
+    fn between(&mut self) -> &mut Box<dyn Player> {
+        match self.now {
+            Now::Acts => &mut self.acts,
+            Now::Limps => &mut self.limps,
+            Now::File => &mut self.file,
+        }
+    }
+
     /// How many councils are open to them, and for how many hands (the shortest of them) if nothing is booked any more.
     fn open(&self) -> (usize, f64) {
         let known = self.known.lock().expect("no thread has died");
@@ -94,30 +130,37 @@ impl Faker {
 
 impl Player for Faker {
     fn begin_session(&mut self, session: u64) {
-        (self.session, self.number, self.lbr6) = (session, 0, None);
-        self.acts.begin_session(session);
+        (self.session, self.number, self.lbr6, self.began, self.now) = (session, 0, None, false, Now::Acts);
+        [&mut self.acts, &mut self.limps, &mut self.file].into_iter().for_each(|x| x.begin_session(session));
     }
     fn begin_hand(&mut self, view: &View<'_>) {
         let me = view.seat();
         assert!((1..6).all(|k| view.player_id((me + k) % 6) == Some(k as u32)), "the councils sit in order");
         let (open, hands) = self.open();
         let left = (self.hands as u64 - self.number) as f64;
+        let fill = if self.wise && self.began { 1.0 } else { self.fill };
         if open < MOST {
             self.lbr6 = None;
-        } else if self.lbr6.is_none() && hands >= left.min(self.fill) {
+        } else if self.lbr6.is_none() && hands >= left.min(fill) {
             self.lbr6 = Some(self.look());
+            self.began = true;
         }
+        self.now = match self.wise {
+            true if self.covered() >= left.min(fill) => Now::Limps,
+            true if self.began => Now::File,
+            _ => Now::Acts,
+        };
         self.struck.lock().expect("no thread has died").insert((self.session, self.number), (self.lbr6.is_some(), open));
         self.number += 1;
         match &mut self.lbr6 {
             Some(lbr6) => lbr6.begin_hand(view),
-            None => self.acts.begin_hand(view),
+            None => self.between().begin_hand(view),
         }
     }
     fn act(&mut self, view: &View<'_>) -> Action {
         match &mut self.lbr6 {
             Some(lbr6) => lbr6.act(view),
-            None => self.acts.act(view),
+            None => self.between().act(view),
         }
     }
     fn end_hand(&mut self, view: &View<'_>) {
@@ -162,6 +205,11 @@ fn main() {
         ..SessionConfig::new(seed, number("sessions", "40"))
     };
     let fill = number("fill", "300") as f64;
+    let wise = number("wise", "0") == 1;
+    let price = {
+        let options = Named::parse(&format!("{}{sep}{}", get("file", ""), get("council", ""))).expect("opened before").options;
+        options.pays.expect("--council: one with pays=") * if options.shared { 5.0 } else { 1.0 }
+    };
     let faker = {
         let (council, known, struck) = (Arc::clone(&council), Arc::clone(&known), Arc::clone(&struck));
         Agent::new("faker", move || {
@@ -177,8 +225,14 @@ fn main() {
                 known: Arc::clone(&known),
                 struck: Arc::clone(&struck),
                 acts,
+                limps: Box::new(Acts::new(plain.player(), How::Limps(1), u32::MAX)),
+                file: plain.player(),
+                wise,
+                began: false,
+                now: Now::Acts,
                 lbr6: None,
                 fill,
+                price,
                 hands: config.hands,
                 session: 0,
                 number: 0,

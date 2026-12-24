@@ -861,6 +861,30 @@ wins: 0.18 ± 0.04 big blinds a hand from five open councils. The final figures 
 - **Who leaves and comes back under a new name**, per 100 hands: about +8 to +13 against five councils (± 4), and about **+2 against one council alone** (± 1). Even if every hand were open and
   nothing were given away, one council alone would lose +3.7 ± 0.9. So the figure that counts for a bot that sits alone is below 5.
 
+### Two smarter fakers, added after the first figure (24 December 2026, 14:58 UTC), written before they ran
+
+The rows of the first two show that they were clumsy, and that flatters the council.
+
+- **Who pays at once** paid far too much. The first payment came to 112 big blinds where 90 were needed. After that, each time the gate shut they called everything again, at 8 to 10 big
+  blinds a hand. A limp for a third of a big blind would have opened it. That was another 62.
+- **Who never pays** went on limping for 200 hands after the credit was gone, for 28 big blinds and little in return.
+
+So two more play, who waste nothing (`faker --wise 1`). From the first strike on they never pay again. If the councils shut while the account still covers a hand, they limp until the councils open. When it is
+empty, they play our file to the end.
+
+| Run | Size, seed | What it is for |
+| --- | --- | --- |
+| Lives on the credit (limps), then stops | 80 sessions, 1,317,156 | **Counts for bar 2** |
+| Pays for the whole session at once (calls everything), then never again | 40 sessions, 1,317,156 | **Counts for bar 2** |
+| The same against the version as asked | 40 sessions, 1,317,156 | Whether the hole was real. Counts for nothing |
+
+The bar stays +5 on the highest of all readings, so more fakers can only make it harder to pass. **What I expect:** about +1 for the first, below 0 for the second. By the rule itself a big blind given
+away can't buy more than 3.3 open hands, and a player's booked gifts are never more than the true ones on average. So as long as a strike wins less than 0.30 a hand, only the credit can pay: 25 hands, +1.5
+bb/100 at most.
+
+**The list is slower than I said:** about two hours instead of 45 minutes. So the order is: the rows that can decide first (limping 5 and 10 hands, calling everything for 3), then **one council alone with
+four plain files**, measured directly after 5 limps, then these fakers, then the rest of the list.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -919,6 +943,7 @@ wins: 0.18 ± 0.04 big blinds a hand from five open councils. The final figures 
 | 1,317,129, 1,317,130, 1,317,148 | "Pays first", bar 1: the cards for formula, amateur, learned (weak tables 1,316,623) |
 | 1,317,149 | "Pays first", bar 3: the cards among strangers |
 | 1,317,150, 1,317,154, 1,317,155 | "Pays first", bar 2: the cards of the acting hands, the live fakers' cards (weak tables 1,316,624), fcpa6's deals |
+| 1,317,156 | "Pays first", bar 2: the two smarter fakers |
 | 1,317,117 | "Pays first": the `gut` kind, only if all bars hold (weak tables 1,316,625) |
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
