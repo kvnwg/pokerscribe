@@ -1,5 +1,7 @@
 # The river match, read: search on the river passes, on our lab files
 
+**Added at 18:25 UTC:** our searcher gains among five of the outside bot as well (`AMONG_B.md`). So of the two reasons below, the second, how much a file's river leaves to repair, now carries more weight than the first.
+
 24 December 2026, $0, six free machines. **Read once, at 17:13 UTC, when all six had finished, by the rule of `PLAN.md`.** 12,000 sessions of 300 hands, none played twice, no illegal move.
 
 **Both versions pass, and by the rule the one that searches big pots too goes to the exam.** Lab files only. Nothing is adopted here.
@@ -38,6 +40,6 @@
 - **A lab file has a coarse river to repair.** It has 10 card groups. The outside file has 200 and far more training. There is less to win there, and a wrong guess costs as much as ever.
 - **R4 stands between the two:** our tree, but 200 groups. So this match doesn't promise that R4 gains. Two free looks can say more before anything is paid:
   1. The job's own look at R4's river, with its bar of 1.0 on paper. It is planned already.
-  2. **The lab's searcher among five of the outside bot.** That is the one table where the others play really differently, and it is missing in this match. It comes next (`AMONG_B.md`).
+  2. **The lab's searcher among five of the outside bot.** That is the one table where the others play really differently, and it was missing in this match. **Played and read since: +2.2 ± 0.5, the gain holds** (`AMONG_B.md`).
 
 Raw lines: `lines/`. Again: `python3 read.py lines/lines-*.jsonl` (`results/reading.md`).

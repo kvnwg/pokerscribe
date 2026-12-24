@@ -11958,7 +11958,9 @@ R+ wasn't on the machine, so this isn't the exam's figure.
   and a stranger of its own (51.2 million iterations, 10 card groups). Rule written first, read once. Seed 1,316,678. **`runs/search_next/river/RESULTS.md`.**
 - **Among strangers +1.8 ± 0.3, with big pots +1.9 ± 0.3.** Stations +2.4 and +22.1, formula +0.7 and +1.6, amateur +0.8 and +2.3, learned +2.4 and +2.5. **Both pass, and big pots go with it.** All six bases agree. No illegal move.
 - **On the outside bot's file the same search failed on the same day** (`runs/outside_bot/river/RESULTS.md`): +3.6 among its copies, -1.3 among our lab file, -1.6 at the learned players. Our strangers share our tree and trainer, so there the guess at the
-  others' hands is nearly right. What happens to our searcher among five of the outside bot is being played (`river/AMONG_B.md`).
+  others' hands is nearly right.
+- **Our searcher among five of the outside bot: +2.19 ± 0.54, with big pots +2.38 ± 0.55. The gain holds** (2,400 sessions, seed 1,316,669, the lab file of training 1,317,333, rule written first, read once;
+  `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
 - Nothing is adopted.
 
 ## Research notes (paraphrased, with sources)
