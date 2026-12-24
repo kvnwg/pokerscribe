@@ -19,7 +19,7 @@ OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat
 PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
 RIVER = {"options": "streets=river&iters=400/300/1000", "frozen in": "def5678", "label": "made up", "speed": "made up", "attackers": "made up"}
 B_RIVER = {**RIVER, "options": "streets=river&iters=300/1000&blind=0.2"}
-MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "b-river": MC.OUT, "r4-river": RIVER},
+MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "b-river": MC.OUT, "r4-river": RIVER, "fifth": MC.OUT}, "judging seeds": "1,316,719 to 1,316,721",
            "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December", "owner on two steps": ""}
 # With the owner's word on two steps all four can sit.
 WORD = {**MADE_UP, "versions": {**MADE_UP["versions"], "b-river": B_RIVER}, "owner on two steps": "yes, in two steps"}
@@ -71,7 +71,7 @@ def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
     assert "at least one" in refused(without("b", "b-council", "r4-river")) and "b is yes or no" in refused(changed("versions", "b", "maybe"))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "settings.json").write_text("{}")
-    with pytest.raises(SystemExit, match="it has versions, no stored answer"):
+    with pytest.raises(SystemExit, match="it has versions, judging seeds, no stored answer"):
         MC.main(["outside", str(tmp_path / "out.json")])
     assert not (tmp_path / "out.json").exists()
 
@@ -106,7 +106,7 @@ def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
-    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "b-river": "no", "r4-river": "river.json"}}))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "b-river": "no", "r4-river": "river.json", "fifth": "no"}}))
     assert MC.outside() == MC.outside(made_up=MADE_UP)
 
 
@@ -247,6 +247,9 @@ def answered(file, council, river=None, over=None, two=""):
     if "b" in cfg["rows"]:
         sits = {"b": {}, **sits}
     cfg["attack"] = {"fcpa6": 1000, "wide-t": 1000}
+    for r in cfg["rows"].values():
+        if "deals" in r:
+            r["deals"] = {"fcpa6": 340}
     got: dict = {R.PREFIX + "sources.json": {"trees": {n: "lean" for n in cfg["files"]}}}
     for n, x in (*sits.items(), ("thinker", {"r-plus": 33.0, "stranger": -6.0}), ("big-pot", {"small": -24.0}), ("twin", {})):
         under = (file or {}) if R.row_config(cfg, n)["base"] == "b" else None
@@ -273,24 +276,27 @@ WINS, LOSES, TOP = {"strong": 1.4}, {"strong": 1.4, "learned": -2.5}, {"strong":
 RIVER_WINS, NOTHING = {"strong": 3.6}, {"strong": 0.0}
 
 
+YES_ON_B = "A yes to a bot on B changes nothing for our own files: new ones are trained and compared as before, with R4, and B stays one of the strangers for them."
+
+
 @pytest.mark.parametrize("sits, words", [
     ((LOSES, {**TOP, "fcpa6": 25.0}, NOTHING), "R4 stays today's best."),
-    ((WINS, {"strong": -2.0}, NOTHING), "The bot is B alone. New files are compared with B alone, file against file."),
-    ((LOSES, TOP, NOTHING), "The bot is B with the council. It is never B alone, because that one didn't pass. New files go on being compared with R4 alone."),
-    ((WINS, TOP, NOTHING), "The bot is B with the council. New files are compared with B alone"),
+    ((WINS, {"strong": -2.0}, NOTHING), "The bot is B alone. " + YES_ON_B),
+    ((LOSES, TOP, NOTHING), "The bot is B with the council. It is never B alone, because that one didn't pass. " + YES_ON_B),
+    ((WINS, TOP, NOTHING), "2 bots beat R4. **Until the next step the bot is B with the council.** Its average is the largest, by more than two errors of the difference. The averages over R4, "
+                           "half strong files and half weak kinds: B with the council +6.45, B alone +0.70. B with the council leads B alone by 5.75 ± 0.08. The next step is a direct match between them. " + YES_ON_B),
     ((LOSES, {"strong": -2.0}, RIVER_WINS), "The bot is R4 with search on the river. We don't need the outside file. New files go on being compared with R4 alone."),
-    ((WINS, {"strong": -2.0}, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B alone or R4 with search on the river. The next step is a direct match between them."),
-    ((LOSES, TOP, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or R4 with search on the river. "
-                               "It is never B alone, because that one didn't pass. The next step is a direct match between them, and a version with both ideas: B with the council and search on the river."),
-    ((WINS, TOP, RIVER_WINS), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or R4 with search on the river. The next"),
+    ((WINS, {"strong": -2.0}, RIVER_WINS), "2 bots beat R4. **Until the next step the bot is R4 with search on the river.** Its average is the largest"),
+    ((LOSES, TOP, RIVER_WINS), "+1.80. B with the council leads R4 with search on the river by 4.65 ± 0.00. It is never B alone, because that one didn't pass. "
+                               "The next step is a direct match between them, and a version with both ideas: B with the council and search on the river. " + YES_ON_B),
+    ((WINS, TOP, RIVER_WINS), "3 bots beat R4. **Until the next step the bot is B with the council.** Its average"),
     ((WINS, None, None), "The bot is B alone."),
     ((None, None, RIVER_WINS), "The bot is R4 with search on the river."),
-    ((None, TOP, NOTHING, {"strong": 2.5, "weak": 1.0}), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council or B with search on the river. "
-                                                         "It is never B alone, because nobody asked about that one."),
-    ((None, {"strong": -2.0}, NOTHING, {"strong": 2.5, "weak": 1.0}), "The bot is B with search on the river. It is never B alone, because nobody asked about that one. New files go on being compared with R4 alone."),
-    ((WINS, TOP, RIVER_WINS, {"strong": 2.5}), "3 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with the council, B with search on the river or R4 with search"),
-    ((LOSES, None, RIVER_WINS, {"strong": 2.5, "weak": 1.0}), "2 bots beat R4. Until the next step the bot is the one that is ahead on the same cards, below: B with search on the river or R4 with search on the river. "
-                                                              "It is never B alone, because that one didn't pass. The next step is a direct match between them. New"),
+    ((None, TOP, NOTHING, {"strong": 2.5, "weak": 1.0}), "2 bots beat R4. **Until the next step the bot is B with the council.** Its average"),
+    ((None, {"strong": -2.0}, NOTHING, {"strong": 2.5, "weak": 1.0}), "The bot is B with search on the river. It is never B alone, because nobody asked about that one. " + YES_ON_B),
+    ((WINS, TOP, RIVER_WINS, {"strong": 2.5}), "4 bots beat R4. **Until the next step the bot is B with the council.** Its average"),
+    ((LOSES, None, RIVER_WINS, {"strong": 2.5, "weak": 1.0}), "**Until the next step the bot is R4 with search on the river.** R4 with search on the river and B with search on the river are level, less than two "
+                                                              "errors of the difference apart, and of those it is the simplest. The averages over R4, half strong files and half weak kinds: R4 with search on the river +1.80, B with search on the river +1.75. R4 with"),
 ])
 def test_the_answer(sits, words):
     """The plan's rule for the ways the versions can pass, and no line about one that doesn't sit."""
@@ -298,15 +304,60 @@ def test_the_answer(sits, words):
     read, sits = R.reading(cfg, got), (*sits, None)[:4]
     assert read["faults"] == []
     said = " ".join(program("prepare").outcome(cfg, got))
-    assert words in said and said.count("bots beat R4") == ("bots beat" in words)
+    assert words in said and said.count("bots beat R4") == (sum(R.reading(cfg, got)["rows"][n]["verdict"] == "adopt" for n in MC.SITTING if n in cfg["rows"]) > 1)
     names, on_b = ("B, the outside bot's file, alone:", "B with the council on top:", "R4 with search on the river: ", "B with search on the river: "), any(sits[k] is not None for k in (0, 1, 3))
     assert [f"**{n.strip()}" in said for n in names] == [x is not None for x in sits]
     assert ("No bot of somebody else sits here" in said) == on_b
     assert ("yes, 24 December" in said) == (sits[1] is not None) and ("decision times" in said) == (sits[2] is not None or sits[3] is not None)
     page = R.page(read)
-    assert ("r4 (stranger)" in page) == on_b and ("bot (stranger)" in page) == (sits[2] is not None) and ("| b | only measures | not asked |" in page) == ("nobody asked" in words)
+    assert ("r4 (stranger)" in page) == on_b and ("bot (stranger)" in page) == (sits[2] is not None) and ("| b | only measures | not asked |" in page) == (sits[0] is None and sits[3] is not None)
     if any(x is not None for x in sits[1:]):
         assert "What this exam can't see:" in page
+
+
+@pytest.mark.parametrize("gains, bot", [
+    ({"b": 0.0, "r4-river": 0.0, "b-river": 0.0, "b-council": 0.1}, "b"),                   # all level: the plain file
+    ({"r4-river": 0.0, "b-river": 0.05, "b-council": 0.1}, "r4-river"),
+    ({"b-river": 0.05, "b-council": 0.1}, "b-river"),
+    ({"b": 0.0, "r4-river": 0.0, "b-river": 0.0, "b-council": 9.0}, "b-council"),           # one is clearly ahead
+    ({"b": 0.0, "r4-river": 0.0, "b-river": 8.95, "b-council": 9.0}, "b-river"),            # level is whoever is level with the first
+])
+def test_if_several_pass_the_largest_average_is_the_bot_and_of_the_level_ones_the_simplest(gains, bot):
+    kit = program("prepare")
+    cfg, got = answered(*({"strong": 1.0 + gains.get(n, -9.0), "weak": gains.get(n, 0.0)} for n in ("b", "b-council", "r4-river", "b-river")))
+    for name, line in got.items():      # every version's own luck, session by session
+        if "kept" in line:
+            line["kept"] = [[v + random.Random(f"{name}{i}{s}").gauss(0, 20) for s, v in enumerate(xs)] for i, xs in enumerate(line["kept"])]
+    who, why = kit.ahead(cfg, got, [n for n in kit.CALLED if n in gains])
+    assert who == bot and ("level" in why) == (gains[bot] < max(gains.values()))
+
+
+def test_the_error_between_two_that_passed_is_the_one_that_it_says():
+    """300 made-up tables with one truth. The council and search sit on the outside bot's file, the third on R4, and each has fewer sessions than the file."""
+    kit, rng = program("prepare"), random.Random(7)
+    cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+    sizes, seen = {"b": 600, "b-council": 40, "b-river": 50, "r4-river": 60}, {}
+    for _ in range(300):
+        r4 = [rng.gauss(0, 100) for _ in range(600)]
+        b = [x + rng.gauss(1.4, 58) for x in r4]
+        plays = {"b": b, "b-council": [x + rng.gauss(3, 12) for x in b], "b-river": [x + rng.gauss(1, 25) for x in b], "r4-river": [x + rng.gauss(2, 25) for x in r4]}
+        got, gain = {}, {}
+        for n, size in sizes.items():
+            arms = {n: plays[n], "b": b, "r4": r4} if n != "r4-river" else {n: plays[n], "r4": r4}
+            names = list(arms)
+            kept = [arms[a][:size] for a in names]
+            line = {"names": names, "sessions": size, "minus": [{"a": i, "b": k, "sums": [sum(d := [v - w for v, w in zip(kept[i], kept[k])]), sum(v * v for v in d)]}
+                                                                 for i in range(len(names)) for k in range(i + 1, len(names))]}
+            got[R.play_name(R.row_config(cfg, n)["group"], 1, "stranger")] = {**line, **({"kept": kept} if n != "b" else {})}
+        for n in sizes:
+            line, r = got[R.play_name(R.row_config(cfg, n)["group"], 1, "stranger")], R.row_config(cfg, n)
+            gain[n] = (R.minus(line, n, "r4") if r["base"] in (None, "r4") else R.through(line, got[R.play_name("b", 1, "stranger")], n, "b", "r4")).mean
+        for one, two in (("b", "b-council"), ("b-council", "b-river"), ("b-council", "r4-river"), ("r4-river", "b-river")):
+            seen.setdefault((one, two), []).append((gain[one] - gain[two], kit.apart(cfg, got, one, two, 1, "stranger")))
+    for pair, xs in seen.items():
+        mean = sum(d for d, _ in xs) / 300
+        real, said = math.sqrt(sum((d - mean) ** 2 for d, _ in xs) / 299), math.sqrt(sum(s * s for _, s in xs) / 300)
+        assert 0.9 < said / real < 1.2, pair          # never clearly too small: a tie is called sooner, if anything
 
 
 def test_the_ones_that_think_are_compared_on_the_same_cards():
@@ -328,7 +379,7 @@ def test_the_river_search_is_held_to_a_plain_files_limits():
         assert row["verdict"] == ("don't adopt" if fails else "adopt") and "a plain file's limits" in " ".join(row["config"]["beside"])
         del cfg["rows"]["r4-river"]["strict"]
         assert R.reading(cfg, got)["rows"]["r4-river"]["verdict"] == "adopt"          # the exam's rule for searchers is what it was
-    with pytest.raises(J.Refused, match="strict is true"):
+    with pytest.raises(J.Refused, match="strict and searches are true"):
         J.check_config({**cfg, "rows": {**cfg["rows"], "r4-river": {**cfg["rows"]["r4-river"], "strict": False}}})
 
 
@@ -366,7 +417,7 @@ def test_with_too_little_to_repair_the_river_search_isnt_played():
         else:
             assert "r4-river" in left and "r4-river" not in x["rows"] and "r4-river" not in J.attacked(less) and "river" not in J.groups(less)
             assert "**r4-river wasn't played:** on paper it repairs only +0.99" in text and "| r4-river | not played |" in text
-            assert "**R4 with search on the river: not played.** On paper it repairs only +0.99" in said and "The bot is B with the council. New files" in said
+            assert "**R4 with search on the river: not played.** On paper it repairs only +0.99" in said and "2 bots beat R4. **Until the next step the bot is B with the council.**" in said
 
 
 def test_a_look_is_for_a_version_that_searches():
@@ -392,6 +443,115 @@ def test_the_job_looks_first(tmp_path):
         played = [c for c in calls if c.startswith(("exam play", "search lbr6")) and "streets=river" in c]
         assert bool(played) == ("river" in x["rows"]) == (gain > 1) and ("river" in x["not played"]) == (gain < 1)
         assert x["rows"]["new"]["verdict"] == R.READY         # this small exam has no full-size strangers
+
+
+# --- the attackers' many deals ------------------------------------------------------------------
+
+def test_the_ones_that_think_meet_the_first_of_the_attackers_deals():
+    """fcpa6 plays 300,000 deals against the plain files, and 100,000 against those that think. The rest is read through their file, if there are two steps."""
+    one, two = (json.loads(json.dumps(MC.outside(made_up=x))) for x in (MADE_UP, WORD))
+    assert one["attack"] == two["attack"] == {"fcpa6": 300000, "wide-t": 22000}
+    for cfg, steps in ((one, {"b": (None, False), "b-council": (None, False), "r4-river": (None, True)}),
+                       (two, {"b": (None, False), "b-council": ("b", True), "b-river": ("b", True), "r4-river": ("r4", True)})):
+        for n, (base, fewer) in steps.items():
+            r = R.row_config(cfg, n)
+            assert R.attack_steps(cfg, "fcpa6", r) == {"base": base, "fewer": fewer} and R.attack_steps(cfg, "wide-t", r) == {"base": None, "fewer": False}
+            assert R.deals_of(cfg, "fcpa6", r) == (100000 if fewer else 300000)
+    row = two["rows"]["b-river"]
+    for wrong in ({"fcpa6": 300000}, {"fcpa6": 20}, {"br6": 100}):
+        with pytest.raises(J.Refused, match="deals: b-river meets fewer"):
+            J.check_config({**two, "rows": {**two["rows"], "b-river": {**row, "deals": wrong}}})
+    with pytest.raises(J.Refused, match="deals: b meets fewer"):         # others are read through it
+        J.check_config({**two, "rows": {**two["rows"], "b": {**two["rows"]["b"], "deals": {"fcpa6": 100000}}}})
+
+
+def test_the_attackers_in_two_steps_say_the_truth_and_their_error():
+    cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+    cfg["attack"], cfg["rows"]["b-river"]["deals"], rng, seen = {"fcpa6": 1200, "wide-t": 100}, {"fcpa6": 400}, random.Random(3), []
+    for _ in range(300):
+        file = [rng.gauss(4, 50) for _ in range(1200)]
+        more = [x + rng.gauss(1, 20) + 0.2 * (x - 4) for x in file[:400]]
+        got = {}
+        for who, xs in (("r-plus", [0.0] * 1200), ("b", file), ("b-river", more)):
+            for k, (first, n) in enumerate(J.looks(len(xs))):
+                got[R.attack_name("fcpa6", who, k)] = {"deals": xs[first:first + n]}
+        r = R.row_config(cfg, "b-river")
+        steps = R.attack_steps(cfg, "fcpa6", r)
+        seen.append(R.excess(cfg, got, "fcpa6", "b-river", "r-plus", len(R.LOOKS), **steps))
+        assert R.measured(cfg, got, "b-river")["attacks"]["fcpa6"]["looks"] >= 1
+    mean = sum(f.mean for f in seen) / 300
+    real, said = math.sqrt(sum((f.mean - mean) ** 2 for f in seen) / 299), math.sqrt(sum(f.se ** 2 for f in seen) / 300)
+    assert abs(mean - 5) < 3 * real / math.sqrt(300) and 0.9 < said / real < 1.1
+    # The file under it, or a look of its own, is missing: no figure. Without the base's deals it is never read on the fewer alone.
+    for gone in ("b", "b-river", "r-plus"):
+        less = {k: v for k, v in got.items() if k != R.attack_name("fcpa6", gone, 4)}
+        assert R.excess(cfg, less, "fcpa6", "b-river", "r-plus", 5, **steps) is None and R.excess(cfg, less, "fcpa6", "b-river", "r-plus", 4, **steps) is not None
+
+
+def test_the_job_plays_the_attackers_deals_once(tmp_path):
+    lab = Lab(tmp_path)
+    c = lab.cfg
+    c["same cards"], c["attack"] = True, {"fcpa6": 1200, "wide-t": 100}
+    c["agents"]["over"] = "over:streets=river&iters=300/1000@blueprint:{new}&map=1"
+    c["rows"]["over"] = {"agent": "over", "group": "over", "attack": True, "br6": "it can't run on search", "sessions": {"strong": 500, "weak": 500, "turned": 500, "old": 100},
+                         "through": "new", "strict": True, "deals": {"fcpa6": 400}}
+    code, said = lab.run()
+    assert code == 0, said
+    calls = [x for x in lab.calls("search lbr6") if "fcpa6" in x or "wide" in x]
+    deals = {(s, who): sum(len(json.loads(p.read_text())["deals"]) for k in range(5) if (p := lab.dir / R.attack_name(s, who, k)).exists())
+             for s in R.LIMITS for who in ("rplus", "new", "over")}
+    looks = lab.reading()["rows"]["over"]["measured"]["attacks"]
+    n = len([1 for k in range(5) if (lab.dir / R.attack_name("fcpa6", "over", k)).exists()])
+    assert calls and deals["fcpa6", "over"] == sum(x for _, x in J.looks(400)[:n]) and deals["fcpa6", "rplus"] >= sum(x for _, x in J.looks(1200)[:n])
+    assert deals["fcpa6", "new"] >= sum(x for _, x in J.looks(1200)[:n]) and deals["wide-t", "over"] <= 100 and looks["fcpa6"]["done"]
+
+
+# --- a version after these four ------------------------------------------------------------------
+
+NEXT = {"called": "B with the council and search on the river", "agent": "council:plcp:{b}&map=1&" + OPTIONS + "&river=0.2", "frozen in": "abcdef1", "label": "made up", "speed": "made up",
+        "attackers": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
+AFTER = {**WORD, "judging seeds": "1,316,722 to 1,316,724"}
+
+
+def test_a_fifth_version_takes_one_page_and_three_fresh_seeds():
+    """The next exam: one page more, its own judging seeds, and beside it whoever passed this one. No code."""
+    for out in ((), ("b", "r4-river"), ("b", "b-council", "b-river", "r4-river")):
+        x = {**AFTER, "versions": {**AFTER["versions"], **dict.fromkeys(out, MC.OUT), "fifth": NEXT}}
+        cfg = json.loads(json.dumps(MC.outside(made_up=x)))
+        J.check_config(cfg)
+        assert cfg["seeds"] == {"test": [1316722, 1316723], "attack": 1316724} and cfg["agents"]["fifth"] == NEXT["agent"]
+        r = R.row_config(cfg, "fifth")
+        assert (r["kind"], r["strict"], r["through"], r["base"], r["version"]) == ("searcher", True, "b", "b", True) and r["strangers"] == r["pool"] == ["r4", "stranger", "second"]
+        assert R.attack_steps(cfg, "fcpa6", r) == {"base": "b", "fewer": True} and "fifth" in J.attacked(cfg) and cfg["keep"][0] == "fifth" and "can't run on search" in r["br6"]
+        for y, name in (({}, "council:plcp:{b}&map=1&" + OPTIONS), ({}, "over:streets=river&iters=300/1000@council:plcp:{b}&" + OPTIONS), ({"base": "r4"}, "council:{r4}&map=1&river=0.2")):
+            other = json.loads(json.dumps(MC.outside(made_up={**x, "versions": {**x["versions"], "fifth": {**NEXT, "agent": name}}})))
+            J.check_config(other)
+            o = R.row_config(other, "fifth")
+            assert o["base"] == y.get("base", "b") and o["kind"] == ("searcher" if "river" in name else "file") and o["strict"] is True
+            assert o["base"] == "b" or o["pool"] == ["r4", "stranger", "second", "bot"] and len(R.full_strangers(other, o["strangers"])) == 2
+
+
+def test_a_fifth_version_that_may_not_sit():
+    def fifth(**more):
+        return {**AFTER, "versions": {**AFTER["versions"], "fifth": {**NEXT, **more}}}
+    MC.outside(made_up=fifth())
+    for bad in ("council:plcp:{b}&limit=250", "over:streets=river&focus=on@plcp:{b}", "search6:{r-plus}&streets=river", "blueprint:{r4}", "over:streets=river&blind=grow:0.1:2@plcp:{b}", "council:{b},{r4}"):
+        assert "fifth: a name on {b} or {r4}" in refused(fifth(agent=bad))
+    assert "fakes weakness is a figure" in refused(fifth(**{"fakes weakness": "little"})) and "speed still empty" in refused(fifth(speed=" "))
+    assert "read in two steps or not at all" in refused({**without("b-river", settings=fifth()), "owner on two steps": ""})
+    # Its seeds are its own: tonight's four never play them, and it never plays theirs.
+    assert "nobody without it" in refused(AFTER) and "nobody without it" in refused({**fifth(), "judging seeds": MADE_UP["judging seeds"]})
+    assert "judging seeds: " in refused({**fifth(), "judging seeds": "1,316,700"})
+    assert min(MC.GUEST_SEEDS.values()) + 3 == max(MC.GUEST_SEEDS.values()) == 1316722
+
+
+def test_the_page_names_the_fifth_and_puts_it_last_among_equals():
+    kit = program("prepare")
+    x = {**AFTER, "versions": {"b": "no", "b-council": PAGE, "b-river": MC.OUT, "r4-river": MC.OUT, "fifth": NEXT}}
+    cfg = json.loads(json.dumps(MC.outside(made_up=x)))
+    assert kit.called(cfg)["fifth"] == NEXT["called"] and kit.SIMPLEST[-1] == "fifth" and set(kit.SIMPLEST) == {*MC.SITTING, MC.FIFTH}
+    said = kit.then(["b-council", "fifth"], "R4", kit.called(cfg, short=True), asked=False, leads=("fifth", "Because."))
+    assert said.startswith("2 bots beat R4. **Until the next step the bot is B with the council and search on the river.** Because. ") and "both ideas" not in said and YES_ON_B in said
 
 
 # --- results in two steps ----------------------------------------------------------------------
@@ -573,7 +733,7 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
     (tmp_path / "b-river.json").write_text(json.dumps({**B_RIVER, "frozen in": "aaaaaaa"}))
-    typed = {**WORD, "versions": {"b": "no", "b-council": "with-memory.json", "b-river": "b-river.json", "r4-river": "river.json"}}
+    typed = {**WORD, "versions": {"b": "no", "b-council": "with-memory.json", "b-river": "b-river.json", "r4-river": "river.json", "fifth": "no"}}
     (tmp_path / "settings.json").write_text(json.dumps(typed))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))

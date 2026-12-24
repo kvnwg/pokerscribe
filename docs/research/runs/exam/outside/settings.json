@@ -3,8 +3,10 @@
   "b": "no",
   "b-council": "council-pays-first.json",
   "b-river": "b-river.json",
-  "r4-river": "river.json"
+  "r4-river": "river.json",
+  "fifth": "no"
  },
+ "judging seeds": "1,316,719 to 1,316,721",
  "no stored answer": "its own rule",
  "owner on the file": "",
  "owner on memory": "",

@@ -110,6 +110,10 @@ def figure(n: int, total: float, squares: float) -> Fig:
     return Fig(mean, math.sqrt(max(squares - n * mean * mean, 0.0) / (n - 1) / n))
 
 
+def average_of(xs: Sequence[float]) -> Fig:
+    return figure(len(xs), sum(xs), sum(x * x for x in xs))
+
+
 def average(figs: Sequence[Fig]) -> Fig:
     """The average of independent figures, each table counting the same."""
     return Fig(sum(f.mean for f in figs) / len(figs), math.sqrt(sum(f.se ** 2 for f in figs)) / len(figs))
@@ -135,6 +139,15 @@ def through(line: dict, other: dict, a: str, b: str, c: str) -> Fig:
         return minus(line, a, b)
     step, rest, whole, inner = minus(line, a, b), minus(other, b, c), minus(line, a, c), minus(line, b, c)
     shared = few * (whole.se ** 2 - step.se ** 2 - inner.se ** 2)       # twice the covariance of one session
+    return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
+
+
+def in_two(few: Sequence[float], beside: Sequence[float], rest: Fig, many: int) -> Fig:
+    """The same from single sessions or deals: ``few``, what is added on each of them; ``rest``, the second step over its ``many``, whose first ones
+    are the same; ``beside``, the second step on those first ones, for what the two have in common."""
+    n = len(few)
+    step, a, b = figure(n, sum(few), sum(x * x for x in few)), sum(few) / n, sum(beside) / n
+    shared = 2 * sum((x - a) * (y - b) for x, y in zip(few, beside)) / (n - 1)
     return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
 
 
@@ -212,15 +225,20 @@ def load(folder: str) -> Dict[str, dict]:
 
 
 def excess(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str, looks: int,
-           known: bool = False) -> Optional[Fig]:
-    """What an attacker wins from ``agent`` minus from ``fixed``, deal by deal, over the first looks."""
-    xs: List[float] = []
-    for k in range(looks):
-        a, b = (got.get(attack_name(setting, who, k, known)) for who in (agent, fixed))
-        if a is None or b is None or len(a["deals"]) != len(b["deals"]):
-            return None
-        xs += [x - y for x, y in zip(a["deals"], b["deals"])]
-    return figure(len(xs), sum(xs), sum(x * x for x in xs))
+           known: bool = False, base: Optional[str] = None, fewer: bool = False) -> Optional[Fig]:
+    """What an attacker wins from ``agent`` minus from ``fixed``, deal by deal, over the first looks. ``fewer``: the agent meets only the first of the
+    fixed file's deals. ``base``: then in two steps, how much more is won from ``agent`` than from that one on those, and from that one than from ``fixed`` on their many."""
+    def deals(who: str) -> Optional[List[float]]:
+        lines = [got.get(attack_name(setting, who, k, known)) for k in range(looks)]
+        return None if None in lines else [x for line in lines for x in line["deals"]]
+
+    a, b, c = deals(agent), deals(fixed), deals(base) if base else None
+    if a is None or b is None or base and (c is None or len(c) != len(b)) or (len(a) > len(b) if fewer else len(a) != len(b)):
+        return None
+    if not base:
+        return average_of([x - y for x, y in zip(a, b)])
+    many = [x - y for x, y in zip(c, b)]
+    return in_two([x - y for x, y in zip(a, c)], many[:len(a)], average_of(many), len(many))
 
 
 def stopped(figs: Sequence[Fig], limit: float) -> Tuple[str, Optional[dict]]:
@@ -233,15 +251,27 @@ def stopped(figs: Sequence[Fig], limit: float) -> Tuple[str, Optional[dict]]:
     return "open", None
 
 
-def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str) -> dict:
-    """An attacker's reading: where it stopped, what that decided, and the figure for the record."""
+def deals_of(cfg: dict, setting: str, r: dict) -> int:
+    """How many deals an attacker plays against a row's agent: the exam's, or fewer of the same against one that thinks (``deals`` in its row)."""
+    return (r["deals"] or {}).get(setting, cfg["attack"][setting])
+
+
+def attack_steps(cfg: dict, setting: str, r: dict) -> dict:
+    """How an attacker's reading of a row is taken: if its agent meets fewer deals than the fixed file, in two steps through the row's own stepping
+    stone, or without one straight on those fewer."""
+    fewer = deals_of(cfg, setting, r) < cfg["attack"][setting]
+    return {"base": r["base"] if fewer else None, "fewer": fewer}
+
+
+def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str, base: Optional[str] = None, fewer: bool = False) -> dict:
+    """An attacker's reading: where it stopped, what that decided, and the figure for the record. ``base``: see ``excess``."""
     limit, figs = LIMITS[setting], []
     if agent == fixed:
         nothing = Fig(0.0, 0.0)
         return {"limit": limit, "state": "holds", "stop": {"look": 0.0, "figure": nothing, "z": math.inf, "bar": 0.0},
                 "record": nothing, "looks": 0, "done": True}
     for k in range(len(LOOKS)):
-        f = excess(cfg, got, setting, agent, fixed, k + 1)
+        f = excess(cfg, got, setting, agent, fixed, k + 1, base=base, fewer=fewer)
         if f is None:
             break
         figs.append(f)
@@ -280,12 +310,12 @@ def row_config(cfg: dict, name: str) -> dict:
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``measures``: no version, it only sits here
     so that others can be read through it. ``strict``: a searcher
-    that may lose no more than a plain file (it can only tighten the rule). ``look``: see ``sits``."""
+    that may lose no more than a plain file (it can only tighten the rule). ``searches``: it is a searcher, though its name doesn't begin with one. ``deals``: see ``deals_of``. ``look``: see ``sits``."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None, "deals": None, "searches": None}, **cfg["rows"][name], "name": name}
     if r["through"] and r["base"] is None:
         r["base"] = cfg["rows"][r["through"]]["agent"]
-    searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
+    searches = r["searches"] or cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
     mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
         r["pool"] = [t for t in r["pool"] if not mine == cards_of(cfg, t) == OUTSIDE]
@@ -368,7 +398,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
                             **{k: average([x[k] for x in cells]) for k in ("version", "b0", "minus")}}
     for s in LIMITS:
         if r["attack"] is True:
-            out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"])
+            out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"], **attack_steps(cfg, s, r))
     if r["br6"] is True:
         a, b = got.get(br6_name(r["agent"])), got.get(br6_name(r["fixed"]))
         if out["same tree"] is False:

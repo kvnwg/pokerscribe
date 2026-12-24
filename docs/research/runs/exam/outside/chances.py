@@ -21,8 +21,8 @@ MC, R = K.MC, K.R
 OPTIONS = K.MADE_UP["options"]
 SETTINGS = {"versions": {"b": "yes", "b-council": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}, **{n: {
                 "options": o, "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"} for n, o in (
-                    ("b-river", "streets=river&iters=300/1000&blind=0.2"), ("r4-river", "streets=river"))}},
-            "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up", "owner on two steps": "made up"}
+                    ("b-river", "streets=river&iters=300/1000&blind=0.2"), ("r4-river", "streets=river"))}, MC.FIFTH: MC.OUT},
+            "judging seeds": next(iter(MC.GUEST_SEEDS)), "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up", "owner on two steps": "made up"}
 ONE_STEP = {**SETTINGS, "versions": {**SETTINGS["versions"], "b-river": MC.OUT}, "owner on two steps": ""}
 K.R4["bot"] = K.R4["outside"]
 # B over R4, bb/100 (docs/research/runs/outside_bot/). "ours": B among five of R4, the paid match (full_size/RESULTS.md). "strangers": B never met
@@ -45,9 +45,9 @@ RIVER_SPREAD = {"strong": 27, "turned": 25, "formula": 22, "amateur": 26, "learn
 # What one session's result differs by, against R4 in the same seat, read in one step. And what each adds to the file that it sits on.
 ALONE = {"b": SPREAD, "b-council": ON_TOP, "b-river": {k: math.hypot(SPREAD[k], RIVER_SPREAD[k]) for k in SPREAD}, "r4-river": RIVER_SPREAD}
 ADDS = {"b-council": K.SPREAD, "b-river": RIVER_SPREAD, "r4-river": RIVER_SPREAD}
-# The first look at the attackers on B (../../outside_bot/ATTACKERS.md): what they win more from B than from a lab file of ours (fcpa6, and its error), and
-# than from R+ (wide-T).
-ATTACKERS = {"fcpa6": (2.46, 1.61), "wide-t": (-120.0, 13.0)}
+# What the attackers win more from B than from R+, and how sure that is (../../outside_bot/ATTACKERS.md). fcpa6: two readings against a lab file of ours, +2.46 ± 1.61 and
+# +5.67 ± 1.72, and +2.0 ± 1.9 against R+ on other deals. So around 4, give or take 2.
+ATTACKERS = {"fcpa6": (4.0, 2.0), "wide-t": (-120.0, 13.0)}
 
 
 def truth(over: dict, fcpa6: float = 0.0, wide: float = 0.0) -> dict:
@@ -86,14 +86,22 @@ def in_two_steps(cfg: dict, name: str) -> tuple:
             base[k] *= math.sqrt(few / all_ if k in R.WEAK else (3 * few / all_ + 1) / 4)
         else:
             on[k], base[k] = math.hypot(ADDS[name][k], SPREAD[k] * math.sqrt(few / all_)), K.R4_SPREAD[k] * math.sqrt(few / all_)
+    for s in R.LIMITS:
+        on[s] = math.hypot(ADDS[name][s] * thinner(cfg, name, s), 0 if name == "r4-river" else SPREAD[s])
     return on, base
+
+
+def thinner(cfg: dict, name: str, setting: str) -> float:
+    """An attacker's deal against one that thinks counts so much more in the error, because that one meets only the first of the many deals."""
+    return math.sqrt(cfg["attack"][setting] / R.deals_of(cfg, setting, R.row_config(cfg, name)))
 
 
 def chances(name: str, true, repeats: int, rng: random.Random, two: bool = False) -> Counter:
     """``true``: the truth, or a program that draws one for every exam. ``two``: the row is read in two steps."""
     cfg = MC.outside(made_up=SETTINGS if two else ONE_STEP)
     row, said = R.row_config(cfg, name), Counter()
-    spread, base = in_two_steps(cfg, name) if two and name != "b" else (ALONE[name], None)
+    spread, base = in_two_steps(cfg, name) if two and name != "b" else ({k: v * (thinner(cfg, name, k) if k in R.LIMITS else 1) for k, v in x.items()}
+                                                                       for x in (ALONE[name], K.R4_SPREAD))
     for _ in range(repeats):
         j = R.judge(row, K.drawn(row, cfg, true() if callable(true) else true, spread, rng, base))
         said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
@@ -121,7 +129,7 @@ def main() -> None:
         return {**B, **{k: rng.gauss(B[k], WEAK_ERROR[k]) for k in R.WEAK}}
 
     def seen(over: dict) -> dict:
-        """With the attackers as first read, over what that leaves open."""
+        """With the attackers as read twice, over what that leaves open."""
         return truth(over, *(rng.gauss(*ATTACKERS[k]) for k in ("fcpa6", "wide-t")))
     cases = [
         ("B alone, exactly as measured", "b", lambda: seen(B)),
@@ -134,13 +142,13 @@ def main() -> None:
            lambda gain=gain, weak=weak: seen({**searched(gain, weak), **{k: rng.gauss(B[k], WEAK_ERROR[k]) + weak for k in R.WEAK}}), True)
           for gain, weak in ((1, 0), (1, 0.5), (1, 1), (1, 2), (2, 2))),
     ]
-    print("| The truth, with the attackers as first read | Adopted | Refused | Not yet | What stops it | What leaves it open |\n| --- | --- | --- | --- | --- | --- |")
+    print("| The truth, with the attackers as read twice | Adopted | Refused | Not yet | What stops it | What leaves it open |\n| --- | --- | --- | --- | --- | --- |")
     for name, who, true, *two in cases:
         c = chances(who, true, repeats, rng, *two)
         stops, opens = (", ".join(f"{plain.get(w, w)} {v:.2f}" for k, v in c.most_common() if v >= 0.005 and (w := k[len(how):]) and k.startswith(how)) or "nothing"
                         for how in ("fails ", "open "))
         print(f"| {name} | **{c['adopt']:.2f}** | {c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {stops} | {opens} |")
-    for what, steps in (("fcpa6", (0, 2, 4, 5, 6, 7, 8, 10, 15)), ("wide-T", (0, 5, 10, 15, 20, 30))):
+    for what, steps in (("fcpa6", (0, 2, 4, 5.7, 7, 8, 9, 10, 12)), ("wide-T", (0, 5, 10, 15, 20, 30))):
         print(f"\nIf {what} really wins so much more from B than from R+: how often the attackers let B through")
         print(", ".join(f"+{x}: {1 - chances('b', truth(B, **({'fcpa6': x} if what == 'fcpa6' else {'wide': x})), repeats, rng)['fails ' + what.lower()]:.2f}" for x in steps))
     print("\nR4 with search on the river, by what it truly wins more than R4 at the strong tables; nothing lost anywhere else\n| It truly wins | "

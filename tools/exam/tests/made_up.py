@@ -104,12 +104,15 @@ def beside_b0(cfg, got, ahead, spread=2.0):
 
 def attacked(cfg, setting, agent, excess, sd, got, *, looks=5, known=False):
     """The attackers' deals: ``excess`` more from the agent than from its fixed file, with this
-    spread from deal to deal."""
+    spread from deal to deal. If it is read in two steps, its base gives nothing more than the fixed file, unless that one has its own deals."""
     from tools.exam import job as J
-    fixed = next((R.row_config(cfg, n)["fixed"] for n in cfg["rows"] if R.row_config(cfg, n)["agent"] == agent), "rplus")
-    for k, (first, n) in enumerate(J.looks(cfg["attack"][setting])[:looks]):
+    row = next((r for n in cfg["rows"] if (r := R.row_config(cfg, n))["agent"] == agent), None)
+    fixed, base, mine = (row["fixed"], R.attack_steps(cfg, setting, row)["base"], R.deals_of(cfg, setting, row)) if row else ("rplus", None, cfg["attack"][setting])
+    for k, ((_, n), (first, m)) in enumerate(list(zip(J.looks(cfg["attack"][setting]), J.looks(mine)))[:looks]):
         got[R.attack_name(setting, fixed, k)] = {"deals": [0.0] * n}
-        got[R.attack_name(setting, agent, k)] = {"deals": [excess + (sd if (first + i) % 2 else -sd) for i in range(n)]}
+        if base:
+            got.setdefault(R.attack_name(setting, base, k), {"deals": [0.0] * n})
+        got[R.attack_name(setting, agent, k)] = {"deals": [excess + (sd if (first + i) % 2 else -sd) for i in range(m)]}
     return got
 
 

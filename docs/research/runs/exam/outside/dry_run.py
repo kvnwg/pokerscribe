@@ -30,11 +30,11 @@ def filled(name: str) -> dict:
         return {k: v or blank.get(k, "made up for the small run.") for k, v in json.load(f).items()}
 
 
-MADE_UP = {"versions": {"b": MC.OUT, "b-council": filled("council-pays-first.json"), "b-river": filled("b-river.json"), "r4-river": filled("river.json")},
-           "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up for the small run.", "owner on two steps": "made up"}
+MADE_UP = {"versions": {"b": MC.OUT, "b-council": filled("council-pays-first.json"), "b-river": filled("b-river.json"), "r4-river": filled("river.json"), MC.FIFTH: MC.OUT},
+           "judging seeds": next(iter(MC.GUEST_SEEDS)), "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up for the small run.", "owner on two steps": "made up"}
 SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2},
             "b-river": {"strong": 60, "weak": 60, "turned": 12, "old": 2}, "r4-river": {"strong": 60, "weak": 60, "turned": 12, "old": 2}}
-DEALS = {"fcpa6": 2000, "wide-t": 100}
+DEALS, FEWER = {"fcpa6": 2000, "wide-t": 100}, {"fcpa6": 700}
 
 
 def config(folder: str, made_up: dict = MADE_UP) -> dict:
@@ -42,7 +42,7 @@ def config(folder: str, made_up: dict = MADE_UP) -> dict:
     for n in ("half", "again", "two"):
         del cfg["rows"][n], cfg["agents"][n]
     del cfg["files"]["half"]
-    versions = {n: {**real["rows"][n], "sessions": SESSIONS[n]} for n in SESSIONS if n in real["rows"]}
+    versions = {n: {**real["rows"][n], "sessions": SESSIONS[n], **({"deals": FEWER} if "deals" in real["rows"][n] else {})} for n in SESSIONS if n in real["rows"]}
     cfg["agents"].update({n: real["agents"][n].replace("{%s}" % MC.BEST, "{mid}") for n in versions}, two=MC.FILE % "two", bot=real["agents"]["bot"])
     if "r4-river" in versions:
         versions["r4-river"].update(look={**MC.RIVER_LOOK, "seed": SEED, "spots": 100}, base="mid")

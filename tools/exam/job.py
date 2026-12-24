@@ -156,8 +156,13 @@ def together(lines: List[dict]) -> dict:
 
 def attacked(cfg: dict) -> Dict[str, str]:
     """The agents the attackers play against, each with its fixed file."""
+    return {a: r["fixed"] for a, r in attacked_rows(cfg).items()}
+
+
+def attacked_rows(cfg: dict) -> Dict[str, dict]:
+    """The same, each with its row."""
     rows = (R.row_config(cfg, n) for n in cfg["rows"])
-    return {r["agent"]: r["fixed"] for r in rows if r["attack"] is True and r["agent"] != r["fixed"]}
+    return {r["agent"]: r for r in rows if r["attack"] is True and r["agent"] != r["fixed"]}
 
 
 def free_memory() -> float:
@@ -305,7 +310,11 @@ def check_config(cfg: dict) -> None:
             need(r["base"] is None, f"base: {n} isn't read through anybody")
         if r["measures"]:
             need(r["measures"] is True and not (r["bad"] or r["same"]) and n in [x.get("through") for x in cfg["rows"].values()], f"measures: somebody is read through {n}")
-    need(all(r.get("strict") in (None, True) for r in cfg["rows"].values()), "strict is true, or left out")
+    need(all(r.get(x) in (None, True) for r in cfg["rows"].values() for x in ("strict", "searches")), "strict and searches are true, or left out")
+    for n, x in ((n, x) for n, r in cfg["rows"].items() if (x := r.get("deals")) is not None):
+        r, others = R.row_config(cfg, n), [R.row_config(cfg, m) for m in cfg["rows"] if m != n]        # nobody else may be read on its fewer deals
+        need(set(x) <= set(R.LIMITS) and all(34 <= v < cfg["attack"][s] for s, v in x.items()) and r["version"] and r["attack"] is True
+             and r["agent"] not in {o[k] for o in [r, *others] for k in ("base", "fixed", "best")} | {o["agent"] for o in others}, f"deals: {n} meets fewer of an attacker's deals than the fixed file")
     for n, r in cfg["rows"].items():
         if (x := r.get("look")) is not None:
             need(set(x) == {"kind", "spots", "seed", "least"} and x["spots"] >= 100 and x["least"] > 0 and R.row_config(cfg, n)["version"]
@@ -626,10 +635,11 @@ class Job:
         for k in range(len(R.LOOKS)):
             got, wanted = R.load(self.dir), {}
             for setting, deals in cfg["attack"].items():
-                first, n = looks(deals)[k]
-                for agent, fixed in attacked(cfg).items():
-                    if not R.attack(cfg, got, setting, agent, fixed)["done"]:
-                        for who in (fixed, agent):
+                for agent, r in attacked_rows(cfg).items():
+                    steps, fixed = R.attack_steps(cfg, setting, r), r["fixed"]
+                    if not R.attack(cfg, got, setting, agent, fixed, **steps)["done"]:
+                        for who in filter(None, (fixed, steps["base"], agent)):
+                            first, n = looks(R.deals_of(cfg, setting, r) if who == agent else deals)[k]
                             wanted[R.attack_name(setting, who, k)] = (setting, who, fixed, first, n, seed)
             self.attack(wanted)
             self.progress("attackers", k + 1)
