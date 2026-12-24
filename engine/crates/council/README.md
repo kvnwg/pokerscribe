@@ -46,16 +46,10 @@ council:FILE?tables=DIR&kinds=GTD
 
 `kinds=` leaves a kind out, for a test at a table made from that kind.
 
-**On top of a bot that somebody else made** (`crates/outside`): `council::outside::open("127.0.0.1:PORT?suits=on&notes=off&gate=off")`.
-No program takes that name yet. What it costs, and what is missing before its results count:
-`docs/research/runs/outside_bot/COUNCIL_ON_B.md`.
-
 ## What is checked
 
 - **It is the audit's council.** `tests/port.rs` plays stored hands again that the audit's program played, and
   makes the same move each time.
-- `tests/outside.rs`: on a stand-in for an outside bot, a whole session has no illegal move and no unusable answer, and
-  the threads change nothing.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
 
 ## What isn't there yet

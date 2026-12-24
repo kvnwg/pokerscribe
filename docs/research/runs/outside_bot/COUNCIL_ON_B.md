@@ -1,119 +1,122 @@
-# Can the council play on top of the outside bot's file B?
+# The council on the outside bot's file B
 
-24 December 2026, $0. **Status: built, and tried on the stand-in server only. B itself was never asked.** Nothing here says how much the council wins with B.
+24 December 2026, $0. **Status: built, and tried on B's real file with our own reader. The trial that says how much the council wins there is ready
+to start and hasn't been played.** No question goes to a server any more. The older page for the server route is in this file's history.
 
-**Yes, it can.** The council needs nothing from a file that B can't give. Two things stand between this and a real use:
+**Three things to know:**
 
-1. **Speed.** Through the adapter a small trial is possible at $0. The exam isn't: its weak tables alone would take about 46 hours of 64 cores without
-   memory and 245 with it. For the exam B needs a reader of our own.
-2. **Where B has no stored answer, the council takes a good player for a weak one.** The cure is small and worked on a toy. It has to be built
-   before the council's result on B can be trusted.
+1. **The council needs nothing from B that our reader can't give**, and the reader even says where B has no stored answer.
+2. **Those gaps are now treated.** Without that, the council takes a good player for a weak one. At the exam's weak tables they are rare
+   (0.23 to 0.29% of our decisions), at a table of calling stations a third.
+3. **One point of the treatment is different from what I had proposed.** Writing nothing into the notes about a hand with a gap was worse than writing
+   it down with the gap counted in the player's favour (section 3).
 
-The council is the one of #351 (`claude/council-5`). "Memory" is its notes and gate. No test of it on top of B exists, and #351's own open question (an attacker
-wins too much from it without memory, and can fool it with) isn't answered by another file underneath.
+## 1. What the council asks of the file underneath
 
-## 1. What the council asks of the file
-
-| It asks for | When | Can B give it? | Questions |
-| --- | --- | --- | --- |
-| The chances of the hand we hold | At each decision of ours | Yes | 1 |
-| The chances of **every** hand, at a move another player made ("would a copy of B do that?") | With memory: always, and again when the hand is over. Without: only when all kinds of model want another move | Yes, one hand a question | 169 before the flop, up to about 1,200 after it |
-| The chances of one hand after the other, while copies of B play the hand out (the hedge) | When all kinds of model want another move, about one decision in ten | Yes | 660 to 840 each time |
-| The betting tree, the card groups | Never | It can't, and needn't | 0 |
-
-**Counted on the stand-in:** one session of 300 hands at each of the exam's three weak kinds (tuning tables), suits asked once (`?suits=on`). The range is over the kinds.
-
-| | Without memory | With memory |
+| It asks for | When | Does the reader give it? |
 | --- | --- | --- |
-| Questions a session, B alone about 650 | 137,000 to 170,000 | 778,000 to 893,000 |
-| of them after the hand, for the notes | 0 | 376,000 to 487,000 |
-| Questions for a decision: the middle one | 1 | 170 |
-| the slowest of the quickest 90% | 1 to 900 | 1,500 to 2,000 |
-| the slowest of the quickest 99% | 4,400 to 4,900 | 2,600 to 3,500 |
-| the slowest | 8,600 | 5,400 |
+| The chances of the hand we hold | At each decision of ours | Yes |
+| The chances of **every** hand at another player's move ("would a copy of our file have done that?") | With memory always, and again when the hand is over | Yes, all of them in one question |
+| The chances of one hand after the other, while copies of the file play the hand out (the hedge) | When all kinds of model want another move | Yes |
+| Whether an answer is stored at all | Wherever it asks one of the first two | Yes, new: `Reader::unstored`. Our own files always have one |
+| The betting tree and the card groups | Never | Not needed |
 
-**In time, with 0.6 ms of one core a question.** That number is still an estimate. The other session's half-time result agrees with it: about 12 million decisions of
-B in at most 38 minutes, so at most 0.8 ms each if it has 4 cores, with everything else included. The stand-in bets differently from B, so read all of this as "about".
+## 2. What is different about B
 
-| | Without memory | With memory |
-| --- | --- | --- |
-| A decision: middle, 99%, slowest | under 1 ms, 3 s, 5 s | 0.1 s, 2 s, 3 s, and about 1 s more after each hand |
-| A session of 300 hands | 1.7 minutes of one core | 8.7 minutes |
-| **A trial as in #351** (167 sessions a kind) | **3.5 hours on 4 cores, $0** | 18 hours on 4 cores, $0 |
-| **The exam's weak tables** (108,000 sessions) | 46 hours of 64 cores, about $70 | 245 hours, about $370 |
+| | What it means for the council |
+| --- | --- |
+| **Other bets in its tree** (before the flop 40, 60, 100 and 200% of the pot, after it 50 and 100%, and all in) | Nothing to change. The council tries its own list of sizes on any file. The reader reads a bet that isn't in B's tree as B does, for each seat by itself |
+| **Its own card groups**, 200 a street | Nothing to change. The council asks about hands, never about groups |
+| **Situations without a stored answer.** B plays a simple rule there | The one real difference: section 3 |
+| **After a move of the council B is off its own path**, and so are all copies in the hedge | Hardly anything: 0.2 to 0.4% of the council's decisions are in a gap, and as many of plain B's in the same sessions |
 
-In #351 a trial of that size left an error of about 0.8 bb/100 for the three kinds together. That figure came from playing changed moves out 60 more
-times, which costs extra questions here. On our own files a decision takes 2 ms, 14 at worst.
+**What the hedge's "copies of our own file" are now: copies of B, the rule included.** That is right, because B and a copy of it really play the rule. Only where the
+council asks "was that one of us?" does a gap mean something else.
 
-## 2. Where B has no stored answer
+## 3. Where B has no stored answer
 
-There B plays a simple rule: 400 random endings against the price, then one move. It still says "blueprint" (found on `claude/outside-weak-1`). For the council that
-is a file that makes this one move with chance 1 and every other move never. What that does:
+There the bot counts 400 random endings against the price and makes one move. The council would read that as "our file always makes this move here, and never
+another one". A strong player who doesn't follow the rule to the letter then looks unlike us, the gate opens, and an attacker can choose such spots.
 
-- **Our own move and the hedge: right.** B, and a copy of B, really would play so.
-- **Judging a player: wrong, and in the dangerous direction.** The gate asks "is this player surely not like our file?". A strong player who doesn't follow the rule's
-  exact line gets the smallest chance there is (0.002) for it. One or two such moves can open the gate, and an attacker can steer into
-  these spots on purpose.
+**The treatment** (`engine/crates/council/src/gaps.rs`; on by itself for B, and our own files have no gaps, so nothing changes there):
 
-**Tried on a toy**, with #351's council and its memory. Our file is a formula. The five others play exactly that formula. Then our copy gets a hole: after the flop, in pots nobody raised before it, it plays a
-rule like B's instead. Nobody else changes. How often the gate is open against these equally good players (24 sessions, 120 players, seed 1,316,935):
+1. **A gap never speaks against anybody.** For the gate and the notes, a move in a gap counts as if our file would surely have made it, whatever it was. However somebody
+   fills B's gaps, the gate can't open on them because of that more often than it says it does (1 in 20).
+2. **The council is quiet.** B's own move is made if our own hand has no stored answer, and for the rest of the hand if at a move of a player still in more than
+   one in twenty of the hands that player could hold had none.
 
-| After | 10 hands | 25 | 50 | 100 | 150 | 300 |
+**Why not "write nothing into the notes"**, as I had proposed: such a hand usually says "like our file", and that was then lost. On the toy with the hole
+(five players who play exactly our file as it would be without the hole; 40 sessions, 200 players, cards 1,317,111):
+
+| How often the gate is open against them after | 25 hands | 50 | 100 | 150 | 300 |
+| --- | --- | --- | --- | --- | --- |
+| The rule taken at its word (`quiet=off`; the older run, 120 players) | 27% | 31% | 63% | 83% | **94%** |
+| Quiet, and nothing written down (my proposal) | 0 | 1.0% | 0.5% | 0.5% | 0 |
+| **Quiet, and written down with the gap in the player's favour (built)** | 0 | 0 | 0 | 0 | **0** |
+| Only the first point, never quiet (`quiet=1`) | 0 | 0 | 0 | 0 | 0 |
+
+**How often it happens on B** (`council/examples/gaps.rs`: plain B plays, and every hand is read again. Weak tables 1,316,638, cards 1,317,130):
+
+| Table | Our decisions | Our own hand has no answer | Quiet for another's move, at 1 in 100 | At 1 in 20 | At 1 in 5 | Quiet in all, at 1 in 20 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **The rule taken at its word, as today** | 20% | 27% | 31% | 63% | 83% | **94%** |
-| With the treatment below | 0 | 0 | 0 | 0 | 0 | **0** |
-| No hole, or everybody has the same one | 0 | 0 | 0 | 0 | 0 | 0 |
+| formula | 41,757 | 0.29% | 0.21% | 0.18% | 0.18% | **0.32%** |
+| amateur | 43,342 | 0.23% | 0.19% | 0.17% | 0.13% | **0.28%** |
+| learned | 42,205 | 0.23% | 0.15% | 0.14% | 0.13% | **0.24%** |
+| five copies of B | 47,806 | 0 | 0 | 0 | 0 | **0** |
+| five calling stations | 10,455 | 33.1% | 34.1% | 33.6% | 32.4% | **35.1%** |
 
-- **The open gate alone cost nothing there.** The council even won 14 ± 3 bb/100 more than the plain file, because the rule plays badly and these five don't
-  strike back. The harm comes from somebody who does: without the gate an attacker wins 14.9 ± 2.7 more from the council (#351), and 10 are allowed.
-- **With the treatment** the council left that table nearly alone: -0.04 ± 0.04, a change in very few hands.
-- That hole is far bigger than B's at the exam's weak tables, where 0.2 to 0.3% of B's decisions have no stored answer. It is nearer to a table of
-  calling stations (34%), and an attacker can choose such spots.
+- **So "one in twenty" is no longer a guess, it just doesn't matter:** at the weak kinds, one in a hundred or one in five would silence the council in nearly the same
+  decisions. A player either moved in a gap for most hands or for hardly any. And since point 1 holds below the line too, no share makes the gate unsafe.
+- The other session counted the same through the server: 0.29, 0.25 and 0.17% of B's decisions.
+- **What it leaves lying:** being quiet doesn't mend B's rule. At a table of calling stations a third of B's decisions come from it. That is a matter of the base, not of the council.
 
-**The simplest safe treatment, my proposal:**
+## 4. The trial
 
-1. **See it.** An answer with exactly one listed move isn't a stored one. The other branch's adapter already counts by that sign.
-2. **Then the council is quiet.** If a player still in made a move at a spot where B has no stored answer for more than one in twenty of the hands that player could hold, B's own
-   move is made for the rest of the hand. The same if our own hand has no stored answer.
-3. **And it learns nothing from it.** Such a hand isn't written into the notes on that player.
+**Written before it ran.** The council as it is frozen in #351 (with memory, hedge 0.3) against plain B, at the three weak kinds, tuning tables 1,316,636, cards 1,317,191
+(both unused so far), 167 sessions of 300 hands a kind.
 
-- **Why it is safe:** in such a hand the council does nothing. An attacker who steers there meets plain B.
-- **One thing to watch:** a hand that isn't written down can't speak for "like our file" either, so the gate can open a little sooner elsewhere. On the toy that is
-  probably the -0.04. The stricter form writes down what speaks for "like our file" and leaves out only the rest.
-- **What it costs:** the council's gain in those hands. Small at the exam's kinds, because the spots are rare there. Large at tables of callers. Not measured on B.
-- **"One in twenty" is a guess.** It should be read once on B: how often does it strike at the tuning tables? If that is under 1 decision in 100, it doesn't matter.
-- **It costs no more questions.** The answers are the ones the council has asked for anyway.
-- `?suits=on` stays exact too: only the rule looks at the names of the suits, and it no longer counts.
+```
+lab --file 'plcp:WEIGHTS/B-local-2e10.plcp?tables=DATA/buckets-200' --arms 'salt=1&home=seat' --table KIND \
+    --tables 1316636 --seed 1317191 --sessions 167 --hands 300 --price 60 --threads 4 --out trial-KIND.csv
+```
 
-**What it leaves lying:** at the amateur tables the few hands with a missing answer cost B 2.7 ± 0.2 bb/100 (half-time result). Being quiet doesn't mend that. Another move
-than the rule's there would, for example our own file's, but that is a change of the base and not of the council.
+`KIND` is `formula`, `amateur` and `learned`; `lab` is the council's example of that name. The same command gives the same rows on any machine and any number of threads.
 
-## 3. The smallest working version
+- **Read is *priced*, the average of the three kinds, by session.** The council pays on B if that is above 0 by 2.5 standard errors. Expected error: about 1.0, as in #351.
+  Nothing is adopted by it.
+- **Time: about 45 minutes on 4 cores, $0.** Measured: 20 core seconds a session with the pricing.
+- **Don't expect the +16.4 ± 0.5 of #351.** That was on a lab file, which is far weaker than B. In the 24 sessions that measured the time (tables 1,316,638, cards 1,317,130) the
+  council was at +1.6 ± 3.2. That is far too few to read, but it isn't a hint of 16.
 
-`council::outside::open("127.0.0.1:PORT?suits=on&OPTIONS")` (`engine/crates/council/src/outside.rs`, 40 lines) seats the council on any bot the adapter speaks to. Nothing the running
-measurement uses was changed.
+**Where it runs.** The plan was for the reader's session to run it. This session still has B's file from its first job (checksum checked again), and our reader needs nothing
+else, so it runs here, on this command. Whoever runs it again gets the same rows.
 
-| Checked on the stand-in | Main's council | #351's council |
-| --- | --- | --- |
-| Whole sessions of 300 hands: illegal moves | none in 2 (with memory, without) | none in 8 (two seeds, with memory and without) |
-| Refused questions, unusable answers | none in these 2 | none in the 2 where they were counted |
-| The same results on 1 and on 4 threads | yes | yes |
-| The same with `?suits=on` and `off` | yes | yes |
+## 5. What is built, and what isn't
 
-`engine/crates/council/tests/outside.rs` keeps this checked on main's council, with 300 hands without memory and 60 with it, so that it takes about a minute. The checks with #351's council
-ran in a scratch copy with both branches in it. That council isn't on main yet. The test runs there with `&salt=1&home=seat` added.
+| | State |
+| --- | --- |
+| The council on our reader, by name: `council:plcp:FILE?tables=DIR&...`, for the exam, the arena and the attackers (`search lbr6`) | Built |
+| The treatment, with tests on the toy with the hole and on a made-up file in B's format | Built |
+| Nothing changes on our own files | Checked against #351 on a lab file: the same rows to the last digit in 16 sessions with memory, without, and without a salt; the same 40 deals of fcpa6 |
+| Speed (24 sessions, 4 threads, with the reader before it was made faster) | A decision takes 6 to 9 ms in the middle. At 99% 64 to 100 ms while B's file still comes from the disk, 27 to 37 once it is in memory, 234 at worst. The notes are 28 to 52 ms more for each decision |
+| The trial | See section 4 |
+| **Next, in this order** | |
+| 1. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
+| 2. The exam's settings file for the council on B | After the trial, if it pays. #359 has the kit |
 
-`council_on_b/` holds what the counts and the toy came from: two small programs, the trial of the treatment as a patch on #351's council, and `results.txt`.
+**Where the code is.** It stands on two branches that aren't on main yet, `claude/council-5` (the council, frozen) and `claude/outside-reader-1` (the reader). Until it has a branch
+of its own it lies here as a patch:
 
-## 4. What is still to build, in this order
+```
+git checkout -b claude/council-on-b 12dfd64b             # claude/council-5
+git merge -X theirs dccc1dda                             # claude/outside-reader-1
+git am docs/research/runs/outside_bot/council_on_b/council-on-b.patch
+```
 
-1. **The treatment of section 2**, after #351 is merged, with a test. `council_on_b/treatment.patch` shows the four small places, but asks only "is anything stored in this
-   situation?". The version for B has to count hands.
-2. **A name for it**, so that the exam and the attackers can seat it. `council:` opens strategy files only.
-3. **The trial at $0**, without memory, where B runs: 167 sessions a kind on tuning tables. **Plain B must sit as the council with `kinds=none&notes=off&gate=off`**: then both draw their
-   moves with the same number. B's own seat draws with a number of its server, and the comparison gets noisier. (`kinds=none` alone asks B for notes it
-   never uses.)
-4. **Our own reader of B's file**, before any exam and before fcpa6 plays against the council on B. `WHY_AND_WHAT_NOW.md`, section 2, lists what it takes.
+- **The two branches don't merge cleanly with each other:** both change `search/src/agents.rs` at the same place. The patch puts back what `-X theirs` drops there.
+- **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** This patch replaces it.
+- **The freeze:** `FROZEN.md` names the whole `engine/` folder. On our own files not one move changes, so the version is the same; but the folder isn't, and the freeze needs a line
+  about that when this is merged.
 
-**For long runs:** the adapter keeps answers across sessions and drops the older half when there are too many. The hedge asks one hand at a time in many
-situations, and each situation takes some 5 KB, so expect up to about 3 GB of memory (worked out, not measured).
+**What left this pull request:** the council's way through the server (`council/src/outside.rs` and its test), the two programs that counted its questions, and the first trial of the
+treatment. The adapter for the attackers and the exam's `outside:` arm stay, because the reader was checked with them.

@@ -167,10 +167,12 @@ More training still helps a lot. On the first deals, the same file after 15 minu
 
 1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). Used: 1,316,901 to 1,316,908, for debugging and the ARM check 1,316,912, and in the full-size match 1,316,913 to 1,316,917. The author's program ran on its own default seed 1.
 On the stand-in only, never on the bot: 1,316,931 and 1,316,932 (`AS_BASE.md`), 1,316,934 and 1,316,935 (`COUNCIL_ON_B.md`).
+**From other ranges, for the council on B:** cards 1,317,111 (the toy), 1,317,130 (gaps and speed) and 1,317,191 (the trial) from "council-build"; weak tables 1,316,638 (gaps and speed) and
+1,316,636 (the trial) from "exam-tuning".
 
 ## Files
 
 `download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file),
 `results/` (every match, the training's line in `train.txt`, its settings in `spec.txt`), `PLAN_FULL_SIZE.md`,
 `AS_BASE.md` (should its file be our base? not measured yet) and `as_base/` (the scripts for that),
-`COUNCIL_ON_B.md` (can our council play on top of it?).
+`COUNCIL_ON_B.md` (can our council play on top of it?) and `council_on_b/` (its code as a patch, and the raw output).

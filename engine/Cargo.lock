@@ -220,9 +220,7 @@ dependencies = [
  "eval",
  "lbr",
  "nlhe",
- "outside",
  "rayon",
- "serde_json",
 ]
 
 [[package]]
