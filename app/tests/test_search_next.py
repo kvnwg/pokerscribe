@@ -178,3 +178,31 @@ def test_the_river_match_passes_only_ahead_of_strangers_and_nowhere_clearly_behi
     assert say(3.0, {}, big=1.0).endswith("For the exam: river, big pots too.")
     assert say(3.0, {}, big=-0.5).endswith("For the exam: river.")
     assert say(3.0, {}, illegal=1).startswith("an illegal move")
+
+
+def among_b(tmp_path, gain, sessions=2400, illegal=0, spread=23.0):
+    """A made-up match among five of the outside bot, in lines of 100 sessions: big pots too wins `gain` over the file."""
+    rng = random.Random(3)
+    lines = []
+    for first in range(0, sessions, 100):
+        file = [rng.gauss(5, 60) for _ in range(100)]
+        arms = [file, [x + rng.gauss(gain / 2, spread) for x in file], [x + rng.gauss(gain, spread) for x in file]]
+        sums = lambda x: [sum(x), sum(v * v for v in x)]
+        minus = [{"a": a, "b": b, "sums": sums([x - y for x, y in zip(arms[a], arms[b])])} for a in range(3) for b in range(a + 1, 3)]
+        lines.append({"table": "outside", "base": "B1q", "first": first, "sessions": 100, "arms": [sums(x) for x in arms], "minus": minus,
+                      "illegal": [0, 0, illegal], "seconds": 1.0})
+    path = tmp_path / "lines.jsonl"
+    path.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    return str(path)
+
+
+def test_the_match_among_the_outside_bot_is_read_by_its_rule(tmp_path, capsys):
+    read = load("river/among_b")
+    for gain, said in ((3.0, "The gain holds"), (-3.0, "It doesn't hold"), (0.0, "Not shown")):
+        read.main([among_b(tmp_path, gain)])
+        out = capsys.readouterr().out
+        assert out.splitlines()[-1].startswith(said), out
+    with pytest.raises(SystemExit, match="2300 of 2400"):
+        read.main([among_b(tmp_path, 3.0, sessions=2300)])
+    with pytest.raises(SystemExit, match="illegal"):
+        read.main([among_b(tmp_path, 3.0, illegal=1)])
