@@ -61,7 +61,7 @@ def test_runs_on_other_hands_are_refused(tmp_path):
 
 def rivers(tmp_path, losses):
     for n, loss in losses.items():
-        spots = [{"table": "stations", "deal": d, "pot": 1000.0, "file": [0.2 + 0.01 * d], "searcher": [loss + 0.001 * d],
+        spots = [{"table": "stations", "deal": d, "pot": 1000.0, "file": [200 + 10 * d], "searcher": [1000 * loss + d],
                   "seconds": [n / 1e5]} for d in range(20)]
         (tmp_path / f"river-{n}-1.json").write_text(json.dumps({"a_spots": [{"kind": "river3", "spots": spots}]}))
     return load("repairs_read").spots(tmp_path, 1)

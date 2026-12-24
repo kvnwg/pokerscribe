@@ -70,12 +70,13 @@ def chosen(runs):
 
 
 def spots(folder, i):
-    """{iterations: {spot: (the file's loss, the searcher's, in shares of the pot; the pot in big blinds; seconds a solve)}}"""
+    """The page's file has losses in chips. Here: {iterations: {spot: (the file's loss, the searcher's, in shares of the pot; the pot in big blinds; seconds a solve)}}"""
     runs = {}
     for p in sorted(pathlib.Path(folder).glob(f"river-*-{i}.json")):
         kind, = json.loads(p.read_text())["a_spots"]
         mean = lambda x: sum(x) / len(x)
-        runs[int(p.name.split("-")[1])] = {(s["table"], s["deal"]): (mean(s["file"]), mean(s["searcher"]), s["pot"] / 100, mean(s["seconds"]))
+        runs[int(p.name.split("-")[1])] = {(s["table"], s["deal"]): (mean(s["file"]) / s["pot"], mean(s["searcher"]) / s["pot"], s["pot"] / 100,
+                                                                  mean(s["seconds"]))
                                            for s in kind["spots"]}
     if any(r.keys() != next(iter(runs.values())).keys() for r in runs.values()):
         raise ValueError("the runs didn't score the same spots")
