@@ -9,6 +9,7 @@ publish = false
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
+lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 # A bot somebody else made, running as its own program.
 outside = { path = "../outside" }
@@ -18,11 +19,10 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+abstract_game = { path = "../abstract_game" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
 council = { path = "../council" }
-# examples/river_look.rs reads finished hands.
-lbr = { path = "../lbr" }
 
 [[bin]]
 name = "exam"
