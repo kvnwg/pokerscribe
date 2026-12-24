@@ -375,12 +375,14 @@ class Bot:
         for old in ("packages", "build"):
             shutil.rmtree(self.path(old), ignore_errors=True)
         # cargo checks each package against the source's own lock file. It starts in an empty folder:
-        # a settings file of theirs could name programs to run.
+        # a settings file of theirs could name programs to run. With another CARGO_HOME it finds its
+        # rustc on the PATH only, and on the rented machine Rust's folder isn't there by itself.
         empty = self.path("empty")
         os.makedirs(empty, exist_ok=True)
+        path = os.path.dirname(self.cargo) + os.pathsep + os.environ.get("PATH", os.defpath)
         self.run("download-packages", [self.cargo, "fetch", "--locked", "--manifest-path",
                                        self.path("code", "Cargo.toml")],
-                 cwd=empty, env={**self.env, "CARGO_HOME": self.path("packages")}, limit=1200)
+                 cwd=empty, env={**self.env, "CARGO_HOME": self.path("packages"), "PATH": path}, limit=1200)
 
     def fetch_weights(self) -> None:
         with ThreadPoolExecutor(2) as ex:
