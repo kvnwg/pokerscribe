@@ -302,6 +302,7 @@ def test_mmd_self_play_learns_kuhn():
         assert ck[0]["exploitability"] > 0.4 and ck[-1]["exploitability"] < 0.1, [c["exploitability"] for c in ck]
 
 
+@pytest.mark.alone  # the job has to be under way within 3 s (pytest.ini)
 def test_the_queue_stops_the_first_job_on_purpose_and_resumes_it(tmp_path):
     j = queue.job("screen", "kuhn2", "M2", 5, 600_000, 1.0, interrupt_after=3.0, root=str(tmp_path))
     out = subprocess.run([sys.executable, "-c",
