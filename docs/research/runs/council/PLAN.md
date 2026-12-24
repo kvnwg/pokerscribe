@@ -896,6 +896,25 @@ row to reach +5 is known without playing it, from what was paid and how many han
 The earlier runs gave 0.18 ± 0.04. With 2 sessions the error is about 0.1, so those rows are still ruled out by many errors, or not. If one of them comes within three errors of +5, it gets its 8 sessions. The order: the
 rows with 8 sessions, then **one council alone with four plain files**, measured directly after 5 limps, then the two smarter fakers, then the rows with 2.
 
+### One council among four real weak players: beside bar 2, no bar (24 December 2026, 16:09 UTC), written before it ran
+
+**Why.** That is how a bot sits that is made for tables of weaker players, and there the faker has two advantages. The gate opens with more players still in the hand, so a strike may win more. And the price is 0.06, not
+0.30, because nobody else there looks like our file. My "one council alone" sat with four copies of our file, where the gate opens only when all four have folded.
+
+**What runs** (`examples/lone.rs`). The faker plays our file for 100 hands, while the council gets to know the four others. Then they limp until the gate is open to them, five times at least, and strike as fcpa6. The council's notes stand
+still from there. The same deals are played with our file in the council's seat. LBR6 reads all five players exactly; the weak ones roll dice that depend only on the spot and the hand. Each of the three weak kinds: 12 sessions
+of 1,000 deals. Seeds: 1,317,157 for the hands before, 1,317,158 for LBR6's deals, weak tables 1,316,626.
+
+**What it tells:** what a strike wins from this one council, in big blinds a hand. From that: the worth of a session to them (125 open hands on the credit at 0.06), and what the frozen version would lose.
+
+| A strike wins a hand | What it means |
+| --- | --- |
+| below 0.06 | Only the credit pays: at most +2.5 bb/100 over a session |
+| 0.06 to 0.085 | Paying begins to pay, up to +5 |
+| above 0.085 | Somebody who pays in small coins could take more than 5 from a council that sits alone. Then that goes into the first lines and on the label |
+
+**What I expect:** 0.03 to 0.08. Whatever comes out, the bars and the settings stay as they are.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -955,6 +974,7 @@ rows with 8 sessions, then **one council alone with four plain files**, measured
 | 1,317,149 | "Pays first", bar 3: the cards among strangers |
 | 1,317,150, 1,317,154, 1,317,155 | "Pays first", bar 2: the cards of the acting hands, the live fakers' cards (weak tables 1,316,624), fcpa6's deals |
 | 1,317,156 | "Pays first", bar 2: the two smarter fakers |
+| 1,317,157, 1,317,158 | "Pays first": one council among weak players: the hands before, LBR6's deals (weak tables 1,316,626) |
 | 1,317,117 | "Pays first": the `gut` kind, only if all bars hold (weak tables 1,316,625) |
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
