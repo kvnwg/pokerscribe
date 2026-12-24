@@ -204,6 +204,11 @@ pub struct Training {
     /// the files that record them are as before.
     #[serde(default, skip_serializing_if = "is_false")]
     pub every_hand: bool,
+    /// With `every_hand`: update only this many of the hands in each traversal, drawn at
+    /// random (`cfr::MccfrConfig::hands_per_deal`). All of them, and left out of the JSON,
+    /// when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hands_per_deal: Option<u32>,
 }
 
 impl Default for Training {
@@ -219,6 +224,7 @@ impl Default for Training {
             pruning: None,
             dense: None,
             every_hand: false,
+            hands_per_deal: None,
         }
     }
 }
@@ -245,6 +251,14 @@ impl Training {
                 return Err("`training.every_hand` trains without `pruning`".into());
             }
         }
+        if let Some(hands) = self.hands_per_deal {
+            if !self.every_hand {
+                return Err("`training.hands_per_deal` needs `\"every_hand\": true`".into());
+            }
+            if hands == 0 {
+                return Err("`training.hands_per_deal` is at least 1".into());
+            }
+        }
         Ok(())
     }
 
@@ -256,6 +270,9 @@ impl Training {
             Sampling::External
         };
         let mut cfg = MccfrConfig::new(sampling, self.seed).threads(self.threads);
+        if let Some(hands) = self.hands_per_deal {
+            cfg = cfg.hands_per_deal(hands);
+        }
         if let Some(scale) = self.compact_scale {
             cfg = cfg.compact(scale);
         }
@@ -755,6 +772,31 @@ mod tests {
         assert!(unknown.menus().unwrap_err().contains("six-lean"));
         let seven = TableSpec { players: 7, ..spec };
         assert!(seven.menus().is_err());
+    }
+
+    #[test]
+    fn hands_a_deal_are_in_the_json_and_the_run_only_when_asked_for() {
+        let dense = r#"{"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3.1e6,
+            "linear": null, "pruning": null, "dense": {}, "every_hand": true"#;
+        let read = |rest: &str| serde_json::from_str::<Training>(&format!("{dense}{rest}}}"));
+        let all = read("").unwrap();
+        assert_eq!(all.hands_per_deal, None);
+        assert!(!serde_json::to_string(&all)
+            .unwrap()
+            .contains("hands_per_deal"));
+        assert_eq!(all.mccfr_config().hands_per_deal, None);
+        let some = read(r#", "hands_per_deal": 32"#).unwrap();
+        some.check(true).unwrap();
+        assert_eq!(some.mccfr_config().hands_per_deal, Some(32));
+        let text = serde_json::to_string(&some).unwrap();
+        assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), some);
+        let none = read(r#", "hands_per_deal": 0"#).unwrap();
+        assert!(none.check(true).unwrap_err().contains("at least 1"));
+        let today = Training {
+            every_hand: false,
+            ..some
+        };
+        assert!(today.check(true).unwrap_err().contains("every_hand"));
     }
 
     /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every

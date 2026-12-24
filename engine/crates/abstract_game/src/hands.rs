@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use cfr::{After, HandGame, Payoff, Point, Rng};
+use cfr::{draw_hands, After, HandGame, Payoff, Point, Rng};
 use nlhe::{Card, HandRanker, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
@@ -376,6 +376,15 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
             }
         }
         deal.hands.len()
+    }
+
+    fn keep_hands(&self, deal: &mut HandDeal, hands: usize, keep: usize, rng: &mut Rng) {
+        draw_hands(hands, keep, rng, |i, j| {
+            deal.hands.swap(i, j);
+            deal.ids.swap(i, j);
+        });
+        deal.hands.truncate(keep);
+        deal.ids.truncate(keep);
     }
 
     fn hand_buckets(&self, deal: &HandDeal, round: usize, out: &mut [u8]) {
