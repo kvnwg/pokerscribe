@@ -96,7 +96,8 @@ says nothing about our real files.
 **Again on a bare machine (24 Dec 2026, $0), after the first start stopped for want of `rustc`.** The whole job ran in
 an empty Debian 12 with only what the rented machine has: a C compiler, curl, Python 3.11, and Rust in
 `/opt/pscloud/rust`, not on the PATH. It started as the machine's service does, with the real six arrangements (up to
-16 servers with 8 threads each), and ended with the reader's print. Nothing else was missing.
+16 servers with 8 threads each), and ended with the reader's print. Nothing else was missing. A stop there ended
+cleanly. Network ports are enough for 64 cores: about 13,000 of 28,000 at 25 times this speed.
 
 **Not tested here:** the rented machine itself (ARM, 64 cores), our full-size files, and the lock against a real
 cloud metadata address. The job checks the lock again there before it runs anything of theirs, and measures the speed
