@@ -55,6 +55,9 @@ Until then only the steps and the missing files are looked at.
 
 **Shown beside it, no rules:** what fcpa6 wins in flops of three or more players and in limped ones among them, whether the bigger tree gains on today's in the second half of the training, how often each file limps, and the memory.
 
+**The machines may differ in nothing but their seeds** (and in which tree they train first). The reader checks it from their lines and refuses the whole reading otherwise: the same card tables, each machine's own seeds, the same
+number of sessions and seconds of training, and errors of the cards that fit the same number of deals (the number itself isn't in the lines). How many rounds each made in its time is shown.
+
 ## What it can't show
 
 - **200 card groups**, and a long training. A full-size file gets about 20 times these rounds for 3.3 times the groups (estimated).

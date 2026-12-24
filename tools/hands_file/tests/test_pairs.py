@@ -95,9 +95,10 @@ def test_the_error_is_the_larger_of_the_two():
     lambda p: p["free"]["nits"].update(sessions=40),
     lambda p: p["train"]["mwi"]["files"].pop(),
     lambda p: p["train"]["lean"]["files"][1].update(seconds=1800),
+    lambda p: p["among"].update({"mwi-2": [9.0, 0.142]}),
 ])
 def test_a_machine_that_played_something_else_is_refused(tmp_path, capsys, change):
     made = six()
     change(made[3])
-    with pytest.raises(AssertionError, match="machine 4: "):
+    with pytest.raises(AssertionError, match="machine 4: |not the same number of deals"):
         answer(tmp_path, capsys, made)

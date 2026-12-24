@@ -112,6 +112,10 @@ def same_test(pairs):
             f = p["train"][x]["files"]
             assert len(f) == files and abs(f[-1]["seconds"] - whole) < 0.05 * whole, f"machine {m}: {x} wasn't trained for {whole} seconds"
     assert len({p["machine"] for p in pairs}) == len(pairs)
+    # How many deals isn't in the lines, but half as many would make the error of the cards 1.4 times as large.
+    for name, f in [(f"among strangers, {k}", lambda p, k=k: p["among"][k][1]) for k in pairs[0]["among"]] + [("fcpa6", lambda p: p["fcpa6"]["all"]["lean"][1])]:
+        errors = [f(p) for p in pairs]
+        assert max(errors) < 1.25 * min(errors), f"{name}: not the same number of deals on every machine? Errors {errors}"
 
 
 def read(folder):
