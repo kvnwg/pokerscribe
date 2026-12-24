@@ -24,13 +24,17 @@ R4 = {"r-plus": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formul
 SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur": (55, 55), "learned": (51, 51), "fcpa6": 478, "wide-t": 669}
 # What the five hours add to L4096's level (length.py, the middle), and what the two raises change in the lab: this tree minus Route L's.
 TRAINING = 0.35
-LAB = {"weak": -1.1, "fcpa6": -6.4, "wide-t": -14.5}
+# "weak": the audit's six weaker rows, +4.0 for this tree against +9.4 for Route L's, scaled to what limps gave at full size (+3.3, not +9.4).
+LAB = {"weak": -1.9, "fcpa6": -6.4, "wide-t": -14.5}
+# What the two raises cost among strong files. Read by the free check (question 7, among strangers); None: not read yet, so only the row of costs is printed.
+COST = None
+COSTS = (0, 0.2, 0.3, 0.4, 0.5, 0.75)
 # name: the share of the training's gain among strong files, of the lab's gain against attackers, of the lab's loss at the weak tables
 CASES = {"1. As in the lab": (1, 1, 1), "2. Half of the gains, all of the loss": (0.5, 0.5, 1), "3. The two raises do nothing at full size": (1, 0, 0)}
 
 
-def truth(training: float, safety: float, weaker: float) -> dict:
-    t = {k: v + training * (-TRAINING if k == "turned" else TRAINING) for k, v in L4096.items()}
+def truth(training: float, safety: float, weaker: float, cost: float = 0.0) -> dict:
+    t = {k: v + (training * TRAINING - cost) * (-1 if k == "turned" else 1) for k, v in L4096.items()}
     t.update({k: v + training * TRAINING + weaker * LAB["weak"] for k, v in L4096.items() if k in R.WEAK})
     return {**t, **{k: L4096[k] + safety * LAB[k] for k in R.LIMITS}}
 
@@ -66,7 +70,7 @@ def main() -> None:
     print("| The truth | Against R4: strong files, weak tables | fcpa6 | Adopted | Wins the strong question | Wins the weak one | What stops it |\n"
           "| --- | --- | --- | --- | --- | --- | --- |")
 
-    def play(name: str, true: dict) -> float:
+    def play(name: str, true: dict) -> tuple:
         said = Counter()
         for _ in range(repeats):
             j = R.judge(row, drawn(row, cfg, true, rng))
@@ -75,12 +79,15 @@ def main() -> None:
         why = ", ".join(f"{k[6:]} {v / repeats:.2f}" for k, v in said.most_common() if k.startswith("fails") and v / repeats >= 0.005) or "nothing"
         if name:
             print(f"| {name} | {gap[0]:+.1f}, {gap[1]:+.1f} | {true['fcpa6']:+.1f} | **{said['adopt'] / repeats:.2f}** | {said['strong'] / repeats:.2f} | {said['weak'] / repeats:.2f} | {why} |")
-        return said["strong"] / repeats
+        return said["strong"] / repeats, said["adopt"] / repeats
 
     for name, shares in CASES.items():
-        play(name, truth(*shares))
+        play(name, truth(*shares, cost=COST or 0.0))
+    print("\n| Adopted, if the two raises cost this much among strong files | " + " | ".join(map(str, COSTS)) + " |\n| --- |" + " --- |" * len(COSTS))
+    for name, shares in list(CASES.items())[:2]:
+        print(f"| {name} | " + " | ".join(f"{play('', truth(*shares, cost=c))[1]:.2f}" for c in COSTS) + " |")
     print("\nHow far ahead of R4 it must be, at every strong file alike, to win the strong question:",
-          ", ".join(f"+{x:.1f}: {play('', {**truth(1, 1, 1), **{k: R4[k] + x for k in row['pool']}}):.2f}" for x in (0.2, 0.4, 0.6, 0.8)))
+          ", ".join(f"+{x:.1f}: {play('', {**truth(1, 1, 1), **{k: R4[k] + x for k in row['pool']}})[0]:.2f}" for x in (0.2, 0.4, 0.6, 0.8)))
 
 
 if __name__ == "__main__":

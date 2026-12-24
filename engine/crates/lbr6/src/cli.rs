@@ -64,7 +64,8 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      wide-t (LBR6-wide-T: every street, 0.2/0.5/1/1.1/2 pots, min-raises, all
                      in, limps, opens of 2, 3.5 and 5 bb; also \"wide\"), wide-h (LBR6-wide-H,
                      the held-out grid: never run it before a gate, ROADMAP 2.6), fcpa-all,
-                     fcpa-flop, fcpa-river (check or call until then), fc-all.
+                     fcpa-flop, fcpa-river (check or call until then), fc-all, off6 (fcpa6
+                     with 0.5 and 2 pots in place of one: a diagnostic, in no gate).
   --play SPEC        LBR6's own strategy on the streets it plays (fcpa6: before the flop).
                      Default: the first opponent's.
   --players N        Table size, 2 to 6 (default 6).

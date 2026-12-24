@@ -2,7 +2,9 @@
 """Stand-in for the ``blueprint`` that tools/big_tree/job.py runs: tools/fast_trainer's (its docstring
 has the switches), which also refuses a training whose files would be made in memory, and plays the
 first stretch of a training: reports at 0.4 of FAKE_SPEED, then as many at FAKE_SPEED, and a save
-when it is told to stop. FAKE_STRETCH (1000000 unless set): the iterations between two reports."""
+when it is told to stop. FAKE_STRETCH (1000000 unless set): the iterations between two reports.
+FAKE_LOSE_MACHINE (a number): the machine is gone once that many strategy files are written, between
+the last one and its line in stages.jsonl."""
 import json
 import os
 import signal
@@ -54,7 +56,23 @@ def train(argv):
     return first_stretch(o, cfg) if len(cfg["strategies"]["at"]) == 1 else plain(argv)
 
 
+def lose_machine(path, mode="r"):
+    """open(), but for the line of file FAKE_LOSE_MACHINE: its checkpoint is saved before a strategy file
+    (as the engine does it), the file is there, and then the job and the trainer die at once."""
+    if os.path.basename(path) == "stages.jsonl" and mode == "a":
+        d = os.path.dirname(path)
+        files = [x for x in os.listdir(d) if x.startswith("big-tree-") and x.endswith(".bps")]
+        if len(files) == int(os.environ["FAKE_LOSE_MACHINE"]):
+            with open(os.path.join(d, "checkpoint.ckpt"), "w") as f:
+                json.dump({"iterations": max(int(x[len("big-tree-"):-len(".bps")]) for x in files)}, f)
+            os.kill(os.getppid(), signal.SIGKILL)
+            os.kill(os.getpid(), signal.SIGKILL)
+    return open(path, mode)
+
+
 plain, F.train, F.label = F.train, train, label
+if os.environ.get("FAKE_LOSE_MACHINE"):
+    F.open = lose_machine
 
 if __name__ == "__main__":
     sys.exit(F.blueprint(sys.argv[1:]) or 0)

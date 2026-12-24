@@ -210,6 +210,34 @@ def test_a_stop_in_the_first_stretch_reads_the_speed_again_from_there(machine):
     assert s["iterations_per_second"] == pytest.approx(machine.speed) and s["trained"] == 14000000
 
 
+@pytest.mark.parametrize("n", [2, 4])
+def test_a_machine_lost_between_a_file_and_its_line_costs_only_the_line(machine, n):
+    assert machine.run(FAKE_LOSE_MACHINE=n).returncode == -signal.SIGKILL
+    at = machine.read("points")["at"]
+    with open(os.path.join(machine.dir, "stages.jsonl")) as f:
+        assert [json.loads(x)["iterations"] for x in f] == at[:n - 1]
+    assert os.path.exists(os.path.join(machine.dir, f"big-tree-{at[n - 1]}.bps"))
+    r = machine.run()
+    assert r.returncode == 0, r.err
+    s = machine.read("summary")
+    assert s["complete"] and s["outcome"]["exam"] == f"big-tree-{at[3]}.bps"
+    files = s["training"]["files"]
+    assert [x["train_seconds"] is None for x in files] == [i == n - 1 for i in range(4)]
+    assert files[n - 1]["sha256"] and s["curve"][n - 1]["core_hours"] is None
+    text = prepare().result(machine.dir)
+    assert text.count("hours unknown (its line was lost with a machine)") == 1 and "NOT FINISHED" not in text
+
+
+def test_a_file_that_isnt_as_big_as_its_tree_is_refused(machine):
+    points = os.path.join(machine.dir, J.POINTS)
+    stop_when(machine, lambda: os.path.exists(points) and len(machine.calls("train")) == 1 and os.path.exists(
+        os.path.join(machine.dir, "stages.jsonl")), FAKE_TRAIN_SLEEP=0.7)
+    with open(os.path.join(machine.dir, f"big-tree-{machine.read('points')['at'][0]}.bps"), "a") as f:
+        f.write("x" * 5000)
+    r = machine.run()
+    assert r.returncode != 0 and "as big as each other" in r.err
+
+
 def test_a_lost_log_is_reported_and_loses_no_file(machine):
     r = machine.run(FAKE_NO_LOG=1)
     assert r.returncode == 0, r.err
