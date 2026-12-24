@@ -953,6 +953,17 @@ LBR6's deals, weak tables 1,316,626.
 
 **What I expect:** 0.03 to 0.08. Whatever comes out, the bars and the settings stay as they are.
 
+### The blind reading of the safer version, written before it ran (24 December 2026, 16:44 UTC)
+
+The three bars hold, the version is frozen (`FROZEN_PAYS.md`). So one reading at the kind of weak player that a session wrote without knowing the council (`gut`), on fresh seeds: 167 sessions of 300 hands, five such players, the same cards for the plain
+file, the frozen version and this one, priced, the chips beside it. Cards 1,317,117, weak tables 1,316,625.
+
+- **It holds** if it is above the plain file by 2.5 errors and keeps at least two thirds of what the frozen version wins on the same cards, as in bar 1.
+- **It holds partly** if only the first is true, and **it doesn't hold** otherwise.
+
+One reading, and the version stays as it is. The kind isn't new to the council's work any more: the frozen version was read there this morning. But nothing in the rule for the account was chosen on it. **I expect** about 80%: these players open the gate
+sooner, play more hands and give more away.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
