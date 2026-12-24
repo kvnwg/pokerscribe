@@ -69,7 +69,7 @@ def rivers(tmp_path, losses):
 
 def test_more_iterations_stop_paying_under_a_tenth_of_a_big_blind(tmp_path, capsys):
     # A pot of 10 big blinds: 1% of it is 0.1 of a big blind.
-    runs = rivers(tmp_path, {4096: 0.14, 32768: 0.05, 65536: 0.03, 131072: 0.021, 200000: 0.02})
+    runs = rivers(tmp_path, {4096: 0.14, 32768: 0.035, 65536: 0.02, 131072: 0.012, 200000: 0.011})
     read = load("repairs_read")
     assert list(runs) == [4096, 32768, 65536, 131072, 200000]
     assert read.enough(runs) == 65536
