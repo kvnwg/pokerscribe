@@ -16,6 +16,9 @@ from app.solver.exploitability import exploitability
 from .solver_games import (HALF_STREET, POT, bluff_share_of_bets, call_share, half_street_spot,
                            value_bet_share)
 
+# It measures time: run by itself, never beside other tests (pytest.ini, "alone").
+pytestmark = pytest.mark.alone
+
 BUDGET_MS = 2000  # offline: the answer keys get more time than a live decision
 MAX_EXPLOITABILITY = 0.002  # share of the pot
 FREQ_TOL = 0.02  # how close each frequency must be

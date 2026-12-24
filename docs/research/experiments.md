@@ -11686,7 +11686,22 @@ on 4 cores, one on R+'s cards and one on the new ones. **`runs/exam/strangers/se
   At 20M +1.89 ± 0.58. With the fast trainer +25.17 ± 0.62 and +1.23 ± 0.58.
 - **The second mark was changed after these figures were read, and before the run** (24 December, by the manager; the owner is told before
   saying yes). It asked for a clear loss of the thinking step. Now it asks that the win is gone: the upper end of the 95% range below +2
-  bb/100, on 45,000 sessions instead of 15,000. The strict reading is still printed. The full-size run (cap $4) isn't launched.
+  bb/100, on 45,000 sessions instead of 15,000. The strict reading is still printed. The full-size run is the next entry.
+
+## Our own second stranger for the exam: it is one (24 Dec 2026, $1.67)
+
+One training of 2,048M iterations with today's trainer and tree on the new cards, then matches in the same job. Marks fixed before the run.
+**`runs/exam/strangers/second/RESULTS.md`.** Seeds 1,317,262 to 1,317,264; the thinking step on 1,316,645 to 1,316,649.
+
+- **Result: a stranger.** Against R+ it is at -0.25 ± 0.18 alone among five and -0.32 ± 0.18 in the other seating (each had to be above -2 at worst).
+  The thinking step wins +0.44 ± 0.25 among five of it, at best +0.93 (had to be below +2). Among copies of R+ it won +25.16 ± 0.67.
+- **By the second mark as first written it would have failed:** the thinking step doesn't clearly lose. The mark was changed before the run, by the
+  manager.
+- **The exam has its two full-size strangers** and can adopt a version from now on. This file itself is only an opponent.
+- **A hint about the cards:** at R+'s length (1,024M) the file is 0.73 ± 0.13 behind R+, so R+'s way of describing hands looks better at full size.
+  At 40M iterations there was no difference. One seed of each, so not a finding.
+- **The second half of the training** brought +0.44 ± 0.10. Speed 641,000 iterations a second over the whole training, 15% under the first minute's figure.
+- Launched from a branch before its merge, because the Mac's battery was nearly empty. Main was the same code afterwards. 65 minutes, no Spot stop.
 
 ## Research notes (paraphrased, with sources)
 

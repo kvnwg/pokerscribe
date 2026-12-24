@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest>=7
 pytesseract>=0.3.10
+pytest-xdist==3.9.0  # several processes: python -m pytest -n 4 -m "not alone", then -m alone
