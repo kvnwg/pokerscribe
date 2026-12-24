@@ -577,8 +577,9 @@ The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3,
 
 - **Step 1: both are safe.**
 - **With step 1b, the rule in force: *with*.** *Without* is out, because fcpa6 wins +14.9 more from it. So the frozen version is the right one.
-- **As first written: not told yet.** The average's error is 0.52 and the rule wants 0.5 at most. So 100 more sessions a kind are played (tables 1,316,622, cards 1,317,145 to 147), a
-  size fixed before they ran. It can't change the choice; it only says what the older rule would have done.
+- **As first written: also *with*.** The average's error was 0.52 and the rule wants 0.5 at most, so 100 more sessions a kind were played (tables 1,316,622, cards 1,317,145 to 147), a
+  size fixed before they ran. All 600 a kind together: *with* +16.3 ± 0.5, *without* +15.7 ± 0.5, the difference +0.6 ± 0.5 with an upper bound of +1.5. *Without* would have
+  needed that bound below +1.0. **So both verdicts agree.**
 - The amateur's higher reading in the hedge's run (+20.2 ± 2.1) was luck: here it is +17.4, between that one and the first (+11.7 ± 1.3).
 
 ## The blind check: a kind of weak player nobody here has seen, written before it was opened (24 December 2026, 10:41 UTC)
