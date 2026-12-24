@@ -89,7 +89,8 @@ def result(folder: str) -> str:
         lines.append("Nothing is adopted before the exam. A gain beside R4 is among files with the same card groups.")
     elif s["complete"] and s["outcome"]:
         o = s["outcome"]
-        lines.append(f"STOPPED EARLY at {o['at']}: {o['beside_r4']['bb100']:+.2f} ± {o['beside_r4']['se']:.2f} beside R4, the plan allows "
+        lines.append(f"STOPPED EARLY at {o['at']}: {o['speed']:,.0f} iterations/s, the plan needs {o['slowest']:,}. No file for the exam" if "speed" in o else
+                     f"STOPPED EARLY at {o['at']}: {o['beside_r4']['bb100']:+.2f} ± {o['beside_r4']['se']:.2f} beside R4, the plan allows "
                      f"{o['allowed']:+.2f}. No file for the exam")
     else:
         lines.append("NOT FINISHED")

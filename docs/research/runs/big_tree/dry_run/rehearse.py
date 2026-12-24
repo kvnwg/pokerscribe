@@ -193,7 +193,9 @@ class Rehearsal:
         assert p.wait(timeout=2 * 3600) == 0
         assert (read_json(self.st, STATE) or {}).get("state") == "done", read_json(self.st, STATE)
         assert os.path.exists(os.path.join(self.root, RUN, "machine-2.deleted"))
-        assert json.load(open(os.path.join(d2, J.POINTS))) == pts
+        # The lengths fixed on machine 1 stay. tools/hands_file sets the third and fourth again after the second file, and keeps the first ones.
+        end = json.load(open(os.path.join(d2, J.POINTS)))
+        assert end.get("first_at", end["at"]) == pts["at"], (end, pts)
         # Machine 2 begins where machine 1 saved. A job with early looks starts the trainer again after each, from its file's length.
         resumed = [x["iterations"] for x in self.events("machine-2", "resumed")]
         assert at in resumed[1:], (resumed, at)     # the first is after the speed's stretch, on machine 1
@@ -203,13 +205,13 @@ class Rehearsal:
         assert s["training"]["log_misses"] is None
         # Every file was written block by block, and is in the bucket.
         stages = [json.loads(x) for x in open(os.path.join(d2, "stages.jsonl"))]
-        assert [x["iterations"] for x in stages if x.get("streamed")] == pts["at"], stages
+        assert [x["iterations"] for x in stages if x.get("streamed")] == end["at"], stages
         kept = dict(self.st.list(ARTIFACTS))
         for x in s["training"]["files"]:
             assert ARTIFACTS + x["file"] in kept, x["file"]
         assert not glob.glob(os.path.join(d2, "*.failed.json"))
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": at}
-        self.report["points"], self.report["outcome"] = pts, s["outcome"]
+        self.report["points"], self.report["outcome"] = end, s["outcome"]
         self.report["training"] = {k: v for k, v in s["training"].items() if k != "log"}
         self.report["curve"] = s["curve"]
 

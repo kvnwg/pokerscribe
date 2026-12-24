@@ -41,15 +41,15 @@
    "after_seconds": 720
   },
   "minutes": [
-   15.0,
    30.0,
    60.0,
-   90.0
+   90.0,
+   120.0
   ],
   "factor": 1.0,
-  "slowest": 78000,
+  "slowest": 40000,
   "round": 250000,
-  "max_iterations": 1674000000,
+  "max_iterations": 2232000000,
   "trainer": {
    "spec": {
     "players": 6,
@@ -62,8 +62,8 @@
      "compact_scale": 100.0,
      "regret_floor": -3100000.0,
      "linear": [
-      5750000,
-      230000000
+      7500000,
+      300000000
      ],
      "dense": {},
      "every_hand": true,
@@ -82,7 +82,7 @@
    "kind": "arena",
    "agent": "p1",
    "field": "R4",
-   "deals": 1000000,
+   "deals": 2000000,
    "seed": 1317452,
    "shard_deals": 50000
   },
@@ -90,7 +90,7 @@
    "kind": "arena",
    "agent": "R4",
    "field": "p1",
-   "deals": 1000000,
+   "deals": 2000000,
    "seed": 1317453,
    "shard_deals": 50000
   },
@@ -155,7 +155,11 @@
   "MALLOC_ARENA_MAX": "2"
  },
  "stop_behind": {
-  "p2": 2.0,
-  "p3": 1.25
+  "p1": 2.0,
+  "p2": 1.25
+ },
+ "again": {
+  "slowest": 78000,
+  "least_minutes": 30
  }
 }

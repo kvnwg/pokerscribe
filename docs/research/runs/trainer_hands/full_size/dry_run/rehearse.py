@@ -1,9 +1,10 @@
 """The dry run of the full-size file with 128 hands a deal: the bigger tree's rehearsal
 (``../../../big_tree/dry_run/rehearse.py`` says what stands in for what) with this kit's job, config and settings::
 
-    python3 docs/research/runs/trainer_hands/full_size/dry_run/rehearse.py --root DIR --tables K10 [--menu six-mwi] [--minutes ...]
+    python3 docs/research/runs/trainer_hands/full_size/dry_run/rehearse.py --root DIR --tables K10 [--menu six-mwi] [--minutes 0.5,1,1.5,2]
 
-The early looks are played and read, but allow 1,000 bb/100: files of a few seconds are far behind the stand-in for R4."""
+The early looks are played and read, but allow 1,000 bb/100: files of a few seconds are far behind the stand-in for R4. The speed is read
+twice as in the real run, but no speed is too slow."""
 import importlib.util
 import os
 import sys
@@ -20,7 +21,7 @@ from tools.hands_file import make_config as MC  # noqa: E402
 
 
 def plan() -> dict:
-    return {**MC.plan("bigger"), "stop_behind": {"p2": 1000.0, "p3": 1000.0}}
+    return {**MC.plan("bigger"), "stop_behind": {"p1": 1000.0, "p2": 1000.0}, "again": {"slowest": 1, "least_minutes": 0.25}}
 
 
 # What the rehearsal asks of a job's module, from this kit's and from the job under it.
