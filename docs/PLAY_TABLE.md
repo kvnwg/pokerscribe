@@ -35,8 +35,8 @@ together.
 | Step | How long | On the disk while it works | On the disk afterwards |
 | --- | --- | --- | --- |
 | Rust, if it isn't there | a few minutes | 0.6 GB | 0.6 GB (more with Apple's tools, if those are missing too) |
-| The engine part | @ENGINE_TIME@ | @ENGINE_DISK@ | @ENGINE_SIZE@ |
-| The small bot | @BOT_TIME@ | @BOT_DISK@ | 0.46 GB |
+| The engine part | about 1 minute | 0.3 GB | 0.01 GB |
+| The small bot | about 12 minutes | 0.7 GB | 0.46 GB |
 
 These were measured on a Linux machine with 4 processor cores, not on a Mac. Making the bot took 1.7 GB of memory there. At the
 table the program took about 0.5 GB, and most of that is the file, which the computer can put aside when it needs the room.
@@ -79,11 +79,25 @@ as one where you asked, and the score says in how many hands you did.
 **Your hands** are kept on your computer only, in `Documents/PokerScribe hands`, one file a session. There is no name in them: you
 are "You". It is the PHH format, which `tools/phh` reads.
 
-![The hand is over, light](play_table_light.png)
+![The hand is over, with all cards shown, light](play_table_light.png)
 
 ## How strong is the small bot?
 
-@STRENGTH@
+Weak players lose to it almost as they do to our big file. Measured at the exam's three weak tables, in big blinds won per 100
+hands, one standard error after the ±:
+
+| At the table of | The small bot | R4, our full-size file | The small bot with the council |
+| --- | --- | --- | --- |
+| Weak players, simple | +24.3 ± 1.2 | +24.2 ± 1.0 | 14.6 ± 2.4 more than without |
+| Weak players, amateurs | +6.8 ± 1.5 | +12.8 ± 1.3 | 14.0 ± 2.7 more |
+| Weak players, like real people | +28.1 ± 1.4 | +34.1 ± 1.3 | 10.1 ± 2.2 more |
+
+So it is level with R4 at one table and about 6 behind at the other two. R4's figures come from the first exam, on other cards.
+**Against strong players it is surely weaker than that**: it sorts hands into 10 groups a street where R4 has 200, and R4 was
+trained for much longer. @B0@
+
+Longer training would help a little against the amateurs (2.5 million rounds: +2.4, 6 million: +6.8) and nothing that could
+be seen at the other two tables. That is why the script stops at six million.
 
 ## Another file
 

@@ -15,7 +15,7 @@ fi
 [ "${1:-}" = "--again" ] && shift
 need_rust
 mkdir -p "$home"
-need_disk 2 "$home"
+need_disk 1 "$home"
 building_folder
 
 echo "Building the program that makes the bot (a few minutes)."

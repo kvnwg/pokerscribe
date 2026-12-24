@@ -187,11 +187,19 @@ class TableView(QWidget):
         big = w * 0.50
         p.drawPath(suit_path(suit, QRectF(box.right() - big - w * 0.10, box.bottom() - big - h * 0.07, big, big)))
 
-    def _cards(self, p: QPainter, middle: QPointF, size, codes: List[Optional[str]], gap: float) -> None:
+    def _cards(self, p: QPainter, middle: QPointF, size, codes: List[Optional[str]], gap: float, veil: float = 0.0) -> None:
+        """A row of cards. Those out of the hand lie under a veil, so that nothing behind them shines through."""
         w, h = size
         x = middle.x() - (len(codes) * w + (len(codes) - 1) * gap) / 2
         for k, code in enumerate(codes):
-            self._card(p, QRectF(x + k * (w + gap), middle.y() - h / 2, w, h), code)
+            box = QRectF(x + k * (w + gap), middle.y() - h / 2, w, h)
+            self._card(p, box, code)
+            if veil:
+                colour = QColor(self.colours.bg)
+                colour.setAlphaF(veil)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(colour)
+                p.drawRoundedRect(box, w * 0.10, w * 0.10)
 
     def _pill(self, p: QPainter, middle: QPointF, text: str, size: float, back: str, front: str, height: float) -> None:
         w = QFontMetricsF(self._font(size)).horizontalAdvance(text) + height
@@ -248,11 +256,10 @@ class TableView(QWidget):
             codes = sorted(codes, key=lambda x: words.RANKS.index(x[0]), reverse=True)
         faded = chair["folded"]
 
-        p.setOpacity(0.45 if faded and not (me and not over) else 0.75 if faded else 1.0)
+        veil = 0.0 if not faded else 0.25 if me and not over else 0.55
         if codes or not faded:
             size = MY_CARD if me else CARD
-            self._cards(p, spot.cards, size, codes or [None, None], 8 if me else 4)
-        p.setOpacity(1.0)
+            self._cards(p, spot.cards, size, codes or [None, None], 8 if me else 4, veil)
 
         box = QRectF(spot.pod.x() - w / 2, spot.pod.y() - h / 2, w, h)
         ring = c.gold if won else c.accent if turn else c.pod_border

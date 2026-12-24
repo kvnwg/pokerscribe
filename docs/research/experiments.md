@@ -12070,6 +12070,18 @@ bb/100 over R4 in the same seat, both tests together:
 - **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
 - The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
 
+## The small bot for the play table: near R4 at weak tables, made in minutes (24 Dec 2026, $0)
+
+The play table (`docs/PLAY_TABLE.md`) needs a strategy that the owner's laptop can make and hold. `engine/crates/play`'s `small-bot`: 10 card groups by the chance to win, `six-lean`, every hand at once, 6 million
+rounds. The recipe of the council's lab stranger, without the checkpoint (1.9 GB, twice during a save). Only a size and a strength for a page, no version and no gate. Seeds 1,317,701 to 1,317,704, the exam's tuning seeds 1,316,654 and 1,316,655.
+
+- **Size and time:** strategy 321 MB, card groups 138 MB, 1.7 GB of memory at the peak. 4 threads: 12.6 minutes beside other work, about 11,000 rounds a second on an idle machine.
+- **At the exam's weak tables** (1,500 sessions of 300 hands each, bb/100): `formula` +24.3 ± 1.2, `amateur` +6.8 ± 1.5, `learned` +28.1 ± 1.4. R4 read +24.2, +12.8 and +34.1 in the first exam, on other cards.
+- **Rounds:** 1 and 2.5 million on the same cards: `amateur` -0.9 and +2.4, the other two tables level with 6 million within 2 errors.
+- **With the frozen "pays first" council on top** (100 sessions each, same cards): +14.6 ± 2.4, +14.0 ± 2.7 and +10.1 ± 2.2 more.
+- **At the table:** five councils answer in 0.4 ms in the middle and 0.7 s at worst (4 busy cores), with 0.55 GB of memory, mostly the mapped file.
+@B0@
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
