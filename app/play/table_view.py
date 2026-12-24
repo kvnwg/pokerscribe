@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from . import words
 from .look import Look
+from .small import LEAST, fitted
 
 W, H = 980.0, 640.0  # the drawing's own size; it is scaled to the window
 
@@ -142,13 +143,17 @@ class TableView(QWidget):
 
     def _text(self, p: QPainter, box: QRectF, text: str, size: float, colour: str, align=Qt.AlignmentFlag.AlignCenter,
               weight=QFont.Weight.DemiBold, wrap: bool = False) -> None:
-        font = self._font(size, weight)
-        if not wrap:  # never cut a text off: make it smaller until it fits
-            while font.pixelSize() > 8 and QFontMetricsF(font).horizontalAdvance(text) > box.width():
+        """Never cuts a text off: its letters get smaller until it fits."""
+        font, flags = self._font(size, weight), int(align) | Qt.TextFlag.TextDontClip
+        if wrap:
+            flags |= Qt.TextFlag.TextWordWrap
+            while font.pixelSize() > LEAST and not box.contains(QFontMetricsF(font).boundingRect(box, flags, text)):
                 font.setPixelSize(font.pixelSize() - 1)
+        else:
+            font = fitted(font, text, box.width())
         p.setFont(font)
         p.setPen(QColor(colour))
-        p.drawText(box, int(align) | (Qt.TextFlag.TextWordWrap if wrap else 0), text)
+        p.drawText(box, flags, text)
 
     def _felt(self, p: QPainter) -> None:
         c, box = self.colours, QRectF(66, 62, 848, 500)
@@ -272,8 +277,10 @@ class TableView(QWidget):
         inner = box.adjusted(13, 5, -13, -5)
         upper, lower = QRectF(inner.x(), inner.y(), inner.width(), 22), QRectF(inner.x(), inner.y() + 21, inner.width(), 20)
         stack = result["stacks"][place] if over else chair["stack"]
-        self._text(p, QRectF(upper.x(), upper.y(), upper.width() * 0.5, upper.height()), self.picture.who[place], 15, c.text, left)
-        self._text(p, QRectF(upper.x() + upper.width() * 0.4, upper.y(), upper.width() * 0.6, upper.height()),
+        name = self.picture.who[place]
+        used = min(QFontMetricsF(self._font(15)).horizontalAdvance(name) + 1, upper.width() * 0.5)
+        self._text(p, QRectF(upper.x(), upper.y(), used, upper.height()), name, 15, c.text, left)
+        self._text(p, QRectF(upper.x() + used + 8, upper.y(), upper.width() - used - 8, upper.height()),
                    words.chips(stack) if stack or not chair["all_in"] else "All in", 15, c.text, right)
         status, colour = label, c.muted
         if over:
@@ -287,7 +294,8 @@ class TableView(QWidget):
         self._text(p, lower, status, 13, colour, left, weight=QFont.Weight.Medium)
         if status != label and label and not me:
             room = lower.width() - QFontMetricsF(self._font(13, QFont.Weight.Medium)).horizontalAdvance(status) - 8
-            if room > 40:
+            least = self._font(LEAST, QFont.Weight.Normal)
+            if room > 40 and QFontMetricsF(least).horizontalAdvance(label) <= room:  # else the move alone: it says more
                 self._text(p, QRectF(lower.right() - room, lower.y(), room, lower.height()), label, 11, c.muted, right, weight=QFont.Weight.Normal)
         p.setOpacity(1.0)
         if seen["button"] == place:

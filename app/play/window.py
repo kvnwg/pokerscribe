@@ -18,7 +18,7 @@ from .hands import HandFile
 from .panels import AdviceCard, HandCard, ScoreCard
 from .prefs import Prefs
 from .score import Score
-from .small import Choice, Tick
+from .small import Choice, FitLabel, Tick
 from .table_view import Picture, TableView
 
 NEXT_HAND_MS = {"at once": 1500, "normal": 4000, "slow": 7000}
@@ -107,7 +107,7 @@ class PlayWindow(QMainWindow):
             self.lineup.setItemData(self.lineup.count() - 1, x.about, Qt.ItemDataRole.ToolTipRole)
         self.lineup.setMinimumWidth(250)
         self.lineup.activated.connect(lambda _: self._choose_lineup(self.lineup.currentData()))
-        self.about = QLabel()
+        self.about = FitLabel()
         self.about.setObjectName("muted")
         self.speed = Choice()
         for key, text in (("at once", "Bots: at once"), ("normal", "Bots: normal"), ("slow", "Bots: slow")):

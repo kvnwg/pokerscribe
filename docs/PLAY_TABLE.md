@@ -38,6 +38,8 @@ together.
 | The engine part | about 1 minute | 0.3 GB | 0.01 GB |
 | The small bot | about 12 minutes | 0.7 GB | 0.46 GB |
 
+Have about 1 GB of free disk for a while: the setup needs it while it works.
+
 These were measured on a Linux machine with 4 processor cores, not on a Mac. Making the bot took 1.7 GB of memory there. At the
 table the program took about 0.5 GB, and most of that is the file, which the computer can put aside when it needs the room.
 
@@ -114,7 +116,7 @@ disk piece by piece, never loaded whole, so its size matters for the disk and no
 
 ## What it can't do yet
 
-- **Our full-size files don't fit on your Mac today** (5.9 GB and 28.3 GB). The small bot is a stand-in.
+- **Our full-size files don't fit on your Mac yet: soon.** The small bot is a stand-in.
 - Nobody has tried it on a Mac yet. It was built and tested on Linux.
 - B0, the old rule engine, can't sit at the table. It is a Python program and the table's players live in the engine.
 - Only this one game: six players, 100 big blinds, no ante, no rake. No tournaments, no smaller tables.

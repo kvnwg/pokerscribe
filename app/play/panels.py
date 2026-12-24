@@ -5,10 +5,11 @@ from typing import Dict, List, Sequence, Tuple
 
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from . import score, words
 from .look import Look
+from .small import FitButton, FitLabel, fitted
 
 
 class Card(QFrame):
@@ -33,7 +34,7 @@ def _muted(text: str = "") -> QLabel:
 class ScoreCard(Card):
     def __init__(self):
         super().__init__("Your score")
-        self.total = QLabel()
+        self.total = FitLabel()
         self.total.setObjectName("big")
         self.box.addWidget(self.total)
         grid = QGridLayout()
@@ -45,14 +46,15 @@ class ScoreCard(Card):
                 ("per100", "Per 100 hands", "Big blinds won per 100 hands, and one standard error: how much of it can be luck."),
                 ("fair", "Without all-in luck", "The same, but when players were all in before the last card, what they would win on average counts."),
         )):
-            left, right = _muted(name), QLabel()
+            left, right = _muted(name), FitLabel()
             left.setWordWrap(False)
             left.setToolTip(tip)
             right.setToolTip(tip)
-            right.setAlignment(Qt.AlignmentFlag.AlignRight)
+            right.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             grid.addWidget(left, k, 0)
             grid.addWidget(right, k, 1)
             self.rows[key] = right
+        grid.setColumnStretch(1, 1)
         self.box.addLayout(grid)
         self.note = _muted()
         self.box.addWidget(self.note)
@@ -90,8 +92,10 @@ class Bars(QWidget):
             y, w = k * self.row, self.width()
             p.setPen(QColor(self.colours.text))
             row = QRectF(0, y, w, self.row - (12 if self.row > 30 else 8))
-            p.drawText(row, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, what[:1].upper() + what[1:])
-            p.drawText(row, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, words.percent(chance))
+            left, right = what[:1].upper() + what[1:], words.percent(chance)
+            p.setFont(fitted(self.font(), f"{left}  {right}", w))
+            p.drawText(row, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextDontClip, left)
+            p.drawText(row, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextDontClip, right)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(self.colours.border))
             p.drawRoundedRect(QRectF(0, y + self.row - (11 if self.row > 30 else 7), w, 5), 2.5, 2.5)
@@ -104,7 +108,7 @@ class AdviceCard(Card):
 
     def __init__(self, colours: Look):
         super().__init__("Our bot")
-        self.button = QPushButton("What would our bot do here?")
+        self.button = FitButton("What would our bot do here?")
         self.button.clicked.connect(self.asked)
         self.box.addWidget(self.button)
         self.bars = Bars(colours)

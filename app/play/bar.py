@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QPushButton, QSlider, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
 
 from . import words
+from .small import FitButton, FitLabel
 
 
 class ActionBar(QFrame):
@@ -32,14 +33,13 @@ class ActionBar(QFrame):
         row = QHBoxLayout(page)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(10)
-        self.fold, self.call, self.raise_ = QPushButton("Fold"), QPushButton("Check"), QPushButton("Raise")
+        self.fold, self.call, self.raise_ = FitButton("Fold"), FitButton("Check"), FitButton("Raise")
         for b, name, width, tip in ((self.fold, "move", 130, "Key F"), (self.call, "move", 190, "Key C")):
             b.setObjectName(name)
             b.setFixedSize(width, 62)
             b.setToolTip(tip)
         self.raise_.setObjectName("main")
-        self.raise_.setMinimumWidth(220)
-        self.raise_.setFixedHeight(62)
+        self.raise_.setFixedSize(250, 62)
         self.raise_.setToolTip("Key R, then Enter")
         keys = lambda text: self._hint(text)
         for b, hint in ((self.fold, "F"), (self.call, "C")):
@@ -96,8 +96,8 @@ class ActionBar(QFrame):
         return page
 
     @staticmethod
-    def _hint(text: str) -> QLabel:
-        label = QLabel(text)
+    def _hint(text: str) -> FitLabel:
+        label = FitLabel(text)
         label.setObjectName("muted")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         return label
@@ -107,7 +107,7 @@ class ActionBar(QFrame):
         col = QVBoxLayout(page)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(4)
-        self.big = QPushButton()
+        self.big = FitButton()
         self.big.setObjectName("main")
         self.big.setFixedSize(320, 62)
         self.big.setFocusPolicy(Qt.FocusPolicy.NoFocus)
