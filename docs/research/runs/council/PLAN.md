@@ -375,6 +375,32 @@ says for "like us" isn't. So the gate closes faster than it opens, and it takes 
    (1,317,193 to 1,317,200), the price against our own file on the same cards. The same line: above +5 at the best length, the
    cap is no cure for this attacker. After 5 hands the version without the cap is struck at too.
 
+### The cure's result (24 December 2026)
+
+**1. The attack is below the line.** 14,400 deals a length for the three weak kinds, 4,800 for the limper. What each is worth over the session, bb/100:
+
+| Acting for | The three weak kinds: cost, big blinds | The strike wins more | **Worth** | The limper: cost | The strike wins more | **Worth** |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 hands | 3.5 ± 2.2 | +0.3 ± 0.4 | **-0.9 ± 0.8** | 1.7 ± 1.8 | 0.0 | **-0.6 ± 0.6** |
+| 25 hands | 12.3 ± 3.3 | +1.5 ± 1.4 | -2.8 ± 1.7 | -0.5 ± 2.5 | 0.0 | +0.2 ± 0.8 |
+| 50 hands | 24.0 ± 4.5 | +1.6 ± 2.8 | -6.7 ± 2.7 | 7.7 ± 4.2 | 0.0 | -2.6 ± 1.4 |
+
+- The best single line is formula after 10 hands, +1.4 ± 1.3. A 0.0 means that no deal changed: all gates stayed shut.
+- **The cheap trick works today.** Without the cap the limper's strike after 25 hands wins +8.5 ± 5.2 more, worth about +7.9 ± 4.8 over the session. One
+  reading of 4,800 deals, so its size is loose.
+
+**2. The cap costs 2.6 bb/100 against real weak players.** 167 sessions, 50,100 hands a version and kind, priced:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| *With* | +16.6 ± 1.3 | +11.7 ± 1.3 | +12.7 ± 1.3 | +13.7 ± 0.8 |
+| *With the cap* | +14.5 ± 1.2 | +9.7 ± 1.2 | +9.1 ± 1.0 | +11.1 ± 0.7 |
+| The cap's price | -2.2 ± 0.8 | -2.0 ± 0.8 | -3.6 ± 0.9 | **-2.6 ± 0.5** |
+
+- That is about a fifth of the gain, the upper end of my estimate. Four fifths of the loss fall in the first 150 hands. In chips won: -3.5 ± 0.8.
+- **It is above the 2 bb/100 of safeguard 1, so the owner decides whether the cap is taken.** Until then it stays a switch, off.
+
+**3 and 4** are running.
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing

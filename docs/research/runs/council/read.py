@@ -116,20 +116,35 @@ WEAK = ["formula", "amateur", "learned"]
 FCPA6 = {"without": 14.93, "with": -0.28}
 
 
+def called(arm):
+    """What PLAN.md calls a version: "cap" is "with" and a cap on what one hand may say."""
+    return "without" if "notes=off" in arm else "cap" if "loudest=" in arm else "with"
+
+
 def choice(tables):
-    """Part 6: PLAN.md's rule for the choice between the version with notes and gate and the one without."""
+    """Part 6: the rule, once for each version with notes and gate that has played."""
+    versions(tables)
+    played = [{called(a) for a in arms if a != "plain"} for arms in tables.values()]
+    assert all(p == played[0] for p in played), "every version plays every table"
+    for memory in ["with", "cap"]:
+        if memory in played[0]:
+            print(f"\n==== The rule for '{memory}' and 'without'")
+            rule(tables, memory)
+
+
+def rule(tables, memory):
+    """PLAN.md's rule for the choice between a version with notes and gate and the one without."""
 
     def pick(x):
-        return {"without" if "notes=off" in a else "with": v for a, v in x.items() if a != "plain"}
+        return {called(a): v for a, v in x.items() if a != "plain"}
 
-    versions(tables)
     g = {table: pick(gains(arms, "priced")) for table, arms in tables.items()}
     strangers = [t for t in tables if t.startswith("file:")]
     changes = [t for t in tables if t.startswith("change:")]
     assert all(w in tables for w in WEAK) and strangers and len(changes) == 3, "a table of the rule is missing"
     print("\nStep 1: is it safe?")
     safe = []
-    for v in ["with", "without"]:
+    for v in [memory, "without"]:
         why = []
         for w in WEAK:
             m, e = read(g[w][v])
@@ -141,7 +156,7 @@ def choice(tables):
             if m - 1.96 * e < -3:
                 why.append("its lower bound among strangers is below -3")
         for t in changes:
-            arm = next(a for a in tables[t] if a != "plain" and ("notes=off" in a) == (v == "without"))
+            arm = next(a for a in tables[t] if a != "plain" and called(a) == v)
             before, after = (mean(float(r[f"priced_{part}"]) for r in tables[t][arm]) for part in ["early", "late"])
             print(f"  {v}: {t}: {before:+.2f} before the change, {after:+.2f} after it (bb/100 over the session)")
             if before + after < 0:
@@ -150,12 +165,12 @@ def choice(tables):
         if not why:
             safe.append(v)
     print("\nStep 2: which one?")
-    parts = [minus(g[w]["with"], g[w]["without"]) for w in WEAK]
+    parts = [minus(g[w][memory], g[w]["without"]) for w in WEAK]
     ahead = False
     for w, d in zip(WEAK, parts):
         m, e = read(d)
         ahead |= m > 2 and m > 2 * e
-        print(f"  {w}: with minus without {m:+.2f} ± {e:.2f}")
+        print(f"  {w}: {memory} minus without {m:+.2f} ± {e:.2f}")
     m, e = together(parts)
     print(f"  the average: {m:+.2f} ± {e:.2f}, upper 95% bound {m + 1.96 * e:+.2f}")
 
@@ -164,10 +179,10 @@ def choice(tables):
             return f"only one is safe: {safe[0]}" if safe else "neither is safe: stop"
         if e > 0.5:
             return "the error is above 0.5: more sessions on fresh tables first"
-        return "without" if m + 1.96 * e < 1.0 and not ahead else "with"
+        return "without" if m + 1.96 * e < 1.0 and not ahead else memory
 
     print("  the rule as first written: " + verdict(safe))
-    for v in ["with", "without"]:
+    for v in [memory, "without"]:
         print(f"  step 1b, {v}: " + (f"fcpa6 wins {FCPA6[v]:+.2f} more" + (", OUT" if FCPA6[v] > 10 else "") if v in FCPA6 else "not measured"))
     print("  with step 1b, added later: " + verdict([v for v in safe if FCPA6.get(v, 0) <= 10]))
 

@@ -1,42 +1,41 @@
-# Handover: the council, after part 1
+# Handover: the council, before part 6
 
-23 December 2026. The first session's conversation grew too long, so a fresh one goes on from here. Read this, then
-`PLAN.md`, then `engine/crates/council/README.md`. $0 spent.
+24 December 2026. For the session that goes on from here. Read this, then `PLAN.md`, then `engine/crates/council/README.md`.
+$0 spent. All work is on `claude/council-5` (pull request 351), which holds pull requests 331, 333 and 334 too. Only that one gets merged.
 
 ## Where it stands
 
-- **Part 1 is done** (pull request 328, branch `claude/council-1`). The new crate makes the prototype's exact moves:
-  1,675 stored on a small formula strategy, and 5,786 more on a lab file.
-- **Nothing has been measured at a table yet.** Parts 2 to 6 are not started. `PLAN.md` has the design for 2 and 4,
-  and the rule for the choice between *with* and *without* notes and gate. That rule was written before any run.
-  Don't change it after a look at a result.
-- The paid test passed: `../council_full_size/RESULTS.md`, on its own branch when this was written.
+- **Parts 1 to 5 are done.** Part 6, the reading that chooses the version and freezes its settings, hasn't started.
+- **The version with memory can be fooled, and a cap is being tested** (`loudest=1`, a switch, off). The attacks measured so far are below the
+  line with it. It costs 2.6 ± 0.5 bb/100 against weak players. An attacker who knows the cap is being measured (`PLAN.md`, "The cure's result").
 
-## The next pull requests
+## What part 6 needs
 
-1. **`claude/council-2`: the fixed strategy** (parts 2 and 3).
-   - Today three things hang on the hand's seed: the models asked (`Council::asked`), the dealt hands and dice
-     (`rule::choose`, `playout::dealt`), and the file's own move (`Seated::act`, `view.pick`).
-   - `playout::dealt` and `Reading::table` leave out hands that clash with **our** cards. In the new design they deal as
-     if we held nothing, and our cards only throw deals out.
-   - Keep the port as it is, behind a switch, as the thing to measure against. Its tests must stay green.
-   - Give the plain file the same fixed number for its move in the comparison. Otherwise the two arms differ at every
-     mixed move, and the error grows for nothing.
-   - Say what size of loss the comparison could have seen.
-2. **`claude/council-3`: every hand at once** (part 4). `Strategy::action_prob_for_range` is the function LBR6 calls.
-   Test that it equals asking hand by hand, exactly. Then LBR6 fcpa6 and wide-T in small, for the cost in core hours.
-3. **`claude/council-4`: the time limit and the decision times** (part 5).
-4. **`claude/council-5`: the lab reading** (part 6), the choice by the rule, the frozen settings. Then stop.
+1. The owner's word on the cap (above).
+2. The three runs below, two to three hours on 4 cores. Then `python3 read.py --choice p6/*.csv`. It tells the rule's verdict twice, as first
+   written and with step 1b, for each version with memory that has played.
+3. If the average's error is above 0.5: more sessions on fresh tables (1,316,622 and up) and cards (1,317,145 to 1,317,150).
+4. **The freeze: one commit that names the settings in full**, pushed. For example
+   `council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat&loudest=1`, 12 models of each kind, set 0, hedge 0.3,
+   no time limit, library seed 1.
+5. One page for the exam: the agent's name and settings, its cost in core hours for each of the three questions, and what a pass
+   says about memory and what it doesn't. If a version with memory is chosen: question 3 then reads our plain file, and only the
+   two-step attack says something about the council.
+6. `experiments.md`, this page, and pull request 351 out of draft. Then stop.
+
+**Until the freeze is pushed, don't open the branch `claude/new-weak-kind-1` or its pull request**, not in a search either. It holds a new kind of weak player
+that this work must not have seen.
 
 ## The lab
 
-It lived in the first session's container and is gone with it. To make it again, build `blueprint` and
-`abstraction-build` in `engine/`, then:
+It lives in the session's container and is gone with it. To make it again, build `blueprint`, `abstraction-build`, `search` and the
+council's examples `lab` and `warm` in `engine/`, then:
 
 ```
+echo 1 > /proc/sys/vm/overcommit_memory; echo never > /sys/kernel/mm/transparent_hugepage/enabled
 abstraction-build build --out k200 --buckets 200
 abstraction-build build --out kb10 --buckets 10 --seed 1317120 --river-feature equity --turn-histogram equity
-blueprint train --spec SPEC --dir RUN --until N --every-minutes 600 --threads 4
+blueprint train --spec SPEC --dir RUN --until N --every-minutes 6000 --threads 4
 ```
 
 The spec, with the abstraction and the seed changed for each file:
@@ -48,22 +47,30 @@ The spec, with the abstraction and the seed changed for each file:
 
 | File | Seed | State |
 | --- | --- | --- |
-| The stranger, 10 card groups | 1,317,116 | Trained to 6 million rounds: 12 minutes, 2.8 GB of memory, a file of 0.3 GB |
-| Our own, 200 card groups | 1,317,115 | **Not trained.** Only a trial of 60,000 rounds ran |
+| Our own, 200 card groups (`k200`) | 1,317,115 | 16 million rounds, an hour and a half, 6 GB on the disk. More doesn't fit in 15 GB of memory |
+| The stranger, 10 card groups (`kb10`) | 1,317,116 | 6 million rounds, 7 minutes, 0.3 GB |
 
-- **The 200-group file first stopped with "memory allocation of 17179869184 bytes failed".** It reserves 17 GB at once and
-  uses less. In a container with 15 GB, `echo 1 > /proc/sys/vm/overcommit_memory` let the trial run, at 11 GB of memory.
-  A full training may use more.
-- **Its checkpoint takes 35 GB of disk, and each strategy file 6 GB.** A new checkpoint is written beside the old one,
-  so a second save needs 70 GB for a moment. Save once, at the end, and take few snapshots.
+**Part 6's runs.** `O` is `tables=k200&read=never-all-in+near-all-in&map=1`, `F` our file.
+
+```
+A='salt=1&home=seat,salt=1&home=seat&notes=off&gate=off,salt=1&home=seat&loudest=1'
+go() { lab --file "$F?$O" --arms "$A" --table "$2" --tables $3 --seed $4 --sessions $5 --hands 300 --price 60 --threads 4 --out p6/$1.csv; }
+go formula formula 1316620 1317141 500; go amateur amateur 1316620 1317142 500; go learned learned 1316620 1317143 500
+go strangers "file:STRANGER?tables=kb10&read=never-all-in+near-all-in&map=1" 1316620 1317144 200
+go change_formula change:formula 1316621 1317151 150; go change_amateur change:amateur 1316621 1317152 150
+go change_learned change:learned 1316621 1317153 150
+```
 
 ## Good to know
 
-- An agent's name: `council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1&notes=off&gate=off`.
+- **The readers.** `read.py` for the lab's rows (all versions, `--sets` for part 2, `--choice` for part 6). `attack.py` for LBR6's: a folder of
+  strategies on the same deals, `--strikes` and `--short` for the two-step attack.
+- **The two-step attack.** `warm` plays the acting hands and writes the councils' notes, `search lbr6 --against` strikes at councils with
+  `frozen=NOTES@SESSION@HANDS`, one council a place. The price is what 100 sessions lose. For a player who mostly plays our file, take `--weak file`
+  on the same cards off.
+- **Notes files written before the cap don't load any more**: a line holds one number more.
 - The weak tables: `exam::tables::table(kind, seed, number)`, seeds 1,316,601 to 1,316,700 only.
-  Sessions: `arena::play_sessions`.
-- The prototype again: `python3 prototype/spots.py WORK` builds the audit's program so that it writes its hands down.
-  The port on any file: the ignored test in `engine/crates/council/tests/port.rs` (`COUNCIL_FILE`, `COUNCIL_SPOTS`).
+- `cargo test --release -p council` runs the crate's tests. `cargo test council` is a name filter and skips most of them.
 - `tests/common/toy.rs` is the strategy the stored hands were played on. If it changes, they no longer fit.
 - One oddity of the prototype is kept: every learned type uses the bet sizes of the first library file.
-- Seeds used: 1,317,111, 1,317,112, 1,317,115, 1,317,116 and 1,317,120. The rest up to 1,317,200 are free.
+- Seeds: the table at the end of `PLAN.md`.

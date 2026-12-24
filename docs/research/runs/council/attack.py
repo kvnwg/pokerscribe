@@ -45,7 +45,7 @@ def show(m, e):
 def main(folder):
     for settings, full in DEALS.items():
         first = None
-        for name in ["random", "drawn", "council", "with", "pure", "hundredth", "thousandth"]:
+        for name in ["random", "drawn", "council", "with", "cap", "pure", "hundredth", "thousandth"]:
             path = Path(folder) / f"{settings}_{name}.json"
             if not path.exists():
                 continue
