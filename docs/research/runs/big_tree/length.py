@@ -5,7 +5,7 @@ import math
 SPOT, ON_DEMAND = 0.857088, 1.4368      # c4a-standard-32, us-central1, Google's pages, 24 Dec 2026
 DISK = (500 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140 * 1.048576) * 0.04) / 730
 RATE = SPOT + 0.0025 + DISK
-V = 80442                               # rounds a second, today's tree, 32 threads (run fast64)
+V = 77000                               # rounds a second, today's tree, once warm (run fast64)
 SLOWER, MARGIN = 0.71, 0.9              # the bigger tree against today's (lab); the job's own margin
 HOUR = V * SLOWER * MARGIN * 3600       # planned rounds an hour
 print(f"an hour: ${RATE:.3f} on Spot, ${RATE - SPOT - 0.0025 + ON_DEMAND + 0.005:.3f} ordinary; "
@@ -41,7 +41,7 @@ for h in (4, 6, 8):
           f"{4.47 * 1.5 ** math.log2(k):.0f}% at 1.5 a doubling, {4.47 * k ** .624:.0f}% at its last "
           f"growth, {4.47 * k:.0f}% in a straight line; a quarter of that at 25")
 
-minutes = {"start and builds": 18, "speeds": 10, "training": 360, "12 checkpoints": 20, "four files": 10,
+minutes = {"start and builds": 18, "stop and start to fix the lengths": 6, "training": 360, "12 checkpoints": 20, "four files": 10,
            "matches": 16, "last uploads": 15}
 total = sum(minutes.values())
 print(f"{total} min = {total / 60:.1f} h = ${total / 60 * RATE:.2f}; $10 buys {10 / RATE:.1f} h, "
