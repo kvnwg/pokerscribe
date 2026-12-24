@@ -220,6 +220,7 @@ dependencies = [
  "eval",
  "lbr",
  "nlhe",
+ "outside",
  "rayon",
 ]
 
@@ -773,6 +774,7 @@ dependencies = [
  "memmap2",
  "nlhe",
  "oppmodel",
+ "outside",
  "rayon",
  "serde",
  "serde_json",

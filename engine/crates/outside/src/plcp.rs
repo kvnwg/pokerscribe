@@ -10,6 +10,7 @@
 //! - [`rule`]: what the bot does where its file has no answer.
 //! - [`reader`]: the three together, as a strategy our programs can ask.
 //! - [`check`]: the reader against the bot's server, decision by decision.
+//! - [`speed`]: how long a question takes.
 //!
 //! **The file.** Numbers are little endian. A header of 64-bit words: the marker, `n` (how many
 //! entries), `d` (bits of the directory), the size of the blob, the places of the five parts, and
@@ -20,6 +21,7 @@
 pub mod check;
 pub mod reader;
 pub mod rule;
+pub mod speed;
 pub mod walk;
 
 use std::fs::File;
@@ -131,6 +133,47 @@ impl Entries {
             }
         }
         None
+    }
+
+    /// [`Entries::get`] for many keys: `use_it` gets each key's place in `keys` and its chances. Every step is
+    /// done for all keys before the next one starts, so the processor waits for many of them at once.
+    pub fn get_many(&self, keys: &[u64], mut use_it: impl FnMut(usize, Option<&[u8]>)) {
+        const AT_ONCE: usize = 64;
+        for (k, keys) in keys.chunks(AT_ONCE).enumerate() {
+            let mut at = [(0usize, 0usize); AT_ONCE];
+            for (slot, key) in at.iter_mut().zip(keys) {
+                let first = (key >> self.shift) as usize;
+                *slot = (
+                    self.word(self.directory, first) as usize,
+                    self.word(self.directory, first + 1) as usize,
+                );
+            }
+            // Few keys share their first bits, so they are simply counted through.
+            let mut found = [None; AT_ONCE];
+            for ((slot, &(lo, hi)), &key) in found.iter_mut().zip(&at).zip(keys) {
+                let below = (lo..hi).filter(|&i| self.word(self.keys, i) < key).count();
+                let i = lo + below;
+                *slot = Some(i).filter(|&i| i < hi && self.word(self.keys, i) == key);
+            }
+            let mut places = [0u64; AT_ONCE];
+            for (slot, i) in places.iter_mut().zip(&found) {
+                *slot = i.map_or(0, |i| self.word(self.places, i / STEP));
+            }
+            let mut parts = [(0usize, 0usize); AT_ONCE];
+            let moves = &self.map[self.moves..self.moves + self.n];
+            for ((slot, i), &place) in parts.iter_mut().zip(&found).zip(&places) {
+                if let Some(i) = *i {
+                    let step = &moves[i / STEP * STEP..=i];
+                    let all: usize = step.iter().map(|&m| m as usize).sum();
+                    *slot = (place as usize + all, moves[i] as usize);
+                }
+            }
+            let blob = &self.map[self.blob..self.blob + self.blob_len];
+            for (j, i) in found[..keys.len()].iter().enumerate() {
+                let (end, n) = parts[j];
+                use_it(k * AT_ONCE + j, i.and_then(|_| blob.get(end - n..end)));
+            }
+        }
     }
 
     fn entry(&self, i: usize) -> Option<&[u8]> {
@@ -290,6 +333,13 @@ pub(crate) mod tests {
         for key in [0, 1, u64::MAX] {
             assert_eq!(read.get(key), None);
         }
+        let keys: Vec<u64> = entries.iter().flat_map(|e| [e.0, e.0 ^ 2]).collect();
+        let mut asked = 0;
+        read.get_many(&keys, |i, chances| {
+            assert_eq!((i, chances), (asked, read.get(keys[i])));
+            asked += 1;
+        });
+        assert_eq!(asked, 600);
         std::fs::remove_file(path).unwrap();
     }
 

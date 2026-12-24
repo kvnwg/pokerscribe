@@ -1,5 +1,6 @@
 //! `lbr6` with an outside bot to attack: a name in `--against` or `--play` may also be
-//! `outside:127.0.0.1:PORT[-LAST_PORT][?suits=on]` (`outside::strategy`). At the end one line on the
+//! `outside:127.0.0.1:PORT[-LAST_PORT][?suits=on]` (`outside::strategy`), or its file read by us,
+//! `plcp:FILE?tables=DIR` (`outside::plcp`). At the end one line on the
 //! error output says what the bot was asked. It fails if an answer couldn't be used.
 //!
 //! `outside-lbr6 check AT DEALS SEED [THREADS]`: does an attacker read what the bot's seat plays?
@@ -33,7 +34,9 @@ fn main() -> ExitCode {
         };
     }
     let made = Mutex::default();
-    let done = lbr6::cli::main_with(args, &|ask| opponent(ask.spec, &made));
+    let done = lbr6::cli::main_with(args, &|ask| {
+        opponent(ask.spec, &made).or_else(|| outside::plcp::reader::opponent(ask.spec))
+    });
     let mut unusable = 0;
     for bot in made.into_inner().expect("not poisoned") {
         let counts = bot.counts();
