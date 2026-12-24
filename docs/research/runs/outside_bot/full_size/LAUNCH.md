@@ -1,6 +1,6 @@
 # Launch: our full-size files against the outside bot (cap $5)
 
-`PLAN.md` says what it is and how it is read. The manager launches it from the owner's Mac, in this order. Stop
+**Done on 24 December 2026** (`RESULTS.md`). `PLAN.md` says what it is and how it is read. The manager launches it from the owner's Mac, in this order. Stop
 at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the
 same time.
 

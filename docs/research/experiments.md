@@ -11642,6 +11642,36 @@ beforehand, reviewed by a fresh session. **`runs/exam/trial/RESULTS.md`.** Judgi
 - R4 and the 2,048M file are 0.5 to 0.65 behind R+ at the tables learned from recorded hands.
 - Nobody is adopted: two full-size strangers are still missing.
 
+## The exam with both seatings: the small whole run is sound (24 Dec 2026, $0)
+
+- **What**: the exam now also seats one strong file among five of the new version, and plays the seven old tables for
+  the record. Small files on 4 cores, tuning seeds 1,316,620 to 1,316,625.
+- **Result**: a longer-trained small file reads +3.09 ± 0.16 in the first seating. In the other, a strong file wins 3.11 ± 0.18
+  less from five of it. The four known bad versions were refused, and `twin` read exactly 0.
+- **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
+- **The chance that a good version passes** stays 1.00 with both full-size strangers in, as in the exam that decides. One better
+  only at the weak tables goes from 0.87 to 0.73 while the small stranger is the only one.
+- **B0 beside it** (`tools/exam/b0.py`, 1.1 core hours): at the three weak kinds B0 wins 30.1, 23.4 and 35.9 bb/100, and is ahead
+  of the same small file by 9.2 ± 1.2 (`formula`), 17.6 ± 1.5 (`amateur`) and 7.8 ± 1.5 (`learned`).
+- Practice files: this says that the exam works, and nothing about a real version.
+  `docs/research/runs/exam/both_seatings/README.md`.
+
+## Our full-size files against the outside bot: both behind (24 Dec 2026, $1.09)
+
+The audit's step 2.6: R4 and R+ against Poker Sharingan's file B on a rented machine, both seatings, 1,000,000 deals a match, twice on fresh
+deals, search off. Reading rule written beforehand. **`runs/outside_bot/full_size/RESULTS.md`.** Seeds 1,316,913 to 1,316,917.
+
+- **Result: "behind", both files, in both tests and both seatings.** R4 **-1.41 ± 0.15** bb/100, R+ **-2.16 ± 0.16** (AIVAT -1.43 ± 0.11 and
+  -2.20 ± 0.11).
+- **R4 minus R+ on the same deals: +0.75 ± 0.12.** Four times the training helps against a stranger too.
+- **Where:** ours is 1.30 ahead in hands that end before the flop, 0.96 behind in those that end on the turn and 1.85 on the river. The blinds
+  are more than half of the gap. It shows where hands end, not where the mistake is made.
+- **The two files differ in training (4.1 against 20 billion rounds), in the tree (1.39 against 2.38 billion situations, limps) and in the card
+  groups' recipe.** Which of them counts wasn't tested.
+- 226 million questions to the outside bot, none refused, no bad answer, no illegal move.
+- **Cost:** $0.16 for a first start that found no `rustc`, $0.93 for the second. Cap $5.
+- A reading, not a gate. The match with its author's biggest file isn't bought: it was meant only if this one came out level or better.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

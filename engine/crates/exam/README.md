@@ -14,6 +14,7 @@ ledger line come out.
 | `make_config.py` | Writes the config: the files with their sizes and sha256s, the strong files to play against, the seeds, the sizes |
 | `job.py` | Plays and measures, step by step. It goes on after a Spot stop |
 | `read.py` | Decides. Every rule and every bar is here and nowhere else |
+| `b0.py` | Plays B0, the old rule engine, at the same weak tables. Decides nothing |
 
 **The rule** (the audit's appendix, section 5, as `OUTSIDE_REVIEW.md` changed it):
 
@@ -22,6 +23,12 @@ ledger line come out.
    again in test 2, on fresh deals. It must also show against strangers: z at least 2.
 2. **Does it beat weaker players?** The same, at the three kinds of weak tables.
 3. **Does it fail anything?**
+   - **The other seating**: one strong file F sits among five of the new version, and F again among five of today's
+     best, on the same cards. F may not win more from the new version by more than 0.75 (a searcher: 3), error
+     included. That holds for all strong files together and for the strangers alone, against today's best and
+     against the fixed file. It is only a limit, never a win. The unit is the same: five seats of F take from one seat of
+     the version, or one seat of F from five of the version, so either way the figure is what passes between them over
+     the same five pairs of seats, in bb per 100 hands of one table.
    - At every single kind of weak player its lower 97.5% bound must be above -2, among strong files
      above -0.75, and **among the strangers alone** above -0.75 too (a searcher: -3 each time). Against today's
      best, and against the fixed file R+.
@@ -33,6 +40,7 @@ ledger line come out.
 | --- | --- |
 | adopt | It clearly wins question 1 or 2, and fails nothing |
 | ready to adopt, strangers missing | The same, but fewer than two full-size strangers are in. Small files of the exam's own don't count |
+| ready to adopt, only one seating | The same, but the exam's config has no other seating, as the trial's. Such an exam never adopts |
 | don't adopt | It fails something, or it has no clear win at full size |
 | not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
 
@@ -45,8 +53,22 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 50 minutes and $1.25, an
-estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
+full-size strangers: about 40 minutes and $1.00, an estimate from the trial's real 39 minutes. Allow 60 and $1.50
+(`docs/research/runs/exam/both_seatings/README.md` has the parts). The other seating and the old tables are about 9
+minutes of it. A searcher pays more for the other seating: five of it think at a table instead of one.
+
+**The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
+page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
+becomes False. The held-out tables are refused by name.
+
+**B0 beside it.** B0 still beats our files at some bot tables, so nobody may say that a version beats weak players
+without B0's score beside it. B0 takes the version's seat at the three kinds of weak tables: the same seeds, players
+and cards, 1,000 sessions a kind and test. The page shows the version minus B0, session by session. The page allows
+the sentence "it beats weak players better than B0" only if the version is clearly ahead (z over 2, both
+tests together) at every kind. It decides nothing and costs nothing: about 1.1 core hours, so about 17 minutes on a free container, and it needs
+no strategy file. B0's settings are frozen and untouched. Only its card simulation is computed in Rust
+(`src/b0.rs`), with the same random numbers in the same order. It gives the same answers to the last digit, about 45 times faster.
 
 **The exam checks itself first.** If one of these goes wrong, no version is adopted or refused:
 
@@ -71,9 +93,9 @@ known bad version that the config lists under `faulty`.
 - Two full-size strangers are in: the outside bot, and one of our own files on other card tables. The outside bot is in
   every version's config (`docs/research/runs/exam/strangers/outside_bot/`). Ours joins by itself once its training has
   passed and `docs/research/runs/exam/strangers/second/file.json` names its file.
-- Both seatings: one old among five new, too. A no-loss limit of its own, the same numbers, never counted as a win.
-- The seven old tables, played and reported for two more cycles.
-- B0's score at the three weak kinds, before anybody claims to beat weak players.
+- Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
+- The seven old tables: **built** (`old`), reported for the first two exams of a new version.
+- B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
 - For the council: pull request #333 (not merged yet) lets LBR6 read it. Without memory its answers are fixed, and LBR6
   plays it like a file. With memory, LBR6 reads it only with its notes frozen. The owner decides before that version's
   exam whether this is enough to adopt it.
@@ -92,6 +114,12 @@ The job, by hand (tools/cloud runs the same command):
 python3 -m tools.exam.job --config exam.json --checkpoint-dir RUN
 ```
 
+B0 at the same weak tables, on a free container, into the folder with the exam's results (it goes on after a stop):
+
+```bash
+python -m pip install treys ./engine/crates/py && python3 -m tools.exam.b0 --config exam.json RUN
+```
+
 The page again, and the ledger line:
 
 ```bash
@@ -103,7 +131,7 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **The outside bot** is the word `outside` as an agent's value, and one of the `strangers`. The job runs it only through
   `tools/outside_bot/bot.py`: checked, built and locked up there. It plays beside the other tables in parts, and has a
   size of its own (`"outside": 9000` in the version's `sessions`). By hand, inside its lock: `exam play --table
-  strong:outside:127.0.0.1:8391-8398`.
+  strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
@@ -117,6 +145,17 @@ groups, trained for an hour.
 **The spread of a session** of 300 hands, new minus old in the same seat on the same cards, in bb/100:
 about 42 among strong files, 42 against `formula`, 50 against `amateur`, 47 against `learned`. So 15,000
 sessions a strong file and 18,000 a kind of weak table give an error of about 0.20 a question and test.
+
+**In the other seating** the spread is about the same: 40 and 44 with one of the two small files alone, where the first
+seating read 38 and 42 (120 sessions each, seed 1,316,620). So 15,000 sessions a strong file are enough there too. At the
+old tables it is 43 (`mixed`) to 96 (`stations`), so their 3,000 sessions give an error of 0.8 to 1.8 a table and test.
+The whole run with both seatings is in `docs/research/runs/exam/both_seatings/`: a better file reads +3.09 ± 0.16 in one
+seating and -3.11 ± 0.18 in the other.
+
+**B0** (seed 1,316,620). As it is, it plays 12 hands a second, because 98% of its time goes into one card simulation in
+Python. With that simulation in Rust it plays 320 to 620. On 1,463 random questions both gave the same answer to the last digit. A
+session of a small file minus B0 spreads by 46 (`formula`), 77 (`amateur`) and 66 (`learned`). So 1,000 sessions a kind and test
+give an error of 1.0, 1.7 and 1.5 with both tests together.
 
 **The bad versions** in the small whole run. Each is refused, and by the check it is there for:
 
@@ -171,7 +210,7 @@ The known reading: play `lbr6`, built from an older commit, against both files (
 `tools/exam/make_config.py`. Then the job, which builds its own programs:
 
 ```bash
-python3 -m tools.exam.make_config lab $D/files $D/lab.json && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run
+python3 -m tools.exam.make_config lab $D/files $D/lab.json 1316651 && ln $D/files/*.bps $D/run/ && python3 -m tools.exam.job --config $D/lab.json --checkpoint-dir $D/run
 ```
 
 ## The weak tables
@@ -231,6 +270,10 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,616 | The thinking step on a file with 200 card groups, against a 10-group stranger, copies and the weak tables |
 | 1,316,617 | The repaired multiway search on the small file (the healthy twin of `big-pot`) |
+| 1,316,620 | The spread and the speed in the other seating, at the old tables and of B0 |
+| 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
+| 1,316,624 | Its known reading |
+| 1,316,625 | The thinking step in the other seating |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
