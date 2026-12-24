@@ -19,12 +19,14 @@ use std::sync::Arc;
 
 use abstract_game::Bucketer;
 use arena::{bots, names, simbots, Agent, Player, View};
+use council::agent::Base;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
 
 use crate::grow::{self, Grow, Note};
 use crate::over::Over;
-use crate::six::{Limit, Search6};
+use crate::six::{Limit, Search6, SixSettings};
+use crate::solve::Settings;
 
 /// A strategy every seat and thread shares.
 pub type Shared = Arc<dyn Strategy + Send + Sync>;
@@ -223,10 +225,7 @@ pub fn over_reader(name: &str) -> Option<Result<OpenedOver, String>> {
         let base = strategy(&named.base)?;
         let menus = match (&named.menu, &base.table) {
             (None, Some(file)) => file.game().menus().clone(),
-            (menu, _) => {
-                let menu = menu.as_deref().unwrap_or("six-lean");
-                abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
-            }
+            (name, _) => menu(name.as_deref())?,
         };
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
         let (over, table) = match base.table {
@@ -420,7 +419,7 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let open = || {
         let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
         check_council_ante(name, named.file, ante)?;
-        let council = named.open().map_err(|e| format!("{name}: {e}"))?;
+        let council = open_council(&named).map_err(|e| format!("{name}: {e}"))?;
         Ok(council::agent::agent(name, Arc::new(council)))
     };
     Some(open())
@@ -443,6 +442,28 @@ fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
     }
 }
 
+/// The council of a name, with search on the river when it asks for that (`river=SHARE`): [`Over`] on the council's own file, on
+/// the river of pots of two, with that blind share.
+fn open_council(named: &council::agent::Named<'_>) -> Result<council::agent::Council, String> {
+    let base = named.base()?;
+    let council = council::agent::Council::new(base.file(), named.options.clone());
+    let Some(blind) = named.options.river else { return Ok(council) };
+    let settings = Settings { blind, ..SixSettings::gate().two };
+    Ok(match base {
+        Base::Ours(file) => {
+            let menus = Arc::new(file.game().menus().clone());
+            council.with_river(Arc::new(Over::new(file.clone(), menus, settings, Limit::default(), false)?.read_by(file)))
+        }
+        Base::Outside(file) => council.with_river(Arc::new(Over::new(file, Arc::new(menu(None)?), settings, Limit::default(), false)?)),
+    })
+}
+
+/// The bets a solve offers when the strategy has no menu of ours: the one named, else `six-lean`.
+fn menu(name: Option<&str>) -> Result<abstract_game::TableMenus, String> {
+    let name = name.unwrap_or("six-lean");
+    abstract_game::TableMenus::by_name(name).ok_or_else(|| format!("menu={name}: no such menu"))
+}
+
 /// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
 /// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
 pub fn council_reader(
@@ -453,7 +474,7 @@ pub fn council_reader(
     let open = || {
         let file = Path::new(rest.split('?').next().unwrap_or(rest));
         check_council_ante(name, file, 0)?;
-        let council = council::strategy::Readable::named(rest, place);
+        let council = council::strategy::Readable::named_by(rest, place, &open_council);
         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
     };
     Some(open())
