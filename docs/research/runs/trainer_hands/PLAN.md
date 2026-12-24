@@ -76,9 +76,9 @@ and it is given for this size and for the smaller table separately.
   seat's hands. "Edge" is half of (the file alone among strangers minus one stranger among five of the file). All files
   get the same 400,000 deals, so two files are compared deal by deal. One match is repeated with the project's own
   evaluator (`blueprint table-match`).
-- **The smaller table:** four players, the same menu and card tables. It has 29.0M situations, against about 40 times
-  as many with six. So 10 minutes on 4 threads give each situation about as much computing as R+'s 24 to 34 core
-  hours did. It gets a stranger of its own, trained the same way for the same time.
+- **The smaller table:** four players, the same menu and card tables. It has 29.0M situations, against 1,385M
+  with six, 48 times as many. So 10 minutes on 4 threads give each situation about as much computing as R+'s 24 to 34
+  core hours did (10 minutes on 4 threads, 48 times over, are 32). It gets a stranger of its own, trained the same way for the same time.
 - **The setting is off by default and changes nothing then:** a one-thread training of the four-player table gives the
   same file as main's code, for the new trainer (off, and with k = 990) and for today's.
 
