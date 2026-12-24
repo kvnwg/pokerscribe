@@ -1,5 +1,6 @@
-"""Repair 2's reading (PLAN.md, step 6.2). `python3 repairs_read.py FOLDER blind|grow 1|2` puts the runs of repairs.sh side by side: every
-share against bar B, and against the others on the same hands. Bits over a blind guess, ± one standard error."""
+"""The readings of repairs 1 and 2 (PLAN.md, step 6.2). `python3 repairs_read.py FOLDER river|blind|grow 1|2` puts the runs of repairs.sh
+side by side, paired on the same spots or hands. ± is one standard error. `river`: what the played move gives up, in % of the pot and
+in big blinds. `blind`, `grow`: every share against bar B, in bits over a blind guess."""
 import json
 import math
 import pathlib
@@ -68,7 +69,54 @@ def chosen(runs):
     return None
 
 
+def spots(folder, i):
+    """{iterations: {spot: (the file's loss, the searcher's, in shares of the pot; the pot in big blinds; seconds a solve)}}"""
+    runs = {}
+    for p in sorted(pathlib.Path(folder).glob(f"river-*-{i}.json")):
+        kind, = json.loads(p.read_text())["a_spots"]
+        mean = lambda x: sum(x) / len(x)
+        runs[int(p.name.split("-")[1])] = {(s["table"], s["deal"]): (mean(s["file"]), mean(s["searcher"]), s["pot"] / 100, mean(s["seconds"]))
+                                           for s in kind["spots"]}
+    if any(r.keys() != next(iter(runs.values())).keys() for r in runs.values()):
+        raise ValueError("the runs didn't score the same spots")
+    return dict(sorted(runs.items()))
+
+
+def enough(runs, least=0.1):
+    """PLAN.md's rule: doubling stops paying when it gains under `least` big blinds a round. The number of iterations before that."""
+    order = list(runs)
+    for a, b in zip(order, order[1:]):
+        if ratio([(x[1] - y[1]) * x[2] for x, y in zip(runs[a].values(), runs[b].values())], [1] * len(runs[a]))[0] < least:
+            return a
+    return order[-1]
+
+
+def river(folder, i):
+    runs = spots(folder, i)
+    one = [1] * len(next(iter(runs.values())))
+    pot = lambda r, k: "%.1f ± %.1f" % tuple(100 * x for x in ratio([v[k] for v in r.values()], one))
+    big = lambda d: "%+.2f ± %.2f" % ratio(d, one)
+    print("| Iterations | The file, % of the pot | The searcher | Less than the file | Bar A | In big blinds | Gained by the step, big blinds | Seconds a solve |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    before = None
+    for n, r in runs.items():
+        gain, error = ratio([v[0] - v[1] for v in r.values()], one)
+        fine = gain >= 2 * error and ratio([v[1] for v in r.values()], one)[0] <= 0.05
+        step = "" if before is None else big([(a[1] - b[1]) * a[2] for a, b in zip(before.values(), r.values())])
+        print(f"| {n:,} | {pot(r, 0)} | {pot(r, 1)} | {100 * gain:+.1f} ± {100 * error:.1f} | {'passes' if fine else 'fails'} | "
+              f"{big([v[1] * v[2] for v in r.values()])} | {step} | {sum(v[3] for v in r.values()) / len(one):.2f} |")
+        before = r
+    first = next(iter(runs.values()))
+    for n, r in list(runs.items())[1:]:
+        g = ratio([a[1] - b[1] for a, b in zip(first.values(), r.values())], one)
+        print(f"{'' if n != list(runs)[1] else chr(10)}- {n:,} against {next(iter(runs)):,}: gives up {100 * g[0]:.1f} ± {100 * g[1]:.1f} % of the pot less"
+              f" ({g[0] / g[1]:.1f} errors)")
+    print(f"\nThe rule's choice: {enough(runs):,}")
+
+
 def main(folder, part, i):
+    if part == "river":
+        return river(folder, i)
     runs = load(folder, part, i)
     show = lambda me: "%+.2f ± %.2f" % me
     order = sorted(runs, key=lambda s: (s != "0", s))
