@@ -21,12 +21,24 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEEDS = {"train": 1317230, "matches": 1317231}      # matches: to 1,317,238
-CORES, HOURS = 32, 6                                # PLAN.md: 4, 6 or 8 hours, by its rule
-# The audit's linear weighting: 40 discounts, ending at 27% of the first file at the planned speed
-# (55,000 iterations a second, less a tenth). Fixed here, because training starts before its speed is
-# known.
-STEP = round(55000 * 0.9 * HOURS * 3600 / 8 * 0.27 / 40 / 1e5) * 100000
-SCALE = 25.0                                        # units a big blind (PLAN.md, "Do the numbers still fit?")
+# The one setting that picks the trainer: "today" (PLAN.md's run) or "new" (its other option). After a
+# change, write big-tree.json again; prepare.py takes the machine, its prices and the cap from here.
+TRAINER = "today"
+OPTIONS = {
+    # speed: iterations a second expected once the memory is warm. factor: what the whole training's
+    # speed is taken to be, against the stretch it is read in. linear: a discount every so many
+    # iterations, and where they end. scale: units a big blind. slowest: below it the job stops.
+    "today": {"cores": 64, "hours": 5, "every_hand": False, "speed": 535000, "factor": 1.0,
+              "linear": [20000000, 800000000], "scale": 100.0, "slowest": 180000,
+              "max_iterations": 20000000000,
+              "settings": {"MACHINE_TYPE": "c4a-highcpu-64", "SPOT_PRICE_PER_HOUR": "1.445888",
+                           "STANDARD_PRICE_PER_HOUR": "2.42432", "BUDGET_USD": "12.00"}},
+    "new": {"cores": 32, "hours": 6, "every_hand": True, "speed": 55000, "factor": 0.9,
+            "linear": [900000, 36000000], "scale": 25.0, "slowest": 15000,
+            "max_iterations": 3000000000,
+            "settings": {"MACHINE_TYPE": "c4a-standard-32", "SPOT_PRICE_PER_HOUR": "0.857088",
+                         "STANDARD_PRICE_PER_HOUR": "1.4368", "BUDGET_USD": "10.00"}},
+}
 
 
 def matches(deals: int = 1000000) -> dict:
@@ -38,23 +50,25 @@ def matches(deals: int = 1000000) -> dict:
     return out
 
 
-def plan() -> dict:
+def plan(trainer: Optional[str] = None) -> dict:
+    o = OPTIONS[trainer or TRAINER]
+    kind = {"every_hand": True} if o["every_hand"] else {}
     return {
         "format": J.FORMAT, "kind": J.KIND, "phase": "launch", "build": None, "sources": None,
         "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. "
                  "Written by tools/big_tree/make_config.py; never changed once launched.",
         "files": {"R": dict(MC.MARK3["R"])}, "agents": {"R": MC.MARK3["R"]["file"]},
-        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": CORES,
+        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": o["cores"],
         "training": {
-            "cores": CORES, "calibration": {"after_seconds": 1200},
-            "minutes": [HOURS * 60 / 8, HOURS * 60 / 4, HOURS * 60 / 2, HOURS * 60], "margin": 0.9,
-            "round": 250000, "max_iterations": 3000000000,
+            "cores": o["cores"], "calibration": {"after_seconds": 1200},
+            "minutes": [o["hours"] * 60 / k for k in (8, 4, 2, 1)], "factor": o["factor"],
+            "slowest": o["slowest"], "round": 250000, "max_iterations": o["max_iterations"],
             "trainer": {"spec": {"players": 6, "stack_bb": 100, "menu": "six-mwi", "limp": "merged",
                                  "abstraction": MC.K200["dir"],
-                                 "training": {"seed": SEEDS["train"], "threads": CORES,
-                                              "compact_scale": SCALE, "regret_floor": -3100000.0,
-                                              "linear": [STEP, 40 * STEP],
-                                              "dense": {}, "every_hand": True}},
+                                 "training": {"seed": SEEDS["train"], "threads": o["cores"],
+                                              "compact_scale": o["scale"],
+                                              "regret_floor": -3100000.0, "linear": o["linear"],
+                                              "dense": {}, **kind}},
                         "every_minutes": 30.0, "report_minutes": 2.0, "huge_pages": True,
                         "streamed_export": True}},
         "matches": matches(),
@@ -63,9 +77,9 @@ def plan() -> dict:
 
 
 def launch(engine: str = os.path.join(ROOT, "engine"),
-           path: str = "/opt/pscloud/src/engine") -> dict:
+           path: str = "/opt/pscloud/src/engine", trainer: Optional[str] = None) -> dict:
     d = tree_digest(engine)
-    cfg = plan()
+    cfg = plan(trainer)
     cfg["build"] = MC.commit()
     cfg["sources"] = {"engine": {"path": path, "digest": d["digest"], "files": d["files"]},
                       "python": J.python_sources()}

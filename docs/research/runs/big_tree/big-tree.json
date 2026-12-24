@@ -34,21 +34,22 @@
   }
  },
  "stages": [],
- "slots": 32,
+ "slots": 64,
  "training": {
-  "cores": 32,
+  "cores": 64,
   "calibration": {
    "after_seconds": 1200
   },
   "minutes": [
-   45.0,
-   90.0,
-   180.0,
-   360
+   37.5,
+   75.0,
+   150.0,
+   300.0
   ],
-  "margin": 0.9,
+  "factor": 1.0,
+  "slowest": 180000,
   "round": 250000,
-  "max_iterations": 3000000000,
+  "max_iterations": 20000000000,
   "trainer": {
    "spec": {
     "players": 6,
@@ -58,15 +59,14 @@
     "abstraction": "/opt/pscloud/bundle/files/k200",
     "training": {
      "seed": 1317230,
-     "threads": 32,
-     "compact_scale": 25.0,
+     "threads": 64,
+     "compact_scale": 100.0,
      "regret_floor": -3100000.0,
      "linear": [
-      900000,
-      36000000
+      20000000,
+      800000000
      ],
-     "dense": {},
-     "every_hand": true
+     "dense": {}
     }
    },
    "every_minutes": 30.0,

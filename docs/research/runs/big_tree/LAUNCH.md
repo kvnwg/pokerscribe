@@ -1,13 +1,14 @@
-# Launch brief: the bigger tree's full-size training (cap $10)
+# Launch brief: the bigger tree's full-size training (cap $12)
 
 `PLAN.md` says what it is for. The manager launches it from the Mac, in this order. Stop at anything
-unexpected. Never raise `BUDGET_USD`. Nothing else of more than 40 vCPUs may run in the project at the
-same time.
+unexpected. Never raise `BUDGET_USD`. This run takes 64 of the project's 72 vCPUs, so nothing else of
+more than 8 may run in the project at the same time.
 
 **Before step 1**, all of these must be true:
 
-- Run fast64 is read and passed. Its figures are in the plan's first table. If M asks for the bigger
-  machine or N for 4 or 8 hours, the settings and the config on main already say so.
+- `TRAINER` in `tools/big_tree/make_config.py` is `"today"`. If the owner and the manager chose the new
+  trainer instead (the plan's option B), it is `"new"`, `big-tree.json` was written again after the
+  change, and both are on main. The steps below stay the same. The machine and the cap are then B's.
 - The free check is read and its rules are met (`free_check/README.md`).
 - The independent review is answered.
 - The owner has said yes to the cap and to the trade-offs that the plan names for them.
@@ -34,7 +35,7 @@ cd ~/pokerscribe && python3 docs/research/runs/big_tree/prepare.py sources
 ```
 
 **3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show
-`c4a-standard-32`, Spot, a 500 GB disk and a $10.00 budget. If today's Spot price is above
+`c4a-highcpu-64`, Spot, a 500 GB disk and a $12.00 budget. If today's Spot price is above
 `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
@@ -56,7 +57,7 @@ in the background. A launch cut off before `created` made no machine and can be 
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-big-tree.env launch
 ```
 
-**5. Watch over Spot stops**, in its own window, until it says the run finished (about 7.4 hours, longer
+**5. Watch over Spot stops**, in its own window, until it says the run finished (about 6.2 hours, longer
 after a stop).
 
 ```bash
@@ -67,8 +68,8 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 
 | What | Then |
 | --- | --- |
-| The machine is too small | Training fails at its second start, after about 45 minutes: about $0.75. Go back to the plan, blank M |
-| The speed asks for over 3 billion iterations, or is under a quarter of the planned 55,000 a second | The job stops after about 45 minutes: about $0.75. The number scale, or the machine, has to be looked at again |
+| The machine is too small | Training fails at its second start, after about 45 minutes: about $1.20. Go back to the plan, "The machine" |
+| The speed is under a third of the planned 535,000 iterations a second, or over twice as high | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is reached | The machine deletes itself. The files written so far and the last checkpoint are in the bucket |
 

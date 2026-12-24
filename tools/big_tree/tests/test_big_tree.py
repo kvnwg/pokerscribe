@@ -24,7 +24,9 @@ P = J.PREFIX
 
 
 class Machine:
-    def __init__(self, tmp):
+    def __init__(self, tmp, trainer=None):
+        # Well above each trainer's slowest speed and below what its number scale allows.
+        self.speed = {"today": 500000, "new": 100000}[trainer or MC.TRAINER]
         self.tmp, self.dir = tmp, os.path.join(tmp, "D")
         self.log, self.state = os.path.join(tmp, "calls.log"), os.path.join(tmp, "state")
         src = os.path.join(tmp, "src", "engine")
@@ -32,7 +34,7 @@ class Machine:
             os.makedirs(d)
         self.engine = os.path.join(tmp, "blueprint")
         os.symlink(os.path.join(HERE, "fake_tools.py"), self.engine)
-        cfg = MC.plan()
+        cfg = MC.plan(trainer)
         for c in cfg["matches"].values():
             c.update(deals=4, shard_deals=2)
         cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
@@ -60,7 +62,7 @@ class Machine:
         with open(path, "w") as f:
             json.dump(self.cfg, f)
         env = {k: v for k, v in os.environ.items() if not k.startswith("FAKE_")}
-        env.update({k: str(v) for k, v in kw.items()}, PYTHONPATH=ROOT, FAKE_LOG=self.log,
+        env.update({k: str(v) for k, v in {"FAKE_SPEED": self.speed, **kw}.items()}, PYTHONPATH=ROOT, FAKE_LOG=self.log,
                    FAKE_STATE=self.state)
         return subprocess.Popen(
             [sys.executable, "-m", "tools.big_tree.job", "--config", path, "--checkpoint-dir",
@@ -101,15 +103,30 @@ def test_the_committed_config_is_the_plan():
     with open(os.path.join(FOLDER, "big-tree.json")) as f:
         cfg = json.load(f)
     assert cfg == MC.plan()
-    t = cfg["training"]
-    assert t["minutes"] == [45, 90, 180, 360] and t["margin"] == 0.9 and t["round"] == 250000
-    assert t["calibration"] == {"after_seconds": 1200}
+    assert MC.TRAINER == "today" and cfg == MC.plan("today")
+
+
+@pytest.mark.parametrize("trainer, cores, hours", [("today", 64, 5), ("new", 32, 6)])
+def test_either_trainers_plan(trainer, cores, hours):
+    o, t = MC.OPTIONS[trainer], MC.plan(trainer)["training"]
+    assert t["cores"] == cores and t["minutes"] == [hours * 60 / k for k in (8, 4, 2, 1)]
+    assert t["calibration"] == {"after_seconds": 1200} and t["round"] == 250000
     spec = t["trainer"]["spec"]
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
-    assert t["trainer"]["streamed_export"] and spec["training"]["every_hand"]
-    # 40 discounts, ending at 27% of the first file at the planned 55,000 a second.
+    assert t["trainer"]["streamed_export"] and "pruning" not in spec["training"]
+    assert spec["training"].get("every_hand", False) is (trainer == "new")
+    # 40 discounts, ending before the first file at the expected speed, which is well inside the limits.
     every, end = spec["training"]["linear"]
-    assert end == 40 * every == pytest.approx(0.27 * 55000 * 0.9 * 45 * 60, rel=0.01)
+    at = J.points(MC.plan(trainer), o["speed"])["at"]
+    assert end == 40 * every < at[0] and 1.5 * at[3] < t["max_iterations"]
+    assert 2 * o["slowest"] < o["speed"]
+
+
+def test_the_discounts_last_as_long_a_situation_as_r4s():
+    r4 = os.path.join(ROOT, "docs", "research", "runs", "phase8", "trainer.json")
+    with open(r4) as f:
+        end = json.load(f)["spec"]["training"]["linear"][1]
+    assert MC.OPTIONS["today"]["linear"][1] / 2.81 == pytest.approx(end, rel=0.02)
 
 
 def test_every_seed_is_this_runs_own():
@@ -128,18 +145,22 @@ def test_the_tree_is_the_labs():
 
 # --- the run ---------------------------------------------------------------------------------
 
-def test_the_whole_run(machine):
+@pytest.mark.parametrize("trainer, cores, lengths", [
+    ("today", 64, [1125000000, 2250000000, 4500000000, 9000000000]),    # 500,000 a second, 37.5 minutes on
+    ("new", 32, [243000000, 486000000, 972000000, 1944000000])])        # 100,000, a tenth less, 45 on
+def test_the_whole_run(tmp_path, trainer, cores, lengths):
+    machine = Machine(str(tmp_path), trainer)
     r = machine.run(FAKE_TIES="p1=-3,p2=-1,p3=0,p4=0.5")
     assert r.returncode == 0, r.err
     s = machine.read("summary")
     at = s["points"]["at"]
     assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"big-tree-{at[3]}.bps"}
     # The speed is the warm half's of the training's own first stretch, and the training goes on.
-    assert machine.calls("stretch") == [["0", "3000000000"]] and not machine.calls("bench")
-    assert s["speed"]["iterations_per_second"] == pytest.approx(100000)
-    assert s["speed"]["first_half"] == pytest.approx(40000) and s["speed"]["trained"] == 7000000
-    # 100,000 a second, a tenth less, for 45, 90, 180 and 360 minutes.
-    assert at == [243000000, 486000000, 972000000, 1944000000]
+    top = str(machine.cfg["training"]["max_iterations"])
+    assert machine.calls("stretch") == [["0", top]] and not machine.calls("bench")
+    assert s["speed"]["iterations_per_second"] == pytest.approx(machine.speed)
+    assert s["speed"]["first_half"] == pytest.approx(0.4 * machine.speed)
+    assert s["speed"]["trained"] == 7000000 and s["speed"]["threads"] == cores and at == lengths
     assert machine.calls("train") == [["7000000", str(at[3])]]
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
         (p, "R") for p in J.LABELS} | {("R", p) for p in J.LABELS}
@@ -172,7 +193,7 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     stop_when(machine, lambda: os.path.exists(points) and machine.calls("train"), FAKE_TRAIN_SLEEP=0.7)
     pts = machine.read("points")
     assert "NOT FINISHED" in prepare().result(machine.dir)
-    r = machine.run(FAKE_SPEED=50000)           # another machine's speed changes no length
+    r = machine.run(FAKE_SPEED=machine.speed // 2)           # another machine's speed changes no length
     assert r.returncode == 0, r.err
     assert machine.read("points") == pts and len(machine.calls("stretch")) == 1
     a, b = machine.calls("train")
@@ -188,7 +209,7 @@ def test_a_stop_in_the_first_stretch_reads_the_speed_again_from_there(machine):
     assert machine.run().returncode == 0
     assert [x[0] for x in machine.calls("stretch")] == ["0", "7000000"]
     s = machine.read("speed")
-    assert s["iterations_per_second"] == pytest.approx(100000) and s["trained"] == 14000000
+    assert s["iterations_per_second"] == pytest.approx(machine.speed) and s["trained"] == 14000000
 
 
 def test_a_lost_log_is_reported_and_loses_no_file(machine):
@@ -201,8 +222,14 @@ def test_a_lost_log_is_reported_and_loses_no_file(machine):
 # --- the refusals ----------------------------------------------------------------------------
 
 def test_more_iterations_than_the_number_scale_was_chosen_for_are_refused_before_training(machine):
-    r = machine.run(FAKE_SPEED=240000)
+    r = machine.run(FAKE_SPEED=1200000)
     assert r.returncode == 2 and "number scale" in r.err
+    assert not machine.calls("train")
+
+
+def test_a_machine_that_is_far_too_slow_is_refused_before_the_rest_is_spent(machine):
+    r = machine.run(FAKE_SPEED=170000)
+    assert r.returncode == 2 and "look before spending" in r.err
     assert not machine.calls("train")
 
 
@@ -225,9 +252,11 @@ def test_other_code_or_another_config_is_refused_before_anything_runs(machine):
 @pytest.mark.parametrize("change", [
     lambda c: c.update(sources=None),
     lambda c: c["training"]["trainer"].pop("streamed_export"),
-    lambda c: c["training"]["trainer"]["spec"]["training"].pop("every_hand"),
+    lambda c: c["training"]["trainer"]["spec"]["training"].update(every_hand=False),
+    lambda c: c["training"]["trainer"]["spec"]["training"].pop("dense"),
+    lambda c: c["training"]["trainer"]["spec"]["training"].update(pruning={"warmup": 1}),
     lambda c: c["training"].update(minutes=[30, 60, 240, 120]),
-    lambda c: c["training"].update(cores=64),
+    lambda c: c["training"].update(cores=48),
     lambda c: c["training"]["calibration"].update(after_seconds=2700),
     lambda c: c["training"]["trainer"]["spec"]["training"].pop("linear"),
     lambda c: c["matches"].pop("p3b"),
@@ -240,15 +269,19 @@ def test_a_config_that_isnt_the_plans_is_refused(machine, change):
 
 
 def test_the_lengths_are_rounded_and_past_what_is_trained():
-    p = J.points(MC.plan(), 61234.5, 60000000)
+    cfg = MC.plan("new")
+    p = J.points(cfg, 61234.5, 60000000)
     assert all(x % 250000 == 0 for x in p["at"])
     assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 6 * 3600, abs=125000)
-    late = J.points(MC.plan(), 61234.5, 200100000)
+    late = J.points(cfg, 61234.5, 200100000)
     assert late["at"] == [200250000] + p["at"][1:]
     with pytest.raises(J.Refused):
-        J.points(MC.plan(), 61234.5, 400000000)     # past the second file too
+        J.points(cfg, 61234.5, 400000000)       # past the second file too
     with pytest.raises(J.Refused):
-        J.points(MC.plan(), 14000.0)                # a file inside the linear weighting
+        J.points(cfg, 14000.0)                  # too slow
+    cfg["training"]["trainer"]["spec"]["training"]["linear"][1] = 700000000
+    with pytest.raises(J.Refused):
+        J.points(cfg, 61234.5)                  # half the training inside the linear weighting
 
 
 def test_the_speed_is_the_second_halfs():
@@ -263,7 +296,11 @@ def test_the_speed_is_the_second_halfs():
 
 # --- the launch's small steps ------------------------------------------------------------------
 
-def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_check(tmp_path):
+@pytest.mark.parametrize("trainer, machine_type, budget", [
+    ("today", "c4a-highcpu-64", 12.0), ("new", "c4a-standard-32", 10.0)])
+def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_check(
+        tmp_path, monkeypatch, trainer, machine_type, budget):
+    monkeypatch.setattr(MC, "TRAINER", trainer)
     prep = prepare()
     with open(tmp_path / "cloud-fast64.env", "w") as f:
         f.write("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=s\nBUDGET_USD=9\n")
@@ -271,14 +308,20 @@ def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_c
     s = cloud.load(str(tmp_path / "cloud-big-tree.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT) == ("p", "bucket-b", "s")
-    assert s.BUDGET_USD == 10.0 and s.MACHINE_TYPE == "c4a-standard-32" and s.spot
+    assert s.BUDGET_USD == budget and s.MACHINE_TYPE == machine_type and s.spot
     assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
     # A new machine gets back the files, and the log with the seconds trained so far.
     assert {"log.jsonl", "stages.jsonl", "big-tree-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
     cfg = json.load(open(s.TRAINER_CONFIG))
     J.check_config(cfg)
-    assert MC.same_plan(cfg, MC.plan()) and cfg["sources"]["python"] == J.python_sources()
+    assert MC.same_plan(cfg, MC.plan(trainer)) and cfg["sources"]["python"] == J.python_sources()
     assert "stop" in prep.settings(str(tmp_path))       # never written over
+
+
+def test_the_example_settings_are_the_chosen_trainers():
+    with open(os.path.join(FOLDER, "cloud-big-tree.env.example")) as f:
+        lines = f.read().splitlines()
+    assert all(f"{k}={v}" in lines for k, v in MC.OPTIONS[MC.TRAINER]["settings"].items())
 
 
 def test_every_launch_command_stands_alone():

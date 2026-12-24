@@ -1,6 +1,6 @@
 """LAUNCH.md's small steps for the bigger tree's training: ``settings`` (this run's tools/cloud file,
-with the account lines of an earlier run, and beside it the config with this checkout's commit and
-digests), ``sources`` (the two still belong to this checkout) and ``result DIR`` (what came out, in
+with the account lines of an earlier run and the machine of make_config's TRAINER, and beside it the
+config with this checkout's commit and digests), ``sources`` (the two still belong to this checkout) and ``result DIR`` (what came out, in
 words). Standard library only."""
 import json
 import os
@@ -28,13 +28,14 @@ def settings(conf: str = CONF) -> str:
             return f"{f} already exists: stop"
     with open(os.path.join(conf, OLD), encoding="utf-8") as f:
         old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
-    out = []
+    mc = make_config()
+    out, chosen = [], {**{k: old[k] for k in ACCOUNT}, **mc.OPTIONS[mc.TRAINER]["settings"],
+                       "TRAINER_CONFIG": cfg}
     with open(os.path.join(HERE, SETTINGS + ".example"), encoding="utf-8") as f:
         for line in f:
             k = line.split("=", 1)[0]
-            out.append(f"{k}={old[k]}\n" if k in ACCOUNT else
-                       f"{k}={cfg}\n" if k == "TRAINER_CONFIG" else line)
-    launch = make_config().launch()
+            out.append(f"{k}={chosen[k]}\n" if k in chosen else line)
+    launch = mc.launch()
     with open(cfg, "x", encoding="utf-8") as f:
         json.dump(launch, f, indent=1)
         f.write("\n")

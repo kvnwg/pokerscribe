@@ -13,8 +13,8 @@ the last one stopped:
    then a save, and the speed over the stretch's second half. A short bench would read the warm-up:
    while the memory is touched for the first time, training runs at about half its speed.
 3. ``s1b-bp2-points.json``: the four training lengths, by ``points`` from that speed. A restart
-   never works them out again. Refused above ``max_iterations``, where the plan's number scale may
-   run out, and when a file would end inside the linear weighting (a quarter of the plan's speed).
+   never works them out again. Refused below ``slowest``, and above ``max_iterations``, where the
+   plan's number scale may run out.
 4. ``s1b-bp2-training.json``: one training, a strategy file at each length
    (``big-tree-<iterations>.bps``), written block by block, with each file's sha256, fingerprint,
    cost and where its regrets stand, and the memory.
@@ -67,13 +67,16 @@ def check_config(cfg: dict) -> None:
     need(cfg["agents"] == {"R": cfg["files"]["R"]["file"]}, "the agents")
     t = cfg["training"]
     spec = t["trainer"]["spec"]["training"]
-    need(spec.get("every_hand") is True and "dense" in spec and len(spec.get("linear") or []) == 2,
-         "training is the new trainer's, its linear weighting fixed beforehand")
+    need(spec.get("every_hand", True) is True and "dense" in spec and "pruning" not in spec
+         and len(spec.get("linear") or []) == 2,
+         "training is dense, by today's trainer or the new one (every_hand), without pruning, its "
+         "linear weighting fixed beforehand")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
     need(spec["threads"] == t["cores"], "training is on all the cores")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
-         and 0 < t["margin"] <= 1, "four rising lengths and a margin")
-    need(0 < t["calibration"]["after_seconds"] < t["minutes"][0] * 60 * t["margin"],
+         and 0.5 <= t["factor"] <= 1.5 and t["slowest"] > 0,
+         "four rising lengths, a factor and the slowest speed")
+    need(0 < t["calibration"]["after_seconds"] < t["minutes"][0] * 60 * t["factor"],
          "the speed is read before the first file")
     need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "ab"), "both seatings")
     for name, c in cfg["matches"].items():
@@ -103,16 +106,19 @@ def settled(lines: List[dict]) -> dict:
 
 def points(cfg: dict, iterations_per_second: float, trained: int = 0) -> dict:
     """The four training lengths in iterations: the planned minutes at the speed just measured,
-    less a margin for a slower long run. The first is past what is trained already (a machine lost
-    twice at the start could have trained longer than planned)."""
+    times ``factor`` (a long run's speed against the stretch's). The first is past what is trained
+    already (a machine lost twice at the start could have trained longer than planned)."""
     t = cfg["training"]
-    speed, unit = iterations_per_second * t["margin"], t["round"]
+    if iterations_per_second < t["slowest"]:
+        raise Refused(f"{iterations_per_second:,.0f} iterations a second, under {t['slowest']:,}: "
+                      f"look before spending the rest")
+    speed, unit = iterations_per_second * t["factor"], t["round"]
     at = [int(speed * 60 * m / unit + 0.5) * unit for m in t["minutes"]]
     at[0] = max(at[0], (trained // unit + 1) * unit)
     warm = t["trainer"]["spec"]["training"]["linear"][1]
-    if at != sorted(set(at)) or at[0] <= warm:
+    if at != sorted(set(at)) or at[-2] <= warm:
         raise Refused(f"{iterations_per_second:,.0f} iterations a second with {trained:,} trained: "
-                      f"the first file must end past {warm:,}, look before spending the rest")
+                      f"the lengths must rise and the third pass {warm:,}, look before spending the rest")
     if at[-1] > t["max_iterations"]:
         raise Refused(f"{at[-1]:,} iterations are over the {t['max_iterations']:,} that the plan's "
                       f"number scale was chosen for")
