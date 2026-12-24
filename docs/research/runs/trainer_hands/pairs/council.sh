@@ -27,7 +27,7 @@ python3 -I "$D/pairs.py" complete "$W/out" && [ -s "$L/lean-2.bps" ] && [ -s "$L
 if [ -z "${NOBUILD:-}" ]; then
   log "build"; (cd "$ROOT/engine" && cargo build --release -p council --example lab) > "$W/council-build.txt" 2>&1 || { log "build FAILED: $(tail -c 300 "$W/council-build.txt")"; save "build failed"; exit 1; }
 fi
-(cd "$ROOT/engine/crates" && cat council/src/*.rs council/examples/lab.rs council/data/*.bin exam/src/*.rs arena/src/*.rs blueprint/src/*.rs lbr/src/*.rs nlhe/src/*.rs outside/src/*.rs outside/src/plcp/*.rs) \
+(cd "$ROOT/engine/crates" && cat council/src/*.rs council/examples/lab.rs council/data/*.bin exam/src/{tables,people,amateur,spot}.rs exam/data/*.bin arena/src/*.rs blueprint/src/*.rs lbr/src/*.rs nlhe/src/*.rs outside/src/*.rs outside/src/plcp/*.rs) \
   | sha256sum | cut -d" " -f1 > "$O/program.sha256"
 echo "$COUNCIL" > "$O/options.txt"
 
