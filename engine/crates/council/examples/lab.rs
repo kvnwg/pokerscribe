@@ -26,7 +26,7 @@ use council::agent::{agent, Council, Named, Options};
 use council::cards::mask;
 use council::dice::Dice;
 use council::File;
-use lbr::ActionProbs;
+use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Config, EvalRanker, State};
 
 #[path = "../tests/common/toy.rs"]
@@ -47,9 +47,7 @@ fn open(name: &str) -> Arc<dyn File> {
     if name == "toy" {
         return Arc::new(toy::Toy);
     }
-    let named = Named::parse(name).unwrap_or_else(|e| panic!("{name}: {e}"));
-    let file = blueprint::TableBlueprint::open(named.file, named.tables, named.load);
-    Arc::new(file.unwrap_or_else(|e| panic!("{name}: {e}")).with_read_rules(named.read))
+    Named::parse(name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
 fn plain(file: &Arc<dyn File>, name: &str) -> Agent {
@@ -186,6 +184,8 @@ struct Count {
     played: [f64; 2],
     moves: u64,
     changed: u64,
+    /// Moves with a hand for which the file has no stored answer (`council::gaps`).
+    unstored: u64,
 }
 
 fn main() {
@@ -240,6 +240,11 @@ fn main() {
         for (k, m) in x.hand.state.history().iter().enumerate() {
             if m.seat as usize == us {
                 count.moves += 1;
+                if file.has_gaps() {
+                    let mut gap = [false];
+                    file.unstored(&PublicState::new(&at), &[at.hole_cards(us)], &mut gap);
+                    count.unstored += gap[0] as u64;
+                }
                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
                 if home != m.action {
                     count.changed += 1;
@@ -264,6 +269,7 @@ fn main() {
         }
         all.moves += count.moves;
         all.changed += count.changed;
+        all.unstored += count.unstored;
     };
     let from = Instant::now();
     let rows = play_sessions(&config, &arms, &|s| tables.table(s), &seen).expect("a table");
@@ -310,6 +316,9 @@ fn main() {
             "{:60} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move",
             a.name(), played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
+        if file.has_gaps() {
+            println!("{:60} {:.2}% of its moves without a stored answer", "", 100.0 * sum(&|c| c.unstored) / sum(&|c| c.moves));
+        }
     }
     println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
     for (arm, a) in arms.iter().enumerate() {
