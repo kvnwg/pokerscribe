@@ -27,6 +27,9 @@ river decision that is searched.
 **Changed at 14:25 UTC, before the first hand at a weak table:** the weak tables had 800 sessions each. With the pilot's spreads a version that truly gains 1 bb/100 would have
 passed all three only 27 times in 100. The strong tables had started and nobody had looked at their figures. The rule is unchanged.
 
+**Changed at 15:46 UTC, before anything was read:** sessions 1,000 to 1,599 of `formula` and `amateur` are played by this session (`START=10`), 0 to 999 by the second machine, which is
+slower than planned. Same seed, streams and session numbers.
+
 ## The rule, read once, when everything is played
 
 **`river` passes if all three hold:**

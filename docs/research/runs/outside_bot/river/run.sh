@@ -1,13 +1,14 @@
 #!/bin/bash
 # "Is the outside bot's file B better with search on the river?" (PLAN.md here). One free machine, $0. The same command goes on after a stop.
-#   B="FILE.plcp?tables=DIR"  OUT=folder  TABLES="formula amateur learned"  [LAB="blueprint:FILE?tables=DIR&..."]  [T=4]  bash run.sh
+#   B="FILE.plcp?tables=DIR"  OUT=folder  TABLES="formula amateur learned"  [LAB="blueprint:FILE?tables=DIR&..."]  [T=4]  [START=0]  bash run.sh
+# START: the first round, of 100 sessions each, when another machine plays the earlier ones.
 # TABLES: ours (five of the lab file, needs LAB), copies (five of plain B), formula, amateur, learned. Every line it adds to OUT/lines.jsonl
 # has one round of one table, both arms on the same cards.
 set -uo pipefail
 B=${B:?}; OUT=${OUT:?}; TABLES=${TABLES:?}; T=${T:-4}; SEED=${SEED:-1316681}; N=${N:-100}
 ROOT=$(cd "$(dirname "$0")/../../../../.." && pwd); BIN=${BIN:-$ROOT/engine/target/release}; mkdir -p "$OUT"
 ARMS="plcp:$B,over:streets=river&blind=0.2@plcp:$B"
-for ((r = 0; r < 100; r++)); do
+for ((r = ${START:-0}; r < 100; r++)); do
   for t in $TABLES; do
     most=1600
     case $t in ours) k=1; table="strong:${LAB:?}"; most=2200;; copies) k=2; table="strong:plcp:$B"; most=2200;;
