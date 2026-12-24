@@ -11629,6 +11629,20 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
   dealt, one card group in 200 at full size. 54% of the situations p3 visited have no average, against 18% in R+.
 - The attackers didn't run (they waited for a pass). Nothing is adopted.
 
+## The exam with both seatings: the small whole run is sound (24 Dec 2026, $0)
+
+- **What**: the exam now also seats one strong file among five of the new version, and plays the seven old tables for
+  the record. Small files on 4 cores, tuning seeds 1,316,620 to 1,316,625.
+- **Result**: a longer-trained small file reads +3.09 ± 0.16 in the first seating. In the other, a strong file wins 3.11 ± 0.18
+  less from five of it. The four known bad versions were refused, and `twin` read exactly 0.
+- **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
+- **The chance that a good version passes** stays 1.00 with both full-size strangers in, as in the exam that decides. One better
+  only at the weak tables goes from 0.87 to 0.73 while the small stranger is the only one.
+- **B0 beside it** (`tools/exam/b0.py`, 1.1 core hours): at the three weak kinds B0 wins 30.1, 23.4 and 35.9 bb/100, and is ahead
+  of the same small file by 9.2 ± 1.2 (`formula`), 17.6 ± 1.5 (`amateur`) and 7.8 ± 1.5 (`learned`).
+- Practice files: this says that the exam works, and nothing about a real version.
+  `docs/research/runs/exam/both_seatings/README.md`.
+
 ## Our own second stranger for the exam: the free check (24 Dec 2026, $0)
 
 The exam needs two strong strangers before it can adopt anybody. This is the check before paying for our own: a file with 200
