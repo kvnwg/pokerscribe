@@ -176,6 +176,7 @@ fn without_models_it_is_the_file() {
 fn with_frozen_notes_it_plays_the_next_hand_the_same() {
     frozen_notes("toy?salt=9");
     frozen_notes("toy?salt=9&loudest=1");
+    frozen_notes("toy?salt=9&pays=0.06");
 }
 
 fn frozen_notes(name: &str) {
