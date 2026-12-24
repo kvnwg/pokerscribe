@@ -4,16 +4,21 @@ Safeguard 2 of `../PLAN.md`. The questions and the rules below were written on 2
 trainer that day, so the files are made again with **today's trainer**. A first check on the new trainer's files was stopped
 half way and nobody read it.
 
-**The files**, all with 10 card groups and 2 threads each:
+**The files**, all with 10 card groups and 2 threads each. The lengths were fixed at the start, after three minutes of trying each tree: 117 million
+iterations for today's tree, about 80 minutes, and 83 million for each of the others, 0.71 of that. They took 83 minutes, and 94 to 113 for the others. Route L's tree costs as much an iteration as
+`six-mwi` (783 decision points against 768 at the same moment), so the same number is the same time.
 
 | Name | Tree | Training | The discounts end at | Seed |
 | --- | --- | --- | --- | --- |
 | S | Today's | 80 minutes, and a file after a quarter of that | 8% | 1,317,226 |
 | MWI | `six-mwi` | 80 minutes | 8%, as R4's did (7%) and as the plan says | 1,317,227 |
-| M | Route L's: today's, plus limps from every seat | 80 minutes | 8% | 1,317,252 |
+| M | Route L's: today's, plus limps from every seat | As many hands as MWI | 8% | 1,317,252 |
 | MWI2 | `six-mwi` | As many hands as MWI | 8% | 1,317,229 |
 | LONG, LONG2 | `six-mwi` | As many hands as MWI | 27%, as R+'s did | 1,317,228 and 1,317,246 |
 | Sb, Mb | Today's and one with limps | The strangers: other card groups, 15 minutes of the new trainer on 4 threads | | 1,317,249 and 1,317,250 |
+
+**One restart.** LONG and LONG2 first trained at the same time, and together they needed more memory than the machine has. The system stopped LONG after five
+minutes. It was trained again from the start, alone, with the same seed and length, while the first matches used the other two cores. Nothing had been read.
 
 ## The questions
 
@@ -35,8 +40,10 @@ half way and nobody read it.
    or more, and raises that grow with the limpers. Route L's file L4096 is now the one to beat, and the lab never played these two
    trees among strangers. M joins S and MWI in questions 1, 2 and 5, and fcpa6 attacks all three (100,000 deals, the same cards).
 
-The ten other weaker tables and the attackers are measured already (`../../tree_choice/`) and aren't repeated. A question for
-option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`.
+8. **Does more training make fcpa6 win less from Route L's tree?** Added on 24 December, 07:30 UTC, after the first real exam refused L4096 on fcpa6
+   (+8.04 ± 1.51 more than from R+), and before any result here was read. fcpa6 also attacks the half-way files of M and MWI, on question 7's deals.
+
+The ten other weaker tables and wide-T are measured already (`../../tree_choice/`) and aren't repeated.
 
 ## The rules
 
@@ -46,6 +53,10 @@ option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`
   Behind the file of the same time is only reported: it says what the bigger tree costs before it is trained enough.
 - **Stop and report** if M is ahead of MWI by 2 errors among strangers or over the ten tables, unless fcpa6 wins more from M by 2 errors.
   Then the two raises bought nothing here, and training Route L's file further is the rival plan.
+- **Added with question 8, before any result was read. Stop and report** if fcpa6 doesn't win less from MWI than from M by 2 errors: then the
+  reason for this tree hasn't repeated.
+- **Also added: training Route L's file further (option C) is out** unless fcpa6 wins less from M than from M's half-way file by 2 errors. An error is
+  about 1, so that means at least 2 less for a doubling. Option C is 1.4 doublings, and has to bring +8 down to about 5 to pass the exam safely.
 - **The discounts end at 8%, unless the lab says 27% by a clear margin.** Each long file plays each short one, one among five of
   the other, both ways, half the difference, 2 million deals. The plan changes only if the average of the four pairs is ahead by 2.5 errors.
   The error is the larger of two: the cards', and the trainings' (from how far the four pairs lie apart).
@@ -65,5 +76,5 @@ seed 1,317,223, nothing read for strength (`option_c.sh`).
 
 ## Files
 
-`run.sh` runs everything after the trainings of S and MWI, `read.py` applies the rules to its results, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
+`run.sh` runs everything after the trainings, `read.py` applies the rules to its results, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
 seats are played by `engine/crates/exam/examples/free_check.rs`.

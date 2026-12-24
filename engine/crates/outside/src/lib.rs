@@ -17,8 +17,10 @@
 pub mod http;
 pub mod streets;
 
-use std::collections::BTreeMap;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -37,12 +39,14 @@ const EXAMPLES: usize = 5;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub addr: SocketAddr,
+    /// How many of its servers share the questions: on `addr`'s port and the ones after it.
+    pub servers: u16,
     /// Whether it may search (`options.search`). Off: its blueprint alone.
     pub search: bool,
 }
 
 impl Settings {
-    /// `127.0.0.1:PORT[?search=on|off]`; search is off unless asked for.
+    /// `127.0.0.1:PORT[-LAST_PORT][?search=on|off]`; search is off unless asked for.
     pub fn parse(text: &str) -> Result<Settings, String> {
         let (addr, options) = text.split_once('?').unwrap_or((text, "search=off"));
         let search = match options {
@@ -50,10 +54,29 @@ impl Settings {
             "search=off" => false,
             o => return Err(format!("unknown option {o:?}: search=on or search=off")),
         };
+        let (first, last) = addr.split_once('-').unwrap_or((addr, ""));
+        let addr = http::local_address(first)?;
+        let servers = match last {
+            "" => 1,
+            l => match l.parse::<u16>() {
+                Ok(l) if l >= addr.port() && l - addr.port() < 1000 => l - addr.port() + 1,
+                _ => return Err(format!("{text:?}: the last port comes after the first")),
+            },
+        };
         Ok(Settings {
-            addr: http::local_address(addr)?,
+            addr,
+            servers,
             search,
         })
+    }
+
+    /// The same bot at its `n`th server.
+    fn server(&self, n: usize) -> Settings {
+        let mut one = self.clone();
+        one.addr
+            .set_port(self.addr.port() + (n % self.servers as usize) as u16);
+        one.servers = 1;
+        one
     }
 }
 
@@ -61,6 +84,9 @@ impl Settings {
 #[derive(Default, Debug)]
 pub struct Counts {
     pub decisions: u64,
+    /// Decisions it was really asked for. The others had been asked before, word for word, in the
+    /// same session (see [`seat`]).
+    pub asked: u64,
     /// Requests it refused (any status but 200).
     pub refused: u64,
     /// Answers whose legal moves were not ours, or whose move or chances we can't use.
@@ -84,12 +110,13 @@ impl Counts {
     pub fn to_json(&self) -> Value {
         json!({
             "decisions": self.decisions,
+            "asked": self.asked,
             "refused": self.refused,
             "bad_answers": self.bad_answers,
             "sources": self.sources,
             "notes": self.notes,
             "examples": self.examples,
-            "mean_ms": self.total_ms / self.decisions.max(1) as f64,
+            "mean_ms": self.total_ms / self.asked.max(1) as f64,
             "worst_ms": self.worst_ms,
         })
     }
@@ -200,9 +227,19 @@ pub fn read_answer(v: &Value, legal: &LegalActions) -> Result<Answer, String> {
     Ok(Answer { action, chances })
 }
 
+/// The answers of one session, by the whole question: status and body.
+type Kept = (u64, HashMap<String, (u16, String)>);
+
+thread_local! {
+    /// A session is played on one thread from its first arm to its last.
+    static KEPT: RefCell<Kept> = RefCell::default();
+}
+
 /// The bot in one seat, on one connection.
 pub struct Outside {
     settings: Settings,
+    /// Whether a question asked before in this session is answered from memory.
+    keep: bool,
     client: http::Client,
     counts: Arc<Mutex<Counts>>,
     chances: Vec<(Action, f64)>,
@@ -213,25 +250,51 @@ impl Outside {
         Ok(Outside {
             client: http::Client::new(settings.addr, TIMEOUT)?,
             settings,
+            keep: false,
             counts,
             chances: Vec::new(),
         })
     }
-}
 
-impl Player for Outside {
-    fn act(&mut self, view: &View<'_>) -> Action {
-        let body = request(view, self.settings.search).to_string();
+    /// The bot's status and answer, and how long it took if it was asked.
+    fn answer(&mut self, body: &str) -> (u16, String, Option<f64>) {
+        if self.keep {
+            if let Some((status, text)) = KEPT.with_borrow(|k| k.1.get(body).cloned()) {
+                return (status, text, None);
+            }
+        }
         let t = Instant::now();
         let (status, text) = self
             .client
-            .request("POST", "/v1/act", &body)
+            .request("POST", "/v1/act", body)
             .unwrap_or_else(|e| panic!("the outside bot can't be reached: {e}"));
         let ms = t.elapsed().as_secs_f64() * 1e3;
+        if self.keep {
+            KEPT.with_borrow_mut(|k| k.1.insert(body.to_string(), (status, text.clone())));
+        }
+        (status, text, Some(ms))
+    }
+}
+
+impl Player for Outside {
+    fn begin_session(&mut self, session: u64) {
+        KEPT.with_borrow_mut(|k| {
+            if k.0 != session {
+                *k = (session, HashMap::new());
+            }
+        });
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let body = request(view, self.settings.search).to_string();
+        let (status, text, ms) = self.answer(&body);
         let mut c = self.counts.lock().expect("the counts");
         c.decisions += 1;
-        c.total_ms += ms;
-        c.worst_ms = c.worst_ms.max(ms);
+        if let Some(ms) = ms {
+            c.asked += 1;
+            c.total_ms += ms;
+            c.worst_ms = c.worst_ms.max(ms);
+        }
         self.chances.clear();
         let trouble = if status != 200 {
             c.refused += 1;
@@ -308,37 +371,51 @@ pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String
             report: Box::new(|| json!({})),
         }));
     }
-    let rest = name.strip_prefix("outside:")?;
-    Some((|| {
-        let settings = Settings::parse(rest)?;
-        let about = info(settings.addr)?;
-        let counts = Arc::new(Mutex::new(Counts::default()));
-        let shared = Arc::clone(&counts);
-        Ok(OtherSeat {
-            label: format!(
-                "outside?search={}",
-                if settings.search { "on" } else { "off" }
-            ),
-            make: Box::new(move |n| {
-                let (settings, counts) = (settings.clone(), Arc::clone(&shared));
-                Agent::new(n, move || {
-                    Box::new(
-                        Outside::new(settings.clone(), Arc::clone(&counts))
-                            .expect("the address was checked"),
-                    )
+    Some(seat(name.strip_prefix("outside:")?, false))
+}
+
+/// The outside bot at `rest` (`127.0.0.1:PORT[-LAST_PORT][?search=on]`), once its server has said
+/// what it is.
+///
+/// `keep`: a question that was asked before in the same session, word for word, isn't asked again.
+/// When several versions play the same cards against it (`exam play`), the first ones to act get
+/// the same questions every time. A question holds the seat's own random number, so the bot gives
+/// the same answer again. Only with its search off, whose answers may depend on the clock.
+pub fn seat(rest: &str, keep: bool) -> Result<OtherSeat, String> {
+    let settings = Settings::parse(rest)?;
+    if keep && settings.search {
+        return Err("answers are kept only with search off".into());
+    }
+    let about = info(settings.addr)?;
+    let counts = Arc::new(Mutex::new(Counts::default()));
+    let (shared, players) = (Arc::clone(&counts), Arc::new(AtomicUsize::new(0)));
+    Ok(OtherSeat {
+        label: format!(
+            "outside?search={}",
+            if settings.search { "on" } else { "off" }
+        ),
+        make: Box::new(move |n| {
+            let (settings, counts) = (settings.clone(), Arc::clone(&shared));
+            let players = Arc::clone(&players);
+            Agent::new(n, move || {
+                let one = settings.server(players.fetch_add(1, Ordering::Relaxed));
+                let player = Outside::new(one, Arc::clone(&counts));
+                Box::new(Outside {
+                    keep,
+                    ..player.expect("the address was checked")
                 })
-            }),
-            spec: table(),
-            report: Box::new(move || {
-                let mut r = counts.lock().expect("the counts").to_json();
-                r["model"] = about["model_id"].clone();
-                r["blueprint"] = about["blueprint"].clone();
-                r["sizing"] = about["sizing"].clone();
-                r["server_search"] = about["search"].clone();
-                r
-            }),
-        })
-    })())
+            })
+        }),
+        spec: table(),
+        report: Box::new(move || {
+            let mut r = counts.lock().expect("the counts").to_json();
+            r["model"] = about["model_id"].clone();
+            r["blueprint"] = about["blueprint"].clone();
+            r["sizing"] = about["sizing"].clone();
+            r["server_search"] = about["search"].clone();
+            r
+        }),
+    })
 }
 
 /// `table-match` with this crate's seats, and `by_street` in its line (not with `--rows`).

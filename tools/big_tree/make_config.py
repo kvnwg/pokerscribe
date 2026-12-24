@@ -20,55 +20,44 @@ from tools.s1b_b.job import tree_digest
 from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
-# Route L's file, the one to beat. Its sha256 is in its own run's record, not in the repo; the job checks
-# the size and keeps the sha256 it sees first, and the exam's trial has read the same file by its record.
-L4096 = {"file": "route-l-4096000000.bps", "bytes": 14664264888, "sha256": None}
+# The file to beat, today's best (docs/research/runs/big_tree/PLAN.md), as the exam names it.
+R4 = {"file": "strategy-4096000000.bps", "bytes": 5881958700,
+      "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"}
 SEEDS = {"train": 1317230, "matches": 1317231}      # matches: to 1,317,238
 CORES = 64
-# The one setting that picks the trainer: "today" (PLAN.md's run) or "new" (its other option), on the
-# same machine and under the same cap. After a change, write big-tree.json again.
-TRAINER = "today"
-OPTIONS = {
-    # speed: iterations a second expected once the memory is warm. factor: what the whole training's
-    # speed is taken to be, against the stretch it is read in. linear: a discount every so many
-    # iterations, and where they end. scale: units a big blind. slowest: below it the job stops.
-    "today": {"hours": 5, "every_hand": False, "speed": 535000, "factor": 1.0,
-              "linear": [20000000, 800000000], "scale": 100.0, "slowest": 180000,
-              "max_iterations": 20000000000},
-    "new": {"hours": 4, "every_hand": True, "speed": 89000, "factor": 0.9,
-            "linear": [1000000, 40000000], "scale": 25.0, "slowest": 30000,
-            "max_iterations": 3000000000},
-}
+HOURS = 5
+SPEED = 452000          # iterations a second expected once the memory is warm (DETAILS.md)
+FACTOR = 1.0            # the whole training's speed against the stretch it is read in
+SLOWEST = 150000        # below it the job stops
+LINEAR = [20000000, 800000000]      # a discount every so many iterations, and where they end
 
 
 def matches(deals: int = 1000000) -> dict:
-    """Each file alone among five of L4096 (a), and L4096 alone among five of it (b)."""
+    """Each file alone among five of R4 (a), and R4 alone among five of it (b)."""
     out = {}
     for i, p in enumerate(J.LABELS):
-        out[p + "a"] = arena(p, "L", deals, SEEDS["matches"] + 2 * i)
-        out[p + "b"] = arena("L", p, deals, SEEDS["matches"] + 2 * i + 1)
+        out[p + "a"] = arena(p, "R4", deals, SEEDS["matches"] + 2 * i)
+        out[p + "b"] = arena("R4", p, deals, SEEDS["matches"] + 2 * i + 1)
     return out
 
 
-def plan(trainer: Optional[str] = None) -> dict:
-    o = OPTIONS[trainer or TRAINER]
-    kind = {"every_hand": True} if o["every_hand"] else {}
+def plan() -> dict:
     return {
         "format": J.FORMAT, "kind": J.KIND, "phase": "launch", "build": None, "sources": None,
         "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. "
                  "Written by tools/big_tree/make_config.py; never changed once launched.",
-        "files": {"L": dict(L4096)}, "agents": {"L": L4096["file"]},
+        "files": {"R4": dict(R4)}, "agents": {"R4": R4["file"]},
         "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": CORES,
         "training": {
             "cores": CORES, "calibration": {"after_seconds": 1200},
-            "minutes": [o["hours"] * 60 / k for k in (8, 4, 2, 1)], "factor": o["factor"],
-            "slowest": o["slowest"], "round": 250000, "max_iterations": o["max_iterations"],
+            "minutes": [HOURS * 60 / k for k in (8, 4, 2, 1)], "factor": FACTOR,
+            "slowest": SLOWEST, "round": 250000, "max_iterations": 20000000000,
             "trainer": {"spec": {"players": 6, "stack_bb": 100, "menu": "six-mwi", "limp": "merged",
                                  "abstraction": MC.K200["dir"],
                                  "training": {"seed": SEEDS["train"], "threads": CORES,
-                                              "compact_scale": o["scale"],
-                                              "regret_floor": -3100000.0, "linear": o["linear"],
-                                              "dense": {}, **kind}},
+                                              "compact_scale": 100.0,
+                                              "regret_floor": -3100000.0, "linear": LINEAR,
+                                              "dense": {}}},
                         "every_minutes": 30.0, "report_minutes": 2.0, "huge_pages": True,
                         "streamed_export": True}},
         "matches": matches(),
@@ -76,10 +65,9 @@ def plan(trainer: Optional[str] = None) -> dict:
         "shard_env": {"RAYON_NUM_THREADS": "1", "MALLOC_ARENA_MAX": "2"}}
 
 
-def launch(engine: str = os.path.join(ROOT, "engine"),
-           path: str = "/opt/pscloud/src/engine", trainer: Optional[str] = None) -> dict:
+def launch(engine: str = os.path.join(ROOT, "engine"), path: str = "/opt/pscloud/src/engine") -> dict:
     d = tree_digest(engine)
-    cfg = plan(trainer)
+    cfg = plan()
     cfg["build"] = MC.commit()
     cfg["sources"] = {"engine": {"path": path, "digest": d["digest"], "files": d["files"]},
                       "python": J.python_sources()}

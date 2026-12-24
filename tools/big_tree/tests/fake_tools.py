@@ -15,10 +15,10 @@ from tools.fast_trainer.tests import fake_tools as F  # noqa: E402
 
 
 def label(agent):
-    """L, or the point (p1 to p4) whose file it is."""
+    """R4, or the point (p1 to p4) whose file it is."""
     name = os.path.basename(agent.split("?")[0])
     if not name.startswith("big-tree-"):
-        return "L"
+        return "R4"
     at = json.load(open("s1b-bp2-points.json"))["at"]
     return f"p{at.index(int(name[len('big-tree-'):-len('.bps')])) + 1}"
 

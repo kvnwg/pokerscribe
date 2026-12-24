@@ -7,11 +7,12 @@ DISK = (520 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140 * 1.048576) * 0.04) / 7
 SITUATIONS, ROUTE_L = 2.81, 2.49        # the bigger tree's and Route L's, against today's
 R4 = 4.096e9 * SITUATIONS               # iterations that give this tree R4's training a situation
 
-# What more training buys. Today's trainer: 256M to 1,024M gave +3.45, and 1,024M to 4,096M +1.23 (the
-# exam's trial, 24 Dec 2026). So a doubling is worth r times the one before it, and `first` is the last
-# one before R4.
-r = (1.23 / 3.45) ** 0.5
-first = 1.23 / (1 + 1 / r)
+# What more training buys. Today's trainer: 256M to 1,024M gave +3.45. 1,024M to 4,096M (R4 over R+) gave +1.23 in the exam's
+# trial and +1.11 in the first real exam (24 Dec 2026), so 1.17. A doubling is worth r times the one before it, and `first`
+# is the last one before R4.
+MORE = (1.23 + 1.11) / 2
+r = (MORE / 3.45) ** 0.5
+first = MORE / (1 + 1 / r)
 whole = first * r / (1 - r)             # everything still to be had past R4
 
 
@@ -22,8 +23,8 @@ def past(times: float) -> float:
 
 def table(hour: float, need: float, rate: float, hours) -> None:
     """Two readings: training counts by the situation (the trees' sizes matter), or by the iteration
-    (they don't). The exam's trial says the truth is nearer the second: Route L's file, 4.1 billion
-    iterations on a tree 2.49 times as big, was ahead of R4 already."""
+    (they don't). By the first, Route L's file (4.1 billion iterations on a tree 2.49 times as big) would be 0.6 behind
+    R4 among strong files, by the second level with it. The first real exam read 0.25 ± 0.12 behind: in between."""
     for h in hours:
         n, m = h * hour / need, (h - 1) * hour / need
         s = SITUATIONS
@@ -40,33 +41,16 @@ def price(minutes: dict, rate: float, cap: float) -> None:
 
 RATE = SPOT + 0.0025 + DISK
 print(f"c4a-highcpu-64: ${RATE:.3f} an hour on Spot, ${ORDINARY + 0.005 + DISK:.3f} ordinary")
-V = 754613 * 0.71                       # today's trainer: its first minute on today's tree, times the lab's ratio
-for factor in (1.0, 1.2, 1.36):         # the whole training's speed against its first 20 minutes'
-    print(f"A, {V * factor:,.0f} iterations a second:")
-    table(V * factor * 3600, R4, RATE, (2, 3, 4, 5, 6, 8, 10))
+V = 636694 * 0.71                       # today's trainer on today's tree, the second half of a real training
+# (../exam/strangers/second/RESULTS.md; its first half ran at 646,750), times the lab's ratio
+print(f"by situations L4096 would be {past(1 / ROUTE_L):+.2f} from R4, by iterations 0.00")
+print(f"A, {V:,.0f} iterations a second:")
+table(V * 3600, R4, RATE, (2, 3, 4, 5, 6, 7, 8))
 price({"start and builds": 15, "stop and start to fix the lengths": 6, "training": 300, "10 checkpoints": 17,
        "four files": 10, "matches": 10, "last uploads": 15}, RATE, 12)
 
-# B, the new trainer. On 64 threads today's tree went on at 121,234 to 138,782 rounds a second past 18
-# million rounds (77,161 to 85,089 before). About 65 million rounds would tie R+, by the trend of its
-# failed test (an estimate).
-VB = 125000 * 0.71 * 0.9
-print(f"B against A for the same training a situation: {65e6 / 138e3 / (1024e6 / 754613):.2f} of the time")
-for n in (5e6, 9.2e6, 18.4e6, 36.8e6, 65e6):
-    print(f"B, {VB:,.0f} rounds a second, if {n / 1e6:.0f}M rounds tie R+:")
-    table(VB * 3600, n * 4 * SITUATIONS, RATE, (2, 3, 4, 5, 6))
-price({"start and builds": 15, "stop and start to fix the lengths": 6, "training": 240, "8 checkpoints": 14,
-       "four files": 10, "matches": 10, "last uploads": 15}, RATE, 12)
-for h in (4, 5):
-    its = h * VB * 3600
-    k = its / 20.0757e6                 # the ceiling study's last report: 4.47% of the top
-    print(f"B, {h} h: {its / 1e9:.2f} billion rounds; the highest number, scale 100: "
-          f"{4.47 * 1.5 ** math.log2(k):.0f}% at 1.5 a doubling, {4.47 * k ** .624:.0f}% at its last "
-          f"growth, {4.47 * k:.0f}% in a straight line; a quarter of that at 25")
-
-# C, more training for L4096 from its checkpoint at 4,096 million. Its speed: Route L's at its end
-# (318,572 before the speed-ups) times their 1.71, on the same 64 cores.
-VC = 318572 * 1.71
+# C, more training for L4096 from its checkpoint at 4,096 million. An iteration of its tree costs as much as one of A's.
+VC = V
 print(f"C, {VC:,.0f} iterations a second:")
 for h in (2, 3, 4, 5):
     t = 1 + h * 3600 * VC / 4.096e9     # times L4096's training, a situation as well as an iteration

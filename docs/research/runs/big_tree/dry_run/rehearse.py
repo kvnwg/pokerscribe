@@ -7,7 +7,7 @@ the pipeline, never the tree's strength.
 What stands in for what (everything else is the launch config's own, from make_config.py):
 - the card tables: 10 groups a street, not 200; with ``--menu six-test`` also a small game, for a
   container with little memory (``six-mwi`` needs 7 GB and 25 GB of disk);
-- L4096: a few seconds of today's trainer on Route L's tree (or on ``six-test``);
+- R4: a few seconds of today's trainer on today's tree (or on ``six-test``);
 - the bucket: a local folder; the machine: this container, ``--threads`` threads for 64;
 - the sizes: ``--minutes`` for the four lengths, no slowest speed, and a few deals; the plan's seeds, on a game that
   isn't the run's.
@@ -38,8 +38,8 @@ from tools.cloud.supervisor import (ARTIFACTS, STATE, LocalStore, read_json,    
                                     remote_checkpoints)
 from tools.s1b_b.job import sha256_of, tree_digest                              # noqa: E402
 
-BASE_RUN, RUN = "s1b-bp2-route-l", "big-tree-dry"
-L_FILE = MC.L4096["file"]
+BASE_RUN, RUN = "six-lean-1", "big-tree-dry"
+R4_FILE = MC.R4["file"]
 TABLES = ("flop.abs", "turn.abs", "river.abs")
 
 
@@ -68,7 +68,7 @@ class Rehearsal:
         self.report = {"threads": a.threads, "menu": a.menu}
 
     def prepare(self) -> None:
-        """The engine as tools/cloud ships and builds it, and the stand-in L4096."""
+        """The engine as tools/cloud ships and builds it, and the stand-in for R4."""
         git = lambda *x: subprocess.run(["git", *x], cwd=REPO, capture_output=True,   # noqa: E731
                                         check=True).stdout
         if git("status", "--porcelain", "--", "engine", "tools").strip():
@@ -83,21 +83,21 @@ class Rehearsal:
                             "blueprint"], cwd=self.src, check=True)
             shutil.copy(os.path.join(self.src, "target", "release", "blueprint"), self.engine)
         art = os.path.join(self.bucket, BASE_RUN, "artifacts")
-        self.l4096 = os.path.join(art, L_FILE)
-        if not os.path.exists(self.l4096):
+        self.r4 = os.path.join(art, R4_FILE)
+        if not os.path.exists(self.r4):
             base = os.path.join(self.root, "base")
             os.makedirs(base, exist_ok=True)
             os.makedirs(art, exist_ok=True)
             spec = {"players": 6, "stack_bb": 100, "abstraction": self.a.tables,
                     **({"menu": "six-test"} if self.a.menu == "six-test" else
-                       {"menu": "six-lean", "limp": "merged"}),
+                       {"menu": "six-lean"}),
                     "training": {"seed": 1, "threads": self.a.threads, "compact_scale": 100.0,
                                  "regret_floor": -3100000.0, "linear": [7000, 280000], "dense": {}}}
             with open(os.path.join(base, "trainer.json"), "w") as f:
                 json.dump({"spec": spec, "until": 1000000, "every_minutes": 10.0}, f)
             subprocess.run([self.engine, "--config", os.path.join(base, "trainer.json"),
                             "--checkpoint-dir", base], check=True, stdout=subprocess.DEVNULL)
-            shutil.copy(os.path.join(base, "strategy.bps"), self.l4096)
+            shutil.copy(os.path.join(base, "strategy.bps"), self.r4)
             shutil.rmtree(base)
 
     def config(self) -> str:
@@ -106,7 +106,7 @@ class Rehearsal:
         d = tree_digest(self.src)
         cfg["sources"] = {"engine": {"path": self.src, "digest": d["digest"], "files": d["files"]},
                           "python": J.python_sources()}
-        cfg["files"]["L"].update(bytes=os.path.getsize(self.l4096), sha256=sha256_of(self.l4096))
+        cfg["files"]["R4"].update(bytes=os.path.getsize(self.r4), sha256=sha256_of(self.r4))
         cfg["tables"] = {"dir": self.a.tables, "files": {
             t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in TABLES}}
@@ -142,7 +142,7 @@ class Rehearsal:
             run, name, os.path.join(self.bucket, RUN), config, trainer=[trainer],
             trainer_args=["--cores", str(self.a.threads)], checkpoint_pattern="*.ckpt",
             keep_checkpoints=1, artifact_patterns=self.patterns(),
-            reuse_artifacts=[{"run": BASE_RUN, "pattern": L_FILE}], settle_seconds=1.0,
+            reuse_artifacts=[{"run": BASE_RUN, "pattern": R4_FILE}], settle_seconds=1.0,
             scan_seconds=1.0, status_seconds=2.0, control_seconds=2.0, stop_grace_seconds=300.0,
             final_upload_seconds=120.0, max_trainer_crashes=0, delete_when_finished=True,
             self_delete=[sys.executable, "-c", "import sys; open(sys.argv[1], 'a').write('x')",

@@ -5,7 +5,10 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 
-use arena::{bots, run_match, run_match_scored, Agent, MatchConfig, MatchReport, View};
+use arena::{
+    bots, play_sessions, run_match, run_match_scored, Agent, MatchConfig, MatchReport,
+    SessionConfig, SessionRow, View,
+};
 use nlhe::{card_string, parse_card, Action, Card, Config, Deal, Rng, State};
 use outside::streets::ByStreet;
 use outside::{http, read_answer, request, Counts, Outside, Settings};
@@ -147,6 +150,8 @@ fn talk(stream: TcpStream, mood: Mood) {
         conn.read_exact(&mut body).unwrap();
         let (status, text) = if mood == Mood::Refuses {
             ("422 Unprocessable Entity", "{}".to_string())
+        } else if body.is_empty() {
+            ("200 OK", json!({"model_id": "stand-in"}).to_string())
         } else {
             let q = serde_json::from_slice(&body).unwrap();
             ("200 OK", answer(&q, mood).to_string())
@@ -178,6 +183,7 @@ fn stand_in(mood: Mood) -> SocketAddr {
 fn play(mood: Mood, deals: u64, threads: usize) -> (MatchReport, Counts) {
     let settings = Settings {
         addr: stand_in(mood),
+        servers: 1,
         search: false,
     };
     let counts = Arc::new(Mutex::new(Counts::default()));
@@ -368,4 +374,48 @@ fn only_this_machine_is_asked() {
     assert!(on.search);
     assert!(!Settings::parse("127.0.0.1:8080").unwrap().search);
     assert!(Settings::parse("127.0.0.1:8080?serach=on").is_err());
+    let many = Settings::parse("127.0.0.1:8080-8083?search=off").unwrap();
+    assert_eq!((many.addr.port(), many.servers), (8080, 4));
+    for a in ["127.0.0.1:8080-8079", "127.0.0.1:8080-x", "127.0.0.1:8080-9999"] {
+        assert!(Settings::parse(a).is_err(), "{a}");
+    }
+}
+
+/// Three arms, two of them the same, through the exam's kind of sessions against five of the bot.
+fn sessions(at: &str, keep: bool, threads: usize) -> (Vec<SessionRow>, Value) {
+    let bot = outside::seat(at, keep).unwrap();
+    let arms = ["tag", "mixed", "tag"].map(|n| bots::builtin(n).unwrap());
+    let config = SessionConfig {
+        hands: 60,
+        threads,
+        ..SessionConfig::new(7, 12)
+    };
+    let seats = vec![(bot.make)("outside"); 5];
+    let five = |_| seats.clone();
+    let rows = play_sessions(&config, &arms, &five, &|_| {}).unwrap();
+    (rows, (bot.report)())
+}
+
+#[test]
+fn a_question_is_asked_once_a_session_and_nothing_else_changes() {
+    let at = stand_in(Mood::Fine).to_string();
+    let (all, every) = sessions(&at, false, 1);
+    let (kept, fewer) = sessions(&at, true, 3);
+    assert_eq!(all, kept);
+    assert_eq!(every["asked"], every["decisions"]);
+    assert_eq!(fewer["decisions"], every["decisions"]);
+    // The third arm plays as the first, so at least its third of the questions was asked before.
+    let of = |k: &str| fewer[k].as_u64().unwrap();
+    assert!(of("asked") * 3 < of("decisions") * 2 && of("asked") > 0);
+    assert!(all.iter().all(|r| r.bb_per_100[0] == r.bb_per_100[2]));
+    assert!(outside::seat(&format!("{at}?search=on"), true).is_err());
+}
+
+#[test]
+fn a_bad_answer_counts_each_time_it_is_used() {
+    let at = stand_in(Mood::IllegalMove).to_string();
+    let (rows, bot) = sessions(&at, true, 2);
+    let illegal: u64 = rows.iter().flat_map(|r| &r.illegal).sum();
+    assert_eq!(bot["bad_answers"], bot["decisions"]);
+    assert_eq!(illegal, bot["bad_answers"].as_u64().unwrap());
 }

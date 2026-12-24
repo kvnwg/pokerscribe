@@ -1,0 +1,86 @@
+"""How likely is it that the new file is adopted over R4, and by which question? (PLAN.md, "The chances")::
+
+    python3 docs/research/runs/big_tree/chances.py [REPEATS]
+
+Made-up readings around a guessed truth go to the exam's own reader at the exam's own sizes, as in ../exam/first/chances.py.
+Today's best is R4, the fixed file R+. The exam's checks on itself are taken as passed. Standard library only."""
+import math
+import os
+import random
+import sys
+from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4))
+sys.path.insert(0, ROOT)
+
+from tools.exam import make_config as MC  # noqa: E402
+from tools.exam import read as R  # noqa: E402
+
+# The first real exam (24 Dec 2026), in bb/100 over R+. The small stranger and R+ itself follow from its averages. `formula` and
+# `amateur` were only read together: split as in the exam's trial.
+L4096 = {"r-plus": 1.36, "stranger": 1.66, "outside": -0.57, "second": 0.95, "formula": 5.50, "amateur": 5.81, "learned": 0.96, "fcpa6": 8.04, "wide-t": -8.54}
+R4 = {"r-plus": 1.44, "stranger": 1.01, "outside": 0.84, "second": 1.15, "formula": 0.62, "amateur": 2.14, "learned": -0.51}
+# One session's spread, L4096's minus R+ and minus R4 (its errors in that exam), and one attacker's deal.
+SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur": (55, 55), "learned": (51, 51), "fcpa6": 478, "wide-t": 669}
+# What the five hours add to L4096's level (length.py, the middle), and what the two raises change in the lab: this tree minus Route L's.
+TRAINING = 0.35
+LAB = {"weak": -1.1, "fcpa6": -6.4, "wide-t": -14.5}
+# name: the share of the training's gain among strong files, of the lab's gain against attackers, of the lab's loss at the weak tables
+CASES = {"1. As in the lab": (1, 1, 1), "2. Half of the gains, all of the loss": (0.5, 0.5, 1), "3. The two raises do nothing at full size": (1, 0, 0)}
+
+
+def truth(training: float, safety: float, weaker: float) -> dict:
+    t = {k: v + training * TRAINING for k, v in L4096.items()}
+    t.update({k: v + training * TRAINING + weaker * LAB["weak"] for k, v in L4096.items() if k in R.WEAK})
+    return {**t, **{k: L4096[k] + safety * LAB[k] for k in R.LIMITS}}
+
+
+def drawn(r: dict, cfg: dict, true: dict, rng: random.Random) -> dict:
+    out = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": False, "own tree": R.own_tree(None, None),
+           "illegal": 0, "missing": []}
+    for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
+        for t in tables:
+            sign, n = -1 if part == "turned" else 1, r["sessions"].get(t, r["sessions"][part])
+            fixed, best = (x / math.sqrt(n) for x in SPREAD[t if part == "weak" else part])
+            tests = {}
+            for k in (1, 2):        # the two differences share the new file's luck: about half of it
+                a = rng.gauss(0, 1); b = 0.6 * a + 0.8 * rng.gauss(0, 1)
+                tests[k] = {"fixed": R.Fig(sign * true[t] + fixed * a, fixed), "best": R.Fig(sign * (true[t] - R4[t]) + best * b, best), "hands": 0}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": tests}
+    for s, limit in R.LIMITS.items():
+        figs, total, n = [], 0.0, 0
+        for share, _ in R.LOOKS:
+            more = round(share * cfg["attack"][s]) - n
+            total, n = total + rng.gauss(true[s] * more, SPREAD[s] * math.sqrt(more)), n + more
+            figs.append(R.Fig(total / n, SPREAD[s] / math.sqrt(n)))
+        state, stop = R.stopped(figs, limit)
+        out["attacks"][s] = {"state": state, "stop": stop}
+    return out
+
+
+def main() -> None:
+    repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
+    cfg = {**MC.version("new", "new.bps", 1, "0" * 64, 1316601), "best": "r4"}
+    row = R.row_config(cfg, "new")
+    print("| The truth | Against R4: strong files, weak tables | fcpa6 | Adopted | Wins the strong question | Wins the weak one | What stops it |\n"
+          "| --- | --- | --- | --- | --- | --- | --- |")
+
+    def play(name: str, true: dict) -> float:
+        said = Counter()
+        for _ in range(repeats):
+            j = R.judge(row, drawn(row, cfg, true, rng))
+            said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
+        gap = [sum(true[k] - R4[k] for k in part) / len(part) for part in (row["pool"], R.WEAK)]
+        why = ", ".join(f"{k[6:]} {v / repeats:.2f}" for k, v in said.most_common() if k.startswith("fails") and v / repeats >= 0.005) or "nothing"
+        if name:
+            print(f"| {name} | {gap[0]:+.1f}, {gap[1]:+.1f} | {true['fcpa6']:+.1f} | **{said['adopt'] / repeats:.2f}** | {said['strong'] / repeats:.2f} | {said['weak'] / repeats:.2f} | {why} |")
+        return said["strong"] / repeats
+
+    for name, shares in CASES.items():
+        play(name, truth(*shares))
+    print("\nHow far ahead of R4 it must be, at every strong file alike, to win the strong question:",
+          ", ".join(f"+{x:.1f}: {play('', {**truth(1, 1, 1), **{k: R4[k] + x for k in row['pool']}}):.2f}" for x in (0.2, 0.4, 0.6, 0.8)))
+
+
+if __name__ == "__main__":
+    main()

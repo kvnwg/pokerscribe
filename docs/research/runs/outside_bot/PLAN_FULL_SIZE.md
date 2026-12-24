@@ -1,6 +1,9 @@
-# The same match with our full-size file (a plan, nothing is launched)
+# The same match with our full-size file (the plan)
 
-Written on 23 December 2026 from the speeds measured in `README.md`. The manager session decides.
+Written on 23 December 2026 from the speeds measured in `README.md`.
+
+**Status, 24 December 2026:** part 1 is played, for $1.09: our two files are behind (`full_size/RESULTS.md`). So part 2 isn't bought, by the
+condition below.
 
 **In short.** Part 1 plays our two full-size files against the outside bot's smallest file: about $2.30 on a rented machine.
 Part 2 buys a bigger opponent, and only makes sense if part 1 is level or better.

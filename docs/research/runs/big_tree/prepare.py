@@ -77,14 +77,14 @@ def result(folder: str) -> str:
             line += (f"; the highest number is at {100 * e['highest']:.1f}% of the top, "
                      f"{e['at_ceiling']:,} cut off there")
         if c:
-            line += f"; beside L4096 {c['both']['bb100']:+.2f} ± {c['both']['se']:.2f}"
+            line += f"; beside R4 {c['both']['bb100']:+.2f} ± {c['both']['se']:.2f}"
             if "a_doubling" in c:
                 line += f", {c['a_doubling']['bb100']:+.2f} ± {c['a_doubling']['se']:.2f} a doubling"
         lines.append(line)
     if s["complete"] and s["outcome"]:
         last = s["training"]["files"][-1]
         lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
-        lines.append("Nothing is adopted before the exam. A gain beside L4096 is among files with the same card groups.")
+        lines.append("Nothing is adopted before the exam. A gain beside R4 is among files with the same card groups.")
     else:
         lines.append("NOT FINISHED")
     return "\n".join(lines)

@@ -7,7 +7,7 @@ import struct
 from tools.exam import make_config as MC
 from tools.exam import read as R
 
-SESSIONS = {"strong": 15000, "weak": 18000}
+SESSIONS = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
 SHA = "0" * 64
 
 
@@ -21,7 +21,7 @@ def config(rows=None, **more):
         "format": "exam/1", "name": "made-up", "engine": {}, "python": {}, "trainer": {}, "cargo": {}, "threads": 2, "at_once": 2,
         "cards": {k: {"dir": "/" + k, "files": {}} for k in ("k200", "k300")}, "files": files,
         "trained": {}, "processed": {"likeliest": {"of": "rplus", "how": "purify"}},
-        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "likeliest")}, "outsider": "outside:1",
+        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "likeliest")}, "outsider": "outside",
                    "twin": "blueprint:{rplus}&map=1", "thinker": "think:{rplus}&map=1",
                    "big-pot": MC.FAULTY.replace("small", "cousin")},
         "best": "best", "fixed": "rplus", "pool": ["rplus", "cousin", "stranger", "outsider"], "strangers": ["stranger", "outsider"],
@@ -29,10 +29,12 @@ def config(rows=None, **more):
                  "thinker": bad("thinker", "strangers", pool=["rplus", "stranger"], weak=list(R.WEAK), sessions={"strong": 3000, "weak": 3000}),
                  "big-pot": bad("big-pot", "strong", best="cousin", fixed="cousin", pool=["cousin"], sessions={"strong": 400, "weak": 2}),
                  "twin": {"agent": "twin", "same": "rplus", "best": "rplus", "attack": "not asked", "br6": "not asked",
-                          "sessions": {"strong": 300, "weak": 300}}, **(rows or {})},
+                          "sessions": {"strong": 300, "weak": 300, "turned": 300}}, **(rows or {})},
+        "both_seatings": True, "old_tables": True, "b0": {"sessions": 20},
         "attack": {"fcpa6": 1000, "wide-t": 1000}, "br6": {"iterations": 10, "linear": "1,2", "value_hands": 10},
         "known": {"setting": "fcpa6", "agent": "best", "fixed": "rplus", "deals": 10, "seed": 5, "mean": "+1.00", "se": "0.33"},
         "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": ["big-pot"],
+        "outside": {"servers": 2, "threads": 3, "part": 4000},
     }
     cfg.update(more)
     return cfg
@@ -56,13 +58,15 @@ def sums(mean, se, n):
 
 def played(cfg, name, gains, se=0.35, got=None):
     """The played tables of a version. ``gains``: over today's best, by table (or ``strong``, ``weak``, ``all``);
-    a number, or one for each test. ``("fixed", table)`` for the gain over the fixed file, if it isn't the same."""
+    a number, or one for each test. ``("fixed", table)`` for the gain over the fixed file, if it isn't the same.
+    ``turned``, or ``("turned", table)``: how much less a strong file alone wins from five of it."""
     from tools.exam import job as J
     got = {} if got is None else got
     r = R.row_config(cfg, name)
 
     def of(table, part, test, who):
-        for key in ((who, table), table, (who, part), part, (who, "all"), "all"):
+        own = (("turned", table), (who, part)) if part == "turned" else ((who, table), table, (who, part))
+        for key in (*own, part, (who, "all"), "all"):
             if key in gains:
                 g = gains[key]
                 return g[test - 1] if isinstance(g, (list, tuple)) else g
@@ -72,13 +76,26 @@ def played(cfg, name, gains, se=0.35, got=None):
         if x["group"] != r["group"]:
             continue
         n, names = x["sessions"], x["arms"]
-        level = {r["agent"]: 0.0, r["best"]: -of(x["table"], x["part"], x["test"], "best"),
-                 r["fixed"]: -of(x["table"], x["part"], x["test"], "fixed")}
-        got[R.play_name(x["group"], x["test"], x["table"])] = {
+        side = -1 if x["part"] == "turned" else 1       # there the figures are the lone file's
+        level = {r["agent"]: 0.0, r["best"]: -side * of(x["table"], x["part"], x["test"], "best"),
+                 r["fixed"]: -side * of(x["table"], x["part"], x["test"], "fixed")}
+        got[J.result_name(x)] = {
             "names": names, "sessions": n, "hands": 300, "illegal": [0] * len(names),
             "arms": [sums(level.get(a, 0.0), 0.4, n) for a in names],
             "minus": [{"a": i, "b": k, "sums": sums(level.get(names[i], 0.0) - level.get(names[k], 0.0), se, n)}
                       for i in range(len(names)) for k in range(i + 1, len(names))]}
+    return got
+
+
+def beside_b0(cfg, got, ahead, spread=2.0):
+    """``new`` and B0 session by session at the weak tables: ``new`` wins this much more, by kind."""
+    from tools.exam import job as J
+    for x in J.plays(cfg):
+        if x["part"] == "weak" and x["group"] == "versions":
+            line, n = got[J.result_name(x)], cfg["b0"]["sessions"]
+            line.update(seed=1000 + x["test"], stream=x["stream"], kept=[[5.0 + ahead[x["table"]] + (spread if s % 2 else -spread)
+                                                                         for s in range(n)] for _ in line["names"]])
+            got[R.b0_name(x["group"], x["test"], x["table"])] = {"seed": 1000 + x["test"], "stream": x["stream"], "hands": 300, "bb": [5.0] * n}
     return got
 
 

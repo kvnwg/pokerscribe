@@ -8,7 +8,7 @@ attackers, no lbr6. Each step's result is a file in D, so a machine after the fi
 the last one stopped:
 
 1. ``s1b-bp2-job.json``, ``-sources.json``, ``-files.json``, ``-engine.json``: the config, the
-   code, L4096 (its size; its sha256 as the first start saw it) and the card tables are the planned ones.
+   code, R4 (by its sha256) and the card tables are the planned ones.
 2. ``s1b-bp2-speed.json``: the first stretch of the real training (``calibration.after_seconds``),
    then a save, and the speed over the stretch's second half. A short bench would read the warm-up:
    while the memory is touched for the first time, training runs at about half its speed.
@@ -18,7 +18,7 @@ the last one stopped:
 4. ``s1b-bp2-training.json``: one training, a strategy file at each length
    (``big-tree-<iterations>.bps``), written block by block, with each file's sha256, fingerprint,
    cost and where its regrets stand, and the memory.
-5. ``s1b-bp2-curve.json``: every file against L4096 in both seatings. Reported; it decides nothing.
+5. ``s1b-bp2-curve.json``: every file against R4 in both seatings. Reported; it decides nothing.
 6. ``s1b-bp2-summary.json``: rewritten after every step, complete at the end.
 
 Nothing is adopted here: the longest file sits the exam (``tools/exam``), a job of its own.
@@ -63,14 +63,12 @@ def check_config(cfg: dict) -> None:
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None
          and isinstance(cfg.get("sources"), dict),
          "no build or sources: LAUNCH.md's settings step fills them in")
-    need(sorted(cfg["files"]) == ["L"] and cfg["files"]["L"]["bytes"], "L4096")
-    need(cfg["agents"] == {"L": cfg["files"]["L"]["file"]}, "the agents")
+    need(sorted(cfg["files"]) == ["R4"] and cfg["files"]["R4"]["bytes"], "R4")
+    need(cfg["agents"] == {"R4": cfg["files"]["R4"]["file"]}, "the agents")
     t = cfg["training"]
     spec = t["trainer"]["spec"]["training"]
-    need(spec.get("every_hand", True) is True and "dense" in spec and "pruning" not in spec
-         and len(spec.get("linear") or []) == 2,
-         "training is dense, by today's trainer or the new one (every_hand), without pruning, its "
-         "linear weighting fixed beforehand")
+    need("every_hand" not in spec and "dense" in spec and "pruning" not in spec and len(spec.get("linear") or []) == 2,
+         "training is dense, by today's trainer, without pruning, its linear weighting fixed beforehand")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
     need(spec["threads"] == t["cores"], "training is on all the cores")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
@@ -126,15 +124,15 @@ def points(cfg: dict, iterations_per_second: float, trained: int = 0) -> dict:
 
 
 def curve(files: List[dict], figs: Dict[str, dict]) -> List[dict]:
-    """Every file beside L4096: its own seat among five of L4096, minus L4096's seat among five of it,
+    """Every file beside R4: its own seat among five of R4, minus R4's seat among five of it,
     halved. And what each doubling of the training added."""
     out: List[dict] = []
     for x in files:
         a, b = figs[x["label"] + "a"], figs[x["label"] + "b"]
         both = {"bb100": (a["bb100"] - b["bb100"]) / 2, "se": math.hypot(a["se"], b["se"]) / 2}
         rec = {"label": x["label"], "iterations": x["iterations"], "core_hours": x["core_hours"],
-               "alone_among_l4096": {k: a[k] for k in ("bb100", "se")},
-               "l4096_alone_among_it": {k: b[k] for k in ("bb100", "se")}, "both": both}
+               "alone_among_r4": {k: a[k] for k in ("bb100", "se")},
+               "r4_alone_among_it": {k: b[k] for k in ("bb100", "se")}, "both": both}
         if out:
             last = out[-1]
             n = math.log2(x["iterations"] / last["iterations"])
@@ -244,7 +242,7 @@ class Job(FT.Job):
                                                "resident_bytes", "lock_waits", "regrets")}
                         for x in log]}
 
-    def beside_l4096(self, files: List[dict]) -> List[dict]:
+    def beside_r4(self, files: List[dict]) -> List[dict]:
         rec = read_json(self.dir, CURVE)
         if rec is None:
             conds = self.cfg["matches"]
@@ -256,7 +254,7 @@ class Job(FT.Job):
 
     def steps(self) -> dict:
         files = self.train(self.plan_points(self.measure()))
-        self.beside_l4096(files)
+        self.beside_r4(files)
         return {"end": "trained", "exam": files[-1]["file"]}
 
     def summarize(self, complete: bool = False, outcome: Optional[dict] = None) -> None:

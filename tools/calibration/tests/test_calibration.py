@@ -206,6 +206,7 @@ def test_the_calibration_runs_every_step_and_leaves_the_checkpoint_as_training_l
     assert "Kept for the full run (only if faster in both pairs): yes." in md
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_training_stops_at_the_hours_when_the_stage_is_further(tmp_path, engine):
     cal = copy.deepcopy(CAL)
     cal["train"]["hours"] = 1.5 / 3600
@@ -222,6 +223,7 @@ def test_training_stops_at_the_hours_when_the_stage_is_further(tmp_path, engine)
 
 # --- stops and restarts --------------------------------------------------------------------------
 
+@pytest.mark.alone  # the signal has to come within the 4 s the training takes (pytest.ini)
 def test_sigterm_in_training_saves_and_the_restart_goes_on(tmp_path, engine):
     config, d = setup(tmp_path)
     env = {"FAKE_IPS": "1e9"}          # about 4 s to the stop stage: SIGTERM comes long before
@@ -244,6 +246,7 @@ def test_sigterm_in_training_saves_and_the_restart_goes_on(tmp_path, engine):
     assert read(d, jobmod.TRAIN)["stopped_by"] == "stage"
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_sigterm_in_a_scratch_step_kills_it_and_the_restart_runs_only_that_step(
         tmp_path, engine):
     config, d = setup(tmp_path)
