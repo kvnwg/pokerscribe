@@ -26,17 +26,17 @@ SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur"
 TRAINING = 0.35
 # "weak": the audit's six weaker rows, +4.0 for this tree against +9.4 for Route L's, scaled to what limps gave at full size (+3.3, not +9.4).
 LAB = {"weak": -1.9, "fcpa6": -6.4, "wide-t": -14.5}
-# What the two raises cost among strong files. Read by the free check (question 7, among strangers); None: not read yet, so only the row of costs is printed.
-COST = None
+# What the free check read (free_check/read.py prints it): behind Route L's tree among strong files, at the weak tables, and what fcpa6 wins less. None: not read yet.
+MEASURED = None
 COSTS = (0, 0.2, 0.3, 0.4, 0.5, 0.75)
 # name: the share of the training's gain among strong files, of the lab's gain against attackers, of the lab's loss at the weak tables
 CASES = {"1. As in the lab": (1, 1, 1), "2. Half of the gains, all of the loss": (0.5, 0.5, 1), "3. The two raises do nothing at full size": (1, 0, 0)}
 
 
-def truth(training: float, safety: float, weaker: float, cost: float = 0.0) -> dict:
+def truth(training: float, safety: float, weaker: float, cost: float = 0.0, lab: dict = LAB) -> dict:
     t = {k: v + (training * TRAINING - cost) * (-1 if k == "turned" else 1) for k, v in L4096.items()}
-    t.update({k: v + training * TRAINING + weaker * LAB["weak"] for k, v in L4096.items() if k in R.WEAK})
-    return {**t, **{k: L4096[k] + safety * LAB[k] for k in R.LIMITS}}
+    t.update({k: v + training * TRAINING + weaker * lab["weak"] for k, v in L4096.items() if k in R.WEAK})
+    return {**t, **{k: L4096[k] + safety * lab[k] for k in R.LIMITS}}
 
 
 def drawn(r: dict, cfg: dict, true: dict, rng: random.Random) -> dict:
@@ -63,10 +63,22 @@ def drawn(r: dict, cfg: dict, true: dict, rng: random.Random) -> dict:
     return out
 
 
+def exam():
+    cfg = {**MC.version("new", "new.bps", 1, "0" * 64, 1316601), "best": "r4"}
+    return cfg, R.row_config(cfg, "new")
+
+
+def adopted(cost: float, weak: float, drop: float, repeats: int = 4000) -> dict:
+    """The chance of adoption in cases 1 and 2 with measured figures in place of the lab's."""
+    rng, (cfg, row) = random.Random(1), exam()
+    lab = {**LAB, "weak": weak, "fcpa6": -drop}
+    return {name[0]: sum(R.judge(row, drawn(row, cfg, truth(*shares, cost=cost, lab=lab), rng))["verdict"] == "adopt" for _ in range(repeats)) / repeats
+            for name, shares in list(CASES.items())[:2]}
+
+
 def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
-    cfg = {**MC.version("new", "new.bps", 1, "0" * 64, 1316601), "best": "r4"}
-    row = R.row_config(cfg, "new")
+    cfg, row = exam()
     print("| The truth | Against R4: strong files, weak tables | fcpa6 | Adopted | Wins the strong question | Wins the weak one | What stops it |\n"
           "| --- | --- | --- | --- | --- | --- | --- |")
 
@@ -82,7 +94,9 @@ def main() -> None:
         return said["strong"] / repeats, said["adopt"] / repeats
 
     for name, shares in CASES.items():
-        play(name, truth(*shares, cost=COST or 0.0))
+        play(name, truth(*shares))
+    for name, shares in list(CASES.items())[:2] if MEASURED else []:
+        play(f"{name[:2]} With the free check's figures", truth(*shares, cost=MEASURED[0], lab={**LAB, "weak": MEASURED[1], "fcpa6": -MEASURED[2]}))
     print("\n| Adopted, if the two raises cost this much among strong files | " + " | ".join(map(str, COSTS)) + " |\n| --- |" + " --- |" * len(COSTS))
     for name, shares in list(CASES.items())[:2]:
         print(f"| {name} | " + " | ".join(f"{play('', truth(*shares, cost=c))[1]:.2f}" for c in COSTS) + " |")

@@ -37,12 +37,12 @@ stranger() { # name, seed, what its spec has besides
   mkdir -p "run-$1"; timeout -s TERM "${STRANGER:-900}" "$B/blueprint" train --spec "$1.json" --dir "run-$1" --until 2000000000 --every-minutes 1000 --report-minutes 5 --streamed-export on > "$1.out" 2> "$1.err"
   "$B/blueprint" export --spec "$1.json" --checkpoint "run-$1/checkpoint.ckpt" --out "$1.bps" --streamed on > "$1.export" 2>&1 && rm -rf "run-$1"; }
 stranger Sb 1317249 "" && stranger Mb 1317250 '"limp": "merged", ' || exit 1
-for x in Sb Mb; do for f in S S-early M MWI; do
+for x in Sb Mb; do for f in S S-early M MWI LONG; do
   step "m-$f-among-$x.json" "$B/blueprint" table-match --strategies "$x.bps?$R,$f.bps?$R" --deals $((2 * D)) --seed 1317251 --threads "$T" --aivat off --map on
 done; done
 
-# What fcpa6 wins from each tree, and from two of them half way, on the same deals.
-for f in S M MWI M-early MWI-early; do step "fcpa6-$f.json" "$B/lbr6" --against "blueprint:$f.bps?$R" --settings fcpa6 --play "blueprint:S.bps?$R" --deals "${FC:-100000}" --seed 1317253 --players 6 --threads "$T" --tables "$K" --out "r/fcpa6-$f.out.json" --deal-rows "r/fcpa6-$f.csv"; done
+# What fcpa6 wins from each tree, from two of them half way, and from the file whose discounts end at 27%, on the same deals.
+for f in S M MWI M-early MWI-early LONG; do step "fcpa6-$f.json" "$B/lbr6" --against "blueprint:$f.bps?$R" --settings fcpa6 --play "blueprint:S.bps?$R" --deals "${FC:-100000}" --seed 1317253 --players 6 --threads "$T" --tables "$K" --out "r/fcpa6-$f.out.json" --deal-rows "r/fcpa6-$f.csv"; done
 
 # 4. When the discounts end: at 8% (MWI, MWI2) or at 27% (LONG, LONG2) of the training.
 for a in LONG LONG2; do for b in MWI MWI2; do MS=1317247 among "$a" "$b"; MS=1317247 among "$b" "$a"; done; done

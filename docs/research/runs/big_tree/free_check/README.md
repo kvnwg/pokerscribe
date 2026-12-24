@@ -57,7 +57,7 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
   reason for this tree hasn't repeated.
 - **Added after the independent review (its finding 1), 24 December, 08:30 UTC. Stop and ask the owner** if this tree reads more than 0.3 behind Route L's
   among strangers, or more than 2 behind over the ten tables. The two raises may cost strength among strong files, and the rules above couldn't stop for it.
-  **Also from the review: ask the owner** if MWI reads 0.3 to 0.5 behind S's early file among strangers, or if the searcher makes an illegal move or doesn't run.
+  **Also from the review: ask the owner** if MWI reads 0.3 to 0.5 behind S's early file among strangers (0.1 since the re-check, below), or if the searcher makes an illegal move or doesn't run.
   When these lines were written, the ten tables of question 7 had been played, but nobody had opened them. The rest of question 7 hadn't started.
 - **Also added: training Route L's file further (option C) is out** unless fcpa6 wins less from M than from M's half-way file by 2 errors. An error is
   about 1, so that means at least 2 less for a doubling. Option C is 1.4 doublings, and has to bring +8 down to about 5 to pass the exam safely.
@@ -68,6 +68,17 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
   **Changed on 24 December, 09:00 UTC, before any of these matches was played** (the last file was still training). Until then the rule was "8%, unless 27% is ahead by
   2.5 errors". The reason: at 200 card groups, 27% instead of 7% gave +0.27 ± 0.06 against a stranger and +0.48 ± 0.02 head to head, and neither attacker saw a price (fcpa6 -0.87 ± 1.16,
   wide-T +5.1 ± 6.2; `RESULTS.md` in #345). It costs nothing at run time. The limits: that was the other trainer, one training of each, and its errors cover the cards only.
+- **Added after the reviewer's re-check, 24 December, 10:00 UTC, before any result was opened.** On a made-up night with no gain anywhere, every line above said
+  "nothing to stop for". So there are more, and each has a test (`tools/big_tree/tests/test_free_check.py`):
+  1. **Stop** if this tree isn't ahead of today's by 2 errors, over the ten tables and also over the exam's three weak kinds. That gain is all that can get the file adopted.
+  2. **Ask the owner** if the chance of adoption is under 0.5 in case 1 or 2 of `../chances.py`, with what is measured here in place of the lab's guesses: how far this tree is
+     behind Route L's among strangers, how much less fcpa6 wins from it, and how far it is behind over the ten tables. That last one is scaled to full size: limps gave 3.33 there.
+  3. **The 10% config** if the file with the longer discounts (LONG) loses 2 errors more to fcpa6 than MWI, or is over 0.3 behind MWI among strangers. So LONG also sits
+     among Sb and Mb, and fcpa6 attacks it on question 7's deals.
+  4. **Ask the owner** if this tree is behind today's by 3 errors and by more than 2 against any of question 2's four opponents.
+  5. **A missing result is never a pass.** `read.py` then says "not complete, so no launch", and nothing else. The same if a step wrote `failed.txt`.
+  6. **Ask the owner from 0.1 behind today's early file** among strangers, not from 0.3: the full run has only 0.7 of that comparison's training.
+  7. **Ask the owner** if the searcher makes an illegal move or never searches. It has its own line now.
 - One training of each: a gap of 1 to 4 at a single table can be training luck (`../../tree_choice/PLAN.md`).
 
 ## Results
