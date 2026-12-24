@@ -1,5 +1,8 @@
 # The council's exam: does the council on R4 beat R4 alone?
 
+**24 December, 13:13 UTC: on hold.** The next exam is `../outside/` (#362). This kit is kept for the council on R4. The council's code changes on main from today on, so step 2 of `LAUNCH.md` will
+say `THE COUNCIL CHANGED`, and rightly so: whoever launches this kit later freezes the council again first, and fills `settings.json` from that freeze.
+
 **The question.** The council (`engine/crates/council`) plays R4's strategy and leaves it when copies of weaker players say that another move
 wins more. Is R4 with the council better than R4 alone? **Not launched. Its settings are frozen (`../../council/FROZEN.md`,
 24 December, 10:35 UTC) and stand in `settings.json`. Only the owner's word is missing (below).** After that the launch takes minutes (`LAUNCH.md`).

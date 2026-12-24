@@ -11803,7 +11803,7 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
 
 ## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
 
-R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone, ready to launch but for the owner's word. Plan, launch page and every figure:
+R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone. Not launched, and on hold since 13:13 UTC: the next exam is #362. Plan, launch page and every figure:
 `runs/exam/council/`. Small lab files, tuning seeds 1,316,642 to 1,316,649. bb/100, one standard error.
 
 - **The small whole run is sound:** 81 minutes on a free container, from the first step to the page. The four known bad versions were refused, each by its own check. The fixed file under a second
