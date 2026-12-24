@@ -5,7 +5,7 @@
 ## Where it stands
 
 - **Two versions are frozen, neither is adopted.** The first one, *with* memory, hedge 0.3 (`FROZEN.md`), wins +16.4 at the weak kinds, and five of them at a table lose +18.4 ± 4.3 to somebody who has our file and fakes weakness. **The safer one**, "pays first"
-  (`FROZEN_PAYS.md`), wins +12.2 and loses +1.6 ± 0.9. It passed its three bars and the blind reading.
+  (`FROZEN_PAYS.md`), wins +12.2 and loses +1.6 ± 1.0. It passed its three bars and the blind reading.
 - **The owner decides** which of them sits the exam and which is ever used: `PLAN.md`, "The owner's choice, both versions side by side".
 - **Any change to a move of the council needs a new freeze.** Tests tie the frozen names to the versions that were measured.
 

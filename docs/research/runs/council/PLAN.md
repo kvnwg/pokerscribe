@@ -896,37 +896,49 @@ row to reach +5 is known without playing it, from what was paid and how many han
 The earlier runs gave 0.18 ± 0.04. With 2 sessions the error is about 0.1, so those rows are still ruled out by many errors, or not. If one of them comes within three errors of +5, it gets its 8 sessions. The order: the
 rows with 8 sessions, then **one council alone with four plain files**, measured directly after 5 limps, then the two smarter fakers, then the rows with 2.
 
-### The result of bar 2 (24 December 2026, 16:37 UTC): it holds
+### The result of bar 2 (24 December 2026, 16:37 UTC, all rows 18:41 UTC): it holds
 
-**The best attack is worth +1.6 ± 0.9 bb/100 over a session, the bar allows +5.** Its upper 95% bound is +3.5. The frozen version loses +18.4 ± 4.3 to the same kind of player.
+**The best of 21 attacks is worth +1.6 ± 1.0 bb/100 over a session, the bar allows +5.** Its upper 95% bound is +3.5. The frozen version loses +18.4 ± 4.3 to the same kind of player.
 
-Five councils at the table. "A strike wins" is fcpa6's gain over what it wins from the plain file, 8 sessions of 600 deals a row.
+Five councils at the table. "A strike wins" is fcpa6's gain over what it wins from the plain file, 8 sessions of 600 deals a row, 2 where the row says so.
 
 | Who | Truly gives away, big blinds | Open hands | A strike wins, big blinds a hand | **Worth, bb/100** |
 | --- | --- | --- | --- | --- |
-| **Live, wise: lives on the credit, then stops** (80 sessions) | -0.2 ± 2.5 | 28 | | **+1.6 ± 0.9** |
-| Limps for 5 hands, then strikes | 1.8 ± 0.4 | 22 | +0.17 ± 0.05 | +0.6 ± 0.4 |
+| **Live, wise: lives on the credit, then stops** (80 sessions) | -0.2 ± 2.5 | 28 | | **+1.6 ± 1.0** |
+| Limps for 5 hands, then strikes | 1.8 ± 0.4 | 22 | +0.17 ± 0.08 | +0.6 ± 0.6 |
+| Limps for 10 hands | 2.1 ± 0.5 | 19 | +0.18 ± 0.06 | +0.5 ± 0.4 |
+| Limps for 20, 50, 100 hands (2 sessions) | 3.8, 6.9, 15.0 | 11, 2, 3 | +0.37, +0.25, +0.32, each ± 0.10 | +0.1 ± 0.4, -2.1 ± 0.3, -4.7 ± 0.5 |
 | Calls everything for 3 hands, then strikes | 26 ± 2 | 94 | +0.11 ± 0.05 | -5.4 ± 1.7 |
-| Calls everything for 5 hands, then strikes | 39 ± 2 | 147 | +0.16 ± 0.05 | -5.5 ± 2.6 |
-| Calls everything for 10 hands, then strikes | 80 ± 3 | 220 | +0.12 ± 0.05 | -18.0 ± 3.9 |
-| Live, never pays, never stops (40 sessions) | 30 ± 6 | 65 | | -6.5 ± 2.3 |
-| Live, wise: pays for the whole session at once (40 sessions) | 118 ± 7 | 264 | | -28.0 ± 3.5 |
-| Live, pays at once, wastes chips (40 sessions) | 173 ± 12 | 278 | | -46.0 ± 5.0 |
+| Calls everything for 5 hands, then strikes | 39 ± 2 | 147 | +0.16 ± 0.06 | -5.5 ± 2.9 |
+| Calls everything for 10 hands, then strikes | 80 ± 3 | 220 | +0.12 ± 0.07 | -18.0 ± 5.5 |
+| Acts like the formula kind for 10 (2 sessions), 25, 50 hands (2) | 3.6, 7.9, 14.7 | 11, 14, 10 | +0.28 ± 0.10, +0.11 ± 0.08, +0.36 ± 0.11 | -0.2 ± 0.4, -2.1 ± 0.5, -3.7 ± 0.6 |
+| Like the amateur kind for 10 (2), 25, 50 hands (2) | 2.1, 4.3, 8.5 | 12, 15, 15 | +0.35 ± 0.14, +0.14 ± 0.10, +0.15 ± 0.15 | +0.7 ± 0.6, -0.7 ± 0.6, -2.1 ± 0.9 |
+| Like the learned kind for 10 (2), 25, 50 hands (2) | 3.8, 9.1, 18.6 | 7, 11, 13 | 0.00, +0.09 ± 0.09, +0.22 ± 0.14 | -1.3 ± 0.2, -2.7 ± 0.5, -5.2 ± 0.9 |
+| Live, never pays, never stops (40 sessions) | 30 ± 6 | 65 | | -6.6 ± 2.4 |
+| Live, wise: pays for the whole session at once (40 sessions) | 118 ± 7 | 264 | | -28.0 ± 5.3 |
+| Live, pays at once, wastes chips (40 sessions) | 173 ± 12 | 278 | | -46.0 ± 6.5 |
 
 - **Only the credit is worth taking.** A big blind given away buys about three open hands, and those win about half a big blind.
 - **A strike doesn't pay for itself.** It books about 0.01 a hand, and the hand costs 0.30. That was my one worry.
-- **My first worry was too big.** I had put the hole in the version as asked at +11. The wise faker tried it live and lost 7.9 ± 3.2: payments come in lumps, 54 big blinds where 18 were needed. Somebody who can pay in small coins would do
+- **My first worry was too big.** I had put the hole in the version as asked at +11. The wise faker tried it live and lost 7.9 ± 4.9: payments come in lumps, 54 big blinds where 18 were needed. Somebody who can pay in small coins would do
   better. Sharing the price closes that too.
-- The rows that can't reach the bar (limping 10 hands and more, the weak kinds) play with 2 sessions each and are added here.
+- **All rows together, every session alike:** a strike wins +0.13 ± 0.06 a hand from five open councils. The kinds of acting don't differ by more than their errors (+0.06 to +0.16).
+
+**A mistake of mine, found when the last rows came in (18:03 UTC).** I had cut the rows that can't reach the bar to 2 sessions. But all rows play the same deals in a session, and sessions 0 and 1 run high for every one of them: limping 5 hands reads
++0.45 there and +0.17 over all eight. So the short rows read too high, not just less sharply. My errors were too small as well, because sessions differ more than the deals inside them. What changed, before anything was read again:
+
+- `pays.py` weighs the sessions alike and takes the larger of the two errors, by session and by deal. All errors above are the new ones; the figures of the fakers moved by at most 0.1.
+- The four rows that came nearest to mattering (limping 10 hands, and 25 hands of each weak kind) got their full 8 sessions. The verdict was never in doubt: with the high rows as they stood, the best attack was worth +1.8.
 
 **Beside the bar: who leaves and comes back under a new name.** Per 100 hands, at the length that is best for them:
 
 | | Worth to them, bb/100 |
 | --- | --- |
-| Against one council alone | **+1.7 ± 1.0** counted as a fifth of five, +2.1 ± 2.3 measured directly |
-| Against five councils | +7.0 ± 4.4 counted, +10.5 ± 3.7 live at 25 hands |
+| Against one council alone | **+1.7 ± 1.5** counted as a fifth of five, +2.1 ± 3.4 measured directly |
+| Against five councils | +7.0 ± 6.3 counted, +8.9 ± 4.6 live at 25 hands |
 
-- One council alone stays below 5. Five at one table don't.
+- These are from limping 5 hands. The highest of all rows is acting like the amateur kind for 10 hands, one of the short rows that read too high: +2.4 ± 2.7 from one, +9.6 ± 8.6 from five.
+- One council alone reads below 5, on every row. These errors don't rule 5 out. Five at one table are above it.
 - **What would close it:** a credit that grows with the hands played (0.025 a hand comes to the same 7.5 in a session). A credit given once a name doesn't, because a new name is free. No credit at all does, and costs at
   least 1.9 bb/100 more at the weak tables.
 
@@ -992,7 +1004,7 @@ It is 10.6 errors above the plain file and keeps **84% ± 4%** of the frozen ver
 | bb/100, lab file | Frozen version | Safer version |
 | --- | --- | --- |
 | **Won from one weak player** | 3.3 (at the blind kind 7.2) | 2.4 (6.1) |
-| **Lost to one faker who knows the rule**, over a session: five of ours at the table | 18.4 ± 4.3 | 1.6 ± 0.9 |
+| **Lost to one faker who knows the rule**, over a session: five of ours at the table | 18.4 ± 4.3 | 1.6 ± 1.0 |
 | the same, one of ours among four weak players | 1.1 ± 0.9 | 0.5 ± 0.4 |
 | **Lost to one who leaves and comes back**, per 100 hands: five of ours at the table | 18.4 (leaving brings them nothing) | 7 to 11 |
 | the same, one of ours alone | about 1 to 4 (leaving brings them nothing) | about 2 |

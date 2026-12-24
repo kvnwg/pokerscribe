@@ -28,7 +28,7 @@ bar 1 were played again with `97198bb2`, and none of the 32 rows differs. Any ch
 | Bar | Asked for | Read |
 | --- | --- | --- |
 | 1. The three weak kinds, 300 sessions each | two thirds of the frozen version's win, each kind 2.5 errors above the file | **73.4% ± 2.0%**: +12.2 ± 0.6 against +16.6 ± 0.7; each kind 12 errors above |
-| 2. The two-step attack, five councils | at most +5 bb/100 over a session | **+1.6 ± 0.9**, the best of eight attacks |
+| 2. The two-step attack, five councils | at most +5 bb/100 over a session | **+1.6 ± 1.0**, the best of 21 attacks |
 | 3. Five strong strangers, 200 sessions | lower 95% bound above -1 | **+0.28 ± 0.16**, lower bound -0.05 |
 
 Beside the bars:
@@ -53,5 +53,7 @@ Beside the bars:
  "how": "it limped until the councils opened, struck for as long as the credit of 7.5 big blinds lasted, and then played our file; paying for more hands loses (-5.4 ± 1.7 at best)"
 }
 ```
+
+The page keeps ± 0.9, the error by deal, as it was sent to the exam's kit; by session it is ± 1.0. Who leaves and comes back reads +1.7 ± 1.5 to +2.4 ± 2.7 against one alone, +7.0 ± 6.3 to +9.6 ± 8.6 against five.
 
 The figures of the label come from our lab file of 16 million rounds. No faker has been tried on the outside bot's file.

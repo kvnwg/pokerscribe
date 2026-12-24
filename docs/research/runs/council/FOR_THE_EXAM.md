@@ -67,7 +67,7 @@ Everything above holds for it too, with these changes. The version is frozen in 
 | 1. Strong players, strangers among them: expected | +0.4 ± 0.3 | +0.3 ± 0.2 |
 | 2. Weaker players, a new table every 300 hands: expected | +14 to +18 a kind | +10 to +14 a kind, +12.2 ± 0.6 on average; +30 at the blind kind |
 | 3. Attackers | a pass is a pass of the file | the same |
-| A faker, only in our own test, five of ours | +18.4 ± 4.3 | **+1.6 ± 0.9** |
+| A faker, only in our own test, five of ours | +18.4 ± 4.3 | **+1.6 ± 1.0** |
 | The notes after a hand | 8 to 9 ms a decision among weak players | 12 to 17 ms: it prices every shown hand |
 | Core hours at the smaller sizes | about 60 | 85 to 95 (reckoned from the lab's times, not measured on the rented machine) |
 
