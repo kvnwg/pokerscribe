@@ -31,7 +31,8 @@ def read(xs):
 
 
 def minus(a, b):
-    assert a.keys() == b.keys()
+    """Deal by deal; the second may have more deals."""
+    assert a.keys() <= b.keys()
     return [a[k] - b[k] for k in a]
 
 

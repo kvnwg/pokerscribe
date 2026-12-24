@@ -249,6 +249,41 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
   gave its moves in another order than one worked out afresh, so the same dice picked another move. No reading is skewed by it, because the chances were
   the same. It is fixed. The test now asks for the same order and the same last digit.
 
+**Does the council without notes give fcpa6 more than the exam allows? Yes, on this lab file.** 20,000 fresh deals:
+
+| | fcpa6 wins, bb/100 |
+| --- | --- |
+| From the plain file | +44.7 ± 3.0 |
+| From the council without notes | +59.6 ± 2.9 |
+| **The difference** | **+14.9 ± 2.7** (the exam's limit is 10) |
+
+- **So the version without notes will probably fail the exam's question about attackers.** At the exam's 100,000 deals the error
+  is about 1.2, and the reading has to be below about 7.5 to pass.
+- **Why.** Without notes the council takes everybody for a weak player, the attacker too. The hedge counts what a move
+  would cost against copies of our own file, not against somebody who looks for our mistakes. The extra comes mostly when the attacker is in
+  the big blind (+41), and in pots of two.
+- It doesn't change the rule for the choice, which was fixed before. It is a fact the choice must be read with.
+- Not tried: a heavier hedge. It would be a new version, with its own measurement.
+
+**The strikes, sizes written before they ran** (fresh deals, seed 1,317,136). Four sessions of each weak kind. After 50 hands 1,200 deals a session, after 150
+and 300 hands 400. A trial for the speed (300 deals, seed 1,317,134) is not read. The price of acting weak, already known, says why: to be worth
++5 over the session, a strike after 150 hands has to win about 65 bb/100 more than against the plain file, after 50 hands only about 17.
+
+| Acting weak costs, in big blinds, 100 sessions | 50 hands | 150 hands | 300 hands |
+| --- | --- | --- | --- |
+| Formula | 28 ± 7 | 75 ± 12 | 156 ± 18 |
+| Amateur | 25 ± 8 | 69 ± 16 | 86 ± 23 |
+| Learned | 30 ± 8 | 94 ± 15 | 159 ± 21 |
+
+## Part 5's measurement, written before it ran
+
+- *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
+  else running, on the free container (4 cores).
+- Told for each version: the middle decision, the slowest of the quickest 95% and 99%, and the slowest of all. Every decision of ours
+  counts, also those the file makes alone. The notes written after a hand are told apart.
+- **The guard is 250 ms.** Told is how many decisions take longer. In research no limit is set, by the owner's rule on
+  decision speed. The limit stays a switch.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
@@ -272,7 +307,7 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 | 1,316,606 | Weak tables of small trials of the lab program, never read |
 | 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
-| 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 the strikes; 1,317,135 fcpa6 with 20,000 deals |
+| 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 a trial of the strikes; 1,317,135 fcpa6 with 20,000 deals; 1,317,136 the strikes |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
 | 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |
