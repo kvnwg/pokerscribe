@@ -331,7 +331,7 @@ NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-
 
 
 # On the next new file, read in two steps: they only have to show what the council adds to that file (exam/next/PLAN.md, "The sizes").
-COUNCIL_ON_NEXT = {"strong": 1000, "weak": 1000, "turned": 200}
+COUNCIL_ON_NEXT = {"strong": 900, "weak": 500, "turned": 300}
 
 
 def next_settings(x: Optional[dict] = None) -> Optional[dict]:
