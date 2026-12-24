@@ -42,7 +42,7 @@ export OUT PY
   done
 } | xargs -P "${JOBS:-4}" -L 1 bash -c 'name=$0; m=$1; seed=$2; json=$3; shift 3
   new=""; [ "$m" = duplicate ] && new="--redeal --exact-luck --no-hidden"
-  "$PY" tools/compare.py "$json" 3000 "$@" --method "$m" --seed "$seed" $new --save "$OUT/${name}_${m}_${seed}.json" \
+  "$PY" tools/compare.py --shared-cards "$json" 3000 "$@" --method "$m" --seed "$seed" $new --save "$OUT/${name}_${m}_${seed}.json" \
     > "$OUT/${name}_${m}_${seed}.txt" 2>&1
   echo "done $name $m $seed"'
 "$PY" docs/research/runs/phase1_gate4_summary.py "$OUT" --new-seeds 808,909 --old-seeds 303,404,606,707,808,909 \

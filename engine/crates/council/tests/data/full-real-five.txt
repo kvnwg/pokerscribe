@@ -1,0 +1,100 @@
+full 1317111 0 0 f c f c f k k r232 f f
+full 1317111 1 1 f f c f f k k r125 f
+full 1317111 2 2 c c f f f k r232 c c k k k r692 r2459 r9668 c c
+full 1317111 3 3 f f f f c r364 f
+full 1317111 4 4 r265 f f f f c k r351 f
+full 1317111 5 5 f f c f f k r151 f
+full 1317111 6 0 f c f f f k k k k r165 f
+full 1317111 7 1 f f f f f
+full 1317111 8 2 f f f f f
+full 1317111 9 3 f f r432 f f f
+full 1317111 10 4 r406 f f f f f
+full 1317111 11 5 f f f f f
+full 1317111 12 0 f f r425 f r1275 f f
+full 1317111 13 1 c f f f f k k k k k k k
+full 1317111 14 2 f f f f f
+full 1317111 15 3 r250 f f f f f
+full 1317111 16 4 f f f c r416 f f
+full 1317111 17 5 f f c f f k k k r151 f
+full 1317111 18 0 f f f f f
+full 1317111 19 1 c f f c f k k k k k r250 c f r606 f
+full 1317111 20 2 f r250 f c f c r571 f f
+full 1317111 21 3 f f f f f
+full 1317111 22 4 f r431 c c f f k k k k k k r961 f f
+full 1317111 23 5 f f c f f k k r178 f
+full 1317111 24 0 f f f f f
+full 1317111 25 1 f f f f f
+full 1317111 26 2 f c f f f k r178 r542* f
+full 1317111 27 3 r250 f f f f f
+full 1317111 28 4 f c f f f k k k k k k k
+full 1317111 29 5 c f f f f k k k r151 c r334 c
+full 1317111 30 0 f c f f f k r163 c r376 c r868 f
+full 1317111 31 1 c f r250 f f f f
+full 1317111 32 2 f f f r266 c f k k k r421 f
+full 1317111 33 3 c r364 f f f f f
+full 1317111 34 4 f r340 f f r1020 f f
+full 1317111 35 5 f f c r332 f f c r581 c k r779 f
+full 1317111 36 0 f f f f r282 f
+full 1317111 37 1 c f f f r331 r993 c f k r1653 c k r4012 c r3342 c
+full 1317111 38 2 f r250 r750 f f f f
+full 1317111 39 3 f r264 f f f f
+full 1317111 40 4 f f f r264 f f
+full 1317111 41 5 f r345 f f f f
+full 1317111 42 0 f c c c f k r300 f r1065 f c k r1871 c k r4583 r6964 c
+full 1317111 43 1 f f f r418 f f
+full 1317111 44 2 f f f f f
+full 1317111 45 3 c f r280 f f f c k k k k k k
+full 1317111 46 4 f f f c f k k k r165* r587 f
+full 1317111 47 5 f r380 f f f f
+full 1317111 48 0 f f c r250 f f r750 f
+full 1317111 49 1 c f f f f k r193 c k k r491 f
+full 1317111 50 2 r362 f f f r1086 c r3258 r9774 f r10000 c
+full 1317111 51 3 c f f r289 f f f
+full 1317111 52 4 f f f f f
+full 1317111 53 5 c f c f r250 f f c r462* f
+full 1317111 54 0 f r361 f f f f
+full 1317111 55 1 f f f f r352 f
+full 1317111 56 2 f c f f f k k k r178 f
+full 1317111 57 3 r400 f f f c f k k k r990 f
+full 1317111 58 4 f c f c f k k k k k r233 f f
+full 1317111 59 5 f r397 c f f f k r674 c k k r714 f
+full 1317111 60 0 f f f f f
+full 1317111 61 1 r292 f f f r876 f r2628 r7884 r10000 c
+full 1317111 62 2 f r250 f f c f k k r187 c r752 c
+full 1317111 63 3 c r442 f f f f f
+full 1317111 64 4 f f f f f
+full 1317111 65 5 f f f r266 f f
+full 1317111 66 0 f c f r250 f f f
+full 1317111 67 1 c c r250 f f f f r750 c r1269 f
+full 1317111 68 2 r405 f f c f f r379 f
+full 1317111 69 3 f f c f c k k k k k k k k k r200 c c
+full 1317111 70 4 f r277 c c f c k k k k k k k k k r771 f f c
+full 1317111 71 5 c f f r271 f f f
+full 1317111 72 0 f f f f r363 f
+full 1317111 73 1 c f f r306 f f f
+full 1317111 74 2 f f f f f
+full 1317111 75 3 f f f f f
+full 1317111 76 4 f r384 f c f f k k r600 f
+full 1317111 77 5 c f c f c k k k k k r200 c f c k k k
+full 1317111 78 0 f f f r250 f f
+full 1317111 79 1 f f f c f k k r151 c k k k r334 f
+full 1317111 80 2 f c f c c r261 f f r783 r2349 r7047 r10000 c
+full 1317111 81 3 f f f f f
+full 1317111 82 4 f c f c f k k r233 c f r533 f
+full 1317111 83 5 r279 r837 f f f f c k k k k r1215 f
+full 1317111 84 0 f f c f f r392 r1176 f
+full 1317111 85 1 f r461 f f f r1383 r4149 r10000 c
+full 1317111 86 2 r329 f f f f c k k k r279 c r838 f
+full 1317111 87 3 f f r316 f f f
+full 1317111 88 4 r296 c f f f f r449 c k k k k
+full 1317111 89 5 r381 f f f f f
+full 1317111 90 0 f f f c f k k k k k k k
+full 1317111 91 1 c f c c r274 f f f f
+full 1317111 92 2 f f r450 f r1350 f r4050 r10000 c
+full 1317111 93 3 f f f f c k k k k r100 c r265 f
+full 1317111 94 4 f f f c f r250 c r275 c k r728 f
+full 1317111 95 5 f f c f f k k k k k r142 f
+full 1317111 96 0 f r441 f f f f
+full 1317111 97 1 c f r250 f f f f
+full 1317111 98 2 f f f r254 c f k r405 f
+full 1317111 99 3 f r307 f f f f

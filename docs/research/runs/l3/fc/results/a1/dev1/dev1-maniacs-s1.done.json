@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/dev1-maniacs-s1/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1311106",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/dev1-maniacs-s1/result.json",
+  "--first-hand",
+  "1800",
+  "--save-books",
+  "$S/fca1/scratch/dev1-maniacs-s1/books"
+ ],
+ "cpu_seconds": 1105.5717080000002,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "dev1-maniacs-s1.books.tar": "2dfd0f7a6195cb1c3552f773a99b109aa8f3c16154ebd924748978af52f51336",
+  "dev1-maniacs-s1.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dev1-maniacs-s1.json": "87d18e4cad756d63edb230126f79cfa2c2de7734ac33495ddb742b54c8cba6ee",
+  "dev1-maniacs-s1.out": "3a7e5739d3b312477618a3d45bccbe649721e5c07cb4e3d474b1c67806be7c3a",
+  "dev1-maniacs-s1.x_hands.jsonl": "51a75f5efc2604026340ce6acbec587829c6b522d73281a796bada39060f28f0"
+ },
+ "name": "dev1-maniacs-s1",
+ "peak_bytes": 2492698624,
+ "seconds": 1118.186458456
+}

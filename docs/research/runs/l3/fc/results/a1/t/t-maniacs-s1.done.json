@@ -1,0 +1,43 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/docs/research/runs/l3/fc/dev_compare.py",
+  "--x-hands",
+  "$S/fca1/scratch/t-maniacs-s1/x_hands.jsonl",
+  "$S/wta1",
+  "--",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1311206",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/t-maniacs-s1/result.json",
+  "--first-hand",
+  "1800",
+  "--save-books",
+  "$S/fca1/scratch/t-maniacs-s1/books"
+ ],
+ "cpu_seconds": 998.1221230000001,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "t-maniacs-s1.books.tar": "712f1f2bd0ce77de92fd156015dcb00745dd2bfed32082e73f66ab85bdea999e",
+  "t-maniacs-s1.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-maniacs-s1.json": "016cdf612b45dc27be00d9bcb348eaa659f7d3b9875e50a187f28334f1a2d50a",
+  "t-maniacs-s1.out": "30ffb673a4cb73ae9a3eb7cd9c6d3095cf78f6f8183b206832a600e2b219b846",
+  "t-maniacs-s1.x_hands.jsonl": "fca50c95c305da56296b2a0fbba74f6349183016bc1db6820e90d5a7e7b16537"
+ },
+ "name": "t-maniacs-s1",
+ "peak_bytes": 2369212416,
+ "seconds": 1010.1966211959989
+}

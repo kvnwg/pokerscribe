@@ -15,6 +15,10 @@ pub enum Bet {
     /// Before the flop with nobody having raised (limpers allowed): a raise to this many big
     /// blinds. Not offered elsewhere.
     OpenBb(f64),
+    /// After the flop, with nobody having bet on the street: a bet of this fraction of the
+    /// pot. Not offered as a raise, nor before the flop (`menu6`'s and `potbet6`'s bets, the
+    /// limp review).
+    BetPot(f64),
     /// The whole stack.
     AllIn,
 }
@@ -143,6 +147,22 @@ impl Lbr6Config {
         Lbr6Config::local_grid(bets_wide_h_preflop(), bets_wide_h(), "wide-h")
     }
 
+    /// The given strategy before the flop, then local best response over `post`'s bets on
+    /// the flop, turn and river (`fcpa6`'s shape with other grids).
+    pub fn post_grid(post: [Vec<Bet>; 3]) -> Lbr6Config {
+        let [flop, turn, river] = post;
+        Lbr6Config {
+            streets: [
+                StreetPolicy::Play,
+                StreetPolicy::Local { bets: flop },
+                StreetPolicy::Local { bets: turn },
+                StreetPolicy::Local { bets: river },
+            ],
+            equity: Equity::default(),
+            name: String::new(),
+        }
+    }
+
     /// Local best response on every street with `preflop` bets before the flop and `post`
     /// after it.
     pub fn local_grid(preflop: Vec<Bet>, post: Vec<Bet>, name: &str) -> Lbr6Config {
@@ -188,9 +208,24 @@ impl Lbr6Config {
         self.streets.contains(&StreetPolicy::Play)
     }
 
+    /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
+    /// down to that is enough ([`blueprint::before_flop`]).
+    pub fn plays_only_before_the_flop(&self) -> bool {
+        self.streets[0] == StreetPolicy::Play && !self.streets[1..].contains(&StreetPolicy::Play)
+    }
+
     /// The setting by name: `fcpa6`, `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on
     /// every street), `fcpa-flop` and `fcpa-river` (check or call before the flop or the
-    /// river, then fcpa), `fc-all` (fold or call on every street).
+    /// river, then fcpa), `fc-all` (fold or call on every street). For the limp review
+    /// (`docs/research/runs/s1b/limp_review/mechanism/`): `play6` (the given strategy on
+    /// every street: no local decision, a seat that plays it, ranges still tracked), `fca6`
+    /// (as `fcpa6` without the pot-sized bet: after the flop fold, check or call, or all in),
+    /// `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
+    /// pot and all in: a first bet of half the pot on the flop or two thirds on the turn and
+    /// river, or all in; a raise only all in) and `potbet6` (between the two: `fcpa6`'s first
+    /// bets, one pot or all in, with `menu6`'s raises, all in only). `off6`, a diagnostic of no
+    /// gate: `fcpa6` with half a pot and two pots in place of one pot, so it never raises the
+    /// size that trees with a pot-size raise train against.
     pub fn named(name: &str) -> Option<Lbr6Config> {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),
@@ -200,6 +235,31 @@ impl Lbr6Config {
             "fcpa-flop" => Lbr6Config::local_from(&bets_fcpa(), 1),
             "fcpa-river" => Lbr6Config::local_from(&bets_fcpa(), 3),
             "fc-all" => Lbr6Config::local_from(&[], 0),
+            "play6" => Lbr6Config {
+                streets: [
+                    StreetPolicy::Play,
+                    StreetPolicy::Play,
+                    StreetPolicy::Play,
+                    StreetPolicy::Play,
+                ],
+                equity: Equity::default(),
+                name: String::new(),
+            },
+            "fca6" => Lbr6Config::post_grid([vec![Bet::AllIn], vec![Bet::AllIn], vec![Bet::AllIn]]),
+            "menu6" => Lbr6Config::post_grid([
+                vec![Bet::BetPot(0.5), Bet::AllIn],
+                vec![Bet::BetPot(0.66), Bet::AllIn],
+                vec![Bet::BetPot(0.66), Bet::AllIn],
+            ]),
+            "potbet6" => Lbr6Config::post_grid([
+                vec![Bet::BetPot(1.0), Bet::AllIn],
+                vec![Bet::BetPot(1.0), Bet::AllIn],
+                vec![Bet::BetPot(1.0), Bet::AllIn],
+            ]),
+            "off6" => {
+                let bets = || vec![Bet::Pot(0.5), Bet::Pot(2.0), Bet::AllIn];
+                Lbr6Config::post_grid([bets(), bets(), bets()])
+            }
             _ => return None,
         };
         c.name = name.to_string();

@@ -1,0 +1,18 @@
+[package]
+name = "council"
+version = "0.1.0"
+edition = "2021"
+description = "The council: our strategy file plays, and a move is changed only when four very different kinds of model of a weaker player all say that another one wins more."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+lbr = { path = "../lbr" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+
+[dev-dependencies]
+exam = { path = "../exam" }
+rayon = "1"

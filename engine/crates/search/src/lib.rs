@@ -46,6 +46,9 @@
 //! - [`range_check`]: the range check at a table (`search table-ranges`): how often a seat's
 //!   real hand is out of its replayed range, with and without a range floor, and the floor's
 //!   cost in a two-player turn or river solve.
+//! - [`quality`]: is a searcher any good, before a match is paid for (`search quality`): what
+//!   its play gives up on real spots, how well it guesses the others' cards, thin rows and
+//!   all-ins (`docs/research/runs/search_next/`).
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
@@ -53,11 +56,13 @@
 pub mod adapt;
 pub mod adapt_host;
 pub mod agent;
+pub mod agents;
 pub mod cards;
 pub mod cells;
 pub mod census;
 pub mod equity;
 pub mod floor;
+pub mod grow;
 pub mod flop;
 pub mod leaf;
 pub mod harvest;
@@ -69,6 +74,7 @@ pub mod paired;
 pub mod plan_job;
 pub mod play;
 pub mod preflop;
+pub mod quality;
 pub mod range_check;
 pub mod real;
 pub mod runs;
@@ -80,6 +86,7 @@ pub mod street;
 pub mod table;
 pub mod table_leaf;
 pub mod table_preflop;
+pub mod think;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};

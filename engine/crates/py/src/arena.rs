@@ -15,11 +15,7 @@ use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString, PyTuple};
 
-use crate::agents::{
-    blueprint_agent, pfsearch_agent, route_agent, rust_agent, search6_agent, search_agent,
-    visible_state,
-    RUST_AGENTS,
-};
+use search::agents::visible_state;
 use crate::game::{history_dicts, parse_action, street_name, value_error, LegalActions};
 
 /// What one seat may see: its own cards and everything public. A Python agent gets one at
@@ -232,7 +228,7 @@ impl View {
 /// The first error a Python agent raised in a match. Once there is one, the Python agents
 /// of the match stop being called (they check or fold) and the match ends quickly, then
 /// run_match raises it.
-type Failure = Arc<Mutex<Option<PyErr>>>;
+pub(crate) type Failure = Arc<Mutex<Option<PyErr>>>;
 
 /// A Python object seated at the table.
 struct PythonPlayer {
@@ -322,7 +318,7 @@ fn to_action(answer: &Bound<'_, PyAny>) -> PyResult<Action> {
 
 /// The agent a run_match argument names: a Rust agent by name, or a Python object. A
 /// strategy file is played at a table with a rake of `rake` and an ante of `ante` chips.
-fn agent(
+pub(crate) fn agent(
     spec: &Bound<'_, PyAny>,
     failure: &Failure,
     ante: Chips,
@@ -330,22 +326,9 @@ fn agent(
 ) -> PyResult<(Agent, bool)> {
     if let Ok(name) = spec.cast::<PyString>() {
         let name = name.to_cow()?;
-        if let Some(made) = blueprint_agent(&name, ante, rake)
-            .or_else(|| search_agent(&name, ante))
-            .or_else(|| pfsearch_agent(&name, ante))
-            .or_else(|| route_agent(&name, ante, rake))
-            .or_else(|| search6_agent(&name, ante))
-        {
-            return made
-                .map(|agent| (agent, false))
-                .map_err(PyValueError::new_err);
-        }
-        return match rust_agent(&name) {
-            Some(agent) => Ok((agent, false)),
-            None => Err(PyValueError::new_err(format!(
-                "no Rust agent is called {name:?}: the names are {}, blueprint:<strategy file>, search:<strategy file>, pfsearch:<table strategy file> and search6:<table strategy file>",
-                RUST_AGENTS.join(", ")
-            ))),
+        return match search::agents::agent(&name, ante, rake) {
+            Ok(agent) => Ok((agent, false)),
+            Err(e) => Err(PyValueError::new_err(e)),
         };
     }
     if !spec.hasattr("act")? {
@@ -438,7 +421,7 @@ impl MatchReport {
 /// The Rust agents run_match knows by name.
 #[pyfunction]
 pub fn agents() -> Vec<&'static str> {
-    RUST_AGENTS.to_vec()
+    search::agents::plain_names()
 }
 
 /// Plays a match in the arena and returns its report.

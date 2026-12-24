@@ -171,8 +171,8 @@ How the coming agents fit:
   `Action`; `tools/b0_arena.py` is B0 as such an object. `begin_hand` and `end_hand` (with
   `net()` and `shown()`) give it the hand boundaries and the showdowns profiles would learn
   from (B0 plays without profiles for now). An agent that learns from one hand to the next
-  repeats exactly only with `threads: 1`. The same crate has the adapter for a `Strategy`
-  and the list of agents Python can name (`src/agents.rs`), where the blueprint goes.
+  repeats exactly only with `threads: 1`. `search::agents` has the adapter for a `Strategy`,
+  and every agent goes on the one list of names ("Agents by name").
 
 ## A match
 
@@ -618,6 +618,53 @@ Heads-up, tag beats call by 222 bb/100, random by 73 and raise by 136, and tag-l
 tag by 11 (400,000 hands each). tag is not strong: jam beats it by 10 bb/100 (SE 1.7 over
 200,000 hands), because tag folds too much to an all-in.
 
+## Agents by name
+
+`agents.json` in this folder is the one list of agent names. Every program in both languages reads it:
+the arena, the bindings, `tools/compare.py`, `tools/battery.py`, `lbr6`, `search lbr6`, the spot bank and the
+exam. It says what a name means, who can seat it, whether it can say its chances, and which command
+lets the attackers read it (or why none can). `python tools/agents.py` prints it. `arena::names` reads
+it in Rust.
+
+**To add an agent:**
+
+1. One entry in `agents.json`.
+2. One arm in `engine/crates/search/src/agents.rs`: `agent` for a `Player`, `strategy` as well when it can say
+   its chances. (The search crate, because it depends on all the crates that hold agents.) An agent
+   written in Python says `"match": "python"` and is seated as an object.
+3. The tests walk the list and fail if a program and the list disagree: `app/tests/test_agents_list.py` and
+   `it_opens_every_name_the_list_says_it_reads` in `lbr6`.
+
+`lbr6`'s first short names keep their meaning on its command line, so old commands replay: there
+`random` is `lbr-random`, and the arena's bot is `agent:random`.
+
+## The simulator's bots
+
+`sim:STYLE[#N]` is a bot of `tools/simulate.py`, the Nth of its table (`src/simbots.rs`;
+`simbots::table("stations")` gives a table's five). The Python is the original. `tests/data/simbots_pinned.txt` holds
+17,660 of its decisions, at least 1,000 for each of the 13 styles, with the random numbers it drew
+(`tools/pin_simbots.py` writes it). Both copies are asked all of them: `tests/simbots.rs` here and
+`app/tests/test_simbots_pinned.py` for the Python. A longer file, 264,348 decisions on another seed,
+differed once, by one chip: half a chip rounds up in one copy and down in the other.
+
+**The audit's one odd decision.** Its copy agreed with the Python on 10,582 of 10,583 fixed decisions. The
+last one is rounding dust in the Python: a bot left with 200.00000000000003 chips "raises" a bet of 200
+by the dust. Here it calls. The Python stays as it is, so that old runs replay to the same numbers.
+
+The held-out styles are in the port because they are in the Python file. What they may be played for
+hasn't changed: judging promotions, never tuning.
+
+## Sessions
+
+`play_sessions` keeps the same players together, for agents that remember players and for many
+different weak tables (`src/session.rs`):
+
+- A session is 300 hands (by default) of one arm against five others. The next session has a new table.
+- Every arm plays every session with the same cards, the same five others and the same private numbers.
+- `View::player_id(seat)` says who sits where: 0 is the arm. In a match it is `None`.
+- `Player::begin_session` tells an agent to forget everyone; `Player::end_hand` is where it learns.
+- The session is the unit for the standard error, and the result is the same on any number of threads.
+
 ## Tests
 
 ```bash
@@ -821,6 +868,9 @@ decision after the flop, and against call every hand reaches the river. Four thr
 | `src/aivat.rs` | `Aivat`: the AIVAT scorer, its check-down values and `Facing` |
 | `src/report.rs` | `MatchReport`, its JSON and its text table |
 | `src/bots.rs` | The test bots, the Chen score, hand strength |
+| `agents.json`, `src/names.rs` | The one list of agent names |
+| `src/simbots.rs` | The Python simulator's bots and tables |
+| `src/session.rs` | `play_sessions`: the same players for 300 hands, then a new table |
 | `src/ranker.rs` | `EvalRanker` (nlhe's own, the `eval` crate behind its `HandRanker`, re-exported) and `to_eval`, an nlhe card as an `eval` card |
 | `src/bin/arena.rs` | The command line |
 | `examples/variance.rs`, `examples/speed.rs` | The tables above |

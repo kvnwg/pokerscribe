@@ -49,7 +49,7 @@ tables() { # name, candidate, base, first seed
     t=${TABLES[$k]}
     [ -f "$OUT/tables-$1-$t.json" ] && continue
     log "tables-$1-$t"
-    (cd "$REPO" && "$PY" tools/compare.py "$2" 60000 --base "$3" --tables "$t" --seed $(($4 + k)) \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "$2" 60000 --base "$3" --tables "$t" --seed $(($4 + k)) \
        --jobs 4 --save "$S/files/tables-$1-$t.json" > "$OUT/tables-$1-$t.out" 2>&1)
     # The full save (every hand's figures, about 7 MB) stays in scratch; results/ keeps the
     # arguments and, for the pooled figures, each deck's sum of the "replayed 6 times" values.

@@ -14,7 +14,8 @@ never chosen here):
    Seeds `battery-b0-arena`, one a process.
 2. **The held-out tables** (`tools/compare.py`): the agent minus B0 in the app's seat at the
    four held-out tables (`simulate.HELD_OUT_TABLES`, the development set of section 2.6),
-   duplicate deals, "replayed 6 times", pooled with each deck of each table one unit, as G4.
+   duplicate deals, "replayed 6 times", each table on its own cards, pooled with each deck of
+   each table one unit.
    Seed `battery-heldout`. Only for an agent `tools/compare.py` can seat (a Rust strategy,
    `blueprint:<file>` or LBR's chumps, or B0 with `--variant`) at 100 big blinds; otherwise the
    slot says why it is empty.
@@ -57,6 +58,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 
 import leaderboard  # noqa: E402
+import agents  # noqa: E402
 import seeds  # noqa: E402
 
 ARENA, ARENA_REPEAT = "battery-b0-arena", "battery-b0-arena-repeat"
@@ -70,9 +72,6 @@ DEALS, HANDS = 10_000, 20_004  # G4's sizes: at least 10,000 deals; 20,000 hands
 LBR6_DEALS = 20_000
 LBR6_SETTINGS = ("fcpa6", "wide-t", "wide-h")  # the battery's; the lbr6 program has more
 LBR6_BIN = os.path.join(os.path.dirname(TOOLS), "engine", "target", "release", "lbr6")
-# LBR's chumps as the arena names them (pokerscribe_engine) and as lbr6 does.
-LBR_CHUMPS = {"lbr-fold": "fold", "lbr-call": "call", "lbr-jam": "jam",
-              "lbr-call-or-raise": "call-or-raise", "lbr-random": "random"}
 
 
 def held_out_tables() -> List[str]:
@@ -83,16 +82,22 @@ def held_out_tables() -> List[str]:
 
 
 def compare_can_seat(agent: str) -> bool:
-    """tools/compare.py seats B0's variants and the Rust strategies pokerscribe_engine.Strategy
-    knows ("blueprint:<file>" and LBR's chumps), not the arena's other agents."""
-    return agent == "b0" or agent.startswith("blueprint:") or agent.startswith("lbr-")
+    """tools/compare.py seats B0's variants and the Rust strategies that can say their chances
+    (tools/agents.py), not the arena's other agents."""
+    entry = agents.entry(agent)
+    return agent == "b0" or bool(entry and entry["strategy"])
 
 
 def lbr6_opponent(agent: str):
     """The agent as lbr6's --against names it, with the tables' directory to pass as --tables
     (None without one), or None and the reason LBR6 can't read it."""
-    import simulate
-
+    entry = agents.entry(agent)
+    if entry is None:
+        return None, f"lbr6 can't read {agent}: no agent has that name (tools/agents.py)"
+    if entry["lbr6"] is None:
+        return None, entry["lbr6_why"]
+    if entry["lbr6"] != "lbr6":
+        return None, f"lbr6 can't read {agent}: `{entry['lbr6']}` does, and the battery runs lbr6 alone"
     if agent.startswith("blueprint:"):
         rest = agent[len("blueprint:"):]
         # lbr6 memory-maps a strategy file by default (the same play bit for bit, blueprint::Load):
@@ -104,17 +109,7 @@ def lbr6_opponent(agent: str):
             rest = rest[:read.start()]
         path, _, tables = rest.partition("?tables=")
         return ("blueprint:" + path + (f"?read={read.group(1)}" if read else ""), tables or None), None
-    if agent in LBR_CHUMPS:
-        return (LBR_CHUMPS[agent], None), None
-    if agent in simulate.ARENA_BOTS:
-        return ("agent:" + agent, None), None
-    if agent == "b0":
-        return None, ("B0 plays in Python: LBR6 reads it through the arena's interface at 30 to 90 s a "
-                      "question, too slow for a reading (engine/crates/lbr6/README.md, \"Any agent\")")
-    if agent.startswith("search:"):
-        return None, ("lbr6 reads no search agent from its command line yet (the six-max searcher, "
-                      "Phase 8b, is not built; engine/crates/lbr6/README.md, \"Any agent\")")
-    return None, f"lbr6 can't read {agent}"
+    return (agents.lbr6_name(agent), None), None
 
 
 def gate_allocation(name: str, reg: Optional[dict] = None):
@@ -160,13 +155,19 @@ def clustered(values: Sequence[float], units: Sequence) -> dict:
 
 def heldout_reading(save: dict) -> dict:
     """tools/compare.py's --save as the battery reads it: each table and the four pooled, on the
-    "replayed 6 times" figure (the agent minus B0)."""
+    "replayed 6 times" figure (the agent minus B0). Pooled, each deck of each table is one unit:
+    each table has its own cards. In a run from before 23 Dec 2026, or one played again with
+    --shared-cards, the tables share them and that SE is too small: "pooled" stays as it was
+    printed then, and "pooled_by_deck" takes each deck across the tables as one unit."""
     per, values, units = {}, [], []
     for table, t in save["tables"].items():
         per[table] = clustered(t["resampled"], t["decks"])
         values += t["resampled"]
         units += [(table, d) for d in t["decks"]]
-    return {"tables": per, "pooled": clustered(values, units)}
+    out = {"tables": per, "pooled": clustered(values, units)}
+    if save.get("args", {}).get("shared_cards", True):
+        out["pooled_by_deck"] = clustered(values, [d for _, d in units])
+    return out
 
 
 def arena_reading(report: dict, agent_index: int) -> dict:
@@ -224,6 +225,8 @@ def heldout_slot(a, out: str, name: str) -> dict:
     other = a.variant if a.agent == "b0" else a.agent
     cmd = [sys.executable, os.path.join(TOOLS, "compare.py"), other or "{}", str(a.hands), "--tables", ",".join(tables),
            "--seed", str(seed), "--jobs", str(a.jobs), "--players", str(a.players), "--save", save]
+    if a.shared_cards:
+        cmd.append("--shared-cards")
     run(cmd, os.path.join(out, f"{name}.log"))
     with open(save) as f:
         data = json.load(f)
@@ -296,6 +299,9 @@ def row_for(a, result: dict, source: str) -> Dict[str, str]:
         values.update(heldout_set="the four held-out tables, the agent minus B0, replayed 6 times",
                       heldout_bb100=fmt(p["bb_per_100"]), heldout_se=fmt(p["se"]), heldout_hands=p["hands"],
                       heldout_seeds=str(held["seed"]))
+        if "pooled_by_deck" in held:
+            notes.append(f"the held-out tables share their cards: ± {held['pooled_by_deck']['se']:.2f} with the deck "
+                         f"as the unit")
     lbr = result["lbr6"]
     if "skipped" in lbr:
         notes.append(f"LBR6: {lbr['skipped']}")
@@ -335,6 +341,9 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--processes", type=int, default=os.cpu_count() or 1, help="arena processes")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="tools/compare.py's processes")
     ap.add_argument("--repeat", action="store_true", help="also every slot on the repeat seeds")
+    ap.add_argument("--shared-cards", action="store_true",
+                    help="deal the held-out tables the same cards, as before 23 Dec 2026: only to play a finished run "
+                         "again to the same numbers (tools/compare.py)")
     ap.add_argument("--lbr6", default="fcpa6", metavar="SETTINGS",
                     help="LBR6's setting: fcpa6 (default) or wide-t (LBR6-wide-T); wide-h (LBR6-wide-H) only "
                          "with --gate")

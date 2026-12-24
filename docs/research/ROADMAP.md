@@ -1,5 +1,10 @@
 # Roadmap from 2 Dec 2026: the strongest six-max engine per dollar (approved by Kevin, 2 Dec 2026)
 
+> **Since 23 Dec 2026 the plan in force is the engineering audit's**: `runs/audit_2026_12_23/REPORT.md`,
+> section E, step by step in its `APPENDIX.md`, section 13, as changed by its `OUTSIDE_REVIEW.md`
+> (approved by Kevin, 23 Dec 2026). The new exam replaces S1b's gate once it has passed its own trial.
+> This file stays the record of the definitions, conditions and decisions it uses.
+
 Written by a worker session (Roadmap - 1) for Manager Fred from Kevin's decisions and addendum of
 2 Dec 2026. Docs only: nothing was built, launched or spent. **Every threshold, sample size, seed,
 tolerance, cap and stopping rule below is a proposal, for Kevin's approval**, unless it is marked
@@ -215,7 +220,8 @@ Kevin's clarifications that bind every section:
   (0.8^8). Real edges larger than the MDEs pass far more often. The exploiter conditions share
   one family-wise false-fail rate instead (2.2).
 - **Tables pooled**: each table is dealt its own decks (the table joins the hand seed in
-  `tools/compare.py`, a setting so past runs replay). Where decks are shared, the pooled SE takes
+  `tools/compare.py`; `--shared-cards` replays past runs). **Correction, 23 Dec 2026:** until that
+  day this was not done: every table of a run on one seed played the same cards. Where decks are shared, the pooled SE takes
   the deck across tables as the unit: G4's tables shared their decks, so its pooled SE was about
   31% too small (its verdict stands, section 15, finding 1).
 
@@ -254,6 +260,10 @@ candidate C on the same seeds:
 - **BR6** (a best response inside one abstract game) is reported, never judged across agents
   with different menus: its values live in each agent's own abstract game.
 - Exploitability need not fall with every improvement (Kevin).
+- **Sizes from 22 Dec 2026 (Kevin)**, for every formal promotion test launched from then on: fcpa6
+  100,000 deals (was 20,000), wide-T 22,000 (was 6,000), strength 150,000 hands a table (was
+  120,000). Every Te and every other bar is unchanged, and no earlier reading is read again.
+  `CLAUDE.md`, ground rules; `runs/s1b/limp_review/lbr6_power/`.
 
 ### 2.3 Screening many ideas, and false discoveries
 
@@ -2070,7 +2080,7 @@ Kevin is named.
 
 | # | Finding (severity) | Answer | Where |
 | ---: | --- | --- | --- |
-| 1 | The pooled held-out-table SE is about 31% too small: the tables share their decks (High) | **Fixed.** Checked here: the review's `table_correlation.py`, run again on G4's saved runs, gives the same figures (pooled SE 2.35 and 2.32 as `compare.py` pools it, 3.08 and 3.05 with the deck as the unit). Each table now gets its own decks (the table joins the hand seed, a setting so past runs replay; S0-min item 2, with a test that the pooled SE equals the deck-clustered SE when decks are shared). That costs nothing and keeps 665 a hand valid, so the table sizes stand; where decks stay shared, the deck is the unit (about 870 a hand, 1.7 times the hands). S1a's screens get the same fix. G4's verdict stands (z -12.3 and -13.3 corrected) | 2.1, 3, 3.1, 4.0, 10 |
+| 1 | The pooled held-out-table SE is about 31% too small: the tables share their decks (High) | **Fixed on 23 Dec 2026, not before.** This row said it was fixed, with a test; it wasn't, until the engineering audit found it (`--shared-cards` replays the runs from before; tests in `app/tests/test_table_cards.py`). Checked here: the review's `table_correlation.py`, run again on G4's saved runs, gives the same figures (pooled SE 2.35 and 2.32 as `compare.py` pools it, 3.08 and 3.05 with the deck as the unit). Each table gets its own decks (the table joins the hand seed, with a test that the pooled SE equals the deck-clustered SE when decks are shared). That costs nothing and keeps 665 a hand valid, so the table sizes stand; where decks stay shared, the deck is the unit (about 870 a hand, 1.7 times the hands). S1a's screens get the same fix. G4's verdict stands (z -12.3 and -13.3 corrected) | 2.1, 3, 3.1, 4.0, 10 |
 | 2 | Leave-one-out on the held-out tables chooses S1b's components (High) | **Fixed.** Leave-one-out runs on the training tables, LBR6-wide-T and the arena; on the held-out tables it is reported only. If Kevin wants the held-out tables able to remove a component, each removal goes to him and the re-gate runs on fresh development tables | 2.9, 3, 4.3, 9 |
 | 3 | LBR6-wide (and Mark 3) are used both to choose and to judge (High) | **Fixed.** Every exploiter and Mark is placed in one set. Two disjoint grids: LBR6-wide-T (screens, size placement, leave-one-out, free checks) and LBR6-wide-H (gates only, fixed now, never run before a gate; the pilot uses LBR6-wide-T as its stand-in). The out-of-distribution sizes are disjoint from both, and a grid that has judged a promotion retires to training. Mark 3 stays in training; its field is also the equilibrium board's reference, a stated exception (a strong balanced field, not a style) | 2.2, 2.6, 2.7, 3, 4.0, 8, 9 |
 | 4 | The exploiter condition fails an equally robust candidate most of the time; its sizes rest on a misread (High) | **Fixed.** One family-wise false-fail rate (20%, proposed) across all exploiter conditions and repeats, each Te derived from it (3.6 SE with four conditions, 3.8 with six); strata by players in the pot reported, not judged; the 230,000 hands are a paired count; the pilot measures the sd paired and unpaired and LBR6's speed, and every exploiter cost line is marked a placeholder until then. The anchor (R0 or a fixed ceiling) goes to Kevin | 2.2, 3, 7 (T15); question 32 |

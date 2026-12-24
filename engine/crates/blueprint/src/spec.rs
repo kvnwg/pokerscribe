@@ -177,7 +177,8 @@ impl DenseSettings {
     }
 }
 
-/// How the blueprint is trained: external-sampling MCCFR from the cfr crate.
+/// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
+/// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Training {
     pub seed: u64,
@@ -196,6 +197,13 @@ pub struct Training {
     /// JSON when off, so specs and the files that record them are as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dense: Option<DenseSettings>,
+    /// Update every hand the trained player could hold in each traversal, not the one hand
+    /// it was dealt (`cfr::hands`). Table runs with the dense layout, no pruning
+    /// ([`Training::check`]). An iteration then costs much more and learns much more, so
+    /// iterations of the two ways don't compare. Left out of the JSON when off, so specs and
+    /// the files that record them are as before.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub every_hand: bool,
 }
 
 impl Default for Training {
@@ -210,14 +218,44 @@ impl Default for Training {
             linear: None,
             pruning: None,
             dense: None,
+            every_hand: false,
         }
     }
 }
 
 impl Training {
+    /// An error for settings no run may train with; `table`: a table run's.
+    pub fn check(&self, table: bool) -> Result<(), String> {
+        if let Some(d) = self.dense {
+            d.check()?;
+            if !table {
+                return Err("the dense layout (`training.dense`) is for table runs only".into());
+            }
+        }
+        if self.every_hand {
+            if !table {
+                return Err("`training.every_hand` is for table runs only".into());
+            }
+            if self.dense.is_none() {
+                return Err(
+                    "`training.every_hand` needs the dense layout: write `\"dense\": {}`".into(),
+                );
+            }
+            if self.pruning.is_some() {
+                return Err("`training.every_hand` trains without `pruning`".into());
+            }
+        }
+        Ok(())
+    }
+
     /// The cfr crate's settings for this training.
     pub fn mccfr_config(&self) -> MccfrConfig {
-        let mut cfg = MccfrConfig::new(Sampling::External, self.seed).threads(self.threads);
+        let sampling = if self.every_hand {
+            Sampling::EveryHand
+        } else {
+            Sampling::External
+        };
+        let mut cfg = MccfrConfig::new(sampling, self.seed).threads(self.threads);
         if let Some(scale) = self.compact_scale {
             cfg = cfg.compact(scale);
         }
@@ -423,7 +461,10 @@ pub enum LimpRule {
     Everyone,
     /// [`Limp::Limited`]: the seats (a bit per seat, button 0) that may limp, and how many
     /// limpers a hand may have. A prototype (`docs/research/runs/phase8b/s1a/LIMP_ALTERNATIVES.md`).
-    Limited { seats: u8, most: u8 },
+    Limited {
+        seats: u8,
+        most: u8,
+    },
     /// [`Limp::Merged`]: anyone may limp, and limp lines share one postflop tree per flop
     /// start. A prototype, as `Limited`.
     Merged,
@@ -487,7 +528,12 @@ impl LimpRule {
                 for name in names.split('+') {
                     seats |= match name {
                         "all" => ALL_SEATS,
-                        _ => 1 << SEAT_NAMES.iter().position(|&n| n == name).ok_or_else(unknown)?,
+                        _ => {
+                            1 << SEAT_NAMES
+                                .iter()
+                                .position(|&n| n == name)
+                                .ok_or_else(unknown)?
+                        }
                     };
                 }
                 if seats == 0 || most == 0 {
@@ -632,7 +678,9 @@ mod tests {
         let text = r#"{"warmup": 10, "threshold": -10000.0, "probability": 0.95}"#;
         let plain: PruneSettings = serde_json::from_str(text).unwrap();
         assert!(!plain.importance_weighted);
-        assert!(!serde_json::to_string(&plain).unwrap().contains("importance"));
+        assert!(!serde_json::to_string(&plain)
+            .unwrap()
+            .contains("importance"));
         let training = Training {
             pruning: Some(plain),
             ..Training::default()
@@ -644,7 +692,10 @@ mod tests {
         };
         let text = serde_json::to_string(&weighted).unwrap();
         assert!(text.contains(r#""importance_weighted":true"#), "{text}");
-        assert_eq!(serde_json::from_str::<PruneSettings>(&text).unwrap(), weighted);
+        assert_eq!(
+            serde_json::from_str::<PruneSettings>(&text).unwrap(),
+            weighted
+        );
         let training = Training {
             pruning: Some(weighted),
             ..Training::default()
@@ -820,7 +871,13 @@ mod tests {
         assert_eq!(TableSpec::from_json(&text).unwrap(), limps);
         let menus = limps.menus().unwrap();
         assert_eq!(menus.limp, Limp::Everyone);
-        assert_eq!(TableMenus { limp: Limp::SmallBlind, ..menus.clone() }, own);
+        assert_eq!(
+            TableMenus {
+                limp: Limp::SmallBlind,
+                ..menus.clone()
+            },
+            own
+        );
         assert!(describe_table_menus(&menus).ends_with("limp: everyone"));
         let nobody = TableSpec {
             limp: Some(LimpRule::Nobody),
@@ -895,7 +952,13 @@ mod tests {
             assert_eq!(TableSpec::from_json(&json).unwrap(), spec);
             assert_eq!(spec.menus().unwrap().limp, Limp::from(rule));
         }
-        for bad in ["limited:all", "limited:btn:0", "limited:dealer:1", "limited::1", "first"] {
+        for bad in [
+            "limited:all",
+            "limited:btn:0",
+            "limited:dealer:1",
+            "limited::1",
+            "first",
+        ] {
             assert!(LimpRule::parse(bad).is_err(), "{bad}");
         }
         let menus = TableSpec {

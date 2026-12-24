@@ -1,0 +1,176 @@
+[2026-12-17T16:08:30Z] start b
+[2026-12-17T16:08:30Z] pool: 28 commands: b-x-stations-s0, b-x-fish247-s0, b-x-stations-s1, b-x-fish247-s1, b-s-stations-s0, b-s-fish247-s0, b-s-stations-s1, b-s-fish247-s1 ...
+[2026-12-17T16:08:30Z] start b-x-stations-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311212 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-stations-s0/result.json
+[2026-12-17T16:08:30Z] start b-x-fish247-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables fish247 --seed 1311217 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-fish247-s0/result.json
+[2026-12-17T20:13:51Z] done b-x-stations-s0: 14722 s, CPU 14640 s, peak 3.47 GB
+[2026-12-17T20:13:51Z] start b-x-stations-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables stations --seed 1311212 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-stations-s1/result.json --first-hand 1800
+[2026-12-17T21:42:28Z] done b-x-fish247-s0: 20038 s, CPU 19931 s, peak 3.47 GB
+[2026-12-17T21:42:28Z] start b-x-fish247-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables fish247 --seed 1311217 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-fish247-s1/result.json --first-hand 1800
+[2026-12-17T23:44:14Z] done b-x-stations-s1: 12623 s, CPU 12571 s, peak 3.39 GB
+[2026-12-17T23:44:14Z] start b-s-stations-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables stations --seed 1311212 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-stations-s0/result.json
+[2026-12-18T00:34:14Z] start b
+[2026-12-18T00:34:14Z] pool: 25 commands: b-x-fish247-s1, b-s-stations-s0, b-s-fish247-s0, b-s-stations-s1, b-s-fish247-s1, b-x-mixed-s0, b-x-nits-s0, b-x-tags-s0 ...
+[2026-12-18T00:34:14Z] start b-x-fish247-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables fish247 --seed 1311217 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-fish247-s1/result.json --first-hand 1800
+[2026-12-18T00:34:14Z] start b-s-stations-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables stations --seed 1311212 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-stations-s0/result.json
+[2026-12-18T03:01:47Z] done b-s-stations-s0: 8853 s, CPU 8816 s, peak 3.71 GB
+[2026-12-18T03:01:47Z] start b-s-fish247-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables fish247 --seed 1311217 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-fish247-s0/result.json
+[2026-12-18T05:09:09Z] done b-x-fish247-s1: 16496 s, CPU 16436 s, peak 3.45 GB
+[2026-12-18T05:09:09Z] start b-s-stations-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables stations --seed 1311212 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-stations-s1/result.json --first-hand 1800
+[2026-12-18T06:20:56Z] done b-s-fish247-s0: 11949 s, CPU 11903 s, peak 3.71 GB
+[2026-12-18T06:20:56Z] start b-s-fish247-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables fish247 --seed 1311217 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-fish247-s1/result.json --first-hand 1800
+[2026-12-18T07:23:06Z] done b-s-stations-s1: 8037 s, CPU 7997 s, peak 3.59 GB
+[2026-12-18T07:23:06Z] start b-x-mixed-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables mixed --seed 1311211 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-mixed-s0/result.json
+[2026-12-18T09:14:01Z] done b-s-fish247-s1: 10385 s, CPU 10323 s, peak 3.52 GB
+[2026-12-18T09:14:01Z] start b-x-nits-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables nits --seed 1311213 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-nits-s0/result.json
+[2026-12-18T09:14:01Z] start b-x-tags-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables tags --seed 1311214 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-tags-s0/result.json
+[2026-12-18T10:31:00Z] done b-x-mixed-s0: 11273 s, CPU 11190 s, peak 2.55 GB
+[2026-12-18T10:31:00Z] start b-x-lags-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables lags --seed 1311215 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-lags-s0/result.json
+[2026-12-18T11:49:17Z] done b-x-tags-s0: 9316 s, CPU 9240 s, peak 2.14 GB
+[2026-12-18T11:49:17Z] start b-x-maniacs-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables maniacs --seed 1311216 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-maniacs-s0/result.json
+[2026-12-18T12:25:55Z] done b-x-maniacs-s0: 2198 s, CPU 2174 s, peak 2.36 GB
+[2026-12-18T12:25:55Z] start b-x-mixed-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables mixed --seed 1311211 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-mixed-s1/result.json --first-hand 1800
+[2026-12-18T12:38:39Z] done b-x-nits-s0: 12278 s, CPU 12180 s, peak 1.93 GB
+[2026-12-18T12:38:39Z] start b-x-nits-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables nits --seed 1311213 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-nits-s1/result.json --first-hand 1800
+[2026-12-18T12:56:31Z] done b-x-lags-s0: 8732 s, CPU 8661 s, peak 2.58 GB
+[2026-12-18T12:56:31Z] start b-x-tags-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables tags --seed 1311214 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-tags-s1/result.json --first-hand 1800
+[2026-12-18T15:32:19Z] done b-x-tags-s1: 9348 s, CPU 9268 s, peak 2.41 GB
+[2026-12-18T15:32:19Z] start b-x-lags-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables lags --seed 1311215 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-lags-s1/result.json --first-hand 1800
+[2026-12-18T15:36:27Z] done b-x-mixed-s1: 11432 s, CPU 11343 s, peak 2.85 GB
+[2026-12-18T15:36:27Z] start b-x-maniacs-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128 --tables maniacs --seed 1311216 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-x-maniacs-s1/result.json --first-hand 1800
+[2026-12-18T15:55:09Z] done b-x-nits-s1: 11790 s, CPU 11689 s, peak 1.71 GB
+[2026-12-18T15:55:09Z] start b-s-mixed-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables mixed --seed 1311211 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-mixed-s0/result.json
+[2026-12-18T16:10:15Z] done b-x-maniacs-s1: 2028 s, CPU 2009 s, peak 2.36 GB
+[2026-12-18T16:10:15Z] start b-s-nits-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables nits --seed 1311213 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-nits-s0/result.json
+[2026-12-18T17:18:06Z] done b-x-lags-s1: 6347 s, CPU 6301 s, peak 2.45 GB
+[2026-12-18T17:18:06Z] start b-s-tags-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables tags --seed 1311214 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-tags-s0/result.json
+[2026-12-18T18:18:55Z] done b-s-mixed-s0: 8626 s, CPU 8568 s, peak 2.74 GB
+[2026-12-18T18:18:55Z] start b-s-lags-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables lags --seed 1311215 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-lags-s0/result.json
+[2026-12-18T19:32:13Z] done b-s-nits-s0: 12118 s, CPU 12036 s, peak 2.24 GB
+[2026-12-18T19:32:13Z] start b-s-maniacs-s0 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables maniacs --seed 1311216 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-maniacs-s0/result.json
+[2026-12-18T19:50:42Z] done b-s-tags-s0: 9156 s, CPU 9096 s, peak 2.44 GB
+[2026-12-18T19:50:42Z] start b-s-mixed-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables mixed --seed 1311211 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-mixed-s1/result.json --first-hand 1800
+[2026-12-18T20:07:32Z] done b-s-maniacs-s0: 2118 s, CPU 2104 s, peak 2.55 GB
+[2026-12-18T20:07:32Z] start b-s-nits-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables nits --seed 1311213 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-nits-s1/result.json --first-hand 1800
+[2026-12-18T20:31:38Z] done b-s-lags-s0: 7963 s, CPU 7914 s, peak 2.82 GB
+[2026-12-18T20:31:38Z] start b-s-tags-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables tags --seed 1311214 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-tags-s1/result.json --first-hand 1800
+[2026-12-18T22:06:01Z] done b-s-mixed-s1: 8119 s, CPU 8071 s, peak 3.09 GB
+[2026-12-18T22:06:01Z] start b-s-lags-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables lags --seed 1311215 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-lags-s1/result.json --first-hand 1800
+[2026-12-18T22:51:25Z] done b-s-tags-s1: 8387 s, CPU 8343 s, peak 2.68 GB
+[2026-12-18T22:51:25Z] start b-s-maniacs-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables maniacs --seed 1311216 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-maniacs-s1/result.json --first-hand 1800
+[2026-12-18T22:54:28Z] start b
+[2026-12-18T22:54:28Z] pool: 3 commands: b-s-nits-s1, b-s-lags-s1, b-s-maniacs-s1
+[2026-12-18T22:54:28Z] start b-s-nits-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables nits --seed 1311213 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-nits-s1/result.json --first-hand 1800
+[2026-12-18T22:54:28Z] start b-s-lags-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables lags --seed 1311215 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-lags-s1/result.json --first-hand 1800
+[2026-12-18T22:54:28Z] start b-s-maniacs-s1 (attempt 1): $S/venv/bin/python $S/wta1/tools/compare.py {} 1800 --base search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&mcache=128 --tables maniacs --seed 1311216 --jobs 1 --sessions 300 --save $S/fca1/scratch/b-s-maniacs-s1/result.json --first-hand 1800
+[2026-12-18T23:25:20Z] done b-s-maniacs-s1: 1852 s, CPU 1831 s, peak 2.48 GB
+[2026-12-19T00:28:17Z] done b-s-lags-s1: 5629 s, CPU 5608 s, peak 2.71 GB
+[2026-12-19T01:58:59Z] done b-s-nits-s1: 11071 s, CPU 11042 s, peak 2.03 GB
+{
+ "arms": {
+  "b-s": {
+   "pooled": {
+    "minus_b0": -11.337051434165188,
+    "se_session": 7.4809879085243995,
+    "sessions": 14
+   },
+   "tables": {
+    "fish247": {
+     "hands": 3600,
+     "minus_b0": -25.36047695209782,
+     "se_session": 10.768338389233925,
+     "sessions": 2
+    },
+    "lags": {
+     "hands": 3600,
+     "minus_b0": -5.881805861008807,
+     "se_session": 3.3907196252251133,
+     "sessions": 2
+    },
+    "maniacs": {
+     "hands": 3600,
+     "minus_b0": 5.88048637419661,
+     "se_session": 6.422446275431972,
+     "sessions": 2
+    },
+    "mixed": {
+     "hands": 3600,
+     "minus_b0": -5.677712624447668,
+     "se_session": 4.970738170131952,
+     "sessions": 2
+    },
+    "nits": {
+     "hands": 3600,
+     "minus_b0": 10.494405031461246,
+     "se_session": 3.8617546024869642,
+     "sessions": 2
+    },
+    "stations": {
+     "hands": 3600,
+     "minus_b0": -69.31441915986247,
+     "se_session": 3.83144541089048,
+     "sessions": 2
+    },
+    "tags": {
+     "hands": 3600,
+     "minus_b0": 10.50016315260259,
+     "se_session": 0.29770433389944156,
+     "sessions": 2
+    }
+   }
+  },
+  "b-x": {
+   "pooled": {
+    "minus_b0": -11.446972365672067,
+    "se_session": 7.595931696131641,
+    "sessions": 14
+   },
+   "tables": {
+    "fish247": {
+     "hands": 3600,
+     "minus_b0": -26.926376931924327,
+     "se_session": 12.675674553446816,
+     "sessions": 2
+    },
+    "lags": {
+     "hands": 3600,
+     "minus_b0": -6.287047762377791,
+     "se_session": 3.728082967029651,
+     "sessions": 2
+    },
+    "maniacs": {
+     "hands": 3600,
+     "minus_b0": 5.442675648854993,
+     "se_session": 7.044925398259761,
+     "sessions": 2
+    },
+    "mixed": {
+     "hands": 3600,
+     "minus_b0": -3.4094359340416096,
+     "se_session": 1.9144956499309407,
+     "sessions": 2
+    },
+    "nits": {
+     "hands": 3600,
+     "minus_b0": 10.494405031461246,
+     "se_session": 3.8617546024869642,
+     "sessions": 2
+    },
+    "stations": {
+     "hands": 3600,
+     "minus_b0": -69.93323606057588,
+     "se_session": 2.874833061040249,
+     "sessions": 2
+    },
+    "tags": {
+     "hands": 3600,
+     "minus_b0": 10.490209448898888,
+     "se_session": 0.28775063019573743,
+     "sessions": 2
+    }
+   }
+  }
+ },
+ "problems": []
+}
+ 
+[2026-12-19T01:58:59Z] done b

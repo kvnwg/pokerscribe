@@ -1,0 +1,56 @@
+--- vec_lab.rs
++++ vec_lab.rs
+@@ -1063,6 +1063,24 @@
+         }
+     }
+ 
++    /// What the seat makes on deal `d` against the fixed file in the others, in bb, averaged
++    /// over every seat in turn: [`Worker::evaluate`]'s deal.
++    fn one_deal(&mut self, d: u64, seed: u64) -> f64 {
++        self.eval = true;
++        let ones = [1f32; H];
++        let np = self.sh.game.players();
++        let mut out = [0f32; H];
++        let mut x = 0f64;
++        for p in 0..np {
++            self.rng = Rng::new(seed.wrapping_mul(1_000_003).wrapping_add(d * 8 + p as u64));
++            self.deal(p);
++            self.n_thr = 0;
++            unsafe { self.enter(0, ones.as_ptr(), out.as_mut_ptr()) };
++            x += out[..self.n].iter().map(|&v| v as f64).sum::<f64>() / self.n as f64;
++        }
++        x / np as f64
++    }
++
+     /// Mean and standard error (bb/100) of the seat against the fixed file in the others,
+     /// each seat in turn on each deal. The value is exact over the seat's hands and actions.
+     fn evaluate(&mut self, deals: u64, seed: u64) -> (f64, f64, Vec<f64>) {
+@@ -1314,6 +1332,28 @@
+                 }
+             }
+         }
++        // Both seatings of each pair on the same deals, FROM to FROM + N, so that shards don't
++        // meet: X among five Y (x), Y among five X (y), and half the difference (d).
++        "duel" => {
++            let from: u64 = get("from", "0").parse().unwrap();
++            for pair in a["pairs"].split(',') {
++                let (x, y) = pair.split_once(':').unwrap();
++                let (fx, fy) = (FileStrat::open(x, &sh.game), FileStrat::open(y, &sh.game));
++                let mut ws = [Worker::new(&sh, 1, 0, Avg::Off, 0), Worker::new(&sh, 1, 0, Avg::Off, 0)];
++                (ws[0].own, ws[0].fixed) = (Some(&fx), Some(&fy));
++                (ws[1].own, ws[1].fixed) = (Some(&fy), Some(&fx));
++                let t = cpu();
++                let mut sums = [[0f64; 2]; 3];
++                for d in from..from + deals {
++                    let v = [ws[0].one_deal(d, seed), ws[1].one_deal(d, seed)];
++                    for (s, v) in sums.iter_mut().zip([v[0], v[1], (v[0] - v[1]) / 2.0]) {
++                        s[0] += v;
++                        s[1] += v * v;
++                    }
++                }
++                println!("{}", serde_json::json!({"x": x, "y": y, "from": from, "deals": deals, "seed": seed, "sums": sums, "cpu": cpu() - t}));
++            }
++        }
+         x => panic!("{x}"),
+     }
+ }

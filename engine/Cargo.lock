@@ -211,6 +211,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
+name = "council"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "exam",
+ "lbr",
+ "nlhe",
+ "rayon",
+]
+
+[[package]]
 name = "criterion"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -290,6 +304,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "exam"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "blueprint",
+ "eval",
+ "nlhe",
+ "outside",
+ "rayon",
+ "search",
+ "serde_json",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -326,6 +354,18 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gut"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "search",
+ "serde_json",
 ]
 
 [[package]]
@@ -482,6 +522,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "outside"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "blueprint",
+ "nlhe",
+ "serde_json",
+]
+
+[[package]]
 name = "page_size"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -567,6 +617,7 @@ dependencies = [
  "blueprint",
  "cfr",
  "eval",
+ "exam",
  "format",
  "lbr",
  "nlhe",
@@ -722,6 +773,7 @@ dependencies = [
  "arena",
  "blueprint",
  "cfr",
+ "council",
  "eval",
  "format",
  "lbr",

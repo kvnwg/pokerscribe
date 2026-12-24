@@ -396,6 +396,7 @@ def test_the_lbr_command_scores_a_mixture_and_pairs_its_deals(tmp_path):
 
 # ------------------------------------------------------------------------- the queue
 
+@pytest.mark.alone  # the job has to be under way within 3 s (pytest.ini)
 def test_the_queue_stops_the_first_job_on_purpose_and_resumes_it(tmp_path):
     plan = {"pf20": {"length": 400_000, "budget_hours": 0.8, "alpha_end": 0.05},
             "pf10": {"length": 400_000, "budget_hours": 0.8, "alpha_end": 0.05}}

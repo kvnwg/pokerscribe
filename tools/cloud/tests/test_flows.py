@@ -158,6 +158,37 @@ def test_launch_creates_bucket_bundle_and_machine(tmp_path):
     assert fake.instances["ps-hu-test"]["status"] == "RUNNING"
 
 
+def test_the_bundle_goes_up_a_folder_at_a_time_and_its_manifest_last(tmp_path):
+    # A gcloud call a file took 15 minutes for 199 files (24 Dec 2026).
+    ctx, _, _ = make_ctx(tmp_path)
+    folder = tmp_path / "bundle"
+    names = ["run.json", "supervisor.py", "python/tools/a.py", "python/tools/b.py", "python/tools/x/a.py", "files/k200/turn"]
+    for i, n in enumerate(names):
+        (folder / n).parent.mkdir(parents=True, exist_ok=True)
+        (folder / n).write_text("x" * i)
+    (folder / "manifest.json").write_text("{}")
+    real, calls, fail = ctx.store.put_files, [], {"bundle/python/tools/": 2}
+
+    def put_files(prefix, paths):
+        calls.append(prefix)
+        if fail.get(prefix, 0) > 0:
+            fail[prefix] -= 1
+            raise StoreError("the connection broke")
+        assert not os.path.exists(ctx.store.url(BUNDLE + "manifest.json"))
+        return real(prefix, paths)
+    ctx.store.put_files = put_files
+    control.upload_bundle(ctx, str(folder), {"files": names})
+    for n in [*names, "manifest.json"]:
+        assert open(ctx.store.url(BUNDLE + n)).read() == (folder / n).read_text(), n
+    assert sorted(calls) == ["bundle/", "bundle/files/k200/", *["bundle/python/tools/"] * 3, "bundle/python/tools/x/"]
+    # A folder that never gets through: an error, and no manifest, so no machine can start on half a bundle.
+    os.unlink(ctx.store.url(BUNDLE + "manifest.json"))
+    fail["bundle/files/k200/"] = 3
+    with pytest.raises(StoreError, match="the connection broke"):
+        control.upload_bundle(ctx, str(folder), {"files": names})
+    assert not os.path.exists(ctx.store.url(BUNDLE + "manifest.json"))
+
+
 def test_launch_with_throughput_only_sends_the_iops_too(tmp_path):
     # Kevin's first calibration launch (27 Nov 2026): DISK_THROUGHPUT_MBPS=400 with DISK_IOPS
     # empty, and Google refused the create. The fake refuses it the same way.

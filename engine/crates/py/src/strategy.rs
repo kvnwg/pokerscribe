@@ -13,11 +13,9 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::IntoPyObjectExt;
 
-use crate::agents::{check_ante, pfsearch, search6, search6_x, split_options, trained_ante};
+use search::agents::{check_ante, search6_x, Shared, Table};
 use crate::game::State;
 
-type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
-type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
 type X = Arc<search::adapt::Adapt>;
 
 /// The app's modules that read a table or act on one (DESIGN 7.1 (3)): a process that has
@@ -62,80 +60,20 @@ fn tripwire(py: Python<'_>, name: &str) -> PyResult<()> {
     Ok(())
 }
 
-/// The names [`Strategy`] knows besides `blueprint:<file>`: LBR's chumps.
-const CHUMPS: [&str; 5] = [
-    "lbr-fold",
-    "lbr-call",
-    "lbr-jam",
-    "lbr-call-or-raise",
-    "lbr-random",
-];
-
-/// The strategy a name asks for, as [`Strategy::new`] describes it, the ante it was
-/// trained with (0 for the chumps), and the table blueprint itself when it is one (for
-/// [`Strategy::reading`]). A strategy file trained with a rake is refused: a strategy asked
-/// from Python plays without one (Phase 10; `run_match` takes a table's rake).
-fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>, Option<X>), String> {
-    if let Some(rest) = name.strip_prefix("route:") {
-        let route = blueprint::open_route(rest, blueprint::Load::Read)?;
-        let base = rest.split(';').next().unwrap_or("");
-        let (base, _) = blueprint::ReadRules::split(base)?;
-        let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
-        let ante = trained_ante(name, Path::new(base), None)?;
-        return Ok((Arc::new(route) as Shared, ante, None, None));
+/// The strategy a name asks for ([`search::agents::strategy`]) and, for an adapt=on name, L3's X.
+fn named(name: &str) -> Result<(search::agents::Opened, Option<X>), String> {
+    let rest = name.strip_prefix(search::seat6::PREFIX);
+    if let Some(rest) = rest.filter(|_| is_x(name)) {
+        let (x, ante) = search6_x(name, rest)?;
+        let x: X = Arc::new(x);
+        let opened = search::agents::Opened {
+            strategy: x.clone() as Shared,
+            ante,
+            table: None,
+        };
+        return Ok((opened, Some(x)));
     }
-    if let Some(rest) = name.strip_prefix("blueprint:") {
-        let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
-        let path = Path::new(path);
-        let table = blueprint::TableBlueprint::spec_of(path)
-            .map_err(|e| format!("{name}: {e}"))?
-            .is_some();
-        let ante = trained_ante(name, path, None)?;
-        if !table && read != blueprint::ReadRules::default() {
-            return Err(format!("{name}: read= is for table strategy files"));
-        }
-        if table {
-            let b: Table = Arc::new(
-                blueprint::TableBlueprint::open(path, tables, load)
-                    .map_err(|e| format!("{name}: {e}"))?
-                    .with_read_rules(read),
-            );
-            return Ok((b.clone() as Shared, ante, Some(b), None));
-        }
-        return blueprint::Blueprint::open(path, tables, load)
-            .map(|b| (Arc::new(b) as Shared, ante, None, None))
-            .map_err(|e| format!("{name}: {e}"));
-    }
-    if let Some(rest) = name.strip_prefix(search::seat6::PREFIX) {
-        if is_x(name) {
-            return search6_x(name, rest).map(|(x, ante)| {
-                let x: X = Arc::new(x);
-                (x.clone() as Shared, ante, None, Some(x))
-            });
-        }
-        return search6(name, rest)
-            .map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None, None));
-    }
-    if let Some(rest) = name.strip_prefix(search::table_preflop::PREFIX) {
-        return pfsearch(name, rest, None)
-            .map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None, None));
-    }
-    let chump: Shared = match name {
-        "lbr-fold" => Arc::new(AlwaysFold),
-        "lbr-call" => Arc::new(AlwaysCall),
-        "lbr-jam" => Arc::new(AlwaysRaise {
-            size: RaiseSize::AllIn,
-        }),
-        "lbr-call-or-raise" => Arc::new(CallOrRaise),
-        "lbr-random" => Arc::new(UniformRandom::Kinds),
-        _ => {
-            return Err(format!(
-                "unknown strategy {name:?}: use blueprint:<file>, route:<base>;<patch>, search6:<file>, pfsearch:<file> or one of {}",
-                CHUMPS.join(", ")
-            ))
-        }
-    };
-    Ok((chump, 0, None, None))
+    search::agents::strategy(name).map(|opened| (opened, None))
 }
 
 /// A Rust strategy, asked from Python for the chances of each action.
@@ -233,13 +171,12 @@ impl Strategy {
         if is_x(&name) {
             tripwire(py, &name)?;
         }
-        let (inner, ante, table, x) =
-            py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+        let (opened, x) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
         Ok(Strategy {
             name,
-            inner,
-            ante,
-            table,
+            inner: opened.strategy,
+            ante: opened.ante,
+            table: opened.table,
             x,
             ids: Mutex::new(None),
             start_book,

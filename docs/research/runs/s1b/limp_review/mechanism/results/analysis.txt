@@ -1,0 +1,87 @@
+ITEM 3
+arm line env | f% | c fcpa6 bb | W bb/100 | W/f bb | c play6 bb | phi bots/100 | realized | realized BR | off-tree share | material catastrophic | unexpected
+S  L01 limp-utg          plain | 16.67 | -0.02 ± 0.08 | +2.00 ± 0.88 | +0.1 | -0.79 ± 0.07 | 14.32 | -2.261 | +0.343 | 0.00 | False False | 0
+S  L02 limp-hj           plain | 13.86 | -0.07 ± 0.09 | +2.49 ± 0.83 | +0.2 | -0.86 ± 0.07 | 9.17 | -1.571 | +0.330 | 0.00 | True False | 0
+S  L03 limp-co           plain | 10.83 | -0.08 ± 0.10 | -0.49 ± 0.78 | -0.0 | -0.74 ± 0.09 | 5.40 | -0.795 | -0.049 | 0.00 | False False | 0
+S  L04 limp-btn          plain |  7.59 | -0.02 ± 0.12 | +0.02 ± 0.62 | +0.0 | -0.50 ± 0.09 | 3.42 | -0.340 | +0.002 | 0.00 | False False | 0
+S  L05 overlimp-1        U     | 45.26 | +0.21 ± 0.08 | +13.80 ± 2.71 | +0.3 | -1.32 ± 0.07 | 11.07 | -2.925 | +0.675 | 0.00 | True False | 0
+S  L06 overlimp-2        UH    | 32.50 | -0.07 ± 0.14 | +23.52 ± 3.20 | +0.7 | -2.87 ± 0.15 | 2.80 | -1.606 | +0.405 | 0.00 | True False | 0
+S  L07 complete-1        U     | 11.61 | +1.65 ± 0.14 | +16.09 ± 1.41 | +1.4 | -0.39 ± 0.10 | 3.25 | -0.256 | +0.901 | 0.00 | True False | 0
+S  L08 complete-2        UH    | 15.05 | +0.97 ± 0.17 | +17.89 ± 2.07 | +1.2 | -1.62 ± 0.17 | 3.15 | -1.021 | +0.749 | 0.00 | True False | 0
+S  L09 bbcheck           U     | 13.50 | -0.11 ± 0.05 | +0.55 ± 0.34 | +0.0 | -0.22 ± 0.05 | 15.69 | -0.682 | +0.128 | 0.00 | False False | 0
+S  L10 iso-4             U     | 75.53 | -0.73 ± 0.06 | +9.13 ± 2.46 | +0.1 | -0.94 ± 0.06 | 11.38 | -2.136 | +0.275 | 0.00 | True False | 0
+S  L11 iso-8             not run | phi 0.00
+S  L12 limp-utg+call     plain | 16.67 | +0.03 ± 0.10 | +0.17 ± 1.16 | +0.0 | -1.09 ± 0.09 | 1.67 | -0.365 | +0.003 | 0.00 | False False | 0
+S  L13 limp-utg+raise-3  plain | 16.67 | -0.38 ± 0.10 | -2.10 ± 1.05 | -0.1 | -1.55 ± 0.10 | 0.00 | -0.000 | -0.000 | 0.01 | False False | 0
+S  L14 limp-co+call      plain | 10.83 | +0.43 ± 0.12 | +3.30 ± 1.04 | +0.3 | -0.74 ± 0.10 | 0.66 | -0.098 | +0.040 | 0.00 | True False | 0
+S  L15 limp-co+raise-3   plain | 10.83 | -0.39 ± 0.13 | -1.45 ± 0.91 | -0.1 | -1.32 ± 0.12 | 0.00 | -0.000 | -0.000 | 0.01 | False False | 0
+L2 L01 limp-utg          plain | 16.67 | -0.06 ± 0.08 | +1.26 ± 0.94 | +0.1 | -0.95 ± 0.07 | 14.32 | -2.719 | +0.217 | 0.00 | False False | 0
+L2 L02 limp-hj           plain | 13.82 | -0.04 ± 0.09 | +1.65 ± 0.83 | +0.1 | -1.00 ± 0.07 | 9.17 | -1.837 | +0.219 | 0.00 | False False | 0
+L2 L03 limp-co           plain | 10.78 | -0.05 ± 0.10 | -0.03 ± 0.75 | -0.0 | -0.89 ± 0.09 | 5.40 | -0.956 | -0.003 | 0.00 | False False | 0
+L2 L04 limp-btn          plain |  6.98 | -0.05 ± 0.14 | +0.53 ± 0.71 | +0.1 | -0.58 ± 0.12 | 3.41 | -0.396 | +0.052 | 0.00 | False False | 0
+L2 L05 overlimp-1        plain |  1.72 | +0.28 ± 0.33 | +0.68 ± 0.42 | +0.4 | -1.36 ± 0.24 | 11.22 | -3.058 | +0.882 | 0.00 | False False | 0
+L2 L06 overlimp-2        UH    | 32.50 | -0.02 ± 0.15 | +32.69 ± 3.27 | +1.0 | -2.68 ± 0.15 | 2.84 | -1.523 | +0.571 | 0.00 | True False | 0
+L2 L07 complete-1        plain |  2.24 | +1.30 ± 0.24 | +2.39 ± 0.46 | +1.1 | -0.43 ± 0.15 | 3.32 | -0.284 | +0.709 | 0.00 | True False | 0
+L2 L08 complete-2        plain |  0.17 | +31.10 ± 5.19 | +2.07 ± 0.57 | +11.9 | -0.19 ± 0.70 | 3.15 | -0.117 | +7.493 | 0.99 | True False | 0
+L2 L09 bbcheck           plain |  2.16 | +0.05 ± 0.13 | -0.23 ± 0.16 | -0.1 | -0.08 ± 0.10 | 16.55 | -0.266 | -0.347 | 0.00 | False False | 0
+L2 L10 iso-4             plain |  6.30 | +0.52 ± 0.24 | +1.18 ± 1.11 | +0.2 | -1.04 ± 0.18 | 11.97 | -2.492 | +0.448 | 0.00 | False False | 0
+L2 L11 iso-8             plain |  6.30 | +2.77 ± 0.32 | +12.64 ± 1.67 | +2.0 | -1.58 ± 0.27 | 0.00 | -0.000 | +0.000 | 0.00 | True False | 0
+L2 L12 limp-utg+call     plain | 16.67 | +0.05 ± 0.10 | +1.75 ± 1.16 | +0.1 | -1.17 ± 0.09 | 1.70 | -0.399 | +0.036 | 0.00 | False False | 0
+L2 L13 limp-utg+raise-3  plain | 16.67 | -0.61 ± 0.10 | -2.86 ± 0.99 | -0.2 | -1.75 ± 0.10 | 0.00 | -0.000 | -0.000 | 0.01 | False False | 0
+L2 L14 limp-co+call      plain | 10.78 | +0.24 ± 0.12 | +1.86 ± 0.96 | +0.2 | -0.95 ± 0.10 | 0.72 | -0.137 | +0.025 | 0.00 | False False | 0
+L2 L15 limp-co+raise-3   plain | 10.78 | -0.49 ± 0.13 | -2.76 ± 0.86 | -0.3 | -1.14 ± 0.12 | 0.00 | -0.000 | -0.000 | 0.00 | False False | 0
+M  L01 limp-utg          plain | 16.67 | -0.05 ± 0.08 | +2.26 ± 0.96 | +0.1 | -0.90 ± 0.07 | 14.32 | -2.579 | +0.388 | 0.00 | False False | 0
+M  L02 limp-hj           plain | 13.30 | -0.03 ± 0.09 | +0.85 ± 0.86 | +0.1 | -0.83 ± 0.08 | 9.01 | -1.497 | +0.115 | 0.00 | False False | 0
+M  L03 limp-co           plain |  9.78 | +0.04 ± 0.11 | +0.74 ± 0.75 | +0.1 | -0.89 ± 0.09 | 5.28 | -0.940 | +0.080 | 0.00 | False False | 0
+M  L04 limp-btn          plain |  6.23 | -0.14 ± 0.15 | +0.84 ± 0.61 | +0.1 | -0.66 ± 0.13 | 3.33 | -0.438 | +0.089 | 0.00 | False False | 0
+M  L05 overlimp-1        plain | 10.15 | +0.08 ± 0.14 | +1.42 ± 1.05 | +0.1 | -1.71 ± 0.12 | 12.13 | -4.138 | +0.338 | 0.00 | False False | 0
+M  L06 overlimp-2        plain |  0.34 | -4.04 ± 1.11 | -0.08 ± 0.25 | -0.2 | -6.00 ± 1.13 | 3.06 | -3.671 | -0.147 | 0.00 | False False | 0
+M  L07 complete-1        plain |  4.70 | +1.25 ± 0.17 | +4.94 ± 0.65 | +1.1 | -0.37 ± 0.10 | 3.52 | -0.258 | +0.740 | 0.00 | True False | 0
+M  L08 complete-2        plain |  0.65 | +1.23 ± 0.59 | +0.35 ± 0.28 | +0.5 | -1.06 ± 0.58 | 3.29 | -0.699 | +0.357 | 0.00 | False False | 0
+M  L09 bbcheck           plain |  4.88 | +0.02 ± 0.08 | +0.19 ± 0.24 | +0.0 | -0.05 ± 0.08 | 17.60 | -0.172 | +0.139 | 0.00 | False False | 0
+M  L10 iso-4             plain | 20.72 | -0.49 ± 0.14 | -1.54 ± 1.67 | -0.1 | -1.70 ± 0.11 | 13.74 | -4.666 | -0.205 | 0.00 | False False | 0
+M  L11 iso-8             plain | 20.72 | +1.07 ± 0.20 | +19.86 ± 2.94 | +1.0 | -2.40 ± 0.16 | 0.00 | -0.000 | +0.000 | 0.00 | True False | 0
+M  L12 limp-utg+call     plain | 16.67 | -0.66 ± 0.10 | -1.69 ± 1.02 | -0.1 | -1.85 ± 0.09 | 1.81 | -0.671 | -0.037 | 0.00 | False False | 0
+M  L13 limp-utg+raise-3  plain | 16.67 | -1.27 ± 0.11 | -3.45 ± 0.88 | -0.2 | -2.35 ± 0.10 | 0.00 | -0.000 | -0.000 | 0.00 | False False | 0
+M  L14 limp-co+call      plain |  9.78 | +0.32 ± 0.13 | +2.45 ± 0.94 | +0.3 | -1.02 ± 0.10 | 0.66 | -0.135 | +0.033 | 0.00 | True False | 0
+M  L15 limp-co+raise-3   plain |  9.78 | -0.72 ± 0.14 | -2.80 ± 0.87 | -0.3 | -1.66 ± 0.12 | 0.00 | -0.000 | -0.000 | 0.00 | False False | 0
+ITEM 2
+X = I3(Y) - I3(S), bb/100:
+  L2: total +1.80 ± 1.36, limped 3+ +2.72 ± 0.25, limped 3+ BB +1.61 ± 0.18
+  M: total +7.09 ± 1.42, limped 3+ +7.44 ± 0.42, limped 3+ BB +3.80 ± 0.33
+  f, c S: limped 3+ f 0.00% c n/a bb | BB f 0.00% c n/a bb
+  f, c L2: limped 3+ f 3.72% c +0.73 ± 0.07 bb | BB f 0.85% c +1.90 ± 0.21 bb
+  f, c M: limped 3+ f 9.20% c +0.81 ± 0.05 bb | BB f 2.02% c +1.88 ± 0.16 bb
+  M - L2 in limped 3+ (seed 3): +4.71 = frequency +4.23 + loss +0.49; swaps fL2*cM +3.00, fM*cL2 +6.74
+  M - L2 in limped 3+ BB (seed 3): +2.18 = frequency +2.22 + loss -0.03; swaps fL2*cM +1.59, fM*cL2 +3.84
+  H1 (pooled, BB): c_L2 - c_M +0.17 ± 0.15 (z +1.08); frequency +2.21 of +1.96; holds True, fixes False
+  X_post L2: total +7.37 ± 1.46 (kept 4.10), limped +8.39 ± 0.39 (kept 2.99)
+  X_post M: total +15.88 ± 1.55 (kept 2.24), limped +20.39 ± 0.65 (kept 2.68)
+  menu L2, limped 3+: fcpa6 +2.72 ± 0.38, fca6 +0.34 ± 0.32, menu6 +0.80 ± 0.31; H2 ratio 0.29
+  menu M, limped 3+: fcpa6 +7.53 ± 0.59, fca6 +2.54 ± 0.49, menu6 +3.13 ± 0.49; H2 ratio 0.42
+  translation S: exact 276888 +32.76 ± 1.19; no flop 323112 -0.38 ± 0.30
+  translation L2: exact 314078 +30.52 ± 1.17; limp read as a raise 2 -0.00 ± 0.00; no flop 282802 +1.30 ± 0.31; off the tree 52 +0.05 ± 0.09; raise resized 3066 +2.31 ± 0.26
+  translation M: exact 364859 +32.14 ± 1.14; no flop 228161 +2.74 ± 0.37; raise resized 6980 +4.58 ± 0.41
+OTHER
+  wide-T S: {'bb_per_100': 300.62046000502187, 'se': 13.364479144130154}
+  wide-T L2: {'bb_per_100': 282.7233197387891, 'se': 13.222013382656906}
+  wide-T M: {'bb_per_100': 281.1437403741577, 'se': 12.926846293783605}
+  50bb L2: total +3.39 ± 1.59 (100bb -2.10 ± 2.50), limped 3+ +2.57 ± 0.32 (100bb +2.49 ± 0.52)
+  50bb M: total +5.00 ± 1.68 (100bb +6.12 ± 2.62), limped 3+ +5.38 ± 0.48 (100bb +8.42 ± 0.78)
+  200bb L2: total +0.10 ± 3.83 (100bb -2.10 ± 2.50), limped 3+ +5.17 ± 0.94 (100bb +2.49 ± 0.52)
+  200bb M: total +9.31 ± 4.08 (100bb +6.12 ± 2.62), limped 3+ +10.73 ± 1.24 (100bb +8.42 ± 0.78)
+  audit catalogue-100 L2: {'exact': 6, 'limp read as a raise': 212, 'raise resized': 36, 'off the tree': 1}; exact but inconsistent 0 {}
+  audit catalogue-100 M: {'exact': 31, 'raise resized': 224}; exact but inconsistent 0 {}
+  audit catalogue-100 S: {'exact': 1, 'limp read as a raise': 254}; exact but inconsistent 0 {}
+  audit catalogue-100-none L2: {'exact': 6, 'limp read as a raise': 136, 'off the tree': 83, 'raise resized': 30}; exact but inconsistent 0 {}
+  audit catalogue-100-none M: {'exact': 31, 'raise resized': 139, 'off the tree': 85}; exact but inconsistent 0 {}
+  audit catalogue-100-none S: {'exact': 1, 'limp read as a raise': 171, 'off the tree': 83}; exact but inconsistent 0 {}
+  audit catalogue-50 L2: {'exact': 6, 'limp read as a raise': 211, 'raise resized': 36, 'off the tree': 2}; exact but inconsistent 6 {'stacks': 6}
+  audit catalogue-50 M: {'exact': 31, 'raise resized': 223, 'off the tree': 1}; exact but inconsistent 31 {'stacks': 31}
+  audit catalogue-50 S: {'exact': 1, 'limp read as a raise': 253, 'off the tree': 1}; exact but inconsistent 1 {'stacks': 1}
+  audit catalogue-200 L2: {'exact': 6, 'limp read as a raise': 212, 'raise resized': 36, 'off the tree': 1}; exact but inconsistent 6 {'stacks': 6}
+  audit catalogue-200 M: {'exact': 31, 'raise resized': 224}; exact but inconsistent 31 {'stacks': 31}
+  audit catalogue-200 S: {'exact': 1, 'limp read as a raise': 254}; exact but inconsistent 1 {'stacks': 1}
+  audit observed-100 L2: {'no flop': 36220, 'limp read as a raise': 5056, 'off the tree': 2144, 'exact': 917, 'raise resized': 473}; exact but inconsistent 0 {}
+  audit observed-100 M: {'no flop': 36220, 'exact': 3051, 'raise resized': 5510, 'off the tree': 29}; exact but inconsistent 0 {}
+  audit observed-100 S: {'no flop': 36220, 'limp read as a raise': 5501, 'off the tree': 2384, 'exact': 705}; exact but inconsistent 0 {}

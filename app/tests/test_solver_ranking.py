@@ -117,6 +117,7 @@ def test_board_plays_is_a_split():
     assert len(set(rank_range(board, [("2c", "3d"), ("As", "Ad"), ("9h", "8h")]).tolist())) == 1
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_ranking_a_whole_range_is_fast():
     board = ("Ts", "Js", "Qs", "2h", "3d")
     combos = _all_combos(board)  # 1081 combos, every possible hand

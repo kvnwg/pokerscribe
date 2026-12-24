@@ -69,6 +69,8 @@ A run is a spec (JSON) and a directory:
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
 | `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--first-deal K] [--rotation R] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--first-deal K` plays deals K to K + N - 1 of the seed's match, a shard of a longer one (the arena's "Rows"; the line then has `first_deal`). `--rotation R` plays only rotation R of the duplicate match, every deal in order on one thread (`arena::MatchConfig::fixed_rotation`; refused with `--threads` above 1): one stream, for an agent that learns from hand to hand (L3's X in `search table-match`); the line then has `rotation`. `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report. `--aivat off` leaves AIVAT out: every other figure is the same to the bit (`tests/aivat_opt_in.rs`; the line's decision counts leave out AIVAT's questions), and on the lab blueprints the match ran 7 to 10 times faster (`docs/research/runs/speed/`) |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
+| `post-process --strategy F --out O --how before-the-flop` | Not for play: `F`'s numbers before the flop and none after it (`src/before_flop.rs`), 28 MB instead of 5.9 GB for `six-lean`. LBR6's fcpa6 needs no more of the file it plays. It needs no card tables, nor does the result. Every seat refuses the result, only `lbr6 --play` takes it |
+| `pack --strategy F --out O`, `unpack --packed P --out O` | Such a cut file as small as it gets, and the same file again, byte for byte (`src/pack.rs`). The checksum of the strategy file is in the packed one. `pack` unpacks it once before it writes it |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -164,6 +166,34 @@ two index runs of the same spec, 64M iterations on 4 threads
 At k200 that projects to about 37.5 GB in training and 54.5 GB at an export's peak, against
 Mark 3's index at 11.65 GB and 32.6 GB.
 
+### Every hand at once (`training.every_hand`)
+
+`"every_hand": true` beside `"dense": {}` in a table spec trains with `cfr`'s every-hand traversal:
+each walk of the tree updates every hand the trained player could hold, not the one it was dealt.
+The game, the tree, the tables, the checkpoint and the strategy file are the same, and everything
+that reads a strategy file reads these.
+
+```json
+{"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+ "training": {"seed": 1, "threads": 64, "compact_scale": 100.0, "regret_floor": -3100000.0,
+              "linear": [20000, 800000], "dense": {}, "every_hand": true}}
+```
+
+- **Iterations don't compare** between the two ways: compare time, and how the files play. Linear
+  weighting's two numbers are iterations too, so they are chosen again for it.
+- Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
+- `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
+  the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and
+  `"report_minutes"` set how often a line reports iterations a second, the situations visited, the
+  bytes of their numbers (`row_bytes`), the memory of the whole process, and how often a thread found
+  a row taken (`lock_waits`). An every-hand run reports each minute unless told otherwise.
+- With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
+- Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
+
+A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
+`StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum
+covers the time, so two runs with the same result differ in it; their fingerprints are the same.
+
 ### On a rented machine (`tools/cloud`)
 
 ```bash
@@ -194,6 +224,10 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
   -1,000,000 big blinds, below the pruning threshold and at the floor, and the lowest;
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
+
+With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
+writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200
+groups 47 GB less at the peak). It needs `training.dense` and `strategies`.
 
 A stop between a stage's save and its file is caught up when the run resumes. The export
 reads the tables in place (no copy of them), one part of cfr's index a thread on all the
@@ -580,6 +614,16 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   stages, the first version's settings refused by `train` and `export`, and a heads-up spec
   refused; and at full size, `six-lean` with six seats (100 big blinds without limps, 50 with
   everyone's), the index run bit for bit.
+- `tests/big_tree.rs`: `six-mwi`, the bigger tree of `docs/research/runs/big_tree/PLAN.md`. It is the lab's
+  tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
+  plays at a table with today's.
+- `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
+  a resume the run in one session, byte for byte; situations never visited or never averaged are
+  exported by today's rule; the files load, map, play in the arena and are answered by BR6; the
+  fingerprint leaves out the time and nothing else; on a small hold'em game the file ties with
+  today's trainer's within a tolerance written down first (a fast test, and a slow one that is
+  ignored). With `BLUEPRINT_TABLES`: the trainer watched, stopped and resumed is the plain run, and
+  the cloud trainer, `export`, `table-match`, `respond` and `train --snapshots` take it.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
   seats, is refused by other tables and by the heads-up game, and measures change; heads-up
   headers are unchanged (no `players`, no `table`), and old ones still read.
@@ -671,6 +715,8 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
 | `src/post.rs` | Thresholding and purification for play (`post-process`) |
+| `src/before_flop.rs` | A file cut down to its play before the flop, and who may open it |
+| `src/pack.rs` | Such a file packed: an arithmetic coder that knows the chart of starting hands |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
 | `src/latency.rs` | `latency` as a library: table strategy files in the arena's latency harness, and the `LatencyHook` other crates seat their agents through (`search table-latency`) |
 | `src/table_match.rs` | `table-match` as a library: its flags, the match, the line, and the `SeatHook` other crates seat their agents through (`search table-match`) |

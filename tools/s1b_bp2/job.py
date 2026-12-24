@@ -48,8 +48,8 @@ Each step's result is a file in D (ARTIFACT_PATTERNS ``s1b-bp2-*``, and Route L'
    (the arena, every hand's row). A shard's files go to D as ``s1b-bp2-<shard>.<ext>`` with
    ``s1b-bp2-<shard>.done.json`` last (command, exit, seconds, CPU, memory, the files' sha256s).
    A shard that fails runs once more; a second failure ends the run (exit 2).
-6. ``s1b-bp2-reading-<label>.json``: the stage read once by ``tools/s1b_bp2/read.py`` (frozen),
-   its figures and its rule's outcome. A restart uses the record; nothing is read twice.
+6. ``s1b-bp2-reading-<label>.json``: the stage read once by ``tools/s1b_bp2/read.py`` (frozen;
+   A0's repeat's rule is in ``repeat.py``), its figures and its rule's outcome. A restart uses the record; nothing is read twice.
 7. Route L, at the stop: BR6 on the result (``br6``; not after M4's stop), seat by seat
    (``respond`` then ``respond-value``), ``s1b-bp2-br6-seat<K>.json``.
 8. ``s1b-bp2-summary.json``: rewritten after every step, complete at the end.
@@ -78,6 +78,7 @@ from typing import Dict, List, Optional, Sequence
 from tools.s1b_b.job import (CHECK, ENV_KEYS, ENV_VALUE, EXIT_STOPPED, Failed, Refused, Stopped,
                              Task, read_json, sha256_of, tree_digest, write_json)
 from tools.s1b_bp2 import read as R
+from tools.s1b_bp2 import repeat
 from tools.s1b_r0s import job as R0
 
 FORMAT = "s1b-bp2/1"
@@ -102,6 +103,7 @@ TABLES = R0.TABLES
 PYTHON_FILES = ("tools/compare.py", "tools/simulate.py", "tools/hidden.py", "tools/luck.py",
                 "tools/shards.py", "tools/s1b_bp2/read.py", "tools/s1b_bp2/job.py",
                 "tools/s1b_r0s/job.py", "tools/s1b_b/job.py")
+REPEAT_FILE = "tools/s1b_bp2/repeat.py"   # a0r's config pins it too; older configs predate it
 EXTS = {"json": "json", "csv": "csv", "rows": "rows", "out": "out"}
 PLAYERS = 6
 GB = 1e9
@@ -156,7 +158,8 @@ def check_config(cfg: dict) -> None:
     labels = []
     for st in R.stages(cfg):
         labels.append(st["label"])
-        need(st["rule"] in R.RULES, f"{st['label']}: rule is one of {', '.join(R.RULES)}")
+        need(st["rule"] in repeat.RULES,
+             f"{st['label']}: rule is one of {', '.join(repeat.RULES)}")
         need(re.match(r"^[a-z0-9]+$", st["label"]) is not None, f"{st['label']}: a plain label")
         for cond, c in st["conditions"].items():
             need(re.match(r"^[a-z0-9]+$", cond) is not None, f"{cond}: a plain name")
@@ -204,7 +207,7 @@ def check_config(cfg: dict) -> None:
         need(len(b["iterations"]) == PLAYERS and b["hands"] > 0 and b["train_seed"] > 0
              and b["value_seed"] > 0, "BR6's budgets and seeds")
     else:
-        need(cfg["rule"] in ("a0", "final") and cfg.get("candidates")
+        need(cfg["rule"] in ("a0", "a0r", "final") and cfg.get("candidates")
              and all(c in agents for c in cfg["candidates"]), "the reading's rule and candidates")
     need(cfg["slots"] > 0 and cfg["memory"]["reserve_gb"] >= 0
          and cfg["memory"]["sample_seconds"] > 0, "slots and memory")
@@ -216,6 +219,7 @@ def check_config(cfg: dict) -> None:
     need(SHA.match(src["engine"]["digest"]) is not None, "the engine source's digest")
     need(all(SHA.match(x) for x in src["python"].values())
          and all(p in src["python"] for p in PYTHON_FILES), "the Python files' sha256s")
+    need(cfg.get("rule") != repeat.RULE or REPEAT_FILE in src["python"], "repeat.py's sha256")
 
 
 def labels_of(cfg: dict) -> List[str]:
@@ -608,7 +612,7 @@ class Job(R0.Job):
             cmd = [self.python, os.path.join(ROOT, cfg["compare"]), R.compare_agent(cfg, c["other"]),
                    n, "--base", R.compare_agent(cfg, c["base"]), "--tables", table, "--seed",
                    R.table_seed(cfg, c, table), "--jobs", 1, "--first-hand", k * n,
-                   "--save", "{work}/result.json"]
+                   "--shared-cards", "--save", "{work}/result.json"]
             files = {"json": "{work}/result.json", "out": "{work}/stdout"}
         elif c["kind"] == "lbr6":
             n = c["shard_deals"]
@@ -698,7 +702,7 @@ class Job(R0.Job):
         if rec is not None:
             return rec
         self.play(st)
-        rec = R.read_stage(self.cfg, self.dir, st["label"])
+        rec = repeat.read_stage(self.cfg, self.dir, st["label"])
         write_json(self.dir, name, rec)
         o = rec["outcome"]
         self.say(event="step", step=f"reading-{st['label']}", state="read",

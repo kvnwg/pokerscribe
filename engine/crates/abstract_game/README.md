@@ -395,7 +395,8 @@ blueprint needs, built beside the heads-up game, which is unchanged.
   players (`heads_up`) and one for three or more (`multiway`), with opening sizes by seat
   (`opens`, button 0) and who may limp (`Limp::Nobody`, `SmallBlind` or `Everyone`).
   `TableMenus::by_name` gives `six-test`, `six-lean`, `six-rich` and `six-wide`, and S1b step
-  3(b)'s `six-lean-reraises` and `six-lean-opens` (each described in `src/table.rs`);
+  3(b)'s `six-lean-reraises` and `six-lean-opens`, and `six-mwi`, the bigger tree of
+  `docs/research/runs/big_tree/PLAN.md` (each described in `src/table.rs`);
   `TableMenus::from_menus` uses a heads-up menu in every pot.
 - **`count_table(&table_root(players, stack_bb), &menus)`** counts the tree without building it,
   by street and by players still in, with the distinct situations at which each street's
@@ -408,7 +409,11 @@ blueprint needs, built beside the heads-up game, which is unchanged.
 - **`TableGame`**: the tree built in memory (six-lean: under 300 MB), dealt in
   `n + 3` chance steps (each seat's cards, the flop, the turn, the river), keyed by bucket and
   node, paid as `nlhe` pays (side pots, odd chips), with the river exempt from pruning. It is
-  for benches and tests: no mapping of off-menu bets, no replay, no strategy file.
+  for benches and tests: no mapping of off-menu bets, no replay, no strategy file. Three things
+  make a traversal cheap, and change no result (`docs/research/runs/fast_trainer/SPEEDUPS.md`):
+  a bucket is looked up when its player first acts on that street, and the ranks at the first
+  showdown (`Game::look`); a move is taken back instead of played on a copy (`Game::visit`); and
+  `winnings_of` pays one seat.
 
 `blueprint size --players 6 --menu six-lean --stack 100` prints a table game's counts and
 memory, `blueprint bench --players 6` its training speed (`engine/crates/blueprint/README.md`).
@@ -424,11 +429,22 @@ At 100 big blinds, six players, 169 buckets preflop and 200 after:
 | `six-wide` | 103.6M | 20.7B | 44.27B | 66% | 238 |
 | `six-lean-reraises` | 21.9M | 4.37B | 9.39B | 63% | 178 |
 | `six-lean-opens` | 17.8M | 3.56B | 7.59B | 65% | 203 |
+| `six-mwi` | 19.3M | 3.86B | 8.25B | 65% | 188 |
 
 What moves the size (from `examples/table_sizes.rs`): letting everyone limp multiplies the tree
 by 7 to 8; a second preflop open size by 1.9 to 2.4; one more heads-up size after the flop adds
 2 to 9%. Two thirds of the slots are in pots of three or more, so the multiway lists matter
 most after the preflop ones.
+
+### Every hand of one player (`src/hands.rs`)
+
+`TableGame` is a `cfr::HandGame`: `cfr::Mccfr::every_hand` can train it on every hand of the trained
+player at once. Endings pay each hand exactly what `utility` pays it, odd chips, antes and rake
+included (`tests/hands.rs` compares them hand by hand). `BoardRows` is every hand's bucket on every
+board, 152,646 boards up to a change of suits, 202 MB: made once from the bucketer in a second or
+two, then a look-up. It changes the speed only. `tests/hands.rs` also checks the updates against a
+slow sum over hands, shared storage, and 10-big-blind push-or-fold against its exact solution
+(0.0003 bb a hand from perfect).
 
 ## Tests
 
@@ -507,7 +523,7 @@ python engine/crates/abstract_game/tests/fixtures/make_push_fold.py
 | `src/tree.rs` | `BettingTree`: every betting sequence, built with `nlhe` |
 | `src/size.rs` | `TreeSize` and the count that does not build the tree |
 | `src/table.rs` | `TableMenus`, `Limp`, the named table menus, `count_table`, `uniform_traversal` |
-| `src/table_game.rs` | `TableTree`, `TableGame` and its `cfr::Game` implementation, `winnings` |
+| `src/table_game.rs` | `TableTree`, `TableGame` and its `cfr::Game` implementation, `winnings`, `winnings_of` |
 | `src/game.rs` | `GameConfig`, `AbstractGame`, the `cfr::Game` implementation, `translate` |
 | `src/ranker.rs` | `EvalRanker`, re-exported from `nlhe` (see "Things to know", 7), and the card conversion to `eval` |
 | `examples/sizes.rs` | The size tables above |

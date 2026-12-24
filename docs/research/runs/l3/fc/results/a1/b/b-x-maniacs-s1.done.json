@@ -1,0 +1,35 @@
+{
+ "attempt": 1,
+ "check": null,
+ "command": [
+  "$S/venv/bin/python",
+  "$S/wta1/tools/compare.py",
+  "{}",
+  "1800",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two&adapt=on&env=simulator&l3=$S/wta1/docs/research/runs/l3/l3.json&mcache=128",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1311216",
+  "--jobs",
+  "1",
+  "--sessions",
+  "300",
+  "--save",
+  "$S/fca1/scratch/b-x-maniacs-s1/result.json",
+  "--first-hand",
+  "1800"
+ ],
+ "cpu_seconds": 2009.3274190000002,
+ "cwd": "$S/lab",
+ "exit": 0,
+ "files": {
+  "b-x-maniacs-s1.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "b-x-maniacs-s1.json": "509595b43acdab3561f48461459db879e47394584deb449464c2f7c38e6626f6",
+  "b-x-maniacs-s1.out": "7b4a0936946898d0f17edacd7706bacfaf8aa7d86cdad24954df190484ad3da4"
+ },
+ "name": "b-x-maniacs-s1",
+ "peak_bytes": 2537398272,
+ "seconds": 2028.356710453998
+}

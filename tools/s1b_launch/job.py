@@ -82,6 +82,7 @@ import threading
 import time
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from tools import multiway_guard
 from tools.s1b_b.job import (Failed, Refused, Stopped, Task, kill_group, read_json, sha256_of,
                              tree_digest, write_json)
 
@@ -304,6 +305,8 @@ def check_config(cfg: dict) -> None:
             need(re.match(r"^[\w.-]+$", t["from"]) is not None and not t["from"].startswith(PREFIX),
                  f"{what}'s from: a file name in D (REUSE_ARTIFACTS), not one of this job's")
     agents = cfg["agents"]
+    why = multiway_guard.reason(agents.values())
+    need(not why, why)
     name = st["name"]
     for key, spec in agents.items():
         need(NAME.match(key.lower().replace("_", "-")) is not None and name in spec,

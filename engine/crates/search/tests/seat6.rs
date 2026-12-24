@@ -17,7 +17,9 @@
 //! solves' times in the report. L3's X (`adapt=on`): in `search table-match` and `search lbr6`
 //! (frozen and empty, S's rows; learning, one stream), and in `search table-latency` (FC-S:
 //! frozen and empty, S's action on every decision; with a learnt book read by `--x-ids`, the
-//! set played through).
+//! set played through). The audit's thinking step (`think:FILE`, `search::think`): seated beside its
+//! file, every action legal and the same on 1 and 3 threads. And `lbr6` reads a file by the
+//! arena's own name, with its card tables in it, as it does with `--tables`.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -33,7 +35,7 @@ use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
 use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
-use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
+use search::six::{Flops, MultiPlay, MultiSix, Multiway, SixSettings};
 use search::solve::LeafChoice;
 use search::table_preflop::TablePreflopSettings;
 
@@ -212,6 +214,27 @@ fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
 }
 
 #[test]
+fn the_leaf_tables_are_the_file_s_own_unless_another_is_named() {
+    assert!(parse("f.bps?leaf=g.bps.leaf").leaf_of.is_none());
+    let n = parse("f.bps?min=32&leaf-of=old/g.bps&tables=t");
+    assert_eq!(n.leaf_of.as_deref(), Some(std::path::Path::new("old/g.bps")));
+    assert_eq!(n.label(), "search6:f.bps?leaf-of=g.bps");
+}
+
+#[test]
+fn the_blind_share_is_none_unless_named() {
+    assert_eq!(SixSettings::gate().two.blind, 0.0);
+    let same = parse("f.bps?blind=0");
+    assert_eq!((same.settings.two.blind, same.label()), (0.0, "search6:f.bps".into()));
+    let n = parse("f.bps?leaf-values=f16&blind=0.1");
+    assert_eq!(n.settings.two.blind, 0.1);
+    assert_eq!(n.label(), "search6:f.bps?blind=0.1&leaf-values=f16");
+    for wrong in ["1", "-0.1", "2", "NaN", "a"] {
+        assert!(Named::parse(&format!("f.bps?blind={wrong}")).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     assert_eq!(parse("f.bps").settings.multiway, Multiway::Blueprint);
     assert_eq!(
@@ -279,6 +302,39 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     }
     assert!(on("mwork=0/none/none").contains("flop/turn/river"));
     assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
+}
+
+#[test]
+fn every_flop_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").flops, Flops::All);
+    assert_eq!(parse("f.bps?flops=all").label(), "search6:f.bps");
+    let n = parse("f.bps?flops=big&blind=0.2");
+    assert_eq!((n.flops, n.label()), (Flops::Big, "search6:f.bps?flops=big&blind=0.2".into()));
+    assert!(refused("f.bps?flops=three").contains("all, two or big"));
+    assert!(refused("f.bps?adapt=on&env=arena&flops=two").contains("flops"));
+}
+
+#[test]
+fn every_street_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").streets, [true; 3]);
+    assert_eq!(parse("f.bps?streets=flop+turn+river").label(), "search6:f.bps");
+    let n = parse("f.bps?streets=river&blind=0.2");
+    assert_eq!((n.streets, n.label()), ([false, false, true], "search6:f.bps?streets=river&blind=0.2".into()));
+    assert_eq!(parse("f.bps?streets=river+flop&flops=two").label(), "search6:f.bps?flops=two&streets=flop+river");
+    for bad in ["", "preflop", "flop+flop", "flop,river"] {
+        assert!(refused(&format!("f.bps?streets={bad}")).contains("streets"));
+    }
+    assert!(refused("f.bps?streets=turn+river&leaf-of=g.bps").contains("no leaf tables"));
+    assert_eq!(parse("f.bps?streets=flop&leaf-of=g.bps").streets, [true, false, false]);
+    assert!(refused("f.bps?adapt=on&env=arena&streets=turn").contains("streets="));
+}
+
+#[test]
+fn the_cache_of_pots_of_two_is_bounded_only_when_named_and_is_not_in_the_label() {
+    assert_eq!(parse("f.bps").two_cache, None);
+    let n = parse("f.bps?cache=64");
+    assert_eq!((n.two_cache, n.label()), (Some(64), "search6:f.bps".into()));
+    assert!(refused("f.bps?cache=7").contains("8 or more"));
 }
 
 #[test]
@@ -1490,5 +1546,45 @@ fn search_table_match_and_lbr6_play_l3_s_x_by_name() {
         "--tables", &t, "--x-ids", "-,arena:call#1", "--out", "/dev/null",
     ]);
     assert!(!ok && err.contains("a table of 3"), "{err}");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_thinking_step_plays_by_name_and_lbr6_reads_the_arenas_names() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-think-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = small_table_blueprint(&tables, &dir);
+    let options = format!("{}?tables={}&read=never-all-in&map=1", file.display(), tables.display());
+    let open = |name: &str| search::agents::agent(name, 0, &nlhe::Rake::NONE).unwrap();
+    let base = open(&format!("blueprint:{options}"));
+    let arms = [open(&format!("think:{options}&n=5")), base.clone()];
+    let play = |threads| {
+        let config = arena::SessionConfig { hands: 40, stack: 1000, threads, ..arena::SessionConfig::new(3, 6) };
+        arena::play_sessions(&config, &arms, &|_| vec![base.clone(); 2], &|_| {}).unwrap()
+    };
+    let rows = play(1);
+    assert_eq!(rows, play(3));
+    assert!(rows.iter().all(|r| r.illegal == [0, 0]));
+    assert!(rows.iter().any(|r| r.bb_per_100[0] != r.bb_per_100[1]), "it changed no move");
+
+    let rows = dir.join("rows.csv").display().to_string();
+    let read = |spec: &str, more: &[&str]| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_search"));
+        cmd.args(["lbr6", "--against", spec, "--players", "3", "--stack-bb", "10", "--deals", "60", "--seed", "5"]);
+        let out = cmd.args(["--threads", "2", "--a6", "off", "--deal-rows", &rows]).args(more).output().unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        std::fs::read_to_string(&rows).unwrap()
+    };
+    let old = read(&format!("blueprint:{}?read=never-all-in", file.display()), &["--tables", tables.to_str().unwrap()]);
+    assert_eq!(old.lines().count(), 61);
+    assert_eq!(old, read(&format!("blueprint:{options}"), &[]));
+    assert_eq!(old, read(&format!("blueprint:{options}"), &["--tables", "/nowhere"]));
     std::fs::remove_dir_all(&dir).ok();
 }

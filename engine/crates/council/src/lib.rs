@@ -1,0 +1,48 @@
+//! The council. Our strategy file plays. At each of our decisions four very different kinds of
+//! model of a weaker player are asked what every move would win, by playing the hand out. Another
+//! move than the file's is made only if every kind says that it gains, each after taking off one
+//! standard error, and after weighing what it would cost against copies of our own file.
+//!
+//! - [`models`] holds the four kinds: [`invented`] players, types [`learned`] from recorded hands,
+//!   [`doubles`] of single people, hand-written [`amateur`]s.
+//! - [`reading`] turns the moves everybody saw into what each model says about the hidden cards.
+//! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
+//! - [`notes`] remembers how each player of a session has played (a switch).
+//! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
+//!
+//! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
+
+pub mod agent;
+pub mod amateur;
+pub mod cards;
+pub mod deals;
+pub mod dice;
+pub mod doubles;
+pub mod fixed;
+pub mod invented;
+pub mod learned;
+pub mod models;
+pub mod notes;
+pub mod playout;
+pub mod reading;
+pub mod rule;
+pub mod spot;
+pub mod strategy;
+pub mod unlike;
+
+use lbr::{ActionProbs, PublicState, Strategy};
+use nlhe::Card;
+
+/// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that
+/// counts its questions skips the count there.
+pub trait File: Strategy + Send + Sync {
+    fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+        self.action_probs(public, hand, out)
+    }
+}
+
+impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprint<B> {
+    fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+        self.action_probs_uncounted(public, hand, out)
+    }
+}

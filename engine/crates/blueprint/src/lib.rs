@@ -44,15 +44,18 @@
 //! [`Bucketer`]: abstract_game::Bucketer
 //! [`Strategy`]: lbr::Strategy
 
+pub mod before_flop;
 pub mod buckets;
 pub mod dense;
 pub mod file;
 pub mod gate;
 pub mod latency;
 pub mod matches;
+pub mod pack;
 pub mod play;
 pub mod post;
 pub mod probs;
+pub mod regrets;
 pub mod respond;
 pub mod route;
 pub mod seat;
@@ -72,15 +75,16 @@ pub use play::{Blueprint, SmallBets};
 pub use post::{PostProcess, PostStats};
 pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
+pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
     LimpRule, PruneSettings, ShareRule, Spec, TableSpec, Training, MENU_NAMES,
 };
-pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
+pub use regrets::RegretSummary;
 pub use stream::{export_streamed, StreamedExport};
 pub use table_play::{commits, MappedReading, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,
-    peak_resident_bytes, resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame,
-    TableRun, Trainer, MAX_TABLE_DECISIONS,
+    peak_resident_bytes, resident_bytes, BlueprintGame, Progress, Run, RunSpec, Session,
+    TableBlueprintGame, TableRun, Trainer, Watch, MAX_TABLE_DECISIONS,
 };

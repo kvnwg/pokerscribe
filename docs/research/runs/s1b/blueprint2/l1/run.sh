@@ -112,7 +112,7 @@ tables() { # name, candidate file, base file, first seed
     t=${TABLES[$k]}
     [ -f "$R/tables-$1-$t.json" ] && continue
     log "$TAG/tables-$1-$t"
-    (cd "$REPO" && "$PY" tools/compare.py "blueprint:$2?map=1" "$T_HANDS" --base "blueprint:$3?map=1" \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "blueprint:$2?map=1" "$T_HANDS" --base "blueprint:$3?map=1" \
        --tables "$t" --seed $(($4 + k)) --jobs 4 --save "$FILES/tables-$TAG-$1-$t.json" \
        > "$R/tables-$1-$t.out" 2>&1)
     "$PY" "$HERE/reduce_tables.py" "$FILES/tables-$TAG-$1-$t.json" "$R/tables-$1-$t.json.tmp"

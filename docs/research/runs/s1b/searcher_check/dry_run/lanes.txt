@@ -1,0 +1,44 @@
+A: the free check's file (64M iterations, k10; leaf tables from 20,000 deals)
+10 buckets, 16 lanes, 45,999 turn starts
+lane  median  lowest 1%  lowest  at or below 0
+   0  +0.908     +0.684  +0.597  0
+   1  +0.902     +0.624  +0.453  0
+   2  +0.909     +0.714  +0.615  0
+   3  +0.908     +0.677  +0.659  0
+   4  +0.898     +0.445  +0.155  0
+   5  +0.872     +0.328  -0.124  3
+   6  +0.909     +0.549  +0.277  0
+   7  +0.902     +0.502  +0.265  0
+   8  +0.909     +0.728  +0.704  0
+   9  +0.909     +0.698  +0.660  0
+  10  +0.909     +0.764  +0.629  0
+  11  +0.909     +0.730  +0.681  0
+  12  +0.907     +0.643  +0.500  0
+  13  +0.898     +0.552  +0.254  0
+  14  +0.909     +0.677  +0.550  0
+  15  +0.908     +0.673  +0.520  0
+the check's look: {'median': 0.909, 'lowest_1_percent': 0.611, 'lowest': 0.429, 'share_above_0': 1.0, 'mean_share': 0.57, 'largest_value': 3.761} most in a row at or below 0: 0
+all starts, all lanes, at or below 0: 113 of 735,984
+
+B: the dry run's file (1M iterations, k10; leaf tables from 2,000 deals)
+10 buckets, 16 lanes, 45,999 turn starts
+lane  median  lowest 1%  lowest  at or below 0
+   0  +0.884     +0.670  +0.215  0
+   1  +0.884     +0.619  +0.189  0
+   2  +0.884     +0.696  +0.197  0
+   3  +0.884     +0.663  +0.254  0
+   4  +0.884     +0.501  +0.175  0
+   5  +0.884     +0.221  +0.034  0
+   6  +0.884     +0.509  +0.171  0
+   7  +0.884     +0.495  +0.201  0
+   8  +0.884     +0.734  +0.291  0
+   9  +0.884     +0.725  +0.274  0
+  10  +0.884     +0.746  +0.223  0
+  11  +0.884     +0.743  +0.353  0
+  12  +0.884     +0.604  +0.263  0
+  13  +0.884     +0.553  +0.224  0
+  14  +0.884     +0.628  +0.290  0
+  15  +0.884     +0.613  +0.285  0
+the check's look: {'median': 0.884, 'lowest_1_percent': 0.538, 'lowest': 0.215, 'share_above_0': 1.0, 'mean_share': 0.567, 'largest_value': 6.079} most in a row at or below 0: 0
+all starts, all lanes, at or below 0: 63 of 735,984
+

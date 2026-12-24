@@ -39,6 +39,10 @@ docs/research/runs/*/*.json
 !docs/research/runs/l3/l3_oracle.json
 # N1's plan (Addendum 1's lengths, temperatures and hand counts, which every run and read takes)
 !docs/research/runs/n1/plan.json
+# The council at full size: the config is the run itself (tools/council)
+!docs/research/runs/council_full_size/council.json
+# The bigger tree's training: the config is the run itself (tools/big_tree)
+!docs/research/runs/big_tree/big-tree.json
 
 # TexasSolver (AGPL) and its raw output stay outside the repo (data/answer_keys/README.md)
 console_solver

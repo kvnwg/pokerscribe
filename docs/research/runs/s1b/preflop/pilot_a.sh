@@ -40,7 +40,7 @@ for t in mixed stations nits tags lags maniacs fish247; do
   [ -f "$OUT/T-A-$t.json" ] && continue
   log "T-A-$t"
   s=$(date +%s%N)
-  (cd "$REPO" && "$PY" tools/compare.py "$A" 120 --base "$R" --tables "$t" --seed 1302803 \
+  (cd "$REPO" && "$PY" tools/compare.py --shared-cards "$A" 120 --base "$R" --tables "$t" --seed 1302803 \
      --jobs 4 --save "$F/pilot-T-A-$t.json" > "$OUT/T-A-$t.out" 2>&1)
   echo "{\"wall_ms\":$(( ($(date +%s%N) - s) / 1000000 ))}" > "$OUT/T-A-$t.time.json"
   "$PY" "$W/../p_lab/reduce_tables.py" "$F/pilot-T-A-$t.json" "$OUT/T-A-$t.json.tmp"

@@ -70,6 +70,8 @@ import threading
 import time
 from typing import Callable, Dict, List, Optional, Sequence
 
+from tools import multiway_guard
+
 FORMAT = "s1b-b-cloud/1"
 PREFIX = "s1b-b-"
 SCRATCH = "s1b-b"
@@ -86,6 +88,9 @@ SHA = re.compile(r"^[0-9a-f]{64}$")
 CLOCK = re.compile(r"(second|timing|resident|wall|cpu|_ms$|_ms_|^ms|per_s|elapsed)", re.I)
 # Output paths a command records (compare.py's --save): never compared either.
 PATHS = ("args.save",)
+# compare.py's record of --shared-cards (23 Dec 2026): newer than the pieces' pinned digests, and
+# the command always carries it.
+NEWER = ("args.shared_cards",)
 # LBR6's diagnostic sums of the value of each bet size (lbr6/src/agent.rs, `SizeGain`): f64s
 # its threads add to under one lock in the order they get it, so with more than one thread they
 # differ in the last bit between two runs of the same binary on the same machine (the dry run:
@@ -93,6 +98,10 @@ PATHS = ("args.save",)
 # deal rows equal). Never compared; their counts are.
 ORDER = re.compile(r"^stats\.by_size\..+\.(value|over_fcpa)$")
 CONDITIONS = ("er", "es", "a", "t")
+# The finished lab run's seeds (docs/research/runs/s1b/b_lab/cloud/job-4.json), by what plays S.
+FINISHED = {"conditions": {"es": 1_301_536, "a": 1_301_537, "t": 1_301_526},
+            "pieces": {"tags": 1_301_544, "arena": 1_301_545, "lbr6": 1_301_539,
+                       "er-00": 1_301_536}}
 # What a config's ``env`` may set for the commands: neither changes a result, only threads and
 # memory (CLOUD.md, "Memory" and "The fourth launch").
 ENV_KEYS = ("RAYON_NUM_THREADS", "MALLOC_ARENA_MAX")
@@ -174,7 +183,7 @@ def flat(v, path: str = ""):
 
 
 def compared(path: str) -> bool:
-    if path in PATHS or ORDER.match(path):
+    if path in PATHS + NEWER or ORDER.match(path):
         return False
     return not any(CLOCK.search(p) for p in re.split(r"[.\[\]]", path) if p)
 
@@ -273,6 +282,12 @@ def check_config(cfg: dict) -> None:
     need([p["name"] for p in eq] == ["tags", "arena", "lbr6", "er-00"],
          "the equivalence's pieces are tags, arena, lbr6 and er-00")
     need(all(SHA.match(p["digest"]) for p in eq), "an equivalence digest")
+    # The lab run is finished, and its S is faulty in pots of three or more
+    # (tools/multiway_guard.py): only that run may play it again.
+    why = multiway_guard.reason([a["S"]])
+    replay = ({k: c[k]["seed"] for k in ("es", "a", "t")} == FINISHED["conditions"]
+              and {p["name"]: p["seed"] for p in eq} == FINISHED["pieces"])
+    need(not why or replay, f"only the finished lab run may be played again: {why}")
     need(cfg["slots"] > 0, "slots")
     env = cfg.get("env", {})
     need(isinstance(env, dict) and set(env) <= set(ENV_KEYS)
@@ -606,7 +621,7 @@ class Job:
     def compare(self, table: str, hands: int, seed: int, first: Optional[int]) -> List[str]:
         a = self.cfg["agents"]
         cmd = [self.python, os.path.join(ROOT, self.cfg["compare"]), a["S"], hands, "--base",
-               a["R"], "--tables", table, "--seed", seed, "--jobs", "1"]
+               a["R"], "--tables", table, "--seed", seed, "--jobs", "1", "--shared-cards"]
         if first is not None:
             cmd += ["--first-hand", first]
         return cmd + ["--save", "{work}/result.json"]

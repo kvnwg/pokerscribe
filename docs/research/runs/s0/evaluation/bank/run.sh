@@ -48,7 +48,7 @@ tables() { # name, candidate (against R)
     t=${TABLES[$k]}
     [ -f "$OUT/tables-$1-$t.json" ] && continue
     log "tables-$1-$t"
-    (cd "$REPO" && "$PY" tools/compare.py "blueprint:$2" 6000 --base "blueprint:$RUNS/R/strategy-64000000.bps" \
+    (cd "$REPO" && "$PY" tools/compare.py --shared-cards "blueprint:$2" 6000 --base "blueprint:$RUNS/R/strategy-64000000.bps" \
        --tables "$t" --seed $((1301910 + k)) --jobs 4 --save "$OUT/tables-$1-$t.json.tmp" \
        > "$OUT/tables-$1-$t.out" 2>&1)
     mv "$OUT/tables-$1-$t.json.tmp" "$OUT/tables-$1-$t.json"

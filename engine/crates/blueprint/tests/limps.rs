@@ -55,7 +55,11 @@ fn walk(limps: &TableTree, a: u32, own: &TableTree, b: u32, count: &mut (usize, 
     if with != without {
         // Only a limp added: a call where the menu's own tree has none.
         assert!(!without.contains(&Action::Call), "{without:?} {with:?}");
-        let rest: Vec<Action> = with.iter().copied().filter(|&x| x != Action::Call).collect();
+        let rest: Vec<Action> = with
+            .iter()
+            .copied()
+            .filter(|&x| x != Action::Call)
+            .collect();
         assert_eq!(rest, without);
         assert_eq!(with.len(), without.len() + 1);
         count.1 += 1;
@@ -82,7 +86,11 @@ fn every_seat_may_limp_and_hands_without_a_limp_are_the_menus_own_tree() {
         let (a, b) = (limps.tree(), own.tree());
         let mut count = (0, 0);
         walk(a, 0, b, 0, &mut count);
-        assert_eq!(count.0, b.len(), "{players}: every decision point of the menu's own tree");
+        assert_eq!(
+            count.0,
+            b.len(),
+            "{players}: every decision point of the menu's own tree"
+        );
         // Heads-up the first to act is the small blind, who may limp in both; the limps
         // added are the other seats' first in and behind a limp, along hands of the own tree.
         if players == 2 {
@@ -191,7 +199,10 @@ fn the_dense_layout_trains_it_as_the_index_does_where_the_algorithm_is_the_same(
         }
     }
     assert!(preflop > 100 && later > 1_000, "{preflop} {later}");
-    assert!(behind > 50, "the small blind's hands behind a limp: {behind}");
+    assert!(
+        behind > 50,
+        "the small blind's hands behind a limp: {behind}"
+    );
     // The limp is played: the average strategy limps some hands first in.
     let export = StrategyFile::from_table_solver(&indexed, None, None, 0.0).file;
     let bp = TableBlueprint::new(game(), export).unwrap();
@@ -235,9 +246,15 @@ fn play_reads_a_limp_as_the_limp_and_plays_the_stored_strategy() {
     let mut got = [0.0];
     bp.mapped_action_prob_for_range(&PublicState::new(&real), Action::Call, &[hand], &mut got);
     let total: f64 = sigma.iter().sum();
-    assert!((got[0] - sigma[call] / total).abs() < 1e-12, "{got:?} {sigma:?}");
+    assert!(
+        (got[0] - sigma[call] / total).abs() < 1e-12,
+        "{got:?} {sigma:?}"
+    );
     real.apply(Action::Call).unwrap();
-    assert_eq!(bp.decision_point(&PublicState::new(&real)), Some(after_limp));
+    assert_eq!(
+        bp.decision_point(&PublicState::new(&real)),
+        Some(after_limp)
+    );
     let (node, line) = bp.reading(&PublicState::new(&real));
     assert_eq!(node, Some(after_limp));
     assert_eq!(line, vec![((limper + n - button) % n, Action::Call)]);
@@ -270,7 +287,10 @@ fn play_reads_a_limp_as_the_limp_and_plays_the_stored_strategy() {
             // Limp whenever the tree offers it to anyone but the small blind, half the time.
             let acts: Vec<Action> = tree.actions(node).collect();
             let unopened = real.street() == nlhe::Street::Preflop
-                && !real.history().iter().any(|m| matches!(m.action, Action::RaiseTo(_)));
+                && !real
+                    .history()
+                    .iter()
+                    .any(|m| matches!(m.action, Action::RaiseTo(_)));
             let i = match acts.iter().position(|&x| x == Action::Call) {
                 Some(c) if unopened && player != 1 && rng.below(2) == 0 => {
                     limps += 1;
@@ -342,6 +362,9 @@ fn a_table_run_with_limps_trains_saves_and_plays_them() {
     };
     let mut real = real_table(1_000, 0, &[[0, 1], [2, 3], [4, 5]], [8, 9, 10, 11, 12]);
     real.apply(Action::Call).unwrap();
-    assert_eq!(bp.decision_point(&PublicState::new(&real)), Some(after_limp));
+    assert_eq!(
+        bp.decision_point(&PublicState::new(&real)),
+        Some(after_limp)
+    );
     std::fs::remove_dir_all(&base).unwrap();
 }

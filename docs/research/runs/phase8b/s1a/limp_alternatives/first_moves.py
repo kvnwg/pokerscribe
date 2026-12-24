@@ -67,7 +67,7 @@ def main():
             sys.exit("--no-own-limp needs OTHER to be a strategy file apart from BASE's")
     sa, sb, diffs, replayed, extra = compare.run_paired(base, other, a.hands, a.table, a.seed, 100.0, "even", False,
                                                         "duplicate", False, False, a.jobs, 1, False, False, False,
-                                                        False, 6)
+                                                        False, 6, shared_cards=True)
     b = {r["key"]: r for r in sa["first_moves"]}
     o = dict(b)
     o.update({r["key"]: r for r in sb.get("first_moves", [])})

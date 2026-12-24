@@ -1,0 +1,233 @@
+diff --git a/engine/crates/arena/src/player.rs b/engine/crates/arena/src/player.rs
+index 5b7d30a..0072e2f 100644
+--- a/engine/crates/arena/src/player.rs
++++ b/engine/crates/arena/src/player.rs
+@@ -121,7 +121,7 @@ impl<'a> View<'a> {
+         self
+     }
+ 
+-    pub(crate) fn finished(state: &'a State, seat: usize, seed: u64, net: i64) -> View<'a> {
++    pub fn finished(state: &'a State, seat: usize, seed: u64, net: i64) -> View<'a> {
+         View {
+             net: Some(net),
+             ..View::new(state, seat, seed)
+diff --git a/engine/crates/council/Cargo.toml b/engine/crates/council/Cargo.toml
+index d1e09bb..20b461f 100644
+--- a/engine/crates/council/Cargo.toml
++++ b/engine/crates/council/Cargo.toml
+@@ -15,4 +15,5 @@ nlhe = { path = "../nlhe", features = ["eval"] }
+ 
+ [dev-dependencies]
+ exam = { path = "../exam" }
++gut = { path = "../gut" }
+ rayon = "1"
+diff --git a/engine/crates/council/examples/lab.rs b/engine/crates/council/examples/lab.rs
+index 447507b..532f4c0 100644
+--- a/engine/crates/council/examples/lab.rs
++++ b/engine/crates/council/examples/lab.rs
+@@ -125,6 +125,8 @@ impl Player for Changing {
+ 
+ /// The five others of a session: at first, and after the change if there is one.
+ struct Tables {
++    /// Throwaway: the kind of pull request 339.
++    gut: bool,
+     kind: Option<exam::Kind>,
+     then: Option<Agent>,
+     seed: u64,
+@@ -132,6 +134,9 @@ struct Tables {
+ 
+ impl Tables {
+     fn at(&self, session: u64, changed: bool) -> Vec<Agent> {
++        if self.gut {
++            return gut::table(self.seed, session);
++        }
+         match (&self.kind, &self.then) {
+             (Some(kind), None) => exam::table(*kind, self.seed, session).expect("a tuning seed"),
+             (Some(kind), Some(_)) if !changed => exam::table(*kind, self.seed, session).expect("a tuning seed"),
+@@ -141,7 +146,7 @@ impl Tables {
+     }
+ 
+     fn table(&self, session: u64) -> Vec<Agent> {
+-        if self.kind.is_none() || self.then.is_none() {
++        if self.gut || self.kind.is_none() || self.then.is_none() {
+             return self.at(session, false);
+         }
+         let both = self.at(session, false).into_iter().zip(self.at(session, true));
+@@ -150,7 +155,7 @@ impl Tables {
+ }
+ 
+ /// What two moves of ours at `s` differ by, in chips, with everybody's own cards.
+-fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut [Box<dyn Player>], ids: &[u32]) -> f64 {
++fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, others: &mut dyn FnMut() -> Vec<Box<dyn Player>>, ids: &[u32]) -> f64 {
+     let us = s.current_player().expect("our turn");
+     let mut sum = 0;
+     let mut probs = ActionProbs::new();
+@@ -163,6 +168,7 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
+         let dealt = s.with_deal(deal).expect("different cards");
+         for (action, sign) in moves.into_iter().zip([1, -1]) {
+             let mut at = dealt.clone();
++            let mut others = others();
+             at.apply(action).expect("a legal move");
+             while let Some(p) = at.current_player() {
+                 let view = View::new(&at, p, mix(seed, 7 + p as u64));
+@@ -181,6 +187,8 @@ fn price(s: &State, moves: [Action; 2], seeds: u64, n: u64, file: &Council, othe
+ 
+ #[derive(Clone, Copy, Default)]
+ struct Count {
++    /// Moves of the others that their copies repeated, and those they didn't.
++    same: [u64; 2],
+     /// Chips, in the first [`CHANGES`] hands and after them.
+     priced: [f64; 2],
+     played: [f64; 2],
+@@ -214,9 +222,10 @@ fn main() {
+     let (seed, weak) = (number("seed", "0"), number("tables", "0"));
+     assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
+     let tables = match (table.strip_prefix("file:"), table.strip_prefix("change:")) {
+-        (Some(name), _) => Tables { kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
+-        (_, Some(name)) => Tables { kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
+-        _ => Tables { kind: Some(kind(&table)), then: None, seed: weak },
++        (Some(name), _) => Tables { gut: false, kind: None, then: Some(plain(&open(name), "stranger")), seed: weak },
++        (_, Some(name)) => Tables { gut: false, kind: Some(kind(name)), then: Some(plain(&file, "our own file")), seed: weak },
++        _ if table == "gut" => Tables { gut: true, kind: None, then: None, seed: weak },
++        _ => Tables { gut: false, kind: Some(kind(&table)), then: None, seed: weak },
+     };
+     assert!(tables.kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
+     let config = SessionConfig {
+@@ -228,15 +237,29 @@ fn main() {
+     let pricing = number("price", "60");
+     let judge = Council::new(Arc::clone(&file), options("kinds=none&notes=off&gate=off"));
+     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
++    let shadows: Mutex<HashMap<(u64, usize), Vec<gut::Gut>>> = Mutex::default();
+     let game = Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table");
+     let seen = |x: SessionSeen<'_>| {
+         let us = x.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+         let part = (x.number >= CHANGES) as usize;
+         let mut count = Count::default();
+         count.played[part] = x.hand.payouts[us] as f64;
+-        let mut others: Vec<Box<dyn Player>> = vec![];
+         let mut probs = ActionProbs::new();
+         let mut at = State::new(&game, *x.hand.state.deal()).expect("the same cards");
++        let mut minds: Vec<gut::Gut> = if tables.gut {
++            shadows.lock().expect("no thread has died").remove(&(x.session, x.arm)).unwrap_or_else(|| {
++                let mut new: Vec<gut::Gut> = (0..5).map(|k| gut::Gut::new(gut::tables::traits(weak, x.session, k))).collect();
++                new.iter_mut().for_each(|p| p.begin_session(x.session));
++                new
++            })
++        } else {
++            vec![]
++        };
++        if tables.gut {
++            for seat in (0..6).filter(|&p| p != us) {
++                minds[x.ids[seat] as usize - 1].begin_hand(&View::new(&at, seat, x.seeds[seat]).with_ids(x.ids));
++            }
++        }
+         for (k, m) in x.hand.state.history().iter().enumerate() {
+             if m.seat as usize == us {
+                 count.moves += 1;
+@@ -244,18 +267,26 @@ fn main() {
+                 if home != m.action {
+                     count.changed += 1;
+                     if pricing > 0 && x.arm > 0 {
+-                        if others.is_empty() {
+-                            let changed = tables.kind.is_none() || part == 1;
+-                            others = tables.at(x.session, changed && tables.then.is_some()).iter().map(Agent::player).collect();
+-                        }
+                         // The same dice for every arm that comes here.
+                         let seed = mix(mix(x.seeds[us], 60), k as u64);
+-                        count.priced[part] += price(&at, [m.action, home], seed, pricing, &judge, &mut others, x.ids);
++                        count.priced[part] += price(&at, [m.action, home], seed, pricing, &judge, &mut || minds.iter().map(|g| Box::new(g.clone()) as Box<dyn Player>).collect(), x.ids);
+                     }
+                 }
+             }
++            if m.seat as usize != us && tables.gut {
++                let seat = m.seat as usize;
++                let did = minds[x.ids[seat] as usize - 1].act(&View::new(&at, seat, x.seeds[seat]).with_ids(x.ids));
++                count.same[(did != m.action) as usize] += 1;
++            }
+             at.apply(m.action).expect("a legal move");
+         }
++        if tables.gut {
++            for seat in (0..6).filter(|&p| p != us) {
++                let view = View::finished(&at, seat, x.seeds[seat], x.hand.payouts[seat]).with_ids(x.ids);
++                minds[x.ids[seat] as usize - 1].end_hand(&view);
++            }
++            shadows.lock().expect("no thread has died").insert((x.session, x.arm), minds);
++        }
+         let mut counts = counts.lock().expect("no thread has died");
+         let all = counts.entry((x.session, x.arm)).or_default();
+         for part in 0..2 {
+@@ -263,6 +294,7 @@ fn main() {
+             all.played[part] += count.played[part];
+         }
+         all.moves += count.moves;
++        (0..2).for_each(|k| all.same[k] += count.same[k]);
+         all.changed += count.changed;
+     };
+     let from = Instant::now();
+@@ -293,6 +325,8 @@ fn main() {
+     if let Some(path) = args.get("out") {
+         std::fs::write(path, &text).expect("the rows are written");
+     }
++    let same = |k: usize| counts.values().map(|c| c.same[k]).sum::<u64>();
++    println!("the others' copies repeated {} moves and missed {}", same(0), same(1));
+     let hands = rows.len() as f64 * config.hands as f64;
+     println!("{table}, tables {weak}, cards {seed}: {} sessions, {hands} hands an arm, {took:.0} s", rows.len());
+     let stats = |x: Vec<f64>| {
+diff --git a/engine/crates/council/examples/players/mod.rs b/engine/crates/council/examples/players/mod.rs
+index 894c400..6b202df 100644
+--- a/engine/crates/council/examples/players/mod.rs
++++ b/engine/crates/council/examples/players/mod.rs
+@@ -57,3 +57,23 @@ impl Player for Weak {
+         self.now.as_mut().expect("a session").act(view)
+     }
+ }
++
++/// Throwaway: the first player of the table of pull request 339's kind.
++pub struct Gutsy(pub u64, pub Option<Box<dyn Player>>);
++
++impl Player for Gutsy {
++    fn begin_session(&mut self, session: u64) {
++        let mut now = gut::table(self.0, session)[0].player();
++        now.begin_session(session);
++        self.1 = Some(now);
++    }
++    fn begin_hand(&mut self, view: &View<'_>) {
++        self.1.as_mut().expect("a session").begin_hand(view)
++    }
++    fn act(&mut self, view: &View<'_>) -> Action {
++        self.1.as_mut().expect("a session").act(view)
++    }
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.1.as_mut().expect("a session").end_hand(view)
++    }
++}
+diff --git a/engine/crates/council/examples/warm.rs b/engine/crates/council/examples/warm.rs
+index 51b9872..18dea5e 100644
+--- a/engine/crates/council/examples/warm.rs
++++ b/engine/crates/council/examples/warm.rs
+@@ -25,7 +25,7 @@ use council::strategy::Frozen;
+ 
+ #[path = "players/mod.rs"]
+ mod players;
+-use players::{Limps, Weak};
++use players::{Gutsy, Limps, Weak};
+ 
+ fn main() {
+     let words: Vec<String> = std::env::args().skip(1).collect();
+@@ -38,7 +38,7 @@ fn main() {
+     let who = get("weak", "").to_string();
+     let every = who.strip_prefix("limps:").map(|n| n.parse::<u32>().expect("--weak limps:N"));
+     let kind = exam::Kind::named(&who);
+-    assert!(kind.is_some() || every.is_some() || who == "file", "--weak: one of the exam's kinds, file or limps:N");
++    assert!(kind.is_some() || every.is_some() || who == "file" || who == "gut", "--weak: one of the exam's kinds, file or limps:N");
+     let after: Vec<u32> = get("hands", "50,150,300").split(',').map(|x| x.parse().expect("--hands: numbers")).collect();
+     let write = number("write", "4");
+     let sep = if get("file", "").contains('?') { '&' } else { '?' };
+@@ -81,6 +81,7 @@ fn main() {
+     let plain = Arc::new(Named::parse(&format!("{}{sep}kinds=none&notes=off&gate=off", get("file", ""))).and_then(|x| x.open()).expect("the file"));
+     let plain = council::agent::agent("plain", plain);
+     let weak = Agent::new("weak", move || match kind {
++        None if who == "gut" => Box::new(Gutsy(tables, None)) as Box<dyn Player>,
+         Some(kind) => Box::new(Weak { kind, tables, now: None }) as Box<dyn Player>,
+         None => Box::new(Limps { file: plain.player(), every, since: 0, until: u32::MAX, hands: 0 }),
+     });

@@ -1,0 +1,747 @@
+core 1317111 1 1 f f c f f k k r125 f
+core 1317111 2 2 r300 r10000* f f f f f
+core 1317111 3 3 f f f r300 f f
+core 1317111 4 4 f f r350 f f c k k r248* c r411* c
+core 1317111 5 5 f f f f r300* f
+core 1317111 8 2 f f f f f
+core 1317111 9 3 f f f r400 f f
+core 1317111 11 5 f r300 f f f f
+core 1317111 12 0 f f f f f
+core 1317111 14 2 f f f f f
+core 1317111 15 3 r300* f f f f f
+core 1317111 19 1 f f f r300 f c k r260 f
+core 1317111 20 2 f r250 f f f c k r880* c k k k k
+core 1317111 21 3 f f f f f
+core 1317111 24 0 f f f f f
+core 1317111 26 2 f c f f c k k k k r171 f r556* c k r1553 f
+core 1317111 27 3 r250 f f f f f
+core 1317111 29 5 f f f f r300* f
+core 1317111 30 0 f r400 f f f f
+core 1317111 31 1 f f r250 f f c k k k r363* f
+core 1317111 34 4 f f f f r400 f
+core 1317111 36 0 f f f f r200 f
+core 1317111 38 2 f r250 r667 f f f c k r1484 f
+core 1317111 41 5 r400 f f f f f
+core 1317111 43 1 f f f r400 f f
+core 1317111 45 3 c f f f f k r167 f
+core 1317111 46 4 f f r300 f f f
+core 1317111 47 5 f f f f r400 f
+core 1317111 51 3 c f f c f k k k r165 f f
+core 1317111 52 4 f f f f f
+core 1317111 55 1 r400 f f f f f
+core 1317111 58 4 f r300 f r4329 f f f
+core 1317111 59 5 f r400 f f f f
+core 1317111 62 2 f r250 f f f f
+core 1317111 63 3 c f f f f k r167 c* k k r374 f
+core 1317111 64 4 r300 f f f f f
+core 1317111 65 5 f f f r200 f f
+core 1317111 70 4 f f r300 f f f
+core 1317111 75 3 f f f f f
+core 1317111 76 4 f f f f f
+core 1317111 77 5 f f r400 f f f
+core 1317111 78 0 f f f r250 f f
+core 1317111 80 2 f c f f r500 f f
+core 1317111 84 0 f f r400 f f f
+core 1317111 88 4 f f f f f
+core 1317111 89 5 f f f f r300* f
+core 1317111 90 0 f f f c f k k r100* f
+core 1317111 91 1 r400 f f r1733 f f f
+core 1317111 92 2 f f r400 f r800 f c k k r944 f
+core 1317111 93 3 f f f r400 c f k r360 c k r1158 f
+core 1317111 95 5 f f c f f k r250 f
+core 1317111 99 3 f f f f f
+core 1317111 101 5 f f r350 f f f
+core 1317111 106 4 f f f f r400 f
+core 1317111 107 5 f f f f r300* f
+core 1317111 108 0 f f f f r1200 f
+core 1317111 111 3 f f f r300 f f
+core 1317111 112 4 f f f f f
+core 1317111 113 5 f f f r400 f c k r283 r660 c k k k k
+core 1317111 114 0 f f f f f
+core 1317111 116 2 f c f f f k k r125 c k k k k
+core 1317111 119 5 f r1200 f f f f
+core 1317111 120 0 f f f f f
+core 1317111 123 3 f f f f f
+core 1317111 124 4 f r200 f f f f
+core 1317111 125 5 f f f f r300* f
+core 1317111 126 0 f f f r250 f f
+core 1317111 128 2 f r250 f f f f
+core 1317111 132 0 f f f f f
+core 1317111 133 1 f f c f f k k k k k k r100* f
+core 1317111 134 2 f c f f c k k k k k k k k k r100* f f
+core 1317111 136 4 r300 f f f f f
+core 1317111 137 5 f f f f r300* r2571 f
+core 1317111 139 1 f f f f f
+core 1317111 141 3 f f f f f
+core 1317111 143 5 f f f f r250 f
+core 1317111 146 2 f c r300 f f f f
+core 1317111 147 3 f r300 f f f f
+core 1317111 148 4 f f f r300 f f
+core 1317111 149 5 f f f f f
+core 1317111 150 0 f f f f f
+core 1317111 151 1 f f f f f
+core 1317111 153 3 c f f f f k k k k r165* f
+core 1317111 154 4 f f f f f
+core 1317111 157 1 f f f f f
+core 1317111 160 4 f f f f f
+core 1317111 161 5 f f f f r300* f
+core 1317111 164 2 f c r450 f f f f
+core 1317111 165 3 c r450 f f f f f
+core 1317111 166 4 f f f f f
+core 1317111 167 5 f f f f r300* f
+core 1317111 168 0 f f f c f k k r100* f
+core 1317111 169 1 f f r250 f f f
+core 1317111 171 3 f f f f f
+core 1317111 172 4 f f r400 f r1012 f f
+core 1317111 174 0 f f r300 f f c k r468 c k k k k
+core 1317111 175 1 r200 f f r571 f f f
+core 1317111 178 4 f r400 r1257 f f c f k k k k r1956* f
+core 1317111 179 5 f f f f r300* f
+core 1317111 180 0 f f f f r350 f
+core 1317111 182 2 f f f f f
+core 1317111 186 0 f r400 f f f f
+core 1317111 188 2 f f f f f
+core 1317111 189 3 c f f r500 f f f
+core 1317111 191 5 f f f f r300* c k k k k k k
+core 1317111 197 5 f f f f c k r100* f
+core 1317111 198 0 f r400 f f f f
+core 1317111 201 3 r250 f f f f f
+core 1317111 202 4 f f f f f
+core 1317111 203 5 f f f f r300* c r660 r1430 f
+core 1317111 204 0 f f f f f
+core 1317111 209 5 f r400 f f f f
+core 1317111 210 0 r300 f f f f f
+core 1317111 211 1 f f f r400 f f
+core 1317111 213 3 f f r300 f f f
+core 1317111 214 4 f f f r200 f f
+core 1317111 215 5 r400 c f f f f r700 r1400 r2800 c r3275 c r3525 c
+core 1317111 218 2 f f c f f k k k k k k r100 f
+core 1317111 220 4 r200 f f f f f
+core 1317111 221 5 r300 f f f f f
+core 1317111 222 0 f f f r250 f f
+core 1317111 223 1 f f f f f
+core 1317111 224 2 r300 f f f f f
+core 1317111 225 3 f f f f r300 f
+core 1317111 226 4 f f f f f
+core 1317111 231 3 f f f f f
+core 1317111 232 4 f f f r300 f f
+core 1317111 233 5 f f f f r300* f
+core 1317111 239 5 f f f f r300* c k k r300 c k r400 f
+core 1317111 240 0 f f f r400 f f
+core 1317111 241 1 r600 c f f f f r1038 r2076 r5709 f
+core 1317111 242 2 f f r400 f f f
+core 1317111 243 3 f r400 f f f f
+core 1317111 245 5 f f f f r250 f
+core 1317111 246 0 f f f f r400 f
+core 1317111 249 3 c f f f f k k k k r100* c r300 f
+core 1317111 251 5 f f r300 f f f
+core 1317111 254 2 f c f f f k k k r237 f
+core 1317111 255 3 f f f f r300 f
+core 1317111 256 4 f f f f f
+core 1317111 258 0 f f f c f k r200 r590* f
+core 1317111 260 2 f f f f f
+core 1317111 261 3 f f f f f
+core 1317111 263 5 f f f f c k r100* r200 f
+core 1317111 264 0 f f r350 r875 f f f
+core 1317111 265 1 f f c f c r600 r1500 f r8250 r10000* c
+core 1317111 266 2 f f f f f
+core 1317111 267 3 c c f f f k k r175 c f k k r1120* c
+core 1317111 268 4 f f r400 f f f
+core 1317111 269 5 r300 f f f f r1000 f
+core 1317111 270 0 f r500 f f f f
+core 1317111 274 4 f f f f r200 f
+core 1317111 275 5 f f f f r300* c k k k r300 f
+core 1317111 276 0 f f r400 f f f
+core 1317111 285 3 c f f f f k k k k k k r400* f
+core 1317111 289 1 f f r250 r500 f f c k r726 f
+core 1317111 290 2 f f f f f
+core 1317111 294 0 f f f r300* f c k r325 c k k k k
+core 1317111 295 1 f f r250 c f f k k k r433 f
+core 1317111 297 3 f f f f r350 f
+core 1317111 298 4 f f f f f
+core 1317111 302 2 f f f f f
+core 1317111 303 3 c f f f f k k r125 f
+core 1317111 304 4 f f f f r300 f
+core 1317111 305 5 f f f f r300* r525 f
+core 1317111 306 0 f f f f f
+core 1317111 307 1 f r300 f f f f
+core 1317111 311 5 f f f f r300* f
+core 1317111 312 0 f f f r300* c f k r231* f
+core 1317111 314 2 f f f r400 f f
+core 1317111 315 3 c f f r450 f f f
+core 1317111 316 4 f f f r400 f f
+core 1317111 318 0 r400 f f f f f
+core 1317111 320 2 f f f f f
+core 1317111 323 5 f f r300 f f f
+core 1317111 324 0 f f f f r200 f
+core 1317111 327 3 c f f r400 f f f
+core 1317111 330 0 f r200 c f f f r387 f
+core 1317111 331 1 f f f f f
+core 1317111 332 2 f f f f f
+core 1317111 333 3 r250 f f c f f k r193 c* k r414 c* r2982* c
+core 1317111 334 4 r300 f f f f f
+core 1317111 335 5 f f r400 c f f r600 f
+core 1317111 341 5 f f f f r300* f
+core 1317111 344 2 f c f r300 f f f
+core 1317111 345 3 f f f f f
+core 1317111 346 4 f f f r200 f c r720* r1784 f
+core 1317111 348 0 f f f r400 f f
+core 1317111 349 1 f f r250 c f f k r650 f
+core 1317111 350 2 f c f f c k k k k k r120 c* f k r270 c
+core 1317111 351 3 f r400 f r1600 f f f
+core 1317111 353 5 f r400 f f f f
+core 1317111 355 1 f f f f r300 f
+core 1317111 357 3 f f f r400 r1400 f f
+core 1317111 358 4 f r200 f r900 f f c k r520 f
+core 1317111 359 5 f f f f f
+core 1317111 363 3 c f r500 f f c f k r920 c k k k k
+core 1317111 371 5 f f f f r250 f
+core 1317111 372 0 f f f c f r300 f
+core 1317111 374 2 f f r300 f f f
+core 1317111 376 4 f f f f f
+core 1317111 378 0 f f f f c k k k k k k k
+core 1317111 379 1 f f c r300 f f f
+core 1317111 380 2 f c f f f k r176 f
+core 1317111 381 3 r400 f f f f f
+core 1317111 1 1 f r340 f f f f
+core 1317111 2 2 r327 r10000* f f f f c
+core 1317111 4 4 c f c c c r250 c f f f k k k k k k
+core 1317111 11 5 f c f r398 f f f
+core 1317111 14 2 f f f f f
+core 1317111 15 3 r300* f f f f f
+core 1317111 17 5 f f r317 f f f
+core 1317111 19 1 f c f r325 f f f
+core 1317111 21 3 f c f f f k r189 f
+core 1317111 22 4 c f f r337 r1011 f c c k k k k k k r1693 f f
+core 1317111 23 5 f f f r317 f f
+core 1317111 27 3 r250 f f f f f
+core 1317111 28 4 c r393 f f f f f
+core 1317111 29 5 f f f f r300* f
+core 1317111 31 1 c f r250 f f f f
+core 1317111 33 3 c c f f f k k k k k k k k r116* f f
+core 1317111 35 5 f f r325 r975 f f c k r1710 f
+core 1317111 36 0 f f f f r352 f
+core 1317111 38 2 r369 f r1107 f f f c k k k k r1462 c
+core 1317111 39 3 f c f f f k k k k k r138 f
+core 1317111 43 1 f c f r375 f f f
+core 1317111 45 3 c f r307 f f f c k k k k k k
+core 1317111 47 5 f c f f r400 f f
+core 1317111 48 0 f f r321 f f f
+core 1317111 52 4 c f f f c r250 f f
+core 1317111 53 5 f f r344 f c f r520* f
+core 1317111 55 1 f r351 f f f f
+core 1317111 57 3 r400 c f f c f k r429* f f
+core 1317111 60 0 f f f f c k k k k k k k
+core 1317111 61 1 r306 c f f r918 f r2754 f r8262 r10000 c
+core 1317111 62 2 f r250 c f c f k k k k r850* f f
+core 1317111 63 3 c c f f f k r195 c* f k k k r488* f
+core 1317111 64 4 f f f f r348 f
+core 1317111 66 0 r304 f r912 f f f f
+core 1317111 67 1 f r302 c f f f k k r421 c r1359 f*
+core 1317111 70 4 f r355 f f f f
+core 1317111 71 5 f f f r340 f c k r573 f
+core 1317111 73 1 r386 r1158 f c f f f k k k k k k
+core 1317111 75 3 f f f f f
+core 1317111 79 1 f f f r393 f f
+core 1317111 81 3 f c f f f k r132 f
+core 1317111 82 4 f f f f c k r177 f
+core 1317111 83 5 r340 r1020 f f f c c k k k k k k k k k
+core 1317111 84 0 f f r366 f c f k k k k k r642 f
+core 1317111 86 2 r322 f c f f f r645 c r1277 c k k
+core 1317111 88 4 c f f f f k k k r125 f
+core 1317111 93 3 f f f f r371 f
+core 1317111 94 4 f f f r343 f f
+core 1317111 96 0 f r363 f f f f
+core 1317111 100 4 f f f r360 f f
+core 1317111 101 5 f f r343 f f f
+core 1317111 102 0 f r321 f f f f
+core 1317111 104 2 r336 c f f f c k r640 f f
+core 1317111 106 4 f f f f r345 f
+core 1317111 107 5 f f c f f k k k k k k k
+core 1317111 111 3 f c f f r341 f c k k k k k k
+core 1317111 113 5 f f r368 f f c k k k k k k
+core 1317111 115 1 f f r400 f f r1200 f
+core 1317111 119 5 f f r310 f f c k k k k k k
+core 1317111 120 0 f f c f c r302 f c k k k k k k
+core 1317111 122 2 r372 f f f f f
+core 1317111 123 3 f f f f f
+core 1317111 124 4 c r375 f f c f c k k k k k k k k k
+core 1317111 125 5 f f c f f k r131 f
+core 1317111 126 0 f f f r250 f f
+core 1317111 128 2 r359 f f f f f
+core 1317111 131 5 f f r331 f c f k k k k r381 f
+core 1317111 132 0 f f r380 f c f k r715 f
+core 1317111 133 1 r336 f c f f f k k k r822* f
+core 1317111 135 3 c f f f f k k r125 f
+core 1317111 137 5 f f f f r300* r900 f
+core 1317111 138 0 f f c f f k k k k k k k
+core 1317111 140 2 r301 f c f f r903 c c k k k r1499 f f
+core 1317111 142 4 c f f f r331 f c k k k k k k
+core 1317111 144 0 f c f f f k k k k k k k
+core 1317111 145 1 f c f c f r399 f f
+core 1317111 147 3 f c f r333 f f c k k k k k k
+core 1317111 149 5 f f r351 f f c k k k k k k
+core 1317111 150 0 f f f f f
+core 1317111 152 2 r368 f c f f f r612 f
+core 1317111 153 3 c c f f f r318 f c k k r657 f
+core 1317111 154 4 c r322 f c f f c k k k k k k k k k
+core 1317111 155 5 f f r306 f f c k k k k k k
+core 1317111 156 0 r350 f r1050 f f f f
+core 1317111 157 1 f r380 f f f f
+core 1317111 158 2 r371 f c f f f r763 f
+core 1317111 160 4 f f f f f
+core 1317111 161 5 f f f f r300* c k k k k r198* c
+core 1317111 163 1 r390 f f c f r1170 r3510 f r10000 f
+core 1317111 164 2 c c c f f r369 f c f k k k k k r494 c
+core 1317111 165 3 c f f f f k r162 f
+core 1317111 166 4 f f f f f
+core 1317111 167 5 f f r329 c f f k k r612 f
+core 1317111 169 1 f f r250 f f f
+core 1317111 170 2 r385 f c f f f r506 f
+core 1317111 171 3 f f f f f
+core 1317111 173 5 f f r373 f f f
+core 1317111 175 1 r329 f f c f f k k k k k k
+core 1317111 176 2 c r250 f f f f f
+core 1317111 179 5 f f f f r300* f
+core 1317111 180 0 f f c f c k k k k k k r198 f f
+core 1317111 181 1 f f c f f k r128 f
+core 1317111 182 2 f f f f f
+core 1317111 183 3 f f f f c k k r104 f
+core 1317111 184 4 r328 f f f f c* k k k k r233* f
+core 1317111 188 2 f f c f f k k k r196 f
+core 1317111 191 5 f f c f f k k k k r195 f
+core 1317111 194 2 c f c f f k k k k k k k r280 f f
+core 1317111 195 3 f f f r392 f f
+core 1317111 198 0 f r370 c f c f k k r674 c f k r1641 c k r4091 f
+core 1317111 199 1 f r383 f c f f r691 f
+core 1317111 201 3 r250 f f f f c k k r395 r1199* f
+core 1317111 203 5 r313 f f c f c k k r520 c f k r1618 c k k
+core 1317111 204 0 f f f f c k k k k k k k
+core 1317111 205 1 f r338 f c f f r541 c r1160 f
+core 1317111 206 2 c f c f r318 f f f
+core 1317111 207 3 f c f f r339 c f k r574 f
+core 1317111 208 4 c f f r337 f f f
+core 1317111 209 5 f r310 f c f f k k k r416 f
+core 1317111 210 0 r314 f r942 f f f f
+core 1317111 212 2 r377 f f r1131 f f f
+core 1317111 213 3 f f f f f
+core 1317111 214 4 r358 f f f f f
+core 1317111 215 5 r300 r900 f f f f r2700 c k k k k k k
+core 1317111 217 1 f r327 f c f f k k k k k k
+core 1317111 218 2 r366 f c f f f k k k k k k
+core 1317111 219 3 r250 f f f f f
+core 1317111 223 1 f r365 f f f f
+core 1317111 224 2 r310 f f f f f
+core 1317111 225 3 f f f f r322 f
+core 1317111 228 0 f f r353 f f c k r531 f
+core 1317111 231 3 f f f f f
+core 1317111 234 0 f f r388 f c f k r776 c k k k r1229 c
+core 1317111 235 1 f f r400 f f r1200 f
+core 1317111 236 2 r396 f f f f c k r521 c k k k r1187 f
+core 1317111 240 0 f f f r400 f f
+core 1317111 242 2 f f r306 f f f
+core 1317111 243 3 f c r384 f f f c k k k k k k
+core 1317111 244 4 f f f f f
+core 1317111 245 5 f f f f r250 f
+core 1317111 246 0 f f r370 f c f k r452 c k r1436 c k k
+core 1317111 249 3 c f f f r314 f f
+core 1317111 251 5 f f f c c k k k k r100* c f k k
+core 1317111 254 2 r378 f f f f f
+core 1317111 256 4 c f f f f k k k k k r275 f
+core 1317111 261 3 f f f f f
+core 1317111 262 4 f f f f r377 f
+core 1317111 263 5 f f f c c k k k k k k r228 f f
+core 1317111 265 1 f f c f f r326 r815 r2445 c k r4940* f
+core 1317111 266 2 f f c f f k r217 f
+core 1317111 267 3 c c f f f k r214 c c r516 c c k r4064* c f
+core 1317111 268 4 f f r350 f f f
+core 1317111 269 5 f f f r327 f r981 r2943 c k r4237 c k r2820 c
+core 1317111 274 4 c f f f r313 f c k k r367 c r1106 f
+core 1317111 275 5 r306 f f r918 f c c k k r2255 f f
+core 1317111 276 0 f f r387 f f f
+core 1317111 280 4 f c r356 f r1068 f f f
+core 1317111 282 0 f r342 f f c c k k r532 c f k k k k
+core 1317111 283 1 f r376 f f f f
+core 1317111 284 2 r304 f f f f f
+core 1317111 287 5 f f r391 f f c k k k k k k
+core 1317111 290 2 f f f f f
+core 1317111 291 3 c c f r384 f f f f
+core 1317111 294 0 f f f r300* c f k r350 f
+core 1317111 296 2 c c r322 f f f f f
+core 1317111 298 4 f f f f f
+core 1317111 302 2 c f f f f k k r154 f
+core 1317111 303 3 c c f r334 f c f f k k k k r818 f
+core 1317111 309 3 f f f r377 r1131 r3393 f r10000 c
+core 1317111 312 0 f f r368 f c f k k k r519 f
+core 1317111 313 1 r326 c f f f f r598 f
+core 1317111 315 3 c f f r306 f f f
+core 1317111 316 4 f f f f r356 f
+core 1317111 318 0 r398 c f f c f k k k k k k k k r760 f f
+core 1317111 319 1 r383 f f c f f r567 c k k k k
+core 1317111 320 2 f f f f f
+core 1317111 321 3 f c f f f r326 f
+core 1317111 323 5 f f r342 f f f
+core 1317111 324 0 f r382 f f f f
+core 1317111 325 1 r396 f f f f f
+core 1317111 326 2 c f f c f k k r195 f f
+core 1317111 327 3 c f f r305 f r915 f r2745 f
+core 1317111 328 4 c f f f c k r163 c f r383 f
+core 1317111 331 1 f f f f f
+core 1317111 332 2 r393 f f f f c k r583 f
+core 1317111 333 3 r250 f f f c c k r628 r1832* f c r2616 c* k r4823 f
+core 1317111 335 5 f f r326 r978 f f f
+core 1317111 336 0 f r302 f f c f k r460 c k k k k
+core 1317111 343 1 f r383 f f f f
+core 1317111 345 3 f f f f f
+core 1317111 346 4 c f f r320 c c c r999 r2966* f c f k k k r6336 f
+core 1317111 1 1 f f c f f k k r125 f
+core 1317111 2 2 c c f f f k r232 c r860* c c r1938 c r7184* r9040 c c
+core 1317111 3 3 f f f f c r364 f
+core 1317111 5 5 f f c f f k r151 f
+core 1317111 6 0 f c f f f k k k k r165 f
+core 1317111 7 1 f f f f f
+core 1317111 8 2 f f f f f
+core 1317111 9 3 f f r432 f f f
+core 1317111 10 4 r406 f f f f f
+core 1317111 11 5 f f f f r300* f
+core 1317111 12 0 f f r425 f r1275 f f
+core 1317111 14 2 f f f f f
+core 1317111 15 3 r300* f f f f f
+core 1317111 16 4 f f f c r416 f f
+core 1317111 17 5 f f c f f k k k r151 f
+core 1317111 19 1 c f f c f k k k k k r250 c f r606 f
+core 1317111 21 3 f f f f f
+core 1317111 22 4 f r431 c c f f k k k k k k r961 f f
+core 1317111 24 0 f f f f f
+core 1317111 26 2 f c f f f k r178 r542* f
+core 1317111 27 3 r250 f f f f f
+core 1317111 29 5 c f f f f k k k r151 c r334 c
+core 1317111 30 0 f c f f f k r163 c r376 c r868 f
+core 1317111 31 1 c f r250 f f f f
+core 1317111 32 2 f f f r266 c f k k k r421 f
+core 1317111 33 3 c r364 f f f f f
+core 1317111 34 4 f r340 f f r1020 f f
+core 1317111 37 1 c f f f r331 r993 c f k r1653 c k r4012 c r3342 c
+core 1317111 38 2 f r250 r750 f f f f
+core 1317111 39 3 f r264 f f f f
+core 1317111 46 4 f f f c f k k k r165* r587 f
+core 1317111 48 0 f f c r250 f f r750 f
+core 1317111 50 2 r362 f f f r1086 c r3258 r9774 f r10000 c
+core 1317111 51 3 c f f r289 f f f
+core 1317111 52 4 f f f f f
+core 1317111 53 5 c f c f r250 f f c k r499 f
+core 1317111 54 0 f r361 f f f f
+core 1317111 55 1 f f f f r352 f
+core 1317111 56 2 f c f f f k k k r178 f
+core 1317111 57 3 r400 f f f c f k r900* f
+core 1317111 58 4 f c f c f k k k k r116* f f
+core 1317111 59 5 f r397 c f f f k r674 c k k r714 f
+core 1317111 60 0 f f f f f
+core 1317111 61 1 r292 f f f r876 f r2628 r7884 r10000 c
+core 1317111 62 2 f r250 f f c f k r198* c r310 c r1248 c
+core 1317111 63 3 c r442 f f f f f
+core 1317111 66 0 f c f r250 f f f
+core 1317111 67 1 c c r250 f f f f r750 c r1269 f
+core 1317111 69 3 f f c f c k k k k k k k k k r200 c c
+core 1317111 70 4 f r277 c c f c k k k k r382* f c c r760* c c
+core 1317111 72 0 f f f f r363 f
+core 1317111 75 3 f f f f f
+core 1317111 76 4 f r384 f c f f k k r600 f
+core 1317111 77 5 c f c f c k k k k k r200 c f c k k k
+core 1317111 78 0 f f f r250 f f
+core 1317111 79 1 f f f c f k k r151 c k k k r334 f
+core 1317111 80 2 f c f c c r261 f f r783 r2349 r7047 r10000 c
+core 1317111 81 3 f f f f f
+core 1317111 84 0 f f c f f r392 r1176 f
+core 1317111 87 3 f f r316 f f f
+core 1317111 90 0 f f f c f k k r100* f
+core 1317111 91 1 c f c c r274 f f f f
+core 1317111 92 2 f f r450 f r1350 f r4050 r10000 c
+core 1317111 93 3 f f f f c k k k k r100 c r265 f
+core 1317111 94 4 f f f c f r250 c r275 c k r728 f
+core 1317111 97 1 c f r250 f f f f
+core 1317111 101 5 c f c f f k r212 c f k r516 f
+core 1317111 104 2 f r400 f f f c r606 f
+core 1317111 106 4 f f f f f
+core 1317111 107 5 r498 f f f f f
+core 1317111 108 0 f c f f f k k r178 f
+core 1317111 109 1 r393 f f f f c k r596 f
+core 1317111 114 0 f f f f f
+core 1317111 115 1 f f r400 f f r1200 f
+core 1317111 117 3 f f r353 f f f
+core 1317111 120 0 f f f f r394 r1182 f
+core 1317111 122 2 f c f r329 c f f k k k k r267 f
+core 1317111 123 3 f f c f f k r100 r385 c k r667 f
+core 1317111 125 5 f f c f f k k k r142 f
+core 1317111 126 0 f c f r250 f f f
+core 1317111 127 1 f r366 f f f f
+core 1317111 128 2 f r250 f f f f
+core 1317111 131 5 f f r266 f c f k r451 c* r767 c k r2189 f
+core 1317111 132 0 f f f f r337 f
+core 1317111 133 1 c f c f f k k k r560* f f
+core 1317111 135 3 c f f f f k r100 f
+core 1317111 136 4 r342 f f f f f
+core 1317111 138 0 f c f f f k k r178 f
+core 1317111 139 1 c f f f r261 f f
+core 1317111 140 2 f c r390 f f r1170 f f
+core 1317111 141 3 f f f f c k r143 c r322 r1144 c k r2011 c
+core 1317111 143 5 f f f f r250 f
+core 1317111 145 1 f f f f f
+core 1317111 148 4 f f f f f
+core 1317111 150 0 f f f f f
+core 1317111 151 1 c f f f f k k k k k k k
+core 1317111 156 0 f f r413 f f f
+core 1317111 157 1 f f f f f
+core 1317111 160 4 f c f c f k k r229 c c r519 r1920 f c r2439 r7751 c
+core 1317111 161 5 f f f f r300* f
+core 1317111 162 0 f r466 f f f f
+core 1317111 165 3 c f f f f k k r400* f
+core 1317111 166 4 f f f f f
+core 1317111 167 5 f f c f f k k k k k r142 f
+core 1317111 169 1 f f r250 f f f
+core 1317111 170 2 f f r481 f c f r331 f
+core 1317111 171 3 f f f f f
+core 1317111 172 4 f c f f c k k k k r118 f c k r350 f
+core 1317111 174 0 f c r343 f f f f
+core 1317111 179 5 f f f f r300* f
+core 1317111 180 0 f f f f f
+core 1317111 182 2 f f f c f k k k k k r165 f
+core 1317111 184 4 r291 f c f f f k k r443 c r980 c
+core 1317111 185 5 c f r384 f f f f
+core 1317111 188 2 f f f r381 f f
+core 1317111 190 4 f c f f f k k k r100* r385 f
+core 1317111 191 5 f f c f f k r151 f
+core 1317111 193 1 r276 f f f c f k k r426 c k k
+core 1317111 194 2 f f r392 f f f
+core 1317111 199 1 f f c r447 f f f
+core 1317111 200 2 f f f r252 f f
+core 1317111 201 3 r250 f f f f f
+core 1317111 203 5 r407 f f f f f
+core 1317111 204 0 f f f f f
+core 1317111 208 4 f f r353 f f f
+core 1317111 217 1 f f r250 f f c k k r171 f
+core 1317111 219 3 r250 f f f f f
+core 1317111 220 4 r284 f c f f f k k r435 f
+core 1317111 221 5 c f f f f r312 c k k r408 f
+core 1317111 222 0 f f f r250 f f
+core 1317111 224 2 f f f f f
+core 1317111 225 3 f f c f c k r214 c c r672 c c r2111 c f
+core 1317111 226 4 f c f c f k k k r232 f f
+core 1317111 229 1 f f f f c k k r154 c k k k r392 f
+core 1317111 230 2 f f f c f k k r167 c k k r386 f
+core 1317111 231 3 f f f f c k k k k k r143 c
+core 1317111 235 1 f f r400 f f r1200 f
+core 1317111 237 3 f f f c f k r100 f
+core 1317111 239 5 c f f r363 f f f
+core 1317111 240 0 f f f r400 f f
+core 1317111 243 3 f f c f c k r214 r753 f f
+core 1317111 244 4 f f f c f k k k k k k k
+core 1317111 245 5 f f f f r250 f
+core 1317111 249 3 c f r497 f c f f k k k k k k
+core 1317111 250 4 f c f c r390 f f r1170 c k r1812 f
+core 1317111 252 0 f r328 f f f f
+core 1317111 254 2 r295 f f f f f
+core 1317111 255 3 f f c f r320 f f
+core 1317111 256 4 f c f c f k k k k k k k r385 f f
+core 1317111 257 5 f f c f f k k k k k r142 f
+core 1317111 259 1 f f r250 f f c k r550* c k k r1274 f
+core 1317111 260 2 f f f f f
+core 1317111 261 3 f f r260 f f f
+core 1317111 263 5 f f f f c k r100* c k k k r242 f
+core 1317111 265 1 f f c f c r450 r1125 f r3375 c k r6625* c
+core 1317111 266 2 f f r407 f f f
+core 1317111 270 0 f r491 f f f f
+core 1317111 272 2 f c r328 f f f f
+core 1317111 279 3 f r425 f f f f
+core 1317111 281 5 c f f f c k r100* c c k k k k k k
+core 1317111 287 5 r359 f r1077 f f f f
+core 1317111 288 0 f r356 f f f f
+core 1317111 290 2 f f f f f
+core 1317111 293 5 c f c f c k k k k k r132* c c c r306* r1227 f f f
+core 1317111 294 0 f f f r300* f f
+core 1317111 295 1 r337 f f f f f
+core 1317111 298 4 f c f f f k k k r125 f
+core 1317111 300 0 f c f f r431 f f
+core 1317111 302 2 f f f f f
+core 1317111 303 3 c f r499 c f f f k k r816 f
+core 1317111 304 4 r331 f f f f f
+core 1317111 307 1 f f f r477 f f
+core 1317111 308 2 f f c r332 f f f
+core 1317111 309 3 f f f r317 r951 f c k k k k k r1546 f
+core 1317111 311 5 f f c f f k k r178 f
+core 1317111 312 0 f c f f r303 f f
+core 1317111 313 1 c f f f r304 f c r472 f
+core 1317111 314 2 f f r439 f f f
+core 1317111 315 3 c f f r387 c f f k r303 f
+core 1317111 317 5 c f f f c* k r150 c r600 f c r999 r3592 c k r5708 c
+core 1317111 320 2 f f f f f
+core 1317111 322 4 f r384 c f f f k k k k r611 c
+core 1317111 323 5 r359 f r1077 f f f f
+core 1317111 325 1 c f f f c k r200 c r770 c c k r813 r3303 c c r5827 f c
+core 1317111 326 2 f f f c f k k k k k k k
+core 1317111 328 4 f c f f f k r100* f
+core 1317111 329 5 r399 f f f f f
+core 1317111 330 0 f c r428 f f f c r718 c r1742 c r4228 r7112 c
+core 1317111 331 1 f f f f f
+core 1317111 332 2 f f f c f k k r167 f
+core 1317111 333 3 r250 f f c c f k k r656 f c* k r1669 c* k r4247 r7425* c
+core 1317111 334 4 f c f c f k k k r250 f f
+core 1317111 335 5 c f c r351 f f f f
+core 1317111 336 0 f c f f f k k k k r165 c r379 c
+core 1317111 339 3 f f f f c r336 f
+core 1317111 341 5 c f f f f k r151 f
+core 1317111 1 1 f c c f f k k k r175 f f
+core 1317111 2 2 r327 r10000* f f f c c
+core 1317111 4 4 c f c c c r250 c c c f k k k k r363* f c f r603* c
+core 1317111 5 5 f f c c f k k k k k k k k k k
+core 1317111 8 2 f f c f f k k k r211 c r544 c
+core 1317111 9 3 f c c f f k k k k k k k k k k
+core 1317111 10 4 c c f f f k r175 c c k k k k k k
+core 1317111 14 2 f f f f c k k k k k k k
+core 1317111 15 3 r300* f f f f f
+core 1317111 17 5 f f c c f k k k k k k k k k k
+core 1317111 23 5 f f f c f k k k k k k k
+core 1317111 24 0 f f c f c k k k k k k k k k k
+core 1317111 26 2 c c f f c k k k k k k k k r440 f f c k r1408 c
+core 1317111 27 3 r250 f f f f f
+core 1317111 28 4 c r393 f f f f f
+core 1317111 29 5 c c f f f k k k k k k k k k k
+core 1317111 30 0 c r332 f f f c c k k k k k k k k k
+core 1317111 31 1 c f r250 f f f c k k k r429* f
+core 1317111 33 3 c c f f f k k k k k k k k r116* f f
+core 1317111 35 5 f f c r387 f f c k k k k k k
+core 1317111 36 0 f f f f r352 f
+core 1317111 38 2 c r250 r750 f f f c c k k k k r9250* f f
+core 1317111 40 4 f f f c c r250 c f k k k k r198* f
+core 1317111 41 5 c c f f f k k k k k k k k k k
+core 1317111 42 0 f c r344 f f f c k k k k k k
+core 1317111 43 1 f c f r375 f f f
+core 1317111 47 5 f c f f r400 f c k k r297* f
+core 1317111 48 0 f f r321 f f f
+core 1317111 49 1 c c f f f k r295 c c r630 f c r1287 c
+core 1317111 52 4 c f f f c r250 f f
+core 1317111 53 5 f c c f r250 f f c k k r231* f
+core 1317111 55 1 f c f f c k k k k k k k k k k
+core 1317111 57 3 r400 c f f c f k r429* f f
+core 1317111 58 4 f c c c c k k k k k k k k k k k k k k k k
+core 1317111 60 0 f f f f c k k k k k k k
+core 1317111 62 2 f r250 c f c f k k k k r850* f c k k
+core 1317111 64 4 f f c f c k k k k k k k k r198* f c
+core 1317111 66 0 c c c r250 f c c c c k k k k k k k k k r1300* c f c f k k r3432* f f
+core 1317111 67 1 f r302 c f c f k k k k r561 c f r1812 f*
+core 1317111 69 3 f f c f c k k k k k k k k k k
+core 1317111 70 4 f r355 c f f c k k k r368* f c r611* f
+core 1317111 75 3 f f f f f
+core 1317111 79 1 f f f r393 f f
+core 1317111 80 2 c c f f r368 c c f k k k k k k k k k
+core 1317111 82 4 f f f c c k k k k k k k k k k
+core 1317111 85 1 f r344 f c f c k k k k k k k k k
+core 1317111 87 3 f f c f c k k k k k k k k k k
+core 1317111 90 0 c f f c f k k k k k k k k k k
+core 1317111 91 1 c c c r307 c f f f f k k k k k k
+core 1317111 93 3 f f f c c k k k k k k k k k k
+core 1317111 96 0 f c f c f k k k k k k r116* c c k k k
+core 1317111 98 2 f f c c c k k k k k k k k k k k k k
+core 1317111 100 4 f f f r360 f f
+core 1317111 101 5 f f r343 f f f
+core 1317111 102 0 f c f r400 f c c k k k k k r1250* c c k k k
+core 1317111 105 3 r250 f f c f c k r880 c f k k k k
+core 1317111 106 4 f f f f c k k k k k k k
+core 1317111 107 5 c c c f f k k k k k k k k k k k k k
+core 1317111 109 1 r313 c f f f c k k k k k k k k k
+core 1317111 110 2 c f c c c k k k k k k k k k k k k k k k k
+core 1317111 112 4 c c f c f k r149* c f c k k k r296* c f
+core 1317111 115 1 f f r400 f f c k k k k k r1360* c
+core 1317111 117 3 f f r305 f f c k k k k k k
+core 1317111 118 4 f c f f f k k k r275 f
+core 1317111 120 0 f f c f c r302 f c k k k k k k
+core 1317111 121 1 c c r250 f f c c c k k k r525 c c f k k r2625* f f
+core 1317111 122 2 c c f c c k k k k k k k k k k k k k k k k
+core 1317111 124 4 c r375 f f c f c k k k k k k k k k
+core 1317111 126 0 c c f r250 f f f f
+core 1317111 128 2 c r250 f f f f c k k k k k k
+core 1317111 129 3 f r392 f f c c k k r856 f f
+core 1317111 133 1 c f c f f k k k r560* f f
+core 1317111 134 2 f c f c c k k k k k k k k k k k k k
+core 1317111 135 3 c f f f f k k r125 f
+core 1317111 139 1 c c f f c k k k k k k k k k k k k k
+core 1317111 141 3 f c f f f k k k k k k k
+core 1317111 142 4 c c f f c k k r200 c f f r1280* c r5376* c
+core 1317111 143 5 f f f f r250 c k k r250 c k k
+core 1317111 148 4 c f c f f k k k k k k k k k r285 f* c
+core 1317111 150 0 f f f f f
+core 1317111 151 1 c f f f f k k k k k k k
+core 1317111 152 2 c f r302 f f f c k k k k k k
+core 1317111 153 3 c c f c f k k k k k k k k k k k k k
+core 1317111 154 4 c r322 f c f f c k k k k k k k k k
+core 1317111 155 5 c c c f f k k k k k k k k k k k k k
+core 1317111 157 1 f c f f f k k k k k k k
+core 1317111 158 2 c f c c f k k k k k k k k k k k k k
+core 1317111 164 2 c c c f f k k k k k k k k k k k r720* f c c
+core 1317111 165 3 c f f f f k k r400* f
+core 1317111 166 4 f f f f f
+core 1317111 167 5 f f c c f k k k k k k k k k k
+core 1317111 169 1 f f r250 f f f
+core 1317111 171 3 f f f f f
+core 1317111 172 4 f c f f r307 f f
+core 1317111 175 1 c f f r332 f f c k k k k k k
+core 1317111 176 2 f r250 f c c f k k k k k k k r281* c c
+core 1317111 177 3 f f c c r393 f c c k k k k k k k k k
+core 1317111 179 5 f f f f r300* f
+core 1317111 180 0 f f f f c k k k k k k k
+core 1317111 182 2 f f f c c k k k k k k k k k k
+core 1317111 186 0 c r374 f f f c c k k k k k k k k k
+core 1317111 190 4 f c f f f k k k r100* c r149* c
+core 1317111 192 0 f f c c c k k k k r440 f f c k r845* c k r3267 c
+core 1317111 193 1 r375 f f f c f k k k k k k
+core 1317111 195 3 f f f r392 f f
+core 1317111 198 0 c c c f c k k k k k k k k k k k k k k k k
+core 1317111 200 2 f f f c f k k k k k k k
+core 1317111 201 3 r250 f f f f c k k k k k r605 f
+core 1317111 202 4 f c f f c k k r330 c c k k k k k k
+core 1317111 203 5 r313 f f c f c k k k k k k k k k
+core 1317111 204 0 f f f f c k k k k k k k
+core 1317111 206 2 f f c c c k k k k k k k k k k k k k
+core 1317111 208 4 c f c c f r400 f c c r1485 f f
+core 1317111 210 0 c c c f f k k k k k k k k k k k k k
+core 1317111 212 2 c f c r397 f f f f
+core 1317111 215 5 r300 c c f f f k k k k k k k k k
+core 1317111 217 1 f c r250 c f c c k k k k k k k k k k k k
+core 1317111 219 3 r250 f f c f f k k r1040* c k r1761 f
+core 1317111 221 5 c f f c f k k k k k k k k k k
+core 1317111 224 2 c f f f c k k k k k k k k k k
+core 1317111 225 3 f f f f r322 f
+core 1317111 226 4 f c f c f k k k k k k k k k k
+core 1317111 230 2 f f c c f k k k k k k k k k k
+core 1317111 235 1 f f r400 f f r1200 f
+core 1317111 236 2 c f c f c k k k k k k k k k k k k k
+core 1317111 238 4 f f c f c r250 c c k k k k k k k r248* c c
+core 1317111 239 5 c f f r340 f f c k k k k k k
+core 1317111 241 1 c r303 f f f c c k k k k k k k k k
+core 1317111 242 2 f f r306 f f f
+core 1317111 243 3 f c r384 f c f c k k k k k k k k k
+core 1317111 244 4 f f f c f k k k k k k k
+core 1317111 245 5 c f f f r250 f f
+core 1317111 248 2 f f f c f k k k k k k k
+core 1317111 249 3 c f c f c k k k k k k k k k k k k k
+core 1317111 251 5 c f c c c k k k k k k r330* c f f f k k
+core 1317111 252 0 f c f f c k k k k r151 c c k k k
+core 1317111 254 2 r378 f f f f f
+core 1317111 258 0 f f c c c k k k k k k k k r264* c f f k r306* c
+core 1317111 259 1 f f r250 f f c k r550* c k k k k
+core 1317111 260 2 c f f f f k k k k k k k
+core 1317111 263 5 f f f f c k r100* c k k k k
+core 1317111 264 0 c f c r400 f f c c k k k k k k k k r1350* f f
+core 1317111 265 1 f f c f c r326 r815 c r2445 c c k k r7555* f c
+core 1317111 267 3 c c f c f k k r225 c f f k k r1440* c
+core 1317111 269 5 c f f c c r320 f c f k k k k k k
+core 1317111 273 3 c f f f f k k k k r125 c k r9775* f
+core 1317111 277 1 f f f c c k k k k k k k k k k
+core 1317111 278 2 f f f f c k k k k k k k
+core 1317111 280 4 f c c f c k k k k k k k k k k r200 f c c
+core 1317111 281 5 c c c c c k k k k k k k k k k k k k r198* c c c c c
+core 1317111 285 3 c f f f f k r132 c* k k k r257 c
+core 1317111 287 5 c c r391 f f c c f k k k k k k k k k
+core 1317111 290 2 f f f f f
+core 1317111 291 3 c c c c f k k k k k k k k k k k k k k k k
+core 1317111 292 4 f c f f c r250 c c k k k k k k k r750* f f
