@@ -3,7 +3,8 @@
 Poker Sharingan's file B (28.3 GB, open licence, search off) sits in the pool of every version's exam. Prepared on
 24 December 2026, $0. Nothing was launched.
 
-**It fits.** It reaches the planned error for about $0.20 to $0.40 more an exam. The brief allowed $1.
+**It fits, in both seatings.** It reaches the planned error for about $0.27 more an exam, or $0.53 if the rented
+machine is only half as fast. The brief allowed $1.
 
 ## What a table costs
 
@@ -45,6 +46,24 @@ file twice (`twin`) keeps nothing: there the bot is really asked each time, or t
 - **A Spot stop loses at most one part** of 1,500 sessions, about a minute. A new machine downloads the bot again.
 - **Disk and memory.** 30 GB more disk: the trial's 120 GB is enough for a version's exam, which has fewer files of
   ours. The bot's file is mapped, 28 GB more of the 128, and it is gone before the attackers and BR6 start.
+
+## The other seating: the outside bot alone among five of the version
+
+**It can sit there, at a fair price** (#340 adds this seating). One seat of theirs is asked a fifth as often. But
+five of one version and five of another soon play different hands, so no answer can be used twice.
+
+| Measured here, 8 at a time | Hands a second | Core time a hand |
+| --- | --- | --- |
+| 150 sessions, two lab files | 2,503 | 1.2 ms |
+| The same file twice, 30 sessions | 2,227 | 1.1 ms |
+
+- 9,000 sessions a test: 3.6 core-hours with `twin`, about 3.4 minutes of the whole machine, **about $0.09**.
+- The same file twice reads exactly 0. None of 179,249 decisions was unusable.
+- The spread of a session is the same as in the first seating (38 and 45), so 9,000 sessions give the same error.
+- **Both seatings together: about 11 core-hours, 11 minutes, $0.27.**
+- The code for it is on branch `claude/strangers-3`: this branch and #340 joined, with all of the exam's tests passing. Whichever of
+  the two pull requests is merged second can take the joined files from there. In a config nothing is typed in: every
+  strong file of the pool sits in both seatings.
 
 ## The error
 
@@ -122,5 +141,3 @@ seed belongs to a finished, published reading. It was stopped and nothing was re
 ## What is still open
 
 - The speed on 64 Arm cores (above).
-- **Both seatings.** The other session adds "one old among five new". The outside bot sits in the first seating only.
-  In the second it would sit alone among five of ours, about three times as fast.
