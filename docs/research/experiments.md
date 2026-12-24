@@ -11983,6 +11983,15 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
 - **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
 
+## One bot with both, the council and search on the river: not shown (24 Dec 2026, $0)
+
+`docs/research/runs/search_next/both/RESULTS.md`, rule and sizes in `PLAN.md` there. Six lab bases, 5,880 sessions of 300 hands (tuning seed 1,316,683), read once, no illegal move.
+
+- **Both minus the council alone:** formula +0.9 ± 0.7, amateur -0.8 ± 0.8, learned +2.1 ± 0.8, strangers +1.8 ± 0.3. The rule asked for more than -1 at every weak kind with two errors counted. `amateur` fails it.
+- **Both minus river search alone:** +10.6 to +14.0 at the weak kinds, +0.2 ± 0.1 among strangers.
+- The plan's shortcut (the river's gain taken from the river match) made the reading less exact, not more. This match alone says +0.2 ± 0.5 at `amateur`, which would have passed. The rule stands as it was written.
+- Nothing is adopted, and the code stays out of main (commit `2cb995e5`, `claude/council-river-1`). It is worth asking again only if river search wins something on R4.
+
 ## Which street brings search's gain, on paper (24 Dec 2026, $0)
 
 - **What**: at every pot of two that one seat reaches, a long solve says what the file's play on that street gives up and what the searcher's does. Lab file with 10 card groups, five copies of it at the table.
