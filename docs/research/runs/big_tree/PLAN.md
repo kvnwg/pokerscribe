@@ -102,7 +102,7 @@ the lab file, then played).
 
 ## How it is judged
 
-By the new exam (`tools/exam`), a job of its own with its own cap: strong players L4096 and strangers among them, three kinds of
+By the new exam (`tools/exam`), a job of its own with its own cap: strong players (L4096 and strangers among them), three kinds of
 weaker players, and fcpa6 and wide-T against R+. **BR6 can't be compared across trees**, so the exam's config
 says so, as it already does for L4096. Without the exam nothing is adopted.
 
