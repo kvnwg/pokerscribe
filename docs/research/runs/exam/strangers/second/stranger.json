@@ -41,7 +41,7 @@
  },
  "tables_run": [],
  "stages": [],
- "slots": 64,
+ "slots": 32,
  "training": {
   "iterations": null,
   "linear": null,
@@ -54,7 +54,7 @@
     "abstraction": "/opt/pscloud/bundle/files/k200-second",
     "training": {
      "seed": 1317262,
-     "threads": 64,
+     "threads": 32,
      "compact_scale": 100.0,
      "regret_floor": -3100000.0,
      "dense": {},

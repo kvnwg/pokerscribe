@@ -4,12 +4,13 @@
     python3 -m tools.fast_trainer.stranger_config OUT              # the plan, committed
 
 It is the faster trainer's config (``make_config.py``) with other card tables, another seed and other
-steps. Three values are blank in it: the length, its discounts and where they come from. ``launch``
-fills them in from the faster trainer's own full-size run, once that has passed, and adds this
-checkout's commit and digests. ``prepare.py settings`` calls it."""
+steps, on half the threads. Three values are blank in it: the length, its discounts and where they
+come from. ``launch`` fills them in from the faster trainer's own full-size run (fast64), once that
+has passed, and adds this checkout's commit and digests. ``prepare.py settings`` calls it."""
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from typing import List, Optional
@@ -19,6 +20,9 @@ from tools.fast_trainer import stranger as S
 from tools.s1b_b.job import tree_digest
 
 BLANK = ("iterations", "linear")
+THREADS = 32                     # 64 threads trained no faster (PLAN.md, "Decided, and why")
+SETTLED = 5000000                # the trainer's speed is read past these first iterations
+MOST_MINUTES = 40                # of training: above that PLAN.md's price is wrong
 SEEDS = {"cards": 1317261, "train": 1317262, "matches": 1317263,        # and 1,317,264
          "thinker": [1316645, 1316646, 1316647, 1316648, 1316649]}      # the exam's tuning seeds
 # Built in a container, free (PLAN.md, "The cards"): 200 groups, --seed 1317261 --river-feature equity
@@ -36,14 +40,14 @@ def plan() -> dict:
     cfg = MC.plan()
     trainer = cfg["training"]["trainer"]
     trainer["spec"]["abstraction"] = TABLES["dir"]
-    trainer["spec"]["training"]["seed"] = SEEDS["train"]
+    trainer["spec"]["training"].update(seed=SEEDS["train"], threads=THREADS)
     for k in ("r_plus", "bench", "speeds", "ties", "attack", "br6", "lbr6"):
         del cfg[k]
     cfg.update(
         format=S.FORMAT, kind="exam-stranger", fast64=None,
         about="Our own stranger for the exam: docs/research/runs/exam/strangers/second/PLAN.md. Written by "
               "tools/fast_trainer/stranger_config.py; never changed once launched.",
-        rules={"within": 2.0, "z95": 1.96, "thinker_z": 2.5},
+        slots=THREADS, rules={"within": 2.0, "z95": 1.96, "thinker_z": 2.5},
         stranger_tables=json.loads(json.dumps(TABLES)),
         training={"iterations": None, "linear": None, "calibration": {}, "trainer": trainer},
         matches={"a": MC.arena("N", "R", 3000000, SEEDS["matches"]),
@@ -53,20 +57,44 @@ def plan() -> dict:
     return cfg
 
 
+def level_at(points: List[dict]) -> float:
+    """The number of iterations at which the faster trainer drew level with R+: where the mean of
+    the two seatings crosses zero between two of its files, on a logarithmic scale, as its own
+    reading does it for the cost (``read.crossing``). The first file if that is level already, the
+    last one if none is."""
+    if points[0]["both"]["bb100"] >= 0:
+        return points[0]["iterations"]
+    for a, b in zip(points, points[1:]):
+        x, y = a["both"]["bb100"], b["both"]["bb100"]
+        if x < 0 <= y:
+            return math.exp(math.log(a["iterations"])
+                            - x / (y - x) * math.log(b["iterations"] / a["iterations"]))
+    return points[-1]["iterations"]
+
+
 def from_fast64(summary: dict) -> dict:
-    """The length: the faster trainer's fourth point, twice the one its pass mark reads, with the
-    same discounts. Refused unless that run is complete and has passed."""
+    """The length, in iterations, so that no speed decides it: twice the number that drew level with
+    R+, and never less than the faster trainer's longest file, the longest known to work. The
+    discounts are cut to it as that file's were. Refused unless that run is complete and has passed."""
     if not summary.get("complete") or (summary.get("outcome") or {}).get("end") != "build":
         raise SystemExit("the faster trainer's full-size run has not passed: nothing to launch")
-    at, last = summary["points"]["at"], summary["training"]["files"][-1]
-    if last["iterations"] != at[-1]:
-        raise SystemExit("the faster trainer's last file isn't its last point's: stop")
-    return {"iterations": at[-1], "linear": summary["points"]["linear"], "fast64": {
-        "build": summary["build"], "minutes": last["train_seconds"] / 60,
-        "iterations_per_second": last["iterations"] / last["train_seconds"],
-        "ties_at_times_less": summary["verdict"]["ties_at_times_less"],
-        "last_file": next(p["both"] for p in summary["verdict"]["points"]
-                          if p["iterations"] == at[-1])}}
+    at, files, pts = summary["points"]["at"], summary["training"]["files"], summary["verdict"]["points"]
+    if [x["iterations"] for x in files] != at or [x["iterations"] for x in pts] != at:
+        raise SystemExit("the faster trainer's files aren't its points: stop")
+    t = MC.plan()["training"]
+    level = level_at(pts)
+    length = max(at[-1], math.ceil(2 * level / t["round"]) * t["round"])
+    every = max(1, round(length / 8 * t["linear_share"] / t["linear_steps"]))
+    first = next(x for x in files if x["iterations"] >= SETTLED or x is files[-2])
+    speed = (at[-1] - first["iterations"]) / (files[-1]["train_seconds"] - first["train_seconds"])
+    minutes = length / speed / 60
+    if minutes > MOST_MINUTES:
+        raise SystemExit(f"{length:,} iterations take about {minutes:.0f} minutes, over {MOST_MINUTES}: "
+                         "PLAN.md's price is wrong, stop")
+    return {"iterations": length, "linear": [every, every * t["linear_steps"]], "fast64": {
+        "build": summary["build"], "longest": at[-1], "level_at": round(level),
+        "iterations_per_second": speed, "minutes": minutes,
+        "points": [{"iterations": x["iterations"], "both": x["both"]} for x in pts]}}
 
 
 def launch(summary: dict, engine: str = os.path.join(MC.ROOT, "engine"),

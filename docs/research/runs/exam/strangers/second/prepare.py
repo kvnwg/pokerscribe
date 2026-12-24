@@ -56,8 +56,9 @@ def settings(results: str, conf: str = CONF) -> str:
     with open(new, "x", encoding="utf-8") as f:
         f.writelines(out)
     x = launch["fast64"]
-    return (f"ready: {launch['training']['iterations']:,} iterations, about {x['minutes']:.0f} minutes at the "
-            f"faster trainer's {x['iterations_per_second']:,.0f} a second")
+    return (f"it drew level with R+ at about {x['level_at'] / 1e6:.1f}M rounds, its longest file has "
+            f"{x['longest'] / 1e6:.1f}M\nready: {launch['training']['iterations']:,} rounds, about "
+            f"{x['minutes']:.0f} minutes at the {x['iterations_per_second']:,.0f} a second of its long training")
 
 
 def sources(conf: str = CONF) -> str:

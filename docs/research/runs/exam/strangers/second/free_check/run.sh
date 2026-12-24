@@ -3,6 +3,7 @@
 # 200 groups, on 4 threads, with an early file each. Then who beats whom, and the thinking step.
 #   run.sh tables|train old|train new|match NAME A B DEALS SEED|think SESSIONS SEED   (one at a time)
 # W: a folder outside the repo with 25 GB free. BIN: engine/target/release of this checkout.
+# In a container of 16 GB the trainer needs noreserve.c, its first lines say why.
 set -euo pipefail
 W=${W:?}; BIN=${BIN:?}
 READ='read=never-all-in+near-all-in'
@@ -26,9 +27,10 @@ train)
  "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0, "dense": {}, "every_hand": true,
  "linear": [$EVERY, $((EVERY * 40))]}}
 JSON
+  cc -shared -fPIC -O2 -o "$W/noreserve.so" "$(dirname "$0")/noreserve.c"
   # The trainer ends with a checkpoint of the whole tree, 35 GB. So its end is far away, and it is
   # stopped here once the second file is written.
-  "$BIN/blueprint" train --spec "$W/$2.json" --dir "$W/$2" --until 1000000000 --snapshots "$EARLY,$LATE" \
+  LD_PRELOAD="$W/noreserve.so" "$BIN/blueprint" train --spec "$W/$2.json" --dir "$W/$2" --until 1000000000 --snapshots "$EARLY,$LATE" \
     --report-minutes 2 --streamed-export on > "$W/$2/progress.jsonl" 2> "$W/$2/err" &
   P=$!
   while kill -0 $P 2>/dev/null && ! grep -qs "strategy-$LATE.bps" "$W/$2/stages.jsonl"; do sleep 1; done

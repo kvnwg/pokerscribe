@@ -22,14 +22,14 @@ FAKE = os.path.join(HERE, "fake_stranger.py")
 AT = 86000000
 
 
-def fast64(end="build", complete=True):
+def fast64(end="build", complete=True, both=(-1.2, -0.6, 0.2, 0.7)):
     """The faster trainer's own summary, in the parts that decide this run's length."""
     at = [AT // 8, AT // 4, AT // 2, AT]
     return {"complete": complete, "outcome": {"end": end}, "build": "1" * 40,
             "points": {"at": at, "linear": [70000, 2800000]},
             "training": {"files": [{"iterations": x, "train_seconds": x / 120000} for x in at]},
-            "verdict": {"ties_at_times_less": {"about": 5.5}, "points": [
-                {"iterations": x, "both": {"bb100": 0.4, "se": 0.16}} for x in at]}}
+            "verdict": {"points": [{"iterations": x, "both": {"bb100": y, "se": 0.16}}
+                                   for x, y in zip(at, both)]}}
 
 
 class Machine(T.Machine):
@@ -91,6 +91,7 @@ def test_the_committed_config_is_the_plan():
     spec = cfg["training"]["trainer"]["spec"]
     assert (spec["players"], spec["stack_bb"], spec["menu"]) == (6, 100, "six-lean")
     assert "limp" not in spec and spec["training"]["every_hand"] is True
+    assert spec["training"]["threads"] == cfg["slots"] == 32
     # What only the faster trainer's own run can say is blank, and a config with blanks can't run.
     assert cfg["training"]["iterations"] is cfg["training"]["linear"] is cfg["fast64"] is None
     with pytest.raises(S.Refused, match="LAUNCH.md"):
@@ -107,11 +108,34 @@ def test_the_seeds_are_the_registered_ones():
     assert all(1316640 <= s <= 1316649 for s in cfg["thinker"]["seeds"])       # the exam's tuning range
 
 
-def test_the_length_is_the_faster_trainers_last_point():
+def test_the_length_is_twice_what_drew_level_and_never_below_the_longest_file():
+    # Level three quarters of the way from the second file to the third: twice that is under the longest.
     got = C.from_fast64(fast64())
-    assert got["iterations"] == AT and got["linear"] == [70000, 2800000]
-    assert got["fast64"]["minutes"] == pytest.approx(AT / 120000 / 60)
-    assert got["fast64"]["ties_at_times_less"] == {"about": 5.5}
+    assert got["fast64"]["level_at"] == pytest.approx(AT / 4 * 2 ** 0.75, abs=1)
+    assert got["iterations"] == AT and got["linear"] == [72562, 40 * 72562]
+    # The faster trainer's own discounts, for its own length (tools/fast_trainer/read.py, points).
+    assert got["linear"][0] == round(AT / 8 * 0.27 / 40)
+    # Level only at three quarters of the way to the last file: longer than it. Never level: twice it.
+    x = C.from_fast64(fast64(both=(-3, -2, -0.6, 0.2)))["iterations"]
+    assert x % 250000 == 0 and 0 <= x - AT * 2 ** 0.75 < 250000
+    assert C.from_fast64(fast64(both=(-3, -2, -1, -0.1)))["iterations"] == 2 * AT
+    # Level from the first file on: still the longest file's length.
+    assert C.from_fast64(fast64(both=(0.1, -0.2, 0.3, 0.4)))["iterations"] == AT
+
+
+def test_the_minutes_come_from_the_long_training_past_its_start():
+    s = fast64()
+    for f in s["training"]["files"]:
+        f["train_seconds"] += 60                    # a slow start: it doesn't count
+    assert C.from_fast64(s)["fast64"]["iterations_per_second"] == pytest.approx(120000)
+    assert C.from_fast64(s)["fast64"]["minutes"] == pytest.approx(AT / 120000 / 60)
+    for f in s["training"]["files"]:
+        f["train_seconds"] *= 4                     # 48 minutes: not this plan's price
+    with pytest.raises(SystemExit, match="price is wrong"):
+        C.from_fast64(s)
+
+
+def test_only_a_passed_run_gives_a_length():
     for bad in (fast64("lab"), fast64("easier-to-attack"), fast64(complete=False),
                 {**fast64(), "outcome": None}):
         with pytest.raises(SystemExit, match="has not passed"):
@@ -240,11 +264,11 @@ def test_the_settings_step_takes_the_length_from_the_faster_trainers_run(tmp_pat
         prep.settings(str(res), str(tmp_path))
     assert not (tmp_path / "cloud-stranger2.env").exists()
     summary.write_text(json.dumps(fast64()))
-    assert prep.settings(str(res), str(tmp_path)).startswith("ready")
+    assert f"ready: {AT:,} rounds, about 12 minutes" in prep.settings(str(res), str(tmp_path))
     env = dict(x.strip().split("=", 1) for x in open(tmp_path / "cloud-stranger2.env")
                if "=" in x and not x.startswith("#"))
     assert (env["PROJECT"], env["BUCKET"], env["SERVICE_ACCOUNT"]) == ("p", "b", "s")
-    assert float(env["BUDGET_USD"]) <= 5.0 and env["MACHINE_TYPE"] == "c4a-highcpu-64"
+    assert float(env["BUDGET_USD"]) <= 5.0 and env["MACHINE_TYPE"] == "c4a-standard-32"
     assert env["PROVISIONING"] == "SPOT" and env["DELETE_WHEN_FINISHED"] == "true"
     assert {"stranger-*.bps", "log.jsonl", "stages.jsonl"} <= set(env["ARTIFACT_PATTERNS"].split(","))
     # Both sets of card tables go up under the names the config gives them.
@@ -252,6 +276,7 @@ def test_the_settings_step_takes_the_length_from_the_faster_trainers_run(tmp_pat
     assert [os.path.basename(x) for x in env["TRAINER_FILES"].split(",")] == [
         os.path.basename(cfg[k]["dir"]) for k in ("tables", "stranger_tables")]
     S.check_config(cfg)
+    assert cfg["training"]["trainer"]["spec"]["training"]["threads"] == int(env["MACHINE_TYPE"].split("-")[-1])
     assert C.same_plan(cfg, C.plan()) and cfg["training"]["iterations"] == AT
     assert "stop" in prep.settings(str(res), str(tmp_path))       # never written over
 
