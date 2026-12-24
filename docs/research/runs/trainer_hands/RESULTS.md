@@ -1,6 +1,6 @@
 # How many hands a deal? (raw readings, unfinished, 24 December 2026)
 
-Before the page is written. Edge over a stranger that sorts cards differently, bb/100. Six players: `-1` after 20 minutes on 4 threads, `-2` after 40. Four players (`four`): 5 and 10 minutes.
+Before the page is written. Edge over a stranger that sorts cards differently, bb/100. Six players: `-1` after 20 minutes on 4 threads, `-2` after 40. Four players (`four`): one thread, 15 and 30 minutes. **The four-player table does not stand in for full size** (`PLAN.md`, corrected at 14:56 UTC): it is about 8 times short of R+. A three-player table (`three`) is run for that.
 
 ```
 six-all-1      edge  +6.96 ± 0.04   alone  +6.18 ± 0.12   the stranger alone  -7.75 ± 0.12   400,000 deals

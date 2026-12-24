@@ -96,4 +96,26 @@ and it is given for this size and for the smaller table separately.
 - The second six-player trainings are of 128 and **all** hands. Today's trainer is 7 bb/100 behind, which luck can't
   explain; the 0.5 between 128 and all hands could be luck.
 
+## Corrected at 14:56 UTC: the four-player table is NOT a stand-in for full size
+
+I had divided the number of all situations (1,385M against 29M, 48 times). But play reaches about 5% of the six-player
+situations and half of the four-player ones. What counts is how often a situation that play reaches is trained
+(measured, today's trainer, traversals for each situation reached):
+
+| Training | Iterations | Situations reached | Traversals for each |
+|---|---|---|---|
+| Six players, 40 minutes here | 70.3M | 75.4M | 5.6 |
+| Four players, 30 minutes here | 18.5M | 13.9M | 5.3 |
+| Six players, R+ | 1,024M | 144.7M | 42 |
+| Six players, R4 | 4,096M | 184.1M | 134 |
+
+So the four-player runs stand where the 40-minute six-player runs stand, about 8 times short of R+. Their +12.0 over
+today's trainer and +1.3 over all hands say nothing yet about a long training.
+
+**Added for that: a three-player table** (5.4M situations), one thread and 90 minutes a file, a file every quarter:
+the stranger, today's trainer, 128 and all hands side by side. Expected (estimated): today's trainer passes R+'s 42 in
+the first half and gets near R4's 134 at the end. It is read as before, against a stranger on the second card tables.
+What decides now is the lead of 128 hands and of all hands over today's trainer there, and how it changes from quarter to
+quarter. It runs before the second six-player trainings.
+
 Seeds: 1,317,401 to 1,317,440, in `docs/research/seeds.json`.
