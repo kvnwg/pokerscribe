@@ -156,7 +156,19 @@ At $5 or less and under 3 hours this is a small paid run: this plan, the free ch
 
 ## The dry run
 
-@DRY@
+**It passed, at the second try** ($0, 24 December 2026, `dry_run/README.md`). The whole job from nothing, with today's trainer on a small game: stopped in the
+training after the half-way file, stopped again between two tables of the thinking step, finished on a third machine. Nothing was trained or
+played twice, and both files were written.
+
+**The first try found a bug, now fixed:** after a Spot stop the next machine couldn't run the exam program that the bucket gave back. Every stop would
+have ended the paid run there. A test holds the fix.
+
+**On a bare machine it runs too** (Debian 12, Python 3.11, no `HOME`, Rust only where the cloud's start script puts it): once from nothing to the end, in 5
+minutes.
+
+Both ended with the second mark missed. That says nothing about the real file: 10 card groups, a toy game and a few hundred sessions.
+
+**Not shown:** 64 threads, 35 GB checkpoints, the real speed, and Google itself.
 
 ## Seeds
 

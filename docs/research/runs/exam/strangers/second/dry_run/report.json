@@ -1,0 +1,134 @@
+{
+ "threads": 4,
+ "commit": "fc8adfc2193a9099d9a26a8c900a458d46e0d00b",
+ "machine_1": {
+  "seconds": 157.43464255332947,
+  "saved_at": 12225664
+ },
+ "machine_2": {
+  "seconds": 121.60121583938599,
+  "resumed_at": 12225664
+ },
+ "machine_3": {
+  "seconds": 13.567609548568726
+ },
+ "summary": {
+  "training": {
+   "files": [
+    {
+     "bytes": 2763418,
+     "file": "stranger-12000000.bps",
+     "fingerprint": "da8ddc42ee8643e3",
+     "iterations": 12000000,
+     "sha256": "41aedf1658280da38ad2129259f0353eb5bd83616c47d77c5e6d103c32c595c4",
+     "train_seconds": 103.80152261300002,
+     "visited": 468327
+    },
+    {
+     "bytes": 2763418,
+     "file": "stranger-24000000.bps",
+     "fingerprint": "080ed1b6850ddc72",
+     "iterations": 24000000,
+     "sha256": "f5d38cc7f92832c04d2d0d24afe9b3509598d002ecdd818159f420c15592a97c",
+     "train_seconds": 215.33898030100005,
+     "visited": 490697
+    }
+   ],
+   "peak_resident_bytes": 176746496
+  },
+  "verdict": {
+   "both": {
+    "bb100": 47.37289339017266,
+    "se": 2.003641730335789
+   },
+   "end": "thinker-gets-through",
+   "matches": {
+    "a": {
+     "agent": "N",
+     "bb100": 39.15393953501,
+     "deals": 20000,
+     "field": "R",
+     "hands": 120000,
+     "se": 2.8041736231940293
+    },
+    "b": {
+     "agent": "R",
+     "bb100": -55.59184724533532,
+     "deals": 20000,
+     "field": "N",
+     "hands": 120000,
+     "se": 2.8626789944307154
+    }
+   },
+   "sides": {
+    "new_file_alone": {
+     "bb100": 39.15393953501,
+     "holds": true,
+     "lower": 33.6577592335497,
+     "se": 2.8041736231940293
+    },
+    "r_plus_alone": {
+     "bb100": 55.59184724533532,
+     "holds": true,
+     "lower": 49.98099641625112,
+     "se": 2.8626789944307154
+    }
+   },
+   "strong": true,
+   "thinker": {
+    "bb100": 6.06618006006006,
+    "by_seed": [
+     -0.10172469969970002,
+     -0.10393693693693656,
+     -0.43317927927927996,
+     12.22613043043043,
+     18.743610785785787
+    ],
+    "se": 1.8795893766800265,
+    "sessions": 500
+   },
+   "thinker_caught": false
+  },
+  "half": {
+   "both": {
+    "bb100": 47.31116683659283,
+    "se": 2.0104510714495816
+   },
+   "matches": {
+    "a": {
+     "agent": "H",
+     "bb100": 38.94220516096345,
+     "deals": 20000,
+     "field": "R",
+     "hands": 120000,
+     "se": 2.829377424152612
+    },
+    "b": {
+     "agent": "R",
+     "bb100": -55.680128512222225,
+     "deals": 20000,
+     "field": "H",
+     "hands": 120000,
+     "se": 2.856969974372607
+    }
+   },
+   "sides": {
+    "new_file_alone": {
+     "bb100": 38.94220516096345,
+     "holds": true,
+     "lower": 33.39662540962433,
+     "se": 2.829377424152612
+    },
+    "r_plus_alone": {
+     "bb100": 55.680128512222225,
+     "holds": true,
+     "lower": 50.08046736245191,
+     "se": 2.856969974372607
+    }
+   }
+  },
+  "outcome": {
+   "end": "thinker-gets-through"
+  }
+ }
+}

@@ -12,9 +12,10 @@ tools/cloud ships it, the stand-in R+, the bucket as a folder) with this job. Wh
 - the machine: this container, ``--threads`` threads for 64; the sizes: a few deals and sessions.
 The pass mark is the real one, so the outcome may be any of the three.
 
-Machine 1 is stopped as Google stops a Spot machine while it trains, between the two files. Machine 2 starts empty, trains on
-from the saved iteration, and is stopped between two of the thinking step's tables. Machine 3 has no
-engine source, as every machine after the first, and runs to the end. Writes ``report.json`` in --root.
+Machine 1 is stopped as Google stops a Spot machine while it trains, between the two files. Machine 2
+starts empty, trains on from the saved iteration, and is stopped between two of the thinking step's
+tables. Machine 3 has no engine source, as every machine after the first, and runs to the end.
+Writes ``report.json`` in --root.
 """
 from __future__ import annotations
 
