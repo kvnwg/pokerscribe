@@ -1,18 +1,15 @@
 # Should the outside bot's file B be our base?
 
-24 December 2026, $0. **Status: nothing is measured yet. The answer is open.**
+24 December 2026, $0. **Status: part 1 is being played** (`claude/outside-weak-1`). No reading yet.
 
-**The session that was to run it no longer has B either** (24 December, 08:45 UTC, `claude/outside-weak-1`). It played B on 23 December, but its
-container now holds only B's source code, at the right commit. The weights (28.3 GB), the card groups and the built server are gone. It was
-told not to download anything again, so it stopped: no short run, no check, no session at the weak tables, no speed.
-
-So one session has the file without the source, and the other the source without the file. The programs here are built and tested on a stand-in.
+B runs again, on the session that has its source. Its file was gone there too and was fetched again with the same script, all checksums right.
+The short run (seed 1,316,640) had no illegal move and no unusable answer. The attackers' check on B passed: with `?suits=on` all 7,647
+decisions had exactly the seat's chances, with `?suits=off` all 1,155.
 
 ## Needs a decision
 
 | What stops it | What would free it |
 | --- | --- |
-| **No session has both B's program and B's file.** The one that wrote this kit has the file, but may not read B's repository (`markokraemer/poker-sharingan`). The one with the source has lost the file | One of two: allow the second session to download the same file again (28.6 GB, free, the checksums are fixed in `download.sh`; 55 GB are free there), or allow that repository for the first. Then part 1 can start after a build and the short run |
 | **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it |
 
 ## Found on the way
@@ -26,12 +23,11 @@ answer", in `full_size/RESULTS.md` and in the exam's `first/RESULTS.md`, **isn't
 deals 400 random endings and compares its chance to win with the price: fold, call, or bet about the pot.
 
 - **How to see it from outside.** The rule gives one move, with chance 1. A stored answer lists every move of the menu, those with chance 0
-  too. So **exactly one listed chance means "not stored"**. The new code doesn't count that yet, and it needs a check on B itself.
-- **What is known of the share**, from the author's program on 23 December: 34% against calling stations, and under 1% against its
-  tight-aggressive test player. At our three weak kinds it isn't known.
-- **What it means for part 1.** Against players who call a lot, a good part of B's result may be this rule's and not the file's.
-- **For the attackers' shortcut.** The rule's random endings depend on the exact cards, suits too. So where nothing is stored, hands that differ only in
-  the names of suits can get different answers, and `?suits=on` isn't exact there. "One question a card group" isn't either.
+  too. So exactly one listed chance means "not stored". The adapter counts that now ("blueprint: not stored"), with a test.
+- **The count is right.** One of B among five calling stations again, 5,000 deals: 34.08% without a stored answer. The author's program said 34.16%.
+- **At our weak kinds it hardly happens:** 0.1 to 0.4% of the decisions in the short run. There B plays from its file.
+- **For the attackers' shortcut.** The rule's random endings depend on the exact cards, suits too. So where nothing is stored, `?suits=on` need not be
+  exact. In the check it always was.
 
 ## The reading, fixed before the first real session
 

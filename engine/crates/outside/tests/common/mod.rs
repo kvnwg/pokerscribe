@@ -25,6 +25,8 @@ pub enum Mood {
     ByHand,
     /// Its chances also depend on the name of a suit.
     BySuit,
+    /// With a pair it lists only the move it makes, with chance 1, and still says "blueprint".
+    OneMove,
 }
 
 /// Chances that tell most hands apart: from the ranks, whether the two cards share a suit, and how
@@ -140,6 +142,11 @@ pub fn answer(q: &Value, mood: Mood) -> Value {
         action = moves[at.unwrap_or(0)];
     }
     let hole = cards(&q["hole_cards"]);
+    let (moves, p) = if mood == Mood::OneMove && hole[0] / 4 == hole[1] / 4 {
+        (vec![action], vec![1.0])
+    } else {
+        (moves, p)
+    };
     let ruled = mood == Mood::ByHand && hole[0] / 4 == hole[1] / 4;
     let slack = u32::from(mood == Mood::OtherRules);
     json!({
