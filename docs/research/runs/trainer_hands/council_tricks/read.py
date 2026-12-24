@@ -22,8 +22,8 @@ is_open = lambda councils: sum(c[0] for c in councils)
 def first_open(told, counts):
     """By session: the first of these numbers of hands after which three councils are open to the player."""
     out = {}
-    for s, h in sorted(told, key=lambda k: (int(k[0]), int(k[1]))):
-        if int(h) in counts and s not in out and is_open(told[s, h]) >= MOST: out[s] = h
+    for s, h in sorted(told):
+        if h in counts and s not in out and is_open(told[s, h]) >= MOST: out[s] = h
     return out
 
 
@@ -33,8 +33,8 @@ def ways(folder):
         for r in csv.DictReader(f): truly[r["who"].replace(":", "")][int(r["session"])][int(r["hand"])] = float(r["gift"])
     print("| Way | open after 2, 3, 5, 10, 20 hands | hands until three of five are open | sessions that get there | truly gives away until then | open hands the account then pays for |\n| --- |" + " --- |" * 5)
     for who, by in truly.items():
-        told = P.councils(f"{folder}/odds_{who}.txt"); most = max(int(h) for _, h in told); key = {(int(s), int(h)): v for (s, h), v in told.items()}
-        first = {s: next((h for h in range(1, most + 1) if is_open(key[s, h]) >= MOST), None) for s in by}
+        key = P.councils(f"{folder}/odds_{who}.txt"); most = max(h for _, h in key)
+        first = first_open(key, range(1, most + 1)); first = {s: first.get(s) for s in by}
         gave = [sum(x for h, x in by[s].items() if h < (first[s] or most)) for s in by]
         there = [h for h in first.values() if h]
         pays = [mean(P.covered(c, 300) for c in key[s, h]) for s, h in first.items() if h]
@@ -52,7 +52,8 @@ def strikes(folder, who, told):
         _, slot, s, h = path.stem.split("_")
         a, b = P.deals(path), P.deals(path.with_name(f"plain_{slot}.csv")); assert a.keys() == b.keys()
         x = [a[k] - b[k] for k in a]
-        out[int(slot)] = mean(x), is_open(told[s, h]) / 5, P.error(x)
+        councils = told[int(s), int(h)]; assert len(councils) == 5 and is_open(councils) >= MOST, f"{path.name}: struck at shut councils"
+        out[int(slot)] = mean(x), is_open(councils) / 5, P.error(x)
     assert sorted(out) == list(range(SLOTS)), f"{who}: strikes {sorted(out)}"
     return out
 
@@ -66,7 +67,7 @@ def trick(folder):
         assert len(sessions) == 300
         g, its = P.gain([rows[who]])
         for hands in COUNTS:
-            every = [c for (_, h), x in told[who].items() if int(h) == hands for c in x]; assert len(every) == 500
+            every = [c for (_, h), x in told[who].items() if h == hands for c in x]; assert len(every) == 500
             price, left = [sum(x[:hands]) for x in sessions], 300 - hands
             worth, wrong, rounds, first, later = P.over_a_session(g, its, price, every, hands)
             alone = mean(P.covered((c[0], P.PAYS, c[2]), left) for c in every)
