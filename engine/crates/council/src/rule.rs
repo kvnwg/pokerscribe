@@ -29,11 +29,11 @@ pub struct Table<'a> {
 /// How much the cost against copies of our file weighs in the choice.
 pub const HEDGE: f64 = 0.3;
 /// Hands played out for each move and plan: a first look, then more for what is left.
-const LOOKS: [u64; 2] = [24, 72];
+pub(crate) const LOOKS: [u64; 2] = [24, 72];
 /// Plans kept for each move after the first look.
-const KEPT: usize = 2;
+pub(crate) const KEPT: usize = 2;
 /// Hands played out against copies of our file.
-const HEDGE_HANDS: u64 = 100;
+pub(crate) const HEDGE_HANDS: u64 = 100;
 
 /// The moves worth trying: folding, checking, calling and a few sizes.
 pub fn moves(s: &State) -> Vec<Action> {
@@ -173,7 +173,7 @@ pub fn choose(s: &State, home: Action, table: &Table<'_>, file: &dyn File, hedge
 }
 
 /// One of the suspects, by how much each counts.
-fn pick<'a, 'm>(suspects: &'a Suspects<'m>, dice: &mut Dice) -> (&'m Model, &'a Drawer) {
+pub(crate) fn pick<'a, 'm>(suspects: &'a Suspects<'m>, dice: &mut Dice) -> (&'m Model, &'a Drawer) {
     let mut x = dice.unit() * suspects.iter().map(|s| s.1).sum::<f64>();
     for (model, weight, hands) in suspects {
         if x < *weight {

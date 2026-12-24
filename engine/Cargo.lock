@@ -218,6 +218,7 @@ dependencies = [
  "arena",
  "blueprint",
  "eval",
+ "exam",
  "lbr",
  "nlhe",
  "rayon",
@@ -352,6 +353,18 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gut"
+version = "0.1.0"
+dependencies = [
+ "arena",
+ "eval",
+ "exam",
+ "nlhe",
+ "search",
+ "serde_json",
 ]
 
 [[package]]

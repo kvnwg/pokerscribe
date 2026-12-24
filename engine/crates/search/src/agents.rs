@@ -123,6 +123,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     if let Some(rest) = name.strip_prefix(crate::table_preflop::PREFIX) {
         return pfsearch(name, rest, None).map(|(agent, ante)| opened(Arc::new(agent), ante));
     }
+    if let Some(read) = council_reader(name, None) {
+        return read.map(|council| opened(council, 0));
+    }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
 }
@@ -364,6 +367,22 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         check_ante(name, trained_ante(name, named.file, None)?, ante)?;
         let council = named.open().map_err(|e| format!("{name}: {e}"))?;
         Ok(council::agent::agent(name, Arc::new(council)))
+    };
+    Some(open())
+}
+
+/// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
+/// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
+pub fn council_reader(
+    name: &str,
+    place: Option<usize>,
+) -> Option<Result<Arc<council::strategy::Readable>, String>> {
+    let rest = name.strip_prefix(council::agent::PREFIX)?;
+    let open = || {
+        let file = Path::new(rest.split('?').next().unwrap_or(rest));
+        check_ante(name, trained_ante(name, file, None)?, 0)?;
+        let council = council::strategy::Readable::named(rest, place);
+        Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
     };
     Some(open())
 }
