@@ -461,6 +461,50 @@ and the gate may not be needed at all, and the trick with them is gone too. The 
 - **For the owner.** The rule lets a weight cost up to a third of the gain, about 4 bb/100 against weak players. Safeguard 1 draws the line at 2. So if the
   weight taken costs more than that, the owner is asked before it is adopted, whatever the rule says.
 
+### Two additions to the rule, 24 December 2026, 10:10 UTC
+
+The manager's, sent at 10:09 UTC, with the wish that they stand here before runs 1 and 2 are read. **That is only partly so.** Run 1 was done
+by then, and its two averages were on my screen in the same moment as the message: fcpa6 wins 57.2 from *without* at 0.6 and 56.1 at 0.9, against
+44.7 from the plain file. The paired reading had not been made. Run 2's figures had not been looked at (one kind was still running).
+
+- **1c. One strong file at a table of five councils.** The exam plays this too, with a limit of 0.75 bb/100. A version is out if, on the lab
+  file and at the weight taken, one strong file wins more than 0.75 more from five of it than from five plain files, even with two
+  standard errors in the version's favour. It can only rule a version out, never make one win. Why it came up: the session that builds the
+  council's exam read 8.2 ± 1.6 on its small files for *without* at 0.6, 8.5 ± 1.8 at 0.9, and exactly 0 for *with* (its figures, on its branch
+  claude/council-exam-1; not repeated here).
+- **4. If a weight passes point 1 and *without* falls by 1c, *with* at that weight is the candidate.** It needs three things: the two-step attack is
+  worth at most +5 at its best length (the limper at every chance after 5, 10 and 20 hands, the three weak kinds after 10 and 25); *with* keeps
+  at least two thirds of its own gain at 0.3; and it passes 1c. The manager expects a weight that passes point 1 to pass the attack as well.
+
+Point 3 stays: if no weight passes point 1, stop. No third cure.
+
+### The heavier hedge's result: no weight passes (24 December 2026)
+
+**Run 1: the small attacker.** The same 20,000 deals for all four, paired, bb/100. Reader: `hedge.py --fcpa6`.
+
+| The open council at | fcpa6 wins more than from the plain file | 95% from, to | Against weight 0.3 |
+| --- | --- | --- | --- |
+| 0.3, today | +14.9 ± 2.7 | +9.7 to +20.1 | |
+| 0.6 | **+12.5 ± 2.6** | +7.5 to +17.5 | -2.4 ± 1.2 |
+| 0.9 | **+11.4 ± 2.5** | +6.5 to +16.3 | -3.6 ± 1.4 |
+
+- **Neither weight is under 5, so point 1 fails for both.** Both averages are above the exam's 10 as well. Run 3, the strikes of point 4 and the other
+  seating (1c) aren't run: they were for a weight that passes.
+- A heavier hedge does help a little. But three times the weight takes off only a quarter.
+- **Why so little, as I read it (not measured):** the hedge asks what a move loses against copies of our file. An attacker isn't one. It knows with which hands we
+  leave the file, and plays to that.
+
+## Part 6, written before it ran (24 December 2026, 10:20 UTC)
+
+The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3, the version tested at full size.
+
+- **Only *with* can still be chosen.** *Without* is out by step 1b. It plays all the same, in full, because this page promised that both verdicts are told.
+- **The runs** are those of the rule: strong strangers (200 sessions), players who change (150 a kind), then fresh sessions at the three weak kinds
+  (500 a kind). Seeds as in the table at the end. In that order, so that step 1's open questions are answered first.
+- **What a "safe" here doesn't say.** Step 1 doesn't ask about the two-step attack, and *with* is above that attack's line: +18.4 ± 4.3 for
+  somebody who knows it, the line is +5. So the freeze that follows is no adoption and no launch. It writes down what an exam would test. Whether
+  it sits the exam, with that sentence on its label, is the owner's decision.
+
 ## "Pay first", on paper only (24 December 2026)
 
 The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
