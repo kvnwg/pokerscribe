@@ -53,6 +53,8 @@ So search in pots of two does its job on every street, and the fault is where th
   player can't have what they have.
 - One likely reason: this file comes from the new trainer, whose moves before the flop are much purer. A pure file is
   surer of what a move means, and so more wrong about players who don't play like it. Not tested.
+- **So these figures belong to the lab file.** The next full-size files come from today's trainer after all
+  (`../fast_trainer/full_size/RESULTS.md`), and may read players better or worse. The page has to be run again on the real base file.
 
 **C. Thin rows and all-ins**, over its own decisions.
 

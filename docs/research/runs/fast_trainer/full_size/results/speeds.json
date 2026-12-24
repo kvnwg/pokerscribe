@@ -1,0 +1,77 @@
+{
+ "what": "Rounds a second of the new trainer (and iterations a second of today's) in the paid run of 24 December 2026, copied from its reports.",
+ "one_minute": {
+  "new, 1 thread": 3435.99,
+  "new, 8 threads": 21800.7,
+  "new, 32 threads": 80441.51,
+  "new, 64 threads": 51453.54,
+  "today's, 64 threads": 754612.91
+ },
+ "long_training_64_threads": [
+  {
+   "from": 0,
+   "to": 4500000,
+   "rounds_per_second": 41391.62,
+   "lock_waits_so_far": 20029195,
+   "resident_bytes": 4662296576,
+   "row_bytes": 1852315452,
+   "train_seconds_so_far": 109.06,
+   "visited": 61443257,
+   "without_an_average": 35019194
+  },
+  {
+   "from": 4500000,
+   "to": 9000000,
+   "rounds_per_second": 85089.06,
+   "lock_waits_so_far": 41469267,
+   "resident_bytes": 5227130880,
+   "row_bytes": 2245484568,
+   "train_seconds_so_far": 162.3,
+   "visited": 75047235,
+   "without_an_average": 41770062
+  },
+  {
+   "from": 9000000,
+   "to": 18000000,
+   "rounds_per_second": 77160.6,
+   "lock_waits_so_far": 84290977,
+   "resident_bytes": 5799063552,
+   "row_bytes": 2647263336,
+   "train_seconds_so_far": 279.31,
+   "visited": 89115763,
+   "without_an_average": 48189455
+  },
+  {
+   "from": 18000000,
+   "to": 34653960,
+   "rounds_per_second": 138781.77,
+   "lock_waits_so_far": 165800586,
+   "resident_bytes": 6464667648,
+   "row_bytes": 3031071600
+  },
+  {
+   "from": 34653960,
+   "to": 36000000,
+   "rounds_per_second": 121233.68,
+   "lock_waits_so_far": 172416572,
+   "resident_bytes": 6506692608,
+   "row_bytes": 3054228036,
+   "train_seconds_so_far": 453.25,
+   "without_an_average": 54424221
+  }
+ ],
+ "peak_resident_bytes": 23438090240,
+ "checkpoint_seconds": 42.06,
+ "export_seconds": [
+  8.63,
+  8.77,
+  8.73,
+  8.78
+ ],
+ "highest_regret_share_of_the_top": {
+  "p1": 0.019,
+  "p2": 0.031,
+  "p3": 0.041,
+  "p4": 0.06
+ }
+}

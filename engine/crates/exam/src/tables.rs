@@ -7,7 +7,7 @@
 //! wait for the final validation. No table is in two ranges, and the learned players of each
 //! range come from recorded files the other two never saw.
 
-use arena::simbots::{SimBot, Style};
+use arena::simbots::{self, SimBot, Style};
 use arena::{mix, Agent};
 use nlhe::Rng;
 
@@ -124,6 +124,16 @@ pub fn players(kind: Kind, seed: u64, number: u64, count: usize) -> Result<Vec<A
             }
         })
         .collect())
+}
+
+/// The five bots of one of the seven old tables (the simulator's tuning tables), which the exam still
+/// plays and reports for a while. They are the same five every session. A held-out table is refused.
+pub fn old_table(name: &str) -> Result<Vec<Agent>, String> {
+    match simbots::table(name) {
+        Some((five, false)) => Ok(five),
+        Some((_, true)) => Err(format!("{name} is held out: the exam never plays it")),
+        None => Err(format!("no old table is called {name}")),
+    }
 }
 
 /// The five weak players of table `number` of `seed`.

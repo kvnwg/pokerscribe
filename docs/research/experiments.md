@@ -11616,6 +11616,45 @@ beforehand. **`runs/tree_choice/RESULTS.md`.** Seeds 1,317,001 to 1,317,094.
   +5. Among strong players it's a draw at lab size, still improving with training.
 - Nothing is adopted. Next: one full-size training of MWI (step 4.3, up to $25), after the trainer's full-size run has passed.
 
+## The faster trainer at full size: it misses its mark (24 Dec 2026, $0.63)
+
+The audit's steps 1.3 and 1.4: one training of the new trainer on today's tree with all 200 card groups, on 64 cores, four
+files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/RESULTS.md`.** Seeds 1,316,530 to 1,316,538.
+
+- **Result: stop.** The pass mark's file (18M rounds, 6.8 times less computing than R+) is behind R+ by 1.73 ± 0.17 and
+  1.41 ± 0.17 in the two seatings. Twice as many rounds (4.2 times less): still 0.59 ± 0.17 and 0.42 ± 0.17 behind.
+- **So the next full-size files use today's trainer** with its new speed-ups: a file like R+ now costs about $0.60, one
+  like R4 about $2.30 (estimated from one minute's speed). In the lab, with 10 card groups, the new trainer stays: there its 22.9 stands.
+- **Likely reason, being tested for free:** the exported average only learns from the one hand each other player was
+  dealt, one card group in 200 at full size. 54% of the situations p3 visited have no average, against 18% in R+.
+- The attackers didn't run (they waited for a pass). Nothing is adopted.
+
+## The exam with both seatings: the small whole run is sound (24 Dec 2026, $0)
+
+- **What**: the exam now also seats one strong file among five of the new version, and plays the seven old tables for
+  the record. Small files on 4 cores, tuning seeds 1,316,620 to 1,316,625.
+- **Result**: a longer-trained small file reads +3.09 ± 0.16 in the first seating. In the other, a strong file wins 3.11 ± 0.18
+  less from five of it. The four known bad versions were refused, and `twin` read exactly 0.
+- **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
+- **The chance that a good version passes** stays 1.00 with both full-size strangers in, as in the exam that decides. One better
+  only at the weak tables goes from 0.87 to 0.73 while the small stranger is the only one.
+- **B0 beside it** (`tools/exam/b0.py`, 1.1 core hours): at the three weak kinds B0 wins 30.1, 23.4 and 35.9 bb/100, and is ahead
+  of the same small file by 9.2 ± 1.2 (`formula`), 17.6 ± 1.5 (`amateur`) and 7.8 ± 1.5 (`learned`).
+- Practice files: this says that the exam works, and nothing about a real version.
+  `docs/research/runs/exam/both_seatings/README.md`.
+
+## Search checks: one page that says whether a searcher is any good (24 Dec 2026, $0)
+
+- **What**: `search quality --agent NAME` gives three checks without a match: what a played move gives up on real spots (A), how well
+  the searcher guesses the others' cards (B), thin rows and all-ins (C). Bars written beforehand, a lab file with 10 card groups,
+  seeds 1,317,281 to 1,317,340. **`runs/search_next/README.md`.**
+- **The two known faults fail it.** On rivers with three players the searcher of 13 December gives up 76.4 ± 15.5% of the pot, the
+  repaired one with 4,096 iterations 14.2 ± 2.8%. The bar is 5%.
+- **Pots of two are fine**: 0.3 to 0.6% of the pot on every street, where the plain file gives up 1.8 to 3.3%.
+- **The card reading is bad outside copies and tight players**: at stations about 5 bits worse than a blind guess, and more than half of
+  the hands they really hold are left out of the solve. Lab file only: the next base file comes from another trainer.
+- Nothing is adopted, and the searchers play as before, to the bit.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

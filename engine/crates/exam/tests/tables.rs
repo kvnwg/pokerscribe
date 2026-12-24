@@ -9,7 +9,7 @@ use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
 use exam::people::People;
 use exam::shares::Counts;
 use exam::spot::{cell, draw, kind_of_hand, row, KINDS, POST, PRE, ROWS, STARTS};
-use exam::tables::{formula, players, table, Kind, Range, OTHERS};
+use exam::tables::{formula, old_table, players, table, Kind, Range, OTHERS};
 use nlhe::{parse_card, Card, Config, Rng, State};
 
 fn cards(text: &str) -> Vec<Card> {
@@ -49,6 +49,15 @@ fn the_ranges_are_the_registered_ones_and_never_meet() {
         }
     }
     assert!(Range::of(1_316_600).is_err() && Range::of(1_316_901).is_err());
+}
+
+#[test]
+fn the_old_tables_are_the_seven_tuning_ones_and_never_a_held_out_one() {
+    let open: Vec<&str> = arena::simbots::TABLES.iter().map(|t| t.0).filter(|t| old_table(t).is_ok()).collect();
+    assert_eq!(open, ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247"]);
+    assert_eq!(old_table("mixed").unwrap().len(), OTHERS);
+    let why = |name| old_table(name).err().unwrap();
+    assert!(why("wildcards").contains("held out") && why("others").contains("no old table"));
 }
 
 #[test]

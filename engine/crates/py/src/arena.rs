@@ -228,7 +228,7 @@ impl View {
 /// The first error a Python agent raised in a match. Once there is one, the Python agents
 /// of the match stop being called (they check or fold) and the match ends quickly, then
 /// run_match raises it.
-type Failure = Arc<Mutex<Option<PyErr>>>;
+pub(crate) type Failure = Arc<Mutex<Option<PyErr>>>;
 
 /// A Python object seated at the table.
 struct PythonPlayer {
@@ -318,7 +318,7 @@ fn to_action(answer: &Bound<'_, PyAny>) -> PyResult<Action> {
 
 /// The agent a run_match argument names: a Rust agent by name, or a Python object. A
 /// strategy file is played at a table with a rake of `rake` and an ante of `ante` chips.
-fn agent(
+pub(crate) fn agent(
     spec: &Bound<'_, PyAny>,
     failure: &Failure,
     ante: Chips,
