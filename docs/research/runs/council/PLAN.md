@@ -1,8 +1,9 @@
 # The council in the real code
 
-**Status:** parts 1 to 5 are done. **Part 6 waits for a decision.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
+**Status:** parts 1 to 5 are done. **Neither version is safe against somebody who knows it.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
 memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
-(+16.0 ± 4.3). The next idea, a heavier hedge, is being measured. $0 so far.
+(+16.0 ± 4.3). The second, a heavier hedge, doesn't make the open council safe either (+12.5 ± 2.6 and +11.4 ± 2.5, the line is 5). **The owner decides: "For the owner"
+below.** Part 6 goes on for the version with memory, so that everything is ready. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -16,7 +17,7 @@ from here: `HANDOVER.md`.
 | 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
 | 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
-| 6 | The lab reading, then the settings written down as frozen | not started, waits for a decision about the attack |
+| 6 | The lab reading, then the settings written down as frozen | running, for the version with memory. The freeze is no adoption |
 
 ## Part 1: the port
 
@@ -494,6 +495,51 @@ Point 3 stays: if no weight passes point 1, stop. No third cure.
 - **Why so little, as I read it (not measured):** the hedge asks what a move loses against copies of our file. An attacker isn't one. It knows with which hands we
   leave the file, and plays to that.
 
+**Run 2: the three weak kinds.** The same 167 sessions a kind for all six, priced, bb/100. Reader: `hedge.py --weak`.
+
+| Version | Hedge | Formula | Amateur | Learned | Average | Against 0.3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| *With* | 0.3 | +17.2 ± 1.6 | +20.2 ± 2.1 | +14.4 ± 1.5 | **+17.3 ± 1.0** | |
+| *With* | 0.6 | +15.5 ± 1.5 | +18.3 ± 1.8 | +13.0 ± 1.4 | +15.6 ± 0.9 | -1.6 ± 0.4 |
+| *With* | 0.9 | +14.9 ± 1.4 | +17.0 ± 1.7 | +12.1 ± 1.4 | +14.7 ± 0.9 | -2.6 ± 0.5 |
+| *Without* | 0.3 | +13.7 ± 1.6 | +18.2 ± 1.9 | +16.3 ± 1.6 | **+16.1 ± 1.0** | |
+| *Without* | 0.6 | +12.7 ± 1.4 | +18.4 ± 1.8 | +14.3 ± 1.4 | +15.1 ± 0.9 | -0.9 ± 0.5 |
+| *Without* | 0.9 | +12.3 ± 1.4 | +17.3 ± 1.8 | +13.2 ± 1.4 | +14.2 ± 0.9 | -1.8 ± 0.6 |
+
+- *Without* keeps 94% of its gain at 0.6 and 89% at 0.9, so the hedge is cheap. It just doesn't do the job.
+- *With* minus *without* at 0.3: +1.2 ± 1.0.
+- **These tables were kinder than the earlier ones:** *with* read +13.7 ± 0.8 when the cap's price was measured, mostly because of amateur (+11.7 then). The program is the
+  same: eight of the old sessions played again gave the same figures to the last digit. Both readings together: about +15.5 ± 0.6. Part 6 reads it once more.
+
+## For the owner: what the council wins and what it gives away (24 December 2026)
+
+**The decision: may the version with memory, hedge 0.3, sit the exam, with a sentence about fakers on its label?** No cure is known that makes either version safe.
+
+| Version | From five weak players, bb/100 | From each | To one attacker, five councils at the table | From each council |
+| --- | --- | --- | --- | --- |
+| Our plain file | 0 | 0 | 0 | 0 |
+| *With* memory, 0.3 | +17.3 ± 1.0 (+13.7 ± 0.8 on other tables) | **2.7 to 3.5** | -0.3 ± 0.2 to a stranger; **+18.4 ± 4.3 to a faker who knows it** | **3.7** |
+| *With* and the cap | 2.6 less than *with* | 2.2 to 2.9 | +16.0 ± 4.3 to a faker who knows it | 3.2 |
+| *Without*, 0.3 | +16.1 ± 1.0 | 3.2 | +14.9 ± 2.7 to anybody who knows it, no faking needed | 3.0 |
+| *Without*, 0.6 | +15.1 ± 0.9 | 3.0 | +12.5 ± 2.6 | 2.5 |
+| *Without*, 0.9 | +14.2 ± 0.9 | 2.8 | +11.4 ± 2.5 | 2.3 |
+
+All figures are more than the plain file's. *With* at 0.6 and 0.9 wins 15.6 and 14.7 from weak players; what a faker takes from it there wasn't measured.
+
+- **By opponent it is nearly even.** The council wins about 3 from each weak player and gives about 3.7 to each faker. So *with* pays as long as fewer than about
+  four in ten of the players who look unlike our file are such fakers.
+- **The division is rough, and for *with* it may flatter us.** The gate opens only if everybody still in the hand looks unlike our file. With five councils at the
+  table that is only so when the other four have folded. With one council among weak players it is open more often, so a faker may take more than 3.7
+  from it. That table wasn't measured.
+- **Who the faker is.** A program that holds our strategy file, knows the chance of every move with every hand, and knows the council's rule. It limps for five hands, which
+  costs nothing we could see, and then plays against us. Somebody without our file can't do that. It isn't the best possible attacker, though, so a better one could take more.
+- **The strikes read high for one reason:** our notes stand still while it strikes.
+- **What the exam would say.** Its attackers never fake, so they meet the plain file. A pass there says nothing about the council.
+
+**My view:** let it sit the exam, but as a second product for tables of weaker players, not as the new base file. The label says: "Wins about 3 bb/100 from each weak
+player. Somebody who has our file and knows this rule can take about as much back. Off when that is possible." If that sentence isn't acceptable, the council stays
+off, and the plain file loses nothing by it.
+
 ## Part 6, written before it ran (24 December 2026, 10:13 UTC)
 
 The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3, the version tested at full size.
@@ -606,6 +652,7 @@ in the book.
 | A time limit | None: no decision reached 250 ms | Part 5 |
 | *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
 | A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
+| A heavier hedge (`hedge=0.6`, `0.9`), switches, not taken | -1.6 ± 0.4 and -2.6 ± 0.5 at the weak kinds for *with*, -0.9 ± 0.5 and -1.8 ± 0.6 for *without* | The heavier hedge, run 2 |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds
