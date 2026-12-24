@@ -321,6 +321,12 @@ fn the_decisions_are_counted_by_the_size_of_the_pot() {
     assert!(on.bigger.decisions >= 10 && on.rows > 0);
     assert_eq!(on.rows_pass(), Some(false));
     assert!(on.rows <= on.bigger.decisions);
+    // What has enough stops: neither size of pot runs far past it while the other is short.
+    let block = 8 * tables().len() as u64;
+    for pots in [on.two, on.bigger] {
+        assert!(pots.decisions < 10 + 4 * block, "{}", pots.decisions);
+        assert!(pots.error() >= 0.0 && pots.error() < 0.5);
+    }
 }
 
 #[test]

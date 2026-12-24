@@ -5,7 +5,7 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, State};
 use rayon::prelude::*;
 
-use super::hands::{file_probs, play, tables, HERO};
+use super::hands::{file_action, file_probs, play, tables, HERO};
 use crate::cards::{combo_index, mix};
 use crate::six::Search6;
 use crate::table::{RoundRoot, Subgame};
@@ -26,6 +26,8 @@ pub struct Pots {
     /// same decisions.
     pub all_in: f64,
     pub file_all_in: f64,
+    /// The searcher's chances squared, added up.
+    squares: f64,
 }
 
 impl Pots {
@@ -33,11 +35,18 @@ impl Pots {
         self.decisions += o.decisions;
         self.all_in += o.all_in;
         self.file_all_in += o.file_all_in;
+        self.squares += o.squares;
     }
 
     /// The searcher's rate and the file's.
     pub fn rates(&self) -> [f64; 2] {
         [self.all_in, self.file_all_in].map(|x| x / self.decisions.max(1) as f64)
+    }
+
+    /// The standard error of the searcher's rate, decisions taken one by one.
+    pub fn error(&self) -> f64 {
+        let (n, mean) = (self.decisions.max(1) as f64, self.rates()[0]);
+        ((self.squares / n - mean * mean).max(0.0) / (n - 1.0).max(1.0)).sqrt()
     }
 
     /// Bar C: at most twice the file's rate and a point. `None` without decisions.
@@ -80,7 +89,8 @@ fn all_in(probs: &ActionProbs, state: &State) -> f64 {
 
 /// `agent` in the hero's seat at the eight tables in turn, until it has made `wanted` searched
 /// decisions in pots of two and as many in bigger pots (or `most` deals a table are played).
-/// Without a search of bigger pots only the first count.
+/// Without a search of bigger pots only the first count. A size of pot with enough is left to the
+/// file from the next deals on: its solves would only cost time.
 pub fn count<B: Bucketer + Sync + Send + 'static>(
     agent: &Search6<B>,
     seed: u64,
@@ -95,18 +105,25 @@ pub fn count<B: Bucketer + Sync + Send + 'static>(
     while from < most && (out.two.decisions < wanted || (searches_bigger && out.bigger.decisions < wanted)) {
         let jobs: Vec<(usize, u64)> =
             (from..from + BLOCK).flat_map(|d| (0..seats.len()).map(move |t| (t, d))).collect();
+        let enough = [out.two.decisions >= wanted, out.bigger.decisions >= wanted];
         let one = |&(t, deal): &(usize, u64)| {
             let mut c = DecisionCounts::default();
             play(file, &seats[t], mix(mix(seed) ^ t as u64), deal, &mut |state, draw| {
                 let public = PublicState::new(state);
                 let hole = state.hole_cards(HERO);
+                let searched = agent.searched(&public).is_some();
+                let two = searched && RoundRoot::of(&public).subgame() == Subgame::TwoPlayer;
+                if searched && enough[!two as usize] {
+                    return file_action(file, state, draw);
+                }
                 let mut probs = ActionProbs::new();
                 agent.action_probs(&public, hole, &mut probs);
-                if agent.searched(&public).is_some() {
-                    let two = RoundRoot::of(&public).subgame() == Subgame::TwoPlayer;
+                if searched {
                     let pots = if two { &mut c.two } else { &mut c.bigger };
                     pots.decisions += 1;
-                    pots.all_in += all_in(&probs, state);
+                    let mine = all_in(&probs, state);
+                    pots.all_in += mine;
+                    pots.squares += mine * mine;
                     pots.file_all_in += all_in(&file_probs(file, state, hole), state);
                     if let Some(plan) = agent.multi_plan_for(&public, hole) {
                         let combo = combo_index(hole[0], hole[1]);
