@@ -11,3 +11,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:29:12Z among-lean-2-0.json done
 2026-12-24T20:30:57Z among-lean-2-1.json done
 2026-12-24T20:33:00Z among-mwi-2-0.json done
+2026-12-24T20:34:57Z among-mwi-2-1.json done
