@@ -1,0 +1,86 @@
+# The first real exam: is L4096 the new base?
+
+**The question.** Is L4096 (the tree with limps, 4,096M iterations) adopted as the new base? If it fails, is R4 (today's tree,
+4,096M)? L4096 read best of all in the exam's trial. It is already trained, so this is the shortest way to a first adopted
+six-max file. **Not launched.** The owner says yes or no. `LAUNCH.md` has the commands.
+
+| What | Setting |
+| --- | --- |
+| Versions | L4096 and R4, in the same seat on the same cards. Today's best and the fixed file: R+ |
+| Strong files | R+, the small stranger, the outside bot, our own second stranger (**not trained yet**: the one blank) |
+| Tables | Both seatings, the three weak kinds, the seven old tables for the record. B0 on a free container |
+| Attackers | fcpa6 100,000 deals, wide-T 22,000, against R+. BR6 for R4 only |
+| Judging seeds, never used | 1,316,710 (test 1), 1,316,711 (test 2), 1,316,712 (attackers and BR6) |
+| From the trial | The small stranger and the small file, by sha256 |
+
+**The four known bad versions stay in.** The exam's rule asks for them in every exam, and without them its page trusts nothing.
+They cost about 20 minutes and $0.50 here. Leaving them out would be a change of the rule, so that is the owner's choice.
+
+## What each verdict means, fixed now
+
+| The page says | In plain words | What happens |
+| --- | --- | --- |
+| adopt | It clearly beats R+ among strong files or weak players, twice on fresh cards, and breaks no limit | It may become the base |
+| don't adopt | **Refused**: it breaks a limit. Or **not shown**: it breaks none, but no clear win either. "Why" says which | R+ stays, or the other file |
+| not yet | Something is missing or has too few hands | No answer. The job goes on from where it was |
+| (the exam itself is at fault) | A check of the exam on itself failed | No answer about anybody. The owner hears it first |
+
+**If both pass**, the two are compared directly: L4096 minus R4 in the same seat on the same cards, both tests together.
+
+1. Over all strong files: whoever is ahead by 2.5 standard errors is the base.
+2. If nobody is: the same at the weak tables.
+3. If nobody is there either: R4, because BR6 has seen it.
+
+`prepare.py result` prints this answer. It is code, with tests (`tools/exam/tests/test_first.py`). No second try on other seeds.
+
+## The chances
+
+4,000 made-up exams each, through the exam's own reader (`chances.py`). R4's truth is always its own readings.
+
+| The truth about L4096 | L4096 is adopted | What stops it | R4 is adopted | The new base: L4096, R4, still R+ |
+| --- | --- | --- | --- | --- |
+| 1. The trial's readings | 1.00 | nothing | 0.98 | 1.00, 0.00, 0.00 |
+| 2. Worse: half the gains, attackers at the average of both readings (fcpa6 +4.3, wide-T -0.6) | 0.95 | fcpa6 0.04 | 0.98 | 0.77, 0.23, 0.00 |
+| 3. Much worse: the attackers of 17 December (+9.3, +11.9), and 0.5 behind every stranger | 0.00 | fcpa6 0.94, strangers 0.65, other seating 0.65, wide-T 0.59 | 0.98 | 0.00, 0.98, 0.02 |
+
+**fcpa6 is the likeliest to stop it.** Its error at full size is about 1.5. So L4096 passes for sure at a true +4, has an even
+chance at about +7, and fails at +9. The two readings so far, +0.4 ± 3.0 and +9.3 ± 3.4, average +4.3 ± 2.2. The second risk is
+the two full-size strangers, which L4096 has never met.
+
+## What this exam can't tell about L4096
+
+- **How exploitable it is by BR6.** BR6's limit compares two files on one tree. L4096 has another.
+- **How it plays against people who limp.** The outside bot knows limps but hardly limps itself, and no other strong file here does.
+- **Whether search works on its tree**, or other stacks, or rake. Nothing of that is in the exam.
+- Weak players here are models, not people.
+
+**A figure for the record, not in this exam:** BR6 against L4096 in its own tree. Its file is 2.5 times as large, so about 8 minutes
+and $0.20 to $0.25, and about 65 GB of memory. It has never run there. If it doesn't fit, it would stop the exam's job, so it
+should be a small run of its own afterwards. It has no limit to be held against.
+
+## Time and cost
+
+`c4a-highcpu-64`, Spot, about $1.52 an hour. **About 50 minutes and $1.30. Cap $4** (2.6 hours). From the trial's real 39 minutes:
+
+| Compared with the trial | Minutes |
+| --- | --- |
+| One BR6 less, nothing trained, one file fewer for the attackers | -9 |
+| Our own files' tables: 319M hands instead of 258M | +4 |
+| The outside bot in both seatings, three files in its seat | +15 |
+| **This exam** | **about 50** |
+
+At half the outside bot's assumed speed: 65 minutes, $1.65. With everything half as fast: 1 hour 40, $2.55.
+
+## Trade-offs
+
+| Choice | What it may cost, in bb/100 | What catches it |
+| --- | --- | --- |
+| BR6 isn't asked about L4096 | **Unknown**, so over the line of 2. The owner decides it with this plan | fcpa6 and wide-T only. The record run above |
+| L4096 passes fcpa6 with a true loss of up to about 7 | That much against such an attacker | Limit 10, error included, is the approved rule |
+| The outside bot plays 9,000 sessions, not 15,000 | Nothing on average. The error is 0.19 to 0.20 | The limit of 0.22 |
+| Two versions in one exam | Two chances of a false win. Each needs 2.5 standard errors twice, so under 0.0001 together | The second test |
+| BR6 only just saw `cut` in the trial (+5.9, limit 5) | A smaller hole in R4 would pass | Nothing here |
+
+**Coverage.** Strong files with the same menu (R+, the second stranger), with another menu (the outside bot), weak players of three kinds,
+two attackers with bets off the menu.
+
