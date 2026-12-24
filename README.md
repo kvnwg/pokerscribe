@@ -273,7 +273,13 @@ GitHub Actions tests every pull request and every push to `main`. The workflows 
 | Python (`python.yml`) | `python -m pytest`, once on Python 3.12 and once on 3.13 | every pull request, every push to `main` |
 | Rust slow tests (`rust-slow.yml`) | `cargo test --release -- --ignored`, after building the 10- and 50-bucket tables the table tests check (cached) | every night, and on demand: Actions tab, "Rust slow tests", "Run workflow" |
 
-All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
+All three run on Linux. The Python check installs what the tests need there: a virtual display (Xvfb), the libraries PySide6 loads, Tesseract, PokerKit and the fonts the test tables are drawn with. It also builds the Rust engine the way `setup_mac.sh` does (the Python module `pokerscribe_engine` and the solver program `subgame-solve`). It fails if any test is skipped, or if any test of the suite didn't run. No test needs macOS (Apple's text reader is tested through a stand-in), so nothing runs on the more expensive macOS machines.
+
+The checks run the same tests as those commands, several at a time (24 Dec 2026):
+
+- Python: `python -m pytest -n 4 -m "not alone"`, then `python -m pytest -m alone`. Mark a test `@pytest.mark.alone` if it measures time: it then runs with nothing beside it. `tools/ci/check_pytest.py` compares what ran with the full list, name by name.
+- Rust: `tools/ci/cargo_tests.py` builds what `cargo test --release` builds and runs three test programs side by side. A program that measures time goes on its `ALONE` list. It fails unless every program accounts for every test it lists.
+- `tools/ci/cargo_freshness.py` lets cargo reuse `main`'s cached build for the files that haven't changed, so a pull request rebuilds only the crates it touches and the ones that use them.
 
 A red check means a test failed. Fix the cause: never skip, disable or loosen a test to turn a check green.
 
