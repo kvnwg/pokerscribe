@@ -175,6 +175,14 @@ One table, several versions on the same cards (the job runs this; one JSON line 
 cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
 ```
 
+Before a paid training (safeguard 2), several files on the same cards at one table: a tuning table of the simulator, one of the three
+kinds (tuning seeds only), or bets off the menu. It also says how often a file's tree couldn't follow the hand and how the file
+enters pots:
+
+```bash
+cargo run --release -p exam --example free_check -- --files a=A.bps,b=B.bps --tables DIR --at maniacs --seed 1317209 --sessions 1000
+```
+
 In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a table, ready for
 `arena::play_sessions`.
 
@@ -189,6 +197,8 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,610 to 1,316,614 | Trying `exam play`, and the spread of a session |
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
+| 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
+| 1,316,699 | Trying `free_check` on a tiny file |
 
 ## How they compare with real people
 

@@ -25,8 +25,8 @@ If that test fails, this run doesn't happen.
 sits the exam.** The other three only draw the curve.
 
 **R4's strength on this tree.** R4 took 106 core hours, counted on today's memory layout. The new trainer needs F
-times less, and this tree has 2.81 times the situations. That's 4.7 / F hours on 64 cores. It is a safe guess: in the
-lab the bigger tree was already ahead at equal training a situation.
+times less, and this tree has 2.81 times the situations. That's 4.7 / F hours on 64 cores. More likely too long than too
+short: in the lab the two trees were level among strangers after the same 40 minutes, not after 2.81 times as many.
 
 **What more buys.** With today's trainer, going from 256M to 1,024M gave +3.45, and each further step of 4 times
 gave about 2.4 times less. In the lab the bigger tree gained 0.5 to 1.0 a doubling between 13 and 40 minutes, against
@@ -57,7 +57,7 @@ c4a-highcpu-64, Spot: 64 cores, 134.8 GB as the system counts it.
 
 **Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes (117.8 GB took
 26). So a Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary
-machine would cost $4.60 more for sure. Spot is cheaper unless it stops three times.
+machine would cost $5.00 more for sure ($2.42 an hour). Spot is cheaper unless it stops three times.
 
 ## Do the numbers still fit? Not with today's scale
 
@@ -99,14 +99,16 @@ million deals (an error of about 0.4). It stops nothing and adopts nothing.
 | --- | --- | --- |
 | 4 hours, not 16 | 0.1 to 0.2 | The curve of the four files |
 | The number scale of 25 | ____ (lab) | The lab test, then the exam |
-| MWI, not MW (bigger by a quarter) | None: MWI was +0.50 ± 0.08 ahead among strangers | |
+| MWI, not MW (MW is a quarter bigger) | None: MWI was +0.50 ± 0.08 ahead among strangers | The lab, done |
 | Limped pots forget who limped in which order | Unknown | The exam's weaker tables |
 | No small re-raises before the flop: wide-T wins about 80 less from trees that have them, but those lost 2 to 25 at loose tables | Known, chosen against | wide-T |
-| One training seed | Up to 0.3 among strong files, 1 to 4 at one weaker table (lab) | The exam sees the file, not the luck |
+| One training seed | About 0.1 among strangers (four lab seeds of each tree), 1 to 4 at one weaker table (`../tree_choice/PLAN.md`) | Nobody: the exam sees the file, not the luck |
 | 200 card groups, as R+ and R4 | Unknown | The exam's strangers |
 
-An unknown cost counts as over the line of 2. The owner approved the tree and one full-size training knowing the first four
-(audit, decision 2 and step 4.3). The manager confirms that before launch.
+An unknown cost counts as over the line of 2, and so does the one known to be over it. **So three rows go to the owner
+before launch: limped pots, no small re-raises, and 200 card groups**, and the number scale too if the lab can't put a figure
+on it. What the record shows: the owner approved choosing a better tree and training it once at full size, within $30 for the
+whole step (audit, decision 2). It doesn't show that these costs were put to them.
 
 **2. The free check:** `free_check/README.md`. RESULT: ____
 
