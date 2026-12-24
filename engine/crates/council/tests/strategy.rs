@@ -7,7 +7,7 @@ use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
 use council::agent::{agent, heard, Council, Named};
 use council::cards::{mask, Starts};
 use council::notes::Notes;
-use council::strategy::{Frozen, Readable};
+use council::strategy::{Frozen, Readable, SELDOM};
 use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State};
@@ -115,7 +115,7 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                     }
                     assert!((together.total() - 1.0).abs() < 1e-6);
                     assert!(same(&finest, &judged), "{hand:?}");
-                    if reach(&single, s, hand) >= 0.01 {
+                    if reach(&single, s, hand) >= SELDOM {
                         assert!(same(&together, &judged), "{hand:?}");
                         held += 1;
                     } else {
@@ -123,8 +123,10 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                         seldom += 1;
                     }
                     changed += !same(&together, &file) as usize;
-                    // Asked about alone, it is judged, whatever is known of the others.
-                    assert!(same(&alone(&all, s, hand), &judged));
+                    // Asked about alone, it is judged, whatever is known of the others: to the last digit and in
+                    // the same order, so that the same dice pick the same move.
+                    assert_eq!(alone(&all, s, hand).as_slice(), judged.as_slice());
+                    assert_eq!(alone(&every, s, hand).as_slice(), judged.as_slice());
                 }
                 [held, seldom, changed]
             };

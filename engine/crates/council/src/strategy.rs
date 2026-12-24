@@ -6,7 +6,7 @@
 //! hand has one move.
 //!
 //! Asked about every hand, it judges those it may still hold here, by its own earlier moves in the hand. The
-//! rest, the ones it would have come here with less than a hundredth as often as with its likeliest, get the
+//! rest, the ones it would have come here with less than a thousandth as often as with its likeliest, get the
 //! file's chances ([`SELDOM`]): they hardly weigh in anybody's sums. A hand asked about alone, as at the table, is
 //! always judged.
 //!
@@ -60,19 +60,19 @@ impl Frozen {
 
 /// The chance of each move, by hand.
 struct Answers {
-    moves: Vec<(Action, Box<[f32; HANDS]>)>,
+    moves: Vec<(Action, Box<[f64; HANDS]>)>,
     /// The hands that were judged; the others have the file's chances.
     judged: Box<[bool; HANDS]>,
 }
 
 impl Answers {
-    fn of(&self, action: Action) -> Option<&[f32; HANDS]> {
+    fn of(&self, action: Action) -> Option<&[f64; HANDS]> {
         self.moves.iter().find(|x| x.0 == action).map(|x| &*x.1)
     }
 }
 
 /// A hand that comes to a spot less than this often, against the likeliest one, isn't judged there.
-pub const SELDOM: f64 = 0.01;
+pub const SELDOM: f64 = 0.001;
 
 /// Answers kept: before the flop the same spots come again and again, after it only for as long as
 /// a hand lasts.
@@ -200,7 +200,7 @@ impl Readable {
         for m in s.history() {
             if m.seat as usize == us {
                 match self.all(&at).of(m.action) {
-                    Some(chances) => reach.iter_mut().zip(chances).for_each(|(x, &c)| *x *= c as f64),
+                    Some(chances) => reach.iter_mut().zip(chances).for_each(|(x, &c)| *x *= c),
                     None => reach.fill(0.0),
                 }
             }
@@ -242,7 +242,7 @@ impl Readable {
                     answers.moves.push((action, Box::new([0.0; HANDS])));
                     answers.moves.len() - 1
                 });
-                answers.moves[at].1[hand] += chance as f32;
+                answers.moves[at].1[hand] += chance;
             }
         };
         let (board, mut probs) = (mask(s.board()), ActionProbs::new());
@@ -303,20 +303,27 @@ impl Strategy for Readable {
         let s = seen(public);
         let (spot, hand) = (spot(&s), Starts::get().at(hole));
         let known = self.kept(public.board().is_empty(), spot).filter(|x| x.judged[hand]);
-        let moves = match known {
-            Some(answers) => answers.moves.iter().map(|x| (x.0, x.1[hand] as f64)).filter(|x| x.1 > 0.0).collect(),
+        let mut moves: Vec<(Action, f64)> = match known {
+            Some(answers) => answers.moves.iter().map(|x| (x.0, x.1[hand])).filter(|x| x.1 > 0.0).collect(),
             None => {
                 let homes = self.homes(&s, spot, hole, &mut ActionProbs::new());
-                let mut moves = self.judge(&s, &[hole], vec![homes]).remove(0);
+                let mut moves: Vec<(Action, f64)> = vec![];
                 // The same move for two of the file's: once, with both chances.
-                for i in (1..moves.len()).rev() {
-                    if let Some(first) = moves[..i].iter().position(|x| x.0 == moves[i].0) {
-                        moves[first].1 += moves.remove(i).1;
+                for (action, chance) in self.judge(&s, &[hole], vec![homes]).remove(0) {
+                    match moves.iter_mut().find(|x| x.0 == action) {
+                        Some(x) => x.1 += chance,
+                        None => moves.push((action, chance)),
                     }
                 }
                 moves
             }
         };
+        // Always in the same order, so that the same dice pick the same move whatever was kept.
+        moves.sort_by_key(|x| match x.0 {
+            Action::Fold => (0, 0),
+            Action::Check | Action::Call => (1, 0),
+            Action::RaiseTo(to) => (2, to),
+        });
         moves.into_iter().for_each(|x| out.push(x.0, x.1));
         self.counts.hands.fetch_add(1, Ordering::Relaxed);
         self.counts.hand_nanos.fetch_add(from.elapsed().as_nanos() as u64, Ordering::Relaxed);
@@ -326,7 +333,7 @@ impl Strategy for Readable {
         let answers = self.all(&seen(public));
         let chances = answers.of(action);
         for (hand, slot) in hands.iter().zip(out) {
-            *slot = chances.map_or(0.0, |x| x[Starts::get().at(*hand)] as f64);
+            *slot = chances.map_or(0.0, |x| x[Starts::get().at(*hand)]);
         }
     }
 }

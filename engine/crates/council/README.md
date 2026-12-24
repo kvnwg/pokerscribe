@@ -78,8 +78,8 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
 - **Its chances for every hand at once.** With `home=seat` our file still mixes at the table, so a hand has a chance for each
   move. With `home=salt` every hand has one move, and the attacker knows it.
 - **Only the hands it may still hold are judged.** A hand that its own moves so far would have brought here less than a
-  hundredth as often as its likeliest one gets the file's chances. It hardly weighs in anybody's sums. A hand that is
-  really held is always judged. `seldom=N` sets another bar than 0.01, and 0 judges every hand.
+  thousandth as often as its likeliest one gets the file's chances. It hardly weighs in anybody's sums. A hand that is
+  really held is always judged. `seldom=N` sets another bar than 0.001, and 0 judges every hand.
 - **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
   they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
 
