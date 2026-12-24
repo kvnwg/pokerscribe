@@ -531,6 +531,23 @@ def test_a_fifth_version_takes_one_page_and_three_fresh_seeds():
             assert o["base"] == "b" or o["pool"] == ["r4", "stranger", "second", "bot"] and len(R.full_strangers(other, o["strangers"])) == 2
 
 
+def test_the_fifths_run_has_files_and_a_name_of_its_own(tmp_path, monkeypatch):
+    kit = program("prepare")
+    (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
+    (tmp_path / "next.json").write_text(json.dumps(NEXT))
+    typed = {**AFTER, "versions": {**dict.fromkeys(MC.SITTING, MC.OUT), "fifth": "next.json"}}
+    (tmp_path / "settings.json").write_text(json.dumps(typed))
+    monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
+    assert kit.settings(str(tmp_path)) == "ready"
+    env, cfg = tmp_path / "cloud-exam-outside-2.env", tmp_path / "exam-outside-2.json"
+    got = dict(x.split("=", 1) for x in env.read_text().splitlines() if "=" in x and x[0] != "#")
+    assert (got["RUN_NAME"], got["TRAINER_CONFIG"], got["BUDGET_USD"]) == ("exam-outside-2", str(cfg), "5.00") and not (tmp_path / kit.CONFIG).exists()
+    assert json.loads(cfg.read_text())["name"] == "outside-2" and MC.outside(made_up=MADE_UP)["name"] == "outside"
+    monkeypatch.setattr(kit.subprocess, "run", lambda cmd, **_: kit.subprocess.CompletedProcess(cmd, 0, "abc1234\n" if cmd[1] == "log" else "", ""))
+    said = kit.sources(str(tmp_path))
+    assert said.startswith("sources match") and "the fifth is the one frozen in abcdef1, results are read in two steps" in said
+
+
 def test_a_fifth_version_that_may_not_sit():
     def fifth(**more):
         return {**AFTER, "versions": {**AFTER["versions"], "fifth": {**NEXT, **more}}}

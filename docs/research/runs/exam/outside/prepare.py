@@ -33,7 +33,31 @@ def config() -> dict:
 
 
 K.HERE, K.EXAMPLE, K.SETTINGS, K.CONFIG, K.config = HERE, EXAMPLE, SETTINGS, CONFIG, config
-settings, files = K.settings, K.files
+
+
+def named() -> Tuple[str, str]:
+    """The config's file and the run's name, by whose judging seeds are played. The second three are a run of their own, with files of their own."""
+    with open(MC.GUEST, encoding="utf-8") as f:
+        more = "-2" if MC.GUEST_SEEDS.get(json.load(f).get("judging seeds")) == MC.GUEST_SEEDS["1,316,722 to 1,316,724"] else ""
+    K.SETTINGS, K.CONFIG = SETTINGS.replace(".env", more + ".env"), CONFIG.replace(".json", more + ".json")
+    return K.CONFIG, "exam-outside" + (more or "-1")
+
+
+def settings(conf: str = CONF) -> str:
+    run = named()[1]
+    said = K.settings(conf)
+    if said == "ready":
+        path = os.path.join(conf, K.SETTINGS)
+        with open(path, encoding="utf-8") as f:
+            lines = [f"RUN_NAME={run}\n" if x.startswith("RUN_NAME=") else x for x in f]
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(lines)
+    return said
+
+
+def files(conf: str = CONF) -> str:
+    named()
+    return K.files(conf)
 
 
 def uses(crate: str) -> List[str]:
@@ -51,7 +75,7 @@ def uses(crate: str) -> List[str]:
 
 
 def sources(conf: str = CONF) -> str:
-    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+    with open(os.path.join(conf, named()[0]), encoding="utf-8") as f:
         got = json.load(f)
 
     def git(*x: str) -> str:
@@ -215,7 +239,7 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
 
 
 def result(folder: str, conf: str = CONF) -> str:
-    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+    with open(os.path.join(conf, named()[0]), encoding="utf-8") as f:
         cfg = json.load(f)
     got = R.load(os.path.expanduser(folder))
     return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"

@@ -67,7 +67,7 @@ Whether the tree changed comes from the files' own headers. Who is a stranger is
 sorts cards by the version's own tables can't be called one, and one that doesn't must be. So R4 is a stranger to the outside bot's file, and not to R+.
 
 **Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
-attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
+attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000, if a plan doesn't name more) and stop at the first
 bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading then runs on to 25%
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
@@ -176,7 +176,10 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   itself: R4 with search is read through R4 (`"through": "b", "base": "r4"`), straight against R4, and against R+ with R4's many sessions beside `b`. A table where the other one doesn't sit is read in one step.
 - **A file that only measures** has `"measures": true`: it sits there so that others can be read through it. Nobody judges it, no attacker plays it, and somebody must be read through it.
 - **Search on top of any file** is `over:OPTIONS@NAME` (`engine/crates/search/README.md`). It counts as a searcher, and the attackers read it through `search lbr6`.
-- **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit.
+- **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit. `"searches": true` says that a version searches though its name doesn't
+  begin with a searcher's (a council with search on the river).
+- **Fewer of the attackers' deals against one that thinks:** `deals` in a version's row, `{"fcpa6": 100000}` while the exam plays 300,000. It meets the first ones. If the row is read in two steps, the rest is read through its
+  `base` (what the attacker wins more from the version than from that one, on the fewer, plus what it wins more from that one than from the fixed file, on all). Else the fewer decide. No limit changes.
 - **A look before paying:** `look` in a searcher's row says how much it must have to repair on paper in its own file (`search quality`, one step after the known reading). With less it isn't played, nothing
   takes its place, and the page says why (`read.py`, `sits`).
 - `last` names tables that wait until everything else is done, a group and a part each. If a run's time ends, only they are missing.
@@ -296,6 +299,8 @@ wildcard's ranges, so they were not taken over.
 | sealed | 1,316,801 to 1,316,900 | The final validation. Refused without `--open-sealed WHY` |
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
+
+**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 

@@ -11851,7 +11851,11 @@ A kit, no strength result, and nothing launched. `runs/exam/outside/`.
 - **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.77 to 0.96, for less than half the time. B with search can't sit without it.
   Off until the owner's word.
 - **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass. **B with search passes 3 times in 4 if the search adds 1 at the weak
-  kinds, and 1 in 6 if it adds nothing there.** fcpa6 wins 2.46 ± 1.61 more from B on first look, which stops it in 1 exam of 20.
+  kinds, and 1 in 6 if it adds nothing there.**
+- **fcpa6 plays up to 300,000 deals in this exam, not 100,000**, fixed before any judging deal. Two readings say that it wins 2.46 ± 1.61 and 5.67 ± 1.72 more from B than from a lab file of ours, and the limit is 10 more
+  than from R+. With 100,000 deals it would stop a version on B in 1 exam of 6 by bad luck, with 300,000 in 1 of 25. One that is really past the limit gets through as rarely as before.
+- **If two or three pass**, the largest average over R4 leads, half strong files and half weak kinds. Whoever is less than two errors behind counts as level, and of those the simplest is the bot. A yes to a bot on B changes
+  nothing for our own files. The version after these, the council and search in one, needs one page and no code: seeds 1,316,722 to 1,316,724 are kept for it.
 - **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It passes 2 times in 3 if it truly wins 1 among strong files, 9 in 10 from 1.5 on. Both searches are held to a
   plain file's limits. One session says 20 to 29 bb/100, measured on a lab file (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
 - **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped

@@ -473,7 +473,7 @@ def outside(made_up: Optional[dict] = None) -> dict:
     versions = ([{"name": "b", "br6": MEETS_FILE}] if x["b"] or two else []) + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else []) + [
         {"name": n, "br6": NO_SEARCH} for n, there in (("b-river", over), ("r4-river", river), (FIFTH, fifth)) if there]
     names = [v["name"] for v in versions if v["name"] != "b" or x["b"]]
-    cfg = with_strangers(strong("outside", f"The outside bot's exam: {', '.join(names)}, against {BEST}.", x["seed"], files, versions,
+    cfg = with_strangers(strong("outside-2" if fifth else "outside", f"The outside bot's exam: {', '.join(names)}, against {BEST}.", x["seed"], files, versions,
                                 [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
     cfg["fetched"], cfg["same cards"] = ["b"], True
     cfg["agents"]["bot"], cfg["attack"] = "plcp:{b}", dict(GUEST_DEALS)

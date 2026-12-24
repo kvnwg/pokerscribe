@@ -9,9 +9,8 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **Before step 1, all of these:**
 
 - `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has one line there, the name of its frozen page: what isn't ready says `no`, and changes nothing for the others.
-- The code of every version that sits is on main, with this folder.
+- The code of every version that sits is on main, with this folder. **The council needs the repair of `claude/council-draw-1`** (`PLAN.md`, "Two steps"): without it its few sessions say far too little.
 - The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages in this folder have no blanks left, and the council's is the one of decision 5.
-- fcpa6's second reading on B, for $0, is in (`PLAN.md`, "What the attackers found on B"). If it wins 7 or more from B, ask the manager first: B would then more likely fail than pass.
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
   `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step, `b-river` must say `no`, and `b-council` with `r4-river` takes about as long as all three do in two steps.
 - `b-river` and `r4-river` each say `no` unless its own free match passed by its own rule. `b` says `no`: it then only measures.
@@ -91,8 +90,16 @@ cd ~/pokerscribe && .venv/bin/python -m pip install treys ./engine/crates/py && 
 cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/exam-outside.json --ledger docs/research/exam_ledger.csv ~/exam-outside/results
 ```
 
-**Afterwards, one pull request** with the result. `BEST` in `tools/exam/make_config.py` changes only after the owner's yes, and to `b` only if B alone was a version and passed
+**Afterwards, one pull request** with the result. Which of several is the bot stands on the page of step 7. `BEST` in `tools/exam/make_config.py` stays R4: a yes to a bot changes nothing for our own files
 (`PLAN.md`, "What each verdict means"). `OLD_TABLES` there becomes `False` if this was the second exam with the seven old tables.
+
+**The next version**, the council and search on the river in one bot, say. It takes no new code in this folder or in `tools/exam`. Its own code is on main, frozen, and its free check has passed:
+
+1. A page `next.json` beside the others, all in quotes: `called` (its name in words), `agent`, `frozen in`, `label`, `speed`, `attackers`, `fakes weakness` (a figure like `+10.0 ± 0.5`), `how`.
+   `agent` is its whole name with `{b}` for the outside bot's file, or `{r4}`: `council:plcp:{b}&map=1&...&river=0.2`. A clock, a blind guess that grows and a focus on its own hand are refused.
+2. In `settings.json`: `fifth` says `next.json`, `judging seeds` says `1,316,722 to 1,316,724`. Whoever is the bot by then keeps its switch, the others say `no`. The owner's words are asked again, for this launch.
+3. `frozen in` of the one that sits again may name an older commit than the new code. `prepare.py sources` then stops. Its makers first show that it still plays the same moves, and name the new commit.
+4. The steps above, with `cloud-exam-outside-2.env`, `exam-outside-2.json` and `~/exam-outside-2` in every command. `prepare.py` makes these names itself, and the run is called `exam-outside-2`.
 
 **If something isn't as it must be**
 
