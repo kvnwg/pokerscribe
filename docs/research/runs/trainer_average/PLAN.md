@@ -165,6 +165,17 @@ errors, same sign at 9M), **and** checks 2 and 3 with the same numbers as C. The
 new trainer carry more old play than R+ does. **G** is today's trainer code with only the setting changed: discounts every 121,500 rounds up to 4.86M (27% of 18M), regrets and average alike. Seed 1,317,387. It is read against
 the stranger, beside A. It decides nothing here. If it does better than A by 0.5 or more, the next full-size test should use it.
 
+**Leduc on G, exact, 6 seeds (24 December 2026, 05:55 UTC).** Discounts in 40 steps during so much of the run: S 6.75% (as p3 of the failed run), G 27% (as R+), H all of it. F and C for comparison.
+
+| Distance from perfect play | None | S | G | H | C | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 players, 100,000 rounds | 0.0597 | 0.0579 | 0.0534 | 0.0559 | 0.189 | 0.191 |
+| 3 players, 10,000 rounds | 1.365 | 1.267 | 1.148 | 1.112 | 1.401 | 1.416 |
+| 3 players, 100,000 rounds | 0.242 | 0.197 | 0.173 | 0.170 | 0.347 | 0.346 |
+
+With three players the longer discount is about 9 to 12% closer to perfect play than the failed run's. With two the difference isn't clear. F does what C does, as it should. So on the real tree **H** (discounts every 450,000 rounds up to 18M, seed
+1,317,388) is read beside G, also reported only.
+
 ## Reported, never decides
 
 The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time

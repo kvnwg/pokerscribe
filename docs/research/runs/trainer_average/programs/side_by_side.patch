@@ -1,5 +1,5 @@
 diff --git a/engine/crates/cfr/src/hands.rs b/engine/crates/cfr/src/hands.rs
-index 2da36af..673d735 100644
+index 2da36af..8bfef18 100644
 --- a/engine/crates/cfr/src/hands.rs
 +++ b/engine/crates/cfr/src/hands.rs
 @@ -33,6 +33,7 @@ use crate::dense::DenseLayout;
@@ -64,7 +64,7 @@ index 2da36af..673d735 100644
 +    let mut weights = [0.0; 8];
 +    for (w, side) in weights.iter_mut().zip(sides) {
 +        let Average::Range { every, growing } = side.average else {
-+            unreachable!()
++            continue; // the dealt hand with weight t: added in `other`
 +        };
 +        if t.is_multiple_of(every as u64) {
 +            // In millions, so that 32 bits hold the sums.
@@ -93,13 +93,14 @@ index 2da36af..673d735 100644
          assert!(hands <= MAX_HANDS, "at most {MAX_HANDS} hands");
          s.rounds.iter_mut().for_each(|r| r.ready = false);
          if range.is_some() {
-@@ -434,10 +487,14 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
+@@ -434,10 +487,15 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
              cuts_used: 0,
              others: [[u16::MAX; MAX_ROUNDS]; MAX_SEATS],
              dealt,
 +            own,
 +            sides,
 +            weights,
++            t: t as f64 * 1e-6,
              range,
              ranges: &mut s.ranges,
              path: Path::START,
@@ -109,7 +110,7 @@ index 2da36af..673d735 100644
              nodes: 0,
              waits: 0,
          };
-@@ -475,6 +532,10 @@ struct Traversal<'a, G: HandGame> {
+@@ -475,6 +533,12 @@ struct Traversal<'a, G: HandGame> {
      dealt: bool,
      /// The weight with which the strategies of the whole range are ([`Average::Range`]).
      range: Option<f64>,
@@ -117,10 +118,28 @@ index 2da36af..673d735 100644
 +    learn: bool,
 +    sides: &'a [Side],
 +    weights: [f64; 8],
++    /// The iteration in millions.
++    t: f64,
      ranges: &'a mut Ranges,
      path: Path,
      rng: &'a mut Rng,
-@@ -782,7 +843,18 @@ impl<G: HandGame> Traversal<'_, G> {
+@@ -674,6 +738,15 @@ impl<G: HandGame> Traversal<'_, G> {
+         if let (Some(sum), true) = (place.sum, self.dealt) {
+             let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+             self.core.sums.add_plain(sum, probs);
++            for side in self.sides {
++                if side.average == Average::Dealt {
++                    if round == self.first {
++                        side.first.add_weighted(sum, probs, self.t);
++                    } else {
++                        side.rest.add_weighted(sum, probs, self.t);
++                    }
++                }
++            }
+         }
+         let action = self.rng.sample(probs);
+         if let Some(weight) = self.range {
+@@ -782,7 +855,18 @@ impl<G: HandGame> Traversal<'_, G> {
          }
          if let Some(sum) = place.sum {
              let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
@@ -140,7 +159,7 @@ index 2da36af..673d735 100644
          }
          let played = &strategy[action];
          let mut all = 0.0;
-@@ -847,6 +919,9 @@ impl<G: HandGame> Traversal<'_, G> {
+@@ -847,6 +931,9 @@ impl<G: HandGame> Traversal<'_, G> {
                  v[b] -= out[b];
              }
          }
@@ -164,7 +183,7 @@ index 580e1b2..12ecd11 100644
      LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Memory, Pruning, Sampling,
  };
 diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
-index 8ef0c99..dbbb44b 100644
+index 8ef0c99..8cf05f3 100644
 --- a/engine/crates/cfr/src/mccfr.rs
 +++ b/engine/crates/cfr/src/mccfr.rs
 @@ -28,13 +28,13 @@ use std::time::Instant;
@@ -250,8 +269,17 @@ index 8ef0c99..dbbb44b 100644
      }
  
      /// The last iteration that can run before the next discount is due.
+@@ -1157,7 +1201,7 @@ impl<G: Game + Sync> Solver for Mccfr<G> {
+             match e.sum {
+                 Some(sum) => {
+                     for (i, x) in sums[set.range()].iter_mut().enumerate() {
+-                        *x = self.core.sums.get(sum + i);
++                        *x = self.sum_at(sum + i);
+                     }
+                 }
+                 None => self.core.regret.matching(e.offset, &mut sums[set.range()]),
 diff --git a/engine/crates/cfr/src/store.rs b/engine/crates/cfr/src/store.rs
-index 2014c67..a33de1e 100644
+index 2014c67..fba2958 100644
 --- a/engine/crates/cfr/src/store.rs
 +++ b/engine/crates/cfr/src/store.rs
 @@ -16,7 +16,7 @@
@@ -271,7 +299,22 @@ index 2014c67..a33de1e 100644
  
  /// A cell that can be written to a checkpoint and read back, as its
  /// little-endian bytes.
-@@ -899,6 +900,51 @@ impl Sums {
+@@ -812,6 +813,14 @@ impl Sums {
+         }
+     }
+ 
++    /// LAB: adds `w * probs[i]` to slot `offset + i`.
++    pub fn add_weighted(&self, offset: usize, probs: &[f64], w: f64) {
++        for (c, &p) in self.0.slice(offset, probs.len()).iter().zip(probs) {
++            let x = f64::from_bits(c.load(Ordering::Relaxed)) + w * p;
++            c.store(x.to_bits(), Ordering::Relaxed);
++        }
++    }
++
+     /// Adds `weight * chance[m] * probs[a][m]` to action `a` of set `m`, for `sets` sets in a
+     /// row from `offset`: a decision point's strategy for every bucket, each bucket with the
+     /// chance to be there. The caller holds the group's lock when other threads run.
+@@ -899,6 +908,57 @@ impl Sums {
      }
  }
  
@@ -293,6 +336,12 @@ index 2014c67..a33de1e 100644
 +            5 => self.of::<5>(offset, sets, probs, chance, weight as f32),
 +            6 => self.of::<6>(offset, sets, probs, chance, weight as f32),
 +            n => panic!("{n} actions"),
++        }
++    }
++    pub fn add_weighted(&self, offset: usize, probs: &[f64], w: f64) {
++        for (c, &p) in self.0.slice(offset, probs.len()).iter().zip(probs) {
++            let x = f32::from_bits(c.load(Ordering::Relaxed)) + (w * p) as f32;
++            c.store(x.to_bits(), Ordering::Relaxed);
 +        }
 +    }
 +    fn of<const A: usize>(&self, offset: usize, sets: usize, probs: &[Row], chance: &Row, w: f32) {

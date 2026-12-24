@@ -24,6 +24,9 @@ fn way(name: &str) -> Average {
         "B" => range(1, false),
         "C" => range(1, true),
         "D" => range(4, false),
+        "E" => range(4, true),
+        // As a side average: the dealt hand with weight t.
+        "F" => Average::Dealt,
         x => panic!("{x}"),
     }
 }
@@ -46,9 +49,10 @@ fn main() {
             let out = Path::new(&a[2]);
             std::fs::create_dir_all(out).unwrap();
             let points: Vec<u64> = a[3].split(',').map(|x| x.parse().unwrap()).collect();
-            let names: Vec<&str> = a.get(4).map_or("A,B,C,D,L", |x| x).split(',').collect();
+            let names: Vec<&str> = a.get(4).map_or("A,B,C,D,E,F,L", |x| x).split(',').collect();
             let mut s = spec.solver(build(), None).unwrap();
-            for side in ["B", "C", "D"] {
+            let sides: Vec<&str> = names.iter().copied().filter(|n| !["A", "L"].contains(n)).collect();
+            for side in &sides {
                 s.add_side(way(side));
             }
             let mut seconds = 0.0;
@@ -72,7 +76,7 @@ fn main() {
                     s.set_read(match name {
                         "A" => Read::Own,
                         "L" => Read::None,
-                        n => Read::Side(["B", "C", "D"].iter().position(|x| *x == n).unwrap()),
+                        n => Read::Side(sides.iter().position(|x| *x == n).unwrap()),
                     });
                     let path = out.join(format!("{name}-{point}.bps"));
                     let t = Instant::now();
