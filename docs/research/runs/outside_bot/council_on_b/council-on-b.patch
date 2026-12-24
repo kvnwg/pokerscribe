@@ -1,6 +1,6 @@
-From 0daf39d5f9c5df412b8b08423d0a97679d0285c9 Mon Sep 17 00:00:00 2001
+From 1556b08e15e9689db462e5bd51030b2f3ccbbd09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:41:54 +0000
+Date: Thu, 24 Dec 2026 11:47:57 +0000
 Subject: [PATCH] The council on the outside bot's file:
  council:plcp:FILE?tables=DIR, and what it does where nothing is stored
 
@@ -11,6 +11,7 @@ Subject: [PATCH] The council on the outside bot's file:
   council is quiet for the rest of the hand (`gaps.rs`). `quiet=X|off` is the switch.
 - Our own files always have an answer, so nothing changes on them: the same rows to the last digit on a lab file,
   with memory and without, with a salt and without.
+- The outside bot's file refuses a table with an ante, under the council and by itself (`plcp:` alone was let in).
 - `--example gaps` counts how often it happens at a table; the lab takes the new name.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -30,9 +31,9 @@ Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
  engine/crates/council/tests/common/holed.rs |  70 +++++++++
  engine/crates/council/tests/gaps.rs         | 165 ++++++++++++++++++++
  engine/crates/outside/src/plcp/reader.rs    |  18 +++
- engine/crates/search/src/agents.rs          |  30 +++-
- engine/crates/search/tests/council_name.rs  |  89 +++++++++++
- 16 files changed, 781 insertions(+), 79 deletions(-)
+ engine/crates/search/src/agents.rs          |  41 ++++-
+ engine/crates/search/tests/council_name.rs  |  93 +++++++++++
+ 16 files changed, 795 insertions(+), 80 deletions(-)
  create mode 100644 engine/crates/council/examples/gaps.rs
  create mode 100644 engine/crates/council/src/gaps.rs
  create mode 100644 engine/crates/council/tests/common/holed.rs
@@ -1139,10 +1140,10 @@ index 9c8bee9b..43b49cbc 100644
              for &a in &all.moves {
                  let mut range = vec![0.0; NUM_COMBOS];
 diff --git a/engine/crates/search/src/agents.rs b/engine/crates/search/src/agents.rs
-index 430587de..ba2882cd 100644
+index 430587de..0584cc51 100644
 --- a/engine/crates/search/src/agents.rs
 +++ b/engine/crates/search/src/agents.rs
-@@ -360,17 +360,37 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+@@ -360,23 +360,52 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
      let rest = name.strip_prefix(council::agent::PREFIX)?;
      let open = || {
          let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
@@ -1158,12 +1159,21 @@ index 430587de..ba2882cd 100644
      Some(open())
  }
  
-+/// Whether the file under a council may play at a table with this ante. The outside bot's (`plcp:FILE`) has no
-+/// header of ours, and its reader knows no table with one.
++/// Whether the file under a council may play at a table with this ante.
 +fn check_council_ante(name: &str, file: &Path, table: Chips) -> Result<(), String> {
-+    let outside = file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP));
-+    let trained = if outside { 0 } else { trained_ante(name, file, None)? };
-+    check_ante(name, trained, table)
++    if file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP)) {
++        return check_outside_ante(name, table);
++    }
++    check_ante(name, trained_ante(name, file, None)?, table)
++}
++
++/// The outside bot's file has no header of ours, and its reader knows no table with an ante. ([`check_ante`]
++/// would let a file trained without one play anywhere.)
++fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
++    match table {
++        0 => Ok(()),
++        _ => Err(format!("{name}: the outside bot's file plays without an ante, the table's is {table}")),
++    }
 +}
 +
 +/// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
@@ -1185,12 +1195,19 @@ index 430587de..ba2882cd 100644
  /// The agent a name `plcp:<file>?tables=<dir>` asks for: an outside bot's strategy file and its card
  /// groups, read by us (`outside::plcp`). It draws its moves as the bot's own server does. `None` for any
  /// other name; an error when a file can't be opened, or at a table with an ante.
+ pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+     let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;
+-    Some(check_ante(name, 0, ante).and_then(|()| {
++    Some(check_outside_ante(name, ante).and_then(|()| {
+         outside::plcp::reader::Reader::named(rest)
+             .map(|r| outside::plcp::reader::agent(name, Arc::new(r)))
+     }))
 diff --git a/engine/crates/search/tests/council_name.rs b/engine/crates/search/tests/council_name.rs
 new file mode 100644
-index 00000000..c5d31250
+index 00000000..0fc301a0
 --- /dev/null
 +++ b/engine/crates/search/tests/council_name.rs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,93 @@
 +//! `council:plcp:FILE?tables=DIR`: the council on the outside bot's file, opened by its name as an agent and as
 +//! a strategy that the attackers read. The file here is a made-up one without a single entry, so the bot
 +//! plays its rule everywhere, and the council has to be quiet everywhere.
@@ -1276,8 +1293,12 @@ index 00000000..c5d31250
 +    let why = |name: &str| search::agents::agent(name, 0, &Rake::NONE).err().expect("a refusal");
 +    assert!(why(&name("&read=never-all-in")).contains("read="));
 +    assert!(why("council:plcp:nowhere.plcp").contains("tables="));
-+    let ante = search::agents::agent(&name(""), 100, &Rake::NONE).err().expect("a refusal");
-+    assert!(ante.contains("ante"), "{ante}");
++    let path = dir.display();
++    for name in [name(""), format!("plcp:{path}/empty.plcp?tables={path}")] {
++        assert!(search::agents::agent(&name, 0, &Rake::NONE).is_ok());
++        let ante = search::agents::agent(&name, 100, &Rake::NONE).err().expect("a refusal");
++        assert!(ante.contains("ante"), "{ante}");
++    }
 +    fs::remove_dir_all(dir).expect("the folder goes");
 +}
 -- 

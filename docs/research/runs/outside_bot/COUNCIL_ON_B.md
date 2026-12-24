@@ -97,7 +97,8 @@ else, so it runs here, on this command. Whoever runs it again gets the same rows
 | --- | --- |
 | The council on our reader, by name: `council:plcp:FILE?tables=DIR&...`, for the exam, the arena and the attackers (`search lbr6`) | Built |
 | The treatment, with tests on the toy with the hole and on a made-up file in B's format | Built |
-| Nothing changes on our own files | Checked against #351 on a lab file: the same rows to the last digit in 16 sessions with memory, without, and without a salt; the same 40 deals of fcpa6 |
+| Nothing changes on our own files | Checked against #351 on a lab file: the same rows to the last digit in 16 sessions with memory, without, and without a salt (again after the last merge); the same 40 deals of fcpa6 (before it) |
+| Tests of the arena, council, exam and outside crates, search's own and the new one on the name | 220 pass, 2 are the usual slow ones left for the night |
 | Speed (24 sessions, 4 threads, with the reader before it was made faster) | A decision takes 6 to 9 ms in the middle. At 99% 64 to 100 ms while B's file still comes from the disk, 27 to 37 once it is in memory, 234 at worst. The notes are 28 to 52 ms more for each decision |
 | The trial | See section 4 |
 | **Next, in this order** | |
@@ -105,7 +106,7 @@ else, so it runs here, on this command. Whoever runs it again gets the same rows
 | 2. The exam's settings file for the council on B | After the trial, if it pays. #359 has the kit |
 
 **Where the code is.** It stands on two branches that aren't on main yet, `claude/council-5` (the council, frozen) and `claude/outside-reader-1` (the reader). Until it has a branch
-of its own it lies here as a patch:
+of its own it lies here as a patch (the raw output is in `council_on_b/results.txt`):
 
 ```
 git checkout -b claude/council-on-b 12dfd64b             # claude/council-5
@@ -115,6 +116,7 @@ git am docs/research/runs/outside_bot/council_on_b/council-on-b.patch
 
 - **The two branches don't merge cleanly with each other:** both change `search/src/agents.rs` at the same place. The patch puts back what `-X theirs` drops there.
 - **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** This patch replaces it.
+- **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. The patch refuses it.
 - **The freeze:** `FROZEN.md` names the whole `engine/` folder. On our own files not one move changes, so the version is the same; but the folder isn't, and the freeze needs a line
   about that when this is merged.
 
