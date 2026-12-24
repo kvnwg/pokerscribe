@@ -1,4 +1,4 @@
-"""The sums behind PLAN.md's length and price. ``python3 length.py`` prints them; nothing reads its
+"""The sums behind the plan's length and price (PLAN.md, DETAILS.md). ``python3 length.py`` prints them; nothing reads its
 output."""
 import math
 
