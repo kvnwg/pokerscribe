@@ -11333,6 +11333,62 @@ multiway fix) its challenger. S as judged gets no new reading.
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
 
+## S1b limp review, item 5: the targeted remedies screen (19 to 24 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/remedies_screen/` (PREREG.md committed before any reading; seeds
+1,316,241 to 1,316,270; analysis run once, on 23 Dec). Lab scale (k10, 64M), two trainings an arm: S,
+M, L2; MW, L2W and SW (M, L2 and S with a one-pot raise on the menu in pots of three or more); MI (M
+with isolation raises that grow with the limpers). At play time: the router R (S, with M after an
+opponent's limp) and `last-node`. X3 is LBR6-fcpa6's gain over S in flops of three or more, bb/100. No
+gate, rule, B0 or LBR6 gate changed.
+
+- **A multiway pot-size raise closes the hole by the registered rule, and it repairs.** X3: M +6.87 ±
+  0.58, MW +2.10 ± 0.58 (minus M, z -7.6), L2 +3.78 ± 0.53, L2W +0.09 ± 0.55 (minus L2, z -6.5). After
+  the fact: LBR6 reaches limped pots of three or more as often against MW as M and wins 0.42, not 0.77 bb
+  a hand; +3.85 of M's +7.04 stays. Against SW, which has the raise too, MW is still +4.77 ± 0.60.
+- **The leak is a general multiway one**: SW is 2.55 ± 0.95 less exploitable than S (z -2.7). Without
+  its own bets and raises (`fc6`) LBR6 keeps 0.18 of M's X3.
+- **MI fails the rule** (X3 +5.65 ± 0.55). After the fact, on one seed, it cuts a second hole the raise
+  leaves alone: wide-T in limp-raised pots, M +56.1 ± 4.6, MW +58.8 ± 4.6, MI +22.3 ± 3.4 over S.
+- **R passes as written**, but gives up our own limps, and fcpa6 and wide-T never limp first, so they
+  read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
+- **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
+- **Missing size or misread size? Leans to misread** (`SPLIT.md`, read once on 23 Dec): with the misreading
+  switched back on, MW loses about what M loses. Share of the repair from reading the raise right 0.85 ± 0.09 (95%
+  0.66 to 1.03; known to be biased up).
+- **Part A of the addendum (`RUNG.md`), read once on 23 Dec. Both fixes together (MWI) pass every rule**: X3
+  +0.67 ± 0.56 (minus M, z -10.0), strength against M -1.22 ± 1.43, no wide-T flag, tree 3.15 times S's (MW
+  3.94). MI's result repeats on seed 2 (-26.0 ± 3.6, z -7.2); MWI cuts the second hole by almost half, M +56.2 ±
+  2.7 to +31.2 ± 2.1.
+- **Whether the repair holds off its own size is not settled**: against wide-T, MW minus M in flops of three or
+  more is -4.86 ± 2.55 (z -1.91, the bar was -2), all of it in raised pots. wide-T plays a limped pot of three
+  or more in 0.8% of its hands, so it can't test the hole.
+- **One raise size is a partial fix** (`OFFSIZE.md`, read once on 23 Dec). Against `off6` (fcpa6 with 0.5 and 2
+  pots in place of one), limped pots of three or more: M +9.16 ± 0.35 (one pot: +7.04), MW +6.92, MWI +5.31. Share
+  repaired: MW 0.24 (95% 0.17 to 0.32; 0.45 at one pot), **not settled, on the does-not-hold side**; MWI 0.42 (0.36
+  to 0.48; 0.57), **holds**. After the fact, both play such a hand about a quarter better than M; MWI also meets
+  fewer.
+- **At those sizes MWI and L2W still pass the screen's rule, MW doesn't** (`OFFSIZE2.md`, read once on 23 Dec). X3
+  over S: M +9.36 ± 0.63, MW +4.96 (0.53 of M's), MWI +2.52 ± 0.61 (0.27), L2 +4.39 (0.47), L2W +2.01 ± 0.59
+  (0.21). **L2W's repair of limped pots does not hold** (0.10 of L2's loss, 95% -0.03 to 0.22; 0.42 at one pot). SW
+  stays below S (total -2.44 ± 0.96).
+- After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
+  the same trees without it (z -2.1, SE over decks only).
+- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI passes both
+  rules: no loss of M's strength seen, and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
+  +0.04 ± 0.76), MW +1.48 ± 0.71, R +1.76 ± 0.47. **L2W (-0.28 ± 0.68) and SW (-0.37 ± 0.67) lose M's strength** (z -3.26
+  and -3.34). MW minus SW +1.85 ± 0.78. X3: M +6.87 ± 0.74, MW +2.65 ± 0.77, MWI +0.26 ± 0.73, L2W -0.42 ± 0.71, SW
+  -1.98 ± 0.65: "still closed" for all four. Limped pots of three or more didn't change with four times the
+  training (M +6.47, then +6.51). The multiway raise's cost: MW minus M -0.78 ± 0.74.
+- **A finer test sees MWI lose some of it.** The bigger tree's check (`big_tree/free_check/AT_256M.md`) played the same S,
+  M and MWI files at ten weaker tables, 6 million hands each. Over S: M +2.25 ± 0.12, MWI +1.35 ± 0.12; at the exam's three
+  kinds +2.78 ± 0.21 and +0.98 ± 0.20; against five pot raisers +11.7 ± 0.9 and +64.3 ± 0.9. **Its answer: the tables pass**, so its
+  plan goes to the owner again. After the fact, MWI minus M is -0.91 ± 0.12 over the ten and -0.52 ± 0.15 at our seven, which our
+  own test (+0.04 ± 0.76) was too coarse to see.
+- Recommendation: MWI in the full-scale design. L2W is no longer an equal fallback. The other raise sizes and wide-T
+  weren't read at 256M.
+- Cost: $0 (this container).
+
 ## Neural ladder N1: heads-up short stacks, push-or-fold and 20bb pass (18 to 23 Dec 2026, $0)
 
 `ROADMAP.md`, 5.2, arm (a) (N0's MMD self-play). Pre-registration `runs/n1/PREREG.md` with
