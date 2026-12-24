@@ -1,0 +1,17 @@
+[package]
+name = "play"
+version = "0.1.0"
+edition = "2021"
+description = "A table at which one person plays against our bots, one move at a time, with play chips: the engine part of the app's window (app/play)."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+council = { path = "../council" }
+eval = { path = "../eval" }
+exam = { path = "../exam" }
+lbr = { path = "../lbr" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+outside = { path = "../outside" }
+search = { path = "../search" }
+serde_json = "1"
