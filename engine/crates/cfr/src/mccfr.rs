@@ -934,6 +934,56 @@ impl<G: Game> Mccfr<G> {
         }
     }
 
+    /// Lets `f(key, regrets, strategy_sums)` change the numbers of every information set of the
+    /// dense layout's groups `groups`, in the order of [`Mccfr::for_each_dense_set`]. What `f`
+    /// leaves in the slices is stored: regrets in the storage's own precision and range, never
+    /// below [`MccfrConfig::regret_floor`]. For starting a run from numbers of another one
+    /// (`docs/research/runs/trainer_hands/train_on/`); no training calls it by itself.
+    ///
+    /// Panics if the solver has no dense layout, or if `groups` is not a range of its groups.
+    pub fn edit_dense_sets(
+        &mut self,
+        groups: std::ops::Range<usize>,
+        mut f: impl FnMut(InfoKey, &mut [f64], &mut [f64]),
+    ) {
+        let Places::Dense(layout) = &self.core.places else {
+            panic!("edit_dense_sets writes to the dense layout, and this solver has the index");
+        };
+        assert!(
+            groups.start <= groups.end && groups.end <= layout.groups(),
+            "groups {}..{} of a dense layout of {}",
+            groups.start,
+            groups.end,
+            layout.groups()
+        );
+        let (regret, sums) = (&self.core.regret, &self.core.sums);
+        let (mut r, mut s) = (Vec::new(), Vec::new());
+        for (key, p) in layout.sets_in(groups.start, groups.end) {
+            r.clear();
+            s.clear();
+            r.extend((0..p.num_actions).map(|i| regret.get(p.offset + i)));
+            if let Some(sum) = p.sum {
+                s.extend((0..p.num_actions).map(|i| sums.get(sum + i)));
+            }
+            f(key, &mut r, &mut s);
+            assert!(
+                r.len() == p.num_actions && r.iter().chain(&s).all(|x| x.is_finite()),
+                "information set {key:#x}: every regret and sum is a finite number"
+            );
+            for (i, &x) in r.iter().enumerate() {
+                if x != regret.get(p.offset + i) {
+                    regret.set(p.offset + i, x);
+                }
+            }
+            for (i, &x) in s.iter().enumerate() {
+                let slot = p.sum.expect("sums were given") + i;
+                if x != sums.get(slot) {
+                    sums.set(slot, x);
+                }
+            }
+        }
+    }
+
     /// The information sets of one part seen so far: all of the index's, the dense
     /// layout's with a number that is not zero.
     fn for_each_seen_in(&self, part: usize, mut f: impl FnMut(Slots)) {
