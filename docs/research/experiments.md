@@ -11784,6 +11784,15 @@ groups, 18M rounds on 4 threads, several averages from one training. Rule writte
 - **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
 - The engine is unchanged. The two repairs are kept as patches with their tests.
 
+## A fourth kind of weak player, written blind (24 Dec 2026, $0)
+
+`engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.
+
+- **Who they are:** players who go by feeling. They picture a few hands, hate losing more than they like winning, and have good and bad evenings. No rule about any kind of hand.
+- **They look like loose real players** (39% of hands played, real loose ones 45%; 40% see a flop, real 39%; 30% of flops go to a showdown, real 29%), and unlike the exam's three kinds (23% to 28% played).
+- Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
+- **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

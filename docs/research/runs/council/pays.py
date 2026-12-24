@@ -109,7 +109,7 @@ def gain(folder, who, hands, told):
 
 def attack(folder):
     truly = gave(Path(folder) / "acts_gave.csv")
-    worst, gains = [], defaultdict(list)
+    worst, gains, leaves = [], defaultdict(list), []
     print("acting weak, hands | truly gave | open hands bought (first round, later ones) | fcpa6 wins a hand | worth, bb/100 | with frozen accounts")
     for who, sessions in truly.items():
         told = councils(Path(folder) / f"odds_{who}.txt")
@@ -127,6 +127,12 @@ def attack(folder):
             rounds = int((left - first) // (hands + later)) if again > 0 else 0
             worth = (net + rounds * again) * 100 / HANDS
             wrong = math.hypot(error(price) * (1 + rounds), its * (first + rounds * later)) * 100 / HANDS
+            # who leaves when the councils close and sits down under a new name: per 100 hands, against five councils and against one alone,
+            # whose price is that of a table where nobody else may be a council
+            alone = mean(covered((c[0], PAYS, c[2]), left) for c in every)
+            for one, bought, win, its_win in [("five councils", first, g, its), ("one council", alone, g / 5, its / 5)]:
+                per = 100 / (hands + bought)
+                leaves.append((one, (win * bought - mean(price)) * per, math.hypot(error(price), its_win * bought) * per, f"{who}, {hands} hands of acting and {bought:.0f} open ones"))
             frozen = (g * left * mean(covered(c, 1) for c in every) - mean(price)) * 100 / HANDS
             worst.append((worth, wrong, f"{who}, {hands} hands"))
             print(f"{who:8} {hands:4} | {show(mean(price), error(price))} | {first:5.1f} {later:5.1f} | {g:+.3f} ± {its:.3f} | {show(worth, wrong)} ({1 + rounds} rounds) | {frozen:+6.2f}")
@@ -154,6 +160,9 @@ def attack(folder):
         print(f"{path:19} {len(rows)} sessions: strikes in {mean(sum(r['struck'] for r in x) for x in rows.values()):5.1f} hands, open {mean(struck):5.1f} ± {error(struck):.1f}, truly gave {show(mean(paid), error(paid))}, "
               f"a strike books {fills:+.3f} a hand, worth {show(worth, wrong)}; chips {show(mean(chips), error(chips))}")
     worth, wrong, what = max(worst)
+    for one in ("five councils", "one council"):
+        _, per, its, how = max(x for x in leaves if x[0] == one)
+        print(f"who leaves and comes back under a new name, {one}: {show(per, its)} bb/100 at best ({how})")
     print(f"the best attack: {what}, {show(worth, wrong)}; bar 2 allows +5")
 
 

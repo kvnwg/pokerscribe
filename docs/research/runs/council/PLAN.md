@@ -812,6 +812,11 @@ the average of the three kinds, and is above the plain file at each kind by 2.5 
 - *Why live:* a strike is an odd way to play, so it may book something itself. If its own shown hands look like gifts, the account fills up while they win. Only this run can see that. Its open hands are
   counted, and its gifts are priced. Its chips are told, but they are too noisy to decide.
 
+**Beside bar 2, no bar: the player who leaves** (the manager's, 12:12 UTC, added while bar 1 was running and before any figure was read). The credit is given once a session, and the
+readings above divide by 300 hands. Somebody who uses up the credit and sits down again under a new name gets it again. So the worth per 100 hands is told too, from the same runs,
+at the length that is best for the attacker: against five councils, and against **one council alone**, whose price is 0.06 and whose loss is a fifth. That last figure is the one that counts for a bot
+that sits alone. If it is above 5, it goes into the first lines of the result.
+
 **Bar 3: five strong strangers.** 200 sessions, priced: the lower 95% bound is above -1.
 
 **The order:** bar 1, bar 3, then bar 2. If bar 1 or bar 3 fails, of bar 2 only the live fakers are played, because they say whether the idea is safe at all. **If all three hold:** freeze it, one reading at the
