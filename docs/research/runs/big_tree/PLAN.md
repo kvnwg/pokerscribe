@@ -194,7 +194,9 @@ L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion o
 | What is known of it | The lab only | Strong and weak tables: the trial, above. At its own gate both attackers won too much, and its last doubling gave +0.18 ± 0.47 at the tuning tables |
 | Memory, a checkpoint, a file | 99, 99 and 16.5 GB | 88, 88 and 14.7 GB |
 
-**Does today's trainer read that checkpoint?** By the code, yes: the format is the same, and the speed-ups changed no number. TEST: ____
+**Does today's trainer read that checkpoint?** Yes, tested. Route L's own program trained its tree at 10 groups to
+400,000 iterations and today's went on to 800,000. The checkpoint was the same, byte for byte, as one from Route L's program that never stopped (one
+thread; `free_check/option_c.sh`).
 **Is it the same training as a run that never stopped?** Yes. The discounts ended at 280 million, long before the checkpoint. Neither run
 prunes. The checkpoint holds the state of every thread's random numbers, so it needs 64 threads again, which this machine has.
 The new trainer (B) can't read it.

@@ -57,9 +57,13 @@ option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`
 50,600 iterations a second and `six-mwi` 35,800: **0.71**, the same as with the new trainer. An iteration visits 1.27 times as many decision
 points. With 200 groups it can't be measured here: today's trainer touches the whole memory within seconds, and this machine has 16 GB.
 
+**Option C's checkpoint (done).** Route L's program trained its tree at 10 card groups to 400,000 iterations and saved. Today's program went on to
+800,000. Its checkpoint is the same, byte for byte (sha256 e51fefbd...), as that of Route L's program going there without a stop. One thread,
+seed 1,317,223, nothing read for strength (`option_c.sh`).
+
 **The rest** isn't in yet. `run.sh` makes it.
 
 ## Files
 
-`run.sh` runs everything after the trainings of S and MWI, `read.py` applies the rules to its results, `train.sh` makes the files. The
+`run.sh` runs everything after the trainings of S and MWI, `read.py` applies the rules to its results, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
 seats are played by `engine/crates/exam/examples/free_check.rs`.
