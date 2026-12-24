@@ -25,8 +25,9 @@ B = {"ours": 1.25, "strangers": 1.41, "formula": -0.36, "amateur": -0.23, "learn
 WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
 # What the council adds, on R4 (../council/chances.py, its case 1). On B nobody has measured it.
 COUNCIL = {k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}
-# One session's spread of B against R4, and one deal's of an attacker, B against R+ (dry_run.py on lab files).
-SPREAD = {"strong": 45, "turned": 45, "formula": 42, "amateur": 50, "learned": 47, "fcpa6": 550, "wide-t": 700}
+# One session's spread of B against one of our files, measured with B's real file (dry_run.py; the weak kinds agree with AS_BASE.md's errors), and one
+# attacker's deal, B against R+.
+SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 550, "wide-t": 700}
 # The council's page adds R4's own spread against R+ to an attacker's. Here that is already in it.
 SPREAD.update({k: math.sqrt(SPREAD[k] ** 2 - K.R4_SPREAD[k] ** 2) for k in ("fcpa6", "wide-t")})
 ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
@@ -50,12 +51,14 @@ def chances(name: str, true, repeats: int, rng: random.Random) -> Counter:
     for _ in range(repeats):
         j = R.judge(row, K.drawn(row, cfg, true() if callable(true) else true, spread, rng))
         said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
+        if j["verdict"] == "not yet":
+            said.update({f"open {c['check']}" for c in j["conditions"] if c["state"] == "open"})
     return Counter({k: v / repeats for k, v in said.items()})
 
 
 def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
-    plain = {"turned": "the other seating", "strong": "strong files", "wide-t": "wide-T", "weak": "a weak kind"}
+    plain = {"strangers": "strangers", "turned": "the other seating", "strong": "strong files", "wide-t": "wide-T", "weak": "a weak kind"}
 
     def unsure() -> dict:
         return {**B, **{k: rng.gauss(B[k], WEAK_ERROR[k]) for k in R.WEAK}}
@@ -67,11 +70,12 @@ def main() -> None:
         ("With the council, which adds what it adds to R4", "b-council", lambda: truth(with_council(unsure()))),
         ("With the council, half of its gain at the weak tables", "b-council", lambda: truth(with_council(unsure(), 0.5))),
     ]
-    print("| The truth, the attackers winning no more than from R+ | Adopted | Refused | Not yet | What stops it |\n| --- | --- | --- | --- | --- |")
+    print("| The truth, the attackers winning no more than from R+ | Adopted | Refused | Not yet | What stops it | What leaves it open |\n| --- | --- | --- | --- | --- | --- |")
     for name, who, true in cases:
         c = chances(who, true, repeats, rng)
-        why = ", ".join(f"{plain.get(k[6:], k[6:])} {v:.2f}" for k, v in c.most_common() if k.startswith("fails") and v >= 0.005) or "nothing"
-        print(f"| {name} | **{c['adopt']:.2f}** | {c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {why} |")
+        stops, opens = (", ".join(f"{plain.get(w, w)} {v:.2f}" for k, v in c.most_common() if v >= 0.005 and (w := k[len(how):]) and k.startswith(how)) or "nothing"
+                        for how in ("fails ", "open "))
+        print(f"| {name} | **{c['adopt']:.2f}** | {c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {stops} | {opens} |")
     for what, steps in (("fcpa6", (0, 2, 4, 5, 6, 7, 8, 10, 15)), ("wide-T", (0, 5, 10, 15, 20, 30))):
         print(f"\nIf {what} really wins so much more from B than from R+: how often the attackers let B through")
         print(", ".join(f"+{x}: {1 - chances('b', truth(B, **({'fcpa6': x} if what == 'fcpa6' else {'wide': x})), repeats, rng)['fails ' + what.lower()]:.2f}" for x in steps))

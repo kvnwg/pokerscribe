@@ -356,6 +356,11 @@ NO_OUTSIDER = ("No bot of somebody else sits here, because the only one we have 
 MEETS_FILE = "it is another program's file in another tree, and BR6 trains only inside our own, so fcpa6 and wide-T decide"
 
 
+# The outside bot's file plays less like ours than any file of ours does: its result differs from R4's by 55 to 64 bb/100 a session, L4096's by 39 to 54. So it
+# takes more sessions to know each question to 0.22 in each test. For a plain file they are cheap.
+GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "turned": 30000, "old": 3000}
+
+
 def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
     """The exam of the outside bot's file ``b``, played by our own reader, and of the council on top of it, ``b-council``. The two are groups of
     their own, because the council thinks slowly and plays fewer sessions. Strangers are measured against the version: today's best is one here."""
@@ -367,7 +372,7 @@ def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
     cfg["fetched"], cfg["strangers"] = ["b"], [BEST] + cfg["strangers"]
     more = "" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"]
     cfg["agents"].update({"b": "plcp:{b}" + more, "b-council": council_on("plcp:{b}" + more, x["council"]["options"])})
-    cfg["rows"]["b"]["beside"] = [NO_OUTSIDER]
+    cfg["rows"]["b"].update(sessions=GUEST_SESSIONS, beside=[NO_OUTSIDER])
     cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
                                     beside=[NO_OUTSIDER, *council_beside("the outside bot's file", x["council"])])
     return cfg

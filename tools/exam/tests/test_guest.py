@@ -73,7 +73,7 @@ def test_the_config():
     # Each at its own size, on the same players, beside the same two files.
     arms = {x["group"]: x["arms"] for x in J.plays(cfg)}
     assert arms["versions"] == ["b", "r4", "r-plus"] and arms["council"] == ["b-council", "r4", "r-plus"]
-    assert R.row_config(cfg, "b")["sessions"] == MC.FULL and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS["strong"]
+    assert R.row_config(cfg, "b")["sessions"] == MC.GUEST_SESSIONS and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS["strong"]
 
 
 def test_a_better_answer_where_nothing_is_stored_is_part_of_the_version():
