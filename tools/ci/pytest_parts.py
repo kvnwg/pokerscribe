@@ -14,7 +14,8 @@ PART_1 = (  # the learners, whose tests train on PyTorch, and long tests of the 
     "app/tests/test_fanned.py",
 )
 PART_3 = (  # beside every folder but app/: more long tests of the app
-    "app/tests/test_advice_fuzz.py", "app/tests/test_b0_arena.py",
+    "app/tests/test_advice_fuzz.py", "app/tests/test_b0_arena.py", "app/tests/test_engine_bindings.py",
+    "app/tests/test_l3.py",
 )
 
 
