@@ -46,7 +46,7 @@ So with the new trainer the bigger tree isn't behind at equal time. But at 10 gr
 ### The test, planned at 200 groups (written before it runs)
 
 One training of `six-mwi` with 128 hands, 40 minutes on 4 threads, as today's tree had (`six-128-2`). By the paid run's points `six-128-2` stands about 1.6 behind R+ (estimated), so the stage is a realistic one.
-Then both files, with today's trainer's file beside them, on the same cards (`programs/tree100.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
+Then both files, with today's trainer's file beside them, on the same cards (`programs/tree60.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
 bets off the menu (resized bets, always the minimum raise, always the pot), and fcpa6 with 100,000 deals. The held-out tables aren't used.
 
 **The bigger tree should be the next full-size file if all of this holds** (the lab's own rule from `../tree_choice/PLAN.md`):
@@ -65,6 +65,7 @@ bets off the menu (resized bets, always the minimum raise, always the pot), and 
   9,000 to 1,300 rounds a second within 20 minutes, with the processors waiting 80% of the time. I stopped it at 6.1M rounds. Neither left a file, and nothing was read.
 - **What runs now:** both trees with **100 card groups**, built as the project's 200 are, 128 hands a deal, 40 minutes on 4 threads each, a file at half time and at the end. The same stranger (200 groups, other card tables),
   the same tables, seeds and four rules. Before the training a speed test of 3 minutes shows the memory. Over 7.6 GB there, it wouldn't fit after 40 minutes, and then both trees get 60 groups.
+- **Read at 18:16 UTC: 8.15 GB after the 3 minutes with 100 groups, so over the limit. Both trees run with 60 card groups,** as written above. Read "60" for "100" below.
 - **What this answers:** whether the bigger tree still wins when the trainer has much more to learn than the lab's 10 groups. 100 is closer to 200 than 10 is, but **it isn't 200.** If the rules hold, the last step to 200 stays
   open, and the plan has to say so. The paid job's own early looks at 30 and 60 minutes then meet it first.
 - **Is it too kind to the bigger tree?** Not in training: a full-size file gets about 30 times these rounds for twice the groups, so 15 times more for each situation (estimated), and this tree is the one that needs more. It is kind in one way:

@@ -1,5 +1,5 @@
-"""read_tree.py DIR : the bigger tree's test (../NEXT.md): its four rules, written before the training, applied to what tree100.sh wrote.
-mwi = the bigger tree, lean = today's tree, both 100 card groups, 128 hands a deal and 40 minutes; -1 = after 20 minutes. bb/100, ± one error."""
+"""read_tree.py DIR : the bigger tree's test (../NEXT.md): its four rules, written before the training, applied to what tree60.sh wrote.
+mwi = the bigger tree, lean = today's tree, both 60 card groups, 128 hands a deal and 40 minutes; -1 = after 20 minutes. bb/100, ± one error."""
 import csv, json, math, os, sys
 D = sys.argv[1]
 OLD = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247"]; WEAK = ["formula", "amateur", "learned"]; OFF = ["odd", "minraise", "raise"]
@@ -24,13 +24,13 @@ def edge(x):
     # file i alone: with lineup 0,1,1,1,1,1 that is the file (index 0), with 1,0,0,0,0,0 the stranger (index 1)
     print(f"  {x}: alone {a['bb_per_100']:+.2f} ± {a['se']:.2f}, the stranger alone {b['bb_per_100']:+.2f} ± {b['se']:.2f}")
     return (a["bb_per_100"] - b["bb_per_100"]) / 2, math.hypot(a["se"], b["se"]) / 2
-p, q = edge("mwi100-1"), edge("lean100-1"); print(f"After 20 minutes: bigger {show(p)}, today's {show(q)}, gap {show((p[0] - q[0], math.hypot(p[1], q[1])))}")
-m, l = edge("mwi100-2"), edge("lean100-2"); g = m[0] - l[0], math.hypot(m[1], l[1])
+p, q = edge("mwi60-1"), edge("lean60-1"); print(f"After 20 minutes: bigger {show(p)}, today's {show(q)}, gap {show((p[0] - q[0], math.hypot(p[1], q[1])))}")
+m, l = edge("mwi60-2"), edge("lean60-2"); g = m[0] - l[0], math.hypot(m[1], l[1])
 print(f"Among strangers, edge: bigger {show(m)}, today's {show(l)}, gap {show(g)} (error as if the cards weren't shared, so on the safe side)")
 rule("2, not more than 0.75 behind among strangers (gap less 2 errors)", g[0] - 2 * g[1] > -0.75)
 def deals(n):
     with open(os.path.join(D, n)) as f: return {r["deal"]: float(r["a6"]) / float(r["hands"]) for r in csv.DictReader(f)}
-a, b = deals("fcpa6-mwi100-2.csv"), deals("fcpa6-lean100-2.csv"); assert a.keys() == b.keys(); d = [a[k] - b[k] for k in a]
+a, b = deals("fcpa6-mwi60-2.csv"), deals("fcpa6-lean60-2.csv"); assert a.keys() == b.keys(); d = [a[k] - b[k] for k in a]
 mu = sum(d) / len(d); f6 = mu, math.sqrt(sum((x - mu) ** 2 for x in d) / (len(d) - 1) / len(d))
 print(f"fcpa6 wins {show(f6)} more from the bigger tree ({sum(a.values()) / len(a):+.1f} against {sum(b.values()) / len(b):+.1f})")
 rule("3, fcpa6 doesn't win more by 2 errors", not f6[0] > 2 * f6[1])
