@@ -40,11 +40,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use abstract_game::{AbstractGame, BoardRows, TableGame};
+use abstract_game::{AbstractGame, BoardRows, Bucketer, TableGame};
 use cfr::{Checkpoints, Mccfr, Solver, Stop};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::before_flop;
 use crate::buckets::{Buckets, TablesInfo};
 use crate::file::{Export, FileGame, GroupsInfo, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
@@ -319,8 +320,8 @@ pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGam
     AbstractGame::new(config, buckets).map_err(|e| bad(e.to_string()))
 }
 
-/// Builds the game of a table spec with tables already loaded.
-pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
+/// Builds the game of a table spec with tables already loaded, or with other card groups.
+pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result<TableGame<B>> {
     let menus = spec.menus().map_err(bad)?;
     let rules = spec.rules().map_err(bad)?;
     let game = TableGame::with_rules(
@@ -377,6 +378,9 @@ fn table_game_for(
             path.display()
         ))
     })?;
+    if before_flop::is_cut(header) {
+        return Err(bad(format!("{} {}", path.display(), before_flop::REFUSAL)));
+    }
     let dir = tables.unwrap_or(&spec.abstraction);
     let buckets = Arc::new(Buckets::load(dir)?);
     if let Some(info) = &header.tables {

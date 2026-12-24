@@ -31,6 +31,9 @@ pub enum PostProcess {
     Threshold { at: f64 },
     /// Only the most likely action (ties share equally).
     Purify,
+    /// Not for play: cut down to the play before the flop ([`crate::before_flop`]), number for
+    /// number, from the file with the fingerprint `of`.
+    BeforeTheFlop { of: u64 },
 }
 
 impl PostProcess {
@@ -53,12 +56,14 @@ impl PostProcess {
         Ok(how)
     }
 
-    /// A threshold must be a probability strictly between 0 and 1.
+    /// A threshold must be a probability strictly between 0 and 1. A cut makes another file
+    /// ([`crate::before_flop::cut`]), so it isn't done in place.
     pub fn check(&self) -> Result<(), String> {
         match *self {
             PostProcess::Threshold { at } if !(at > 0.0 && at < 1.0) => {
                 Err(format!("a threshold is between 0 and 1, not {at}"))
             }
+            PostProcess::BeforeTheFlop { .. } => Err("a cut makes another file: before_flop::cut".into()),
             _ => Ok(()),
         }
     }
@@ -93,6 +98,7 @@ impl PostProcess {
             PostProcess::Purify => {
                 weights.extend(stored.iter().map(|&q| if q == max { 1.0 } else { 0.0 }));
             }
+            PostProcess::BeforeTheFlop { .. } => return 0.0,
         }
         out.clear();
         out.resize(stored.len(), 0);

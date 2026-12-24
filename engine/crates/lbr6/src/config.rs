@@ -208,6 +208,12 @@ impl Lbr6Config {
         self.streets.contains(&StreetPolicy::Play)
     }
 
+    /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
+    /// down to that is enough ([`blueprint::before_flop`]).
+    pub fn plays_only_before_the_flop(&self) -> bool {
+        self.streets[0] == StreetPolicy::Play && !self.streets[1..].contains(&StreetPolicy::Play)
+    }
+
     /// The setting by name: `fcpa6`, `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on
     /// every street), `fcpa-flop` and `fcpa-river` (check or call before the flop or the
     /// river, then fcpa), `fc-all` (fold or call on every street). For the limp review
