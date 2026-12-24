@@ -71,7 +71,16 @@ rivers have them, then the reading of sizes comes first**, before any weights. A
 
 - **Changed at 18:16 UTC, before anything was read:** the seed was 1,316,672 and had been used (`../../outside_bot/GAPS.md`). The sizes were 8,100 and 5,400 hands. In the pilots a river took only 1 to 3 core seconds, and
   8,100 hands would have left an error of up to 1 bb/100 on what the truth is worth. The bars are unchanged.
-- **The pilots** (seed 1,316,660, 3,600 hands, 244 rivers over all ten tables): every river could be worked out, no move without an explanation. Only times and errors were looked at, no average.
+- **The pilots** (seed 1,316,660, 3,600 hands, 244 rivers: nine of the ten tables, and five copies of our lab file): every river could be worked out, no move without an explanation. Only times and errors were looked at, no average.
 - **The errors to expect at the deciding tables:** about 0.1 to 0.3 on what the guess costs, 0.3 to 0.7 on what the truth is worth. The pilots were small, so these are rough.
 - **Who plays what:** B's five tables on two free machines that have its file (`truth/split.sh`, one command each), our lab file's five on this one. An hour or two each (estimated).
   Nobody looks at the lines before every table is complete.
+
+**Ready to start on the two machines** (from a checkout of `claude/river-truth-1`; it builds, plays, pushes its lines to `claude/truth-lines-1` and `-2`, and says finished; the same command goes on after a stop):
+
+```bash
+# The machine with B and the 452.8 million lab file: B among five of our file, then among five of itself
+M=1 B="FILE.plcp?tables=DIR" LAB="FILE.bps?tables=DIR&read=never-all-in+near-all-in&map=1" bash docs/research/runs/search_next/river/truth/split.sh
+# The machine with B alone: B at learned, formula and amateur
+M=2 B="FILE.plcp?tables=DIR" bash docs/research/runs/search_next/river/truth/split.sh
+```
