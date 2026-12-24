@@ -14,7 +14,7 @@ when the work is finished.
 
 **The first session still does one thing:** it waits for the free check, because the trained files (0.3 and 1 GB) exist only
 there. It writes the results into `free_check/README.md` and the plan, pushes to `claude/big-tree-2`, and stops. Trainings end
-about 01:20 UTC, the first results come about 01:45, the test of smaller numbers about 03:30. If nothing is pushed by 05:00, its
+about 01:20 UTC, the first results come about 01:45, the test of smaller numbers (now with wide-T and BR6) about 05:30. If nothing is pushed by 07:00, its
 container is gone: train S and MWI again (specs in `free_check/README.md`, 80 minutes) and run `free_check/run.sh`.
 
 ## The job (part 4): what to build it from
@@ -36,8 +36,10 @@ container is gone: train S and MWI again (specs in `free_check/README.md`, 80 mi
 
 - V, M and F come from run fast64 (the plan's first table says what each changes). If fast64 fails, this run doesn't happen.
 - The free check, the number scale and the search test come from `free_check/`.
-- Three costs are unknown or over the line of 2 bb/100 and go to the owner before launch. The plan names them. The record
-  doesn't show that they were put to the owner.
+- Two trade-offs are newer than the owner's approval and go to the owner with the launch: no small re-raises, and the number
+  scale if the lab finds a cost.
+- **The manager's signal:** when the plan is complete except for V, M and F, take #337 out of draft. The manager then starts the
+  independent review.
 
 ## Good to know
 

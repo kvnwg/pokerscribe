@@ -6,7 +6,8 @@ and the council are built on, if it passes the new exam. The job adopts nothing.
 **What is trained.** `six-mwi`, the tree the lab picked (`../tree_choice/PLAN.md`): today's tree, plus limps from
 every seat, a pot-size raise in pots of three or more, and raises that grow with the limpers. 200 card groups, the
 new trainer, one seed. In the lab it was +3.66 ± 0.33 better than today's tree over ten weaker tables, level among
-strangers (+0.09 ± 0.12) and no easier to attack.
+strangers (+0.09 ± 0.12) and no easier to attack. **Expect less than +3.66 against real people:** at the four tables learned from
+recorded hands the gain was +1.4 ± 0.4 (`../tree_choice/RESULTS.md`, #335). The largest gains came from invented players.
 
 ## Three blanks, from tonight's test on today's tree (run fast64)
 
@@ -69,7 +70,8 @@ for a smaller scale. **So the scale goes from 100 units a big blind to 25**, whi
 
 A smaller scale also rounds small changes away. The lab tests this first (`free_check/README.md`): the same tree at 100, at
 25 and at 1.25. The last is 20 times harsher, because a card group has 20 times more hands at 10 groups than at
-200. RESULT: ____
+200. The owner's rule for how a strategy is stored applies, so wide-T and BR6 are part of the test. If 25 fails, that page
+lists what would do instead and what it costs in memory. RESULT: ____
 
 ## Can search stand on this file? (phase 6)
 
@@ -99,16 +101,16 @@ million deals (an error of about 0.4). It stops nothing and adopts nothing.
 | --- | --- | --- |
 | 4 hours, not 16 | 0.1 to 0.2 | The curve of the four files |
 | The number scale of 25 | ____ (lab) | The lab test, then the exam |
-| MWI, not MW (MW is a quarter bigger) | None: MWI was +0.50 ± 0.08 ahead among strangers | The lab, done |
-| Limped pots forget who limped in which order | Unknown | The exam's weaker tables |
+| MWI, not MW (MW is a quarter bigger) | 1.65 ± 0.34 at the ten weaker tables, against a gain of 0.50 ± 0.08 among strangers, which decided by the rule | The lab, done |
+| Limped pots forget who limped in which order | Inside the lab's comparison: both lab trees with limps merge those pots, and MWI still came out ahead. Its share alone wasn't measured | The exam's weaker tables |
 | No small re-raises before the flop: wide-T wins about 80 less from trees that have them, but those lost 2 to 25 at loose tables | Known, chosen against | wide-T |
 | One training seed | About 0.1 among strangers (four lab seeds of each tree), 1 to 4 at one weaker table (`../tree_choice/PLAN.md`) | Nobody: the exam sees the file, not the luck |
-| 200 card groups, as R+ and R4 | Unknown | The exam's strangers |
+| 200 card groups, as R+ and R4 | The trees were compared at 10 groups. **That the gain holds at 200 is a guess** | The exam: weaker kinds and strangers |
 
-An unknown cost counts as over the line of 2, and so does the one known to be over it. **So three rows go to the owner
-before launch: limped pots, no small re-raises, and 200 card groups**, and the number scale too if the lab can't put a figure
-on it. What the record shows: the owner approved choosing a better tree and training it once at full size, within $30 for the
-whole step (audit, decision 2). It doesn't show that these costs were put to them.
+An unknown cost counts as over the line of 2. What the record shows: the owner approved choosing a better tree and training
+it once at full size, within $30 for the whole step (audit, decision 2). The manager's word of 24 December is that this was
+approved knowing about the limped pots and the 200 groups; the record itself doesn't name them. Two rows are newer than that
+approval and go to the owner with the launch: no small re-raises, and the number scale if the lab finds a cost.
 
 **2. The free check:** `free_check/README.md`. RESULT: ____
 
