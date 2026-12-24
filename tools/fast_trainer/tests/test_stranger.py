@@ -165,6 +165,8 @@ def test_a_stop_goes_on_where_it_was(machine):
     p.send_signal(signal.SIGTERM)
     p.communicate(timeout=60)
     assert p.returncode == 75 and "NOT FINISHED" in prepare().result(machine.dir)
+    # The next machine gets ``exam`` back from the bucket, which keeps no permissions.
+    os.chmod(os.path.join(machine.dir, S.EXAM_BIN), 0o644)
     seed = C.SEEDS["thinker"][2]                    # the thinker's third table fails once
     assert machine.run(FAKE_FAIL=f"exam:{seed}:0=1").returncode == 1
     assert machine.run().returncode == 0

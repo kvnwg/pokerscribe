@@ -150,6 +150,7 @@ class Job(F.Job):
         """Only ``exam``: tools/cloud builds ``blueprint``, which trains and plays the matches."""
         e = self.cfg["exam"]
         self.exam = self.build("exam", EXAM, EXAM_BIN, e["package"], ["--bin", e["bin"]], e["bin"])
+        os.chmod(self.exam, 0o755)       # a machine after the first has it from the bucket, as plain bytes
 
     def shard_task(self, name: str):
         """Without ``--tables`` each file plays with its own card tables, the folder its header
