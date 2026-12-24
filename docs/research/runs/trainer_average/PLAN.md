@@ -176,6 +176,9 @@ the stranger, beside A. It decides nothing here. If it does better than A by 0.5
 With three players the longer discount is about 9 to 12% closer to perfect play than the failed run's. With two the difference isn't clear. F does what C does, as it should. So on the real tree **H** (discounts every 450,000 rounds up to 18M, seed
 1,317,388) is read beside G, also reported only.
 
+**Check 2, read (24 December 2026, 06:11 UTC): passed.** Against the stranger Z, half the difference of the two seatings: A +8.46 ± 0.04, B +8.44, C +9.47, Last +9.88. C does 1.01 ± 0.06 better than A, more than half of its 1.82. So the training
+of E and F runs, before G and H. Its matches: 1,317,389 at 9M, 1,317,390 at 18M. Against Z and the attackers: the same deals as A and C.
+
 ## Reported, never decides
 
 The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time
