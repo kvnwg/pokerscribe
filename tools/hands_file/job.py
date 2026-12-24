@@ -108,7 +108,8 @@ class Job(B.Job):
         rec = read_json(self.dir, TRAINING) or {"files": []}
         if len(rec["files"]) < n:
             at = pts["at"][:n]
-            _, peak = self.session(f"{PREFIX}trainer-{LABELS[n - 1]}.json", False, until=at[-1], strategies={"at": at[:-1]})
+            stages = {"at": at[:-1]} if n > 1 else {"first": at[0], "factor": 2}       # the engine refuses an empty list
+            _, peak = self.session(f"{PREFIX}trainer-{LABELS[n - 1]}.json", False, until=at[-1], strategies=stages)
             rec = self.trained({"at": at}, max(peak, rec.get("peak_resident_bytes") or 0), rec["files"])
             write_json(self.dir, TRAINING, rec)
             self.summarize()

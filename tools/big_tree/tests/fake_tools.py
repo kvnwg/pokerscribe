@@ -56,6 +56,10 @@ def train(argv):
     o, _ = F.T.opts(argv)
     cfg = json.load(open(o["config"]))
     assert cfg["streamed_export"] is True and cfg["spec"]["training"]["linear"]
+    s = cfg["strategies"]       # as the engine: a list of stages below the end, or a first stage and a factor
+    if not s.get("at") and not (s.get("first", 0) > 0 and s.get("factor", 0) >= 2):
+        sys.exit("blueprint: --config: strategies needs a first stage above 0 and a factor of 2 or more")
+    assert not s.get("at") or s["at"][-1] < cfg["until"]
     return first_stretch(o, cfg) if o["config"].endswith("trainer-start.json") else plain(argv)
 
 

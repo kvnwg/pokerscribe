@@ -109,6 +109,14 @@ def test_an_early_look_stops_only_a_file_that_is_clearly_behind(machine, ties, e
         assert out["end"] == "trained"
 
 
+def test_the_first_leg_ends_at_the_first_file_in_words_the_engine_takes(machine):
+    """The dry run found it: the engine refuses an empty list of stages, and a look at the first file made one."""
+    assert machine.run(FAKE_TIES="p1=-4").returncode == 0
+    with open(os.path.join(machine.dir, "s1b-bp2-trainer-p1.json")) as f:
+        leg = json.load(f)
+    assert leg["strategies"] == {"first": leg["until"], "factor": 2} and leg["until"] == machine.read("points")["at"][0]
+
+
 # --- the speed, read twice ---------------------------------------------------------------------
 
 def test_a_slow_start_costs_the_longest_file_nothing(machine):
