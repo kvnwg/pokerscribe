@@ -22,10 +22,16 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
 
+# The tests keep all 4 cores busy, so they run in two parts on two machines
+# (tools/ci/cargo_tests.py says what is in each). "cargo test --release" is green only if both are.
 jobs:
-  test:
-    name: cargo test --release
+  part:
+    name: cargo test, part ${{ matrix.part }} of 2
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     # The limit stops a hung job, not a slow one. Tests are never skipped to fit it.
     timeout-minutes: 50
     defaults:
@@ -49,7 +55,8 @@ jobs:
 
       # Keep the path and key the same as in rust-slow.yml: both workflows share this cache.
       # The key ends with the hash of the whole engine folder, so main saves a new cache at every
-      # merge that changes the engine, and a pull request starts from main's newest.
+      # merge that changes the engine, and a pull request starts from main's newest. Each part has
+      # its own cache.
       - name: Restore the cargo cache
         id: cache
         uses: actions/cache/restore@v6
@@ -59,8 +66,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-${{ steps.deps.outputs.sources }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part${{ matrix.part }}-${{ steps.deps.outputs.sources }}
           restore-keys: |
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part${{ matrix.part }}-
             cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-
 
       # The tests of the scripts used here and in python.yml. Then: files that are as the cached
@@ -71,9 +79,9 @@ jobs:
           python3 -m unittest discover -s ../tools/ci/tests -p 'test_cargo_*.py'
           python3 ../tools/ci/cargo_freshness.py restore
 
-      # What cargo test --release runs, all of it, with several test programs side by side.
-      - name: cargo test --release
-        run: python3 ../tools/ci/cargo_tests.py --jobs 3
+      # The two parts together are what cargo test --release runs, all of it.
+      - name: cargo test --release, this part
+        run: python3 ../tools/ci/cargo_tests.py --part ${{ matrix.part }} --jobs 3
 
       # Only main saves the cache. Every pull request can read what main saved, but a cache
       # saved from a pull request is visible to that pull request alone.
@@ -91,3 +99,15 @@ jobs:
             ~/.cargo/git/db
             engine/target
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  test:
+    name: cargo test --release
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Both parts passed
+        run: |
+          echo "The parts: ${{ needs.part.result }}"
+          test "${{ needs.part.result }}" = success

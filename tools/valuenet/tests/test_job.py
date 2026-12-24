@@ -139,6 +139,7 @@ def test_the_job_runs_stage1_in_one_folder(tmp_path):
     assert calls(tmp_path)[first:] == []
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_sigterm_in_the_data_job_saves_its_unit_and_the_restart_goes_on(tmp_path):
     plan = small_plan(tmp_path)
     folder = tmp_path / "d"

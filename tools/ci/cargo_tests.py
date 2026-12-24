@@ -1,14 +1,18 @@
 """Everything `cargo test --release` runs, with the test programs side by side
 (.github/workflows/rust.yml).
 
-    python3 tools/ci/cargo_tests.py [--jobs 3] [--report times.json]      (from anywhere)
+    python3 tools/ci/cargo_tests.py [--part 1|2] [--jobs 3] [--report times.json]
 
 `cargo test` builds the test programs, then runs one after another. This has cargo build the same
 programs (`cargo test --release --locked --no-run`, the release profile untouched), then runs
 several at once: the longest first, then the ones that measure time, each by itself. The
 documentation's tests run through cargo (`cargo test --doc`) among the others.
 
-It can't look green with a test missing. Each program is first asked for its list of tests; a
+GitHub runs it in two parts, each on a machine of its own, since the tests keep every core busy.
+Part 1 is every tests/NAME.rs whose name the search crate has (two thirds of the work). Part 2 is
+everything else: whatever isn't in part 1, a new crate or file included, is in part 2.
+
+It can't look green with a test missing. The programs built are compared with the ones cargo knows. Each program is first asked for its list of tests; a
 program that fails, dies, or doesn't account for every test on its list fails the run. All the
 others still run, so one push shows every failure.
 """
@@ -24,6 +28,7 @@ import time
 ENGINE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "engine")
 CARGO = os.environ.get("CARGO", "cargo")
 DOC = ("cargo", "doc tests")
+LIBRARY = {"lib", "rlib", "cdylib", "proc-macro"}
 
 # Programs with a test that measures time: nothing runs beside them.
 ALONE = {
@@ -70,12 +75,55 @@ def built(messages):
         m = json.loads(line)
         if m.get("reason") != "compiler-artifact" or not m.get("executable") or not m["profile"]["test"]:
             continue
+        if not m["target"]["test"]:  # `test = false` (the Python bindings): --lib builds it all the same
+            continue
         folder = os.path.dirname(m["manifest_path"])
         kind, name = m["target"]["kind"][0], m["target"]["name"]
+        kind = "lib" if set(m["target"]["kind"]) & LIBRARY else kind
         # an integration test by its file's name; a library's or a program's own tests by both
         programs.append(Program(os.path.basename(folder), name if kind == "test" else f"{kind} {name}",
                                 [m["executable"]], folder))
     return programs
+
+
+def known(metadata, part):
+    """The test programs cargo knows (`cargo metadata`) that belong to this part (None: all). An
+    example is one only if its Cargo.toml says `test = true`."""
+    keys, first = [], {t["name"] for p in metadata["packages"] if p["name"] == "search"
+                       for t in p["targets"] if t["kind"] == ["test"]}
+    for p in metadata["packages"]:
+        for t in p["targets"]:
+            kind = "lib" if set(t["kind"]) & LIBRARY else t["kind"][0]
+            if not t["test"] or kind not in ("lib", "bin", "test", "example"):
+                continue
+            if part in (None, 1 if kind == "test" and t["name"] in first else 2):
+                keys.append((os.path.basename(os.path.dirname(p["manifest_path"])),
+                             t["name"] if kind == "test" else f"{kind} {t['name']}"))
+    return keys
+
+
+def selection(part, keys):
+    """The arguments that have cargo build this part's programs, `keys`, and no others."""
+    if part is None:
+        return []
+    out = ["--lib", "--bins"] if part == 2 else []
+    for name in sorted({name for _, name in keys}):
+        kind, _, rest = name.rpartition(" ")
+        if kind in ("", "example"):
+            out += [f"--{kind or 'test'}", rest]
+    return out
+
+
+def build(part, keys):
+    """Has cargo build this part's test programs; its messages. The examples are built too, as
+    `cargo test` does, to see that they compile."""
+    p = subprocess.run([CARGO, "test", "--release", "--locked", "--no-run", "--message-format=json-render-diagnostics",
+                        *selection(part, keys)], cwd=ENGINE, stdout=subprocess.PIPE, text=True)
+    if p.returncode == 0 and part == 2:
+        p.returncode = subprocess.run([CARGO, "build", "--release", "--locked", "--examples"], cwd=ENGINE).returncode
+    if p.returncode != 0:
+        sys.exit("The tests didn't build.")
+    return p.stdout
 
 
 def count_listed(text):
@@ -170,38 +218,36 @@ def order(programs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--part", type=int, choices=(1, 2), help="one of the two parts (default: everything)")
     ap.add_argument("--jobs", type=int, default=3, help="programs side by side (each runs its tests on every core)")
     ap.add_argument("--report", help="write each program's times and counts here (JSON)")
     a = ap.parse_args()
 
     started = time.time()
-    build = subprocess.run([CARGO, "test", "--release", "--locked", "--no-run",
-                            "--message-format=json-render-diagnostics"], cwd=ENGINE, stdout=subprocess.PIPE, text=True)
-    if build.returncode != 0:
-        sys.exit("The tests didn't build.")
-    programs = built(build.stdout)
-    if not programs:
-        sys.exit("cargo built no test programs.")
-    keys = {p.key for p in programs}
-    if len(keys) != len(programs):
-        sys.exit("Two test programs have the same name: the report would mix them up.")
-    for key in sorted((ALONE | set(LONGEST)) - keys):
-        # a renamed program would otherwise quietly lose its place, ALONE's above all
-        print(f"::warning::{' '.join(key)} is on a list in tools/ci/cargo_tests.py, but there is no such program.")
-    if ALONE - keys:
-        sys.exit("Correct ALONE in tools/ci/cargo_tests.py.")
+    metadata = json.loads(subprocess.run([CARGO, "metadata", "--locked", "--no-deps", "--format-version=1"],
+                                         cwd=ENGINE, stdout=subprocess.PIPE, check=True).stdout)
+    expected = known(metadata, a.part)
+    lost = (ALONE | set(LONGEST)) - set(known(metadata, None))
+    if lost:  # a renamed program would otherwise quietly lose its place, ALONE's above all
+        sys.exit(f"No such test program, correct the lists in tools/ci/cargo_tests.py: {sorted(lost)}")
+    programs = built(build(a.part, expected))
+    if sorted(p.key for p in programs) != sorted(expected):
+        sys.exit("cargo didn't build the test programs it knows: "
+                 f"{sorted({p.key for p in programs} ^ set(expected)) or 'one of them twice'}")
     built_s = time.time() - started
     print(f"Built {len(programs)} test programs in {built_s:.0f} s.", flush=True)
 
-    programs = order(programs + [Program(*DOC, [CARGO, "test", "--release", "--locked", "--doc"], ENGINE)])
+    if a.part != 1:
+        programs.append(Program(*DOC, [CARGO, "test", "--release", "--locked", "--doc"], ENGINE))
+    programs = order(programs)
     run_all(programs, a.jobs)
 
     failed = [p for p in programs if p.problem]
     print("\nThe longest:")
     for p in sorted(programs, key=lambda p: -p.seconds)[:15]:
         print(f"  {p.seconds:6.1f} s  {p.cpu:6.1f} s of processor time  {' '.join(p.key)}")
-    print(f"\nBuild {built_s:.0f} s, tests {time.time() - started - built_s:.0f} s. {len(programs) - 1} programs and the "
-          f"doc tests: {sum(p.passed for p in programs)} passed, {sum(p.ignored for p in programs)} ignored.")
+    print(f"\nBuild {built_s:.0f} s, tests {time.time() - started - built_s:.0f} s. {len(programs)} programs"
+          f"{'' if a.part == 1 else ', the doc tests among them'}: {sum(p.passed for p in programs)} passed, {sum(p.ignored for p in programs)} ignored.")
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump([{"program": " ".join(p.key), "seconds": round(p.seconds, 2), "cpu": round(p.cpu, 2),
