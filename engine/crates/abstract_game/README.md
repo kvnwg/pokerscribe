@@ -395,7 +395,8 @@ blueprint needs, built beside the heads-up game, which is unchanged.
   players (`heads_up`) and one for three or more (`multiway`), with opening sizes by seat
   (`opens`, button 0) and who may limp (`Limp::Nobody`, `SmallBlind` or `Everyone`).
   `TableMenus::by_name` gives `six-test`, `six-lean`, `six-rich` and `six-wide`, and S1b step
-  3(b)'s `six-lean-reraises` and `six-lean-opens` (each described in `src/table.rs`);
+  3(b)'s `six-lean-reraises` and `six-lean-opens`, and `six-mwi`, the bigger tree of
+  `docs/research/runs/big_tree/PLAN.md` (each described in `src/table.rs`);
   `TableMenus::from_menus` uses a heads-up menu in every pot.
 - **`count_table(&table_root(players, stack_bb), &menus)`** counts the tree without building it,
   by street and by players still in, with the distinct situations at which each street's
@@ -428,6 +429,7 @@ At 100 big blinds, six players, 169 buckets preflop and 200 after:
 | `six-wide` | 103.6M | 20.7B | 44.27B | 66% | 238 |
 | `six-lean-reraises` | 21.9M | 4.37B | 9.39B | 63% | 178 |
 | `six-lean-opens` | 17.8M | 3.56B | 7.59B | 65% | 203 |
+| `six-mwi` | 19.3M | 3.86B | 8.25B | 65% | 188 |
 
 What moves the size (from `examples/table_sizes.rs`): letting everyone limp multiplies the tree
 by 7 to 8; a second preflop open size by 1.9 to 2.4; one more heads-up size after the flop adds
