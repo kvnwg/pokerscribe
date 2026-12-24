@@ -28,8 +28,9 @@
 //! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
 //! - `flops=all|two|big`: which hands are searched, by the players who see the flop: every hand, those
 //!   two see, or those three or more see ([`Search6::with_flops`]; default all). The file plays the rest;
-//! - `from=flop|turn|river`: the first street that is searched ([`Search6::from_street`]; default the flop).
-//!   The file plays the streets before it. From the turn on no leaf tables are read, so none have to be there;
+//! - `streets=river`, `streets=turn+river`, `streets=flop+river` and so on: the streets that are searched
+//!   ([`Search6::with_streets`]; default all three). The file plays the others. Without the flop no leaf
+//!   tables are read, so none have to be there;
 //! - `cache=N`: the solves of pots of two the agent's cache keeps (default 1,024, at least 8;
 //!   `Search6::with_two_cache`). Like `mcache` below it saves memory, changes no play and is not in the
 //!   label: the default reaches several GB in a match of some hundred hands;
@@ -117,7 +118,6 @@ use abstract_game::Bucketer;
 use blueprint::latency::{Latency, LatencySeat};
 use blueprint::table_match::{match_spec, OtherSeat, TableMatch};
 use blueprint::{Load, ReadRules, TableSpec};
-use nlhe::Street;
 use serde_json::json;
 
 use crate::leaf::LeafValues;
@@ -126,6 +126,9 @@ use crate::multi::RootKeys;
 use crate::six::{Flops, MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
 use crate::solve::LeafChoice;
 use crate::table_preflop::TablePreflopSettings;
+
+/// The streets of `streets=`, in the order of [`Named::streets`].
+const STREETS: [&str; 3] = ["flop", "turn", "river"];
 
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
@@ -162,8 +165,8 @@ pub struct Named {
     pub adapt: Option<AdaptNamed>,
     /// Which hands it searches (`flops=all|two|big`).
     pub flops: Flops,
-    /// The first street it searches (`from=flop|turn|river`).
-    pub from: Street,
+    /// Whether it searches the flop, the turn, the river (`streets=flop+river`).
+    pub streets: [bool; 3],
     /// The solves of pots of two the cache keeps (`cache=N`); `None`: the default.
     pub two_cache: Option<usize>,
     /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
@@ -192,7 +195,7 @@ impl Named {
             preflop: None,
             adapt: None,
             flops: Flops::All,
-            from: Street::Flop,
+            streets: [true; 3],
             two_cache: None,
             multi_cache: None,
         };
@@ -250,12 +253,13 @@ impl Named {
                 "flops" => {
                     named.flops = Flops::named(value).ok_or_else(|| format!("flops={value}: all, two or big"))?;
                 }
-                "from" => {
-                    named.from = match value {
-                        "flop" => Street::Flop,
-                        "turn" => Street::Turn,
-                        "river" => Street::River,
-                        _ => return Err(format!("from={value}: flop, turn or river")),
+                "streets" => {
+                    named.streets = [false; 3];
+                    for one in value.split('+') {
+                        match STREETS.iter().position(|&s| s == one) {
+                            Some(i) if !named.streets[i] => named.streets[i] = true,
+                            _ => return Err(format!("streets={value}: flop, turn and river, joined by +")),
+                        }
                     }
                 }
                 "cache" => {
@@ -314,7 +318,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
-                         work, min, flops, from, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         work, min, flops, streets, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -323,12 +327,12 @@ impl Named {
                 }
             }
         }
-        if named.from != Street::Flop && (named.leaf.is_some() || named.leaf_of.is_some() || named.leaf_cells.is_some()) {
-            return Err("from=turn and from=river read no leaf tables: leave leaf=, leaf-of= and leaf-cells= out".into());
+        if !named.streets[0] && (named.leaf.is_some() || named.leaf_of.is_some() || named.leaf_cells.is_some()) {
+            return Err("a searcher that leaves the flop to the file reads no leaf tables: leave leaf=, leaf-of= and leaf-cells= out".into());
         }
         if adapt_on {
-            if named.flops != Flops::All || named.from != Street::Flop {
-                return Err("flops= and from= don't go with adapt=on, which searches by its own rules".into());
+            if named.flops != Flops::All || named.streets != [true; 3] {
+                return Err("flops= and streets= don't go with adapt=on, which searches by its own rules".into());
             }
             let mut a = AdaptNamed::default();
             for &(key, value) in &x {
@@ -467,7 +471,7 @@ impl Named {
             return Err(format!("{}: blind=grow doesn't go with preflop=two, which reads nobody's notes", self.label()));
         }
         let load = self.load.unwrap_or(load);
-        let agent = if self.from == Street::Flop {
+        let agent = if self.streets[0] {
             Search6::open_with_leaf_of(
                 &self.strategy,
                 self.tables.as_deref().or(tables),
@@ -478,9 +482,10 @@ impl Named {
                 self.settings.clone(),
                 load,
             )
+            .map(|a| a.with_streets(self.streets))
         } else {
             let tables = self.tables.as_deref().or(tables);
-            Search6::open_without_leaf(&self.strategy, tables, self.from, self.read, self.settings.clone(), load)
+            Search6::open_without_leaf(&self.strategy, tables, self.streets, self.read, self.settings.clone(), load)
         };
         let agent = match &self.preflop {
             None => agent,
@@ -499,7 +504,7 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`, `flops`, `from`, `leaf-of`, `leaf-choice`, `leaf-values`, `multi`,
+    /// the play (`read`, `iters`, `work`, `min`, `flops`, `streets`, `leaf-of`, `leaf-choice`, `leaf-values`, `multi`,
     /// `miters`, `mwork`, `mmin`, `mturn`, `mfocus`, `mkeys`, `preflop`, then the preflop
     /// search's own,
     /// [`TablePreflopSettings::options`], then L3's: `adapt=on`, `book`, `env`, `l3`,
@@ -539,8 +544,9 @@ impl Named {
         if self.flops != Flops::All {
             options.push(format!("flops={}", self.flops.name()));
         }
-        if self.from != Street::Flop {
-            options.push(format!("from={}", if self.from == Street::Turn { "turn" } else { "river" }));
+        if self.streets != [true; 3] {
+            let on: Vec<&str> = STREETS.iter().zip(self.streets).filter(|s| s.1).map(|s| *s.0).collect();
+            options.push(format!("streets={}", on.join("+")));
         }
         if let Some(of) = &self.leaf_of {
             options.push(format!("leaf-of={}", of.file_name().map_or_else(|| of.display().to_string(), |n| n.to_string_lossy().into())));

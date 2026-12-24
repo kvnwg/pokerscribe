@@ -1127,7 +1127,8 @@ compares with the first.
   under 50 updates, and how often it goes all in, against the file.
 
 `--checks`, `--kinds`, `--spots`, `--hands F/T/R` and `--decisions` choose what to check and how much of
-it. Under 10 spots or hands, or 50 decisions, the page says "not judged". The checks call the functions
+it. `--table NAME` takes check A's spots from one table, every one its hands have from the first deal on, so that a street's
+gain can be counted a hand. Under 10 spots or hands, or 50 decisions, the page says "not judged". The checks call the functions
 that the play calls (`Search6::start_ranges_for`, `solve_two`, `solve_multi`), so they can't test a
 different searcher by mistake, and they change nothing in how it plays.
 
@@ -1155,11 +1156,13 @@ still reads as raises.
 
 ### For lab matches: which hands are searched, whose leaf tables, how much is kept
 
-Three more settings in a searcher's name (`docs/research/runs/search_next/MATCH.md`, `old_tables/PLAN.md`). All are off unless named.
+Four more settings in a searcher's name (`docs/research/runs/search_next/MATCH.md`, `old_tables/PLAN.md`). All are off unless named.
 
 - `flops=big` or `flops=two`: only hands whose flop three or more players, or just two, see are searched. The file plays the
   rest. When two searchers differ in big pots alone, `flops=big` in both leaves the difference between them the same to
   the last digit, and a match costs an eighth to a third. It doesn't go with `adapt=on`.
+- `streets=river`, `streets=flop+river` and so on: only these streets are searched. The file plays the others and reads everybody
+  there. Without the flop no leaf tables are needed. `docs/research/runs/search_next/streets/` asks what each street brings.
 - `leaf-of=FILE`: the leaf tables are FILE's, not the strategy's own. Refused unless both files have the same tree and card
   tables. Without it, tables of another file are refused as before.
 - `cache=N`: how many solves of pots of two are kept (at least 8; 1,024 without it). It bounds memory and never changes play.

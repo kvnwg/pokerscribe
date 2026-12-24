@@ -2,6 +2,10 @@
 
 Written on 24 December 2026, before the match. $0, free machines, lab files only. Nothing here adopts a version.
 
+**Not run (24 December).** By the table below, ten machines would most likely say "not clear", and then big pots stay with the plain file. The
+manager takes that safe answer now and gives the machines to a question that decides more (`streets/PLAN.md`). **So the default holds: big pots
+are left to the plain file.** The script is ready if somebody wants the answer later.
+
 ## The question
 
 Search passed its paid test in pots of two. In pots of three or more it had two faults, and step 6.2 repaired what it could

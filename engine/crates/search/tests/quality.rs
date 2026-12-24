@@ -372,18 +372,19 @@ fn a_searcher_of_some_flops_plays_those_as_before_and_leaves_the_rest_to_the_fil
     assert!(small >= 8 && large >= 8, "{small} and {large} decisions");
 }
 
-/// `from=turn` and `from=river`: the file plays the streets before and reads everybody there, the searcher's own
-/// hands too; from its first street on it searches.
+/// `streets=`: the file plays the streets that aren't named and reads everybody there, the searcher's own hands
+/// too; the named ones are searched.
 #[test]
-fn a_searcher_that_starts_later_leaves_the_streets_before_to_the_file() {
+fn a_searcher_of_some_streets_leaves_the_others_to_the_file() {
     let file = file();
-    let make = |first| searcher(&file, Multiway::Blueprint).from_street(first);
+    let make = |on| searcher(&file, Multiway::Blueprint).with_streets(on);
     // It never searches a pot of two that saw the flop: the file's reading of every seat.
     let plain = searcher(&file, Multiway::Blueprint).with_flops(Flops::Big);
-    let searchers = [make(Street::Flop), make(Street::Turn), make(Street::River)];
+    let all = make([true; 3]);
+    let some = [[true, false, false], [true, false, true], [false, true, true], [false, false, true]];
+    let searchers: Vec<_> = some.iter().map(|&on| (on, make(on))).collect();
     let streets = [Street::Flop, Street::Turn, Street::River];
-    let mut seen = [0; 3];
-    let mut other = 0;
+    let (mut seen, mut apart) = ([0; 3], 0);
     for deal in 0..600 {
         if seen.iter().all(|&n| n >= 6) {
             break;
@@ -403,23 +404,27 @@ fn a_searcher_that_starts_later_leaves_the_streets_before_to_the_file() {
                 out
             };
             let by_file = probs(&*file);
-            for (j, s) in searchers.iter().enumerate() {
-                if k < j {
-                    assert_eq!(probs(s), by_file, "deal {deal}, {street:?}");
-                    assert!(s.searched(&public).is_none());
-                } else {
-                    assert!(s.searched(&public).is_some());
-                    other += (probs(s) != by_file) as usize;
+            for (on, s) in &searchers {
+                assert_eq!(s.searched(&public).is_some(), on[k]);
+                if !on[k] {
+                    assert_eq!(probs(s), by_file, "deal {deal}, {street:?}, {on:?}");
+                    continue;
                 }
-                if k == j {
-                    let (a, b) = (s.round_ranges(&public, street, HERO), plain.round_ranges(&public, street, HERO));
-                    assert!((0..6).all(|seat| a.seat(seat) == b.seat(seat)), "deal {deal}, {street:?}");
-                }
+                apart += (probs(s) != by_file) as usize;
+                // It starts from the file's ranges when the file played every street before, and from the
+                // whole searcher's when that is how it played them.
+                let like = match k {
+                    _ if on[..k].iter().all(|&x| !x) => &plain,
+                    _ if on[..k].iter().all(|&x| x) => &all,
+                    _ => continue,
+                };
+                let (a, b) = (s.round_ranges(&public, street, HERO), like.round_ranges(&public, street, HERO));
+                assert!((0..6).all(|seat| a.seat(seat) == b.seat(seat)), "deal {deal}, {street:?}, {on:?}");
             }
             seen[k] += 1;
         }
     }
-    assert!(seen.iter().all(|&n| n >= 6) && other > 0, "{seen:?} decisions, {other} searched ones apart");
+    assert!(seen.iter().all(|&n| n >= 6) && apart > 0, "{seen:?} decisions, {apart} searched ones apart");
 }
 
 #[test]

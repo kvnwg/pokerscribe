@@ -1,6 +1,7 @@
 """The readers of the search repairs (docs/research/runs/search_next): the rules of PLAN.md on made-up runs."""
 import importlib.util
 import json
+import math
 import random
 from pathlib import Path
 
@@ -124,3 +125,35 @@ def test_older_leaf_tables_do_only_when_they_clearly_lose_little():
     few = [line(t, 0, [(5.0 + w, 5.0 - w) for w in (-6.0, 6.0)]) for t in TABLES]
     assert say(few).startswith("not settled")
     assert say(lines(5.0, 4.8, illegal=1)).startswith("an illegal move")
+
+
+def test_the_street_match_is_decided_by_the_flops_part_among_strangers():
+    read = load("streets/read")
+    def ls(flop, strangers=None, illegal=0):
+        out = []
+        for t in TABLES:
+            gain = strangers if t == "strangers" and strangers is not None else flop
+            for m in range(3):
+                # file, river, flop, flop+river: the wobble is the luck of a session, a quarter of it on the flop's part.
+                arms = [[0.0, 2.0 + w, gain + w, 2.0 + w + gain + w / 4] for w in (-3.0, -1.0, 1.0, 3.0)]
+                sums = lambda a, b: [sum(x[a] - x[b] for x in arms), sum((x[a] - x[b]) ** 2 for x in arms)]
+                out.append({"table": t, "base": "B1", "first": 100_000 * m, "sessions": 4, "illegal": [0, 0, 0, illegal], "seconds": 1.0,
+                            "minus": [{"a": a, "b": b, "sums": sums(a, b)} for a in range(4) for b in range(a + 1, 4)]})
+        return out
+    say = lambda lines: read.verdict(read.match.pool(lines, read.ARMS))
+    assert "gives up too much" in say(ls(3.0))
+    assert "is enough" in say(ls(0.2))
+    assert "isn't clearly" in say(ls(1.5))
+    # The weaker tables decide nothing.
+    assert "is enough" in say(ls(9.0, strangers=0.0))
+    assert say(ls(3.0, illegal=1)).startswith("an illegal move")
+
+
+def test_the_paper_estimate_counts_every_hand_dealt(tmp_path):
+    paper = load("streets/paper")
+    spots = [{"deal": d, "file": [30.0], "searcher": [10.0], "seconds": [0.5], "pot": 600.0} for d in (4, 9, 19)]
+    (tmp_path / "copies-river2.json").write_text(json.dumps({"a_spots": [{"kind": "river2", "spots": spots}]}))
+    gain, error, often, file, own, seconds = paper.street(tmp_path / "copies-river2.json")
+    # Three spots in 20 hands, 0.2 big blinds each: 3 bb/100.
+    assert gain == pytest.approx(3.0) and often == pytest.approx(15.0) and (file, own, seconds) == (0.3, 0.1, 0.5)
+    assert error == pytest.approx(100 * 0.2 * math.sqrt(0.15 * 0.85 / 19))

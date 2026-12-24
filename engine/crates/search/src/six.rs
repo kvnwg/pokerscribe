@@ -656,8 +656,8 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     others_only: bool,
     /// Which hands it searches ([`Search6::with_flops`]).
     flops: Flops,
-    /// The first street it searches ([`Search6::from_street`]).
-    first: Street,
+    /// Whether it searches the flop, the turn, the river ([`Search6::with_streets`]).
+    streets: [bool; 3],
     /// How many solves of pots of two the cache keeps ([`Search6::with_two_cache`];
     /// [`CACHE_ENTRIES`] by default).
     two_cache: usize,
@@ -778,23 +778,23 @@ impl Search6<Arc<Buckets>> {
         ))
     }
 
-    /// The agent that searches from `first` on, the turn or the river ([`Search6::from_street`]): it never
-    /// reads leaf tables, so it opens none.
+    /// The agent that searches `streets`, not the flop ([`Search6::with_streets`]): it never reads leaf
+    /// tables, so it opens none.
     pub fn open_without_leaf(
         strategy: &Path,
         tables: Option<&Path>,
-        first: Street,
+        streets: [bool; 3],
         read: ReadRules,
         settings: SixSettings,
         load: Load,
     ) -> std::io::Result<Search6> {
         let invalid = |e: String| std::io::Error::new(std::io::ErrorKind::InvalidInput, e);
         settings.two.check_rake().map_err(invalid)?;
-        if first < Street::Turn {
+        if streets[0] {
             return Err(invalid("a searched flop needs leaf tables".into()));
         }
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
-        Ok(Search6::new(bp, None, settings).from_street(first))
+        Ok(Search6::new(bp, None, settings).with_streets(streets))
     }
 
     /// [`Search6::with_preflop`] with the preflop leaf tables of `strategy` (this agent's
@@ -913,7 +913,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             caches: Mutex::new(Caches::new(CACHE_ENTRIES, CACHE_ENTRIES)),
             others_only: false,
             flops: Flops::All,
-            first: Street::Flop,
+            streets: [true; 3],
             two_cache: CACHE_ENTRIES,
             multi_cache: CACHE_ENTRIES,
             records: Mutex::new(Vec::new()),
@@ -938,7 +938,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             others_only: self.others_only,
             caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
             flops: self.flops,
-            first: self.first,
+            streets: self.streets,
             two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
@@ -1030,7 +1030,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             others_only: true,
             caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
             flops: self.flops,
-            first: self.first,
+            streets: self.streets,
             two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
@@ -1089,7 +1089,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
 
     /// The same for the round of `street`.
     fn searched_at(&self, public: &PublicState<'_>, street: Street) -> Option<Subgame> {
-        if street < self.first {
+        if street > Street::Preflop && !self.streets[street_index(street)] {
             return None;
         }
         if self.flops != Flops::All && !self.flops.has(RoundRoot::at(public, Street::Flop)?.players()) {
@@ -1106,11 +1106,11 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         self
     }
 
-    /// This searcher, searching from `first` on: the streets before it are the file's, in its play and in
-    /// every range it reads. Only a searched flop looks anything up in the leaf tables, so from the turn on
-    /// none are needed ([`Search6::open_without_leaf`]).
-    pub fn from_street(mut self, first: Street) -> Search6<B> {
-        self.first = first.max(Street::Flop);
+    /// This searcher, searching only these of the flop, the turn and the river: the others are the file's,
+    /// in its play and in every range it reads. Only a searched flop looks anything up in the leaf tables, so
+    /// without it none are needed ([`Search6::open_without_leaf`]).
+    pub fn with_streets(mut self, streets: [bool; 3]) -> Search6<B> {
+        self.streets = streets;
         self
     }
 

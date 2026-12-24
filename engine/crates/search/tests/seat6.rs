@@ -33,7 +33,6 @@ use std::sync::Arc;
 use blueprint::latency::Latency;
 use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
-use nlhe::Street;
 use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
 use search::six::{Flops, MultiPlay, MultiSix, Multiway, SixSettings};
@@ -316,15 +315,18 @@ fn every_flop_is_searched_unless_a_name_says_which() {
 }
 
 #[test]
-fn search_starts_on_the_flop_unless_a_name_says_later() {
-    assert_eq!(parse("f.bps").from, Street::Flop);
-    assert_eq!(parse("f.bps?from=flop").label(), "search6:f.bps");
-    let n = parse("f.bps?from=river&blind=0.2");
-    assert_eq!((n.from, n.label()), (Street::River, "search6:f.bps?from=river&blind=0.2".into()));
-    assert_eq!(parse("f.bps?from=turn&flops=two").label(), "search6:f.bps?flops=two&from=turn");
-    assert!(refused("f.bps?from=preflop").contains("flop, turn or river"));
-    assert!(refused("f.bps?from=turn&leaf-of=g.bps").contains("no leaf tables"));
-    assert!(refused("f.bps?adapt=on&env=arena&from=turn").contains("from="));
+fn every_street_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").streets, [true; 3]);
+    assert_eq!(parse("f.bps?streets=flop+turn+river").label(), "search6:f.bps");
+    let n = parse("f.bps?streets=river&blind=0.2");
+    assert_eq!((n.streets, n.label()), ([false, false, true], "search6:f.bps?streets=river&blind=0.2".into()));
+    assert_eq!(parse("f.bps?streets=river+flop&flops=two").label(), "search6:f.bps?flops=two&streets=flop+river");
+    for bad in ["", "preflop", "flop+flop", "flop,river"] {
+        assert!(refused(&format!("f.bps?streets={bad}")).contains("streets"));
+    }
+    assert!(refused("f.bps?streets=turn+river&leaf-of=g.bps").contains("no leaf tables"));
+    assert_eq!(parse("f.bps?streets=flop&leaf-of=g.bps").streets, [true, false, false]);
+    assert!(refused("f.bps?adapt=on&env=arena&streets=turn").contains("streets="));
 }
 
 #[test]

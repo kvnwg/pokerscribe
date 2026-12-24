@@ -14,6 +14,10 @@ R4 became the base file on 24 December, while this work ran. These lab files dif
 - **"Limps: nothing to repair" doesn't hold for R4.** Its tree has no limps from most seats, so it still reads them as raises, as the audit
   found on R+. Check B counts them.
 - **May search on R4 use R+'s leaf tables?** Being tested in the lab (`old_tables/PLAN.md`). No answer yet.
+- **Which street brings search's gain?** On paper the flop is the biggest part: 43% among strong opponents, the river 37%, the turn 20% (`streets/PAPER.md`).
+  That is about 1.9 ± 0.8 bb/100 of the +4.3 that search won in the lab. It doesn't settle whether a file that can't be searched on the flop is good
+  enough. A match for ten free machines is ready (`streets/PLAN.md`).
+- **Flop and river without the turn** would bring four fifths of the gain on paper for a sixth of the computing (`streets=flop+river`).
 
 ## Step 6.1: one page that says whether a searcher is any good
 
@@ -203,5 +207,6 @@ cards, with a small menu and 150 hands a player. It takes 158 seconds a turn, so
 
 ## Step 6.3: the lab match
 
-`MATCH.md` has the plan, written before the match. The repaired search meets the plain file in hands whose flop three or more players see,
-at five tables. It isn't read yet.
+`MATCH.md` has the plan, written before the match: the repaired search against the plain file in hands whose flop three or more players see,
+at five tables. **It wasn't run, so its default holds: big pots stay with the plain file.** Ten free machines for a night would find a gain of
+2 bb/100, but the audit's guess is about 1, so the likeliest answer was "not clear". The script is ready.
