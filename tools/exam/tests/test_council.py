@@ -13,7 +13,7 @@ from tools.exam.tests import made_up as M
 
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council")
 WITH = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
-MADE_UP = {"options": WITH, "frozen in": "abc1234", "fakes weakness": "+12.0 ± 4.0", "how": "limping, made up", "owner on memory": "yes, made up"}
+MADE_UP = {"options": WITH, "frozen in": "abc1234", "label": "A label, made up.", "fakes weakness": "+12.0 ± 4.0", "how": "limping, made up", "owner on memory": "yes, made up"}
 
 
 def program(name):
@@ -41,8 +41,8 @@ def refused(fill, **change):
 
 def test_no_config_while_the_settings_are_empty(filled, tmp_path):
     empty = {k: "" for k in MADE_UP}
-    assert "options, frozen in, fakes weakness, how still empty" in refused(filled, **empty)
-    for one in ("options", "frozen in", "fakes weakness", "how"):
+    assert "options, frozen in, label, fakes weakness, how still empty" in refused(filled, **empty)
+    for one in ("options", "frozen in", "label", "fakes weakness", "how"):
         assert f"{one} still empty" in refused(filled, **{one: " "})
     (tmp_path / "settings.json").write_text("{}")
     with pytest.raises(SystemExit, match="each in quotes"):
@@ -61,12 +61,15 @@ def test_the_repositorys_own_settings_are_empty_or_whole():
         MC.council()
     if not any(v for k, v in mine.items() if k != "owner on memory"):
         return
-    # Frozen, and only the owner's word is missing: with it, this is the config. The council's own page names the same version.
+    # Frozen, and only the owner's word is missing: with it, this is the config. The council's own pages have the same name and label.
     cfg = MC.council(made_up={**mine, "owner on memory": "made up"})
     J.check_config(cfg)
-    with open(os.path.join(J.ROOT, "docs", "research", "runs", "council", "FROZEN.md"), encoding="utf-8") as f:
+    theirs = os.path.join(J.ROOT, "docs", "research", "runs", "council")
+    with open(os.path.join(theirs, "FROZEN.md"), encoding="utf-8") as f:
         name = next(x for x in f if x.startswith("council:FILE")).strip()
     assert name == cfg["agents"]["council"].replace("{r4}", f"FILE?tables=DIR&read={MC.READ}")
+    with open(os.path.join(theirs, "FOR_THE_EXAM.md"), encoding="utf-8") as f:
+        assert f"> {mine['label']}\n" in f.read() and f'"{mine["label"]}"' in cfg["rows"]["council"]["beside"][0]
 
 
 def test_settings_that_are_refused(filled):
@@ -93,11 +96,12 @@ def test_the_config(filled):
         row = R.row_config(cfg, "council")
         # It is no plain file and no searcher: a file's limits, two attackers, no BR6.
         assert (row["kind"], row["plain"], row["attack"], row["version"]) == ("file", False, True, True) and "plain files only" in row["br6"]
-        assert J.attacked(cfg)["council"] == "r-plus" and "council" not in J.answered(cfg)
+        assert J.attacked(cfg)["council"] == cfg[J.BEFORE] == "r-plus" and "council" not in J.answered(cfg)
         mine = [x for x in J.plays(cfg) if x["group"] == "council" or x["group"] == "versions"]
         assert mine and all((x["arms"], x["sessions"]) == (["council", "r4", "r-plus"], MC.COUNCIL_SESSIONS[x["part"]]) for x in mine)
         # What the exam can't see is on the page, whatever the verdict, and for one opponent too.
-        faker, attackers = row["beside"]
+        label, faker, attackers = row["beside"]
+        assert label.endswith('"A label, made up."')
         assert "+12.0 ± 4.0 bb/100" in faker and "limping, made up" in faker and "about 2.4 from each" in faker and "about a fifth" in faker
         assert "about r4 and not about the council" in attackers and "yes, made up" in attackers
         # Everything else is as in any new file's exam.
@@ -115,8 +119,17 @@ def test_another_file_underneath(filled, monkeypatch):
     J.check_config(cfg)
     assert (cfg["best"], cfg["pool"][0], cfg["agents"]["council"]) == ("later", "later", "council:{later}&map=1&" + WITH)
     assert set(cfg["files"]) == {"r-plus", "r4", "later", "second"} and cfg["known"] == MC.KNOWN
-    assert "about later and not about the council" in cfg["rows"]["council"]["beside"][1]
+    assert "about later and not about the council" in cfg["rows"]["council"]["beside"][2]
     assert next(x for x in J.plays(cfg) if x["group"] == "versions")["arms"] == ["council", "later", "r-plus"]
+
+
+def test_a_file_that_another_reader_opens():
+    """The outside bot's file as the base: its own reader's name stays in front of the file, whatever other options it has."""
+    assert MC.council_on(MC.FILE % "r4", WITH) == "council:{r4}&map=1&" + WITH
+    assert MC.council_on("plcp:{b}", WITH) == "council:plcp:{b}&map=1&" + WITH
+    assert MC.council_on("plcp:{b}&else={r4}", WITH) == "council:plcp:{b}&else={r4}&map=1&" + WITH
+    beside = MC.council_beside("b", MADE_UP)
+    assert len(beside) == 3 and "about b and not about the council" in beside[2]
 
 
 def test_the_job_asks_the_programs_for_the_council(filled, tmp_path):
@@ -213,7 +226,7 @@ def test_the_answer():
     # 9.0 from five is 1.8 from each, a faker takes 2.4: it pays below 1.8 / 4.2.
     assert "about +1.8 from each" in words and "fewer than about 43 in 100" in words
     page = R.page(R.reading(*answered(good)))
-    assert "What this exam can't see:\n\n- **Somebody who has our file, knows the council" in page and "| attacker BR6, not asked: it runs on plain files only" in page
+    assert "What this exam can't see:\n\n- Its label, in its makers' words from before this exam: \"A label, made up.\"\n- **Somebody who has our file, knows the council" in page and "| attacker BR6, not asked: it runs on plain files only" in page
     assert page.index("With every word about council") < page.index("**The exam itself.**")
     assert said(good, fcpa6=15.0).startswith("**The council is refused.** best alone stays today's best.")
     assert said({**good, "turned": -2.0}).startswith("**The council is refused.**")

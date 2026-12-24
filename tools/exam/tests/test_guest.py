@@ -14,7 +14,7 @@ from tools.exam.tests.test_job import Lab
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
-    "options": OPTIONS, "frozen in": "abc1234", "fakes weakness": "+10.0 ± 0.5", "how": "made up", "owner on memory": "yes, 24 December"}}
+    "options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up", "owner on memory": "yes, 24 December"}}
 
 
 def program(name):
@@ -33,7 +33,7 @@ def refused(**change):
 def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
     assert "no stored answer is still empty" in refused(**{"no stored answer": " "})
     assert "one option as name=value" in refused(**{"no stored answer": "ask r4"})
-    for one in ("options", "frozen in", "fakes weakness", "how"):
+    for one in ("options", "frozen in", "label", "fakes weakness", "how"):
         assert f"{one} still empty" in refused(council={**MADE_UP["council"], one: ""})
     assert "owner on memory" in refused(council={**MADE_UP["council"], "owner on memory": ""})
     assert "limit=250 isn't allowed" in refused(council={**MADE_UP["council"], "options": OPTIONS + "&limit=250"})
@@ -65,7 +65,7 @@ def test_the_config():
     for n in ("b", "b-council"):
         r = R.row_config(cfg, n)
         assert r["strangers"] == r["pool"] == r["turned"] == cfg["pool"] and r["version"] and r["kind"] == "file" and r["attack"] is True
-        assert "somebody else" in r["beside"][0] and len(r["beside"]) == (1 if n == "b" else 3)
+        assert "somebody else" in r["beside"][0] and len(r["beside"]) == (1 if n == "b" else 4)
         assert n not in J.answered(cfg) and J.attacked(cfg)[n] == "r-plus"
     # The exam's checks on itself stay on R+, and there R4 is no stranger.
     assert R.row_config(cfg, "twin")["strangers"] == ["stranger", "second"]

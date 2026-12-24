@@ -21,7 +21,7 @@ _spec.loader.exec_module(prepare)                   # type: ignore[union-attr]
 MC, R = prepare.MC, prepare.R
 SEED = 1316635
 MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
-    "options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000", "fakes weakness": "+18.4 ± 4.3",
+    "options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3",
     "how": "measured on our own small files", "owner on memory": "made up for the small run."}}
 SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}

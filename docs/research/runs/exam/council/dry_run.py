@@ -19,7 +19,7 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
 SEED = 1316644
-MADE_UP = {"options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000",
+MADE_UP = {"options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000", "label": "made up",
            "fakes weakness": "+18.4 ± 4.3", "how": "it limped at every chance for 5 hands, then struck", "owner on memory": "made up for the small run."}
 SESSIONS = {"strong": 100, "weak": 80, "turned": 24, "old": 6}
 DEALS = {"fcpa6": 4000, "wide-t": 200}
