@@ -56,8 +56,8 @@ def sources(conf: str = CONF) -> str:
     if git("status", "--porcelain", "--", "engine", "tools") or got != config():
         return "SOURCES DIFFER: stop"
     with open(MC.GUEST, encoding="utf-8") as f:
-        pages = [p for p in json.load(f)["frozen pages"].values() if p]
-    typed = [MC.GUEST, *(os.path.normpath(os.path.join(os.path.dirname(MC.GUEST), p)) for p in pages)]
+        pages = [p for p in json.load(f)["versions"].values() if p.endswith(".json")]
+    typed = [MC.GUEST, *(os.path.join(os.path.dirname(MC.GUEST), p) for p in pages)]
     if git("status", "--porcelain", "--", *(os.path.relpath(x, ROOT) for x in typed)):
         return "settings.json OR A FROZEN PAGE ISN'T COMMITTED: stop"
     x, said = MC.guest_settings(), [f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it"]
@@ -119,7 +119,7 @@ def side_by_side(cfg: dict, got: Dict[str, dict]) -> List[str]:
 
 
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
-    best, read = cfg["best"], R.reading(cfg, got)
+    best, read, cfg = cfg["best"], R.reading(cfg, got), R.sits(cfg, got)[0]
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
     rows = read["rows"]
@@ -140,6 +140,7 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
         out.append(THEN[yes].format(best=best.upper()))
         if yes:
             out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
+    out += [f"**{CALLED[n]}: not played.** {why[0].upper()}{why[1:]}." for n, why in read["not played"].items()]
     out += side_by_side(cfg, got)
     return out + list(dict.fromkeys(x for n in sat for x in rows[n]["config"]["beside"]))
 

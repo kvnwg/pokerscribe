@@ -302,6 +302,11 @@ def check_config(cfg: dict) -> None:
                          for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p]),
                  f"through: {n} and {r['through']} sit at the same tables on the same cards, and {r['through']} plays at least as many sessions")
     need(all(r.get("strict") in (None, True) for r in cfg["rows"].values()), "strict is true, or left out")
+    for n, r in cfg["rows"].items():
+        if (x := r.get("look")) is not None:
+            need(set(x) == {"kind", "spots", "seed", "least"} and x["spots"] >= 100 and x["least"] > 0 and R.row_config(cfg, n)["version"]
+                 and R.row_config(cfg, n)["kind"] == "searcher" and n not in [v.get("through") for v in cfg["rows"].values()],
+                 f"look: {n} is a version that searches, nobody is read through it, and kind, spots, seed and least are there")
     need(all(len(x) == 2 and x[0] in groups(cfg) and x[1] in ("strong", "weak", "turned", "old") for x in cfg.get("last", [])), "last: a group and a part each")
 
 def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
@@ -312,7 +317,8 @@ def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
 class Job:
     def __init__(self, cfg: dict, folder: str, *, text: str, blueprint: Optional[str] = None,
                  bins: Optional[str] = None, tick: float = 0.2, out=None, err=None, config_path: str = "", bot=None):
-        self.cfg, self.dir = cfg, os.path.abspath(folder)
+        self.cfg = self.whole = cfg                     # ``cfg`` loses the versions that a look beforehand leaves out
+        self.dir = os.path.abspath(folder)
         self.work = os.path.join(self.dir, "work")      # never uploaded
         self.fingerprint = hashlib.sha256(text.encode()).hexdigest()[:16]
         self.bins: Dict[str, str] = {}
@@ -589,6 +595,28 @@ class Job:
         if not now["same"]:
             raise Refused(f"the known reading didn't repeat: {' ± '.join(now['now'])}, written down {' ± '.join(now['then'])}")
 
+    def look(self) -> None:
+        """How much a search has to repair on paper in its own file, before its sessions are paid for (``look`` in its row; ``read.sits``). A look that
+        breaks stops the job, as any step does: it must not pass for "too little"."""
+        for n, r in self.whole["rows"].items():
+            name, want = R.look_name(n), r.get("look")
+            if not want or self.got(name):
+                continue
+            out = os.path.join(self.work, name)
+            self.run_one(name[:-5], [self.bins["search"], "quality", "--agent", self.agent(r["agent"]), "--checks", "a", "--kinds", want["kind"], "--spots", want["spots"],
+                                     "--table", "copies", "--seeds", ",".join([str(want["seed"])] * 3), "--threads", self.threads, "--out", out])
+            with open(out, encoding="utf-8") as f:
+                spots = json.load(f)["a_spots"][0]["spots"]
+            if len(spots) != want["spots"]:
+                raise Failed(f"{name}: {len(spots)} spots, not the {want['spots']} asked for")
+            write_json(self.dir, name, {**R.on_paper(spots), "seed": want["seed"], "kind": want["kind"]})
+        self.cfg, out = R.sits(self.whole, R.load(self.dir))
+        self.read()
+        for n, why in out.items():
+            self.log(f"{n} isn't played: {why}")
+        if out and not any(R.row_config(self.cfg, n)["version"] for n in self.cfg["rows"]):
+            raise Refused("nobody is left to sit this exam")
+
     def attackers(self) -> None:
         cfg, seed = self.cfg, self.cfg["seeds"]["attack"]
         for k in range(len(R.LOOKS)):
@@ -771,7 +799,7 @@ class Job:
         self.read()
 
     def read(self) -> None:
-        got = R.reading(self.cfg, R.load(self.dir))
+        got = R.reading(self.whole, R.load(self.dir))
         write_json(self.dir, R.PREFIX + "reading.json", R.plain(got))
         for name, text in (("scorecard.md", R.page(got)), ("ledger.csv", R.ledger(got))):
             tmp = self.path("." + name + ".tmp")
@@ -782,7 +810,7 @@ class Job:
     def run(self) -> int:
         os.makedirs(self.work, exist_ok=True)
         try:
-            for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.play,
+            for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.look, self.play,
                          self.attackers, self.br6, self.play_last, self.read, self.own_tree, self.before_the_flop):
                 if self.stop.is_set():
                     raise Stopped()

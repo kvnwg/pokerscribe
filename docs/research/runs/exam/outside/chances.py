@@ -19,9 +19,9 @@ _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R = K.MC, K.R
 
 OPTIONS = K.MADE_UP["options"]
-SETTINGS = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": "streets=river"}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on two steps": "",
-            "owner on memory": "made up", "frozen pages": {"b-council": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}, "r4-river": {
-                "options": "streets=river", "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"}}}
+SETTINGS = {"versions": {"b": "yes", "b-council": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}, "r4-river": {
+                "options": "streets=river", "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"}},
+            "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up", "owner on two steps": ""}
 K.R4["bot"] = K.R4["outside"]
 # B over R4, bb/100 (docs/research/runs/outside_bot/). "ours": B among five of R4, the paid match (full_size/RESULTS.md). "strangers": B never met
 # these two files; taken as its lead over R4 in that whole match. The weak kinds: AS_BASE.md, part 1, and their errors. "turned": what R4, and then
@@ -42,7 +42,7 @@ ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
 RIVER_SPREAD = {"strong": 27, "turned": 25, "formula": 22, "amateur": 26, "learned": 24, "fcpa6": 200, "wide-t": 300}
 # The first look at the attackers on B (../../outside_bot/ATTACKERS.md): what they win more from B than from a lab file of ours (fcpa6, and its error), and
 # than from R+ (wide-T).
-ATTACKERS = {"fcpa6": (2.46, 1.61), "wide-t": (-125.0, 17.0)}
+ATTACKERS = {"fcpa6": (2.46, 1.61), "wide-t": (-120.0, 13.0)}
 
 
 def truth(over: dict, fcpa6: float = 0.0, wide: float = 0.0) -> dict:

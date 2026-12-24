@@ -11,13 +11,13 @@ from tools.exam import job as J
 from tools.exam import make_config as MC
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
-from tools.exam.tests.test_job import Lab
+from tools.exam.tests.test_job import GOOD, Lab
 
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
 RIVER = {"options": "streets=river&iters=400/300/1000", "frozen in": "def5678", "label": "made up", "speed": "made up", "attackers": "made up"}
-MADE_UP = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": RIVER["options"]}, "frozen pages": {"b-council": PAGE, "r4-river": RIVER},
+MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "r4-river": RIVER},
            "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December", "owner on two steps": ""}
 
 
@@ -26,8 +26,6 @@ def without(*names, **more):
     x = json.loads(json.dumps({**MADE_UP, **more}))
     for n in names:
         x["versions"][n] = MC.OUT
-        x["frozen pages"].pop(n, None)
-    x["frozen pages"] = {"b-council": "", "r4-river": "", **x["frozen pages"]}
     if "b-council" in names:
         x["owner on memory"] = ""
         if "b" in names:
@@ -62,38 +60,35 @@ def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
     for n in ("b", "b-council", "r4-river"):
         assert f"versions, {n} is still empty" in refused(changed("versions", n, ""))
     for n, page in (("b-council", PAGE), ("r4-river", RIVER)):
-        assert f"frozen pages, {n} is still empty" in refused(changed("frozen pages", n, "")) and "isn't there" in refused(changed("frozen pages", n, "nowhere.json"))
-        for one in set(page) - {"options"}:
-            assert one in (said := refused(changed("frozen pages", n, {**page, one: ""}))) and ("still empty" in said or "none empty" in said)
+        assert "isn't a page in this folder" in refused(changed("versions", n, "nowhere.json")) and "isn't a page in this folder" in refused(changed("versions", n, "../exam/PLAN.md"))
+        for one in page:
+            assert f"{n}'s frozen page: {one} still empty" in refused(changed("versions", n, {**page, one: ""}))
+        assert f"{n}'s frozen page has options, " in refused(changed("versions", n, {**page, "more": "x"}))
     assert "at least one" in refused(without("b", "b-council", "r4-river")) and "b is yes or no" in refused(changed("versions", "b", "maybe"))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "settings.json").write_text("{}")
-    with pytest.raises(SystemExit, match="it has versions, frozen pages"):
+    with pytest.raises(SystemExit, match="it has versions, no stored answer"):
         MC.main(["outside", str(tmp_path / "out.json")])
     assert not (tmp_path / "out.json").exists()
 
 
-def test_a_version_is_swapped_by_its_line_and_its_frozen_page():
+def test_a_version_is_swapped_by_one_line():
     for n, page, new, name in (("b-council", PAGE, OPTIONS + "&pays=0.06&credit=7.5", "council:plcp:{b}&map=1&"), ("r4-river", RIVER, "streets=river", "search6:{r4}&map=1&")):
-        assert f"{n} isn't the one on its frozen page" in refused(changed("versions", n, new))
-        x = changed("versions", n, new)
-        x["frozen pages"][n] = {**page, "options": new}
-        assert MC.outside(made_up=x)["agents"][n] == name + new
+        cfg = MC.outside(made_up=changed("versions", n, {**page, "options": new}))
+        assert cfg["agents"][n] == name + new
+        J.check_config(json.loads(json.dumps(cfg)))
         for bad in ("&limit=250", "&clock-ms=100"):
-            x["versions"][n] = x["frozen pages"][n]["options"] = new + bad
-            assert bad[1:] in refused(x)
-    x = changed("versions", "r4-river", "iters=1/1/1")
-    x["frozen pages"]["r4-river"] = {**RIVER, "options": "iters=1/1/1"}
-    assert "streets=river" in refused(x)            # another street would need leaf tables, and more time than the plan has
+            assert bad[1:] in refused(changed("versions", n, {**page, "options": new + bad}))
+    # Another street would need leaf tables, and more time than the plan has.
+    assert "streets=river" in refused(changed("versions", "r4-river", {**RIVER, "options": "iters=1/1/1"}))
 
 
 def test_the_two_searches_that_the_river_match_can_send():
-    two = "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=off"          # (docs/research/runs/search_next/river/run.sh, on its way to main)
-    big = two.replace("multi=off", "multi=average&miters=6976/33984/32768&mmin=4096&mcache=32&mkeys=bucket")
+    two = "streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2"          # docs/research/runs/search_next/river/FOR_THE_EXAM.md, on its way to main
+    big = "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=average&miters=6976/33984/32768&mmin=4096&mkeys=bucket"
     for options, ok in ((two, True), (big, True), (big + "&mfocus=on", False), (two.replace("0.2", "grow:0.1:2"), False), (big.replace("average", "final"), False),
                         (two.replace("=river", "=turn+river"), False)):
-        x = changed("versions", "r4-river", options)
-        x["frozen pages"]["r4-river"] = {**RIVER, "options": options}
+        x = changed("versions", "r4-river", {**RIVER, "options": options})
         if ok:
             assert MC.outside(made_up=x)["agents"]["r4-river"] == "search6:{r4}&map=1&" + options
         else:
@@ -104,7 +99,7 @@ def test_the_frozen_pages_are_files_beside_the_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
-    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "frozen pages": {"b-council": "with-memory.json", "r4-river": "river.json"}}))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "r4-river": "river.json"}}))
     assert MC.outside() == MC.outside(made_up=MADE_UP)
 
 
@@ -124,6 +119,20 @@ def test_one_version_left_out_changes_nothing_for_the_others(out):
         {"b": "b", "b-council": "council", "r4-river": "river"}[n] for n in out}
     for n in left:
         assert len(R.full_strangers(less, R.row_config(less, n)["strangers"])) == 2        # so each can be adopted
+
+
+def test_the_pages_that_wait_for_their_freeze_hold_versions_that_may_sit():
+    """The council that pays first is the first choice, the frozen one the second: one line in settings.json. Both have every option by name."""
+    with open(os.path.join(FOLDER, "settings.json"), encoding="utf-8") as f:
+        assert json.load(f)["versions"]["b-council"] in ("council-pays-first.json", "council-with-memory.json", MC.OUT)
+    pages = {}
+    for n, file in (("b-council", "council-pays-first.json"), ("b-council", "council-with-memory.json"), ("r4-river", "river.json")):
+        with open(os.path.join(FOLDER, file), encoding="utf-8") as f:
+            page = json.load(f)
+        pages[file] = page["options"]
+        blank = {"frozen in": "abc1234", "fakes weakness": "+1.0 ± 0.3"}
+        assert MC.outside(made_up=changed("versions", n, {k: v or blank.get(k, "made up") for k, v in page.items()}))["agents"][n].endswith(page["options"])
+    assert pages["council-pays-first.json"] == pages["council-with-memory.json"] + "&pays=0.06&credit=7.5"
 
 
 def test_the_repositorys_own_settings_are_whole_or_refused():
@@ -300,6 +309,68 @@ def test_the_river_search_is_held_to_a_plain_files_limits():
         J.check_config({**cfg, "rows": {**cfg["rows"], "r4-river": {**cfg["rows"]["r4-river"], "strict": False}}})
 
 
+# --- a look on paper before the river search is played ---------------------------------------------------
+
+def spots(gain, n=400):
+    """Every 13th hand has such a spot. ``gain``: bb/100."""
+    return [{"deal": 13 * k + 12, "file": [13 * gain + 40 + (20 if k % 2 else -20)], "searcher": [40.0]} for k in range(n)]
+
+
+def test_what_a_search_repairs_on_paper():
+    x = R.on_paper(spots(3.6))
+    assert (x["spots"], x["hands"], round(x["gain"], 6)) == (400, 5200, 3.6)
+    # The same as counting every hand, those without a spot as 0 (docs/research/runs/search_next/streets/paper.py has the same sum).
+    each = [s["file"][0] - s["searcher"][0] for s in spots(3.6)] + [0.0] * 4800
+    mean = sum(each) / 5200
+    assert x["se"] == pytest.approx(math.sqrt(sum((v - mean) ** 2 for v in each) / 5199 / 5200))
+
+
+def test_with_too_little_to_repair_the_river_search_isnt_played():
+    assert MC.RIVER_LOOK["least"] == 1.0
+    cfg, got = answered(WINS, TOP, RIVER_WINS)
+    kit, before = program("prepare"), R.reading(cfg, got)
+    look = R.look_name("r4-river")
+    for gain, plays in ((0.99, False), (1.0, True), (3.6, True)):
+        now = {**got, look: {**R.on_paper(spots(3.6)), "gain": gain}}
+        x, text = R.reading(cfg, now), R.page(R.reading(cfg, now))
+        less, left = R.sits(cfg, now)
+        # Whoever else sits it isn't touched: the same figures, tables, cards and attackers.
+        assert all(x["rows"][n]["judged"] == before["rows"][n]["judged"] for n in ("b", "b-council")) and x["faults"] == []
+        assert [p for p in J.plays(cfg) if p["group"] != "river"] == [p for p in J.plays(less) if p["group"] != "river"]
+        said = " ".join(kit.outcome(cfg, now))
+        if plays:
+            assert (less, left) == (cfg, {}) and x["rows"]["r4-river"]["verdict"] == "adopt" and "on paper its search repairs" in text
+        else:
+            assert "r4-river" in left and "r4-river" not in x["rows"] and "r4-river" not in J.attacked(less) and "river" not in J.groups(less)
+            assert "**r4-river wasn't played:** on paper it repairs only +0.99" in text and "| r4-river | not played |" in text
+            assert "**R4 with search on the river: not played.** On paper it repairs only +0.99" in said and "The bot is B with the council. New files" in said
+
+
+def test_a_look_is_for_a_version_that_searches():
+    cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+    J.check_config(cfg)
+    for n, x in (("b", MC.RIVER_LOOK), ("thinker", MC.RIVER_LOOK), ("r4-river", {**MC.RIVER_LOOK, "least": 0}), ("r4-river", {"least": 1.0})):
+        with pytest.raises(J.Refused, match="look: "):
+            J.check_config({**cfg, "rows": {**cfg["rows"], n: {**cfg["rows"][n], "look": x}}})
+
+
+def test_the_job_looks_first(tmp_path):
+    """The whole job with stand-ins: with too little on paper nothing of that version is played, and everybody else has an answer."""
+    for gain in (0.4, 3.6):
+        (tmp_path / str(gain)).mkdir()
+        lab = Lab(tmp_path / str(gain), {**GOOD, "agents": {**GOOD["agents"], "search6-rplus": {"paper": gain}}})
+        lab.cfg["agents"]["river"] = "search6:{rplus}&map=1&streets=river"
+        lab.cfg["rows"]["river"] = {"agent": "river", "br6": "it can't run on search", "attack": True, "strict": True, "look": MC.RIVER_LOOK,
+                                    "sessions": {"strong": 500, "weak": 500, "turned": 500, "old": 100}}
+        code, said = lab.run()
+        assert code == 0, said
+        x, calls = json.loads((lab.dir / "exam-reading.json").read_text()), (lab.bins / "calls.log").read_text().splitlines()
+        assert sum(c.startswith("search quality") for c in calls) == 1
+        played = [c for c in calls if c.startswith(("exam play", "search lbr6")) and "streets=river" in c]
+        assert bool(played) == ("river" in x["rows"]) == (gain > 1) and ("river" in x["not played"]) == (gain < 1)
+        assert x["rows"]["new"]["verdict"] == R.READY         # this small exam has no full-size strangers
+
+
 # --- the council's row in two steps ----------------------------------------------------------------------
 
 WORD = {**MADE_UP, "owner on two steps": "yes, in two steps"}
@@ -428,7 +499,7 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
     (tmp_path / "river.json").write_text(json.dumps(RIVER))
-    typed = {**MADE_UP, "frozen pages": {"b-council": "with-memory.json", "r4-river": "river.json"}}
+    typed = {**MADE_UP, "versions": {"b": "yes", "b-council": "with-memory.json", "r4-river": "river.json"}}
     (tmp_path / "settings.json").write_text(json.dumps(typed))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))

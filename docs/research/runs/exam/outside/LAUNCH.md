@@ -8,12 +8,13 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
 **Before step 1, all of these:**
 
-- `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has a switch there: what isn't ready says `no`, and changes nothing for the others.
+- `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has one line there, the name of its frozen page: what isn't ready says `no`, and changes nothing for the others.
 - The code of every version that sits is on main, with this folder.
-- The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages lie in this folder.
+- The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages in this folder have no blanks left, and the council's is the one of decision 5.
 - fcpa6's second reading on B, for $0, is in (`PLAN.md`, "What the attackers found on B"). If it wins 7 or more from B, ask the manager first: B would then more likely fail than pass.
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
   `owner on memory` and `owner on two steps`. The last one may stay blank. Then the council's row is read in one step, and all three together may not fit under the cap.
+- `r4-river` says `no` unless tonight's match passed by its own rule.
 - The sizes of `r4-river` are set already, from its measured spread. If its frozen page names more than 5 core seconds a session, stop: the times in `PLAN.md` are then wrong.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 
@@ -98,4 +99,5 @@ cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/ex
 - **"The known reading didn't repeat"**, or a known bad version wasn't refused: no answer about anybody. Don't launch again. The owner
   hears it first.
 - **"Another checksum"**: the outside bot's file isn't the pinned one any more. Nothing was played. Don't launch again.
+- **"r4-river isn't played"** is no fault: R4's own river has too little to repair (`PLAN.md`, "The look at R4's river"). The others go on.
 - **Anything else**: look at the failed step first. The job goes on from where it stopped if it is started again.

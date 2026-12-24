@@ -21,10 +21,10 @@ _spec.loader.exec_module(prepare)                   # type: ignore[union-attr]
 MC, R = prepare.MC, prepare.R
 SEED = 1316635
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
-MADE_UP = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": "streets=river"}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on two steps": "made up",
-           "owner on memory": "made up for the small run.", "frozen pages": {"r4-river": {k: "streets=river" if k == "options" else "0000000" if k == "frozen in" else "made up" for k in (
-               "options", "frozen in", "label", "speed", "attackers")}, "b-council": {
-               "options": OPTIONS, "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3", "how": "measured on our own small files"}}}
+MADE_UP = {"versions": {"b": "yes", "b-council": {"options": OPTIONS, "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3",
+                                                  "how": "measured on our own small files"},
+                        "r4-river": {"options": "streets=river", "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"}},
+           "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on memory": "made up for the small run.", "owner on two steps": "made up"}
 SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2},
             "r4-river": {"strong": 60, "weak": 60, "turned": 12, "old": 2}}
 # The search's own switch isn't in this checkout's engine yet. With so little work allowed before the river, the file plays there, and only the river is searched. It takes
@@ -41,6 +41,7 @@ def config(folder: str, made_up: dict = MADE_UP) -> dict:
     versions = {n: {**real["rows"][n], "sessions": SESSIONS[n]} for n in SESSIONS}
     cfg["agents"].update({n: real["agents"][n] for n in versions}, two=MC.FILE % "two", bot=real["agents"]["bot"])
     cfg["agents"]["r4-river"] = RIVER
+    versions["r4-river"]["look"] = None     # ``search quality`` isn't in this checkout's engine either (PLAN.md, "The small whole run", says how it was tried)
     pool = [*cfg["pool"], "bot"]
     return {**cfg, "pool": pool, "last": real["last"], "name": "outside-lab", "about": "The outside bot's exam, small.", "rows": {**versions, **cfg["rows"]}, "attack": DEALS,
             "fetched": real["fetched"], "same cards": True, "keep": real["keep"], "strangers": pool}

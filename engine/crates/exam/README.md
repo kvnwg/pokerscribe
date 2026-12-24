@@ -174,6 +174,8 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
   few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps".
 - **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit.
+- **A look before paying:** `look` in a searcher's row says how much it must have to repair on paper in its own file (`search quality`, one step after the known reading). With less it isn't played, nothing
+  takes its place, and the page says why (`read.py`, `sits`).
 - `last` names tables that wait until everything else is done, a group and a part each. If a run's time ends, only they are missing.
 - **Who is a stranger** is asked for each version by itself: a file whose own cards are a table's cards never counts that table as a stranger's, and never sits at a table of its own copies. The two
   full-size strangers are counted for each version too.

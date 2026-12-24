@@ -60,6 +60,12 @@ def main():
             f.write("deal,hands,actual,all_in_equity,a6,averaged\n")
             for d in range(first, first + n):
                 f.write(f"{d},6,0,{6 * (300 + worth + (worth and (20 if d % 2 else -20)))},0,0\n")
+    elif ME == "search" and ARGS[0] == "quality":
+        assert (get("--checks"), get("--kinds"), get("--table")) == ("a", "river2", "copies") and len(set(get("--seeds").split(","))) == 1
+        n, gain = int(get("--spots")), plan["agents"].get(who(get("--agent")), {}).get("paper", 3.6)       # one spot in 13 hands: gain is in bb/100
+        spots = [{"deal": 13 * k + 12, "file": [13 * gain + (5 if k % 2 else -5)], "searcher": [0.0]} for k in range(n)]
+        with open(get("--out"), "w") as f:
+            json.dump({"a_spots": [{"kind": "river2", "spots": spots}]}, f)
     elif ME == "search":
         assert ARGS[0] == "leaf"
         with open(get("--strategy") + ".leaf", "w") as f:

@@ -345,8 +345,8 @@ RIVER_OPTIONS = {"streets": "river", "iters": r"\d+/\d+/\d+", "work": THREE, "mi
 
 def guest_settings(x: Optional[dict] = None) -> dict:
     """Who sits the outside bot's exam (``x``: made-up settings, for tests and the lab), all in words. ``versions``, one switch each, ``OUT`` to leave it
-    out: ``b`` ("yes"), ``b-council`` (the council's options, in one line), ``r4-river`` (the search's options, in one line). ``frozen pages``: for
-    the last two the file (from this folder) that their freeze wrote, with those very options. ``no stored answer``: what the outside bot's
+    out: ``b`` ("yes"), and for ``b-council`` and ``r4-river`` the name of a frozen page in this folder. That file has the version's options, in one line, and
+    what its makers froze with them. So to take another council is one line here. ``no stored answer``: what the outside bot's
     file does where it has none (``OWN_RULE``, or the option our reader has for it). And words of the owner's: that this file may be our base at
     all (``owner on the file``), and ``owner on memory`` (``council_settings``). A blank that somebody on the list needs is refused. Only ``owner on two
     steps`` may stay blank: it changes how the council's result is read (``read.py``, ``through``), so without the owner's word it is read in one."""
@@ -358,23 +358,23 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         if not ok:
             raise SystemExit(f"{GUEST}: {what}")
 
-    def frozen(name: str) -> dict:
-        page = x["frozen pages"][name]
+    def frozen(name: str, facts: Sequence[str]) -> dict:
+        page = on[name]
         if isinstance(page, str):
-            need(bool(page.strip()), f"frozen pages, {name} is still empty: the file that its freeze wrote")
             at = os.path.join(os.path.dirname(GUEST), page)
-            need(os.path.exists(at), f"frozen pages, {name}: {page} isn't there")
+            need(os.path.basename(page) == page and os.path.isfile(at), f"versions, {name}: {page} isn't a page in this folder")
             with open(at, encoding="utf-8") as f:
                 page = json.load(f)
-        need(page.get("options") == on[name], f"{name} isn't the one on its frozen page")
+        need(set(page) == set(facts) and all(isinstance(v, str) for v in page.values()), f"{name}'s frozen page has {', '.join(facts)}, each in quotes")
+        blank = [k for k in facts if not page[k].strip()]
+        need(not blank, f"{name}'s frozen page: {', '.join(blank)} still empty. Whoever freezes it fills them")
         return page
 
-    words = ("versions", "frozen pages", "no stored answer", "owner on the file", "owner on memory", "owner on two steps")
-    need(set(x) == set(words) and set(x["versions"]) == {"b", "b-council", "r4-river"} and set(x["frozen pages"]) == {"b-council", "r4-river"},
-         f"it has {', '.join(words)}, with b, b-council and r4-river")
+    words = ("versions", "no stored answer", "owner on the file", "owner on memory", "owner on two steps")
+    need(set(x) == set(words) and set(x["versions"]) == {"b", "b-council", "r4-river"}, f"it has {', '.join(words)}, with b, b-council and r4-river")
     on = {}
     for n, v in x["versions"].items():
-        need(bool(v.strip()), f"versions, {n} is still empty: {'yes' if n == 'b' else 'its options in one line'}, or {OUT}")
+        need(bool(v.strip() if isinstance(v, str) else v), f"versions, {n} is still empty: {'yes' if n == 'b' else 'the name of its frozen page'}, or {OUT}")
         if v != OUT:
             on[n] = v
     need(bool(on) and on.get("b", "yes") == "yes", "versions: at least one, and b is yes or no")
@@ -387,11 +387,9 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         need(rule == OWN_RULE or re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", rule) is not None, f"no stored answer: \"{OWN_RULE}\", or one option as name=value")
         out["alone"] = "plcp:{b}" + ("" if rule == OWN_RULE else "&" + rule)
     if "b-council" in on:
-        out["council"] = council_settings({**frozen("b-council"), "owner on memory": x["owner on memory"]})
+        out["council"] = council_settings({**frozen("b-council", ("options", "frozen in", "label", "fakes weakness", "how")), "owner on memory": x["owner on memory"]})
     if "r4-river" in on:
-        page = frozen("r4-river")
-        facts = ("options", "frozen in", "label", "speed", "attackers")
-        need(set(page) == set(facts) and all(isinstance(v, str) and v.strip() for v in page.values()), f"r4-river's frozen page has {', '.join(facts)}, none empty")
+        page = frozen("r4-river", ("options", "frozen in", "label", "speed", "attackers"))
         pairs = [o.partition("=")[::2] for o in page["options"].split("&")]
         wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(RIVER_OPTIONS.get(k, "(?!)"), v)]
         need(not wrong and len(dict(pairs)) == len(pairs) and "streets" in dict(pairs), f"r4-river: {', '.join(wrong) or 'streets=river, and nothing twice'}")
@@ -419,6 +417,9 @@ TWO_STEPS = {"strong": 1500, "weak": 1000, "turned": 300, "old": 150}
 # R4 with search on the river: 3 to 4 core seconds a session of 300 hands, 16 with five at the table, and its result differs from the plain file's by 20 to 29 bb/100 a session
 # (exam/outside/PLAN.md, "The sizes"). So each of the two questions is known to about 0.25 in each test, and the other seating to 0.5.
 RIVER_SESSIONS = {"strong": 3000, "weak": 5000, "turned": 600, "old": 100}
+# Before its sessions are paid for: what R4's own river gives up in pots of two, against copies of itself, and how much of it the search repairs. About half of a
+# paper gain has reached the chips so far, so with less than 1.0 the exam couldn't see it (the manager's rule, written down before any figure of R4).
+RIVER_LOOK = {"kind": "river2", "spots": 400, "seed": 1317336, "least": 1.0}
 STRICT = ("It is held to a plain file's limits: 0.75 among strong files, 2 at a weak kind. The exam's rule lets a searcher lose 3, for slow ones that play few sessions. "
           "This one is quick (written down before any figure of it existed)")
 NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"
@@ -453,7 +454,7 @@ def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
             cfg["rows"]["b-council"]["beside"].append(IN_TWO_STEPS + x["two steps"])
     if river:
         cfg["agents"]["r4-river"] = "search6:{%s}&map=1&%s" % (BEST, river["options"])
-        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, strict=True, beside=[STRICT,
+        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, strict=True, look=RIVER_LOOK, beside=[STRICT,
             f"Its label, in its makers' words from before this exam: \"{river['label']}\"", f"Its decision times (reported, never a gate): {river['speed']}",
             f"How the attackers read it: {river['attackers']}"])
     cfg["keep"] = [g for g, there in (("council", council), ("river", river)) if there]

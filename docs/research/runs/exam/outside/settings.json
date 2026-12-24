@@ -1,12 +1,8 @@
 {
  "versions": {
-  "b": "",
-  "b-council": "",
-  "r4-river": ""
- },
- "frozen pages": {
-  "b-council": "",
-  "r4-river": ""
+  "b": "yes",
+  "b-council": "council-pays-first.json",
+  "r4-river": "river.json"
  },
  "no stored answer": "its own rule",
  "owner on the file": "",

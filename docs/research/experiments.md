@@ -11827,7 +11827,7 @@ A kit, no strength result, and nothing launched. `runs/exam/outside/`.
 - **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass. fcpa6 wins 2.46 ± 1.61 more from it on
   first look, which stops it in 1 exam of 20.
 - **The council's row can be read in two steps**, what it adds to B and how B does by itself. Its chance goes from 0.76 to 0.96, for less than half the time. Off until the owner's word.
-- **R4 with river search** is held to a plain file's limits. It passes 3 times in 4 if it truly wins 1 among strong files, hardly ever at 0.5. One session says 20 to 29 bb/100, measured on a lab file
+- **R4 with river search** is played only if R4's own river has 1.0 bb/100 or more to repair on paper; the job looks first. It is held to a plain file's limits. It passes 3 times in 4 if it truly wins 1 among strong files, hardly ever at 0.5. One session says 20 to 29 bb/100, measured on a lab file
   (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
 - **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
   there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was

@@ -176,6 +176,32 @@ def br6_name(agent: str) -> str:
     return f"{PREFIX}br6-{agent}.json"
 
 
+def look_name(version: str) -> str:
+    """The look on paper before a version is played (``look`` in its row)."""
+    return f"{PREFIX}look-{version}.json"
+
+
+def on_paper(spots: Sequence[dict]) -> dict:
+    """What a search repairs on paper, bb/100: the spots of ``search quality``, one round of a table of copies from the first deal on. At each of them:
+    what the file's own play gives up, less what the search gives up. A hand is the unit, and those without such a spot count as 0."""
+    hands = max(s["deal"] for s in spots) + 1
+    gains = [(s["file"][0] - s["searcher"][0]) / 100 for s in spots]
+    f = figure(hands, sum(gains), sum(g * g for g in gains))
+    return {"spots": len(spots), "hands": hands, "gain": 100 * f.mean, "se": 100 * f.se}
+
+
+def sits(cfg: dict, got: Dict[str, dict]) -> Tuple[dict, Dict[str, str]]:
+    """The exam without the versions that aren't played, and why not, by name. A row's ``look`` says how much its search has to repair on paper, ``least``,
+    in today's best's own play, before any of its sessions are paid for: with less, the exam couldn't see what it wins. Nobody else changes by it, and
+    nothing takes its place."""
+    out = {}
+    for n, r in cfg["rows"].items():
+        x = got.get(look_name(n))
+        if r.get("look") and x and x["gain"] < r["look"]["least"]:
+            out[n] = f"on paper it repairs only {x['gain']:+.2f} ± {x['se']:.2f} bb/100 ({x['spots']} spots). Fixed beforehand: under {r['look']['least']:.1f} it isn't played"
+    return ({**cfg, "rows": {n: r for n, r in cfg["rows"].items() if n not in out}} if out else cfg), out
+
+
 def load(folder: str) -> Dict[str, dict]:
     """Every result file of the job, by its name."""
     out = {}
@@ -253,9 +279,9 @@ def row_config(cfg: dict, name: str) -> dict:
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them. ``through``: see ``measured``. ``strict``: a searcher
-    that may lose no more than a plain file (it can only tighten the rule)."""
+    that may lose no more than a plain file (it can only tighten the rule). ``look``: see ``sits``."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": [], "through": None, "strict": None}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": [], "through": None, "strict": None, "look": None}, **cfg["rows"][name], "name": name}
     searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
     mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
@@ -518,6 +544,8 @@ def known_reading(cfg: dict, got: Dict[str, dict]) -> Optional[dict]:
 def reading(cfg: dict, got: Dict[str, dict]) -> dict:
     """The whole exam: each version's figures and verdict, and whether the exam itself is sound."""
     rows, faults = {}, []
+    looks = {n: got[look_name(n)] for n, r in cfg["rows"].items() if r.get("look") and look_name(n) in got}
+    cfg, left = sits(cfg, got)
     known = known_reading(cfg, got)
     if known is None:
         faults.append("the known reading hasn't been played")
@@ -563,7 +591,7 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
             row["reasons"] = ["a clear win, and it fails nothing, but no strong file sat alone among five of it"]
     where = next(k for k, (a, b) in RANGES.items() if a <= cfg["seeds"]["test"][0] <= b)
     return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"],
-            "b0": cfg.get("b0"), "outside": out}
+            "b0": cfg.get("b0"), "outside": out, "looks": {n: x for n, x in looks.items() if n in rows}, "not played": left}
 
 
 # --- the page and the ledger ---------------------------------------------------------------------
@@ -702,6 +730,10 @@ def page(got: dict) -> str:
         what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
         out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
+    out += [f"| {name} | not played | | | |" for name in got["not played"]]
+    out += [line for name, why in got["not played"].items() for line in ("", f"**{name} wasn't played:** {why}.")]
+    out += [line for name, x in got["looks"].items() for line in (
+        "", f"The look before {name} was played: on paper its search repairs {x['gain']:+.2f} ± {x['se']:.2f} bb/100. That is no result of the exam.")]
     if some := [n for n, row in got["rows"].items() if row["config"]["beside"]]:
         out += ["", f"**With every word about {', '.join(some)}** goes what this exam can't see: the first lines of its card below."]
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
