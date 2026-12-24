@@ -1,7 +1,7 @@
 # The next exam: the outside bot's file with our council, and R4 with search on the river
 
 **The question.** Two bots may beat R4, today's best. One sits on the outside bot's file B, which beat R4 by 1.41 ± 0.15 bb/100 in the paid match: our council adds a lot to it at weak tables. The other is R4 itself with search on the
-river. Both meet the same exam on the same cards. **Not launched.** Missing are the owner's words, and three free tests that can still say no ("What can still stop them").
+river. Both meet the same exam on the same cards. **Not launched.** Only the owner's words are missing. All three free tests that could still say no have passed ("The last free tests").
 
 **B with search on the river is out** (24 December, 16:40 UTC). Its free match failed by its own rule: +3.63 ± 0.58 among copies of B, but -1.26 ± 0.58 among our own files and -1.64 ± 0.41 at the learned players
 (`../../outside_bot/river/`). The kit can still seat it, with its switch on `no`.
@@ -14,13 +14,15 @@ river. Both meet the same exam on the same cards. **Not launched.** Missing are 
 | `r4-river`: R4 with search on the river | 19 in 20 if R4 gains as much as the lab files did, 3 in 5 if it gains half of that, 1 in 30 if a quarter | R4's river is finer than a lab file's. Before it is paid for, the job looks at it. If there is less than 1.0 to repair on paper, it isn't played ("The look at R4's river") |
 | `b`: B alone. Not proposed, `no` in `settings.json` | about 1 in 3 | The same learned players |
 
-**What can still stop them, all free and all today:**
+**The last free tests, all read on 24 December and all passed.** Each rule was written before its test was played.
 
-| | What is tested | When | If it fails |
+| | What was tested | Answer | Read |
 | --- | --- | --- | --- |
-| `b-council` | Somebody who holds B, knows the council's rule and fakes weakness wins less than +5 bb/100 over a session (`../../outside_bot/council_on_b/FAKER.md`). On our own file it was +1.6 ± 0.9 | This evening | The owner decides again (decision 3) |
-| `b-council` | Among five strong files that aren't its copies it loses less than 1 bb/100 to plain B, two errors included (`../../outside_bot/council_on_b/STRONG.md`) | About 18:30 UTC | Its line says `no` |
-| `r4-river` | A lab file with the same search among five of B, who really play differently (`../../search_next/river/AMONG_B.md`). On B's own file this search lost among others | About 19:00 UTC | Its line says `no`. **Its makers ask not to pay for it before** |
+| `b-council` | Somebody who holds B, knows the council's rule and fakes weakness wins less than +5 bb/100 over a session (`../../outside_bot/council_on_b/FAKER.md`) | **+1.3 ± 1.1.** On our own file it was +1.6 ± 0.9 | 17:57 UTC |
+| `b-council` | Among five strong files that aren't its copies it loses less than 1 bb/100 to plain B, two errors included (`../../outside_bot/council_on_b/STRONG.md`) | **+0.28 ± 0.28**, nothing lost that we can see | 18:11 UTC |
+| `r4-river` | A lab file with the same search among five of B, who really play differently (`../../search_next/river/AMONG_B.md`). On B's own file this search lost among others | **+2.19 ± 0.54**, the gain holds. It says nothing about R4's finer river | 18:23 UTC |
+
+`FAKER.md` and `STRONG.md` come to main after the exam has started, with the branches `claude/outside-base-1` and `claude/outside-river-1`.
 
 ## Needs a decision (the owner)
 
