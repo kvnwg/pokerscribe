@@ -5,7 +5,7 @@
                                                             # one new plain file, on R+'s card tables
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
-    python3 -m tools.exam.make_config lab FOLDER OUT        # a small whole run on a free container
+    python3 -m tools.exam.make_config lab FOLDER OUT [SEED] # a small whole run on a free container
 
 SEED: the first of three in a row from one of the exam's ranges (test 1, test 2, the attackers). The
 stranger and the small file are trained once, in the trial. Once its ``exam-prepared.json`` is in
@@ -180,7 +180,7 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
     return strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept())
 
 
-def lab(folder: str) -> dict:
+def lab(folder: str, seed: int = 1316651) -> dict:
     """The same exam on a free container: two files of the 10-group game, the first as R+ and as a
     version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
     folder = os.path.abspath(folder)
@@ -191,7 +191,7 @@ def lab(folder: str) -> dict:
 
     with open(os.path.join(folder, "known.json"), encoding="utf-8") as f:
         known = json.load(f)
-    cfg = strong("lab", "A small whole run on a free container.", 1316651,
+    cfg = strong("lab", "A small whole run on a free container.", seed,
                  {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"], {})
     cfg = json.loads(json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"'))
     # On a file with 10 card groups the thinking step beats strangers too (README, "What was measured"), so its row
@@ -224,8 +224,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = second(a[1]), a[2]
     elif a[:1] == ["br6"] and len(a) == 3:
         cfg, out = longer_br6(int(a[1])), a[2]
-    elif a[:1] == ["lab"] and len(a) == 3:
-        cfg, out = lab(a[1]), a[2]
+    elif a[:1] == ["lab"] and len(a) in (3, 4):
+        cfg, out = lab(a[1], *map(int, a[3:])), a[2]
     else:
         raise SystemExit(__doc__)
     J.check_config(cfg)
