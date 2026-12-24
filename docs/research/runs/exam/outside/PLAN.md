@@ -57,10 +57,9 @@ whoever else sits the exam. A test holds this for every way to leave versions ou
 **The safer council is the first choice**, because B's file is public, so anybody can practise against it (the manager). Its page is `council-pays-first.json`, the other one's `council-with-memory.json`.
 **`r4-river` passed its free match** (`../../search_next/river/RESULTS.md`, on `claude/river-match-1`): +1.8 ± 0.3 among strangers, +0.7, +0.8 and +2.4 at the three weak kinds, on six lab files.
 
-**Big pots: the match's rule sends a version that this kit can't seat.** The one that searches pots of three or more too won 0.1 more among strangers, about 0.9 more at the weak kinds and 20 more at the calling stations, so by the match's rule it should go. But
+**Big pots: decided for pots of two** (the manager, 24 December, 17:46 UTC). The match's rule sends a version that this kit can't seat. The one that searches pots of three or more too won 0.1 more among strangers, about 0.9 more at the weak kinds and 20 more at the calling stations, so by the match's rule it should go. But
 its way to search big pots, `multi=average` without the focus on its own hand, is what the project forbade to launch after 13 December (`tools/multiway_guard.py`). With the focus no attacker could read it. So the version for pots of two sits, which passed by itself too.
-The match's setting isn't quite the forbidden one: it searches the river only, with eight times the work, and it was measured. Whether the ban should say so is the owner's and the manager's to decide. I haven't touched it.
-With big pots the run would take 3 to 5 minutes more: $3.35 and 2 hours 11 with both versions, or $4.65 and 3 hours 4 at the lab's speed. **The kit now asks the ban before it writes a
+The match's setting isn't quite the forbidden one: it searches the river only, with eight times the work, and it was measured. But a ban isn't lifted on the evening of a paid run, so it stays as it is today. **The kit now asks the ban before it writes a
 config.** Until today only the rented machine did.
 
 **Nothing of the outside program runs on the rented machine.** The job downloads the file and its card tables, checks both against pinned checksums, and our own reader plays them. The way
@@ -380,6 +379,7 @@ No illegal moves. The search session's own figure among strangers is 23, and 17 
 | Few sessions for everyone that thinks | Nothing in play. In one step a good council is left open in 1 of 5 exams | The limits count the error. Decision 4 |
 | The safer council instead of the other | 4.4 at weak tables on a lab file, 3.7 ± 0.4 on B. **Over the line of 2** | Decision 5. The exam reads what is left of the gain |
 | `r4-river` isn't played if the look says under 1.0 | Up to about 0.5 among strong files, which the exam couldn't see | The look's figure is reported |
+| `r4-river` searches in pots of two only, though the river match's rule had sent the version with big pots | 0.1 among strangers, about 0.9 at the weak kinds, measured on lab files. 20 at the calling stations | The match measured it. The manager's word of 24 December, 17:46 UTC: the ban on that setting stays |
 | The search stops at the river | What more search might bring. Nothing against R4 alone | Nothing here |
 | Search only the attackers can read, without a focus on its own hand | Unknown, the search session's choice | Its match plays the very version that sits here |
 | No outside bot at the tables | Unknown, but every table leans towards R4 | Nothing here |
