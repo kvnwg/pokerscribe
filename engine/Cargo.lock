@@ -308,7 +308,9 @@ name = "exam"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "council",
  "eval",
+ "lbr",
  "nlhe",
  "outside",
  "rayon",
