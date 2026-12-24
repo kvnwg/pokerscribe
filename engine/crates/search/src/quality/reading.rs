@@ -1,0 +1,164 @@
+//! Check B: how well the searcher guesses the others' cards. The weight its ranges give a live
+//! opponent's real hand at the start of a street, against a blind guess (every hand alike), in
+//! bits: 0 is no better than blind, below 0 is worse.
+
+use std::sync::Arc;
+
+use abstract_game::Bucketer;
+use blueprint::TableBlueprint;
+use lbr::PublicState;
+use nlhe::{Card, State, Street};
+use rayon::prelude::*;
+
+use super::hands::{file_action, play, Played, Table, COPIES, HERO};
+use super::Mean;
+use crate::cards::{blocked, card_mask, mix, NUM_COMBOS};
+use crate::six::Search6;
+use crate::table::TableRanges;
+
+/// The streets a guess is asked for.
+pub const STREETS: [Street; 3] = [Street::Flop, Street::Turn, Street::River];
+
+/// A hand the range gives no weight counts as this many bits under blind (the audit's rule).
+const LEAST: f64 = -10.0;
+
+/// Deals played at once; a table stops only between two of these.
+const BLOCK: u64 = 64;
+
+/// The bits of `weights` for `hand` on `board`: the base-2 logarithm of its weight over the mean
+/// weight of the hands the board leaves.
+pub fn bits(weights: &[f64], hand: [Card; 2], board: &[Card]) -> f64 {
+    let mask = card_mask(board);
+    let open = || (0..NUM_COMBOS).filter(|&c| !blocked(c, mask));
+    let total: f64 = open().map(|c| weights[c]).sum();
+    let weight = weights[lbr::combo_index(hand[0], hand[1])];
+    match total > 0.0 {
+        true => (weight * open().count() as f64 / total).log2().max(LEAST),
+        false => 0.0,
+    }
+}
+
+/// The sum of the bits, and the looks behind it, of one deal at one street.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Looks {
+    pub bits: f64,
+    pub looks: u32,
+    /// Of them, hands the solves leave out (under the prune).
+    pub out: u32,
+}
+
+/// One table: by reader (the plain file, then each searcher), by street, a deal at a time.
+pub struct TableLooks {
+    pub table: &'static str,
+    pub deals: u64,
+    /// `[reader][street]`.
+    pub by_reader: Vec<[Vec<Looks>; 3]>,
+}
+
+fn look(ranges: &TableRanges, state: &State, prune: f64) -> Looks {
+    let mut looks = Looks::default();
+    for seat in (0..state.num_players()).filter(|&s| s != HERO && !state.is_folded(s)) {
+        let (weights, hand) = (ranges.seat(seat), state.hole_cards(seat));
+        let most = weights.iter().copied().fold(0.0, f64::max);
+        looks.bits += bits(weights, hand, state.board());
+        looks.looks += 1;
+        looks.out += (ranges.weight(seat, hand) < prune * most) as u32;
+    }
+    looks
+}
+
+/// The plain file's ranges at the start of `street`: every action read by the file.
+fn plain<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played, street: Street) -> TableRanges {
+    let mut ranges = TableRanges::uniform(file.game().players());
+    let mut board: &[Card] = &[];
+    for (state, action) in &hand.moves {
+        if state.street() >= street {
+            board = state.board();
+            break;
+        }
+        ranges.update(&PublicState::new(state), *action, file);
+    }
+    ranges.remove_cards(board);
+    ranges
+}
+
+/// Deals at `table` from the stream `seed` until `rivers` of them have a river with the hero in
+/// (or `most` are played), read by the file and by every searcher. The file plays the hero.
+pub fn read_table<B: Bucketer + Sync + Send + 'static>(
+    file: &Arc<TableBlueprint<B>>,
+    agents: &[Search6<B>],
+    table: &Table,
+    seed: u64,
+    rivers: usize,
+    most: u64,
+) -> TableLooks {
+    let readers = agents.len() + 1;
+    let stream = mix(mix(seed) ^ table.name.bytes().fold(11, |h, b| h * 31 + b as u64));
+    let mut out = TableLooks {
+        table: table.name,
+        deals: 0,
+        by_reader: (0..readers).map(|_| Default::default()).collect(),
+    };
+    while out.by_reader[0][2].len() < rivers && out.deals < most {
+        let from = out.deals;
+        let one = |k: usize| {
+            let deal = from + k as u64;
+            let hand = play(file, table, stream, deal, &mut |s, u| file_action(file, s, u));
+            STREETS.map(|street| {
+                let state = hand.start_of(street)?;
+                let public = PublicState::new(state);
+                let hole = state.hole_cards(HERO);
+                let mut looks = vec![look(&plain(file, &hand, street), state, 0.001)];
+                for agent in agents {
+                    let ranges = agent.start_ranges_for(&public, street, HERO, hole);
+                    looks.push(look(&ranges, state, agent.settings.two.prune));
+                }
+                Some(looks)
+            })
+        };
+        let block: Vec<_> = (0..BLOCK as usize).into_par_iter().with_max_len(1).map(one).collect();
+        out.deals += BLOCK;
+        for deal in block {
+            for (s, looks) in deal.into_iter().enumerate() {
+                for (r, l) in looks.into_iter().flatten().enumerate() {
+                    out.by_reader[r][s].push(l);
+                }
+            }
+        }
+    }
+    out
+}
+
+impl TableLooks {
+    /// The mean bits a look of `reader` (0 the plain file, then the searchers) at street `s`.
+    pub fn mean(&self, reader: usize, s: usize) -> Mean {
+        let looks = &self.by_reader[reader][s];
+        Mean::ratio(looks.iter().map(|l| (l.bits, l.looks as f64)))
+    }
+
+    /// `reader`'s mean less `other`'s, on the same looks.
+    pub fn gain(&self, reader: usize, other: usize, s: usize) -> Mean {
+        let pairs = self.by_reader[reader][s].iter().zip(&self.by_reader[other][s]);
+        Mean::ratio(pairs.map(|(a, b)| (a.bits - b.bits, a.looks as f64)))
+    }
+
+    /// The share of the real hands `reader`'s solves would leave out.
+    pub fn out(&self, reader: usize, s: usize) -> f64 {
+        let looks = &self.by_reader[reader][s];
+        let (out, all) = looks.iter().fold((0, 0), |(o, n), l| (o + l.out, n + l.looks));
+        out as f64 / all.max(1) as f64
+    }
+
+    /// Bar B at this table for `reader`, by street: not clearly worse than blind; and among
+    /// copies, 80% of the plain file's score kept too.
+    pub fn passes(&self, reader: usize) -> [bool; 3] {
+        std::array::from_fn(|s| {
+            let m = self.mean(reader, s);
+            let kept = self.table != COPIES || m.mean >= KEPT * self.mean(0, s).mean;
+            m.mean + 2.0 * m.se >= 0.0 && kept
+        })
+    }
+}
+
+/// The share of the plain reading's score to keep among copies (PLAN.md, bar B).
+pub const KEPT: f64 = 0.8;

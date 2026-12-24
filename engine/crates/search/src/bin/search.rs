@@ -15,6 +15,9 @@
 //!                [--prune P] [--spots K] [--threads T] [--out FILE]   (a table blueprint's range check)
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
+//! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2] [--spots N]
+//!                [--rivers N] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
+//!                (is a searcher any good: docs/research/runs/search_next/)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
 //! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
@@ -531,6 +534,7 @@ fn main() -> ExitCode {
         "table-ranges" => table_ranges(&opts),
         "trees" => trees(&opts),
         "scale" => scale(&opts),
+        "quality" => quality(&opts),
         "serve" => serve(&opts),
         "netfile" => netfile(&opts),
         "valuedata" => valuedata(&opts),
@@ -547,6 +551,43 @@ fn main() -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+/// `search quality`: one page on each searcher (`search::quality`), the figures in `--out`.
+fn quality(opts: &HashMap<String, String>) {
+    use search::quality::{page, spots::SpotKind};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let split = |key: &str| -> Option<Vec<String>> {
+        Some(opts.get(key)?.split(',').map(|x| x.trim().to_string()).collect())
+    };
+    let mut plan = page::Plan::default();
+    plan.agents = split("agent").expect("--agent NAME[,NAME...]");
+    plan.checks = get(opts, "checks", plan.checks);
+    if let Some(kinds) = split("kinds") {
+        let kind = |k: &String| SpotKind::ALL.into_iter().find(|s| s.key() == k);
+        plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,turn2,flop2")).collect();
+    }
+    plan.spots = get(opts, "spots", plan.spots);
+    plan.rivers = get(opts, "rivers", plan.rivers);
+    plan.decisions = get(opts, "decisions", plan.decisions);
+    if let Some(seeds) = split("seeds") {
+        let seeds: Vec<u64> = seeds.iter().map(|s| s.parse().expect("--seeds A,B,C")).collect();
+        plan.seeds = seeds.try_into().expect("--seeds A,B,C: one for each check");
+    }
+    let found = page::run(&plan, tables(opts).as_deref(), &|line| eprintln!("{line}"));
+    let found = found.unwrap_or_else(|e| {
+        eprintln!("search quality: {e}");
+        std::process::exit(1)
+    });
+    for i in 0..found.names.len() {
+        println!("{}", found.page(i));
+        if i > 0 {
+            println!("{}", found.against_first(i));
+        }
+    }
+    if let Some(out) = opts.get("out") {
+        std::fs::write(out, format!("{}\n", found.json(&plan))).expect("--out is written");
+    }
 }
 
 /// `search netfile`: an untrained network (random weights) for timing.
