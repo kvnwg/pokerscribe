@@ -1,0 +1,530 @@
+//! The council as a fixed strategy: the same spot always gets the same answer. The answer hangs on
+//! what everybody can see, our two cards, the salt and the notes, and on nothing else: not on the
+//! deal, the chair or the clock.
+//!
+//! [`Followed`] reads the hand; [`judge`] gives our move for any number of our hands at once, each
+//! exactly the one it gets alone ([`crate::deals`] says why).
+
+use std::cell::{Cell, OnceCell};
+use std::time::{Duration, Instant};
+
+use nlhe::{Action, Card, Config, Deal, State};
+
+use crate::cards::{mask, Starts, HANDS};
+use crate::deals::{dealt, Dealt, Ours, Round, Way};
+use crate::dice::{mix, Dice};
+use crate::models::{Boards, Drawer, Model};
+use crate::playout::{lost, PLANS};
+use crate::reading::weigh_as_file;
+use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
+use crate::spot::{Seen, SEATS};
+use crate::File;
+
+/// The same hand with the button in the first chair, so that no chair's number counts.
+pub fn turned(s: &State) -> State {
+    let (n, button) = (s.num_players(), s.button());
+    if button == 0 {
+        return s.clone();
+    }
+    let from = |k: usize| (k + button) % n;
+    let stacks: Vec<_> = (0..n).map(|k| s.starting_stacks()[from(k)]).collect();
+    let hole: Vec<_> = (0..n).map(|k| s.hole_cards(from(k))).collect();
+    let config = Config::new(&stacks, s.small_blind(), s.big_blind(), s.ante(), 0).expect("a hand that was played");
+    let deal = Deal::new(&hole, s.deal().board).expect("the same cards");
+    let mut at = State::new(&config, deal).expect("the same cards");
+    s.history().iter().for_each(|m| at.apply(m.action).expect("a legal move"));
+    at
+}
+
+/// One number for everything the table can see of a [`turned`] hand.
+pub fn spot(s: &State) -> u64 {
+    let mut sum = mix(s.num_players() as u64, s.ante() as u64);
+    let mut add = |x: u64| sum = mix(sum, x);
+    s.starting_stacks().iter().for_each(|&x| add(x as u64));
+    add(s.small_blind() as u64);
+    add(s.big_blind() as u64);
+    for m in s.history() {
+        add(match m.action {
+            Action::Fold => 1,
+            Action::Check => 2,
+            Action::Call => 3,
+            Action::RaiseTo(to) => 4 + to as u64,
+        });
+    }
+    // In the order they came: the file rounds a bet it doesn't know by a number made from the cards in
+    // that order, so for it two orders of a flop are two spots.
+    s.board().iter().for_each(|&c| add(1000 + c as u64));
+    sum
+}
+
+/// What a model makes of a player's moves so far.
+struct Range {
+    seat: usize,
+    /// Its kind and its place in the library.
+    model: (usize, usize),
+    /// Moves read.
+    read: usize,
+    weights: Vec<f64>,
+}
+
+/// One hand as the table sees it, read as far as it has gone, and only what is asked for.
+#[derive(Default)]
+pub struct Followed {
+    boards: Boards,
+    /// By seat, with the hand before each move.
+    seen: [Vec<(Seen, State)>; SEATS],
+    read: usize,
+    ranges: Vec<Range>,
+    /// By seat: moves read, and each hand's chance as our own file would play it.
+    as_file: [(usize, Vec<f32>); SEATS],
+}
+
+impl Followed {
+    /// Reads the moves of `s` it hasn't read yet. `s` is [`turned`].
+    pub fn follow(&mut self, s: &State, us: usize) {
+        if self.read < s.history().len() {
+            let config = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
+            let mut at = State::new(&config.expect("a hand that was played"), *s.deal()).expect("the same cards");
+            for (k, m) in s.history().iter().enumerate() {
+                if k >= self.read && m.seat as usize != us {
+                    self.boards.see(at.board());
+                    self.seen[m.seat as usize].push((Seen::new(&at, m.action), at.clone()));
+                }
+                at.apply(m.action).expect("a legal move");
+            }
+            self.read = s.history().len();
+        }
+        self.boards.see(s.board());
+    }
+
+    /// Each hand's weight if `seat` is this model, and the chance of all it did over the hands `free`
+    /// of the board.
+    fn range(&mut self, model: &Model, id: (usize, usize), seat: usize, free: &[bool]) -> (Drawer, f64) {
+        let known = self.ranges.iter().position(|r| (r.seat, r.model) == (seat, id));
+        let at = known.unwrap_or_else(|| {
+            self.ranges.push(Range { seat, model: id, read: 0, weights: vec![1.0; HANDS] });
+            self.ranges.len() - 1
+        });
+        let range = &mut self.ranges[at];
+        for (o, _) in &self.seen[seat][range.read..] {
+            model.weigh(&self.boards, o, &mut range.weights);
+        }
+        range.read = self.seen[seat].len();
+        let drawer = Drawer::new(range.weights.iter().zip(free).map(|(&w, &free)| if free { w } else { 0.0 }));
+        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
+        (drawer, likely)
+    }
+
+    /// The same if `seat` plays our file.
+    fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> (Drawer, f64) {
+        let (read, weights) = &mut self.as_file[seat];
+        if weights.is_empty() {
+            weights.resize(HANDS, 1.0);
+        }
+        for (o, before) in &self.seen[seat][*read..] {
+            weigh_as_file(before, o.did, file, weights);
+        }
+        *read = self.seen[seat].len();
+        let drawer = Drawer::new(weights.iter().zip(free).map(|(&w, &free)| if free { w as f64 } else { 0.0 }));
+        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
+        (drawer, likely)
+    }
+}
+
+/// A model with its number in the library and how much it counts.
+pub type Candidate<'a> = (usize, &'a Model, f64);
+
+/// What one kind of model thinks of everybody still in, by seat of [`Others::live`].
+struct OfKind<'a> {
+    suspects: Vec<Suspects<'a>>,
+    /// How likely those models were to act as the seat did.
+    chances: Vec<f64>,
+}
+
+/// Everybody still in at a spot where we are to act. A kind of model is asked when its word is needed.
+pub struct Others<'a> {
+    us: usize,
+    live: Vec<usize>,
+    free: Vec<bool>,
+    /// By kind, then by seat: the models a player may be.
+    asked: Vec<[Vec<Candidate<'a>>; SEATS]>,
+    kinds: Vec<OnceCell<OfKind<'a>>>,
+}
+
+impl<'a> Others<'a> {
+    pub fn at(s: &State, asked: Vec<[Vec<Candidate<'a>>; SEATS]>) -> Others<'a> {
+        let us = s.current_player().expect("our turn");
+        let board = mask(s.board());
+        Others {
+            us,
+            live: (0..s.num_players()).filter(|&p| p != us && !s.is_folded(p)).collect(),
+            free: Starts::get().hands.iter().map(|h| board & mask(h) == 0).collect(),
+            kinds: asked.iter().map(|_| OnceCell::new()).collect(),
+            asked,
+        }
+    }
+
+    fn of_kind(&self, kind: usize, followed: &mut Followed) -> &OfKind<'a> {
+        self.kinds[kind].get_or_init(|| {
+            let mut of_kind = OfKind { suspects: vec![], chances: vec![] };
+            for &p in &self.live {
+                let asked = &self.asked[kind][p];
+                let (mut sum, mut all) = (0.0, 0.0);
+                let mut who: Suspects = vec![];
+                for &(number, model, weight) in asked {
+                    let (hands, likely) = followed.range(model, (kind, number), p, &self.free);
+                    sum += weight * likely;
+                    all += weight;
+                    if likely > 0.0 {
+                        who.push((model, weight * likely, hands));
+                    }
+                }
+                if who.is_empty() {
+                    // None of them could have acted so: any hand, then.
+                    let any = self.free.iter().map(|&free| if free { 1.0 } else { 0.0 });
+                    who.push((asked[0].1, 1.0, Drawer::new(any)));
+                }
+                of_kind.suspects.push(who);
+                of_kind.chances.push(sum / all);
+            }
+            of_kind
+        })
+    }
+
+    /// The seats still in besides ours.
+    pub fn live(&self) -> &[usize] {
+        &self.live
+    }
+
+    /// How likely each kind of model was to act as `live()[k]` did, and how likely our own file.
+    pub fn chances(&self, k: usize, followed: &mut Followed, file: &dyn File) -> (Vec<f64>, f64) {
+        let chances = (0..self.kinds.len()).map(|kind| self.of_kind(kind, followed).chances[k]).collect();
+        (chances, followed.range_of_file(file, self.live[k], &self.free).1)
+    }
+}
+
+/// A hand of ours, and the moves the file may make with it.
+pub struct Asked {
+    pub hand: [Card; 2],
+    pub homes: Vec<Action>,
+}
+
+/// The time we may take. A hand still being asked about when it is up keeps the file's move.
+#[derive(Default)]
+pub struct Clock {
+    until: Option<Instant>,
+    struck: Cell<bool>,
+}
+
+impl Clock {
+    pub fn starting(limit: Option<Duration>) -> Clock {
+        Clock { until: limit.map(|x| Instant::now() + x), struck: Cell::new(false) }
+    }
+
+    fn over(&self) -> bool {
+        let over = self.until.is_some_and(|until| Instant::now() >= until);
+        self.struck.set(self.struck.get() || over);
+        over
+    }
+
+    /// Whether the time was up before the answer was there.
+    pub fn struck(&self) -> bool {
+        self.struck.get()
+    }
+}
+
+/// The deals of one stream, dealt when they are needed.
+struct Stream<'a, F> {
+    deals: Vec<Dealt<'a>>,
+    seed: u64,
+    deal: F,
+    clock: &'a Clock,
+}
+
+/// Deals looked through before a hand of ours is given up: it shares cards with nearly every one of
+/// them, and keeps the file's move.
+const MOST: usize = 2000;
+
+impl<'a, F: FnMut(u64) -> Dealt<'a>> Stream<'a, F> {
+    fn at(&mut self, i: usize) -> Option<&mut Dealt<'a>> {
+        if self.clock.over() {
+            return None;
+        }
+        while self.deals.len() <= i && self.deals.len() < MOST {
+            let seed = mix(self.seed, self.deals.len() as u64);
+            self.deals.push((self.deal)(seed));
+        }
+        self.deals.get_mut(i)
+    }
+}
+
+/// Goes through a stream from `from[h]` for each hand of ours until each has `count` deals that share
+/// no card with it. `visit(deal, with)` gets a deal and the hands it counts for, each with the
+/// number of deals it had before. Hands that don't get enough are given up.
+fn each<'a, F: FnMut(u64) -> Dealt<'a>>(
+    stream: &mut Stream<'a, F>,
+    masks: &[u64],
+    open: &mut [bool],
+    from: &mut [usize],
+    count: usize,
+    mut visit: impl FnMut(&mut Dealt<'a>, &[(usize, usize)]),
+) {
+    let mut had = vec![0; masks.len()];
+    let mut left: Vec<usize> = (0..masks.len()).filter(|&h| open[h]).collect();
+    let mut i = left.iter().map(|&h| from[h]).min().unwrap_or(0);
+    let mut with = vec![];
+    while !left.is_empty() {
+        let Some(deal) = stream.at(i) else {
+            left.iter().for_each(|&h| open[h] = false);
+            return;
+        };
+        i += 1;
+        with.clear();
+        for &h in &left {
+            if from[h] < i && !deal.clashes(masks[h]) {
+                with.push((h, had[h]));
+                had[h] += 1;
+                from[h] = i;
+            }
+        }
+        if !with.is_empty() {
+            visit(deal, &with);
+            left.retain(|&h| had[h] < count);
+        }
+    }
+}
+
+const FIRST: usize = LOOKS[0] as usize;
+const SECOND: usize = LOOKS[1] as usize;
+
+/// Our chips at the end of each deal of one stream, by hand of ours, move and plan.
+struct Results {
+    moves: usize,
+    /// The first look at every move with every plan, then the second looks.
+    chips: Vec<i32>,
+    /// By [`Results::slot`]: where a move's second look begins, and the plans kept for it.
+    second: Vec<Option<(usize, [u8; KEPT])>>,
+}
+
+/// The results of one move with one plan: both looks, the second maybe empty.
+type Line<'a> = [&'a [i32]; 2];
+
+fn sum(line: Line<'_>) -> i64 {
+    line.iter().flat_map(|x| x.iter()).map(|&x| x as i64).sum()
+}
+
+/// The mean of `a` over `b`, deal by deal, and its standard error.
+fn gain(a: Line<'_>, b: Line<'_>) -> (f64, f64) {
+    let (mut n, mut one, mut two) = (0, 0i64, 0i64);
+    for (x, y) in a.iter().zip(&b).flat_map(|(a, b)| a.iter().zip(b.iter())) {
+        let d = (x - y) as i64;
+        n += 1;
+        one += d;
+        two += d * d;
+    }
+    let (n, one) = (n as f64, one as f64);
+    let mean = one / n;
+    (mean, ((two as f64 - one * mean).max(0.0) / (n - 1.0) / n).sqrt())
+}
+
+impl Results {
+    /// Everything is a fold until it is played.
+    fn new(hands: usize, moves: usize, folded: i32) -> Results {
+        let slots = hands * moves;
+        Results { moves, chips: vec![folded; slots * PLANS.len() * FIRST], second: vec![None; slots] }
+    }
+
+    fn slot(&self, hand: usize, a: usize) -> usize {
+        hand * self.moves + a
+    }
+
+    /// Where the look at hand begins in `chips`, for each plan that is played out.
+    fn places(&self, slot: usize) -> impl Iterator<Item = (u8, usize)> {
+        let second = self.second[slot];
+        (0..if second.is_some() { KEPT } else { PLANS.len() }).map(move |k| match second {
+            Some((from, plans)) => (plans[k], from + k * SECOND),
+            None => (k as u8, (slot * PLANS.len() + k) * FIRST),
+        })
+    }
+
+    fn first(&self, slot: usize, plan: usize) -> &[i32] {
+        &self.chips[(slot * PLANS.len() + plan) * FIRST..][..FIRST]
+    }
+
+    /// The plans, from the one that did best in the first look.
+    fn order(&self, slot: usize) -> [u8; PLANS.len()] {
+        let sums: [i64; PLANS.len()] = std::array::from_fn(|plan| sum([self.first(slot, plan), &[]]));
+        let mut order = std::array::from_fn(|plan| plan as u8);
+        order.sort_by_key(|&plan| std::cmp::Reverse(sums[plan as usize]));
+        order
+    }
+
+    /// Makes room for a second look at a move.
+    fn look_again(&mut self, slot: usize, folded: i32) {
+        let [best, next, ..] = self.order(slot);
+        self.second[slot] = Some((self.chips.len(), [best, next]));
+        self.chips.resize(self.chips.len() + KEPT * SECOND, folded);
+    }
+
+    /// What a move brought with the plan that did best.
+    fn best(&self, slot: usize) -> Line<'_> {
+        let Some((from, plans)) = self.second[slot] else {
+            return [self.first(slot, self.order(slot)[0] as usize), &[]];
+        };
+        let line = |k: usize| [self.first(slot, plans[k] as usize), &self.chips[from + k * SECOND..][..SECOND]];
+        if sum(line(1)) > sum(line(0)) {
+            line(1)
+        } else {
+            line(0)
+        }
+    }
+
+    /// What a move gains over another with one hand of ours, and the standard error.
+    fn gain(&self, hand: usize, a: usize, home: usize) -> (f64, f64) {
+        gain(self.best(self.slot(hand, a)), self.best(self.slot(hand, home)))
+    }
+}
+
+/// The moves still in the race against one of the file's, with one hand of ours.
+struct Race {
+    home: usize,
+    /// The other moves, each with the least that every kind asked so far grants it.
+    others: Vec<(usize, f64)>,
+}
+
+/// The moves to play out for a hand: every one still in a race, and the file's they run against.
+fn needed(races: &[Race]) -> Vec<usize> {
+    let running = races.iter().filter(|r| !r.others.is_empty());
+    let mut all: Vec<usize> = running.flat_map(|r| r.others.iter().map(|x| x.0).chain([r.home])).collect();
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
+/// Our move for each of `asked`, one for each move the file may make with it. `seed` is the spot's.
+/// The kinds of model have their say in `order`: once one of them sees no gain in a move, the
+/// others needn't be asked about it.
+#[allow(clippy::too_many_arguments)]
+pub fn judge<'a>(
+    s: &State,
+    others: &'a Others<'a>,
+    order: &[usize],
+    asked: &[Asked],
+    followed: &mut Followed,
+    file: &dyn File,
+    hedge: f64,
+    seed: u64,
+    clock: &'a Clock,
+) -> Vec<Vec<Action>> {
+    let mut all = moves(s);
+    let tried = all.len();
+    let mut races: Vec<Vec<Race>> = vec![];
+    for x in asked {
+        let mut race = |home: &Action| {
+            let known = all.iter().position(|a| a == home);
+            let home = known.unwrap_or_else(|| {
+                all.push(*home);
+                all.len() - 1
+            });
+            Race { home, others: (0..tried).filter(|&a| a != home).map(|a| (a, f64::MAX)).collect() }
+        };
+        races.push(x.homes.iter().map(&mut race).collect());
+    }
+    let (us, count) = (others.us, asked.len());
+    let hands: Vec<[Card; 2]> = asked.iter().map(|x| x.hand).collect();
+    let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
+    let mut ours = Ours::new(&hands);
+    let mut probs = lbr::ActionProbs::new();
+    let mut ways: Vec<Way> = vec![];
+    let folded = lost(s, us) as i32;
+    let mut kinds: Vec<_> = vec![];
+    for look in [FIRST, SECOND] {
+        for (turn, &kind) in order.iter().enumerate() {
+            let played: Vec<Vec<usize>> = races.iter().map(|r| needed(r)).collect();
+            if played.iter().all(|x| x.is_empty()) {
+                break;
+            }
+            if look == FIRST {
+                let suspects = &others.of_kind(kind, followed).suspects;
+                let deal = move |seed| {
+                    dealt(s, &others.live, seed, |k, dice| {
+                        let (model, hands) = pick(&suspects[k], dice);
+                        (Some(model), hands)
+                    })
+                };
+                let stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock };
+                kinds.push((stream, vec![0; count], Results::new(count, all.len(), folded)));
+            }
+            let (stream, from, results) = &mut kinds[turn];
+            if look == SECOND {
+                for (hand, moves) in played.iter().enumerate() {
+                    moves.iter().for_each(|&a| results.look_again(results.slot(hand, a), folded));
+                }
+            }
+            let mut open: Vec<bool> = played.iter().map(|x| !x.is_empty()).collect();
+            each(stream, &masks, &mut open, from, look, |deal, with| {
+                ways.clear();
+                for &(hand, had) in with {
+                    for &a in played[hand].iter().filter(|&&a| all[a] != Action::Fold) {
+                        for (plan, place) in results.places(results.slot(hand, a)) {
+                            ways.push(Way { hand: hand as u32, plan, to: (place + had) as u32, next: all[a] });
+                        }
+                    }
+                }
+                let results = &mut results.chips;
+                Round { us, deal, ours: &mut ours, file: None, results, probs: &mut probs }.play(&mut ways);
+            });
+            for (hand, races) in races.iter_mut().enumerate() {
+                for r in races {
+                    r.others.retain_mut(|(a, least)| {
+                        let (mean, se) = if open[hand] { results.gain(hand, *a, r.home) } else { (f64::MIN, 0.0) };
+                        if look == FIRST {
+                            return mean + 1.5 * se > 0.0;
+                        }
+                        *least = least.min(mean - se);
+                        *least > 0.0
+                    });
+                }
+            }
+        }
+    }
+    let played: Vec<Vec<usize>> = races.iter().map(|r| needed(r)).collect();
+    let mut open: Vec<bool> = played.iter().map(|x| !x.is_empty()).collect();
+    // What each move brings against copies of our file, all deals together.
+    let mut safe = vec![0i64; count * all.len()];
+    if hedge > 0.0 && open.contains(&true) {
+        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free).0).collect();
+        let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
+        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock };
+        let mut chips = vec![];
+        each(&mut stream, &masks, &mut open, &mut vec![0; count], HEDGE_HANDS as usize, |deal, with| {
+            ways.clear();
+            chips.clear();
+            let moves = || with.iter().flat_map(|&(hand, _)| played[hand].iter().map(move |&a| (hand, a)));
+            for (hand, a) in moves() {
+                if all[a] != Action::Fold {
+                    ways.push(Way { hand: hand as u32, plan: 0, to: chips.len() as u32, next: all[a] });
+                }
+                chips.push(folded);
+            }
+            let results = &mut chips;
+            Round { us, deal, ours: &mut ours, file: Some(file), results, probs: &mut probs }.play(&mut ways);
+            moves().zip(&chips).for_each(|((hand, a), &x)| safe[hand * all.len() + a] += x as i64);
+        });
+    }
+    let chosen = |hand: usize| {
+        let value = |a: usize| safe[hand * all.len() + a] as f64 / HEDGE_HANDS as f64;
+        let of_race = |r: &Race| {
+            let mut best = (0.0, r.home);
+            for &(a, least) in r.others.iter().filter(|_| open[hand]) {
+                let worth = (1.0 - hedge) * least + hedge * (value(a) - value(r.home));
+                if worth > best.0 {
+                    best = (worth, a);
+                }
+            }
+            all[best.1]
+        };
+        races[hand].iter().map(of_race).collect()
+    };
+    (0..count).map(chosen).collect()
+}
