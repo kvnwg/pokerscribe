@@ -34,7 +34,7 @@ The held-out tables and LBR6-wide-H aren't used.
 
 ## The rules
 
-**A paid training of `six-mwi` needs both parts.**
+**A paid training of `six-mwi` needs all three parts, A, B and C.**
 
 **A. The older rules stay in force:** `../../big_tree/PLAN.md`, "What could settle it, for $0", on #302's files at 256 million iterations, read there. Nothing here replaces them.
 
@@ -55,7 +55,7 @@ Until then only the steps and the missing files are looked at.
 
 **Shown beside it, no rules:** what fcpa6 wins in flops of three or more players and in limped ones among them, whether the bigger tree gains on today's in the second half of the training, how often each file limps, and the memory.
 
-**Part C, added by the manager at 19:28 UTC, before any figure of the pairs was read.** This tree's gain is all against weaker players, and there the safer council already wins on any file. So the safer council plays on `mwi-2.bps` and
+**Part C, added by the manager at 19:18 UTC, before any figure of the pairs was read.** This tree's gain is all against weaker players, and there the safer council already wins on any file. So the safer council plays on `mwi-2.bps` and
 on `lean-2.bps`, on the same cards, at the exam's three weak kinds, on each machine right after its pair (`council.sh`, written by the session that tested the council on the outside bot's file; about 45 minutes a machine).
 **The rule: the bigger tree has to be ahead by 2 errors there too, or this training isn't proposed as it is.** The other purchase is then today's tree with the same trainer (`../full_size/PLAN.md`).
 
