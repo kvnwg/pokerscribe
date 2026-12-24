@@ -59,9 +59,27 @@ check fail that passed. Its cost in seconds a decision is reported and decides n
 | 3. Limps read as limps | First: how many limps does the plain reading still take for raises, now that the tree knows limps? Then B at stations, limped pots only |
 | 4. Turns with three or more cut off at the river card | A slower reference made for this one question (below), as part of no standing check |
 
+**Repair 2's second idea: a share that grows.** Only if no fixed share passes bar B. Written on 24 December, 02:15 UTC, before any
+share was read. Every player is seen as one who, hand by hand, either plays like our file or plays blindly.
+
+- In a hand, P is the chance that our file does everything this player has done so far, averaged over the cards they can hold. If they
+  showed their cards at the end, it is the chance with those cards. Q is the same for a blind player, who picks each kind of
+  move (fold, check or call, bet or raise) equally often.
+- The share for a player in this hand: `s = b Q / (b Q + (1 - b) P)`. It goes into the range as the fixed share does.
+- `b` is the player's base share. After D hands together, `b = (W s0 + sum of the s at the end of each hand) / (W + D)`. A new
+  player starts at `s0`.
+- Two settings: `s0` (0.1 or 0.3) and `W`, how many hands the start counts for (10 or 30). So four candidates, a chance under
+  one in a thousand counts as one in a thousand, and nothing else to choose.
+- **How it is read.** Bar B as written, at the same tables. The hands of a table are played in order, and a new session starts every
+  300 hands, as in the exam, so the time it needs to learn a player is part of the score. Chosen on file 1: among the candidates
+  that pass bar B, the best average over the seven tables. If none passes, the best among those that keep 80% among copies is
+  reported and nothing is kept. The choice is read once more on file 2, on fresh hands.
+- **What it costs elsewhere.** A searcher with a memory can't be read by the attackers as a plain file can. The exam's rules for
+  agents with memory apply.
+
 **Repair 4's judge.** On three-player turns, a solve that updates every hand at once, over all rivers, with a small menu and a
 sample of hands. Scored: the turn's play only, with the best play on the river after it, since both versions solve the river
-again anyway. If that reference doesn't settle in the time there is, repair 4 stays undecided and off, and this page says so.
+again anyway. It counts as settled when its own play gives up at most 1% of the pot. If that reference doesn't settle in the time there is, repair 4 stays undecided and off, and this page says so.
 
 ## Step 6.3
 
