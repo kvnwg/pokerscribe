@@ -1,13 +1,15 @@
 # A first look: what the attackers win from the outside bot's file B
 
-24 December 2026, $0. **Both attackers are read. A second reading of fcpa6, with a better play before the flop, is running.**
+24 December 2026, $0. **Finished: both attackers are read, fcpa6 twice.**
 
-**fcpa6 wins 2.46 ± 1.61 bb/100 more from B than from our lab file. By the rule below that is "doubtful", and only just:** the range is -0.7 to +5.6, and "fine"
-ended at 5. **wide-T wins far less from B** than from our file or from R+. Nothing here says that B can't pass.
+**Both readings of fcpa6 say "doubtful" by the rule below.** It wins more from B than from our lab file: 2.5 ± 1.6 bb/100 with the lab file's play before the flop, 5.7 ± 1.7
+with B's own. The second alone is a clear difference (3.3 errors). "Can't pass" began at 12, and neither is near it. **wide-T wins far less from B** than from our file or from R+.
+So nothing here says that B can't pass the exam's limit on attackers, and nothing promises it.
 
-| bb/100, the same deals (seed 1,316,676) | From B | From our lab file | Difference |
+| bb/100, both files on the same deals (seed 1,316,676) | From B | From our lab file | Difference |
 | --- | --- | --- | --- |
 | **fcpa6**, 100,000 deals | 37.75 ± 1.29 | 35.29 ± 1.22 | **+2.46 ± 1.61** (95%: -0.69 to +5.61) |
+| **fcpa6 with B's own play before the flop**, 100,000 deals (seed 1,316,677) | 45.34 ± 1.32 | 39.66 ± 1.28 | **+5.67 ± 1.72** (95%: +2.31 to +9.04) |
 | wide-T, 5,000 deals | 193.1 ± 9.9 | 330.9 ± 11.0 | **-137.8 ± 11.7** |
 
 No illegal move.
@@ -27,8 +29,11 @@ From the raw files of the first exam (seed 1,316,712, other deals):
   against 43 there mixes two things: another victim and a weaker attacker. I had written that a lab file would be much easier to attack than R+. The figures don't show that.
 - **What it means for the exam:** the limit is 10 more than from R+, error included. If B stood to R+ as it stands to our file, it would pass with +2.5. That "if"
   isn't shown, and an attacker with R+'s play before the flop may win more from both.
+- **The second reading comes nearer.** There B is attacked with its own play before the flop, as R+ is in the exam. fcpa6 wins 45.3 ± 1.3 from B and 43.4 ± 1.3 from R+, on other
+  deals: 2.0 ± 1.9 more. That sum was made after the figures were seen. In the exam B meets R+'s play before the flop, so it still isn't the exam's figure.
+- **A better play before the flop wins more from both** (7.6 more from B, 4.4 more from our file, other deals). So the lab file's play before the flop made the first reading too mild.
 
-## Where fcpa6 wins it
+## Where fcpa6 wins it (the first reading)
 
 | Seat of fcpa6 | Button | Small blind | Big blind | First to act | Next | Before the button |
 | --- | --- | --- | --- | --- | --- | --- |

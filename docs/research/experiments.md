@@ -11753,6 +11753,15 @@ Page and raw results: `runs/outside_bot/GAPS.md`. Tuning seeds 1,316,672 to 1,31
 - **`shove`, chosen before the fresh seeds: +0.14 ± 0.03** (36,000 sessions a kind, 4.3 errors). The hoped-for 1 bb/100 isn't there.
 - **wide-T wins 12.7 ± 5.2 less from B with it** (4,200 deals, the trial seed, not repeated), fcpa6 the same. Nothing is adopted.
 
+## The attackers on the outside bot's file, a first look: doubtful, not hopeless (24 Dec 2026, $0)
+
+Page and raw results: `runs/outside_bot/ATTACKERS.md`. Tuning seeds 1,316,676 and 1,316,677, B (our reader) against a lab file of ours with 10 card groups, the same deals.
+R+ wasn't on the machine, so this isn't the exam's figure.
+
+- **fcpa6, 100,000 deals: +2.46 ± 1.61 bb/100 more from B** (37.75 against 35.29). By the rule written before: doubtful (fine if the range ends at +5 or below, hopeless above +12).
+- **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
+- **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
