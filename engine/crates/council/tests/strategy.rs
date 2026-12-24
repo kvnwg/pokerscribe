@@ -7,7 +7,7 @@ use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
 use council::agent::{agent, heard, Council, Named};
 use council::cards::{mask, Starts};
 use council::notes::Notes;
-use council::strategy::{Frozen, Readable};
+use council::strategy::{Frozen, Readable, SELDOM};
 use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, State};
@@ -81,7 +81,7 @@ fn reach(strategy: &dyn Strategy, s: &State, hand: [Card; 2]) -> f64 {
 }
 
 /// Asked about all hands at once, a hand gets the chances it gets alone. Only those it would hardly ever
-/// hold here may have the file's instead.
+/// hold here may have the file's instead, and with a bar of 0 not even those.
 #[test]
 fn a_hand_alone_and_all_hands_get_the_same_chances() {
     let spots: Vec<State> = spots(90).into_iter().step_by(7).collect();
@@ -94,6 +94,7 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                 let public = PublicState::new(s);
                 // Fresh, so that nothing is known from the question about all hands.
                 let (all, single) = (Readable::new(council.clone(), None), Readable::new(council.clone(), None));
+                let every = Readable::new(council.clone(), None).with_seldom(0.0);
                 let (mut changed, mut held, mut seldom) = (0, 0, 0);
                 let same = |a: &ActionProbs, b: &ActionProbs| {
                     let moves = a.as_slice().iter().chain(b.as_slice()).map(|x| x.0);
@@ -101,7 +102,7 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                 };
                 for hand in free(s).into_iter().step_by(37) {
                     let (judged, file) = (alone(&single, s, hand), alone(&plain, s, hand));
-                    let mut together = ActionProbs::new();
+                    let (mut together, mut finest) = (ActionProbs::new(), ActionProbs::new());
                     let mut moves: Vec<Action> = judged.as_slice().iter().chain(file.as_slice()).map(|x| x.0).collect();
                     moves.sort_by_key(|a| format!("{a:?}"));
                     moves.dedup();
@@ -109,9 +110,12 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                         let mut chance = [0.0];
                         all.action_prob_for_range(&public, action, &[hand], &mut chance);
                         together.push(action, chance[0]);
+                        every.action_prob_for_range(&public, action, &[hand], &mut chance);
+                        finest.push(action, chance[0]);
                     }
                     assert!((together.total() - 1.0).abs() < 1e-6);
-                    if reach(&single, s, hand) >= 0.01 {
+                    assert!(same(&finest, &judged), "{hand:?}");
+                    if reach(&single, s, hand) >= SELDOM {
                         assert!(same(&together, &judged), "{hand:?}");
                         held += 1;
                     } else {
@@ -119,8 +123,10 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
                         seldom += 1;
                     }
                     changed += !same(&together, &file) as usize;
-                    // Asked about alone, it is judged, whatever is known of the others.
-                    assert!(same(&alone(&all, s, hand), &judged));
+                    // Asked about alone, it is judged, whatever is known of the others: to the last digit and in
+                    // the same order, so that the same dice pick the same move.
+                    assert_eq!(alone(&all, s, hand).as_slice(), judged.as_slice());
+                    assert_eq!(alone(&every, s, hand).as_slice(), judged.as_slice());
                 }
                 [held, seldom, changed]
             };
