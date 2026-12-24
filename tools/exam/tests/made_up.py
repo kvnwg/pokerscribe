@@ -56,15 +56,16 @@ def sums(mean, se, n):
     return [n * mean, (n - 1) * n * se * se + n * mean * mean]
 
 
-def played(cfg, name, gains, se=0.35, got=None):
+def played(cfg, name, gains, se=0.35, got=None, under=None):
     """The played tables of a version. ``gains``: over today's best, by table (or ``strong``, ``weak``, ``all``);
     a number, or one for each test. ``("fixed", table)`` for the gain over the fixed file, if it isn't the same.
-    ``turned``, or ``("turned", table)``: how much less a strong file alone wins from five of it."""
+    ``turned``, or ``("turned", table)``: how much less a strong file alone wins from five of it. ``under``: the same for the one that it sits on, if
+    it is read through that one."""
     from tools.exam import job as J
     got = {} if got is None else got
     r = R.row_config(cfg, name)
 
-    def of(table, part, test, who):
+    def of(table, part, test, who, gains=gains):
         own = (("turned", table), (who, part)) if part == "turned" else ((who, table), table, (who, part))
         for key in (*own, part, (who, "all"), "all"):
             if key in gains:
@@ -79,8 +80,10 @@ def played(cfg, name, gains, se=0.35, got=None):
         side = -1 if x["part"] == "turned" else 1       # there the figures are the lone file's
         level = {r["agent"]: 0.0, r["best"]: -side * of(x["table"], x["part"], x["test"], "best"),
                  r["fixed"]: -side * of(x["table"], x["part"], x["test"], "fixed")}
+        if under is not None:
+            level[r["base"]] = level[r["best"]] + side * of(x["table"], x["part"], x["test"], "best", under)
         got[J.result_name(x)] = {
-            "names": names, "sessions": n, "hands": 300, "illegal": [0] * len(names),
+            "names": names, "sessions": n, "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(names),
             "arms": [sums(level.get(a, 0.0), 0.4, n) for a in names],
             "minus": [{"a": i, "b": k, "sums": sums(level.get(names[i], 0.0) - level.get(names[k], 0.0), se, n)}
                       for i in range(len(names)) for k in range(i + 1, len(names))]}
@@ -101,12 +104,15 @@ def beside_b0(cfg, got, ahead, spread=2.0):
 
 def attacked(cfg, setting, agent, excess, sd, got, *, looks=5, known=False):
     """The attackers' deals: ``excess`` more from the agent than from its fixed file, with this
-    spread from deal to deal."""
+    spread from deal to deal. If it is read in two steps, its base gives nothing more than the fixed file, unless that one has its own deals."""
     from tools.exam import job as J
-    fixed = next((R.row_config(cfg, n)["fixed"] for n in cfg["rows"] if R.row_config(cfg, n)["agent"] == agent), "rplus")
-    for k, (first, n) in enumerate(J.looks(cfg["attack"][setting])[:looks]):
+    row = next((r for n in cfg["rows"] if (r := R.row_config(cfg, n))["agent"] == agent), None)
+    fixed, base, mine = (row["fixed"], R.attack_steps(cfg, setting, row)["base"], R.deals_of(cfg, setting, row)) if row else ("rplus", None, cfg["attack"][setting])
+    for k, ((_, n), (first, m)) in enumerate(list(zip(J.looks(cfg["attack"][setting]), J.looks(mine)))[:looks]):
         got[R.attack_name(setting, fixed, k)] = {"deals": [0.0] * n}
-        got[R.attack_name(setting, agent, k)] = {"deals": [excess + (sd if (first + i) % 2 else -sd) for i in range(n)]}
+        if base:
+            got.setdefault(R.attack_name(setting, base, k), {"deals": [0.0] * n})
+        got[R.attack_name(setting, agent, k)] = {"deals": [excess + (sd if (first + i) % 2 else -sd) for i in range(m)]}
     return got
 
 

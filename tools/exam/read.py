@@ -110,6 +110,10 @@ def figure(n: int, total: float, squares: float) -> Fig:
     return Fig(mean, math.sqrt(max(squares - n * mean * mean, 0.0) / (n - 1) / n))
 
 
+def average_of(xs: Sequence[float]) -> Fig:
+    return figure(len(xs), sum(xs), sum(x * x for x in xs))
+
+
 def average(figs: Sequence[Fig]) -> Fig:
     """The average of independent figures, each table counting the same."""
     return Fig(sum(f.mean for f in figs) / len(figs), math.sqrt(sum(f.se ** 2 for f in figs)) / len(figs))
@@ -124,6 +128,27 @@ def minus(line: dict, a: str, b: str) -> Fig:
     got = next(m["sums"] for m in line["minus"] if (m["a"], m["b"]) == (min(i, j), max(i, j)))
     f = figure(n, *got)
     return f if i < j else -f
+
+
+def through(line: dict, other: dict, a: str, b: str, c: str) -> Fig:
+    """Agent a minus agent c in two steps: a minus b over the few sessions of ``line``, and b minus c over the many of ``other``, whose
+    first sessions are those same ones. It has the same average as a minus c straight from ``line``. Its error counts that the two steps share those
+    sessions: with n and N of them, var(a-b)/n + (var(b-c) + 2 cov(a-b, b-c))/N."""
+    few, many = line["sessions"], other["sessions"]
+    if c == b:
+        return minus(line, a, b)
+    step, rest, whole, inner = minus(line, a, b), minus(other, b, c), minus(line, a, c), minus(line, b, c)
+    shared = few * (whole.se ** 2 - step.se ** 2 - inner.se ** 2)       # twice the covariance of one session
+    return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
+
+
+def in_two(few: Sequence[float], beside: Sequence[float], rest: Fig, many: int) -> Fig:
+    """The same from single sessions or deals: ``few``, what is added on each of them; ``rest``, the second step over its ``many``, whose first ones
+    are the same; ``beside``, the second step on those first ones, for what the two have in common."""
+    n = len(few)
+    step, a, b = figure(n, sum(few), sum(x * x for x in few)), sum(few) / n, sum(beside) / n
+    shared = 2 * sum((x - a) * (y - b) for x, y in zip(few, beside)) / (n - 1)
+    return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
 
 
 # --- what was measured ---------------------------------------------------------------------------
@@ -164,6 +189,32 @@ def br6_name(agent: str) -> str:
     return f"{PREFIX}br6-{agent}.json"
 
 
+def look_name(version: str) -> str:
+    """The look on paper before a version is played (``look`` in its row)."""
+    return f"{PREFIX}look-{version}.json"
+
+
+def on_paper(spots: Sequence[dict]) -> dict:
+    """What a search repairs on paper, bb/100: the spots of ``search quality``, one round of a table of copies from the first deal on. At each of them:
+    what the file's own play gives up, less what the search gives up. A hand is the unit, and those without such a spot count as 0."""
+    hands = max(s["deal"] for s in spots) + 1
+    gains = [(s["file"][0] - s["searcher"][0]) / 100 for s in spots]
+    f = figure(hands, sum(gains), sum(g * g for g in gains))
+    return {"spots": len(spots), "hands": hands, "gain": 100 * f.mean, "se": 100 * f.se}
+
+
+def sits(cfg: dict, got: Dict[str, dict]) -> Tuple[dict, Dict[str, str]]:
+    """The exam without the versions that aren't played, and why not, by name. A row's ``look`` says how much its search has to repair on paper, ``least``,
+    in today's best's own play, before any of its sessions are paid for: with less, the exam couldn't see what it wins. Nobody else changes by it, and
+    nothing takes its place."""
+    out = {}
+    for n, r in cfg["rows"].items():
+        x = got.get(look_name(n))
+        if r.get("look") and x and x["gain"] < r["look"]["least"]:
+            out[n] = f"on paper it repairs only {x['gain']:+.2f} ± {x['se']:.2f} bb/100 ({x['spots']} spots). Fixed beforehand: under {r['look']['least']:.1f} it isn't played"
+    return ({**cfg, "rows": {n: r for n, r in cfg["rows"].items() if n not in out}} if out else cfg), out
+
+
 def load(folder: str) -> Dict[str, dict]:
     """Every result file of the job, by its name."""
     out = {}
@@ -174,15 +225,20 @@ def load(folder: str) -> Dict[str, dict]:
 
 
 def excess(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str, looks: int,
-           known: bool = False) -> Optional[Fig]:
-    """What an attacker wins from ``agent`` minus from ``fixed``, deal by deal, over the first looks."""
-    xs: List[float] = []
-    for k in range(looks):
-        a, b = (got.get(attack_name(setting, who, k, known)) for who in (agent, fixed))
-        if a is None or b is None or len(a["deals"]) != len(b["deals"]):
-            return None
-        xs += [x - y for x, y in zip(a["deals"], b["deals"])]
-    return figure(len(xs), sum(xs), sum(x * x for x in xs))
+           known: bool = False, base: Optional[str] = None, fewer: bool = False) -> Optional[Fig]:
+    """What an attacker wins from ``agent`` minus from ``fixed``, deal by deal, over the first looks. ``fewer``: the agent meets only the first of the
+    fixed file's deals. ``base``: then in two steps, how much more is won from ``agent`` than from that one on those, and from that one than from ``fixed`` on their many."""
+    def deals(who: str) -> Optional[List[float]]:
+        lines = [got.get(attack_name(setting, who, k, known)) for k in range(looks)]
+        return None if None in lines else [x for line in lines for x in line["deals"]]
+
+    a, b, c = deals(agent), deals(fixed), deals(base) if base else None
+    if a is None or b is None or base and (c is None or len(c) != len(b)) or (len(a) > len(b) if fewer else len(a) != len(b)):
+        return None
+    if not base:
+        return average_of([x - y for x, y in zip(a, b)])
+    many = [x - y for x, y in zip(c, b)]
+    return in_two([x - y for x, y in zip(a, c)], many[:len(a)], average_of(many), len(many))
 
 
 def stopped(figs: Sequence[Fig], limit: float) -> Tuple[str, Optional[dict]]:
@@ -195,15 +251,27 @@ def stopped(figs: Sequence[Fig], limit: float) -> Tuple[str, Optional[dict]]:
     return "open", None
 
 
-def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str) -> dict:
-    """An attacker's reading: where it stopped, what that decided, and the figure for the record."""
+def deals_of(cfg: dict, setting: str, r: dict) -> int:
+    """How many deals an attacker plays against a row's agent: the exam's, or fewer of the same against one that thinks (``deals`` in its row)."""
+    return (r["deals"] or {}).get(setting, cfg["attack"][setting])
+
+
+def attack_steps(cfg: dict, setting: str, r: dict) -> dict:
+    """How an attacker's reading of a row is taken: if its agent meets fewer deals than the fixed file, in two steps through the row's own stepping
+    stone, or without one straight on those fewer."""
+    fewer = deals_of(cfg, setting, r) < cfg["attack"][setting]
+    return {"base": r["base"] if fewer else None, "fewer": fewer}
+
+
+def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str, base: Optional[str] = None, fewer: bool = False) -> dict:
+    """An attacker's reading: where it stopped, what that decided, and the figure for the record. ``base``: see ``excess``."""
     limit, figs = LIMITS[setting], []
     if agent == fixed:
         nothing = Fig(0.0, 0.0)
         return {"limit": limit, "state": "holds", "stop": {"look": 0.0, "figure": nothing, "z": math.inf, "bar": 0.0},
                 "record": nothing, "looks": 0, "done": True}
     for k in range(len(LOOKS)):
-        f = excess(cfg, got, setting, agent, fixed, k + 1)
+        f = excess(cfg, got, setting, agent, fixed, k + 1, base=base, fewer=fewer)
         if f is None:
             break
         figs.append(f)
@@ -220,24 +288,47 @@ def plain_file(cfg: dict, agent: str) -> Optional[str]:
     return m[1] if m else None
 
 
+def cards_of(cfg: dict, agent: str) -> Optional[str]:
+    """The card tables an agent sorts hands by: those of the first file in its name. The outside bot has its own, whether its
+    program is asked or its file is read by our reader. None: it plays no file."""
+    if outside(cfg, agent):
+        return OUTSIDE
+    m = re.search(r"{([a-z0-9-]+)", cfg["agents"][agent])
+    if m is None:
+        return None
+    if m[1] in cfg.get("fetched", ()):
+        return OUTSIDE
+    of = cfg["processed"].get(m[1], {}).get("of", m[1])
+    return cfg["files"][of]["cards"] if of in cfg["files"] else of
+
+
 def row_config(cfg: dict, name: str) -> dict:
-    """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``turned``: the
+    """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``strangers``: those of
+    the exam's that sort cards differently from this very row (R4 is one to the outside bot's file, and not to R+). The outside bot's
+    file doesn't sit among copies of itself: a version that plays it leaves that table out of its ``pool``. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
-    tables, in an exam that still reports them."""
+    tables, in an exam that still reports them. ``through`` and ``base``: see ``measured``. ``measures``: no version, it only sits here
+    so that others can be read through it. ``strict``: a searcher
+    that may lose no more than a plain file (it can only tighten the rule). ``searches``: it is a searcher, though its name doesn't begin with one. ``deals``: see ``deals_of``. ``look``: see ``sits``."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": []}, **cfg["rows"][name], "name": name}
-    searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
+            "group": name, "turned": [], "beside": [], "through": None, "base": None, "measures": None, "strict": None, "look": None, "deals": None, "searches": None}, **cfg["rows"][name], "name": name}
+    if r["through"] and r["base"] is None:
+        r["base"] = cfg["rows"][r["through"]]["agent"]
+    searches = r["searches"] or cfg["agents"][r["agent"]].startswith(("search:", "search6:", "over:"))
+    mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
+        r["pool"] = [t for t in r["pool"] if not mine == cards_of(cfg, t) == OUTSIDE]
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
     r["old"] = list(OLD) if cfg.get("old_tables") and not (r["bad"] or r["same"]) else []
-    return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
+    r["strangers"] = [t for t in cfg["strangers"] if mine is None or cards_of(cfg, t) != mine]
+    return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"] or r["measures"]),
             "plain": plain_file(cfg, r["agent"]) is not None}
 
 
-def full_strangers(cfg: dict) -> List[str]:
-    """The strangers that aren't small files of the exam's own."""
-    return [s for s in cfg["strangers"] if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
+def full_strangers(cfg: dict, strangers: Optional[Sequence[str]] = None) -> List[str]:
+    """The strangers (the exam's, or a row's own) that aren't small files of the exam's own."""
+    return [s for s in (cfg["strangers"] if strangers is None else strangers) if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
 
 
 def unusable(line: dict) -> int:
@@ -265,36 +356,49 @@ def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]
     return None if x is None or y is None else x == y
 
 
+def cards(line: dict) -> tuple:
+    return tuple(line[k] for k in ("seed", "stream", "hands"))
+
+
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
-    """Every figure of a version that is there."""
+    """Every figure of a version that is there. A row with ``through`` (another row's name) is read in two steps, table by table and test by
+    test (``through``): what it adds to its ``base`` on its own sessions, and how that one does on the other row's many more. The base is that row's own
+    agent, or a file that plays there too: today's best, for a version that is built on it. A table where the other row doesn't sit is read in one step."""
     r = row_config(cfg, name)
+    via = row_config(cfg, r["through"]) if r["through"] else None
+
+    def over(line: dict, other: Optional[dict]) -> Dict[str, Fig]:
+        return {who: minus(line, r["agent"], r[who]) if other is None else through(line, other, r["agent"], r["base"], r[who]) for who in ("best", "fixed")}
+
     out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
-            cell, name_of = {}, turned_name if part == "turned" else play_name
+            cell, name_of, two = {}, turned_name if part == "turned" else play_name, via and t in via["pool" if part == "strong" else part]
             for test in (1, 2):
-                line = got.get(name_of(r["group"], test, t))
-                if line is None or r["agent"] not in line["names"]:
+                line, other = got.get(name_of(r["group"], test, t)), got.get(name_of(via["group"], test, t)) if two else None
+                if line is None or r["agent"] not in line["names"] or two and (other is None or cards(line) != cards(other)):
                     out["missing"].append(f"{t}{' alone' if part == 'turned' else ''}, test {test}")
                     continue
-                cell[test] = {who: minus(line, r["agent"], r[who]) for who in ("best", "fixed")}
+                cell[test] = over(line, other)
                 cell[test]["hands"] = line["sessions"] * line["hands"]
                 out["illegal"] += sum(line["illegal"]) - unusable(line)
             # Turned: what the one strong file wins more from five of the version, so more is worse.
-            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": cell}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
         lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
+        two = via and t in via["old"]
+        many = {k: got.get(old_name(via["group"], k, t)) if two else None for k in lines}
         out["old"][t] = {"part": "old", "stranger": False, "tests": {
-            k: {**{who: minus(x, r["agent"], r[who]) for who in ("best", "fixed")}, "hands": x["sessions"] * x["hands"],
-                "illegal": x["illegal"][x["names"].index(r["agent"])]} for k, x in lines.items()}}
+            k: {**over(x, many[k]), "hands": x["sessions"] * x["hands"], "illegal": x["illegal"][x["names"].index(r["agent"])]}
+            for k, x in lines.items() if not two or many[k] and cards(x) == cards(many[k])}}
     for t in r["weak"] if r["version"] and cfg.get("b0") else ():
         if cells := [x for k in (1, 2) if (x := beside_b0(cfg, got, r, k, t))]:
             out["b0"][t] = {"sessions": sum(x["sessions"] for x in cells), "tests": len(cells),
                             **{k: average([x[k] for x in cells]) for k in ("version", "b0", "minus")}}
     for s in LIMITS:
         if r["attack"] is True:
-            out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"])
+            out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"], **attack_steps(cfg, s, r))
     if r["br6"] is True:
         a, b = got.get(br6_name(r["agent"])), got.get(br6_name(r["fixed"]))
         if out["same tree"] is False:
@@ -347,7 +451,7 @@ def no_loss(f: Optional[Fig], limit: float, full: bool) -> str:
 
 def judge(r: dict, m: dict) -> dict:
     """The rule for one version: every condition with its state (holds, fails or open), and the verdict."""
-    limits, conds = KINDS[r["kind"]], []
+    limits, conds = {**KINDS[r["kind"]], **({k: KINDS["file"][k] for k in ("weak", "strong")} if r["strict"] else {})}, []
 
     def cond(check: str, text: str, state: str, fig: Optional[Fig] = None, bar: Optional[float] = None) -> str:
         conds.append({"check": check, "text": text, "state": state, "figure": fig, "bar": bar})
@@ -474,6 +578,8 @@ def known_reading(cfg: dict, got: Dict[str, dict]) -> Optional[dict]:
 def reading(cfg: dict, got: Dict[str, dict]) -> dict:
     """The whole exam: each version's figures and verdict, and whether the exam itself is sound."""
     rows, faults = {}, []
+    looks = {n: got[look_name(n)] for n, r in cfg["rows"].items() if r.get("look") and look_name(n) in got}
+    cfg, left = sits(cfg, got)
     known = known_reading(cfg, got)
     if known is None:
         faults.append("the known reading hasn't been played")
@@ -503,11 +609,13 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
     out = guest(got)
     if out and out["too many"]:
         faults.append(f"too many of the outside bot's answers could not be used: {out['unusable']} of {out['decisions']:,}")
-    full = full_strangers(cfg)
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
         j, r = row["judged"], row["config"]
+        full = full_strangers(cfg, r["strangers"])
         row["verdict"], row["reasons"] = j["verdict"], j["reasons"]
-        if r["same"]:
+        if r["measures"]:
+            row["verdict"], row["reasons"] = "only measures", ["others are read through it, so nobody asks whether it is better"]
+        elif r["same"]:
             row["verdict"] = "the same" if row["right"] else "**not the same**"
         elif r["version"] and faults:
             row["verdict"], row["reasons"] = "not yet", ["the exam: " + x for x in faults] + j["reasons"]
@@ -519,7 +627,7 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
             row["reasons"] = ["a clear win, and it fails nothing, but no strong file sat alone among five of it"]
     where = next(k for k, (a, b) in RANGES.items() if a <= cfg["seeds"]["test"][0] <= b)
     return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"],
-            "b0": cfg.get("b0"), "outside": out}
+            "b0": cfg.get("b0"), "outside": out, "looks": {n: x for n, x in looks.items() if n in rows}, "not played": left}
 
 
 # --- the page and the ledger ---------------------------------------------------------------------
@@ -654,10 +762,14 @@ def page(got: dict) -> str:
     out += ["| Version | Verdict | Fails | Strong players | Weaker players |", "| --- | --- | --- | --- | --- |"]
     for name, row in got["rows"].items():
         j = row["judged"]
-        won = [ASKED[j["won"][k]] if row["config"][t] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
+        won = [ASKED[j["won"][k]] if row["config"][t] and not row["config"]["measures"] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
         what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
-        out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
+        out.append(f"| {name}{what} | {row['verdict']} | {'not asked' if row['config']['measures'] else j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
+    out += [f"| {name} | not played | | | |" for name in got["not played"]]
+    out += [line for name, why in got["not played"].items() for line in ("", f"**{name} wasn't played:** {why}.")]
+    out += [line for name, x in got["looks"].items() for line in (
+        "", f"The look before {name} was played: on paper its search repairs {x['gain']:+.2f} ± {x['se']:.2f} bb/100. That is no result of the exam.")]
     if some := [n for n, row in got["rows"].items() if row["config"]["beside"]]:
         out += ["", f"**With every word about {', '.join(some)}** goes what this exam can't see: the first lines of its card below."]
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
