@@ -21,10 +21,15 @@ from tools.s1b_b.job import tree_digest
 BLANK = ("iterations", "linear")
 SEEDS = {"cards": 1317261, "train": 1317262, "matches": 1317263,        # and 1,317,264
          "thinker": [1316645, 1316646, 1316647, 1316648, 1316649]}      # the exam's tuning seeds
+# Built in a container, free (PLAN.md, "The cards"): 200 groups, --seed 1317261 --river-feature equity
+# --turn-histogram equity. The exam reads the folder by this name too (tools/exam/make_config.py).
 TABLES = {"dir": "/opt/pscloud/bundle/files/k200-second", "files": {
-    "flop.abs": {"bytes": 0, "sha256": ""},
-    "turn.abs": {"bytes": 0, "sha256": ""},
-    "river.abs": {"bytes": 0, "sha256": ""}}}
+    "flop.abs": {"bytes": 1449681,
+                 "sha256": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3"},
+    "turn.abs": {"bytes": 14163754,
+                 "sha256": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064"},
+    "river.abs": {"bytes": 123160725,
+                 "sha256": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"}}}
 
 
 def plan() -> dict:
