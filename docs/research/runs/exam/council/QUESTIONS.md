@@ -69,6 +69,8 @@ What one strong file wins more from five councils than from five plain files, bb
 | --- | --- | --- |
 | A copy of our lab file | 60 | 0.00, no hand changed |
 | A stranger (200 card groups, trained for a quarter of an hour) | 24 | -0.35 ± 0.22 |
+| The free check, frozen settings: a copy | 300 | 0.00 ± 0.00 |
+| The free check, frozen settings: a stranger (200 card groups, trained for 45 minutes) | 300 | -0.27 ± 0.35 |
 
 Without memory it was +8.2 ± 1.6 (360 sessions) and +4.4 ± 2.1 (200). That version is out, but the finding stands: a win in the first seating says nothing about the second.
 
@@ -133,6 +135,20 @@ So a good council is refused or left open a little more often. A bad one isn't a
 `COUNCIL_ON` in `tools/exam/make_config.py` is the one place that names the file underneath. For a file that its own reader opens, like the outside bot's, `council_on` puts the council on any player's
 name: `plcp:{b}` becomes `council:plcp:{b}&map=1&...` with the same frozen options. `council_beside` gives the page's sentences for it. **Two things don't come along by themselves:** the council's program has to know that reader, which
 it does only on that session's branch today, and all the figures here are the council's on our own files.
+
+## The free check
+
+**Passed: nothing in it stops the launch.** 24 December 2026, 90 minutes on a free container, $0, tuning seed 1,316,648, the frozen settings on small lab files, 300 sessions a table (`free_check.py`):
+
+| The table | The council against the file alone, bb/100 | It stops the launch if it is past this by two errors |
+| --- | --- | --- |
+| Among five copies of the file | 0.00 ± 0.00 | -0.75 |
+| Among five strangers | +0.49 ± 0.40 | -0.75 |
+| Five of it, and a copy of the file: that one wins more | 0.00 ± 0.00 | +0.75 |
+| Five of it, and a stranger: that one wins more | -0.27 ± 0.35 | +0.75 |
+| Weak: formula, amateur, learned | +18.6 ± 1.6, +18.0 ± 1.9, +15.3 ± 1.9 | -2 |
+
+It can only stop a launch. It says nothing about full-size strangers, or about somebody who knows the council.
 
 ## The small whole run
 

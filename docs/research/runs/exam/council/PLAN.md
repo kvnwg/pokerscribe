@@ -89,16 +89,17 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 | Adopted | 0.93 | 0.92 | 0.92 | 0.90 | 0.60 | 0.11 | 0.00 |
 | The same, if its results there vary as much as at the paid test's other table | 0.92 | 0.92 | 0.90 | 0.73 | 0.35 | 0.07 | 0.01 |
 
-**How much does it lose there? Four readings so far**, all at small strangers, bb/100 against the file alone:
+**How much does it lose there? Five readings so far**, all at small strangers, bb/100 against the file alone:
 
 | Who read it | Reading |
 | --- | --- |
 | The paid test, on R4 at full size | -0.5 ± 0.4 |
 | This folder's lab, hedge 0.6 and then 0.3 | -0.6 ± 0.5, +0.1 ± 0.7 |
 | The council's own session, 200 sessions | +0.4 ± 0.3 |
-| **Together** | **0.0 ± 0.2** |
+| The free check with the frozen settings, 300 sessions (`QUESTIONS.md`) | +0.5 ± 0.4 |
+| **Together** | **+0.1 ± 0.2** |
 
-**So the chance that it is adopted is about 4 in 5 (0.82).** That lets the exam's full-size strangers differ from the small ones by 0.4 or so. If they don't differ, it is 0.92. With the paid test alone it
+**So the chance that it is adopted is a little over 4 in 5 (0.86).** That lets the exam's full-size strangers differ from the small ones by 0.4 or so. If they don't differ, it is 0.92. With the paid test alone it
 would be 0.57.
 
 - **The weak tables aren't in doubt.** The council wins there clearly in every case.

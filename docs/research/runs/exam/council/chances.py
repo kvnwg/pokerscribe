@@ -32,8 +32,9 @@ SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33
 # kind) and fcpa6: the council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
 # copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab.
 LAB = {"formula": 17.7, "amateur": 17.4, "learned": 14.2, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
-# Every reading among strangers: the paid test, this folder's lab twice, and the council's own session (docs/research/runs/council/PLAN.md, part 6).
-STRANGERS = ((-0.5, 0.4), (-0.6, 0.5), (0.1, 0.7), (0.4, 0.3))
+# Every reading among strangers: the paid test, this folder's lab twice, the council's own session (docs/research/runs/council/PLAN.md, part 6), and
+# the free check (QUESTIONS.md).
+STRANGERS = ((-0.5, 0.4), (-0.6, 0.5), (0.1, 0.7), (0.4, 0.3), (0.49, 0.40))
 CASES = {
     "1. As the lab and the paid test read it": LAB,
     "2. The same, but it loses nothing to strangers": {**LAB, "strangers": 0.0},
@@ -97,7 +98,7 @@ def main() -> None:
             f"{x:.1f}: {chances({**LAB, 'strangers': -x}, repeats, rng, spread)['adopt']:.2f}" for x in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)))
     w = [1 / se ** 2 for _, se in STRANGERS]
     mean, se = sum(x * m for x, (m, _) in zip(w, STRANGERS)) / sum(w), 1 / math.sqrt(sum(w))
-    for words, m, s in (("the paid test alone", *STRANGERS[0]), ("all four readings together", mean, se),
+    for words, m, s in (("the paid test alone", *STRANGERS[0]), ("all five readings together", mean, se),
                         ("the same, if the exam's own strangers differ from the small ones by 0.4 or so", mean, math.hypot(se, 0.4))):
         known = sum(chances({**LAB, "strangers": rng.gauss(m, s)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
         print(f"\nOver everything left open there, by {words} ({round(m, 1) + 0.0:.1f} ± {s:.1f}): {known:.2f}")

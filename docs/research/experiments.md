@@ -11836,7 +11836,9 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 - **A figure doesn't depend on the order or the threads,** and the notes begin empty at every new table. Tests hold that.
 - **The attackers nearly always meet the file underneath:** 9 of 4,000 deals changed at fcpa6, 6 of 200 at wide-T, where odd sizes can open the gate within one hand.
 - **Price:** 73 core hours for the council, the whole exam about 2 hours 10 and $3.30, cap $5. A rented core was 1.6 times as fast as the lab's at the same table.
-- **The chance that it is adopted: about 4 in 5.** The question is what it loses to full-size strangers. Four readings at small ones average 0.0 ± 0.2.
+- **The free check with the frozen settings passed** (seed 1,316,648, 300 sessions a table): 0.00 among copies, +0.49 ± 0.40 among strangers, 0.00 and -0.27 ± 0.35 in the other seating (limits 0.75), and
+  +18.6, +18.0 and +15.3 at the weak tables.
+- **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
 - **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
 
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
