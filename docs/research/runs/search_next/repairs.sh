@@ -10,8 +10,10 @@ river() { echo "$P&miters=6976/33984/$1${2:-}"; }
 [ "$I" = 1 ] && seeds=(1317303 1317304 1317305 1317306) || seeds=(1317309 1317310 1317311 1317312)
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
 run() { # name, command, its options
-  local n="$1-$I"; shift; [ -s "$OUT/$n.json" ] && return; log "$n"
+  # A run another copy of this script is at has a folder "$n.busy" (remove it after a kill).
+  local n="$1-$I"; shift; [ -s "$OUT/$n.json" ] && return; mkdir "$OUT/$n.busy" 2>/dev/null || return 0; log "$n"
   "$BIN/search" "$@" --tables "$L/k10" --threads "$T" --out "$OUT/$n.json" > "$OUT/$n.md" 2> "$OUT/$n.err" || log "$n FAILED"
+  rmdir "$OUT/$n.busy"
 }
 each() { # part, options, settings
   local part=$1 options=$2 t=$T s name; shift 2; T=1
