@@ -12,6 +12,7 @@ use nlhe::{Action, Config, Deal as Cards, State};
 use search::agents::KnowingPlayer;
 use search::cards::{combo_cards, NUM_COMBOS};
 use search::grow::{evidence, share, Grow, Note};
+use search::over::{nearest, Over};
 use search::multi::{choose, exact_on, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
 use search::quality::hands::{file_action, play, tables, COPIES, HERO};
 use search::quality::reading::{bits, read_table};
@@ -425,6 +426,125 @@ fn a_searcher_of_some_streets_leaves_the_others_to_the_file() {
         }
     }
     assert!(seen.iter().all(|&n| n >= 6) && apart > 0, "{seen:?} decisions, {apart} searched ones apart");
+}
+
+/// Search over any strategy, on one of our own files with that file's menu and its reading of moves, is the file's
+/// searcher to the last digit: the same solves, the same play for every hand, turn and river.
+#[test]
+fn search_over_a_strategy_plays_as_the_files_own_searcher_does() {
+    let file = file();
+    let guess = |mut s: Settings| {
+        s.blind = 0.2;
+        s
+    };
+    let of_file = |on| {
+        let mut settings = SixSettings { multiway: Multiway::Blueprint, ..searcher(&file, Multiway::Blueprint).settings.clone() };
+        settings.two = guess(settings.two);
+        Search6::new(Arc::clone(&file), None, settings).with_streets(on)
+    };
+    let menus = Arc::new(file.game().menus().clone());
+    let over = |turn| {
+        let two = guess(searcher(&file, Multiway::Blueprint).settings.two.clone());
+        Over::new(Arc::clone(&file), menus.clone(), two, Limit::default(), turn).unwrap()
+    };
+    let pairs = [
+        (of_file([false, false, true]), over(false).read_by(file.clone())),
+        (of_file([false, true, true]), over(true).read_by(file.clone())),
+    ];
+    let by_nearest = over(false);
+    let (mut seen, mut apart, mut strange) = ([0; 2], 0, 0);
+    for deal in 0..900 {
+        if seen.iter().all(|&n| n >= 5) && strange >= 1 {
+            break;
+        }
+        let hand = play(&file, &tables()[deal as usize % 6], 7, deal, &mut |s, u| file_action(&file, s, u));
+        for (state, _) in &hand.moves {
+            if state.current_player() != Some(HERO) {
+                continue;
+            }
+            let k = match state.street() {
+                Street::Turn => 0,
+                Street::River => 1,
+                _ => continue,
+            };
+            let start = hand.start_of(state.street()).unwrap();
+            if (0..6).filter(|&s| !start.is_folded(s)).count() != 2 {
+                continue;
+            }
+            let public = PublicState::new(state);
+            let mut mine = ActionProbs::new();
+            for (six, any) in &pairs {
+                let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).filter(|h| h.iter().all(|c| !state.board().contains(c))).collect();
+                for hole in [state.hole_cards(HERO), hands[deal as usize % hands.len()]] {
+                    let (mut a, mut b) = (ActionProbs::new(), ActionProbs::new());
+                    six.action_probs(&public, hole, &mut a);
+                    any.action_probs(&public, hole, &mut b);
+                    assert_eq!(a, b, "deal {deal}, {:?}", state.street());
+                    mine = a;
+                }
+                for &(action, _) in mine.as_slice() {
+                    let (mut a, mut b) = (vec![0.0; hands.len()], vec![0.0; hands.len()]);
+                    six.action_prob_for_range(&public, action, &hands, &mut a);
+                    any.action_prob_for_range(&public, action, &hands, &mut b);
+                    assert_eq!(a, b, "deal {deal}, {action:?}");
+                }
+            }
+            seen[k] += 1;
+            if k == 1 {
+                let (mut a, mut b) = (ActionProbs::new(), ActionProbs::new());
+                file.action_probs(&public, state.hole_cards(HERO), &mut a);
+                pairs[0].1.action_probs(&public, state.hole_cards(HERO), &mut b);
+                apart += (a != b) as usize;
+                // Without the file's reading of strange bets it reads them its own way, and still plays legally.
+                a.clear();
+                by_nearest.action_probs(&public, state.hole_cards(HERO), &mut a);
+                assert!((a.total() - 1.0).abs() < 1e-6);
+                strange += (a != b) as usize;
+            }
+        }
+    }
+    assert!(seen.iter().all(|&n| n >= 5) && apart > 0 && strange > 0, "{seen:?} decisions, {apart} apart from the file, {strange} read another way");
+    let (c, d) = (pairs[1].1.counts(), pairs[0].1.counts());
+    assert!(c.searched > d.searched && d.solves > 0 && d.left < d.searched, "{c:?} {d:?}");
+}
+
+/// A strategy that raises to 300 with the hands of its first list and to 900 with those of the second, else calls.
+struct TwoSizes;
+
+impl Strategy for TwoSizes {
+    fn action_probs(&self, _: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let (small, large) = if hole[0] < 26 { (0.5, 0.0) } else { (0.0, 0.8) };
+        for (action, p) in [(Action::RaiseTo(300), small), (Action::RaiseTo(900), large), (Action::Call, 1.0 - small - large)] {
+            if p > 0.0 {
+                out.push(action, p);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_raise_the_strategy_never_makes_is_read_as_its_two_nearest() {
+    let config = Config::new(&[10_000; 3], 50, 100, 0, 0).unwrap();
+    let state = State::new(&config, Cards::from_seed(3, 3, 2)).unwrap();
+    let public = PublicState::new(&state);
+    let hands = [[0, 1], [30, 40]];
+    let read = |action| {
+        let mut out = [0.0; 2];
+        nearest(&TwoSizes, &public, action, &hands, &mut out);
+        out
+    };
+    // Its own moves as they are.
+    assert_eq!(read(Action::RaiseTo(300)), [0.5, 0.0]);
+    assert_eq!(read(Action::Call), [0.5, 1.0 - 0.8]);
+    // The pot after a call is 250. 300 is 200 over the call, 0.8 of it; 900 is 3.2; 500 is 1.6:
+    // the smaller one's share is (3.2 - 1.6)(1 + 0.8) / ((3.2 - 0.8)(1 + 1.6)).
+    let w = 1.6 * 1.8 / (2.4 * 2.6);
+    let got = read(Action::RaiseTo(500));
+    assert!((got[0] - 0.5 * w).abs() < 1e-12 && (got[1] - 0.8 * (1.0 - w)).abs() < 1e-12, "{got:?}");
+    // Beyond the smallest and the largest, that one.
+    assert_eq!((read(Action::RaiseTo(200)), read(Action::RaiseTo(5_000))), ([0.5, 0.0], [0.0, 0.8]));
+    // A move that isn't a raise and that it never makes stays unread.
+    assert_eq!(read(Action::Fold), [0.0, 0.0]);
 }
 
 #[test]

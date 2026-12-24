@@ -63,7 +63,11 @@ impl Client {
         path: &str,
         body: &str,
     ) -> std::io::Result<(u16, String)> {
-        let bad = |m: &str| std::io::Error::new(std::io::ErrorKind::InvalidData, m.to_string());
+        self.send(method, path, body)?;
+        self.receive()
+    }
+
+    fn send(&mut self, method: &str, path: &str, body: &str) -> std::io::Result<()> {
         if self.conn.is_none() {
             let s = TcpStream::connect_timeout(&self.addr, self.timeout)?;
             s.set_nodelay(true)?;
@@ -76,7 +80,16 @@ impl Client {
             "{method} {path} HTTP/1.1\r\nhost: localhost\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n",
             body.len()
         );
-        conn.get_mut().write_all((head + body).as_bytes())?;
+        conn.get_mut().write_all((head + body).as_bytes())
+    }
+
+    /// The next answer on the open connection.
+    fn receive(&mut self) -> std::io::Result<(u16, String)> {
+        let bad = |m: &str| std::io::Error::new(std::io::ErrorKind::InvalidData, m.to_string());
+        let conn = self
+            .conn
+            .as_mut()
+            .ok_or_else(|| bad("the server closed the connection"))?;
         let mut line = String::new();
         if conn.read_line(&mut line)? == 0 {
             return Err(bad("the server closed the connection"));
@@ -115,4 +128,34 @@ impl Client {
         let text = String::from_utf8(buf).map_err(|_| bad("the answer is not UTF-8"))?;
         Ok((status, text))
     }
+}
+
+/// The answers to many questions, in order: one question at a time on each connection, all of the
+/// connections at once. That saves most of the waiting. (Several questions waiting on one connection would
+/// be slower: small packets in a row wait 40 ms for each other's receipt.)
+pub fn request_all(
+    clients: &mut [Client],
+    method: &str,
+    path: &str,
+    bodies: &[String],
+) -> Result<Vec<(u16, String)>, String> {
+    let mut answers = Vec::with_capacity(bodies.len());
+    for some in bodies.chunks(clients.len().max(1)) {
+        let sent: Vec<bool> = some
+            .iter()
+            .zip(clients.iter_mut())
+            .map(|(b, c)| c.send(method, path, b).is_ok())
+            .collect();
+        for ((body, client), sent) in some.iter().zip(clients.iter_mut()).zip(sent) {
+            answers.push(match client.receive() {
+                Ok(answer) if sent => answer,
+                // A kept connection the server has closed. Asking twice is safe, as in `request`.
+                _ => {
+                    client.conn = None;
+                    client.request(method, path, body)?
+                }
+            });
+        }
+    }
+    Ok(answers)
 }

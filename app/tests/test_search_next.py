@@ -157,3 +157,24 @@ def test_the_paper_estimate_counts_every_hand_dealt(tmp_path):
     # Three spots in 20 hands, 0.2 big blinds each: 3 bb/100.
     assert gain == pytest.approx(3.0) and often == pytest.approx(15.0) and (file, own, seconds) == (0.3, 0.1, 0.5)
     assert error == pytest.approx(100 * 0.2 * math.sqrt(0.15 * 0.85 / 19))
+
+
+def test_the_river_match_passes_only_ahead_of_strangers_and_nowhere_clearly_behind():
+    read = load("river/read")
+    def say(strangers, weak, big=0.0, illegal=0):
+        out = []
+        for t in TABLES:
+            gain = strangers if t == "strangers" else weak.get(t, 2.0)
+            arms = [[0.0, gain + w, gain + big + w] for w in (-3.0, -1.0, 1.0, 3.0) * 4]  # file, river, big pots too
+            sums = lambda a, b: [sum(x[a] - x[b] for x in arms), sum((x[a] - x[b]) ** 2 for x in arms)]
+            out.append({"table": t, "base": "B1", "first": 0, "sessions": len(arms), "illegal": [0, illegal, 0], "seconds": 1.0,
+                        "minus": [{"a": a, "b": b, "sums": sums(a, b)} for a, b in ((0, 1), (0, 2), (1, 2))]})
+        return read.verdict(read.match.pool(out, read.ARMS))
+    two = lambda text: text.split("\n\n")[0]
+    assert two(say(3.0, {})).endswith("It passes.") and say(3.0, {}).endswith("For the exam: river.")
+    assert two(say(1.0, {})).endswith("It doesn't pass.") and say(1.0, {}).endswith("For the exam: none.")  # 1.0 with an error of 0.58
+    assert "at: learned. It fails." in say(3.0, {"learned": -1.5})
+    assert two(say(3.0, {"formula": 0.0})).endswith("at: formula.") and "Too few hands" in say(3.0, {"formula": 0.0})
+    assert say(3.0, {}, big=1.0).endswith("For the exam: river, big pots too.")
+    assert say(3.0, {}, big=-0.5).endswith("For the exam: river.")
+    assert say(3.0, {}, illegal=1).startswith("an illegal move")

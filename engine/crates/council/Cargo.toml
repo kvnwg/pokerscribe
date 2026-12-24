@@ -12,7 +12,9 @@ blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+outside = { path = "../outside" }
 
 [dev-dependencies]
 exam = { path = "../exam" }
+lbr6 = { path = "../lbr6" }
 rayon = "1"

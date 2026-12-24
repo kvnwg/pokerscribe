@@ -46,10 +46,28 @@ Two switches come on top (`notes.rs`):
 - **Notes.** After each hand of a session, how well did each model foretell each player? The twelve that fit
   best are asked. Notes end with the session.
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
+  - `pays=0.06` (off by default, for fixed councils) lets the council act only while everybody still in has paid for it in hands with shown cards (`account.rs`):
+    0.06 big blinds a hand, and as much again for everybody else at the table who may be a council too (`shared=off` drops that). `credit=7.5` is what every account
+    starts with. `docs/research/runs/council/PLAN.md`, "Pays first".
   - `loudest=1` caps what a single hand may say for "not like us": a factor of e at most, the hand being played included. What it says for
     "like us" isn't capped, so the gate closes faster than it opens. Without the cap one odd hand can open it, a limp for example,
     and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
     every chance for 20 hands opens the gate all the same.
+
+## On the outside bot's file
+
+`council:plcp:FILE?tables=DIR` stands on the outside bot's file, read by our own reader (`outside::plcp`), and takes every option but `read=`.
+That file has gaps: hands and spots without a stored answer, where the bot plays a rule on hand strength. There (`gaps.rs`):
+
+- **A gap never speaks against anybody.** For the gate and the notes it counts as if the file would surely have made the player's move.
+- **The council is quiet:** the file's own move is made if our hand has no stored answer, and for the rest of the hand if at a move of somebody still in
+  more than one in twenty of the hands that player could hold had none.
+- **One place says "this hand doesn't count":** `Council::hand_counts`. It is asked before any gate.
+- **The account of `pays=` books nothing** for a shown hand that met a gap at one of the player's moves, neither a gift nor a gain.
+- `quiet=X` sets another share, `quiet=1` leaves only the first rule, `quiet=off` neither.
+
+Our own files always have an answer. On them nothing changes. `--example gaps` counts how often it happens at a table.
+`docs/research/runs/outside_bot/COUNCIL_ON_B.md` has the figures and the reasons.
 
 ## Use
 
@@ -60,6 +78,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
 council:FILE?tables=DIR&notes=off&gate=off
 council:FILE?tables=DIR&kinds=GTD
 council:FILE?tables=DIR&salt=1
+council:plcp:FILE?tables=DIR&salt=1&home=seat
 ```
 
 - `kinds=` leaves a kind out, for a test at a table made from that kind. `kinds=none` is the plain file.
@@ -77,6 +96,9 @@ council:FILE?tables=DIR&salt=1
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
+
+**Somebody who knows `pays=`**, `--example faker`: they sit down with five live councils, act weak until they have paid, strike as fcpa6 while the councils are open, and pay again.
+`docs/research/runs/council/pays.py` reads it.
 
 ## For the attackers
 

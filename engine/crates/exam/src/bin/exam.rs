@@ -6,9 +6,10 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 use arena::{mix, play_sessions, SessionConfig, SessionSeen};
+use blueprint::table_match::OtherSeat;
 use exam::learn;
 use exam::people::People;
-use exam::play::{open, Others};
+use exam::play::{open_arms, ByAnswer, Others};
 use exam::shares::{Counts, NAMES, REAL_ALL_TABLES, REAL_SIX};
 use exam::tables::{players, Kind, Range, OTHERS};
 
@@ -22,7 +23,8 @@ const USAGE: &str = "usage:
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
-  AGENT of --table may be outside:127.0.0.1:PORT[-LAST_PORT], a bot of somebody else (crates/outside)
+  AGENT of --table and of --arms may be outside:127.0.0.1:PORT[-LAST_PORT], a bot of somebody else
+  (crates/outside). As an arm its line also has what it won by how it answered (outside_arms, by_answer)
   learn, score and people count players with 50 to 250 big blinds: --stacks LOW:HIGH for others
   (a stack nobody recorded reads 9999)";
 
@@ -100,11 +102,15 @@ fn play(args: &Args) -> Result<(), String> {
     let outside = strong.or(lone).and_then(|s| s.strip_prefix("outside:"));
     let outside = outside.map(|at| outside::seat(at, lone.is_none() && !twice)).transpose()?;
     names.extend(strong.or(lone).filter(|_| outside.is_none()));
-    let mut arms = open(&names)?;
+    let mut arms = open_arms(&names)?;
     let named = strong.or(lone).map(|_| match &outside {
         Some(bot) => (bot.make)(table),
-        None => arms.pop().expect("it was opened last"),
+        None => arms.agents.pop().expect("it was opened last"),
     });
+    let (arms, guests) = (arms.agents, arms.guests);
+    let places: Vec<usize> = guests.iter().map(|g| g.0).collect();
+    let by_answer = ByAnswer::default();
+    let seen = |s: SessionSeen<'_>| by_answer.seen(&places, &s);
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         hands: args.number("--hands", 300)? as u32,
@@ -115,8 +121,8 @@ fn play(args: &Args) -> Result<(), String> {
     let stream = args.number("--stream", 0)?;
     let rows = match (named, lone) {
         (Some(one), Some(_)) => exam::play::lone(&config, stream, &one, &arms)?,
-        (Some(five), None) => exam::play::play(&config, stream, &Others::Strong(five), &arms)?,
-        (None, _) => exam::play::play(&config, stream, &Others::weak(table)?, &arms)?,
+        (Some(five), None) => exam::play::play_seen(&config, stream, &Others::Strong(five), &arms, &seen)?,
+        (None, _) => exam::play::play_seen(&config, stream, &Others::weak(table)?, &arms, &seen)?,
     };
     let mut line = exam::play::report(&rows, arms.len(), started);
     line["opened"] = opened.into();
@@ -127,6 +133,17 @@ fn play(args: &Args) -> Result<(), String> {
     }
     if let Some(bot) = outside {
         line["outside"] = (bot.report)();
+    }
+    if !guests.is_empty() {
+        let of = |(a, bot): &(usize, OtherSeat)| {
+            let mut told = (bot.report)();
+            told["arm"] = (*a).into();
+            if lone.is_none() {
+                told["by_answer"] = by_answer.to_json(*a, &config);
+            }
+            told
+        };
+        line["outside_arms"] = guests.iter().map(of).collect();
     }
     println!("{line}");
     Ok(())

@@ -226,7 +226,7 @@ def row_config(cfg: dict, name: str) -> dict:
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": []}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": []}, **cfg["rows"][name], "name": name}
     searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
     if not r["bad"]:
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
@@ -606,6 +606,8 @@ def card(got: dict, name: str) -> str:
                if len(x["tests"]) == 2 and flag(-average([x["tests"][k]["best"] for k in (1, 2)])) == BEHIND]
     if behind and r["version"]:
         out += [f"- look at {', '.join(behind)}: it is behind there, whatever the averages say"]
+    if r["beside"]:         # words from the config, for the page only
+        out += ["", "What this exam can't see:", ""] + [f"- {x}" for x in r["beside"]]
     out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over today's best ({r['best']}) in the same seat on the same cards, "
             "one standard error after the ±. The fixed file is " + r["fixed"] + ".", ""]
     if r["pool"]:
@@ -656,6 +658,8 @@ def page(got: dict) -> str:
         what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
         out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
+    if some := [n for n, row in got["rows"].items() if row["config"]["beside"]]:
+        out += ["", f"**With every word about {', '.join(some)}** goes what this exam can't see: the first lines of its card below."]
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
     if k:
         out += ["", f"The known reading: {' ± '.join(k['now'])}, written down {' ± '.join(k['then'])}: {'the same' if k['same'] else '**not the same**'}."]

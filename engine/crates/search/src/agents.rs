@@ -23,7 +23,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
 
 use crate::grow::{self, Grow, Note};
-use crate::six::Search6;
+use crate::over::Over;
+use crate::six::{Limit, Search6};
 
 /// A strategy every seat and thread shares.
 pub type Shared = Arc<dyn Strategy + Send + Sync>;
@@ -51,6 +52,8 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
+        .or_else(|| outside_agent(name, ante))
+        .or_else(|| over_agent(name, ante))
     {
         return made;
     }
@@ -92,6 +95,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         let ante = trained_ante(name, Path::new(split_tables(base).0), None)?;
         return Ok(opened(Arc::new(route), ante));
     }
+    if let Some(rest) = name.strip_prefix(outside::plcp::reader::PREFIX) {
+        return outside::plcp::reader::Reader::named(rest).map(|r| opened(Arc::new(r), 0));
+    }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);
@@ -125,6 +131,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(read) = council_reader(name, None) {
         return read.map(|council| opened(council, 0));
+    }
+    if let Some(over) = over_reader(name) {
+        return over.map(|(agent, ante)| opened(agent, ante));
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -194,6 +203,40 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
         Ok(crate::think::agent(name, Arc::new(base.with_read_rules(read)), n, heat))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
+/// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
+#[allow(clippy::type_complexity)]
+pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let open = || {
+        let named = crate::over::Named::parse(rest)?;
+        let base = strategy(&named.base)?;
+        let menus = match (&named.menu, &base.table) {
+            (None, Some(file)) => file.game().menus().clone(),
+            (menu, _) => {
+                let menu = menu.as_deref().unwrap_or("six-lean");
+                abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
+            }
+        };
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
+        let over = match base.table {
+            Some(file) => over.read_by(file),
+            None => over,
+        };
+        Ok((Arc::new(over), base.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`over_reader`]'s searcher at the table, at this ante.
+pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    over_reader(name).map(|r| {
+        let (over, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(crate::play::strategy_agent(name, over))
+    })
 }
 
 /// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
@@ -364,11 +407,28 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
         let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
-        check_ante(name, trained_ante(name, named.file, None)?, ante)?;
+        check_council_ante(name, named.file, ante)?;
         let council = named.open().map_err(|e| format!("{name}: {e}"))?;
         Ok(council::agent::agent(name, Arc::new(council)))
     };
     Some(open())
+}
+
+/// Whether the file under a council may play at a table with this ante.
+fn check_council_ante(name: &str, file: &Path, table: Chips) -> Result<(), String> {
+    if file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP)) {
+        return check_outside_ante(name, table);
+    }
+    check_ante(name, trained_ante(name, file, None)?, table)
+}
+
+/// The outside bot's file has no header of ours, and its reader knows no table with an ante. ([`check_ante`]
+/// would let a file trained without one play anywhere.)
+fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
+    match table {
+        0 => Ok(()),
+        _ => Err(format!("{name}: the outside bot's file plays without an ante, the table's is {table}")),
+    }
 }
 
 /// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
@@ -380,11 +440,22 @@ pub fn council_reader(
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
         let file = Path::new(rest.split('?').next().unwrap_or(rest));
-        check_ante(name, trained_ante(name, file, None)?, 0)?;
+        check_council_ante(name, file, 0)?;
         let council = council::strategy::Readable::named(rest, place);
         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
     };
     Some(open())
+}
+
+/// The agent a name `plcp:<file>?tables=<dir>` asks for: an outside bot's strategy file and its card
+/// groups, read by us (`outside::plcp`). It draws its moves as the bot's own server does. `None` for any
+/// other name; an error when a file can't be opened, or at a table with an ante.
+pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;
+    Some(check_outside_ante(name, ante).and_then(|()| {
+        outside::plcp::reader::Reader::named(rest)
+            .map(|r| outside::plcp::reader::agent(name, Arc::new(r)))
+    }))
 }
 
 /// The ante a strategy file was trained with, read from its header alone, or an error naming
