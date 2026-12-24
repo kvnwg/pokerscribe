@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use arena::{Agent, SessionConfig, SessionRow};
 use exam::play::{lone, open, play, report, Others};
-use exam::tables::Kind;
+use exam::tables::{old_table, Kind};
 
 const SEED: u64 = 1_316_606;
 
@@ -18,7 +18,7 @@ fn an_agent_against_itself_is_exactly_zero_and_pieces_add_up() {
     let arms = open(&["lbr-call", "tag", "lbr-call"]).unwrap();
     assert!(open(&["lbr-call", "nobody"]).is_err());
     let b = arms[1].clone();
-    for others in [Others::Weak(Kind::Formula), Others::Strong(b)] {
+    for others in [Others::Weak(Kind::Formula), Others::Strong(b), Others::Five(old_table("mixed").unwrap())] {
         let whole = report(&rows(&others, &arms, 0, 6, 1), 3, Instant::now());
         assert_eq!(whole["minus"][1]["a"], 0);
         assert_eq!(whole["minus"][1]["b"], 2);

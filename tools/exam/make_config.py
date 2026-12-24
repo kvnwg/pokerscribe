@@ -51,7 +51,9 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
 # Sessions a table and test: a standard error of 0.22 or less a question. "turned": one strong file among five of it.
-FULL = {"strong": 15000, "weak": 18000, "turned": 15000}
+# "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
+FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
+OLD_TABLES = True
 
 
 def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, linear: str = "20000,800000",
@@ -108,7 +110,7 @@ def base(name: str, about: str, seed: int) -> dict:
 
 def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str], made: dict) -> dict:
     """An exam on the rented machine: today's best and the fixed file are both R+. ``made``: the small files
-    an earlier exam has kept. In both seatings; ``as_in_the_trial`` takes the second one out."""
+    an earlier exam has kept. ``as_in_the_trial`` takes out what the trial didn't have."""
     agents = {f: FILE % f for f in files}
     agents.update({n: FILE % n for n in ("stranger", "small", "likeliest", "cut")})
     agents.update({"twin": FILE % "r-plus", "thinker": "think:{r-plus}&map=1", "big-pot": FAULTY})
@@ -120,6 +122,7 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
         "processed": {"likeliest": {"of": "r-plus", "how": "purify"}, "cut": {"of": "r-plus", "how": "threshold:0.1"}},
         "agents": agents,
         "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"], "both_seatings": True,
+        "old_tables": OLD_TABLES,
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
                  **check_rows("r-plus", "stranger", think=3000, search=400)},
@@ -130,9 +133,9 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
 
 
 def as_in_the_trial(cfg: dict) -> dict:
-    """The exam as it was in its own trial, for the trial and what may follow it: one seating."""
-    rows = {n: {**r, "sessions": {k: v for k, v in r["sessions"].items() if k != "turned"}} for n, r in cfg["rows"].items()}
-    return {**{k: v for k, v in cfg.items() if k != "both_seatings"}, "rows": rows}
+    """The exam as it was in its own trial, for the trial and what may follow it: one seating, no old tables."""
+    rows = {n: {**r, "sessions": {k: r["sessions"][k] for k in ("strong", "weak")}} for n, r in cfg["rows"].items()}
+    return {**{k: v for k, v in cfg.items() if k not in ("both_seatings", "old_tables")}, "rows": rows}
 
 
 TRIAL = {

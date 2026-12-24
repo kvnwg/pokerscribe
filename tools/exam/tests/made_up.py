@@ -7,7 +7,7 @@ import struct
 from tools.exam import make_config as MC
 from tools.exam import read as R
 
-SESSIONS = {"strong": 15000, "weak": 18000, "turned": 15000}
+SESSIONS = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
 SHA = "0" * 64
 
 
@@ -30,7 +30,7 @@ def config(rows=None, **more):
                  "big-pot": bad("big-pot", "strong", best="cousin", fixed="cousin", pool=["cousin"], sessions={"strong": 400, "weak": 2}),
                  "twin": {"agent": "twin", "same": "rplus", "best": "rplus", "attack": "not asked", "br6": "not asked",
                           "sessions": {"strong": 300, "weak": 300, "turned": 300}}, **(rows or {})},
-        "both_seatings": True,
+        "both_seatings": True, "old_tables": True,
         "attack": {"fcpa6": 1000, "wide-t": 1000}, "br6": {"iterations": 10, "linear": "1,2", "value_hands": 10},
         "known": {"setting": "fcpa6", "agent": "best", "fixed": "rplus", "deals": 10, "seed": 5, "mean": "+1.00", "se": "0.33"},
         "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": ["big-pot"],

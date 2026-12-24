@@ -16,7 +16,7 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 5. The known reading, again on its old seeds. If it doesn't come out the same, the job stops here.
 6. Test 1 at every table, then test 2 (``exam play``), ``at_once`` tables at the same time. One file
    a table. A table that is there is never played again. The other seating's tables come last in each test:
-   one strong file alone among five of each version.
+   one strong file alone among five of each version. After them the seven old tables, where they are reported.
 7. The attackers (LBR6), look by look, every version and the fixed file on the same deals, all at
    the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
@@ -68,7 +68,8 @@ def groups(cfg: dict) -> Dict[str, dict]:
     out: Dict[str, dict] = {}
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        g = out.setdefault(r["group"], {"pool": r["pool"], "weak": r["weak"], "turned": r["turned"], "sessions": r["sessions"], "arms": []})
+        g = out.setdefault(r["group"], {"pool": r["pool"], "weak": r["weak"], "turned": r["turned"], "old": r["old"],
+                                        "sessions": r["sessions"], "arms": []})
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
@@ -80,12 +81,12 @@ def groups(cfg: dict) -> Dict[str, dict]:
 
 def plays(cfg: dict) -> List[dict]:
     """Every table in the order played. ``stream``: the table's number in its test, so that no two
-    tables of a test share cards. The other seating (``turned``) comes after everybody's first one, so the
-    numbers of the tables that were there before stay as they are."""
+    tables of a test share cards. The other seating (``turned``) comes after everybody's first one and the
+    ``old`` tables last, so the numbers of the tables that were there before stay as they are."""
     out = []
     for test in (1, 2):
         stream = 0
-        for parts in (("strong", "weak"), ("turned",)):
+        for parts in (("strong", "weak"), ("turned",), ("old",)):
             for name, g in groups(cfg).items():
                 for part in parts:
                     for t in g["pool" if part == "strong" else part]:
@@ -97,7 +98,7 @@ def plays(cfg: dict) -> List[dict]:
 
 def result_name(x: dict) -> str:
     """The file that keeps a table of ``plays``."""
-    return (R.turned_name if x["part"] == "turned" else R.play_name)(x["group"], x["test"], x["table"])
+    return {"turned": R.turned_name, "old": R.old_name}.get(x["part"], R.play_name)(x["group"], x["test"], x["table"])
 
 
 def attacked(cfg: dict) -> Dict[str, str]:
@@ -172,7 +173,9 @@ def check_config(cfg: dict) -> None:
         r = R.row_config(cfg, n)
         need({r["best"], r["fixed"], *r["pool"], *r["turned"]} <= set(agents), f"rows.{n}: an agent nobody named")
         need(r["bad"] is not None or "turned" not in cfg["rows"][n], f"rows.{n}: who sits alone among five of it isn't typed in")
+        need("old" not in cfg["rows"][n], f"rows.{n}: the old tables aren't typed in")
         need(not r["turned"] or "turned" in r["sessions"], f"rows.{n}: how many sessions of the other seating")
+        need(not r["old"] or "old" in r["sessions"], f"rows.{n}: how many sessions at the old tables")
         need(set(r["weak"]) <= set(R.WEAK), f"rows.{n}: weak tables")
         need(r["bad"] in (None, *R.CHECKS), f"rows.{n}: bad names the check that must catch it")
         need(r["same"] is None or (r["bad"] is None and r["same"] == r["best"] == r["fixed"] != r["agent"]
@@ -187,7 +190,7 @@ def check_config(cfg: dict) -> None:
              f"rows.{n}: a version is measured against today's best and the fixed file")
         need(all(v >= 2 for v in r["sessions"].values()), f"rows.{n}: sessions")
         g = groups(cfg)[r["group"]]
-        need((g["pool"], g["weak"], g["turned"], g["sessions"]) == (r["pool"], r["weak"], r["turned"], r["sessions"]),
+        need((g["pool"], g["weak"], g["turned"], g["old"], g["sessions"]) == (r["pool"], r["weak"], r["turned"], r["old"], r["sessions"]),
              f"rows.{n}: one group, the same tables and sizes")
         need(not faulty(agents[r["agent"]]) or (r["bad"] is not None and n in cfg["faulty"]),
              f"rows.{n}: {multiway_guard.MESSAGE}. The exam plays it only as a known bad version named in faulty")
@@ -485,6 +488,12 @@ class Job:
             self.progress("attackers", k + 1)
 
     # --- 6: the tables ---
+    def seated(self, x: dict) -> str:
+        """Who sits at a table of ``plays``, as ``exam play`` reads it."""
+        if x["part"] in ("weak", "old"):
+            return ("old:" if x["part"] == "old" else "") + x["table"]
+        return ("strong:" if x["part"] == "strong" else "lone:") + self.agent(x["table"])
+
     def play(self) -> None:
         cfg = self.cfg
         for test in (1, 2):
@@ -495,7 +504,7 @@ class Job:
             for some in batches(wanted, cfg["at_once"]):
                 out = self.run_all({name[:-5]: [
                     self.bins["exam"], "play", "--seed", seed, "--stream", x["stream"], "--table",
-                    x["table"] if x["part"] == "weak" else {"strong": "strong:", "turned": "lone:"}[x["part"]] + self.agent(x["table"]), "--arms",
+                    self.seated(x), "--arms",
                     ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads, *more]
                     for name, x in some.items()})
                 for name, x in some.items():

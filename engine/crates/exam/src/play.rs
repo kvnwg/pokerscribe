@@ -23,6 +23,8 @@ pub enum Others {
     Weak(Kind),
     /// Five copies of one strong agent.
     Strong(Agent),
+    /// The same five players every session: an old table ([`crate::tables::old_table`]).
+    Five(Vec<Agent>),
 }
 
 /// A sum and a sum of squares over sessions.
@@ -51,6 +53,7 @@ pub fn play(config: &SessionConfig, stream: u64, others: &Others, arms: &[Agent]
     let five = |s: u64| match others {
         Others::Weak(kind) => table(*kind, seed, s).expect("the seed was checked"),
         Others::Strong(agent) => vec![agent.clone(); OTHERS],
+        Others::Five(five) => five.clone(),
     };
     play_sessions(&config, arms, &five, &|_| {}).map_err(|e| e.to_string())
 }

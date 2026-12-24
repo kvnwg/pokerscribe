@@ -25,6 +25,9 @@ strong files together and for the strangers alone. This can only refuse, never w
 seats of F take from one seat of the version, or one seat of F from five of the version, so either way the
 figure is what passes between them over the same five pairs of seats, in bb per 100 hands of one table.
 
+**The seven old tables** (the simulator's tuning bots) are played and reported while the new ones settle in. They
+decide nothing: nothing here reads them but the page and the ledger.
+
 **The verdicts.** "adopt"; "ready to adopt, strangers missing" (the same, but the exam has fewer than two
 full-size strangers, so nobody is adopted yet); "ready to adopt, only one seating" (an exam without the other
 seating, as its own trial was); "don't adopt" (it fails something, or it was measured at
@@ -64,6 +67,7 @@ RECORD = 0.25       # an attacker that stopped earlier still plays this share, f
 RANGES = {"tuning": (1316601, 1316700), "judging": (1316701, 1316800), "sealed": (1316801, 1316900)}
 PREFIX = "exam-"
 WEAK = ("formula", "amateur", "learned")
+OLD = ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")       # never a held-out one
 CHECKS = ("strong", "strangers", "weak", "turned", "fcpa6", "wide-t", "br6")      # what can catch a bad version
 MUST_CATCH = ("strong", "strangers", "br6")     # every exam has a known bad version for each of these
 FULL_STRANGERS = 2      # so many full-size strangers before anybody is adopted
@@ -124,6 +128,11 @@ def play_name(group: str, test: int, table: str) -> str:
 def turned_name(group: str, test: int, table: str) -> str:
     """The other seating: ``table`` alone among five of each arm."""
     return f"{PREFIX}turned-{group}-{test}-{table}.json"
+
+
+def old_name(group: str, test: int, table: str) -> str:
+    """One of the seven old tables."""
+    return f"{PREFIX}old-{group}-{test}-{table}.json"
 
 
 def attack_name(setting: str, agent: str, look: int, known: bool = False) -> str:
@@ -193,12 +202,14 @@ def plain_file(cfg: dict, agent: str) -> Optional[str]:
 def row_config(cfg: dict, name: str) -> dict:
     """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
-    version and for the file under a second name; a known bad version names its own, if any."""
+    version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
+    tables, in an exam that still reports them."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
             "group": name, "turned": []}, **cfg["rows"][name], "name": name}
     searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
     if not r["bad"]:
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
+    r["old"] = list(OLD) if cfg.get("old_tables") and not (r["bad"] or r["same"]) else []
     return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
             "plain": plain_file(cfg, r["agent"]) is not None}
 
@@ -218,7 +229,7 @@ def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
     """Every figure of a version that is there."""
     r = row_config(cfg, name)
-    out: dict = {"tables": {}, "turned": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
+    out: dict = {"tables": {}, "turned": {}, "old": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
@@ -233,6 +244,11 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
                 out["illegal"] += sum(line["illegal"])
             # Turned: what the one strong file wins more from five of the version, so more is worse.
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": cell}
+    for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
+        lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
+        out["old"][t] = {"part": "old", "stranger": False, "tests": {
+            k: {**{who: minus(x, r["agent"], r[who]) for who in ("best", "fixed")}, "hands": x["sessions"] * x["hands"],
+                "illegal": x["illegal"][x["names"].index(r["agent"])]} for k, x in lines.items()}}
     for s in LIMITS:
         if r["attack"] is True:
             out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"])
@@ -250,7 +266,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
 
 def pooled(m: dict, part: str, who: str, tests: Sequence[int], strangers: Optional[bool] = None) -> Optional[Fig]:
     """The average over a part's tables; None if one is missing. ``strangers``: only them, or only the others."""
-    tables = [t for t in m.get("turned" if part == "turned" else "tables", {}).values()
+    tables = [t for t in m.get(part if part in ("turned", "old") else "tables", {}).values()
               if t["part"] == part and strangers in (None, t["stranger"])]
     if not tables or any(k not in t["tests"] for t in tables for k in tests):
         return None
@@ -457,7 +473,7 @@ def flag(f: Optional[Fig]) -> str:
 def tables_of(m: dict, part: str, title: str, more: Sequence[Tuple[str, Optional[bool]]]) -> List[str]:
     """A question's table: every opponent by itself, then the averages (each opponent counts the same)."""
     out = [f"| {title} | Hands | Test 1 | Test 2 | Both | Over the fixed file, both | |", "| --- | --- | --- | --- | --- | --- | --- |"]
-    for name, t in m["tables"].items():
+    for name, t in m["old" if part == "old" else "tables"].items():
         if t["part"] != part:
             continue
         x = t["tests"]
@@ -532,6 +548,11 @@ def card(got: dict, name: str) -> str:
         if a["stop"] and a["looks"]:
             out += ["", f"{s}: decided at {100 * a['stop']['look']:.0f}% of its deals (z {a['stop']['z']:.2f}, bar {a['stop']['bar']}). "
                     f"For the record, at {100 * LOOKS[a['looks'] - 1][0]:.0f}%: {show(a['record'])}."]
+    if r["old"]:
+        out += ["", "## The seven old tables (reported, they decide nothing)", ""]
+        out += tables_of(m, "old", "The same five bots every session", (("All seven", None),))
+        wrong = sum(c["illegal"] for t in m["old"].values() for c in t["tests"].values())
+        out += ["", f"**It made {wrong} illegal moves there.**"] if wrong else []
     if m["missing"]:
         out += ["", "Not played: " + "; ".join(m["missing"]) + "."]
     return "\n".join(out) + "\n"
@@ -561,7 +582,7 @@ def page(got: dict) -> str:
 
 LEDGER = ("exam", "seeds", "version", "verdict", "fails", "strong", "strong_se", "strangers", "strangers_se", "weak", "weak_se",
           "worst_weak_table", "worst_weak", "fcpa6", "fcpa6_se", "wide_t", "wide_t_se", "br6", "sound", "why", "one_among_five",
-          "one_among_five_se")
+          "one_among_five_se", "old_seven", "old_seven_se")
 
 
 def ledger(got: dict) -> str:
@@ -583,7 +604,8 @@ def ledger(got: dict) -> str:
         w.writerow([got["name"], got["range"], name, row["verdict"], j["fails"], *two(pooled(m, "strong", "best", (1, 2))),
                     *two(j["strangers figure"]), *two(pooled(m, "weak", "best", (1, 2))), worst or "",
                     f"{weak[worst].mean:.2f}" if worst else "", *two(a[0]), *two(a[1]), two(m["br6"])[0],
-                    "no" if got["faults"] else "yes", "; ".join(row["reasons"]), *two(pooled(m, "turned", "best", (1, 2)))])
+                    "no" if got["faults"] else "yes", "; ".join(row["reasons"]), *two(pooled(m, "turned", "best", (1, 2))),
+                    *two(pooled(m, "old", "best", (1, 2)))])
     return buf.getvalue()
 
 

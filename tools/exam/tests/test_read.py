@@ -151,6 +151,22 @@ def test_the_other_seating_must_be_played_and_well_enough():
     assert M.verdict(cfg, got)[:2] == ("not yet", [])
 
 
+def test_the_old_tables_are_reported_and_decide_nothing():
+    cfg = M.config()
+    for old in (0.0, -50.0, 50.0):
+        got = M.good_exam(cfg, {"strong": 1.0, "weak": 1.0, "turned": 0.0, "old": old})
+        assert M.verdict(cfg, got)[:2] == ("adopt", [])
+        assert M.verdict(cfg, M.good_exam(cfg, {"old": old}))[0] == "don't adopt"
+        page = R.page(R.reading(cfg, got))
+        assert "The seven old tables (reported, they decide nothing)" in page and f"| **All seven** | | {old:+.2f} ± " in page
+        assert all(f"| {t} | 1,800,000 |" in page for t in R.OLD) and f",{old:.2f}," in R.ledger(R.reading(cfg, got)).splitlines()[1]
+    gone = M.without(got, *[n for n in got if n.startswith("exam-old-")])
+    assert M.verdict(cfg, gone)[0] == "adopt"
+    got["exam-old-versions-1-nits.json"]["illegal"] = [2, 0, 0]
+    r = R.reading(cfg, got)
+    assert r["faults"] == [] and "**It made 2 illegal moves there.**" in R.page(r)
+
+
 @pytest.mark.parametrize("how, text", [({"fcpa6": 14.0}, "attacker fcpa6"), ({"wide": 28.0}, "attacker wide-t"),
                                        ({"br6": 5.1}, "attacker BR6")])
 def test_easier_to_beat_is_not_adopted(how, text):

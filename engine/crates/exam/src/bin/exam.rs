@@ -10,14 +10,14 @@ use exam::learn;
 use exam::people::People;
 use exam::play::{open, Others};
 use exam::shares::{Counts, NAMES, REAL_ALL_TABLES, REAL_SIX};
-use exam::tables::{players, Kind, Range, OTHERS};
+use exam::tables::{old_table, players, Kind, Range, OTHERS};
 
 const USAGE: &str = "usage:
   exam tables --seed N [--kind formula|amateur|learned] [--tables 20] [--hands 3000] [--open-sealed WHY]
-  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT --arms AGENT[,AGENT...]
+  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT|old:NAME --arms AGENT[,AGENT...]
             --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--open-sealed WHY]
             strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
-            and the figures are AGENT's
+            and the figures are AGENT's. old: one of the simulator's seven tuning tables
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -107,8 +107,11 @@ fn play(args: &Args) -> Result<(), String> {
         (Some(one), Some(_)) => exam::play::lone(&config, stream, &one, &arms)?,
         (Some(five), None) => exam::play::play(&config, stream, &Others::Strong(five), &arms)?,
         (None, _) => {
-            let kind = Kind::named(table).ok_or(format!("no kind is called {table}"))?;
-            exam::play::play(&config, stream, &Others::Weak(kind), &arms)?
+            let others = match table.strip_prefix("old:") {
+                Some(name) => Others::Five(old_table(name)?),
+                None => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+            };
+            exam::play::play(&config, stream, &others, &arms)?
         }
     };
     let mut line = exam::play::report(&rows, arms.len(), started);

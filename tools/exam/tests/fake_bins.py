@@ -37,7 +37,8 @@ def main():
         sys.exit("told to fail")
     if ME == "exam":
         t, lone = get("--table"), get("--table").startswith("lone:")
-        t = who(t.partition(":")[2]) if ":" in t else t
+        assert not t.startswith("old:") or t[4:] in ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")
+        t = t if t.startswith("old:") else who(t.partition(":")[2]) if ":" in t else t
         n, arms = int(get("--sessions")), [who(a) for a in get("--arms").split(",")]
         assert get("--open-sealed") or int(get("--seed")) < 1316801
 
