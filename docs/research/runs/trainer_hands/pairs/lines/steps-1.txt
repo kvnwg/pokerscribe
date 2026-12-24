@@ -8,3 +8,11 @@
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T19:03:40Z train mwi
 2026-12-24T19:44:27Z train lean
+2026-12-24T20:25:43Z among-lean-2-0.json done
+2026-12-24T20:26:44Z among-lean-2-1.json done
+2026-12-24T20:27:50Z among-mwi-2-0.json done
+2026-12-24T20:28:57Z among-mwi-2-1.json done
+2026-12-24T20:29:11Z free-mixed.json done
+2026-12-24T20:29:25Z free-stations.json done
+2026-12-24T20:29:38Z free-nits.json done
+2026-12-24T20:29:51Z free-tags.json done
