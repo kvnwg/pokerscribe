@@ -19,3 +19,33 @@ S3: about 78008400 rounds
 three-all: about 13753800 rounds
 three-one: about 78008400 rounds
 three-128: about 29786400 rounds
+{"export_took":0.0,"file":"S3-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_count":0,
+{"export_took":0.0,"file":"S3-2.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_count":0,
+{"export_took":0.0,"file":"S3-3.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_count":0,
+{"export_took":0.0,"file":"S3-4.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_count":0,
+{"export_took":0.0,"file":"three-one-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_co
+{"export_took":0.0,"file":"three-one-2.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_co
+{"export_took":0.0,"file":"three-one-3.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_co
+{"export_took":0.0,"file":"three-one-4.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.0,"at_floor_co
+{"export_took":0.0,"file":"three-128-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.00071113433182
+{"export_took":0.0,"file":"three-128-2.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.00359511727127
+{"export_took":0.0,"file":"three-128-3.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.00711040393806
+{"export_took":0.0,"file":"three-128-4.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.00944289410823
+{"export_took":0.0,"file":"three-all-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.00220702885747
+{"export_took":1.0,"file":"three-all-2.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.01307925293396
+{"export_took":0.0,"file":"three-all-3.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.02013333803076
+{"export_took":0.0,"file":"three-all-4.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":0,"at_floor":0.02615956818582
+three-all-1    edge  +0.03 ± 0.06   alone  -0.08 ± 0.25   the stranger alone  -0.15 ± 0.24   400,000 deals
+three-one-1    edge  -8.20 ± 0.07   alone  -8.14 ± 0.26   the stranger alone  +8.27 ± 0.24   400,000 deals   minus three-all-1: -8.24 ± 0.06 (z -131.7)
+three-128-1    edge  +1.65 ± 0.06   alone  +1.58 ± 0.25   the stranger alone  -1.72 ± 0.24   400,000 deals   minus three-all-1: +1.62 ± 0.04 (z +40.0)
+three-all-2    edge  +1.57 ± 0.06   alone  +1.51 ± 0.25   the stranger alone  -1.62 ± 0.24   400,000 deals
+three-one-2    edge  -3.44 ± 0.06   alone  -3.50 ± 0.26   the stranger alone  +3.37 ± 0.24   400,000 deals   minus three-all-2: -5.01 ± 0.05 (z -91.0)
+three-128-2    edge  +2.57 ± 0.06   alone  +2.54 ± 0.24   the stranger alone  -2.59 ± 0.24   400,000 deals   minus three-all-2: +1.00 ± 0.04 (z +27.2)
+three-all-3    edge  +2.17 ± 0.06   alone  +2.08 ± 0.25   the stranger alone  -2.27 ± 0.24   400,000 deals
+three-one-3    edge  -1.65 ± 0.06   alone  -1.70 ± 0.25   the stranger alone  +1.61 ± 0.24   400,000 deals   minus three-all-3: -3.83 ± 0.05 (z -74.6)
+three-128-3    edge  +2.92 ± 0.06   alone  +2.87 ± 0.24   the stranger alone  -2.98 ± 0.24   400,000 deals   minus three-all-3: +0.75 ± 0.04 (z +21.4)
+three-all-4    edge  +2.47 ± 0.06   alone  +2.39 ± 0.25   the stranger alone  -2.54 ± 0.24   400,000 deals
+three-one-4    edge  -0.72 ± 0.06   alone  -0.74 ± 0.25   the stranger alone  +0.70 ± 0.24   400,000 deals   minus three-all-4: -3.18 ± 0.05 (z -64.7)
+three-128-4    edge  +3.11 ± 0.06   alone  +3.03 ± 0.24   the stranger alone  -3.19 ± 0.24   400,000 deals   minus three-all-4: +0.64 ± 0.03 (z +19.1)
+17:34:56 THREE DONE
+17:34:56 six-mwi, speed

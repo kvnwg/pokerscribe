@@ -1,11 +1,11 @@
 # How many hands a deal? 128 beats all of them (24 December 2026, $0)
 
-**Unfinished: the three-player table, the bigger tree and the second six-player trainings are still running.** What is below is read.
+**Unfinished: the bigger tree and the second six-player trainings are still running.** What is below is read.
 
 **The question** (`PLAN.md`). Today's trainer deals the trained player one hand and updates that one. The new trainer updates all 666 hands it could hold. Is a handful
 of hands on more deals better, with 200 card groups?
 
-**The answer so far: yes, but not a small handful.** 128 or 32 hands a deal beat all 666 at the same processor time, and all of them beat today's trainer by far, in short trainings. 8 hands
+**The answer so far: yes, but not a small handful.** 128 or 32 hands a deal beat all 666 at the same processor time, and all of them beat today's trainer by far, in short trainings and in the longest one we could run here. 8 hands
 are too few. 128 hands need about half the computing that all hands need for the same strength.
 
 ## Six players, 40 minutes on 4 threads each (measured)
@@ -42,6 +42,47 @@ fcpa6 (100,000 deals, the same cards) wins 4.38 ± 1.82 less from the file of 12
 **This table doesn't stand in for a long training.** Each situation that play reaches was trained about 5 times here, as in the six-player runs. R+ had 42, R4 134 (`PLAN.md`, corrected at 14:56 UTC).
 I first wrote that it stood where R+ stands. That was wrong.
 
+## Three players, 90 minutes on one thread each: does the lead last? (measured)
+
+A small table (5.4M situations), so that each is trained as often as in a full-size file. One training a setting, 400,000 deals, a stranger of its own.
+"Times trained" is today's trainer's traversals for each situation that play reaches. R+ has 42, R4 134.
+
+| After | Times trained | Today's trainer | All hands | 128 hands | **Lead of 128 over today's** | Lead of all over today's |
+| --- | --- | --- | --- | --- | --- | --- |
+| 22 minutes | 9 | -8.20 | +0.03 | +1.65 | **+9.85 ± 0.07** | +8.24 ± 0.06 |
+| 45 minutes | 18 | -3.44 | +1.57 | +2.57 | **+6.01 ± 0.06** | +5.01 ± 0.05 |
+| 67 minutes | 26 | -1.65 | +2.17 | +2.92 | **+4.58 ± 0.05** | +3.83 ± 0.05 |
+| 90 minutes | 34 | -0.72 | +2.47 | +3.11 | **+3.83 ± 0.05** | +3.18 ± 0.05 |
+
+128 hands stay ahead of all hands to the end: +1.62, +1.00, +0.75, +0.64 (± 0.04).
+
+**The rule written before the first training** (`PLAN.md`, 15:04 UTC):
+
+1. *Ahead by 0.5 and 2.5 errors at the end, and still by 0.5 at R4's stage:* **passed on this table's own scale.** +3.83 at the end. R4's stage is about two doublings further, and each doubling
+   leaves 0.61 to 0.64 of the lead, so about +1.6 there (estimated). The rule said "with the fall it showed" and not whether that is a share or an amount. I take the share. The same amount again
+   (2.18 a doubling) would end below 0, but the readings rule that out: the first doubling cost 3.84, the second 2.18.
+2. *At 0 or below:* no.
+3. *In time:* 128 hands are stronger after a quarter of the time (+1.65) than today's trainer after all of it (-0.72). So **more than 4 times less computing** (measured), about 10 times (estimated).
+
+The numbers fit: the highest regret reached 1.3% of the largest that can be stored with 128 hands, 6.7% with all hands. The lower limit was reached by 0.9 to 1.4% of the entries, with all hands by 2.5 to 3.4%.
+
+## Does the three-player table speak for full size? Its fall does, its height doesn't
+
+| Table | Times trained | Lead of 128, first and second reading | Share left after one doubling of the time |
+| --- | --- | --- | --- |
+| Six players | 3.5, 5.6 | +11.36, +7.36 | 0.65 |
+| Four players, two trainings | 3.3, 5.3 | +18.00, +12.01 and +19.05, +12.88 | 0.67, 0.68 |
+| Three players, 22 to 45 minutes | 9, 18 | +9.85, +6.01 | 0.61 |
+| Three players, 45 to 90 minutes | 18, 34 | +6.01, +3.83 | 0.64 |
+
+- **The fall is the same everywhere:** each doubling of the time leaves 0.61 to 0.68 of the lead, early and late (all hands: 0.61 to 0.70).
+- **The height isn't.** Carried on from 40 minutes to the same stage, six players would be at about +1.5, and three players are at +3.8. So they don't lie on one curve in bb/100, and this table's
+  +1.6 at R4's stage can't be read as six-player bb/100.
+- **So I carry the six-player lead on with that fall** (estimated): +7.36 after 70M rounds of today's trainer gives +1.1 to +1.7 at R+'s length and **+0.4 to +0.8 at R4's, about +0.55 in the middle.**
+- **A check against the paid run:** the same sum for all hands says +1.0 to +1.5 at R+'s length. The paid run's own points say about +0.7 to +1.2 (estimated from its trend). Near, and a bit lower.
+
+**So on today's tree the gain over R4 is about +0.5, right at the line of 0.5, not clearly above it.** That is a hair more than the +0.45 I wrote before, and it changes nothing: today's tree isn't worth a paid file for that.
+
 ## In money: how many times less computing for the same strength
 
 | Compared | Figure | |
@@ -49,7 +90,8 @@ I first wrote that it stood where R+ stands. That was wrong.
 | 128 hands against all hands, six players | about 1.8 times less: 128 hands have after 20 minutes nearly what all hands have after 40 | Measured, short trainings |
 | 128 hands against all hands, four players | about 2 times less | Measured, short trainings |
 | All hands against today's trainer, full size | 2.2 to 2.6 times less as paid, 4 to 7 at the later speed, less the longer it runs | From the paid run (`../fast_trainer/full_size/`), turned into time in `NEXT.md` |
-| 128 hands against today's trainer at R4's length | 3.5 to 7 times less | **Estimated**, until the three-player table is read |
+| 128 hands against today's trainer, three players, at nearly R+'s stage | more than 4 times less, about 10 | Measured, and estimated |
+| 128 hands against today's trainer at R4's length, six players | 3.5 to 7 times less | **Estimated.** The three-player table fits it but can't narrow it |
 
 ## What next
 
