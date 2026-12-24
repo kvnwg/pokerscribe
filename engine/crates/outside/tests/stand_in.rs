@@ -5,8 +5,9 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 
-use arena::{bots, run_match, Agent, MatchConfig, MatchReport, View};
+use arena::{bots, run_match, run_match_scored, Agent, MatchConfig, MatchReport, View};
 use nlhe::{card_string, parse_card, Action, Card, Config, Deal, Rng, State};
+use outside::streets::ByStreet;
 use outside::{http, read_answer, request, Counts, Outside, Settings};
 use serde_json::{json, Value};
 
@@ -213,6 +214,36 @@ fn a_match_has_no_illegal_move_and_repeats_exactly() {
         json!(again.results),
         "the same deals and seed, another number of threads"
     );
+}
+
+#[test]
+fn the_split_by_street_adds_up_and_changes_nothing() {
+    let agents: Vec<Agent> = ["mixed", "tag-loose"]
+        .map(|n| bots::builtin(n).unwrap())
+        .into();
+    let mut config = MatchConfig::new(&[0, 1, 1, 0, 1, 1], 400, 7).with_aivat();
+    let split = |threads| {
+        let (mut config, split) = (config.clone(), ByStreet::default());
+        config.threads = threads;
+        let report = run_match_scored(&config, &agents, &split).unwrap();
+        (report, split.to_json())
+    };
+    let ((report, parts), (_, again)) = (split(1), split(3));
+    assert_eq!(parts, again, "another number of threads");
+    config.threads = 1;
+    let plain = run_match(&config, &agents).unwrap();
+    assert_eq!(json!(plain.results), json!(report.results));
+    assert_eq!(plain.scoring, report.scoring);
+    for r in &report.results {
+        let mine = parts[r.index.to_string()].as_object().unwrap();
+        let sum = |key: &str| mine.values().map(|p| p[key].as_f64().unwrap()).sum::<f64>();
+        assert_eq!(sum("hands"), r.hands as f64);
+        // Chips a hand are bb/100 at a big blind of 100.
+        assert!((sum("chips") / r.hands as f64 - r.bb_per_100).abs() < 1e-3);
+        assert!(["preflop", "flop", "turn", "river"]
+            .iter()
+            .all(|s| mine[*s]["hands"].as_u64().unwrap() > 0));
+    }
 }
 
 #[test]
