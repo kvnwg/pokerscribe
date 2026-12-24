@@ -565,6 +565,32 @@ The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3,
 - Nobody loses anything after the change. The three weak kinds had been read above (+17.3 ± 1.0); their fresh sessions follow.
 - **The settings are frozen**, 10:35 UTC, commit 35d56df: `FROZEN.md`. The page for the exam: `FOR_THE_EXAM.md`.
 
+## The blind check: a kind of weak player nobody here has seen, written before it was opened (24 December 2026, 10:42 UTC)
+
+A session that knew nothing of the council wrote a fourth kind of weak player (pull request 339). I haven't opened it, nor searched for it. The settings are frozen
+and pushed since 10:35 UTC, so now it may be opened. The manager's rule and sizes, 10:40 UTC.
+
+**The question:** does the frozen council also win from weak players it wasn't built or chosen on?
+
+| | |
+| --- | --- |
+| Who | The frozen council against the plain file, on the lab file of 16 million rounds; five players of the new kind |
+| Size | 167 sessions of 300 hands, as in the last reading. The same cards for both, priced, the chips beside it |
+| Seeds | Cards 1,317,126, weak tables 1,316,619 |
+| Told beside it | How often the gate is open for such a player after 10, 25, 50, 100 and 150 hands, as in the table of part 4: 100 sessions, cards 1,317,127, the same weak tables |
+
+**What counts as what.** The old kinds gave about +15.
+
+- **It holds** if the priced gain is above 0 by 2.5 errors and at least +7.5, half of the old kinds'.
+- **It holds partly** if it is above 0 by 2.5 errors but below +7.5.
+- **It doesn't hold** otherwise.
+
+One reading. No second try with other settings, whatever comes out, and the council stays as it is.
+
+**What I expect:** about +10, most likely between +4 and +18. In chances: it holds 65%, partly 25%, not 10%. The paid test won between 7 and 42 at twelve kinds of table, so a
+loss would surprise me. A small gain wouldn't: the exam's kinds were at hand while the number of models was chosen, and this one wasn't. The gate I expect
+to be open in about three of four cases after 50 hands.
+
 ## "Pay first", on paper only (24 December 2026)
 
 The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
@@ -699,6 +725,7 @@ in the book.
 | 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
 | 1,317,118, 1,317,119 | "Pay first" with shown cards: a trial, and the measurement (weak tables 1,316,618) |
+| 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
