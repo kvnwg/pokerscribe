@@ -129,6 +129,9 @@ processor time, against the stranger, after each of the four quarters.
 3. **In time instead of bb/100,** which doesn't depend on how large pots and edges are with three players: how many times earlier 128 hands has the strength that today's
    trainer has at the end. `NEXT.md` turns that into bb/100 at six players. Passing point 1 is needed, not enough: with fewer players the same gap in skill is worth more a hand.
 
+*(Seen at 16:48 UTC, before any reading: the files after half of the time show that play reaches nearly every situation here, 5.2 of 5.4 million. So today's trainer stands at 17.7 traversals a situation
+after 45 minutes and will end at 35 to 40: just under R+'s 42, not near R4's 134 as I expected. Point 1's way to R4's stage is then almost two doublings long, and that much less certain.)*
+
 **Does it speak for six players?** With three there are few pots of three or more, and today's trainer may do better or worse there for reasons of its own.
 So the leads of all three tables are put side by side, by stage. A lead in bb/100 isn't one scale over the tables, so each is also given in doublings of today's trainer's time.
 **Only if the three lie near one curve does the three-player table speak for full size.** If they don't, it doesn't, and that is said.

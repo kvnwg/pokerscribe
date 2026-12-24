@@ -78,3 +78,17 @@ LBR6 fcpa6 against blueprint:four-all-2.bps?read=never-all-in+near-all-in (4 pla
 {"name": "fcpa6 wins, four-128-2 minus four-one-2", "deals": 100000, "a6": {"against A": ["47.73", "1.53"], "against B": ["52.11", "1.48"], "A minus B": ["-4.38", "1.82"]}, "all_in_equity": {"against A": ["47.51", "1.86"], "against B": ["51.94", "1.85"], "A minus B": ["-4.42", "2.26"]}, "actual": {"against A": ["47.65", "2.05"], "against B": ["50.68", "2.16"], "A minus B": ["-3.04", "2.57"]}}
 {"name": "fcpa6 wins, four-all-2 minus four-one-2", "deals": 100000, "a6": {"against A": ["50.24", "1.52"], "against B": ["52.11", "1.48"], "A minus B": ["-1.87", "1.81"]}, "all_in_equity": {"against A": ["49.09", "1.85"], "against B": ["51.94", "1.85"], "A minus B": ["-2.84", "2.26"]}, "actual": {"against A": ["48.07", "2.04"], "against B": ["50.68", "2.16"], "A minus B": ["-2.61", "2.57"]}}
 15:44:30 three players, speeds
+{"gb":0.31,"leg":0,"per_second":20244.0,"rounds":1214656,"way":"one"}
+{"gb":0.31,"leg":1,"per_second":15119.0,"rounds":907200,"way":"one"}
+{"gb":0.31,"leg":2,"per_second":14446.0,"rounds":866752,"way":"one"}
+{"gb":0.52,"leg":0,"per_second":7665.0,"rounds":459904,"way":"128"}
+{"gb":0.52,"leg":1,"per_second":5856.0,"rounds":351360,"way":"128"}
+{"gb":0.52,"leg":2,"per_second":5516.0,"rounds":330944,"way":"128"}
+{"gb":0.51,"leg":0,"per_second":3272.0,"rounds":196352,"way":"all"}
+{"gb":0.52,"leg":1,"per_second":2660.0,"rounds":159680,"way":"all"}
+{"gb":0.52,"leg":2,"per_second":2547.0,"rounds":152832,"way":"all"}
+15:47:38 trainings
+S3: about 78008400 rounds
+three-all: about 13753800 rounds
+three-one: about 78008400 rounds
+three-128: about 29786400 rounds
