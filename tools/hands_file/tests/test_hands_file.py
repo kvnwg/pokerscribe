@@ -191,3 +191,10 @@ def test_the_result_in_words(machine):
     assert machine.run(FAKE_TIES="p1=-9,p2=-4", FAKE_SE=0.1).returncode == 0
     text = prepare().result(machine.dir)
     assert "STOPPED EARLY at p2: -4.00 ± 0.05 beside R4, the plan allows -2.00" in text and "DONE" not in text
+
+
+def test_every_launch_command_stands_alone():
+    text = open(os.path.join(FOLDER, "LAUNCH.md")).read()
+    blocks = [b.split("```")[0].strip().splitlines() for b in text.split("```bash\n")[1:]]
+    assert len(blocks) >= 9
+    assert all(len(b) == 1 and b[0].startswith("cd ~/pokerscribe && ") for b in blocks)
