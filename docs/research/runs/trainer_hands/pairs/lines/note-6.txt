@@ -1,0 +1,1 @@
+Machine 6: vm.overcommit_memory was set to 1 on this container at 19:07 UTC on 24 December 2026, before the bigger tree's training (it reserves 16 GiB in one piece). Pushed to claude/river-lines-6, script c4f590cb with seed 1316685 + M.
