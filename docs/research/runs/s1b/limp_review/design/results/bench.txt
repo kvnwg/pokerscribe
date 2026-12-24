@@ -1,0 +1,35 @@
+## Phase 1 (warm-up, 4 threads, alone)
+
+- S_b to 8M: 29,741 it/s, 276 s, peak 2.97 GB, strategy 0.321 GB
+- S_b to 16M: 26,392 it/s, 310 s, peak 3.35 GB, strategy 0.321 GB
+- L2_b to 8M: 27,115 it/s, 302 s, peak 3.15 GB, strategy 0.337 GB
+- L2_b to 16M: 23,277 it/s, 350 s, peak 3.53 GB, strategy 0.337 GB
+- rho_lab(L2) = v(S)/v(L2), 8M to 16M: 1.134
+- failed sessions, left out: [('Q1', 'S_b', '2026-12-19T19:20:28Z')]
+
+## Phase 2 (each from the 16M folders)
+
+| Step | Round | Arm | Threads | it/s | Wall s | Makespan s | Peak GB | Longest save s | Export s |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Q1 | 1 | S_b | 4 | 30,050 | 273 | 273 | 3.37 | 1.95 | 1.02 |
+| Q2 | 1 | L2_b | 4 | 24,245 | 300 | 300 | 3.55 | 1.84 | 1.03 |
+| Q3 | 1 | S_b | 2 | 15,393 | 526 | 555 | 3.38 | 1.74 | 1.32 |
+| Q3 | 1 | L2_b | 2 | 12,943 | 555 | 555 | 3.55 | 1.84 | 1.11 |
+| Q4 | 1 | S_b | 4 | 13,943 | 582 | 592 | 3.37 | 2.09 | 2.18 |
+| Q4 | 1 | L2_b | 4 | 12,144 | 592 | 592 | 3.55 | 1.78 | 1.12 |
+| Q4 | 2 | S_b | 4 | 13,803 | 586 | 586 | 3.37 | 1.92 | 1.14 |
+| Q4 | 2 | L2_b | 4 | 12,509 | 586 | 586 | 3.55 | 2.35 | 2.06 |
+| Q3 | 2 | S_b | 2 | 15,055 | 538 | 538 | 3.36 | 1.79 | 1.09 |
+| Q3 | 2 | L2_b | 2 | 14,691 | 538 | 538 | 3.55 | 1.70 | 1.45 |
+| Q2 | 2 | L2_b | 4 | 25,358 | 287 | 287 | 3.55 | 1.92 | 1.09 |
+| Q1 | 2 | S_b | 4 | 30,539 | 268 | 268 | 3.37 | 1.73 | 0.92 |
+
+## Efficiency and makespan
+
+- Round 1, Q3: E 1.046, makespan ratio 0.970 (together 555 s against 573 s one after the other); the two peaks sum to 6.92 GB
+- Round 1, Q4: E 0.965, makespan ratio 1.033 (together 592 s against 573 s one after the other); the two peaks sum to 6.92 GB
+- Round 2, Q3: E 1.072, makespan ratio 0.970 (together 538 s against 555 s one after the other); the two peaks sum to 6.91 GB
+- Round 2, Q4: E 0.945, makespan ratio 1.057 (together 586 s against 555 s one after the other); the two peaks sum to 6.92 GB
+
+**Rule (Q3, both rounds)**: E 1.046 and 1.072: **no measurable difference**.
+Q4 (oversubscribed), reported beside: E 0.965 and 0.945.

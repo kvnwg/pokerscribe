@@ -11137,6 +11137,79 @@ does, and at six-max it finds about what the original learner finds.
   - The screen and the table pilot: about 3.4 CPU hours.
   - The lab files: 11 minutes.
 
+## S1b limp review, design lane: the Mark 3 fallback, the full-scale design, the budget (19 Dec 2026, $0)
+
+Items 7, 8 (draft) and 9 of the limp review Kevin asked for on 19 Dec; item 10 (the synthesis)
+waits for the other lanes. `runs/s1b/limp_review/design/` (`PREREG.md` first, then
+`FALLBACK.md`, `BENCH.md`, `DESIGN_DRAFT.md`, `ALTERNATIVES.md`). One container, no cloud spend,
+nothing launched, no gate or rule changed. Seeds `s1b-limp-review-design`, 1,316,321 to 1,316,360.
+
+- **Item 7, the fallback** (re-using published figures; `fallback.py`):
+  - Mark 3's 2,048M is still "a candidate pending a repeat". The repeat is the cheapest stronger
+    fallback by far: $0.3 to $0.6 (cap $2), pass probability about 0.7 at A0's 60,000 hands a
+    table, about 0.9 at 120,000. Planned for Kevin, not launched.
+  - 4,096M failing wide-T while 2,048M passed is mostly evaluation noise: the paired gap is
+    +5.98 with an SE of 4.5 to 6.6 (z +0.9 to +1.3); with equal true excess, a split like this
+    happens about 43% of the time. Under it, probably a real drift of off-menu exploitability with
+    training (the lab control +8 a doubling early, A0 fits about +5; fcpa6 flat). Training
+    variance cannot separate two files of one run. At 6,000 deals a file with a true excess of 10
+    passes wide-T with P about 0.33.
+- **Item 8, the benchmark** (pre-registered, read once): two k10 dense arms (S, L2) trained
+  together on 2 threads each against alone on 4: efficiency 1.046 and 1.072, **no measurable
+  difference** (band ±5%); makespan 0.97; oversubscribed 0.945 to 0.965. Memory adds (nothing
+  shared). rho(L2) 1.13 to 1.22 at lab, about 1.09 at full scale by Route L's shrink. Phase 2's
+  first start failed after training (the copy deleted the file the trainer compares with); fixed
+  and rerun before any reading.
+- **Item 8, the draft design**: fresh S and L2 (and a remedy arm if item 5 finds one) at k200,
+  dense, unpruned, identical but for limps, interleaved stage by stage on one c4a-highcpu-64,
+  read at 1,024M, 2,048M and 4,096M on the same decks, Route L's files as the M reference;
+  futility-only interim stops; one seed each, a second only if the gap is ambiguous. Cost:
+  $1.6 minimum, about $23 expected ($38.5 with the winner on to 16,384M), $62 maximum ($84 with a
+  remedy arm); suggested caps $45 and $25.
+- **Item 9**: limps mostly expose weak multiway play; search would keep their strength but can't
+  be measured by today's exploiters. Best buys in order: the 2,048M repeat; a full-scale split of
+  Route L's +4.61 by seat and line from x4's files (says whether L2 can keep it); more exploiter
+  deals (Kevin's 6,000-deal setting); then the S against L2 run.
+- **The x4 split's script** (`x4_split.py`, rules fixed in `PREREG.md` amendment 2): replays each
+  x4 hand exactly as the run played it, finds where L4096 and Mark 3 part and who limped, checks
+  both recorded results hand by hand, and splits the +4.61 into what L2's tree keeps and what it
+  loses. Tested on synthetic rows, a compare.py round trip, and 240 hands of two lab files (every
+  hand reproduced; figures not read). Not run: the Mac doesn't have the disk (item 10).
+- **For Kevin**: the repeat (cap $2); more exploiter deals at 4,096M; the full-scale caps once
+  the other lanes report.
+- **Outcome of item 7's forecast (22 Dec)**: the 2,048M repeat failed (+0.79 ± 0.33, z 2.40,
+  #307). The forecast took the first reading, read because it had cleared a bar, as the truth.
+- **Item 10, the synthesis, as a draft (23 Dec)** (`SYNTHESIS.md`, arithmetic `synthesis.py`):
+  one plain page for Kevin, then the evidence, against S1b's base candidate, Mark 3's 4,096M
+  (#311). Item 5, the remedies screen (#302), is folded in.
+  - **Recommendation**: nothing is trained or bought now. The candidate is M with the pot-size
+    multiway raise (MW), or with both fixes (MWI); L2 with the raise (L2W) is the cheap fallback.
+    One arm, judged against 4,096M, only after the remedies' next rung (`RUNG.md`, parts A and B).
+    Which tree each outcome picks (MWI, MW, L2W, SW or S) is written in section 9.1 before any part
+    was read.
+  - **Open after the screen**: the repair was tested against the one raise size it was taught; a
+    second hole in limp-raised pots (wide-T, after the fact, one seed) that MW doesn't touch; no
+    limping arm beats S in strength at 64M.
+  - **Price to 4,096M**, from sizes counted at 200 buckets and the screen's visits an iteration:
+    MWI $17.4 central, $23.7 slow; MW $18.8, $25.6; L2W $10.3, $13.9. At most, with the continuation
+    to 16,384M, $65.7, $69.6 and $37.5. **Corrected**: the draft before this said $12.0 for MW, on a
+    machine too small to save its file (about 181 GB).
+  - **All four conditions**, if half of x4 is kept / three quarters or more: MW and MWI 0.64 / 0.70,
+    L2W 0.77 / 0.84. MWI's fcpa6 is taken as MW's until it is read.
+  - **L4096 as it is** ($0.67 to $1.40, all four 0.24): not now, by the rule written before the
+    screen, since a repair that needs training was found. It returns only if the repair fails.
+  - **The router** (4,096M, with L4096 after an opponent's limp): $0.68 to $1.44, about 0.6 on
+    strength. fcpa6 and wide-T never limp first, so today's exploiter condition would pass it
+    without testing it. Proposed beside it, not adopted: fcpa6 with L4096's own preflop, 100,000
+    deals, De + 1.96 SE < 5. Not recommended now.
+  - **The x4 split** can't run on the Mac (disk): $0.38 to $0.56 as an add-on to a paid reading.
+  - **Corrected from the first draft**: L4096's fcpa6 chance (0.07 took one reading as exact; now
+    0.33); "long files of every kind fail wide-T about half the time" (4,096M's fresh +0.78 ± 3.52
+    doesn't support it, nor item 7's drift of about +5 a doubling).
+  - Gaps: the rung, item 1 (#297) at 512M and the split, each with what its outcomes would change.
+    `fallback.py` now uses item 6's final fcpa6 tau (1.16).
+- **Spend**: $0.
+
 ## S1b limp review, items 2 and 3: the mechanism and the excluded limp lines (19 to 22 Dec 2026, $0)
 
 Kevin's independent review of the S1b limp decision, items 2 (does L2 fix the limped multiway
@@ -11332,6 +11405,62 @@ multiway fix) its challenger. S as judged gets no new reading.
   below 0); all five damaged tables of the review now stop; the reader gives the judged +8.72 ± 1.23 and -14.63 ± 1.13 again
   from the archive; both ways ran end to end on lab files, 71 of 71 shards, and today's code repeated 14 of 14 small
   shards of S that the judged run's code had played.
+
+## S1b limp review, item 5: the targeted remedies screen (19 to 24 Dec 2026, $0)
+
+`docs/research/runs/s1b/limp_review/remedies_screen/` (PREREG.md committed before any reading; seeds
+1,316,241 to 1,316,270; analysis run once, on 23 Dec). Lab scale (k10, 64M), two trainings an arm: S,
+M, L2; MW, L2W and SW (M, L2 and S with a one-pot raise on the menu in pots of three or more); MI (M
+with isolation raises that grow with the limpers). At play time: the router R (S, with M after an
+opponent's limp) and `last-node`. X3 is LBR6-fcpa6's gain over S in flops of three or more, bb/100. No
+gate, rule, B0 or LBR6 gate changed.
+
+- **A multiway pot-size raise closes the hole by the registered rule, and it repairs.** X3: M +6.87 ±
+  0.58, MW +2.10 ± 0.58 (minus M, z -7.6), L2 +3.78 ± 0.53, L2W +0.09 ± 0.55 (minus L2, z -6.5). After
+  the fact: LBR6 reaches limped pots of three or more as often against MW as M and wins 0.42, not 0.77 bb
+  a hand; +3.85 of M's +7.04 stays. Against SW, which has the raise too, MW is still +4.77 ± 0.60.
+- **The leak is a general multiway one**: SW is 2.55 ± 0.95 less exploitable than S (z -2.7). Without
+  its own bets and raises (`fc6`) LBR6 keeps 0.18 of M's X3.
+- **MI fails the rule** (X3 +5.65 ± 0.55). After the fact, on one seed, it cuts a second hole the raise
+  leaves alone: wide-T in limp-raised pots, M +56.1 ± 4.6, MW +58.8 ± 4.6, MI +22.3 ± 3.4 over S.
+- **R passes as written**, but gives up our own limps, and fcpa6 and wide-T never limp first, so they
+  read it as S. **`last-node` is worse** (+0.74 ± 0.17 for the exploiter).
+- **Strength is not settled at 64M**: no arm differs from S (MW minus M -1.28 ± 1.39).
+- **Missing size or misread size? Leans to misread** (`SPLIT.md`, read once on 23 Dec): with the misreading
+  switched back on, MW loses about what M loses. Share of the repair from reading the raise right 0.85 ± 0.09 (95%
+  0.66 to 1.03; known to be biased up).
+- **Part A of the addendum (`RUNG.md`), read once on 23 Dec. Both fixes together (MWI) pass every rule**: X3
+  +0.67 ± 0.56 (minus M, z -10.0), strength against M -1.22 ± 1.43, no wide-T flag, tree 3.15 times S's (MW
+  3.94). MI's result repeats on seed 2 (-26.0 ± 3.6, z -7.2); MWI cuts the second hole by almost half, M +56.2 ±
+  2.7 to +31.2 ± 2.1.
+- **Whether the repair holds off its own size is not settled**: against wide-T, MW minus M in flops of three or
+  more is -4.86 ± 2.55 (z -1.91, the bar was -2), all of it in raised pots. wide-T plays a limped pot of three
+  or more in 0.8% of its hands, so it can't test the hole.
+- **One raise size is a partial fix** (`OFFSIZE.md`, read once on 23 Dec). Against `off6` (fcpa6 with 0.5 and 2
+  pots in place of one), limped pots of three or more: M +9.16 ± 0.35 (one pot: +7.04), MW +6.92, MWI +5.31. Share
+  repaired: MW 0.24 (95% 0.17 to 0.32; 0.45 at one pot), **not settled, on the does-not-hold side**; MWI 0.42 (0.36
+  to 0.48; 0.57), **holds**. After the fact, both play such a hand about a quarter better than M; MWI also meets
+  fewer.
+- **At those sizes MWI and L2W still pass the screen's rule, MW doesn't** (`OFFSIZE2.md`, read once on 23 Dec). X3
+  over S: M +9.36 ± 0.63, MW +4.96 (0.53 of M's), MWI +2.52 ± 0.61 (0.27), L2 +4.39 (0.47), L2W +2.01 ± 0.59
+  (0.21). **L2W's repair of limped pots does not hold** (0.10 of L2's loss, 95% -0.03 to 0.22; 0.42 at one pot). SW
+  stays below S (total -2.44 ± 0.96).
+- After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
+  the same trees without it (z -2.1, SE over decks only).
+- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI passes both
+  rules: no loss of M's strength seen, and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
+  +0.04 ± 0.76), MW +1.48 ± 0.71, R +1.76 ± 0.47. **L2W (-0.28 ± 0.68) and SW (-0.37 ± 0.67) lose M's strength** (z -3.26
+  and -3.34). MW minus SW +1.85 ± 0.78. X3: M +6.87 ± 0.74, MW +2.65 ± 0.77, MWI +0.26 ± 0.73, L2W -0.42 ± 0.71, SW
+  -1.98 ± 0.65: "still closed" for all four. Limped pots of three or more didn't change with four times the
+  training (M +6.47, then +6.51). The multiway raise's cost: MW minus M -0.78 ± 0.74.
+- **A finer test sees MWI lose some of it.** The bigger tree's check (`big_tree/free_check/AT_256M.md`) played the same S,
+  M and MWI files at ten weaker tables, 6 million hands each. Over S: M +2.25 ± 0.12, MWI +1.35 ± 0.12; at the exam's three
+  kinds +2.78 ± 0.21 and +0.98 ± 0.20; against five pot raisers +11.7 ± 0.9 and +64.3 ± 0.9. **Its answer: the tables pass**, so its
+  plan goes to the owner again. After the fact, MWI minus M is -0.91 ± 0.12 over the ten and -0.52 ± 0.15 at our seven, which our
+  own test (+0.04 ± 0.76) was too coarse to see.
+- Recommendation: MWI in the full-scale design. L2W is no longer an equal fallback. The other raise sizes and wide-T
+  weren't read at 256M.
+- Cost: $0 (this container).
 
 ## Neural ladder N1: heads-up short stacks, push-or-fold and 20bb pass (18 to 23 Dec 2026, $0)
 
@@ -12069,6 +12198,25 @@ bb/100 over R4 in the same seat, both tests together:
 - **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
 - **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
 - The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
+
+## A better guess of the others' hands for river search: three tries, all far from the bar (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/search_next/river/better/`. Tuning seed 1,316,692, the truth test's instrument, 8,571 rivers of two from five tables, every way of playing on the same rivers.
+
+- **None comes near.** The bar asked for a third of what the wrong guess costs among strong strangers (0.9 to 1.6 bb/100). The best of seven settings wins back 0.13 ± 0.08 at any such table. All are 8 to 15 errors below it.
+- The three: reading an odd raise only as "a raise"; the safeguard (safe re-solving: a wrong guess can't make us easier to beat than the file); less blind guess after known sizes, more after odd ones.
+- **Stopped after the choosing step.** The long test (seeds 1,316,693 and 1,316,694) was not played: it could only have confirmed the fail. The plan had no such stop, the page says so.
+- **On the outside bot's file river search still loses 2.1 to 2.3 to the plain file** with every candidate, and even the truth wins only 0.6 ± 0.4 there. One suspect left: the solve doesn't offer the raises that file makes. Not tested.
+- Less blind guess wins 0.4 to 0.7 among copies and nothing sure among strangers. Not strength. Nothing is adopted.
+
+## The limp review is answered: everyone may limp, with two raises the tree was missing (24 Dec 2026, $0)
+
+All ten checks of 22 December's review are in. **`runs/s1b/limp_review/README.md`** is the answer on one page.
+
+- **The choice, by the rule written on 23 December before the results:** MWI, today's `six-mwi`: limps from every seat, a pot-size raise in pots of three or more, and raises over limpers that grow with their number.
+- **What limps alone do:** they win more from weaker players the longer the training (+2.59 ± 0.31 in the lab at 512M), and open a hole that doesn't close with training. Limping from fewer seats only avoids it.
+- **What the two raises do:** the attacker's extra win falls from +6.87 ± 0.74 to +0.26 ± 0.73 at 256M. They cost 0.91 ± 0.12 of the 2.25 ± 0.12 that limps win at ten weaker tables.
+- A small lab, one training of each tree at 256M. The six pairs with the new trainer ask the same tree again (`runs/trainer_hands/pairs/`).
 
 ## Research notes (paraphrased, with sources)
 

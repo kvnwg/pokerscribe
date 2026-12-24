@@ -1,0 +1,14 @@
+rho(L2) at full scale: central 1.094 (lab 1.178 shrunk by Route L's 0.53), slow 1.222 (the lab's larger, unshrunk)
+
+central: S to 4,096M 2.89 h, L2 3.16 h, overheads 4.9 h
+- c4a-highcpu-64: comparison (one seed each) 10.9 h $17.5; a second seed each +8.6 h $13.7; the selected arm on to 16,384M +9.7 h $15.5 (S's speed; L2 x 1.09)
+- c4a-highmem-64: comparison (one seed each) 10.9 h $26.5; a second seed each +8.6 h $20.8; the selected arm on to 16,384M +9.7 h $23.4 (S's speed; L2 x 1.09)
+
+slow: S to 4,096M 3.59 h, L2 4.38 h, overheads 7.3 h
+- c4a-highcpu-64: comparison (one seed each) 15.3 h $24.4; a second seed each +11.8 h $18.8; the selected arm on to 16,384M +12.0 h $19.1 (S's speed; L2 x 1.22)
+- c4a-highmem-64: comparison (one seed each) 15.3 h $36.9; a second seed each +11.8 h $28.5; the selected arm on to 16,384M +12.0 h $28.9 (S's speed; L2 x 1.22)
+
+c4a-highcpu-64, two arms (S, L2):
+- minimum: the calibration stop $1.6; a futility stop at 1,024M $3.7
+- expected: the comparison $17.5 + 0.4 x a second seed $13.7 = $23.0; with the winner on to 16,384M $38.5
+- maximum (slow, a second seed, the winner to 16,384M): $62.4; with a remedy arm (1.5 x the comparison) $84.0

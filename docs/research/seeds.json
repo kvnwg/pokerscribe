@@ -632,6 +632,14 @@
       "date": "2026-12-19"
     },
     {
+      "name": "s1b-limp-review-design",
+      "milestone": "later",
+      "seeds": [1316321, 1316360],
+      "use": "S1b limp review, the design lane at $0 (docs/research/runs/s1b/limp_review/design/PREREG.md, section 4): the co-training benchmark's trainings S_b 1,316,321 and L2_b 1,316,322 (six-lean with the small blind's complete only and with limited:co+btn+sb:2, k10, dense, to 16M and from there to about 24M); the dry run 1,316,323 (deleted, never read). 1,316,324 to 1,316,330 reserved for item 7's planned repeat of Mark 3's 2,048M against R+ (table i on 1,316,324 + i; amendment 1; used only if Kevin launches it). 1,316,331 to 1,316,360 held for items 8 and 10, each named in an amendment of that PREREG.md before use. Registered before any use.",
+      "registered_in": "docs/research/runs/s1b/limp_review/design/PREREG.md",
+      "date": "2026-12-19"
+    },
+    {
       "name": "s1b-limp-review-mechanism",
       "milestone": "later",
       "seeds": [1316161, 1316200],

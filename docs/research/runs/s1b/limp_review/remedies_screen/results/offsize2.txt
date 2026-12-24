@@ -1,0 +1,70 @@
+
+## off6, bb/100 (SE over deals of the two seeds' mean)
+
+players 3+, over S
+  M                      s1   +8.39 ± 0.85   s2  +10.33 ± 0.87   both   +9.36 ± 0.63  z +14.79
+  MW                     s1   +5.44 ± 0.87   s2   +4.48 ± 0.87   both   +4.96 ± 0.64  z +7.77
+  MWI                    s1   +3.41 ± 0.85   s2   +1.64 ± 0.82   both   +2.52 ± 0.61  z +4.15
+  L2                     s1   +4.58 ± 0.79   s2   +4.20 ± 0.80   both   +4.39 ± 0.57  z +7.69
+  L2W                    s1   +2.34 ± 0.82   s2   +1.68 ± 0.80   both   +2.01 ± 0.59  z +3.41
+  SW                     s1   -2.52 ± 0.74   s2   -2.23 ± 0.74   both   -2.37 ± 0.53  z -4.51
+  MWI - SW               s1   +5.93 ± 0.83   s2   +3.87 ± 0.81   both   +4.90 ± 0.60  z +8.23
+  L2W - SW               s1   +4.86 ± 0.83   s2   +3.91 ± 0.79   both   +4.38 ± 0.58  z +7.58
+  D3 MW - M              s1   -2.95 ± 0.92   s2   -5.85 ± 0.92   both   -4.40 ± 0.66  z -6.65
+    X3 ratio 0.53: closes the hole False
+  D3 MWI - M             s1   -4.98 ± 0.92   s2   -8.70 ± 0.91   both   -6.84 ± 0.66  z -10.35
+    X3 ratio 0.27: closes the hole True
+  D3 L2 - M              s1   -3.82 ± 0.89   s2   -6.13 ± 0.89   both   -4.97 ± 0.64  z -7.71
+    X3 ratio 0.47: closes the hole True
+  D3 L2W - M             s1   -6.05 ± 0.92   s2   -8.65 ± 0.91   both   -7.35 ± 0.67  z -10.97
+    X3 ratio 0.21: closes the hole True
+
+total, over S
+  M                      s1   +8.89 ± 1.47   s2   +8.09 ± 1.46   both   +8.49 ± 1.07  z +7.93
+  MW                     s1   +5.59 ± 1.48   s2   +2.13 ± 1.47   both   +3.86 ± 1.08  z +3.59
+  MWI                    s1   +3.33 ± 1.45   s2   -0.10 ± 1.42   both   +1.61 ± 1.04  z +1.55
+  L2                     s1   +6.10 ± 1.42   s2   +4.46 ± 1.41   both   +5.28 ± 1.01  z +5.23
+  L2W                    s1   +1.73 ± 1.42   s2   +1.12 ± 1.41   both   +1.43 ± 1.03  z +1.39
+  SW                     s1   -1.85 ± 1.37   s2   -3.03 ± 1.36   both   -2.44 ± 0.96  z -2.54
+  MWI - SW               s1   +5.18 ± 1.44   s2   +2.93 ± 1.41   both   +4.06 ± 1.04  z +3.89
+  L2W - SW               s1   +3.58 ± 1.44   s2   +4.15 ± 1.40   both   +3.87 ± 1.02  z +3.79
+
+line limped & players 3+
+  L(L2)                  s1   +4.21 ± 0.30   s2   +3.67 ± 0.29   both   +3.94 ± 0.23  z +16.87
+  L(L2W)                 s1   +3.92 ± 0.32   s2   +3.19 ± 0.30   both   +3.56 ± 0.25  z +14.28
+  L2W: share of L2's repaired 0.10 ± 0.06, 95% -0.03 to 0.22: does not hold
+
+## fcpa6, bb/100 (SE over deals of the two seeds' mean), known
+
+players 3+, over S
+  M                      s1   +6.09 ± 0.81   s2   +7.66 ± 0.83   both   +6.87 ± 0.60  z +11.42
+  MW                     s1   +2.89 ± 0.83   s2   +1.31 ± 0.82   both   +2.10 ± 0.60  z +3.49
+  MWI                    s1   +1.62 ± 0.81   s2   -0.29 ± 0.79   both   +0.67 ± 0.58  z +1.14
+  L2                     s1   +4.31 ± 0.75   s2   +3.25 ± 0.74   both   +3.78 ± 0.53  z +7.09
+  L2W                    s1   +1.32 ± 0.78   s2   -1.14 ± 0.77   both   +0.09 ± 0.57  z +0.16
+  SW                     s1   -2.35 ± 0.72   s2   -2.99 ± 0.72   both   -2.67 ± 0.52  z -5.13
+  MWI - SW               s1   +3.97 ± 0.79   s2   +2.70 ± 0.80   both   +3.33 ± 0.58  z +5.78
+  L2W - SW               s1   +3.67 ± 0.80   s2   +1.85 ± 0.77   both   +2.76 ± 0.56  z +4.92
+  D3 MW - M              s1   -3.20 ± 0.88   s2   -6.34 ± 0.89   both   -4.77 ± 0.63  z -7.52
+    X3 ratio 0.31: closes the hole True
+  D3 MWI - M             s1   -4.47 ± 0.88   s2   -7.94 ± 0.87   both   -6.20 ± 0.64  z -9.77
+    X3 ratio 0.10: closes the hole True
+  D3 L2 - M              s1   -1.78 ± 0.84   s2   -4.41 ± 0.85   both   -3.09 ± 0.60  z -5.13
+    X3 ratio 0.55: closes the hole False
+  D3 L2W - M             s1   -4.76 ± 0.87   s2   -8.80 ± 0.87   both   -6.78 ± 0.64  z -10.62
+    X3 ratio 0.01: closes the hole True
+
+total, over S
+  M                      s1   +5.14 ± 1.42   s2   +5.51 ± 1.43   both   +5.33 ± 1.04  z +5.11
+  MW                     s1   +2.87 ± 1.44   s2   -1.26 ± 1.43   both   +0.81 ± 1.05  z +0.77
+  MWI                    s1   +1.18 ± 1.42   s2   -1.77 ± 1.41   both   -0.29 ± 1.03  z -0.28
+  L2                     s1   +4.30 ± 1.38   s2   +2.43 ± 1.38   both   +3.37 ± 0.99  z +3.41
+  L2W                    s1   -0.18 ± 1.39   s2   -0.93 ± 1.38   both   -0.56 ± 1.00  z -0.56
+  SW                     s1   -2.37 ± 1.35   s2   -2.74 ± 1.34   both   -2.55 ± 0.95  z -2.68
+  MWI - SW               s1   +3.56 ± 1.41   s2   +0.97 ± 1.40   both   +2.26 ± 1.02  z +2.23
+  L2W - SW               s1   +2.19 ± 1.40   s2   +1.80 ± 1.38   both   +2.00 ± 1.00  z +2.01
+
+line limped & players 3+
+  L(L2)                  s1   +3.34 ± 0.28   s2   +2.86 ± 0.27   both   +3.10 ± 0.22  z +14.36
+  L(L2W)                 s1   +2.31 ± 0.31   s2   +1.31 ± 0.27   both   +1.81 ± 0.23  z +7.90
+  L2W: share of L2's repaired 0.42 ± 0.07, 95% 0.28 to 0.55: known

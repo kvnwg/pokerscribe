@@ -1,0 +1,2 @@
+d5084d8fdcfd5fd8c1ee85609103fb95bc1b055590d9420bca71fe6b4b5ff32d  lbr6 (OFFSIZE.md's build)
+2,000 deals against MW_1 equal the screen's binary's, row for row
