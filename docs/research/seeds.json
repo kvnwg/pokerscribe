@@ -691,7 +691,7 @@
       "name": "exam-judging",
       "milestone": "later",
       "seeds": [1316701, 1316800],
-      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used.",
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
@@ -699,7 +699,7 @@
       "name": "exam-sealed",
       "milestone": "later",
       "seeds": [1316801, 1316900],
-      "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used.",
+      "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used. 1,316,801 is left out for good, for the same reason as 1,316,800 in the judging range.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
