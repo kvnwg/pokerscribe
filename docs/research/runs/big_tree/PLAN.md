@@ -1,4 +1,4 @@
-# One full-size training of the bigger tree (cap $12)
+# One full-size training of the bigger tree (cap $10)
 
 Draft of 24 December 2026, before the run. Step 4.3 of the audit's plan. The file it makes is the base that search
 and the council are built on, if it passes the new exam. The job adopts nothing.
@@ -9,43 +9,47 @@ new trainer, one seed. In the lab it was +3.66 ± 0.33 better than today's tree 
 strangers (+0.09 ± 0.12) and no easier to attack. **Expect less than +3.66 against real people:** at the four tables learned from
 recorded hands the gain was +1.4 ± 0.4 (`../tree_choice/RESULTS.md`, #335). The largest gains came from invented players.
 
-## Three blanks, from tonight's test on today's tree (run fast64)
+## What tonight's test on today's tree decides (run fast64)
 
 If that test fails, this run doesn't happen.
 
-| Blank | Value | How it changes this plan |
+| Figure | Value | How it changes this plan |
 | --- | --- | --- |
-| V, iterations a second on 64 cores | ____ | Sets the four saving points. If V x 0.71 x 4 hours is over 3 billion, the number scale below is chosen again |
-| M, memory above the plain arrays (35.3 GB there) | ____ | Up to 14 GB: this machine. More: c4a-standard-64 (256 GB, $1.71 an hour instead of $1.45), about $1.40 more in all |
-| F, how many times less computing for equal strength | ____ | Doesn't change the length (below). It says how far past R4 the file ends |
+| V, rounds of training a second | **80,442 on 32 threads, 51,454 on 64** (one minute each) | 64 threads are slower than 32: they wait for each other at the first few decisions of the tree. This tree has the same first decisions. So it trains on 32 cores, at half the price |
+| M, memory above the plain arrays (35.3 GB there) | ____ | Up to 14 GB: this machine. More: c4a-highmem-32 (256 GB, $1.13 an hour instead of $0.86), about $2.00 more in all |
+| N, the fewest rounds that tie R+ | ____ | Picks 4, 6 or 8 hours by the rule below. 6 hours is planned |
 
-## How long: 4 hours of training, saved at 30, 60, 120 and 240 minutes
+## How long: 6 hours of training, saved at 45, 90, 180 and 360 minutes
 
-**The rule.** The job measures the speed for one minute, multiplies it by 0.9, turns the four times into iterations
-(rounded to 250,000) and writes them down before training starts. A restart never changes them. **The longest file
-sits the exam.** The other three only draw the curve.
+**The saving points.** The job measures the speed at 16, 24 and 32 threads, one minute each after a warm-up, and trains with the
+one that does the most rounds a second. It multiplies that speed by 0.9, turns the four times into rounds (to the nearest
+250,000) and writes them down before training starts. A restart never changes them. **The longest file sits the exam.** The
+other three only draw the curve.
 
-**R4's strength on this tree.** R4 took 106 core hours, counted on today's memory layout. The new trainer needs F
-times less, and this tree has 2.81 times the situations. That's 4.7 / F hours on 64 cores. More likely too long than too
-short: in the lab the two trees were level among strangers after the same 40 minutes, not after 2.81 times as many.
+**The length, by a rule fixed now.** The project's line is 0.025 bb/100 a dollar (`ROADMAP.md`, 2.10), and an hour costs $0.97.
+Of 4, 6 and 8 hours, take the longest whose last hour still buys that much:
 
-**What more buys.** With today's trainer, going from 256M to 1,024M gave +3.45, and each further step of 4 times
-gave about 2.4 times less. In the lab the bigger tree gained 0.5 to 1.0 a doubling between 13 and 40 minutes, against
-0.3 to 0.5 for today's, so it has more left to learn. An hour costs $1.56. The project's line is 0.025 bb/100 a
-dollar (`ROADMAP.md`, 2.10). `length.py` has the sums.
+| If N is | R4's strength after | Past R4 after 6 hours | Last hour, a dollar: 4 hours | 6 hours | 8 hours | So train |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.6 million | 17 min | +0.9 | 0.039 | 0.019 | 0.011 | 4 hours |
+| 9.2 million | 34 min | +0.8 | 0.061 | 0.029 | 0.017 | 6 hours |
+| 13 million (what the lab's factor of 23 means here) | 47 min | +0.7 | 0.076 | 0.036 | 0.022 | 6 hours |
+| 18.4 million (the pass mark's file) | 67 min | +0.7 | 0.094 | 0.045 | 0.027 | 8 hours |
 
-| If F is | R4's strength after | 4 hours are | Gain past R4 | Last doubling, a dollar | One more doubling (to 8 hours), a dollar |
-| --- | --- | --- | --- | --- | --- |
-| 23 (the lab) | 12 min | 20 times that | +0.9 | 0.028 | 0.009 |
-| 8 | 35 min | 7 times | +0.7 | 0.054 | 0.018 |
-| 4 (the pass mark) | 70 min | 3.4 times | +0.5 | 0.084 | 0.027 |
+**Where the sums come from** (`length.py`). With today's trainer, going from 256M to 1,024M gave +3.45, and each further step of 4
+times gave about 2.4 times less. R4 is 4 times R+'s training, and this tree has 2.81 times the situations. More likely too long
+than too short: in the lab the two trees were level among strangers after the same 40 minutes, not after 2.81 times as many. The
+bigger tree also still gained 0.5 to 1.0 a doubling between 13 and 40 minutes there, against 0.3 to 0.5 for today's. All gains
+are estimates, among files of one kind.
 
-So the fourth hour still pays in every case and the eighth almost never does. The other $13 of the money buys 0.1 to
-0.2 at most, and stays unspent. All gains are estimates, among files of one kind.
+**Speed.** The lab ran this tree at 0.71 of today's speed. That makes about 1.1 billion rounds in 6 hours. The 80,442 were
+measured on a 64-core machine with half its cores idle, so a real 32-core machine may be slower. That changes the number
+of rounds, not the hours or the money.
 
 ## The machine
 
-c4a-highcpu-64, Spot: 64 cores, 134.8 GB as the system counts it.
+c4a-standard-32, Spot: 32 cores and 128 GB, about 134.8 GB as the system counts it. $0.857 an hour (Google's price page, 24
+December), $0.97 with its disk.
 
 | | Size |
 | --- | --- |
@@ -56,17 +60,17 @@ c4a-highcpu-64, Spot: 64 cores, 134.8 GB as the system counts it.
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
 | Disk | 500 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files and 30 GB spare |
 
-**Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes (117.8 GB took
-26). So a Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary
-machine would cost $5.00 more for sure ($2.42 an hour). Spot is cheaper unless it stops three times.
+**Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket took about 22 minutes on the bigger machine. So a
+Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.15. An ordinary machine would
+cost $4.35 more for sure ($1.44 an hour). Spot is cheaper unless it stops four times.
 
 ## Do the numbers still fit? Not with today's scale
 
 A regret is a whole number that stops at a largest value. On today's tree the highest stood at 4.5% of it after 20
-million iterations and grew 1.5 times a doubling (`../fast_trainer/full_size/ceiling/README.md`). At 120,000
-iterations a second this run makes about 1.2 billion. That puts the highest at 50 to 58%, past the half that calls
-for a smaller scale. **So the scale goes from 100 units a big blind to 25**, which leaves room for four times more: 13 to
-15%, and 69% even if it grew in a straight line.
+million iterations and grew 1.5 times a doubling (`../fast_trainer/full_size/ceiling/README.md`). This run
+makes about 1.1 billion in 6 hours and 1.5 billion in 8. That puts the highest at 47 to 55%, or 55 to 65%, at or past the half
+that calls for a smaller scale. **So the scale goes from 100 units a big blind to 25**, which leaves room for four times more: 12
+to 16%, and 82% even if it grew in a straight line for 8 hours.
 
 A smaller scale also rounds small changes away. The lab tests this first (`free_check/README.md`): the same tree at 100, at
 25 and at 1.25. The last is 20 times harsher, because a card group has 20 times more hands at 10 groups than at
@@ -99,7 +103,7 @@ million deals (an error of about 0.4). It stops nothing and adopts nothing.
 
 | Choice | Possible cost, bb/100 | Who would see it |
 | --- | --- | --- |
-| 4 hours, not 16 | 0.1 to 0.2 | The curve of the four files |
+| 6 hours, not 24 | 0.1 to 0.2 | The curve of the four files |
 | The number scale of 25 | ____ (lab) | The lab test, then the exam |
 | MWI, not MW (MW is a quarter bigger) | 1.65 ± 0.34 at the ten weaker tables, against a gain of 0.50 ± 0.08 among strangers, which decided by the rule | The lab, done |
 | Limped pots forget who limped in which order | Inside the lab's comparison: both lab trees with limps merge those pots, and MWI still came out ahead. Its share alone wasn't measured | The exam's weaker tables |
@@ -124,23 +128,24 @@ approval and go to the owner with the launch: no small re-raises, and the number
 | fcpa6, wide-T | One attacker | Yes |
 | Nobody | Strong real people, and search on this file | Phase 6, the outside bot |
 
-**4. The independent review** is started by the manager: this run costs more than $10 at its cap.
+**4. The independent review** is started by the manager: the cap may have to be $12, and the choice of the base file is worth a second look at any price.
 
 ## Time and money
 
 | Part | Minutes |
 | --- | --- |
-| Start and builds | 15 |
-| Speed, one minute at 64 cores and the memory's first fill | 5 |
-| Training | 240 |
-| 8 checkpoints | 14 |
+| Start and builds | 18 |
+| Three speeds, with the memory's first fill | 10 |
+| Training | 360 |
+| 12 checkpoints | 20 |
 | Four files | 10 |
-| Matches | 8 |
+| Matches | 16 |
 | Last uploads | 15 |
-| **Together** | **about 5.1 hours, $7.95** |
+| **Together** | **about 7.5 hours, $7.25** |
 
-**Cap $12**: 7.7 hours, room for two Spot stops. The machine deletes itself at the end or at the cap. The checkpoint
-($2 a month in the bucket) is kept until the exam is read, in case more training is wanted, then deleted.
+**Cap $10**: 10.3 hours, room for two Spot stops at their worst. With 8 hours of training: $9.30, and the cap is $12. The machine
+deletes itself at the end or at the cap. The checkpoint ($2 a month in the bucket) is kept until the exam is read, in case
+more training is wanted, then deleted.
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to
 1,317,238.

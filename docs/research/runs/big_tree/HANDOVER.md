@@ -18,9 +18,9 @@ is here in case the session's container is lost.
 - Write the free check's results into `free_check/README.md` and the plan: the tables, the number scale, the search test.
 - If scale 25 fails, change `SCALE` in `tools/big_tree/make_config.py`, write `big-tree.json` again, and follow the plan's table of
   alternatives.
-- V, M and F come from run fast64, as a comment on #337. The plan's first table says what each changes. If fast64 fails, this run
-  doesn't happen.
-- When the plan is complete except for V, M and F, take #337 out of draft. That is the manager's signal for the independent review.
+- M (memory) and N (the fewest rounds that tie R+) come from run fast64, by way of the manager. The plan's first table says what
+  each changes. If fast64 fails, this run doesn't happen.
+- When the plan is complete except for M and N, take #337 out of draft. That is the manager's signal for the independent review.
 - Two trade-offs are newer than the owner's approval and go to the owner with the launch: no small re-raises, and the number scale if
   the lab finds a cost.
 
