@@ -494,6 +494,17 @@ Point 3 stays: if no weight passes point 1, stop. No third cure.
 - **Why so little, as I read it (not measured):** the hedge asks what a move loses against copies of our file. An attacker isn't one. It knows with which hands we
   leave the file, and plays to that.
 
+## Part 6, written before it ran (24 December 2026, 10:20 UTC)
+
+The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3, the version tested at full size.
+
+- **Only *with* can still be chosen.** *Without* is out by step 1b. It plays all the same, in full, because this page promised that both verdicts are told.
+- **The runs** are those of the rule: strong strangers (200 sessions), players who change (150 a kind), then fresh sessions at the three weak kinds
+  (500 a kind). Seeds as in the table at the end. In that order, so that step 1's open questions are answered first.
+- **What a "safe" here doesn't say.** Step 1 doesn't ask about the two-step attack, and *with* is above that attack's line: +18.4 ± 4.3 for
+  somebody who knows it, the line is +5. So the freeze that follows is no adoption and no launch. It writes down what an exam would test. Whether
+  it sits the exam, with that sentence on its label, is the owner's decision.
+
 ## "Pay first", on paper only (24 December 2026)
 
 The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
