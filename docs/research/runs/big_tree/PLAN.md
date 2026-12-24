@@ -16,7 +16,7 @@ That version is option B at the end, kept behind one setting of the same job. Th
 ## How long: 5 hours of training, saved at 37.5, 75, 150 and 300 minutes
 
 **What 5 hours give.** Today's trainer made 754,613 iterations a second on today's tree on this machine, in its first minute. The bigger tree
-runs at ____ of that (measured, below). That is 9.6 billion iterations, and up to 13 billion if it speeds up as R4's training did. R4
+runs at 0.71 of that (`free_check/README.md`, "Speed"). That is 9.6 billion iterations, and up to 13 billion if it speeds up as R4's training did. R4
 had 4.1 billion on a tree 2.81 times smaller. So this file gets **0.8 to 1.1 times R4's training for each situation**, R4 being our longest file.
 
 **The money sets the length, not the rule.** The project's line is 0.025 bb/100 a dollar (`ROADMAP.md`, 2.10). `length.py` has the sums, all
@@ -144,7 +144,7 @@ this. The machine, the disk and the cap stay the same.
 
 | | A, today's trainer | B, the new one |
 | --- | --- | --- |
-| Speed on this tree | About 540,000 iterations a second (____ measured) | About 89,000 rounds a second, once 18 million are done. On today's tree 64 threads went on at 121,000 to 139,000 there, and 32 made 80,000 in a fresh minute |
+| Speed on this tree | About 540,000 iterations a second | About 89,000 rounds a second, once 18 million are done. On today's tree 64 threads went on at 121,000 to 139,000 there, and 32 made 80,000 in a fresh minute |
 | Training | 5 hours | 4 hours, about 1.1 billion rounds. By the same rule, 3 if 5 million rounds of the repaired one tie R+, 5 if 18 million or more |
 | **The same strength among relatives costs** | 1 | **About a third, even unrepaired. An estimate:** its trend says about 65 million rounds tie R+, 470 seconds against about 1,360 for today's trainer. The longest length tried, 36 million, didn't tie |
 | Discounts end at | 800 million iterations | 40 million rounds |

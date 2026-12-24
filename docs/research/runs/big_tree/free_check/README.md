@@ -46,7 +46,11 @@ option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`
 
 ## Results
 
-Not in yet. `run.sh` makes them.
+**Speed (done).** Today's trainer, 20 card groups, 4 threads, 6 minutes each, twice, in turn. After the first two minutes today's tree made
+50,600 iterations a second and `six-mwi` 35,800: **0.71**, the same as with the new trainer. An iteration visits 1.27 times as many decision
+points. With 200 groups it can't be measured here: today's trainer touches the whole memory within seconds, and this machine has 16 GB.
+
+**The rest** isn't in yet. `run.sh` makes it.
 
 ## Files
 
