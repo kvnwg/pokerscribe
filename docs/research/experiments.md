@@ -12199,6 +12199,25 @@ bb/100 over R4 in the same seat, both tests together:
 - **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
 - The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
 
+## A better guess of the others' hands for river search: three tries, all far from the bar (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/search_next/river/better/`. Tuning seed 1,316,692, the truth test's instrument, 8,571 rivers of two from five tables, every way of playing on the same rivers.
+
+- **None comes near.** The bar asked for a third of what the wrong guess costs among strong strangers (0.9 to 1.6 bb/100). The best of seven settings wins back 0.13 ± 0.08 at any such table. All are 8 to 15 errors below it.
+- The three: reading an odd raise only as "a raise"; the safeguard (safe re-solving: a wrong guess can't make us easier to beat than the file); less blind guess after known sizes, more after odd ones.
+- **Stopped after the choosing step.** The long test (seeds 1,316,693 and 1,316,694) was not played: it could only have confirmed the fail. The plan had no such stop, the page says so.
+- **On the outside bot's file river search still loses 2.1 to 2.3 to the plain file** with every candidate, and even the truth wins only 0.6 ± 0.4 there. One suspect left: the solve doesn't offer the raises that file makes. Not tested.
+- Less blind guess wins 0.4 to 0.7 among copies and nothing sure among strangers. Not strength. Nothing is adopted.
+
+## The limp review is answered: everyone may limp, with two raises the tree was missing (24 Dec 2026, $0)
+
+All ten checks of 22 December's review are in. **`runs/s1b/limp_review/README.md`** is the answer on one page.
+
+- **The choice, by the rule written on 23 December before the results:** MWI, today's `six-mwi`: limps from every seat, a pot-size raise in pots of three or more, and raises over limpers that grow with their number.
+- **What limps alone do:** they win more from weaker players the longer the training (+2.59 ± 0.31 in the lab at 512M), and open a hole that doesn't close with training. Limping from fewer seats only avoids it.
+- **What the two raises do:** the attacker's extra win falls from +6.87 ± 0.74 to +0.26 ± 0.73 at 256M. They cost 0.91 ± 0.12 of the 2.25 ± 0.12 that limps win at ten weaker tables.
+- A small lab, one training of each tree at 256M. The six pairs with the new trainer ask the same tree again (`runs/trainer_hands/pairs/`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

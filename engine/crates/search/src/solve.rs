@@ -812,6 +812,37 @@ pub struct Extras<'a> {
     /// Strategies to score against the solved one ([`StreetSolve::scores`]). Flop, turn and
     /// river.
     pub score: Option<Score<'a>>,
+    /// The safeguard of a guessed range ([`Safe`]). The river only.
+    pub safe: Option<Safe<'a>>,
+}
+
+/// The safeguard of a guessed range (`crate::over`, `safe=SHARE`): beside the range the solve is given for the other player, this
+/// share of all its hands is any hand, every one alike, and each of those may walk away at the start with the most it could win
+/// against the searcher's plain file (`subgame::door`). Its range is then taken whole, hands of weight 0 too.
+#[derive(Clone, Copy)]
+pub struct Safe<'a> {
+    pub share: f64,
+    /// The plain file's play at a decision node of the searcher: `[combo][action]` rows for these combos.
+    pub file: &'a FileRows<'a>,
+}
+
+/// [`Safe::file`]: the street's tree, a decision node's id and the combos of the player to act there.
+pub type FileRows<'a> = dyn Fn(&StreetTree, usize, &[usize]) -> Vec<f64> + Sync + 'a;
+
+/// The door of a safeguarded solve: the share's mass over the other player's combos, and what each could win against the file.
+fn door(game: &subgame::Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<usize>; 2], me: usize, safe: &Safe<'_>) -> subgame::Door {
+    let them = 1 - me;
+    let mut rows: Vec<Vec<f64>> = vec![Vec::new(); game.tree.nodes.len()];
+    for (id, node) in tree.nodes.iter().enumerate() {
+        if matches!(&node.kind, Kind::Decision { player, .. } if *player == me) {
+            rows[ids[id]] = (safe.file)(tree, id, &combos[me]);
+        }
+    }
+    let plain = subgame::Strategy { probs: rows };
+    let value = subgame::exploit::best_response_root_values(game, &plain, them, false);
+    let range: f64 = game.weights[them].iter().sum();
+    let mass = safe.share / (1.0 - safe.share) * range / combos[them].len() as f64;
+    subgame::Door { player: them, mass: vec![mass; combos[them].len()], value }
 }
 
 /// L3's restriction callback ([`Extras::restrict`]): the street's tree, a decision node's id
@@ -990,7 +1021,7 @@ fn solve_late(
     out: &mut StreetSolve,
 ) -> Result<(), SolveError> {
     let tree = &out.tree;
-    let (target, iterations, threads) = match out.street {
+    let (mut target, iterations, threads) = match out.street {
         Street::Turn => (
             settings.turn_target,
             settings.turn_iterations,
@@ -1066,6 +1097,15 @@ fn solve_late(
                 }
             }
         }
+    }
+    if let Some(safe) = &extras.safe {
+        if out.street != Street::River {
+            return Err(SolveError("the safeguard is for the river".into()));
+        }
+        let door = door(&game, &converted.ids, tree, &out.combos, inputs.searcher, safe);
+        // The guessed hands are only a part of all, and the solve is to be as close for them as without a door.
+        target *= 1.0 - safe.share;
+        game = game.with_door(door).map_err(|e| SolveError(e.0))?;
     }
     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
