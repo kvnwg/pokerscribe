@@ -6,7 +6,7 @@
                                                             # bot sits in, and our second stranger once it is trained
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
-    python3 -m tools.exam.make_config lab FOLDER OUT        # a small whole run on a free container
+    python3 -m tools.exam.make_config lab FOLDER OUT [SEED] # a small whole run on a free container
 
 SEED: the first of three in a row from one of the exam's ranges (test 1, test 2, the attackers). The
 stranger and the small file are trained once, in the trial. Once its ``exam-prepared.json`` is in
@@ -55,7 +55,10 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 # are m4r.json's).
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
-FULL = {"strong": 15000, "weak": 18000}     # sessions a table and test: a standard error of 0.22 or less a question
+# Sessions a table and test: a standard error of 0.22 or less a question. "turned": one strong file among five of it.
+# "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
+FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
+OLD_TABLES = True
 # The outside bot answers slowly. With this many sessions the question still has its 0.22, even with only two other
 # strong files in the pool (docs/research/runs/exam/strangers/outside_bot/README.md).
 OUTSIDE, OUTSIDE_SESSIONS = {"servers": 8, "threads": 64, "part": 1500}, 9000
@@ -94,7 +97,7 @@ def check_rows(fixed: str, stranger: str, *, think: int, search: int, twin: int 
         "big-pot": {"agent": "big-pot", "bad": "strong", "best": "small", "fixed": "small", "pool": ["small"], "weak": [],
                     "sessions": {"strong": search, "weak": 2}, **no,
                     "about": "The searcher with the big-pot fault, on a small file, among copies of that file."},
-        "twin": {"agent": "twin", "same": fixed, "best": fixed, "sessions": {"strong": twin, "weak": twin}, **no,
+        "twin": {"agent": "twin", "same": fixed, "best": fixed, "sessions": {"strong": twin, "weak": twin, "turned": twin}, **no,
                  "about": "The fixed file under a second name, really played: exactly 0 everywhere."},
     }
 
@@ -115,7 +118,7 @@ def base(name: str, about: str, seed: int) -> dict:
 
 def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], pool: List[str], made: dict) -> dict:
     """An exam on the rented machine: today's best and the fixed file are both R+. ``made``: the small files
-    an earlier exam has kept."""
+    an earlier exam has kept. ``as_in_the_trial`` takes out what the trial didn't have."""
     agents = {f: FILE % f for f in files}
     agents.update({n: FILE % n for n in ("stranger", "small", "likeliest", "cut")})
     agents.update({"twin": FILE % "r-plus", "thinker": "think:{r-plus}&map=1", "big-pot": FAULTY})
@@ -126,7 +129,8 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
                     "small": {**trained(10, 2, seconds=60, leaf={"deals": 20000, "lanes": 16, "seed": 1}), **made.get("small", {})}},
         "processed": {"likeliest": {"of": "r-plus", "how": "purify"}, "cut": {"of": "r-plus", "how": "threshold:0.1"}},
         "agents": agents,
-        "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"],
+        "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"], "both_seatings": True,
+        "old_tables": OLD_TABLES,
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
                  **check_rows("r-plus", "stranger", think=3000, search=400)},
@@ -134,6 +138,12 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
         "br6": {"iterations": 600000000, "linear": "20000000,300000000", "value_hands": 6000000},
         "known": KNOWN,
     }
+
+
+def as_in_the_trial(cfg: dict) -> dict:
+    """The exam as it was in its own trial, for the trial and what may follow it: one seating, no old tables."""
+    rows = {n: {**r, "sessions": {k: r["sessions"][k] for k in ("strong", "weak")}} for n, r in cfg["rows"].items()}
+    return {**{k: v for k, v in cfg.items() if k not in ("both_seatings", "old_tables")}, "rows": rows}
 
 
 TRIAL = {
@@ -149,9 +159,9 @@ NO_BR6 = "its tree is another one (limps), so fcpa6 and wide-T decide. BR6 has n
 
 
 def trial() -> dict:
-    return strong("trial-1", "The exam's own trial (docs/research/runs/exam/trial/PLAN.md).", 1316701, TRIAL, [
+    return as_in_the_trial(strong("trial-1", "The exam's own trial (docs/research/runs/exam/trial/PLAN.md).", 1316701, TRIAL, [
         {"name": "r-plus"}, {"name": "m2048"}, {"name": "r4"},
-        {"name": "l4096", "br6": NO_BR6}], ["r-plus", "l4096"], {})
+        {"name": "l4096", "br6": NO_BR6}], ["r-plus", "l4096"], {}))
 
 
 def second(name: str) -> dict:
@@ -159,13 +169,14 @@ def second(name: str) -> dict:
     if not kept():
         raise SystemExit(f"the second look needs the trial's own small files: {KEPT}")
     files = {f: x for f, x in TRIAL.items() if f in ("r-plus", "r4", "l4096", name)}
-    return strong(f"trial-1-second-{name}", f"The trial's second look at {name} (exam/trial/PLAN.md).", 1316704, files,
-                  [{"name": name, **({"br6": NO_BR6} if name == "l4096" else {})}], ["r-plus", "l4096"], kept())
+    return as_in_the_trial(strong(
+        f"trial-1-second-{name}", f"The trial's second look at {name} (exam/trial/PLAN.md).", 1316704, files,
+        [{"name": name, **({"br6": NO_BR6} if name == "l4096" else {})}], ["r-plus", "l4096"], kept()))
 
 
 def longer_br6(iterations: int) -> dict:
     """Only BR6, on R+ and R+ without its rare moves: does it see that hole when it trains longer?"""
-    cfg = strong("trial-1-br6", "BR6 trained longer (exam/trial/PLAN.md).", 1316707, STRONG, [], ["r-plus"], kept())
+    cfg = as_in_the_trial(strong("trial-1-br6", "BR6 trained longer (exam/trial/PLAN.md).", 1316707, STRONG, [], ["r-plus"], kept()))
     cfg["rows"] = {"cut": {**cfg["rows"]["cut"], "attack": "not asked again"}}
     cfg["br6"].update(iterations=iterations, linear=f"{iterations // 30},{iterations // 2}")
     return {**cfg, "trained": {}, "processed": {"cut": cfg["processed"]["cut"]}, "pool": ["r-plus"], "strangers": [],
@@ -195,7 +206,7 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
     return with_strangers(strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept()))
 
 
-def lab(folder: str) -> dict:
+def lab(folder: str, seed: int = 1316651) -> dict:
     """The same exam on a free container: two files of the 10-group game, the first as R+ and as a
     version that must neither win nor fail. The tables have their full sizes, the attackers small ones."""
     folder = os.path.abspath(folder)
@@ -206,7 +217,7 @@ def lab(folder: str) -> dict:
 
     with open(os.path.join(folder, "known.json"), encoding="utf-8") as f:
         known = json.load(f)
-    cfg = strong("lab", "A small whole run on a free container.", 1316651,
+    cfg = strong("lab", "A small whole run on a free container.", seed,
                  {"one": file("one.bps"), "two": file("two.bps")}, [{"name": "one"}, {"name": "two"}], ["r-plus"], {})
     cfg = json.loads(json.dumps(cfg).replace("{r-plus}", "{one}").replace('"r-plus"', '"one"'))
     # On a file with 10 card groups the thinking step beats strangers too (README, "What was measured"), so its row
@@ -239,8 +250,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = second(a[1]), a[2]
     elif a[:1] == ["br6"] and len(a) == 3:
         cfg, out = longer_br6(int(a[1])), a[2]
-    elif a[:1] == ["lab"] and len(a) == 3:
-        cfg, out = lab(a[1]), a[2]
+    elif a[:1] == ["lab"] and len(a) in (3, 4):
+        cfg, out = lab(a[1], *map(int, a[3:])), a[2]
     else:
         raise SystemExit(__doc__)
     J.check_config(cfg)

@@ -96,6 +96,77 @@ def test_the_fixed_file_counts_by_itself():
     assert v == "don't adopt" and fails == ["learned against the fixed file"]
 
 
+TURNED = ["one strong file among five of it, against today's best", "one stranger among five of it, against today's best",
+          "one strong file among five of it, against the fixed file", "one stranger among five of it, against the fixed file"]
+
+
+def test_the_other_seating_refuses_what_the_first_one_lets_through():
+    # Better by 1 in a seat of its own everywhere, but a strong file takes 1.5 more from a table of five of it.
+    gains = {"strong": 1.0, "weak": 1.0, "turned": -1.5}
+    one, both = M.config(), M.config()
+    del one["both_seatings"]
+    v, fails, row = M.verdict(one, M.good_exam(one, gains))
+    assert (v, fails) == ("ready to adopt, only one seating", []) and row["judged"]["verdict"] == "adopt"
+    v, fails, row = M.verdict(both, M.good_exam(both, gains))
+    assert (v, fails) == ("don't adopt", TURNED)
+    assert row["reasons"][0] == "one strong file among five of it, against today's best: not shown to be under the limit"
+    f = row["judged"]["conditions"][-7]
+    assert f["figure"].mean == pytest.approx(1.5) and f["bar"] == 0.75 and "upper bound under 0.75 | **fails** |" in R.page(R.reading(both, M.good_exam(both, gains)))
+
+
+def test_the_other_seatings_limits_are_the_first_ones():
+    edge = 1.96 * 0.35 / math.sqrt(2 * 2)         # the error's share: two strangers, both tests
+    assert judged({"all": 1.0, "turned": -0.76 + edge})[:2] == ("don't adopt", [TURNED[1], TURNED[3]])
+    assert judged({"all": 1.0, "turned": -0.74 + edge})[0] == "adopt"
+    # What the strangers win isn't hidden by what the version's own kind loses.
+    v, fails, _ = judged({"all": 1.0, ("turned", "stranger"): -2.0, ("turned", "outsider"): -2.0, ("turned", "rplus"): 9.0})
+    assert (v, fails) == ("don't adopt", [TURNED[1], TURNED[3]])
+    # Against the fixed file by itself.
+    assert judged({"all": 1.0, ("fixed", "turned"): -3.0})[:2] == ("don't adopt", TURNED[2:])
+    cfg = M.config()
+    cfg["agents"]["new"], cfg["rows"]["new"]["br6"] = "search6:{new}&map=1", "BR6 can't run on search"
+    assert M.verdict(cfg, M.good_exam(cfg, {"all": 6.0, "turned": -1.0}, se=1.0))[0] == "adopt"         # a searcher's limit is 3
+    assert M.verdict(cfg, M.good_exam(cfg, {"all": 6.0, "turned": -4.0}, se=1.0))[0] == "don't adopt"
+
+
+def test_the_other_seating_is_never_a_win():
+    v, fails, why = judged({"all": 0.0, "turned": 9.0})
+    assert (v, fails) == ("don't adopt", []) and why == ["no clear win: not among strong files; not at the weak tables"]
+
+
+def test_the_other_seating_must_be_played_and_well_enough():
+    cfg = M.config()
+    got = M.good_exam(cfg, {"all": 1.0})
+    v, _, row = M.verdict(cfg, M.without(got, "exam-turned-versions-2-stranger.json"))
+    assert v == "not yet" and "Not played: stranger alone, test 2." in R.page(R.reading(cfg, M.without(got, "exam-turned-versions-2-stranger.json")))
+    r = R.reading(cfg, M.without(got, "exam-turned-twin-2-stranger.json"))
+    assert r["faults"] == ["twin, the same file as rplus under a second name, hasn't been played"]
+    r = R.reading(cfg, M.good_exam(cfg, {"all": 1.0}, twin={("turned", "cousin"): 0.01}))
+    assert r["faults"] == ["twin, the same file as rplus under a second name, didn't read exactly 0 at cousin alone"]
+    # With few hands nothing is shown, so it neither holds nor fails.
+    M.played(cfg, "new", {"all": 1.0}, 0.35, got)
+    for name in [n for n in got if n.startswith("exam-turned-versions")]:
+        for x in got[name]["minus"]:
+            x["sums"] = M.sums(0.0, 3.0, got[name]["sessions"])
+    assert M.verdict(cfg, got)[:2] == ("not yet", [])
+
+
+def test_the_old_tables_are_reported_and_decide_nothing():
+    cfg = M.config()
+    for old in (0.0, -50.0, 50.0):
+        got = M.good_exam(cfg, {"strong": 1.0, "weak": 1.0, "turned": 0.0, "old": old})
+        assert M.verdict(cfg, got)[:2] == ("adopt", [])
+        assert M.verdict(cfg, M.good_exam(cfg, {"old": old}))[0] == "don't adopt"
+        page = R.page(R.reading(cfg, got))
+        assert "The seven old tables (reported, they decide nothing)" in page and f"| **All seven** | | {old:+.2f} ± " in page
+        assert all(f"| {t} | 1,800,000 |" in page for t in R.OLD) and f",{old:.2f}," in R.ledger(R.reading(cfg, got)).splitlines()[1]
+    gone = M.without(got, *[n for n in got if n.startswith("exam-old-")])
+    assert M.verdict(cfg, gone)[0] == "adopt"
+    got["exam-old-versions-1-nits.json"]["illegal"] = [2, 0, 0]
+    r = R.reading(cfg, got)
+    assert r["faults"] == [] and "**It made 2 illegal moves there.**" in R.page(r)
+
+
 @pytest.mark.parametrize("how, text", [({"fcpa6": 14.0}, "attacker fcpa6"), ({"wide": 28.0}, "attacker wide-t"),
                                        ({"br6": 5.1}, "attacker BR6")])
 def test_easier_to_beat_is_not_adopted(how, text):
@@ -354,7 +425,10 @@ def test_the_ledger_grows_by_a_line_a_reading(tmp_path, capsys):
     for name, value in got.items():
         (run / name).write_text(json.dumps(value))
     ledger = tmp_path / "ledger.csv"
-    for lines in (2, 3):
+    # A ledger from before the last columns were added: its lines stay, with nothing in the new ones.
+    ledger.write_text(",".join(R.LEDGER[:20]) + "\ntrial" + "," * 19 + "\n")
+    for lines in (3, 4):
         assert R.main(["--config", str(tmp_path / "exam.json"), "--ledger", str(ledger), str(run)]) == 0
-        assert len(ledger.read_text().splitlines()) == lines
+        text = ledger.read_text().splitlines()
+        assert len(text) == lines and text[0] == ",".join(R.LEDGER) and text[1] == "trial" + "," * (len(R.LEDGER) - 1)
     assert "# new: adopt" in capsys.readouterr().out

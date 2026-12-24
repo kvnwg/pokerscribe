@@ -2,6 +2,9 @@
 //! players, on the same cards. The test job (`tools/exam`) runs this once for each table and
 //! keeps the line it prints; everything that decides is in its reader.
 //!
+//! [`lone`] is the other seating: one player stays in the seat, and the five others are copies of
+//! each arm in turn. The figures are then what that one player wins from five of the arm.
+//!
 //! The unit is the session (300 hands, then new players). For every arm, and for every two arms
 //! the difference between them, the line has the sum and the sum of squares over sessions, so
 //! that pieces of a table can be added up afterwards without rounding.
@@ -20,6 +23,8 @@ pub enum Others {
     Weak(Kind),
     /// Five copies of one strong agent.
     Strong(Agent),
+    /// The same five players every session: an old table ([`crate::tables::old_table`]).
+    Five(Vec<Agent>),
 }
 
 /// A sum and a sum of squares over sessions.
@@ -48,8 +53,27 @@ pub fn play(config: &SessionConfig, stream: u64, others: &Others, arms: &[Agent]
     let five = |s: u64| match others {
         Others::Weak(kind) => table(*kind, seed, s).expect("the seed was checked"),
         Others::Strong(agent) => vec![agent.clone(); OTHERS],
+        Others::Five(five) => five.clone(),
     };
     play_sessions(&config, arms, &five, &|_| {}).map_err(|e| e.to_string())
+}
+
+/// The other seating: `one` sits alone among five copies of each arm, every arm on the same cards.
+/// A row's figures are what `one` wins from five of each arm, so a higher one is worse for the arm.
+pub fn lone(config: &SessionConfig, stream: u64, one: &Agent, arms: &[Agent]) -> Result<Vec<SessionRow>, String> {
+    let mut rows: Vec<SessionRow> = Vec::new();
+    for five in arms {
+        let of_this = play(config, stream, &Others::Strong(five.clone()), std::slice::from_ref(one))?;
+        if rows.is_empty() {
+            rows = of_this;
+            continue;
+        }
+        for (row, new) in rows.iter_mut().zip(of_this) {
+            row.bb_per_100.extend(new.bb_per_100);
+            row.illegal.extend(new.illegal);
+        }
+    }
+    Ok(rows)
 }
 
 /// The line the job keeps.

@@ -18,6 +18,8 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
    a table. A table that is there is never played again. The outside bot's tables run beside them, in parts
    (``exam-part-*``). Only ``tools/outside_bot/bot.py`` starts it: downloaded, checked and locked up
    (``exam-lock.json``). If the lock doesn't hold, this run never starts it again (``exam-refused.json``).
+   a table. A table that is there is never played again. The other seating's tables come last in each test:
+   one strong file alone among five of each version. After them the seven old tables, where they are reported.
 7. The attackers (LBR6), look by look, every version and the fixed file on the same deals, all at
    the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
@@ -73,7 +75,8 @@ def groups(cfg: dict) -> Dict[str, dict]:
     out: Dict[str, dict] = {}
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        g = out.setdefault(r["group"], {"pool": r["pool"], "weak": r["weak"], "sessions": r["sessions"], "arms": []})
+        g = out.setdefault(r["group"], {"pool": r["pool"], "weak": r["weak"], "turned": r["turned"], "old": r["old"],
+                                        "sessions": r["sessions"], "arms": []})
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
@@ -85,17 +88,25 @@ def groups(cfg: dict) -> Dict[str, dict]:
 
 def plays(cfg: dict) -> List[dict]:
     """Every table in the order played. ``stream``: the table's number in its test, so that no two
-    tables of a test share cards. A row's ``sessions`` may name a table that has a size of its own."""
+    tables of a test share cards. The other seating (``turned``) comes after everybody's first one and the
+    ``old`` tables last, so the numbers of the tables that were there before stay as they are.
+    A row's ``sessions`` may name a table that has a size of its own."""
     out = []
     for test in (1, 2):
         stream = 0
-        for name, g in groups(cfg).items():
-            for part, tables in (("strong", g["pool"]), ("weak", g["weak"])):
-                for t in tables:
-                    out.append({"group": name, "test": test, "part": part, "table": t, "stream": stream,
-                                "arms": g["arms"], "sessions": g["sessions"].get(t, g["sessions"][part])})
-                    stream += 1
+        for parts in (("strong", "weak"), ("turned",), ("old",)):
+            for name, g in groups(cfg).items():
+                for part in parts:
+                    for t in g["pool" if part == "strong" else part]:
+                        out.append({"group": name, "test": test, "part": part, "table": t, "stream": stream,
+                                    "arms": g["arms"], "sessions": g["sessions"].get(t, g["sessions"][part])})
+                        stream += 1
     return out
+
+
+def result_name(x: dict) -> str:
+    """The file that keeps a table of ``plays``."""
+    return {"turned": R.turned_name, "old": R.old_name}.get(x["part"], R.play_name)(x["group"], x["test"], x["table"])
 
 
 def parts(cfg: dict) -> List[dict]:
@@ -104,7 +115,7 @@ def parts(cfg: dict) -> List[dict]:
     for x in plays(cfg):
         if R.outside(cfg, x["table"]):
             size, n = cfg["outside"]["part"], x["sessions"]
-            out += [{**x, "sessions": min(size, n - a), "first": a, "name": R.part_name(x["group"], x["test"], x["table"], a // size)}
+            out += [{**x, "sessions": min(size, n - a), "first": a, "name": R.part_name(result_name(x), a // size)}
                     for a in range(0, n, size)]
     return out
 
@@ -193,8 +204,12 @@ def check_config(cfg: dict) -> None:
         need("kind" not in cfg["rows"][n], f"rows.{n}: its kind comes from its agent's name, not from here")
         need(cfg["rows"][n]["agent"] in agents, f"rows.{n}: an agent nobody named")
         r = R.row_config(cfg, n)
-        need({r["best"], r["fixed"], *r["pool"]} <= set(agents), f"rows.{n}: an agent nobody named")
+        need({r["best"], r["fixed"], *r["pool"], *r["turned"]} <= set(agents), f"rows.{n}: an agent nobody named")
         need(not {r["agent"], r["best"], r["fixed"]} & set(guests), f"rows.{n}: the outside bot is an opponent, nothing else")
+        need(r["bad"] is not None or "turned" not in cfg["rows"][n], f"rows.{n}: who sits alone among five of it isn't typed in")
+        need("old" not in cfg["rows"][n], f"rows.{n}: the old tables aren't typed in")
+        need(not r["turned"] or "turned" in r["sessions"], f"rows.{n}: how many sessions of the other seating")
+        need(not r["old"] or "old" in r["sessions"], f"rows.{n}: how many sessions at the old tables")
         need(set(r["weak"]) <= set(R.WEAK), f"rows.{n}: weak tables")
         need(r["bad"] in (None, *R.CHECKS), f"rows.{n}: bad names the check that must catch it")
         need(r["same"] is None or (r["bad"] is None and r["same"] == r["best"] == r["fixed"] != r["agent"]
@@ -209,17 +224,18 @@ def check_config(cfg: dict) -> None:
              f"rows.{n}: a version is measured against today's best and the fixed file")
         need(all(v >= 2 for v in r["sessions"].values()), f"rows.{n}: sessions")
         g = groups(cfg)[r["group"]]
-        need((g["pool"], g["weak"], g["sessions"]) == (r["pool"], r["weak"], r["sessions"]),
+        need((g["pool"], g["weak"], g["turned"], g["old"], g["sessions"]) == (r["pool"], r["weak"], r["turned"], r["old"], r["sessions"]),
              f"rows.{n}: one group, the same tables and sizes")
         need(not faulty(agents[r["agent"]]) or (r["bad"] is not None and n in cfg["faulty"]),
              f"rows.{n}: {multiway_guard.MESSAGE}. The exam plays it only as a known bad version named in faulty")
-        for x in (r["best"], r["fixed"], *r["pool"]):
+        for x in (r["best"], r["fixed"], *r["pool"], *r["turned"]):
             need(not faulty(agents[x]), f"rows.{n}: a faulty searcher as an opponent")
     need(all(a == R.OUTSIDE for a in agents.values() if a.startswith(R.OUTSIDE)), "agents: the outside bot has no address or options here")
     need(len(guests) <= 1 and set(guests) <= set(cfg["strangers"]), "the outside bot is one stranger in the pool")
     if guests:
         o = cfg.get("outside") or {}
         need(set(o) == {"servers", "threads", "part"} and all(isinstance(v, int) and v >= 1 for v in o.values()), "outside: servers, threads, part")
+    need(cfg.get("both_seatings") in (None, True), "both_seatings is true, or left out as in the exam's own trial")
     s = cfg["seeds"]
     used = [*s["test"], s["attack"]]
     need(len(s["test"]) == 2 and len(set(used)) == 3, "three different seeds: two tests and the attackers")
@@ -437,7 +453,7 @@ class Job:
         def kept(n: str) -> bool:
             return n in rec and os.path.isfile(at[n]["path"]) and sha256_of(at[n]["path"]) == rec[n]["sha256"]
         new = {n: s for n, s in cfg["trained"].items() if not kept(n)}
-        if new and any(self.got(R.play_name(x["group"], x["test"], x["table"])) for x in plays(cfg)):
+        if new and any(self.got(result_name(x)) for x in plays(cfg)):
             raise Refused(f"{', '.join(new)}: the file is gone, and tables were already played")
         spoiled = [n for n in cfg["processed"] if not os.path.isfile(at[n]["path"] + ".done")]
         made = {n: os.path.join(self.work, n + "-train") for n in new}
@@ -517,11 +533,17 @@ class Job:
             self.progress("attackers", k + 1)
 
     # --- 6: the tables ---
+    def seated(self, x: dict) -> str:
+        """Who sits at a table of ``plays``, as ``exam play`` reads it."""
+        if x["part"] in ("weak", "old"):
+            return ("old:" if x["part"] == "old" else "") + x["table"]
+        return ("strong:" if x["part"] == "strong" else "lone:") + self.agent(x["table"])
+
     def table(self, x: dict, threads: int) -> List[object]:
         """The command that plays a table, or a part of one."""
         more = ["--open-sealed", self.cfg["open_sealed"]] if self.cfg.get("open_sealed") else []
         return [self.bins["exam"], "play", "--seed", self.cfg["seeds"]["test"][x["test"] - 1], "--stream", x["stream"], "--table",
-                x["table"] if x["part"] == "weak" else "strong:" + self.agent(x["table"]), "--arms",
+                self.seated(x), "--arms",
                 ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--first", x.get("first", 0),
                 "--threads", threads, *more]
 
@@ -538,7 +560,7 @@ class Job:
             try:
                 for test in (1, 2):
                     wanted = {name: x for x in plays(cfg) if x["test"] == test and not R.outside(cfg, x["table"])
-                              and not self.got(name := R.play_name(x["group"], test, x["table"]))}
+                              and not self.got(name := result_name(x))}
                     for some in batches(wanted, cfg["at_once"]):
                         out = self.run_all({name[:-5]: self.table(x, self.threads) for name, x in some.items()})
                         for name, x in some.items():
@@ -586,7 +608,7 @@ class Job:
                 bot.stop()
         whole: Dict[str, List[str]] = {}
         for x in parts(cfg):
-            whole.setdefault(R.play_name(x["group"], x["test"], x["table"]), []).append(x["name"])
+            whole.setdefault(result_name(x), []).append(x["name"])
         for name, some in whole.items():
             if not self.got(name):
                 write_json(self.dir, name, together([read_json(self.dir, n) for n in some]))

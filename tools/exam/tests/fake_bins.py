@@ -36,15 +36,17 @@ def main():
     if any(x in " ".join(ARGS) for x in plan.get("fail", [])):
         sys.exit("told to fail")
     if ME == "exam":
-        t = get("--table")
-        guest = t.startswith("strong:outside:")
-        t = "outsider" if guest else who(t[len("strong:"):]) if t.startswith("strong:") else t
+        t, lone = get("--table"), get("--table").startswith("lone:")
+        assert not t.startswith("old:") or t[4:] in ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")
+        guest = t.partition(":")[2].startswith("outside:")
+        t = "outsider" if guest else t if t.startswith("old:") else who(t.partition(":")[2]) if ":" in t else t
         n, arms = int(get("--sessions")), [who(a) for a in get("--arms").split(",")]
         assert get("--open-sealed") or int(get("--seed")) < 1316801
 
         def sums(mean, se):
             return [n * mean, (n - 1) * n * se * se + n * mean * mean]
-        x, se = [level(plan, a, t) for a in arms], plan.get("sd", 40.0) / n ** 0.5
+        # Alone among five of a better agent, the one wins less.
+        x, se = [-level(plan, a, "turned") if lone else level(plan, a, t) for a in arms], plan.get("sd", 40.0) / n ** 0.5
         bad = plan.get("bad answers", 0) if guest else 0
         more = {"outside": {"decisions": 1000 * n, "asked": 500 * n, "refused": 0, "bad_answers": bad, "sources": {"blueprint": 990 * n},
                             "examples": ["one"] * bad}} if guest else {}
