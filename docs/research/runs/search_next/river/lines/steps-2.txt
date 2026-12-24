@@ -8,3 +8,8 @@
 2026-12-24T15:23:58Z formula from 200000 done
 2026-12-24T15:25:13Z amateur from 200000 done
 2026-12-24T15:26:21Z learned from 200000 done
+2026-12-24T15:31:43Z strangers from 200300 done
+2026-12-24T15:35:12Z stations from 200050 done
+2026-12-24T15:36:40Z formula from 200050 done
+2026-12-24T15:37:57Z amateur from 200050 done
+2026-12-24T15:39:01Z learned from 200050 done
