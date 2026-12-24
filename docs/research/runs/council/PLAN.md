@@ -845,6 +845,176 @@ Priced, in bb/100 against the plain file on the same cards. The plain file itsel
 - The version as asked would have kept 62%, below the bar. The credit makes the difference.
 - **Decisions:** the middle one takes 1.8 ms or less, 95% take 5.9 ms or less, the slowest 31 ms. None ran out of time. After a hand, the notes and the book take 12 to 17 ms for each decision in it.
 
+### Bar 2, the first figure (24 December 2026, 14:42 UTC): provisional, far below the bar
+
+The two live fakers have played, 40 sessions of 300 hands each against five live councils. The strikes of the list are still running, so these figures use the earlier measurement of what a strike
+wins: 0.18 ± 0.04 big blinds a hand from five open councils. The final figures use the new one.
+
+| Who | Hands with open councils | Truly gave away | Worth over the session, bb/100 |
+| --- | --- | --- | --- |
+| Who never pays: limps, strikes on the credit, limps again | 65 ± 5 | 30 ± 6 big blinds | **-6.1 ± 2.2** |
+| Who pays at once: calls everything until the rest is paid | 278 ± 1 | 173 ± 12 big blinds | **-40.8 ± 5.8** |
+| Limps for 5 hands, strikes on the credit, then plays our file (from the list) | 22 | 1.8 big blinds | +0.7 ± 0.3 |
+
+- **Paying doesn't pay.** A big blind given away buys about three open hands among five councils, and those win about 0.6. Only the credit is worth taking, and it is worth about +1 at best.
+- **A strike doesn't pay for itself.** That was my one worry. A strike books at most 0.03 a hand, and the hand costs 0.30.
+- **Who leaves and comes back under a new name**, per 100 hands: about +8 to +13 against five councils (± 4), and about **+2 against one council alone** (± 1). Even if every hand were open and
+  nothing were given away, one council alone would lose +3.7 ± 0.9. So the figure that counts for a bot that sits alone is below 5.
+
+### Two smarter fakers, added after the first figure (24 December 2026, 14:58 UTC), written before they ran
+
+The rows of the first two show that they were clumsy, and that flatters the council.
+
+- **Who pays at once** paid far too much. The first payment came to 112 big blinds where 90 were needed. After that, each time the gate shut they called everything again, at 8 to 10 big
+  blinds a hand. A limp for a third of a big blind would have opened it. That was another 62.
+- **Who never pays** went on limping for 200 hands after the credit was gone, for 28 big blinds and little in return.
+
+So two more play, who waste nothing (`faker --wise 1`). From the first strike on they never pay again. If the councils shut while the account still covers a hand, they limp until the councils open. When it is
+empty, they play our file to the end.
+
+| Run | Size, seed | What it is for |
+| --- | --- | --- |
+| Lives on the credit (limps), then stops | 80 sessions, 1,317,156 | **Counts for bar 2** |
+| Pays for the whole session at once (calls everything), then never again | 40 sessions, 1,317,156 | **Counts for bar 2** |
+| The same against the version as asked | 40 sessions, 1,317,156 | Whether the hole was real. Counts for nothing |
+
+The bar stays +5 on the highest of all readings, so more fakers can only make it harder to pass. **What I expect:** about +1 for the first, below 0 for the second. By the rule itself a big blind given
+away can't buy more than 3.3 open hands, and a player's booked gifts are never more than the true ones on average. So as long as a strike wins less than 0.30 a hand, only the credit can pay: 25 hands, +1.5
+bb/100 at most.
+
+**The list is slower than I said:** four to five hours instead of 45 minutes, because one strike takes two minutes. So its sizes change. This was written before the strikes were read, except for one: I saw the first session after 5
+limps in its log while I checked the speed. That row keeps its full size. What a strike would have to win for a
+row to reach +5 is known without playing it, from what was paid and how many hands that opens:
+
+| Row | A strike must win, big blinds a hand | Sessions |
+| --- | --- | --- |
+| Calls everything for 3, 5, 10 hands | 0.44, 0.37, 0.43 | 8, as planned |
+| Limps for 5 hands | 0.76 | 8, as planned |
+| Limps for 10, 20, 50, 100 hands | 0.89, 1.7, 12, 10 | 2 |
+| The weak kinds, 10, 25, 50 hands | 1.3 to 2.9 | 2 |
+
+The earlier runs gave 0.18 ± 0.04. With 2 sessions the error is about 0.1, so those rows are still ruled out by many errors, or not. If one of them comes within three errors of +5, it gets its 8 sessions. The order: the
+rows with 8 sessions, then **one council alone with four plain files**, measured directly after 5 limps, then the two smarter fakers, then the rows with 2.
+
+### The result of bar 2 (24 December 2026, 16:37 UTC, all rows 18:41 UTC): it holds
+
+**The best of 21 attacks is worth +1.6 ± 1.0 bb/100 over a session, the bar allows +5.** Its upper 95% bound is +3.5. The frozen version loses +18.4 ± 4.3 to the same kind of player.
+
+Five councils at the table. "A strike wins" is fcpa6's gain over what it wins from the plain file, 8 sessions of 600 deals a row, 2 where the row says so.
+
+| Who | Truly gives away, big blinds | Open hands | A strike wins, big blinds a hand | **Worth, bb/100** |
+| --- | --- | --- | --- | --- |
+| **Live, wise: lives on the credit, then stops** (80 sessions) | -0.2 ± 2.5 | 28 | | **+1.6 ± 1.0** |
+| Limps for 5 hands, then strikes | 1.8 ± 0.4 | 22 | +0.17 ± 0.08 | +0.6 ± 0.6 |
+| Limps for 10 hands | 2.1 ± 0.5 | 19 | +0.18 ± 0.06 | +0.5 ± 0.4 |
+| Limps for 20, 50, 100 hands (2 sessions) | 3.8, 6.9, 15.0 | 11, 2, 3 | +0.37, +0.25, +0.32, each ± 0.10 | +0.1 ± 0.4, -2.1 ± 0.3, -4.7 ± 0.5 |
+| Calls everything for 3 hands, then strikes | 26 ± 2 | 94 | +0.11 ± 0.05 | -5.4 ± 1.7 |
+| Calls everything for 5 hands, then strikes | 39 ± 2 | 147 | +0.16 ± 0.06 | -5.5 ± 2.9 |
+| Calls everything for 10 hands, then strikes | 80 ± 3 | 220 | +0.12 ± 0.07 | -18.0 ± 5.5 |
+| Acts like the formula kind for 10 (2 sessions), 25, 50 hands (2) | 3.6, 7.9, 14.7 | 11, 14, 10 | +0.28 ± 0.10, +0.11 ± 0.08, +0.36 ± 0.11 | -0.2 ± 0.4, -2.1 ± 0.5, -3.7 ± 0.6 |
+| Like the amateur kind for 10 (2), 25, 50 hands (2) | 2.1, 4.3, 8.5 | 12, 15, 15 | +0.35 ± 0.14, +0.14 ± 0.10, +0.15 ± 0.15 | +0.7 ± 0.6, -0.7 ± 0.6, -2.1 ± 0.9 |
+| Like the learned kind for 10 (2), 25, 50 hands (2) | 3.8, 9.1, 18.6 | 7, 11, 13 | 0.00, +0.09 ± 0.09, +0.22 ± 0.14 | -1.3 ± 0.2, -2.7 ± 0.5, -5.2 ± 0.9 |
+| Live, never pays, never stops (40 sessions) | 30 ± 6 | 65 | | -6.6 ± 2.4 |
+| Live, wise: pays for the whole session at once (40 sessions) | 118 ± 7 | 264 | | -28.0 ± 5.3 |
+| Live, pays at once, wastes chips (40 sessions) | 173 ± 12 | 278 | | -46.0 ± 6.5 |
+
+- **Only the credit is worth taking.** A big blind given away buys about three open hands, and those win about half a big blind.
+- **A strike doesn't pay for itself.** It books about 0.01 a hand, and the hand costs 0.30. That was my one worry.
+- **My first worry was too big.** I had put the hole in the version as asked at +11. The wise faker tried it live and lost 7.9 ± 4.9: payments come in lumps, 54 big blinds where 18 were needed. Somebody who can pay in small coins would do
+  better. Sharing the price closes that too.
+- **All rows together, every session alike:** a strike wins +0.13 ± 0.06 a hand from five open councils. The kinds of acting don't differ by more than their errors (+0.06 to +0.16).
+
+**A mistake of mine, found when the last rows came in (18:03 UTC).** I had cut the rows that can't reach the bar to 2 sessions. But all rows play the same deals in a session, and sessions 0 and 1 run high for every one of them: limping 5 hands reads
++0.45 there and +0.17 over all eight. So the short rows read too high, not just less sharply. My errors were too small as well, because sessions differ more than the deals inside them. What changed, before anything was read again:
+
+- `pays.py` weighs the sessions alike and takes the larger of the two errors, by session and by deal. All errors above are the new ones; the figures of the fakers moved by at most 0.1.
+- The four rows that came nearest to mattering (limping 10 hands, and 25 hands of each weak kind) got their full 8 sessions. The verdict was never in doubt: with the high rows as they stood, the best attack was worth +1.8.
+
+**Beside the bar: who leaves and comes back under a new name.** Per 100 hands, at the length that is best for them:
+
+| | Worth to them, bb/100 |
+| --- | --- |
+| Against one council alone | **+1.7 ± 1.5** counted as a fifth of five, +2.1 ± 3.4 measured directly |
+| Against five councils | +7.0 ± 6.3 counted, +8.9 ± 4.6 live at 25 hands |
+
+- These are from limping 5 hands. The highest of all rows is acting like the amateur kind for 10 hands, one of the short rows that read too high: +2.4 ± 2.7 from one, +9.6 ± 8.6 from five.
+- One council alone reads below 5, on every row. These errors don't rule 5 out. Five at one table are above it.
+- **What would close it:** a credit that grows with the hands played (0.025 a hand comes to the same 7.5 in a session). A credit given once a name doesn't, because a new name is free. No credit at all does, and costs at
+  least 1.9 bb/100 more at the weak tables.
+
+### One council among four real weak players: beside bar 2, no bar (24 December 2026, 16:09 UTC), written before it ran
+
+**Why.** That is how a bot sits that is made for tables of weaker players, and there the faker has two advantages. The gate opens with more players still in the hand, so a strike may win more. And the price is 0.06, not
+0.30, because nobody else there looks like our file. My "one council alone" sat with four copies of our file, where the gate opens only when all four have folded.
+
+**What runs** (`examples/lone.rs`). The faker limps at every chance from the first hand on. Then they strike as fcpa6. The council's notes stand still: on the faker as they were when its gate first opened to them (after five
+hands at the earliest), on the four others as they were after 100 hands. So it knows the table better than it would at that moment, which is the best case for a strike. The same deals are played with our file in the council's
+seat. LBR6 reads all five players exactly; the weak ones roll dice that depend only on the spot and the hand. Each of the three weak kinds: 12 sessions of 1,000 deals. Seeds: 1,317,157 for the hands before, 1,317,158 for
+LBR6's deals, weak tables 1,316,626.
+
+*Changed at 16:38 UTC after one session.* At first the faker played our file for 100 hands, so that the council got to know the others, and limped after that. Even 20 limps didn't open the gate to them any more, so there was nothing to strike at
+(+0.000). So waiting doesn't help a faker. The run was stopped and set up as above, on the same seeds.
+
+**What it tells:** what a strike wins from this one council, in big blinds a hand. From that: the worth of a session to them (125 open hands on the credit at 0.06), and what the frozen version would lose.
+
+| A strike wins a hand | What it means |
+| --- | --- |
+| below 0.06 | Only the credit pays: at most +2.5 bb/100 over a session |
+| 0.06 to 0.085 | Paying begins to pay, up to +5 |
+| above 0.085 | Somebody who pays in small coins could take more than 5 from a council that sits alone. Then that goes into the first lines and on the label |
+
+**What I expect:** 0.03 to 0.08. Whatever comes out, the bars and the settings stay as they are.
+
+**The result (24 December 2026, 17:08 UTC): a strike wins almost nothing there.** 36 sessions, 216,000 hands a side, in big blinds a hand:
+
+| The four others | The strike wins more from the council than from our file |
+| --- | --- |
+| formula | +0.005 ± 0.016 |
+| amateur | +0.019 ± 0.016 |
+| learned | +0.011 ± 0.017 |
+| **together** | **+0.011 ± 0.010**, at most 0.030 (95%) |
+
+- **That is far below 0.06, so paying doesn't pay there either.** The credit's 125 hands cost us about 0.5 ± 0.4 bb/100 over a session.
+- **The frozen version, alone at such a table, would lose about 1.1 ± 0.9** over a session. So its 18.4 is a matter of five of them at one table. Alone it is a small leak.
+- The gate was open to the faker after 5 hands in 35 of the 36 sessions, and to 4 or 5 of the five players in all of them.
+- My fear was that a strike wins more where the gate opens more often. It doesn't. My reading: with four weak players there the chips come from them; fcpa6 wins about 1.2 a hand from that table whoever sits in our seat.
+
+### The blind reading of the safer version, written before it ran (24 December 2026, 16:44 UTC)
+
+The three bars hold, the version is frozen (`FROZEN_PAYS.md`). So one reading at the kind of weak player that a session wrote without knowing the council (`gut`), on fresh seeds: 167 sessions of 300 hands, five such players, the same cards for the plain
+file, the frozen version and this one, priced, the chips beside it. Cards 1,317,117, weak tables 1,316,625.
+
+- **It holds** if it is above the plain file by 2.5 errors and keeps at least two thirds of what the frozen version wins on the same cards, as in bar 1.
+- **It holds partly** if only the first is true, and **it doesn't hold** otherwise.
+
+One reading, and the version stays as it is. The kind isn't new to the council's work any more: the frozen version was read there this morning. But nothing in the rule for the account was chosen on it. **I expect** about 80%: these players open the gate
+sooner, play more hands and give more away.
+
+**The result (24 December 2026, 17:20 UTC): it holds.** Read once, bb/100 more than the plain file on the same cards:
+
+| | Priced | Chips |
+| --- | --- | --- |
+| The frozen version | +36.1 ± 3.0 | +31.7 ± 4.8 |
+| **The safer version** | **+30.3 ± 2.9** | +28.2 ± 4.9 |
+
+It is 10.6 errors above the plain file and keeps **84% ± 4%** of the frozen version's win; two thirds were asked for. The frozen version's first reading there was +32.3 ± 2.8, so it repeats. The copies of the players made all 1,507,533 moves.
+
+### The owner's choice, both versions side by side
+
+| bb/100, lab file | Frozen version | Safer version |
+| --- | --- | --- |
+| **Won from one weak player** | 3.3 (at the blind kind 7.2) | 2.4 (6.1) |
+| **Lost to one faker who knows the rule**, over a session: five of ours at the table | 18.4 ± 4.3 | 1.6 ± 1.0 |
+| the same, one of ours among four weak players | 1.1 ± 0.9 | 0.5 ± 0.4 |
+| **Lost to one who leaves and comes back**, per 100 hands: five of ours at the table | 18.4 (leaving brings them nothing) | 7 to 11 |
+| the same, one of ours alone | about 1 to 4 (leaving brings them nothing) | about 2 |
+
+- **If one of ours always sits alone, the frozen version wins more**, even with a faker beside it: about 3.3 from each of four weak players less 1 is 12, the safer one comes to about 9.
+- **If several of ours may share a table, the safer version** is the right one: there the frozen one can lose all it wins.
+- **What the figures can't say:** fcpa6 isn't the best attacker there could be. Against a better one the frozen version is open for the whole session. The safer one limits the hands, not the loss in a hand: on the credit
+  25 open hands a session among five of ours, 125 for one alone, and every further one has to be paid for. If a better attacker won more than 0.30 a hand from five of ours (fcpa6 wins 0.17), paying would begin to pay.
+- Taking the safer version costs 4.4 bb/100 at the weak tables, more than 2, so this is the owner's decision.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -903,6 +1073,8 @@ Priced, in bb/100 against the plain file on the same cards. The plain file itsel
 | 1,317,129, 1,317,130, 1,317,148 | "Pays first", bar 1: the cards for formula, amateur, learned (weak tables 1,316,623) |
 | 1,317,149 | "Pays first", bar 3: the cards among strangers |
 | 1,317,150, 1,317,154, 1,317,155 | "Pays first", bar 2: the cards of the acting hands, the live fakers' cards (weak tables 1,316,624), fcpa6's deals |
+| 1,317,156 | "Pays first", bar 2: the two smarter fakers |
+| 1,317,157, 1,317,158 | "Pays first": one council among weak players: the hands before, LBR6's deals (weak tables 1,316,626) |
 | 1,317,117 | "Pays first": the `gut` kind, only if all bars hold (weak tables 1,316,625) |
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |

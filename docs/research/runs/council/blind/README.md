@@ -13,5 +13,8 @@ lab --file "$F?$O" --arms "$A" --table gut --tables 1316619 --seed 1317126 --ses
 warm --file "$F?$O" --council "$A" --weak gut --tables 1316619 --seed 1317127 --sessions 100 --hands 10,25,50,100,150 --write 0 --odds odds.txt --out notes.txt
 ```
 
+The safer version's reading (`../PLAN.md`, "The blind reading of the safer version") is the first command with `--arms "$A,$A&pays=0.06&credit=7.5" --tables 1316625 --seed 1317117`. The patch was brought up to date for it on main's
+code of 97198bb2; the first 6 sessions of the first reading came out the same with it, every row.
+
 `F` is the lab file of 16 million rounds (`../HANDOVER.md`). `lab` prints how many moves the players' copies repeated and missed: 1,008,503 and 0. In `odds.txt` the lines about player 0
 are the weak one's; the gate is open from ln 19 = 2.94.

@@ -5,7 +5,8 @@
     python docs/research/runs/council/pays.py --attack DIR                      bar 2, the two-step attack
 
 DIR holds acts_gave.csv (`gifts`: what the acting hands truly gave away), odds_WHO.txt (`warm --odds`), faker_*.csv (`faker`) and
-strikes/WHO_SESSION_HANDS.csv with strikes/plain_SESSION.csv (`search lbr6 --deal-rows`). One standard error after the ±.
+strikes/WHO_SESSION_HANDS.csv with strikes/plain_SESSION.csv (`search lbr6 --deal-rows`). One standard error after the ±, for a
+strike by session.
 """
 import csv
 import math
@@ -94,17 +95,30 @@ def deals(path):
         return {int(r["deal"]): float(r["all_in_equity"]) / int(r["hands"]) / 100 for r in csv.DictReader(f)}
 
 
-def gain(folder, who, hands, told):
-    """What fcpa6 wins more, in big blinds a hand, against five open councils than against the plain file. A council whose gate is
-    shut plays the file, so the gain is counted for the open ones."""
-    sums, square, is_open = 0.0, 0.0, 0.0
-    for path in sorted((Path(folder) / "strikes").glob(f"{who}_*_{hands}.csv")):
+def won(folder, who, hands, told, name=None, seats=slice(None)):
+    """By session: what fcpa6 wins more, in big blinds a hand, from five councils than from the plain file on the same deals, and the
+    share of the councils that are open. `name`, `seats`: other runs, with councils only in these seats."""
+    out = {}
+    for path in sorted((Path(folder) / "strikes").glob(f"{name or who}_*_{hands}.csv")):
         session = int(path.stem.split("_")[1])
         a, b = deals(path), deals(path.with_name(f"plain_{session}.csv"))
         x = [a[k] - b[k] for k in a]
-        sums, square = sums + mean(x), square + error(x) ** 2
-        is_open += mean(c[0] for c in told[session, hands])
-    return (sums / is_open, square**0.5 / is_open, is_open) if is_open else (0.0, 0.0, 0.0)
+        out[session] = mean(x), mean(c[0] for c in told[session, hands][seats]), error(x)
+    return out
+
+
+def gain(rows):
+    """What fcpa6 wins more a hand from five open councils, from the rows of one or more lengths. Every length plays the same deals in the
+    same session, and some sessions are high for all of them, so the lengths are averaged within a session first and the sessions count
+    alike. A council whose gate is shut plays the file, so the gain is for the open ones. The error is by session or by deal, the larger one."""
+    sessions = {s for x in rows for s in x}
+    x = {s: [mean(y) for y in zip(*(row[s] for row in rows if s in row))] for s in sessions}
+    is_open = mean(o for _, o, _ in x.values())
+    if not is_open:
+        return 0.0, 0.0
+    g = mean(d for d, _, _ in x.values()) / is_open
+    by_deal = sum(e**2 for _, _, e in x.values()) ** 0.5 / len(x)
+    return g, max(error([d - g * o for d, o, _ in x.values()]), by_deal) / is_open
 
 
 def attack(folder):
@@ -121,8 +135,9 @@ def attack(folder):
             every = [c for (_, h), x in told.items() if h == hands for c in x]
             first = mean(covered(c, left) for c in every)
             later = mean(covered(c, left, CREDIT) for c in every)
-            g, its, weight = gain(folder, who, hands, told)
-            gains[who].append((g, its, weight))
+            row = won(folder, who, hands, told)
+            g, its = gain([row])
+            gains[who].append(row)
             net, again = g * first - mean(price), g * later - mean(price)
             rounds = int((left - first) // (hands + later)) if again > 0 else 0
             worth = (net + rounds * again) * 100 / HANDS
@@ -135,13 +150,25 @@ def attack(folder):
                 leaves.append((one, (win * bought - mean(price)) * per, math.hypot(error(price), its_win * bought) * per, f"{who}, {hands} hands of acting and {bought:.0f} open ones"))
             frozen = (g * left * mean(covered(c, 1) for c in every) - mean(price)) * 100 / HANDS
             worst.append((worth, wrong, f"{who}, {hands} hands"))
-            print(f"{who:8} {hands:4} | {show(mean(price), error(price))} | {first:5.1f} {later:5.1f} | {g:+.3f} ± {its:.3f} | {show(worth, wrong)} ({1 + rounds} rounds) | {frozen:+6.2f}")
+            print(f"{who:8} {hands:4} | {show(mean(price), error(price))} | {first:5.1f} {later:5.1f} | {g:+.3f} ± {its:.3f} | {show(worth, wrong)} ({1 + rounds} rounds) | {frozen:+6.2f}" + ("" if len(row) == 8 else f"   only sessions {', '.join(map(str, sorted(row)))}"))
+    if list((Path(folder) / "strikes").glob("alone_*_5.csv")):
+        # measured, not a fifth: one council, the first after them, and four plain files
+        told = councils(Path(folder) / "odds_limps1.txt")
+        g, its = gain([won(folder, "limps1", 5, told, "alone", slice(1))])
+        price = [sum(x[:5]) for x in truly["limps1"]]
+        bought = mean(covered((c[0], PAYS, c[2]), HANDS - 5) for (_, h), x in told.items() if h == 5 for c in x)
+        per = 100 / (5 + bought)
+        print(f"one council alone, after 5 limps: fcpa6 wins {g:+.3f} ± {its:.3f} a hand; {bought:.0f} open hands; over the session {show((g * bought - mean(price)) / 3, math.hypot(error(price), its * bought) / 3)}; "
+              f"who leaves then, per 100 hands: {show((g * bought - mean(price)) * per, math.hypot(error(price), its * bought) * per)}")
     pooled = {}
     for who, x in gains.items():
-        weight = sum(w for _, _, w in x)
-        pooled[who] = (sum(g * w for g, _, w in x) / weight, sum((e * w) ** 2 for _, e, w in x) ** 0.5 / weight)
-        print(f"{who}: fcpa6 wins {pooled[who][0]:+.3f} ± {pooled[who][1]:.3f} a hand against five open councils, all lengths together")
-    for path, who in [("faker_never", "limps1"), ("faker_atonce", "station"), ("faker_atonce_asked", "station")]:
+        pooled[who] = gain(x)
+        print(f"{who}: fcpa6 wins {pooled[who][0]:+.3f} ± {pooled[who][1]:.3f} a hand against five open councils, all lengths together, every session alike")
+    everybody = gain([x for rows in gains.values() for x in rows])
+    print(f"everybody together: {everybody[0]:+.3f} ± {everybody[1]:.3f}")
+    for path, who in [("faker_never", "limps1"), ("faker_atonce", "station"), ("faker_atonce_asked", "station"), ("wise_never", "limps1"), ("wise_atonce", "station"), ("wise_atonce_asked", "station")]:
+        if not (Path(folder) / f"{path}.csv").exists():
+            continue
         rows = defaultdict(list)
         with open(Path(folder) / f"{path}.csv", newline="") as f:
             for r in csv.DictReader(f):
