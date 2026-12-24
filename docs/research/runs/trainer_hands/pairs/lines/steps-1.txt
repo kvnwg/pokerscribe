@@ -22,3 +22,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:30:56Z free-formula.json done
 2026-12-24T20:31:10Z free-amateur.json done
 2026-12-24T20:31:23Z free-learned.json done
+2026-12-24T20:34:25Z fcpa6-mwi.txt done
+2026-12-24T20:36:51Z fcpa6-lean.txt done
+2026-12-24T20:37:15Z free-odd.json done
