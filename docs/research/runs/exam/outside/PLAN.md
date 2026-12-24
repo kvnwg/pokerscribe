@@ -30,7 +30,7 @@ probably pass, about 9 times in 10, **if** the two attackers win little more fro
 | Judging seeds, never used | 1,316,719 (test 1), 1,316,720 (test 2), 1,316,721 (attackers) |
 
 **Nothing of the outside program runs on the rented machine.** The job downloads the file and its card tables, checks both against pinned checksums, and our own reader plays them. The way
-through its server isn't needed: our reader gives the same answers and is much faster.
+through its server isn't needed: our reader gave the server's answer 2.1 million times out of 2.1 million (`../../outside_bot/READER.md`), and is much faster.
 
 **Both in one run**, because the start, the checks and the tables of R4 and R+ are paid once. The council plays fewer sessions, as in its own exam (`../council/QUESTIONS.md`).
 
@@ -38,10 +38,14 @@ through its server isn't needed: our reader gives the same answers and is much f
 
 | In `settings.json` | What goes in | From |
 | --- | --- | --- |
-| `no stored answer` | What B does where its file has no answer: `its own rule`, or our reader's option for a better one. The version is then "B with that" | The reader's session |
-| `council` | Its options, the commit that froze them, the figure about fakers, the owner's word (decision 2) | The council's session |
+| `no stored answer` | What B does where its file has no answer: `its own rule`, or our reader's option for a better one. The version is then "B with that" | The session that builds the better answer |
+| `council` | Its options, the commit that froze them, the figure about fakers and how it was measured, the owner's word (decision 2) | The session that puts the council on B |
 
 While one is blank, no config is written.
+
+**Why the council's settings aren't simply taken over from its own exam.** There it is frozen on R4 (`../../council/FROZEN.md`). On B one thing is different: where B has no stored answer it plays a
+simple rule, and the council takes such a player for a weak one. On a small model that opened its gate against 94% of equally good players (`../../outside_bot/COUNCIL_ON_B.md`). The cure changes the
+council's code, so it is a new version with a freeze of its own. The freeze must hold the reader's code too, and `prepare.py sources` checks that.
 
 ## Who is a stranger to B?
 
@@ -91,7 +95,9 @@ really wins so much more from B than from R+, they let it through with this chan
 __ATTACKERS__
 
 So fcpa6 must really win less than about 5 more from B than from R+, and wide-T less than about 8. Both need R+'s file, which is only on the rented machine and the owner's Mac.
-**Cheaper first step:** on the exam's machine the attackers alone, on B and R+, would cost __ATTACKFIRST__. If they win too much, the rest isn't worth playing.
+**fcpa6 can be had first, for $0.** It needs only R+'s play before the
+flop, 28 MB. With that and our reader, 100,000 deals against B take about 40 minutes on a free machine. **I would do that before the owner is asked.** wide-T needs all of R+'s file: on the exam's
+machine both attackers alone would cost __ATTACKFIRST__.
 
 ## Does it fit, how long, what price
 
@@ -104,7 +110,7 @@ __TIMETABLE__
 | Choice | What it may cost, in bb/100 | What catches it |
 | --- | --- | --- |
 | No BR6 on B | **Unknown**, so over the line of 2. In the trial only BR6 found the hole `cut` | fcpa6 and wide-T decide, by the exam's rule for another tree |
-| The council's attackers have empty notes | Up to about 18, against somebody who knows the council. **Over the line of 2** | Nothing in the exam. Decision 2 |
+| The council's attackers have empty notes | Up to about 18 from five councils, about 4 from one, against somebody who has the file and knows the council. **Over the line of 2.** B's file is public, so anybody can have it | Nothing in the exam. Decision 2 |
 | Fewer sessions for the council | Nothing in play. A good council is left open a little more often | The limits count the error |
 | No outside bot at the tables | Unknown, but every table leans towards R4 | Nothing here |
 | B can't be trained further | Nothing now | It isn't the exam's question (`../../outside_bot/WHY_AND_WHAT_NOW.md`) |
@@ -114,6 +120,8 @@ the council, no real people.
 
 ## B as a stranger in other exams
 
-It stays as it is for now: its own program, locked up, asked through its server. Past exams' settings name that way, and the next exam's kit is built on it. **What I would do:** once our reader has
-repeated #346's match, let every later exam read B's file with it. That saves the locked-up servers and about 35 minutes ($0.90) an exam. It gives the same bot, but other random draws
-where nothing is stored, so no old figure would repeat to the last digit. Old configs keep the old way.
+It stays as it is for now: its own program, locked up, asked through its server. The first exam's settings name that way, and the next kits are built on it.
+
+**What I would do:** let every later exam read B's file with our reader. It gives the same bot to the last digit, also where nothing is stored: 36,000 of 36,000 sessions came out the same. So old
+figures would stay comparable. It saves the locked-up server and about 35 minutes ($0.90) an exam. Old settings keep the old way, so nothing past changes. It is a small change in `make_config.py`,
+and it isn't made here.

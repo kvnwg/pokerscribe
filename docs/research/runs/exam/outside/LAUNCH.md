@@ -9,7 +9,7 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **Before step 1, all of these:**
 
 - `settings.json` in this folder is filled (`PLAN.md`, "The settings that are still blank"), and the reader's and the council's code are on main, with this folder.
-- Our reader has repeated the paid match (#346) and gives the same bot. The council on this file has had its own free check.
+- The council on this file has had its own free check and its own freeze. fcpa6 has been tried on B for $0 (`PLAN.md`, "The chances").
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answer about the council's notes stands in `settings.json`,
   `owner on memory`, in the owner's own words.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
