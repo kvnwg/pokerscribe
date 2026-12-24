@@ -882,7 +882,8 @@ The bar stays +5 on the highest of all readings, so more fakers can only make it
 away can't buy more than 3.3 open hands, and a player's booked gifts are never more than the true ones on average. So as long as a strike wins less than 0.30 a hand, only the credit can pay: 25 hands, +1.5
 bb/100 at most.
 
-**The list is slower than I said:** about five hours instead of 45 minutes, because one strike takes two minutes. So its sizes change, written before any strike was read. What a strike would have to win for a
+**The list is slower than I said:** four to five hours instead of 45 minutes, because one strike takes two minutes. So its sizes change. This was written before the strikes were read, except for one: I saw the first session after 5
+limps in its log while I checked the speed. That row keeps its full size. What a strike would have to win for a
 row to reach +5 is known without playing it, from what was paid and how many hands that opens:
 
 | Row | A strike must win, big blinds a hand | Sessions |
