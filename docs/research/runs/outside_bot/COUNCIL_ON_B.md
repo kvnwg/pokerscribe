@@ -2,8 +2,8 @@
 
 24 December 2026, $0. **Status: the council pays on B. At the three weak kinds it wins 14.3 ± 0.9 bb/100 more than plain B** (section 4), played on B's real file with our own reader.
 Eighty fresh sessions a kind say the same: +14.3 ± 1.2.
-**The safer version's trial, as of 15:50 UTC:** formula and amateur have begun 144 of their 167 sessions each, counted in the running program without looking at a figure. They should end soon after 16:00, and
-learned, begun at 15:48, around 17:00. The river match stops at 1,000 sessions a table here.
+**The safer version's trial, as of 16:22 UTC:** amateur has ended, priced **+11.8 ± 1.4** (the frozen version +16.0 ± 1.7 there). Formula is in its last sessions, learned has begun 81 of 167 and should end before 17:00.
+So by 17:15 all three are there in full, 167 sessions each, expected error 0.9 to 1.0 together. That is what the rule asks; it is read then and not before.
 Nothing is adopted by it. The older page, for the way through B's server, is in this file's history.
 
 **Three things to know:**
