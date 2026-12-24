@@ -139,17 +139,20 @@ checkpoint costs $2 a month in the bucket and is deleted once the exam is read, 
 ## Option B: the new trainer, if its repair works
 
 A separate session is testing a repair. Its likely fault: the average that becomes the file learns only from the one hand dealt to each
-other player. If the repair reads well before the launch, one word changes in the job (`TRAINER` in `tools/big_tree/make_config.py`), and with it all of this:
+other player. If the repair reads well before the launch, one word changes in the job (`TRAINER` in `tools/big_tree/make_config.py`), and with it all of
+this. The machine, the disk and the cap stay the same.
 
 | | A, today's trainer | B, the new one |
 | --- | --- | --- |
-| Machine | 64 cores, 128 GB | 32 cores, 128 GB: 64 trained no faster (80,442 rounds a second on 32, 77,161 to 85,089 on 64) |
-| Training | 5 hours | 6 hours, about 1.1 billion rounds. By the same rule, 4 if 5 million rounds of the repaired one tie R+, 8 if 18 million or more |
-| Discounts end at | 800 million iterations | 36 million rounds |
+| Speed on this tree | About 540,000 iterations a second (____ measured) | About 89,000 rounds a second, once 18 million are done. On today's tree 64 threads went on at 121,000 to 139,000 there, and 32 made 80,000 in a fresh minute |
+| Training | 5 hours | 4 hours, about 1.1 billion rounds. By the same rule, 3 if 5 million rounds of the repaired one tie R+, 5 if 18 million or more |
+| **The same strength among relatives costs** | 1 | **About a third, even unrepaired. An estimate:** its trend says about 65 million rounds tie R+, 470 seconds against about 1,360 for today's trainer. The longest length tried, 36 million, didn't tie |
+| Discounts end at | 800 million iterations | 40 million rounds |
 | Number scale | 100 | 25. At 100 the highest number would pass half of the top. Not before `free_check/OPTION_B.md` has run (4 hours, $0) |
-| Price and cap | $9.70, cap $12 | $7.20, cap $10. With 8 hours $9.30, cap $12 |
+| Price | $9.70 | $8.00 |
 
-B still needs: the repaired trainer's own test read and passed, its files in the free check, and the number-scale test. Then the review looks at it again.
+So why not B now? Its files lost to R+ at every length tried, and no attacker has played them. B still needs: the repaired trainer's own test read and passed,
+its files in the free check, and the number-scale test. Then the review looks at it again.
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to
 1,317,238.
