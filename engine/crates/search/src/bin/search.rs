@@ -441,7 +441,7 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         }
         // Search over any strategy: its base opens by its own name.
         if let Some(r) = search::agents::over_reader(spec) {
-            return Some(r.map(|(over, _)| {
+            return Some(r.map(|search::agents::OpenedOver { over, .. }| {
                 let counted = Arc::clone(&over);
                 let report: Report = Box::new(move || {
                     let c = counted.counts();
