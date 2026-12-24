@@ -744,6 +744,14 @@
       "date": "2026-12-23"
     },
     {
+      "name": "audit-big-tree",
+      "milestone": "later",
+      "seeds": [1317201, 1317260],
+      "use": "Step 4.3 of the audit's plan, one full-size training of the chosen tree, six-mwi, with the every-hand trainer (docs/research/runs/big_tree/PLAN.md). The free check at lab scale and $0: training today's tree 1,317,201 and six-mwi 1,317,202; the old tuning tables, table i of TUNING_TABLES on 1,317,203 + i (to 1,317,210); bets off the menu 1,317,211 to 1,317,216. How large the stored numbers grow, and small measurements of speed and memory, 1,317,217 to 1,317,222 (never read for strength). The full-size run: training 1,317,230, everything it plays 1,317,231 to 1,317,245, each named in the plan before the launch. 1,317,223 to 1,317,229 and 1,317,246 to 1,317,260 held. The exam's three weak kinds are played on its own tuning range (1,316,601 to 1,316,700). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/big_tree/README.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "trainer-average",
       "milestone": "later",
       "seeds": [1317361, 1317400],
