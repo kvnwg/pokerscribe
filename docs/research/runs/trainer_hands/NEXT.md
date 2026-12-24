@@ -43,10 +43,20 @@ What it promises is larger than half a big blind: limps from every seat gave **+
 
 So with the new trainer the bigger tree isn't behind at equal time. But at 10 groups that trainer is 22.9 times better than today's. At 200 it is about 4 to 7. So it has to be shown at 200.
 
-### The test, planned at 200 groups (written before it runs)
+### The test: six pairs on six machines, 60 card groups (18:35 UTC, before any result)
+
+**The design and the rules in force are in `pairs/README.md`.** They replace the four rules below. In short, a paid training of `six-mwi` needs both:
+
+- **A. The older rules of `../big_tree/PLAN.md`, "What could settle it, for $0",** on #302's files at 256 million iterations. They stay in force as written.
+- **B. The rules of `pairs/README.md`** over six pairs of trainings, one pair a machine. The luck of a training is in every error. They are the four rules below, and two from the bigger tree's first plan: not behind by 3 errors at any single
+  one of the ten tables, and the owner sees first if more than 5% of its decisions at the weak kinds are off its tree. The bots that always raise the pot will probably go to the owner: this tree was 29.6 behind there before.
+
+**What was tried first is below, for the record. None of it left a result that anybody read.** After the start with 60 groups at 18:25 UTC came the better idea of six machines, so that start was stopped too.
+
+### As first planned, at 200 groups (replaced)
 
 One training of `six-mwi` with 128 hands, 40 minutes on 4 threads, as today's tree had (`six-128-2`). By the paid run's points `six-128-2` stands about 1.6 behind R+ (estimated), so the stage is a realistic one.
-Then both files, with today's trainer's file beside them, on the same cards (`programs/tree60.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
+Then both files, with today's trainer's file beside them, on the same cards: one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
 bets off the menu (resized bets, always the minimum raise, always the pot), and fcpa6 with 100,000 deals. The held-out tables aren't used.
 
 **The bigger tree should be the next full-size file if all of this holds** (the lab's own rule from `../tree_choice/PLAN.md`):
@@ -59,7 +69,7 @@ bets off the menu (resized bets, always the minimum raise, always the pot), and 
 **Also read, but no rule** (added at 15:04 UTC, before it runs): what fcpa6 wins in flops of three or more players, and in limped ones among them, from both files on the same deals
 (`programs/lines.py`). Full limps have a hole there that more training doesn't close (#297), and this tree was built to close it. Nobody has looked at 200 groups.
 
-### Changed at 18:11 UTC: the test runs with 100 card groups, not 200 (no file of the bigger tree existed yet)
+### Changed at 18:11 UTC: 100 card groups, not 200 (replaced too)
 
 - **Why:** with 200 groups this tree needs about 20 to 25 GB of memory, and the container has 14.3. The first start was killed after 4 minutes (17:42). A second one with a swap file on the disk fell from
   9,000 to 1,300 rounds a second within 20 minutes, with the processors waiting 80% of the time. I stopped it at 6.1M rounds. Neither left a file, and nothing was read.

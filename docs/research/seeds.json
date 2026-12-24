@@ -806,6 +806,17 @@
       "use": "One full-size file by the new trainer with 128 hands a deal (docs/research/runs/trainer_hands/NEXT.md, tools/hands_file; not launched, and only one of the two trees would be): on today's tree the training 1,317,441 and its matches against R4 1,317,442 to 1,317,449; on the bigger tree, six-mwi, the training 1,317,451 and its matches 1,317,452 to 1,317,459. Rehearsals on small games, never read for strength, 1,317,450 and 1,317,460. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/NEXT.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "trainer-pairs",
+      "milestone": "later",
+      "seeds": [
+        1317461,
+        1317600
+      ],
+      "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,684 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/pairs/README.md",
+      "date": "2026-12-24"
     }
   ]
 }
