@@ -125,5 +125,5 @@ runs, not a reading).
 ## What isn't known yet
 
 - Whether it holds at full size. Part 3 prepares that run.
-- How much faster it is. The audit's one lab test said 24 times. Another session repeats that test
-  (`../trainer_repeat/PLAN.md`), and until then no number should be quoted.
+- How much faster it is at full size. In the lab it needs 22.9 times less processor time for equal strength (three
+  training seeds, lowest 22.6, highest 23.5: `../trainer_repeat/RESULTS.md`).

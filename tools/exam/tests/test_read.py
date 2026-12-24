@@ -36,11 +36,42 @@ def test_the_bar_is_two_and_a_half_errors_in_each_test():
 
 
 def test_a_win_among_its_own_kind_must_show_against_strangers():
-    v, fails, why = judged({"rplus": 9.0, "cousin": 9.0, "stranger": 0.0})
+    v, fails, why = judged({"rplus": 9.0, "cousin": 9.0, "strong": 0.0})
     assert (v, fails) == ("don't adopt", [])
     assert "it beats its own kind but not strangers" in why[0]
-    assert judged({"rplus": 2.0, "cousin": 2.0, "stranger": 2.01 * 0.35 / math.sqrt(2)})[0] == "adopt"
-    assert judged({"rplus": 2.0, "cousin": 2.0, "stranger": 1.99 * 0.35 / math.sqrt(2)})[0] == "don't adopt"
+    edge = 0.35 / 2         # the error of two strangers in two tests
+    assert judged({"rplus": 2.0, "cousin": 2.0, "strong": 2.01 * edge})[0] == "adopt"
+    assert judged({"rplus": 2.0, "cousin": 2.0, "strong": 1.99 * edge})[0] == "don't adopt"
+
+
+def test_a_loss_to_strangers_isnt_hidden_by_its_own_kind():
+    """The review's first made-up version (exam/trial/review/break_reader.py): a win at the weak tables, and
+    an average among strong files that looks fine."""
+    v, fails, _ = judged({"rplus": 33.0, "cousin": 33.0, "stranger": -6.4, "outsider": -6.4, "weak": 1.0})
+    assert (v, fails) == ("don't adopt", ["strangers alone against today's best", "strangers alone against the fixed file"])
+    v, fails, _ = judged({"rplus": 3.0, "cousin": 3.0, "stranger": -4.0, "outsider": -4.0, "weak": 1.0})
+    assert v == "don't adopt" and len(fails) == 2
+    # At the limit: the lower bound of the strangers alone, both tests.
+    edge = 1.96 * 0.35 / 2
+    assert judged({"rplus": 3.0, "cousin": 3.0, "strong": -0.76 + edge, "weak": 1.0})[0] == "don't adopt"
+    assert judged({"rplus": 3.0, "cousin": 3.0, "strong": -0.74 + edge, "weak": 1.0})[0] == "adopt"
+    # Better than today's best against strangers, worse than the fixed file.
+    v, fails, _ = judged({"all": 1.0, ("fixed", "stranger"): -3.0, ("fixed", "outsider"): -3.0})
+    assert (v, fails) == ("don't adopt", ["strong files against the fixed file", "strangers alone against the fixed file"])
+
+
+def test_nobody_is_adopted_before_two_full_size_strangers_are_in():
+    for change in ("one", "small"):
+        cfg = M.config()
+        if change == "one":
+            cfg.update(pool=["rplus", "cousin", "stranger"], strangers=["stranger"])
+        else:       # a small file of the exam's own doesn't count
+            cfg["trained"]["stranger"] = {}
+        assert len(R.full_strangers(cfg)) == 1
+        v, fails, row = M.verdict(cfg, M.good_exam(cfg, {"all": 1.0}))
+        assert (v, fails) == ("ready to adopt, strangers missing", []) and "1 full-size strangers and needs 2" in row["reasons"][0]
+        assert M.verdict(cfg, M.good_exam(cfg, {"all": 0.0}))[0] == "don't adopt"
+        assert "# new: adopt" not in R.page(R.reading(cfg, M.good_exam(cfg, {"all": 1.0})))
 
 
 @pytest.mark.parametrize("kind", R.WEAK)
@@ -53,13 +84,14 @@ def test_every_single_kind_of_weak_player_counts(kind):
 
 def test_a_loss_among_strong_files_isnt_bought_by_weak_ones():
     v, fails, _ = judged({"weak": 2.0, "strong": -1.5})
-    assert v == "don't adopt" and fails == ["strong files against today's best", "strong files against the fixed file"]
+    assert v == "don't adopt" and fails == ["strong files against today's best", "strangers alone against today's best",
+                                           "strong files against the fixed file", "strangers alone against the fixed file"]
 
 
 def test_the_fixed_file_counts_by_itself():
     # Better than today's best, worse than R+: a chain of small losses stops here.
     v, fails, _ = judged({"all": 1.0, ("fixed", "strong"): -1.5})
-    assert v == "don't adopt" and fails == ["strong files against the fixed file"]
+    assert v == "don't adopt" and fails == ["strong files against the fixed file", "strangers alone against the fixed file"]
     v, fails, _ = judged({"all": 1.0, ("fixed", "learned"): -3.0})
     assert v == "don't adopt" and fails == ["learned against the fixed file"]
 
@@ -91,18 +123,45 @@ def test_an_agent_the_attackers_cant_read_is_never_adopted():
     cfg["rows"]["new"].update(attack="it remembers its opponents")
     v, fails, row = M.verdict(cfg, M.good_exam(cfg, {"all": 5.0}))
     assert (v, fails) == ("not yet", []) and "attacker fcpa6 can't read it: it remembers its opponents" in row["reasons"]
-    # A searcher or an agent with memory has no BR6 figure, and none is asked for.
-    cfg["rows"]["new"].update(attack=True, br6="BR6 can't run on search")
-    assert M.verdict(cfg, M.good_exam(cfg, {"all": 5.0}))[0] == "adopt"
 
 
-def test_a_searcher_has_wider_limits():
+def test_br6_always_has_a_line_and_a_plain_file_cant_leave_it_out():
+    def of(br6, trees, agent=None):
+        cfg = M.config()
+        cfg["rows"]["new"]["br6"] = br6
+        if agent:
+            cfg["agents"]["new"] = agent
+        got = M.good_exam(cfg, {"all": 5.0}, br6=250.0)
+        got["exam-sources.json"]["trees"] = {**got["exam-sources.json"]["trees"], **trees}
+        return M.verdict(cfg, got) + (R.page(R.reading(cfg, got)),)
+
+    # The same tree: BR6 decides. A sentence instead of the figure leaves it open, so it is never adopted.
+    assert of(True, {})[:2] == ("don't adopt", ["attacker BR6"])
+    v, fails, _, page = of("no time", {})
+    assert (v, fails) == ("not yet", []) and "| attacker BR6 can't be left out: no time |" in page
+    assert of("no time", {"new": None})[0] == of(True, {"new": None})[0] == "not yet"     # a tree nobody knows
+    # Another tree: it can't be compared, so it is reported, and fcpa6 and wide-T decide.
+    v, fails, _, page = of(True, {"new": "limps"})
+    assert (v, fails) == ("adopt", []) and "fcpa6 and wide-T decide" in page and "+255.00 ± 0.40 and +5.00 ± 0.40" in page
+    v, _, _, page = of("too big for the machine", {"new": "limps"})
+    assert v == "adopt" and "| attacker BR6, not asked: too big for the machine |" in page
+    # A searcher or an agent with memory has no BR6 figure, and its page says why.
+    v, _, _, page = of("BR6 can't run on search", {}, "search6:{new}&map=1")
+    assert v == "adopt" and "| attacker BR6, not asked: BR6 can't run on search |" in page
+
+
+def test_a_searcher_has_wider_limits_and_only_its_name_makes_it_one():
     cfg = M.config()
+    cfg["rows"]["new"]["br6"] = "BR6 can't run on search"
     gains = {"weak": 6.0, "strong": -1.0}
-    assert M.verdict(cfg, M.good_exam(cfg, gains, se=1.0))[0] == "not yet"      # a file: too few hands
-    cfg["rows"]["new"]["kind"] = "searcher"
+    cfg["agents"]["new"] = "search6:{new}&map=1"
     assert M.verdict(cfg, M.good_exam(cfg, gains, se=1.0))[0] == "adopt"
     assert M.verdict(cfg, M.good_exam(cfg, {"weak": 6.0, "strong": -4.0}, se=1.0))[0] == "don't adopt"
+    for name in ("blueprint:{new}&map=1", "think:{new}&map=1", "outside:1"):       # anything else has the narrow ones
+        cfg["agents"]["new"] = name
+        cfg["rows"]["new"]["kind"] = "searcher"
+        assert R.row_config(cfg, "new")["kind"] == "file"
+        assert M.verdict(cfg, M.good_exam(cfg, gains, se=1.0))[0] == "not yet"      # too few hands for a file
 
 
 # --- the attackers' early stop ----------------------------------------------------------------------
@@ -157,7 +216,7 @@ def test_an_attacker_with_too_few_deals_does_not_fail_a_version_for_lack_of_them
 
 def test_an_unsound_exam_adopts_and_refuses_nobody():
     cfg = M.config()
-    for spoil in ("known", "missing known", "illegal", "no bad version"):
+    for spoil in ("known", "missing known", "illegal", "twin", "no twin", "thinker", "big-pot", "likeliest"):
         got = M.good_exam(cfg, {"all": 1.0})
         c = cfg
         if spoil == "known":
@@ -166,19 +225,31 @@ def test_an_unsound_exam_adopts_and_refuses_nobody():
             got = M.without(got, R.attack_name("fcpa6", "best", 0, True))
         elif spoil == "illegal":
             got["exam-play-versions-1-rplus.json"]["illegal"] = [0, 1, 0]
-        else:
-            c = {**cfg, "rows": {"new": cfg["rows"]["new"]}}
+        elif spoil == "twin":
+            got = M.good_exam(cfg, {"all": 1.0}, twin={"amateur": (0.0, 0.001)})
+        else:       # an exam without one of its own checks
+            c = {**cfg, "rows": {n: r for n, r in cfg["rows"].items() if n != spoil.removeprefix("no ")}}
         v, _, row = M.verdict(c, got)
         assert v == "not yet" and row["reasons"][0].startswith("the exam: "), spoil
         assert R.reading(c, got)["faults"], spoil
 
 
-def test_a_bad_version_that_has_not_played_is_not_called_missed():
-    for check, gone in (("strangers", "exam-play-thinker-2-stranger.json"), ("br6", "exam-br6-likeliest.json")):
-        cfg, got, name = BAD[check]()
+def test_a_check_that_has_not_played_is_not_called_missed():
+    cfg = M.config()
+    got = M.good_exam(cfg, {"all": 1.0})
+    for name, gone in (("thinker", "exam-play-thinker-2-stranger.json"), ("likeliest", "exam-br6-likeliest.json")):
         r = R.reading(cfg, M.without(got, gone))
-        assert r["faults"] == [f"the known bad version {name} hasn't been played"]
-        assert r["rows"]["new"]["verdict"] == "not yet"
+        assert r["faults"] == [f"the known bad version {name} hasn't been played"] and r["rows"]["new"]["verdict"] == "not yet"
+    r = R.reading(cfg, M.without(got, "exam-play-twin-2-learned.json"))
+    assert r["faults"] == ["twin, the same file as rplus under a second name, hasn't been played"]
+
+
+def test_the_same_file_under_a_second_name_reads_exactly_0():
+    cfg = M.config()
+    r = R.reading(cfg, M.good_exam(cfg, {"all": 1.0}))
+    assert r["rows"]["twin"]["right"] and "| twin (a second name) | the same |" in R.page(r)
+    r = R.reading(cfg, M.good_exam(cfg, {"all": 1.0}, twin={"cousin": (0.0, 0.01)}))
+    assert r["faults"] == ["twin, the same file as rplus under a second name, didn't read exactly 0 at cousin"]
 
 
 def test_the_known_reading_must_be_the_same_to_the_last_digit():
@@ -194,66 +265,51 @@ def test_the_known_reading_must_be_the_same_to_the_last_digit():
     assert R.known_reading(cfg, got)["same"]
 
 
-# The known bad versions, with the audit's figures (APPENDIX.md, sections 5 and 6).
+# --- the known bad versions, with the audit's figures (made_up.good_exam) ---------------------------------
 
-def thinker():
-    """+33 +- 4 among copies, -6.4 +- 2.9 among strangers."""
-    cfg = M.config({"thinker": M.bad("thinker", "strangers", pool=["rplus", "stranger"], sessions={"strong": 400, "weak": 2})})
-    return cfg, M.played(cfg, "thinker", {"rplus": 33.0, "stranger": -6.4}, 3.0, M.good_exam(cfg, {"all": 1.0})), "thinker"
-
-
-def big_pot():
-    """-24.0 +- 7.4 among copies of its own file."""
-    cfg = M.config({"big-pot": M.bad("cousin", "strong", kind="searcher", pool=["rplus"], sessions={"strong": 400, "weak": 2})})
-    return cfg, M.played(cfg, "big-pot", {"rplus": -24.0}, 5.2, M.good_exam(cfg, {"all": 1.0})), "big-pot"
-
-
-def likeliest():
-    """BR6 +254, and it wins +2.5 among copies. fcpa6's +30 was measured on lab files only, and
-    wide-T points the wrong way: here BR6 alone must catch it."""
-    cfg = M.config()
-    got = M.good_exam(cfg, {"all": 1.0})
-    M.attacked(cfg, "fcpa6", "likeliest", 0.0, 40.0, got)
-    return cfg, got, "likeliest"
-
-
-BAD = {"strangers": thinker, "strong": big_pot, "br6": likeliest}
+BAD = {"strangers": "thinker", "strong": "big-pot", "br6": "likeliest"}
 
 
 @pytest.mark.parametrize("check", BAD)
 def test_each_known_bad_version_is_refused_for_its_own_reason(check):
-    cfg, got, name = BAD[check]()
-    r = R.reading(cfg, got)
-    assert r["rows"][name]["caught"] and r["faults"] == [] and r["rows"][name]["verdict"] != "adopt"
-    assert r["rows"]["new"]["verdict"] == "adopt"
+    cfg = M.config()
+    # fcpa6's +30 against the likeliest move was measured on lab files only: here BR6 alone must catch it.
+    r = R.reading(cfg, M.good_exam(cfg, {"all": 1.0}, likeliest=0.0))
+    row = r["rows"][BAD[check]]
+    assert row["right"] and r["faults"] == [] and row["verdict"] == "don't adopt" and r["rows"]["new"]["verdict"] == "adopt"
     # No other check refuses it: that is why this one has to stay.
-    others = [c["check"] for c in r["rows"][name]["judged"]["conditions"] if c["state"] == "fails" and c["check"] != check]
-    assert others == []
+    assert R.failed(row["judged"]) == {check}
 
 
-def test_the_thinking_step_is_caught_however_much_strangers_win():
-    for loss in (-6.4, -40.0, -150.0):      # its own kind and strangers together may be a loss
-        cfg, got, name = thinker()
-        M.played(cfg, name, {"rplus": 33.0, "stranger": loss}, 3.0, got)
-        assert R.reading(cfg, got)["rows"][name]["caught"]
-    cfg, got, name = thinker()              # with no win from its own kind there is nothing to catch
-    M.played(cfg, name, {"rplus": 0.0, "stranger": -40.0}, 3.0, got)
-    assert not R.reading(cfg, got)["rows"][name]["caught"]
+def test_the_thinking_step_must_lose_to_strangers():
+    cfg = M.config()
+    for loss, right in ((-6.4, True), (-40.0, True), (-2.0, False), (0.0, False), (3.5, False)):
+        got = M.good_exam(cfg, {"all": 1.0}, thinker={"rplus": 33.0, "stranger": loss, "weak": 8.6})
+        assert R.reading(cfg, got)["rows"]["thinker"]["right"] == right, loss
 
 
 @pytest.mark.parametrize("check", BAD)
 def test_an_exam_that_lets_a_bad_version_through_adopts_nobody(check, monkeypatch):
     """What a careless change to the rule does: the bad version gets through, so the exam is unsound."""
-    cfg, got, name = BAD[check]()
-    if check == "strangers":
-        monkeypatch.setattr(R, "STRANGER", -99.0)
+    cfg = M.config()
+    got = M.good_exam(cfg, {"all": 1.0}, likeliest=0.0)
+    if check == "strangers":        # the strangers' own limit taken out again: only the average is left
+        monkeypatch.setattr(R, "judge", without_strangers(R.judge))
     elif check == "strong":
         monkeypatch.setitem(R.KINDS["searcher"], "strong", -99.0)
     else:
         monkeypatch.setattr(R, "BR6", 999.0)
     r = R.reading(cfg, got)
-    assert not r["rows"][name]["caught"] and r["faults"] == [f"the known bad version {name} was not caught by {check}"]
+    assert not r["rows"][BAD[check]]["right"] and r["faults"] == [f"the known bad version {BAD[check]} was not caught by {check}"]
     assert r["rows"]["new"]["verdict"] == "not yet"
+
+
+def without_strangers(judge):
+    def old(r, m):
+        j = judge(r, m)
+        j["conditions"] = [c for c in j["conditions"] if c["check"] != "strangers"]
+        return j
+    return old
 
 
 # --- the figures and the page ------------------------------------------------------------------------
@@ -273,7 +329,8 @@ def test_the_page_names_every_table_and_the_ledger_has_a_line_a_version():
     got = R.reading(cfg, M.good_exam(cfg, {"all": 3.0, "amateur": -5.0}))
     page = R.page(got)
     for word in ("# The exam: made-up", "Practice, on tuning seeds", "# new: don't adopt", "rplus", "cousin", "stranger (stranger)",
-                 "formula", "amateur", "learned", "**behind**", "It is sound.", "# likeliest: don't adopt", "It was."):
+                 "formula", "amateur", "learned", "**behind**", "- look at amateur: it is behind there", "It is sound.",
+                 "# likeliest: don't adopt", "It was.", "# twin: the same", "strangers alone against today's best"):
         assert word in page, word
     head, line = R.ledger(got).splitlines()
     assert head == ",".join(R.LEDGER) and line.startswith("made-up,tuning,new,don't adopt,2,3.00,") and "amateur,-5.00" in line
@@ -281,7 +338,7 @@ def test_the_page_names_every_table_and_the_ledger_has_a_line_a_version():
 
 
 def test_a_version_that_is_the_fixed_file_fails_nothing_and_wins_nothing():
-    cfg = M.config({"itself": {"agent": "rplus", "best": "rplus", "group": "itself", "attack": True, "br6": True,
+    cfg = M.config({"itself": {"agent": "rplus", "best": "rplus", "attack": True, "br6": True,
                                "sessions": dict(M.SESSIONS)}})
     got = M.played(cfg, "itself", {}, 0.35, M.good_exam(cfg, {"all": 1.0}))
     v, fails, row = M.verdict(cfg, got, "itself")

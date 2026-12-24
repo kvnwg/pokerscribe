@@ -15,6 +15,7 @@
 //! `docs/research/runs/outside_bot/README.md` has the steps, the versions and the rule check.
 
 pub mod http;
+pub mod streets;
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -338,4 +339,20 @@ pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String
             }),
         })
     })())
+}
+
+/// `table-match` with this crate's seats, and `by_street` in its line (not with `--rows`).
+pub fn command(flags: &[String]) -> Result<(), String> {
+    let opts = blueprint::table_match::parse_flags(flags)?;
+    if opts.contains_key("log") {
+        return Err("--log is not here: the line goes to the output".into());
+    }
+    let m = blueprint::table_match::from_flags(&opts)?;
+    let split = streets::ByStreet::default();
+    let mut line = blueprint::table_match::run_scored(&m, &table_seat, Some(&split))?;
+    if m.rows.is_none() {
+        line["by_street"] = split.to_json();
+    }
+    println!("{line}");
+    Ok(())
 }
