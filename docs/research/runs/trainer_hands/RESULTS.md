@@ -33,7 +33,7 @@ error of the cards. 400,000 deals, the same for all.
 | 1 (today's trainer) | -7.78, -8.87 | -0.54, -1.44 | -10.72, -11.61 |
 | 32 | +9.87 | +11.15 | +0.98 |
 | **128** | +10.22, +10.18 | **+11.47, +11.44** | **+1.30, +1.26** |
-| All | +7.60, +7.28 | +10.17, +9.90 | , -0.28 |
+| All | +7.60, +7.28 | +10.17, +9.90 | -0.28 (the second) |
 
 Errors of the cards are 0.04 to 0.07. **The luck between two trainings** is 0.03 with 128 hands, 0.3 with all hands and 0.9 with today's trainer. So a gap of 1.3 between 128 and all hands isn't luck.
 
