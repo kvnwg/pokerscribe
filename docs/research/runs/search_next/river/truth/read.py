@@ -51,6 +51,17 @@ def odd(pair):
     return lambda r: sum(r["parts"][pair]) if r["before"] else sum(r["parts"][pair][1:])
 
 
+# Every decision is in one of these: by the oddest bet before the river, and where all of those are known, by the oddest on it.
+PLACES = ("all known", "near, on the river", "far, on the river", "near, before it", "far, before it")
+
+
+def place(pair, k):
+    """The part of a difference that belongs to one of PLACES."""
+    if k < 3:
+        return lambda r: 0.0 if r["before"] else r["parts"][pair][k]
+    return lambda r: sum(r["parts"][pair]) if r["before"] == k - 2 else 0.0
+
+
 def odd_rivers(rows):
     """The share of the rivers with such a bet, before the river or, where today's search plays, on it."""
     rivers = [r for row in rows for r in row["rivers"]]
@@ -101,6 +112,10 @@ def main(args):
         rows = list(by.values())
         share, before = odd_rivers(rows)
         print(f"| {t} | {share:.0%} | {before:.0%} | " + " | ".join("{:+.2f} ± {:.2f}".format(*per_100(rows, odd(p))) for p in range(3)) + " |")
+    print("\n| What the wrong guess costs, by the oddest bet of the others | " + " | ".join(PLACES) + " |")
+    for t, by in sorted(tables.items()):
+        rows = list(by.values())
+        print(f"| {t} | " + " | ".join("{:+.2f} ± {:.2f}".format(*per_100(rows, place(0, k))) for k in range(5)) + " |")
     failed = sum(row["failed"] for by in tables.values() for row in by.values())
     silent = sum(r["silent"] for by in tables.values() for row in by.values() for r in row["rivers"])
     print(f"\n{failed} rivers couldn't be worked out, {silent} moves said nothing.")

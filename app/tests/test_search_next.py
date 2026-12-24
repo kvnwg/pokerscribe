@@ -241,6 +241,12 @@ def test_the_truth_test_keeps_the_two_suspects_apart(tmp_path, capsys):
     rows = list(read.load([path])["B-learned"].values())
     assert read.odd_rivers(rows) == (1.0, 1.0)
     assert read.per_100(rows, read.odd(0)) == read.per_100(rows, read.difference(0))
+    # The five places of a decision add up to the whole, and to the odd part without the first.
+    for kinds in ({"late": 0.3}, {"before": 1, "late": 0.3}, {"before": 2}):
+        rows = list(read.load([truth_file(tmp_path, "B-learned", 40, cost=3.0, most=1.4, **kinds)])["B-learned"].values())
+        five = [read.per_100(rows, read.place(0, k))[0] for k in range(5)]
+        assert math.isclose(sum(five), read.per_100(rows, read.difference(0))[0])
+        assert math.isclose(sum(five[1:]), read.per_100(rows, read.odd(0))[0])
 
 
 def test_a_table_number_read_twice_stops_the_truth_test(tmp_path):
