@@ -23,7 +23,7 @@ pub const STREETS: [Street; 3] = [Street::Flop, Street::Turn, Street::River];
 const LEAST: f64 = -10.0;
 
 /// Deals played at once; a table stops only between two of these.
-const BLOCK: u64 = 64;
+const BLOCK: u64 = 8;
 
 /// The bits of `weights` for `hand` on `board`: the base-2 logarithm of its weight over the mean
 /// weight of the hands the board leaves.
@@ -106,14 +106,16 @@ fn plain<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played, str
     ranges
 }
 
-/// Deals at `table` from the stream `seed` until `rivers` of them have a river with the hero in
-/// (or `most` are played), read by the file and by every searcher. The file plays the hero.
+/// Deals at `table` from the stream `seed` until `wanted[s]` of them have reached street `s` with
+/// the hero in, for each of [`STREETS`] (or `most` are played), read by the file and by every
+/// searcher. The file plays the hero. A street with enough isn't looked at any more: a guess on the
+/// river needs the solves of the flop and the turn, one on the flop needs none.
 pub fn read_table<B: Bucketer + Sync + Send + 'static>(
     file: &Arc<TableBlueprint<B>>,
     agents: &[Search6<B>],
     table: &Table,
     seed: u64,
-    rivers: usize,
+    wanted: [usize; 3],
     most: u64,
 ) -> TableLooks {
     let readers = agents.len() + 1;
@@ -125,14 +127,19 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
         limps: 0,
         limps_as_raises: 0,
     };
-    while out.by_reader[0][2].len() < rivers && out.deals < most {
+    loop {
+        let short: [bool; 3] = std::array::from_fn(|s| out.by_reader[0][s].len() < wanted[s]);
+        if !short.contains(&true) || out.deals >= most {
+            return out;
+        }
         let from = out.deals;
         let one = |k: usize| {
             let deal = from + k as u64;
             let hand = play(file, table, stream, deal, &mut |s, u| file_action(file, s, u));
             let limps = limps(file, &hand);
-            let by_street = STREETS.map(|street| {
-                let state = hand.start_of(street)?;
+            let by_street = std::array::from_fn::<_, 3, _>(|s| {
+                let street = STREETS[s];
+                let state = hand.start_of(street).filter(|_| short[s])?;
                 let public = PublicState::new(state);
                 let hole = state.hole_cards(HERO);
                 let mut looks = vec![look(&plain(file, &hand, street), state, 0.001)];
@@ -160,7 +167,6 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
             }
         }
     }
-    out
 }
 
 impl TableLooks {
@@ -171,6 +177,11 @@ impl TableLooks {
             by_reader: self.by_reader.iter().map(|r| std::array::from_fn(|s| only(&r[s]))).collect(),
             ..*self
         }
+    }
+
+    /// The hands of the street with the fewest.
+    pub fn hands(&self) -> usize {
+        self.by_reader[0].iter().map(Vec::len).min().unwrap_or(0)
     }
 
     /// The mean bits a look of `reader` (0 the plain file, then the searchers) at street `s`.

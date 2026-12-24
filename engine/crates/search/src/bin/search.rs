@@ -16,7 +16,7 @@
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
 //! search quality --agent NAME[,NAME...] [--checks abc] [--kinds river2,river3,turn2,flop2] [--spots N]
-//!                [--rivers N] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
+//!                [--hands F/T/R] [--decisions N] [--seeds A,B,C] [--tables DIR] [--threads T] [--out FILE]
 //!                (is a searcher any good: docs/research/runs/search_next/)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
@@ -568,7 +568,10 @@ fn quality(opts: &HashMap<String, String>) {
         plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,turn2,flop2")).collect();
     }
     plan.spots = get(opts, "spots", plan.spots);
-    plan.rivers = get(opts, "rivers", plan.rivers);
+    if let Some(hands) = opts.get("hands") {
+        let hands: Vec<usize> = hands.split('/').map(|n| n.parse().expect("--hands F/T/R")).collect();
+        plan.hands = hands.try_into().expect("--hands F/T/R: hands a table on each street");
+    }
     plan.decisions = get(opts, "decisions", plan.decisions);
     if let Some(seeds) = split("seeds") {
         let seeds: Vec<u64> = seeds.iter().map(|s| s.parse().expect("--seeds A,B,C")).collect();

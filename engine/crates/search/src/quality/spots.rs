@@ -170,6 +170,7 @@ pub struct Outcome {
 
 /// A spot and every searcher's outcome.
 pub struct Scored {
+    pub kind: SpotKind,
     pub table: &'static str,
     pub deal: u64,
     pub pot: f64,
@@ -188,6 +189,7 @@ pub fn score<B: Bucketer + Sync + Send + 'static>(
             _ => two(agents, spot, reference),
         }?;
         Some(Scored {
+            kind: spot.kind,
             table: spot.table,
             deal: spot.deal,
             pot: spot.state.pot() as f64,
@@ -302,6 +304,11 @@ fn two<B: Bucketer + Sync + Send + 'static>(
             turn_iterations: reference.iterations[1],
             river_iterations: reference.iterations[2],
             play: crate::solve::Play::Average,
+            // The update rule and storage that near a fine target soonest (0.5% of the pot in 200
+            // iterations of a turn, where the default had 1.65% after 109); how near is
+            // measured exactly either way.
+            method: subgame::Method::DCFR_PLUS,
+            precision: subgame::Precision::F32,
             ..agent.settings.two.clone()
         };
         let extras = Extras {
