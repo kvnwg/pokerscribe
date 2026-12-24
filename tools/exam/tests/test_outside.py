@@ -47,7 +47,7 @@ def lab(tmp_path):
     c = out.cfg
     c["agents"]["outsider"], c["pool"], c["strangers"] = "outside", ["rplus", "cousin", "stranger", "outsider"], ["stranger", "outsider"]
     c["engine"], c["cargo"] = {"path": os.path.join(J.ROOT, "engine")}, {"path": "cargo", "env": {}}
-    c["rows"]["new"]["sessions"] = {"strong": 15000, "weak": 18000, "outsider": 9000}
+    c["rows"]["new"]["sessions"] = {**M.SESSIONS, "outsider": 9000}
     return out
 
 
@@ -62,11 +62,14 @@ def test_its_tables_are_played_in_parts_beside_the_others(lab):
     assert code == 0
     assert [x for x in Stand.calls if x != "beside"] == ["fetch", "build", ("start", [8391, 8392]), "stop"]
     mine = lab.calls("strong:outside:127.0.0.1:8391-8392")
-    # Three parts of the version's table and one of the second name's, in each test.
-    assert len(mine) == Stand.calls.count("beside") == 2 * (3 + 1) and all("--threads 3" in c for c in mine)
+    # Three parts of the version's table and one of the second name's, in each test. The same in the other seating.
+    alone = lab.calls("lone:outside:127.0.0.1:8391-8392")
+    assert len(mine) == len(alone) == 2 * (3 + 1) and Stand.calls.count("beside") == 16
+    assert all("--threads 3" in c for c in mine + alone)
     assert [c.split("--first ")[1].split()[0] for c in mine[:4]] == ["0", "4000", "8000", "0"]
     whole = json.loads((lab.dir / R.play_name("versions", 1, "outsider")).read_text())
-    assert whole["sessions"] == 9000 and whole["outside"]["decisions"] == 9_000_000
+    turned = json.loads((lab.dir / R.turned_name("versions", 1, "outsider")).read_text())
+    assert whole["sessions"] == turned["sessions"] == 9000 and whole["outside"]["decisions"] == 9_000_000
     got = lab.reading()
     assert got["faults"] == [] and got["rows"]["new"]["verdict"] == R.READY
     assert "1 full-size strangers and needs 2" in (lab.dir / "exam-scorecard.md").read_text()
@@ -74,11 +77,13 @@ def test_its_tables_are_played_in_parts_beside_the_others(lab):
     # The same gain as at a table of one piece, and the error of all its sessions.
     f = R.minus(whole, "new", "best")
     assert abs(f.mean - 2.0) < 1e-9 and abs(f.se - 40 / 9000 ** 0.5) < 0.01
+    assert R.guest(got_all := {p.name: json.loads(p.read_text()) for p in lab.dir.glob("exam-*.json")})["decisions"] == 2 * 2 * 9_300_000
+    assert "part-turned-versions-1-outsider-002" in " ".join(got_all)
     # Everything is there: it isn't started again. A lost part is played alone.
     Stand.calls = []
     assert run(lab)[1] == 0 and Stand.calls == []
     (lab.dir / R.play_name("versions", 1, "outsider")).unlink()
-    (lab.dir / R.part_name("versions", 1, "outsider", 1)).unlink()
+    (lab.dir / R.part_name(R.play_name("versions", 1, "outsider"), 1)).unlink()
     before = len(lab.calls("exam play"))
     assert run(lab)[1] == 0 and Stand.calls.count("beside") == 1 and len(lab.calls("exam play")) == before + 1
     assert json.loads((lab.dir / R.play_name("versions", 1, "outsider")).read_text()) == whole
