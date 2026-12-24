@@ -223,6 +223,10 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
 
+With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
+writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200
+groups 47 GB less at the peak). It needs `training.dense` and `strategies`.
+
 A stop between a stage's save and its file is caught up when the run resumes. The export
 reads the tables in place (no copy of them), one part of cfr's index a thread on all the
 run's threads (`Mccfr::for_each_set_in`); each information set writes only its own
@@ -608,6 +612,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   stages, the first version's settings refused by `train` and `export`, and a heads-up spec
   refused; and at full size, `six-lean` with six seats (100 big blinds without limps, 50 with
   everyone's), the index run bit for bit.
+- `tests/big_tree.rs`: `six-mwi`, the bigger tree of `docs/research/runs/big_tree/PLAN.md`. It is the lab's
+  tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
+  plays at a table with today's.
 - `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
   a resume the run in one session, byte for byte; situations never visited or never averaged are
   exported by today's rule; the files load, map, play in the arena and are answered by BR6; the

@@ -1,0 +1,42 @@
+opponents                            hands | flop: looks, % at weight 0, % out of the solve, lift | turn | river | pots of two only: flop, turn, river out of the solve
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +1.15 +1.15 +1.13 +1.05 +0.81 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +1.47 +1.46 +1.44 +1.34 +1.04 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +1.77 +1.76 +1.74 +1.61 +1.28 +0.00
+   streets started per 100 hands, two players / more: flop 12.2 / 1.9, turn 7.2 / 0.6, river 4.3 / 0.2
+bp,bp,bp,bp,bp                       45394 |   7372   0.0   0.0  1.33 |   3841   0.0   0.1  1.70 |   2116   0.0   0.1  2.06 | 0.0 (5524) , 0.0 (3253) , 0.1 (1939) | updates kept 0.0% of 42946
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.42 -1.11 -0.74 -0.28 +0.03 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.87 -1.43 -0.96 -0.40 -0.02 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -2.28 -1.71 -1.15 -0.50 -0.06 +0.00
+   streets started per 100 hands, two players / more: flop 6.3 / 17.4, turn 6.1 / 12.5, river 5.6 / 8.5
+station,station,station,station,station   13708 |   7397   1.2   9.6 -1.25 |   5267   1.9  15.9 -1.65 |   3622   3.6  21.6 -2.01 | 9.3 (863) , 20.3 (837) , 31.2 (762) | updates kept 0.0% of 36723
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -0.80 -0.58 -0.32 +0.01 +0.21 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.24 -0.92 -0.56 -0.13 +0.14 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.72 -1.28 -0.83 -0.29 +0.06 +0.00
+   streets started per 100 hands, two players / more: flop 9.1 / 13.6, turn 7.1 / 10.0, river 5.7 / 6.7
+fish247,fish247,fish247,fish247,fish247   15294 |   6647   0.5   6.2 -0.64 |   4795   1.2  10.9 -1.01 |   3269   2.0  16.4 -1.44 | 7.2 (1388) , 14.8 (1084) , 24.2 (876) | updates kept 0.0% of 30886
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +0.95 +1.01 +1.05 +1.03 +0.84 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +0.76 +0.83 +0.91 +0.94 +0.80 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +0.07 +0.28 +0.47 +0.65 +0.65 +0.00
+   streets started per 100 hands, two players / more: flop 10.1 / 1.1, turn 5.7 / 0.8, river 3.8 / 0.5
+nit,nit,nit,nit,nit                  43570 |   5379   0.2   2.0  1.12 |   3164   0.2   2.0  0.99 |   2095   0.2   7.1  0.35 | 1.8 (4410) , 1.8 (2474) , 8.4 (1638) | updates kept 0.0% of 26027
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +0.86 +0.91 +0.95 +0.97 +0.82 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: +0.54 +0.62 +0.72 +0.81 +0.74 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -0.21 +0.02 +0.26 +0.51 +0.59 +0.00
+   streets started per 100 hands, two players / more: flop 10.6 / 1.5, turn 6.7 / 1.0, river 4.3 / 0.6
+tag,tag,tag,tag,tag                  43380 |   5960   0.2   1.3  1.03 |   3778   0.2   2.6  0.77 |   2430   0.3   9.0  0.08 | 1.0 (4589) , 2.4 (2908) , 10.5 (1874) | updates kept 0.2% of 35313
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -0.05 +0.07 +0.24 +0.45 +0.50 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -0.57 -0.34 -0.06 +0.27 +0.42 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.20 -0.81 -0.40 +0.06 +0.32 +0.00
+   streets started per 100 hands, two players / more: flop 9.6 / 2.9, turn 6.7 / 1.6, river 4.4 / 0.8
+lag,lag,lag,lag,lag                  41362 |   6494   0.4   3.3  0.12 |   4149   0.9   8.7 -0.35 |   2449   1.5  16.3 -0.92 | 3.3 (3974) , 9.6 (2767) , 17.7 (1809) | updates kept 0.5% of 48667
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.71 -1.35 -0.91 -0.36 +0.01 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -2.13 -1.62 -1.07 -0.43 +0.00 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -2.39 -1.78 -1.16 -0.47 -0.01 +0.00
+   streets started per 100 hands, two players / more: flop 7.0 / 4.0, turn 3.7 / 0.6, river 1.7 / 0.1
+maniac,maniac,maniac,maniac,maniac   39812 |   6380   1.4  12.5 -1.55 |   2013   2.0  21.1 -1.91 |    777   3.0  25.6 -2.13 | 11.9 (2798) , 20.5 (1491) , 24.7 (689) | updates kept 1.5% of 66014
+   flop bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -0.94 -0.65 -0.33 +0.05 +0.25 +0.00
+   turn bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.32 -0.93 -0.52 -0.05 +0.21 +0.00
+   river bits over a uniform range with a share of 0, 1, 5, 20, 50, 100% uniform mixed in: -1.86 -1.31 -0.79 -0.22 +0.13 +0.00
+   streets started per 100 hands, two players / more: flop 10.4 / 4.9, turn 7.3 / 2.1, river 5.0 / 1.1
+station,nit,tag,lag,maniac           39210 |   8214   0.9   9.0 -0.77 |   4601   1.2  14.5 -1.10 |   2801   1.7  20.5 -1.59 | 7.8 (4059) , 14.4 (2848) , 23.0 (1944) | updates kept 0.4% of 54166
+done9

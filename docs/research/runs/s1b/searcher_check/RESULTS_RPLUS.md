@@ -92,7 +92,9 @@ no deadline was set.
 
 ## Where the files are, and what is next
 
-- **The raw results and `read.json` are not in the repository yet.** They are on Kevin's Mac and in the run's bucket:
-  3.8 MB packed, sha256 `babb441eb424ad6ebcd00d5e288a1ffa79ac9463bfb3c16395b051182b1b46cb`. They are added later.
+- **The raw results and `read.json`** are in `results_rplus.tar.xz` here (3,733 files, 1.9 MB, sha256
+  `465fb3299ad18f7c4feb5acba280fd4b086c051f0e21d62003fdb59551de19c8`). Unpack it and run
+  `prepare.py result strength-rplus FOLDER/rplus`: it prints the figures above again. It holds every file of the
+  run's download except the compiled engine.
 - **The plan's next two runs are not launched**: R4's leaf tables, then the exploiters. They wait for Kevin's
   decision about the base file, and each needs its own cap.

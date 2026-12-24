@@ -1,0 +1,19 @@
+2026-12-23T19:11:49Z build
+2026-12-23T19:12:27Z train seed 2, 300,820,1800,3600 s
+2026-12-23T20:12:42Z train seed 3, 300,820,1800,3600 s
+2026-12-23T21:12:46Z every pair, both ways
+2026-12-23T21:20:57Z one new (seed 2) among five old
+2026-12-23T21:21:18Z one old among five new (seed 2)
+2026-12-23T21:21:39Z one new (seed 3) among five old
+2026-12-23T21:22:02Z one old among five new (seed 3)
+2026-12-23T21:22:26Z fcpa6 against old
+2026-12-23T21:25:25Z wide-T against old
+2026-12-23T21:37:09Z fcpa6 against new2
+2026-12-23T21:39:28Z wide-T against new2
+2026-12-23T21:47:52Z fcpa6 against new3
+2026-12-23T21:50:05Z wide-T against new3
+2026-12-23T21:58:23Z fcpa6, new2 minus old
+2026-12-23T21:58:24Z fcpa6, new3 minus old
+2026-12-23T21:58:24Z wide-t, new2 minus old
+2026-12-23T21:58:25Z wide-t, new3 minus old
+2026-12-23T21:58:25Z all done
