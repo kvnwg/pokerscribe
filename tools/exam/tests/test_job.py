@@ -441,7 +441,9 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert R.full_strangers(cfg) == (["outside", "second"] if cfg is version else [])
     # The trial and its second look are the exam as it was then: one seating. Every later one has both.
     for key in ("both_seatings", "old_tables", "b0"):
-        assert key not in trial and key not in second and version[key]
+        assert key not in trial and key not in second and key in version
+    # The seven old tables were reported in two exams of new versions, the first one and the outside bot's, and no more since.
+    assert version["both_seatings"] and version["b0"] and MC.first()["old_tables"] and not version["old_tables"]
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]

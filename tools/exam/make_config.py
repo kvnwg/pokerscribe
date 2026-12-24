@@ -50,6 +50,10 @@ FIXED = "r-plus"
 # The file the next exam is about, once its training has passed: name, file, bytes, sha256 and run, written from the training's own
 # record (docs/research/runs/exam/next/prepare.py). It keeps its name here, so BEST can name it.
 NEXT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "next", "file.json")
+# Whether that file sits there with the council on top as well: a switch, and the owner's words (``next_settings``). The council is the frozen one of the
+# outside bot's exam, option for option.
+NEXT_COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "next", "settings.json")
+FROZEN_COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside", "council-pays-first.json")
 # The council's settings. Its own session fills them once they are frozen; until then no config is written.
 COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council", "settings.json")
 COUNCIL_SEED = 1316716      # the first of three judging seeds that nobody has used
@@ -84,9 +88,9 @@ def br6(millions: int, hands: int) -> dict:
 
 BR6_THEN, BR6 = br6(600, 6), br6(1800, 6)
 # Sessions a table and test: a standard error of 0.22 or less a question. "turned": one strong file among five of it.
-# "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
+# "old": the seven old tables. They were reported in the first two exams of new versions (exam/first/ and exam/outside/), as fixed before, and no more since.
 FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
-OLD_TABLES = True
+OLD_TABLES = False
 # B0 plays so many sessions of each weak table and test (tools/exam/b0.py): both tests give an error of 1 to 1.7 a kind.
 B0_SESSIONS = 1000
 # The outside bot answers slowly. With this many sessions the question still has its 0.22, even with only two other
@@ -245,14 +249,37 @@ def our_files() -> dict:
     return {**STRONG, x["name"]: {**{k: x[k] for k in ("file", "bytes", "sha256")}, "cards": "k200", "read": READ}}
 
 
-def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
+def read_by_us(cfg: dict) -> dict:
+    """The outside bot sits at the tables, its file played by our own reader: the same bot to the last digit, without its program and the lock around it
+    (exam/outside/PLAN.md, "B as a stranger in other exams"). It is as fast as a file of ours, so it has their sessions. Every table keeps its cards,
+    whoever else sits the exam."""
+    cfg["agents"]["bot"], cfg["fetched"], cfg["same cards"] = "plcp:{b}", ["b"], True
+    cfg["pool"], cfg["strangers"] = cfg["pool"] + ["bot"], cfg["strangers"] + ["bot"]
+    return cfg
+
+
+def version(name: str, file: str, size: int, sha: str, seed: int, *, reader: bool = False, council: Optional[dict] = None) -> dict:
     """The exam of one new plain file: against today's best in its seat, among today's best and the strangers. R+ has no table of its
-    own then. It plays in the version's seat at every table, and the attackers and the known bad versions use it."""
+    own then. It plays in the version's seat at every table, and the attackers and the known bad versions use it. ``reader``: the outside bot is played by our
+    own reader (``read_by_us``). ``council``: the same file sits a second time with the council on top, a version of its own (``next_settings``)."""
     have = our_files()
     files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
     files[name] = {"file": file, "bytes": size, "sha256": sha, "cards": "k200", "read": READ}
-    return with_strangers(strong(name, f"The exam of {name}, against {BEST}.", seed, files, [{"name": name}], [BEST], kept(),
-                                 best=BEST, br6=BR6, old_tables=OLD_TABLES))
+    cfg = with_strangers(strong(name, f"The exam of {name}{', alone and with the council on top' if council else ''}, against {BEST}.", seed, files,
+                                [{"name": name}], [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=not reader)
+    cfg = read_by_us(cfg) if reader else cfg
+    if council:
+        if not reader:
+            raise ValueError("two versions meet the same cards only with the outside bot played by our reader")
+        top = f"{name}-council"
+        cfg["agents"][top] = council_on(cfg["agents"][name], council["options"])
+        cfg["rows"][top] = {"agent": top, "group": "council", "attack": True, "br6": NOT_A_FILE, "sessions": COUNCIL_ON_NEXT, "through": name, "beside": [
+            *council_beside(name, council), *([f"The two free tests on lab files of the same tree, before this exam: {council['free tests']}"] if council["free tests"] else []),
+            f"Its figures are read in two steps, each on this test's own cards: what the council adds to {name}, on its own few sessions, and how that file alone does, "
+            f"on its many more. The first sessions are the same ones, and the errors count that. The owner on this: {council['owner on two steps']}"]}
+        # If the time ends, only this version has no answer: its tables come after everything that the file's own answer needs.
+        cfg["keep"], cfg["last"] = ["council"], [["council", part] for part in ("strong", "weak", "turned")]
+    return cfg
 
 
 # The file underneath the council, in this one place. Alone it is also what the council has to beat. Another base later: change it here
@@ -299,7 +326,37 @@ def council_settings(x: Optional[dict] = None) -> dict:
 # The council thinks for milliseconds where a file needs microseconds, and its notes after each hand cost more than its decisions, so it
 # plays fewer sessions (exam/council/QUESTIONS.md, "Time and price"). "strong" is large enough to tell a loss of 0.5 bb/100 to strangers from 0.75.
 COUNCIL_SESSIONS = {"strong": 4000, "weak": 1000, "turned": 900, "old": 150}
+OUT = "no"      # a version that is left out
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
+
+
+# On the next new file, read in two steps: they only have to show what the council adds to that file (exam/next/PLAN.md, "The sizes").
+COUNCIL_ON_NEXT = {"strong": 1000, "weak": 1000, "turned": 200}
+
+
+def next_settings(x: Optional[dict] = None) -> Optional[dict]:
+    """Whether the next new file sits its exam with the council on top too, and with which words (``x``: made-up ones, for tests and the lab), all in
+    words. None with the switch ``council`` on "no". With "yes": the frozen council's settings, and with them the ``free tests`` that the pair had to pass
+    on lab files (they may stay blank), ``owner on memory`` (``council_settings``) and ``owner on two steps``. ``council's code``: the mark of the code
+    that was seen to play the frozen council's very hands (exam/next/prepare.py, ``sources``)."""
+    if x is None:
+        with open(NEXT_COUNCIL, encoding="utf-8") as f:
+            x = json.load(f)
+
+    def need(ok: bool, what: str) -> None:
+        if not ok:
+            raise SystemExit(f"{NEXT_COUNCIL}: {what}")
+
+    words = ("council", "council's code", "free tests", "owner on memory", "owner on two steps")
+    need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
+    need(x["council"] in ("yes", OUT), f"council is yes or {OUT}")
+    if x["council"] == OUT:
+        return None
+    blank = [k for k in words if k != "free tests" and not x[k].strip()]
+    need(not blank, f"{', '.join(blank)} still empty, and the council sits")
+    with open(FROZEN_COUNCIL, encoding="utf-8") as f:
+        page = json.load(f)
+    return {**council_settings({**page, "owner on memory": x["owner on memory"]}), **{k: x[k] for k in ("council's code", "free tests", "owner on two steps")}}
 
 
 def council_on(player: str, options: str) -> str:
@@ -335,7 +392,6 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
 OWN_RULE = "its own rule"       # what the outside bot does where its file has no answer: 400 random endings against the price
 
 
-OUT = "no"      # a version that is left out
 # The options that a search on R4's river may have, in pots of two, or in bigger ones too (``multi=average``). No clock (a match must repeat), no other
 # street, no blind guess that grows, and no focus on its own hand: with it every hand has a solve of its own, and no attacker could read it.
 THREE = r"(\d+|none)/(\d+|none)/(\d+|none)"
@@ -474,7 +530,7 @@ def outside(made_up: Optional[dict] = None) -> dict:
         {"name": n, "br6": NO_SEARCH} for n, there in (("b-river", over), ("r4-river", river), (FIFTH, fifth)) if there]
     names = [v["name"] for v in versions if v["name"] != "b" or x["b"]]
     cfg = with_strangers(strong("outside-2" if fifth else "outside", f"The outside bot's exam: {', '.join(names)}, against {BEST}.", x["seed"], files, versions,
-                                [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
+                                [BEST], kept(), best=BEST, br6=BR6, old_tables=True), guest=False)
     cfg["fetched"], cfg["same cards"] = ["b"], True
     cfg["agents"]["bot"], cfg["attack"] = "plcp:{b}", dict(GUEST_DEALS)
     cfg["pool"] = cfg["pool"] + ["bot"]
