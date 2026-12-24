@@ -1,21 +1,37 @@
 # Should the outside bot's file B be our base?
 
-24 December 2026, $0. **Status: nothing is measured yet. The answer is open.** The programs are built and tested on a stand-in, B's
-file is on the machine with the right checksum, but B itself doesn't run here yet.
+24 December 2026, $0. **Status: nothing is measured yet. The answer is open.**
+
+**The session that was to run it no longer has B either** (24 December, 08:45 UTC, `claude/outside-weak-1`). It played B on 23 December, but its
+container now holds only B's source code, at the right commit. The weights (28.3 GB), the card groups and the built server are gone. It was
+told not to download anything again, so it stopped: no short run, no check, no session at the weak tables, no speed.
+
+So one session has the file without the source, and the other the source without the file. The programs here are built and tested on a stand-in.
 
 ## Needs a decision
 
 | What stops it | What would free it |
 | --- | --- |
-| **B's program can't be built here.** This session may read our own repository only. Its request to add B's (`markokraemer/poker-sharingan`) was refused by the session's permission check, and it didn't go around that | Somebody allows that repository for the session. Then part 1 can start after a build and the short run |
+| **No session has both B's program and B's file.** The one that wrote this kit has the file, but may not read B's repository (`markokraemer/poker-sharingan`). The one with the source has lost the file | One of two: allow the second session to download the same file again (28.6 GB, free, the checksums are fixed in `download.sh`; 55 GB are free there), or allow that repository for the first. Then part 1 can start after a build and the short run |
 | **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it |
 
 ## Found on the way
 
 **Our adapter can't see when B has no stored answer.** In one and the same match, against five calling stations, the author's program counted
-34% of B's decisions without one (`results/bench-station.txt`). Ours counted 0 of 211,955 (`results/station.json`): the answer's `source` says
-"blueprint" either way. So "always with a stored answer", in `full_size/RESULTS.md` and in the exam's `first/RESULTS.md`, **isn't shown**.
-Their scores aren't touched. The new code splits B's result by how it answered, but it first has to be told where B says so.
+34% of B's decisions without one (`results/bench-station.txt`). Ours counted 0 of 211,955 (`results/station.json`). So "always with a stored
+answer", in `full_size/RESULTS.md` and in the exam's `first/RESULTS.md`, **isn't shown**. Their scores aren't touched.
+
+**Why, now read in the source: its server never says so.** (`sharingan-1/search/src/bp.rs`, `dist`; `arena/bench/src/bp.rs`, `fallback_action`.)
+"fallback" is only for a hand it can't follow. If the situation just isn't in the file, it plays a **simple rule** and still says "blueprint". The rule
+deals 400 random endings and compares its chance to win with the price: fold, call, or bet about the pot.
+
+- **How to see it from outside.** The rule gives one move, with chance 1. A stored answer lists every move of the menu, those with chance 0
+  too. So **exactly one listed chance means "not stored"**. The new code doesn't count that yet, and it needs a check on B itself.
+- **What is known of the share**, from the author's program on 23 December: 34% against calling stations, and under 1% against its
+  tight-aggressive test player. At our three weak kinds it isn't known.
+- **What it means for part 1.** Against players who call a lot, a good part of B's result may be this rule's and not the file's.
+- **For the attackers' shortcut.** The rule's random endings depend on the exact cards, suits too. So where nothing is stored, hands that differ only in
+  the names of suits can get different answers, and `?suits=on` isn't exact there. "One question a card group" isn't either.
 
 ## The reading, fixed before the first real session
 
