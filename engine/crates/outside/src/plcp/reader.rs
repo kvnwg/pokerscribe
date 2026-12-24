@@ -631,12 +631,14 @@ pub fn table_seat(name: &str) -> Option<Result<OtherSeat, String>> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::small::make::{make, Source};
     use super::super::tests::{file, temp};
     use super::*;
     use nlhe::Config;
 
-    /// A reader of a made-up file for one situation before the flop. Its groups 0 to 99 have an entry.
-    fn made_up(name: &str, state: &State) -> Reader {
+    /// Readers of a made-up file for one situation before the flop: as the bot's project would publish it, and kept
+    /// by line. Its groups 0 to 99 have an entry.
+    fn made_up(name: &str, state: &State) -> [Reader; 2] {
         let (walk, _) = Walk::to(&PublicState::new(state));
         let n = walk.moves().as_slice().len();
         let entries: Vec<(u64, Vec<u8>)> = (0..100)
@@ -660,11 +662,18 @@ mod tests {
             f.set_len(hands * 2).unwrap();
         }
         let path = temp(name, &file(&entries));
-        let reader = Reader::open(&path, &dir).unwrap();
+        let by_line = dir.join("by-line");
+        make(&Source(path.to_str().unwrap().into()), &by_line, &dir, 2).unwrap();
+        let readers = [&path, &by_line].map(|p| Reader::named(&format!("{}?tables={}", p.display(), dir.display())).unwrap());
+        assert!(matches!(readers[1].file, File::ByLine(_)));
+        // Card groups it wasn't made for are refused.
+        std::fs::write(dir.join("meta.txt"), "buckets 200 200 100\n").unwrap();
+        assert!(Reader::open(&path, &dir).is_ok());
+        assert!(Reader::open(&by_line, &dir).err().unwrap().to_string().contains("card groups a street"));
         // The parts stay mapped.
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir_all(dir).unwrap();
-        reader
+        readers
     }
 
     #[test]
@@ -690,9 +699,11 @@ mod tests {
             let mut state = State::from_seed(&config, 1);
             hand.iter().for_each(|&a| state.apply(a).unwrap());
             let public = PublicState::new(&state);
-            let reader = made_up(name, &state);
+            let [published, reader] = made_up(name, &state);
             let hands: Vec<_> = (0..NUM_COMBOS).map(combo_cards).collect();
             let all = reader.all_hands(&public);
+            let theirs = published.all_hands(&public);
+            assert_eq!((&all.moves, &all.chances), (&theirs.moves, &theirs.chances));
             let of_all = |h: usize, a: Action| -> f64 {
                 let c = all.moves.iter().zip(all.chances[h]);
                 c.filter(|m| *m.0 == a).map(|m| m.1 as f64).sum()
@@ -701,7 +712,9 @@ mod tests {
             let mut unstored = vec![false; NUM_COMBOS];
             reader.unstored(&public, &hands, &mut unstored);
             for (&hand, &unstored) in hands.iter().zip(&unstored) {
-                assert_eq!(reader.answer(&at, hand, &[]).stored, !unstored);
+                let one = reader.answer(&at, hand, &[]);
+                assert_eq!(one.stored, !unstored);
+                assert_eq!(one, published.answer(&at, hand, &[]));
             }
             let mut by_rule = 0;
             for &a in &all.moves {
@@ -726,7 +739,7 @@ mod tests {
     #[test]
     fn a_version_built_on_the_bot_makes_the_bots_moves() {
         let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
-        let reader = Arc::new(made_up("beside", &State::from_seed(&config, 1)));
+        let [_, reader] = made_up("beside", &State::from_seed(&config, 1)).map(Arc::new);
         let played = |bot: Agent| {
             let mut agents = vec![bot];
             agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).unwrap()));

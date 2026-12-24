@@ -10,11 +10,13 @@ use super::super::walk::{key, Walk};
 
 /// Moves after which the walk is split among the threads.
 const SPLIT_AT: usize = 9;
-/// The first bits of a key say which bucket it is in, the next 16 are kept.
+/// At most so many first bits of a key say which bucket it is in. The next 16 are kept.
 const BUCKET_BITS: u32 = 28;
 
 /// All keys, 16 bits each and their bucket: enough to say "surely not there" or "very likely there".
 pub struct Prints {
+    /// The first bits that say which bucket: about 8 to 16 keys share one.
+    bits: u32,
     /// Where each bucket starts; one more at the end.
     starts: Vec<u32>,
     prints: Vec<u16>,
@@ -24,23 +26,25 @@ impl Prints {
     /// For `n` keys that come in rising order.
     pub fn new(n: usize) -> Prints {
         assert!(n < u32::MAX as usize, "more entries than 32 bits count");
+        let bits = (n / 8).max(1).ilog2().clamp(1, BUCKET_BITS);
         Prints {
-            starts: Vec::with_capacity((1 << BUCKET_BITS) + 1),
+            bits,
+            starts: Vec::with_capacity((1 << bits) + 1),
             prints: Vec::with_capacity(n),
         }
     }
 
     pub fn push(&mut self, key: u64) {
-        let bucket = (key >> (64 - BUCKET_BITS)) as usize;
+        let bucket = (key >> (64 - self.bits)) as usize;
         while self.starts.len() <= bucket {
             self.starts.push(self.prints.len() as u32);
         }
-        self.prints.push((key >> (48 - BUCKET_BITS)) as u16);
+        self.prints.push((key >> (48 - self.bits)) as u16);
     }
 
     /// After the last key.
     pub fn done(&mut self) {
-        self.starts.resize((1 << BUCKET_BITS) + 1, self.prints.len() as u32);
+        self.starts.resize((1 << self.bits) + 1, self.prints.len() as u32);
     }
 
     /// Which of `groups` card groups very likely have an entry for `line`, a bit each.
@@ -53,12 +57,12 @@ impl Prints {
         // One step for all keys, then the next: the processor waits for many of them at once.
         let mut ranges = [(0u32, 0u32); 256];
         for (r, k) in ranges.iter_mut().zip(keys.iter()) {
-            let b = (k >> (64 - BUCKET_BITS)) as usize;
+            let b = (k >> (64 - self.bits)) as usize;
             *r = (self.starts[b], self.starts[b + 1]);
         }
         let mut out = Bits::default();
         for (g, (&(lo, hi), k)) in ranges.iter().zip(keys.iter()).enumerate() {
-            let print = (k >> (48 - BUCKET_BITS)) as u16;
+            let print = (k >> (48 - self.bits)) as u16;
             if self.prints[lo as usize..hi as usize].contains(&print) {
                 out.set(g);
             }

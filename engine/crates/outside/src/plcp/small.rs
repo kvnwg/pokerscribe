@@ -475,9 +475,7 @@ mod tests {
         files.make("new", 2);
         let fails = |entries: &BTreeMap<u64, Vec<u8>>| {
             let other = Files::new("differs-old", entries);
-            let e = check(&other.old(), &files.at("new"), 2).unwrap_err().to_string();
-            println!("{e}");
-            e
+            check(&other.old(), &files.at("new"), 2).unwrap_err().to_string()
         };
         let (&key, chances) = entries.iter().nth(1000).unwrap();
         let chances = chances.clone();
