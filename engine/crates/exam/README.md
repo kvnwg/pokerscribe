@@ -169,6 +169,10 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
 - **The outside bot's file as a version** (`docs/research/runs/exam/outside/`): `fetched` names it, and `plcp:{b}` plays it with our own reader. The job
   downloads the file with the checksums pinned in `tools/outside_bot/bot.py`. Nothing of the bot's program is downloaded, built or started then.
+- **Several versions of different sizes in one exam**: `"same cards": true` gives every table its own cards, whoever sits there and however many sessions they play. Then one version left out
+  changes nothing for the others. `keep` names the groups whose sessions are kept one by one, so that two versions can be compared on the same cards afterwards.
+- **Who is a stranger** is asked for each version by itself: a file whose own cards are a table's cards never counts that table as a stranger's, and never sits at a table of its own copies. The two
+  full-size strangers are counted for each version too.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
   (`exam/trial/results/exam-prepared.json`) and fetch it from the bucket.
 
