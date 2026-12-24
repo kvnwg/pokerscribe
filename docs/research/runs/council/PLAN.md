@@ -587,7 +587,7 @@ and pushed since 10:35 UTC, so now it may be opened. The manager's rule and size
 
 One reading. No second try with other settings, whatever comes out, and the council stays as it is.
 
-**Added after the branch was opened, before any figure (10:46 UTC).** These players have a memory: a big loss stings for 12 hands, folding bores them, and during a hand they stick with a
+**Added after the branch was opened, before any figure (10:44 UTC).** These players have a memory: a big loss stings for 12 hands, folding bores them, and during a hand they stick with a
 few hands they picture. "Priced" is only right for players without one. So every play-out starts from an exact copy of each player as they were at that moment. In a trial the copies
 made all 7,770 moves the players had made. What our moves do to their later mood is only in the chips. If priced and chips disagree by more than two errors, I say so
 and the chips count.
