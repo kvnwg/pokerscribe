@@ -401,18 +401,23 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     assert J.plays(longer) == [] and J.answered(longer) == ["r-plus", "cut"]
 
 
-def without_pins(cfg):
-    """A config's text without the sha256s of this checkout's code."""
+def as_pinned(cfg, engine, python, trainer):
+    """A config's text, byte for byte as ``make_config`` writes it, with the sha256s of another day's code."""
     cfg = json.loads(json.dumps(cfg))
-    cfg["engine"]["digest"], cfg["python"], cfg["trainer"]["files"] = "", {}, {}
+    cfg["engine"]["digest"], cfg["python"], cfg["trainer"]["files"] = engine, python, trainer
     return json.dumps(cfg, indent=1) + "\n"
 
 
 def test_the_exams_that_were_played_keep_their_configs():
-    """To the last byte, but for the pins on the code: the trial's is in the repo, the first real exam's was made on 24 December 2026."""
+    """To the last byte. The trial's config is in the repo. Of the first real exam's the job wrote down the start of its sha256
+    (exam/first/results/raw.tar.xz, exam-job.json); the pins are those of the commit it was launched from, 434a1c2."""
     with open(os.path.join(MC.RUN, "trial.json"), encoding="utf-8") as f:
-        assert without_pins(json.load(f)) == without_pins(MC.trial())
-    assert sha(without_pins(MC.first())) == "afc22edfe6f0b21c168af38dc6b52ee215c688aa32a9fe32682f6c821e16d40c"
+        text = f.read()
+    old = json.loads(text)
+    assert as_pinned(MC.trial(), old["engine"]["digest"], old["python"], old["trainer"]["files"]) == text
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "first_exam_pins.json"), encoding="utf-8") as f:
+        pins = json.load(f)
+    assert sha(as_pinned(MC.first(), **pins)).startswith("88ac35d9ce872b43")
 
 
 def test_a_new_version_meets_todays_best_and_the_fixed_file():
