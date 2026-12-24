@@ -2,6 +2,8 @@
 
 24 December 2026. On paper only, no code. Two matches are behind it: ours (`RESULTS.md`) and the outside bot's file B (`../../outside_bot/river/RESULTS.md`).
 
+**Step 1 is planned: `TRUTH.md`.**
+
 ## Why
 
 | The five others play | River search wins, bb/100 |
