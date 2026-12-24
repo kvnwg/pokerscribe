@@ -16,6 +16,37 @@ pub fn turn(s: &State, us: usize) -> u64 {
     1 + s.history().iter().filter(|m| m.seat as usize == us).count() as u64
 }
 
+/// Multiplies each hand's weight by the chance that our own file does `did` with it at `s`, a raise
+/// being whatever isn't something else, whatever its size. Hands with a card of the board get 0.
+pub(crate) fn weigh_as_file(s: &State, did: Did, file: &dyn File, weights: &mut [f32]) {
+    let hands = &Starts::get().hands;
+    let board = mask(s.board());
+    for (w, h) in weights.iter_mut().zip(hands) {
+        if board & mask(h) != 0 {
+            *w = 0.0;
+        }
+    }
+    let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
+    let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
+    let kinds: &[Action] = match did {
+        Did::Raise if Facts::of(s).free() => &[Action::Check],
+        Did::Raise => &[Action::Fold, Action::Call],
+        Did::Fold => &[Action::Fold],
+        Did::Check => &[Action::Check],
+        Did::Call => &[Action::Call],
+    };
+    let public = lbr::PublicState::new(s);
+    let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
+    for &kind in kinds {
+        file.action_prob_for_range(&public, kind, &held, &mut one);
+        chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
+    }
+    for (&i, x) in live.iter().zip(chance) {
+        let x = if did == Did::Raise { 1.0 - x } else { x };
+        weights[i] *= x.max(LEAST_OF_FILE) as f32;
+    }
+}
+
 /// What the table saw in this hand.
 #[derive(Default)]
 pub struct Reading {
@@ -49,35 +80,7 @@ impl Reading {
         let p = s.current_player().expect("somebody is to act");
         self.boards.see(s.board());
         self.seen[p].push(Seen::new(s, action));
-        let hands = &Starts::get().hands;
-        let weights = self.as_file[p].get_or_insert_with(|| vec![1.0; HANDS]);
-        let board = mask(s.board());
-        for (w, h) in weights.iter_mut().zip(hands) {
-            if board & mask(h) != 0 {
-                *w = 0.0;
-            }
-        }
-        let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
-        let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
-        // A raise is whatever isn't something else, whatever its size.
-        let raised = Did::of(action) == Did::Raise;
-        let kinds: &[Action] = match action {
-            Action::RaiseTo(_) if Facts::of(s).free() => &[Action::Check],
-            Action::RaiseTo(_) => &[Action::Fold, Action::Call],
-            Action::Fold => &[Action::Fold],
-            Action::Check => &[Action::Check],
-            Action::Call => &[Action::Call],
-        };
-        let public = lbr::PublicState::new(s);
-        let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
-        for &kind in kinds {
-            file.action_prob_for_range(&public, kind, &held, &mut one);
-            chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
-        }
-        for (&i, x) in live.iter().zip(chance) {
-            let x = if raised { 1.0 - x } else { x };
-            weights[i] *= x.max(LEAST_OF_FILE) as f32;
-        }
+        weigh_as_file(s, Did::of(action), file, self.as_file[p].get_or_insert_with(|| vec![1.0; HANDS]));
     }
 
     /// The mean of a seat's weights as a copy of our file over the hands without a card of `dead`:

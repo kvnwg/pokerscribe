@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import signal
 import stat
 import subprocess
@@ -351,6 +352,25 @@ def test_the_settings_hold_no_private_name_and_pass_the_checks(tmp_path):
     got = S.parse_env_file((tmp_path / "cloud-council.env").read_text())
     assert got["PROJECT"] == "p-1" and got["RUN_NAME"] == raw["RUN_NAME"]
     assert "already exists" in prep.settings(str(tmp_path))
+
+
+def test_the_bundle_holds_every_file_its_python_imports(tmp_path):
+    """The machine gets nothing but the bundle: the job must import from it, without the repo."""
+    from tools.cloud import control, settings as S
+    raw = S.parse_env_file(open(os.path.join(RUN, "cloud-council.env.example"), encoding="utf-8").read())
+
+    def starts(packages, folder):
+        for name, src in control.python_file_list(S.Settings({"TRAINER_PYTHON_PACKAGES": packages})):
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, folder / name)
+        code = f"import sys; sys.path.insert(0, {str(folder / 'python')!r}); import {raw['TRAINER_PYTHON_MODULE']}"
+        return subprocess.run([sys.executable, "-I", "-c", code], cwd=folder, capture_output=True, text=True)
+
+    got = starts(raw["TRAINER_PYTHON_PACKAGES"].split(","), tmp_path / "bundle")
+    assert got.returncode == 0, got.stderr
+    # The list of 23 December 2026, which left out tools/multiway_guard.py.
+    short = starts(["tools/council", "tools/s1b_b"], tmp_path / "short")
+    assert short.returncode != 0 and "multiway_guard" in short.stderr
 
 
 def test_every_launch_command_stands_alone():
