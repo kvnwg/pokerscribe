@@ -20,7 +20,7 @@ three or more players see**:
 
 - Repairs 3 and 4 and the growing share aren't in (`README.md`, step 6.2).
 - **Hands whose flop only two see are played by the file, for all three** (`flops=big`). There `two` and `all` would play the same moves anyway,
-  so `all` minus `two` is the same number to the last digit, and the match costs a fraction (checked on 60 pilot sessions
+  so `all` minus `two` is the same number to the last digit, and the match costs a fraction (checked on 50 pilot sessions
   at three tables: the same sums, an eighth to a third of the time). It also means that this match says nothing about those hands.
   Search passed its paid test there.
 
@@ -51,21 +51,21 @@ From a pilot of 20 short sessions a table (seed 1,316,660, read for spread and t
 
 | Table | Seconds on one core | Spread of `all` minus `two`, bb/100 |
 | --- | --- | --- |
-| `stations` | 600 | 88 |
+| `stations` | 566 | 88 |
 | `formula` | 216 | 20 |
 | `amateur` | 365 | 20 |
 | `learned` | 171 | 25 |
-| `strangers` | 150 | 22 |
+| `strangers` | 117 | 24 |
 
 - The stations have by far the widest spread, so they get twice the sessions. They still count as one table of five.
 - **One machine's night: 16 rounds, 64 sessions a table and 128 at the stations.** About 9 hours of play on 4 cores, after 2 hours of making files.
 
 | Machines, one night each | Core hours of play | Error of the average | Passes if the true gain is 1 | If it is 2 |
 | --- | --- | --- | --- | --- |
-| 1 | 37 | 1.9 | 7% | 17% |
-| 4 | 150 | 0.95 | 17% | 54% |
-| **10** | **374** | **0.60** | **37%** | **91%** |
-| 20 (or two nights) | 750 | 0.43 | 64% | near 100% |
+| 1 | 36 | 1.9 | 7% | 17% |
+| 4 | 142 | 0.95 | 17% | 54% |
+| **10** | **356** | **0.60** | **37%** | **91%** |
+| 20 (or two nights) | 710 | 0.43 | 64% | near 100% |
 
 - **Said plainly:** the audit guessed that this repair is worth about +3 at stations, +1 on average over weak tables and next to nothing among
   copies. If that is right, ten machines will more likely say "not clear" than "yes". They would show a gain or a loss of 2 or more.
