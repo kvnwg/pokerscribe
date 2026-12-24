@@ -43,3 +43,7 @@
 2026-12-24T17:53:11Z amateur from 600200 done
 2026-12-24T17:54:48Z learned from 600200 done
 2026-12-24T17:55:42Z strangers from 600100 done
+2026-12-24T17:58:05Z formula from 600220 done
+2026-12-24T18:00:05Z amateur from 600220 done
+2026-12-24T18:01:39Z learned from 600220 done
+2026-12-24T18:02:34Z strangers from 600110 done
