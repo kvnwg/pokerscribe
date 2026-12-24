@@ -11565,6 +11565,36 @@ the council, same deals, ± one standard error. Seeds 1,316,951 to 1,316,982.
 - **Limits:** people of 2009, no attacker yet, one small stranger, and sessions cut short by the clock at slow tables.
 - Nothing is adopted. Next: the council in the real code (step 5.1), $0.
 
+## The council in the real code, part 2: a fixed strategy that loses nothing (23 Dec 2026, $0)
+
+Plan, rules and the whole tables: `runs/council/PLAN.md`. The fixed version always gives the same answer in the same spot.
+Against the audit's version, whose dice come from the deal, at the exam's three weak kinds (tuning seeds), on a lab file with 200 card
+groups. Same cards and dice, sessions of 300 hands, 100,200 hands a version and kind. bb/100, priced, average of the three kinds.
+
+- **With 6 models of each kind** (tables 1,316,611, cards 1,317,121): +1.2 ± 0.5 over the audit's version. The salt doesn't matter
+  (three tried, at most 0.4 ± 0.3 apart). **Which six does:** one set is +1.9 ± 0.3 ahead of the other two. By the rule written before,
+  the set grew.
+- **With 12** (tables 1,316,607, cards 1,317,122): **+1.7 ± 0.5** over the audit's version, and no set of three differs (at most
+  0.5 ± 0.4). In chips won +0.8 ± 0.7, so no proof of a gain, but no loss either. 24 win no more (+0.2) and take a fifth longer.
+- **Taken:** 12 of each kind, set 0, salt 1. A move takes 2.4 ms on average, the audit's version 7.3.
+- **No peeking:** on the real file, the hidden cards dealt again and the chairs moved at 9,529 spots, with notes and without: no answer differs.
+- **Limits:** the lab file had 16 million rounds of training, not the 80 million of a real one, because of memory and time.
+
+## The council in the real code, parts 4 and 5: attackers and decision times (24 Dec 2026, $0)
+
+Plan, rules and the whole tables: `runs/council/PLAN.md`. The lab file with 200 card groups, LBR6 fcpa6, bb/100, all-in equity. Two versions: *with* notes and
+gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
+
+- ***Without* gives an attacker +14.9 ± 2.7 more** than the plain file (20,000 deals). The exam allows 10. *With* gives -0.3 ± 0.2: the attacker is a
+  stranger in every hand, so the gate stays shut.
+- **The two-step attack on *with*** (act weak, then strike while the notes stand still; the line is +5 over a session of 300 hands). After 50, 150 and 300
+  hands: at most +0.9 ± 7.5. After 10 hands, added after that look: **+6.5 ± 1.8, above the line**. One odd hand opens the gate.
+- **A first cure, a cap on what one hand may say:** the same attack falls to -0.9 ± 0.8. It costs 2.6 ± 0.5 against weak players. **But somebody who
+  knows it** limps at every chance for 20 hands, and then the attack is worth **+16.0 ± 4.3** (without the cap +18.4 ± 4.3 after 5 hands). So it is no cure.
+- **Decision times**, one thread, about 150,000 decisions: middle 2 ms, 99% under 6 ms, slowest 14 ms. Notes add about 6 ms a decision, after the hand.
+- **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
+- Nothing is adopted. Part 6, the choice, waits for a decision about the attack.
+
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
 S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards

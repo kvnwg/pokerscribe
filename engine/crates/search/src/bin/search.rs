@@ -406,7 +406,7 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:` and `pfsearch:` opponents, and L3's X (`search6:`
+/// `search lbr6`: LBR6 with `search6:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
 /// names with `adapt=on`, one instance a place), whose counts are added to the report after
 /// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
@@ -423,6 +423,15 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                 let report: Report = Box::new(move || search::adapt_host::x_report(&x));
                 kept.borrow_mut().push(("l3", opponent.name.clone(), report));
                 opponent
+            }));
+        }
+        // The council, read as the fixed strategy it is.
+        if let Some(r) = search::agents::council_reader(spec, ask.place) {
+            return Some(r.map(|strategy| {
+                let counted = Arc::clone(&strategy);
+                let report: Report = Box::new(move || counted.report().into_iter().collect());
+                kept.borrow_mut().push(("council", spec.to_string(), report));
+                lbr6::Opponent::new(spec, strategy)
             }));
         }
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {

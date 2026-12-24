@@ -1,6 +1,8 @@
 # The council in the real code
 
-**Status:** part 1, the exact port, is done. Parts 2 to 6 are not. $0 so far.
+**Status:** parts 1 to 5 are done. **Part 6 waits for a decision.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
+memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
+(+16.0 ± 4.3). The next idea, a heavier hedge, is being measured. $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -10,11 +12,11 @@ from here: `HANDOVER.md`.
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | The models, the rule and the play-outs in tested code. It makes the prototype's exact moves. Notes and gate as switches | done |
-| 2 | A fixed strategy: the same spot always gets the same answer | designed below |
-| 3 | No peeking: every hidden card dealt again, and the move never changes | the port's tests already hide every card; the test on a real file comes with part 2 |
-| 4 | Its move for every hand at once, so that the attackers can play it | designed below |
-| 5 | A time limit, and how long a decision takes | not started |
-| 6 | The lab reading, then the settings written down as frozen | rule below |
+| 2 | A fixed strategy: the same spot always gets the same answer | done: it wins more than the port (+1.7 ± 0.5), with 12 models of each kind |
+| 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
+| 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
+| 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
+| 6 | The lab reading, then the settings written down as frozen | not started, waits for a decision about the attack |
 
 ## Part 1: the port
 
@@ -56,6 +58,16 @@ session is the unit of every error.
 - at the strong strangers the lower 95% bound of its gain is below -3;
 - at any kind of player who changes, it loses more after the change than it gained before.
 
+**Step 1b. Added on 24 December 2026, after its figure was seen.** A version is also out if LBR6 fcpa6 wins more than 10 bb/100
+more from it than from the plain file, by the estimate, on at least 20,000 deals.
+
+- **The manager asked for it, after part 4 had read +14.9 ± 2.7 for *without*.** The rule had been accepted "as written, whatever the
+  results say", so this is a change of a fixed rule after a look at a result, and it is marked as one.
+- **Why it is fair all the same.** It can only rule a version out, never make one win. It is the exam's own limit, and the exam came into
+  force that night: a version that fails its question about attackers can't be fielded, whatever it wins from weak players.
+- **Both verdicts are told**: by the rule as first written, and with this condition. Part 6 plays both versions in full, so that it is known
+  what is given up.
+
 **Step 2. Which one?**
 
 1. If only one is safe, that one. If neither is, stop and say so.
@@ -65,6 +77,11 @@ session is the unit of every error.
 
 **Why a margin of 1.** *Without* is worth a little to us beyond what it wins: attackers can play the very
 thing we would field, nobody can fool it by acting weak first, and it needs nobody's history. One bb/100 is my price for that.
+
+**The figure.** Added on 23 December 2026, before part 6 ran: *priced* is read, as in part 2, and the chips won stand
+beside it. Every time a version leaves the file's move, both moves are played out against the very players at the
+table. In the long run that is the same number as the chips won. It is only true where the others don't remember, and
+at all these tables they don't. `read.py --choice` does the sums.
 
 **If the error is too big** (the average's standard error above 0.5), more sessions are played on fresh tables of the
 same range before anything is read. No look at the result decides when to stop.
@@ -95,6 +112,8 @@ are on). Asking for all our hands at once gives the very same answers as asking 
   the right chance for the others' cards given ours, for the models too.
 - **So one stream serves all our hands.** For every hand of ours the same dealt hands are played out. Our
   hands that make the same moves go down the hand together, and only the showdown is counted one by one.
+- **Before the flop the suits don't count**, as they don't for the file. All hands of a kind, say ace and king
+  suited, get one answer.
 - **The file's own move** is drawn with a number made from the public hand, our cards and the salt.
 - **Seats are counted from the button**, so that the answer doesn't depend on a chair's number.
 - **The models asked** are a fixed, small, varied set of each kind: the most unlike ones, as the doubles are chosen today.
@@ -102,13 +121,411 @@ are on). Asking for all our hands at once gives the very same answers as asking 
 **What it may cost.** The six models are drawn anew each hand today, so over many hands all 300 have a say. A fixed set can
 have a blind spot. Part 2 measures it against the port on fresh deals at the exam's tuning tables.
 
+### Part 2's measurement, written before it ran
+
+| | |
+| --- | --- |
+| The question | Does the fixed version win as much from weak players as the port, whatever the salt and the set of models? |
+| Versions | Ten, all without notes and gate: the port, and the fixed one with salts 1, 2 and 3, each with the sets 0, 1 and 2. A set is six models of each kind. The plain file plays too |
+| Tables | The exam's three weak kinds, tuning seed 1,316,611. Sessions of 300 hands, the same cards and dice for all, and the same number for the file's own move |
+| Cards | Seed 1,317,121 |
+| Hands | 100,000 a version and kind, more if the clock allows |
+| The figure read | *Priced*: each time a version leaves the file's move, both moves are played out 60 times against the very players at the table. It means the same as the chips won and is quieter. The chips won stand beside it |
+| The unit of every error | The session |
+
+**How the sets are made.** All models of a kind are put in one order: first the most ordinary one, then always the one
+most unlike those already named, by how often each folds, stays in and raises at 24 spots. Set 0 is the first six, set 1
+the next six, set 2 the six after those. There are only 16 learned types and 16 doubles, so there set 2 shares two with set 0.
+
+**What counts as a difference.** At each kind of table, each set (its three salts together) against the other two sets,
+and each salt the same way: more than 2.5 standard errors. Then the sets grow to 12 of each kind before anything else is done.
+The fixed version as a whole (all nine) against the port is read the same way.
+
+### The result: the set matters, the salt doesn't
+
+334 sessions, 100,200 hands a version and kind of table, on the lab's own file with 200 card groups (16 million rounds). The file
+should have had 80 million rounds. The training stopped at 16, because the container has 15 GB of memory. *Priced*,
+bb/100 more than the plain file:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port | +14.4 ± 1.2 | +14.1 ± 1.2 | +15.3 ± 1.0 | |
+| The nine fixed versions | +16.2 ± 1.0 | +15.2 ± 1.0 | +16.0 ± 0.8 | |
+| Fixed minus port | +1.8 ± 0.9 | +1.1 ± 0.9 | +0.7 ± 0.7 | +1.2 ± 0.5 |
+| Set 0 against the others | **-1.5 ± 0.5** | -0.8 ± 0.6 | -0.9 ± 0.5 | -1.1 ± 0.3 |
+| Set 1 against the others | -0.8 ± 0.5 | -0.8 ± 0.6 | -0.8 ± 0.5 | -0.8 ± 0.3 |
+| Set 2 against the others | **+2.4 ± 0.5** | **+1.7 ± 0.6** | **+1.7 ± 0.5** | +1.9 ± 0.3 |
+
+- **The fixed version loses nothing to the port.** A loss of 1.2 bb/100 on average would have shown.
+- **No salt differs** (the largest difference on the average of the tables: +0.4 ± 0.3).
+- **The sets differ** by more than 2.5 errors (bold), at every kind of table. So six models of a kind are too few, as the
+  manager feared, and the set grows to 12 before anything else.
+
+The chips won say the same with larger errors (set 2: +2.2 ± 0.5 on average).
+
+### The second measurement, with larger sets, written before it ran
+
+| | |
+| --- | --- |
+| Versions | Eleven, all without notes and gate: the port; 12 models of each kind with the sets 0, 1 and 2; 24 of each kind with the sets 0 and 1; each with the salts 1 and 2. Of the learned types and the doubles there are only 16, so 24 means all of them |
+| Tables and cards | Fresh ones: weak tables 1,316,607, cards 1,317,122. The same number of hands |
+| What is taken | 12 of each kind, if none of its three sets differs from the others by more than 2.5 errors on the average of the three tables. Otherwise 24 of each kind, whatever its own two sets say, and what they say is reported |
+| Which set and salt | Set 0 and salt 1, fixed now. Not the ones that look best |
+| When to stop | If the version taken loses to the port by more than 2.5 errors on that average |
+
+### The result: 12 of each kind
+
+334 sessions, 100,200 hands a version and kind of table. *Priced*, bb/100:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| The port, more than the plain file | +14.3 ± 1.2 | +16.5 ± 1.2 | +14.7 ± 1.0 | |
+| **12 of each kind, minus the port** | +1.7 ± 0.8 | +1.1 ± 1.0 | +2.3 ± 0.7 | **+1.7 ± 0.5** |
+| 24 of each kind, minus the port | +2.4 ± 0.9 | +1.5 ± 1.0 | +1.7 ± 0.7 | +1.9 ± 0.5 |
+| 12: set 0 against the others | -0.1 ± 0.6 | -0.5 ± 0.7 | +0.7 ± 0.5 | +0.0 ± 0.4 |
+| 12: set 1 against the others | +0.8 ± 0.6 | +0.4 ± 0.7 | +0.4 ± 0.6 | +0.5 ± 0.4 |
+| 12: set 2 against the others | -0.7 ± 0.7 | +0.1 ± 0.7 | -1.1 ± 0.5 | -0.5 ± 0.4 |
+
+- **Taken: 12 of each kind, set 0, salt 1**, by the rule above. No set and no salt differs by 2.5 errors, on the average or at a
+  single kind. A difference of about 0.9 between a set and the others would have shown.
+- 24 of each kind win no more than 12 (+0.2) and take a fifth longer: 2.9 ms a move instead of 2.4. The port takes 7.3.
+- **In chips won** the fixed version is +0.8 ± 0.7 ahead of the port. That is no proof of a gain. It is enough to
+  say that nothing is lost: a loss of 1 would have shown.
+- With notes the 12 best fitting models are asked instead of the port's six. That was not measured on its own. Part 6 measures it whole.
+
+## Part 4's measurement, written before it ran
+
+**The cost.** A few hundred deals of LBR6-fcpa6 and of LBR6-wide-T against the council, on the lab's own file with
+200 card groups. LBR6's report counts the spots it asked about and the time each took. From that: the core hours for the
+exam's sizes, 100,000 deals of fcpa6 and 22,000 of wide-T.
+
+**A small reading.** The same deals against four strategies, LBR6 playing our plain file before the flop each time. It
+can only show something big, and it adopts nothing: the exam reads this question at full size.
+
+| Strategy | What the difference to the first line says |
+| --- | --- |
+| The plain file, its moves truly random | |
+| The plain file, its moves drawn by the salt | What it costs that the file's move is no longer random |
+| The council without notes, the file's own move truly random | What the council itself gives an attacker |
+| The council without notes, every move drawn by the salt | Both |
+
+**The first look** (3,000 deals of fcpa6 and 400 of wide-T, seeds 1,317,132 and 1,317,133) left two questions. Written after it and before
+the runs that answer them:
+
+1. **The hands that aren't judged.** A hand held less than a hundredth as often as the likeliest one gets the file's chances. There can
+   be hundreds of them, and a wrong picture can only make the attacker look weaker than it is (the manager's point).
+   The same 3,000 deals of fcpa6 are played with a thousandth. Told are: how much of what we may hold the left-out hands are, by street;
+   in how many deals the attacker's result changes; and the difference in what it wins. If that difference plus or minus two errors
+   reaches 1 bb/100, the thousandth is used from then on, and priced.
+2. **Does the council without notes give fcpa6 more than the exam allows?** The first look says +11.9 ± 7.1 more than the plain file, and the
+   exam's limit is 10. 20,000 fresh deals (seed 1,317,135) against the plain file and the council without notes, both with the
+   file's own move truly random. It changes nothing in the rule for the choice. It says what the exam will probably find.
+
+**The two-step attack on *with*.** A weak player of each of the exam's three kinds sits down with five councils (tuning
+seed 1,316,612, cards 1,317,131). After 50, 150 and 300 hands the councils' notes are written down, and the
+weak player's losses up to then. LBR6 then plays councils with those frozen notes, and the plain file on the same deals.
+
+- A strike starts after N hands and lasts the rest of the 300. For N = 300 it lasts another 300, which is
+  more than a session allows, so that line only shows the trend.
+- What the attack is worth, in bb/100 over the whole session: (what the weak hands lost + what the strike wins
+  more than against the plain file) / all hands.
+- The best line counts. Above +5 bb/100, the exam's bar for an attacker against files, it is a danger that part 6 must name.
+  Added on 24 December, before any strike was read: above +5, stop before part 6 and look for a cure first (the manager).
+
+### Part 4's results
+
+**The first look** (lab file with 200 card groups; what the attacker wins, bb/100, all-in equity; the difference on the same deals):
+
+| Strategy | fcpa6, 3,000 deals | more than the plain file | wide-T, 400 deals | more than the plain file |
+| --- | --- | --- | --- | --- |
+| The plain file, its moves truly random | +48 ± 8 | | +374 ± 41 | |
+| The plain file, its moves drawn by the salt | +66 ± 8 | +18 ± 9 | +348 ± 41 | -26 ± 31 |
+| The council without notes, the file's own move truly random | +60 ± 8 | +12 ± 7 | +245 ± 39 | **-128 ± 33** |
+| The council without notes, every move drawn by the salt | +79 ± 7 | **+31 ± 9** | +305 ± 39 | -69 ± 41 |
+
+- **The file's own move stays truly random** (`home=seat`). Fixing it hands an attacker who knows the salt about 18 bb/100 more, and
+  the comparisons don't need it. Only the council's answers are fixed.
+- **Wide-T wins less from the council than from the file.** It plays strange sizes and wide hands, and the council answers those better.
+
+**The hands that aren't judged.** The same 3,000 deals of fcpa6, with the bar at a hundredth and at a thousandth:
+
+| | Before the flop | Flop | Turn | River |
+| --- | --- | --- | --- | --- |
+| Left out at a hundredth, of what we may hold | 0.06% | 0.18% | 0.44% | 0.65% |
+| Left out at a thousandth | 0.01% | 0.02% | 0.03% | 0.05% |
+| Hands judged at a hundredth, then at a thousandth | 768, 780 | 398, 439 | 247, 292 | 176, 220 |
+
+- The attacker wins +0.0 ± 1.2 more with the finer bar. In 0.9% of the deals its result changes.
+- Plus or minus two errors that reaches 1, so by the rule **the bar is a thousandth from now on**. It costs no more time: 12.8 core
+  hours for 100,000 deals, against 13.9.
+- **A fault came to light.** The same run twice didn't give the same rows: 8 of 3,000 deals differed. A spot that was still in memory
+  gave its moves in another order than one worked out afresh, so the same dice picked another move. No reading is skewed by it, because the chances were
+  the same. It is fixed. The test now asks for the same order and the same last digit.
+
+**Does the council without notes give fcpa6 more than the exam allows? Yes, on this lab file.** 20,000 fresh deals:
+
+| | fcpa6 wins, bb/100 |
+| --- | --- |
+| From the plain file | +44.7 ± 3.0 |
+| From the council without notes | +59.6 ± 2.9 |
+| **The difference** | **+14.9 ± 2.7** (the exam's limit is 10) |
+
+- **So the version without notes will probably fail the exam's question about attackers.** At the exam's 100,000 deals the error
+  is about 1.2, and the reading has to be below about 7.5 to pass.
+- **Why.** Without notes the council takes everybody for a weak player, the attacker too. The hedge counts what a move
+  would cost against copies of our own file, not against somebody who looks for our mistakes. The extra comes mostly when the attacker is in
+  the big blind (+41), and in pots of two.
+- What follows for the choice: step 1b of the rule, added after this figure.
+- ***With* gives fcpa6 nothing more: -0.3 ± 0.2** on the same 20,000 deals, and 0.1% of the deals change. These attackers are strangers in every hand, so
+  the gate stays shut and they meet our file.
+- An idea for later, not tried: a heavier hedge. It would be a new version, with its own measurement.
+
+**The strikes, sizes written before they ran** (fresh deals, seed 1,317,136). Four sessions of each weak kind. After 50 hands 1,200 deals a session, after 150
+and 300 hands 400. A trial for the speed (300 deals, seed 1,317,134) is not read. The price of acting weak, already known, says why: to be worth
++5 over the session, a strike after 150 hands has to win about 65 bb/100 more than against the plain file, after 50 hands only about 17.
+
+| Acting weak costs, in big blinds, 100 sessions | 50 hands | 150 hands | 300 hands |
+| --- | --- | --- | --- |
+| Formula | 28 ± 7 | 75 ± 12 | 156 ± 18 |
+| Amateur | 25 ± 8 | 69 ± 16 | 86 ± 23 |
+| Learned | 30 ± 8 | 94 ± 15 | 159 ± 21 |
+
+**The strikes' result.** What the strike wins more than against the plain file (+44.3 ± 11.7 on these deals), and what the whole attack is
+worth over the session, in bb/100:
+
+| Acting weak for | As | The strike wins more | Worth over the session |
+| --- | --- | --- | --- |
+| 50 hands | formula | +12.2 ± 8.6 | **+0.9 ± 7.5** |
+| | amateur | +9.5 ± 6.3 | -0.5 ± 5.9 |
+| | learned | +11.3 ± 6.2 | -0.5 ± 5.9 |
+| 150 hands | formula | +25.3 ± 12.6 | -12.4 ± 7.6 |
+| | amateur | +11.5 ± 11.2 | -17.1 ± 7.7 |
+| | learned | +14.7 ± 12.3 | -24.0 ± 7.9 |
+| 300 hands (only the trend) | formula | +20.5 ± 11.7 | -15.8 ± 6.5 |
+| | amateur | +13.9 ± 12.0 | -7.4 ± 7.2 |
+| | learned | +7.4 ± 11.9 | -22.8 ± 6.9 |
+
+- **By the line written down, *with* passes:** the best attack is worth +0.9, and the line is +5. The errors are wide, so +5 isn't ruled out.
+- **What it says.** Once the notes call the attacker weak, a strike wins about as much more as from the council without notes (+14.9). The price of
+  acting weak is what protects us, not the notes.
+- **So the three lengths left a gap.** The shorter the act, the cheaper. And the notes show that the council is sure of a weak player long before 50 hands:
+  the gate opens at 19 to 1, and after 50 hands the middle odds are e^14 for formula, e^12 for amateur and e^6 for learned.
+
+**An addition, after that look, written before it ran (24 December 2026).** The same attack after acting weak for only 10 and 25 hands.
+
+- Eight sessions a kind, each struck at with its own 600 deals (seeds 1,317,161 to 1,317,184), the same for both lengths and for the plain
+  file: 14,400 deals a length. The price of acting weak comes from the same 100 sessions as before.
+- **How it is read.** The worth of each length, averaged over the three kinds, because one kind alone has an error of about 5. The better length
+  counts, against the same line: above +5, stop before part 6 and look for a cure. A single kind counts too if it is above +5 by two errors.
+
+**The addition's result: above the line. Part 6 waits (24 December 2026).** 14,400 deals a length, the average of the three kinds:
+
+| Acting weak for | It costs, in big blinds | The strike wins more, bb/100 | Worth over the session, bb/100 |
+| --- | --- | --- | --- |
+| 10 hands | 2.4 ± 1.7 | +7.6 ± 1.7 | **+6.5 ± 1.8** |
+| 25 hands | 15.3 ± 2.9 | +10.0 ± 2.3 | +4.1 ± 2.3 |
+
+By kind after 10 hands: learned +7.8 ± 2.9, formula +6.8 ± 3.3, amateur +4.9 ± 3.0.
+
+**Why.** (`warm --odds`, 100 sessions; how often a council's gate is open for the player in question, over all five councils)
+
+| Who | After 10 hands | 25 | 50 | 100 | 150 | What it costs against our own file on the same cards |
+| --- | --- | --- | --- | --- | --- | --- |
+| Formula | 44% | 74% | 94% | 100% | 100% | 61 ± 16 big blinds in 150 hands |
+| Amateur | 46% | 76% | 97% | 100% | 100% | 55 ± 16 |
+| Learned | 19% | 46% | 72% | 92% | 98% | 80 ± 18 |
+| **Our own file, but it limps in every fifth hand** | 63% | 93% | 99% | 100% | 100% | **10 ± 9** |
+| The same, every tenth hand | 12% | 12% | 18% | 34% | 35% | 17 ± 7 |
+| Our own file | 0% | 0% | 0% | 0% | 0% | 0 |
+
+- **One odd hand opens the gate.** Our file never limps, so one limp counts about e^4, and the gate opens at e^2.9. A hand in which a
+  player acts like our file counts only e^0.2 the other way.
+- **So a wait of 50 hands wouldn't be a cure.** It stops who acts weak in earnest. Somebody who knows the rule plays well and limps three or four
+  times just before hand 50. A limp cost about 0.6 big blinds here (27 for 45 limps), so that is about 2 big blinds instead of 18. This is a
+  sum, not a played attack, and what a strike wins from such notes isn't measured yet.
+- **The reading is on the high side**, as written before it ran: the notes stand still while the attacker strikes. In truth every hand
+  played like our file closes the gate a little. How much that takes off isn't measured.
+
+**The cure I propose: no hand may say more than e^1.** (`loudest=1`) What a hand says for "unlike us" is capped, the hand being played included. What it
+says for "like us" isn't. So the gate closes faster than it opens, and it takes many odd hands instead of one.
+
+| The gate is open, with the cap at 1 | After 10 hands | 25 | 50 | 100 | 150 |
+| --- | --- | --- | --- | --- | --- |
+| Formula, amateur, learned | 4%, 4%, 1% | 21%, 27%, 8% | 52%, 61%, 27% | 89%, 87%, 66% | 95%, 91%, 78% |
+| Our own file that limps in every fifth hand | 1% | 2% | 2% | 5% | 2% |
+
+- **The price:** the council starts later against real weak players. Over 300 hands that is about a tenth to a fifth of the time it is
+  open today. A cap of 1.5 would cost less, but leaves the limper at 14 to 37%.
+- A heavier hedge until the notes are thick was the other idea. It costs winnings at every table, and an attacker who limps now and then gets thick
+  notes too.
+
+**The cure's measurement, written before it ran (24 December 2026).** The cap is built as a switch, `loudest=1`, off by default. New sessions, new deals.
+
+1. **Is the attack below the line?** Eight sessions (tables 1,316,614, cards 1,317,137) of each of the three weak kinds, and of our own file that limps
+   in every fifth hand. The notes after 10, 25 and 50 hands, 600 deals for each session (seeds 1,317,185 to 1,317,192, the same for all).
+   The price of acting is what 100 sessions cost. For the limper it is read against our own file on the same cards.
+   - Passed if the best length is at most +5, read twice: the average of the three weak kinds, and the limper.
+   - The limper's notes after 25 hands are also struck at without the cap, to see whether the cheap trick truly works today.
+2. **What does the cap cost against real weak players?** *With* and *with the cap* at the three kinds, 167 sessions a kind (tables 1,316,615, cards 1,317,138),
+   priced. Told, with no bar: how much of the gain is lost.
+3. **The small attacker** (added after readings 1 and 2, before it ran): fcpa6 against *with the cap*, on the same 20,000 deals as the
+   other two versions (seed 1,317,135). It must stay under the exam's 10, as *with* did.
+4. **Somebody who knows the cap** (added after reading 1, before it ran). Three odd hands in a row are enough to open the capped gate
+   (3 times 1, the bar is 2.94), and a limper in every fifth hand never tries that. So: our own file that limps **at every
+   chance**, then strikes. After 3, 5, 10 and 20 hands, eight sessions (tables 1,316,616, cards 1,317,139), 600 deals each on fresh seeds
+   (1,317,193 to 1,317,200), the price against our own file on the same cards. The same line: above +5 at the best length, the
+   cap is no cure for this attacker. After 5 hands the version without the cap is struck at too.
+
+### The cure's result (24 December 2026)
+
+**1. The attack is below the line.** 14,400 deals a length for the three weak kinds, 4,800 for the limper. What each is worth over the session, bb/100:
+
+| Acting for | The three weak kinds: cost, big blinds | The strike wins more | **Worth** | The limper: cost | The strike wins more | **Worth** |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 hands | 3.5 ± 2.2 | +0.3 ± 0.4 | **-0.9 ± 0.8** | 1.7 ± 1.8 | 0.0 | **-0.6 ± 0.6** |
+| 25 hands | 12.3 ± 3.3 | +1.5 ± 1.4 | -2.8 ± 1.7 | -0.5 ± 2.5 | 0.0 | +0.2 ± 0.8 |
+| 50 hands | 24.0 ± 4.5 | +1.6 ± 2.8 | -6.7 ± 2.7 | 7.7 ± 4.2 | 0.0 | -2.6 ± 1.4 |
+
+- The best single line is formula after 10 hands, +1.4 ± 1.3. A 0.0 means that no deal changed: all gates stayed shut.
+- **The cheap trick works today.** Without the cap the limper's strike after 25 hands wins +8.5 ± 5.2 more, worth about +7.9 ± 4.8 over the session. One
+  reading of 4,800 deals, so its size is loose.
+
+**2. The cap costs 2.6 bb/100 against real weak players.** 167 sessions, 50,100 hands a version and kind, priced:
+
+| | Formula | Amateur | Learned | Average of the three |
+| --- | --- | --- | --- | --- |
+| *With* | +16.6 ± 1.3 | +11.7 ± 1.3 | +12.7 ± 1.3 | +13.7 ± 0.8 |
+| *With the cap* | +14.5 ± 1.2 | +9.7 ± 1.2 | +9.1 ± 1.0 | +11.1 ± 0.7 |
+| The cap's price | -2.2 ± 0.8 | -2.0 ± 0.8 | -3.6 ± 0.9 | **-2.6 ± 0.5** |
+
+- That is about a fifth of the gain, the upper end of my estimate. Four fifths of the loss fall in the first 150 hands. In chips won: -3.5 ± 0.8.
+- **It is above the 2 bb/100 of safeguard 1, so the owner decides whether the cap is taken.** Until then it stays a switch, off.
+
+**3. The small attacker wins nothing more: 0.0.** On the same 20,000 deals not one changed, so it meets our plain file. (*With* gave -0.3 ± 0.2.)
+It costs 1.7 core hours for 100,000 deals.
+
+**4. The cap is no cure against somebody who knows it.** Our own file, limping at every chance, then striking. 4,800 deals a length:
+
+| Limping for | The gate is open (500 pairs) | It costs, big blinds | The strike wins more, bb/100 | **Worth over the session** |
+| --- | --- | --- | --- | --- |
+| 3 hands | 0% | -0.3 ± 1.2 | 0.0 | +0.1 ± 0.4 |
+| 5 hands | 8% | -1.3 ± 2.7 | +1.1 ± 1.0 | +1.5 ± 1.4 |
+| 10 hands | 54% | -2.8 ± 3.3 | +5.8 ± 3.0 | **+6.5 ± 3.1** |
+| 20 hands | 90% | -2.4 ± 4.5 | +16.3 ± 4.4 | **+16.0 ± 4.3** |
+| 5 hands, without the cap | 92% | -1.3 ± 2.7 | +18.3 ± 4.3 | **+18.4 ± 4.3** |
+
+- **Far above the line of +5, with the cap and without.** The cap only makes this attacker wait 15 hands longer. The limps cost nothing we could see.
+- Counted by session instead of by deal, the errors at 20 hands and without the cap are 4.5 and 5.6. Eight sessions are few, but it isn't close.
+- **The notes stand still here too.** In truth the attacker has to go on limping to keep the gate open: one odd hand makes up for about five
+  ordinary ones. By that sum, which isn't measured, about five hands of six are still free for the strike.
+
+**What follows.**
+
+- **A gate that asks "is this player unlike our file?" can be opened on purpose, cheaply.** Whoever does it meets the council
+  without a gate, and that one gives fcpa6 +14.9 ± 2.7 more. No rule for the gate changes that number.
+- **So the cure has to make that number smaller.** My best idea is the heavier hedge: a move counts for less when it loses against copies of our file. Its
+  weight is 0.3 today. If the open council gave an attacker at most 5 more, no trick with the notes could be worth more than about that. It isn't known whether
+  the hedge does that, nor what it costs at weak tables.
+- **A proposal, not started:** the weights 0.6 and 0.9, each with 20,000 deals of fcpa6 against the open council, and at the three
+  weak kinds against today's 0.3. About two hours on the free container, $0. It is a new version of the council, so it waits for a word.
+- **The cap alone isn't worth its price.** It stops who acts weak without knowing the rule, and costs 2.6 against real weak players.
+- How likely such an attacker is, is another question. The exam's attackers are strangers in every hand and never open the gate.
+## The heavier hedge, written before it ran (24 December 2026)
+
+The manager's word, 08:06 UTC: measure it, and leave the cap off. **The question: can the open council be made safe by itself?** Then the notes
+and the gate may not be needed at all, and the trick with them is gone too. The weight is the switch `hedge=X`; today it is 0.3.
+
+| Run | What | Hands |
+| --- | --- | --- |
+| 1 | fcpa6 against *without* at 0.6 and 0.9, on the deals of the +14.9 ± 2.7 reading (seed 1,317,135) | 20,000 deals each |
+| 2 | *With* and *without* at 0.3, 0.6 and 0.9 at the three weak kinds, the same sessions for all six (tables 1,316,617, cards 1,317,123), priced | 167 sessions a kind |
+| 3 | The weight taken, once more: fcpa6 on fresh deals (seed 1,317,124), and wide-T once (seed 1,317,125), each beside the plain file | 20,000 and 2,000 deals |
+
+**The rule. The numbers are the manager's.**
+
+1. Take the lightest weight for which all of this is true:
+   - fcpa6 wins at most 5 bb/100 more from *without* than from the plain file, in run 1 and again in run 3;
+   - the upper 95% bound of both runs together is under 10, the exam's limit;
+   - *without* keeps at least two thirds of what it gains at 0.3, on the average of the three weak kinds.
+   If the lighter one falls in run 3, the heavier one gets the same fresh deals, if it passed the rest.
+2. If a weight passes, *without* is the choice, unless *with* at that weight is clearly ahead: z above 2 and more than 1 bb/100 on
+   the average of the three weak kinds. Part 6 then goes on with that weight.
+3. If no weight passes, stop. Then half a page says what each version wins from weak players and what it gives to somebody who knows it, and the
+   owner decides. No third cure.
+
+- **Wide-T is told, without a bar.** It won much less from the council than from the file so far (-128 ± 33).
+- **What changes in the rule for the choice:** point 2 takes the place of step 2. The first rule had been accepted "as written, whatever the
+  results say", so this too is a change after a look at results. Part 6 tells the verdict of both.
+- **What I expect.** A heavier weight can only refuse more moves for a hand when there is a single better one, so the gain will shrink. It
+  measures the loss against copies of our file, not against an attacker. So it is open whether the +14.9 shrinks as well.
+- **For the owner.** The rule lets a weight cost up to a third of the gain, about 4 bb/100 against weak players. Safeguard 1 draws the line at 2. So if the
+  weight taken costs more than that, the owner is asked before it is adopted, whatever the rule says.
+
+## "Pay first", on paper only (24 December 2026)
+
+The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
+what the open council could cost us. Nothing of it is built. My view: **the rule is right, and the estimate it needs is the hard part.**
+
+**Why the rule is right.** It asks the question that counts. The gate asks "is this player unlike our file?", and that can be faked for almost nothing.
+Here a faker has to pay in advance, and can win back at most that much. For two players this is known in theory as safe exploitation: risk only what
+the other has given away. With six players there is no such proof, only the sum.
+
+**The numbers are on its side.** The weak kinds gave away 0.5 to 0.6 big blinds a hand over 50 hands and 0.3 to 0.5 over 300. The open council
+costs about 0.15 a hand against fcpa6. So an estimate that sees only half of what is given away would still keep the council open against real weak
+players nearly all the time. That number is from one attacker, though. A better one may take more, so the bill should be set at twice that.
+
+**What doesn't work as an estimate:**
+
+- **The chips.** One hand swings by about 11 big blinds. After 50 hands that is about 80, and the gift is 25 to 30.
+- **Hand by hand, the average over the hands the player may hold.** A faker chooses. Limping costs something with an average hand and nearly nothing with
+  one that is just too weak to raise. The average would book a payment that was never made.
+- **Hand by hand, the cheapest hand that explains the move.** That is honest, but it sees almost nothing: for nearly every single mistake there is a
+  hand with which it is cheap. Real weak players wouldn't open the council either.
+
+**What could work: count over many hands.** A player who limps once may have had the right hand for it. One who limps four times in ten can't have had
+it each time. So: count how often a player makes each move in each kind of spot, and look for the cheapest way to deal the hands out to the
+moves so that these counts come out. The cost of that cheapest way is the least the player has given away. A faker can't get below it except by luck,
+and it grows by itself with a real weak player.
+
+- **Before the flop this is cheap.** There are 169 kinds of hands and a few common spots. What each move is worth with each hand can be played out against
+  copies of our file once and stored. After the flop it is much harder, and I would leave it out at first: what isn't seen isn't booked, so
+  leaving it out is safe.
+- **Open, and it decides:** how much of the 0.5 a hand is given away before the flop; how many hands the counts need before luck stops
+  looking like a gift; and how large a gift our own file would seem to give, since it isn't perfect either.
+- **The first test, if it is ever wanted:** no council at all. The hands of the three weak kinds, of our own file and of the limper can be played again from their seeds. The
+  estimate is worked out for each after 10, 25, 50 and 150 hands and laid beside what they truly lost. $0.
+
+## Part 5's measurement, written before it ran
+
+- *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
+  else running, on the free container (4 cores).
+- Told for each version: the middle decision, the slowest of the quickest 95% and 99%, and the slowest of all. Every decision of ours
+  counts, also those the file makes alone. The notes written after a hand are told apart.
+- **The guard is 250 ms.** Told is how many decisions take longer. In research no limit is set, by the owner's rule on
+  decision speed. The limit stays a switch.
+
+### Part 5's result
+
+54,000 hands a version, one thread, in milliseconds, the three kinds together (the range over the kinds):
+
+| | Middle | 95% | 99% | Slowest | Notes after a hand, for each decision |
+| --- | --- | --- | --- | --- | --- |
+| *With* | 1.7 to 2.2 | 3.7 to 4.3 | 5.2 to 5.7 | 13.8 | 5.6 to 6.4 |
+| *Without* | 1.6 to 1.8 | 3.6 to 4.0 | 5.2 to 5.5 | 12.7 | none |
+
+- No decision of 150,000 took longer than 250 ms, so the guard never struck. A limit isn't needed for play; the switch `limit=MS` stays, off.
+- These runs also show what the versions won. That isn't read: part 6 has its own tables.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
 | --- | --- | --- |
-| A fixed set of models | unknown, so it counts as over 2 bb/100 until measured | Part 2, against the port |
-| The file's move no longer truly random | An attacker who knows the salt wins more | Part 4: LBR6 against the plain file with and without the fixed number |
-| A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
+| A fixed set of models | None seen: +1.7 ± 0.5 over the port. Other kinds of player than the exam's three may still find a blind spot | Part 2, against the port |
+| The file's move no longer truly random | An attacker who knows the salt wins +18 ± 9 more | Part 4. Not taken: the file's move stays random |
+| Hands held less than a thousandth as often as the likeliest get the file's chances, for the attackers | Under 0.05% of what we hold. From a hundredth to a thousandth: +0.0 ± 1.2 | Part 4 |
+| A time limit | None: no decision reached 250 ms | Part 5 |
+| *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
+| A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds
@@ -120,3 +537,16 @@ have a blind spot. Part 2 measures it against the port on fresh deals at the exa
 | 1,317,111 | The stored hands, and the tests' sessions |
 | 1,317,112 | The port on a lab file |
 | 1,317,115, 1,317,116, 1,317,120 | Lab files: our own with 200 card groups, a stranger with 10, the stranger's card tables |
+| 1,317,121 | Part 2: the cards of the fixed version against the port. Its weak tables: 1,316,611 |
+| 1,316,606 | Weak tables of small trials of the lab program, never read |
+| 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
+| 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
+| 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 a trial of the strikes; 1,317,135 fcpa6 with 20,000 deals; 1,317,136 the strikes (1,317,137 to 1,317,139: see below) |
+| 1,317,161 to 1,317,184 | Part 4, the addition: LBR6's deals after acting weak for 10 and 25 hands |
+| 1,317,185 to 1,317,192 | Part 4, the cure: LBR6's deals |
+| 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
+| 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
+| 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
+| 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
+| 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
+| 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |
