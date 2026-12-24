@@ -62,7 +62,7 @@ cd ~/pokerscribe && mkdir -p ~/exam-next && caffeinate -i python3 -m tools.cloud
 ```
 
 **7. The answer.** The scorecards, then the plan's own rule. During the run it says what is missing. The page is there about 50 minutes before
-the job ends: the last step is BR6 in the new file's own tree. **If the answer says "Not switched yet", R4 stays today's best until the owner's yes.**
+the job ends: the last steps are BR6 in the new file's own tree and `off6`, one more attacker. The owner gets `off6`'s line too; it decides nothing. **If the answer says "Not switched yet", R4 stays today's best until the owner's yes.**
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-next.env artifacts --download ~/exam-next/results --only 'exam-*.json' && python3 docs/research/runs/exam/next/prepare.py result ~/exam-next/results

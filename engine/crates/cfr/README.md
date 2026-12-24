@@ -383,6 +383,11 @@ the tree, and they carry less luck.
   locks and repeats bit for bit.
 - **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
   rounds and 9 seats.
+- **Some of the hands** (`MccfrConfig::hands_per_deal`, off by default): a traversal draws that many
+  of the hands at random and updates only those. Its rows hold only the groups those hands fall into,
+  so a deal is cheaper. With as many hands as there are, or more, the run is the one without the
+  setting, bit for bit. A checkpoint records the number, and older builds refuse such a file. What it
+  is worth: `docs/research/runs/trainer_hands/`.
 
 `tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
 numbers, and against known answers:

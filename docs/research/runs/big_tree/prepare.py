@@ -12,6 +12,7 @@ ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 4))
 CONF = os.path.expanduser("~/.config/pokerscribe")
 ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
 OLD, SETTINGS, CONFIG = "cloud-fast64.env", "cloud-big-tree.env", "big-tree-launch.json"
+PLAN = "big-tree.json"      # the committed config (../trainer_hands/full_size/prepare.py sets its own names)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
@@ -48,7 +49,7 @@ def sources(conf: str = CONF) -> str:
     mc = make_config()
     with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
         got = json.load(f)
-    with open(os.path.join(HERE, "big-tree.json"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, PLAN), encoding="utf-8") as f:
         plan = json.load(f)
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "engine", "tools"], cwd=ROOT,
                            capture_output=True, text=True).stdout.strip()
@@ -82,10 +83,15 @@ def result(folder: str) -> str:
             if "a_doubling" in c:
                 line += f", {c['a_doubling']['bb100']:+.2f} ± {c['a_doubling']['se']:.2f} a doubling"
         lines.append(line)
-    if s["complete"] and s["outcome"]:
+    if s["complete"] and s["outcome"] and s["outcome"]["end"] == "trained":
         last = s["training"]["files"][-1]
         lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
         lines.append("Nothing is adopted before the exam. A gain beside R4 is among files with the same card groups.")
+    elif s["complete"] and s["outcome"]:
+        o = s["outcome"]
+        lines.append(f"STOPPED EARLY at {o['at']}: {o['speed']:,.0f} iterations/s, the plan needs {o['slowest']:,}. No file for the exam" if "speed" in o else
+                     f"STOPPED EARLY at {o['at']}: {o['beside_r4']['bb100']:+.2f} ± {o['beside_r4']['se']:.2f} beside R4, the plan allows "
+                     f"{o['allowed']:+.2f}. No file for the exam")
     else:
         lines.append("NOT FINISHED")
     return "\n".join(lines)

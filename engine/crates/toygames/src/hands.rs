@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 
 use cfr::{
-    child, Action, After, DenseGroup, DenseLayout, Game, HandGame, InfoKey, Node, Payoff, Point,
-    Rng,
+    child, draw_hands, Action, After, DenseGroup, DenseLayout, Game, HandGame, InfoKey, Node,
+    Payoff, Point, Rng,
 };
 
 use crate::{Kuhn, Leduc};
@@ -220,6 +220,11 @@ impl<G: ToyCards> HandGame for Toy<G> {
         deal.public =
             (self.inner.rounds() > 1).then(|| deal.hands.remove(rng.below(deal.hands.len())));
         deal.hands.len()
+    }
+
+    fn keep_hands(&self, deal: &mut ToyDeal, hands: usize, keep: usize, rng: &mut Rng) {
+        draw_hands(hands, keep, rng, |i, j| deal.hands.swap(i, j));
+        deal.hands.truncate(keep);
     }
 
     fn hand_buckets(&self, deal: &ToyDeal, round: usize, out: &mut [u8]) {

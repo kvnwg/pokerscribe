@@ -124,6 +124,9 @@ pub struct MccfrConfig {
     /// Threads that traverse at once. 1 (the default) is deterministic.
     /// More needs external sampling and gives a run that depends on timing.
     pub threads: usize,
+    /// Every-hand runs only: each traversal updates this many of the hands the traversing
+    /// player could hold, drawn at random, instead of all of them (`None`, the default).
+    pub hands_per_deal: Option<u32>,
 }
 
 impl MccfrConfig {
@@ -136,7 +139,15 @@ impl MccfrConfig {
             regret_floor: None,
             storage: RegretStorage::F64,
             threads: 1,
+            hands_per_deal: None,
         }
+    }
+
+    /// Each every-hand traversal updates `hands` of the hands, drawn at random. From the
+    /// number of hands a player can hold on, that is all of them and the same run bit for bit.
+    pub fn hands_per_deal(mut self, hands: u32) -> Self {
+        self.hands_per_deal = Some(hands);
+        self
     }
 
     /// Regrets as 32-bit integers: half the memory of the floats. See
@@ -736,6 +747,13 @@ impl<G: Game> Mccfr<G> {
                 epsilon > 0.0 && epsilon <= 1.0,
                 "outcome sampling needs 0 < epsilon <= 1"
             );
+        }
+        if let Some(hands) = cfg.hands_per_deal {
+            assert!(
+                cfg.sampling == Sampling::EveryHand,
+                "a number of hands a deal is for every-hand runs only"
+            );
+            assert!(hands > 0, "at least one hand a deal");
         }
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(

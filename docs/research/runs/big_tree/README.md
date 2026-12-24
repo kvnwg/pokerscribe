@@ -5,7 +5,7 @@ raises that grow with the limpers. The lab picked this tree (`../tree_choice/`).
 free check and an independent review.
 
 **Status, 24 December 2026: stopped by its free check, nothing launched, nothing spent.** `PLAN.md` begins with why. The check is asked again with longer
-files, for $0: `free_check/AT_256M.md`.
+files, for $0: `free_check/AT_256M.md`. **The same tree with the new trainer and 128 hands a deal** has a plan and a test of its own: `../trainer_hands/full_size/` and `../trainer_hands/pairs/`.
 
 The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_game/README.md`), exactly the lab's
 `../audit_2026_12_23/programs/x21/specs/MWI.json`: 19,325,402 decision points and 8.25 billion slots at 200 card groups

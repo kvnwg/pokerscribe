@@ -771,7 +771,7 @@
       "name": "audit-search-next",
       "milestone": "later",
       "seeds": [1317281, 1317340],
-      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. 1,317,330 to 1,317,332 named a throwaway file and trial runs whose figures decide nothing. Whether older leaf tables will do (old_tables/PLAN.md): the training 1,317,333 and the leaf tables 1,317,334 and 1,317,335. Which street brings search's gain (streets/): the paper estimate's spots 1,317,336, base trainings 1,317,337 and 1,317,338, stranger trainings 1,317,339 and 1,317,340. The leaf-table question and the river match (river/PLAN.md, played on 1,316,664) use such files too: 1,317,333 and 1,317,338 as bases, 1,317,340 as the stranger. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
+      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. 1,317,330 to 1,317,332 named a throwaway file and trial runs whose figures decide nothing. Whether older leaf tables will do (old_tables/PLAN.md): the training 1,317,333 and the leaf tables 1,317,334 and 1,317,335. Which street brings search's gain (streets/): the paper estimate's spots 1,317,336, base trainings 1,317,337 and 1,317,338, stranger trainings 1,317,339 and 1,317,340. The leaf-table question uses such files too: 1,317,333 and 1,317,338 as bases, 1,317,340 as the stranger. The river match (river/PLAN.md, river/SPLIT.md) was played on 1,316,678, not on 1,316,664 as first planned, with the bases 1,317,313 to 1,317,318 and the strangers 1,317,319 to 1,317,324, one of each on every machine. Its searcher among five of the outside bot (river/AMONG_B.md): 1,316,669, base 1,317,333. Whether longer training leaves search less to win (river/LONGER.md): the same base. Whether a wrong guess of the others' hands makes river search lose (river/TRUTH.md): players, cards and draws 1,316,685 (first planned on 1,316,672, which was already used), the same base. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
       "registered_in": "docs/research/runs/search_next/PLAN.md",
       "date": "2026-12-24"
     },
@@ -789,6 +789,33 @@
       "seeds": [1317341, 1317360],
       "use": "A fourth kind of weak player, written blind, at $0 (engine/crates/gut/DECISIONS.md): players while building 1,317,341 to 1,317,343; tests 1,317,344 and 1,317,345; the figures of the README, read once the players are frozen, 1,317,346 (shares), 1,317,347 (against the simple player), 1,317,348 (speed); 1,317,349 to 1,317,360 held for whoever uses the players. Registered before any of them is used.",
       "registered_in": "engine/crates/gut/DECISIONS.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "trainer-hands",
+      "milestone": "later",
+      "seeds": [1317401, 1317440],
+      "use": "How many hands a deal the new trainer should update at 200 card groups (docs/research/runs/trainer_hands/PLAN.md, $0): a stranger on the second card tables 1,317,401; speeds 1,317,402 (timed, never read for strength); trainings of today's trainer 1,317,403, 8 hands 1,317,404, 32 hands 1,317,405, 128 hands 1,317,406, all hands 1,317,407; second trainings of 128 hands 1,317,409 and all hands 1,317,410; matches 1,317,411 and 1,317,412; LBR6-fcpa6 1,317,417 and 1,317,418; the smaller table's trainings 1,317,419 to 1,317,427 (1,317,421 for the use below) and its matches 1,317,429 and 1,317,430; the bigger tree with 128 hands: its training 1,317,408 and today's tree beside it, both with 60 card groups (two starts with 200 groups ended without a file: memory), its match among strangers 1,317,413, the seven old tuning tables 1,317,414, 1,317,415, 1,317,416, 1,317,421, 1,317,431, 1,317,434 and 1,317,435 in their order, bets off the menu 1,317,439 and 1,317,440, the exam's weak kinds on 1,316,668 to 1,316,670 of its tuning range; Leduc and tests 1,317,432 and 1,317,433 (never read for strength); the long three-player trainings 1,317,428 (their stranger) and 1,317,436 to 1,317,438. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/PLAN.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "hands-file",
+      "milestone": "later",
+      "seeds": [1317441, 1317460],
+      "use": "One full-size file by the new trainer with 128 hands a deal (docs/research/runs/trainer_hands/NEXT.md, tools/hands_file; not launched, and only one of the two trees would be): on today's tree the training 1,317,441 and its matches against R4 1,317,442 to 1,317,449; on the bigger tree, six-mwi, the training 1,317,451 and its matches 1,317,452 to 1,317,459. Rehearsals on small games, never read for strength, 1,317,450 and 1,317,460. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/NEXT.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "trainer-pairs",
+      "milestone": "later",
+      "seeds": [
+        1317461,
+        1317600
+      ],
+      "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,685 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/pairs/README.md",
       "date": "2026-12-24"
     }
   ]
