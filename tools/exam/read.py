@@ -220,8 +220,23 @@ def plain_file(cfg: dict, agent: str) -> Optional[str]:
     return m[1] if m else None
 
 
+def cards_of(cfg: dict, agent: str) -> Optional[str]:
+    """The card tables an agent sorts hands by: those of the first file in its name. The outside bot has its own, whether its
+    program is asked or its file is read by our reader. None: it plays no file."""
+    if outside(cfg, agent):
+        return OUTSIDE
+    m = re.search(r"{([a-z0-9-]+)", cfg["agents"][agent])
+    if m is None:
+        return None
+    if m[1] in cfg.get("fetched", ()):
+        return OUTSIDE
+    of = cfg["processed"].get(m[1], {}).get("of", m[1])
+    return cfg["files"][of]["cards"] if of in cfg["files"] else of
+
+
 def row_config(cfg: dict, name: str) -> dict:
-    """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``turned``: the
+    """A version's row with the exam's defaults filled in. Its kind comes from its agent's name. ``strangers``: those of
+    the exam's that sort cards differently from this very row (R4 is one to the outside bot's file, and not to R+). ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
     tables, in an exam that still reports them."""
@@ -231,6 +246,8 @@ def row_config(cfg: dict, name: str) -> dict:
     if not r["bad"]:
         r["turned"] = r["pool"] if cfg.get("both_seatings") else []
     r["old"] = list(OLD) if cfg.get("old_tables") and not (r["bad"] or r["same"]) else []
+    mine = cards_of(cfg, r["agent"])
+    r["strangers"] = [t for t in cfg["strangers"] if mine is None or cards_of(cfg, t) != mine]
     return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
             "plain": plain_file(cfg, r["agent"]) is not None}
 
@@ -282,7 +299,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
                 cell[test]["hands"] = line["sessions"] * line["hands"]
                 out["illegal"] += sum(line["illegal"]) - unusable(line)
             # Turned: what the one strong file wins more from five of the version, so more is worse.
-            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": cell}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
         lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
         out["old"][t] = {"part": "old", "stranger": False, "tests": {

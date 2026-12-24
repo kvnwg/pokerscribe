@@ -9,7 +9,8 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 2. ``exam-sources.json``: the engine source, this package, every strategy file and every card table
    are the planned ones (sha256), and which betting tree each strategy file plays (its header).
    Anything else than planned, or BR6 left out for a file of the same tree: exit 2 before a hand is played.
-3. The programs are built from that source.
+3. The programs are built from that source. If the outside bot's own file is a version, it is downloaded here with its pinned
+   checksums (``fetched``). Our own reader plays it, so nothing of the bot's program is there then.
 4. ``exam-prepared.json``: what the machine makes itself. Small strangers (their own card groups
    and a few minutes of training, or the file an earlier exam kept), their leaf tables if a searcher
    needs them, and the spoiled files: only the likeliest move, or without the rare moves.
@@ -49,7 +50,7 @@ from typing import Dict, List, Optional, Sequence
 
 from tools import multiway_guard
 from tools.exam import read as R
-from tools.outside_bot.bot import Bot
+from tools.outside_bot.bot import PINNED, Bot
 from tools.outside_bot.job import FIRST_PORT
 from tools.outside_bot.job import Job as OutsideJob
 from tools.s1b_b.job import (EXIT_STOPPED, Failed, Refused, Stopped, kill_group, read_json, sha256_of,
@@ -198,8 +199,10 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     files, trained, agents = cfg["files"], cfg["trained"], cfg["agents"]
     processed = cfg["processed"]
-    known = set(files) | set(trained) | set(processed)
-    need(len(known) == len(files) + len(trained) + len(processed), "a file's name is used twice")
+    fetched = cfg.get("fetched", [])
+    known = set(files) | set(trained) | set(processed) | set(fetched)
+    need(len(known) == len(files) + len(trained) + len(processed) + len(fetched), "a file's name is used twice")
+    need(len(fetched) <= 1, "fetched: the outside bot has one file")
     for n in (*known, *agents, *cfg["rows"], *cfg["cards"]):
         need(NAME.match(n) is not None, f"{n}: names have small letters, digits and dashes")
     for n, f in files.items():
@@ -215,10 +218,6 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
     need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
     guests = [n for n in agents if R.outside(cfg, n)]
-    own = {files[f]["cards"] for f in (R.plain_file(cfg, cfg["best"]), R.plain_file(cfg, cfg["fixed"])) if f in files}
-    for n in cfg["strangers"]:
-        f = R.plain_file(cfg, n)
-        need(f not in processed and (f not in files or files[f]["cards"] not in own), f"strangers: {n} sorts cards as today's best or the fixed file does")
     for n in cfg["rows"]:
         need("kind" not in cfg["rows"][n], f"rows.{n}: its kind comes from its agent's name, not from here")
         need(cfg["rows"][n]["agent"] in agents, f"rows.{n}: an agent nobody named")
@@ -267,6 +266,12 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["attack"]) == set(R.LIMITS) and all(v >= 34 for v in cfg["attack"].values()), "attack: deals for each attacker")
     k = cfg["known"]
     need(k["setting"] in R.LIMITS and {k["agent"], k["fixed"]} <= set(agents) and "." in k["mean"], "the known reading")
+    # Who is a stranger is measured against the version itself, whoever today's best is.
+    for v in [r["agent"] for r in (R.row_config(cfg, n) for n in cfg["rows"]) if r["version"]]:
+        for n in cfg["pool"]:
+            alike = R.cards_of(cfg, n) == R.cards_of(cfg, v)
+            need(not (alike and n in cfg["strangers"]), f"strangers: {n} sorts cards as {v} does")
+            need(alike or n in cfg["strangers"], f"strangers: {n} sorts cards differently from {v}, so it is one")
 
 
 def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
@@ -427,6 +432,13 @@ class Job:
         self.bins.update({b: os.path.join(rel, b) for b in BINS if b not in self.bins})
         self.bins["vec_lab"] = os.path.join(rel, "examples", "vec_lab")
 
+    def fetch(self) -> None:
+        """The outside bot's file and card tables, two plain downloads with pinned checksums. No program of theirs."""
+        if self.cfg.get("fetched"):
+            t0 = time.monotonic()
+            self.make_bot(os.path.join(self.work, "outside-file"), self.alone, cargo=self.cfg["cargo"]["path"], secret=[], env={}).fetch_weights()
+            self.log(f"the outside bot's file is here after {time.monotonic() - t0:.0f} s")
+
     # --- 4: what the machine makes itself ---
     def where(self, name: str) -> dict:
         """A strategy file's path, its card tables and how it is read."""
@@ -434,6 +446,9 @@ class Job:
         if name in cfg["files"]:
             f = cfg["files"][name]
             return {"path": self.path(f["file"]), "cards": cfg["cards"][f["cards"]]["dir"], "read": f["read"]}
+        if name in cfg.get("fetched", ()):          # the outside bot's own file, where ``fetch`` puts it
+            pin, at = PINNED, os.path.join(self.work, "outside-file")
+            return {"path": os.path.join(at, "weights", pin["weights"]["file"]), "cards": os.path.join(at, "cards", pin["cards"]["folder"]), "read": None}
         if name in cfg["trained"]:
             return {"path": self.path(f"{R.PREFIX}{name}.bps"), "cards": os.path.join(self.work, name + "-cards"),
                     "read": cfg["trained"][name]["read"]}
@@ -445,7 +460,7 @@ class Job:
         def fill(m) -> str:
             f, _, what = m[1].partition(".")
             w = self.where(f)
-            return w["path"] if what == "path" else f"{w['path']}?tables={w['cards']}&read={w['read']}"
+            return w["path"] if what == "path" else f"{w['path']}?tables={w['cards']}" + (f"&read={w['read']}" if w["read"] else "")
         if R.outside(self.cfg, name):
             return f"outside:127.0.0.1:{FIRST_PORT}-{FIRST_PORT + self.cfg['outside']['servers'] - 1}"
         return re.sub(r"{([^}]*)}", fill, self.cfg["agents"][name])
@@ -706,7 +721,7 @@ class Job:
     def run(self) -> int:
         os.makedirs(self.work, exist_ok=True)
         try:
-            for step in (self.check_job, self.sources, self.build, self.prepare, self.known, self.play,
+            for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.play,
                          self.attackers, self.br6, self.read, self.own_tree):
                 if self.stop.is_set():
                     raise Stopped()

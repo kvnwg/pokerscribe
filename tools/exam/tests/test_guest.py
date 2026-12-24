@@ -1,0 +1,208 @@
+"""The outside bot's file as a version (docs/research/runs/exam/outside/): who is a stranger to it, its settings, its config, its kit."""
+import importlib.util
+import json
+import os
+
+import pytest
+
+from tools.exam import job as J
+from tools.exam import make_config as MC
+from tools.exam import read as R
+from tools.exam.tests import made_up as M
+from tools.exam.tests.test_job import Lab
+
+FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
+OPTIONS = "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3"
+MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
+    "options": OPTIONS, "frozen in": "abc1234", "fakes weakness": "made up, +1.0 ± 0.5", "owner on memory": "yes, 24 December"}}
+
+
+def program(name):
+    spec = importlib.util.spec_from_file_location(f"exam_outside_{name}", os.path.join(FOLDER, name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def refused(**change):
+    with pytest.raises(SystemExit) as e:
+        MC.outside(made_up={**MADE_UP, **change})
+    return str(e.value)
+
+
+def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
+    assert "no stored answer is still empty" in refused(**{"no stored answer": " "})
+    assert "one option as name=value" in refused(**{"no stored answer": "ask r4"})
+    for one in ("options", "frozen in", "fakes weakness"):
+        assert f"{one} still empty" in refused(council={**MADE_UP["council"], one: ""})
+    assert "owner on memory" in refused(council={**MADE_UP["council"], "owner on memory": ""})
+    assert "limit=250 isn't allowed" in refused(council={**MADE_UP["council"], "options": OPTIONS + "&limit=250"})
+    monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
+    (tmp_path / "settings.json").write_text("{}")
+    with pytest.raises(SystemExit, match="no stored answer, and council"):
+        MC.main(["outside", str(tmp_path / "out.json")])
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_the_repositorys_own_settings_are_empty_or_whole():
+    with open(MC.GUEST, encoding="utf-8") as f:
+        mine = json.load(f)
+    if mine["no stored answer"] or any(mine["council"].values()):
+        J.check_config(MC.outside())
+    else:
+        with pytest.raises(SystemExit, match="still empty"):
+            MC.outside()
+
+
+def test_the_config():
+    cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+    J.check_config(cfg)
+    assert cfg["seeds"] == {"test": [1316719, 1316720], "attack": 1316721} and (cfg["best"], cfg["fixed"]) == ("r4", "r-plus")
+    assert (cfg["agents"]["b"], cfg["agents"]["b-council"]) == ("plcp:{b}", "council:plcp:{b}&map=1&" + OPTIONS)
+    # It doesn't meet itself, so its program doesn't run. Two of the three strong files are full-size strangers to it.
+    assert "outside" not in cfg and R.OUTSIDE not in cfg["agents"].values() and cfg["pool"] == ["r4", "stranger", "second"]
+    assert R.full_strangers(cfg) == ["r4", "second"]
+    for n in ("b", "b-council"):
+        r = R.row_config(cfg, n)
+        assert r["strangers"] == r["pool"] == r["turned"] == cfg["pool"] and r["version"] and r["kind"] == "file" and r["attack"] is True
+        assert "somebody else" in r["beside"][0] and len(r["beside"]) == (1 if n == "b" else 3)
+        assert n not in J.answered(cfg) and J.attacked(cfg)[n] == "r-plus"
+    # The exam's checks on itself stay on R+, and there R4 is no stranger.
+    assert R.row_config(cfg, "twin")["strangers"] == ["stranger", "second"]
+    assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH) and J.answered(cfg) == ["r-plus", "likeliest", "cut"]
+    # Each at its own size, on the same players, beside the same two files.
+    arms = {x["group"]: x["arms"] for x in J.plays(cfg)}
+    assert arms["versions"] == ["b", "r4", "r-plus"] and arms["council"] == ["b-council", "r4", "r-plus"]
+    assert R.row_config(cfg, "b")["sessions"] == MC.FULL and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS[True]["strong"]
+
+
+def test_a_better_answer_where_nothing_is_stored_is_part_of_the_version():
+    cfg = MC.outside(made_up={**MADE_UP, "no stored answer": "else={r4}"})
+    J.check_config(cfg)
+    assert cfg["agents"]["b"] == "plcp:{b}&else={r4}" and cfg["agents"]["b-council"].startswith("council:plcp:{b}&else={r4}&map=1&")
+    assert R.cards_of(cfg, "b") == R.cards_of(cfg, "b-council") == R.OUTSIDE         # still its own cards, whoever helps out
+
+
+def test_a_stranger_is_measured_against_the_version(tmp_path):
+    cfg = MC.outside(made_up=MADE_UP)
+    with pytest.raises(J.Refused, match="r4 sorts cards differently from b, so it is one"):
+        J.check_config({**cfg, "strangers": ["stranger", "second"]})
+    # For a file on R+'s cards the same list is wrong the other way round, and the outside bot is no stranger to its own file.
+    ours = MC.version("new", "n.bps", 1, "a" * 64, 1316713)
+    with pytest.raises(J.Refused, match="r4 sorts cards as new does"):
+        J.check_config({**ours, "strangers": ["r4", *ours["strangers"]]})
+    both = json.loads(json.dumps(cfg))
+    both["agents"]["outside"], both["outside"] = R.OUTSIDE, dict(MC.OUTSIDE)
+    both["pool"], both["strangers"] = both["pool"] + ["outside"], both["strangers"] + ["outside"]
+    with pytest.raises(J.Refused, match="outside sorts cards as b does"):
+        J.check_config(both)
+
+
+class Fetch:
+    """Stands in for tools/outside_bot/bot.py's Bot: only its two downloads may be asked for."""
+    calls: list = []
+
+    def __init__(self, folder, run, *, cargo, secret, env):
+        self.folder = folder
+
+    def fetch_weights(self):
+        Fetch.calls.append(self.folder)
+
+
+def test_the_job_fetches_the_file_and_starts_nothing_of_theirs(tmp_path):
+    lab = Lab(tmp_path)
+    c = lab.cfg
+    c["fetched"], c["agents"]["new"], c["rows"]["new"]["br6"] = ["b"], "plcp:{b}", MC.MEETS_FILE
+    del c["files"]["new"]
+    c["strangers"] = list(c["pool"])
+    c["cargo"] = {"path": "cargo", "env": {}}
+    text, Fetch.calls = json.dumps(c), []
+    job = J.Job(json.loads(text), str(lab.dir), text=text, bins=str(lab.bins), tick=0.01, bot=Fetch)
+    assert job.run() == 0
+    at = os.path.join(str(lab.dir), "work", "outside-file")
+    assert Fetch.calls == [at]
+    name = f"plcp:{at}/weights/B-local-2e10.plcp?tables={at}/cards/buckets-200"
+    assert job.agent("new") == name
+    assert lab.calls("exam play --seed") and all(name in x for x in lab.calls("exam play") if "--table strong:" in x and "versions" in x)
+    assert any(f"--against {name} " in x for x in lab.calls("search lbr6")) and not any("respond" in x and "plcp" in x for x in lab.calls())
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert "attacker BR6, not asked: it is another program's file" in card and "rplus (stranger)" in card
+
+
+def answered(file, council):
+    cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+    cfg["attack"] = {"fcpa6": 1000, "wide-t": 1000}
+    got: dict = {R.PREFIX + "sources.json": {"trees": {n: "lean" for n in cfg["files"]}}}
+    for n, x in (("b", file), ("b-council", council), ("thinker", {"r-plus": 33.0, "stranger": -6.0}), ("big-pot", {"small": -24.0}), ("twin", {})):
+        M.played(cfg, n, x, got=got, se=2.5 if n == "big-pot" else 0.001 if n == "twin" else 0.2)
+    for name, line in got.items():      # the second name reads exactly 0
+        if "-twin-" in name:
+            line["minus"] = [{**m, "sums": [0.0, 0.0]} for m in line["minus"]]
+    for n, x in (("b", file), ("b-council", council), ("likeliest", {"fcpa6": 30.0}), ("cut", {})):
+        for s in R.LIMITS:
+            M.attacked(cfg, s, n, x.get(s, 0.0), 20.0, got)
+    for n, v in (("r-plus", 0.0), ("likeliest", 259.0), ("cut", 20.0)):
+        got[R.br6_name(n)] = {"value": v, "se": 0.5}
+    k = cfg["known"]
+    k.update(mean="+0.00", se="0.00")
+    for who in (k["agent"], k["fixed"]):
+        got[R.attack_name(k["setting"], who, 0, True)] = {"deals": [0.0] * 100}
+    return cfg, got
+
+
+@pytest.mark.parametrize("file, council, words", [
+    ({"strong": 1.4}, {"strong": 0.9, "weak": 12.0}, "New files are compared with the file alone"),
+    ({"strong": 1.4}, {"strong": -2.0}, "The bot is the file alone"),
+    ({"strong": 1.4, "learned": -2.5}, {"strong": 0.9, "weak": 12.0}, "new files go on being compared with r4"),
+    ({"strong": 1.4, "fcpa6": 25.0}, {"strong": 0.9, "weak": 12.0, "fcpa6": 25.0}, "r4 stays today's best"),
+])
+def test_the_answer(file, council, words):
+    cfg, got = answered(file, council)
+    read = R.reading(cfg, got)
+    assert read["faults"] == []
+    said = " ".join(program("prepare").outcome(cfg, got))
+    assert words in said and "No bot of somebody else sits here" in said and "yes, 24 December" in said
+    page = R.page(read)
+    assert "r4 (stranger)" in page and "What this exam can't see:" in page
+
+
+def test_the_fixed_file_counts_too():
+    """Behind today's best by less than the limit, but further behind R+: refused."""
+    cfg, got = answered({"strong": 1.4, "learned": -1.4, ("fixed", "learned"): -2.5}, {"weak": 12.0, "strong": 0.9})
+    row = R.reading(cfg, got)["rows"]["b"]
+    assert row["verdict"] == "don't adopt" and [c["text"] for c in row["judged"]["conditions"] if c["state"] == "fails"] == ["learned against the fixed file"]
+
+
+def test_the_chances_page_plays_the_real_exam():
+    m = program("chances")
+    rng = m.random.Random(1)
+    good = {**m.B, "learned": 0.5, "formula": 0.5, "amateur": 0.5}
+    assert m.chances("b", m.truth(good), 40, rng)["adopt"] > 0.8
+    assert m.chances("b", m.truth(good, fcpa6=25.0), 40, rng)["fails fcpa6"] > 0.9
+    assert m.chances("b", m.truth({**good, "learned": -4.0}), 40, rng)["fails weak"] > 0.9
+    assert m.chances("b-council", m.truth(m.with_council(m.B)), 40, rng)["adopt"] > 0.7
+
+
+def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
+    kit = program("prepare")
+    (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
+    (tmp_path / "settings.json").write_text(json.dumps(MADE_UP))
+    monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
+    assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
+    got = dict(x.split("=", 1) for x in (tmp_path / kit.SETTINGS).read_text().splitlines() if "=" in x and x[0] != "#")
+    assert (got["PROJECT"], got["RUN_NAME"], got["BUDGET_USD"], got["TRAINER_CONFIG"]) == ("p", "exam-outside-1", "5.00", str(tmp_path / kit.CONFIG))
+    cfg = json.loads((tmp_path / kit.CONFIG).read_text())
+    there = {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
+    assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps"} == there         # its own file isn't ours
+    moved: list = []
+
+    def run(cmd, **_):
+        out = "abc1234" if cmd[1] == "log" else "\n".join(moved) if cmd[1] == "diff" else ""
+        return kit.subprocess.CompletedProcess(cmd, 0, out + "\n", "")
+
+    monkeypatch.setattr(kit.subprocess, "run", run)
+    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, settings.json is in it, and the council is the one frozen in abc1234"
+    moved.append("engine/crates/council/src/rule.rs")
+    assert kit.sources(str(tmp_path)).startswith("THE COUNCIL CHANGED after abc1234")
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "no stored answer": "else={r4}"}))
+    assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"

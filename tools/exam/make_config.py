@@ -6,6 +6,8 @@
                                                             # best (BEST) and the fixed file R+
     python3 -m tools.exam.make_config council OUT           # the council on today's best (exam/council/PLAN.md), with the
                                                             # settings in exam/council/settings.json
+    python3 -m tools.exam.make_config outside OUT           # the outside bot's file, alone and with the council on top
+                                                            # (exam/outside/PLAN.md), settings in exam/outside/settings.json
     python3 -m tools.exam.make_config first OUT             # the first real exam: L4096 and R4 (exam/first/PLAN.md)
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
@@ -51,6 +53,9 @@ NEXT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "next", "file.js
 # The council's settings. Its own session fills them once they are frozen; until then no config is written.
 COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council", "settings.json")
 COUNCIL_SEED = 1316716      # the first of three judging seeds that nobody has used
+# The outside bot's file as a version: how our reader plays it, and the council on top of it. No config before both are filled.
+GUEST = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside", "settings.json")
+GUEST_SEED = 1316719        # the next three
 # Mark 3's own card tables, as its fresh-deals run pinned them (docs/research/runs/s1b/blueprint2/m4r/m4r.json).
 K200 = {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
         "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
@@ -211,10 +216,12 @@ def longer_br6(iterations: int) -> dict:
             "faulty": [], "agents": {n: a for n, a in cfg["agents"].items() if n in ("r-plus", "r4", "cut")}}
 
 
-def with_strangers(cfg: dict, second: str = SECOND) -> dict:
-    """An exam with the full-size strangers that exist: the outside bot, and our own second one."""
-    names = ["outside"]
-    cfg["agents"]["outside"], cfg["outside"] = R.OUTSIDE, dict(OUTSIDE)
+def with_strangers(cfg: dict, second: str = SECOND, *, guest: bool = True) -> dict:
+    """An exam with the full-size strangers that exist: the outside bot (not ``guest``: it is no stranger to its own file), and our own
+    second one."""
+    names = ["outside"] if guest else []
+    if guest:
+        cfg["agents"]["outside"], cfg["outside"] = R.OUTSIDE, dict(OUTSIDE)
     if os.path.exists(second):
         with open(second, encoding="utf-8") as f:
             x = json.load(f)
@@ -224,7 +231,7 @@ def with_strangers(cfg: dict, second: str = SECOND) -> dict:
         cfg["agents"]["second"] = FILE % "second"
     cfg["pool"], cfg["strangers"] = cfg["pool"] + names, cfg["strangers"] + names
     for r in cfg["rows"].values():
-        if r.get("group") == "versions":
+        if guest and r.get("group") == "versions":
             r["sessions"] = {**r["sessions"], "outside": OUTSIDE_SESSIONS}
     return cfg
 
@@ -306,6 +313,50 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     return cfg
 
 
+OWN_RULE = "its own rule"       # what the outside bot does where its file has no answer: 400 random endings against the price
+
+
+def guest_settings(x: Optional[dict] = None) -> dict:
+    """How the outside bot's file is played (``x``: made-up ones, for tests and the lab): ``no stored answer``, what it does where its file
+    has none (``OWN_RULE``, or the option our reader has for it), and the ``council`` on top, as in ``council_settings``."""
+    if x is None:
+        with open(GUEST, encoding="utf-8") as f:
+            x = json.load(f)
+    if set(x) != {"no stored answer", "council"}:
+        raise SystemExit(f"{GUEST}: it has no stored answer, and council")
+    if not x["no stored answer"].strip():
+        raise SystemExit(f"{GUEST}: no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
+    if x["no stored answer"] != OWN_RULE and not re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", x["no stored answer"]):
+        raise SystemExit(f"{GUEST}: no stored answer: \"{OWN_RULE}\", or one option as name=value")
+    return {**x, "council": council_settings(x["council"])}
+
+
+# Two sentences that stand on the page of both versions.
+NO_OUTSIDER = ("No bot of somebody else sits here, because the only one we have is the version itself. All strong files are ours, from one trainer and "
+               "with one betting tree, which is also today's best's own")
+MEETS_FILE = "it is another program's file in another tree, and BR6 trains only inside our own, so fcpa6 and wide-T decide"
+
+
+def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
+    """The exam of the outside bot's file ``b``, played by our own reader, and of the council on top of it, ``b-council``. The two are groups of
+    their own, because the council thinks slowly and plays fewer sessions. Strangers are measured against the version: today's best is one here."""
+    have, x = our_files(), guest_settings(made_up)
+    files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
+    cfg = with_strangers(strong("outside", f"The exam of the outside bot's file, alone and with the council on top, against {BEST}.", seed, files,
+                                [{"name": "b", "br6": MEETS_FILE}, {"name": "b-council", "br6": NOT_A_FILE}], [BEST], kept(),
+                                best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
+    cfg["fetched"], cfg["strangers"] = ["b"], [BEST] + cfg["strangers"]
+    more = "" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"]
+    cfg["agents"].update({"b": "plcp:{b}" + more, "b-council": "council:plcp:{b}" + more + "&map=1&" + x["council"]["options"]})
+    beside = [f"Somebody who knows the council and fakes weakness doesn't sit here. The lab: {x['council']['fakes weakness']}"]
+    if x["council"]["memory"]:
+        beside.append("The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What "
+                      f"they say is about the file and not about the council.** The owner on this: {x['council']['owner on memory']}")
+    cfg["rows"]["b"]["beside"] = [NO_OUTSIDER]
+    cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS[x["council"]["memory"]].items() if k != "outside"}, beside=[NO_OUTSIDER, *beside])
+    return cfg
+
+
 def first(second: str = SECOND) -> dict:
     """The first real exam: L4096 and R4 side by side, on the same cards (docs/research/runs/exam/first/PLAN.md)."""
     if not (os.path.exists(second) and kept()):
@@ -360,6 +411,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = version(a[1], a[2], int(a[3]), a[4], int(a[5])), a[6]
     elif a[:1] == ["council"] and len(a) == 2:
         cfg, out = council(), a[1]
+    elif a[:1] == ["outside"] and len(a) == 2:
+        cfg, out = outside(), a[1]
     elif a[:1] == ["first"] and len(a) == 2:
         cfg, out = first(), a[1]
     elif a[:1] == ["second"] and len(a) == 3 and a[1] in ("m2048", "r4", "l4096"):
