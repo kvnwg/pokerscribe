@@ -1,0 +1,6 @@
+six-all-2      edge  +8.12 ± 0.04   alone  +7.21 ± 0.12   the stranger alone  -9.03 ± 0.12   400,000 deals
+six-one-2      edge  +1.27 ± 0.05   alone  +1.20 ± 0.13   the stranger alone  -1.34 ± 0.12   400,000 deals   minus six-all-2: -6.85 ± 0.04 (z -157.2)
+six-8-2        edge  +7.58 ± 0.04   alone  +7.00 ± 0.12   the stranger alone  -8.16 ± 0.12   400,000 deals   minus six-all-2: -0.54 ± 0.03 (z -16.8)
+six-32-2       edge  +8.58 ± 0.04   alone  +7.87 ± 0.12   the stranger alone  -9.29 ± 0.12   400,000 deals   minus six-all-2: +0.46 ± 0.03 (z +16.0)
+six-128-2      edge  +8.63 ± 0.04   alone  +7.82 ± 0.12   the stranger alone  -9.43 ± 0.12   400,000 deals   minus six-all-2: +0.51 ± 0.03 (z +18.6)
+13:50:20 attackers: six-one-2 six-128-2 six-32-2
