@@ -1,7 +1,8 @@
 # The council in the real code
 
-**Status:** parts 1 to 5 are done. **Part 6 waits:** somebody who acts weak for 10 hands and then strikes wins more from the version with
-memory than the line allows (+6.5 ± 1.8, the line is +5). A cure is proposed in part 4's results. $0 so far.
+**Status:** parts 1 to 5 are done. **Part 6 waits for a decision.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
+memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
+(+16.0 ± 4.3). The next idea, a heavier hedge, is at the end of "The cure's result". $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -15,7 +16,7 @@ from here: `HANDOVER.md`.
 | 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
 | 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
-| 6 | The lab reading, then the settings written down as frozen | waits for the cure |
+| 6 | The lab reading, then the settings written down as frozen | not started, waits for a decision about the attack |
 
 ## Part 1: the port
 
@@ -403,7 +404,32 @@ says for "like us" isn't. So the gate closes faster than it opens, and it takes 
 **3. The small attacker wins nothing more: 0.0.** On the same 20,000 deals not one changed, so it meets our plain file. (*With* gave -0.3 ± 0.2.)
 It costs 1.7 core hours for 100,000 deals.
 
-**4** is running.
+**4. The cap is no cure against somebody who knows it.** Our own file, limping at every chance, then striking. 4,800 deals a length:
+
+| Limping for | The gate is open (500 pairs) | It costs, big blinds | The strike wins more, bb/100 | **Worth over the session** |
+| --- | --- | --- | --- | --- |
+| 3 hands | 0% | -0.3 ± 1.2 | 0.0 | +0.1 ± 0.4 |
+| 5 hands | 8% | -1.3 ± 2.7 | +1.1 ± 1.0 | +1.5 ± 1.4 |
+| 10 hands | 54% | -2.8 ± 3.3 | +5.8 ± 3.0 | **+6.5 ± 3.1** |
+| 20 hands | 90% | -2.4 ± 4.5 | +16.3 ± 4.4 | **+16.0 ± 4.3** |
+| 5 hands, without the cap | 92% | -1.3 ± 2.7 | +18.3 ± 4.3 | **+18.4 ± 4.3** |
+
+- **Far above the line of +5, with the cap and without.** The cap only makes this attacker wait 15 hands longer. The limps cost nothing we could see.
+- Counted by session instead of by deal, the errors at 20 hands and without the cap are 4.5 and 5.6. Eight sessions are few, but it isn't close.
+- **The notes stand still here too.** In truth the attacker has to go on limping to keep the gate open: one odd hand makes up for about five
+  ordinary ones. By that sum, which isn't measured, about five hands of six are still free for the strike.
+
+**What follows.**
+
+- **A gate that asks "is this player unlike our file?" can be opened on purpose, cheaply.** Whoever does it meets the council
+  without a gate, and that one gives fcpa6 +14.9 ± 2.7 more. No rule for the gate changes that number.
+- **So the cure has to make that number smaller.** My best idea is the heavier hedge: a move counts for less when it loses against copies of our file. Its
+  weight is 0.3 today. If the open council gave an attacker at most 5 more, no trick with the notes could be worth more than about that. It isn't known whether
+  the hedge does that, nor what it costs at weak tables.
+- **A proposal, not started:** the weights 0.6 and 0.9, each with 20,000 deals of fcpa6 against the open council, and at the three
+  weak kinds against today's 0.3. About two hours on the free container, $0. It is a new version of the council, so it waits for a word.
+- **The cap alone isn't worth its price.** It stops who acts weak without knowing the rule, and costs 2.6 against real weak players.
+- How likely such an attacker is, is another question. The exam's attackers are strangers in every hand and never open the gate.
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -434,6 +460,7 @@ It costs 1.7 core hours for 100,000 deals.
 | Hands held less than a thousandth as often as the likeliest get the file's chances, for the attackers | Under 0.05% of what we hold. From a hundredth to a thousandth: +0.0 ± 1.2 | Part 4 |
 | A time limit | None: no decision reached 250 ms | Part 5 |
 | *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
+| A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds

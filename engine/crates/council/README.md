@@ -47,7 +47,8 @@ Two switches come on top (`notes.rs`):
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
   - `loudest=1` caps what a single hand may say for "not like us": a factor of e at most, the hand being played included. What it says for
     "like us" isn't capped, so the gate closes faster than it opens. Without the cap one odd hand can open it, a limp for example,
-    and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default.
+    and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
+    every chance for 20 hands opens the gate all the same.
 
 ## Use
 

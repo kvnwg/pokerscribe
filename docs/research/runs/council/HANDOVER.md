@@ -6,17 +6,22 @@ $0 spent. All work is on `claude/council-5` (pull request 351), which holds pull
 ## Where it stands
 
 - **Parts 1 to 5 are done.** Part 6, the reading that chooses the version and freezes its settings, hasn't started.
-- **The version with memory can be fooled, and a cap is being tested** (`loudest=1`, a switch, off). The attacks measured so far are below the
-  line with it. It costs 2.6 ± 0.5 bb/100 against weak players. An attacker who knows the cap is being measured (`PLAN.md`, "The cure's result").
+- **It waits for a decision: the version with memory can be fooled.** Whoever acts unlike our file opens the gate and then meets the council without
+  a gate, which gives an attacker +14.9 ± 2.7 bb/100 more. Worth over a session: +6.5 ± 1.8 after acting weak for 10 hands, +18.4 ± 4.3 after
+  limping at every chance for 5. The line is +5.
+- **The first cure isn't enough.** A cap on what one hand may say (`loudest=1`, a switch, off) stops the first, but not somebody who knows it:
+  +16.0 ± 4.3 after 20 hands. It costs 2.6 ± 0.5 against weak players.
+- **The next idea waits for a word:** a heavier hedge, weights 0.6 and 0.9 (`PLAN.md`, the end of "The cure's result"). `Options.hedge` has no
+  name in the agent's options yet. Free seeds: 1,317,118, 1,317,119 and 1,317,123 to 1,317,130.
 
 ## What part 6 needs
 
-1. The owner's word on the cap (above).
+1. The owner's word on what to do about the attack (above). The settings under 4 and the third version in the runs below follow from it.
 2. The three runs below, two to three hours on 4 cores. Then `python3 read.py --choice p6/*.csv`. It tells the rule's verdict twice, as first
    written and with step 1b, for each version with memory that has played.
 3. If the average's error is above 0.5: more sessions on fresh tables (1,316,622 and up) and cards (1,317,145 to 1,317,150).
 4. **The freeze: one commit that names the settings in full**, pushed. For example
-   `council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat&loudest=1`, 12 models of each kind, set 0, hedge 0.3,
+   `council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat`, 12 models of each kind, set 0, hedge 0.3,
    no time limit, library seed 1.
 5. One page for the exam: the agent's name and settings, its cost in core hours for each of the three questions, and what a pass
    says about memory and what it doesn't. If a version with memory is chosen: question 3 then reads our plain file, and only the

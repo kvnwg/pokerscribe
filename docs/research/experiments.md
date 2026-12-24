@@ -11580,6 +11580,21 @@ groups. Same cards and dice, sessions of 300 hands, 100,200 hands a version and 
 - **No peeking:** on the real file, the hidden cards dealt again and the chairs moved at 9,529 spots, with notes and without: no answer differs.
 - **Limits:** the lab file had 16 million rounds of training, not the 80 million of a real one, because of memory and time.
 
+## The council in the real code, parts 4 and 5: attackers and decision times (24 Dec 2026, $0)
+
+Plan, rules and the whole tables: `runs/council/PLAN.md`. The lab file with 200 card groups, LBR6 fcpa6, bb/100, all-in equity. Two versions: *with* notes and
+gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
+
+- ***Without* gives an attacker +14.9 ± 2.7 more** than the plain file (20,000 deals). The exam allows 10. *With* gives -0.3 ± 0.2: the attacker is a
+  stranger in every hand, so the gate stays shut.
+- **The two-step attack on *with*** (act weak, then strike while the notes stand still; the line is +5 over a session of 300 hands). After 50, 150 and 300
+  hands: at most +0.9 ± 7.5. After 10 hands, added after that look: **+6.5 ± 1.8, above the line**. One odd hand opens the gate.
+- **A first cure, a cap on what one hand may say:** the same attack falls to -0.9 ± 0.8. It costs 2.6 ± 0.5 against weak players. **But somebody who
+  knows it** limps at every chance for 20 hands, and then the attack is worth **+16.0 ± 4.3** (without the cap +18.4 ± 4.3 after 5 hands). So it is no cure.
+- **Decision times**, one thread, about 150,000 decisions: middle 2 ms, 99% under 6 ms, slowest 14 ms. Notes add about 6 ms a decision, after the hand.
+- **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
+- Nothing is adopted. Part 6, the choice, waits for a decision about the attack.
+
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
 S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards
