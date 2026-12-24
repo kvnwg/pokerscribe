@@ -1,6 +1,6 @@
 {
  "options": "streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2",
- "frozen in": "",
+ "frozen in": "97198bb2",
  "label": "",
  "speed": "about 1 core second in 100 hands. Half of its solves take under 0.12 seconds on one core, 99 of 100 under 0.75, the longest of 1,200 took 0.9. No clock is set",
  "attackers": "they ask it what it does with every hand, and one solve answers for all of them. Tried with five of them at the table: no illegal move, nothing unsolved"
