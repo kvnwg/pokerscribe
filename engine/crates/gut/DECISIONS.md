@@ -103,3 +103,9 @@ each with luck of its own. So a table has mildly weak and very weak players.
   weak ones lose more than mild ones among themselves. No other agent has been played against so far.
 
 The players are frozen from here. The seeds 1,317,346 to 1,317,348 are read once.
+
+## After the final reading
+
+The seeds 1,317,346 to 1,317,348 were read once, after the players were frozen. Nothing about how they play was
+changed since. All 26 judged figures passed, and both checks for a new kind. README.md has everything, with
+what fits less well.
