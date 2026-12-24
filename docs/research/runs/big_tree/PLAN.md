@@ -20,7 +20,8 @@ refused L4096, Route L's file: today's tree plus the limps.
 | What fcpa6 wins more (at most 10, error included) | -2.58 ± 2.50 | **+8.04 ± 1.51: refused** |
 
 On the same cards L4096 is 0.25 ± 0.12 behind R4 among strong files and 3.33 ± 0.15 ahead at the weak tables. So limps win a lot from weaker players at
-full size, and they give an attacker too much.
+full size, and they give an attacker too much. **B0, our old rule engine, still beats weak players better than both:** R4 is 6.3 ± 0.8 behind it at the weak tables, L4096 3.1 ± 0.8.
+This file should also be behind it, by about 3 to 5 (estimated).
 
 **Why this tree.** It has Route L's limps and two raises that Route L's tree hasn't. In the lab, fcpa6 won 6.4 ± 1.1 more from Route L's tree than from today's,
 and nothing more from this one (0.0 ± 1.1). The first half of that has now come true at full size. The free check measures both again: ____
@@ -65,15 +66,18 @@ of R4, and nothing we know promises that.
 
 - **Length: 5 hours**, with files saved at 37.5, 75, 150 and 300 minutes. That is about 1.8 times L4096's training for each situation. The last hour buys
   0.04 to 0.10 bb/100 a dollar (the project's line is 0.025). A sixth hour would pass too, but leaves no room for a Spot stop under the cap. The job
-  measures the speed for 20 minutes, then fixes the four points. A speed under a third of the planned stops it, for about $1.20.
-- **Discounts** (early rounds count less) end at 800 million iterations, 10% of the training. R4's ended at 7%. The lab tests 8% against R+'s 27%: ____
-  If 27% wins by the rule, the end moves to about 2.2 billion, and the config, the tests and the dry run are done again before the launch.
-- **The curve of the four files will look steeper than it is.** The discounts cover 79%, 39%, 20% and 10% of their trainings. So it alone is no reason to buy more hours.
+  measures the speed for 20 minutes, then fixes the four points. A speed under 54% of the planned stops it, for about $1.20.
+- **Discounts** (early rounds count less) end at 2.2 billion iterations, 27% of the training, as R+'s did. R4's ended at 7%. With 200 card groups, 27% instead of 7% gave
+  +0.27 ± 0.06 against a stranger, and no attacker saw a price (#345: another trainer, one training of each, card luck only). The fallback is 10%, 800 million, if the free
+  check says that 8% is ahead: ____ Both configs are tested, and the job was practised with both.
+- **What that does to the four files:** the discounts cover all of the first two trainings, 54% of the third and 27% of the last. In #345 a training wholly inside the discounts was as
+  good against the stranger as one with 27% (+0.25 and +0.27). So the curve should bend little from this, but it is no proof, and alone no reason to buy more hours.
 - **Machine:** c4a-highcpu-64, Spot, 520 GB of disk, $1.56 an hour. The training takes about 100 of its 134.8 GB. It is 64 of the project's 72 cores,
   so nothing else over 8 can run.
 - **Cap $12:** 7.7 hours. The machine deletes itself at the end, or 30 minutes before the cap, so that the last files and a checkpoint still reach the bucket. A
   Spot stop costs at most $1.80. After one at its worst the longest file is still made (about minute 420 of 432, estimated), but the matches against R4 may be cut off.
 - **If only the third file exists** (after two Spot stops), it doesn't sit the exam. The training is finished first, from its checkpoint, with a new small cap from the owner.
+  That works with these discounts too: they end after about 81 minutes, long before the third file, and going on gives the same training as never stopping.
 - **Search on this file (phase 6)** is possible: 304 GB of tables for pots of two, about $20 to build. Free check: ____
 
 **How it is judged.** By the new exam: strong players with three strangers among them, three kinds of weaker players, fcpa6 and wide-T. R4 is today's best there, R+
@@ -89,7 +93,7 @@ cards the same way, so a gain there isn't called strength.
 | 5 hours, not 10 | 0.15 to 0.35 (estimate) | The curve of the four files |
 | The two extra raises on top of Route L's tree | Among strong files 1.0 ± 0.3 in the audit's lab, among strangers ____ (question 7). At the weak tables about 1.9 (lab, scaled to full size) | The lab, then the exam |
 | The attacker that decides raises only one size, the pot, and this tree was given just that raise. With half-pot and two-pot raises (`off6`) an attacker wins 2.52 ± 0.61 more from this tree than from today's in flops of three or more, and 5.31 ± 0.30 in limped pots of three or more (#302) | A hole that is only partly closed | Nobody in the exam: wide-T has more sizes but gets there in 0.8% of its hands. `off6` attacks the finished file, reported only (`LAUNCH.md`, step 7) |
-| The discounts' end | ____ (lab) | The lab, then the exam |
+| The discounts' end, 27% and not 10% | None seen (#345). Lab, question 6: ____ | The lab, then the exam |
 | MWI, not MW (MW is a quarter bigger) | 1.65 ± 0.34 at the ten weaker tables, against a gain of 0.50 ± 0.08 among strangers, which decided by the rule | The lab, done |
 | The tree was picked with the new trainer. Today's may need more time before the bigger tree pays. The full run gives 0.7 times R4's training a situation | For the limps about 0.25 among strong files (L4096, above). ____ (lab, among strangers) | The lab, then the exam |
 | Limped pots forget who limped in which order | Inside the lab's comparison: both lab trees with limps merge those pots, and MWI still came out ahead. Its share alone wasn't measured | The exam's weaker tables |
@@ -117,6 +121,6 @@ real people and search on this file are tested by nothing yet. The table is in `
 | 5. A Spot stop between a file and its line made the job fail after all its training | Fixed: such a file counts, its cost is "unknown", and a test kills the job at that moment. `tools/cloud` stays as it is: `LAUNCH.md` says what to look at after an hour and after a "failed" |
 | 6. What if only the third file exists? | "The run" above. The margin is 30 minutes now, not 15 |
 | 7. The weak tables' price was one row of six | 1.9 now, not 1.1: the average of the six (4.0 against 9.4), scaled to what limps gave at full size |
-| 8. The curve looks too steep, and "as much training as R4" was wrong | "The run" above. The free check's page says 0.7 times now |
+| 8. The curve looks too steep, and "as much training as R4" was wrong | The discounts changed since: "The run" above. The free check's page says 0.7 times now |
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to 1,317,238.

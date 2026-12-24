@@ -60,7 +60,7 @@ more hours can be bought later, from where this run stopped, if the four files s
 
 **The saving points.** The job trains for 20 minutes, saves and stops. It reads the speed over the second 10 minutes, turns the four times
 into iterations with a factor of 1.0 for the later speed, writes them down and trains on from where it stopped. A restart never changes them. A speed
-under 150,000 (a third of the planned) stops the job before the rest is spent. The factor is 1.0 because the second stranger's training held its speed, and so did
+under about 245,000 (54% of the planned) stops the job before the rest is spent: the third file would lie wholly inside the discounts. The factor is 1.0 because the second stranger's training held its speed, and so did
 the lab's.
 **The longest file sits the exam.** The other three
 only draw the curve.
@@ -69,7 +69,7 @@ only draw the curve.
 
 | Setting | Here | Why |
 | --- | --- | --- |
-| When the discounts end (early rounds count less until then) | At 800 million iterations, 10% of the training | R+ and R4 both stopped at 280 million: 27% of R+'s training, 7% of R4's. 800 million is the same for each situation of this tree. Nobody had tested the choice, so the lab does. The result is in `PLAN.md` |
+| When the discounts end (early rounds count less until then) | At 2.2 billion iterations, 27% of the training, in 40 steps | R+ and R4 both stopped at 280 million: 27% of R+'s training, 7% of R4's. #345 tested the two shares at 200 groups, on the new trainer: 27% was a little better and cost nothing. The free check tests them on today's trainer. The fallback, 800 million, is what R4 had for each situation (`DISCOUNTS` in `tools/big_tree/make_config.py`). If the machine is slower than planned, the share grows: 34% at 80% of the speed |
 | Number scale | 100 units a big blind, as R+ and R4 | Today's trainer adds one hand to a number at a time, not a whole group's, so its numbers grow slowly. The highest in the lab was 38,123, 0.2% of the 21.5 million that fit. The full run gives a situation about five times the lab's training. So they can stay as they are |
 | Skipping bad moves (pruning) | None | The owner's choice for the next file (3 December, `ROADMAP.md`, item 30). R4 had it. It saved about 7% of R4's work |
 | Memory layout | Dense, as in the new test | It is what makes today's trainer three times as fast as in R4's run |

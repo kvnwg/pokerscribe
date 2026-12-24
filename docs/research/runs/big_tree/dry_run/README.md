@@ -10,11 +10,12 @@ python3 docs/research/runs/big_tree/dry_run/rehearse.py --root DIR --tables K10 
 
 | Step | What happened |
 | --- | --- |
-| Machine 1 | Took a stand-in for R4 from the other run's folder and trained for 10 seconds (20 minutes in the real run). It read the speed, 64,683 iterations a second, fixed the four saving points (0.97, 1.94, 3.88 and 7.76 million) and trained on. Past the first point it was stopped the way Google stops a Spot machine, and saved at 979,250 |
-| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the four points, went on at 979,250, wrote the other three files, played each against the stand-in, both ways round, wrote the summary and deleted itself |
+| Machine 1 | Took a stand-in for R4 from the other run's folder and trained for 10 seconds (20 minutes in the real run). It read the speed, 63,858 iterations a second, fixed the four saving points (0.96, 1.92, 3.83 and 7.66 million) and trained on. Past the first point it was stopped the way Google stops a Spot machine, and saved at 963,316, inside the discounts |
+| Machine 2, an empty disk | Took the checkpoint, the first file and the logs back from the bucket. It kept the four points, went on at 963,316, wrote the other three files, played each against the stand-in, both ways round, wrote the summary and deleted itself |
 | The end | Outcome `trained`, the longest file named for the exam |
 
-This is the practice after the independent review's changes to the job (24 December, 08:45 UTC).
+This is the practice of 24 December, 09:10 UTC, after the independent review's changes to the job, with the discounts ending at 2 million, 26% of the training, as in the plan.
+The one before it, with a very short stretch of discounts, passed too.
 
 **The review's fault, on the real engine.** The job and the trainer were killed the moment the second file was there and its line in `stages.jsonl` wasn't. Before the
 repair the next start trained to the end and then failed. Now it finished: `trained`, all four files played and named, the second file's cost "unknown".
@@ -22,7 +23,7 @@ repair the next start trained to the end and then failed. Now it finished: `trai
 **The real tree, too** (`--menu six-mwi --threads 4 --minutes 0.5,1,2,4`, `report-real-tree.json`): the same steps with `six-mwi` at 10
 card groups, 1.02 GB a strategy file and 6.1 GB a checkpoint. It was stopped at 1,454,000 iterations, just as it reached the first saving
 point, and the second machine went on from there to the end. The whole process took 6.53 GB for 6.15 GB of numbers. It played against a
-stand-in on today's tree, as the real run plays R4. After that only names, the planned speed and that repair changed in the job, and only the small game was practised again.
+stand-in on today's tree, as the real run plays R4. After that only names, the planned speed, the discounts' end and that repair changed in the job, and only the small game was practised again.
 (The free check ran beside it, so its speed is a third of an earlier practice's.)
 
 **Its training took 11 minutes, not the 4 it had planned.** The dry run counts all its numbers every second or two and saves every 24 seconds:

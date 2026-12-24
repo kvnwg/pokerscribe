@@ -62,7 +62,7 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 | What can go wrong | Then |
 | --- | --- |
 | The machine is too small | Training fails at its second start, after about 45 minutes: about $1.20. Go back to `DETAILS.md`, "The machine" |
-| The speed is under 150,000 iterations a second (452,000 is planned), or over 1.1 million | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
+| The speed is under 245,000 iterations a second (452,000 is planned), or over 1.1 million | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is near | The machine deletes itself 30 minutes before it. The files written so far and the last checkpoint are in the bucket |
 | Only the third file exists (after two stops) | It doesn't sit the exam. The training is finished first, from its checkpoint, with a new small cap from the owner |
