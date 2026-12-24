@@ -1,6 +1,6 @@
 # One full-size file: the bigger tree, 128 hands a deal (cap $6)
 
-**Not launched. Only worth launching if two free tests pass**, both running on 24 December 2026: the bigger tree at 200 card groups (`../NEXT.md`, its four rules) and the three-player table
+**Not launched. Only worth launching if two free tests pass**, both on 24 December 2026: the bigger tree at 100 card groups (`../NEXT.md`, its four rules; 200 don't fit in the free container) and the three-player table
 (`../PLAN.md`). **The three-player table: read, the lead lasts** (128 hands +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and more than 4 times less computing for the same strength;
 `../RESULTS.md`). **The bigger tree: RESULT open.** A draft, not yet reviewed by a fresh session.
 
@@ -62,7 +62,7 @@ broken, never a proof of strength. Stopping at a third costs about $2.26 in all.
 | 90 minutes, not 150 | 0.15 to 0.25 (estimated) | The curve of the four files |
 | Numbers that could be cut off at their largest value | None expected: about 20% of it at R4's length on today's tree, less here (estimated from `../../fast_trainer/full_size/ceiling/`) | Counted in every file, `result` prints it |
 
-**2. The free check:** the bigger tree's test at 200 groups, with six players and every kind of table the exam uses (`../programs/tree.sh`): strangers, the exam's three weak kinds on tuning seeds, the
+**2. The free check:** the bigger tree's test, at 100 card groups because 200 don't fit in the free container's memory (`../NEXT.md`), with six players and every kind of table the exam uses (`../programs/tree100.sh`): strangers, the exam's three weak kinds on tuning seeds, the
 seven old tuning tables, bets off the menu, fcpa6, and the share of decisions off its tree. **RESULT: open.**
 
 **3. Coverage:** the job itself only meets R4. Bets off the menu and weak players are met in the free check and in the exam. No strong file anywhere here limps, and no real people play.

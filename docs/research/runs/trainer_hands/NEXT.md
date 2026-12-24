@@ -43,10 +43,10 @@ What it promises is larger than half a big blind: limps from every seat gave **+
 
 So with the new trainer the bigger tree isn't behind at equal time. But at 10 groups that trainer is 22.9 times better than today's. At 200 it is about 4 to 7. So it has to be shown at 200.
 
-### The test at 200 groups (written before it runs)
+### The test, planned at 200 groups (written before it runs)
 
 One training of `six-mwi` with 128 hands, 40 minutes on 4 threads, as today's tree had (`six-128-2`). By the paid run's points `six-128-2` stands about 1.6 behind R+ (estimated), so the stage is a realistic one.
-Then both files, with today's trainer's file beside them, on the same cards (`programs/tree.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
+Then both files, with today's trainer's file beside them, on the same cards (`programs/tree100.sh`): one seat among five of the stranger, the seven old tuning tables, the exam's three weak kinds on tuning seeds,
 bets off the menu (resized bets, always the minimum raise, always the pot), and fcpa6 with 100,000 deals. The held-out tables aren't used.
 
 **The bigger tree should be the next full-size file if all of this holds** (the lab's own rule from `../tree_choice/PLAN.md`):
@@ -59,9 +59,17 @@ bets off the menu (resized bets, always the minimum raise, always the pot), and 
 **Also read, but no rule** (added at 15:04 UTC, before it runs): what fcpa6 wins in flops of three or more players, and in limped ones among them, from both files on the same deals
 (`programs/lines.py`). Full limps have a hole there that more training doesn't close (#297), and this tree was built to close it. Nobody has looked at 200 groups.
 
-**Changed at 17:47 UTC, before any file of the bigger tree existed.** The first start was killed after 4 minutes: this tree passed the container's 14.3 GB of memory, and it would need about 20 to 25 GB.
-It now trains with a swap file on the disk. That makes it slower for a reason a machine with enough memory doesn't have, so it is **counted by rounds, not by the clock**: 24.9 million rounds.
-That is what 40 minutes with enough memory would give. The speed test, which fitted, made 28.06M rounds in 40 minutes' worth. Today's tree then made 0.887 of its own speed test's figure over the whole 40 minutes,
-and I take the same share here. The discounts follow the expected 28.06M, as for the other files. The four rules are unchanged.
+### Changed at 18:11 UTC: the test runs with 100 card groups, not 200 (no file of the bigger tree existed yet)
+
+- **Why:** with 200 groups this tree needs about 20 to 25 GB of memory, and the container has 14.3. The first start was killed after 4 minutes (17:42). A second one with a swap file on the disk fell from
+  9,000 to 1,300 rounds a second within 20 minutes, with the processors waiting 80% of the time. I stopped it at 6.1M rounds. Neither left a file, and nothing was read.
+- **What runs now:** both trees with **100 card groups**, built as the project's 200 are, 128 hands a deal, 40 minutes on 4 threads each, a file at half time and at the end. The same stranger (200 groups, other card tables),
+  the same tables, seeds and four rules. Before the training a speed test of 3 minutes shows the memory. Over 7.6 GB there, it wouldn't fit after 40 minutes, and then both trees get 60 groups.
+- **What this answers:** whether the bigger tree still wins when the trainer has much more to learn than the lab's 10 groups. 100 is closer to 200 than 10 is, but **it isn't 200.** If the rules hold, the last step to 200 stays
+  open, and the plan has to say so. The paid job's own early looks at 30 and 60 minutes then meet it first.
+- **Is it too kind to the bigger tree?** Not in training: a full-size file gets about 30 times these rounds for twice the groups, so 15 times more for each situation (estimated), and this tree is the one that needs more. It is kind in one way:
+  fewer groups suit a short training.
+- **Read beside it, no rule:** the same two gaps at 10 groups (+0.09 ± 0.12 among strangers of both kinds, -0.51 ± 0.11 among those that read a limp as a raise, which is the kind here; +3.66 ± 0.33 at ten weaker tables), and whether
+  the bigger tree gains on today's between 20 and 40 minutes. If the gap gets clearly worse from 10 to 100 groups, 200 will probably be worse again, and I say so whatever the rules say.
 
 **What it can't show:** the stranger knows no limps and reads one as a raise (this tree lost 0.51 to such a stranger in the lab, and won 0.68 from one that knows limps). One training of each tree. A stage before R+'s, not R4's.
