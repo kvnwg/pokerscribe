@@ -11886,7 +11886,9 @@ Our council on top of file B, read by our own reader. Page, rule and raw results
 - **Where B has no stored answer it plays a rule**, and the council took equally good players for weak ones because of it (on a toy 94% of them after 300 hands). Now such a move never speaks against
   anybody and the council is quiet for the rest of the hand: 0 of 200. On B that is 0.24 to 0.32% of the decisions at the weak kinds, 35% among five calling stations.
 - **Tried and worse:** writing nothing into the notes about such a hand. The gate then opened against 0.5 to 1% of the good players.
-- Not measured: strong players, attackers, and the faker who knows the council's rule, on B.
+- **The faker who knows the rule and holds B** (`council_on_b/FAKER.md`, seeds 1,317,159 and 1,317,160): the better of two tricks is worth **+1.3 ± 1.1 bb/100** over a session against five of the safer version, 5 are allowed. On our
+  lab file it was +1.6 ± 0.9.
+- Not measured on B: strong players and attackers against the council.
 - **B needs a machine that holds its 28 GB in memory.** With 14 GB the safer version's trial took 2 hours 50 minutes, most of it waiting for the disk.
 
 ## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
