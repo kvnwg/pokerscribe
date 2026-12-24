@@ -511,6 +511,20 @@ impl<'a> Named<'a> {
 mod tests {
     use super::*;
 
+    /// The name in docs/research/runs/council/FROZEN.md spells out what the short one, which was measured, leaves to
+    /// the defaults. If a default changes, this fails: the frozen version must not change with it.
+    #[test]
+    fn the_frozen_name_is_the_version_that_was_measured() {
+        let page = include_str!("../../../../docs/research/runs/council/FROZEN.md");
+        let full = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own");
+        let full = Named::parse(full).unwrap();
+        let measured = Named::parse("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat").unwrap();
+        assert_eq!(full, measured);
+        let fixed = Fixed { salt: 1, asked: 12, set: 0, home: false, limit: None };
+        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, hedge: 0.3, library_seed: 1 };
+        assert_eq!(full.options, all);
+    }
+
     #[test]
     fn a_name_says_the_file_and_the_switches() {
         let plain = Named::parse("a/b.bps").unwrap();

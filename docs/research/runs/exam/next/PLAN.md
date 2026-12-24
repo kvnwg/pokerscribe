@@ -49,16 +49,24 @@ The three guesses of the bigger tree's own plan, 4,000 made-up exams each, throu
 | | Memory, of 134 GB |
 | --- | --- |
 | At the tables | 46 GB of files, shared by all programs, and 28 GB for the outside bot |
-| BR6 in the new tree, when nothing else runs | Expected __OWNGB__. It can't pass 109 (6.6 times the file), and the file itself is 16.5 |
+| BR6 in the new tree, when nothing else runs | Expected 66 to 80 GB (four times the file in the first exam). It can't pass 109 (6.6 times the file), and the file itself is 16.5 |
 
-BR6 in the new tree starts only if 114 GB are free. If it doesn't start, fails, or runs into its limit of __LIMITMIN__ minutes, the page says why. Then fcpa6, wide-T and
+BR6 in the new tree starts only if 114 GB are free. If it doesn't start, fails, or runs into its limit of 60 minutes, the page says why. Then fcpa6, wide-T and
 the tables are all there is, and the owner decides on that.
 
 ## Time and price
 
-`c4a-highcpu-64`, Spot, $1.52 an hour. **About __MIN__ minutes and __USD__. Cap $4** (2.6 hours). From the first exam's real 77 minutes:
+`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2 hours 10 minutes and $3.25. Cap $4** (2.6 hours). From the first exam's real 77 minutes:
 
-__TIMETABLE__
+| Part | Minutes | Why |
+| --- | --- | --- |
+| Start, build, the known reading, the attackers | 12 | As in the first exam |
+| The tables | 37 | The same three files at the same tables. The outside bot sets the pace |
+| BR6 against R+, `likeliest` and `cut` | 30 | It trains three times as long now. It was 10 |
+| **The page is there** | **about 80** | |
+| BR6 in the new tree | 49 | 5,060M iterations, for the larger file. An estimate: 1.75M a second, and it was 1.85M for L4096 |
+
+If BR6 in the new tree is slow it stops after 60 minutes. That is still inside the cap.
 
 ## Trade-offs
 

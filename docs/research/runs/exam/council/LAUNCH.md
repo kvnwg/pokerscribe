@@ -6,27 +6,36 @@ unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
 or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1, all of these:**
+**What has to be on main first.** Each only after its checks are green:
 
-- The council's session has filled `settings.json` in this folder and frozen them, and its code is on main (pull request 351), with this folder.
-- The owner has said yes to this launch and its cap, and has answered whether it is enough that the attackers never see the council itself
-  (`PLAN.md`, "Needs a decision", 1). The answer stands in `settings.json`, `owner on memory`, in the owner's own words.
-- R4 is still `BEST` in `tools/exam/make_config.py`. If the bigger tree's file was adopted first, stop: this page has R4's figures.
+| Pull request | What it brings | Why the launch needs it |
+| --- | --- | --- |
+| #351 | The council, frozen | It is the version. **Merged on 24 December, 11:32 UTC** |
+| #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through |
+| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps. After #355 |
+
+**And three words before step 1:**
+
+- The owner's yes to this launch and its cap.
+- The owner's answer to whether it is enough that the attackers never see the council itself (`PLAN.md`, "Needs a decision", 1). It stands in
+  `settings.json`, `owner on memory`, in the owner's own words. While it is empty no config is written.
+- R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures. The file underneath the council is named there in
+  one place, `COUNCIL_ON`.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
 **0. The free check, $0, on a free container, by the council's session**, with the frozen settings. They play the exam's tables on small files, the other seating too
-(`QUESTIONS.md`, "What does the other seating say?"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
+(`QUESTIONS.md`, "The other seating"). `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must
 end with `Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first. 300 sessions take about 70 minutes on 4 cores.
 
 ```bash
 cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 300
 ```
 
-**1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
+**1. The code**, and the commit that froze the council, which a squashed merge leaves out of main. After the pull nothing may be listed. Until step 5 don't pull anything else.
 
 ```bash
-cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
+cd ~/pokerscribe && git switch main && git pull --ff-only && git fetch origin pull/351/head && git status --short
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, that

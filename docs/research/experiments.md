@@ -11592,8 +11592,17 @@ gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
 - **A first cure, a cap on what one hand may say:** the same attack falls to -0.9 ± 0.8. It costs 2.6 ± 0.5 against weak players. **But somebody who
   knows it** limps at every chance for 20 hands, and then the attack is worth **+16.0 ± 4.3** (without the cap +18.4 ± 4.3 after 5 hands). So it is no cure.
 - **Decision times**, one thread, about 150,000 decisions: middle 2 ms, 99% under 6 ms, slowest 14 ms. Notes add about 6 ms a decision, after the hand.
+- **A second cure, a heavier hedge** (seed 1,317,135, the same 20,000 deals; the line, written before, was +5): fcpa6 still wins **+12.5 ± 2.6** more from *without* at
+  0.6 and **+11.4 ± 2.5** at 0.9. At the three weak kinds (seed 1,317,123, 167 sessions a kind, priced, average) *without* wins +16.1 ± 1.0 at 0.3, +15.1 ± 0.9 at 0.6 and
+  +14.2 ± 0.9 at 0.9; *with* +17.3 ± 1.0, +15.6 ± 0.9 and +14.7 ± 0.9. Cheap, but no cure. Not taken, and no third cure was tried.
+- **By opponent it is nearly even:** *with* wins about 3 from each weak player and gives about 3.7 to each faker who has our file and knows the rule.
 - **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
-- Nothing is adopted. Part 6, the choice, waits for a decision about the attack.
+- **Frozen: *with* memory, hedge 0.3** (`runs/council/FROZEN.md`). It passed step 1 of its rule: **+16.4 ± 0.5** at the three weak kinds (500 sessions a kind,
+  seeds 1,317,141 to 143; *without* +16.1 ± 0.6), +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
+  players who turn into our own file after 150 hands (seeds 1,317,151 to 153).
+- **The blind check holds: +32.3 ± 2.8** priced (chips +39.9 ± 5.2) at a fourth kind of weak player, written by a session that knew nothing of the council and opened after the freeze (167 sessions, cards
+  1,317,126, tables 1,316,619; the bar, written before, was +7.5). Read once.
+- Nothing is adopted. Whether *with* may sit the exam with the attack on its label is the owner's decision.
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
@@ -11786,6 +11795,35 @@ B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the att
   (over the server 0.44), wide-T 0.31 s (2.3).
 - **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
   score. Repeated on 1,316,912. Whether 1,316,801 stays sealed is to be decided.
+
+## The next exam is ready: R4 is today's best, and BR6 trains longer (24 Dec 2026, $0)
+
+Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today's best and the fixed file"; `runs/exam/br6_length/`; `runs/exam/next/`.
+
+- **R4 is the file to beat, R+ stays the fixed file.** The next adoption is a change of one line. The configs of the trial and of the first exam come out as before, to
+  the last byte.
+- **BR6 trains for 1,800M iterations now, not 600M**, by a rule written down before anything was measured. At 600M the known bad file `cut` would have slipped through in
+  21% of exams (its two readings, +5.93 and +5.55, were just over the limit of 5). Now in 0.7%. That is stricter for every file, never looser. About $0.66 more an exam.
+- **Measured on two small files, seeds 1,316,629 and 1,316,630:** twice the training finds 1.20 and 1.24 times the hole, four times 1.44 and 1.41 times. BR6 still finds more at the
+  longest length, so its figure isn't the real size of a hole.
+- **The kit for the bigger tree's file is ready** (`runs/exam/next/`, about $3.25, cap $4). Not launched. Its chances with R4 as the best agree with the training plan's own:
+  adopted 1.00, 0.90 or 0.25, by three guesses.
+- **A small whole run with today's best and the fixed file different:** still running; its result comes in here before the pull request leaves draft.
+
+## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
+
+R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone, ready to launch but for the owner's word. Plan, launch page and every figure:
+`runs/exam/council/`. Small lab files, tuning seeds 1,316,642 to 1,316,649. bb/100, one standard error.
+
+- **The small whole run is sound:** 81 minutes on a free container, from the first step to the page. The four known bad versions were refused, each by its own check. The fixed file under a second
+  name and a council without models read exactly 0, and the known reading repeated.
+- **The other seating refuses the council *without* memory.** One strong file among five of it wins +8.2 ± 1.6 more than among five plain files (a copy of ours, 360 sessions, hedge 0.6), +8.5 ± 1.8 at
+  0.9, and a stranger +4.4 ± 2.1. The exam allows 0.75. Yet one such council among five files wins +6.4 ± 2.7: **a win in one seating says nothing about the other.** *With* memory: 0.00 and -0.35 ± 0.22.
+- **A figure doesn't depend on the order or the threads,** and the notes begin empty at every new table. Tests hold that.
+- **The attackers nearly always meet the file underneath:** 9 of 4,000 deals changed at fcpa6, 6 of 200 at wide-T, where odd sizes can open the gate within one hand.
+- **Price:** 73 core hours for the council, the whole exam about 2 hours 10 and $3.30, cap $5. A rented core was 1.6 times as fast as the lab's at the same table.
+- **The chance that it is adopted: about 4 in 5.** The question is what it loses to full-size strangers. Four readings at small ones average 0.0 ± 0.2.
+- **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
 
 ## Research notes (paraphrased, with sources)
 

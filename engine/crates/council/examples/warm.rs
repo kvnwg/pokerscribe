@@ -18,62 +18,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
+use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen};
 use council::agent::{heard, Listener, Named};
 use council::notes::Notes;
 use council::strategy::Frozen;
-use nlhe::Action;
 
-/// The first player of the exam's table: another one every session.
-struct Weak {
-    kind: exam::Kind,
-    tables: u64,
-    now: Option<Box<dyn Player>>,
-}
-
-/// Plays our own file, but limps in every so many hands: the first chance it gets.
-struct Limps {
-    file: Box<dyn Player>,
-    every: Option<u32>,
-    since: u32,
-}
-
-impl Player for Limps {
-    fn begin_session(&mut self, session: u64) {
-        self.since = 0;
-        self.file.begin_session(session);
-    }
-    fn begin_hand(&mut self, view: &View<'_>) {
-        self.since += 1;
-        self.file.begin_hand(view)
-    }
-    fn act(&mut self, view: &View<'_>) -> Action {
-        // the file is asked in any case, so that its dice stay in step
-        let home = self.file.act(view);
-        let s = blueprint::seat::visible_state(view);
-        let limp = s.street() == nlhe::Street::Preflop && s.max_bet() == s.big_blind() && view.seat() != s.big_blind_seat();
-        if limp && self.every.is_some_and(|n| self.since >= n) {
-            self.since = 0;
-            return Action::Call;
-        }
-        home
-    }
-}
-
-impl Player for Weak {
-    fn begin_session(&mut self, session: u64) {
-        let table = exam::table(self.kind, self.tables, session).expect("a tuning seed");
-        let mut now = table[0].player();
-        now.begin_session(session);
-        self.now = Some(now);
-    }
-    fn begin_hand(&mut self, view: &View<'_>) {
-        self.now.as_mut().expect("a session").begin_hand(view)
-    }
-    fn act(&mut self, view: &View<'_>) -> Action {
-        self.now.as_mut().expect("a session").act(view)
-    }
-}
+#[path = "players/mod.rs"]
+mod players;
+use players::{Limps, Weak};
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -130,7 +82,7 @@ fn main() {
     let plain = council::agent::agent("plain", plain);
     let weak = Agent::new("weak", move || match kind {
         Some(kind) => Box::new(Weak { kind, tables, now: None }) as Box<dyn Player>,
-        None => Box::new(Limps { file: plain.player(), every, since: 0 }),
+        None => Box::new(Limps { file: plain.player(), every, since: 0, until: u32::MAX, hands: 0 }),
     });
     play_sessions(&config, &[weak], &|_| vec![councils.clone(); 5], &seen).expect("a table");
     let chips = chips.into_inner().expect("no thread has died");

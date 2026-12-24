@@ -33,7 +33,8 @@ ledger line come out.
      above -0.75, and **among the strangers alone** above -0.75 too (a searcher: -3 each time). Against today's
      best, and against the fixed file R+.
    - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
-     BR6 may win at most 5 more. BR6 runs only on plain files. If the betting tree changes, BR6 can't be
+     BR6 may win at most 5 more. It trains for 1,800M iterations on every file since 24 December 2026, three times as long
+     as before: at the old length the known bad file `cut` could slip through (`docs/research/runs/exam/br6_length/`). BR6 runs only on plain files. If the betting tree changes, BR6 can't be
      compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
      longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
 
@@ -72,9 +73,9 @@ for the record. Everything uses all-in equity. The session of 300 hands is the u
 the deal is the unit for the attackers.
 
 **Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
-full-size strangers: about 40 minutes and $1.00, an estimate from the trial's real 39 minutes. Allow 60 and $1.50
-(`docs/research/runs/exam/both_seatings/README.md` has the parts). The other seating and the old tables are about 9
-minutes of it. A searcher pays more for the other seating: five of it think at a table instead of one.
+full-size strangers: about 90 minutes and $2.25. The first real exam took 77 minutes and $1.94 for two new files, 37 of them
+at the outside bot's tables. BR6 trains three times as long since then, about 7 minutes more for each file it reads. A file
+in a larger tree takes more (`docs/research/runs/exam/next/PLAN.md`). A searcher pays more for the other seating: five of it think at a table instead of one.
 
 **The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
 page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
@@ -124,10 +125,9 @@ known bad version that the config lists under `faulty`.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
-- For the council: LBR6 can read it. Without memory its answers are fixed, and LBR6 plays it like a file. With memory, the attackers of the exam
-  meet it with empty notes, so they meet the file underneath. The owner decides before that version's exam whether this is enough to adopt it.
-  Its exam is ready but for its settings (`docs/research/runs/exam/council/PLAN.md`): `make_config.py council` refuses while
-  `settings.json` there is empty.
+- For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
+  before its exam whether this is enough to adopt it. The exam is ready (`docs/research/runs/exam/council/PLAN.md`), its settings are frozen, and
+  `make_config.py council` refuses until the owner's word stands in `settings.json` there.
 - A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
 
 ### Use
@@ -219,7 +219,7 @@ give an error of 1.0, 1.7 and 1.5 with both tests together.
 The whole job at small size, with today's best and the fixed file different. One training of the 10-group game, saved four times,
 stands in for them (after 2 minutes the fixed file, after 4 today's best) and for three versions with known answers: `two` (8 minutes) is
 better than both, `again` is today's best under a second name, `half` (3 minutes) is better than the fixed file only.
-It takes about __LAB__ minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+It takes over an hour on 4 cores (the exact time follows from the run now going), and 80 minutes more once for the files (70 for the one with 200 card groups). It needs 16 GB of
 disk. Seeds: the table below. Never a judging seed.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:

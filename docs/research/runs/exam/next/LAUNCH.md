@@ -61,7 +61,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/exam-next && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-next.env recover 2>&1 | tee -a ~/exam-next/recover.log
 ```
 
-**7. The answer.** The scorecards, then the plan's own rule. During the run it says what is missing. The page is there about __OWNMIN__ minutes before
+**7. The answer.** The scorecards, then the plan's own rule. During the run it says what is missing. The page is there about 50 minutes before
 the job ends: the last step is BR6 in the new file's own tree. **If the answer says "Not switched yet", R4 stays today's best until the owner's yes.**
 
 ```bash
