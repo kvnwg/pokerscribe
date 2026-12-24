@@ -1,0 +1,8 @@
+learned, tables 1316638, cards 1317130: 88 sessions, 26400 hands an arm, 458 s
+plain                                                        played  +31.34 ±  5.93  priced   +0.00 ±  0.00  changed  0.00%    0.018 ms a move
+                                                             0.23% of its moves without a stored answer
+salt=1&home=seat                                             played  +13.99 ±  2.79  priced  +12.87 ±  1.82  changed  4.15%   47.348 ms a move
+                                                             0.28% of its moves without a stored answer
+one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes
+plain                                                           0.004     0.09     0.21     6.35  0 and 0 of 37166  0.000
+salt=1&home=seat                                                6.796    28.38    54.37   314.07  1 and 0 of 36698  37.573
