@@ -1,5 +1,6 @@
 """The exam's job on stand-ins for the programs: a whole run, going on after a stop, every refusal."""
 import copy
+import csv
 import hashlib
 import json
 import os
@@ -118,6 +119,76 @@ def test_a_whole_run(tmp_path):
     before = len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond"))
     assert lab.run()[0] == 0
     assert len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond")) == before
+
+
+def in_another_tree(tmp_path, plan=GOOD):
+    lab = Lab(tmp_path, plan)
+    lab.file("new", lab.cfg["files"]["new"], menu="limps")
+    return lab
+
+
+def test_br6_in_another_tree_is_the_last_step_and_decides_nothing(tmp_path):
+    # It wins 90 there, and the word is the same as without it.
+    lab = in_another_tree(tmp_path, {"agents": {**GOOD["agents"], "new": {"all": 2.0, "br6": 90.0}}})
+    code, err = lab.run()
+    assert code == 0, err
+    got, card = lab.reading(), (lab.dir / "exam-scorecard.md").read_text()
+    assert got["faults"] == [] and got["rows"]["new"]["verdict"] == R.READY
+    line = next(x for x in card.splitlines() if "+90.00 ± 0.30 and +5.00 ± 0.30" in x)
+    assert "fcpa6 and wide-T decide" in line and line.endswith("| reported only |")
+    asked = [c.split("--strategy ")[1].split()[0] for c in lab.calls("respond")]
+    assert lab.calls()[-1].startswith("blueprint respond") and asked[-1].endswith("new.bps") and len(asked) == len(set(asked))
+    ledger = dict(zip(*csv.reader((lab.dir / "exam-ledger.csv").read_text().splitlines())))
+    assert ledger["br6"] == "" and ledger["fcpa6"]      # two trees: no difference is written down
+    assert lab.run()[0] == 0 and len(lab.calls("respond")) == len(asked)
+
+
+def test_br6_in_a_larger_tree_trains_longer(tmp_path):
+    lab = in_another_tree(tmp_path)
+    f = lab.cfg["files"]["new"]
+    data = (lab.dir / f["file"]).read_bytes()
+    data += b"x" * (3 * lab.cfg["files"]["rplus"]["bytes"] - len(data))
+    (lab.dir / f["file"]).write_bytes(data)
+    f.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    assert lab.run()[0] == 0
+    its = {c.split("--strategy ")[1].split()[0].rsplit("/")[-1]: [int(x) for x in (c.split("--iterations ")[1].split()[0], *c.split("--linear ")[1].split()[0].split(","))]
+           for c in lab.calls("respond")}
+    assert its[f["file"]] == [3 * x for x in its["rplus.bps"]]
+
+
+def test_a_failure_in_another_tree_costs_the_exam_nothing(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "fail": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    code, err = lab.run()
+    assert code == 0, err
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY and "In its own tree: not read, because it failed (br6-new: exit" in card
+    assert lab.run()[0] == 0 and len([c for c in lab.calls("respond") if "new.bps" in c]) == 1      # not again
+
+
+def test_a_machine_that_dies_in_another_tree_does_not_go_round(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "hang": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    for tries in (1, 2):
+        p = subprocess.Popen(lab.command(), cwd=J.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        end = time.monotonic() + 60
+        while len([c for c in lab.calls("respond") if "new.bps" in c]) < tries and time.monotonic() < end:
+            time.sleep(0.05)
+        p.send_signal(signal.SIGTERM)
+        assert p.wait(30) == 75
+        assert json.loads((lab.dir / R.br6_name("new")).read_text()) == {"tries": tries}
+        assert lab.reading()["rows"]["new"]["verdict"] == R.READY       # the page was there before
+    assert lab.run()[0] == 0
+    assert "never came to its end" in (lab.dir / "exam-scorecard.md").read_text() and len([c for c in lab.calls("respond") if "new.bps" in c]) == 2
+
+
+def test_too_little_memory_for_another_tree_is_known_before_it_starts(tmp_path, monkeypatch):
+    lab = in_another_tree(tmp_path)
+    assert lab.run()[0] == 0
+    os.remove(lab.dir / R.br6_name("new"))
+    monkeypatch.setattr(J, "free_memory", lambda: 2e9)
+    before = len(lab.calls("respond"))
+    job = J.Job(lab.cfg, str(lab.dir), text="", bins=str(lab.bins))
+    job.own_tree()
+    assert "it needs about 3 GB of memory and 2 GB are free" in (lab.dir / "exam-scorecard.md").read_text() and len(lab.calls("respond")) == before
 
 
 def test_an_attacker_that_has_decided_stops_after_the_record(tmp_path):
