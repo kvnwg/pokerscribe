@@ -67,8 +67,8 @@ becomes False. The held-out tables are refused by name.
 **B0 beside it.** B0 still beats our files at some bot tables, so nobody may say that a version beats weak players
 without B0's score beside it. B0 takes the version's seat at the three kinds of weak tables: the same seeds, players
 and cards, 1,000 sessions a kind and test. The page shows the version minus B0, session by session. The page allows
-the sentence "it beats weak players better than B0" only if the version is clearly ahead (z over 2) at every kind in both
-tests. It decides nothing and costs nothing: about 1.1 core hours, so about 17 minutes on a free container, and it needs
+the sentence "it beats weak players better than B0" only if the version is clearly ahead (z over 2, both
+tests together) at every kind. It decides nothing and costs nothing: about 1.1 core hours, so about 17 minutes on a free container, and it needs
 no strategy file. B0's settings are frozen and untouched. Only its card simulation is computed in Rust
 (`src/b0.rs`), with the same random numbers in the same order. It gives the same answers to the last digit, about 45 times faster.
 
