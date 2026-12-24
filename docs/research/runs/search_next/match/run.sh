@@ -13,7 +13,7 @@ log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 b=$((M % 2 + 1)); FILES="$b S$b" bash "$D/../lab.sh" || exit 1
 F="$L/M$b.bps"; TWO="search6:$F?tables=$L/k10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&map=1&multi=off"
 # The repaired setting that step 6.2 chose (README.md). It is written here before the match, and not changed in it.
-ALL="${TWO%&multi=off}&multi=average&miters=6976/33984/${RIVER:-131072}&mmin=4096&mcache=32&mfocus=on&mkeys=bucket"
+ALL="${TWO%&multi=off}&multi=average&miters=6976/33984/${RIVER:-32768}&mmin=4096&mcache=32&mfocus=on&mkeys=bucket"
 FILE="blueprint:$F?tables=$L/k10&read=never-all-in+near-all-in&map=1"; STRANGER="blueprint:$L/MS$b.bps?tables=$L/k10s&read=never-all-in+near-all-in&map=1"
 python3 "$ROOT/tools/multiway_guard.py" "$TWO" "$ALL" || exit 2
 for ((r = 0; r < ROUNDS; r++)); do
