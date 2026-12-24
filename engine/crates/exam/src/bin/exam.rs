@@ -14,8 +14,11 @@ use exam::tables::{players, Kind, Range, OTHERS};
 
 const USAGE: &str = "usage:
   exam tables --seed N [--kind formula|amateur|learned] [--tables 20] [--hands 3000] [--open-sealed WHY]
-  exam play --seed N --table formula|amateur|learned|strong:AGENT --arms AGENT[,AGENT...]
-            --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--open-sealed WHY]
+  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT|old:NAME --arms AGENT[,AGENT...]
+            --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--keep 0] [--open-sealed WHY]
+            strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
+            and the figures are AGENT's. old: one of the simulator's seven tuning tables.
+            --keep: the first so many sessions are also kept by themselves
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -90,17 +93,18 @@ fn play(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let table = args.need("--table")?;
     let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
-    let strong = table.strip_prefix("strong:");
-    // One file under two names is there to read exactly 0: then a bot is really asked twice.
+    let (strong, lone) = (table.strip_prefix("strong:"), table.strip_prefix("lone:"));
+    // One file under two names is there to read exactly 0: then a bot is really asked twice. Alone among five
+    // of each arm it is asked twice too: the arms play one after the other.
     let twice = names.iter().enumerate().any(|(i, n)| names[..i].contains(n));
-    let outside = strong.and_then(|s| s.strip_prefix("outside:")).map(|at| outside::seat(at, !twice)).transpose()?;
-    names.extend(strong.filter(|_| outside.is_none()));
+    let outside = strong.or(lone).and_then(|s| s.strip_prefix("outside:"));
+    let outside = outside.map(|at| outside::seat(at, lone.is_none() && !twice)).transpose()?;
+    names.extend(strong.or(lone).filter(|_| outside.is_none()));
     let mut arms = open(&names)?;
-    let others = match (&outside, strong) {
-        (Some(bot), _) => Others::Strong((bot.make)(table)),
-        (None, Some(_)) => Others::Strong(arms.pop().expect("it was opened last")),
-        (None, None) => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
-    };
+    let named = strong.or(lone).map(|_| match &outside {
+        Some(bot) => (bot.make)(table),
+        None => arms.pop().expect("it was opened last"),
+    });
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         hands: args.number("--hands", 300)? as u32,
@@ -108,11 +112,19 @@ fn play(args: &Args) -> Result<(), String> {
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
     };
     let opened = started.elapsed().as_secs_f64();
-    let rows = exam::play::play(&config, args.number("--stream", 0)?, &others, &arms)?;
+    let stream = args.number("--stream", 0)?;
+    let rows = match (named, lone) {
+        (Some(one), Some(_)) => exam::play::lone(&config, stream, &one, &arms)?,
+        (Some(five), None) => exam::play::play(&config, stream, &Others::Strong(five), &arms)?,
+        (None, _) => exam::play::play(&config, stream, &Others::weak(table)?, &arms)?,
+    };
     let mut line = exam::play::report(&rows, arms.len(), started);
     line["opened"] = opened.into();
     line["hands"] = config.hands.into();
     line["first"] = config.first.into();
+    if let keep @ 1.. = args.number("--keep", 0)? as usize {
+        line["kept"] = exam::play::kept(&rows, arms.len(), keep);
+    }
     if let Some(bot) = outside {
         line["outside"] = (bot.report)();
     }
