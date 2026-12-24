@@ -5,7 +5,7 @@
 # the lines go to the branch claude/both-lines-$M. The same command goes on after a stop. NOPUSH=1, ROUNDS=, N=, B= and S= are for trials.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); M=${M:?}; T=${T:-4}; L=${L:-$HOME/river-lab/lab}; W=${W:-$HOME/both-lab}
-SEED=${SEED:-1316673}; ROUNDS=${ROUNDS:-14}; N=${N:-20}; BIN=${BIN:-$ROOT/engine/target/release}; B=${B:-B$M}; S=${S:-S$M}; mkdir -p "$W"
+SEED=${SEED:-1316683}; ROUNDS=${ROUNDS:-14}; N=${N:-20}; BIN=${BIN:-$ROOT/engine/target/release}; B=${B:-B$M}; S=${S:-S$M}; mkdir -p "$W"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 for f in "$L/$B.bps" "$L/$S.bps" "$L/k10" "$L/k10s"; do [ -e "$f" ] || { log "$f is missing"; exit 1; }; done
 [ -n "${NOBUILD:-}" ] || (cd "$ROOT/engine" && cargo build --release -p exam) || { log "BUILD FAILED"; exit 1; }

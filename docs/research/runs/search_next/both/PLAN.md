@@ -1,7 +1,7 @@
 # One bot with both: the council, and search on the river
 
-24 December 2026, $0, lab files. **Status: built, tested, ready to play; not started. Best on the six machines of the river match, right after it:** their bases and strangers are there, it takes about 2.6 hours each,
-and `run.sh` does it all. **Otherwise my own machine plays it alone in about a night and a half**
+24 December 2026, $0, lab files. **Status at 15:40 UTC: ordered by the manager for tonight on the six machines of the
+river match, right after it.** Their bases and strangers are there, it takes about 2.6 hours each, and `run.sh` does it all. It is read once, when all six are done
 
 ## Why
 
@@ -80,7 +80,8 @@ happen to a good bot, about once in four times. Half the rounds would have made 
 **One finding of the pilot.** Its stranger was half-trained (15 million iterations). The council wasn't quiet against it: it took it for a weak player and acted. A stranger trained as long
 as the base is needed for this question. That is another reason to use the six machines' files.
 
-**Seeds.** The match: 1,316,673, a tuning seed of the exam that nobody has used. The pilot: 1,316,660, on the lab file
+**Seeds.** The match: 1,316,683, a tuning seed of the exam that the manager kept for it. (Until 15:40 UTC this page said 1,316,673. That one had been used once,
+in `../../outside_bot/GAPS.md`. No hand of this match had been played.) The pilot: 1,316,660, on the lab file
 M1 (training 1,317,281) and the stranger 1,317,340 at 15 million iterations. Bases and strangers of the match: the river match's.
 
 **What this can't show:** how much the two win at full size, on R4 or on the outside bot's file. The bases are lab files. A lab file leaves search more to win than R4 does.
