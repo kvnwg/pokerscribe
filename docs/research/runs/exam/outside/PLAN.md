@@ -112,7 +112,7 @@ with the council or the search it differs from B's by only 10 to 38. So nearly a
 **In two steps:** what is added to B, on the few sessions, plus what B wins more than R4, on its many. Every limit, every bar and the two tests stay as they are.
 
 **This only works if the bot on top plays B's own hands where it changes nothing.** The council didn't at first: it drew its moves with other numbers than B alone, so the two played different
-hands. One session then differed by 44 bb/100 among strong files. With the repair (`claude/council-draw-1`, found by the small run) it is 14.
+hands. One session then differed by 44 bb/100 among strong files. With the repair (pull request 370, found by the small run) it is 14.
 
 **`r4-river` uses it once.** Over R4 it is read straight, as ever. Only for the limits against R+ it takes R4 against R+ from B's many sessions, where both sit too. At B's own table nobody plays many, so there it is one step.
 
@@ -267,7 +267,7 @@ everything the lab leaves open, B alone passes with chance 0.35 instead of about
 **fcpa6 plays up to 300,000 deals here, not 100,000.** That departs from the owner's size of 22 December, upwards, and is fixed before any judging deal (the manager's proposal; he tells the owner with
 the launch). The limit stays: at most 10 more than from R+, error included. wide-T stays at 22,000.
 
-**Why.** Two readings on tuning seeds (`../../outside_bot/ATTACKERS.md`, on its way to main):
+**Why.** Two readings on tuning seeds (`../../outside_bot/ATTACKERS.md`):
 
 | What fcpa6 wins more from B | |
 | --- | --- |

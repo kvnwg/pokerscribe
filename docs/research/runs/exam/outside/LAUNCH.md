@@ -9,7 +9,7 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 **Before step 1, all of these:**
 
 - `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has one line there, the name of its frozen page: what isn't ready says `no`, and changes nothing for the others.
-- The code of every version that sits is on main, with this folder. **The council needs the repair of `claude/council-draw-1`** (`PLAN.md`, "Two steps"): without it its few sessions say far too little.
+- The code of every version that sits is on main, with this folder. **The council needs the repair of pull request 370** (`PLAN.md`, "Two steps"): without it its few sessions say far too little.
 - The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages in this folder have no blanks left, and the council's is the one of decision 5.
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
   `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step, `b-river` must say `no`, and `b-council` with `r4-river` takes about as long as all three do in two steps.
