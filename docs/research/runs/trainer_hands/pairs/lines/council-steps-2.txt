@@ -1,1 +1,3 @@
 2026-12-24T20:52:36Z build
+2026-12-24T20:53:07Z plain-lean-formula done
+2026-12-24T20:53:30Z plain-mwi-formula done
