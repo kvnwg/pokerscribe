@@ -68,7 +68,7 @@ SKIP = shutil.ignore_patterns("target", ".git", "__pycache__")
 ABS = ("river.abs", "turn.abs", "flop.abs")
 # BR6 in another betting tree: the memory it must find free (GB, and times the file: all that it reserves, so more than it
 # ever uses, docs/research/runs/exam/first/PLAN.md), how long it may take, and how often it is started.
-OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 2400, "tries": 2}
+OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2}
 
 
 # --- the config --------------------------------------------------------------------------------------
