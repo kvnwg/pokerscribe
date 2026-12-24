@@ -1,0 +1,47 @@
+{
+ "machines": [
+  {
+   "kept": {
+    "deals_per_second": 2695.3,
+    "servers": 16,
+    "threads_each": 8
+   },
+   "rates": {
+    "ours-alone": 2695.3,
+    "theirs-alone": 13240.1
+   },
+   "tried": [
+    {
+     "deals_per_second": 1862.4,
+     "servers": 1,
+     "threads_each": 64
+    },
+    {
+     "deals_per_second": 2528.2,
+     "servers": 4,
+     "threads_each": 16
+    },
+    {
+     "deals_per_second": 2398.2,
+     "servers": 8,
+     "threads_each": 8
+    },
+    {
+     "deals_per_second": 2320.4,
+     "servers": 16,
+     "threads_each": 4
+    },
+    {
+     "deals_per_second": 2264.7,
+     "servers": 16,
+     "threads_each": 6
+    },
+    {
+     "deals_per_second": 2695.3,
+     "servers": 16,
+     "threads_each": 8
+    }
+   ]
+  }
+ ]
+}

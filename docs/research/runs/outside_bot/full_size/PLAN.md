@@ -1,7 +1,7 @@
 # Our two full-size files against the outside bot: one small paid run
 
-**Status:** ready to launch, not launched. This is part 1 of [the plan](../PLAN_FULL_SIZE.md), approved in outline.
-Cap $5. `LAUNCH.md` has the commands.
+**Status: done on 24 December 2026, $1.09. [The result](RESULTS.md): both our files are behind.** A first start stopped before a hand was
+played ($0.16, `LAUNCH.md`). This is part 1 of [the plan](../PLAN_FULL_SIZE.md). Cap $5. Everything below was written before the run.
 
 **The question.** Is our best plain file ahead of, level with or behind a strong six-player bot that somebody else
 made?
@@ -92,6 +92,12 @@ says nothing about our real files.
   for the real run, close to the 59 above.
 - **What it changed.** A cut connection restarted the 28 GB download from zero, so it now comes in 1 GiB pieces.
   The speed test plays one round first that doesn't count, and measures both seatings.
+
+**Again on a bare machine (24 Dec 2026, $0), after the first start stopped for want of `rustc`.** The whole job ran in
+an empty Debian 12 with only what the rented machine has: a C compiler, curl, Python 3.11, and Rust in
+`/opt/pscloud/rust`, not on the PATH. It started as the machine's service does, with the real six arrangements (up to
+16 servers with 8 threads each), and ended with the reader's print. Nothing else was missing. A stop there ended
+cleanly. Network ports are enough for 64 cores: about 13,000 of 28,000 at 25 times this speed.
 
 **Not tested here:** the rented machine itself (ARM, 64 cores), our full-size files, and the lock against a real
 cloud metadata address. The job checks the lock again there before it runs anything of theirs, and measures the speed
