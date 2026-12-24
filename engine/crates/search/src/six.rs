@@ -108,6 +108,7 @@ use crate::agent::{
 };
 use crate::cards::{card_mask, combo_index};
 use crate::floor;
+use crate::grow;
 use crate::cells::{Cells, WithCells};
 use crate::equity::{flop_equity, Equity};
 use crate::leaf::{Header, LeafTables, Start};
@@ -612,6 +613,9 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// ([`Search6::with_preflop`]); `None` (the default): Mark 3 plays them. Its solves are
     /// recorded by its own `keep_records` and counted by its own counts.
     pub preflop: Option<TablePreflop<B>>,
+    /// The base share of every seat for [`crate::grow`] ([`Search6::knowing`]); `None`: nobody
+    /// is known.
+    bases: Option<Vec<f64>>,
     caches: Mutex<Caches<B>>,
     /// How many multiway rounds the cache keeps ([`Search6::with_multi_cache`];
     /// [`CACHE_ENTRIES`] by default).
@@ -807,8 +811,30 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             cells,
             settings,
             preflop: None,
+            bases: None,
             caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
             multi_cache: CACHE_ENTRIES,
+            records: Mutex::new(Vec::new()),
+            counts: Mutex::new(LimitCounts::default()),
+            keep_records: false,
+        }
+    }
+
+    /// The same searcher for one hand with players it knows: `bases` is the base share of every
+    /// seat ([`crate::grow::Note::base`]). It shares the files and starts with empty caches, since
+    /// what it solves depends on who sits where.
+    pub fn knowing(&self, bases: Vec<f64>) -> Search6<B> {
+        assert!(self.preflop.is_none(), "the preflop search reads nobody's notes");
+        assert_eq!(bases.len(), self.bp.game().players());
+        Search6 {
+            bp: Arc::clone(&self.bp),
+            leaf: self.leaf.clone(),
+            cells: self.cells.clone(),
+            settings: self.settings.clone(),
+            preflop: None,
+            bases: Some(bases),
+            caches: Mutex::new(Caches::new(self.multi_cache)),
+            multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
             keep_records: false,
@@ -1012,13 +1038,21 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         tally: &Tally,
     ) -> Arc<TableRanges> {
         let tracked = self.ranges_within(public, street, me, hand, deadline, tally);
-        let share = self.settings.two.blind;
-        if share == 0.0 || street == Street::Preflop {
+        let two = &self.settings.two;
+        if !two.guesses() || street == Street::Preflop {
             return tracked;
         }
+        let evidence = two.grow.map(|g| {
+            let len = street_start(public.history(), street);
+            (g, grow::evidence(public, len, &*self.bp, &|_| None))
+        });
+        let share = |seat: usize| match &evidence {
+            Some((g, e)) => grow::share(self.bases.as_ref().map_or(g.start, |b| b[seat]), e[seat]),
+            None => two.blind,
+        };
         let cut = match searched_round(public, street, self.settings.multiway) {
             Some(Subgame::Multiway(_)) => self.multi_prune(),
-            _ => self.settings.two.prune,
+            _ => two.prune,
         };
         let board = card_mask(board_at(public.board(), street));
         let mut mixed = (*tracked).clone();
@@ -1026,7 +1060,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             let w = mixed.seat_mut(seat);
             floor::prune(w, board, cut);
             if seat != me {
-                floor::apply(w, &floor::uniform(), board, share);
+                floor::apply(w, &floor::uniform(), board, share(seat));
             }
         }
         Arc::new(mixed)
@@ -1477,7 +1511,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             batch: m.batch,
             threads: m.threads,
             seed,
-            prune: if self.settings.two.blind > 0.0 { 0.0 } else { m.prune },
+            prune: if self.settings.two.guesses() { 0.0 } else { m.prune },
             ..MultiSettings::default()
         };
         // The row updates are counted for the report (they change nothing).

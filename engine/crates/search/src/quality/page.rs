@@ -29,6 +29,8 @@ pub struct Plan {
     pub spots: usize,
     /// Hands with a flop, a turn and a river, a table, for the card reading.
     pub hands: [usize; 3],
+    /// The most deals a table; 0: as many as it takes.
+    pub deals: u64,
     /// Decisions in pots of two, and as many in bigger ones.
     pub decisions: u64,
     /// The seeds of the three checks (`docs/research/seeds.json`, `audit-search-next`).
@@ -44,6 +46,7 @@ impl Default for Plan {
             kinds: SpotKind::ALL.to_vec(),
             spots: 20,
             hands: [200, 80, 20],
+            deals: 0,
             decisions: 100,
             seeds: [1_317_291, 1_317_295, 1_317_299],
             reference: Reference::default(),
@@ -97,7 +100,8 @@ pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync
     if plan.checks.contains('b') {
         let t0 = Instant::now();
         let read = |table: &Table| {
-            let looks = read_table(file, &agents, table, plan.seeds[1], plan.hands, 100_000);
+            let most = if plan.deals == 0 { 100_000 } else { plan.deals };
+            let looks = read_table(file, &agents, table, plan.seeds[1], plan.hands, most);
             say(&format!("{}: {} deals, {:.0} s", table.name, looks.deals, t0.elapsed().as_secs_f64()));
             looks
         };

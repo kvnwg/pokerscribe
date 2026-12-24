@@ -37,7 +37,9 @@
 //!   [`TablePreflopSettings::default`], as `pfsearch:` plays it; S1b's S_pf). Its preflop
 //!   leaf tables, `FILE.pfleaf` (`search leaf --start flop`), must be there.
 //! - `blind=SHARE`: this share of every opponent's range at the start of a searched round is a
-//!   blind guess, every hand alike ([`crate::solve::Settings::blind`]; default 0, none).
+//!   blind guess, every hand alike ([`crate::solve::Settings::blind`]; default 0, none);
+//!   `blind=grow:START:WEIGHT`: one that grows for a player who acts unlike the file
+//!   ([`crate::grow`]);
 //!
 //! With `preflop=two`, the preflop search's own options
 //! ([`crate::table_preflop::OPTION_KEYS`], [`TablePreflopSettings::set`]), each the default's
@@ -222,10 +224,12 @@ impl Named {
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
                 "blind" => {
-                    named.settings.two.blind = value
-                        .parse()
-                        .map_err(|_| format!("blind={value}: a share, such as 0.1"))?;
-                    named.settings.two.check_blind()?;
+                    let two = &mut named.settings.two;
+                    two.grow = value.strip_prefix("grow:").map(crate::grow::Grow::named).transpose()?;
+                    if two.grow.is_none() {
+                        two.blind = value.parse().map_err(|_| format!("blind={value}: a share, such as 0.1"))?;
+                        two.check_blind()?;
+                    }
                 }
                 "leaf-choice" => {
                     named.settings.two.leaf_choice = LeafChoice::named(value)
@@ -472,6 +476,9 @@ impl Named {
         }
         if two.blind != gate.two.blind {
             options.push(format!("blind={}", two.blind));
+        }
+        if let Some(g) = two.grow {
+            options.push(format!("blind=grow:{}:{}", g.start, g.weight));
         }
         if two.leaf_choice != gate.two.leaf_choice {
             options.push(format!("leaf-choice={}", two.leaf_choice.name()));

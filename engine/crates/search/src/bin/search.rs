@@ -575,6 +575,7 @@ fn quality(opts: &HashMap<String, String>) {
         let hands: Vec<usize> = hands.split('/').map(|n| n.parse().expect("--hands F/T/R")).collect();
         plan.hands = hands.try_into().expect("--hands F/T/R: hands a table on each street");
     }
+    plan.deals = get(opts, "deals", plan.deals);
     plan.decisions = get(opts, "decisions", plan.decisions);
     if let Some(seeds) = split("seeds") {
         let seeds: Vec<u64> = seeds.iter().map(|s| s.parse().expect("--seeds A,B,C")).collect();

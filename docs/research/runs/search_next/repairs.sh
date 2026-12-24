@@ -1,7 +1,7 @@
 #!/bin/bash
 # The readings of the four repairs (PLAN.md, step 6.2) on one lab file. File 1 chooses, file 2 confirms. $0.
 #   L=folder of lab.sh BIN=engine/target/release I=1|2 OUT=folder T=4 bash repairs.sh PART...
-# Parts: river (repair 1), blind (repair 2 and the limps of repair 3), turn (repair 4), page (the whole page of $AGENTS).
+# Parts: river (repair 1), blind (repair 2 and the limps of repair 3), grow (its second idea), turn (repair 4), page (the whole page of $AGENTS).
 # A part that has its .json is kept. The seeds are the plan's: 1317303 on for file 1, 1317309 on for file 2.
 set -uo pipefail
 L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; I=${I:-1}; T=${T:-4}; mkdir -p "$OUT"
@@ -21,6 +21,9 @@ for part in "$@"; do case $part in
   # Repair 2: the river's own iterations don't touch what is known at its start, so the smallest number does.
   blind) run blind quality --checks b --seeds "0,${seeds[1]},0" \
     --agent "$(joined "$(river 4096)" $(for b in ${SHARES:-0.05 0.1 0.2 0.3 0.5}; do river 4096 "&blind=$b"; done))";;
+  # Repair 2's second idea: two sessions a table, every hand looked at.
+  grow) run grow quality --checks b --hands 9999/9999/9999 --deals 600 --seeds "0,${seeds[3]},0" \
+    --agent "$(joined "$(river 4096)" $(for g in ${GROWS:-0.1:10 0.1:30 0.3:10 0.3:30}; do river 4096 "&blind=grow:$g"; done))";;
   # Repair 4: on turns of three, to the end of the hand or cut at the river card.
   turn) run turn turn-judge --agent "$(river 4096)" --seed "${seeds[2]}" ${TURN:-};;
   # The whole page, on the page's own seeds, so that a repair is compared on the same spots.

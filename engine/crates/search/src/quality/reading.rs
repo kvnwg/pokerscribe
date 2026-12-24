@@ -13,6 +13,7 @@ use rayon::prelude::*;
 use super::hands::{file_action, play, Played, Table, COPIES, HERO};
 use super::Mean;
 use crate::cards::{blocked, card_mask, mix, NUM_COMBOS};
+use crate::grow::{self, Note};
 use crate::six::Search6;
 use crate::table::TableRanges;
 
@@ -24,6 +25,10 @@ const LEAST: f64 = -10.0;
 
 /// Deals played at once; a table stops only between two of these.
 const BLOCK: u64 = 8;
+
+/// Hands a searcher that remembers players ([`crate::grow`]) sits with them before new ones come,
+/// as in the exam. The deals of a table are its sessions' hands in order.
+pub const SESSION: u64 = 300;
 
 /// The bits of `weights` for `hand` on `board`: the base-2 logarithm of its weight over the mean
 /// weight of the hands the board leaves.
@@ -106,6 +111,17 @@ fn plain<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played, str
     ranges
 }
 
+/// What every seat's actions in the finished `hand` say about it ([`grow::evidence`]), the cards of
+/// a showdown known.
+fn evidence<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played) -> Vec<f64> {
+    let (state, action) = hand.moves.last().expect("somebody acts in every hand");
+    let mut end = state.clone();
+    end.apply(*action).expect("it was played");
+    let showdown = end.active_mask().count_ones() >= 2;
+    let shown = |s: usize| (showdown && !end.is_folded(s)).then(|| end.hole_cards(s));
+    grow::evidence(&PublicState::new(&end), end.history().len(), file, &shown)
+}
+
 /// Deals at `table` from the stream `seed` until `wanted[s]` of them have reached street `s` with
 /// the hero in, for each of [`STREETS`] (or `most` are played), read by the file and by every
 /// searcher. The file plays the hero. A street with enough isn't looked at any more: a guess on the
@@ -127,27 +143,49 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
         limps: 0,
         limps_as_raises: 0,
     };
+    let remember = agents.iter().any(|a| a.settings.two.grow.is_some());
+    let mut notes = vec![vec![Note::default(); file.game().players()]; agents.len()];
     loop {
         let short: [bool; 3] = std::array::from_fn(|s| out.by_reader[0][s].len() < wanted[s]);
         if !short.contains(&true) || out.deals >= most {
             return out;
         }
         let from = out.deals;
+        let block = || (0..BLOCK as usize).into_par_iter().with_max_len(1);
+        let deal = |k: usize| {
+            let hand = play(file, table, stream, from + k as u64, &mut |s, u| file_action(file, s, u));
+            let evidence = if remember { evidence(file, &hand) } else { Vec::new() };
+            (hand, evidence)
+        };
+        let hands: Vec<_> = block().map(deal).collect();
+        // What each searcher that remembers players knows of them before each of the hands.
+        let known: Vec<Vec<Option<Search6<B>>>> = hands.iter().enumerate().map(|(k, (_, evidence))| {
+            let mut one = |(agent, notes): (&Search6<B>, &mut Vec<Note>)| {
+                let grow = agent.settings.two.grow?;
+                if (from + k as u64).is_multiple_of(SESSION) {
+                    notes.fill(Note::default());
+                }
+                let knowing = agent.knowing(notes.iter().map(|n| n.base(&grow)).collect());
+                notes.iter_mut().zip(evidence).for_each(|(n, &e)| n.learn(&grow, e));
+                Some(knowing)
+            };
+            agents.iter().zip(&mut notes).map(&mut one).collect()
+        }).collect();
         let one = |k: usize| {
-            let deal = from + k as u64;
-            let hand = play(file, table, stream, deal, &mut |s, u| file_action(file, s, u));
-            let limps = limps(file, &hand);
+            let hand = &hands[k].0;
+            let limps = limps(file, hand);
             let by_street = std::array::from_fn::<_, 3, _>(|s| {
                 let street = STREETS[s];
                 let state = hand.start_of(street).filter(|_| short[s])?;
                 let public = PublicState::new(state);
                 let hole = state.hole_cards(HERO);
-                let mut looks = vec![look(&plain(file, &hand, street), state, 0.001)];
-                for agent in agents {
+                let mut looks = vec![look(&plain(file, hand, street), state, 0.001)];
+                for (agent, known) in agents.iter().zip(&known[k]) {
+                    let agent = known.as_ref().unwrap_or(agent);
                     let ranges = agent.start_ranges_for(&public, street, HERO, hole);
                     // With a blind share the ranges come cut already and are taken whole.
                     let two = &agent.settings.two;
-                    let cut = if two.blind > 0.0 { 0.0 } else { two.prune };
+                    let cut = if two.guesses() { 0.0 } else { two.prune };
                     looks.push(look(&ranges, state, cut));
                 }
                 looks.iter_mut().for_each(|l| l.limped = limps.0 > 0);
@@ -155,7 +193,7 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
             });
             (limps, by_street)
         };
-        let block: Vec<_> = (0..BLOCK as usize).into_par_iter().with_max_len(1).map(one).collect();
+        let block: Vec<_> = block().map(one).collect();
         out.deals += BLOCK;
         for (limps, deal) in block {
             out.limps += limps.0;

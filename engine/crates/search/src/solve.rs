@@ -86,6 +86,9 @@ pub struct Settings {
     /// default): every range and solve as before, bit for bit. A strategy change, off until
     /// judged. Read by [`crate::six`] alone.
     pub blind: f64,
+    /// Instead of one fixed share, one that grows with how unlike the file a player acts
+    /// ([`crate::grow`], `blind=grow:START:WEIGHT`). `None` (the default): off, bit for bit.
+    pub grow: Option<crate::grow::Grow>,
 }
 
 impl Settings {
@@ -96,6 +99,12 @@ impl Settings {
         } else {
             Err(format!("a blind share is at least 0 and under 1, not {}", self.blind))
         }
+    }
+
+    /// Whether a blind guess goes into the opponents' ranges: then they come cut already, and
+    /// the solves take them whole.
+    pub fn guesses(&self) -> bool {
+        self.blind > 0.0 || self.grow.is_some()
     }
 
     /// A range floor, when set, is a share strictly between 0 and 1.
@@ -339,6 +348,7 @@ impl Default for Settings {
             precision: subgame::Precision::F64,
             range_floor: None,
             blind: 0.0,
+            grow: None,
         }
     }
 }
@@ -527,7 +537,7 @@ pub struct Inputs<'a> {
 /// its model's part pruned already ([`crate::floor`]); and with a blind share
 /// ([`Settings::blind`]), for the same reason.
 pub(crate) fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
-    if settings.blind > 0.0 || (settings.range_floor.is_some() && p != inputs.searcher) {
+    if settings.guesses() || (settings.range_floor.is_some() && p != inputs.searcher) {
         0.0
     } else {
         settings.prune

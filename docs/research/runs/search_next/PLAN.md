@@ -59,7 +59,7 @@ check fail that passed. Its cost in seconds a decision is reported and decides n
 | 3. Limps read as limps | First: how many limps does the plain reading still take for raises, now that the tree knows limps? Then B at stations, limped pots only |
 | 4. Turns with three or more cut off at the river card | A slower reference made for this one question (below), as part of no standing check |
 
-**Repair 2's second idea: a share that grows.** Only if no fixed share passes bar B. Written on 24 December, 02:15 UTC, before any
+**Repair 2's second idea: a share that grows.** Only if no fixed share passes bar B. Written on 24 December, 02:12 UTC, before any
 share was read. Every player is seen as one who, hand by hand, either plays like our file or plays blindly.
 
 - In a hand, P is the chance that our file does everything this player has done so far, averaged over the cards they can hold. If they
@@ -68,10 +68,10 @@ share was read. Every player is seen as one who, hand by hand, either plays like
 - The share for a player in this hand: `s = b Q / (b Q + (1 - b) P)`. It goes into the range as the fixed share does.
 - `b` is the player's base share. After D hands together, `b = (W s0 + sum of the s at the end of each hand) / (W + D)`. A new
   player starts at `s0`.
-- Two settings: `s0` (0.1 or 0.3) and `W`, how many hands the start counts for (10 or 30). So four candidates, a chance under
-  one in a thousand counts as one in a thousand, and nothing else to choose.
+- Two settings: `s0` (0.1 or 0.3) and `W`, how many hands the start counts for (10 or 30). So four candidates, and
+  nothing else to choose. A single move's chance under one in a thousand counts as one in a thousand.
 - **How it is read.** Bar B as written, at the same tables. The hands of a table are played in order, and a new session starts every
-  300 hands, as in the exam, so the time it needs to learn a player is part of the score. Chosen on file 1: among the candidates
+  300 hands, as in the exam, so the time it needs to learn a player is part of the score: 600 hands a table, every one looked at. Chosen on file 1: among the candidates
   that pass bar B, the best average over the seven tables. If none passes, the best among those that keep 80% among copies is
   reported and nothing is kept. The choice is read once more on file 2, on fresh hands.
 - **What it costs elsewhere.** A searcher with a memory can't be read by the attackers as a plain file can. The exam's rules for

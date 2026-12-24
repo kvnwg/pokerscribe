@@ -459,3 +459,89 @@ fn the_turn_judge_nears_an_equilibrium_by_the_exact_measure() {
         assert!(value(&own) <= value(&best) + 1e-3 && value(&best) <= best.best(h) + 1e-3);
     }
 }
+
+/// Repair 2's second idea: the share is Bayes' rule on what a player did, and it is learned.
+#[test]
+fn a_growing_share_follows_what_a_player_does() {
+    use search::grow::{evidence, share, Grow, Note};
+    // Bayes' rule, and a base share that is the mean of the shares so far.
+    assert!((share(0.2, 0.0) - 0.2).abs() < 1e-12);
+    assert!((share(0.2, (3.0f64).ln()) - 0.6 / 1.4).abs() < 1e-12);
+    assert!(share(0.5, 1e6) < 1.0 && share(0.5, -1e6) == 0.0);
+    let g = Grow::named("0.1:10").unwrap();
+    let mut note = Note::default();
+    assert!((note.base(&g) - 0.1).abs() < 1e-12);
+    note.learn(&g, 0.0);
+    assert!((note.base(&g) - 0.1).abs() < 1e-12, "a hand that says nothing changes nothing");
+    (0..500).for_each(|_| note.learn(&g, 2.0));
+    assert!(note.base(&g) > 0.8, "{}", note.base(&g));
+    (0..5_000).for_each(|_| note.learn(&g, -2.0));
+    assert!(note.base(&g) < 0.2, "{}", note.base(&g));
+    for bad in ["", "0.1", "0:10", "1:10", "0.1:0", "x:3"] {
+        assert!(Grow::named(bad).is_err(), "{bad}");
+    }
+    // The evidence of a hand: the chance of every action, by the file, against one kind in so many.
+    let file = file();
+    let config = Config::new(&[file.game().stack_bb() * 100; 6], 50, 100, 0, 0).unwrap();
+    let mut s = State::new(&config, Cards::from_seed(5, 6, 2)).unwrap();
+    let first = s.current_player().unwrap();
+    let hole = s.hole_cards(first);
+    let shove = Action::RaiseTo(file.game().stack_bb() * 100);
+    let chance = |state: &State, hole| -> f64 {
+        let mut out = ActionProbs::new();
+        file.action_probs(&PublicState::new(state), hole, &mut out);
+        out.prob(shove)
+    };
+    let known = chance(&s, hole);
+    s.apply(shove).unwrap();
+    let e = evidence(&PublicState::new(&s), 1, &*file, &|p| (p == first).then_some(hole));
+    let want = (1.0f64 / 3.0).ln() - known.max(0.001).ln();
+    assert!((e[first] - want).abs() < 1e-9, "{} {want}", e[first]);
+    assert!(e.iter().enumerate().all(|(p, &x)| p == first || x == 0.0));
+    // Without the cards: the mean of that chance over every hand.
+    let start = State::new(&config, Cards::from_seed(5, 6, 2)).unwrap();
+    let mean = (0..NUM_COMBOS).map(|c| chance(&start, combo_cards(c))).sum::<f64>() / NUM_COMBOS as f64;
+    let e = evidence(&PublicState::new(&s), 1, &*file, &|_| None);
+    assert!((e[first] - ((1.0f64 / 3.0).ln() - mean.ln())).abs() < 1e-9);
+}
+
+/// A searcher that knows its players mixes in the share that `grow` says, seat by seat, and one that
+/// knows nobody starts everybody at the start share.
+#[test]
+fn a_searcher_mixes_in_what_it_knows_of_each_player() {
+    use search::grow::{evidence, share, Grow};
+    let file = file();
+    let grow = Grow { start: 0.1, weight: 10.0 };
+    let mut settings = searcher(&file, Multiway::Blueprint).settings.clone();
+    settings.two.grow = Some(grow);
+    let agent = Search6::new(Arc::clone(&file), None, settings);
+    let bases: Vec<f64> = (0..6).map(|s| 0.1 + 0.1 * s as f64).collect();
+    let knowing = agent.knowing(bases.clone());
+    let mut seen = 0;
+    for spot in collect(&file, SpotKind::River2, 4, 23, 4_000) {
+        let public = PublicState::new(&spot.state);
+        let (street, hole) = (Street::Flop, spot.state.hole_cards(HERO));
+        let len = public.history().iter().position(|m| m.street == street).unwrap();
+        let e = evidence(&public, len, &*file, &|_| None);
+        let board = search::cards::card_mask(&public.board()[..3]);
+        let blocked = |c: usize| search::cards::blocked(c, board);
+        for (who, base) in [(&agent, vec![grow.start; 6]), (&knowing, bases.clone())] {
+            let (start, tracked) = (
+                who.start_ranges_for(&public, street, HERO, hole),
+                who.round_ranges_for(&public, street, HERO, hole),
+            );
+            for seat in (0..6).filter(|&s| s != HERO && !spot.state.is_folded(s)) {
+                // The weakest hands hold nothing but the guess.
+                let (w, before) = (start.seat(seat), tracked.seat(seat));
+                let most = (0..NUM_COMBOS).filter(|&c| !blocked(c)).map(|c| before[c]).fold(0.0, f64::max);
+                let total: f64 = (0..NUM_COMBOS).filter(|&c| !blocked(c)).map(|c| w[c]).sum();
+                let open = (0..NUM_COMBOS).filter(|&c| !blocked(c)).count() as f64;
+                let Some(least) = (0..NUM_COMBOS).find(|&c| !blocked(c) && before[c] < 0.0001 * most) else { continue };
+                let want = share(base[seat], e[seat]);
+                assert!((w[least] / total * open - want).abs() < 1e-9, "seat {seat}: {} {want}", w[least] / total * open);
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 0, "a hand the file never plays so");
+}

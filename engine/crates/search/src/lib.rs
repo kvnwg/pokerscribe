@@ -62,6 +62,7 @@ pub mod cells;
 pub mod census;
 pub mod equity;
 pub mod floor;
+pub mod grow;
 pub mod flop;
 pub mod leaf;
 pub mod harvest;
