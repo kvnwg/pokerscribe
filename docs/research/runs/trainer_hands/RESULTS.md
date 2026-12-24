@@ -37,6 +37,8 @@ error of the cards. 400,000 deals, the same for all.
 
 Errors of the cards are 0.04 to 0.07. **The luck between two trainings** is 0.03 with 128 hands, 0.3 with all hands and 0.9 with today's trainer. So a gap of 1.3 between 128 and all hands isn't luck.
 
+fcpa6 (100,000 deals, the same cards) wins 4.38 ± 1.82 less from the file of 128 hands than from today's trainer's, and 1.87 ± 1.81 less from the one of all hands. No price here either.
+
 **This table doesn't stand in for a long training.** Each situation that play reaches was trained about 5 times here, as in the six-player runs. R+ had 42, R4 134 (`PLAN.md`, corrected at 14:56 UTC).
 I first wrote that it stood where R+ stands. That was wrong.
 
