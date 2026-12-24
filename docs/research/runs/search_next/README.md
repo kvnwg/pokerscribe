@@ -78,6 +78,9 @@ So search in pots of two does its job on every street, and the fault is where th
 
 The all-in line hangs on a few hands: with 162 decisions its error is about 1 point. The page now prints that error.
 
+**Time.** The whole page took 29 minutes on 4 cores for the repaired searcher, not the 20 that were planned: 16 for A, 3 for B, 10 for C.
+Its solves are longer (see the end of step 6.2). `--spots 12 --decisions 60` would bring it near 20, with wider errors.
+
 ## Step 6.2: the four repairs
 
 File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting that is off unless a searcher's name asks for it.
@@ -165,6 +168,36 @@ cards, with a small menu and 150 hands a player. It takes 158 seconds a turn, so
 - In big blinds it is nothing: 0.02 ± 0.07 a turn. And it costs 6 seconds more a solve.
 - **Worth knowing:** on these turns search isn't clearly better than the plain file either way: 1.2 ± 1.8% less to the end of the hand,
   2.5 ± 1.8% less with the cut. The page has no spots of this kind. The lab match is what tests it.
+
+### The two kept repairs together: the whole page again
+
+32,768 iterations on rivers of three and 20% blind guess, on file 1 (`results/page-repaired-1.md`):
+
+| | Today's searcher | The repaired one |
+| --- | --- | --- |
+| A, river with two players, % of the pot given up | 0.3 passes | 0.3 passes |
+| A, turn with two | 0.4 passes | 0.3 passes |
+| A, flop with two | 0.6 passes | 0.5 passes |
+| A, river with three | 14.2 ± 2.8 **fails** | **4.3 ± 0.6 passes** |
+| B, tables that pass, of 8 | 2: copies, nits | 3: copies, nits, tags |
+| B, real hands left out of the solve at the stations | 54 to 58% | none |
+| C, thin rows | 2.0% passes | 1.9% passes |
+| C, all in, pots of two | 2.6% of 162 **fails** | 3.2 ± 1.4% of 113 **fails** |
+| C, all in, pots of three or more | 2.5% passes | 2.1% passes |
+
+- **Nothing that passed before fails now**, so both repairs stay by the plan's rule.
+- **Search still goes all in more often than the file in pots of two**, by about one error each time. Its play there gives up only 0.3 to 0.5% of the
+  pot against a full solve, so this needn't be a mistake. It is worth a look in the real exam.
+- **The blind share costs time**, since no hand is left out any more. Mean seconds a solve on one core:
+
+| | Today | With the share |
+| --- | --- | --- |
+| River, two players | 0.07 | 0.18 |
+| Turn, two players | 16 (longest 44) | 31 (longest 65) |
+| Flop, two players | 1.7 | 2.4 |
+| River, three players | 0.04 | 0.35 (from the iterations) |
+
+  So a paid test of search with the share costs up to twice as much as one without. That belongs in its price.
 
 ## Step 6.3: the lab match
 
