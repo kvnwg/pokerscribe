@@ -26,6 +26,9 @@
 //! - `work=F/T/R`: the limit's work caps by street ([`Limit::work`]), each a number or
 //!   `none` (default none);
 //! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
+//! - `cache=N`: the solves of pots of two the agent's cache keeps (default 1,024, at least 8;
+//!   `Search6::with_two_cache`). Like `mcache` below it saves memory, changes no play and is not in the
+//!   label: the default reaches several GB in a match of some hundred hands;
 //! - `leaf-choice=both|opponent`: who picks a continuation strategy at the flop's leaves of a
 //!   pot of two ([`LeafChoice`]): both players (the gate's, as Pluribus; 16-lane tables) or
 //!   the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold
@@ -152,6 +155,8 @@ pub struct Named {
     pub preflop: Option<TablePreflopSettings>,
     /// L3's X (`adapt=on`); `None`: S.
     pub adapt: Option<AdaptNamed>,
+    /// The solves of pots of two the cache keeps (`cache=N`); `None`: the default.
+    pub two_cache: Option<usize>,
     /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
     pub multi_cache: Option<usize>,
 }
@@ -177,6 +182,7 @@ impl Named {
             settings: SixSettings::gate(),
             preflop: None,
             adapt: None,
+            two_cache: None,
             multi_cache: None,
         };
         let mut seen: Vec<&str> = Vec::new();
@@ -230,6 +236,13 @@ impl Named {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
+                "cache" => {
+                    named.two_cache = Some(
+                        number(value)
+                            .filter(|&n| n >= MIN_MULTI_CACHE)
+                            .ok_or_else(|| format!("cache={value}: a number, {MIN_MULTI_CACHE} or more"))?,
+                    )
+                }
                 "blind" => {
                     let two = &mut named.settings.two;
                     two.grow = value.strip_prefix("grow:").map(crate::grow::Grow::named).transpose()?;
@@ -279,7 +292,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
-                         work, min, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         work, min, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -441,6 +454,10 @@ impl Named {
             Some(s) => agent.and_then(|a| a.open_preflop(&self.strategy, s.clone(), load)),
         }
         .map_err(|e| format!("{}: {e}", self.strategy.display()))?;
+        let agent = match self.two_cache {
+            None => agent,
+            Some(n) => agent.with_two_cache(n)?,
+        };
         match self.multi_cache {
             None => Ok(agent),
             Some(n) => agent.with_multi_cache(n),

@@ -352,11 +352,12 @@ struct Caches<B: Bucketer + Sync + Send> {
 }
 
 impl<B: Bucketer + Sync + Send> Caches<B> {
-    /// The caches, keeping `multi` multiway rounds and [`CACHE_ENTRIES`] of the others.
-    fn new(multi: usize) -> Caches<B> {
+    /// The caches, keeping `two` solves of pots of two, `multi` multiway rounds and
+    /// [`CACHE_ENTRIES`] of the others.
+    fn new(two: usize, multi: usize) -> Caches<B> {
         Caches {
             ranges: Bounded::new(CACHE_ENTRIES),
-            solves: Bounded::new(CACHE_ENTRIES),
+            solves: Bounded::new(two),
             multi: Bounded::new(multi),
             fallbacks: Bounded::new(CACHE_ENTRIES),
             equity: Bounded::new(64),
@@ -619,6 +620,9 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     caches: Mutex<Caches<B>>,
     /// Reads only the other seats' ranges right ([`Search6::reading_others`]).
     others_only: bool,
+    /// How many solves of pots of two the cache keeps ([`Search6::with_two_cache`];
+    /// [`CACHE_ENTRIES`] by default).
+    two_cache: usize,
     /// How many multiway rounds the cache keeps ([`Search6::with_multi_cache`];
     /// [`CACHE_ENTRIES`] by default).
     multi_cache: usize,
@@ -849,8 +853,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             settings,
             preflop: None,
             bases: None,
-            caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
+            caches: Mutex::new(Caches::new(CACHE_ENTRIES, CACHE_ENTRIES)),
             others_only: false,
+            two_cache: CACHE_ENTRIES,
             multi_cache: CACHE_ENTRIES,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
@@ -872,7 +877,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             preflop: None,
             bases: Some(bases),
             others_only: self.others_only,
-            caches: Mutex::new(Caches::new(self.multi_cache)),
+            caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
@@ -961,7 +967,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             preflop: None,
             bases: self.bases.clone(),
             others_only: true,
-            caches: Mutex::new(Caches::new(self.multi_cache)),
+            caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
@@ -986,6 +993,18 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         Ok(self)
     }
 
+    /// Keeps at most `solves` solves of pots of two in the cache (at least [`MIN_MULTI_CACHE`]), as
+    /// [`Search6::with_multi_cache`] does for bigger pots and with the same promise: the play is the
+    /// same bit for bit. A solve is a few MB, so the default's 1,024 reach several GB over a long match.
+    pub fn with_two_cache(mut self, solves: usize) -> Result<Search6<B>, String> {
+        if solves < MIN_MULTI_CACHE {
+            return Err(format!("the cache keeps at least {MIN_MULTI_CACHE} solves, not {solves}"));
+        }
+        self.two_cache = solves;
+        self.clear();
+        Ok(self)
+    }
+
     /// How many multiway rounds the cache keeps.
     pub fn multi_cache(&self) -> usize {
         self.multi_cache
@@ -993,7 +1012,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
 
     /// Forget every cached range, solve and fallback (the preflop search's too).
     pub fn clear(&self) {
-        *self.caches.lock().unwrap() = Caches::new(self.multi_cache);
+        *self.caches.lock().unwrap() = Caches::new(self.two_cache, self.multi_cache);
         if let Some(pre) = &self.preflop {
             pre.clear();
         }

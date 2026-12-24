@@ -305,6 +305,14 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
 }
 
 #[test]
+fn the_cache_of_pots_of_two_is_bounded_only_when_named_and_is_not_in_the_label() {
+    assert_eq!(parse("f.bps").two_cache, None);
+    let n = parse("f.bps?cache=64");
+    assert_eq!((n.two_cache, n.label()), (Some(64), "search6:f.bps".into()));
+    assert!(refused("f.bps?cache=7").contains("8 or more"));
+}
+
+#[test]
 fn the_multiway_cache_is_bounded_only_when_named_and_is_not_in_the_label() {
     // `mcache=N` keeps N multiway rounds (at least 8); it changes no play, so the label is the
     // same as without it, as with `map` and `mthreads`.
