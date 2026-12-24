@@ -11703,6 +11703,25 @@ One training of 2,048M iterations with today's trainer and tree on the new cards
 - **The second half of the training** brought +0.44 ± 0.10. Speed 641,000 iterations a second over the whole training, 15% under the first minute's figure.
 - Launched from a branch before its merge, because the Mac's battery was nearly empty. Main was the same code afterwards. 65 minutes, no Spot stop.
 
+## The first real exam: R4 is adopted, L4096 is refused (24 Dec 2026, $1.94)
+
+L4096 (the tree with limps) and R4 (today's tree), both 4,096M iterations, in the same seat on the same cards. Today's best and the fixed file:
+R+. Rule written beforehand. **`runs/exam/first/RESULTS.md`.** Judging seeds 1,316,710 to 1,316,712, ledger `exam_ledger.csv`.
+
+- **Result: the new base is R4**, the first file the exam adopts. Over R+: +1.11 ± 0.11 among strong files (+1.00 ± 0.12 among strangers),
+  +0.75 ± 0.11 at the weak tables, both tests alike. Attackers: fcpa6 -2.58 ± 2.50, wide-T +3.54 ± 4.97, BR6 -0.35 ± 0.62. It is 0.51 ± 0.20 behind at the
+  tables learned from recorded hands, inside the limit.
+- **L4096 is refused by fcpa6 alone:** +8.04 ± 1.51 more than from R+, where 10 is the limit with the error in it. Otherwise +0.85 ± 0.13 among strong files and
+  **+4.09 ± 0.15** at the weak tables.
+- **Limps from every seat pay against weaker players only:** L4096 minus R4 is +3.33 ± 0.15 there and -0.25 ± 0.12 among strong files. Among five
+  outside bots L4096 is -0.57 ± 0.32 against R+, R4 +0.84 ± 0.25. So the trial's hint that limps help among strong files didn't hold.
+- **The lab's figure for this tree came true:** fcpa6 +6.4 ± 1.1 there. For the bigger tree with two extra raises the lab said 0.0 ± 1.1.
+- BR6 in L4096's own tree: -1.15 ± 0.43, R+ in its own -1.28 ± 0.44. Reported only.
+- The four known bad versions were refused, each by its own check. `cut` again only just: BR6 +5.55 ± 0.67, limit 5.
+- **R4 is today's best in the exams that follow.** R+ stays the fixed file. 77 minutes, no Spot stop.
+- **B0 beside it ($0): the old rule engine still beats weak players better.** On the same cards R4 is 6.3 ± 0.8 behind it over the three kinds (-6.2, -9.0
+  and -3.7), L4096 3.1 ± 0.8.
+
 ## The new trainer's average isn't too thin (24 Dec 2026, $0)
 
 Why did the every-hand trainer miss its mark at 200 card groups? The suspect was its average, which only gets the hand each other player was dealt. Tested on today's tree, all 200
