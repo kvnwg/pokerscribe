@@ -6,7 +6,7 @@
 //! train_on first SPEC WAY SEED ROUNDS OUT       a training from nothing: OUT.bps and OUT.num. Discounts run for the first 27% in 40 steps
 //! train_on shape SPEC OUT.csv                   a line a decision point: street, actions, card groups
 //! train_on hold  SPEC X.bps WAY SEED ROUNDS OUT.num  everybody plays X for ROUNDS: what each move would have won more than X's play (as regrets), and
-//!                                               X's chances added up at each visit (as sums)
+//!                                               X's chances added up at each visit (as sums). Where X has nothing stored it learns from nothing
 //! train_on on    SPEC START.num WAY SEED ROUNDS WEIGHT,WEIGHT,... OUT   ROUNDS more from START's regrets, without discounts. A file a WEIGHT:
 //!                                               START's sums times WEIGHT plus the new ones, OUT-WEIGHT.bps. LEGS=N: also after each Nth part
 //! WAY: `one`, `all`, or a number of hands a deal, as in hands_lab.
@@ -105,6 +105,9 @@ fn main() {
             let mut play = [0f64; 16];
             let mut held = |key: u64, r: &[f64], f: &mut dyn FnMut(usize, f64)| {
                 let at = layout.block_start((key % groups as u64) as u32, key / groups as u64);
+                if file.probs[at..at + r.len()].iter().all(|&q| q == 0) {
+                    return; // nothing stored: this one learns from nothing meanwhile
+                }
                 decode(&file.probs[at..at + r.len()], &mut play[..r.len()]);
                 (0..r.len()).for_each(|i| f(i, HOLD * play[i]));
             };
