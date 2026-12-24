@@ -12,3 +12,6 @@
 2026-12-24T20:30:49Z free-mixed.json done
 2026-12-24T20:31:09Z free-stations.json done
 2026-12-24T20:31:25Z free-nits.json done
+2026-12-24T20:31:45Z free-tags.json done
+2026-12-24T20:32:06Z free-lags.json done
+2026-12-24T20:32:36Z free-maniacs.json done
