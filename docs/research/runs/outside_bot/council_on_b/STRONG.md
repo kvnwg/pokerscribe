@@ -12,7 +12,7 @@ play another tree, so the council could take a strong stranger for a weak one. T
 - **The rule, read once at the end:** it holds if the council minus plain B, minus two errors, is above -1 bb/100 (bar 3 of the council's own plan). An illegal move stops
   the reading.
 - **What to expect:** the 132 trial sessions had a spread of 9 bb/100, and in 36 of them nothing at all changed. That gives an error of about 0.3. If the exam's small run is
-  nearer with 14, it is 0.4. The council then holds 9 times in 10 even if it loses 0.2.
+  nearer with 14, it is 0.4. If the council truly loses nothing, it then holds 96 or 69 times in 100. If it loses 0.2, 83 or 50.
 - **What it can't show:** our lab file is one stranger, and far weaker than R4. The program doesn't tell how often the council left B's move.
 
 `strong.sh` plays it, `strong_read.py` reads it, `strong.jsonl` are the raw lines.
