@@ -49,3 +49,6 @@
 - **24 Dec 2026, the bigger tree's check** (`docs/research/runs/big_tree/free_check/AT_256M.md` on main, #343). It asks for S_1,
   M_1 and MWI_1 at 256M to be played at ten weaker tables after the readings above. Run from a separate worktree
   of main, as that page says, started at 19:26 after part B had been read and committed.
+  Ended at 19:59 UTC, reader exit 0, read once. `after_bigtree.py` was written after that. The first write-up of
+  part B (pushed about 19:34) said MWI "keeps all of limping's strength". The finer figures don't support "all", and
+  the README, `experiments.md` and the PR were corrected the same evening.

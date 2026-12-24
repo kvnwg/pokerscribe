@@ -11374,12 +11374,17 @@ gate, rule, B0 or LBR6 gate changed.
   stays below S (total -2.44 ± 0.96).
 - After the fact, a warning: the four trees with the multiway raise are 1.44 ± 0.68 weaker at the tables than
   the same trees without it (z -2.1, SE over decks only).
-- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI keeps M's
-  strength and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
+- **At 256M (part B of `RUNG.md`, read once on 24 Dec; one training an arm, 60,030 hands a table) MWI passes both
+  rules: no loss of M's strength seen, and the hole stays closed.** Over S at the seven tuning tables: M +2.26 ± 0.71, MWI +2.30 ± 0.71 (minus M
   +0.04 ± 0.76), MW +1.48 ± 0.71, R +1.76 ± 0.47. **L2W (-0.28 ± 0.68) and SW (-0.37 ± 0.67) lose M's strength** (z -3.26
   and -3.34). MW minus SW +1.85 ± 0.78. X3: M +6.87 ± 0.74, MW +2.65 ± 0.77, MWI +0.26 ± 0.73, L2W -0.42 ± 0.71, SW
   -1.98 ± 0.65: "still closed" for all four. Limped pots of three or more didn't change with four times the
   training (M +6.47, then +6.51). The multiway raise's cost: MW minus M -0.78 ± 0.74.
+- **A finer test sees MWI lose some of it.** The bigger tree's check (`big_tree/free_check/AT_256M.md`) played the same S,
+  M and MWI files at ten weaker tables, 6 million hands each. Over S: M +2.25 ± 0.12, MWI +1.35 ± 0.12; at the exam's three
+  kinds +2.78 ± 0.21 and +0.98 ± 0.20; against five pot raisers +11.7 ± 0.9 and +64.3 ± 0.9. **Its answer: the tables pass**, so its
+  plan goes to the owner again. After the fact, MWI minus M is -0.91 ± 0.12 over the ten and -0.52 ± 0.15 at our seven, which our
+  own test (+0.04 ± 0.76) was too coarse to see.
 - Recommendation: MWI in the full-scale design. L2W is no longer an equal fallback. The other raise sizes and wide-T
   weren't read at 256M.
 - Cost: $0 (this container).
