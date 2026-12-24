@@ -65,7 +65,7 @@ PYTHON_FILES = ("tools/exam/job.py", "tools/exam/read.py", "tools/multiway_guard
                 "tools/outside_bot/bot.py", "tools/outside_bot/job.py", "tools/outside_bot/read.py")
 SHA = re.compile(r"^[0-9a-f]{12,64}$")       # whole, or its start as an older record has it
 NAME = re.compile(r"^[a-z0-9-]+$")
-BINS = ("exam", "search", "blueprint", "abstraction-build", "vec_lab")
+BINS = ("exam", "search", "blueprint", "abstraction-build", "vec_lab", "outside-lbr6")
 JOB, SOURCES, PREPARED, LOCK, REFUSED = (R.PREFIX + x + ".json" for x in ("job", "sources", "prepared", "lock", "refused"))
 SKIP = shutil.ignore_patterns("target", ".git", "__pycache__")
 ABS = ("river.abs", "turn.abs", "flop.abs")
@@ -455,6 +455,8 @@ class Job:
             os.makedirs(ex, exist_ok=True)
             shutil.copy(os.path.join(self.cfg["trainer"]["dir"], "vec_lab.rs"), ex)
             what += ["-p", "blueprint", "--example", "vec_lab"]
+        if self.cfg.get("fetched"):             # the attackers that can read the outside bot's file
+            what += ["-p", "outside", "--bin", "outside-lbr6"]
         if "blueprint" not in self.bins:        # tools/cloud has built it already
             what += ["-p", "blueprint", "--bin", "blueprint"]
         self.run_one("build", [cargo, "build", "--release", "--locked", *what], cwd=eng, env=env, limit=1800)
@@ -563,8 +565,11 @@ class Job:
         wanted = {name: w for name, w in wanted.items() if not self.got(name)}
         if not wanted:
             return
+        def attacker(agent: str) -> List[str]:      # the same attackers; only one of the two programs opens the outside bot's file
+            return [self.bins["outside-lbr6"]] if self.agent(agent).startswith("plcp:") else [self.bins["search"], "lbr6"]
+
         self.run_all({name[:-5]: [
-            self.bins["search"], "lbr6", "--against", self.agent(agent), "--settings", setting, "--play", self.agent(fixed),
+            *attacker(agent), "--against", self.agent(agent), "--settings", setting, "--play", self.agent(fixed),
             "--load", "map", "--deals", deals, "--first-deal", first, "--seed", seed, "--threads", self.threads, "--a6", "off",
             "--deal-rows", os.path.join(self.work, name + ".csv"), "--out", os.path.join(self.work, name)]
             for name, (setting, agent, fixed, first, deals, seed) in wanted.items()})

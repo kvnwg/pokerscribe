@@ -201,7 +201,8 @@ def test_the_job_fetches_the_file_and_starts_nothing_of_theirs(tmp_path):
     name = f"plcp:{at}/weights/B-local-2e10.plcp?tables={at}/cards/buckets-200"
     assert job.agent("new") == name
     assert lab.calls("exam play --seed") and all(name in x for x in lab.calls("exam play") if "--table strong:" in x and "versions" in x)
-    assert any(f"--against {name} " in x for x in lab.calls("search lbr6")) and not any("respond" in x and "plcp" in x for x in lab.calls())
+    # `search lbr6` can't open the outside bot's file ("`outside-lbr6` reads it"): the small whole run stopped there.
+    assert any(f"--against {name} " in x for x in lab.calls("outside-lbr6 ")) and not any(f"--against {name} " in x for x in lab.calls("search lbr6")) and not any("respond" in x and "plcp" in x for x in lab.calls())
     card = (lab.dir / "exam-scorecard.md").read_text()
     assert "attacker BR6, not asked: it is another program's file" in card and "rplus (stranger)" in card
 

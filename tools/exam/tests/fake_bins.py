@@ -53,7 +53,7 @@ def main():
                             "examples": ["one"] * bad}} if guest else {}
         print(json.dumps({**kept, "sessions": n, "first": int(get("--first")), "seconds": 1.0, **more, "hands": 300, "illegal": [bad] + [0] * (len(arms) - 1), "arms": [sums(v, se) for v in x], "minus": [
             {"a": i, "b": k, "sums": sums(x[i] - x[k], se if arms[i] != arms[k] else 0.0)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
-    elif ME == "search" and ARGS[0] == "lbr6":
+    elif ME == "outside-lbr6" or ME == "search" and ARGS[0] == "lbr6":
         first, n = int(get("--first-deal")), int(get("--deals"))
         worth = plan["agents"].get(who(get("--against")), {}).get(get("--settings"), 0.0)
         with open(get("--deal-rows"), "w") as f:
