@@ -59,4 +59,9 @@ bets off the menu (resized bets, always the minimum raise, always the pot), and 
 **Also read, but no rule** (added at 15:04 UTC, before it runs): what fcpa6 wins in flops of three or more players, and in limped ones among them, from both files on the same deals
 (`programs/lines.py`). Full limps have a hole there that more training doesn't close (#297), and this tree was built to close it. Nobody has looked at 200 groups.
 
+**Changed at 17:47 UTC, before any file of the bigger tree existed.** The first start was killed after 4 minutes: this tree passed the container's 14.3 GB of memory, and it would need about 20 to 25 GB.
+It now trains with a swap file on the disk. That makes it slower for a reason a machine with enough memory doesn't have, so it is **counted by rounds, not by the clock**: 24.9 million rounds.
+That is what 40 minutes with enough memory would give. The speed test, which fitted, made 28.06M rounds in 40 minutes' worth. Today's tree then made 0.887 of its own speed test's figure over the whole 40 minutes,
+and I take the same share here. The discounts follow the expected 28.06M, as for the other files. The four rules are unchanged.
+
 **What it can't show:** the stranger knows no limps and reads one as a raise (this tree lost 0.51 to such a stranger in the lab, and won 0.68 from one that knows limps). One training of each tree. A stage before R+'s, not R4's.

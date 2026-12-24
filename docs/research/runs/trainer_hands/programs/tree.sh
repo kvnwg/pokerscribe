@@ -4,10 +4,10 @@
 cd /root/hands; B=/root/hands-target/release; L=$B/examples/hands_lab; K=/root/abstraction/k200; R="read=never-all-in+near-all-in"; mkdir -p tree
 sed 's/"menu": "six-lean"/"menu": "six-mwi", "limp": "merged"/' spec6.json > spec6-mwi.json
 if [ ! -s mwi-128.bps ]; then
-  echo "$(date -u +%T) six-mwi, speed"; $L speed spec6-mwi.json 128 1317402 60 3 > speed-mwi.jsonl 2> mwi.err || { echo "TREE SPEED FAILED"; tail -3 mwi.err; exit 1; }
+  [ -s speed-mwi.jsonl ] || { echo "$(date -u +%T) six-mwi, speed"; $L speed spec6-mwi.json 128 1317402 60 3 > speed-mwi.jsonl 2> mwi.err || { echo "TREE SPEED FAILED"; tail -3 mwi.err; exit 1; }; }
   cat speed-mwi.jsonl; n=$(tail -1 speed-mwi.jsonl | python3 -I -c "import json,sys; print(int(json.loads(sys.stdin.read())['per_second']*2400))")
-  echo "$(date -u +%T) six-mwi, 128 hands, about $n rounds"
-  $L train spec6-mwi.json 128 1317408 $n 2400 1 mwi-128.bps > train-mwi-128.jsonl 2> mwi.err || { echo "TREE TRAINING FAILED"; tail -3 mwi.err; exit 1; }
+  echo "$(date -u +%T) six-mwi, 128 hands, 24.9M rounds (40 minutes with enough memory; this one swaps), discounts for $n"
+  ROUNDS_IN_ALL=24890000 $L train spec6-mwi.json 128 1317408 $n 14400 1 mwi-128.bps > train-mwi-128.jsonl 2> mwi.err || { echo "TREE TRAINING FAILED"; tail -3 mwi.err; exit 1; }
   mv mwi-128-1.bps mwi-128.bps; grep '"file"' train-mwi-128.jsonl
 fi
 step() { local f=tree/$1; shift; [ -s "$f" ] && return; "$@" > "$f.part" 2> "$f.err" && mv "$f.part" "$f" && rm -f "$f.err" || echo "$f FAILED: $(tail -c 300 "$f.err")"; }

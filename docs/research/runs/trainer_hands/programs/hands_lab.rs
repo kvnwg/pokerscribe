@@ -32,8 +32,13 @@ fn way(mut spec: TableSpec, way: &str, seed: u64, rounds: u64) -> TableSpec {
 
 fn leg<G: Game + Sync>(s: &mut Mccfr<G>, seconds: f64) -> (u64, f64) {
     let (from, t) = (s.iterations(), Instant::now());
-    s.train_for(u64::MAX, Duration::from_secs_f64(seconds));
+    s.train_for(stop_at(), Duration::from_secs_f64(seconds));
     (s.iterations() - from, t.elapsed().as_secs_f64())
+}
+
+/// ROUNDS_IN_ALL=N: the training ends after N rounds, however long they take.
+fn stop_at() -> u64 {
+    std::env::var("ROUNDS_IN_ALL").map_or(u64::MAX, |x| x.parse().unwrap())
 }
 
 fn gb() -> f64 {
@@ -66,7 +71,7 @@ fn main() {
             let mut seconds = 0.0;
             for part in 1..=parts {
                 let until = num(5) * part as f64 / parts as f64;
-                while seconds < until - 0.5 {
+                while seconds < until - 0.5 && s.iterations() < stop_at() {
                     let (n, took) = leg(&mut s, (until - seconds).min(120.0));
                     seconds += took;
                     println!("{}", json!({"way": name, "seconds": seconds.round(), "rounds": s.iterations(), "per_second": (n as f64 / took).round(), "gb": gb()}));
