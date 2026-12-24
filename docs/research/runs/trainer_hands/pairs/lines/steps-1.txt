@@ -27,3 +27,8 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:37:15Z free-odd.json done
 2026-12-24T20:38:37Z free-minraise.json done
 2026-12-24T20:39:56Z free-raise.json done
+2026-12-24T20:40:32Z among-lean-1-0.json done
+2026-12-24T20:41:05Z among-lean-1-1.json done
+2026-12-24T20:41:46Z among-mwi-1-0.json done
+2026-12-24T20:42:28Z among-mwi-1-1.json done
+2026-12-24T20:42:34Z machine 1 finished
