@@ -1,9 +1,9 @@
 # The council in the real code
 
-**Status:** parts 1 to 5 are done. **Neither version is safe against somebody who knows it.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
+**Status:** parts 1 to 6 are done and the settings are frozen (`FROZEN.md`), which is no adoption. **Neither version is safe against somebody who knows it.** Somebody who acts weak for 10 hands and then strikes wins more from the version with
 memory than the line allows (+6.5 ± 1.8, the line is +5). The first cure, a cap on what one hand may say, stops that, but not somebody who knows it
 (+16.0 ± 4.3). The second, a heavier hedge, doesn't make the open council safe either (+12.5 ± 2.6 and +11.4 ± 2.5, the line is 5). **The owner decides: "For the owner"
-below.** Part 6 goes on for the version with memory, so that everything is ready. $0 so far.
+below.** $0 so far.
 
 The council passed its paid test at full size on 23 December 2026
 (`../council_full_size/`), and the owner's rule for that case was: build it, for offline play. This page
@@ -17,7 +17,7 @@ from here: `HANDOVER.md`.
 | 3 | No peeking: every hidden card dealt again, and the move never changes | done, on a real strategy file too |
 | 4 | Its move for every hand at once, so that the attackers can play it | done. *Without*: fcpa6 wins +14.9 ± 2.7 more, the exam allows 10. *With*: the two-step attack is above the line |
 | 5 | A time limit, and how long a decision takes | done: middle 2 ms, slowest 14 ms |
-| 6 | The lab reading, then the settings written down as frozen | running, for the version with memory. The freeze is no adoption |
+| 6 | The lab reading, then the settings written down as frozen | done: *with* memory, hedge 0.3 (`FROZEN.md`), no adoption. At a kind of weak player nobody here had seen it wins +32.3 ± 2.8 |
 
 ## Part 1: the port
 
@@ -595,6 +595,33 @@ and the chips count.
 **What I expect:** about +10, most likely between +4 and +18. In chances: it holds 65%, partly 25%, not 10%. The paid test won between 7 and 42 at twelve kinds of table, so a
 loss would surprise me. A small gain wouldn't: the exam's kinds were at hand while the number of models was chosen, and this one wasn't. The gate I expect
 to be open in about three of four cases after 50 hands.
+
+### The blind check's result: it holds (24 December 2026)
+
+167 sessions, 50,100 hands a version, read once, bb/100 more than the plain file on the same cards:
+
+| | Gain | |
+| --- | --- | --- |
+| **Priced** | **+32.3 ± 2.8** | 11.6 errors above 0; the bar was +7.5 |
+| Chips | +39.9 ± 5.2 | 7.6 ± 4.6 more than priced, 1.7 errors: they agree |
+| The first 150 hands, the last 150 | +16.6 ± 2.0, +15.7 ± 1.7 | It gains early too |
+
+- **It wins about twice as much here as from the three kinds it was measured on.** So the choice of the version didn't lean on those three.
+- **My guess was far off:** +10, most likely +4 to +18. The new players play 39% of their hands, the old kinds 23 to 28%, so more chips are there to be won. That is my
+  reading, not a measurement.
+- It gained in 84% of the sessions; the middle session gave +23. A few very good ones lift the average.
+- The players' copies repeated all 1,008,503 moves, so the play-outs started from the right mood every time.
+
+**How often the gate is open** (100 sessions, all five councils, as in the table of part 4):
+
+| Who | After 10 hands | 25 | 50 | 100 | 150 |
+| --- | --- | --- | --- | --- | --- |
+| **The new kind** | 62% | 89% | 98% | 100% | 100% |
+| Formula | 44% | 74% | 94% | 100% | 100% |
+| Amateur | 46% | 76% | 97% | 100% | 100% |
+| Learned | 19% | 46% | 72% | 92% | 98% |
+
+**What it doesn't say.** One new kind isn't all of them, the file is a lab file, and nothing changes about the faker.
 
 ## "Pay first", on paper only (24 December 2026)
 
