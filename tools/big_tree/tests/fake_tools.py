@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stand-in for the ``blueprint`` that tools/big_tree/job.py runs: tools/fast_trainer's (its docstring
-has the switches), which also refuses a training whose files would be made in memory."""
+has the switches), which also refuses a training whose files would be made in memory. FAKE_CROWD (0.6
+unless set): the speed of 32 threads as a share of 24's."""
 import json
 import os
 import sys
@@ -19,7 +20,21 @@ def label(agent):
     return f"p{at.index(int(name[len('big-tree-'):-len('.bps')])) + 1}"
 
 
-F.label = label
+def bench(argv):
+    o, _ = F.T.opts(argv)
+    assert json.load(open(o["spec"]))["training"]["every_hand"] is True
+    n = int(o["threads"])
+    F.T.log("bench", f"{n} {o['seconds']} {float(o['warmup']):.0f}")
+    ips = float(os.environ.get("FAKE_SPEED", "100000")) * n / 24
+    if n > 24:
+        ips = float(os.environ.get("FAKE_SPEED", "100000")) * float(os.environ.get("FAKE_CROWD", "0.6"))
+    print(json.dumps({"command": "bench", "threads": n, "iterations_per_second": ips,
+                      "nodes_per_second": ips * 500, "seconds": 60.0, "resident_bytes": 99e9,
+                      "lock_waits": n}))
+    return 0
+
+
+F.label, F.bench = label, bench
 
 if __name__ == "__main__":
     argv = sys.argv[1:]

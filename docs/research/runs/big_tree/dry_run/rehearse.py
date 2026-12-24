@@ -109,9 +109,9 @@ class Rehearsal:
         cfg["tables"] = {"dir": self.a.tables, "files": {
             t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in TABLES}}
-        cfg["bench"] = {"seconds": 4, "warmup": 1}
+        cfg["bench"] = {"seconds": 4, "warmup_thread_seconds": n}
         t = cfg["training"]
-        t.update(cores=n, round=1000, minutes=self.a.minutes)
+        t.update(cores=n, speeds=[1, n], round=1000, minutes=self.a.minutes)
         spec = t["trainer"]["spec"]
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu == "six-test":

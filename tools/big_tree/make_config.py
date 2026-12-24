@@ -21,6 +21,7 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEEDS = {"train": 1317230, "matches": 1317231}      # matches: to 1,317,238
+CORES, HOURS = 32, 6                                # PLAN.md: 4, 6 or 8 hours, by its rule
 SCALE = 25.0                                        # units a big blind (PLAN.md, "Do the numbers still fit?")
 
 
@@ -39,15 +40,17 @@ def plan() -> dict:
         "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. "
                  "Written by tools/big_tree/make_config.py; never changed once launched.",
         "files": {"R": dict(MC.MARK3["R"])}, "agents": {"R": MC.MARK3["R"]["file"]},
-        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": 64,
-        "bench": {"seconds": 60, "warmup": 20},
+        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": CORES,
+        "bench": {"seconds": 60, "warmup_thread_seconds": 1280},
         "training": {
-            "cores": 64, "minutes": [30, 60, 120, 240], "margin": 0.9, "round": 250000,
+            "cores": CORES, "speeds": [CORES // 2, CORES * 3 // 4, CORES],
+            "minutes": [HOURS * 60 / 8, HOURS * 60 / 4, HOURS * 60 / 2, HOURS * 60], "margin": 0.9,
+            "round": 250000,
             "max_iterations": 3000000000, "linear_share": 0.27, "linear_steps": 40,
             "calibration": {},
             "trainer": {"spec": {"players": 6, "stack_bb": 100, "menu": "six-mwi", "limp": "merged",
                                  "abstraction": MC.K200["dir"],
-                                 "training": {"seed": SEEDS["train"], "threads": 64,
+                                 "training": {"seed": SEEDS["train"], "threads": CORES,
                                               "compact_scale": SCALE, "regret_floor": -3100000.0,
                                               "dense": {}, "every_hand": True}},
                         "every_minutes": 30.0, "report_minutes": 2.0, "huge_pages": True,

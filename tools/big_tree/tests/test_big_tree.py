@@ -100,7 +100,7 @@ def test_the_committed_config_is_the_plan():
         cfg = json.load(f)
     assert cfg == MC.plan()
     t = cfg["training"]
-    assert t["minutes"] == [30, 60, 120, 240] and t["margin"] == 0.9 and t["round"] == 250000
+    assert t["minutes"] == [45, 90, 180, 360] and t["speeds"] == [16, 24, 32] and t["margin"] == 0.9 and t["round"] == 250000
     spec = t["trainer"]["spec"]
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
     assert t["trainer"]["streamed_export"] and spec["training"]["every_hand"]
@@ -128,9 +128,13 @@ def test_the_whole_run(machine):
     s = machine.read("summary")
     at = s["points"]["at"]
     assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"big-tree-{at[3]}.bps"}
-    assert machine.calls("bench") == [["new", "64", "60"]]
-    # 100,000 a second, a tenth less, for 30, 60, 120 and 240 minutes.
-    assert at == [162000000, 324000000, 648000000, 1296000000]
+    # Every number of threads after the same warm-up; the fastest trains, not the most.
+    assert machine.calls("bench") == [["16", "60", "80"], ["24", "60", "53"], ["32", "60", "40"]]
+    assert s["speed"]["threads"] == 24 == s["training"]["threads"]
+    with open(os.path.join(machine.dir, P + "trainer.json")) as f:
+        assert json.load(f)["spec"]["training"]["threads"] == 24
+    # 100,000 a second, a tenth less, for 45, 90, 180 and 360 minutes.
+    assert at == [243000000, 486000000, 972000000, 1944000000]
     assert machine.calls("train") == [["0", str(at[3])]]
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
         (p, "R") for p in J.LABELS} | {("R", p) for p in J.LABELS}
@@ -160,9 +164,20 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     assert "NOT FINISHED" in prepare().result(machine.dir)
     r = machine.run(FAKE_SPEED=50000)           # another machine's speed changes no length
     assert r.returncode == 0, r.err
-    assert machine.read("points") == pts and len(machine.calls("bench")) == 1
+    assert machine.read("points") == pts and len(machine.calls("bench")) == 3
+    assert machine.read("training")["threads"] == 24
     a, b = machine.calls("train")
     assert a[0] == "0" and int(b[0]) > 0 and a[1] == b[1]
+
+
+def test_a_stop_between_the_speeds_measures_only_the_rest(machine):
+    assert machine.run(FAKE_CROWD=1.2).returncode == 0
+    assert machine.read("speed")["threads"] == 32
+    for name in ("speed", "speed-32", "points", "training", "curve"):
+        os.remove(os.path.join(machine.dir, f"{P}{name}.json"))
+    assert machine.run(FAKE_CROWD=0.5).returncode == 0
+    assert [x[0] for x in machine.calls("bench")] == ["16", "24", "32", "32"]
+    assert machine.read("speed")["threads"] == 24
 
 
 def test_a_lost_log_is_reported_and_loses_no_file(machine):
@@ -201,7 +216,8 @@ def test_other_code_or_another_config_is_refused_before_anything_runs(machine):
     lambda c: c["training"]["trainer"].pop("streamed_export"),
     lambda c: c["training"]["trainer"]["spec"]["training"].pop("every_hand"),
     lambda c: c["training"].update(minutes=[30, 60, 240, 120]),
-    lambda c: c["training"].update(cores=32),
+    lambda c: c["training"].update(cores=64),
+    lambda c: c["training"].update(speeds=[16, 24]),
     lambda c: c["matches"].pop("p3b"),
 ])
 def test_a_config_that_isnt_the_plans_is_refused(machine, change):
@@ -214,7 +230,7 @@ def test_a_config_that_isnt_the_plans_is_refused(machine, change):
 def test_the_lengths_are_rounded_and_the_weighting_ends_before_the_first_file():
     p = J.points(MC.plan(), 61234.5)
     assert all(x % 250000 == 0 for x in p["at"])
-    assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 4 * 3600, abs=125000)
+    assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 6 * 3600, abs=125000)
     assert p["linear"][1] == 40 * p["linear"][0] == pytest.approx(0.27 * p["at"][0], rel=1e-4)
     with pytest.raises(J.Refused):
         J.points(MC.plan(), 10.0)
@@ -230,7 +246,7 @@ def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_c
     s = cloud.load(str(tmp_path / "cloud-big-tree.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT) == ("p", "bucket-b", "s")
-    assert s.BUDGET_USD == 12.0 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot
+    assert s.BUDGET_USD == 10.0 and s.MACHINE_TYPE == "c4a-standard-32" and s.spot
     assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
     # A new machine gets back the files, and the log with the seconds trained so far.
     assert {"log.jsonl", "stages.jsonl", "big-tree-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)

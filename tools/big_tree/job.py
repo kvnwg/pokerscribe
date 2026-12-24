@@ -9,8 +9,11 @@ the last one stopped:
 
 1. ``s1b-bp2-job.json``, ``-sources.json``, ``-files.json``, ``-engine.json``: the config, the
    code, R+ and the card tables are the planned ones.
-2. ``s1b-bp2-speed.json``: ``blueprint bench``, one minute on every core. The numbers are all in
-   memory for the first time here, so a machine that is too small fails now, not in hour three.
+2. ``s1b-bp2-speed-<threads>.json``: ``blueprint bench``, one minute at each planned number of
+   threads, and ``s1b-bp2-speed.json``: the readings and the fastest, which training uses. More
+   threads can be slower: they wait for each other at the tree's first decisions. The numbers are
+   all in memory for the first time here, so a machine that is too small fails now, not in hour
+   three.
 3. ``s1b-bp2-points.json``: the four training lengths, by ``points`` from that speed. Fixed before
    training starts; a restart never works them out again. Refused above ``max_iterations``, where
    the plan's number scale may run out.
@@ -69,7 +72,8 @@ def check_config(cfg: dict) -> None:
     need(spec.get("every_hand") is True and "dense" in spec and "linear" not in spec,
          "training is the new trainer's, its linear weighting worked out from the points")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
-    need(spec["threads"] == t["cores"], "the speed is measured on the training's cores")
+    need(t["speeds"] == sorted(set(t["speeds"])) and t["speeds"][0] > 0
+         and t["speeds"][-1] == t["cores"] == spec["threads"], "speeds up to all the cores")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
          and t["minutes"][0] > 0 and 0 < t["margin"] <= 1, "four rising lengths and a margin")
     need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "ab"), "both seatings")
@@ -132,11 +136,25 @@ class Job(FT.Job):
         """Nothing to build: the matches are the trainer's own program."""
 
     def measure(self) -> dict:
+        """The speed at each number of threads, after a warm-up of as many thread-seconds each (a
+        young table is faster than an old one), and the fastest."""
         rec = read_json(self.dir, SPEED)
         if rec is None:
-            rec = self.speed("new", self.cfg["training"]["cores"])
+            readings = []
+            for n in self.cfg["training"]["speeds"]:
+                f = f"{PREFIX}speed-{n}.json"
+                x = read_json(self.dir, f)
+                if x is None:
+                    self.cfg["bench"]["warmup"] = self.cfg["bench"]["warmup_thread_seconds"] / n
+                    x = self.speed(str(n), n)
+                    write_json(self.dir, f, x)
+                readings.append(x)
+            best = max(readings, key=lambda x: x["iterations_per_second"])
+            rec = {**{k: best[k] for k in ("threads", "iterations_per_second")},
+                   "readings": readings}
             write_json(self.dir, SPEED, rec)
             self.summarize()
+        self.cfg["training"]["trainer"]["spec"]["training"]["threads"] = rec["threads"]
         return rec
 
     def plan_points(self, speed: dict) -> dict:
@@ -176,7 +194,8 @@ class Job(FT.Job):
         return rec["files"]
 
     def trained(self, pts: dict, peak: int) -> dict:
-        """Each file's cost from the trainer's own log, and the memory."""
+        """Each file's cost from the trainer's own log (the machine's core hours, whatever the
+        threads), and the memory."""
         gap = F.hole(J.read_jsonl(self.path("log.jsonl")), pts["at"][-1])
         if gap:     # the files are good; only their cost would read too low
             self.log(f"the trainer's log.jsonl misses iterations {gap[0]:,} to {gap[1]:,}")
@@ -196,7 +215,9 @@ class Job(FT.Job):
                           "edges": F.edges(line.get("regrets")),
                           "train_seconds": line["train_seconds"],
                           "core_hours": line["train_seconds"] * cores / 3600})
-        return {"files": files, "cores": cores, "linear": pts["linear"], "log_misses": gap,
+        return {"files": files, "cores": cores,
+                "threads": self.cfg["training"]["trainer"]["spec"]["training"]["threads"],
+                "linear": pts["linear"], "log_misses": gap,
                 "peak_resident_bytes": max([peak] + [x.get("peak_resident_bytes") or 0
                                                       for x in log + list(lines.values())]),
                 "log": [{k: x.get(k) for k in ("iterations", "iterations_per_second", "visited",

@@ -1,4 +1,4 @@
-# Launch brief: the bigger tree's full-size training (cap $12)
+# Launch brief: the bigger tree's full-size training (cap $10)
 
 `PLAN.md` says what it is for. The manager launches it from the Mac, in this order. Stop at anything
 unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the
@@ -6,8 +6,8 @@ same time.
 
 **Before step 1**, all of these must be true:
 
-- Run fast64 is read and passed. Its three figures are in the plan's first table, and none of them
-  changes the machine or the number scale (if one does, the plan says what to do first).
+- Run fast64 is read and passed. Its figures are in the plan's first table. If M asks for the bigger
+  machine or N for 4 or 8 hours, the settings and the config on main already say so.
 - The free check is read and its rules are met (`free_check/README.md`).
 - The independent review is answered.
 - The owner has said yes to the cap and to the trade-offs that the plan names for them.
@@ -34,7 +34,7 @@ cd ~/pokerscribe && python3 docs/research/runs/big_tree/prepare.py sources
 ```
 
 **3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show
-`c4a-highcpu-64`, Spot, a 500 GB disk and a $12.00 budget. If today's Spot price is above
+`c4a-standard-32`, Spot, a 500 GB disk and a $10.00 budget. If today's Spot price is above
 `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
@@ -56,7 +56,7 @@ in the background. A launch cut off before `created` made no machine and can be 
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-big-tree.env launch
 ```
 
-**5. Watch over Spot stops**, in its own window, until it says the run finished (about 5 hours, longer
+**5. Watch over Spot stops**, in its own window, until it says the run finished (about 7.5 hours, longer
 after a stop).
 
 ```bash
@@ -67,7 +67,7 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 
 | What | Then |
 | --- | --- |
-| The machine is too small | The speed step fails in the first 20 minutes: about $0.50. Go back to the plan, blank M |
+| The machine is too small | The speed step fails in the first 25 minutes: about $0.40. Go back to the plan, blank M |
 | The speed asks for over 3 billion iterations | The job refuses before training, about $0.50. The number scale has to be chosen again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is reached | The machine deletes itself. The files written so far and the last checkpoint are in the bucket |

@@ -34,18 +34,23 @@
   }
  },
  "stages": [],
- "slots": 64,
+ "slots": 32,
  "bench": {
   "seconds": 60,
-  "warmup": 20
+  "warmup_thread_seconds": 1280
  },
  "training": {
-  "cores": 64,
+  "cores": 32,
+  "speeds": [
+   16,
+   24,
+   32
+  ],
   "minutes": [
-   30,
-   60,
-   120,
-   240
+   45.0,
+   90.0,
+   180.0,
+   360
   ],
   "margin": 0.9,
   "round": 250000,
@@ -62,7 +67,7 @@
     "abstraction": "/opt/pscloud/bundle/files/k200",
     "training": {
      "seed": 1317230,
-     "threads": 64,
+     "threads": 32,
      "compact_scale": 25.0,
      "regret_floor": -3100000.0,
      "dense": {},
