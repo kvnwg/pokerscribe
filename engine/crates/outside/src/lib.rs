@@ -15,10 +15,12 @@
 //! `docs/research/runs/outside_bot/README.md` has the steps, the versions and the rule check.
 
 pub mod http;
+pub mod plcp;
+pub mod strategy;
 pub mod streets;
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -80,6 +82,11 @@ impl Settings {
     }
 }
 
+/// How an answer is counted whose only listed move has chance 1 while its `source` says "blueprint". The bot
+/// lists every move of its menu when it has a stored answer, those with chance 0 too. With none it
+/// plays a rule on hand strength, lists that one move, and calls it "blueprint" all the same.
+pub const NOT_STORED: &str = "blueprint: not stored";
+
 /// What the bot did over a match, all seats and threads together.
 #[derive(Default, Debug)]
 pub struct Counts {
@@ -91,7 +98,7 @@ pub struct Counts {
     pub refused: u64,
     /// Answers whose legal moves were not ours, or whose move or chances we can't use.
     pub bad_answers: u64,
-    /// `source`, and `fallback_reason` where there is one (the part before a colon).
+    /// `source`, and `fallback_reason` where there is one (the part before a colon), or [`NOT_STORED`].
     pub sources: BTreeMap<String, u64>,
     /// Answers with a note (its own repairs of a history or a move).
     pub notes: u64,
@@ -105,6 +112,47 @@ impl Counts {
         if self.examples.len() < EXAMPLES {
             self.examples.push(text);
         }
+    }
+
+    /// Reads one answer to `asked`, checks it ([`read_answer`]) and counts what it was: the answer
+    /// and its source, or `None` if it can't be used.
+    fn read(
+        &mut self,
+        legal: &LegalActions,
+        status: u16,
+        text: &str,
+        asked: &str,
+    ) -> Option<(Answer, String)> {
+        let trouble = if status != 200 {
+            self.refused += 1;
+            format!("refused with {status}: {text}")
+        } else {
+            let read = serde_json::from_str::<Value>(text)
+                .map_err(|e| format!("not JSON: {e}"))
+                .and_then(|v| read_answer(&v, legal).map(|a| (v, a)));
+            match read {
+                Ok((v, a)) => {
+                    let source = v["source"].as_str().unwrap_or("none");
+                    let key = match v["fallback_reason"].as_str() {
+                        Some(r) => format!("{source}: {}", r.split([':', '>']).next().unwrap_or(r)),
+                        None if source == "blueprint" && a.chances.len() == 1 => NOT_STORED.into(),
+                        None => source.to_string(),
+                    };
+                    *self.sources.entry(key.clone()).or_default() += 1;
+                    if v["notes"].as_array().is_some_and(|n| !n.is_empty()) {
+                        self.notes += 1;
+                        self.example(format!("note {}", v["notes"]));
+                    }
+                    return Some((a, key));
+                }
+                Err(e) => {
+                    self.bad_answers += 1;
+                    e
+                }
+            }
+        };
+        self.example(format!("{trouble}; asked {asked}"));
+        None
     }
 
     pub fn to_json(&self) -> Value {
@@ -233,6 +281,15 @@ type Kept = (u64, HashMap<String, (u16, String)>);
 thread_local! {
     /// A session is played on one thread from its first arm to its last.
     static KEPT: RefCell<Kept> = RefCell::default();
+    /// How the bot's seats at this thread's table answered in the hand being played.
+    static ANSWERED: RefCell<BTreeSet<String>> = RefCell::default();
+}
+
+/// How the bot answered in the hand this thread has just played: the different `sources` (as in
+/// [`Counts::sources`]) of its decisions there, `trouble` for an answer that can't be used. Empty if it
+/// decided nothing. For a caller that is told of every hand (`exam play`).
+pub fn answered() -> BTreeSet<String> {
+    ANSWERED.with_borrow(BTreeSet::clone)
 }
 
 /// The bot in one seat, on one connection.
@@ -285,6 +342,10 @@ impl Player for Outside {
         });
     }
 
+    fn begin_hand(&mut self, _view: &View<'_>) {
+        ANSWERED.with_borrow_mut(BTreeSet::clear);
+    }
+
     fn act(&mut self, view: &View<'_>) -> Action {
         let body = request(view, self.settings.search).to_string();
         let (status, text, ms) = self.answer(&body);
@@ -296,39 +357,21 @@ impl Player for Outside {
             c.worst_ms = c.worst_ms.max(ms);
         }
         self.chances.clear();
-        let trouble = if status != 200 {
-            c.refused += 1;
-            format!("refused with {status}: {text}")
-        } else {
-            let read = serde_json::from_str::<Value>(&text)
-                .map_err(|e| format!("not JSON: {e}"))
-                .and_then(|v| read_answer(&v, &view.legal()).map(|a| (v, a)));
-            match read {
-                Ok((v, a)) => {
-                    let source = v["source"].as_str().unwrap_or("none");
-                    let key = match v["fallback_reason"].as_str() {
-                        Some(r) => {
-                            format!("{source}: {}", r.split([':', '>']).next().unwrap_or(r))
-                        }
-                        None => source.to_string(),
-                    };
-                    *c.sources.entry(key).or_default() += 1;
-                    if v["notes"].as_array().is_some_and(|n| !n.is_empty()) {
-                        c.notes += 1;
-                        c.example(format!("note {}", v["notes"]));
-                    }
-                    self.chances = a.chances;
-                    return a.action;
-                }
-                Err(e) => {
-                    c.bad_answers += 1;
-                    e
-                }
+        let read = c.read(&view.legal(), status, &text, &body);
+        drop(c);
+        let source = read
+            .as_ref()
+            .map_or("trouble", |r| r.1.as_str())
+            .to_string();
+        ANSWERED.with_borrow_mut(|a| a.insert(source));
+        match read {
+            Some((answer, _)) => {
+                self.chances = answer.chances;
+                answer.action
             }
-        };
-        c.example(format!("{trouble}; asked {body}"));
-        // Never legal: the arena counts it and plays a check or a fold.
-        Action::RaiseTo(0)
+            // Never legal: the arena counts it and plays a check or a fold.
+            None => Action::RaiseTo(0),
+        }
     }
 
     fn probabilities(&self) -> Option<&[(Action, f64)]> {
@@ -356,7 +399,8 @@ fn table() -> TableSpec {
 }
 
 /// `table-match`'s seats for the names this crate knows: `outside:127.0.0.1:PORT[?search=on]`
-/// (the outside bot) and `bot:NAME` (the arena's test bots, such as `bot:call`).
+/// (the outside bot), `plcp:FILE?tables=DIR` (its file, read by us: [`plcp`]) and `bot:NAME` (the
+/// arena's test bots, such as `bot:call`).
 pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String>> {
     if let Some(bot) = name.strip_prefix("bot:") {
         let bot = bot.to_string();
@@ -370,6 +414,9 @@ pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String
             spec: table(),
             report: Box::new(|| json!({})),
         }));
+    }
+    if let Some(seat) = plcp::check::table_seat(name).or_else(|| plcp::reader::table_seat(name)) {
+        return Some(seat);
     }
     Some(seat(name.strip_prefix("outside:")?, false))
 }

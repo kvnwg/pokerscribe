@@ -308,6 +308,7 @@ name = "exam"
 version = "0.1.0"
 dependencies = [
  "arena",
+ "blueprint",
  "council",
  "eval",
  "lbr",
@@ -514,8 +515,13 @@ dependencies = [
 name = "outside"
 version = "0.1.0"
 dependencies = [
+ "abstraction",
  "arena",
  "blueprint",
+ "eval",
+ "lbr",
+ "lbr6",
+ "memmap2",
  "nlhe",
  "serde_json",
 ]
