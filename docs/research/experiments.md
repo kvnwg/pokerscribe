@@ -12041,6 +12041,20 @@ Rule, results, raw lines: `runs/outside_bot/council_on_b/STRONG.md`. Tuning seed
   `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
 - Nothing is adopted.
 
+## The new trainer, how many hands a deal: 128 beat all 666 (24 Dec 2026, $0)
+
+Today's trainer updates one hand of the trained player on each deal, the new one all 666. With 200 card groups, is a handful on more deals better? Edge over a stranger that sorts cards differently, bb/100,
+all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and rules in `PLAN.md` there. One training of each at six and three players, two at four. Seeds 1,317,401 to 1,317,440.
+
+- **Six players, 40 minutes on 4 threads:** today's trainer +1.27, 8 hands +7.58, 32 hands +8.58, **128 hands +8.63**, all hands +8.12 (± 0.04 to 0.05 each, the cards only). 128 minus all hands on the same deals +0.51 ± 0.03.
+- **Four players:** 128 hands are +1.30 and +1.26 ahead of all hands in two trainings.
+- **The lead shrinks and lasts.** Three players, 128 hands over today's trainer after 22, 45, 67 and 90 minutes: +9.85, +6.01, +4.58, +3.83 (± 0.05 to 0.07). Each doubling leaves 0.61 to 0.68 of it at three, four and six players.
+  A quarter of the time with 128 hands beats today's trainer after all of it: more than 4 times less computing at three players.
+- **fcpa6 sees no price:** it wins +0.85 ± 1.28 more from 128 hands than from today's trainer's file (100,000 deals).
+- **On today's tree it isn't worth a paid file:** carried on to R4's length the gain is about +0.5 (+0.4 to +0.8, estimated), at the line, not above it.
+- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
+- The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

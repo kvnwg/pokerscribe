@@ -6,7 +6,10 @@ mod common;
 #[path = "common/slow_hands.rs"]
 mod slow_hands;
 
-use cfr::{expected_values, exploitability, nash_conv, Mccfr, MccfrConfig, Sampling, Solver};
+use cfr::{
+    draw_hands, expected_values, exploitability, nash_conv, Mccfr, MccfrConfig, Rng, Sampling,
+    Solver,
+};
 use common::{run_state, TempDir};
 use slow_hands::{Dealt, Slow};
 use toygames::{Kuhn, Leduc, Toy, ToyCards, ToyDeal};
@@ -32,10 +35,12 @@ impl<G: ToyCards> Dealt for Toy<G> {
     }
 }
 
-fn is_the_sum_over_the_hands<G: ToyCards>(name: &str, inner: G) {
+fn is_the_sum_over_the_hands<G: ToyCards>(name: &str, inner: G, keep: Option<u32>) {
     let game = Toy::new(inner);
     let mut slow = Slow::new(&game, game.layout().groups(), 5);
-    let mut fast = solver(inner, config(5));
+    slow.keep = keep.map(|k| k as usize);
+    let cfg = config(5);
+    let mut fast = solver(inner, keep.map_or(cfg, |k| cfg.hands_per_deal(k)));
     for _ in 0..12 {
         for _ in 0..25 {
             slow.iterate();
@@ -48,10 +53,96 @@ fn is_the_sum_over_the_hands<G: ToyCards>(name: &str, inner: G) {
 
 #[test]
 fn an_update_is_the_sum_of_today_s_over_the_hands() {
-    is_the_sum_over_the_hands("Kuhn 2", Kuhn::new(2));
-    is_the_sum_over_the_hands("Kuhn 3", Kuhn::new(3));
-    is_the_sum_over_the_hands("Leduc 2", Leduc::new(2));
-    is_the_sum_over_the_hands("Leduc 3", Leduc::new(3));
+    is_the_sum_over_the_hands("Kuhn 2", Kuhn::new(2), None);
+    is_the_sum_over_the_hands("Kuhn 3", Kuhn::new(3), None);
+    is_the_sum_over_the_hands("Leduc 2", Leduc::new(2), None);
+    is_the_sum_over_the_hands("Leduc 3", Leduc::new(3), None);
+}
+
+/// With some of the hands a deal, the update is the sum over the hands that were drawn.
+#[test]
+fn some_hands_a_deal_are_the_sum_over_those() {
+    is_the_sum_over_the_hands("Kuhn 3, 1 hand", Kuhn::new(3), Some(1));
+    for keep in [1, 2, 3] {
+        is_the_sum_over_the_hands("Leduc 2, some hands", Leduc::new(2), Some(keep));
+        is_the_sum_over_the_hands("Leduc 3, some hands", Leduc::new(3), Some(keep));
+    }
+}
+
+/// As many hands a deal as there are, or more, is the run without the setting, bit for bit.
+/// Leduc's deck has two cards more than twice the players; the others' and the public one are out.
+#[test]
+fn all_hands_a_deal_is_the_run_without_the_setting() {
+    for players in [2, 3] {
+        for cfg in [config(11), real(11)] {
+            let run = |cfg| {
+                let mut s = solver(Leduc::new(players), cfg);
+                s.run(6_000);
+                run_state(&s)
+            };
+            let all = run(cfg);
+            let hands = players as u32 + 2;
+            assert!(run(cfg.hands_per_deal(hands)) == all);
+            assert!(run(cfg.hands_per_deal(1_000)) == all);
+            assert!(run(cfg.hands_per_deal(hands - 1)) != all);
+        }
+    }
+}
+
+/// Each of the 10 pairs of 5 hands comes up a tenth of the time.
+#[test]
+fn every_choice_of_hands_is_as_likely() {
+    let mut rng = Rng::new(12);
+    let mut met = [0u32; 32];
+    let draws = 100_000;
+    for _ in 0..draws {
+        let mut hands = [0, 1, 2, 3, 4];
+        draw_hands(5, 2, &mut rng, |i, j| hands.swap(i, j));
+        met[1 << hands[0] | 1 << hands[1]] += 1;
+    }
+    let pairs: Vec<u32> = met.into_iter().filter(|&n| n > 0).collect();
+    assert_eq!(pairs.len(), 10);
+    for n in pairs {
+        // Five standard errors.
+        assert!((n as f64 - 10_000.0).abs() < 5.0 * 95.0, "{n} of {draws}");
+    }
+}
+
+/// It gets to the known answers with one hand a deal and with two, on two players, and close
+/// to perfect play on three.
+#[test]
+fn some_hands_a_deal_reach_the_known_values() {
+    for keep in [1, 2] {
+        let mut s = solver(Kuhn::new(3), config(1).hands_per_deal(keep));
+        s.run(200_000);
+        let conv = nash_conv(s.game(), &s.average_policy());
+        println!("Kuhn 3, {keep} a deal: {conv:.4}");
+        assert!(conv < 0.05, "Kuhn 3, {keep} a deal: NashConv {conv}");
+        let mut s = solver(Leduc::new(2), config(1).hands_per_deal(keep));
+        let mut last = f64::MAX;
+        for iterations in [2_000, 20_000, 200_000] {
+            s.run(iterations - s.iterations());
+            let conv = nash_conv(s.game(), &s.average_policy());
+            println!("Leduc 2, {keep} a deal, {iterations}: {conv:.4}");
+            assert!(conv < last, "Leduc 2, {keep} a deal: {conv} after {last}");
+            last = conv;
+        }
+        assert!(last < 0.15, "Leduc 2, {keep} a deal: NashConv {last}");
+        let v = expected_values(s.game(), &s.average_policy())[0];
+        assert!(
+            (v + 0.0856).abs() < 0.02,
+            "Leduc 2, {keep} a deal: value {v}"
+        );
+        let mut s = solver(Leduc::new(3), config(1).hands_per_deal(keep));
+        let mut last = f64::MAX;
+        for iterations in [1_000, 10_000, 60_000] {
+            s.run(iterations - s.iterations());
+            let conv = nash_conv(s.game(), &s.average_policy());
+            println!("Leduc 3, {keep} a deal, {iterations}: {conv:.4}");
+            assert!(conv < last, "Leduc 3, {keep} a deal: {conv} after {last}");
+            last = conv;
+        }
+    }
 }
 
 /// Kuhn's known value for the first player is -1/18 with two players.
@@ -137,7 +228,7 @@ fn real(seed: u64) -> MccfrConfig {
 
 #[test]
 fn a_seed_on_one_thread_gives_one_run() {
-    for cfg in [config(9), real(9)] {
+    for cfg in [config(9), real(9), real(9).hands_per_deal(2)] {
         let mut a = solver(Leduc::new(2), cfg);
         let mut b = solver(Leduc::new(2), cfg);
         a.run(8_000);
@@ -164,7 +255,7 @@ fn integer_regrets_play_as_floats_do() {
 fn a_resumed_run_is_the_unbroken_one() {
     let dir = TempDir::new("every-hand");
     let path = dir.file("run.ckpt");
-    for cfg in [config(6), real(6)] {
+    for cfg in [config(6), real(6), real(6).hands_per_deal(2)] {
         let mut whole = solver(Leduc::new(2), cfg);
         whole.run(9_000);
         let mut first = solver(Leduc::new(2), cfg);
@@ -202,8 +293,11 @@ fn the_two_traversals_refuse_each_other_s_checkpoints() {
 /// short by one.
 #[test]
 fn several_threads_lose_no_update() {
-    for threads in [2, 4, 8] {
-        let mut s = solver(Kuhn::new(3), config(2).threads(threads));
+    let some = config(2).threads(4).hands_per_deal(1);
+    let all = [2, 4, 8].map(|threads| config(2).threads(threads));
+    for cfg in all.into_iter().chain([some]) {
+        let threads = cfg.threads;
+        let mut s = solver(Kuhn::new(3), cfg);
         let iterations = 100_000;
         s.run(iterations);
         let groups = s.dense_layout().unwrap().groups() as u64;
@@ -228,6 +322,15 @@ fn several_threads_lose_no_update() {
 #[should_panic(expected = "Mccfr::every_hand")]
 fn only_its_own_constructor_makes_one() {
     Mccfr::new(Kuhn::new(2), config(1));
+}
+
+#[test]
+#[should_panic(expected = "a number of hands a deal is for every-hand runs only")]
+fn some_hands_a_deal_are_refused_elsewhere() {
+    Mccfr::new(
+        Kuhn::new(2),
+        MccfrConfig::new(Sampling::External, 1).hands_per_deal(2),
+    );
 }
 
 #[test]

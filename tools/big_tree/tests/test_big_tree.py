@@ -24,6 +24,8 @@ P = J.PREFIX
 
 
 class Machine:
+    module, plan, python = "tools.big_tree.job", staticmethod(MC.plan), staticmethod(J.python_sources)
+
     def __init__(self, tmp):
         self.speed = 500000     # well above the slowest speed and below what the most iterations allow
         self.tmp, self.dir = tmp, os.path.join(tmp, "D")
@@ -33,7 +35,7 @@ class Machine:
             os.makedirs(d)
         self.engine = os.path.join(tmp, "blueprint")
         os.symlink(os.path.join(HERE, "fake_tools.py"), self.engine)
-        cfg = MC.plan()
+        cfg = self.plan()
         for c in cfg["matches"].values():
             c.update(deals=4, shard_deals=2)
         cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
@@ -47,7 +49,7 @@ class Machine:
         d = tree_digest(src)
         cfg["build"] = "0" * 40
         cfg["sources"] = {"engine": {"path": src, "digest": d["digest"], "files": d["files"]},
-                          "python": J.python_sources()}
+                          "python": self.python()}
         self.cfg = cfg
 
     @staticmethod
@@ -64,7 +66,7 @@ class Machine:
         env.update({k: str(v) for k, v in {"FAKE_SPEED": self.speed, **kw}.items()}, PYTHONPATH=ROOT, FAKE_LOG=self.log,
                    FAKE_STATE=self.state)
         return subprocess.Popen(
-            [sys.executable, "-m", "tools.big_tree.job", "--config", path, "--checkpoint-dir",
+            [sys.executable, "-m", self.module, "--config", path, "--checkpoint-dir",
              self.dir, "--engine", self.engine, "--cores", "4", "--tick", "0.02"],
             cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 

@@ -67,3 +67,5 @@ no attacker has seen such a file.
 - **The run:** one rented 64-core machine, 25 minutes, no restart, $0.63 of the $5.00 allowed. The machine is gone.
 - **Files:** `results/verdict.json` is what the job wrote, `results/speeds.json` the figures of its reports. The small
   match files (5.8 MB) are kept with the run.
+
+**What came after:** with 128 of the 666 hands updated on each deal the same trainer needs about half the computing again, in short trainings (`../../trainer_hands/RESULTS.md`).

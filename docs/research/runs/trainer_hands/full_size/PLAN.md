@@ -1,0 +1,128 @@
+# One full-size file: the bigger tree, 128 hands a deal (cap $7)
+
+**Not launched. Only worth launching if three free tests pass**, all on 24 December 2026: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/README.md`, part C). **RESULT: open.** If C fails, the other purchase below is on the table instead. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
+less computing for the same strength (`../RESULTS.md`).
+
+Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the end.
+
+## What the money buys
+
+**More wins against weaker players, not strength against strong ones.** The tree is `six-mwi`: today's tree, plus limps from every seat, a pot-size raise in pots of three or more, and raises that grow
+with the limpers. The bigger tree's first plan (`../../big_tree/PLAN.md`) was stopped because today's trainer learns this tree too slowly: 5 hours, $9.70. The new trainer with 128 hands a deal needs two.
+
+| Against R4, today's best (estimated) | This file | Why |
+| --- | --- | --- |
+| Strong files | -0.2 to +0.1 by its training, less what limps cost (L4096: -0.25 ± 0.12, measured) | `length.py` |
+| **The outside bot alone** | **Probably about 1 behind** | L4096, the other file with limps, was 1.41 behind R4 there (measured) |
+| The exam's weak tables | +1.4 to +3.3 | Limps gave L4096 +3.33 ± 0.15. The two raises may cost up to 1.9 of it |
+| fcpa6 wins more than from R+ (limit 10, error included) | About +1 to +5 | The lab. L4096 had +8.04 ± 1.51 and was refused |
+| Bots that always raise the pot | **Far behind** (29.6 ± 1.0 in the lab with today's trainer, measured) | Not part of the exam. The owner gets tonight's figure in any case |
+
+## How long: 120 minutes, files at 30, 60, 90 and 120
+
+`python3 length.py`, estimated. The range is how much less computing 128 hands need than today's trainer: 2.5 to 4.5 times. (Two minutes into a training it is 7, but the lead shrinks with length.)
+
+| Minutes | Training a situation, against R4's | Against L4096's | Among strong files, against R4, by training alone |
+| --- | --- | --- | --- |
+| 30 | 0.18 to 0.32 | 0.4 to 0.8 | -1.72 to -0.87 |
+| 60 | 0.35 to 0.64 | 0.9 to 1.6 | -0.75 to -0.25 |
+| 90 | 0.53 to 0.95 | 1.3 to 2.4 | -0.38 to -0.02 |
+| **120** | **0.71 to 1.27** | **1.8 to 3.2** | **-0.19 to +0.10** |
+| 150 | 0.88 to 1.59 | 2.2 to 4.0 | -0.06 to +0.18 |
+
+**How far behind may it be? The exam's limit is 0.75, but that is the lower end of its error.** With the exam's own reader (the review's sums, 3,000 made-up exams a cell):
+
+| The file is weaker than the lab says by | 0 | 0.2 | 0.4 | 0.6 | 0.8 |
+| --- | --- | --- | --- | --- | --- |
+| Adopted, if the two raises work as in the lab | 1.00 | 0.98 | 0.75 | 0.22 | 0.02 |
+| Adopted, if they bring half of it | 0.91 | 0.73 | 0.25 | 0.02 | 0.00 |
+
+So L4096's training is not enough, as an earlier version of this page said. The review weighed the cases, with training as in my range (0.55, 0.8 or 0.95 of R4's after 90 minutes) and a loss among strong files that
+nobody has seen yet of 0, 0.3 or 0.5:
+
+| Minutes | Price, training only | Chance of adoption: no hidden loss, 0.3, 0.5 | On average | Training and exam, for each file adopted |
+| --- | --- | --- | --- | --- |
+| 60 | $3.44 | 0.78, 0.43, 0.13 | 0.45 | $15.00 |
+| 90 | $4.26 | 0.81, 0.62, 0.29 | 0.57 | $13.10 |
+| **120** | **$5.08** | 0.82, 0.69, 0.40 | **0.63** | **$13.00** |
+| 150 | $5.91 | 0.81, 0.72, 0.47 | 0.67 | $13.50 |
+
+**120 minutes are the best buy**, though 90 to 150 are nearly level. The weights are a judgement: trust the steps between the rows, not the chances themselves.
+
+## The other purchase: the same job on today's tree
+
+| | The bigger tree | Today's tree |
+| --- | --- | --- |
+| Training, the whole run, price | 120 minutes, 196, **$5.08** (cap $7) | 107 minutes (R4's time with today's trainer), 160, **$4.16** (cap $6) |
+| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, part of which the council may bring anyway (part C) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
+| Chance that the exam adopts it | 0.63 | **0.1 to 0.3** by the range, 0.7 if the gain is +0.55 (by the strong question alone, its error 0.16 in each of the two tests) |
+
+All estimated (`length.py`, last lines). **So today's tree is a smaller and less certain gain than "about +0.5" sounds:** the review's range for the trainer lowers it. The kit would differ in one word, `TREE = "today"` in `prepare.py` (lengths, stops and seeds 1,317,441 to 1,317,449 are
+there), and in the settings file: a run name of its own, `CHECKPOINT_GB` 35.3, `ARTIFACTS_GB` 30, a smaller disk, `BUDGET_USD` 6.
+
+## When it stops by itself
+
+| When | It stops if | Costs about |
+| --- | --- | --- |
+| Minute 12 of the training | Under 40,000 rounds a second. 155,000 are expected, but the only run on 64 threads so far started at a third of its later speed | $1.27 |
+| After the second file | Under 78,000 rounds a second between the first two files | $3.11 |
+| After the first file | It is clearly more than 2.0 bb/100 behind R4 (both seatings, 2 million deals each, error about 0.15) | $2.02 |
+| After the second file | It is clearly more than 1.25 behind | $3.11 |
+
+**The third and fourth length are set again after the second file**, from the clock between the first two: so a slow start costs the longest file nothing. Only the clock is used for it, never a result. A stop
+is a normal end: the machine deletes itself and nothing starts again. R4 sorts cards as this file does, so the looks are a check for something broken, never a proof of strength.
+
+**If the longest file reads 0.6 or more behind R4, there is no exam before the owner has seen that figure** (`LAUNCH.md`, step 6; `result` says it).
+
+## The run
+
+| | |
+| --- | --- |
+| Machine | c4a-highcpu-64, Spot, 520 GB of disk, $1.56 an hour. 64 of the project's 72 cores |
+| Training | From nothing, one seed (1,317,451), 64 threads, 128 hands a deal, 200 card groups. Discounts in 40 steps over the first 27% of the rounds expected |
+| Speed | 155,000 rounds a second expected (estimated: this trainer's speed on 4 threads against today's, and the bigger tree's 0.71) |
+| Memory | 99 GB reserved for the numbers, as with today's trainer. The machine has 134.8 GB. In use less at first: a 200-group test on a free machine passed 14 GB after 4 minutes (measured) |
+| Can the reservation fail, as it did on the free machines? | **No, by arithmetic.** Linux refuses a single request larger than the machine's memory. The arrays come in pieces that double: for 8.25 billion slots the largest is 34.4 GB (4.3 billion slots of 8 bytes), and all pieces together are 103 GB of address space. The machine has 134.8 GB. On the free machines the largest piece was 17.2 GB and the memory 16.9. The paid run of the same trainer on today's tree asked for that same 17.2 GB piece on this kind of machine, and got it (`../../fast_trainer/full_size/`) |
+| Time | 196 minutes: 15 to build, 6 for the speed, 120 of training, 8 for the two looks, 7 of checkpoints, 14 for four files, 11 of matches, 15 of uploads |
+| **Price** | **about $5.08. Cap $7**: room for one Spot stop at its worst ($1.04) and for the last 30 minutes, which the machine keeps for uploads ($0.78) |
+| A Spot stop | Keeps the disk, and the same machine starts again: 6 to 40 minutes. If it can't start 30 times in a row, a new machine takes the bucket's checkpoint |
+| The exam after it | `../../exam/next/`, ready for this file: about $3.30, cap $4 |
+
+**Both together: about $8.40 expected, caps $11.** Inside the audit's $30 for the trainer and $18 for the exam.
+
+## The four safeguards
+
+**1. Trade-offs.** Those of the bigger tree's plan stand (`../../big_tree/PLAN.md`: the two extra raises, one raise size in the attacker, merged limped pots, 200 groups, one seed). New here:
+
+| Choice | Possible cost, bb/100 | Who would see it |
+| --- | --- | --- |
+| A trainer that has never made a file for real use | **Unknown at this length.** All hands at a quarter of R+'s computing were 0.5 behind R+ (measured). Attackers have only seen short trainings: fcpa6 +0.85 ± 1.28 more from 128 hands than from today's trainer | The two free tests, the looks, then the exam's strangers and attackers |
+| 128 hands, not 32 or all | 32 and 128 are level at six players. 128 is 1.3 ahead of all at four, 0.5 at six | The lab, done |
+| 120 minutes, not 150 | About 0.1 (estimated) | The curve of the four files |
+| Raises of half the pot and two pots aren't in the tree | An attacker with them (`off6`) wins 2.52 ± 0.61 more from this tree than from today's in flops of three or more, 5.31 ± 0.30 in limped pots (measured in the lab) | `off6` on the finished file, on the exam's machine, reported only |
+| Numbers that could be cut off at their largest value | None expected: 14 to 27% of it after 90 minutes (the review, estimated) | Counted in every file, `result` prints it |
+
+**2. The free check:** the bigger tree's test, at 60 card groups because 200 don't fit in a free machine's memory (`../pairs/README.md`), with six players and every kind of table the exam uses: strangers, the exam's three
+weak kinds on tuning seeds, the seven old tuning tables, bets off the menu, fcpa6, and the share of decisions off its tree. **RESULT: open.**
+
+**3. Coverage:** the job itself only meets R4. Bets off the menu and weak players are met in the free check and in the exam. No strong file anywhere here limps, and no real people play.
+
+**4. The independent review** is done, with the exam it comes to more than $10 in caps.
+
+## The review's findings
+
+| Finding | What came of it |
+| --- | --- |
+| 1. A slow start could set all four lengths wrong | **Done.** Lengths three and four set again from the clock, 40,000 and 78,000 as the stops, and a stop is no crash |
+| 2. At 0.45 behind the chance is even, and no rule reads the last file | **Done.** The table above, the rule at 0.6, the two sentences put right |
+| 3. The free test had looser rules than those in force | **Done** before any result: both sets hold (`../NEXT.md`), with six pairs instead of two. The always-raising bots' figure goes to the owner in any case |
+| 4. A Spot stop costs up to $2.00 with the disk deleted | **Done.** The disk is kept, 30 starts before another zone. The price: a disk could go on billing, so `LAUNCH.md` asks for `leftovers` the same day |
+| 5. "3.5 to 7 times" holds only at its lower end | **Done differently:** 2.5 to 4.5, not 3 to 4.5, the safer lower end (the manager's word) |
+| 6. `off6` was promised and gone, and the owner wasn't told about the outside bot | **Done.** `off6` is the exam's last step but one, reported only: its machine has all three files already. The outside bot is in the first table |
+| The best length | **Done:** 120 minutes, cap $7 |
+
+**The dry run found one more fault:** the engine refuses a training that ends at the first file when it is asked for in the job's words. The paid run would have failed after 12 minutes. It is put right and has a test
+(`dry_run/README.md`).
+
+Seeds 1,317,441 to 1,317,460 (`docs/research/seeds.json`, "hands-file"). The held-out tables and LBR6-wide-H are never used.

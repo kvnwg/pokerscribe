@@ -40,6 +40,8 @@ from tools.s1b_b.job import sha256_of, tree_digest                              
 
 BASE_RUN, RUN = "six-lean-1", "big-tree-dry"
 R4_FILE = MC.R4["file"]
+MODULE, SETTINGS = "tools.big_tree.job", os.path.join(HERE, "..", "cloud-big-tree.env.example")
+LINEAR = [50000, 2000000]       # tools/hands_file's dry run sets these, J, MC and RUN to its own
 TABLES = ("flop.abs", "turn.abs", "river.abs")
 
 
@@ -115,16 +117,16 @@ class Rehearsal:
                  slowest=1, calibration={"after_seconds": self.a.minutes[0] * 40})
         spec = t["trainer"]["spec"]
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
-        if self.a.menu == "six-test":
-            spec.pop("limp")
-        spec["training"].update(threads=n, linear=[50000, 2000000])
+        if self.a.menu != "six-mwi":
+            spec.pop("limp", None)
+        spec["training"].update(threads=n, linear=LINEAR)
         t["trainer"].update(every_minutes=self.a.minutes[0] * 0.8, report_minutes=0.02,
                             huge_pages=False)
         for c in cfg["matches"].values():
             c.update(deals=4000, shard_deals=1000)
         cfg["memory"] = {"reserve_gb": 1, "sample_seconds": 2, "shard_gb": {"arena": 0.5}}
         J.check_config(cfg)
-        path = os.path.join(self.root, "big-tree-dry.json")
+        path = os.path.join(self.root, RUN + ".json")
         with open(path, "w") as f:
             json.dump(cfg, f, indent=1)
         return path
@@ -134,7 +136,7 @@ class Rehearsal:
         with open(trainer, "w") as f:       # as startup.sh writes it for TRAINER_PYTHON_MODULE
             f.write(f"#!/bin/sh\nexport PYTHONPATH={REPO}\n"
                     f"export PSCLOUD_ENGINE_BIN={self.engine}\n"
-                    f"exec {sys.executable} -m tools.big_tree.job \"$@\"\n")
+                    f"exec {sys.executable} -m {MODULE} \"$@\"\n")
         os.chmod(trainer, 0o755)
         run = os.path.join(self.root, RUN)
         shutil.rmtree(os.path.join(run, name), ignore_errors=True)
@@ -152,7 +154,7 @@ class Rehearsal:
     @staticmethod
     def patterns() -> list:
         """The settings example's own: what a new machine gets back."""
-        with open(os.path.join(HERE, "..", "cloud-big-tree.env.example")) as f:
+        with open(SETTINGS) as f:
             line = next(x for x in f if x.startswith("ARTIFACT_PATTERNS="))
         return line.strip().split("=", 1)[1].split(",")
 
@@ -163,6 +165,11 @@ class Rehearsal:
         with open(os.path.join(self.files(name), J.J.TRAIN_LOG)) as f:
             return [x for x in map(json.loads, f) if x.get("event") == kind]
 
+    def trained(self, name: str) -> int:
+        """The iterations in the trainer's newest whole line."""
+        with open(os.path.join(self.files(name), J.J.TRAIN_LOG)) as f:
+            return max((json.loads(x).get("iterations") or 0 for x in f if x.endswith("}\n")), default=0)
+
     def run(self) -> None:
         cfg = self.config()
         t0 = time.time()
@@ -171,7 +178,9 @@ class Rehearsal:
 
         def past_the_first_file():
             assert p.poll() is None, "machine 1 stopped by itself: see its log"
-            return glob.glob(os.path.join(d1, "big-tree-*.bps")) and remote_checkpoints(self.st)
+            # And training again: a job with a look at the first file plays its matches there, with no trainer to stop.
+            return glob.glob(os.path.join(d1, J.STAGE_PREFIX + "-*.bps")) and remote_checkpoints(self.st) and self.trained(
+                "machine-1") > json.load(open(os.path.join(d1, J.POINTS)))["at"][0]
         wait_for(past_the_first_file, 3600, "machine 1 past the first file", poll=0.2)
         for pid in [p.pid] + descendants(p.pid):    # systemd's control-group stop
             try:
@@ -191,21 +200,25 @@ class Rehearsal:
         assert p.wait(timeout=2 * 3600) == 0
         assert (read_json(self.st, STATE) or {}).get("state") == "done", read_json(self.st, STATE)
         assert os.path.exists(os.path.join(self.root, RUN, "machine-2.deleted"))
-        assert json.load(open(os.path.join(d2, J.POINTS))) == pts
-        resumed = self.events("machine-2", "resumed")
-        assert resumed and resumed[-1]["iterations"] == at, (resumed, at)
+        # The lengths fixed on machine 1 stay. tools/hands_file sets the third and fourth again after the second file, and keeps the first ones.
+        end = json.load(open(os.path.join(d2, J.POINTS)))
+        assert end.get("first_at", end["at"]) == pts["at"], (end, pts)
+        # Machine 2 begins where machine 1 saved. A job with early looks starts the trainer again after each, from its file's length.
+        resumed = [x["iterations"] for x in self.events("machine-2", "resumed")]
+        assert at in resumed[1:], (resumed, at)     # the first is after the speed's stretch, on machine 1
+        self.report["resumed_at"] = resumed
         s = json.load(open(os.path.join(d2, J.J.SUMMARY)))
         assert s["complete"] and s["outcome"]["end"] == "trained", s["outcome"]
         assert s["training"]["log_misses"] is None
         # Every file was written block by block, and is in the bucket.
         stages = [json.loads(x) for x in open(os.path.join(d2, "stages.jsonl"))]
-        assert [x["iterations"] for x in stages if x.get("streamed")] == pts["at"], stages
+        assert [x["iterations"] for x in stages if x.get("streamed")] == end["at"], stages
         kept = dict(self.st.list(ARTIFACTS))
         for x in s["training"]["files"]:
             assert ARTIFACTS + x["file"] in kept, x["file"]
         assert not glob.glob(os.path.join(d2, "*.failed.json"))
         self.report["machine_2"] = {"seconds": time.time() - t0, "resumed_at": at}
-        self.report["points"], self.report["outcome"] = pts, s["outcome"]
+        self.report["points"], self.report["outcome"] = end, s["outcome"]
         self.report["training"] = {k: v for k, v in s["training"].items() if k != "log"}
         self.report["curve"] = s["curve"]
 
@@ -214,7 +227,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--root", required=True, help="a new folder outside the repo")
     p.add_argument("--tables", required=True, help="card tables with 10 groups a street")
-    p.add_argument("--menu", default="six-mwi", choices=("six-mwi", "six-test"))
+    p.add_argument("--menu", default="six-mwi", choices=("six-mwi", "six-lean", "six-test"))
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--minutes", type=lambda x: [float(y) for y in x.split(",")],
                    default=[0.25, 0.5, 1.0, 2.0], help="the four training lengths")
