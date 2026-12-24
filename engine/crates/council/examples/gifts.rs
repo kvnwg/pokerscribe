@@ -14,7 +14,12 @@
 //! are drawn from what our file would hold after their moves. Their real cards would be wrong: a bluff would
 //! count as a gift when it is called, and nobody would see the same bluff when it works.
 //!
-//! One line a hand: the gift, the play-outs' own error in it, whether the player's cards were shown at the end, and what the player won, in big blinds.
+//! **The strict gift** counts a move only if it is worth less than every move our file would make there with that hand (a
+//! chance of 5% or more), and only by the difference to the worst of them. The clear gift is the same, if it is above two
+//! errors of its own play-outs.
+//!
+//! One line a hand, in big blinds: the gift, the play-outs' own error in it, the strict and the clear gift, whether the
+//! player's cards were shown at the end, and what the player won.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -32,42 +37,69 @@ use nlhe::{Action, Config, State};
 mod players;
 use players::{Limps, Weak};
 
-/// What `did` gives away at `s`, in chips, over `n` deals, and that figure's variance.
-fn gift(s: &State, did: Action, reading: &mut Reading, file: &dyn File, seed: u64, n: u64) -> (f64, f64) {
+/// A move of our file with less chance than this isn't one it would make, for the strict book.
+const WOULD: f64 = 0.05;
+
+/// What a move gives away, in chips.
+#[derive(Clone, Copy, Default)]
+struct Gift {
+    /// Against the average of our file's moves, and this figure's variance.
+    mean: f64,
+    variance: f64,
+    /// Against the worst move our file would make, 0 if the move isn't worse than that one.
+    strict: f64,
+    /// The same, but 0 unless it is more than two errors of its own play-outs.
+    clear: f64,
+}
+
+/// What `did` gives away at `s`, over `n` deals.
+fn gift(s: &State, did: Action, reading: &mut Reading, file: &dyn File, seed: u64, n: u64) -> Gift {
     let us = s.current_player().expect("a decision");
     reading.follow(s, us, file);
     let mut probs = ActionProbs::new();
     file.chances(&PublicState::new(s), s.hole_cards(us), &mut probs);
     let all: f64 = probs.as_slice().iter().map(|x| x.1.max(0.0)).sum();
-    let mut moves: Vec<(Action, f64)> = probs.as_slice().iter().map(|x| (x.0, x.1.max(0.0) / all)).collect();
-    match moves.iter_mut().find(|x| x.0 == did) {
-        Some(x) => x.1 -= 1.0,
-        None => moves.push((did, -1.0)),
+    let mut moves: Vec<(Action, f64)> = probs.as_slice().iter().map(|x| (x.0, x.1.max(0.0) / all)).filter(|x| x.1 > 1e-9).collect();
+    if moves.len() == 1 && moves[0].0 == did {
+        return Gift::default();
     }
-    moves.retain(|x| x.1.abs() > 1e-9);
-    if moves.is_empty() {
-        return (0.0, 0.0);
+    let own = moves.iter().position(|x| x.0 == did).unwrap_or(moves.len());
+    if own == moves.len() {
+        moves.push((did, 0.0));
     }
     let (table, _) = reading.table(s, &[]);
+    let mut worth = vec![0.0; moves.len()];
     let (mut sum, mut squares) = (0.0, 0.0);
+    // by move of the file: what the player's move is worth less, and its square
+    let mut less = vec![(0.0, 0.0); moves.len()];
     for hand in 0..n {
-        let mut one = 0.0;
         let deal = dealt(s, us, &table.live, &mut Dice::new(mix(seed, hand)), |k, _| &table.copies[k]);
-        for &(action, weight) in &moves {
-            let worth = if action == Action::Fold {
+        for (worth, &(action, _)) in worth.iter_mut().zip(&moves) {
+            *worth = if action == Action::Fold {
                 lost(s, us)
             } else {
                 let mut after = deal.clone();
                 after.apply(action).expect("a legal move");
                 against_copies(after, us, file, mix(seed ^ 0xABCD, hand), &mut probs)
             };
-            one += weight * worth;
+        }
+        let mut one = 0.0;
+        for ((x, &w), &(_, chance)) in less.iter_mut().zip(&worth).zip(&moves) {
+            let d = w - worth[own];
+            one += chance * d;
+            x.0 += d;
+            x.1 += d * d;
         }
         sum += one;
         squares += one * one;
     }
-    let (n, mean) = (n as f64, sum / n as f64);
-    (mean, (squares / n - mean * mean) / (n - 1.0))
+    let n = n as f64;
+    let read = |(sum, squares): (f64, f64)| (sum / n, (squares / n - (sum / n).powi(2)) / (n - 1.0));
+    let (mean, variance) = read((sum, squares));
+    let would = less.iter().zip(&moves).filter(|x| x.1 .1 >= WOULD).map(|x| read(*x.0));
+    let (strict, its) = would.min_by(|a, b| a.0.total_cmp(&b.0)).expect("a move our file would make");
+    let strict = strict.max(0.0);
+    Gift { mean, variance, strict, clear: if strict > 2.0 * its.sqrt() { strict } else { 0.0 } }
 }
 
 fn main() {
@@ -120,18 +152,31 @@ fn main() {
         let shown = !end.is_folded(us) && (0..6).any(|p| p != us && !end.is_folded(p));
         let mut at = State::new(&game, *end.deal()).expect("the same cards");
         let mut reading = Reading::default();
-        let (mut sum, mut variance) = (0.0, 0.0);
+        let mut sum = Gift::default();
         for (k, m) in end.history().iter().enumerate() {
             if m.seat as usize == us {
                 let n = if shown { more } else { price };
-                let (gift, its) = gift(&at, m.action, &mut reading, ours.file(), mix(mix(x.seeds[us], 80), k as u64), n);
-                sum += gift;
-                variance += its;
+                let gift = gift(&at, m.action, &mut reading, ours.file(), mix(mix(x.seeds[us], 80), k as u64), n);
+                sum.mean += gift.mean;
+                sum.variance += gift.variance;
+                sum.strict += gift.strict;
+                sum.clear += gift.clear;
             }
             at.apply(m.action).expect("a legal move");
         }
         let bb = config.big_blind as f64;
-        let line = format!("{},{},{},{:.4},{:.4},{},{:.3}\n", if names[x.arm].starts_with("file:") { "stranger" } else { names[x.arm] }, x.session, x.number, sum / bb, variance.sqrt() / bb, shown as u8, x.hand.payouts[us] as f64 / bb);
+        let name = if names[x.arm].starts_with("file:") { "stranger" } else { names[x.arm] };
+        let line = format!(
+            "{name},{},{},{:.4},{:.4},{:.4},{:.4},{},{:.3}\n",
+            x.session,
+            x.number,
+            sum.mean / bb,
+            sum.variance.sqrt() / bb,
+            sum.strict / bb,
+            sum.clear / bb,
+            shown as u8,
+            x.hand.payouts[us] as f64 / bb
+        );
         lines.lock().expect("no thread has died").push((x.arm, x.session, x.number, line));
     };
     let from = std::time::Instant::now();
@@ -139,6 +184,6 @@ fn main() {
     let mut lines = lines.into_inner().expect("no thread has died");
     lines.sort_by_key(|x| (x.0, x.1, x.2));
     let text: String = lines.into_iter().map(|x| x.3).collect();
-    std::fs::write(get("out", "gifts.csv"), format!("who,session,hand,gift,error,shown,won\n{text}")).expect("the hands are written");
+    std::fs::write(get("out", "gifts.csv"), format!("who,session,hand,gift,error,strict,clear,shown,won\n{text}")).expect("the hands are written");
     println!("{} players, {} sessions of {} hands, {:.0} s", names.len(), config.sessions, config.hands, from.elapsed().as_secs_f64());
 }

@@ -609,6 +609,14 @@ gives nothing away, would seem to give a lot.
 errors, less the price of each hand it was open before. The error is the root of the sum of the squared gifts. **The two errors are my addition.** Without
 them luck opens the council: the book of a player who gives nothing goes up and down around zero, and is above it half of the time.
 
+**A second book beside it, the strict one** (the manager's, added at 10:24 UTC, before the run). A move counts as a gift only if it is worth less than *every* move our file
+would make there with that hand (a chance of 5% or more), and only by the difference to the worst of them. All else is 0, never a minus. A player who makes only
+our file's moves then books nothing, whatever luck does, so nothing is taken off for luck. It is told twice: every such gift, and only those above two
+errors of their own play-outs (the clear book). The bar stays with the first book.
+
+- **What to watch:** counting only what is above zero also counts half of the noise. A limp that costs nothing books a little each time. The clear book is there for that.
+- **It has a hole the first one lacks:** a player who gives something away early in a hand and earns it back later in the same hand still books the gift.
+
 **The prices.** 0.03 big blinds a hand for one council, 0.15 for five, and twice each.
 
 **The bar, the manager's:** at twice the price of one council (0.06) the council is open in at least two thirds of the hands on the average of the three weak
@@ -617,6 +625,9 @@ out if every card were seen. That last one says whether the hidden cards are the
 
 **What I had seen before.** A trial of 240 hands a player (seed 1,317,118): only 3 to 5% of the hands were shown, 9% for the limper. A booked hand
 varies by 1 to 2.5 big blinds. **So I expect it to fail:** about 15 shown hands a session are few, and the weak kinds' gift is about 0.3 to 0.6 a hand.
+
+**And for the strict book,** on the same trial's 240 hands: our own file booked in 2 hands, the limper in 67. With shown cards only, the council was open in about 40% of the 60
+hands for the weak kinds, never for our file, and in 29% for the limper. Far too few hands to say more, but it looks better than the first book.
 
 **A limit of the idea itself.** A player chooses which hands get shown. What is booked was truly paid, but what the same player gains in hidden hands isn't
 in the book.
