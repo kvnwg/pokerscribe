@@ -91,6 +91,11 @@ impl Situation {
     pub fn lost(&self) -> bool {
         self.walk.lost
     }
+
+    /// The bot's way through the hand.
+    pub fn walk(&self) -> &Walk {
+        &self.walk
+    }
 }
 
 /// The bot's answer for one hand.
@@ -110,8 +115,42 @@ pub struct AllHands {
     pub chances: Vec<[f32; MAX_MOVES + 1]>,
 }
 
+/// What to do where the file holds nothing. The bot itself plays its rule; the rest is ours, on trial.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Gaps {
+    /// A raise its game doesn't have is read as all in ([`Walk::with_shoves`]).
+    pub shove: bool,
+    /// The same, but not before the flop.
+    pub late_shove: bool,
+    /// With nothing stored for the card group, the one whose hands win most nearly as often answers.
+    pub group: bool,
+    /// Check or fold, always.
+    pub fold: bool,
+    /// The rule, but against hands the others would bet with.
+    pub careful: bool,
+}
+
+impl Gaps {
+    /// Parts of a name: `shove+group+careful`.
+    fn named(text: &str) -> Result<Gaps, String> {
+        let mut g = Gaps::default();
+        for part in text.split('+') {
+            *match part {
+                "shove" => &mut g.shove,
+                "late-shove" => &mut g.late_shove,
+                "group" => &mut g.group,
+                "fold" => &mut g.fold,
+                "careful" => &mut g.careful,
+                _ => return Err(format!("{part}: gaps are shove, late-shove, group, fold or careful")),
+            } = true;
+        }
+        Ok(g)
+    }
+}
+
 /// The bot's file, its card groups and its rule (module docs).
 pub struct Reader {
+    gaps: Gaps,
     entries: Entries,
     groups: Groups,
     rule: rule::Tables,
@@ -123,6 +162,7 @@ impl Reader {
     pub fn open(file: &Path, tables: &Path) -> std::io::Result<Reader> {
         static OPENED: AtomicU64 = AtomicU64::new(1);
         Ok(Reader {
+            gaps: Gaps::default(),
             entries: Entries::open(file)?,
             groups: Groups::open(tables)?,
             rule: rule::Tables::default(),
@@ -135,7 +175,12 @@ impl Reader {
         let (file, tables) = rest
             .split_once("?tables=")
             .ok_or_else(|| format!("{PREFIX}{rest}: {PREFIX}FILE?tables=DIR"))?;
-        Reader::open(Path::new(file), Path::new(tables)).map_err(|e| format!("{PREFIX}{rest}: {e}"))
+        let (tables, gaps) = match tables.split_once("&gaps=") {
+            Some((tables, gaps)) => (tables, Gaps::named(gaps)?),
+            None => (tables, Gaps::default()),
+        };
+        let open = Reader::open(Path::new(file), Path::new(tables));
+        open.map(|r| Reader { gaps, ..r }).map_err(|e| format!("{PREFIX}{rest}: {e}"))
     }
 
     /// Drops what this thread keeps (for a measurement).
@@ -158,7 +203,7 @@ impl Reader {
                 && public.ante() == 0,
             "the outside bot's file is for six equal stacks, blinds of 50 and 100 and no ante"
         );
-        let (walk, real) = Walk::to(public);
+        let (walk, real) = if self.gaps.shove || self.gaps.late_shove { Walk::with_shoves(public, self.gaps.shove) } else { Walk::to(public) };
         let moves = if walk.lost {
             Moves::none()
         } else {
@@ -183,7 +228,11 @@ impl Reader {
     /// What the bot does with `hole`, to the last bit of its own arithmetic.
     pub fn answer(&self, at: &Situation, hole: [Card; 2], board: &[Card]) -> Answer {
         let stored = (!at.walk.lost).then(|| self.stored(at, self.groups.of(hole, board)));
-        let Some(stored) = stored.flatten() else {
+        let near = || self.gaps.group.then(|| self.near(at, hole, board)).flatten();
+        let Some(stored) = stored.flatten().or_else(near) else {
+            if self.gaps.fold || self.gaps.careful {
+                return Answer { chances: vec![(self.careful(at, hole, board), 1.0)], stored: false };
+            }
             let table = self.rule.at(board, rule::opponents(&at.real));
             let mut a = Action::Fold;
             table.wins([combo_index(hole[0], hole[1])].into_iter(), |_, w| {
@@ -207,6 +256,48 @@ impl Reader {
             chances: merged.iter().map(|&(a, p)| (a, p as f64 / all)).collect(),
             stored: true,
         }
+    }
+
+    /// What the file holds there for the hand that wins most nearly as often as `hole` against random hands.
+    fn near(&self, at: &Situation, hole: [Card; 2], board: &[Card]) -> Option<Stored> {
+        if at.walk.lost {
+            return None;
+        }
+        let (groups, node) = (self.board(board), self.node(at));
+        let mine = combo_index(hole[0], hole[1]);
+        let dead = card_mask(board);
+        let known = (0..NUM_COMBOS).filter(|&h| h != mine && card_mask(&combo_cards(h)) & dead == 0 && node[groups[h] as usize].is_some());
+        let table = self.rule.at(board, rule::opponents(&at.real));
+        let (mut wins, mut best) = (0.0, None);
+        table.wins([mine].into_iter(), |_, w| wins = w);
+        table.wins(known, |h, w| {
+            let far = (w - wins).abs();
+            if best.is_none_or(|b: (f64, usize)| far < b.0) {
+                best = Some((far, h));
+            }
+        });
+        node[groups[best?.1] as usize]
+    }
+
+    /// Check or fold, unless the hand is good against hands the others would raise with: after one raise by somebody else in
+    /// the hand the best half of all hands, after two the best quarter, and so on.
+    fn careful(&self, at: &Situation, hole: [Card; 2], board: &[Card]) -> Action {
+        let s = &at.real;
+        let quiet = if s.legal_actions().check { Action::Check } else { Action::Fold };
+        if self.gaps.fold {
+            return quiet;
+        }
+        let own = s.current_player().expect("someone is to act");
+        let raise = |m: &&nlhe::Move| m.seat as usize != own && matches!(m.action, Action::RaiseTo(_));
+        let raises = s.history().iter().filter(raise).count().min(5);
+        let dead = card_mask(board);
+        let live = (0..NUM_COMBOS).filter(|&h| card_mask(&combo_cards(h)) & dead == 0);
+        let mut by_wins: Vec<(f64, usize)> = Vec::new();
+        self.rule.at(board, 1).wins(live, |h, w| by_wins.push((w, h)));
+        by_wins.sort_by(|a, b| b.0.total_cmp(&a.0));
+        by_wins.truncate((by_wins.len() >> raises).max(1));
+        let range: Vec<usize> = by_wins.iter().map(|x| x.1).collect();
+        rule::answer_with(s, rule::wins_against(hole, board, rule::opponents(s), &range), 0.0)
     }
 
     /// The card group of every hand on `board`.
@@ -252,6 +343,14 @@ impl Reader {
         let (groups, node) = (self.board(public.board()), self.node(&at));
         for (h, slot) in hands.iter().zip(out) {
             *slot = node[groups[combo_index(h[0], h[1])] as usize].is_none();
+        }
+    }
+
+    /// Card groups the file holds something for there.
+    pub fn stored_groups(&self, at: &Situation) -> usize {
+        match at.walk.lost {
+            true => 0,
+            false => self.node(at).iter().flatten().count(),
         }
     }
 
@@ -412,6 +511,36 @@ fn counted(name: &str, reader: Arc<Reader>, counts: Arc<Counts>) -> Agent {
     })
 }
 
+/// Another strategy that draws its moves as the bot does, so that a version of the bot that plays one part of the hand
+/// differently makes the same moves as the bot everywhere else, on the same cards.
+struct Beside(Arc<dyn Strategy + Send + Sync>, Vec<(Action, f64)>);
+
+impl Player for Beside {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let state = lbr6::visible_state(view);
+        let mut probs = ActionProbs::new();
+        self.0
+            .action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+        self.1 = probs.as_slice().to_vec();
+        // The file's order: fold, check or call, then the raises by size.
+        self.1.sort_by_key(|&(a, _)| match a {
+            Action::Fold => (0, 0),
+            Action::Check | Action::Call => (1, 0),
+            Action::RaiseTo(to) => (2, to),
+        });
+        drawn(&self.1, rule::move_draw(view.rng().next_u64()))
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        Some(&self.1)
+    }
+}
+
+/// `strategy`, built on the bot's file, as an agent that draws as [`agent`] does.
+pub fn agent_beside(name: &str, strategy: Arc<dyn Strategy + Send + Sync>) -> Agent {
+    Agent::new(name, move || Box::new(Beside(Arc::clone(&strategy), Vec::new())))
+}
+
 /// The bot, read by us, as an agent of the arena.
 pub fn agent(name: &str, reader: Arc<Reader>) -> Agent {
     counted(name, reader, Arc::default())
@@ -419,7 +548,10 @@ pub fn agent(name: &str, reader: Arc<Reader>) -> Agent {
 
 /// `lbr6`'s opponent for `plcp:FILE?tables=DIR`; `None` for other names.
 pub fn opponent(spec: &str) -> Option<Result<lbr6::Opponent, String>> {
-    let reader = Reader::named(spec.strip_prefix(PREFIX)?);
+    let reader = Reader::named(spec.strip_prefix(PREFIX)?).and_then(|r| match r.gaps {
+        Gaps { group: false, fold: false, careful: false, .. } => Ok(r),
+        _ => Err(format!("{spec}: only a seat plays these gaps, an attacker can't read them")),
+    });
     Some(reader.map(|r| lbr6::Opponent::new(spec, Arc::new(r))))
 }
 
@@ -540,6 +672,23 @@ mod tests {
             assert_eq!(at.lost(), name == "lost");
             assert!(by_rule > 0);
         }
+    }
+
+    #[test]
+    fn a_version_built_on_the_bot_makes_the_bots_moves() {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+        let reader = Arc::new(made_up("beside", &State::from_seed(&config, 1)));
+        let played = |bot: Agent| {
+            let mut agents = vec![bot];
+            agents.extend(["random", "mixed"].map(|n| arena::bots::builtin(n).unwrap()));
+            let mut match_config = arena::MatchConfig::new(&[0, 1, 2, 0, 1, 2], 300, 7);
+            match_config.threads = 2;
+            json!(arena::run_match(&match_config, &agents).unwrap().results)
+        };
+        let bot = played(agent("bot", Arc::clone(&reader)));
+        assert_eq!(bot, played(agent_beside("bot", reader.clone())));
+        // The usual way of seating a strategy draws other moves from the same chances.
+        assert_ne!(bot, played(lbr6::agent::strategy_agent("bot", reader)));
     }
 
     #[test]

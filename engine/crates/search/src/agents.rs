@@ -207,7 +207,7 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
-/// The s/// A searcher over any strategy, opened by name.
+/// A searcher over any strategy, opened by name.
 pub struct OpenedOver {
     pub over: Arc<Over<dyn Strategy + Send + Sync>>,
     /// The ante its strategy was trained with.
@@ -246,7 +246,13 @@ pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
         let opened = r?;
         check_ante(name, opened.ante, ante)?;
-        Ok(crate::play::strategy_agent(name, opened.over))
+        // On the outside bot's file it draws its moves as the bot does (`plcp:`), so that the two play the same hands
+        // up to the first searched decision.
+        let base = name.split_once('@').map_or("", |(_, base)| base);
+        Ok(match base.starts_with(outside::plcp::reader::PREFIX) {
+            true => outside::plcp::reader::agent_beside(name, opened.over),
+            false => crate::play::strategy_agent(name, opened.over),
+        })
     })
 }
 
