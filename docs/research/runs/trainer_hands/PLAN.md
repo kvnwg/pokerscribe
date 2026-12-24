@@ -67,4 +67,19 @@ and it is given for this size and for the smaller table separately.
 - 10 or 50 groups only if the time allows. The session stops at 8 hours of computing.
 - The held-out tables and LBR6-wide-H aren't used.
 
+## Fixed later the same morning, before any speed or reading
+
+- **Time:** 2,400 seconds of training on 4 threads each (2.67 core hours), read at half and at the end. Writing the
+  file isn't counted. Discounts: 40 steps over the first 27% of the rounds expected from the speed test.
+- **The reading:** the audit's exact evaluator (`vec_lab duel`), which now takes a second set of card tables
+  (`programs/two_tables.patch`). Each deal is played from every seat, both ways round, and the value is exact over the
+  seat's hands. "Edge" is half of (the file alone among strangers minus one stranger among five of the file). All files
+  get the same 400,000 deals, so two files are compared deal by deal. One match is repeated with the project's own
+  evaluator (`blueprint table-match`).
+- **The smaller table:** four players, the same menu and card tables. It has 29.0M situations, against about 40 times
+  as many with six. So 10 minutes on 4 threads give each situation about as much computing as R+'s 24 to 34 core
+  hours did. It gets a stranger of its own, trained the same way for the same time.
+- **The setting is off by default and changes nothing then:** a one-thread training of the four-player table gives the
+  same file as main's code, for the new trainer (off, and with k = 990) and for today's.
+
 Seeds: 1,317,401 to 1,317,440, in `docs/research/seeds.json`.
