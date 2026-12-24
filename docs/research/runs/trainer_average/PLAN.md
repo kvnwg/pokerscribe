@@ -147,6 +147,24 @@ also closer to perfect play than A. A training of today's tree may still be that
 If C passes the rule but fails check 2 or 3, I report "passes as written, but not shown to be stronger" and leave the decision to the manager. Seeds: Z trains on 1,317,391, its
 matches 1,317,392 and 1,317,393 (from the held ones).
 
+### Added after 18M and the prices were read, before the stranger (24 December 2026, 05:35 UTC)
+
+**The rule, applied as written.** c = 2.40 (measured: 7,899 rounds a second against 3,285, eight turns each). Net gain of B: -1.39 ± 0.05. Net gain of C: 1.82 - 1.07 x log2(2.40) = **+0.47 ± 0.05**, just
+under the 0.5 it needs. **So neither B nor C is built.**
+
+**The combined version.** The plan above asks for it, because C beats B and D is cheaper than B. But B = A at all three points says that feeding every hand is worth nothing, so all of C's edge comes from the
+weight that grows. That needs no other hands at all. So two versions are checked, in one new training with its own A (seed 1,317,386, 18M rounds):
+
+- **E**: every hand in one round in four, weight t.
+- **F**: today's dealt hand, weight t. It should cost almost nothing.
+
+This training runs **only if** C does better than A against the stranger (check 2). Otherwise a growing weight isn't strength and there is nothing to combine. E and F must pass the same rule (net gain at least 0.5 at 18M, 3
+errors, same sign at 9M), **and** checks 2 and 3 with the same numbers as C. The price of F is measured like the others.
+
+**One more candidate for the bottleneck, reported only.** The failed run stopped discounting after 1.2M rounds: 27% of its first file, but 7% of p3 and 3% of p4. R+ discounted during 27% of its whole training. So the late files of the
+new trainer carry more old play than R+ does. **G** is today's trainer code with only the setting changed: discounts every 121,500 rounds up to 4.86M (27% of 18M), regrets and average alike. Seed 1,317,387. It is read against
+the stranger, beside A. It decides nothing here. If it does better than A by 0.5 or more, the next full-size test should use it.
+
 ## Reported, never decides
 
 The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time
