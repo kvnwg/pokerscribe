@@ -14,3 +14,11 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:32:55Z among-mwi-2-1.json done
 2026-12-24T20:33:15Z free-mixed.json done
 2026-12-24T20:33:37Z free-stations.json done
+2026-12-24T20:33:54Z free-nits.json done
+2026-12-24T20:34:14Z free-tags.json done
+2026-12-24T20:34:40Z free-lags.json done
+2026-12-24T20:35:12Z free-maniacs.json done
+2026-12-24T20:35:31Z free-fish247.json done
+2026-12-24T20:35:49Z free-formula.json done
+2026-12-24T20:36:07Z free-amateur.json done
+2026-12-24T20:36:26Z free-learned.json done
