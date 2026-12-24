@@ -1,7 +1,7 @@
 """The sums behind PLAN.md's length, price and number scale. python3 length.py prints them; nothing reads its output."""
 import math
 R4=11497*64/3600/1.92; print('R4 core hours, dense',round(R4,1))
-rate=1.445888+0.0025+(340*0.08+(4000-3000)*0.005+(1000-140*1.048576)*0.04)/730
+rate=1.445888+0.0025+(500*0.08+(4000-3000)*0.005+(1000-140*1.048576)*0.04)/730
 print('an hour',round(rate,3))
 g=[3.45/2.4/2]  # a doubling, average over 1,024M to 4,096M
 r=2.4**-0.5; first=3.45/2.4*1/(1+1/r)  # the second of the two doublings

@@ -31,7 +31,7 @@ short: in the lab the two trees were level among strangers after the same 40 min
 
 **What more buys.** With today's trainer, going from 256M to 1,024M gave +3.45, and each further step of 4 times
 gave about 2.4 times less. In the lab the bigger tree gained 0.5 to 1.0 a doubling between 13 and 40 minutes, against
-0.3 to 0.5 for today's, so it has more left to learn. An hour costs $1.54. The project's line is 0.025 bb/100 a
+0.3 to 0.5 for today's, so it has more left to learn. An hour costs $1.56. The project's line is 0.025 bb/100 a
 dollar (`ROADMAP.md`, 2.10). `length.py` has the sums.
 
 | If F is | R4's strength after | 4 hours are | Gain past R4 | Last doubling, a dollar | One more doubling (to 8 hours), a dollar |
@@ -54,7 +54,7 @@ c4a-highcpu-64, Spot: 64 cores, 134.8 GB as the system counts it.
 | While writing a file | the same. Files are written in blocks (new setting `streamed_export`). In memory it would be 47 GB more, too much for this machine |
 | A strategy file | 16.5 GB, four of them |
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
-| Disk | 340 GB: two checkpoints, four files, R+ and the builds |
+| Disk | 500 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files and 30 GB spare |
 
 **Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes (117.8 GB took
 26). So a Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary
@@ -137,9 +137,9 @@ approval and go to the owner with the launch: no small re-raises, and the number
 | Four files | 10 |
 | Matches | 8 |
 | Last uploads | 15 |
-| **Together** | **about 5.1 hours, $7.90** |
+| **Together** | **about 5.1 hours, $7.95** |
 
-**Cap $12**: 7.8 hours, room for two Spot stops. The machine deletes itself at the end or at the cap. The checkpoint
+**Cap $12**: 7.7 hours, room for two Spot stops. The machine deletes itself at the end or at the cap. The checkpoint
 ($2 a month in the bucket) is kept until the exam is read, in case more training is wanted, then deleted.
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to
