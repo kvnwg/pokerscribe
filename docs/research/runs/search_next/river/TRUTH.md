@@ -25,9 +25,9 @@ Everything is worked out over all hands of both players, so the luck of the card
 | **B, the outside bot's file** | `learned`, `formula`, `amateur`, five of our lab file, five of B |
 | **Our lab file** (base 1 at 51.2 million) | `learned`, `formula`, `amateur`, five of a stranger lab file, five of B |
 
-- Seed 1,316,672, a tuning seed of the exam that nobody used before. It gives the players, the cards and every draw.
-- **Two tables decide:** B at `learned` (search lost 1.64 ± 0.41 there) and B among five of our lab file (it lost 1.26 ± 0.58). They get 8,100 hands each. The other eight get 5,400 and only
-  explain. That should be about 600 and 400 rivers (estimated: 7.6 in 100 hands among copies).
+- Seed 1,316,685, a tuning seed of the exam that nobody used before. It gives the players, the cards and every draw.
+- **Two tables decide:** B at `learned` (search lost 1.64 ± 0.41 there) and B among five of our lab file (it lost 1.26 ± 0.58, and it is the same lab file here). They get 45,000 hands each. The
+  other eight get 22,500 and only explain.
 - A weak table changes its five players every 30 hands. The error is taken over these changes, so two rivers against the same player count as one.
 
 ## What the other player really holds and does
@@ -47,8 +47,7 @@ The question has two halves, and each has its own remedy in `READING.md`. **Weak
 
 If both hold, step 2 may be proposed for that half. If one fails, that half stops here. If both halves fail, nothing more is built.
 
-**First the instrument:** if `guess` minus `file` is more than 2.5 joint errors away from its match at one of the two tables, nothing is concluded there until that is explained. (Our lab file here
-is a smaller one than the match's, of the same kind.)
+**First the instrument:** if `guess` minus `file` is more than 2.5 joint errors away from its match at one of the two tables, nothing is concluded there until that is explained.
 
 ## The second suspect, kept apart
 
@@ -70,5 +69,9 @@ rivers have them, then the reading of sizes comes first**, before any weights. A
 
 ## Size and time
 
-About 4,500 rivers. Each takes some 10 to 20 solves of 0.1 to 0.2 seconds: hours on one free machine (estimated). A pilot on seed 1,316,660 measures the time and looks for mistakes, and
-its averages aren't looked at. If the whole would take more than 10 hours, all tables get cut by the same share before anything is read, and this page says so.
+- **Changed at 18:16 UTC, before anything was read:** the seed was 1,316,672 and had been used (`../../outside_bot/GAPS.md`). The sizes were 8,100 and 5,400 hands. In the pilots a river took only 1 to 3 core seconds, and
+  8,100 hands would have left an error of up to 1 bb/100 on what the truth is worth. The bars are unchanged.
+- **The pilots** (seed 1,316,660, 3,600 hands, 244 rivers over all ten tables): every river could be worked out, no move without an explanation. Only times and errors were looked at, no average.
+- **The errors to expect at the deciding tables:** about 0.1 to 0.3 on what the guess costs, 0.3 to 0.7 on what the truth is worth. The pilots were small, so these are rough.
+- **Who plays what:** B's five tables on two free machines that have its file (`truth/split.sh`, one command each), our lab file's five on this one. An hour or two each (estimated).
+  Nobody looks at the lines before every table is complete.
