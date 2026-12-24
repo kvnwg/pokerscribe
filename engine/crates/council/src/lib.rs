@@ -8,10 +8,12 @@
 //! - [`reading`] turns the moves everybody saw into what each model says about the hidden cards.
 //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
 //! - [`notes`] remembers how each player of a session has played (a switch).
+//! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
 //! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
 //!
 //! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
 
+pub mod account;
 pub mod agent;
 pub mod amateur;
 pub mod cards;

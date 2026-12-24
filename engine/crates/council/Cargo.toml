@@ -16,4 +16,5 @@ nlhe = { path = "../nlhe", features = ["eval"] }
 
 [dev-dependencies]
 exam = { path = "../exam" }
+lbr6 = { path = "../lbr6" }
 rayon = "1"
