@@ -11,6 +11,7 @@ arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 eval = { path = "../eval" }
 lbr = { path = "../lbr" }
+outside = { path = "../outside" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 
 [dev-dependencies]

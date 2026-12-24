@@ -166,8 +166,10 @@ More training still helps a lot. On the first deals, the same file after 15 minu
 ## Seeds
 
 1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). Used: 1,316,901 to 1,316,908, for debugging and the ARM check 1,316,912, and in the full-size match 1,316,913 to 1,316,917. The author's program ran on its own default seed 1.
+On the stand-in only, never on the bot: 1,316,931 and 1,316,932 (`AS_BASE.md`).
 
 ## Files
 
 `download.sh`, `serve.sh`, `matches.sh` (the strength reading), `offline.sh` and `lo_up.py` (the isolated network), `show.py` (prints a result file),
-`results/` (every match, the training's line in `train.txt`, its settings in `spec.txt`), `PLAN_FULL_SIZE.md`.
+`results/` (every match, the training's line in `train.txt`, its settings in `spec.txt`), `PLAN_FULL_SIZE.md`,
+`AS_BASE.md` (should its file be our base? not measured yet) and `as_base/` (the scripts for that).

@@ -301,6 +301,10 @@ One table, several versions on the same cards (the job runs this; one JSON line 
 cargo run --release -p exam -- play --seed 1316612 --table learned --arms tag,lbr-call --sessions 100
 ```
 
+The outside bot can sit there too, as the arm `outside:127.0.0.1:8391-8398`, inside its lock
+(`docs/research/runs/outside_bot/as_base/weak.sh`). The line then also has `outside_arms`: what the bot was asked, and its hands and
+result split by how it answered. The other arms' figures don't change.
+
 Before a paid training (safeguard 2), several files on the same cards at one table: a tuning table of the simulator, one of the three
 kinds (tuning seeds only), or bets off the menu. It also says how often a file's tree couldn't follow the hand and how the file
 enters pots:

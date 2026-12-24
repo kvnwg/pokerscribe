@@ -80,6 +80,8 @@ pub struct SessionSeen<'a> {
     /// Each seat's private random number for the hand ([`crate::View::seed`]).
     pub seeds: &'a [u64],
     pub hand: &'a PlayedHand,
+    /// What the arm won in it, in chips: the figure that [`SessionRow::bb_per_100`] adds up.
+    pub won: f64,
 }
 
 /// Plays every arm through the sessions; one row a session, in order. `table(s)` makes session
@@ -151,7 +153,8 @@ fn session(
                 rake: Rake::NONE,
             };
             scorer.score(&record, &mut scores[..n]);
-            chips += scores[ids.iter().position(|&id| id == 0).expect("the arm sits somewhere")];
+            let won = scores[ids.iter().position(|&id| id == 0).expect("the arm sits somewhere")];
+            chips += won;
             illegal += hand.illegal.iter().map(|&x| x as u64).sum::<u64>();
             seen(SessionSeen {
                 session: s,
@@ -160,6 +163,7 @@ fn session(
                 ids: &ids,
                 seeds: &seeds[..n],
                 hand: &hand,
+                won,
             });
             players.rotate_right(1);
             ids.rotate_right(1);

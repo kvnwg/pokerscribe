@@ -11851,6 +11851,29 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 - Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
 - **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
 
+## The outside bot's file at our weak tables: close behind R4 (24 Dec 2026, $0)
+
+Could the outside bot's file B be the base of our own bot? Plan, rule and figures: `runs/outside_bot/AS_BASE.md`; raw results in its `as_base/results/`.
+
+- **Weak tables** (the exam's, seeds 1,316,710 and 1,316,711, 6,000 sessions a kind and seed, 36,000 in all): B minus R4 is -0.36 ± 0.50 (formula),
+  -0.23 ± 0.58 (amateur), -1.45 ± 0.58 (learned), together **-0.68 ± 0.32**. No illegal move, no unusable answer.
+- **By the rule fixed before:** "Only with the council on top", if fcpa6 wins at most 10 more from B than from R+. That isn't measured, so the answer is open.
+- **B's server doesn't say when it has no stored answer.** The adapter counts it now: 34.08% against five calling stations (the author's program: 34.16%), and
+  0.17 to 0.29% at our weak tables.
+- **Attackers, speed only** (seed 1,316,640): fcpa6 needs 0.44 s a deal on 4 cores, wide-T 2.3 s.
+
+## Our own reader of the outside bot's file: the same answers as its server (24 Dec 2026, $0)
+
+B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the attackers, the council and the table match. `runs/outside_bot/READER.md`; raw results in `reader/` there.
+
+- **Against the server, no difference:** 238,132 decisions without strange bets and 573,546 with any bets (seed 1,316,912), 1,320,136 in real matches
+  (1,316,902 and 1,316,904 to 1,316,906). Every chance to the last digit sent, and the same move drawn.
+- **Played again:** all 36,000 sessions of the weak tables the same, in 2.4 minutes. The match of #346 wasn't: R4's and R+'s files aren't on that machine.
+- **Speed, file in memory:** all 1,326 hands at a new situation in 56 (before the flop) to 170 microseconds (river), one thread. fcpa6 0.024 s a deal on 4 cores
+  (over the server 0.44), wide-T 0.31 s (2.3).
+- **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
+  score. Repeated on 1,316,912. Both seeds are left out of the exam for good (`seeds.json`).
+
 ## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
 
 Should `six-mwi` (today's tree, limps from every seat, two extra raises) be trained once at full size, for about $10? Six trainings at 10 card groups with today's trainer, 83 million

@@ -51,6 +51,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
+        .or_else(|| outside_agent(name, ante))
     {
         return made;
     }
@@ -91,6 +92,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         let (base, _) = blueprint::ReadRules::split(base)?;
         let ante = trained_ante(name, Path::new(split_tables(base).0), None)?;
         return Ok(opened(Arc::new(route), ante));
+    }
+    if let Some(rest) = name.strip_prefix(outside::plcp::reader::PREFIX) {
+        return outside::plcp::reader::Reader::named(rest).map(|r| opened(Arc::new(r), 0));
     }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
@@ -364,7 +368,11 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
         let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
-        check_ante(name, trained_ante(name, named.file, None)?, ante)?;
+        let trained = match named.outside() {
+            Some(_) => 0,
+            None => trained_ante(name, named.file, None)?,
+        };
+        check_ante(name, trained, ante)?;
         let council = named.open().map_err(|e| format!("{name}: {e}"))?;
         Ok(council::agent::agent(name, Arc::new(council)))
     };
@@ -379,12 +387,26 @@ pub fn council_reader(
 ) -> Option<Result<Arc<council::strategy::Readable>, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
-        let file = Path::new(rest.split('?').next().unwrap_or(rest));
-        check_ante(name, trained_ante(name, file, None)?, 0)?;
+        // An outside bot's file (`council:plcp:...`) knows no ante.
+        if !rest.starts_with(outside::plcp::reader::PREFIX) {
+            let file = Path::new(rest.split('?').next().unwrap_or(rest));
+            check_ante(name, trained_ante(name, file, None)?, 0)?;
+        }
         let council = council::strategy::Readable::named(rest, place);
         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
     };
     Some(open())
+}
+
+/// The agent a name `plcp:<file>?tables=<dir>` asks for: an outside bot's strategy file and its card
+/// groups, read by us (`outside::plcp`). It draws its moves as the bot's own server does. `None` for any
+/// other name; an error when a file can't be opened, or at a table with an ante.
+pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;
+    Some(check_ante(name, 0, ante).and_then(|()| {
+        outside::plcp::reader::Reader::named(rest)
+            .map(|r| outside::plcp::reader::agent(name, Arc::new(r)))
+    }))
 }
 
 /// The ante a strategy file was trained with, read from its header alone, or an error naming
