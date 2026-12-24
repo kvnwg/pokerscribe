@@ -2,23 +2,23 @@
 
 24 December 2026. $0, a free machine with 4 cores, lab files.
 
-**The match is read, and it passes** (`RESULTS.md`, 17:13 UTC): +1.9 ± 0.3 among strangers, behind at no weaker table. By the rule the version **with big pots** sits. **But one thing
-is still open:** on the outside bot's own file the same search lost where the others play differently, so our searcher now meets five of that bot in the lab (`AMONG_B.md`, answer
-about 19:00 UTC). Please don't pay for this seat before that is read.
+**The match is read, and both versions pass** (`RESULTS.md`, 17:13 UTC). By its rule the one with big pots would sit. **Today it can't:** its setting is under a ban since 13 December
+(`tools/multiway_guard.py`), and the manager doesn't lift a ban on the evening of a paid run. So **the version for pots of two** sits: +1.8 ± 0.3 among strangers, behind at no weaker table.
+
+**One thing is still open.** On the outside bot's own file the same search lost where the others play differently, so our searcher now meets five of that bot in the lab (`AMONG_B.md`, answer
+about 18:30 UTC). Please don't pay for this seat before that is read.
 
 ## The text for `river.json`
 
 ```json
 {
- "options": "streets=river&iters=400/300/1000&min=32&blind=0.2&multi=average&miters=6976/33984/32768&mmin=4096&mcache=128&mkeys=bucket",
+ "options": "streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2",
  "frozen in": "97198bb2",
- "label": "Works out its move on the river on the spot, in place of reading it from the file. On our lab files that won 1.9 bb/100 among strong files with other card groups, and 2.1 at the three weak kinds. On the outside bot's file the same search failed: it lost where the others play differently.",
- "speed": "about 1 core second in 100 hands. Half of its solves take under 0.12 seconds on one core, 99 of 100 under 0.75, the longest of 1,200 took 0.9. With three players in the pot half take under 0.26. No clock is set",
+ "label": "Works out its move on the river on the spot, in place of reading it from the file. On our lab files that won 1.8 bb/100 among strong files with other card groups, and 1.3 at the three weak kinds. On the outside bot's file the same search failed: it lost where the others play differently.",
+ "speed": "about 1 core second in 100 hands. Half of its solves take under 0.12 seconds on one core, 99 of 100 under 0.75, the longest of 1,200 took 0.9. No clock is set",
  "attackers": "they ask it what it does with every hand, and one solve answers for all of them. Tried with five of them at the table: no illegal move, nothing unsolved"
 }
 ```
-
-`mcache` is how many big pots it keeps in memory for all threads together. It changes no move. The match had 32 for 4 threads.
 
 ## The name
 
@@ -26,7 +26,7 @@ about 19:00 UTC). Please don't pay for this seat before that is read.
 search6:{r4}&map=1&streets=river&iters=400/300/1000&min=32&multi=off&blind=0.2
 ```
 
-- That is the version for pots of two alone. **The one that passed for the exam is above.**
+- The version with big pots has `multi=average&miters=6976/33984/32768&mmin=4096&mcache=128&mkeys=bucket` in place of `multi=off`. It passed too, and it is the banned one.
 - `blind=0.2` is the repair of the card reading: without it search is far too sure of itself at weak tables (`../README.md`, check B).
 - Leave `cache` alone. Its default holds 1,024 solves for all threads together, which 64 threads need, and river solves are small.
 - Never `mfocus=on`: attackers can't read it.

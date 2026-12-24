@@ -198,10 +198,12 @@ def among_b(tmp_path, gain, sessions=2400, illegal=0, spread=23.0):
 
 def test_the_match_among_the_outside_bot_is_read_by_its_rule(tmp_path, capsys):
     read = load("river/among_b")
-    for gain, said in ((3.0, "The gain holds"), (-3.0, "It doesn't hold"), (0.0, "Not shown")):
+    # Pots of two win half of what big pots too win here, so the exam's line can say less than the page's own.
+    for gain, exam, own in ((6.0, "The gain holds", "The gain holds"), (-6.0, "It doesn't hold", "It doesn't hold"), (0.0, "Not shown", "Not shown"),
+                            (1.3, "Not shown", "The gain holds")):
         read.main([among_b(tmp_path, gain)])
-        out = capsys.readouterr().out
-        assert out.splitlines()[-1].startswith(said), out
+        two, big = capsys.readouterr().out.splitlines()[-2:]
+        assert two.startswith("For today's exam, pots of two: " + exam) and big.startswith("This page's own figure, big pots too: " + own), (two, big)
     with pytest.raises(SystemExit, match="2300 of 2400"):
         read.main([among_b(tmp_path, 3.0, sessions=2300)])
     with pytest.raises(SystemExit, match="illegal"):

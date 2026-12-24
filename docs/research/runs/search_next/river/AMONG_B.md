@@ -25,3 +25,6 @@ The figure is the version that passed for the exam, big pots too, minus the file
 - **Between:** not shown. The page gives the figure and what it could have missed.
 
 It changes nothing about the match's own answer.
+
+**Added at 17:50 UTC, with 1,200 sessions played and nothing read:** for today's paid exam the line for **pots of two** decides (`river` minus the file), by the same rule. The exam's kit can't seat the version
+with big pots: its setting is under a ban since 13 December (`tools/multiway_guard.py`), and the manager doesn't lift a ban on the evening of a paid run. The big-pots line stays this page's own figure.

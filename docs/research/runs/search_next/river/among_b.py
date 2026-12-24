@@ -38,7 +38,8 @@ def main(paths):
         print("{}: {:+.2f} ± {:.2f}".format(name, *river.match.mean(t["n"], *t[pair])))
     for k, arm in enumerate(river.ARMS):
         print("{} alone: {:+.2f} ± {:.2f}".format(arm, *river.match.mean(t["n"], sum(x["arms"][k][0] for x in lines), sum(x["arms"][k][1] for x in lines))))
-    print(verdict(*river.match.mean(t["n"], *t[river.BIG])))
+    print("For today's exam, pots of two: " + verdict(*river.match.mean(t["n"], *t[river.PAIR])))
+    print("This page's own figure, big pots too: " + verdict(*river.match.mean(t["n"], *t[river.BIG])))
 
 
 if __name__ == "__main__":
