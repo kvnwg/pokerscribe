@@ -83,7 +83,7 @@ December), $1.56 with its disk. It takes 64 of the project's 72 cores, so nothin
 | While writing a file | the same. Files are written in blocks (`streamed_export`, new in part 1). In memory it would be 47 GB more, too much for this machine |
 | A strategy file | 16.5 GB, four of them |
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
-| Disk | 500 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files and 30 GB spare |
+| Disk | 520 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files, L4096 and 30 GB spare |
 
 **Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes. So a
 Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary machine would
@@ -179,6 +179,37 @@ this. The machine, the disk and the cap stay the same.
 
 So why not B now? Its files lost to R+ at every length tried, and no attacker has played them. B still needs: the repaired trainer's own test read and passed,
 its files in the free check, and the number-scale test. Then the review looks at it again.
+
+## Option C: train Route L's file further
+
+L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion on 16 January. Today's trainer could go on from it.
+
+| | A: this tree, from nothing | C: Route L's tree, from 4.1 billion |
+| --- | --- | --- |
+| Training | 5 hours, 9.6 to 13 billion iterations | 4 hours, about 7.8 billion more, 11.9 in all (estimate: Route L's speed at its end times 1.71) |
+| Training a situation, against L4096's | 2.1 to 2.8 times | 2.9 times |
+| More than L4096, from training alone (estimate) | +0.3 to +0.7 | +0.4 to +0.7 |
+| The whole run | 6.2 hours, $9.70 | 5.3 hours, $8.30. For A's training a situation 2.3 to 3.8 hours would do |
+| The two extra raises | Yes | No |
+| What is known of it | The lab only | Strong and weak tables: the trial, above. At its own gate both attackers won too much, and its last doubling gave +0.18 ± 0.47 at the tuning tables |
+| Memory, a checkpoint, a file | 99, 99 and 16.5 GB | 88, 88 and 14.7 GB |
+
+**Does today's trainer read that checkpoint?** By the code, yes: the format is the same, and the speed-ups changed no number. TEST: ____
+**Is it the same training as a run that never stopped?** Yes. The discounts ended at 280 million, long before the checkpoint. Neither run
+prunes. The checkpoint holds the state of every thread's random numbers, so it needs 64 threads again, which this machine has.
+The new trainer (B) can't read it.
+
+**What C still needs:** the checkpoint copied into the new run's folder (bucket to bucket, about $2 a month), Route L's settings and lengths
+counted from 4.1 billion in the job, and one more dry run. No new seed: it goes on with its own.
+
+## Which of the three (written before the free check's results)
+
+1. **B** only if its repair passes its own test, and `free_check/OPTION_B.md` has run.
+2. **C instead of A** if the free check's question 7 says so: Route L's tree is ahead of this one by 2 errors, among strangers or over the
+   ten tables, and fcpa6 doesn't win more from it by 2 errors. Also if this tree fails the free check.
+3. **Otherwise A.** C is the cheaper one and carries less risk, for about the same gain from training. A is worth its $1.40 more only for
+   what the lab showed: the two raises make the attackers win less. If the free check doesn't show that again, the review should
+   look hard at C.
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to
 1,317,238.
