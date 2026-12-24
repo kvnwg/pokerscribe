@@ -55,6 +55,10 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
   Then the two raises bought nothing here, and training Route L's file further is the rival plan.
 - **Added with question 8, before any result was read. Stop and report** if fcpa6 doesn't win less from MWI than from M by 2 errors: then the
   reason for this tree hasn't repeated.
+- **Added after the independent review (its finding 1), 24 December, 08:35 UTC. Stop and ask the owner** if this tree reads more than 0.3 behind Route L's
+  among strangers, or more than 2 behind over the ten tables. The two raises may cost strength among strong files, and the rules above couldn't stop for it.
+  **Also from the review: ask the owner** if MWI reads 0.3 to 0.5 behind S's early file among strangers, or if the searcher makes an illegal move or doesn't run.
+  When these lines were written, the ten tables of question 7 had been played, but nobody had opened them. The rest of question 7 hadn't started.
 - **Also added: training Route L's file further (option C) is out** unless fcpa6 wins less from M than from M's half-way file by 2 errors. An error is
   about 1, so that means at least 2 less for a doubling. Option C is 1.4 doublings, and has to bring +8 down to about 5 to pass the exam safely.
 - **The discounts end at 8%, unless the lab says 27% by a clear margin.** Each long file plays each short one, one among five of
