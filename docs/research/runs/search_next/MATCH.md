@@ -9,16 +9,19 @@ Search passed its paid test in pots of two. In pots of three or more it had two 
 
 ## The players
 
-One seat of six. The same cards, the same five others, three players who take the seat in turn:
+One seat of six. The same cards, the same five others, three players who take the seat in turn. They differ only in **hands whose flop
+three or more players see**:
 
-| Name | Pots of two after the flop | Pots of three or more |
+| Name | While three or more are in | Once two are left |
 | --- | --- | --- |
 | `file` | the plain file | the plain file |
-| `two` | search, with 20% blind guess | the plain file |
-| `all` | the same search | **the repaired search**: 32,768 iterations on the river, 20% blind guess |
+| `two` | the plain file | search, with 20% blind guess |
+| `all` | **the repaired search**: 32,768 iterations on the river, 20% blind guess | the same search |
 
-Both searchers have the blind share, since it is a confirmed repair. So `all` minus `two` is the big pots and nothing else: in every other
-hand the two play the same moves. Repairs 3 and 4 and the growing share aren't in (`README.md`, step 6.2).
+- Repairs 3 and 4 and the growing share aren't in (`README.md`, step 6.2).
+- **Hands whose flop only two see are played by the file, for all three** (`flops=big`). There `two` and `all` would play the same moves anyway,
+  so `all` minus `two` is the same number to the last digit, and the match costs a fraction (CHECKED). It also means that
+  this match says nothing about those hands. Search passed its paid test there.
 
 ## The tables
 

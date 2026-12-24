@@ -11,9 +11,10 @@ log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 [[ $M =~ ^[0-9]$ ]] || { echo "M is 0 to 9"; exit 1; }
 [ -n "${NOBUILD:-}" ] || (cd "$ROOT/engine" && cargo build --release -p blueprint -p search -p abstraction -p exam) || { log "BUILD FAILED"; exit 1; }
 b=$((M % 2 + 1)); FILES="$b S$b" bash "$D/../lab.sh" || exit 1
-F="$L/M$b.bps"; TWO="search6:$F?tables=$L/k10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&map=1&blind=0.2&multi=off"
+F="$L/M$b.bps"; TWO="search6:$F?tables=$L/k10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&map=1&cache=64&flops=big&blind=0.2&multi=off"
 # The repaired setting that step 6.2 chose (README.md): 32,768 iterations on the river, 20% blind guess. Written here before the match and
-# not changed in it. Both searchers have the blind share, so big pots are all that parts them.
+# not changed in it. Both searchers have the blind share, so big pots are all that parts them. flops=big: only hands whose flop three or more
+# see are searched. In the others the two would play the same moves, so their difference doesn't change and the time is saved.
 ALL="${TWO%&multi=off}&multi=average&miters=6976/33984/32768&mmin=4096&mcache=32&mfocus=on&mkeys=bucket"
 FILE="blueprint:$F?tables=$L/k10&read=never-all-in+near-all-in&map=1"; STRANGER="blueprint:$L/MS$b.bps?tables=$L/k10s&read=never-all-in+near-all-in&map=1"
 python3 "$ROOT/tools/multiway_guard.py" "$TWO" "$ALL" || exit 2
