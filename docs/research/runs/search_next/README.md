@@ -123,11 +123,13 @@ written before any share was read). 600 hands a table in two sessions, every han
 | 0.3, 30 hands | +0.20 ± 0.06 | 78, 68, 77% | 2 | fails |
 
 - **None passes, and none keeps 80% among copies on all three streets.** So by the plan nothing is kept, and there is nothing to choose.
-- **It is clearly the better idea all the same.** It is the only one that beats a blind guess on average and still keeps most of the score
-  among copies. The nearest setting misses by 1 point on the copies' turn and by 0.3 to 0.9 bits at three rivers.
+- **It is clearly the better idea all the same.** It is the only one that beats a blind guess on average and still keeps about
+  80% or more among copies. The nearest setting misses by 1 point on the copies' turn and by 0.3 to 0.9 bits at three rivers.
 - Among copies the turn loses 18% even without any share. That part comes from the solves of big pots, which read the others from
   the flop on, and not from the share.
-- CONFIRM3
+- **File 2, read for the record** (nothing could be kept any more): the nearest setting keeps 91, 84 and 82% among copies there and fails at
+  one place only, the river at the fish table, by 0.06 bits. On the same hands it is 0.42 ± 0.05 bits better than the 20% share
+  (+0.14 ± 0.08 against -0.28 ± 0.10; `results/grow-2.md`). It stays a switch, off: the first thing to try again.
 
 ### Repair 3, limps read as limps: nothing to repair
 

@@ -214,6 +214,14 @@ fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
 }
 
 #[test]
+fn the_leaf_tables_are_the_file_s_own_unless_another_is_named() {
+    assert!(parse("f.bps?leaf=g.bps.leaf").leaf_of.is_none());
+    let n = parse("f.bps?min=32&leaf-of=old/g.bps&tables=t");
+    assert_eq!(n.leaf_of.as_deref(), Some(std::path::Path::new("old/g.bps")));
+    assert_eq!(n.label(), "search6:f.bps?leaf-of=g.bps");
+}
+
+#[test]
 fn the_blind_share_is_none_unless_named() {
     assert_eq!(SixSettings::gate().two.blind, 0.0);
     let same = parse("f.bps?blind=0");

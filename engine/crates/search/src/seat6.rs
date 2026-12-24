@@ -10,6 +10,9 @@
 //!   folder the file names);
 //! - `leaf=FILE`: the leaf tables of its two-player turn starts (default `FILE.leaf`; they
 //!   must be there, [`Search6::open`]);
+//! - `leaf-of=FILE`: the strategy file the leaf tables were built from, when it isn't this one (a run
+//!   saved earlier, say; [`Search6::open_with_leaf_of`]). It must have the same tree and card tables, and
+//!   `leaf` is then `FILE.leaf` unless given (default none: tables of another file are refused);
 //! - `leaf-cells=DIR`: the cells the leaf tables were built with (design B: `search leaf
 //!   --cells DIR`; [`Search6::open_with_cells`]): the bucket tables in DIR, whose flop table
 //!   must be built over the file's own turn table. Tables built with cells need exactly
@@ -137,6 +140,8 @@ pub struct Named {
     pub strategy: PathBuf,
     pub tables: Option<PathBuf>,
     pub leaf: Option<PathBuf>,
+    /// The strategy file the leaf tables were built from (`leaf-of=FILE`); `None`: this one.
+    pub leaf_of: Option<PathBuf>,
     /// The leaf tables' cells (`leaf-cells=DIR`); `None`: the file's own flop buckets.
     pub leaf_cells: Option<PathBuf>,
     pub read: ReadRules,
@@ -165,6 +170,7 @@ impl Named {
             strategy: PathBuf::from(file),
             tables: None,
             leaf: None,
+            leaf_of: None,
             leaf_cells: None,
             read: ReadRules::default(),
             load: None,
@@ -192,6 +198,7 @@ impl Named {
             match key {
                 "tables" => named.tables = Some(PathBuf::from(value)),
                 "leaf" => named.leaf = Some(PathBuf::from(value)),
+                "leaf-of" => named.leaf_of = Some(PathBuf::from(value)),
                 "leaf-cells" => named.leaf_cells = Some(PathBuf::from(value)),
                 "read" => named.read = ReadRules::parse(value)?,
                 "map" => {
@@ -271,7 +278,7 @@ impl Named {
                 k if crate::table_preflop::OPTION_KEYS.contains(&k) => pf.push((key, value)),
                 _ => {
                     return Err(format!(
-                        "{key}=: the options are tables, leaf, leaf-cells, read, map, iters, \
+                        "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
                          work, min, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
@@ -419,10 +426,11 @@ impl Named {
             return Err(format!("{}: blind=grow doesn't go with preflop=two, which reads nobody's notes", self.label()));
         }
         let load = self.load.unwrap_or(load);
-        let agent = Search6::open_with_cells(
+        let agent = Search6::open_with_leaf_of(
             &self.strategy,
             self.tables.as_deref().or(tables),
             self.leaf.as_deref(),
+            self.leaf_of.as_deref(),
             self.leaf_cells.as_deref(),
             self.read,
             self.settings.clone(),
@@ -440,7 +448,7 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
+    /// the play (`read`, `iters`, `work`, `min`, `leaf-of`, `leaf-choice`, `leaf-values`, `multi`,
     /// `miters`, `mwork`, `mmin`, `mturn`, `mfocus`, `mkeys`, `preflop`, then the preflop
     /// search's own,
     /// [`TablePreflopSettings::options`], then L3's: `adapt=on`, `book`, `env`, `l3`,
@@ -476,6 +484,9 @@ impl Named {
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if let Some(of) = &self.leaf_of {
+            options.push(format!("leaf-of={}", of.file_name().map_or_else(|| of.display().to_string(), |n| n.to_string_lossy().into())));
         }
         if two.blind != gate.two.blind {
             options.push(format!("blind={}", two.blind));

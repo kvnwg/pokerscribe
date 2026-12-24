@@ -94,7 +94,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use abstract_game::Bucketer;
-use blueprint::{Buckets, Load, ReadRules, TableBlueprint, TablesInfo};
+use blueprint::{Buckets, Load, ReadRules, StrategyFile, TableBlueprint, TablesInfo};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Street};
 
@@ -669,6 +669,24 @@ impl Search6<Arc<Buckets>> {
         settings: SixSettings,
         load: Load,
     ) -> std::io::Result<Search6> {
+        Search6::open_with_leaf_of(strategy, tables, leaf, None, cells, read, settings, load)
+    }
+
+    /// [`Search6::open_with_cells`] with leaf tables built from another strategy file, `leaf_of`
+    /// (`leaf-of=FILE` in a `search6:` name; `None`: from `strategy` itself, any others are refused).
+    /// That file must have the same tree and the same card tables ([`same_game`]), and the leaf tables
+    /// must have been built from exactly it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn open_with_leaf_of(
+        strategy: &Path,
+        tables: Option<&Path>,
+        leaf: Option<&Path>,
+        leaf_of: Option<&Path>,
+        cells: Option<&Path>,
+        read: ReadRules,
+        settings: SixSettings,
+        load: Load,
+    ) -> std::io::Result<Search6> {
         let invalid = |e: String| std::io::Error::new(std::io::ErrorKind::InvalidInput, e);
         settings.two.check_rake().map_err(invalid)?;
         if settings.two.preflop.is_some() {
@@ -678,9 +696,13 @@ impl Search6<Arc<Buckets>> {
                     .into(),
             ));
         }
+        let source = leaf_of.unwrap_or(strategy);
+        if leaf_of.is_some() {
+            same_game(strategy, source)?;
+        }
         let path = leaf
             .map(Path::to_path_buf)
-            .unwrap_or_else(|| leaf_path(strategy));
+            .unwrap_or_else(|| leaf_path(source));
         let none = || {
             std::io::Error::new(
                 std::io::ErrorKind::NotFound,
@@ -702,7 +724,7 @@ impl Search6<Arc<Buckets>> {
         let groups = bp.game().group_map().map(|m| &**m);
         let storage = |h: &Header| check_storage(h, groups, cells.as_ref());
         let Some(tables_loaded) =
-            load_tables(&path, strategy, Start::Turn, &settings.two, load, &storage)?
+            load_tables(&path, source, Start::Turn, &settings.two, load, &storage)?
         else {
             return Err(none());
         };
@@ -733,6 +755,19 @@ impl Search6<Arc<Buckets>> {
         self.with_preflop(leaf, settings)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
     }
+}
+
+/// An error unless the strategy files `a` and `b` are of one game: the same tree at the same stakes,
+/// on the same card tables. Their training may differ.
+fn same_game(a: &Path, b: &Path) -> std::io::Result<()> {
+    let (x, y) = (StrategyFile::read_header(a)?, StrategyFile::read_header(b)?);
+    let cards = |h: &blueprint::Header| h.tables.as_ref().map(|t| (t.buckets, t.checksums.clone()));
+    if x.game == y.game && cards(&x) == cards(&y) {
+        return Ok(());
+    }
+    let what = if x.game == y.game { "card tables" } else { "tree" };
+    let text = format!("{}: another {what} than {}, so its leaf tables can't be used", b.display(), a.display());
+    Err(std::io::Error::new(std::io::ErrorKind::InvalidData, text))
 }
 
 /// The cell tables in `dir` ([`Cells::load`]) for a blueprint trained on `blueprint` tables:
