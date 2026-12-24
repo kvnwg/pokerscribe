@@ -36,6 +36,8 @@
 //!   preflop search of pots of two does (`two`: [`Search6::with_preflop`] with
 //!   [`TablePreflopSettings::default`], as `pfsearch:` plays it; S1b's S_pf). Its preflop
 //!   leaf tables, `FILE.pfleaf` (`search leaf --start flop`), must be there.
+//! - `blind=SHARE`: this share of every opponent's range at the start of a searched round is a
+//!   blind guess, every hand alike ([`crate::solve::Settings::blind`]; default 0, none).
 //!
 //! With `preflop=two`, the preflop search's own options
 //! ([`crate::table_preflop::OPTION_KEYS`], [`TablePreflopSettings::set`]), each the default's
@@ -219,6 +221,12 @@ impl Named {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
+                "blind" => {
+                    named.settings.two.blind = value
+                        .parse()
+                        .map_err(|_| format!("blind={value}: a share, such as 0.1"))?;
+                    named.settings.two.check_blind()?;
+                }
                 "leaf-choice" => {
                     named.settings.two.leaf_choice = LeafChoice::named(value)
                         .ok_or_else(|| format!("leaf-choice={value}: both or opponent"))?;
@@ -260,7 +268,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-cells, read, map, iters, \
-                         work, min, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         work, min, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -461,6 +469,9 @@ impl Named {
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if two.blind != gate.two.blind {
+            options.push(format!("blind={}", two.blind));
         }
         if two.leaf_choice != gate.two.leaf_choice {
             options.push(format!("leaf-choice={}", two.leaf_choice.name()));

@@ -214,6 +214,19 @@ fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
 }
 
 #[test]
+fn the_blind_share_is_none_unless_named() {
+    assert_eq!(SixSettings::gate().two.blind, 0.0);
+    let same = parse("f.bps?blind=0");
+    assert_eq!((same.settings.two.blind, same.label()), (0.0, "search6:f.bps".into()));
+    let n = parse("f.bps?leaf-values=f16&blind=0.1");
+    assert_eq!(n.settings.two.blind, 0.1);
+    assert_eq!(n.label(), "search6:f.bps?blind=0.1&leaf-values=f16");
+    for wrong in ["1", "-0.1", "2", "NaN", "a"] {
+        assert!(Named::parse(&format!("f.bps?blind={wrong}")).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     assert_eq!(parse("f.bps").settings.multiway, Multiway::Blueprint);
     assert_eq!(

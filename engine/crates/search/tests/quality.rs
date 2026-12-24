@@ -6,7 +6,7 @@ use std::sync::Arc;
 use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
 use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
-use lbr::PublicState;
+use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, Deal as Cards, State};
 use search::cards::{combo_cards, NUM_COMBOS};
 use search::multi::{choose, exact_on, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
@@ -349,4 +349,50 @@ fn a_mean_of_groups_varies_by_the_group() {
     // The same three figures ten times each are still three groups.
     let grouped = Mean::ratio([(10.0, 10.0), (20.0, 10.0), (30.0, 10.0)].into_iter());
     assert!((grouped.mean - even.mean).abs() < 1e-12 && (grouped.se - even.se).abs() < 1e-12);
+}
+
+/// Repair 2: the solves start from ranges with a share of blind guess in every opponent's, and
+/// nothing else changes: not the searcher's own range, not what is carried between the rounds.
+#[test]
+fn a_blind_share_goes_into_the_opponents_ranges_and_nowhere_else() {
+    let file = file();
+    let plain = searcher(&file, Multiway::Blueprint);
+    let with = |blind: f64| {
+        let mut settings = plain.settings.clone();
+        settings.two.blind = blind;
+        Search6::new(Arc::clone(&file), None, settings)
+    };
+    let (off, on) = (with(0.0), with(0.2));
+    let mut seen = 0;
+    for spot in collect(&file, SpotKind::River2, 6, 23, 4_000) {
+        let public = PublicState::new(&spot.state);
+        let hole = spot.state.hole_cards(HERO);
+        let start = |a: &Search6<Category>| a.start_ranges_for(&public, Street::River, HERO, hole);
+        assert_eq!(*start(&off), *start(&plain));
+        let turn = search::quality::hands::hero_to_act(&spot.state);
+        let probs = |a: &Search6<Category>| {
+            let mut out = ActionProbs::new();
+            a.action_probs(&PublicState::new(&turn), hole, &mut out);
+            out.as_slice().to_vec()
+        };
+        assert_eq!(probs(&off), probs(&plain), "no share, the same play");
+        let (tracked, mixed) = (start(&plain), start(&on));
+        assert_eq!(*on.round_ranges_for(&public, Street::River, HERO, hole), *tracked, "carried as before");
+        let board = search::cards::card_mask(public.board());
+        let live = |c: &usize| !search::cards::blocked(*c, board);
+        for seat in (0..6).filter(|&s| !spot.state.is_folded(s)) {
+            let (before, after) = (tracked.seat(seat), mixed.seat(seat));
+            let most = (0..NUM_COMBOS).filter(live).map(|c| before[c]).fold(0.0, f64::max);
+            let kept = |c: usize| if before[c] >= 0.001 * most { before[c] } else { 0.0 };
+            let mass: f64 = (0..NUM_COMBOS).filter(live).map(kept).sum();
+            let n = (0..NUM_COMBOS).filter(live).count() as f64;
+            for c in (0..NUM_COMBOS).filter(live) {
+                let blind = if seat == HERO { 0.0 } else { 0.2 };
+                let want = (1.0 - blind) * kept(c) / mass + blind / n;
+                assert!((after[c] / mass - want).abs() < 1e-12, "seat {seat}, hand {c}");
+            }
+            seen += (seat != HERO) as usize;
+        }
+    }
+    assert!(seen >= 3, "opponents looked at: {seen}");
 }

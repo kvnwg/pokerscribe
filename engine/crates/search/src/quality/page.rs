@@ -204,7 +204,8 @@ impl Findings {
                 let _ = writeln!(p, "| copies, read by the plain file | {} | | |", plain.join(" | "));
             }
         }
-        let _ = writeln!(p);
+        let limps = self.tables.iter().fold((0, 0), |a, t| (a.0 + t.limps, a.1 + t.limps_as_raises));
+        let _ = writeln!(p, "\nLimps by the others in these hands: {}, of which the file's tree reads {} as a raise.\n", limps.0, limps.1);
     }
 
     /// Every figure, for a reader that compares runs.
@@ -247,7 +248,14 @@ impl Findings {
                         "passes": t.passes(r),
                     })
                 };
+                let limped = t.limped();
+                let in_limped = |r: usize| {
+                    json!({"bits": (0..3).map(|s| mean(limped.mean(r, s))).collect::<Vec<_>>(),
+                           "over_first": (0..3).map(|s| mean(limped.gain(r, 1.min(r), s))).collect::<Vec<_>>()})
+                };
                 json!({"table": t.table, "deals": t.deals,
+                       "limps": [t.limps, t.limps_as_raises],
+                       "limped_pots": (0..t.by_reader.len()).map(in_limped).collect::<Vec<_>>(),
                        "looks": (0..STREETS.len()).map(|s| t.by_reader[0][s].iter().map(|l| l.looks).sum::<u32>()).collect::<Vec<_>>(),
                        "readers": (0..t.by_reader.len()).map(reader).collect::<Vec<_>>()})
             })

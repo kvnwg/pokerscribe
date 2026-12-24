@@ -106,7 +106,8 @@ use crate::multi::{
 use crate::agent::{
     extras_for, leaf_path, load_tables, plan_probs, Bounded, Plan, SolveRecord, CACHE_ENTRIES,
 };
-use crate::cards::combo_index;
+use crate::cards::{card_mask, combo_index};
+use crate::floor;
 use crate::cells::{Cells, WithCells};
 use crate::equity::{flop_equity, Equity};
 use crate::leaf::{Header, LeafTables, Start};
@@ -987,8 +988,9 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     }
 
     /// The ranges the searcher holding `hole` solves the round of `street` from: the one place
-    /// a round's solves take them ([`crate::quality`] checks the same ones). Today
-    /// [`Search6::round_ranges_for`].
+    /// a round's solves take them ([`crate::quality`] checks the same ones):
+    /// [`Search6::round_ranges_for`], and in every opponent's the blind share
+    /// ([`Settings::blind`]).
     pub fn start_ranges_for(
         &self,
         public: &PublicState<'_>,
@@ -1009,7 +1011,33 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> Arc<TableRanges> {
-        self.ranges_within(public, street, me, hand, deadline, tally)
+        let tracked = self.ranges_within(public, street, me, hand, deadline, tally);
+        let share = self.settings.two.blind;
+        if share == 0.0 || street == Street::Preflop {
+            return tracked;
+        }
+        let cut = match searched_round(public, street, self.settings.multiway) {
+            Some(Subgame::Multiway(_)) => self.multi_prune(),
+            _ => self.settings.two.prune,
+        };
+        let board = card_mask(board_at(public.board(), street));
+        let mut mixed = (*tracked).clone();
+        for seat in 0..mixed.players() {
+            let w = mixed.seat_mut(seat);
+            floor::prune(w, board, cut);
+            if seat != me {
+                floor::apply(w, &floor::uniform(), board, share);
+            }
+        }
+        Arc::new(mixed)
+    }
+
+    /// The cut on small weights in a pot of three or more ([`MultiSix::prune`]).
+    fn multi_prune(&self) -> f64 {
+        match self.settings.multiway {
+            Multiway::Search(m) => m.prune,
+            Multiway::Blueprint => 0.0,
+        }
     }
 
     /// [`Search6::round_ranges`] for the searcher's `hand` ([`Search6::focus_hand`]), any
@@ -1449,7 +1477,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             batch: m.batch,
             threads: m.threads,
             seed,
-            prune: m.prune,
+            prune: if self.settings.two.blind > 0.0 { 0.0 } else { m.prune },
             ..MultiSettings::default()
         };
         // The row updates are counted for the report (they change nothing).

@@ -78,9 +78,26 @@ pub struct Settings {
     /// for it). `None` (the default): no floor, every range and solve as before, bit for bit.
     /// A strategy change, off until judged.
     pub range_floor: Option<f64>,
+    /// The six-max searcher's blind share (`blind=SHARE`,
+    /// `docs/research/runs/search_next/PLAN.md`, repair 2): this share of every opponent's
+    /// range at the start of a searched round is a blind guess, every hand alike. The ranges
+    /// carried from round to round stay the betting's; only the solves take the mixture, and
+    /// take it whole (each range's small weights are cut before the mixing, not after). 0 (the
+    /// default): every range and solve as before, bit for bit. A strategy change, off until
+    /// judged. Read by [`crate::six`] alone.
+    pub blind: f64,
 }
 
 impl Settings {
+    /// A blind share is 0 (none) or a share strictly between 0 and 1.
+    pub fn check_blind(&self) -> Result<(), String> {
+        if self.blind == 0.0 || (self.blind > 0.0 && self.blind < 1.0) {
+            Ok(())
+        } else {
+            Err(format!("a blind share is at least 0 and under 1, not {}", self.blind))
+        }
+    }
+
     /// A range floor, when set, is a share strictly between 0 and 1.
     pub fn check_range_floor(&self) -> Result<(), String> {
         match self.range_floor {
@@ -321,6 +338,7 @@ impl Default for Settings {
             method: subgame::Method::DCFR,
             precision: subgame::Precision::F64,
             range_floor: None,
+            blind: 0.0,
         }
     }
 }
@@ -506,9 +524,10 @@ pub struct Inputs<'a> {
 
 /// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
 /// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
-/// its model's part pruned already ([`crate::floor`]).
+/// its model's part pruned already ([`crate::floor`]); and with a blind share
+/// ([`Settings::blind`]), for the same reason.
 pub(crate) fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
-    if settings.range_floor.is_some() && p != inputs.searcher {
+    if settings.blind > 0.0 || (settings.range_floor.is_some() && p != inputs.searcher) {
         0.0
     } else {
         settings.prune

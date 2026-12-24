@@ -7,7 +7,7 @@ use std::sync::Arc;
 use abstract_game::Bucketer;
 use blueprint::TableBlueprint;
 use lbr::PublicState;
-use nlhe::{Card, State, Street};
+use nlhe::{Action, Card, State, Street};
 use rayon::prelude::*;
 
 use super::hands::{file_action, play, Played, Table, COPIES, HERO};
@@ -45,6 +45,8 @@ pub struct Looks {
     pub looks: u32,
     /// Of them, hands the solves leave out (under the prune).
     pub out: u32,
+    /// Somebody limped in the deal: just called the big blind before any raise.
+    pub limped: bool,
 }
 
 /// One table: by reader (the plain file, then each searcher), by street, a deal at a time.
@@ -53,6 +55,27 @@ pub struct TableLooks {
     pub deals: u64,
     /// `[reader][street]`.
     pub by_reader: Vec<[Vec<Looks>; 3]>,
+    /// The limps of the others in these deals, and how many of them the file's tree has no room
+    /// for and reads as the smallest open (repair 3 of the plan).
+    pub limps: u64,
+    pub limps_as_raises: u64,
+}
+
+/// The limps of the players other than the hero in `hand`, and those among them that the file
+/// reads as a raise: its decision point there has no call.
+fn limps<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played) -> (u64, u64) {
+    let (mut all, mut raises) = (0, 0);
+    for (state, action) in &hand.moves {
+        let limp = state.street() == Street::Preflop
+            && *action == Action::Call
+            && state.max_bet() == state.big_blind();
+        if limp && state.current_player() != Some(HERO) {
+            all += 1;
+            let menu = file.menu_actions(&PublicState::new(state));
+            raises += menu.is_some_and(|m| !m.contains(&Action::Call)) as u64;
+        }
+    }
+    (all, raises)
 }
 
 fn look(ranges: &TableRanges, state: &State, prune: f64) -> Looks {
@@ -62,7 +85,8 @@ fn look(ranges: &TableRanges, state: &State, prune: f64) -> Looks {
         let most = weights.iter().copied().fold(0.0, f64::max);
         looks.bits += bits(weights, hand, state.board());
         looks.looks += 1;
-        looks.out += (ranges.weight(seat, hand) < prune * most) as u32;
+        let weight = ranges.weight(seat, hand);
+        looks.out += (weight <= 0.0 || weight < prune * most) as u32;
     }
     looks
 }
@@ -98,27 +122,37 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
         table: table.name,
         deals: 0,
         by_reader: (0..readers).map(|_| Default::default()).collect(),
+        limps: 0,
+        limps_as_raises: 0,
     };
     while out.by_reader[0][2].len() < rivers && out.deals < most {
         let from = out.deals;
         let one = |k: usize| {
             let deal = from + k as u64;
             let hand = play(file, table, stream, deal, &mut |s, u| file_action(file, s, u));
-            STREETS.map(|street| {
+            let limps = limps(file, &hand);
+            let by_street = STREETS.map(|street| {
                 let state = hand.start_of(street)?;
                 let public = PublicState::new(state);
                 let hole = state.hole_cards(HERO);
                 let mut looks = vec![look(&plain(file, &hand, street), state, 0.001)];
                 for agent in agents {
                     let ranges = agent.start_ranges_for(&public, street, HERO, hole);
-                    looks.push(look(&ranges, state, agent.settings.two.prune));
+                    // With a blind share the ranges come cut already and are taken whole.
+                    let two = &agent.settings.two;
+                    let cut = if two.blind > 0.0 { 0.0 } else { two.prune };
+                    looks.push(look(&ranges, state, cut));
                 }
+                looks.iter_mut().for_each(|l| l.limped = limps.0 > 0);
                 Some(looks)
-            })
+            });
+            (limps, by_street)
         };
         let block: Vec<_> = (0..BLOCK as usize).into_par_iter().with_max_len(1).map(one).collect();
         out.deals += BLOCK;
-        for deal in block {
+        for (limps, deal) in block {
+            out.limps += limps.0;
+            out.limps_as_raises += limps.1;
             for (s, looks) in deal.into_iter().enumerate() {
                 for (r, l) in looks.into_iter().flatten().enumerate() {
                     out.by_reader[r][s].push(l);
@@ -130,6 +164,15 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
 }
 
 impl TableLooks {
+    /// The same looks in limped pots alone.
+    pub fn limped(&self) -> TableLooks {
+        let only = |looks: &Vec<Looks>| looks.iter().copied().filter(|l| l.limped).collect();
+        TableLooks {
+            by_reader: self.by_reader.iter().map(|r| std::array::from_fn(|s| only(&r[s]))).collect(),
+            ..*self
+        }
+    }
+
     /// The mean bits a look of `reader` (0 the plain file, then the searchers) at street `s`.
     pub fn mean(&self, reader: usize, s: usize) -> Mean {
         let looks = &self.by_reader[reader][s];
