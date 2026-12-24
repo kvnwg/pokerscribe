@@ -15,6 +15,7 @@
 //! `docs/research/runs/outside_bot/README.md` has the steps, the versions and the rule check.
 
 pub mod http;
+pub mod plcp;
 pub mod strategy;
 pub mod streets;
 
@@ -398,7 +399,8 @@ fn table() -> TableSpec {
 }
 
 /// `table-match`'s seats for the names this crate knows: `outside:127.0.0.1:PORT[?search=on]`
-/// (the outside bot) and `bot:NAME` (the arena's test bots, such as `bot:call`).
+/// (the outside bot), `plcp:FILE?tables=DIR` (its file, read by us: [`plcp`]) and `bot:NAME` (the
+/// arena's test bots, such as `bot:call`).
 pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String>> {
     if let Some(bot) = name.strip_prefix("bot:") {
         let bot = bot.to_string();
@@ -412,6 +414,9 @@ pub fn table_seat(name: &str, _: &TableMatch) -> Option<Result<OtherSeat, String
             spec: table(),
             report: Box::new(|| json!({})),
         }));
+    }
+    if let Some(seat) = plcp::check::table_seat(name).or_else(|| plcp::reader::table_seat(name)) {
+        return Some(seat);
     }
     Some(seat(name.strip_prefix("outside:")?, false))
 }
