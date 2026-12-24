@@ -115,9 +115,9 @@ struct Caches {
 
 /// A strategy with search on top ([module](self)).
 pub struct Over<S: ?Sized> {
-    base: Arc<S>,
-    menus: Arc<dyn Offers + Send + Sync>,
-    settings: Settings,
+    pub(crate) base: Arc<S>,
+    pub(crate) menus: Arc<dyn Offers + Send + Sync>,
+    pub(crate) settings: Settings,
     limit: Limit,
     turn: bool,
     reader: Option<Arc<dyn ActionModel + Send + Sync>>,
@@ -185,7 +185,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The ranges a solve starts from: small weights cut, and the blind share in every other seat's.
-    fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+    pub(crate) fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
         let tracked = self.ranges(public, street, me);
         if !self.settings.guesses() {
             return tracked;
@@ -203,7 +203,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
-    fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
+    pub(crate) fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
         let (me, street, history) = (public.current_player()?, public.street(), public.history());
         if !self.searches(public, street) {
             return None;

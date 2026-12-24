@@ -129,7 +129,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         return read.map(|council| opened(council, 0));
     }
     if let Some(over) = over_reader(name) {
-        return over.map(|(agent, ante)| opened(agent, ante));
+        return over.map(|o| opened(o.over, o.ante));
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -201,10 +201,18 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
-/// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
+/// The s/// A searcher over any strategy, opened by name.
+pub struct OpenedOver {
+    pub over: Arc<Over<dyn Strategy + Send + Sync>>,
+    /// The ante its strategy was trained with.
+    pub ante: Chips,
+    /// Its table: seats, and stacks in big blinds. Six and 100 when the strategy is none of our files.
+    pub table: (usize, u32),
+}
+
+/// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]). On
 /// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
-#[allow(clippy::type_complexity)]
-pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
+pub fn over_reader(name: &str) -> Option<Result<OpenedOver, String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let open = || {
         let named = crate::over::Named::parse(rest)?;
@@ -217,11 +225,15 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             }
         };
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
-        let over = match base.table {
-            Some(file) => over.read_by(file),
-            None => over,
+        let (over, table) = match base.table {
+            Some(file) => {
+                let game = file.game();
+                let table = (game.players(), game.stack_bb());
+                (over.read_by(file), table)
+            }
+            None => (over, (6, 100)),
         };
-        Ok((Arc::new(over), base.ante))
+        Ok(OpenedOver { over: Arc::new(over), ante: base.ante, table })
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
@@ -229,9 +241,9 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
 /// [`over_reader`]'s searcher at the table, at this ante.
 pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
-        let (over, trained) = r?;
-        check_ante(name, trained, ante)?;
-        Ok(crate::play::strategy_agent(name, over))
+        let opened = r?;
+        check_ante(name, opened.ante, ante)?;
+        Ok(crate::play::strategy_agent(name, opened.over))
     })
 }
 

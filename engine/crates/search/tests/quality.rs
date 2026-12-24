@@ -14,9 +14,9 @@ use search::cards::{combo_cards, NUM_COMBOS};
 use search::grow::{evidence, share, Grow, Note};
 use search::over::{nearest, Over};
 use search::multi::{choose, exact_on, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
-use search::quality::hands::{file_action, play, tables, COPIES, HERO};
+use search::quality::hands::{file_action, play, tables, Plain, COPIES, HERO};
 use search::quality::reading::{bits, read_table};
-use search::quality::spots::{collect, score, KindReading, Reference, SpotKind};
+use search::quality::spots::{collect, score, score_two, KindReading, OnAny, Reference, SpotKind};
 use search::quality::vector::{ranks_on, River};
 use search::quality::{decisions, Mean};
 use search::six::{Flops, Limit, MultiSix, Multiway, Search6, SixSettings};
@@ -426,6 +426,28 @@ fn a_searcher_of_some_streets_leaves_the_others_to_the_file() {
         }
     }
     assert!(seen.iter().all(|&n| n >= 6) && apart > 0, "{seen:?} decisions, {apart} searched ones apart");
+}
+
+/// Check A finds the same for it as for the file's own searcher, spot by spot.
+#[test]
+fn check_a_reads_search_over_a_strategy_as_the_files_own() {
+    let file = file();
+    let own = searcher(&file, Multiway::Blueprint).with_streets([false, true, true]);
+    let two = own.settings.two.clone();
+    let over = Over::new(Arc::clone(&file), Arc::new(file.game().menus().clone()), two, Limit::default(), true).unwrap();
+    let any = OnAny { over: Arc::new(over.read_by(file.clone())), table: file.table() };
+    let reference = Reference { targets: [0.02; 3], iterations: [60, 30, 100], passes: 12, hands: 2 };
+    for kind in [SpotKind::River2, SpotKind::Turn2] {
+        let spots = collect(&any, kind, 3, 1, 20_000, None);
+        assert_eq!(spots.len(), 3, "{}", kind.name());
+        let a = score(std::slice::from_ref(&own), &spots, &reference);
+        let b = score_two(std::slice::from_ref(&any), &spots, &reference);
+        assert_eq!((a.len(), b.len()), (3, 3));
+        for (x, y) in a.iter().zip(&b).map(|(a, b)| (a.outcomes[0], b.outcomes[0])) {
+            assert!(x.searcher.is_some());
+            assert_eq!((x.file, x.searcher, x.reference), (y.file, y.searcher, y.reference));
+        }
+    }
 }
 
 /// Search over any strategy, on one of our own files with that file's menu and its reading of moves, is the file's
