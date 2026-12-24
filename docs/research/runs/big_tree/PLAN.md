@@ -55,7 +55,7 @@ December), $1.56 with its disk. It takes 64 of the project's 72 cores, so nothin
 | | Size |
 | --- | --- |
 | Numbers in memory while training | 99.0 GB (8.25 billion slots, 12 bytes each) |
-| The whole process | about 102 GB (MEASURED IN THE LAB: ____ above the plain arrays). It touches all of it within minutes, so a machine that is too small fails in the first hour, for about $1.20 |
+| The whole process | about 100 GB. In the lab, at 20 groups, it was 11.4 GB for 11.0 GB of numbers. It touches all of it within minutes, so a machine that is too small fails in the first hour, for about $1.20 |
 | While writing a file | the same. Files are written in blocks (`streamed_export`, new in part 1). In memory it would be 47 GB more, too much for this machine |
 | A strategy file | 16.5 GB, four of them |
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
