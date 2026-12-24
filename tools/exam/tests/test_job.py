@@ -281,7 +281,8 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
         assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
-        assert R.full_strangers(cfg) == []
+        # The outside bot sits at a version's exam only. It is one full-size stranger, and the exam needs two.
+        assert R.full_strangers(cfg) == (["outside"] if cfg is version else [])
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]
