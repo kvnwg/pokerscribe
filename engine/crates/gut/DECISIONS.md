@@ -82,3 +82,24 @@ each with luck of its own. So a table has mildly weak and very weak players.
 - **Tuning** uses the first three seeds, against the real figures only. What `tag` wins from the players is
   read once, on its own seed, after the players are frozen. It is reported, not aimed at.
 - No strong file or agent is played against, and none is guessed about.
+
+## Added while building (before the final seeds were read)
+
+- **Real hands.** 240 files instead of 80, chosen by their place in the list, because the first 80 held
+  only 19 loose players. Seats with 50 to 250 big blinds count, because our players have 100. Now 99 loose
+  players. The numbers are in `data/real.json`.
+- **First try.** The players were far too loose and sticky: 73% of hands played, 64% of flops taken to a
+  showdown. 13 judged figures were outside. The idea stayed as it was. These numbers changed, about ten
+  times, on seeds 1,317,341 to 1,317,343, against the real figures only:
+  - A bet is heard louder (more pictured hands get better), and a river bet a little more so.
+  - The pleasure of the cards before the flop falls off faster. Pairs are liked more.
+  - "Whoever calls has something" counts for more in a player's idea of betting, most of all on the river.
+  - The ranges of shy, itch, clings, bend, sting and the bet sizes.
+- **A mistake in the counting, found and mended.** The first seat was the same person at every table, which
+  shifted figures from seed to seed. Now all six are new at every table.
+- **One fifth of the weakest** (fewer among the milder) take every bet for a bluff. The first tuning had lost
+  them.
+- **A dead end avoided.** The three thirds by weakness were looked at on a building seed only to see that
+  weak ones lose more than mild ones among themselves. No other agent has been played against so far.
+
+The players are frozen from here. The seeds 1,317,346 to 1,317,348 are read once.
