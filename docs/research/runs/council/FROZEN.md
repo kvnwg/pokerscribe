@@ -32,5 +32,5 @@ file; every kind must see a gain after one standard error; the gate at 95%.
 needs a new freeze.
 
 **On which grounds.** The rule in `PLAN.md`, step 1: safe among strong strangers (+0.4 ± 0.3), against players who change, and at the three weak kinds
-(+17.3 ± 1.0). Step 1b: the small attacker wins -0.3 ± 0.2 more. **What it fails:** the two-step attack, +18.4 ± 4.3 where the line is +5. That belongs on its
-label.
+(+16.4 ± 0.5, 1,500 sessions). Step 1b: the small attacker wins -0.3 ± 0.2 more. **What it fails:** the two-step attack, +18.4 ± 4.3 where the line is +5. That belongs on its
+label. **At a kind of weak player nobody here had seen**, opened after the freeze: +32.3 ± 2.8 (`PLAN.md`, "The blind check").

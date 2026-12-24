@@ -518,7 +518,7 @@ Point 3 stays: if no weight passes point 1, stop. No third cure.
 | Version | From five weak players, bb/100 | From each | To one attacker, five councils at the table | From each council |
 | --- | --- | --- | --- | --- |
 | Our plain file | 0 | 0 | 0 | 0 |
-| *With* memory, 0.3 | +17.3 ± 1.0 (+13.7 ± 0.8 on other tables) | **2.7 to 3.5** | -0.3 ± 0.2 to a stranger; **+18.4 ± 4.3 to a faker who knows it** | **3.7** |
+| *With* memory, 0.3 | +17.3 ± 1.0 (+13.7 ± 0.8 on other tables; part 6, three times the hands: **+16.4 ± 0.5**) | **3.3** | -0.3 ± 0.2 to a stranger; **+18.4 ± 4.3 to a faker who knows it** | **3.7** |
 | *With* and the cap | 2.6 less than *with* | 2.2 to 2.9 | +16.0 ± 4.3 to a faker who knows it | 3.2 |
 | *Without*, 0.3 | +16.1 ± 1.0 | 3.2 | +14.9 ± 2.7 to anybody who knows it, no faking needed | 3.0 |
 | *Without*, 0.6 | +15.1 ± 0.9 | 3.0 | +12.5 ± 2.6 | 2.5 |
@@ -562,8 +562,24 @@ The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3,
 | Amateur, then our own file | 150 | +10.4 ± 1.8 | +1.9 ± 0.9 | +9.7 ± 2.0 | +1.2 ± 1.1 |
 | Learned, then our own file | 150 | +7.9 ± 1.0 | +1.1 ± 0.6 | +11.8 ± 1.4 | +2.7 ± 0.9 |
 
-- Nobody loses anything after the change. The three weak kinds had been read above (+17.3 ± 1.0); their fresh sessions follow.
+- Nobody loses anything after the change. The three weak kinds had been read above (+17.3 ± 1.0); their fresh sessions are below.
 - **The settings are frozen**, 10:35 UTC, commit 35d56df: `FROZEN.md`. The page for the exam: `FOR_THE_EXAM.md`.
+
+### Part 6's result: the three weak kinds, and both verdicts (24 December 2026)
+
+500 sessions, 150,000 hands a version and kind, priced, bb/100:
+
+| | Formula | Amateur | Learned | Average |
+| --- | --- | --- | --- | --- |
+| *With* | +17.7 ± 0.9 | +17.4 ± 1.1 | +14.2 ± 0.8 | **+16.4 ± 0.5** |
+| *Without* | +16.8 ± 1.0 | +16.0 ± 1.2 | +15.5 ± 0.9 | +16.1 ± 0.6 |
+| *With* minus *without* | +0.9 ± 0.9 | +1.5 ± 1.0 | -1.3 ± 0.8 | +0.3 ± 0.5 |
+
+- **Step 1: both are safe.**
+- **With step 1b, the rule in force: *with*.** *Without* is out, because fcpa6 wins +14.9 more from it. So the frozen version is the right one.
+- **As first written: not told yet.** The average's error is 0.52 and the rule wants 0.5 at most. So 100 more sessions a kind are played (tables 1,316,622, cards 1,317,145 to 147), a
+  size fixed before they ran. It can't change the choice; it only says what the older rule would have done.
+- The amateur's higher reading in the hedge's run (+20.2 ± 2.1) was luck: here it is +17.4, between that one and the first (+11.7 ± 1.3).
 
 ## The blind check: a kind of weak player nobody here has seen, written before it was opened (24 December 2026, 10:41 UTC)
 
@@ -760,5 +776,5 @@ in the book.
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
-| 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
+| 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620. The 100 sessions more: cards 45 to 47, tables 1,316,622 |
 | 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |
