@@ -2,7 +2,8 @@
 the planned ones), ``settings DIR`` (this run's tools/cloud file, with the account lines of an earlier
 run, and beside it the config: this checkout's commit and digests, and the length from the faster
 trainer's results in DIR), ``sources`` (the two still belong to this checkout), ``result DIR`` (the
-outcome in words) and ``exam DIR`` (the lines for the exam's config). Standard library only."""
+outcome in words) and ``exam DIR`` (writes file.json here, which seats the file in the exam, and only if
+it has passed). Standard library only."""
 import json
 import os
 import subprocess
@@ -13,8 +14,7 @@ ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 6))
 CONF = os.path.expanduser("~/.config/pokerscribe")
 ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
 SETTINGS, CONFIG = "cloud-stranger2.env", "stranger2-launch.json"
-CARDS = os.path.expanduser("~/abstraction/k200-equity")
-NAME = "own-stranger"                                   # in the exam's config
+CARDS = os.path.expanduser("~/abstraction/k200-second")
 SUMMARY = "s1b-bp2-summary.json"
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
@@ -101,18 +101,20 @@ def result(folder: str) -> str:
     return "\n".join(lines)
 
 
-def exam(folder: str) -> str:
-    """The new file as the exam's config wants it, only once it has passed."""
+def exam(folder: str, out: str = os.path.join(HERE, "file.json")) -> str:
+    """The new file as the exam wants it (tools/exam/make_config.py, ``with_strangers``). From the
+    moment it is in the repo every version's exam seats this stranger, so only a pass writes it."""
     s = load(folder, SUMMARY)
-    if not s["complete"] or s["outcome"]["end"] != "stranger":
-        return "it has not passed: nothing goes into the exam"
-    t, where = s["training"], s["tables"]
-    name = os.path.basename(where["dir"])
-    return json.dumps({
-        "files": {NAME: {"file": t["file"], "bytes": t["bytes"], "sha256": t["sha256"], "cards": name,
-                         "read": "never-all-in+near-all-in"}},
-        "cards": {name: {"dir": where["dir"], "files": {k: x["sha256"] for k, x in where["files"].items()}}},
-        "agents": {NAME: "blueprint:{%s}&map=1" % NAME}, "pool": [NAME], "strangers": [NAME]}, indent=1)
+    if s["phase"] != "launch" or not s["complete"] or s["outcome"]["end"] != "stranger":
+        return "NOTHING WRITTEN: this run has not passed, so nothing goes into the exam"
+    if os.path.exists(out):
+        return f"{out} already exists: stop"
+    x = {k: s["training"][k] for k in ("file", "bytes", "sha256")}
+    x["cards"] = {name: t["sha256"] for name, t in s["tables"]["files"].items()}
+    with open(out, "x", encoding="utf-8") as f:
+        json.dump(x, f, indent=1)
+        f.write("\n")
+    return f"wrote {out}"
 
 
 if __name__ == "__main__":

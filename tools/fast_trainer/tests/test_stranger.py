@@ -268,6 +268,27 @@ def test_the_card_tables_step_checks_every_file(tmp_path, monkeypatch):
     assert prep.cards(str(tmp_path)) == "card tables match"
 
 
+def test_only_a_pass_is_written_for_the_exam(tmp_path):
+    prep, out = prepare(), tmp_path / "file.json"
+    s = {"phase": "launch", "complete": True, "outcome": {"end": "stranger"}, "tables": C.TABLES,
+         "training": {"file": f"stranger-{AT}.bps", "bytes": 5, "sha256": "a" * 64, "iterations": AT}}
+    for bad in ({"outcome": {"end": "too-weak"}}, {"outcome": {"end": "thinker-gets-through"}},
+                {"complete": False, "outcome": None}, {"phase": "dry-run"}):
+        (tmp_path / "s1b-bp2-summary.json").write_text(json.dumps({**s, **bad}))
+        assert prep.exam(str(tmp_path), str(out)).startswith("NOTHING WRITTEN") and not out.exists()
+    (tmp_path / "s1b-bp2-summary.json").write_text(json.dumps(s))
+    assert prep.exam(str(tmp_path), str(out)).startswith("wrote")
+    assert json.loads(out.read_text()) == {
+        "file": f"stranger-{AT}.bps", "bytes": 5, "sha256": "a" * 64,
+        "cards": {n: x["sha256"] for n, x in C.TABLES["files"].items()}}
+    assert "stop" in prep.exam(str(tmp_path), str(out))
+
+
+def test_the_tables_folder_is_the_one_the_exam_reads():
+    assert C.TABLES["dir"] == "/opt/pscloud/bundle/files/k200-second"
+    assert os.path.basename(prepare().CARDS) == "k200-second"
+
+
 def test_every_launch_command_stands_alone():
     text = open(os.path.join(SECOND, "LAUNCH.md")).read()
     blocks = [b.split("```")[0].strip().splitlines() for b in text.split("```bash\n")[1:]]

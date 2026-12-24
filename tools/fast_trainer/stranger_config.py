@@ -21,7 +21,7 @@ from tools.s1b_b.job import tree_digest
 BLANK = ("iterations", "linear")
 SEEDS = {"cards": 1317261, "train": 1317262, "matches": 1317263,        # and 1,317,264
          "thinker": [1316645, 1316646, 1316647, 1316648, 1316649]}      # the exam's tuning seeds
-TABLES = {"dir": "/opt/pscloud/bundle/files/k200-equity", "files": {
+TABLES = {"dir": "/opt/pscloud/bundle/files/k200-second", "files": {
     "flop.abs": {"bytes": 0, "sha256": ""},
     "turn.abs": {"bytes": 0, "sha256": ""},
     "river.abs": {"bytes": 0, "sha256": ""}}}

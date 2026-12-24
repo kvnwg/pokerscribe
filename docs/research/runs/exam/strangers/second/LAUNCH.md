@@ -23,7 +23,7 @@ cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 differs from the container's: nothing is launched, and the files in `PLAN.md` can't be used from there.
 
 ```bash
-cd ~/pokerscribe && caffeinate -i cargo build --release --locked --manifest-path engine/Cargo.toml -p abstraction --bin abstraction-build && caffeinate -i engine/target/release/abstraction-build build --out ~/abstraction/k200-equity --buckets 200 --seed 1317261 --river-feature equity --turn-histogram equity && python3 docs/research/runs/exam/strangers/second/prepare.py cards
+cd ~/pokerscribe && caffeinate -i cargo build --release --locked --manifest-path engine/Cargo.toml -p abstraction --bin abstraction-build && caffeinate -i engine/target/release/abstraction-build build --out ~/abstraction/k200-second --buckets 200 --seed 1317261 --river-feature equity --turn-histogram equity && python3 docs/research/runs/exam/strangers/second/prepare.py cards
 ```
 
 **3. The settings.** Copies the account lines of the earlier run into this run's file. Takes the length from the
@@ -85,21 +85,14 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 The strategy file (5.9 GB) stays in the bucket under this run. The manager writes the result and the actual cost
 into `docs/research/experiments.md` and `MANAGER.md`, "Spend".
 
-**8. Into the exam**, only if the outcome is `IT IS A STRANGER`. This prints what the exam's config needs:
+**8. Into the exam**, only if the outcome is `IT IS A STRANGER`. This writes `file.json` in this folder: the file's name,
+bytes and sha256, and the card tables' sha256s. It refuses if the reading didn't pass.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/strangers/second/prepare.py exam ~/stranger2/results
 ```
 
-| Where | What goes in |
-| --- | --- |
-| `files` | `own-stranger`: the file's name, bytes and sha256, `cards` `k200-equity`, `read` as for R+ |
-| `cards` | `k200-equity`: its folder on the machine and the three sha256s |
-| `agents` | `own-stranger`: `blueprint:{own-stranger}&map=1` |
-| `pool` and `strangers` | `own-stranger`, in both lists, beside the outside bot |
-| The exam's cloud settings, `REUSE_ARTIFACTS` | add `stranger2:` and the file's name |
-| The exam's cloud settings, `TRAINER_FILES` | add `~/abstraction/k200-equity` |
-
-The config is written by `tools/exam/make_config.py`, so the lines go in there (`files` beside `STRONG`, and `pool`,
-`strangers` and `cards` in `strong`), and no config is edited by hand. The small stranger with 10 card groups can then
-leave `strangers`. That is decided with the outside bot's own entry.
+- **Never commit `file.json` before that.** From the moment it is in the repo, every version's exam seats this
+  stranger (`tools/exam/make_config.py`, `with_strangers`).
+- The exam's machine then needs two things more in its cloud settings: `stranger2:` with the file's name in
+  `REUSE_ARTIFACTS`, and `~/abstraction/k200-second` in `TRAINER_FILES`.

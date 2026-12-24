@@ -13,11 +13,11 @@ file() { echo "$W/$1/strategy-$2.bps"; }
 case $1 in
 tables)
   "$BIN/abstraction-build" build --out "$W/k200" --buckets 200 --threads 4
-  "$BIN/abstraction-build" build --out "$W/k200-equity" --buckets 200 --seed 1317261 \
+  "$BIN/abstraction-build" build --out "$W/k200-second" --buckets 200 --seed 1317261 \
     --river-feature equity --turn-histogram equity --threads 4
   ;;
 train)
-  case $2 in old) CARDS=k200; SEED=1317268;; new) CARDS=k200-equity; SEED=1317269;; esac
+  case $2 in old) CARDS=k200; SEED=1317268;; new) CARDS=k200-second; SEED=1317269;; esac
   mkdir -p "$W/$2"
   # The full-size run's discounts: 40 of them, over by 27% of an eighth of the training.
   EVERY=$((LATE / 8 * 27 / 100 / 40))
@@ -43,7 +43,7 @@ match)      # A alone among five of B, each file with its own card tables
   ;;
 think)      # the thinking step on the old file, minus that file in the same seat, among five of ...
   OLD="$(file old $LATE)?tables=$W/k200&$READ&map=1"
-  NEW="$(file new $LATE)?tables=$W/k200-equity&$READ&map=1"
+  NEW="$(file new $LATE)?tables=$W/k200-second&$READ&map=1"
   TABLE=$NEW; [ "${4:-new}" = old ] && TABLE=$OLD
   "$BIN/exam" play --seed "$3" --stream 1 --table "strong:blueprint:$TABLE" \
     --arms "think:$OLD,blueprint:$OLD" --sessions "$2" --threads 4 | tee "$W/think-${4:-new}-$3.json"
