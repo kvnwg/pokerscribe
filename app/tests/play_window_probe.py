@@ -147,9 +147,15 @@ def layout(_hands):
 
     def check(w):
         nonlocal checked
-        app.processEvents()
-        shown = [x for x in w.findChildren(QLabel) + w.findChildren(QAbstractButton) if x.isVisible() and x is not w.hand_card.text]
+        for _ in range(6):  # a card in a column in a window: each layout tells the next one
+            app.processEvents()
         place = lambda x: QRect(x.mapTo(w, x.rect().topLeft()), x.size())
+        bars = w.advice_card.bars
+        assert not bars.rows or bars.height() == bars.row * len(bars.rows)
+        assert w.advice_card.rect().contains(QRect(bars.mapTo(w.advice_card, bars.rect().topLeft()), bars.size())), "the advice is cut off"
+        for x in w.advice_card.findChildren(QLabel) + w.advice_card.findChildren(QAbstractButton):
+            assert not (x.isVisible() and bars.rows and place(x).intersects(place(bars))), f"{x.text()!r} lies on the advice, {w.size()} card {w.advice_card.height()} score {w.score_card.height()} hand {w.hand_card.height()}"
+        shown = [x for x in w.findChildren(QLabel) + w.findChildren(QAbstractButton) if x.isVisible() and x is not w.hand_card.text]
         for x in shown:
             text = x.text()
             assert w.rect().contains(place(x)), f"{text!r} is outside the window"
@@ -160,7 +166,7 @@ def layout(_hands):
         for i, a in enumerate(shown):
             for b in shown[i + 1:]:
                 assert not place(a).intersects(place(b)), f"{a.text()!r} lies on {b.text()!r}"
-        assert w.hand_card.height() >= 100
+        assert w.hand_card.height() >= 84
         checked += len(shown)
 
     for strategy, look, size in ((None, "dark", (1280, 800)), ("lbr-random", "light", (1280, 800)), ("lbr-random", "dark", None)):

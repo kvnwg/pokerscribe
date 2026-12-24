@@ -5,8 +5,15 @@ edition = "2021"
 description = "A table at which one person plays against our bots, one move at a time, with play chips: the engine part of the app's window (app/play)."
 publish = false
 
+[[bin]]
+name = "small-bot"
+path = "src/bin/small_bot.rs"
+
 [dependencies]
+abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+cfr = { path = "../cfr" }
 council = { path = "../council" }
 eval = { path = "../eval" }
 exam = { path = "../exam" }

@@ -7,6 +7,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 RANKS = "23456789TJQKA"
 ONE = dict(zip(RANKS, ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace")))
 MANY = {r: ("sixes" if r == "6" else w + "s") for r, w in ONE.items()}
+MOST_ROWS = 6  # of advice
 STREETS = {"preflop": "Before the flop", "flop": "Flop", "turn": "Turn", "river": "River"}
 SUIT = {"s": "♠", "h": "♥", "d": "♦", "c": "♣"}
 
@@ -80,8 +81,11 @@ def percent(p: float) -> str:
 
 
 def advice(rows: Sequence[Tuple[str, Optional[int], float]], bet: int, most: int) -> List[Tuple[str, float]]:
-    """The bot's chances, the likeliest move first."""
-    return [(option(a, to, bet, most), p) for a, to, p in sorted(rows, key=lambda x: -x[2])]
+    """The bot's chances, the likeliest move first; in a long list the rarest are counted together."""
+    all_ = [(option(a, to, bet, most), p) for a, to, p in sorted(rows, key=lambda x: -x[2])]
+    if len(all_) <= MOST_ROWS:
+        return all_
+    return all_[:MOST_ROWS - 1] + [("something else", sum(p for _, p in all_[MOST_ROWS - 1:]))]
 
 
 def sentence(rows: Sequence[Tuple[str, float]]) -> str:

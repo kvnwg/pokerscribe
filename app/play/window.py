@@ -38,6 +38,7 @@ class SettingsDialog(QDialog):
         choose = QPushButton("Choose…")
         choose.clicked.connect(self._choose)
         row = QHBoxLayout()
+        row.setSpacing(8)
         row.addWidget(self.strategy, 1)
         row.addWidget(choose)
         form.addRow("Strategy file", row)

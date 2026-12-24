@@ -142,7 +142,7 @@ class HandCard(Card):
         self.area.setWidget(self.text)
         self.area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.area.verticalScrollBar().rangeChanged.connect(lambda *_: self._to_the_end())
-        self.setMinimumHeight(100)
+        self.setMinimumHeight(84)
         self.box.addWidget(self.area, 1)
 
     def show_hand(self, seen: Dict, who: Sequence[str], muted: str) -> None:

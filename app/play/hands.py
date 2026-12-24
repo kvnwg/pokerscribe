@@ -37,9 +37,10 @@ def phh(seen: Dict, all_cards: Sequence[Sequence[str]], stack: int, when: dateti
             deal(size[street])
         word = {"fold": "f", "check": "cc", "call": "cc"}.get(m["action"]) or f"cbr {m['to']}"
         actions.append(f"p{number[m['place']]} {word}")
-    deal(len(board))
+    # Once nobody can bet any more the format turns the hands up first and then deals the rest of the board.
     if seen["result"]["showdown"]:
         actions += [f"p{number[p]} sm {''.join(all_cards[p])}" for p in order if not seen["places"][p]["folded"]]
+    deal(len(board))
     text = lambda items: "[" + ", ".join(f"'{x}'" for x in items) + "]"
     lines = [
         "variant = 'NT'",
