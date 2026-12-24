@@ -19,7 +19,7 @@ R4 became the base file on 24 December, while this work ran. These lab files dif
   enough. A match for ten free machines is ready and waits (`streets/PLAN.md`).
 - **Search on the river passed its match on our lab files, big pots too** (`river/RESULTS.md`, 12,000 sessions, read once): +1.9 ± 0.3 among strangers with other card groups, +2.1 ± 0.4 at
   the three weak kinds. **On the outside bot's file the same search failed**: it won among copies only. Our strangers share our tree and trainer, so whether R4 would gain
-  against players who really play differently is open. The lab's searcher now meets five of the outside bot (`river/AMONG_B.md`). What the exam needs: `river/FOR_THE_EXAM.md`.
+  against players who really play differently is open. The lab's searcher now meets five of the outside bot (`river/AMONG_B.md`). What the exam needs: `river/FOR_THE_EXAM.md`. Why big pots can't sit there today, and what would lift that: `river/BAN.md`.
 - **Flop and river without the turn** would bring four fifths of the gain on paper for a sixth of the computing (`streets=flop+river`).
 
 ## Step 6.1: one page that says whether a searcher is any good
