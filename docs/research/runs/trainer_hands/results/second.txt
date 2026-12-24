@@ -1,0 +1,1 @@
+the project's evaluator, six-128-2: alone +7.81 ± 0.26, the stranger alone -8.98 ± 0.26, edge +8.40 ± 0.18

@@ -19,4 +19,7 @@ fell into the first early look's matches. The new machine went on from there and
 
 An early look that stops the run is practised on a stand-in program only (`tools/hands_file/tests/`). In the dry run the looks allow everything, because files of a few seconds can be anywhere beside the stand-in.
 
+**Not done: a rehearsal on a real Debian 12**, the rented machine's system. This container is Ubuntu 24.04 with Debian 12's Python version (3.11), and it couldn't unpack a Debian. The job under this one
+was reviewed for that (`../../../big_tree/REVIEW.md`): it needs only its engine and Python's standard library. Whoever has a machine with Docker should run the line above once in `debian:12` before a launch.
+
 **What it can't show:** 64 threads, 100 GB of memory, the machine's real speed, and Google itself.

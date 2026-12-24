@@ -14,7 +14,7 @@ step() { local f=tree/$1; shift; [ -s "$f" ] && return; "$@" > "$f.part" 2> "$f.
 F=lean=six-128-2.bps,mwi=mwi-128.bps,today=six-one-2.bps
 seat() { step "$1.json" $B/examples/free_check --files $F --tables $K --at "$2" --seed $3 --sessions $4 --threads 4; echo "$(date -u +%T) $1 played"; }
 for x in six-128-2 mwi-128; do for l in 0,1,1,1,1,1 1,0,0,0,0,0; do
-  step "among-$x-${l%%,*}.json" $B/blueprint table-match --strategies "$x.bps?$R,S.bps?$R" --lineup $l --deals 2000000 --seed 1317413 --threads 4 --aivat off --map on
+  step "among-$x-${l%%,*}.json" $B/blueprint table-match --strategies "$x.bps?$R,S.bps?$R" --lineup $l --deals 4000000 --seed 1317413 --threads 4 --aivat off --map on
 done; done; echo "$(date -u +%T) strangers played"
 i=0; for t in mixed stations nits tags lags maniacs fish247; do seat $t $t $(echo 1317414 1317415 1317416 1317421 1317431 1317434 1317435 | cut -d" " -f$((i+1))) 10000; i=$((i+1)); done
 seat formula formula 1316668 10000; seat amateur amateur 1316669 10000; seat learned learned 1316670 10000
