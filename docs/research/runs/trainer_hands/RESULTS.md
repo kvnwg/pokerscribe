@@ -61,4 +61,19 @@ four-128-2     edge +11.47 ± 0.06   alone +10.76 ± 0.18   the stranger alone -
 {"export_took":1.0,"file":"four-128b-2.bps","rounds":7788928,"seconds":1800.0,"visited":16265508,"way":"128","without_average":5813412}
 {"export_took":2.0,"file":"four-allb-1.bps","rounds":1887552,"seconds":900.0,"visited":13561940,"way":"all","without_average":5809293}
 {"export_took":1.0,"file":"four-allb-2.bps","rounds":3525696,"seconds":1800.0,"visited":14866787,"way":"all","without_average":5961641}
+four-all-1     edge  +7.60 ± 0.06   alone  +6.85 ± 0.19   the stranger alone  -8.36 ± 0.19   400,000 deals
+four-allb-1    edge  +7.28 ± 0.06   alone  +6.61 ± 0.19   the stranger alone  -7.95 ± 0.19   400,000 deals   minus four-all-1: -0.32 ± 0.04 (z -8.3)
+four-one-1     edge  -7.78 ± 0.07   alone  -7.99 ± 0.21   the stranger alone  +7.57 ± 0.19   400,000 deals   minus four-all-1: -15.38 ± 0.07 (z -224.0)
+four-oneb-1    edge  -8.87 ± 0.07   alone  -9.19 ± 0.21   the stranger alone  +8.56 ± 0.19   400,000 deals   minus four-all-1: -16.48 ± 0.07 (z -238.4)
+four-32-1      edge  +9.87 ± 0.06   alone  +9.19 ± 0.19   the stranger alone -10.55 ± 0.19   400,000 deals   minus four-all-1: +2.27 ± 0.04 (z +53.2)
+four-128-1     edge +10.22 ± 0.06   alone  +9.48 ± 0.19   the stranger alone -10.96 ± 0.19   400,000 deals   minus four-all-1: +2.62 ± 0.04 (z +63.2)
+four-128b-1    edge +10.18 ± 0.06   alone  +9.39 ± 0.19   the stranger alone -10.97 ± 0.19   400,000 deals   minus four-all-1: +2.58 ± 0.04 (z +62.7)
+four-all-2     edge +10.17 ± 0.06   alone  +9.32 ± 0.19   the stranger alone -11.03 ± 0.19   400,000 deals
+four-allb-2    edge  +9.90 ± 0.06   alone  +9.13 ± 0.19   the stranger alone -10.67 ± 0.19   400,000 deals   minus four-all-2: -0.28 ± 0.04 (z -7.7)
+four-one-2     edge  -0.54 ± 0.06   alone  -0.67 ± 0.20   the stranger alone  +0.42 ± 0.19   400,000 deals   minus four-all-2: -10.72 ± 0.06 (z -175.7)
+four-oneb-2    edge  -1.44 ± 0.06   alone  -1.63 ± 0.20   the stranger alone  +1.25 ± 0.19   400,000 deals   minus four-all-2: -11.61 ± 0.06 (z -190.1)
+four-32-2      edge +11.15 ± 0.06   alone +10.58 ± 0.18   the stranger alone -11.72 ± 0.19   400,000 deals   minus four-all-2: +0.98 ± 0.04 (z +24.8)
+four-128-2     edge +11.47 ± 0.06   alone +10.76 ± 0.18   the stranger alone -12.19 ± 0.19   400,000 deals   minus four-all-2: +1.30 ± 0.04 (z +33.8)
+four-128b-2    edge +11.44 ± 0.06   alone +10.71 ± 0.18   the stranger alone -12.16 ± 0.19   400,000 deals   minus four-all-2: +1.26 ± 0.04 (z +33.3)
+15:33:01 ALL DONE
 ```
