@@ -11992,6 +11992,23 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - The plan's shortcut (the river's gain taken from the river match) made the reading less exact, not more. This match alone says +0.2 ± 0.5 at `amateur`, which would have passed. The rule stands as it was written.
 - Nothing is adopted, and the code stays out of main (commit `2cb995e5`, `claude/council-river-1`). It is worth asking again only if river search wins something on R4.
 
+## Search on the river on top of the outside bot's file: it fails (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/outside_bot/river/`. Tuning seed 1,316,681, one seat of six, the same cards, 10,800 sessions of 300 hands. The rule was written before the first hand and read once.
+
+- **Failed.** River search minus the plain file, bb/100: five copies +3.63 ± 0.58, five of our lab file **-1.26 ± 0.58**, `formula` -0.19 ± 0.49, `amateur` +0.06 ± 0.58,
+  `learned` **-1.64 ± 0.41**. It had to be ahead at the lab file's table, and above -1 with 2 errors off at each weak table.
+- **The gain is only among copies.** Likely because the search takes the others for players of the same file. Not tested.
+- It doesn't go into the exam. Nothing here is about river search on R4.
+
+## The safer council on the outside bot's file loses nothing to strong strangers (24 Dec 2026, $0)
+
+Rule, results, raw lines: `runs/outside_bot/council_on_b/STRONG.md`. Tuning seed 1,316,684, one seat among five of our lab file (another tree than the bot's), the same cards, 1,200 sessions.
+
+- **The council minus the bot's plain file: +0.28 ± 0.28 bb/100.** It holds: the bar was above -1 with two errors off, and it is -0.28.
+- It plays differently in 7 of 10 sessions there, so its gate isn't shut against strangers. That costs nothing visible.
+- One lab file, weaker than R4 and R+. Not the exam's answer.
+
 ## Which street brings search's gain, on paper (24 Dec 2026, $0)
 
 - **What**: at every pot of two that one seat reaches, a long solve says what the file's play on that street gives up and what the searcher's does. Lab file with 10 card groups, five copies of it at the table.
