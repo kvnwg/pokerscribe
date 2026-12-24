@@ -551,6 +551,20 @@ The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3,
   somebody who knows it, the line is +5. So the freeze that follows is no adoption and no launch. It writes down what an exam would test. Whether
   it sits the exam, with that sentence on its label, is the owner's decision.
 
+### Part 6's result, step 1 (24 December 2026)
+
+*With* is safe by the rule's step 1. Priced, bb/100; "after" is the part of the gain made after the change.
+
+| Table | Sessions | *With* | After the change | *Without* | After the change |
+| --- | --- | --- | --- | --- | --- |
+| Five strong strangers | 200 | **+0.4 ± 0.3** (lower bound -0.1, the bar is -3) | | +3.1 ± 1.2 | |
+| Formula, then our own file | 150 | +11.1 ± 1.4 | +2.3 ± 1.2 | +11.1 ± 1.7 | +2.3 ± 1.3 |
+| Amateur, then our own file | 150 | +10.4 ± 1.8 | +1.9 ± 0.9 | +9.7 ± 2.0 | +1.2 ± 1.1 |
+| Learned, then our own file | 150 | +7.9 ± 1.0 | +1.1 ± 0.6 | +11.8 ± 1.4 | +2.7 ± 0.9 |
+
+- Nobody loses anything after the change. The three weak kinds had been read above (+17.3 ± 1.0); their fresh sessions follow.
+- **The settings are frozen**, 10:35 UTC, commit 35d56df: `FROZEN.md`. The page for the exam: `FOR_THE_EXAM.md`.
+
 ## "Pay first", on paper only (24 December 2026)
 
 The manager's idea, in case the hedge fails: the council may act against a player only while what that player has given away so far is more than
