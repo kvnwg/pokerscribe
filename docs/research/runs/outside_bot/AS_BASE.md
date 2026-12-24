@@ -1,21 +1,22 @@
 # Should the outside bot's file B be our base?
 
-24 December 2026, $0. **Status: nothing is measured yet. The answer is open.** The programs are built and tested on a stand-in, B's
-file is on the machine with the right checksum, but B itself doesn't run here yet.
+24 December 2026, $0. **Status: the kit is ready, and part 1 is being played on `claude/outside-weak-1`. The answer is open.** Its page is ahead of
+this one: it has what B itself has shown so far.
 
 ## Needs a decision
 
+**Who runs it now:** the earlier outside-bot session, which has B's program and file. Branch `claude/outside-weak-1`, with this kit.
+
 | What stops it | What would free it |
 | --- | --- |
-| **B's program can't be built here.** This session may read our own repository only. Its request to add B's (`markokraemer/poker-sharingan`) was refused by the session's permission check, and it didn't go around that | Somebody allows that repository for the session. Then part 1 can start after a build and the short run |
-| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it |
+| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's | R+'s file and card tables, or only its play before the flop, which is all that fcpa6 reads of it. wide-T doesn't need it. **How: "fcpa6 and R+", below** |
 
 ## Found on the way
 
 **Our adapter can't see when B has no stored answer.** In one and the same match, against five calling stations, the author's program counted
 34% of B's decisions without one (`results/bench-station.txt`). Ours counted 0 of 211,955 (`results/station.json`): the answer's `source` says
 "blueprint" either way. So "it had a stored answer every time", in `full_size/RESULTS.md`, **isn't shown** (the exam's page says so by now).
-Their scores aren't touched. The new code splits B's result by how it answered, but it first has to be told where B says so.
+Their scores aren't touched. The new code splits B's result by how it answered, and `claude/outside-weak-1` found the sign to split by.
 
 ## The reading, fixed before the first real session
 
@@ -65,6 +66,29 @@ question a card group** would be faster still. Whether B's program tells its gro
 
 The exam refused L4096 for that last figure, and 5,000 deals don't show it. For B the error is probably 7 or more. So "no" by fcpa6 needs an estimate
 of about +24, and a "yes" from one night says little. An error of 3 needs some 25,000 deals, about 25 hours. The exam itself would use more.
+
+### fcpa6 and R+
+
+**What it needs from R+: its chances before the flop, and nothing else.** After the flop fcpa6 reads only the player it attacks. A test shows it
+(`engine/crates/lbr6/tests/play_before_the_flop.rs`): with everything after the flop wiped, or replaced, each deal gives the same result to the last bit.
+
+| | Before the flop | The whole file |
+| --- | --- | --- |
+| Places in the tree where somebody decides | 38,836 | 6,929,570 |
+| Situations (with the hand) | 6,563,284 | 1,384,710,084 |
+| Size | **28.1 MB** | 5.88 GB |
+
+Two ways:
+
+1. **Cut it out.** No program does this today. `blueprint post-process` is the place for it: a third way beside `purify` and `threshold`, that wipes every
+   number after the flop. Some 15 lines and a test. The file keeps its form, so `--play` takes it as it is. It is still 5.88 GB unpacked, but packed about
+   30 MB at most. It also wants R+'s card tables beside it (139 MB, only to open the file). It needs a machine that has R+ for about 20
+   seconds, and 6.4 GB of memory. It can be any later run on the rented machine, or the owner's Mac if R+ is there (`../a4/MAC.md` puts it there).
+   A file cut like this must never be seated: after the flop it plays at random.
+2. **Attack B where R+ already is.** The exam's job runs B beside R+ on the rented machine. 25,000 deals are about 600 million questions: some
+   1.6 hours on 64 cores at 0.6 ms each, or about $2.40 at the first exam's price. That is an estimate, and it leaves an error of about 3.
+
+**My advice: the first.** Once it is cut, every later file can be attacked on a free machine with R+'s own play before the flop.
 
 ## Part 3: our own reader of B's file
 
