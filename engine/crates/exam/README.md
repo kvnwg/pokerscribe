@@ -52,12 +52,10 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 50 minutes and $1.25, an
-estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
-
-The other seating adds about 2.5 minutes with two strong files and 5 with four, the seven old tables under 2: about
-4 minutes and $0.10 together. These are estimates from speeds measured on a container. A searcher pays more for the
-other seating: five of it think at a table instead of one.
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
+full-size strangers: about 40 minutes and $1.00, an estimate from the trial's real 39 minutes. Allow 60 and $1.50
+(`docs/research/runs/exam/both_seatings/README.md` has the parts). The other seating and the old tables are about 9
+minutes of it. A searcher pays more for the other seating: five of it think at a table instead of one.
 
 **The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
 page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`

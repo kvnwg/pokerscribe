@@ -11636,8 +11636,8 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
 - **Result**: a longer-trained small file reads +3.09 ± 0.16 in the first seating. In the other, a strong file wins 3.11 ± 0.18
   less from five of it. The four known bad versions were refused, and `twin` read exactly 0.
 - **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
-- **The chance to pass** is unchanged for a version that is better among strong files. For one better only at the weak
-  tables it goes from 0.87 to 0.73 with one stranger, and from 0.99 to 0.98 with two.
+- **The chance that a good version passes** stays 1.00 with both full-size strangers in, as in the exam that decides. One better
+  only at the weak tables goes from 0.87 to 0.73 while the small stranger is the only one.
 - Practice files: this says that the exam works, and nothing about a real version.
   `docs/research/runs/exam/both_seatings/README.md`.
 

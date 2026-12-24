@@ -9,22 +9,50 @@ does to a version's chance, and the small whole run.
 `chances.py` here makes up 4,000 exams for each true effect and gives them to the exam's own reader. Each made-up exam
 is judged twice: with one seating, then with both. The attackers are taken as passed, because nothing changes there.
 
-| True effect, bb/100 over R+ | R+ and 1 stranger | R+ and 2 strangers | R+ and 3 strangers |
+| True effect, bb/100 over R+ | R+ and the small stranger | and the outside bot | and our own second stranger |
 | --- | --- | --- | --- |
 | As good as R4: +1.5 among strong files, +1.7 at the weak tables | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
 | +1 everywhere | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
-| +1.5 at the weak tables, equal among strong files | 0.87 to 0.73 | 0.99 to 0.98 | 1.00 to 1.00 |
+| +1.5 at the weak tables, equal among strong files | 0.87 to 0.73 | 0.97 to 0.93 | 1.00 to 1.00 |
 | +1.5 among strong files, equal at the weak tables | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
 | +1 everywhere, but half as much in the other seating | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
 | **Bad:** +1 everywhere, and F wins 1 more from five of it | 1.00 to 0.00 | 1.00 to 0.00 | 1.00 to 0.00 |
 | **Bad:** +1 everywhere, and F wins 2 more from five of it | 1.00 to 0.00 | 1.00 to 0.00 | 1.00 to 0.00 |
 | **Bad:** +1 everywhere, and strangers win 2 more from five of it | 1.00 to 0.00 | 1.00 to 0.00 | 1.00 to 0.00 |
 
-- A version that is better among strong files loses nothing.
-- A version that is better only at the weak tables loses 14 points of chance with one stranger. The limit is close to
-  the error there: 0.75 against 0.25. With the two strangers the exam needs before it decides anyway, it loses 1 point.
+- The last column is the exam that decides: nobody is adopted before both full-size strangers are in. There the new limit
+  costs a good version nothing.
+- With fewer strangers it costs a version that is better only at the weak tables something, because the limit is then close to
+  the error.
+- The outside bot plays 9,000 sessions a test, the others 15,000. Until our second stranger is in, the error of the other
+  seating may come out a little over 0.22. Then a version near the limit reads "not yet" instead of "don't adopt". It is
+  adopted in neither case. With both in, the error is 0.19 to 0.20.
 - The effects are made up. The small files below did about as well in one seating as in the other.
 - The seven old tables change no chance. They decide nothing.
+
+## What one full exam costs now
+
+One plain file, both seatings, the seven old tables, the outside bot and our own second stranger in the pool, on
+`c4a-highcpu-64` Spot at about $1.52 an hour: **about 40 minutes and $1.00. Allow 60 minutes and $1.50.** That is an
+estimate. It starts from the trial's real 39 minutes ($1.00, everything included):
+
+| Compared with the trial | Minutes |
+| --- | --- |
+| One BR6 less (four files, not five, about 200 seconds each) | -3.5 |
+| The two small files are fetched, not trained | -4.5 |
+| Two files fewer for the attackers | -2.5 |
+| Our own files' tables: 220M hands instead of 258M | -2 |
+| The outside bot, first seating (`exam/strangers/outside_bot/`) | +7 |
+| The outside bot, other seating | +3.5 |
+| **One version's exam** | **about 37** |
+
+- **What both seatings and the old tables take of it**: about 9 minutes, $0.22. That is 54M hands in the other seating with
+  three strong files of ours, 3.5 minutes for the outside bot, and 25M hands at the old tables.
+- **Without our second stranger** it is about 3 minutes less.
+- **The two guesses.** The outside bot's speed on 64 Arm cores: at half of it, add 10 minutes. And how the trial's 39
+  minutes were split: only BR6's share is known here. With the speeds of the trial's plan instead, which were too
+  careful, the same exam takes about 60 minutes. The trial's own logs would settle the second guess.
+- B0 runs on a free container and adds nothing.
 
 ## The small whole run (24 December 2026, $0)
 
