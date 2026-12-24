@@ -56,7 +56,7 @@ def train(argv):
     o, _ = F.T.opts(argv)
     cfg = json.load(open(o["config"]))
     assert cfg["streamed_export"] is True and cfg["spec"]["training"]["linear"]
-    return first_stretch(o, cfg) if len(cfg["strategies"]["at"]) == 1 else plain(argv)
+    return first_stretch(o, cfg) if o["config"].endswith("trainer-start.json") else plain(argv)
 
 
 def lose_machine(path, mode="r"):

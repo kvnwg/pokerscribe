@@ -76,6 +76,35 @@ def test_the_whole_run(machine):
     assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"hands-file-{at[3]}.bps"}
     assert (s["format"], s["kind"]) == ("hands-file/1", "hands-file")
     assert [x["both"]["bb100"] for x in s["curve"]] == pytest.approx([-3, -1, 0, 0.5])
+    # Three legs of one training, each from the last one's checkpoint, and every file's matches played once.
+    assert machine.calls("train") == [["7000000", str(at[1])], [str(at[1]), str(at[2])], [str(at[2]), str(at[3])]]
+    games = [tuple(x) for x in machine.calls("arena")]
+    assert len(games) == len(set(games)) == 16
+    n = len(open(machine.log).readlines())
+    assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n
+
+
+@pytest.mark.parametrize("ties, end, legs", [
+    ("p1=-9,p2=-2.4,p3=0,p4=0", "p2", 1), ("p1=-9,p2=-2.1,p3=-1.5,p4=0", "p3", 2),
+    ("p1=-9,p2=-2.1,p3=-1.3,p4=-5", None, 3)])      # with an error of 0.05, 2.1 behind isn't clearly over 2
+def test_an_early_look_stops_only_a_file_that_is_clearly_behind(machine, ties, end, legs):
+    r = machine.run(FAKE_TIES=ties, FAKE_SE=0.1)
+    assert r.returncode == 0, r.err
+    out, s = machine.read("summary")["outcome"], machine.read("summary")
+    assert len(machine.calls("train")) == legs and s["complete"]
+    if end:
+        assert out["end"] == "stopped early" and out["at"] == end and "exam" not in out
+        assert len(s["training"]["files"]) == len(s["curve"]) == legs + 1
+    else:
+        assert out["end"] == "trained"
+
+
+def test_a_machine_lost_during_a_look_plays_only_what_is_missing(machine):
+    machine.cfg["matches"]["p2a"].update(deals=40, shard_deals=2)
+    T.stop_when(machine, lambda: len(machine.calls("arena")) > 3)
+    r = machine.run()
+    assert r.returncode == 0, r.err
+    assert [x[0] for x in machine.calls("train")][:1] == ["7000000"] and len(machine.calls("train")) == 3
 
 
 def test_a_stop_in_training_goes_on_where_it_was(machine):
@@ -84,7 +113,7 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     pts = machine.read("points")
     r = machine.run()
     assert r.returncode == 0, r.err
-    a, b = machine.calls("train")
+    a, b = machine.calls("train")[:2]
     assert machine.read("points") == pts and int(b[0]) >= int(a[0]) and a[1] == b[1]
 
 
@@ -101,6 +130,13 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
 def test_another_trainer_is_refused(machine, change):
     J.check_config(machine.cfg)
     change(machine.cfg["training"]["trainer"]["spec"]["training"])
+    with pytest.raises(J.Refused):
+        J.check_config(machine.cfg)
+
+
+@pytest.mark.parametrize("looks", [None, {"p4": 1.0}, {"p2": 0}, {"p5": 1}])
+def test_looks_that_make_no_sense_are_refused(machine, looks):
+    machine.cfg["stop_behind"] = looks
     with pytest.raises(J.Refused):
         J.check_config(machine.cfg)
 

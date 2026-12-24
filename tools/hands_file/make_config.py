@@ -26,9 +26,12 @@ HANDS = 128
 TREES = {
     "today": {"menu": "six-lean", "minutes": [13.5, 27.0, 53.5, 107.0], "speed": 220000, "slowest": 110000,
               "calibration": 600, "seed": 1317441},
-    "bigger": {"menu": "six-mwi", "limp": "merged", "minutes": [18.75, 37.5, 75.0, 150.0], "speed": 155000,
-               "slowest": 78000, "calibration": 900, "seed": 1317451},
+    "bigger": {"menu": "six-mwi", "limp": "merged", "minutes": [15.0, 30.0, 60.0, 90.0], "speed": 155000,
+               "slowest": 78000, "calibration": 720, "seed": 1317451},
 }
+# How far behind R4 the second and the third file may be. The exam allows 0.75 among strong files, and the rest of the training
+# should add 0.6 to 0.9 after a third, 0.15 to 0.25 after two thirds (PLAN.md): with a margin for both guesses.
+STOP_BEHIND = {"p2": 2.0, "p3": 1.25}
 SHARE, STEPS, UNIT = 0.27, 40, 250000       # the discounts end at 27% of the training, as R+'s did
 
 
@@ -40,7 +43,7 @@ def linear(tree: str) -> List[int]:
 
 def plan(tree: str) -> dict:
     t, cfg = TREES[tree], B.plan()
-    cfg.update(format=J.FORMAT, kind=J.KIND,
+    cfg.update(format=J.FORMAT, kind=J.KIND, stop_behind=dict(STOP_BEHIND),
                about="One full-size training by the new trainer with 128 hands a deal: docs/research/runs/trainer_hands/full_size/PLAN.md. "
                      "Written by tools/hands_file/make_config.py; never changed once launched.")
     tr = cfg["training"]
@@ -53,7 +56,7 @@ def plan(tree: str) -> dict:
     if "limp" in t:
         spec["limp"] = t["limp"]
     spec["training"].update(seed=t["seed"], linear=linear(tree), every_hand=True, hands_per_deal=HANDS)
-    cfg["matches"] = {p + s: arena(*((p, "R4") if s == "a" else ("R4", p)), 1000000, t["seed"] + 1 + 2 * i + (s == "b"))
+    cfg["matches"] = {p + s: arena(*((p, "R4") if s == "a" else ("R4", p)), 1000000 if p == "p1" else 2000000, t["seed"] + 1 + 2 * i + (s == "b"))
                       for i, p in enumerate(J.LABELS) for s in "ab"}
     return cfg
 

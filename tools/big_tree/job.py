@@ -218,15 +218,19 @@ class Job(FT.Job):
             rec = self.trained(pts, peak)
             write_json(self.dir, TRAINING, rec)
             self.summarize()
-        for x in rec["files"]:
+        self.whole(rec["files"])
+        return rec["files"]
+
+    def whole(self, files: List[dict]) -> None:
+        for x in files:
             full = self.path(x["file"])
             if not os.path.isfile(full) or os.path.getsize(full) != x["bytes"] \
                     or sha256_of(full) != x["sha256"]:
                 raise Refused(f"{x['file']} is not the file this run trained")
-        return rec["files"]
 
-    def trained(self, pts: dict, peak: int) -> dict:
-        """Each file's cost from the trainer's own log, and the memory."""
+    def trained(self, pts: dict, peak: int, known: Sequence[dict] = ()) -> dict:
+        """Each file's cost from the trainer's own log, and the memory. ``known``: the records of the
+        first files, which aren't read again."""
         gap = F.hole(J.read_jsonl(self.path("log.jsonl")), pts["at"][-1])
         if gap:     # the files are good; only their cost would read too low
             self.log(f"the trainer's log.jsonl misses iterations {gap[0]:,} to {gap[1]:,}")
@@ -234,8 +238,8 @@ class Job(FT.Job):
                  if x.get("event") == "stage"}
         log = [x for x in J.read_jsonl(self.path(J.TRAIN_LOG)) if x.get("resident_bytes")]
         cores = self.cfg["training"]["cores"]
-        files = []
-        for label, at in zip(LABELS, pts["at"]):
+        files = list(known)
+        for label, at in list(zip(LABELS, pts["at"]))[len(files):]:
             name, line = f"{self.STAGES}-{at}.bps", lines.get(at)
             if not os.path.isfile(self.path(name)):
                 raise Failed(f"the trainer finished without {name}")
