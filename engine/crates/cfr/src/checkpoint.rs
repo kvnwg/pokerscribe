@@ -20,8 +20,7 @@
 //! ```text
 //! "PSCFRCK1"                                  8 bytes
 //! version                                     u32: 1, or 2 for the dense layout
-//! sampling 0 external, 1 outcome, 2 every hand,
-//!   3 every hand with a growing average        u8, then epsilon f64
+//! sampling 0 external, 1 outcome, 2 every hand  u8, then epsilon f64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -274,8 +273,7 @@ impl<G: Game> Mccfr<G> {
                 out.f64(epsilon)?;
             }
             Sampling::EveryHand => {
-                // 3: with an average that grows, which older builds refuse.
-                out.u8(if cfg.growing_average { 3 } else { 2 })?;
+                out.u8(2)?;
                 out.f64(0.0)?;
             }
         }
@@ -452,11 +450,10 @@ impl<G: Game> Mccfr<G> {
             }
         }
         let (tag, epsilon) = (inp.u8()?, inp.f64()?);
-        let growing_average = tag == 3;
         let sampling = match tag {
             0 => Sampling::External,
             1 if epsilon > 0.0 && epsilon <= 1.0 => Sampling::Outcome { epsilon },
-            2 | 3 => Sampling::EveryHand,
+            2 => Sampling::EveryHand,
             _ => return Err(bad("unknown sampling")),
         };
         let seed = inp.u64()?;
@@ -498,7 +495,6 @@ impl<G: Game> Mccfr<G> {
             regret_floor,
             storage,
             threads,
-            growing_average,
         };
         let players = inp.u32()? as usize;
         if players != game.num_players() {

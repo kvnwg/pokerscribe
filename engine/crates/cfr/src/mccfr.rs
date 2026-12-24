@@ -124,9 +124,6 @@ pub struct MccfrConfig {
     /// Threads that traverse at once. 1 (the default) is deterministic.
     /// More needs external sampling and gives a run that depends on timing.
     pub threads: usize,
-    /// Iteration `t`'s strategies weigh `t` in the average, so that late play counts for more
-    /// (every-hand runs only). The regrets don't depend on it. Off (the default) they weigh 1.
-    pub growing_average: bool,
 }
 
 impl MccfrConfig {
@@ -139,15 +136,7 @@ impl MccfrConfig {
             regret_floor: None,
             storage: RegretStorage::F64,
             threads: 1,
-            growing_average: false,
         }
-    }
-
-    /// The average weighs iteration `t` by `t` (every-hand runs only). Linear weighting then
-    /// discounts the regrets alone.
-    pub fn growing_average(mut self) -> Self {
-        self.growing_average = true;
-        self
     }
 
     /// Regrets as 32-bit integers: half the memory of the floats. See
@@ -461,7 +450,7 @@ impl<G: Game> Core<G> {
     /// Iteration `t`: one traversal per player, players in order.
     fn traverse(&self, w: &mut Worker, t: u64) {
         if let Some(every) = &self.every_hand {
-            return (every.iteration)(self, w, t);
+            return (every.iteration)(self, w);
         }
         let root = self.game.root();
         for p in 0..self.game.num_players() {
@@ -748,10 +737,6 @@ impl<G: Game> Mccfr<G> {
                 "outcome sampling needs 0 < epsilon <= 1"
             );
         }
-        assert!(
-            !cfg.growing_average || cfg.sampling == Sampling::EveryHand,
-            "a growing average is for every-hand runs only"
-        );
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(
             cfg.threads == 1 || cfg.sampling.many_threads(),
@@ -1037,10 +1022,6 @@ impl<G: Game> Mccfr<G> {
         self.core
             .regret
             .scale_all(self.core.places.used_slots(), d, threads);
-        if self.core.cfg.growing_average {
-            // Late iterations weigh more in the sums already.
-            return;
-        }
         self.core
             .sums
             .scale_all(self.core.places.used_sum_slots(), d, threads);

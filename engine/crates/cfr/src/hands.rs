@@ -8,8 +8,7 @@
 //! hold with those cards out. The others' sampled actions don't depend on that player's
 //! hand, so each hand gets the very update a traversal with that hand dealt would have given
 //! it; the update of an information set is the sum over its hands. The game, the regrets, the
-//! strategy sums (added at the others' decision points, weight 1, or the iteration's number
-//! with [`MccfrConfig::growing_average`](crate::MccfrConfig)) and the average strategy
+//! strategy sums (added at the others' decision points, weight 1) and the average strategy
 //! are the same. What changes is how much is learned from one sample of the cards.
 //!
 //! It needs three things from a game ([`HandGame`]): a public betting tree that doesn't
@@ -261,7 +260,7 @@ impl<D: Default> Scratch<D> {
 
 /// How the solver runs an iteration of this kind: a function made for the game's type where
 /// the solver is made, so that a solver on any other game doesn't need a [`HandGame`].
-pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker, u64);
+pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker);
 
 /// What a solver needs beyond the dense layout's arrays to run every-hand iterations.
 pub(crate) struct EveryHand<G: Game> {
@@ -278,9 +277,8 @@ impl<G: HandGame> EveryHand<G> {
     }
 }
 
-/// Iteration `t`: one traversal per player, players in order, each on cards of its own.
-fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
-    let weight = core.cfg.growing_average.then_some(t as f64);
+/// One traversal per player, players in order, each on cards of its own.
+fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
     let mut scratch: Box<Scratch<G::Deal>> =
         match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(s)) => s,
@@ -310,7 +308,6 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
             cuts_used: 0,
             others: [[u16::MAX; MAX_ROUNDS]; MAX_SEATS],
             rng: &mut w.rng,
-            weight,
             nodes: 0,
             waits: 0,
         };
@@ -343,8 +340,6 @@ struct Traversal<'a, G: HandGame> {
     /// The others' buckets, `u16::MAX` where not looked up yet.
     others: [[u16; MAX_ROUNDS]; MAX_SEATS],
     rng: &'a mut Rng,
-    /// What this iteration's strategies weigh in the average, `None` for 1.
-    weight: Option<f64>,
     nodes: u64,
     waits: u64,
 }
@@ -536,10 +531,7 @@ impl<G: HandGame> Traversal<'_, G> {
         self.core.regret.matching(place.offset, probs);
         if let Some(sum) = place.sum {
             let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
-            match self.weight {
-                None => self.core.sums.add_plain(sum, probs),
-                Some(weight) => self.core.sums.add(sum, probs, weight),
-            }
+            self.core.sums.add_plain(sum, probs);
         }
         self.rng.sample(probs)
     }
