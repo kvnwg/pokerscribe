@@ -379,8 +379,9 @@ pub fn council_reader(
 ) -> Option<Result<Arc<council::strategy::Readable>, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
-        let file = Path::new(rest.split('?').next().unwrap_or(rest));
+        // An outside bot's file (`council:plcp:...`) knows no ante.
         if !rest.starts_with(outside::plcp::reader::PREFIX) {
+            let file = Path::new(rest.split('?').next().unwrap_or(rest));
             check_ante(name, trained_ante(name, file, None)?, 0)?;
         }
         let council = council::strategy::Readable::named(rest, place);
