@@ -473,15 +473,24 @@ class Job(Runner):
         return 0
 
     # --- 1. training ---
-    def trained(self, mark: Optional[float], now: float) -> Optional[dict]:
-        """Why training is done, or None: the stop stage in stages.jsonl, or the hours."""
+    def logged(self) -> float:
+        """The seconds of training that log.jsonl has so far."""
+        return sum(float(s.get("seconds") or 0.0)
+                   for s in read_lines(os.path.join(self.dir, "log.jsonl")))
+
+    def trained(self, mark: Optional[float], now: float, before: float = 0.0) -> Optional[dict]:
+        """Why training is done, or None: the stop stage in stages.jsonl, or the hours.
+
+        ``mark`` is when the trainer last said something, ``before`` what the log had then. A
+        session is in the log a moment before its line is heard, so the time since ``mark`` may
+        be in the log already: it is counted once."""
         t = self.cfg["train"]
         for s in read_lines(os.path.join(self.dir, "stages.jsonl")):
             if s.get("event") == "stage" and int(s["iterations"]) >= int(t["stop_stage"]):
                 return {"stopped_by": "stage", "stage": int(s["iterations"])}
-        logged = sum(float(s.get("seconds") or 0.0)
-                     for s in read_lines(os.path.join(self.dir, "log.jsonl")))
-        trained = logged + (now - mark if mark is not None else 0.0)
+        trained = self.logged()
+        if mark is not None:
+            trained = max(trained, before + now - mark)
         if trained >= float(t["hours"]) * 3600:
             return {"stopped_by": "hours", "train_seconds": trained}
         return None
@@ -494,18 +503,18 @@ class Job(Runner):
             why = self.trained(None, self.clock())
             if why is not None:
                 break
-            state = {"mark": None, "asked": None}
+            state = {"mark": None, "before": 0.0, "asked": None}
 
             def on_line(obj, now):
                 if obj.get("event") in ("started", "resumed", "stage") \
                         or "iterations_per_second" in obj:
-                    state["mark"] = now
+                    state["mark"], state["before"] = now, self.logged()
                 if isinstance(obj.get("iterations"), (int, float)):
                     last["iterations"] = int(obj["iterations"])
 
             def tick(now):
                 if state["asked"] is None and state["mark"] is not None:
-                    why = self.trained(state["mark"], now)
+                    why = self.trained(state["mark"], now, state["before"])
                     if why is not None:
                         state["asked"] = why
                         self.log(f"training done ({why['stopped_by']}): asking the trainer to "
