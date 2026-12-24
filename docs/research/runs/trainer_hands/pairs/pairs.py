@@ -101,6 +101,19 @@ def gap(p, part):
     return [a[0] - b[0], math.hypot(a[1], b[1])]        # as if they didn't share their cards: on the safe side
 
 
+def same_test(pairs):
+    """The machines may differ in their seeds and in how many rounds they made in the time, and in nothing else."""
+    for p in pairs:
+        s, m = 1317461 + 20 * (p["machine"] - 1), p["machine"]
+        seeds = {**{t: s + 5 + i for i, t in enumerate(TEN[:7])}, **{t: 1316685 + m for t in WEAK}, **{t: s + 12 + i for i, t in enumerate(OFF)}}
+        assert {t: p["free"][t]["seed"] for t in seeds} == seeds, f"machine {m}: other seeds than README.md's"
+        assert {t: p["free"][t]["sessions"] for t in seeds} == {t: 1500 if t in OFF[1:] else 4000 for t in seeds}, f"machine {m}: other sizes"
+        for x, whole, files in (("stranger", 900, 1), ("mwi", 2400, 2), ("lean", 2400, 2)):
+            f = p["train"][x]["files"]
+            assert len(f) == files and abs(f[-1]["seconds"] - whole) < 0.05 * whole, f"machine {m}: {x} wasn't trained for {whole} seconds"
+    assert len({p["machine"] for p in pairs}) == len(pairs)
+
+
 def read(folder):
     pairs = [json.load(open(f"{folder}/pair-{m}.json")) for m in range(1, 7) if os.path.exists(f"{folder}/pair-{m}.json")]
     for p in pairs:
@@ -110,6 +123,7 @@ def read(folder):
         print(f"ANSWER: NOT COMPLETE. {len(pairs)} whole pairs, and it takes {LEAST}. Nothing is read."); return 1
     assert len({json.dumps(p["tables"], sort_keys=True) for p in pairs}) == 1, "the card tables differ"
     assert not any(p["free"][t][x]["illegal_at_the_table"] for p in pairs for t in TEN + OFF for x in ("lean", "mwi")), "an illegal move"
+    same_test(pairs)
     print(f"{len(pairs)} pairs, each trained and played on a machine of its own. Bigger tree minus today's:\n")
     print("| | " + " | ".join(f"Pair {p['machine']}" for p in pairs) + " | Together |\n| --- |" + " --- |" * (len(pairs) + 1))
     def row(name, v): x = over(v); print(f"| {name} | " + " | ".join(f"{q[0]:+.2f}" for q in v) + f" | **{show(x)}** |"); return x

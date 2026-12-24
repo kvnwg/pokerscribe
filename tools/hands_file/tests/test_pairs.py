@@ -14,12 +14,15 @@ spec.loader.exec_module(pairs)
 def pair(m, gaps=None, strong=0.0, attacker=0.0, off=0.01):
     """One machine's figures: the bigger tree 3 ahead everywhere unless ``gaps`` says otherwise, a little luck that sums to 0 over six machines."""
     luck = (m - 3.5) / 10
-    free = {t: {"gap": [(gaps or {}).get(t, 3.0) + luck, 0.5], "seed": m, "sessions": 1, "seconds": 1,
+    s, order = 1317461 + 20 * (m - 1), pairs.TEN[:7] + pairs.OFF
+    seeds = {**dict.fromkeys(pairs.WEAK, 1316685 + m), **dict(zip(order, [*range(s + 5, s + 12), *range(s + 12, s + 15)]))}
+    free = {t: {"gap": [(gaps or {}).get(t, 3.0) + luck, 0.5], "seed": seeds[t], "sessions": 1500 if t in ("minraise", "raise") else 4000, "seconds": 1,
                 **{x: {"bb_per_100": [10, 1], "off_tree_share": off if x == "mwi" else 0.0, "illegal_at_the_table": 0,
                        "first_in_fold_limp_raise": [[0.8, 0.1, 0.1]] * 6} for x in ("lean", "mwi")}} for t in pairs.TEN + pairs.OFF}
     pots = {p: {"mwi": [30 + attacker, 1.0], "lean": [30, 1.0], "gap": [attacker + luck, 1.0]} for p in pairs.POTS}
-    files = {"gb": 9.0, "files": [{"seconds": 2400, "rounds": 3e7, "visited": 1e8, "highest": 0.02, "at_floor": 0.01}]}
-    return {"machine": m, "missing": [], "tables": {"k60": "a", "k60s": "b"}, "train": {"mwi": files, "lean": files}, "free": free, "fcpa6": pots,
+    files = [{"seconds": x, "rounds": 3e7, "visited": 1e8, "highest": 0.02, "at_floor": 0.01} for x in (1200, 2401)]
+    train = {"stranger": {"gb": 2.0, "files": [{**files[0], "seconds": 900}]}, **{x: {"gb": 9.0, "files": files} for x in ("mwi", "lean")}}
+    return {"machine": m, "missing": [], "tables": {"k60": "a", "k60s": "b"}, "train": train, "free": free, "fcpa6": pots,
             "among": {"mwi-1": [7.0, 0.1], "lean-1": [8.0, 0.1], "mwi-2": [9.0 + strong + luck, 0.1], "lean-2": [9.0, 0.1]}}
 
 
@@ -85,3 +88,16 @@ def test_other_card_tables_are_refused(tmp_path, capsys):
 def test_the_error_is_the_larger_of_the_two():
     assert pairs.over([[1.0, 0.1], [3.0, 0.1]]) == [2.0, 1.0]                              # far apart
     assert pairs.over([[2.0, 3.0], [2.0, 4.0]]) == [2.0, 2.5]                              # the cards alone
+
+
+@pytest.mark.parametrize("change", [
+    lambda p: p["free"]["formula"].update(seed=1316685),
+    lambda p: p["free"]["nits"].update(sessions=40),
+    lambda p: p["train"]["mwi"]["files"].pop(),
+    lambda p: p["train"]["lean"]["files"][1].update(seconds=1800),
+])
+def test_a_machine_that_played_something_else_is_refused(tmp_path, capsys, change):
+    made = six()
+    change(made[3])
+    with pytest.raises(AssertionError, match="machine 4: "):
+        answer(tmp_path, capsys, made)

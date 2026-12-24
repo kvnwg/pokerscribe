@@ -9,7 +9,7 @@ D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); M=${M:?
 [[ $M =~ ^[1-7]$ ]] || { echo "M is 1 to 6 (7 is the trial)"; exit 1; }
 [ "$M" != 7 ] || [ -n "${NOPUSH:-}" ] || { echo "M=7 is a trial: NOPUSH=1"; exit 1; }
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$ROOT/engine/target}; BIN="$CARGO_TARGET_DIR/release"; mkdir -p "$L" "$O"
-S=$((1317461 + 20 * (M - 1))); E=$((1316684 + M)); [ "$M" != 7 ] || E=1316699      # this machine's seeds: README.md
+S=$((1317461 + 20 * (M - 1))); E=$((1316685 + M)); [ "$M" != 7 ] || E=1316699      # this machine's seeds: README.md
 R="read=never-all-in+near-all-in"
 # seconds of training for the pair and for the stranger, sessions of 300 hands (ten tables and resized bets, bots that always raise), deals (strangers, the same with the half-time files, fcpa6)
 if [ -n "${TINY:-}" ]; then LONG=40 SHORT=20 SESSIONS=40 BOTS=20 DEALS=20000 HALF=20000 FCPA=400; else LONG=2400 SHORT=900 SESSIONS=4000 BOTS=1500 DEALS=3000000 HALF=1500000 FCPA=100000; fi

@@ -64,4 +64,4 @@ Until then only the steps and the missing files are looked at.
 ## Seeds (`docs/research/seeds.json`, "trainer-pairs")
 
 Machine M has S = 1,317,461 + 20 (M - 1): the stranger S, the bigger tree S+1, today's S+2, strangers' matches S+3, fcpa6 S+4, the seven old tables S+5 to S+11, bets off the menu S+12 to S+14. The exam's weak kinds:
-1,316,684 + M in its tuning range, one seed for the three kinds (that range is nearly full), so they share a machine's cards. The strangers' card tables: 1,317,477. M = 7 is the trial with tiny sizes (weak kinds on 1,316,699), never read for strength.
+1,316,685 + M in its tuning range, one seed for the three kinds (that range is nearly full; 1,316,685 itself went to another test at 18:19 UTC, before any pair played), so they share a machine's cards. The strangers' card tables: 1,317,477. M = 7 is the trial with tiny sizes (weak kinds on 1,316,699), never read for strength.
