@@ -2,8 +2,9 @@
 
 `PLAN.md` says what it is for. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
-**First of all: what does the outside bot's file say?** (`../outside_bot/AS_BASE.md`; its rule gives one word.) It was 1.41 ± 0.15 ahead of R4 when it sat among strong files. If it is
-today's best, a file that is level with R4 falls more than the exam's 0.75 behind it there, and can't be adopted, however much it wins from weak players.
+**First of all: what does the outside bot's file say?** (`../outside_bot/AS_BASE.md`; its rule gives one word.) Head to head it is 1.41 ± 0.15 ahead of R4. The exam allows
+0.75 behind today's best among strong files. So if it is today's best, a file that is level with R4 would most likely be refused, however much it wins from weak players. (How far the
+outside bot is ahead at the exam's other strong tables hasn't been measured.)
 
 | Its word | This run |
 | --- | --- |

@@ -7,8 +7,8 @@ The sums and the reasons are in `DETAILS.md`. An independent review read this pl
 best. Against the outside bot, the strongest real opponent we have, it is probably about 1 bb/100 behind R4 (1.06 ± 0.41, estimated). If the exam adopts it, it
 replaces R4 as the base all the same. **The chance of that is about 0.5 to 0.8** (a judgement, "The chances" below).
 
-**If the outside bot's file becomes our base first, this run isn't started.** It sat 1.41 ± 0.15 ahead of R4 among strong files, so a file level with R4 couldn't be adopted after it. This
-file would then only be good for the lab's questions at full size: a limping opponent for the exam, and a file of our own that can be trained further. `LAUNCH.md` has the rule.
+**If the outside bot's file becomes our base first, this run isn't started.** Head to head it is 1.41 ± 0.15 ahead of R4, and the exam allows only 0.75 behind today's best among strong files. So a file
+level with R4 would most likely be refused after it. This file would then only be good for the lab's questions at full size: a limping opponent for the exam, and a file of our own that can be trained further. `LAUNCH.md` has the rule.
 
 **What is trained.** `six-mwi`, the tree the lab picked (`../tree_choice/RESULTS.md`): today's tree, plus limps from every seat, a
 pot-size raise in pots of three or more, and raises that grow with the limpers. 200 card groups, one seed, from nothing.
