@@ -742,6 +742,14 @@
       "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
       "date": "2026-12-23"
+    },
+    {
+      "name": "exam-strangers",
+      "milestone": "later",
+      "seeds": [1317261, 1317280],
+      "use": "The exam's two full-size strangers (docs/research/runs/exam/strangers/), $0 here. Our own second stranger: its card tables 1,317,261; its full-size training 1,317,262 and what that job plays 1,317,263 to 1,317,267; the free check at lab scale 1,317,268 to 1,317,274 (card tables, trainings, matches, attackers, each named in the plan). The outside bot at the exam's table: speed and dry runs outside the exam's own seeds 1,317,275 to 1,317,277 (timed, never read for strength). 1,317,278 to 1,317,280 held. Exam tables use the exam's tuning seeds 1,316,640 to 1,316,649. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/exam/strangers/README.md",
+      "date": "2026-12-24"
     }
   ]
 }
