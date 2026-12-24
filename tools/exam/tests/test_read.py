@@ -167,6 +167,26 @@ def test_the_old_tables_are_reported_and_decide_nothing():
     assert r["faults"] == [] and "**It made 2 illegal moves there.**" in R.page(r)
 
 
+def test_b0_stands_beside_the_version_and_decides_nothing():
+    cfg = M.config()
+
+    def page(ahead, *gone):
+        got = M.without(M.beside_b0(cfg, M.good_exam(cfg, {"all": 1.0}), ahead), *gone)
+        r = R.reading(cfg, got)
+        assert r["rows"]["new"]["verdict"] == "adopt"
+        return R.page(r)
+    text = page({"formula": 3.0, "amateur": 4.0, "learned": 2.0})
+    assert "| amateur | 12,000 | +9.0 ± 0.3 | +5.0 ± 0.0 | +4.0 ± 0.3 | ahead |" in text
+    assert "It is ahead of B0 at every kind of weak player." in text
+    assert "clearly ahead of B0 at amateur, so **nobody may say" in page({"formula": 3.0, "amateur": -4.0, "learned": 2.0})
+    assert "clearly ahead of B0 at learned, so **nobody may say" in page({"formula": 3.0, "amateur": 4.0, "learned": 0.1})
+    # A table B0 hasn't sat, and one it sat on other cards.
+    assert "B0 hasn't sat all of these tables" in page({"formula": 3.0, "amateur": 4.0, "learned": 2.0}, "exam-b0-versions-2-learned.json")
+    got = M.beside_b0(cfg, M.good_exam(cfg, {"all": 1.0}), dict.fromkeys(R.WEAK, 9.0))
+    got["exam-b0-versions-1-formula.json"]["stream"] = 99
+    assert "B0 hasn't sat all of these tables" in R.page(R.reading(cfg, got))
+
+
 @pytest.mark.parametrize("how, text", [({"fcpa6": 14.0}, "attacker fcpa6"), ({"wide": 28.0}, "attacker wide-t"),
                                        ({"br6": 5.1}, "attacker BR6")])
 def test_easier_to_beat_is_not_adopted(how, text):

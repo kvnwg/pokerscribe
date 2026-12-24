@@ -54,6 +54,8 @@ KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, 
 # "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
 FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
 OLD_TABLES = True
+# B0 plays so many sessions of each weak table and test (tools/exam/b0.py): both tests give an error of 1 to 1.7 a kind.
+B0_SESSIONS = 1000
 
 
 def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, linear: str = "20000,800000",
@@ -122,7 +124,7 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
         "processed": {"likeliest": {"of": "r-plus", "how": "purify"}, "cut": {"of": "r-plus", "how": "threshold:0.1"}},
         "agents": agents,
         "best": "r-plus", "fixed": "r-plus", "pool": pool + ["stranger"], "strangers": ["stranger"], "both_seatings": True,
-        "old_tables": OLD_TABLES,
+        "old_tables": OLD_TABLES, "b0": {"sessions": B0_SESSIONS},
         "rows": {**{v["name"]: {"agent": v["name"], "group": "versions", "attack": True, "br6": v.get("br6", True),
                                 "sessions": FULL} for v in versions},
                  **check_rows("r-plus", "stranger", think=3000, search=400)},
@@ -133,9 +135,9 @@ def strong(name: str, about: str, seed: int, files: dict, versions: List[dict], 
 
 
 def as_in_the_trial(cfg: dict) -> dict:
-    """The exam as it was in its own trial, for the trial and what may follow it: one seating, no old tables."""
+    """The exam as it was in its own trial, for the trial and what may follow it: one seating, no old tables, no B0."""
     rows = {n: {**r, "sessions": {k: r["sessions"][k] for k in ("strong", "weak")}} for n, r in cfg["rows"].items()}
-    return {**{k: v for k, v in cfg.items() if k not in ("both_seatings", "old_tables")}, "rows": rows}
+    return {**{k: v for k, v in cfg.items() if k not in ("both_seatings", "old_tables", "b0")}, "rows": rows}
 
 
 TRIAL = {

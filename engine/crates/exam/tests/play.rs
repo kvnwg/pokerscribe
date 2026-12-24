@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use arena::{Agent, SessionConfig, SessionRow};
-use exam::play::{lone, open, play, report, Others};
+use exam::play::{kept, lone, open, play, report, Others};
 use exam::tables::{old_table, Kind};
 
 const SEED: u64 = 1_316_606;
@@ -100,4 +100,13 @@ fn the_command_knows_both_seatings() {
     assert_eq!(strong["arms"][1], lone["arms"][1]);
     assert_ne!(strong["arms"][0], lone["arms"][0]);
     assert_eq!((&lone["minus"][1]["sums"], &lone["illegal"]), (&serde_json::json!([0.0, 0.0]), &serde_json::json!([0, 0, 0])));
+}
+
+#[test]
+fn the_first_sessions_are_kept_by_themselves() {
+    let arms = open(&["tag", "lbr-call"]).unwrap();
+    let others = Others::weak("formula").unwrap();
+    // Python's pokerscribe_engine.exam_play gives these too (tools/exam/tests/test_b0.py).
+    assert_eq!(kept(&rows(&others, &arms, 0, 3, 3), 2, 2), serde_json::json!([[10.867, -39.833], [-583.4, -689.067]]));
+    assert!(Others::weak("old:switchers").is_err() && Others::weak("strong").is_err());
 }

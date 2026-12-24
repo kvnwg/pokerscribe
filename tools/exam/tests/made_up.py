@@ -30,7 +30,7 @@ def config(rows=None, **more):
                  "big-pot": bad("big-pot", "strong", best="cousin", fixed="cousin", pool=["cousin"], sessions={"strong": 400, "weak": 2}),
                  "twin": {"agent": "twin", "same": "rplus", "best": "rplus", "attack": "not asked", "br6": "not asked",
                           "sessions": {"strong": 300, "weak": 300, "turned": 300}}, **(rows or {})},
-        "both_seatings": True, "old_tables": True,
+        "both_seatings": True, "old_tables": True, "b0": {"sessions": 20},
         "attack": {"fcpa6": 1000, "wide-t": 1000}, "br6": {"iterations": 10, "linear": "1,2", "value_hands": 10},
         "known": {"setting": "fcpa6", "agent": "best", "fixed": "rplus", "deals": 10, "seed": 5, "mean": "+1.00", "se": "0.33"},
         "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": ["big-pot"],
@@ -83,6 +83,18 @@ def played(cfg, name, gains, se=0.35, got=None):
             "arms": [sums(level.get(a, 0.0), 0.4, n) for a in names],
             "minus": [{"a": i, "b": k, "sums": sums(level.get(names[i], 0.0) - level.get(names[k], 0.0), se, n)}
                       for i in range(len(names)) for k in range(i + 1, len(names))]}
+    return got
+
+
+def beside_b0(cfg, got, ahead, spread=2.0):
+    """``new`` and B0 session by session at the weak tables: ``new`` wins this much more, by kind."""
+    from tools.exam import job as J
+    for x in J.plays(cfg):
+        if x["part"] == "weak" and x["group"] == "versions":
+            line, n = got[J.result_name(x)], cfg["b0"]["sessions"]
+            line.update(seed=1000 + x["test"], stream=x["stream"], kept=[[5.0 + ahead[x["table"]] + (spread if s % 2 else -spread)
+                                                                         for s in range(n)] for _ in line["names"]])
+            got[R.b0_name(x["group"], x["test"], x["table"])] = {"seed": 1000 + x["test"], "stream": x["stream"], "hands": 300, "bb": [5.0] * n}
     return got
 
 

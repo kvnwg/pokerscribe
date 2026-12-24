@@ -108,6 +108,9 @@ def test_a_whole_run(tmp_path):
     lone = [c for c in lab.calls("exam play") if "--table lone:" in c]
     assert len(lone) == 2 * (3 + 3) and {len(c.split("--arms ")[1].split()[0].split(",")) for c in lone} == {3, 2}
     assert "one strong file among five of it" in card and got["rows"]["twin"]["measured"]["turned"]["cousin"]["tests"]["1"]["fixed"] == {"mean": 0, "se": 0}
+    # The first sessions of the versions' tables are kept by themselves, for B0.
+    assert {c.split("--table ")[1].split()[0] for c in lab.calls("--keep 20")} == set(R.WEAK)
+    assert "nobody may say that this version beats weak players" in card
     # The fixed file's deals are played once, whoever is measured against it.
     asked = [c.split("--deal-rows")[0] for c in lab.calls("search lbr6")]
     assert len(set(asked)) == len(asked)
@@ -313,8 +316,8 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         assert R.full_strangers(cfg) == []
     # The trial and its second look are the exam as it was then: one seating. Every later one has both.
-    for key in ("both_seatings", "old_tables"):
-        assert key not in trial and key not in second and version[key] is True
+    for key in ("both_seatings", "old_tables", "b0"):
+        assert key not in trial and key not in second and version[key]
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]

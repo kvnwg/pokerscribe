@@ -28,6 +28,10 @@ figure is what passes between them over the same five pairs of seats, in bb per 
 **The seven old tables** (the simulator's tuning bots) are played and reported while the new ones settle in. They
 decide nothing: nothing here reads them but the page and the ledger.
 
+**B0's score.** B0, the project's old rule engine, plays the first sessions of the same weak tables (``b0.py``). The
+page sets the version beside it, session by session. It decides nothing, but nobody may say that a version beats
+weak players unless it is ahead of B0 at every kind.
+
 **The verdicts.** "adopt"; "ready to adopt, strangers missing" (the same, but the exam has fewer than two
 full-size strangers, so nobody is adopted yet); "ready to adopt, only one seating" (an exam without the other
 seating, as its own trial was); "don't adopt" (it fails something, or it was measured at
@@ -135,6 +139,11 @@ def old_name(group: str, test: int, table: str) -> str:
     return f"{PREFIX}old-{group}-{test}-{table}.json"
 
 
+def b0_name(group: str, test: int, table: str) -> str:
+    """B0 at the weak table where the group's versions sit (``b0.py``)."""
+    return f"{PREFIX}b0-{group}-{test}-{table}.json"
+
+
 def attack_name(setting: str, agent: str, look: int, known: bool = False) -> str:
     return f"{PREFIX}{'known' if known else 'attack'}-{setting}-{agent}-{look}.json"
 
@@ -229,7 +238,7 @@ def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
     """Every figure of a version that is there."""
     r = row_config(cfg, name)
-    out: dict = {"tables": {}, "turned": {}, "old": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
+    out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
@@ -249,6 +258,10 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
         out["old"][t] = {"part": "old", "stranger": False, "tests": {
             k: {**{who: minus(x, r["agent"], r[who]) for who in ("best", "fixed")}, "hands": x["sessions"] * x["hands"],
                 "illegal": x["illegal"][x["names"].index(r["agent"])]} for k, x in lines.items()}}
+    for t in r["weak"] if r["version"] and cfg.get("b0") else ():
+        if cells := [x for k in (1, 2) if (x := beside_b0(cfg, got, r, k, t))]:
+            out["b0"][t] = {"sessions": sum(x["sessions"] for x in cells), "tests": len(cells),
+                            **{k: average([x[k] for x in cells]) for k in ("version", "b0", "minus")}}
     for s in LIMITS:
         if r["attack"] is True:
             out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"])
@@ -260,6 +273,18 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             out["br6"] = Fig(a["value"] - b["value"], math.hypot(a["se"], b["se"]))
             out["br6 alone"] = [Fig(x["value"], x["se"]) for x in (a, b)]
     return out
+
+
+def beside_b0(cfg: dict, got: Dict[str, dict], r: dict, test: int, table: str) -> Optional[dict]:
+    """A version and B0 at one weak table, over the sessions both have played: each by itself, and the difference."""
+    line, b0 = got.get(play_name(r["group"], test, table)), got.get(b0_name(r["group"], test, table))
+    if line is None or b0 is None or "kept" not in line or r["agent"] not in line["names"]:
+        return None
+    if (b0["seed"], b0["stream"], b0["hands"]) != (line["seed"], line["stream"], line["hands"]):
+        return None         # not the same cards
+    pairs = list(zip(line["kept"][line["names"].index(r["agent"])], b0["bb"]))
+    of = {"version": [a for a, _ in pairs], "b0": [b for _, b in pairs], "minus": [a - b for a, b in pairs]}
+    return {"sessions": len(pairs), **{k: figure(len(x), sum(x), sum(v * v for v in x)) for k, x in of.items()}}
 
 
 # --- the rule --------------------------------------------------------------------------------------
@@ -450,7 +475,8 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
             row["verdict"] = ONE_SEATING
             row["reasons"] = ["a clear win, and it fails nothing, but no strong file sat alone among five of it"]
     where = next(k for k, (a, b) in RANGES.items() if a <= cfg["seeds"]["test"][0] <= b)
-    return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"]}
+    return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"],
+            "b0": cfg.get("b0")}
 
 
 # --- the page and the ledger ---------------------------------------------------------------------
@@ -505,6 +531,20 @@ def turned_of(m: dict) -> List[str]:
     return out
 
 
+def beside(r: dict, m: dict) -> List[str]:
+    """B0's score beside the version's, and what may be said."""
+    out = ["## Beside B0, the old rule engine (reported, it decides nothing)", ""]
+    if m["b0"]:
+        out += ["| New players every session | Hands | This version | B0 | This version minus B0 | |", "| --- | --- | --- | --- | --- | --- |"]
+        out += [f"| {t} | {x['sessions'] * 300:,} | {show(x['version'], 1)} | {show(x['b0'], 1)} | {show(x['minus'], 1)} | {flag(x['minus'])} |"
+                for t, x in m["b0"].items()] + [""]
+    if any(m["b0"].get(t, {}).get("tests") != 2 for t in r["weak"]):
+        return out + ["B0 hasn't sat all of these tables, so **nobody may say that this version beats weak players.**"]
+    behind = [t for t, x in m["b0"].items() if flag(x["minus"]) != "ahead"]
+    return out + [f"It isn't clearly ahead of B0 at {', '.join(behind)}, so **nobody may say that it beats weak players.**" if behind
+                  else "It is ahead of B0 at every kind of weak player."]
+
+
 def card(got: dict, name: str) -> str:
     """One version's page."""
     row = got["rows"][name]
@@ -534,6 +574,8 @@ def card(got: dict, name: str) -> str:
         out += [f"## 2. Does it beat weaker players? {ASKED[j['won']['weak']]}", ""]
         out += tables_of(m, "weak", "New players every session", (("All weak tables", None),))
         out.append("")
+        if r["version"] and got["b0"]:
+            out += beside(r, m) + [""]
     if r["turned"]:
         out += ["## The other seating: one strong file among five of it", "",
                 "What the one file wins from five of this version, minus what it wins from five of today's best on the same cards. "

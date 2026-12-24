@@ -15,7 +15,7 @@ use std::time::Instant;
 use arena::{mix, play_sessions, Agent, SessionConfig, SessionRow};
 use serde_json::{json, Value};
 
-use crate::tables::{table, Kind, OTHERS};
+use crate::tables::{old_table, table, Kind, OTHERS};
 
 /// Who the arms play against.
 pub enum Others {
@@ -25,6 +25,16 @@ pub enum Others {
     Strong(Agent),
     /// The same five players every session: an old table ([`crate::tables::old_table`]).
     Five(Vec<Agent>),
+}
+
+impl Others {
+    /// The weak players a table's name stands for: one of the three kinds, or `old:NAME`.
+    pub fn weak(name: &str) -> Result<Others, String> {
+        match name.strip_prefix("old:") {
+            Some(old) => old_table(old).map(Others::Five),
+            None => Kind::named(name).map(Others::Weak).ok_or(format!("no kind is called {name}")),
+        }
+    }
 }
 
 /// A sum and a sum of squares over sessions.
@@ -74,6 +84,13 @@ pub fn lone(config: &SessionConfig, stream: u64, one: &Agent, arms: &[Agent]) ->
         }
     }
     Ok(rows)
+}
+
+/// The first `keep` sessions by themselves: each arm's bb/100 in every one, to three digits. A player
+/// who sits the same sessions elsewhere (B0, `tools/exam/b0.py`) is compared with them one by one.
+pub fn kept(rows: &[SessionRow], arms: usize, keep: usize) -> Value {
+    let round = |x: f64| (x * 1000.0).round() / 1000.0;
+    (0..arms).map(|a| rows.iter().take(keep).map(|r| round(r.bb_per_100[a])).collect::<Vec<_>>()).collect()
 }
 
 /// The line the job keeps.

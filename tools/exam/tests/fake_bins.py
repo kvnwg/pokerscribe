@@ -46,7 +46,8 @@ def main():
             return [n * mean, (n - 1) * n * se * se + n * mean * mean]
         # Alone among five of a better agent, the one wins less.
         x, se = [-level(plan, a, "turned") if lone else level(plan, a, t) for a in arms], plan.get("sd", 40.0) / n ** 0.5
-        print(json.dumps({"sessions": n, "hands": 300, "illegal": [0] * len(arms), "arms": [sums(v, se) for v in x], "minus": [
+        kept = {"kept": [[0.0] * int(get("--keep"))] * len(arms)} if "--keep" in ARGS else {}
+        print(json.dumps({**kept, "sessions": n, "hands": 300, "illegal": [0] * len(arms), "arms": [sums(v, se) for v in x], "minus": [
             {"a": i, "b": k, "sums": sums(x[i] - x[k], se if arms[i] != arms[k] else 0.0)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
     elif ME == "search" and ARGS[0] == "lbr6":
         first, n = int(get("--first-deal")), int(get("--deals"))

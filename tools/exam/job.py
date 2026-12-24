@@ -196,6 +196,7 @@ def check_config(cfg: dict) -> None:
              f"rows.{n}: {multiway_guard.MESSAGE}. The exam plays it only as a known bad version named in faulty")
         for x in (r["best"], r["fixed"], *r["pool"], *r["turned"]):
             need(not faulty(agents[x]), f"rows.{n}: a faulty searcher as an opponent")
+    need(cfg.get("b0") is None or cfg["b0"]["sessions"] >= 2, "b0: how many sessions of a weak table and test it plays")
     need(cfg.get("both_seatings") in (None, True), "both_seatings is true, or left out as in the exam's own trial")
     s = cfg["seeds"]
     used = [*s["test"], s["attack"]]
@@ -505,7 +506,8 @@ class Job:
                 out = self.run_all({name[:-5]: [
                     self.bins["exam"], "play", "--seed", seed, "--stream", x["stream"], "--table",
                     self.seated(x), "--arms",
-                    ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads, *more]
+                    ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads,
+                    *(["--keep", cfg["b0"]["sessions"]] if cfg.get("b0") and x["part"] == "weak" else []), *more]
                     for name, x in some.items()})
                 for name, x in some.items():
                     line = json.loads(out[name[:-5]])

@@ -602,6 +602,7 @@ dependencies = [
  "blueprint",
  "cfr",
  "eval",
+ "exam",
  "format",
  "lbr",
  "nlhe",
