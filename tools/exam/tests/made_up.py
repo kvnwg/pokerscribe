@@ -1,7 +1,10 @@
 """Made-up exam results with known answers: a config, and the files the job would have written for
 versions with these true gains and errors."""
 import copy
+import json
+import struct
 
+from tools.exam import make_config as MC
 from tools.exam import read as R
 
 SESSIONS = {"strong": 15000, "weak": 18000}
@@ -9,23 +12,28 @@ SHA = "0" * 64
 
 
 def config(rows=None, **more):
-    """An exam of one version, ``new``, against ``best`` and the fixed file ``rplus``."""
+    """An exam of one version, ``new``, against ``best`` and the fixed file ``rplus``, with two full-size
+    strangers and a row for each thing the exam must catch."""
     new = {"agent": "new", "group": "versions", "attack": True, "br6": True, "sessions": dict(SESSIONS)}
-    files = {n: {"file": n + ".bps", "bytes": 1, "sha256": SHA, "cards": "k200", "read": "never-all-in"}
-             for n in ("new", "best", "rplus", "cousin")}
+    files = {n: {"file": n + ".bps", "bytes": 1, "sha256": SHA, "cards": "k300" if n == "stranger" else "k200",
+                 "read": "never-all-in"} for n in ("new", "best", "rplus", "cousin", "stranger")}
     cfg = {
         "format": "exam/1", "name": "made-up", "engine": {}, "python": {}, "trainer": {}, "cargo": {}, "threads": 2, "at_once": 2,
-        "cards": {"k200": {"dir": "/k200", "files": {}}}, "files": files,
-        "trained": {"stranger": {"groups": 10, "cards_seed": 1, "seed": 1, "seconds": 2, "threads": 2, "linear": "1,2",
-                                 "read": "never-all-in"}},
-        "likeliest": {"likeliest": "rplus"},
-        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "stranger", "likeliest")},
-                   "thinker": "think:{rplus}&map=1"},
-        "best": "best", "fixed": "rplus", "pool": ["rplus", "cousin", "stranger"], "strangers": ["stranger"],
-        "rows": {"new": new, "likeliest": bad("likeliest", "br6", attack=True, br6=True), **(rows or {})},
+        "cards": {k: {"dir": "/" + k, "files": {}} for k in ("k200", "k300")}, "files": files,
+        "trained": {}, "processed": {"likeliest": {"of": "rplus", "how": "purify"}},
+        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "likeliest")}, "outsider": "outside",
+                   "twin": "blueprint:{rplus}&map=1", "thinker": "think:{rplus}&map=1",
+                   "big-pot": MC.FAULTY.replace("small", "cousin")},
+        "best": "best", "fixed": "rplus", "pool": ["rplus", "cousin", "stranger", "outsider"], "strangers": ["stranger", "outsider"],
+        "rows": {"new": new, "likeliest": bad("likeliest", "br6", attack=True, br6=True),
+                 "thinker": bad("thinker", "strangers", pool=["rplus", "stranger"], weak=list(R.WEAK), sessions={"strong": 3000, "weak": 3000}),
+                 "big-pot": bad("big-pot", "strong", best="cousin", fixed="cousin", pool=["cousin"], sessions={"strong": 400, "weak": 2}),
+                 "twin": {"agent": "twin", "same": "rplus", "best": "rplus", "attack": "not asked", "br6": "not asked",
+                          "sessions": {"strong": 300, "weak": 300}}, **(rows or {})},
         "attack": {"fcpa6": 1000, "wide-t": 1000}, "br6": {"iterations": 10, "linear": "1,2", "value_hands": 10},
         "known": {"setting": "fcpa6", "agent": "best", "fixed": "rplus", "deals": 10, "seed": 5, "mean": "+1.00", "se": "0.33"},
-        "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": [],
+        "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": ["big-pot"],
+        "outside": {"servers": 2, "threads": 3, "part": 4000},
     }
     cfg.update(more)
     return cfg
@@ -34,6 +42,12 @@ def config(rows=None, **more):
 def bad(agent, check, **more):
     return {"agent": agent, "bad": check, "best": "rplus", "pool": [], "weak": [], "attack": "not asked",
             "br6": "not asked", "sessions": {"strong": 2, "weak": 2}, **more}
+
+
+def strategy(text, menu="lean"):
+    """A strategy file's header with this betting menu, and ``text`` for its body."""
+    head = json.dumps({"game": {"menu": menu, "players": 6, "buckets": [169, len(text), 10, 10]}}).encode()
+    return b"PSBLUEP\n" + struct.pack("<II", 1, len(head)) + head + text.encode()
 
 
 def sums(mean, se, n):
@@ -80,14 +94,20 @@ def attacked(cfg, setting, agent, excess, sd, got, *, looks=5, known=False):
     return got
 
 
-def good_exam(cfg, gains, *, se=0.35, fcpa6=0.0, wide=0.0, br6=0.0):
-    """A sound exam, whole, in which ``new`` has these gains."""
+def good_exam(cfg, gains, *, se=0.35, fcpa6=0.0, wide=0.0, br6=0.0, thinker=None, pot=-24.0, twin=None, likeliest=30.3):
+    """A sound exam, whole, in which ``new`` has these gains. The bad versions have the audit's figures
+    (APPENDIX.md, sections 5 and 6): the thinking step +33 among copies and -6.4 among strangers, the
+    big-pot fault -24, only the likeliest move BR6 +254."""
     got = played(cfg, "new", gains, se)
-    for agent, f, w in (("new", fcpa6, wide), ("likeliest", 30.3, -11.0)):
+    played(cfg, "thinker", thinker or {"rplus": 33.0, "stranger": -6.4, "weak": 8.6}, 1.0, got)
+    played(cfg, "big-pot", {"cousin": pot}, 1.7, got)
+    played(cfg, "twin", twin or {}, 0.0, got)
+    for agent, f, w in (("new", fcpa6, wide), ("likeliest", likeliest, -11.0)):
         attacked(cfg, "fcpa6", agent, f, 40.0, got)
         attacked(cfg, "wide-t", agent, w, 70.0, got)
     for who, v in (("rplus", 5.0), ("new", 5.0 + br6), ("likeliest", 5.0 + 254.0)):
         got[R.br6_name(who)] = {"value": v, "se": 0.4}
+    got["exam-sources.json"] = {"trees": dict.fromkeys(cfg["files"], "lean")}
     known = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 3.0]        # +1.00 and its error 0.298
     got[R.attack_name("fcpa6", "best", 0, True)] = {"deals": known}
     got[R.attack_name("fcpa6", "rplus", 0, True)] = {"deals": [0.0] * 10}

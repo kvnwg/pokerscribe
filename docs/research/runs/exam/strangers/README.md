@@ -1,0 +1,17 @@
+# The exam's two full-size strangers
+
+The exam adopts nobody before two full-size strangers sit in it (`engine/crates/exam/README.md`, "The rule"). A
+stranger is a strong file that sorts cards in another way than ours. Prepared on 24 December 2026, $0. Nothing here
+is launched.
+
+| | What it is | Knows limps? | Where |
+| --- | --- | --- | --- |
+| 1 | The outside bot (Poker Sharingan, file B, 28.3 GB), search off | Yes, from every seat | `outside_bot/` |
+| 2 | Our own file on other card tables, 200 groups, the fast trainer | No, today's tree | `second/` |
+
+**Why one of each kind.** The lab's tree test read +0.68 against strangers that know limps and -0.51 against those that
+don't (`docs/research/runs/tree_choice/RESULTS.md`). Two strangers of one kind would favour one kind of version. The
+outside bot can call at every decision in its tree, so it is the first kind. So ours is the second kind.
+
+Seeds: 1,317,261 to 1,317,280 (`docs/research/seeds.json`, "exam-strangers"). Exam tables use the exam's tuning seeds
+1,316,640 to 1,316,649.

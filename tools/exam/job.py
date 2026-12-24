@@ -7,14 +7,17 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 
 1. ``exam-job.json``: the config's fingerprint. Another config on a started run is refused.
 2. ``exam-sources.json``: the engine source, this package, every strategy file and every card table
-   are the planned ones (sha256). Anything else: exit 2 before a hand is played.
+   are the planned ones (sha256), and which betting tree each strategy file plays (its header).
+   Anything else than planned, or BR6 left out for a file of the same tree: exit 2 before a hand is played.
 3. The programs are built from that source.
 4. ``exam-prepared.json``: what the machine makes itself. Small strangers (their own card groups
-   and a few minutes of training), their leaf tables if a searcher needs them, and files that play
-   only their likeliest move.
+   and a few minutes of training, or the file an earlier exam kept), their leaf tables if a searcher
+   needs them, and the spoiled files: only the likeliest move, or without the rare moves.
 5. The known reading, again on its old seeds. If it doesn't come out the same, the job stops here.
 6. Test 1 at every table, then test 2 (``exam play``), ``at_once`` tables at the same time. One file
-   a table. A table that is there is never played again.
+   a table. A table that is there is never played again. The outside bot's tables run beside them, in parts
+   (``exam-part-*``). Only ``tools/outside_bot/bot.py`` starts it: downloaded, checked and locked up
+   (``exam-lock.json``). If the lock doesn't hold, this run never starts it again (``exam-refused.json``).
 7. The attackers (LBR6), look by look, every version and the fixed file on the same deals, all at
    the same time. After each look the reader says who goes on.
 8. BR6 for the plain files, the same seeds for each.
@@ -33,6 +36,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import threading
@@ -42,17 +46,21 @@ from typing import Dict, List, Optional, Sequence
 
 from tools import multiway_guard
 from tools.exam import read as R
+from tools.outside_bot.bot import Bot
+from tools.outside_bot.job import FIRST_PORT
+from tools.outside_bot.job import Job as OutsideJob
 from tools.s1b_b.job import (EXIT_STOPPED, Failed, Refused, Stopped, kill_group, read_json, sha256_of,
                              tree_digest, write_json)
 
 FORMAT = "exam/1"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TRAINER = "docs/research/runs/audit_2026_12_23/programs/vec"        # the audit's small, fast trainer
-PYTHON_FILES = ("tools/exam/job.py", "tools/exam/read.py", "tools/multiway_guard.py", "tools/s1b_b/job.py")
+PYTHON_FILES = ("tools/exam/job.py", "tools/exam/read.py", "tools/multiway_guard.py", "tools/s1b_b/job.py",
+                "tools/outside_bot/bot.py", "tools/outside_bot/job.py", "tools/outside_bot/read.py")
 SHA = re.compile(r"^[0-9a-f]{12,64}$")       # whole, or its start as an older record has it
 NAME = re.compile(r"^[a-z0-9-]+$")
 BINS = ("exam", "search", "blueprint", "abstraction-build", "vec_lab")
-JOB, SOURCES, PREPARED = (R.PREFIX + x + ".json" for x in ("job", "sources", "prepared"))
+JOB, SOURCES, PREPARED, LOCK, REFUSED = (R.PREFIX + x + ".json" for x in ("job", "sources", "prepared", "lock", "refused"))
 SKIP = shutil.ignore_patterns("target", ".git", "__pycache__")
 ABS = ("river.abs", "turn.abs", "flop.abs")
 
@@ -77,7 +85,7 @@ def groups(cfg: dict) -> Dict[str, dict]:
 
 def plays(cfg: dict) -> List[dict]:
     """Every table in the order played. ``stream``: the table's number in its test, so that no two
-    tables of a test share cards."""
+    tables of a test share cards. A row's ``sessions`` may name a table that has a size of its own."""
     out = []
     for test in (1, 2):
         stream = 0
@@ -85,9 +93,33 @@ def plays(cfg: dict) -> List[dict]:
             for part, tables in (("strong", g["pool"]), ("weak", g["weak"])):
                 for t in tables:
                     out.append({"group": name, "test": test, "part": part, "table": t, "stream": stream,
-                                "arms": g["arms"], "sessions": g["sessions"][part]})
+                                "arms": g["arms"], "sessions": g["sessions"].get(t, g["sessions"][part])})
                     stream += 1
     return out
+
+
+def parts(cfg: dict) -> List[dict]:
+    """The outside bot's tables in parts of ``outside.part`` sessions, so that a stop loses little."""
+    out = []
+    for x in plays(cfg):
+        if R.outside(cfg, x["table"]):
+            size, n = cfg["outside"]["part"], x["sessions"]
+            out += [{**x, "sessions": min(size, n - a), "first": a, "name": R.part_name(x["group"], x["test"], x["table"], a // size)}
+                    for a in range(0, n, size)]
+    return out
+
+
+def together(lines: List[dict]) -> dict:
+    """The parts of a table as one: every figure in them is a sum over sessions."""
+    def add(*xs: List[float]) -> List[float]:
+        return [sum(v) for v in zip(*xs)]
+    counts = [x["outside"] for x in lines]
+    return {**lines[0], "sessions": sum(x["sessions"] for x in lines), "seconds": sum(x["seconds"] for x in lines),
+            "arms": [add(*v) for v in zip(*(x["arms"] for x in lines))], "illegal": add(*(x["illegal"] for x in lines)),
+            "minus": [{**v[0], "sums": add(*(m["sums"] for m in v))} for v in zip(*(x["minus"] for x in lines))],
+            "outside": {**counts[0], **{k: sum(c[k] for c in counts) for k in ("decisions", "asked", "refused", "bad_answers")},
+                        "sources": {k: sum(c["sources"].get(k, 0) for c in counts) for c in counts for k in c["sources"]},
+                        "examples": [e for c in counts for e in c["examples"]][:5]}}
 
 
 def attacked(cfg: dict) -> Dict[str, str]:
@@ -114,6 +146,20 @@ def faulty(agent: str) -> bool:
     return bool(multiway_guard.find([re.sub(r"{[^}.]*}", "FILE?tables=DIR", agent)]))
 
 
+def tree_of(path: str) -> Optional[str]:
+    """The betting tree a strategy file plays, from its own header: the game without its card groups and
+    without how the file stores it. None if it isn't a strategy file."""
+    try:
+        with open(path, "rb") as f:
+            if f.read(8) != b"PSBLUEP\n":
+                return None
+            game = json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
+    except (OSError, ValueError, KeyError, struct.error):
+        return None
+    game = {k: v for k, v in game.items() if k not in ("buckets", "groups")}
+    return hashlib.sha256(json.dumps(game, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def check_config(cfg: dict) -> None:
     def need(ok: bool, what: str) -> None:
         if not ok:
@@ -121,27 +167,46 @@ def check_config(cfg: dict) -> None:
 
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     files, trained, agents = cfg["files"], cfg["trained"], cfg["agents"]
-    known = set(files) | set(trained) | set(cfg["likeliest"])
-    need(len(known) == len(files) + len(trained) + len(cfg["likeliest"]), "a file's name is used twice")
+    processed = cfg["processed"]
+    known = set(files) | set(trained) | set(processed)
+    need(len(known) == len(files) + len(trained) + len(processed), "a file's name is used twice")
     for n in (*known, *agents, *cfg["rows"], *cfg["cards"]):
         need(NAME.match(n) is not None, f"{n}: names have small letters, digits and dashes")
     for n, f in files.items():
         need("/" not in f["file"] and f["bytes"] > 0 and f["cards"] in cfg["cards"], f"files.{n}")
         need(SHA.match(f.get("sha256") or "") is not None or bool(f.get("record")), f"files.{n}: a sha256 or its run's record")
-    need(all(x in files for x in cfg["likeliest"].values()), "likeliest: of a file in files")
+    for n, x in processed.items():
+        need(x["of"] in files and re.fullmatch(r"purify|threshold:0\.\d+", x["how"]) is not None, f"processed.{n}: of a file in files, and how")
+    for n, x in trained.items():
+        need(SHA.match(x.get("sha256") or "0" * 12) is not None, f"trained.{n}: a kept file's sha256")
     for n, a in agents.items():
         need("," not in a and " " not in a, f"agents.{n}: no commas or spaces")
         need(all(x.partition(".")[0] in known for x in re.findall(r"{([^}]*)}", a)), f"agents.{n}: a file nobody named")
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
+    need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
+    guests = [n for n in agents if R.outside(cfg, n)]
+    own = {files[f]["cards"] for f in (R.plain_file(cfg, cfg["best"]), R.plain_file(cfg, cfg["fixed"])) if f in files}
+    for n in cfg["strangers"]:
+        f = R.plain_file(cfg, n)
+        need(f not in processed and (f not in files or files[f]["cards"] not in own), f"strangers: {n} sorts cards as today's best or the fixed file does")
     for n in cfg["rows"]:
+        need("kind" not in cfg["rows"][n], f"rows.{n}: its kind comes from its agent's name, not from here")
+        need(cfg["rows"][n]["agent"] in agents, f"rows.{n}: an agent nobody named")
         r = R.row_config(cfg, n)
-        need({r["agent"], r["best"], r["fixed"], *r["pool"]} <= set(agents), f"rows.{n}: an agent nobody named")
-        need(r["kind"] in R.KINDS and set(r["weak"]) <= set(R.WEAK), f"rows.{n}: kind or weak tables")
+        need({r["best"], r["fixed"], *r["pool"]} <= set(agents), f"rows.{n}: an agent nobody named")
+        need(not {r["agent"], r["best"], r["fixed"]} & set(guests), f"rows.{n}: the outside bot is an opponent, nothing else")
+        need(set(r["weak"]) <= set(R.WEAK), f"rows.{n}: weak tables")
         need(r["bad"] in (None, *R.CHECKS), f"rows.{n}: bad names the check that must catch it")
+        need(r["same"] is None or (r["bad"] is None and r["same"] == r["best"] == r["fixed"] != r["agent"]
+                                   and agents[r["same"]] == agents[r["agent"]]),
+             f"rows.{n}: the fixed file under another name")
         for x in ("attack", "br6"):
             need(r[x] is True or (isinstance(r[x], str) and r[x]), f"rows.{n}: {x} is true, or the reason why not")
+        need(r["br6"] is not True or (r["plain"] and R.plain_file(cfg, r["fixed"]) is not None), f"rows.{n}: BR6 runs on plain files only")
         need(r["bad"] is not None or (r["pool"] == cfg["pool"] and r["weak"] == list(R.WEAK)),
              f"rows.{n}: a version sits the whole exam")
+        need(not r["version"] or (r["best"], r["fixed"]) == (cfg["best"], cfg["fixed"]),
+             f"rows.{n}: a version is measured against today's best and the fixed file")
         need(all(v >= 2 for v in r["sessions"].values()), f"rows.{n}: sessions")
         g = groups(cfg)[r["group"]]
         need((g["pool"], g["weak"], g["sessions"]) == (r["pool"], r["weak"], r["sessions"]),
@@ -150,6 +215,11 @@ def check_config(cfg: dict) -> None:
              f"rows.{n}: {multiway_guard.MESSAGE}. The exam plays it only as a known bad version named in faulty")
         for x in (r["best"], r["fixed"], *r["pool"]):
             need(not faulty(agents[x]), f"rows.{n}: a faulty searcher as an opponent")
+    need(all(a == R.OUTSIDE for a in agents.values() if a.startswith(R.OUTSIDE)), "agents: the outside bot has no address or options here")
+    need(len(guests) <= 1 and set(guests) <= set(cfg["strangers"]), "the outside bot is one stranger in the pool")
+    if guests:
+        o = cfg.get("outside") or {}
+        need(set(o) == {"servers", "threads", "part"} and all(isinstance(v, int) and v >= 1 for v in o.values()), "outside: servers, threads, part")
     s = cfg["seeds"]
     used = [*s["test"], s["attack"]]
     need(len(s["test"]) == 2 and len(set(used)) == 3, "three different seeds: two tests and the attackers")
@@ -170,7 +240,7 @@ def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
 
 class Job:
     def __init__(self, cfg: dict, folder: str, *, text: str, blueprint: Optional[str] = None,
-                 bins: Optional[str] = None, tick: float = 0.2, out=None, err=None):
+                 bins: Optional[str] = None, tick: float = 0.2, out=None, err=None, config_path: str = "", bot=None):
         self.cfg, self.dir = cfg, os.path.abspath(folder)
         self.work = os.path.join(self.dir, "work")      # never uploaded
         self.fingerprint = hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -182,7 +252,8 @@ class Job:
         self.given, self.tick = bool(bins), tick
         self.threads = cfg.get("threads") or os.cpu_count() or 1
         self.out, self.err = out or sys.stdout, err or sys.stderr
-        self.stop = threading.Event()
+        self.stop, self.given_up, self.grace = threading.Event(), threading.Event(), 2.0
+        self.config_path, self.make_bot = config_path, bot or Bot
         self.procs: Dict[str, subprocess.Popen] = {}
         self.step = 0
 
@@ -248,6 +319,9 @@ class Job:
                 out[name] = f.read()
         return out
 
+    # One command from any thread, beside whatever ``run_all`` is running (the outside bot's job has it).
+    alone = OutsideJob.run
+
     def run_one(self, what: str, cmd: Sequence, **more) -> str:
         return self.run_all({what: cmd}, **more)[what]
 
@@ -283,10 +357,17 @@ class Job:
             want[p] = sha
             if not os.path.isfile(p) or os.path.getsize(p) != f["bytes"]:
                 bad.append(f"{f['file']} is not there or has another size")
+        want.update({self.where(n)["path"]: t["sha256"] for n, t in cfg["trained"].items() if t.get("sha256")})
         with ThreadPoolExecutor(8) as ex:
             got = dict(zip(want, ex.map(lambda p: sha256_of(p) if os.path.isfile(p) else None, want)))
         bad += [f"{os.path.basename(p)} is not the planned file" for p in want if not (got[p] or "").startswith(want[p] or "?")]
-        write_json(self.dir, SOURCES, {"bad": bad, "sha256": {os.path.basename(p): s for p, s in got.items()}})
+        found = {"trees": {n: tree_of(self.path(f["file"])) for n, f in cfg["files"].items()}}
+        bad += [f"{cfg['files'][n]['file']} is not a strategy file" for n, t in found["trees"].items() if t is None]
+        for n in cfg["rows"]:
+            r = R.row_config(cfg, n)
+            if r["version"] and r["plain"] and r["br6"] is not True and R.same_tree(cfg, {SOURCES: found}, r["agent"], r["fixed"]) is not False:
+                bad.append(f"{n} plays the same tree as {r['fixed']}, so BR6 can't be left out")
+        write_json(self.dir, SOURCES, {"bad": bad, "sha256": {os.path.basename(p): s for p, s in got.items()}, **found})
         if bad:
             raise Refused("; ".join(bad))
 
@@ -320,7 +401,7 @@ class Job:
         if name in cfg["trained"]:
             return {"path": self.path(f"{R.PREFIX}{name}.bps"), "cards": os.path.join(self.work, name + "-cards"),
                     "read": cfg["trained"][name]["read"]}
-        return {**self.where(cfg["likeliest"][name]), "path": os.path.join(self.work, name + ".bps")}
+        return {**self.where(cfg["processed"][name]["of"]), "path": os.path.join(self.work, name + ".bps")}
 
     def agent(self, name: str) -> str:
         """An agent as the programs know it: ``{file}`` becomes the file with its card tables and
@@ -329,13 +410,18 @@ class Job:
             f, _, what = m[1].partition(".")
             w = self.where(f)
             return w["path"] if what == "path" else f"{w['path']}?tables={w['cards']}&read={w['read']}"
+        if R.outside(self.cfg, name):
+            return f"outside:127.0.0.1:{FIRST_PORT}-{FIRST_PORT + self.cfg['outside']['servers'] - 1}"
         return re.sub(r"{([^}]*)}", fill, self.cfg["agents"][name])
 
     def prepare(self) -> None:
-        """In three rounds, each side by side: the card tables; the trainings and the files that play
-        only their likeliest move; the leaf tables."""
+        """In three rounds, each side by side: the card tables; the trainings and the spoiled files; the
+        leaf tables."""
         cfg, rec = self.cfg, read_json(self.dir, PREPARED) or {}
-        at = {n: self.where(n) for n in (*cfg["trained"], *cfg["likeliest"])}
+        at = {n: self.where(n) for n in (*cfg["trained"], *cfg["processed"])}
+        for n, s in cfg["trained"].items():
+            if s.get("sha256"):
+                rec.setdefault(n, {"sha256": s["sha256"], "cards": s["cards"], "made": ["kept from an earlier exam"]})
 
         todo = {n: s for n, s in cfg["trained"].items() if not os.path.isfile(os.path.join(at[n]["cards"], "done"))}
         for n in todo:
@@ -353,7 +439,7 @@ class Job:
         new = {n: s for n, s in cfg["trained"].items() if not kept(n)}
         if new and any(self.got(R.play_name(x["group"], x["test"], x["table"])) for x in plays(cfg)):
             raise Refused(f"{', '.join(new)}: the file is gone, and tables were already played")
-        moves = [n for n in cfg["likeliest"] if not os.path.isfile(at[n]["path"] + ".done")]
+        spoiled = [n for n in cfg["processed"] if not os.path.isfile(at[n]["path"] + ".done")]
         made = {n: os.path.join(self.work, n + "-train") for n in new}
         cmds = {}
         for n, s in new.items():
@@ -367,16 +453,16 @@ class Job:
                 self.bins["vec_lab"], "train", "--spec", os.path.join(made[n], "spec.json"), "--rows",
                 os.path.join(made[n], "rows.bin"), "--out", made[n], "--wall", s["seconds"], "--threads",
                 min(s["threads"], self.threads), "--linear", s["linear"], "--seed", s["seed"], "--name", n]
-        for n in moves:
-            of = self.where(cfg["likeliest"][n])
-            cmds[n] = [self.bins["blueprint"], "post-process", "--strategy", of["path"], "--out", at[n]["path"], "--how", "purify",
-                       "--tables", of["cards"]]
+        for n in spoiled:
+            of = self.where(cfg["processed"][n]["of"])
+            cmds[n] = [self.bins["blueprint"], "post-process", "--strategy", of["path"], "--out", at[n]["path"], "--how",
+                       cfg["processed"][n]["how"], "--tables", of["cards"]]
         out = self.run_all(cmds, limit=1800 + sum(s["seconds"] for s in new.values()))
         for n, s in new.items():
             os.replace(os.path.join(made[n], f"{n}-{s['seconds']}.bps"), at[n]["path"])
             shutil.rmtree(made[n], ignore_errors=True)
             rec[n] = {"cards": cards[n], "sha256": sha256_of(at[n]["path"]), "made": out[n + "-train"].strip().splitlines()[-1:]}
-        for n in moves:
+        for n in spoiled:
             sha = sha256_of(at[n]["path"])
             if rec.get(n, {}).get("sha256") not in (None, sha):
                 raise Refused(f"{n} came out different on this machine")
@@ -431,25 +517,79 @@ class Job:
             self.progress("attackers", k + 1)
 
     # --- 6: the tables ---
+    def table(self, x: dict, threads: int) -> List[object]:
+        """The command that plays a table, or a part of one."""
+        more = ["--open-sealed", self.cfg["open_sealed"]] if self.cfg.get("open_sealed") else []
+        return [self.bins["exam"], "play", "--seed", self.cfg["seeds"]["test"][x["test"] - 1], "--stream", x["stream"], "--table",
+                x["table"] if x["part"] == "weak" else "strong:" + self.agent(x["table"]), "--arms",
+                ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--first", x.get("first", 0),
+                "--threads", threads, *more]
+
+    def played(self, name: str, x: dict, out: str) -> None:
+        line = json.loads(out)
+        if (line["sessions"], line["first"], len(line["arms"])) != (x["sessions"], x.get("first", 0), len(x["arms"])):
+            raise Failed(f"{name}: not the table asked for")
+        write_json(self.dir, name, {**line, "names": x["arms"], "seed": self.cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"]})
+
     def play(self) -> None:
         cfg = self.cfg
-        for test in (1, 2):
-            wanted = {name: x for x in plays(cfg) if x["test"] == test
-                      and not self.got(name := R.play_name(x["group"], test, x["table"]))}
-            seed = cfg["seeds"]["test"][test - 1]
-            more = ["--open-sealed", cfg["open_sealed"]] if cfg.get("open_sealed") else []
-            for some in batches(wanted, cfg["at_once"]):
-                out = self.run_all({name[:-5]: [
-                    self.bins["exam"], "play", "--seed", seed, "--stream", x["stream"], "--table",
-                    x["table"] if x["part"] == "weak" else "strong:" + self.agent(x["table"]), "--arms",
-                    ",".join(self.agent(a) for a in x["arms"]), "--sessions", x["sessions"], "--threads", self.threads, *more]
-                    for name, x in some.items()})
-                for name, x in some.items():
-                    line = json.loads(out[name[:-5]])
-                    if line["sessions"] != x["sessions"] or len(line["arms"]) != len(x["arms"]):
-                        raise Failed(f"{name}: not the table asked for")
-                    write_json(self.dir, name, {**line, "names": x["arms"], "seed": seed, "stream": x["stream"]})
-                self.progress("tables", test)
+        with ThreadPoolExecutor(1) as ex:
+            guest = ex.submit(self.outside)
+            try:
+                for test in (1, 2):
+                    wanted = {name: x for x in plays(cfg) if x["test"] == test and not R.outside(cfg, x["table"])
+                              and not self.got(name := R.play_name(x["group"], test, x["table"]))}
+                    for some in batches(wanted, cfg["at_once"]):
+                        out = self.run_all({name[:-5]: self.table(x, self.threads) for name, x in some.items()})
+                        for name, x in some.items():
+                            self.played(name, x, out[name[:-5]])
+                        self.progress("tables", test)
+            except BaseException:
+                self.given_up.set()     # the outside bot's tables end with the others
+                raise
+            guest.result()
+        self.read()
+
+    def ours(self) -> List[str]:
+        """What the outside bot must not be able to read (as in ``tools/outside_bot/job.py``)."""
+        cfg = self.cfg
+        must = [self.dir, self.bins["exam"], cfg["engine"]["path"], ROOT, *(c["dir"] for c in cfg["cards"].values()),
+                *(self.path(f["file"]) for f in cfg["files"].values())]
+        also = [self.config_path, "/root", "/etc/shadow", "/etc/passwd", "/opt/pscloud", "/var/lib/pscloud", "/run", "/root/.config/gcloud"]
+        return must + [p for p in also if p and os.path.exists(p)]
+
+    def outside(self) -> None:
+        """The outside bot's tables, beside the others: it answers slowly, so it has the whole step's time."""
+        cfg, o = self.cfg, self.cfg.get("outside")
+        todo = [x for x in parts(cfg) if not self.got(x["name"])]
+        if todo:
+            old = read_json(self.dir, REFUSED)
+            if old is not None:
+                raise Refused(f"refused before: {old['why']}")
+            t0 = time.monotonic()
+            bot = self.make_bot(os.path.join(self.work, "outside-bot"), self.alone, cargo=cfg["cargo"]["path"],
+                                env=cfg["cargo"]["env"], secret=self.ours())
+            try:
+                bot.fetch()
+                bot.build()
+                bot.start([FIRST_PORT + i for i in range(o["servers"])])
+                write_json(self.dir, LOCK, {"checks": bot.checks})
+                self.log(f"the outside bot is locked up and answers after {time.monotonic() - t0:.0f} s")
+                for x in todo:
+                    t0 = time.monotonic()
+                    self.played(x["name"], x, self.alone(x["name"][:-5], bot.beside(self.table(x, o["threads"])), limit=7200))
+                    self.log(f"{x['name']}: {time.monotonic() - t0:.0f} s")
+            except Refused as e:
+                write_json(self.dir, REFUSED, {"why": str(e)})
+                raise
+            finally:
+                bot.stop()
+        whole: Dict[str, List[str]] = {}
+        for x in parts(cfg):
+            whole.setdefault(R.play_name(x["group"], x["test"], x["table"]), []).append(x["name"])
+        for name, some in whole.items():
+            if not self.got(name):
+                write_json(self.dir, name, together([read_json(self.dir, n) for n in some]))
 
     # --- 8: BR6 ---
     def br6(self) -> None:
@@ -457,10 +597,7 @@ class Job:
         for who in answered(self.cfg):
             if self.got(R.br6_name(who)):
                 continue
-            file = re.fullmatch(r"blueprint:{([a-z0-9-]+)}&map=1", self.cfg["agents"][who])
-            if file is None:
-                raise Refused(f"BR6 can't run on {who}: it isn't a plain file")
-            w, out = self.where(file[1]), os.path.join(self.work, "answer.bps")
+            w, out = self.where(R.plain_file(self.cfg, who)), os.path.join(self.work, "answer.bps")
             line = json.loads(self.run_one(f"br6-{who}", [
                 self.bins["blueprint"], "respond", "--strategy", w["path"], "--tables", w["cards"], "--out", out,
                 "--iterations", b["iterations"], "--linear", b["linear"], "--threads", self.threads, "--seed", seed,
@@ -474,7 +611,8 @@ class Job:
     # --- 9: the reading ---
     def progress(self, what: str, k: int) -> None:
         cfg, self.step = self.cfg, self.step + 1
-        tables = 2 * len(batches({str(i): {} for i in range(len(plays(cfg)) // 2)}, cfg["at_once"]))
+        ours = sum(not R.outside(cfg, x["table"]) for x in plays(cfg)) // 2
+        tables = 2 * len(batches({str(i): {} for i in range(ours)}, cfg["at_once"]))
         self.say(iterations=self.step, target_iterations=tables + len(R.LOOKS) + len(answered(cfg)), step=what, part=k)
         self.read()
 
@@ -523,7 +661,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     with open(a.config, encoding="utf-8") as f:
         text = f.read()
     job = Job(json.loads(text), a.checkpoint_dir, text=text, bins=a.bins, tick=a.tick,
-              blueprint=None if a.bins else os.environ.get("PSCLOUD_ENGINE_BIN"))
+              blueprint=None if a.bins else os.environ.get("PSCLOUD_ENGINE_BIN"), config_path=os.path.abspath(a.config))
     signal.signal(signal.SIGTERM, job.on_signal)
     return job.run()
 

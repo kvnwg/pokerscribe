@@ -1,0 +1,11 @@
+# The bigger tree at full size (step 4.3 of the audit's plan)
+
+One full-size training of `six-mwi`: today's tree, plus limps from every seat, a pot-size raise in pots of three or more, and
+raises that grow with the limpers. The lab picked this tree (`../tree_choice/`). Nothing here is launched without the plan, its
+free check and an independent review.
+
+The tree is in the code as the table menu `six-mwi` (`engine/crates/abstract_game/README.md`), exactly the lab's
+`../audit_2026_12_23/programs/x21/specs/MWI.json`: 19,325,402 decision points and 8.25 billion slots at 200 card groups
+(`engine/crates/blueprint/tests/big_tree.rs`).
+
+**Seeds:** 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree", with the use of each).

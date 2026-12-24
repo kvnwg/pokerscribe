@@ -15,13 +15,18 @@ is adopted if it clearly wins question 1 or question 2 and fails nothing.
    For a plain file of an unchanged game also BR6: under 5.
 
 It fails something if the lower 97.5% bound, both tests together, isn't above -2 at every single kind
-of weak player and above -0.75 among strong files (-3 and -3 for a searcher), against today's best and
-against the fixed file; or if an attacker's bar isn't met.
+of weak player, above -0.75 among strong files, and above -0.75 among the strangers alone (-3 each time for
+a searcher), against today's best and against the fixed file; or if an attacker's bar isn't met.
 
-**The verdicts.** "adopt"; "don't adopt" (it fails something, or it was measured at full size and has
-no clear win); "not yet" (something is missing or was measured with too few hands to say, or the exam
-itself is at fault: the known reading didn't repeat, a known bad version got through, somebody
-played an illegal move).
+**The verdicts.** "adopt"; "ready to adopt, strangers missing" (the same, but the exam has fewer than two
+full-size strangers, so nobody is adopted yet); "don't adopt" (it fails something, or it was measured at
+full size and has no clear win); "not yet" (something is missing or was measured with too few hands to say,
+or the exam itself is at fault: the known reading didn't repeat, a known bad version got through, the same
+file under a second name didn't read exactly 0, somebody played an illegal move).
+
+**Nothing that loosens the rule is typed in.** Whether a version is a plain file or a searcher comes from its
+agent's name. Whether BR6 decides about a plain file comes from the betting trees in the files' own headers:
+in another tree than the fixed file's BR6 can't be compared, so it is reported and fcpa6 and wide-T decide.
 
 A test counts as full size when its standard error is no larger than planned (``KINDS``), an attacker when it
 has its planned deals (``DEALS``). With fewer, a condition can still fail if even its upper bound is past the limit.
@@ -36,8 +41,11 @@ import io
 import json
 import math
 import os
+import re
 import sys
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+
+from tools.outside_bot.read import TROUBLE
 
 WIN, STRANGER, Z95 = 2.5, 2.0, 1.96
 KINDS = {"file": {"weak": -2.0, "strong": -0.75, "se": 0.22}, "searcher": {"weak": -3.0, "strong": -3.0, "se": 1.25}}
@@ -49,8 +57,12 @@ DEALS = {"fcpa6": 100000, "wide-t": 22000}      # the attackers' planned deals
 RECORD = 0.25       # an attacker that stopped earlier still plays this share, for the record
 RANGES = {"tuning": (1316601, 1316700), "judging": (1316701, 1316800), "sealed": (1316801, 1316900)}
 PREFIX = "exam-"
+OUTSIDE = "outside"     # the agent that is the outside bot (tools/outside_bot/bot.py starts it)
 WEAK = ("formula", "amateur", "learned")
 CHECKS = ("strong", "strangers", "weak", "fcpa6", "wide-t", "br6")      # what can catch a bad version
+MUST_CATCH = ("strong", "strangers", "br6")     # every exam has a known bad version for each of these
+FULL_STRANGERS = 2      # so many full-size strangers before anybody is adopted
+READY = "ready to adopt, strangers missing"
 
 
 class Fig(NamedTuple):
@@ -98,6 +110,14 @@ def minus(line: dict, a: str, b: str) -> Fig:
 
 def play_name(group: str, test: int, table: str) -> str:
     return f"{PREFIX}play-{group}-{test}-{table}.json"
+
+
+def part_name(group: str, test: int, table: str, part: int) -> str:
+    return f"{PREFIX}part-{group}-{test}-{table}-{part:03d}.json"
+
+
+def outside(cfg: dict, agent: str) -> bool:
+    return cfg["agents"].get(agent) == OUTSIDE
 
 
 def attack_name(setting: str, agent: str, look: int, known: bool = False) -> str:
@@ -158,16 +178,56 @@ def attack(cfg: dict, got: Dict[str, dict], setting: str, agent: str, fixed: str
     return {"limit": limit, "state": state, "stop": stop, "record": figs[-1] if figs else None, "looks": len(figs), "done": done}
 
 
+def plain_file(cfg: dict, agent: str) -> Optional[str]:
+    """The file of an agent that plays a file and nothing else; None for any other agent."""
+    m = re.fullmatch(r"blueprint:{([a-z0-9-]+)}&map=1", cfg["agents"][agent])
+    return m[1] if m else None
+
+
 def row_config(cfg: dict, name: str) -> dict:
-    """A version's row with the exam's defaults filled in."""
-    return {**{"kind": "file", "best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK),
-               "bad": None, "group": name}, **cfg["rows"][name], "name": name}
+    """A version's row with the exam's defaults filled in. Its kind comes from its agent's name."""
+    r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
+            "group": name}, **cfg["rows"][name], "name": name}
+    searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
+    return {**r, "kind": "searcher" if searches else "file", "version": not (r["bad"] or r["same"]),
+            "plain": plain_file(cfg, r["agent"]) is not None}
+
+
+def full_strangers(cfg: dict) -> List[str]:
+    """The strangers that aren't small files of the exam's own."""
+    return [s for s in cfg["strangers"] if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
+
+
+def unusable(line: dict) -> int:
+    """The outside bot's answers at a table that could not be used. The arena counts each as one illegal move."""
+    return line["outside"]["refused"] + line["outside"]["bad_answers"] if "outside" in line else 0
+
+
+def guest(got: Dict[str, dict]) -> Optional[dict]:
+    """The outside bot over the whole exam, by its own run's rule (``tools/outside_bot/read.py``): with more than 1
+    in 100,000 answers refused, wrong or illegal, nothing that it played is read."""
+    lines = [x for n, x in got.items() if n.startswith(PREFIX + "play-") and "outside" in x]
+    if not lines:
+        return None
+    n = sum(x["outside"]["decisions"] for x in lines)
+    bad = sum(unusable(x) + sum(x["illegal"]) for x in lines)
+    stored = sum(x["outside"]["sources"].get("blueprint", 0) for x in lines)
+    return {"decisions": n, "unusable": sum(unusable(x) for x in lines), "too many": bad > TROUBLE * n,
+            "no stored answer": 1 - stored / n if n else 0.0, "examples": [e for x in lines for e in x["outside"]["examples"]][:3]}
+
+
+def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]:
+    """Whether two plain files play the same betting tree, by the headers the job has read. None: not known."""
+    trees = got.get(PREFIX + "sources.json", {}).get("trees", {})
+    x, y = (trees.get(cfg["processed"].get(f, {}).get("of", f)) for f in (plain_file(cfg, a), plain_file(cfg, b)))
+    return None if x is None or y is None else x == y
 
 
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
     """Every figure of a version that is there."""
     r = row_config(cfg, name)
-    out: dict = {"tables": {}, "attacks": {}, "br6": None, "illegal": 0, "missing": []}
+    out: dict = {"tables": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
+                 "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"])):
         for t in tables:
             cell = {}
@@ -178,7 +238,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
                     continue
                 cell[test] = {who: minus(line, r["agent"], r[who]) for who in ("best", "fixed")}
                 cell[test]["hands"] = line["sessions"] * line["hands"]
-                out["illegal"] += sum(line["illegal"])
+                out["illegal"] += sum(line["illegal"]) - unusable(line)
             out["tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": cell}
     for s in LIMITS:
         if r["attack"] is True:
@@ -189,6 +249,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             out["br6"] = Fig(0.0, 0.0)
         elif a and b:
             out["br6"] = Fig(a["value"] - b["value"], math.hypot(a["se"], b["se"]))
+            out["br6 alone"] = [Fig(x["value"], x["se"]) for x in (a, b)]
     return out
 
 
@@ -250,15 +311,27 @@ def judge(r: dict, m: dict) -> dict:
         if r["pool"]:
             f = pooled(m, "strong", who, (1, 2))
             cond("strong", f"strong files against {called[who]}", no_loss(f, limits["strong"], full["strong"]), f, limits["strong"])
+        if any(t["stranger"] for t in m["tables"].values()):        # its own kind can't make up for a loss to strangers
+            f = pooled(m, "strong", who, (1, 2), strangers=True)
+            cond("strangers", f"strangers alone against {called[who]}", no_loss(f, limits["strong"], full["strong"]), f, limits["strong"])
     for name, limit in LIMITS.items():
         if r["attack"] is True:
             a = m["attacks"][name]
             cond(name, f"attacker {name}", a["state"], a["stop"] and a["stop"]["figure"], limit)
-        elif not r["bad"]:
+        elif r["version"]:
             cond(name, f"attacker {name} can't read it: {r['attack']}", "open")
-    if r["br6"] is True:
-        f = m["br6"]
-        cond("br6", "attacker BR6", "open" if f is None else "holds" if f.mean < BR6 else "fails", f, BR6)
+    # BR6 always has a line. Between two trees it can't be compared: then fcpa6 and wide-T decide.
+    f, same = m["br6"], m["same tree"]
+    if r["br6"] is True and same is False:
+        cond("br6", "attacker BR6: the tree is another one, so fcpa6 and wide-T decide. " + (
+            "Not played yet" if f is None else "What BR6 wins in the file's own tree and in the fixed file's: "
+            + " and ".join(show(x) for x in m["br6 alone"])), "open" if f is None else "reported")
+    elif r["br6"] is True:
+        cond("br6", "attacker BR6", "open" if f is None or same is None else "holds" if f.mean < BR6 else "fails", f, BR6)
+    else:       # a plain file can't talk its way out of it
+        must = r["version"] and r["plain"] and same is not False
+        cond("br6", f"attacker BR6 can't be left out: {r['br6']}" if must else f"attacker BR6, not asked: {r['br6']}",
+             "open" if must else "not asked")
 
     states = [c["state"] for c in conds]
     if "fails" in states:
@@ -269,7 +342,7 @@ def judge(r: dict, m: dict) -> dict:
         verdict = "not yet" if "open" in (first, won["weak"]) else "don't adopt"
     reasons = [c["text"] + ": " + ("over the limit" if c["check"] in (*LIMITS, "br6") else "not shown to be above the limit")
                for c in conds if c["state"] == "fails"]
-    reasons += [c["text"] + ("" if "can't read" in c["text"] else ": not enough yet") for c in conds if c["state"] == "open"]
+    reasons += [c["text"] + ("" if ":" in c["text"] else ": not enough yet") for c in conds if c["state"] == "open"]
     if "holds" not in (first, won["weak"]):
         reasons.append("no clear win: " + "; ".join((
             {"fails": "it beats its own kind but not strangers" if won["strong"] == "holds" else "not among strong files",
@@ -284,11 +357,19 @@ def played(r: dict, m: dict) -> bool:
     return not (m["missing"] or any(not a["done"] for a in m["attacks"].values()) or (r["br6"] is True and m["br6"] is None))
 
 
-def caught(r: dict, m: dict, j: dict) -> bool:
-    """Whether a known bad version was refused for the reason it is known for."""
-    if r["bad"] == "strangers":     # it does win from its own kind, and that isn't taken for strength
-        return j["verdict"] != "adopt" and j["own"] is not None and j["own"].z >= WIN and j["strangers"] == "fails"
-    return j["verdict"] == "don't adopt" and any(c["check"] == r["bad"] and c["state"] == "fails" for c in j["conditions"])
+def failed(j: dict) -> set:
+    """The checks a version fails."""
+    return {c["check"] for c in j["conditions"] if c["state"] == "fails"}
+
+
+def caught(r: dict, j: dict) -> bool:
+    """Whether a known bad version was refused by the check it is known for."""
+    return j["verdict"] == "don't adopt" and r["bad"] in failed(j)
+
+
+def not_zero(m: dict) -> List[str]:
+    """The tables where the same file under a second name didn't read exactly 0 (played, not taken for granted)."""
+    return [t for t, x in m["tables"].items() if any(c["fixed"] != Fig(0.0, 0.0) for c in x["tests"].values())]
 
 
 def known_reading(cfg: dict, got: Dict[str, dict]) -> Optional[dict]:
@@ -318,31 +399,53 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
         if m["illegal"]:
             faults.append(f"{name}: {m['illegal']} illegal moves at its tables")
         if r["bad"]:
-            rows[name]["caught"] = caught(r, m, rows[name]["judged"])
-            if not rows[name]["caught"]:
+            rows[name]["right"] = caught(r, rows[name]["judged"])
+            if not rows[name]["right"]:
                 faults.append(f"the known bad version {name} " + (f"was not caught by {r['bad']}" if played(r, m) else "hasn't been played"))
-    if not any(row["config"]["bad"] for row in rows.values()):
-        faults.append("no known bad version was played")
+        if r["same"]:
+            wrong = not_zero(m)
+            rows[name]["right"] = played(r, m) and not wrong
+            if not rows[name]["right"]:
+                faults.append(f"{name}, the same file as {r['same']} under a second name, " + (
+                    f"didn't read exactly 0 at {', '.join(wrong)}" if wrong else "hasn't been played"))
+    for check in MUST_CATCH:
+        if not any(row["config"]["bad"] == check for row in rows.values()):
+            faults.append(f"it has no known bad version for the check: {check}")
+    if not any(row["config"]["same"] for row in rows.values()):
+        faults.append("it has no file under a second name")
+    out = guest(got)
+    if out and out["too many"]:
+        faults.append(f"too many of the outside bot's answers could not be used: {out['unusable']} of {out['decisions']:,}")
+    full = full_strangers(cfg)
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
-        j = row["judged"]
-        row["verdict"] = j["verdict"] if row["config"]["bad"] or not faults else "not yet"
-        row["reasons"] = j["reasons"] if row["config"]["bad"] else ["the exam: " + x for x in faults] + j["reasons"]
+        j, r = row["judged"], row["config"]
+        row["verdict"], row["reasons"] = j["verdict"], j["reasons"]
+        if r["same"]:
+            row["verdict"] = "the same" if row["right"] else "**not the same**"
+        elif r["version"] and faults:
+            row["verdict"], row["reasons"] = "not yet", ["the exam: " + x for x in faults] + j["reasons"]
+        elif row["verdict"] == "adopt" and len(full) < FULL_STRANGERS:
+            row["verdict"] = READY
+            row["reasons"] = [f"a clear win, and it fails nothing, but the exam has {len(full)} full-size strangers and needs {FULL_STRANGERS}"]
     where = next(k for k, (a, b) in RANGES.items() if a <= cfg["seeds"]["test"][0] <= b)
-    return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"]}
+    return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"], "outside": out}
 
 
 # --- the page and the ledger ---------------------------------------------------------------------
 
 ASKED = {"holds": "yes", "fails": "no", "open": "not settled"}
-CALLED = {"holds": "holds", "fails": "**fails**", "open": "not settled"}
+CALLED = {"holds": "holds", "fails": "**fails**", "open": "not settled", "reported": "reported only", "not asked": "not asked"}
 
 
 def show(f: Optional[Fig], digits: int = 2) -> str:
     return "" if f is None else f"{f.mean:+.{digits}f} ± {f.se:.{digits}f}"
 
 
+BEHIND = "**behind**"
+
+
 def flag(f: Optional[Fig]) -> str:
-    return "" if f is None else "**behind**" if f.z < -2 else "ahead" if f.z > 2 else ""
+    return "" if f is None else BEHIND if f.z < -2 else "ahead" if f.z > 2 else ""
 
 
 def tables_of(m: dict, part: str, title: str, more: Sequence[Tuple[str, Optional[bool]]]) -> List[str]:
@@ -370,8 +473,15 @@ def card(got: dict, name: str) -> str:
     out = [f"# {name}: {row['verdict']}", ""]
     if r["bad"]:
         out += [f"A known bad version. It must be refused by: {r['bad']}. "
-                f"{'It was.' if row['caught'] else '**It was not, or not yet: this exam can not be trusted.**'}", ""]
-    out += ["Why:", ""] + [f"- {x}" for x in row["reasons"] or ["a clear win, and it fails nothing"]]
+                f"{'It was.' if row['right'] else '**It was not, or not yet: this exam can not be trusted.**'}", ""]
+    if r["same"]:
+        out += [f"The same file as {r['same']} under a second name, really played. Every figure must be exactly 0. "
+                f"{'It was.' if row['right'] else '**It was not, or not yet: this exam can not be trusted.**'}", ""]
+    else:
+        out += ["Why:", ""] + [f"- {x}" for x in row["reasons"] or ["a clear win, and it fails nothing"]]
+    behind = [t for t, x in m["tables"].items() if len(x["tests"]) == 2 and flag(average([x["tests"][k]["best"] for k in (1, 2)])) == BEHIND]
+    if behind and r["version"]:
+        out += [f"- look at {', '.join(behind)}: it is behind there, whatever the averages say"]
     out += ["", f"Fails: {j['fails'] or 'nothing'}. bb/100 over today's best ({r['best']}) in the same seat on the same cards, "
             "one standard error after the ±. The fixed file is " + r["fixed"] + ".", ""]
     if r["pool"]:
@@ -407,14 +517,18 @@ def page(got: dict) -> str:
     for name, row in got["rows"].items():
         j = row["judged"]
         won = [ASKED[j["won"][k]] if row["config"][t] else "not asked" for k, t in (("strong", "pool"), ("weak", "weak"))]
-        out.append(f"| {name}{' (known bad)' if row['config']['bad'] else ''} | {row['verdict']} | {j['fails'] or 'nothing'} | "
+        what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
+        out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
     if k:
         out += ["", f"The known reading: {' ± '.join(k['now'])}, written down {' ± '.join(k['then'])}: {'the same' if k['same'] else '**not the same**'}."]
+    if o := got["outside"]:
+        out += ["", f"The outside bot decided {o['decisions']:,} times, {100 * o['no stored answer']:.1f}% without a stored answer. "
+                f"{o['unusable']} answers could not be used (allowed: 1 in {1 / TROUBLE:,.0f})."]
     s = got["seeds"]
     out += ["", f"Seeds ({got['range']}): tests {s['test'][0]} and {s['test'][1]}, attackers {s['attack']}.", ""]
-    order = sorted(got["rows"], key=lambda n: bool(got["rows"][n]["config"]["bad"]))
+    order = sorted(got["rows"], key=lambda n: not got["rows"][n]["config"]["version"])
     return "\n".join(out) + "\n" + "\n".join(card(got, n) for n in order)
 
 
@@ -423,7 +537,7 @@ LEDGER = ("exam", "seeds", "version", "verdict", "fails", "strong", "strong_se",
 
 
 def ledger(got: dict) -> str:
-    """One line for each version (known bad ones aren't versions), under a header."""
+    """One line for each version (the exam's own checks aren't versions), under a header."""
     def two(f: Optional[Fig]) -> List[str]:
         return ["", ""] if f is None else [f"{f.mean:.2f}", f"{f.se:.2f}"]
 
@@ -432,7 +546,7 @@ def ledger(got: dict) -> str:
     w.writerow(LEDGER)
     for name, row in got["rows"].items():
         m, j = row["measured"], row["judged"]
-        if row["config"]["bad"]:
+        if not row["config"]["version"]:
             continue
         weak = {t: average([c["tests"][k]["best"] for k in (1, 2)]) for t, c in m["tables"].items()
                 if c["part"] == "weak" and len(c["tests"]) == 2}
