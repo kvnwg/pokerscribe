@@ -1,4 +1,5 @@
 """Reads the trial: python3 read.py trial-formula.csv trial-amateur.csv trial-learned.csv
+--skip=8 leaves the first 8 sessions of each kind out (the check on the timing run's seeds, check-*.csv).
 
 For each kind and for the average of the three, by session: the council minus plain B, priced and in chips.
 The rule is COUNCIL_ON_B.md, section 4: it pays on B if the priced average is above 0 by 2.5 standard errors.
@@ -25,11 +26,13 @@ def sessions(path, what, arm):
     return [of[arm, s] - of[plain, s] for s in order]
 
 
-def main(paths):
+def main(args):
+    skip = sum(int(a[7:]) for a in args if a.startswith("--skip="))
+    paths = [a for a in args if not a.startswith("--")]
     arms = sorted({r["arm"] for r in csv.DictReader(open(paths[0]))} - {"plain"})
     for arm in arms:
         for what in ("priced", "played"):
-            kinds = [sessions(p, what, arm) for p in paths]
+            kinds = [sessions(p, what, arm)[skip:] for p in paths]
             for path, xs in zip(paths, kinds):
                 print(f"{arm}  {what:7} {path:22} {len(xs)} sessions  %+.2f ± %.2f" % mean_and_error(xs))
             m, se = mean_and_error([sum(x) / len(x) for x in zip(*kinds)])

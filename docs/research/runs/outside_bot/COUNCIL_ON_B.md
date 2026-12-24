@@ -1,7 +1,8 @@
 # The council on the outside bot's file B
 
 24 December 2026, $0. **Status: the council pays on B. At the three weak kinds it wins 14.3 ± 0.9 bb/100 more than plain B** (section 4), played on B's real file with our own reader.
-Nothing is adopted by it. One check of that figure is still running. The older page, for the way through B's server, is in this file's history.
+Eighty fresh sessions a kind say the same: +14.3 ± 1.2.
+Nothing is adopted by it. The older page, for the way through B's server, is in this file's history.
 
 **Three things to know:**
 
@@ -70,9 +71,10 @@ another one". A strong player who doesn't follow the rule to the letter then loo
 - The other session counted the same through the server: 0.29, 0.25 and 0.17% of B's decisions.
 - **What it leaves lying:** being quiet doesn't mend B's rule. At a table of calling stations a third of B's decisions come from it. That is a matter of the base, not of the council.
 
-**For the second version of the council ("pays first"): one place says "this hand doesn't count", `Council::hand_counts`.** It is asked before any gate, so it doesn't matter
-which gate there is. An account has to ask it once the hand is over, with that player's `Reading::gap`, and book nothing if it says no. One thing is left for them: a hand whose cards are shown can
-have met a gap even if few others did. An account that books by the shown cards should also ask `File::unstored` for exactly that hand.
+**The safer version of the council (#363, `pays=`) and the gaps fit together.** Its account books what a player gives away in hands with shown cards. If at one of that player's moves B has no stored answer for
+exactly those cards, the hand now books nothing, neither a gift nor a gain: there is no move of B to compare with. That is one condition in `account.rs`, with a test: on the toy with the hole, the rule
+taken at its word would have booked 206 of 316 such hands. A hand in which only *other* cards of that player met a gap is still booked, because the shown cards say all there is to know. The quiet
+rule comes before any gate, so it doesn't matter which gate the council has.
 
 ## 4. The trial
 
@@ -117,6 +119,9 @@ listed its moves in another order then, and the tables were others). So the same
 8 are read beside the old ones. **The 80 new ones are the check:** if their priced average is within 2.5 errors of the difference from +14.3, the early figure was luck. If not, the trial isn't to be used before
 the cause is found.
 
+**The check holds: +14.3 ± 1.2** on the 80 new sessions a kind (formula +14.9 ± 2.0, amateur +14.1 ± 2.3, learned +13.7 ± 2.0; chips +14.9 ± 1.6). The difference from the trial is 0.0 ± 1.6. The first 8
+sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables were bad luck, and 8 sessions a kind are too few to say anything, even as a hint.
+
 ## 5. What is built, and what isn't
 
 | | State |
@@ -126,19 +131,29 @@ the cause is found.
 | Nothing changes on our own files | Checked against #351 on a lab file: the same rows to the last digit in 16 sessions with memory, without, and without a salt (again after the last merge); the same 40 deals of fcpa6 (before it) |
 | Tests of the arena, council, exam and outside crates, search's own and the new one on the name | 220 pass, 2 are the usual slow ones left for the night |
 | Speed (the trial, 4 threads) | A decision takes 6 to 12 ms in the middle and 42 to 78 at 99%. 3 of 209,000 took more than 250 ms, the slowest 275. The notes are 32 to 54 ms more for each decision. The higher figures are from the first kind, when tests ran beside it |
-| The trial | Played: +14.3 ± 0.9 |
+| The trial | Played: +14.3 ± 0.9, and +14.3 ± 1.2 on fresh sessions |
+| The same for the safer version (#363), its account included | Built, as a second patch |
 | **Next, in this order** | |
-| 1. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
-| 2. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
+| 1. The same trial for the safer version, on the same tables and cards | When #363's bars 1 and 3 are read. The rule and the command are below |
+| 2. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
+| 3. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
 
-**Where the code is.** On the reader's branch, which isn't on main yet. Until this has a branch of its own it lies here as a patch, one commit (the raw output is in `council_on_b/results.txt`):
+**The trial of the safer version, written before it runs.** As in section 4, with `--arms 'salt=1&home=seat&pays=0.06&credit=7.5'` (or what #363 settles on), tables 1,316,636 and cards 1,317,191 again, on purpose:
+then the two versions meet the same players with the same cards. It pays on B if its priced average is above 0 by 2.5 errors. What the safety costs is the difference between the two versions, session by session; that
+is reported and decides nothing here.
+
+**Where the code is.** On branches that aren't on main yet. Until this has a branch of its own it lies here as a patch, one commit with its tests (the raw output is in `council_on_b/results.txt` and `trial/`):
+
+| Patch in `council_on_b/` | Goes onto |
+| --- | --- |
+| `council-on-b.patch` | `claude/outside-reader-1` (8f15c2d2), or main once that is in |
+| `council-on-b-pays.patch`: the same and the account's rule | `claude/council-7` (a82e2f5e) with `claude/outside-reader-1` merged in, or main once both are in |
 
 ```
-git checkout -b claude/council-on-b origin/claude/outside-reader-1       # 8f15c2d2
 git show origin/claude/outside-base-1:docs/research/runs/outside_bot/council_on_b/council-on-b.patch | git am
 ```
 
-- **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** This patch replaces it.
+- **The reader's branch has the name `council:plcp:` too, but without the treatment of the gaps.** The patch replaces it.
 - **Found on the way:** the reader's plain `plcp:` name let a table with an ante through, though its comment says it doesn't. The patch refuses it.
 - **The freeze:** `FROZEN.md` names the whole `engine/` folder. On our own files not one move changes, so the version is the same; but the folder isn't, and the freeze needs a line
   about that when this is merged.

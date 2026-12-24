@@ -11793,6 +11793,18 @@ groups, 18M rounds on 4 threads, several averages from one training. Rule writte
 - Seeds 1,317,341 to 1,317,348; 1,317,349 to 1,317,360 are unused. They aren't in the exam.
 - **What they were for:** the council, frozen before anybody on its side opened this, wins 32.3 ± 2.8 more from them than the plain file (`runs/council/PLAN.md`, "The blind check").
 
+## The council on the outside bot's file: it pays there too (24 Dec 2026, $0)
+
+Our council on top of file B, read by our own reader. Page, rule and raw results: `runs/outside_bot/COUNCIL_ON_B.md`, `council_on_b/` there. The code is a patch there until the reader is on main.
+
+- **The council (frozen, *with* memory) against plain B at the three weak kinds: +14.3 ± 0.9 priced** (formula +14.8 ± 1.4, amateur +16.0 ± 1.7, learned +12.0 ± 1.3), chips +13.0 ± 1.3.
+  167 sessions a kind, tuning tables 1,316,636, cards 1,317,191. The rule was pushed before it ran. Nothing is adopted by it.
+- **Fresh sessions say the same: +14.3 ± 1.2** (80 a kind, tables 1,316,638, cards 1,317,130). They were played because the 8 sessions a kind before them, for the time, had said +1.6 ± 3.8.
+- **Where B has no stored answer it plays a rule**, and the council took equally good players for weak ones because of it (on a toy 94% of them after 300 hands). Now such a move never speaks against
+  anybody and the council is quiet for the rest of the hand: 0 of 200. On B that is 0.24 to 0.32% of the decisions at the weak kinds, 35% among five calling stations.
+- **Tried and worse:** writing nothing into the notes about such a hand. The gate then opened against 0.5 to 1% of the good players.
+- Not measured: strong players, attackers, and the faker who knows the council's rule, on B.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

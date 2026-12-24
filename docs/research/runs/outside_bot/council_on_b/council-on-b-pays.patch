@@ -1,0 +1,1416 @@
+From 081d273835799679da920eb99a4b42cca8ed29c4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:03:49 +0000
+Subject: [PATCH] The council on the outside bot's file:
+ council:plcp:FILE?tables=DIR, what it does where nothing is stored, and its
+ account
+
+- `council:plcp:FILE?tables=DIR&...` stands on our own reader of the outside bot's file, as an agent and as a
+  strategy the attackers read.
+- Where the file has no stored answer the bot plays a rule, and the council took that for "our file always does
+  this". Now such a move counts for the gate and the notes as if our file would surely have made it, and the
+  council is quiet for the rest of the hand (`gaps.rs`). `quiet=X|off` is the switch.
+- The account of `pays=` books nothing for a shown hand that met such a gap, neither a gift nor a gain.
+- Our own files always have an answer, so nothing changes on them.
+- The outside bot's file refuses a table with an ante, under the council and by itself (`plcp:` alone was let in).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
+---
+ engine/crates/arena/agents.json             |   2 +-
+ engine/crates/council/Cargo.toml            |   2 +-
+ engine/crates/council/README.md             |  16 ++
+ engine/crates/council/examples/gaps.rs      | 119 ++++++++++++++
+ engine/crates/council/examples/lab.rs       |  17 +-
+ engine/crates/council/src/account.rs        |  10 +-
+ engine/crates/council/src/agent.rs          |  79 +++++++--
+ engine/crates/council/src/fixed.rs          |  45 ++++--
+ engine/crates/council/src/gaps.rs           |  71 +++++++++
+ engine/crates/council/src/lib.rs            |  16 +-
+ engine/crates/council/src/notes.rs          |   6 +-
+ engine/crates/council/src/reading.rs        | 122 ++++++++++----
+ engine/crates/council/tests/common/holed.rs |  70 ++++++++
+ engine/crates/council/tests/gaps.rs         | 167 ++++++++++++++++++++
+ engine/crates/council/tests/pays.rs         |  44 +++++-
+ engine/crates/outside/src/plcp/reader.rs    |  18 +++
+ engine/crates/search/src/agents.rs          |  32 ++--
+ engine/crates/search/tests/council_name.rs  |  93 +++++++++++
+ 18 files changed, 842 insertions(+), 87 deletions(-)
+ create mode 100644 engine/crates/council/examples/gaps.rs
+ create mode 100644 engine/crates/council/src/gaps.rs
+ create mode 100644 engine/crates/council/tests/common/holed.rs
+ create mode 100644 engine/crates/council/tests/gaps.rs
+ create mode 100644 engine/crates/search/tests/council_name.rs
+
+diff --git a/engine/crates/arena/agents.json b/engine/crates/arena/agents.json
+index 4ecbcbc9..d2f2aa97 100644
+--- a/engine/crates/arena/agents.json
++++ b/engine/crates/arena/agents.json
+@@ -25,7 +25,7 @@
+     {"name": "search:", "form": "search:FILE[?tables=DIR][&map=1]", "what": "the heads-up searcher on a strategy file", "match": "engine", "strategy": false, "lbr6": null, "lbr6_why": "lbr6 reads no heads-up search agent (engine/crates/lbr6/README.md, \"Any agent\")", "memory": false},
+     {"name": "pfsearch:", "form": "pfsearch:FILE[?tables=DIR][&read=RULES][&pf-OPTION=VALUE...]", "what": "a table strategy file with search before the flop in pots of two", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": false},
+     {"name": "search6:", "form": "search6:FILE[?OPTION=VALUE&...]", "what": "the six-max searcher on a table strategy file; with adapt=on it remembers players", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": false},
+-    {"name": "council:", "form": "council:FILE[?tables=DIR][&read=RULES][&map=1][&kinds=GTDR|none][&notes=on|off][&gate=on|off][&salt=N][&asked=N][&set=N][&home=salt|seat][&limit=MS]", "what": "a strategy file and the council: another move only when four kinds of model of weaker players agree; with salt=N a fixed strategy, which says its chances", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": true},
++    {"name": "council:", "form": "council:FILE[?tables=DIR][&read=RULES][&map=1][&kinds=GTDR|none][&notes=on|off][&gate=on|off][&quiet=X|off][&salt=N][&asked=N][&set=N][&home=salt|seat][&limit=MS]", "what": "a strategy file and the council: another move only when four kinds of model of weaker players agree; with salt=N a fixed strategy, which says its chances; FILE may be plcp:FILE, the outside bot's", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": true},
+     {"name": "think:", "form": "think:FILE[?tables=DIR][&read=RULES][&map=1][&n=50][&heat=1]", "what": "a known bad version, for the exam: the audit's quick thinking step, which takes everybody for a copy of its own file", "match": "engine", "strategy": false, "lbr6": null, "lbr6_why": "every hand of a range would need its own play-outs", "memory": false},
+     {"name": "overfold:", "form": "overfold:FOLD[:THRESHOLD]", "what": "a test player that folds too often to big bets", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+     {"name": "no-own-limp:", "form": "no-own-limp:NAME", "what": "the agent NAME, never limping itself", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+diff --git a/engine/crates/council/Cargo.toml b/engine/crates/council/Cargo.toml
+index 63f9639a..934e31a4 100644
+--- a/engine/crates/council/Cargo.toml
++++ b/engine/crates/council/Cargo.toml
+@@ -11,8 +11,8 @@ arena = { path = "../arena" }
+ blueprint = { path = "../blueprint" }
+ eval = { path = "../eval" }
+ lbr = { path = "../lbr" }
+-outside = { path = "../outside" }
+ nlhe = { path = "../nlhe", features = ["eval"] }
++outside = { path = "../outside" }
+ 
+ [dev-dependencies]
+ exam = { path = "../exam" }
+diff --git a/engine/crates/council/README.md b/engine/crates/council/README.md
+index ff57d865..97b71201 100644
+--- a/engine/crates/council/README.md
++++ b/engine/crates/council/README.md
+@@ -54,6 +54,21 @@ Two switches come on top (`notes.rs`):
+     and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
+     every chance for 20 hands opens the gate all the same.
+ 
++## On the outside bot's file
++
++`council:plcp:FILE?tables=DIR` stands on the outside bot's file, read by our own reader (`outside::plcp`), and takes every option but `read=`.
++That file has gaps: hands and spots without a stored answer, where the bot plays a rule on hand strength. There (`gaps.rs`):
++
++- **A gap never speaks against anybody.** For the gate and the notes it counts as if the file would surely have made the player's move.
++- **The council is quiet:** the file's own move is made if our hand has no stored answer, and for the rest of the hand if at a move of somebody still in
++  more than one in twenty of the hands that player could hold had none.
++- **One place says "this hand doesn't count":** `Council::hand_counts`. It is asked before any gate.
++- **The account of `pays=` books nothing** for a shown hand that met a gap at one of the player's moves, neither a gift nor a gain.
++- `quiet=X` sets another share, `quiet=1` leaves only the first rule, `quiet=off` neither.
++
++Our own files always have an answer. On them nothing changes. `--example gaps` counts how often it happens at a table.
++`docs/research/runs/outside_bot/COUNCIL_ON_B.md` has the figures and the reasons.
++
+ ## Use
+ 
+ As an agent (`engine/crates/arena/agents.json`), wherever a program takes a name:
+@@ -63,6 +78,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in&map=1
+ council:FILE?tables=DIR&notes=off&gate=off
+ council:FILE?tables=DIR&kinds=GTD
+ council:FILE?tables=DIR&salt=1
++council:plcp:FILE?tables=DIR&salt=1&home=seat
+ ```
+ 
+ - `kinds=` leaves a kind out, for a test at a table made from that kind. `kinds=none` is the plain file.
+diff --git a/engine/crates/council/examples/gaps.rs b/engine/crates/council/examples/gaps.rs
+new file mode 100644
+index 00000000..dfb354b1
+--- /dev/null
++++ b/engine/crates/council/examples/gaps.rs
+@@ -0,0 +1,119 @@
++//! How often the file under the council has no stored answer, and so how often the council is quiet
++//! (`council::gaps`). The plain file sits at a table, and every hand is read again afterwards: no council plays.
++//!
++//! ```text
++//! gaps --file 'plcp:FILE?tables=DIR' --table formula|amateur|learned|stations|copies --tables N --seed N
++//!      [--sessions 40] [--hands 300] [--threads 4]
++//! ```
++//!
++//! `--tables` is the exam's seed for the weak players and `--seed` the council's own for the cards, as in `lab`.
++//! `stations` are five players who only check and call, `copies` five of the file itself.
++
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
++use council::agent::{agent, Council, Named};
++use council::fixed::{turned, Followed};
++use lbr::PublicState;
++use nlhe::{Config, State};
++
++/// The shares of a player's hands above which the council might be quiet.
++const SHARES: [f64; 9] = [0.0, 0.001, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 0.9];
++
++#[derive(Clone, Copy, Default)]
++struct Count {
++    /// Our decisions, and those with no stored answer for our own hand.
++    decisions: u64,
++    ours: u64,
++    /// By share: decisions at which somebody still in has moved in a bigger gap.
++    quiet: [u64; SHARES.len()],
++    /// The two together.
++    either: [u64; SHARES.len()],
++    /// Hands of the others in which they moved at all, and by share those with a bigger gap.
++    hands: u64,
++    read: [u64; SHARES.len()],
++}
++
++fn main() {
++    let mut args: HashMap<String, String> = HashMap::new();
++    let mut words = std::env::args().skip(1);
++    while let Some(key) = words.next() {
++        let value = words.next().unwrap_or_else(|| panic!("{key} needs a value"));
++        args.insert(key.trim_start_matches("--").into(), value);
++    }
++    let get = |key: &str, usual: &str| args.get(key).cloned().unwrap_or(usual.into());
++    let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
++    let name = get("file", "");
++    let file = Named::parse(&name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{e}"));
++    let none = Named::parse("x?kinds=none&notes=off&gate=off&salt=1&home=seat").expect("options").options;
++    let plain = agent("plain", Arc::new(Council::new(Arc::clone(&file), none)));
++    let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
++    assert!((1_317_111..=1_317_200).contains(&seed), "--seed: one of the council's");
++    let kind = exam::Kind::named(&table);
++    assert!(kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
++    let five = |session: u64| -> Vec<Agent> {
++        match (kind, table.as_str()) {
++            (Some(kind), _) => exam::table(kind, weak, session).expect("a tuning seed"),
++            (_, "stations") => vec![arena::bots::builtin("call").expect("a bot"); 5],
++            (_, "copies") => vec![plain.clone(); 5],
++            _ => panic!("--table: no table {table}"),
++        }
++    };
++    let config = SessionConfig {
++        hands: number("hands", "300") as u32,
++        threads: number("threads", "4") as usize,
++        ..SessionConfig::new(seed, number("sessions", "40"))
++    };
++    let game = Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table");
++    let all: Mutex<Count> = Mutex::default();
++    let seen = |x: SessionSeen<'_>| {
++        let us = x.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
++        let mut count = Count::default();
++        let mut followed = Followed::default();
++        let mut at = turned(&State::new(&game, *x.hand.state.deal()).expect("the same cards"));
++        for m in x.hand.state.history() {
++            if m.seat as usize == us {
++                followed.follow(&at, us);
++                let mut ours = [false];
++                file.unstored(&PublicState::new(&at), &[at.hole_cards(us)], &mut ours);
++                let live = (0..6).filter(|&p| p != us && !at.is_folded(p));
++                let gap = live.map(|p| followed.gap(&*file, p)).fold(0.0, f64::max);
++                count.decisions += 1;
++                count.ours += ours[0] as u64;
++                for (k, share) in SHARES.iter().enumerate() {
++                    count.quiet[k] += (gap > *share) as u64;
++                    count.either[k] += (gap > *share || ours[0]) as u64;
++                }
++            }
++            at.apply(m.action).expect("a legal move");
++        }
++        followed.follow(&at, us);
++        for p in (0..6).filter(|&p| p != us && x.hand.state.history().iter().any(|m| m.seat as usize == p)) {
++            let gap = followed.gap(&*file, p);
++            count.hands += 1;
++            SHARES.iter().zip(&mut count.read).for_each(|(share, n)| *n += (gap > *share) as u64);
++        }
++        let mut all = all.lock().expect("no thread has died");
++        all.decisions += count.decisions;
++        all.ours += count.ours;
++        all.hands += count.hands;
++        for k in 0..SHARES.len() {
++            all.quiet[k] += count.quiet[k];
++            all.either[k] += count.either[k];
++            all.read[k] += count.read[k];
++        }
++    };
++    let rows = play_sessions(&config, std::slice::from_ref(&plain), &five, &seen).expect("a table");
++    let all = *all.lock().expect("no thread has died");
++    let of = |a: u64, b: u64| 100.0 * a as f64 / b.max(1) as f64;
++    println!(
++        "{table}, tables {weak}, cards {seed}: {} hands, {} decisions of ours, {:.3}% without a stored answer; {} hands of others",
++        rows.len() as u64 * config.hands as u64, all.decisions, of(all.ours, all.decisions), all.hands
++    );
++    println!("a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others");
++    for (k, share) in SHARES.iter().enumerate() {
++        let [quiet, either] = [all.quiet[k], all.either[k]].map(|n| of(n, all.decisions));
++        println!("{:16.1}% | {quiet:.3}% | {either:.3}% | {:.3}%", 100.0 * share, of(all.read[k], all.hands));
++    }
++}
+diff --git a/engine/crates/council/examples/lab.rs b/engine/crates/council/examples/lab.rs
+index 447507ba..4d08f0a9 100644
+--- a/engine/crates/council/examples/lab.rs
++++ b/engine/crates/council/examples/lab.rs
+@@ -26,7 +26,7 @@ use council::agent::{agent, Council, Named, Options};
+ use council::cards::mask;
+ use council::dice::Dice;
+ use council::File;
+-use lbr::ActionProbs;
++use lbr::{ActionProbs, PublicState};
+ use nlhe::{Action, Config, EvalRanker, State};
+ 
+ #[path = "../tests/common/toy.rs"]
+@@ -47,9 +47,7 @@ fn open(name: &str) -> Arc<dyn File> {
+     if name == "toy" {
+         return Arc::new(toy::Toy);
+     }
+-    let named = Named::parse(name).unwrap_or_else(|e| panic!("{name}: {e}"));
+-    let file = blueprint::TableBlueprint::open(named.file, named.tables, named.load);
+-    Arc::new(file.unwrap_or_else(|e| panic!("{name}: {e}")).with_read_rules(named.read))
++    Named::parse(name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{name}: {e}"))
+ }
+ 
+ fn plain(file: &Arc<dyn File>, name: &str) -> Agent {
+@@ -186,6 +184,8 @@ struct Count {
+     played: [f64; 2],
+     moves: u64,
+     changed: u64,
++    /// Moves with a hand for which the file has no stored answer (`council::gaps`).
++    unstored: u64,
+ }
+ 
+ fn main() {
+@@ -240,6 +240,11 @@ fn main() {
+         for (k, m) in x.hand.state.history().iter().enumerate() {
+             if m.seat as usize == us {
+                 count.moves += 1;
++                if file.has_gaps() {
++                    let mut gap = [false];
++                    file.unstored(&PublicState::new(&at), &[at.hole_cards(us)], &mut gap);
++                    count.unstored += gap[0] as u64;
++                }
+                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
+                 if home != m.action {
+                     count.changed += 1;
+@@ -264,6 +269,7 @@ fn main() {
+         }
+         all.moves += count.moves;
+         all.changed += count.changed;
++        all.unstored += count.unstored;
+     };
+     let from = Instant::now();
+     let rows = play_sessions(&config, &arms, &|s| tables.table(s), &seen).expect("a table");
+@@ -310,6 +316,9 @@ fn main() {
+             "{:60} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move",
+             a.name(), played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
+         );
++        if file.has_gaps() {
++            println!("{:60} {:.2}% of its moves without a stored answer", "", 100.0 * sum(&|c| c.unstored) / sum(&|c| c.moves));
++        }
+     }
+     println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
+     for (arm, a) in arms.iter().enumerate() {
+diff --git a/engine/crates/council/src/account.rs b/engine/crates/council/src/account.rs
+index df1e9b89..2b1608c4 100644
+--- a/engine/crates/council/src/account.rs
++++ b/engine/crates/council/src/account.rs
+@@ -6,6 +6,9 @@
+ //! which is taken off. The worth of a move is what it wins if everybody plays on by our file, the others' cards being drawn
+ //! from what our file would hold after their moves. Their real cards would be wrong: a bluff would count as a
+ //! gift when it is called, and nobody would see the same bluff when it works.
++//!
++//! A hand books nothing, neither a gift nor a gain, if at one of the player's moves our file has no stored answer for its cards
++//! ([`crate::gaps`]): there are no moves of ours to compare with.
+ 
+ use lbr::{ActionProbs, PublicState};
+ use nlhe::{Action, Config, State};
+@@ -13,6 +16,7 @@ use nlhe::{Action, Config, State};
+ use crate::cards::Starts;
+ use crate::dice::{mix, Dice};
+ use crate::fixed::{spot, turned};
++use crate::gaps::unstored;
+ use crate::playout::{against_copies, dealt, lost};
+ use crate::reading::Reading;
+ use crate::File;
+@@ -108,10 +112,14 @@ pub fn paid(s: &State, seat: usize, file: &dyn File, salt: u64) -> f64 {
+     let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
+     let mut at = State::new(&table.expect("a hand that was played"), *s.deal()).expect("the same cards");
+     let mut reading = Reading::default();
+-    let hand = Starts::get().at(s.hole_cards(seat)) as u64;
++    let hole = s.hole_cards(seat);
++    let hand = Starts::get().at(hole) as u64;
+     let mut sum = 0.0;
+     for m in s.history() {
+         if m.seat as usize == seat {
++            if unstored(file, &at, &[hole])[0] {
++                return 0.0;
++            }
+             let seed = mix(mix(salt ^ 0x9A1D, spot(&turned(&at))), hand);
+             let compared = compare(&at, m.action, &mut reading, file, seed, DEALS);
+             sum += compared.gift(WOULD).0 - compared.gain(WOULD);
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 6c67be54..4c2597af 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -11,11 +11,13 @@ use blueprint::seat::visible_state;
+ use blueprint::{Load, ReadRules, TableBlueprint};
+ use lbr::{ActionProbs, PublicState};
+ use nlhe::{Action, Card, State};
++use outside::plcp::reader::Reader;
+ 
+ use crate::account::paid;
+ use crate::cards::{Starts, STARTS};
+ use crate::dice::{mix, Dice};
+ use crate::fixed::{judge, spot, turned, Asked, Candidate, Clock, Followed, Others};
++use crate::gaps::{unstored, Untold, PLCP, QUIET};
+ use crate::models::{library, Kind, Model};
+ use crate::notes::{Notes, GATE};
+ use crate::reading::{turn, Reading};
+@@ -75,6 +77,9 @@ pub struct Options {
+     pub credit: f64,
+     /// [`HEDGE`].
+     pub hedge: f64,
++    /// Where the file has no stored answer ([`crate::gaps`]): the share of a player's hands without one
++    /// above which the council is quiet. `None`: it never asks, and takes what the file does there at its word.
++    pub quiet: Option<f64>,
+     /// Draws the invented players and the amateurs.
+     pub library_seed: u64,
+ }
+@@ -91,6 +96,7 @@ impl Default for Options {
+             shared: true,
+             credit: 0.0,
+             hedge: HEDGE,
++            quiet: Some(QUIET),
+             library_seed: 1,
+         }
+     }
+@@ -124,6 +130,7 @@ impl Council {
+             library.iter().map(of_kind).collect()
+         });
+         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
++        let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
+         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
+         Council { file, library, order, say, options, struck: AtomicU64::new(0) }
+     }
+@@ -265,6 +272,9 @@ impl Council {
+             return asked.iter().map(|x| x.homes.clone()).collect();
+         }
+         let others = Others::at(s, self.asked_of_all(fixed, s, known));
++        if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
++            return asked.iter().map(|x| x.homes.clone()).collect();
++        }
+         if self.options.gate {
+             let unlike_us = others.live().iter().enumerate().all(|(k, &seat)| {
+                 let (chances, by_file) = others.chances(k, followed, file);
+@@ -275,7 +285,24 @@ impl Council {
+             }
+         }
+         others.live().iter().for_each(|&seat| followed.open[seat] = true);
+-        judge(s, &others, &self.say, asked, followed, file, self.options.hedge, mix(fixed.salt, spot(s)), clock)
++        let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
++        if unstored.iter().all(|gap| *gap) {
++            return asked.iter().map(|x| x.homes.clone()).collect();
++        }
++        let seed = mix(fixed.salt, spot(s));
++        let mut answers = judge(s, &others, &self.say, asked, followed, file, self.options.hedge, seed, clock);
++        for ((answer, x), _) in answers.iter_mut().zip(asked).zip(unstored).filter(|x| x.1) {
++            *answer = x.homes.clone();
++        }
++        answers
++    }
++
++    /// **The one place that says "this hand doesn't count".** False if at one of a player's moves in the hand too much
++    /// of what the player could hold met a gap in the file ([`Options::quiet`]); `gap` is that player's
++    /// [`Reading::gap`] or [`Followed::gap`]. The council is then quiet for the rest of the hand, before any gate is
++    /// asked. ([`crate::account`] sees the player's cards, and asks for exactly those.)
++    pub fn hand_counts(&self, gap: impl FnOnce() -> f64) -> bool {
++        !(self.file.has_gaps() && self.options.quiet.is_some_and(|quiet| gap() > quiet))
+     }
+ 
+     /// The notes on a player we know nothing of.
+@@ -338,6 +365,12 @@ impl Council {
+     /// is the hand's.
+     pub fn choose(&self, s: &State, home: Action, reading: &Reading, known: &Known<'_>, seed: u64) -> Action {
+         let us = s.current_player().expect("our turn");
++        let still_in = |seat: &usize| *seat != us && !s.is_folded(*seat);
++        if unstored(&*self.file, s, &[s.hole_cards(us)])[0]
++            || !(0..s.num_players()).filter(still_in).all(|seat| self.hand_counts(|| reading.gap(seat)))
++        {
++            return home;
++        }
+         let (table, chances) = reading.table(s, &self.asked(known, us, seed));
+         if self.options.gate {
+             let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
+@@ -484,9 +517,11 @@ impl<'a> Named<'a> {
+     /// `shared=on|off`, whether others who may be councils add to it ([`Options::shared`]); `credit=X`, what
+     /// every account starts with ([`Options::credit`]);
+     /// `hedge=X` from 0 to 1, how much a move's worth against copies of our file counts ([`Options::hedge`]);
++    /// `quiet=X` from 0 to 1 or `off`, for a file with gaps ([`Options::quiet`]);
+     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
+     /// `limit=MILLISECONDS` as in [`Fixed`].
+-    /// `kinds=none` asks nobody: the plain file.
++    /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
++    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
+     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
+         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
+         let mut named = Named {
+@@ -526,6 +561,11 @@ impl<'a> Named<'a> {
+                     Ok(x) if (0.0..=1.0).contains(&x) => named.options.hedge = x,
+                     _ => return Err(format!("{option}: a number from 0 to 1")),
+                 },
++                "quiet" if value == "off" => named.options.quiet = None,
++                "quiet" => match value.parse::<f64>() {
++                    Ok(x) if (0.0..=1.0).contains(&x) => named.options.quiet = Some(x),
++                    _ => return Err(format!("{option}: a number from 0 to 1, or off")),
++                },
+                 "salt" | "asked" | "set" | "limit" => {
+                     let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
+                     let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
+@@ -563,21 +603,26 @@ impl<'a> Named<'a> {
+         Ok(named)
+     }
+ 
+-    /// The outside bot's file, when it is one.
+-    pub fn outside(&self) -> Option<&Path> {
+-        self.file.to_str()?.strip_prefix(outside::plcp::reader::PREFIX).map(Path::new)
++    /// The outside bot's file, if that is what is named.
++    pub fn outside(&self) -> Option<&'a str> {
++        self.file.to_str()?.strip_prefix(PLCP)
+     }
+ 
+-    /// Opens the strategy file, for a table of six. `plcp:FILE` with `tables=` is an outside bot's file.
++    /// Opens the council on its file, for a table of six.
+     pub fn open(&self) -> Result<Council, String> {
++        Ok(Council::new(self.open_file()?, self.options.clone()))
++    }
++
++    /// The strategy file alone.
++    pub fn open_file(&self) -> Result<Arc<dyn File>, String> {
+         let path = self.file.display();
+         if let Some(file) = self.outside() {
++            let tables = self.tables.ok_or(format!("{path}: tables=DIR, its folder of card groups"))?;
+             if self.read != ReadRules::default() {
+-                return Err(format!("{path}: read= is for our own files"));
++                return Err(format!("{path}: read= is for our own files, this one has its own way"));
+             }
+-            let tables = self.tables.ok_or(format!("{path}: it needs tables=DIR"))?;
+-            let reader = outside::plcp::reader::Reader::open(file, tables).map_err(|e| format!("{path}: {e}"))?;
+-            return Ok(Council::new(Arc::new(reader), self.options.clone()));
++            let reader = Reader::open(Path::new(file), tables).map_err(|e| format!("{path}: {e}"))?;
++            return Ok(Arc::new(reader));
+         }
+         let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
+         let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
+@@ -585,7 +630,7 @@ impl<'a> Named<'a> {
+             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
+         }
+         let file = TableBlueprint::open(self.file, self.tables, self.load).map_err(|e| format!("{path}: {e}"))?;
+-        Ok(Council::new(Arc::new(file.with_read_rules(self.read)), self.options.clone()))
++        Ok(Arc::new(file.with_read_rules(self.read)))
+     }
+ }
+ 
+@@ -603,7 +648,7 @@ mod tests {
+         let measured = Named::parse("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&salt=1&home=seat").unwrap();
+         assert_eq!(full, measured);
+         let fixed = Fixed { salt: 1, asked: 12, set: 0, home: false, limit: None };
+-        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, library_seed: 1 };
++        let all = Options { fixed: Some(fixed), kinds: Kind::ALL.to_vec(), notes: true, gate: true, loudest: None, pays: None, shared: true, credit: 0.0, hedge: 0.3, quiet: Some(QUIET), library_seed: 1 };
+         assert_eq!(full.options, all);
+     }
+ 
+@@ -629,7 +674,15 @@ mod tests {
+         assert_eq!((plain.options.pays, Named::parse("b.bps?pays=0.06&salt=1").unwrap().options.pays), (None, Some(0.06)));
+         assert!(plain.options.shared && !Named::parse("b.bps?shared=off").unwrap().options.shared);
+         assert_eq!((plain.options.credit, Named::parse("b.bps?credit=6").unwrap().options.credit), (0.0, 6.0));
+-        for wrong in ["b.bps?pays=0.06", "b.bps?credit=-1", "b.bps?credit=a", "b.bps?pays=0", "b.bps?pays=a", "b.bps?hedge=1.1", "b.bps?hedge=a", "b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
++        assert_eq!((plain.options.quiet, plain.outside()), (Some(QUIET), None));
++        assert_eq!(Named::parse("b.bps?quiet=off").unwrap().options.quiet, None);
++        assert_eq!(Named::parse("b.bps?quiet=0.2").unwrap().options.quiet, Some(0.2));
++        let outside = Named::parse("plcp:a/b.plcp?tables=k&salt=1").unwrap();
++        assert_eq!((outside.outside(), outside.tables), (Some("a/b.plcp"), Some(Path::new("k"))));
++        for wrong in ["plcp:b.plcp", "plcp:b.plcp?tables=k&read=never-all-in", "plcp:none.plcp?tables=k"] {
++            assert!(Named::parse(wrong).unwrap().open_file().is_err(), "{wrong}");
++        }
++        for wrong in ["b.bps?quiet=on", "b.bps?quiet=2", "b.bps?pays=0.06", "b.bps?credit=-1", "b.bps?credit=a", "b.bps?pays=0", "b.bps?pays=a", "b.bps?hedge=1.1", "b.bps?hedge=a", "b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
+             assert!(Named::parse(wrong).is_err(), "{wrong}");
+         }
+     }
+diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
+index b17c0856..68237bcf 100644
+--- a/engine/crates/council/src/fixed.rs
++++ b/engine/crates/council/src/fixed.rs
+@@ -15,7 +15,7 @@ use crate::deals::{dealt, Dealt, Ours, Round, Way};
+ use crate::dice::{mix, Dice};
+ use crate::models::{Boards, Drawer, Model};
+ use crate::playout::{lost, PLANS};
+-use crate::reading::weigh_as_file;
++use crate::reading::AsFile;
+ use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
+ use crate::spot::{Seen, SEATS};
+ use crate::File;
+@@ -75,8 +75,8 @@ pub struct Followed {
+     seen: [Vec<(Seen, State)>; SEATS],
+     read: usize,
+     ranges: Vec<Range>,
+-    /// By seat: moves read, and each hand's chance as our own file would play it.
+-    as_file: [(usize, Vec<f32>); SEATS],
++    /// By seat: moves read, and what they say if it plays our own file.
++    as_file: [(usize, AsFile); SEATS],
+     /// By seat: whether the council was open against it at one of our decisions.
+     pub(crate) open: [bool; SEATS],
+ }
+@@ -117,19 +117,34 @@ impl Followed {
+         (drawer, likely)
+     }
+ 
+-    /// The same if `seat` plays our file.
+-    fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> (Drawer, f64) {
+-        let (read, weights) = &mut self.as_file[seat];
+-        if weights.is_empty() {
+-            weights.resize(HANDS, 1.0);
+-        }
++    /// What the moves of `seat` say if it plays our file.
++    fn as_file(&mut self, file: &dyn File, seat: usize) -> &AsFile {
++        let (read, as_file) = &mut self.as_file[seat];
+         for (o, before) in &self.seen[seat][*read..] {
+-            weigh_as_file(before, o.did, file, weights);
++            as_file.weigh(before, o.did, file);
+         }
+         *read = self.seen[seat].len();
+-        let drawer = Drawer::new(weights.iter().zip(free).map(|(&w, &free)| if free { w as f64 } else { 0.0 }));
+-        let likely = drawer.total() / free.iter().filter(|x| **x).count() as f64;
+-        (drawer, likely)
++        as_file
++    }
++
++    /// How much of what `seat` could hold met a gap in our file at one of its moves ([`crate::gaps`]).
++    pub fn gap(&mut self, file: &dyn File, seat: usize) -> f64 {
++        self.as_file(file, seat).gap()
++    }
++
++    /// Each hand's weight if `seat` plays our file.
++    fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> Drawer {
++        let as_file = self.as_file(file, seat);
++        let weight = |i: usize| as_file.weight(i).map_or(1.0, |w| w as f64);
++        Drawer::new(free.iter().enumerate().map(|(i, &free)| if free { weight(i) } else { 0.0 }))
++    }
++
++    /// The chance our file had of acting as `seat` did. Where it has gaps, the most it can be.
++    fn chance_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
++        let as_file = self.as_file(file, seat);
++        let most = |i: usize| as_file.most(i).map_or(1.0, |w| w as f64);
++        let sum: f64 = free.iter().enumerate().map(|(i, &free)| if free { most(i) } else { 0.0 }).sum();
++        sum / free.iter().filter(|x| **x).count() as f64
+     }
+ }
+ 
+@@ -201,7 +216,7 @@ impl<'a> Others<'a> {
+     /// How likely each kind of model was to act as `live()[k]` did, and how likely our own file.
+     pub fn chances(&self, k: usize, followed: &mut Followed, file: &dyn File) -> (Vec<f64>, f64) {
+         let chances = (0..self.kinds.len()).map(|kind| self.of_kind(kind, followed).chances[k]).collect();
+-        (chances, followed.range_of_file(file, self.live[k], &self.free).1)
++        (chances, followed.chance_of_file(file, self.live[k], &self.free))
+     }
+ }
+ 
+@@ -495,7 +510,7 @@ pub fn judge<'a>(
+     // What each move brings against copies of our file, all deals together.
+     let mut safe = vec![0i64; count * all.len()];
+     if hedge > 0.0 && open.contains(&true) {
+-        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free).0).collect();
++        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free)).collect();
+         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
+         let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock };
+         let mut chips = vec![];
+diff --git a/engine/crates/council/src/gaps.rs b/engine/crates/council/src/gaps.rs
+new file mode 100644
+index 00000000..9c2d5e7d
+--- /dev/null
++++ b/engine/crates/council/src/gaps.rs
+@@ -0,0 +1,71 @@
++//! A file with gaps: hands and spots for which it has no stored answer, so that its player does something
++//! else there. Our own files have none. The outside bot's has: it plays a rule there ([`outside::plcp::rule`]).
++//!
++//! Its own move and the copies in the hedge are right as they are, because the bot and a copy of it really play the
++//! rule. But the gate asks "would our file have done that?", and in a gap the answer means nothing. A strong
++//! player who doesn't follow the rule to the letter would look unlike us, and an attacker can choose such spots. So:
++//!
++//! 1. **A gap never speaks against anybody.** For the gate and the notes, a move there counts as if our file would
++//!    surely have made it, whatever it was. The chance of "a copy of our file did all this" is then the most it can
++//!    be, however the gap were filled, and so the gate stays as sure as it says for every such filling.
++//! 2. **The council is quiet.** The file's own move is made if our hand has no stored answer, or if at a move of
++//!    somebody still in, more than [`QUIET`] of what that player could hold had none. The second lasts for the hand.
++//!
++//! 3. **The account books nothing** for a shown hand that met a gap at one of the player's moves ([`crate::account`]).
++//!
++//! Leaving such hands out of the notes altogether was tried and is worse: what they say for "like our file" is then
++//! lost too, and at a table of equally good players the gate opened now and then.
++//!
++//! `quiet=X` sets another share, and `quiet=1` leaves only the first. `quiet=off` takes the rule at its word, for a test of what
++//! all this is for. `docs/research/runs/outside_bot/COUNCIL_ON_B.md` has the figures.
++
++use std::sync::Arc;
++
++use lbr::{ActionProbs, PublicState, Strategy};
++use nlhe::{Action, Card, State};
++use outside::plcp::reader::Reader;
++/// How the name of the outside bot's file starts, where a council's name has its file.
++pub use outside::plcp::reader::PREFIX as PLCP;
++
++use crate::File;
++
++/// The share of a player's hands without a stored answer above which the council is quiet.
++pub const QUIET: f64 = 0.05;
++
++/// For which of `hands` the file has no stored answer at `s`.
++pub(crate) fn unstored(file: &dyn File, s: &State, hands: &[[Card; 2]]) -> Vec<bool> {
++    let mut unstored = vec![false; hands.len()];
++    if file.has_gaps() {
++        file.unstored(&PublicState::new(s), hands, &mut unstored);
++    }
++    unstored
++}
++
++impl File for Reader {
++    fn has_gaps(&self) -> bool {
++        true
++    }
++
++    fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
++        Reader::unstored(self, public, hands, out)
++    }
++}
++
++/// A file that doesn't tell of its gaps (`quiet=off`).
++pub(crate) struct Untold(pub(crate) Arc<dyn File>);
++
++impl Strategy for Untold {
++    fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
++        self.0.action_probs(public, hand, out)
++    }
++
++    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
++        self.0.action_prob_for_range(public, action, hands, out)
++    }
++}
++
++impl File for Untold {
++    fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
++        self.0.chances(public, hand, out)
++    }
++}
+diff --git a/engine/crates/council/src/lib.rs b/engine/crates/council/src/lib.rs
+index 8d104553..e8158721 100644
+--- a/engine/crates/council/src/lib.rs
++++ b/engine/crates/council/src/lib.rs
+@@ -9,6 +9,7 @@
+ //! - [`playout`] deals hidden cards and plays the hand out; [`rule`] compares the moves.
+ //! - [`notes`] remembers how each player of a session has played (a switch).
+ //! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
++//! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
+ //! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it.
+ //!
+ //! README.md says what was measured, and `docs/research/runs/council/` holds the plan.
+@@ -21,6 +22,7 @@ pub mod deals;
+ pub mod dice;
+ pub mod doubles;
+ pub mod fixed;
++pub mod gaps;
+ pub mod invented;
+ pub mod learned;
+ pub mod models;
+@@ -41,10 +43,18 @@ pub trait File: Strategy + Send + Sync {
+     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+         self.action_probs(public, hand, out)
+     }
+-}
+ 
+-/// The outside bot's file, read by us: our council on somebody else's play.
+-impl File for outside::plcp::reader::Reader {}
++    /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.
++    fn has_gaps(&self) -> bool {
++        false
++    }
++
++    /// Writes for each of `hands` whether nothing is stored for it here, so that the answer comes from
++    /// somewhere else than the strategy ([`gaps`]).
++    fn unstored(&self, _public: &PublicState<'_>, _hands: &[[Card; 2]], out: &mut [bool]) {
++        out.fill(false);
++    }
++}
+ 
+ impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprint<B> {
+     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
+diff --git a/engine/crates/council/src/notes.rs b/engine/crates/council/src/notes.rs
+index 7f8045fc..29130d13 100644
+--- a/engine/crates/council/src/notes.rs
++++ b/engine/crates/council/src/notes.rs
+@@ -147,9 +147,9 @@ impl Notes {
+                 *note += chance.max(LEAST_HAND).ln();
+             }
+         }
+-        let by_file = match (hand, &reading.as_file[seat]) {
+-            (Some(i), Some(weights)) => weights[i] as f64,
+-            _ => reading.chance_of_file(seat, dead),
++        let by_file = match hand.and_then(|i| reading.as_file[seat].most(i)) {
++            Some(chance) => chance as f64,
++            None => reading.chance_of_file(seat, dead),
+         };
+         self.file += by_file.max(LEAST_HAND).ln();
+     }
+diff --git a/engine/crates/council/src/reading.rs b/engine/crates/council/src/reading.rs
+index 1cfbbde8..86932b08 100644
+--- a/engine/crates/council/src/reading.rs
++++ b/engine/crates/council/src/reading.rs
+@@ -16,34 +16,84 @@ pub fn turn(s: &State, us: usize) -> u64 {
+     1 + s.history().iter().filter(|m| m.seat as usize == us).count() as u64
+ }
+ 
+-/// Multiplies each hand's weight by the chance that our own file does `did` with it at `s`, a raise
+-/// being whatever isn't something else, whatever its size. Hands with a card of the board get 0.
+-pub(crate) fn weigh_as_file(s: &State, did: Did, file: &dyn File, weights: &mut [f32]) {
+-    let hands = &Starts::get().hands;
+-    let board = mask(s.board());
+-    for (w, h) in weights.iter_mut().zip(hands) {
+-        if board & mask(h) != 0 {
+-            *w = 0.0;
++/// What a player's moves in a hand say if the player is a copy of our own file.
++#[derive(Default)]
++pub(crate) struct AsFile {
++    /// By hand: how likely our file would hold it and act as this player did. Empty before the first move.
++    weights: Vec<f32>,
++    /// The same if every move without a stored answer counts as 1: the most it can be, whatever somebody
++    /// put in the gap. `None` while every answer was stored.
++    most: Option<Vec<f32>>,
++    /// See [`AsFile::gap`].
++    gap: f64,
++}
++
++impl AsFile {
++    /// The player to act in `s` does `did`. Multiplies each hand's weight by the chance that our own file
++    /// does the same with it, a raise being whatever isn't something else, whatever its size. Hands with a
++    /// card of the board get 0.
++    pub(crate) fn weigh(&mut self, s: &State, did: Did, file: &dyn File) {
++        let hands = &Starts::get().hands;
++        let board = mask(s.board());
++        let weights = &mut self.weights;
++        if weights.is_empty() {
++            weights.resize(HANDS, 1.0);
++        }
++        for (w, h) in weights.iter_mut().zip(hands) {
++            if board & mask(h) != 0 {
++                *w = 0.0;
++            }
++        }
++        let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
++        let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
++        let kinds: &[Action] = match did {
++            Did::Raise if Facts::of(s).free() => &[Action::Check],
++            Did::Raise => &[Action::Fold, Action::Call],
++            Did::Fold => &[Action::Fold],
++            Did::Check => &[Action::Check],
++            Did::Call => &[Action::Call],
++        };
++        let public = lbr::PublicState::new(s);
++        let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
++        for &kind in kinds {
++            file.action_prob_for_range(&public, kind, &held, &mut one);
++            chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
++        }
++        let mut gaps = vec![false; held.len()];
++        if file.has_gaps() {
++            file.unstored(&public, &held, &mut gaps);
++        }
++        if gaps.contains(&true) && self.most.is_none() {
++            self.most = Some(weights.clone());
++        }
++        if let Some(most) = &self.most {
++            let sum = |all: bool| live.iter().zip(&gaps).filter(|x| all || *x.1).map(|x| most[*x.0] as f64).sum::<f64>();
++            self.gap = self.gap.max(sum(false) / sum(true).max(f64::MIN_POSITIVE));
++        }
++        for ((&i, x), gap) in live.iter().zip(chance).zip(gaps) {
++            let x = if did == Did::Raise { 1.0 - x } else { x };
++            let x = x.max(LEAST_OF_FILE) as f32;
++            weights[i] *= x;
++            if let Some(most) = self.most.as_mut().filter(|_| !gap) {
++                most[i] *= x;
++            }
+         }
+     }
+-    let live: Vec<usize> = (0..HANDS).filter(|&i| weights[i] != 0.0).collect();
+-    let held: Vec<[Card; 2]> = live.iter().map(|&i| hands[i]).collect();
+-    let kinds: &[Action] = match did {
+-        Did::Raise if Facts::of(s).free() => &[Action::Check],
+-        Did::Raise => &[Action::Fold, Action::Call],
+-        Did::Fold => &[Action::Fold],
+-        Did::Check => &[Action::Check],
+-        Did::Call => &[Action::Call],
+-    };
+-    let public = lbr::PublicState::new(s);
+-    let (mut chance, mut one) = (vec![0.0; held.len()], vec![0.0; held.len()]);
+-    for &kind in kinds {
+-        file.action_prob_for_range(&public, kind, &held, &mut one);
+-        chance.iter_mut().zip(&one).for_each(|(sum, x)| *sum += x);
++
++    /// How likely a copy would hold hand `i` and act so; `None` before the player's first move.
++    pub(crate) fn weight(&self, i: usize) -> Option<f32> {
++        self.weights.get(i).copied()
+     }
+-    for (&i, x) in live.iter().zip(chance) {
+-        let x = if did == Did::Raise { 1.0 - x } else { x };
+-        weights[i] *= x.max(LEAST_OF_FILE) as f32;
++
++    /// The most that [`AsFile::weight`] can be, whatever fills the gaps. The same number without any.
++    pub(crate) fn most(&self, i: usize) -> Option<f32> {
++        self.most.as_ref().unwrap_or(&self.weights).get(i).copied()
++    }
++
++    /// The largest part, at one of the player's moves, of the hands the player could hold for which our file has
++    /// no stored answer there. Hands count by how likely a copy would hold them, with the gaps at their most.
++    pub(crate) fn gap(&self) -> f64 {
++        self.gap
+     }
+ }
+ 
+@@ -53,9 +103,8 @@ pub struct Reading {
+     pub(crate) boards: Boards,
+     /// By seat.
+     pub(crate) seen: [Vec<Seen>; SEATS],
+-    /// How likely our own file would hold each hand and act as this seat did; `None` before it
+-    /// has acted.
+-    pub(crate) as_file: [Option<Vec<f32>>; SEATS],
++    /// By seat: what its moves say if it is a copy of our own file.
++    pub(crate) as_file: [AsFile; SEATS],
+     /// Moves of the hand already read.
+     read: usize,
+ }
+@@ -80,18 +129,23 @@ impl Reading {
+         let p = s.current_player().expect("somebody is to act");
+         self.boards.see(s.board());
+         self.seen[p].push(Seen::new(s, action));
+-        weigh_as_file(s, Did::of(action), file, self.as_file[p].get_or_insert_with(|| vec![1.0; HANDS]));
++        self.as_file[p].weigh(s, Did::of(action), file);
+     }
+ 
+     /// The mean of a seat's weights as a copy of our file over the hands without a card of `dead`:
+-    /// the chance our file had of acting as this seat did.
++    /// the chance our file had of acting as this seat did. Where the file has gaps, the most it can be.
+     pub(crate) fn chance_of_file(&self, seat: usize, dead: u64) -> f64 {
+-        let Some(weights) = &self.as_file[seat] else { return 1.0 };
+-        let free = weights.iter().zip(&Starts::get().hands).filter(|(_, h)| dead & mask(&h[..]) == 0);
+-        let (sum, count) = free.fold((0.0, 0.0), |(sum, n), (&w, _)| (sum + w as f64, n + 1.0));
++        let hands = Starts::get().hands.iter().enumerate();
++        let free = hands.filter(|(_, h)| dead & mask(&h[..]) == 0).map(|(i, _)| self.as_file[seat].most(i));
++        let (sum, count) = free.fold((0.0, 0.0), |(sum, n), w| (sum + w.unwrap_or(1.0) as f64, n + 1.0));
+         sum / count
+     }
+ 
++    /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).
++    pub fn gap(&self, seat: usize) -> f64 {
++        self.as_file[seat].gap()
++    }
++
+     /// What `asked` (by kind, then by seat: the models a player may be and how much each counts)
+     /// say about everybody still in at `s`, where we are to act. The second part: by kind and seat
+     /// of `live`, how likely those models were to act as the seat did.
+@@ -128,7 +182,7 @@ impl Reading {
+             chances.push(chance);
+         }
+         let copy = |&p: &usize| {
+-            let weight = |i: usize| self.as_file[p].as_ref().map_or(1.0, |w| w[i] as f64) * free(i);
++            let weight = |i: usize| self.as_file[p].weight(i).map_or(1.0, |w| w as f64) * free(i);
+             Drawer::new((0..HANDS).map(weight))
+         };
+         let copies = live.iter().map(copy).collect();
+diff --git a/engine/crates/council/tests/common/holed.rs b/engine/crates/council/tests/common/holed.rs
+new file mode 100644
+index 00000000..3d78ce7a
+--- /dev/null
++++ b/engine/crates/council/tests/common/holed.rs
+@@ -0,0 +1,70 @@
++// A file with gaps: the toy file, which has no stored answer in some places and plays a rule there, as the
++// outside bot does.
++
++use super::toy::Toy;
++use council::File;
++use lbr::{ActionProbs, PublicState, Strategy};
++use nlhe::{Action, Card, Street};
++
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub enum Hole {
++    /// After the flop in pots that nobody raised before it: every hand.
++    Unraised,
++    /// Everywhere, but only seven and deuce.
++    SevenDeuce,
++}
++
++impl Hole {
++    pub fn is_at(self, public: &PublicState<'_>, hand: [Card; 2]) -> bool {
++        let raised = || {
++            let mut before = public.history().iter().filter(|m| m.street == Street::Preflop);
++            before.any(|m| matches!(m.action, Action::RaiseTo(_)))
++        };
++        match self {
++            Hole::Unraised => public.street() != Street::Preflop && !raised(),
++            Hole::SevenDeuce => [[5, 0], [0, 5]].contains(&hand.map(|c| c / 4)),
++        }
++    }
++}
++
++pub struct Holed(pub Hole);
++
++impl Strategy for Holed {
++    fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
++        if !self.0.is_at(public, hand) {
++            return Toy.chances(public, hand, out);
++        }
++        let legal = public.legal_actions();
++        let us = public.current_player().expect("our turn");
++        let owed = (public.max_bet() - public.bets()[us]).min(public.stacks()[us]);
++        let all = |cards: &[Card]| {
++            let hand = cards.iter().fold(eval::Hand::new(), |h, &c| h.add(eval::Card::from_index(c).expect("a card")));
++            hand.eval().value() as f64
++        };
++        // How good the evaluator's order says the hand is, from 0 to 1.
++        let x = match public.board() {
++            [] => 0.0,
++            board => all(&[&hand, board].concat()) / 7462.0,
++        };
++        let price = owed as f64 / (public.pot() + owed) as f64;
++        let bet = legal.raise.filter(|_| x > 0.55);
++        let bet = bet.map(|r| Action::RaiseTo((public.max_bet() + public.pot() + owed).clamp(r.min_to, r.max_to)));
++        let action = match bet {
++            Some(bet) => bet,
++            None if legal.check => Action::Check,
++            None if x > price => Action::Call,
++            None => Action::Fold,
++        };
++        out.push(action, 1.0);
++    }
++}
++
++impl File for Holed {
++    fn has_gaps(&self) -> bool {
++        true
++    }
++
++    fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
++        hands.iter().zip(out).for_each(|(&hand, slot)| *slot = self.0.is_at(public, hand));
++    }
++}
+diff --git a/engine/crates/council/tests/gaps.rs b/engine/crates/council/tests/gaps.rs
+new file mode 100644
+index 00000000..8ad6694f
+--- /dev/null
++++ b/engine/crates/council/tests/gaps.rs
+@@ -0,0 +1,167 @@
++//! Where the file has no stored answer, the council is quiet, and nobody is taken for a stranger because of it.
++
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use arena::{play_sessions, Agent, SessionConfig, View};
++use council::agent::{agent, heard, Council, Named};
++use council::cards::{mask, Starts};
++use council::fixed::{turned, Asked, Clock, Followed};
++use council::gaps::QUIET;
++use council::notes::{Notes, GATE};
++use council::File;
++use lbr::{ActionProbs, PublicState, Strategy};
++use nlhe::{Action, Card, Config, State};
++use rayon::prelude::*;
++
++#[path = "common/holed.rs"]
++mod holed;
++#[path = "common/toy.rs"]
++mod toy;
++
++use holed::{Hole, Holed};
++
++impl File for toy::Toy {}
++
++fn council(hole: Hole, options: &str) -> Arc<Council> {
++    let options = Named::parse(options).expect("options").options;
++    Arc::new(Council::new(Arc::new(Holed(hole)), options))
++}
++
++/// How many of the players at the table a council takes for unlike our file after 100 hands, if they all play
++/// our file as it would be without the hole.
++fn taken_for_strangers(hole: Hole, options: &str) -> f64 {
++    const HANDS: u32 = 100;
++    let count: Arc<Mutex<[u32; 2]>> = Arc::default();
++    let write = Arc::clone(&count);
++    let listener = move |_, hands: u32, _, notes: &HashMap<u32, Notes>| {
++        if hands == HANDS {
++            let sure = notes.values().filter(|n| n.unlike_us([0.0; 4]) >= (GATE / (1.0 - GATE)).ln());
++            let mut count = write.lock().expect("no thread has died");
++            count[0] += sure.count() as u32;
++            count[1] += 5;
++        }
++    };
++    let ours = heard("council", council(hole, options), Some(Arc::new(listener)));
++    let none = Named::parse("toy?kinds=none&notes=off&gate=off").expect("options").options;
++    let other = agent("whole", Arc::new(Council::new(Arc::new(toy::Toy), none)));
++    let config = SessionConfig { hands: HANDS, threads: 4, ..SessionConfig::new(1_317_111, 8) };
++    play_sessions(&config, &[ours], &|_| vec![other.clone(); 5], &|_| ()).expect("a table");
++    let count = *count.lock().expect("no thread has died");
++    assert_eq!(count[1], 40);
++    count[0] as f64 / count[1] as f64
++}
++
++#[test]
++fn a_hole_makes_no_strangers() {
++    let of = |options| taken_for_strangers(Hole::Unraised, options);
++    let (as_said, quiet, most) = (of("x?salt=1&home=seat&quiet=off"), of("x?salt=1&home=seat"), of("x?salt=1&home=seat&quiet=1"));
++    println!("taken at its word {as_said}, quiet {quiet}, only at its most {most}");
++    assert!(as_said >= 0.4, "the hole is too small to say anything");
++    assert_eq!((quiet, most), (0.0, 0.0));
++    // The same without a salt, where the hand is read in another way.
++    assert_eq!(of("x?"), 0.0);
++}
++
++/// Spots of hands in which everybody plays the toy file, or checks and calls.
++fn spots(count: u64) -> Vec<State> {
++    let mut spots = vec![];
++    for number in 0..count {
++        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
++        let mut s = State::from_seed(&config, 1_317_111_900 + number);
++        for turn in 0.. {
++            let Some(p) = s.current_player() else { break };
++            let u = arena::mix(number, turn) % 100;
++            let mut probs = ActionProbs::new();
++            toy::Toy.action_probs(&PublicState::new(&s), s.hole_cards(p), &mut probs);
++            let passive = if s.legal_actions().check { Action::Check } else { Action::Call };
++            let action = if u < 55 { passive } else { probs.sample((u as f64 - 55.0) / 45.0).expect("a move") };
++            if turn % 3 == number % 3 {
++                spots.push(s.clone());
++            }
++            s.apply(action).expect("a legal move");
++        }
++    }
++    spots
++}
++
++fn answers(council: &Council, s: &State, hands: &[[Card; 2]]) -> Vec<Vec<Action>> {
++    let s = turned(s);
++    let mut followed = Followed::default();
++    followed.follow(&s, s.current_player().expect("our turn"));
++    // Any legal moves do: a quiet council gives back what it was asked with.
++    let legal = s.legal_actions();
++    let home = if legal.check { Action::Check } else { Action::Fold };
++    let asked: Vec<Asked> = hands.iter().map(|&hand| Asked { hand, homes: vec![home] }).collect();
++    council.answer(&s, &asked, &mut followed, &[None; 6], &Clock::default())
++}
++
++/// The largest gap of those still in.
++fn gap(file: &dyn File, s: &State) -> f64 {
++    let s = turned(s);
++    let us = s.current_player().expect("our turn");
++    let mut followed = Followed::default();
++    followed.follow(&s, us);
++    let live = (0..6).filter(|&p| p != us && !s.is_folded(p));
++    live.map(|p| followed.gap(file, p)).fold(0.0, f64::max)
++}
++
++/// Quiet for every hand once somebody still in has moved in a hole, and for a hand of ours that is in one.
++/// Everywhere else the council says what it says without knowing of any hole.
++#[test]
++fn it_is_quiet_in_a_hole_and_only_there() {
++    let sum = |hole: Hole| -> [usize; 4] {
++        let told = council(hole, "x?salt=3&notes=off&gate=off");
++        let untold = council(hole, "x?salt=3&notes=off&gate=off&quiet=off");
++        let counts = spots(120).into_par_iter().map(|s| {
++            let free = Starts::get().hands.iter().copied().filter(|h| mask(s.board()) & mask(h) == 0);
++            let hands: Vec<[Card; 2]> = free.step_by(23).chain([[20, 1]].into_iter().filter(|h| mask(s.board()) & mask(h) == 0)).collect();
++            let (now, before) = (answers(&told, &s, &hands), answers(&untold, &s, &hands));
++            let public = PublicState::new(&s);
++            let file_moves = if s.legal_actions().check { Action::Check } else { Action::Fold };
++            let gap = gap(&Holed(hole), &s);
++            let quiet = gap > QUIET;
++            assert_eq!((told.hand_counts(|| gap), untold.hand_counts(|| gap)), (!quiet, true));
++            let mut count = [0; 4];
++            for ((hand, now), before) in hands.iter().zip(&now).zip(&before) {
++                let ours = hole.is_at(&public, *hand);
++                if quiet || ours {
++                    assert_eq!(now[0], file_moves);
++                    count[if quiet { 0 } else { 1 }] += 1;
++                    count[2] += (before[0] != file_moves) as usize;
++                } else {
++                    assert_eq!(now, before);
++                    count[3] += (now[0] != file_moves) as usize;
++                }
++            }
++            count
++        });
++        counts.reduce(|| [0; 4], |a, b| std::array::from_fn(|k| a[k] + b[k]))
++    };
++    for hole in [Hole::Unraised, Hole::SevenDeuce] {
++        let [others, ours, else_changed, changed] = sum(hole);
++        println!("{hole:?}: quiet for others' moves {others}, for our hand {ours}; {else_changed} of them would have been changed; {changed} changed elsewhere");
++        assert!(others > 0 && ours > 0 && else_changed > 0 && changed > 0, "too little to say anything");
++    }
++}
++
++/// At the table too, with a salt and without one.
++#[test]
++fn at_the_table_it_makes_the_files_move_in_a_hole() {
++    let hole = Hole::Unraised;
++    for salt in ["", "&salt=3&home=seat"] {
++        let of = |options: &str| agent("one", council(hole, &format!("x?notes=off&gate=off{salt}{options}")));
++        let (told, untold, file) = (of(""), of("&quiet=off"), of("&kinds=none"));
++        let act = |agent: &Agent, s: &State| {
++            let mut player = agent.player();
++            let view = View::new(s, s.current_player().expect("our turn"), 7);
++            player.begin_hand(&view);
++            player.act(&view)
++        };
++        let all: Vec<[bool; 2]> = spots(150).par_iter().filter(|s| {
++            let hand = s.hole_cards(s.current_player().expect("our turn"));
++            hole.is_at(&PublicState::new(s), hand)
++        }).map(|s| [act(&told, s) == act(&file, s), act(&untold, s) == act(&file, s)]).collect();
++        assert!(all.iter().all(|x| x[0]) && !all.iter().all(|x| x[1]), "{salt}: {} spots", all.len());
++    }
++}
+diff --git a/engine/crates/council/tests/pays.rs b/engine/crates/council/tests/pays.rs
+index 41b99550..5366f941 100644
+--- a/engine/crates/council/tests/pays.rs
++++ b/engine/crates/council/tests/pays.rs
+@@ -7,8 +7,12 @@ use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
+ use council::account::paid;
+ use council::agent::{agent, heard, Council, Named};
+ use council::notes::Notes;
+-use nlhe::Action;
++use holed::{Hole, Holed};
++use lbr::PublicState;
++use nlhe::{Action, Config, State};
+ 
++#[path = "common/holed.rs"]
++mod holed;
+ #[path = "common/toy.rs"]
+ mod toy;
+ 
+@@ -122,3 +126,41 @@ fn a_book_repeats() {
+     assert!(hands > 10 && gave > 1.0);
+     assert!(odd * 10 < all && own.abs() < gave / 5.0);
+ }
++
++/// Where our file has no stored answer for the cards that were turned up, the hand books nothing. Taken at its word, the
++/// rule that plays there would book gifts and gains.
++#[test]
++fn a_gap_books_nothing() {
++    for hole in [Hole::Unraised, Hole::SevenDeuce] {
++        let of = |options: &str| Council::new(Arc::new(Holed(hole)), Named::parse(options).expect("options").options);
++        let (told, untold) = (of("x?kinds=none"), of("x?kinds=none&quiet=off"));
++        // hands that met the hole, how many of them the rule would book, hands elsewhere that book something
++        let count: Mutex<[u32; 3]> = Mutex::default();
++        let seen = |x: SessionSeen<'_>| {
++            let s = &x.hand.state;
++            for seat in (0..6).filter(|&p| s.active_mask().count_ones() >= 2 && !s.is_folded(p)) {
++                let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
++                let mut at = State::new(&table.expect("a table"), *s.deal()).expect("the same cards");
++                let mut met = false;
++                for m in s.history() {
++                    met |= m.seat as usize == seat && hole.is_at(&PublicState::new(&at), s.hole_cards(seat));
++                    at.apply(m.action).expect("a legal move");
++                }
++                let booked = paid(s, seat, told.file(), 9);
++                let mut count = count.lock().expect("no thread has died");
++                if met {
++                    assert_eq!(booked, 0.0);
++                    count[0] += 1;
++                    count[1] += (paid(s, seat, untold.file(), 9) != 0.0) as u32;
++                } else {
++                    count[2] += (booked != 0.0) as u32;
++                }
++            }
++        };
++        let config = SessionConfig { hands: 100, threads: 4, ..SessionConfig::new(1_317_111, 4) };
++        play_sessions(&config, &[caller()], &|_| vec![file(); 5], &seen).expect("a table");
++        let [met, by_rule, elsewhere] = count.into_inner().expect("no thread has died");
++        println!("{hole:?}: {met} shown hands met it, the rule would book {by_rule} of them; {elsewhere} others book something");
++        assert!(met > 0 && by_rule > 0 && elsewhere > 0, "too little to say anything");
++    }
++}
+diff --git a/engine/crates/outside/src/plcp/reader.rs b/engine/crates/outside/src/plcp/reader.rs
+index 9c8bee9b..43b49cbc 100644
+--- a/engine/crates/outside/src/plcp/reader.rs
++++ b/engine/crates/outside/src/plcp/reader.rs
+@@ -242,6 +242,19 @@ impl Reader {
+         })
+     }
+ 
++    /// Writes for each of `hands` whether the file has nothing stored for it here, so that the rule makes
++    /// the move ([`Answer::stored`] for many hands at once).
++    pub fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
++        let at = self.situation(public);
++        if at.walk.lost {
++            return out.fill(true);
++        }
++        let (groups, node) = (self.board(public.board()), self.node(&at));
++        for (h, slot) in hands.iter().zip(out) {
++            *slot = node[groups[combo_index(h[0], h[1])] as usize].is_none();
++        }
++    }
++
+     /// What the bot does with every hand, in one call.
+     pub fn all_hands(&self, public: &PublicState<'_>) -> AllHands {
+         let at = self.situation(public);
+@@ -504,6 +517,11 @@ mod tests {
+                 c.filter(|m| *m.0 == a).map(|m| m.1 as f64).sum()
+             };
+             let at = reader.situation(&public);
++            let mut unstored = vec![false; NUM_COMBOS];
++            reader.unstored(&public, &hands, &mut unstored);
++            for (&hand, &unstored) in hands.iter().zip(&unstored) {
++                assert_eq!(reader.answer(&at, hand, &[]).stored, !unstored);
++            }
+             let mut by_rule = 0;
+             for &a in &all.moves {
+                 let mut range = vec![0.0; NUM_COMBOS];
+diff --git a/engine/crates/search/src/agents.rs b/engine/crates/search/src/agents.rs
+index fe5d7319..0584cc51 100644
+--- a/engine/crates/search/src/agents.rs
++++ b/engine/crates/search/src/agents.rs
+@@ -360,17 +360,30 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+     let rest = name.strip_prefix(council::agent::PREFIX)?;
+     let open = || {
+         let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+-        let trained = match named.outside() {
+-            Some(_) => 0,
+-            None => trained_ante(name, named.file, None)?,
+-        };
+-        check_ante(name, trained, ante)?;
++        check_council_ante(name, named.file, ante)?;
+         let council = named.open().map_err(|e| format!("{name}: {e}"))?;
+         Ok(council::agent::agent(name, Arc::new(council)))
+     };
+     Some(open())
+ }
+ 
++/// Whether the file under a council may play at a table with this ante.
++fn check_council_ante(name: &str, file: &Path, table: Chips) -> Result<(), String> {
++    if file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP)) {
++        return check_outside_ante(name, table);
++    }
++    check_ante(name, trained_ante(name, file, None)?, table)
++}
++
++/// The outside bot's file has no header of ours, and its reader knows no table with an ante. ([`check_ante`]
++/// would let a file trained without one play anywhere.)
++fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
++    match table {
++        0 => Ok(()),
++        _ => Err(format!("{name}: the outside bot's file plays without an ante, the table's is {table}")),
++    }
++}
++
+ /// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
+ /// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
+ pub fn council_reader(
+@@ -379,11 +392,8 @@ pub fn council_reader(
+ ) -> Option<Result<Arc<council::strategy::Readable>, String>> {
+     let rest = name.strip_prefix(council::agent::PREFIX)?;
+     let open = || {
+-        // An outside bot's file (`council:plcp:...`) knows no ante.
+-        if !rest.starts_with(outside::plcp::reader::PREFIX) {
+-            let file = Path::new(rest.split('?').next().unwrap_or(rest));
+-            check_ante(name, trained_ante(name, file, None)?, 0)?;
+-        }
++        let file = Path::new(rest.split('?').next().unwrap_or(rest));
++        check_council_ante(name, file, 0)?;
+         let council = council::strategy::Readable::named(rest, place);
+         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
+     };
+@@ -395,7 +405,7 @@ pub fn council_reader(
+ /// other name; an error when a file can't be opened, or at a table with an ante.
+ pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+     let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;
+-    Some(check_ante(name, 0, ante).and_then(|()| {
++    Some(check_outside_ante(name, ante).and_then(|()| {
+         outside::plcp::reader::Reader::named(rest)
+             .map(|r| outside::plcp::reader::agent(name, Arc::new(r)))
+     }))
+diff --git a/engine/crates/search/tests/council_name.rs b/engine/crates/search/tests/council_name.rs
+new file mode 100644
+index 00000000..0fc301a0
+--- /dev/null
++++ b/engine/crates/search/tests/council_name.rs
+@@ -0,0 +1,93 @@
++//! `council:plcp:FILE?tables=DIR`: the council on the outside bot's file, opened by its name as an agent and as
++//! a strategy that the attackers read. The file here is a made-up one without a single entry, so the bot
++//! plays its rule everywhere, and the council has to be quiet everywhere.
++
++use std::fs::{self, File};
++use std::path::PathBuf;
++
++use arena::{Agent, View};
++use lbr::{ActionProbs, PublicState};
++use nlhe::{Action, Config, Rake, State};
++
++/// A file in the bot's format that holds nothing, and card groups that put every hand in the first one.
++fn empty(name: &str) -> PathBuf {
++    let dir = std::env::temp_dir().join(format!("council-name-{}-{name}", std::process::id()));
++    fs::create_dir_all(&dir).expect("a folder");
++    fs::write(dir.join("meta.txt"), "buckets 200 200 200\n").expect("the groups");
++    // All zeros and no space on the disk.
++    for (street, hands) in [("flop", 1_286_792), ("turn", 13_960_050), ("river", 123_156_254)] {
++        let file = File::create(dir.join(format!("{street}.u16"))).expect("the groups");
++        file.set_len(hands * 2).expect("the groups");
++    }
++    // The marker, no entries, one bit of the directory, no blob; then where the five parts lie.
++    let end = 4096 + 3 * 8;
++    let mut words = vec![0u64; end / 8];
++    words[0] = u64::from_le_bytes(*b"PLCP1\0\0\0");
++    words[2] = 1;
++    words[4] = 4096;
++    words[5..9].fill(end as u64);
++    words[14] = end as u64;
++    let bytes: Vec<u8> = words.iter().flat_map(|x| x.to_le_bytes()).collect();
++    fs::write(dir.join("empty.plcp"), bytes).expect("the file");
++    dir
++}
++
++fn act(agent: &Agent, s: &State) -> Action {
++    let mut player = agent.player();
++    let view = View::new(s, s.current_player().expect("our turn"), 7);
++    player.begin_hand(&view);
++    player.act(&view)
++}
++
++/// Spots of hands in which the first player calls or raises, the others fold up to the big blind, and the two
++/// check and call to the end.
++fn spots() -> Vec<State> {
++    let mut spots = vec![];
++    for number in 0..60 {
++        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
++        let mut s = State::from_seed(&config, 1_317_111_700 + number);
++        s.apply([Action::Call, Action::RaiseTo(250)][number as usize % 2]).expect("a move");
++        (0..4).for_each(|_| s.apply(Action::Fold).expect("a fold"));
++        while s.current_player().is_some() {
++            spots.push(s.clone());
++            let passive = if s.legal_actions().check { Action::Check } else { Action::Call };
++            s.apply(passive).expect("a legal move");
++        }
++    }
++    spots
++}
++
++#[test]
++fn the_council_sits_on_the_outside_bots_file_by_its_name() {
++    let dir = empty("seat");
++    let name = |options: &str| {
++        let path = dir.display();
++        format!("council:plcp:{path}/empty.plcp?tables={path}&notes=off&gate=off&salt=3&home=seat{options}")
++    };
++    let open = |options| search::agents::agent(&name(options), 0, &Rake::NONE).expect("the council");
++    let (council, file, untold) = (open(""), open("&kinds=none"), open("&quiet=off"));
++    let read = search::agents::council_reader(&name(""), None).expect("a council's name").expect("the council");
++    let (mut others, mut all) = (0, 0);
++    for s in spots() {
++        let action = act(&file, &s);
++        assert_eq!(act(&council, &s), action);
++        let mut probs = ActionProbs::new();
++        let hand = s.hole_cards(s.current_player().expect("our turn"));
++        lbr::Strategy::action_probs(&*read, &PublicState::new(&s), hand, &mut probs);
++        assert_eq!(probs.as_slice(), [(action, 1.0)]);
++        others += (act(&untold, &s) != action) as usize;
++        all += 1;
++    }
++    println!("{others} of {all} moves would be others if the council weren't quiet");
++    assert!(others > 0, "too little to say anything");
++    let why = |name: &str| search::agents::agent(name, 0, &Rake::NONE).err().expect("a refusal");
++    assert!(why(&name("&read=never-all-in")).contains("read="));
++    assert!(why("council:plcp:nowhere.plcp").contains("tables="));
++    let path = dir.display();
++    for name in [name(""), format!("plcp:{path}/empty.plcp?tables={path}")] {
++        assert!(search::agents::agent(&name, 0, &Rake::NONE).is_ok());
++        let ante = search::agents::agent(&name, 100, &Rake::NONE).err().expect("a refusal");
++        assert!(ante.contains("ante"), "{ante}");
++    }
++    fs::remove_dir_all(dir).expect("the folder goes");
++}
+-- 
+2.43.0
+

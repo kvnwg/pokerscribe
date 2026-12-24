@@ -1,4 +1,4 @@
-From 55d034d8acc9f81ab0b3f023a254d74058f799a1 Mon Sep 17 00:00:00 2001
+From b5c9c46e44a8379918854c151ef7ae4186a3d906 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 12:07:59 +0000
 Subject: [PATCH] The council on the outside bot's file:
@@ -9,7 +9,7 @@ Subject: [PATCH] The council on the outside bot's file:
 - Where the file has no stored answer the bot plays a rule, and the council took that for "our file always does
   this". Now such a move counts for the gate and the notes as if our file would surely have made it, and the
   council is quiet for the rest of the hand (`gaps.rs`). `quiet=X|off` is the switch.
-- One place says "this hand doesn't count" (`Council::hand_counts`), before any gate, so that an account of gifts can ask it too.
+- One place says "this hand doesn't count" (`Council::hand_counts`), before any gate.
 - Our own files always have an answer, so nothing changes on them: the same rows to the last digit on a lab file,
   with memory and without, with a salt and without.
 - The outside bot's file refuses a table with an ante, under the council and by itself (`plcp:` alone was let in).
@@ -69,7 +69,7 @@ index 60cc018b..11bec17a 100644
  [dev-dependencies]
  exam = { path = "../exam" }
 diff --git a/engine/crates/council/README.md b/engine/crates/council/README.md
-index 0da2f721..64eb2924 100644
+index 0da2f721..06e9b54b 100644
 --- a/engine/crates/council/README.md
 +++ b/engine/crates/council/README.md
 @@ -51,6 +51,20 @@ Two switches come on top (`notes.rs`):
@@ -84,7 +84,7 @@ index 0da2f721..64eb2924 100644
 +- **A gap never speaks against anybody.** For the gate and the notes it counts as if the file would surely have made the player's move.
 +- **The council is quiet:** the file's own move is made if our hand has no stored answer, and for the rest of the hand if at a move of somebody still in
 +  more than one in twenty of the hands that player could hold had none.
-+- **One place says "this hand doesn't count":** `Council::hand_counts`. It is asked before any gate, and an account of what players give away has to ask it too.
++- **One place says "this hand doesn't count":** `Council::hand_counts`. It is asked before any gate.
 +- `quiet=X` sets another share, `quiet=1` leaves only the first rule, `quiet=off` neither.
 +
 +Our own files always have an answer. On them nothing changes. `--example gaps` counts how often it happens at a table.
@@ -290,7 +290,7 @@ index 447507ba..4d08f0a9 100644
      println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
      for (arm, a) in arms.iter().enumerate() {
 diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
-index 1d45f255..f901e91f 100644
+index 1d45f255..ade55f96 100644
 --- a/engine/crates/council/src/agent.rs
 +++ b/engine/crates/council/src/agent.rs
 @@ -11,10 +11,12 @@ use blueprint::seat::visible_state;
@@ -362,7 +362,7 @@ index 1d45f255..f901e91f 100644
 +    /// **The one place that says "this hand doesn't count".** False if at one of a player's moves in the hand too much
 +    /// of what the player could hold met a gap in the file ([`Options::quiet`]); `gap` is that player's
 +    /// [`Reading::gap`] or [`Followed::gap`]. The council is then quiet for the rest of the hand, before any gate is
-+    /// asked. An account of what a player gives away has to ask here too, once the hand is over, and book nothing.
++    /// asked.
 +    pub fn hand_counts(&self, gap: impl FnOnce() -> f64) -> bool {
 +        !(self.file.has_gaps() && self.options.quiet.is_some_and(|quiet| gap() > quiet))
 +    }
