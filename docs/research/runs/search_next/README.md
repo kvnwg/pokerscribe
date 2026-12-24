@@ -89,6 +89,25 @@ File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting 
 - **Confirmed on file 2**, on 20 fresh rivers: 4.3 ± 0.9% of the pot instead of 13.0 ± 2.8%, 4.2 errors apart. The file gives up
   6.6 ± 1.0% there, so bar A is passed again (`results/river-2.md`).
 
+### Repair 2, a share of blind guess: no fixed share passes, 20% is the best of them
+
+A searcher mixes some "I don't know" into what it thinks the others hold. All six runs read the same hands. The figure is the mean over
+the seven tables and three streets, in bits over a blind guess (`results/blind-1.md` has every table):
+
+| Share | The seven tables | Kept among copies: flop, turn, river | Clearly worse than blind | Bar B |
+| --- | --- | --- | --- | --- |
+| None, today | -3.29 ± 0.25 | 100, 97, 94% | at 14 of 21 places | fails |
+| 5% | -1.13 ± 0.15 | 98, 85, 66% | 13 | fails |
+| 10% | -0.74 ± 0.13 | 96, 92, 92% | 12 | fails |
+| **20%** | **-0.29 ± 0.11** | 91, 89, 82% | 8 | fails |
+| 30% | -0.10 ± 0.09 | 85, 81, 76% | 6 | fails |
+| 50% | +0.16 ± 0.07 | 71, 71, 70% | 4 | fails |
+
+- **No fixed share passes bar B.** The handover said this could happen. A share that is big enough for stations and maniacs costs too much
+  among copies, who really do play like the file.
+- **The rule's choice is 20%**: the biggest one that keeps 80% among copies on every street. It gains 3.00 ± 0.16 bits over no share.
+- CONFIRM2
+
 ### Repair 3, limps read as limps: nothing to repair
 
 The first question was how many limps the plain reading still takes for raises. **None of 4,077**, over all eight tables. The new tree
