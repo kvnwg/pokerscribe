@@ -1,0 +1,70 @@
+# How many hands a deal? (plan, 24 December 2026, $0)
+
+Written before the first training. Everything runs in one cloud session's container with 4 cores.
+
+## The question
+
+Today's trainer deals the trained player one hand and updates that hand. The new trainer (`every_hand`) updates
+all 666 hands it could hold, on the same board and against the same five other hands. With 10 card groups it
+needs 22.9 times less computing (`../trainer_repeat/RESULTS.md`). At full size, with 200 groups, it fell behind R+
+(`../fast_trainer/full_size/RESULTS.md`). A thin average isn't why (`../trainer_average/RESULTS.md`).
+
+**The idea to test:** hands that share a deal also share its luck. If the board is good for one group it is often
+good for its neighbours, so all groups are wrong in the same direction at once. More deals would even that out,
+more hands on one deal don't. Then a handful of hands a deal, on more deals, beats all of them. The best number k
+lies between 1 (today's trainer) and all, and it should be lower with fewer groups (few groups: each group's own
+error is averaged over many hands anyway).
+
+## The change
+
+A setting in `cfr::hands`, off by default: each traversal draws k of the trained player's hands at random and
+updates only those. Off, or with k at least as large as the number of hands, the run is the same as today's to the
+last bit. Checked on Leduc with 2 and 3 players against the exact answers.
+
+## The steps
+
+1. **Speed**: rounds a second for k = 8, 32, 128, all, and today's trainer, after the first minutes.
+2. **One training each** at the same processor time, about 40 to 50 minutes on 4 threads: today's trainer, k = 8, 32,
+   128, all. The same tree (six players, 100 big blinds, `six-lean`) and card tables (R+'s, 200 groups). Discounts
+   for the first 27% of the run in all five. Each is also read halfway.
+3. **The reading**: each file against a stranger that sorts cards differently: the exam's second card tables,
+   trained here by today's trainer for 64M rounds. Both ways round: the file alone among five strangers, and one
+   stranger among five of the file. Never only against each other: those are relatives.
+4. **Attackers**: LBR6-fcpa6 with 100,000 deals on the same deals, for the best two and today's trainer.
+5. **A second training** with a fresh seed of the best k, of today's trainer, and of all hands if there is time.
+
+## The bar
+
+Worth building into a full-size run if **both** hold at the same processor time:
+
+- its edge over the stranger is **at least 0.5 bb/100 higher** than that of today's trainer, and 2.5 errors above 0;
+- fcpa6 doesn't win more from it than from today's trainer by 2 errors or more.
+
+Then the second training must say the same.
+
+## A weakness of this bar, found before the first training
+
+At about 3 core hours the new trainer with **all** hands is already far ahead of today's: in `../trainer_average/` its
+file won 8.5 bb/100 from one that today's trainer made in 34 minutes. Yet at 5 to 8 core hours a file of it was behind
+R+, which took 24 to 34. So the new trainer leads early and today's catches up. All hands will most likely pass
+the bar above, and it has already failed at full size. Passing the bar is therefore not enough. Two more readings:
+
+- **Against all hands.** The best k must also beat all hands by 0.5 or more, 2.5 errors above 0, against the
+  stranger. If not, the idea is wrong at this size, whatever the lead over today's trainer.
+- **The lead as time grows.** The halfway files show whether the lead over today's trainer shrinks. And a **smaller
+  table** (fewer players, the same card tables and 200 groups) gets, in the same minutes, as many visits to each
+  situation as R+ got in the big one. Today's trainer, all hands and the best k are trained there and read the
+  same way. Only a k that still leads there is proposed for a paid run.
+
+The money figure (how many times less computing for the same strength) is read from the files at different times,
+and it is given for this size and for the smaller table separately.
+
+## What is given up
+
+- One training a setting at first: the luck between two trainings is unknown until step 5.
+- A small budget, about a tenth of R+'s. The smaller table is a stand-in, not the real thing.
+- The stranger is as short a training as the files, so it is weak. The exam's own strangers aren't in this container.
+- 10 or 50 groups only if the time allows. The session stops at 8 hours of computing.
+- The held-out tables and LBR6-wide-H aren't used.
+
+Seeds: 1,317,401 to 1,317,440, in `docs/research/seeds.json`.
