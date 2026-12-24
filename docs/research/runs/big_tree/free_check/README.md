@@ -62,9 +62,12 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
 - **Also added: training Route L's file further (option C) is out** unless fcpa6 wins less from M than from M's half-way file by 2 errors. An error is
   about 1, so that means at least 2 less for a doubling. Option C is 1.4 doublings, and has to bring +8 down to about 5 to pass the exam safely.
   **Since 08:33 UTC it is out whatever question 8 says:** four trainings in #297 answered it already. Question 8 is still played, and only reported.
-- **The discounts end at 8%, unless the lab says 27% by a clear margin.** Each long file plays each short one, one among five of
-  the other, both ways, half the difference, 2 million deals. The plan changes only if the average of the four pairs is ahead by 2.5 errors.
+- **The discounts end at 27%, unless the lab says that 8% is ahead by 1 error or more.** Each long file plays each short one, one among five of
+  the other, both ways, half the difference, 2 million deals. What counts is the average of the four pairs.
   The error is the larger of two: the cards', and the trainings' (from how far the four pairs lie apart).
+  **Changed on 24 December, 09:05 UTC, before any of these matches was played** (the last file was still training). Until then the rule was "8%, unless 27% is ahead by
+  2.5 errors". The reason: at 200 card groups, 27% instead of 7% gave +0.27 ± 0.06 against a stranger and +0.48 ± 0.02 head to head, and neither attacker saw a price (fcpa6 -0.87 ± 1.16,
+  wide-T +5.1 ± 6.2; `../../trainer_average/RESULTS.md`, #345). It costs nothing at run time. The limits: that was the other trainer, one training of each, and its errors cover the cards only.
 - One training of each: a gap of 1 to 4 at a single table can be training luck (`../../tree_choice/PLAN.md`).
 
 ## Results

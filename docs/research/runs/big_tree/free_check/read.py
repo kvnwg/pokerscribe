@@ -102,7 +102,7 @@ def discounts():
     short = (v("LONG", "MWI") + v("LONG2", "MWI") - v("LONG", "MWI2") - v("LONG2", "MWI2")) / 2
     m = m[0], max(m[1], math.hypot(long, short) / 2)    # one training's variance, from the two gaps
     print("\nDiscounts to 27% minus to 8%:", ", ".join(f"{a}-{b} {show(x)}" for (a, b), x in d.items()), f"; together {show(m)}.")
-    print("Rule:", "they end at 27%" if m[0] > 2.5 * m[1] else "they end at 8%")
+    print("Rule:", "they end at 8%" if m[0] <= -m[1] else "they end at 27%")
 
 
 free()
