@@ -21,3 +21,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-24T20:38:01Z free-fish247.json done
 2026-12-24T20:38:22Z free-formula.json done
 2026-12-24T20:38:44Z free-amateur.json done
+2026-12-24T20:39:12Z free-learned.json done
