@@ -13,12 +13,17 @@
 //! it can say its chances). An agent that remembers players does it in its [`Player`]
 //! ([`Player::begin_session`], [`View::player_id`], [`Player::end_hand`]).
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
+use abstract_game::Bucketer;
 use arena::{bots, names, simbots, Agent, Player, View};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
+
+use crate::grow::{self, Grow, Note};
+use crate::six::Search6;
 
 /// A strategy every seat and thread shares.
 pub type Shared = Arc<dyn Strategy + Send + Sync>;
@@ -303,7 +308,10 @@ pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix(crate::seat6::PREFIX)?;
     Some(search6(name, rest).and_then(|(agent, trained)| {
         check_ante(name, trained, ante)?;
-        Ok(strategy_agent(name, agent))
+        Ok(match agent.settings.two.grow {
+            Some(_) => knowing_agent(name, agent),
+            None => strategy_agent(name, agent),
+        })
     }))
 }
 
@@ -527,6 +535,81 @@ impl<S: Strategy + Send + ?Sized> Player for StrategyPlayer<S> {
             .action_probs(&PublicState::new(&state), view.hole(), &mut probs);
         out.extend_from_slice(probs.as_slice());
         true
+    }
+}
+
+/// A searcher whose blind share grows ([`crate::grow`]), seated with its own notes in every seat.
+pub fn knowing_agent<B>(name: &str, searcher: Search6<B>) -> Agent
+where
+    B: Bucketer + Sync + Send + 'static,
+{
+    let searcher = Arc::new(searcher);
+    Agent::new(name, move || Box::new(KnowingPlayer::new(Arc::clone(&searcher))))
+}
+
+/// A searcher that keeps a note on every player it sits with ([`crate::grow::Note`]) until the
+/// session ends. In a match nobody is known ([`View::player_id`]), so everybody is always new.
+pub struct KnowingPlayer<B: Bucketer + Sync + Send + 'static> {
+    searcher: Arc<Search6<B>>,
+    grow: Grow,
+    notes: HashMap<u32, Note>,
+    /// The searcher for this hand, knowing who sits where.
+    hand: Option<StrategyPlayer<Search6<B>>>,
+}
+
+impl<B: Bucketer + Sync + Send + 'static> KnowingPlayer<B> {
+    /// The searcher's name must ask for the share that grows.
+    pub fn new(searcher: Arc<Search6<B>>) -> KnowingPlayer<B> {
+        let grow = searcher.settings.two.grow.expect("blind=grow:START:WEIGHT");
+        KnowingPlayer { searcher, grow, notes: HashMap::new(), hand: None }
+    }
+
+    /// The base share of player `id`: the start share for one it has never met.
+    pub fn base(&self, id: Option<u32>) -> f64 {
+        let note = id.and_then(|id| self.notes.get(&id)).copied().unwrap_or_default();
+        note.base(&self.grow)
+    }
+
+    fn seated(&self, view: &View<'_>) -> StrategyPlayer<Search6<B>> {
+        let bases = (0..view.num_players()).map(|s| self.base(view.player_id(s))).collect();
+        StrategyPlayer {
+            strategy: Arc::new(self.searcher.knowing(bases)),
+            probs: ActionProbs::new(),
+            weights: Vec::new(),
+            answers: false,
+        }
+    }
+}
+
+impl<B: Bucketer + Sync + Send + 'static> Player for KnowingPlayer<B> {
+    fn begin_session(&mut self, _session: u64) {
+        self.notes.clear();
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.hand = Some(self.seated(view));
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        if self.hand.is_none() {
+            self.hand = Some(self.seated(view));
+        }
+        self.hand.as_mut().expect("seated above").act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.hand = None;
+        let end = visible_state(view);
+        let evidence = grow::evidence(&PublicState::new(&end), end.history().len(), &*self.searcher.bp, &|s| view.shown(s));
+        for seat in (0..view.num_players()).filter(|&s| s != view.seat()) {
+            if let Some(id) = view.player_id(seat) {
+                self.notes.entry(id).or_default().learn(&self.grow, evidence[seat]);
+            }
+        }
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        self.hand.as_ref()?.probabilities()
     }
 }
 

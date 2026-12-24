@@ -29,6 +29,8 @@ pub struct Plan {
     pub spots: usize,
     /// Hands with a flop, a turn and a river, a table, for the card reading.
     pub hands: [usize; 3],
+    /// The most deals a table; 0: as many as it takes.
+    pub deals: u64,
     /// Decisions in pots of two, and as many in bigger ones.
     pub decisions: u64,
     /// The seeds of the three checks (`docs/research/seeds.json`, `audit-search-next`).
@@ -43,7 +45,8 @@ impl Default for Plan {
             checks: "abc".into(),
             kinds: SpotKind::ALL.to_vec(),
             spots: 20,
-            hands: [200, 80, 20],
+            hands: [200, 60, 16],
+            deals: 0,
             decisions: 100,
             seeds: [1_317_291, 1_317_295, 1_317_299],
             reference: Reference::default(),
@@ -97,7 +100,8 @@ pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync
     if plan.checks.contains('b') {
         let t0 = Instant::now();
         let read = |table: &Table| {
-            let looks = read_table(file, &agents, table, plan.seeds[1], plan.hands, 100_000);
+            let most = if plan.deals == 0 { 100_000 } else { plan.deals };
+            let looks = read_table(file, &agents, table, plan.seeds[1], plan.hands, most);
             say(&format!("{}: {} deals, {:.0} s", table.name, looks.deals, t0.elapsed().as_secs_f64()));
             looks
         };
@@ -265,6 +269,8 @@ impl Findings {
                         "over_plain": (0..3).map(|s| mean(t.gain(r, 0, s))).collect::<Vec<_>>(),
                         "over_first": (0..3).map(|s| mean(t.gain(r, 1.min(r), s))).collect::<Vec<_>>(),
                         "left_out": (0..3).map(|s| t.out(r, s)).collect::<Vec<_>>(),
+                        // Every hand's bits, added up over its looks: runs on the same seed have the same hands.
+                        "hands": (0..3).map(|s| t.by_reader[r][s].iter().map(|l| l.bits).collect::<Vec<_>>()).collect::<Vec<_>>(),
                         "passes": t.passes(r), "enough": t.hands() >= FEWEST,
                     })
                 };
@@ -277,10 +283,11 @@ impl Findings {
                        "limps": [t.limps, t.limps_as_raises],
                        "limped_pots": (0..t.by_reader.len()).map(in_limped).collect::<Vec<_>>(),
                        "looks": (0..STREETS.len()).map(|s| t.by_reader[0][s].iter().map(|l| l.looks).sum::<u32>()).collect::<Vec<_>>(),
+                       "hand_looks": (0..STREETS.len()).map(|s| t.by_reader[0][s].iter().map(|l| l.looks).collect::<Vec<_>>()).collect::<Vec<_>>(),
                        "readers": (0..t.by_reader.len()).map(reader).collect::<Vec<_>>()})
             })
             .collect();
-        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "file_all_in": p.rates()[1], "passes": p.passes(), "enough": p.decisions >= FEWEST_DECISIONS});
+        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "error": p.error(), "file_all_in": p.rates()[1], "passes": p.passes(), "enough": p.decisions >= FEWEST_DECISIONS});
         let decisions: Vec<Value> = self
             .decisions
             .iter()
@@ -337,7 +344,8 @@ fn page_c(p: &mut String, c: &DecisionCounts, seconds: f64) {
         let [mine, file] = pots.rates().map(|x| 100.0 * x);
         let _ = writeln!(
             p,
-            "| All in, pots of {name} | {mine:.1}% of {}, the file {file:.1}% | at most {:.1}% | {} |",
+            "| All in, pots of {name} | {mine:.1} ± {:.1}% of {}, the file {file:.1}% | at most {:.1}% | {} |",
+            100.0 * pots.error(),
             pots.decisions,
             2.0 * file + 1.0,
             judged(pots.passes(), pots.decisions, FEWEST_DECISIONS)

@@ -1131,6 +1131,28 @@ it. Under 10 spots or hands, or 50 decisions, the page says "not judged". The ch
 that the play calls (`Search6::start_ranges_for`, `solve_two`, `solve_multi`), so they can't test a
 different searcher by mistake, and they change nothing in how it plays.
 
+### The four repairs of pots of three (`docs/research/runs/search_next/PLAN.md`, step 6.2)
+
+Each is one setting in a searcher's name and off unless named. With none of them a searcher plays as
+before, to the bit.
+
+- **More work on rivers of three**: `miters=FLOP/TURN/RIVER`, which was there.
+- **A share of blind guess in the reading of opponents**: `blind=0.2`. At the start of a searched round
+  every opponent's range is mixed with that share of a flat one (`Search6::start_ranges_for`). What is
+  carried from round to round stays the betting's. Small weights are cut before the mixing, and the
+  solve then cuts nothing.
+- **A share that grows**: `blind=grow:START:WEIGHT` (`grow.rs`). Each opponent is seen as one who, hand
+  by hand, plays like the file or plays blindly. The share is the chance of the second, from how
+  likely the file is to do what the player did, and it is learned over a session. Seated in a session
+  (`agents::KnowingPlayer`) the searcher keeps a note on every player. Asked as a plain strategy, by an
+  attacker for example, it meets everybody for the first time.
+- **Turns of three cut at the river card**: `mturn=river`, which was there. `search turn-judge --agent
+  NAME` is its judge (`quality/turns.rs`): real turns with a sample of hands, solved for every hand at
+  once over all rivers, against the searcher's turn solved to the end and cut at the river card.
+
+Limps need no repair of their own when the file's tree has them: check B counts how many limps the file
+still reads as raises.
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
