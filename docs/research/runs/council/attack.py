@@ -120,6 +120,8 @@ def short(folder):
             print(f"{hands:3} hands {kind:8} {len(by[kind, hands])} deals  acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
         weak = [k for k in ("amateur", "formula", "learned") if (k, hands) in by]
         lines, n = [x for x in lines if x[4] in weak], len(weak)
+        if not weak:
+            continue
         bb, m = (sum(x[k] for x in lines) / n for k in (0, 2))
         se, e = (math.sqrt(sum(x[k] ** 2 for x in lines)) / n for k in (1, 3))
         if shared:
