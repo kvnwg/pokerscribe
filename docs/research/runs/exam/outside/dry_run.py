@@ -5,7 +5,7 @@
 
 FILES is the folder of engine/crates/exam/README.md, "On a free container". It is that small run with the outside bot's real file as the version, alone
 and with the council on top, against our small lab files. So its results say nothing about R4. It shows that the job works, how fast it is, and how
-wide the spread is. The council's settings are made up unless ``settings.json`` has them. Tuning seeds only."""
+wide the spread is. The settings are made up. Tuning seeds only."""
 import importlib.util
 import json
 import os
@@ -20,9 +20,9 @@ _spec.loader.exec_module(prepare)                   # type: ignore[union-attr]
 
 MC, R = prepare.MC, prepare.R
 SEED = 1316635
-MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
-    "options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3",
-    "how": "measured on our own small files", "owner on memory": "made up for the small run."}}
+OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
+MADE_UP = {"no stored answer": MC.OWN_RULE, "council": OPTIONS, "owner on the file": "made up", "owner on memory": "made up for the small run.", "frozen page": {
+    "options": OPTIONS, "frozen in": "0000000", "label": "made up for the small run.", "fakes weakness": "+18.4 ± 4.3", "how": "measured on our own small files"}}
 SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}
 

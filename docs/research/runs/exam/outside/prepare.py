@@ -41,25 +41,41 @@ def sources(conf: str = CONF) -> str:
 
     if git("status", "--porcelain", "--", "engine", "tools") or got != config():
         return "SOURCES DIFFER: stop"
-    if git("status", "--porcelain", "--", os.path.relpath(MC.GUEST, ROOT)):
-        return "settings.json ISN'T COMMITTED: stop"
-    frozen = MC.guest_settings()["council"]["frozen in"]
+    with open(MC.GUEST, encoding="utf-8") as f:
+        page = json.load(f)["frozen page"]
+    typed = [MC.GUEST] + ([os.path.normpath(os.path.join(os.path.dirname(MC.GUEST), page))] if page else [])
+    if git("status", "--porcelain", "--", *(os.path.relpath(x, ROOT) for x in typed)):
+        return "settings.json OR ITS FROZEN PAGE ISN'T COMMITTED: stop"
+    match, council = f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it, ", MC.guest_settings()["council"]
+    if council is None:
+        return match + "and no council sits on the file"
+    frozen = council["frozen in"]
     try:
         moved = git("diff", "--name-only", frozen, "HEAD", "--", *K.COUNCIL)
     except subprocess.CalledProcessError:
         return f"the commit that froze the council, {frozen}, isn't on this computer: git fetch origin, then again"
     if moved:
         return f"THE COUNCIL CHANGED after {frozen} ({', '.join(moved.splitlines())}): stop"
-    return f"sources match: commit {git('log', '-1', '--format=%h')}, settings.json is in it, and the council is the one frozen in {frozen}"
+    return match + f"and the council is the one frozen in {frozen}"
 
 
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
+
+# What we then have, by who passed (PLAN.md, "What each verdict means").
+THEN = {
+    (FILE, COUNCIL): "The bot is the file with the council on top. New files are compared with the file alone.",
+    (FILE,): "The bot is the file alone. New files are compared with it.",
+    (COUNCIL,): "The bot is the file with the council on top, and never the file alone: that one failed. So new files go on being compared with {best}.",
+    (): "{best} stays today's best, and the outside bot's file stays what it was: a stranger in other versions' exams.",
+}
+
 
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     best, read = cfg["best"], R.reading(cfg, got)
     if read["faults"]:
         return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
-    rows, called = read["rows"], {FILE: "The outside bot's file alone", COUNCIL: "The file with the council on top"}
+    rows = read["rows"]
+    called = {n: words for n, words in ((FILE, "The outside bot's file alone"), (COUNCIL, "The file with the council on top")) if n in rows}
     out, yes = [], [n for n in called if rows[n]["verdict"] == "adopt"]
     for n, words in called.items():
         row = rows[n]
@@ -72,13 +88,10 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
             out.append(f"**{words}: no answer yet** ({row['verdict']}).")
     if any(rows[n]["verdict"] not in ("adopt", "don't adopt") for n in called):
         out.append("Nothing is switched before both have an answer.")
-    elif not yes:
-        out.append(f"{best} stays today's best.")
     else:
-        out.append({(FILE, COUNCIL): "The bot is the file with the council on top. New files are compared with the file alone.",
-                    (FILE,): "The bot is the file alone.",
-                    (COUNCIL,): f"The bot is the file with the council on top. The file alone didn't pass, so new files go on being compared with {best}."}[tuple(yes)])
-        out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
+        out.append(THEN[tuple(yes)].format(best=best))
+        if yes:
+            out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
     return out + list(dict.fromkeys(x for n in called for x in rows[n]["config"]["beside"]))
 
 

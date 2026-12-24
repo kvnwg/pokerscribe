@@ -13,8 +13,8 @@ from tools.exam.tests.test_job import Lab
 
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
 OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
-MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
-    "options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up", "owner on memory": "yes, 24 December"}}
+PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
+MADE_UP = {"no stored answer": MC.OWN_RULE, "council": OPTIONS, "frozen page": PAGE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December"}
 
 
 def program(name):
@@ -31,26 +31,50 @@ def refused(**change):
 
 
 def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
+    assert "may be our base there is nothing to launch" in refused(**{"owner on the file": " "})
     assert "no stored answer is still empty" in refused(**{"no stored answer": " "})
     assert "one option as name=value" in refused(**{"no stored answer": "ask r4"})
-    for one in ("options", "frozen in", "label", "fakes weakness", "how"):
-        assert f"{one} still empty" in refused(council={**MADE_UP["council"], one: ""})
-    assert "owner on memory" in refused(council={**MADE_UP["council"], "owner on memory": ""})
-    assert "limit=250 isn't allowed" in refused(council={**MADE_UP["council"], "options": OPTIONS + "&limit=250"})
+    assert "council is still empty" in refused(council="") and "frozen page is still empty" in refused(**{"frozen page": ""})
+    assert "isn't there" in refused(**{"frozen page": "nowhere.json"})
+    for one in ("frozen in", "label", "fakes weakness", "how"):
+        assert f"{one} still empty" in refused(**{"frozen page": {**PAGE, one: ""}})
+    assert "owner on memory" in refused(**{"owner on memory": ""})
+    # The council is swapped by its one line and the page of its freeze. One without the other is refused.
+    other = OPTIONS + "&pays=0.06&credit=7.5"
+    assert "isn't the one on its frozen page" in refused(council=other)
+    cfg = MC.outside(made_up={**MADE_UP, "council": other, "frozen page": {**PAGE, "options": other}})
+    assert cfg["agents"]["b-council"] == "council:plcp:{b}&map=1&" + other
+    slow = OPTIONS + "&limit=250"
+    assert "limit=250 isn't allowed" in refused(council=slow, **{"frozen page": {**PAGE, "options": slow}})
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     (tmp_path / "settings.json").write_text("{}")
-    with pytest.raises(SystemExit, match="no stored answer, and council"):
+    with pytest.raises(SystemExit, match="it has no stored answer, council, frozen page"):
         MC.main(["outside", str(tmp_path / "out.json")])
     assert not (tmp_path / "out.json").exists()
 
 
-def test_the_repositorys_own_settings_are_empty_or_whole():
+def test_the_frozen_page_is_a_file_beside_the_settings(tmp_path, monkeypatch):
+    monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
+    (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
+    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "frozen page": "with-memory.json"}))
+    assert MC.outside() == MC.outside(made_up=MADE_UP)
+
+
+def test_without_a_council_the_file_sits_alone():
+    cfg = json.loads(json.dumps(MC.outside(made_up={**MADE_UP, "council": MC.NO_COUNCIL, "frozen page": "", "owner on memory": ""})))
+    J.check_config(cfg)
+    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b"] and not any(a.startswith("council:") for a in cfg["agents"].values())
+    whole = MC.outside(made_up=MADE_UP)
+    assert cfg["rows"]["b"] == json.loads(json.dumps(whole["rows"]["b"])) and cfg["seeds"] == json.loads(json.dumps(whole["seeds"]))
+
+
+def test_the_repositorys_own_settings_are_whole_or_refused():
     with open(MC.GUEST, encoding="utf-8") as f:
         mine = json.load(f)
-    if mine["no stored answer"] or any(mine["council"].values()):
+    if all(v for k, v in mine.items() if mine["council"] != MC.NO_COUNCIL or k not in ("frozen page", "owner on memory")):
         J.check_config(MC.outside())
     else:
-        with pytest.raises(SystemExit, match="still empty"):
+        with pytest.raises(SystemExit, match="still empty|nothing to launch|nobody can be adopted"):
             MC.outside()
 
 
@@ -186,7 +210,9 @@ def test_the_chances_page_plays_the_real_exam():
 def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     kit = program("prepare")
     (tmp_path / kit.K.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
-    (tmp_path / "settings.json").write_text(json.dumps(MADE_UP))
+    (tmp_path / "with-memory.json").write_text(json.dumps(PAGE))
+    typed = {**MADE_UP, "frozen page": "with-memory.json"}
+    (tmp_path / "settings.json").write_text(json.dumps(typed))
     monkeypatch.setattr(MC, "GUEST", str(tmp_path / "settings.json"))
     assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
     got = dict(x.split("=", 1) for x in (tmp_path / kit.SETTINGS).read_text().splitlines() if "=" in x and x[0] != "#")
@@ -204,7 +230,7 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, settings.json is in it, and the council is the one frozen in abc1234"
     moved.append("engine/crates/council/src/rule.rs")
     assert kit.sources(str(tmp_path)).startswith("THE COUNCIL CHANGED after abc1234")
-    (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "no stored answer": "else={r4}"}))
+    (tmp_path / "settings.json").write_text(json.dumps({**typed, "no stored answer": "else={r4}"}))
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
 
 

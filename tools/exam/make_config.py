@@ -263,7 +263,7 @@ COUNCIL_ON = BEST
 # tables and its reading rules, which the config names itself. Without memory (notes and gate off) it doesn't come here either:
 # fcpa6 wins 11 to 15 bb/100 more from it, whatever its hedge (docs/research/runs/council/PLAN.md).
 COUNCIL_OPTIONS = {"kinds": "GTDR", "salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on", "gate": "on", "hedge": r"0\.\d+|1"}
-COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
+COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?", "pays": r"0\.\d+", "credit": r"\d+(\.\d+)?", "shared": "on|off"}         # switches that stay off unless they are named
 FIGURE = r"\+(\d+\.\d) ± \d+\.\d"
 
 
@@ -335,19 +335,40 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
 OWN_RULE = "its own rule"       # what the outside bot does where its file has no answer: 400 random endings against the price
 
 
+NO_COUNCIL = "none"
+
+
 def guest_settings(x: Optional[dict] = None) -> dict:
-    """How the outside bot's file is played (``x``: made-up ones, for tests and the lab): ``no stored answer``, what it does where its file
-    has none (``OWN_RULE``, or the option our reader has for it), and the ``council`` on top, as in ``council_settings``."""
+    """How the outside bot's file is played (``x``: made-up ones, for tests and the lab), all in words. ``no stored answer``: what it does where its file
+    has none (``OWN_RULE``, or the option our reader has for it). ``council``: the options of the council on top, in one line, or ``NO_COUNCIL``.
+    ``frozen page``: the file (from this folder) that its freeze wrote, with those very options and the facts of ``council_settings``. And two
+    words of the owner's: that this file may be our base at all (``owner on the file``), and ``owner on memory``."""
     if x is None:
         with open(GUEST, encoding="utf-8") as f:
             x = json.load(f)
-    if set(x) != {"no stored answer", "council"}:
-        raise SystemExit(f"{GUEST}: it has no stored answer, and council")
-    if not x["no stored answer"].strip():
-        raise SystemExit(f"{GUEST}: no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
-    if x["no stored answer"] != OWN_RULE and not re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", x["no stored answer"]):
-        raise SystemExit(f"{GUEST}: no stored answer: \"{OWN_RULE}\", or one option as name=value")
-    return {**x, "council": council_settings(x["council"])}
+
+    def need(ok: bool, what: str) -> None:
+        if not ok:
+            raise SystemExit(f"{GUEST}: {what}")
+
+    words = ("no stored answer", "council", "frozen page", "owner on the file", "owner on memory")
+    need(set(x) == set(words), f"it has {', '.join(words)}")
+    need(bool(x["owner on the file"].strip()), "owner on the file is still empty: without the owner's word that the outside bot's file may be our base there is nothing to launch")
+    need(bool(x["no stored answer"].strip()), f"no stored answer is still empty: \"{OWN_RULE}\", or our reader's option for a better one")
+    need(x["no stored answer"] == OWN_RULE or re.fullmatch(r"[a-z]+=[a-z0-9.:{}-]+", x["no stored answer"]) is not None,
+         f"no stored answer: \"{OWN_RULE}\", or one option as name=value")
+    need(bool(x["council"].strip()), f"council is still empty: its options in one line, or \"{NO_COUNCIL}\"")
+    if x["council"] == NO_COUNCIL:
+        return {**x, "council": None}
+    page = x["frozen page"]
+    if isinstance(page, str):
+        need(bool(page.strip()), "frozen page is still empty: the file that the council's freeze wrote")
+        at = os.path.join(os.path.dirname(GUEST), page)
+        need(os.path.exists(at), f"frozen page: {page} isn't there")
+        with open(at, encoding="utf-8") as f:
+            page = json.load(f)
+    need(page.get("options") == x["council"], "council isn't the one on its frozen page")
+    return {**x, "council": council_settings({**page, "owner on memory": x["owner on memory"]})}
 
 
 # Two sentences that stand on the page of both versions.
@@ -357,24 +378,28 @@ MEETS_FILE = "it is another program's file in another tree, and BR6 trains only 
 
 
 # The outside bot's file plays less like ours than any file of ours does: its result differs from R4's by 55 to 64 bb/100 a session, L4096's by 39 to 54. So it
-# takes more sessions to know each question to 0.22 in each test. For a plain file they are cheap.
-GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "turned": 30000, "old": 3000}
+# takes more sessions to know each question to 0.22 in each test. For a plain file they are cheap. The learned players
+# have a size of their own, because the file may be refused for them alone (exam/outside/PLAN.md, "The learned players").
+GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 30000, "old": 3000}
 
 
 def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
-    """The exam of the outside bot's file ``b``, played by our own reader, and of the council on top of it, ``b-council``. The two are groups of
+    """The exam of the outside bot's file ``b``, played by our own reader, and of the council on top of it, ``b-council``, if one is named. The two are groups of
     their own, because the council thinks slowly and plays fewer sessions. Strangers are measured against the version: today's best is one here."""
     have, x = our_files(), guest_settings(made_up)
     files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
-    cfg = with_strangers(strong("outside", f"The exam of the outside bot's file, alone and with the council on top, against {BEST}.", seed, files,
-                                [{"name": "b", "br6": MEETS_FILE}, {"name": "b-council", "br6": NOT_A_FILE}], [BEST], kept(),
-                                best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
+    council = x["council"]
+    versions = [{"name": "b", "br6": MEETS_FILE}] + ([{"name": "b-council", "br6": NOT_A_FILE}] if council else [])
+    cfg = with_strangers(strong("outside", f"The exam of the outside bot's file{', alone and with the council on top,' if council else ''} against {BEST}.",
+                                seed, files, versions, [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES), guest=False)
     cfg["fetched"], cfg["strangers"] = ["b"], [BEST] + cfg["strangers"]
-    more = "" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"]
-    cfg["agents"].update({"b": "plcp:{b}" + more, "b-council": council_on("plcp:{b}" + more, x["council"]["options"])})
+    alone = "plcp:{b}" + ("" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"])
+    cfg["agents"]["b"] = alone
     cfg["rows"]["b"].update(sessions=GUEST_SESSIONS, beside=[NO_OUTSIDER])
-    cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
-                                    beside=[NO_OUTSIDER, *council_beside("the outside bot's file", x["council"])])
+    if council:
+        cfg["agents"]["b-council"] = council_on(alone, council["options"])
+        cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
+                                        beside=[NO_OUTSIDER, *council_beside("the outside bot's file", council)])
     return cfg
 
 

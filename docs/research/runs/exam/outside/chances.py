@@ -17,7 +17,8 @@ K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R = K.MC, K.R
 
-SETTINGS = {"no stored answer": MC.OWN_RULE, "council": K.MADE_UP}
+SETTINGS = {"no stored answer": MC.OWN_RULE, "council": K.MADE_UP["options"], "owner on the file": "made up", "owner on memory": "made up",
+            "frozen page": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}}
 # B over R4, bb/100 (docs/research/runs/outside_bot/). "ours": B among five of R4, the paid match (full_size/RESULTS.md). "strangers": B never met
 # these two files; taken as its lead over R4 in that whole match. The weak kinds: AS_BASE.md, part 1, and their errors. "turned": what R4, and then
 # another file, wins more from five of B than from five of R4: the paid match again. The attackers haven't tried B: 0 more than from R+.
@@ -56,6 +57,17 @@ def chances(name: str, true, repeats: int, rng: random.Random) -> Counter:
     return Counter({k: v / repeats for k, v in said.items()})
 
 
+def refused_for(kind: str, true: float, sessions: int, repeats: int, rng: random.Random) -> float:
+    """How often B alone is refused for one weak kind, if it is truly ``true`` over R4 there and that table has so many sessions a test."""
+    cfg = MC.outside(made_up=SETTINGS)
+    row = R.row_config(cfg, "b")
+    row, no = {**row, "sessions": {**row["sessions"], kind: sessions}}, 0
+    for _ in range(repeats):
+        j = R.judge(row, K.drawn(row, cfg, truth({**B, kind: true}), SPREAD, rng))
+        no += any(c["state"] == "fails" and c["text"].startswith(kind) for c in j["conditions"])
+    return no / repeats
+
+
 def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
     plain = {"strangers": "strangers", "turned": "the other seating", "strong": "strong files", "wide-t": "wide-T", "weak": "a weak kind"}
@@ -79,6 +91,11 @@ def main() -> None:
     for what, steps in (("fcpa6", (0, 2, 4, 5, 6, 7, 8, 10, 15)), ("wide-T", (0, 5, 10, 15, 20, 30))):
         print(f"\nIf {what} really wins so much more from B than from R+: how often the attackers let B through")
         print(", ".join(f"+{x}: {1 - chances('b', truth(B, **({'fcpa6': x} if what == 'fcpa6' else {'wide': x})), repeats, rng)['fails ' + what.lower()]:.2f}" for x in steps))
+    steps = (-0.5, -1.0, -1.25, -1.45, -1.75)
+    print("\nHow often B alone is refused for the learned players, by what it truly is behind R4 there\n| Sessions a test | " + " | ".join(map(str, steps)) + " |")
+    print("| --- |" + " --- |" * len(steps))
+    for n in (18000, 36000, 72000, 144000, 288000):
+        print(f"| {n:,} | " + " | ".join(f"{refused_for('learned', x, n, repeats // 2, rng):.2f}" for x in steps) + " |")
 
 
 if __name__ == "__main__":
