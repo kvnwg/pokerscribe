@@ -1,4 +1,4 @@
-**It launches as a small run, after the owner's yes.**
+**Launched and finished on 24 December 2026 (`RESULTS.md`). Don't launch it again.** Step 8's notes for the exam's machine still count.
 
 # Launch brief: our own stranger for the exam (cap $4)
 
