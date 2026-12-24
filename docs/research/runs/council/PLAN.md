@@ -882,8 +882,18 @@ The bar stays +5 on the highest of all readings, so more fakers can only make it
 away can't buy more than 3.3 open hands, and a player's booked gifts are never more than the true ones on average. So as long as a strike wins less than 0.30 a hand, only the credit can pay: 25 hands, +1.5
 bb/100 at most.
 
-**The list is slower than I said:** about two hours instead of 45 minutes. So the order is: the rows that can decide first (limping 5 and 10 hands, calling everything for 3), then **one council alone with
-four plain files**, measured directly after 5 limps, then these fakers, then the rest of the list.
+**The list is slower than I said:** about five hours instead of 45 minutes, because one strike takes two minutes. So its sizes change, written before any strike was read. What a strike would have to win for a
+row to reach +5 is known without playing it, from what was paid and how many hands that opens:
+
+| Row | A strike must win, big blinds a hand | Sessions |
+| --- | --- | --- |
+| Calls everything for 3, 5, 10 hands | 0.44, 0.37, 0.43 | 8, as planned |
+| Limps for 5 hands | 0.76 | 8, as planned |
+| Limps for 10, 20, 50, 100 hands | 0.89, 1.7, 12, 10 | 2 |
+| The weak kinds, 10, 25, 50 hands | 1.3 to 2.9 | 2 |
+
+The earlier runs gave 0.18 ± 0.04. With 2 sessions the error is about 0.1, so those rows are still ruled out by many errors, or not. If one of them comes within three errors of +5, it gets its 8 sessions. The order: the
+rows with 8 sessions, then **one council alone with four plain files**, measured directly after 5 limps, then the two smarter fakers, then the rows with 2.
 
 ## Part 5's measurement, written before it ran
 
