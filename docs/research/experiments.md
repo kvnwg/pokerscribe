@@ -11722,6 +11722,18 @@ R+. Rule written beforehand. **`runs/exam/first/RESULTS.md`.** Judging seeds 1,3
 - **B0 beside it ($0): the old rule engine still beats weak players better.** On the same cards R4 is 6.3 ± 0.8 behind it over the three kinds (-6.2, -9.0
   and -3.7), L4096 3.1 ± 0.8.
 
+## The new trainer's average isn't too thin (24 Dec 2026, $0)
+
+Why did the every-hand trainer miss its mark at 200 card groups? The suspect was its average, which only gets the hand each other player was dealt. Tested on today's tree, all 200
+groups, 18M rounds on 4 threads, several averages from one training. Rule written beforehand. **`runs/trainer_average/RESULTS.md`.** Seeds 1,317,361 to 1,317,392.
+
+- **Result: neither repair is built.** An average that every hand adds to: **-0.03 ± 0.01** bb/100 against today's at 18M (-0.06 at 4.5M, -0.02 at 9M), for 2.40 times the time a round.
+- **A weight that grows with the round:** +1.82 ± 0.02 against today's average and 1.01 ± 0.06 better against a stranger file, but fcpa6 wins **5.71 ± 0.83** more from it on the same 100,000 deals. The last
+  strategy: +5.56 head to head, and fcpa6 wins 36.6 ± 1.2 more. By matches alone both would have looked like progress.
+- **A longer discount (27% or 100% of the run, not 7%)** is worth about 0.25 against the stranger (+0.27 and +0.25, ± 0.06), with nothing seen by fcpa6 or wide-T. Real or luck between trainings: not measured. Not the main bottleneck.
+- **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
+- The engine is unchanged. The two repairs are kept as patches with their tests.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

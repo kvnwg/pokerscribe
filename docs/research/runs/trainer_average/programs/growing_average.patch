@@ -1,0 +1,327 @@
+diff --git a/engine/crates/cfr/src/checkpoint.rs b/engine/crates/cfr/src/checkpoint.rs
+index 64f37cc..5e63a3f 100644
+--- a/engine/crates/cfr/src/checkpoint.rs
++++ b/engine/crates/cfr/src/checkpoint.rs
+@@ -20,7 +20,8 @@
+ //! ```text
+ //! "PSCFRCK1"                                  8 bytes
+ //! version                                     u32: 1, or 2 for the dense layout
+-//! sampling 0 external, 1 outcome, 2 every hand  u8, then epsilon f64
++//! sampling 0 external, 1 outcome, 2 every hand,
++//!   3 every hand with a growing average        u8, then epsilon f64
+ //! seed                                        u64
+ //! linear weighting                            u8 (0 or 1), interval u64, until u64
+ //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
+@@ -273,7 +274,8 @@ impl<G: Game> Mccfr<G> {
+                 out.f64(epsilon)?;
+             }
+             Sampling::EveryHand => {
+-                out.u8(2)?;
++                // 3: with an average that grows, which older builds refuse.
++                out.u8(if cfg.growing_average { 3 } else { 2 })?;
+                 out.f64(0.0)?;
+             }
+         }
+@@ -450,10 +452,11 @@ impl<G: Game> Mccfr<G> {
+             }
+         }
+         let (tag, epsilon) = (inp.u8()?, inp.f64()?);
++        let growing_average = tag == 3;
+         let sampling = match tag {
+             0 => Sampling::External,
+             1 if epsilon > 0.0 && epsilon <= 1.0 => Sampling::Outcome { epsilon },
+-            2 => Sampling::EveryHand,
++            2 | 3 => Sampling::EveryHand,
+             _ => return Err(bad("unknown sampling")),
+         };
+         let seed = inp.u64()?;
+@@ -495,6 +498,7 @@ impl<G: Game> Mccfr<G> {
+             regret_floor,
+             storage,
+             threads,
++            growing_average,
+         };
+         let players = inp.u32()? as usize;
+         if players != game.num_players() {
+diff --git a/engine/crates/cfr/src/hands.rs b/engine/crates/cfr/src/hands.rs
+index 881ad26..dfeb0bb 100644
+--- a/engine/crates/cfr/src/hands.rs
++++ b/engine/crates/cfr/src/hands.rs
+@@ -8,7 +8,8 @@
+ //! hold with those cards out. The others' sampled actions don't depend on that player's
+ //! hand, so each hand gets the very update a traversal with that hand dealt would have given
+ //! it; the update of an information set is the sum over its hands. The game, the regrets, the
+-//! strategy sums (added at the others' decision points, weight 1) and the average strategy
++//! strategy sums (added at the others' decision points, weight 1, or the iteration's number
++//! with [`MccfrConfig::growing_average`](crate::MccfrConfig)) and the average strategy
+ //! are the same. What changes is how much is learned from one sample of the cards.
+ //!
+ //! It needs three things from a game ([`HandGame`]): a public betting tree that doesn't
+@@ -260,7 +261,7 @@ impl<D: Default> Scratch<D> {
+ 
+ /// How the solver runs an iteration of this kind: a function made for the game's type where
+ /// the solver is made, so that a solver on any other game doesn't need a [`HandGame`].
+-pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker);
++pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker, u64);
+ 
+ /// What a solver needs beyond the dense layout's arrays to run every-hand iterations.
+ pub(crate) struct EveryHand<G: Game> {
+@@ -277,8 +278,9 @@ impl<G: HandGame> EveryHand<G> {
+     }
+ }
+ 
+-/// One traversal per player, players in order, each on cards of its own.
+-fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
++/// Iteration `t`: one traversal per player, players in order, each on cards of its own.
++fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
++    let weight = core.cfg.growing_average.then_some(t as f64);
+     let mut scratch: Box<Scratch<G::Deal>> =
+         match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
+             Some(Ok(s)) => s,
+@@ -308,6 +310,7 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
+             cuts_used: 0,
+             others: [[u16::MAX; MAX_ROUNDS]; MAX_SEATS],
+             rng: &mut w.rng,
++            weight,
+             nodes: 0,
+             waits: 0,
+         };
+@@ -340,6 +343,8 @@ struct Traversal<'a, G: HandGame> {
+     /// The others' buckets, `u16::MAX` where not looked up yet.
+     others: [[u16; MAX_ROUNDS]; MAX_SEATS],
+     rng: &'a mut Rng,
++    /// What this iteration's strategies weigh in the average, `None` for 1.
++    weight: Option<f64>,
+     nodes: u64,
+     waits: u64,
+ }
+@@ -531,7 +536,10 @@ impl<G: HandGame> Traversal<'_, G> {
+         self.core.regret.matching(place.offset, probs);
+         if let Some(sum) = place.sum {
+             let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+-            self.core.sums.add_plain(sum, probs);
++            match self.weight {
++                None => self.core.sums.add_plain(sum, probs),
++                Some(weight) => self.core.sums.add(sum, probs, weight),
++            }
+         }
+         self.rng.sample(probs)
+     }
+diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
+index c8985c8..773f349 100644
+--- a/engine/crates/cfr/src/mccfr.rs
++++ b/engine/crates/cfr/src/mccfr.rs
+@@ -124,6 +124,9 @@ pub struct MccfrConfig {
+     /// Threads that traverse at once. 1 (the default) is deterministic.
+     /// More needs external sampling and gives a run that depends on timing.
+     pub threads: usize,
++    /// Iteration `t`'s strategies weigh `t` in the average, so that late play counts for more
++    /// (every-hand runs only). The regrets don't depend on it. Off (the default) they weigh 1.
++    pub growing_average: bool,
+ }
+ 
+ impl MccfrConfig {
+@@ -136,9 +139,17 @@ impl MccfrConfig {
+             regret_floor: None,
+             storage: RegretStorage::F64,
+             threads: 1,
++            growing_average: false,
+         }
+     }
+ 
++    /// The average weighs iteration `t` by `t` (every-hand runs only). Linear weighting then
++    /// discounts the regrets alone.
++    pub fn growing_average(mut self) -> Self {
++        self.growing_average = true;
++        self
++    }
++
+     /// Regrets as 32-bit integers: half the memory of the floats. See
+     /// [`RegretStorage::I32`] for how to pick `scale`.
+     pub fn compact(mut self, scale: f64) -> Self {
+@@ -450,7 +461,7 @@ impl<G: Game> Core<G> {
+     /// Iteration `t`: one traversal per player, players in order.
+     fn traverse(&self, w: &mut Worker, t: u64) {
+         if let Some(every) = &self.every_hand {
+-            return (every.iteration)(self, w);
++            return (every.iteration)(self, w, t);
+         }
+         let root = self.game.root();
+         for p in 0..self.game.num_players() {
+@@ -737,6 +748,10 @@ impl<G: Game> Mccfr<G> {
+                 "outcome sampling needs 0 < epsilon <= 1"
+             );
+         }
++        assert!(
++            !cfg.growing_average || cfg.sampling == Sampling::EveryHand,
++            "a growing average is for every-hand runs only"
++        );
+         assert!(cfg.threads >= 1, "at least one thread");
+         assert!(
+             cfg.threads == 1 || cfg.sampling.many_threads(),
+@@ -1022,6 +1037,10 @@ impl<G: Game> Mccfr<G> {
+         self.core
+             .regret
+             .scale_all(self.core.places.used_slots(), d, threads);
++        if self.core.cfg.growing_average {
++            // Late iterations weigh more in the sums already.
++            return;
++        }
+         self.core
+             .sums
+             .scale_all(self.core.places.used_sum_slots(), d, threads);
+diff --git a/engine/crates/cfr/tests/every_hand.rs b/engine/crates/cfr/tests/every_hand.rs
+index 2dabe48..940609c 100644
+--- a/engine/crates/cfr/tests/every_hand.rs
++++ b/engine/crates/cfr/tests/every_hand.rs
+@@ -6,6 +6,8 @@ mod common;
+ #[path = "common/slow_hands.rs"]
+ mod slow_hands;
+ 
++use std::collections::HashMap;
++
+ use cfr::{expected_values, exploitability, nash_conv, Mccfr, MccfrConfig, Sampling, Solver};
+ use common::{run_state, TempDir};
+ use slow_hands::{Dealt, Slow};
+@@ -137,7 +139,7 @@ fn real(seed: u64) -> MccfrConfig {
+ 
+ #[test]
+ fn a_seed_on_one_thread_gives_one_run() {
+-    for cfg in [config(9), real(9)] {
++    for cfg in [config(9), real(9), real(9).growing_average()] {
+         let mut a = solver(Leduc::new(2), cfg);
+         let mut b = solver(Leduc::new(2), cfg);
+         a.run(8_000);
+@@ -164,7 +166,7 @@ fn integer_regrets_play_as_floats_do() {
+ fn a_resumed_run_is_the_unbroken_one() {
+     let dir = TempDir::new("every-hand");
+     let path = dir.file("run.ckpt");
+-    for cfg in [config(6), real(6)] {
++    for cfg in [config(6), real(6), real(6).growing_average()] {
+         let mut whole = solver(Leduc::new(2), cfg);
+         whole.run(9_000);
+         let mut first = solver(Leduc::new(2), cfg);
+@@ -202,8 +204,11 @@ fn the_two_traversals_refuse_each_other_s_checkpoints() {
+ /// short by one.
+ #[test]
+ fn several_threads_lose_no_update() {
+-    for threads in [2, 4, 8] {
+-        let mut s = solver(Kuhn::new(3), config(2).threads(threads));
++    let mut runs = vec![config(2).threads(4).growing_average()];
++    runs.extend([2, 4, 8].map(|threads| config(2).threads(threads)));
++    for cfg in runs {
++        let threads = cfg.threads;
++        let mut s = solver(Kuhn::new(3), cfg);
+         let iterations = 100_000;
+         s.run(iterations);
+         let groups = s.dense_layout().unwrap().groups() as u64;
+@@ -213,7 +218,11 @@ fn several_threads_lose_no_update() {
+                 total += sums.iter().sum::<f64>();
+             }
+         });
+-        let expected = 2.0 * iterations as f64;
++        let mut expected = 2.0 * iterations as f64;
++        if cfg.growing_average {
++            // The iterations' numbers, 1 to the last.
++            expected *= (iterations + 1) as f64 / 2.0;
++        }
+         assert!(
+             (total - expected).abs() < 1e-3,
+             "{threads} threads: {total} of {expected}, {} waits",
+@@ -224,6 +233,96 @@ fn several_threads_lose_no_update() {
+     }
+ }
+ 
++/// Every sum of `s`, by set and action.
++fn sums(s: &Mccfr<Toy<Leduc>>) -> HashMap<(u64, usize), f64> {
++    let mut out = HashMap::new();
++    s.for_each_set(|key, _, sums| {
++        out.extend(sums.iter().enumerate().map(|(a, &x)| ((key, a), x)));
++    });
++    out
++}
++
++/// With weight `t`, the sums are the weighted sum of what each iteration adds without it. A
++/// run without it gives those: its sums after `t` iterations less those after `t - 1`.
++#[test]
++fn a_growing_average_weighs_each_iteration_by_its_number() {
++    let mut plain = solver(Leduc::new(2), config(5));
++    let mut growing = solver(Leduc::new(2), config(5).growing_average());
++    let (mut before, mut expected) = (HashMap::new(), HashMap::new());
++    for t in 1..=300 {
++        plain.run(1);
++        let now = sums(&plain);
++        for (&slot, &x) in &now {
++            *expected.entry(slot).or_insert(0.0) +=
++                t as f64 * (x - before.get(&slot).unwrap_or(&0.0));
++        }
++        before = now;
++    }
++    growing.run(300);
++    let got = sums(&growing);
++    assert_eq!(got.len(), expected.len());
++    let mut differ = 0;
++    for (slot, x) in &expected {
++        assert!(
++            (got[slot] - x).abs() < 1e-6,
++            "{slot:?}: {} and {x}",
++            got[slot]
++        );
++        differ += ((got[slot] - before[slot]).abs() > 1.0) as usize;
++    }
++    assert!(differ > 100, "{differ} sums differ from the plain ones");
++}
++
++/// Regrets, draws and counters are bit for bit the same with either average, discounts included.
++#[test]
++fn a_growing_average_never_changes_the_regrets() {
++    for cfg in [config(7), real(7)] {
++        let mut a = solver(Leduc::new(3), cfg);
++        let mut b = solver(Leduc::new(3), cfg.growing_average());
++        a.run(6_000);
++        b.run(6_000);
++        let bits = |s: &Mccfr<Toy<Leduc>>| {
++            let r: Vec<u64> = s.regrets().iter().map(|x| x.to_bits()).collect();
++            (r, s.stats())
++        };
++        assert_eq!(bits(&a), bits(&b));
++        assert_ne!(sums(&a), sums(&b));
++    }
++}
++
++/// It gets to the known answers, more slowly than the plain average: that is why it isn't the
++/// default (`docs/research/runs/trainer_average/`).
++#[test]
++fn a_growing_average_reaches_the_known_values() {
++    let mut s = solver(Kuhn::new(2), config(3).growing_average());
++    s.run(200_000);
++    let policy = s.average_policy();
++    let e = exploitability(s.game(), &policy);
++    let v = expected_values(s.game(), &policy)[0];
++    assert!(e < 0.02, "Kuhn: exploitability {e}");
++    assert!((v + 1.0 / 18.0).abs() < 0.01, "Kuhn: value {v}");
++    let mut s = solver(Leduc::new(2), config(3).growing_average());
++    let mut last = f64::MAX;
++    for (iterations, bar) in [(2_000, 1.2), (20_000, 0.45), (100_000, 0.25)] {
++        s.run(iterations - s.iterations());
++        let e = nash_conv(s.game(), &s.average_policy());
++        assert!(
++            e < bar && e < last,
++            "Leduc: NashConv {e} after {iterations}"
++        );
++        last = e;
++    }
++}
++
++#[test]
++#[should_panic(expected = "a growing average is for every-hand runs only")]
++fn a_growing_average_is_refused_elsewhere() {
++    Mccfr::new(
++        Kuhn::new(2),
++        MccfrConfig::new(Sampling::External, 1).growing_average(),
++    );
++}
++
+ #[test]
+ #[should_panic(expected = "Mccfr::every_hand")]
+ fn only_its_own_constructor_makes_one() {
