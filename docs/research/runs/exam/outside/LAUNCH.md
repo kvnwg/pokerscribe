@@ -10,10 +10,11 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
 - `settings.json` in this folder is filled (`PLAN.md`, "What sits it"). Every version has a switch there: what isn't ready says `no`, and changes nothing for the others.
 - The code of every version that sits is on main, with this folder.
-- The council on this file, and the search, have each had their own free check and their own freeze. fcpa6 has been tried on B for $0 (`PLAN.md`, "The chances").
-- The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. Two answers stand in `settings.json` in the owner's own words: `owner on the file` and
-  `owner on memory`.
-- The sizes of `r4-river` in `tools/exam/make_config.py` have been set from its measured spread, before anything is played.
+- The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages lie in this folder.
+- fcpa6's second reading on B, for $0, is in (`PLAN.md`, "What the attackers found on B"). If it wins 7 or more from B, ask the manager first: B would then more likely fail than pass.
+- The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
+  `owner on memory` and `owner on two steps`. The last one may stay blank. Then the council's row is read in one step, and all three together may not fit under the cap.
+- The sizes of `r4-river` are set already, from its measured spread. If its frozen page names more than 5 core seconds a session, stop: the times in `PLAN.md` are then wrong.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. The outside bot's file isn't needed there: the machine

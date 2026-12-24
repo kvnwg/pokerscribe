@@ -11847,8 +11847,11 @@ A kit, no strength result, and nothing launched. `runs/exam/outside/`.
 
 - **Up to three versions meet R4 on the same cards**: B alone, B with the council, R4 with search on the river. One switch each, and one left out changes nothing for the others.
 - **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
-- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass.
-- **The council's row can be read in two steps**, what it adds to B and how B does by itself. Its chance goes from 0.77 to 0.97, for less than half the time. Off until the owner's word.
+- **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass. fcpa6 wins 2.46 ± 1.61 more from it on
+  first look, which stops it in 1 exam of 20.
+- **The council's row can be read in two steps**, what it adds to B and how B does by itself. Its chance goes from 0.76 to 0.96, for less than half the time. Off until the owner's word.
+- **R4 with river search** is held to a plain file's limits. It passes 3 times in 4 if it truly wins 1 among strong files, hardly ever at 0.5. One session says 20 to 29 bb/100, measured on a lab file
+  (seed 1,316,639): 3.7 to 4.8 core seconds a session, 16 with five of it at the table.
 - **A small whole run with B's real file** (seeds 1,316,635 to 1,316,637, small files of ours, practice only) found one fault: the attackers' usual program can't open B's file, so the job stopped
   there. It takes the one that can now, and the run went on to its end. The known reading is the same, `twin` reads 0, no illegal moves. `likeliest`, `cut` and `thinker` are refused. **`big-pot` was
   not:** -3.7 ± 1.5 in 240 sessions, where the run before read -9.9 ± 2.0. The real exam plays 800 on a kept file. So the page said that this exam can't be trusted, as it should.
