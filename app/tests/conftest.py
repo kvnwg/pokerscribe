@@ -6,6 +6,12 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("POKERSCRIBE_HOME", tempfile.mkdtemp(prefix="pokerscribe-test-"))
+# With pytest-xdist every process inherits the first one's folder: each gets its own inside it,
+# or tests running at the same time would write each other's settings.
+if os.environ.get("PYTEST_XDIST_WORKER"):
+    os.environ["POKERSCRIBE_HOME"] = os.path.join(os.environ["POKERSCRIBE_HOME"],
+                                                  os.environ["PYTEST_XDIST_WORKER"])
+    os.makedirs(os.environ["POKERSCRIBE_HOME"], exist_ok=True)
 # Never let tests pick up a real key from the developer's environment.
 for _var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
     os.environ.pop(_var, None)

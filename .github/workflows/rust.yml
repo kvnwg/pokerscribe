@@ -1,7 +1,8 @@
 name: Rust
 
 # Runs the engine's tests (cargo test --release in engine/) on every pull request and on every
-# push to main. The slow tests marked #[ignore] are not run here: see rust-slow.yml.
+# push to main, several test programs side by side (tools/ci/cargo_tests.py). The slow tests
+# marked #[ignore] are not run here: see rust-slow.yml.
 
 on:
   pull_request:
@@ -25,11 +26,7 @@ jobs:
   test:
     name: cargo test --release
     runs-on: ubuntu-24.04
-    # The release profile (A1) and the growing tests put main's runs at 15 to 20 minutes (2 Dec
-    # 2026: about 6 to build with the cache restored, 9 to test), so 20 cut off runs whose tests
-    # all passed. The limit stops a hung job, not a slow one: 50 since 15 Dec 2026 (passing runs
-    # about 29 minutes with design B in; 35 cut off passing runs on busy runners). Tests are never
-    # skipped or split to fit it.
+    # The limit stops a hung job, not a slow one. Tests are never skipped to fit it.
     timeout-minutes: 50
     defaults:
       run:
@@ -48,10 +45,11 @@ jobs:
           cargo --version
           cargo update --workspace --locked
           echo "rustc=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+          echo "sources=$(git rev-parse HEAD:engine)" >> "$GITHUB_OUTPUT"
 
       # Keep the path and key the same as in rust-slow.yml: both workflows share this cache.
-      # engine/Cargo.toml is in the key for its release profile: a change there rebuilds every
-      # crate, so main saves a new cache once it is merged.
+      # The key ends with the hash of the whole engine folder, so main saves a new cache at every
+      # merge that changes the engine, and a pull request starts from main's newest.
       - name: Restore the cargo cache
         id: cache
         uses: actions/cache/restore@v6
@@ -61,15 +59,28 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-${{ hashFiles('engine/Cargo.lock', 'engine/Cargo.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-${{ steps.deps.outputs.sources }}
           restore-keys: |
             cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-
 
+      # The tests of the scripts used here and in python.yml. Then: files that are as the cached
+      # build had them are dated back, so cargo rebuilds only the crates that changed, and the
+      # ones that use them.
+      - name: Date the unchanged sources back
+        run: |
+          python3 -m unittest discover -s ../tools/ci/tests -p 'test_cargo_*.py'
+          python3 ../tools/ci/cargo_freshness.py restore
+
+      # What cargo test --release runs, all of it, with several test programs side by side.
       - name: cargo test --release
-        run: cargo test --release --locked
+        run: python3 ../tools/ci/cargo_tests.py --jobs 3
 
       # Only main saves the cache. Every pull request can read what main saved, but a cache
       # saved from a pull request is visible to that pull request alone.
+      - name: Note the sources for the next runs
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        run: python3 ../tools/ci/cargo_freshness.py save
+
       - name: Save the cargo cache
         if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

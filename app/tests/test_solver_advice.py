@@ -14,6 +14,9 @@ from app.state.model import Action
 
 from .test_advice import go, table
 
+# It measures time: run by itself, never beside other tests (pytest.ini, "alone").
+pytestmark = pytest.mark.alone
+
 BOARD = ["Ac", "8d", "5c", "2h", "Js"]
 HEADS_UP = dict(folded=["SB", "UTG", "HJ", "CO"])  # the big blind against the button
 
