@@ -235,7 +235,13 @@ pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
         let (over, trained) = r?;
         check_ante(name, trained, ante)?;
-        Ok(crate::play::strategy_agent(name, over))
+        // On the outside bot's file it draws its moves as the bot does (`plcp:`), so that the two play the same hands
+        // up to the first searched decision.
+        let base = name.split_once('@').map_or("", |(_, base)| base);
+        Ok(match base.starts_with(outside::plcp::reader::PREFIX) {
+            true => outside::plcp::reader::agent_beside(name, over),
+            false => crate::play::strategy_agent(name, over),
+        })
     })
 }
 
