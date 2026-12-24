@@ -19,6 +19,7 @@ const USAGE: &str = "usage:
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
+  AGENT of --table may be outside:127.0.0.1:PORT[-LAST_PORT], a bot of somebody else (crates/outside)
   learn, score and people count players with 50 to 250 big blinds: --stacks LOW:HIGH for others
   (a stack nobody recorded reads 9999)";
 
@@ -90,11 +91,15 @@ fn play(args: &Args) -> Result<(), String> {
     let table = args.need("--table")?;
     let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
     let strong = table.strip_prefix("strong:");
-    names.extend(strong);
+    // One file under two names is there to read exactly 0: then a bot is really asked twice.
+    let twice = names.iter().enumerate().any(|(i, n)| names[..i].contains(n));
+    let outside = strong.and_then(|s| s.strip_prefix("outside:")).map(|at| outside::seat(at, !twice)).transpose()?;
+    names.extend(strong.filter(|_| outside.is_none()));
     let mut arms = open(&names)?;
-    let others = match strong {
-        Some(_) => Others::Strong(arms.pop().expect("it was opened last")),
-        None => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+    let others = match (&outside, strong) {
+        (Some(bot), _) => Others::Strong((bot.make)(table)),
+        (None, Some(_)) => Others::Strong(arms.pop().expect("it was opened last")),
+        (None, None) => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
     let config = SessionConfig {
         first: args.number("--first", 0)?,
@@ -108,6 +113,9 @@ fn play(args: &Args) -> Result<(), String> {
     line["opened"] = opened.into();
     line["hands"] = config.hands.into();
     line["first"] = config.first.into();
+    if let Some(bot) = outside {
+        line["outside"] = (bot.report)();
+    }
     println!("{line}");
     Ok(())
 }
