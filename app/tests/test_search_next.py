@@ -203,39 +203,39 @@ def truth_file(tmp_path, table, count, **kinds):
 def test_the_truth_test_reads_each_half_by_its_two_bars(tmp_path, capsys):
     read = load("river/truth/read")
     # The guess is the trouble among the weak: it costs 3, and the truth wins 1.4 where today's search loses 1.6.
-    weak = truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4)
+    weak = truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4)
     # Among strangers it costs little, and what is lost is lost with the truth too.
-    ours = truth_file(tmp_path, "B-ours", 270, cost=0.3, most=-1.0)
+    ours = truth_file(tmp_path, "B-ours", 1500, cost=0.3, most=-1.0)
     assert read.main([weak, ours]) == 0
     out = capsys.readouterr().out
     lines = [x for x in out.splitlines() if x.startswith(("Weak", "Strong"))]
     assert "Step 2 may be proposed." in lines[0] and "This half stops here." in lines[1], out
     # Not complete: nothing is read. The pilot's mode never prints an average.
-    cut = truth_file(tmp_path, "B-ours", 269, cost=0.3, most=-1.0)
+    cut = truth_file(tmp_path, "B-ours", 1499, cost=0.3, most=-1.0)
     with pytest.raises(SystemExit, match="not complete"):
         read.main([cut])
     capsys.readouterr()
     read.main(["--pilot", cut])
     said = capsys.readouterr().out
-    assert "error at 5,400 hands" in said and "+" not in said and "minus" not in said
+    assert "error at 22,500 hands" in said and "+" not in said and "minus" not in said
 
 
 def test_the_truth_test_concludes_nothing_where_its_search_isnt_the_matchs(tmp_path, capsys):
     read = load("river/truth/read")
     # Today's search wins 4 here, and lost 1.64 in the match.
-    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=7.0)])
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=7.0)])
     assert "nothing is concluded" in capsys.readouterr().out
 
 
 def test_the_truth_test_keeps_the_two_suspects_apart(tmp_path, capsys):
     read = load("river/truth/read")
     first = "the reading of sizes comes first"
-    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, late=0.9)])
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, late=0.9)])
     assert first in capsys.readouterr().out
-    read.main([truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, late=0.2)])
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, late=0.2)])
     assert first not in capsys.readouterr().out
     # Where every river has an odd bet before it, all of the loss sits after one and that says nothing.
-    path = truth_file(tmp_path, "B-learned", 270, cost=3.0, most=1.4, before=2)
+    path = truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, before=2)
     read.main([path])
     assert first not in capsys.readouterr().out
     rows = list(read.load([path])["B-learned"].values())

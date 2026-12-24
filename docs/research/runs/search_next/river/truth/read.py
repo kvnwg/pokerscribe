@@ -9,8 +9,8 @@ import sys
 BB = 100
 PAIRS = ("truth minus guess", "truth minus file", "guess minus file")
 WAY = {"file": 0, "guess": 1, "truth": 2}
-NUMBERS = {"B-learned": 270, "B-ours": 270}
-OTHERS = 180
+NUMBERS = {"B-learned": 1500, "B-ours": 1500}
+OTHERS = 750
 # The two tables that decide, what river search won or lost there in the outside bot's match, and the half of the question.
 MATCH = {"B-learned": (-1.64, 0.41, "Weak players"), "B-ours": (-1.26, 0.58, "Strong strangers")}
 BY_ITSELF = {"B-same": (3.63, 0.58), "B-formula": (-0.19, 0.49), "B-amateur": (0.06, 0.58)}
@@ -96,7 +96,7 @@ def main(args):
             print(f"{t}: {sum(row['hands'] for row in rows)} hands, {rivers} rivers, {sum(row['failed'] for row in rows)} failed, "
                   f"{sum(r['silent'] for row in rows for r in row['rivers'])} silent moves, {seconds / max(rivers, 1):.1f} core seconds and "
                   f"{sum(r['solves'] for row in rows for r in row['rivers']) / max(rivers, 1):.1f} solves a river, too rare for a solve {rare:.2%}; "
-                  f"error at 5,400 hands " + ", ".join(f"{s / math.sqrt(5400):.2f}" for s in swings))
+                  f"error at 22,500 hands " + ", ".join(f"{s / math.sqrt(22500):.2f}" for s in swings))
         return 0
     short = [f"{t} has {len(by)} of {NUMBERS.get(t, OTHERS)}" for t, by in tables.items() if len(by) != NUMBERS.get(t, OTHERS)]
     if short:

@@ -13,12 +13,16 @@ use std::time::Instant;
 use exam::truth::{Five, Job, River, Row};
 use exam::Kind;
 use rayon::prelude::*;
+use search::quality::rest::ODDS;
 use serde_json::{json, Value};
 
 fn river(r: &River) -> Value {
+    // Ten thousandths of a chip, or of a chance: the lines go into the repository.
+    let short = |x: f64| (x * 1e4).round() / 1e4;
+    let rows = |x: &[[f64; ODDS]]| x.iter().map(|r| r.map(short)).collect::<Vec<_>>();
     json!({
-        "deal": r.deal, "pot": r.pot, "before": r.before, "values": r.worked.values, "parts": r.worked.parts,
-        "odd": r.worked.odd, "rare": r.worked.rare, "solves": r.solves, "silent": r.silent,
+        "deal": r.deal, "pot": r.pot, "before": r.before, "values": r.worked.values.iter().map(|&x| short(x)).collect::<Vec<_>>(),
+        "parts": rows(&r.worked.parts), "odd": rows(&r.worked.odd), "rare": short(r.worked.rare), "solves": r.solves, "silent": r.silent,
     })
 }
 
