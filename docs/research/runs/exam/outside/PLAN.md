@@ -1,7 +1,7 @@
 # The next exam: the outside bot's file with our council, and R4 with search on the river
 
 **The question.** Two bots may beat R4, today's best. One sits on the outside bot's file B, which beat R4 by 1.41 ± 0.15 bb/100 in the paid match: our council adds a lot to it at weak tables. The other is R4 itself with search on the
-river. Both meet the same exam on the same cards. **Not launched.** Missing are the owner's words, and two free tests that can still say no ("What can still stop them").
+river. Both meet the same exam on the same cards. **Not launched.** Missing are the owner's words, and three free tests that can still say no ("What can still stop them").
 
 **B with search on the river is out** (24 December, 16:40 UTC). Its free match failed by its own rule: +3.63 ± 0.58 among copies of B, but -1.26 ± 0.58 among our own files and -1.64 ± 0.41 at the learned players
 (`../../outside_bot/river/`). The kit can still seat it, with its switch on `no`.
@@ -14,11 +14,12 @@ river. Both meet the same exam on the same cards. **Not launched.** Missing are 
 | `r4-river`: R4 with search on the river | 19 in 20 if R4 gains as much as the lab files did, 3 in 5 if it gains half of that, 1 in 30 if a quarter | R4's river is finer than a lab file's. Before it is paid for, the job looks at it. If there is less than 1.0 to repair on paper, it isn't played ("The look at R4's river") |
 | `b`: B alone. Not proposed, `no` in `settings.json` | about 1 in 3 | The same learned players |
 
-**What can still stop them, both free and both today:**
+**What can still stop them, all free and all today:**
 
 | | What is tested | When | If it fails |
 | --- | --- | --- | --- |
 | `b-council` | Somebody who holds B, knows the council's rule and fakes weakness wins less than +5 bb/100 over a session (`../../outside_bot/council_on_b/FAKER.md`). On our own file it was +1.6 ± 0.9 | This evening | The owner decides again (decision 3) |
+| `b-council` | Among five strong files that aren't its copies it loses less than 1 bb/100 to plain B, two errors included (`../../outside_bot/council_on_b/STRONG.md`) | About 18:30 UTC | Its line says `no` |
 | `r4-river` | A lab file with the same search among five of B, who really play differently (`../../search_next/river/AMONG_B.md`). On B's own file this search lost among others | About 19:00 UTC | Its line says `no`. **Its makers ask not to pay for it before** |
 
 ## Needs a decision (the owner)
@@ -58,7 +59,8 @@ whoever else sits the exam. A test holds this for every way to leave versions ou
 
 **Big pots: the match's rule sends a version that this kit can't seat.** The one that searches pots of three or more too won 0.1 more among strangers, about 0.9 more at the weak kinds and 20 more at the calling stations, so by the match's rule it should go. But
 its way to search big pots, `multi=average` without the focus on its own hand, is what the project forbade to launch after 13 December (`tools/multiway_guard.py`). With the focus no attacker could read it. So the version for pots of two sits, which passed by itself too.
-The match's setting isn't quite the forbidden one: it searches the river only, with eight times the work, and it was measured. Whether the ban should say so is the owner's and the manager's to decide. I haven't touched it. **The kit now asks the ban before it writes a
+The match's setting isn't quite the forbidden one: it searches the river only, with eight times the work, and it was measured. Whether the ban should say so is the owner's and the manager's to decide. I haven't touched it.
+With big pots the run would take 3 to 5 minutes more: $3.35 and 2 hours 11 with both versions, or $4.65 and 3 hours 4 at the lab's speed. **The kit now asks the ban before it writes a
 config.** Until today only the rented machine did.
 
 **Nothing of the outside program runs on the rented machine.** The job downloads the file and its card tables, checks both against pinned checksums, and our own reader plays them. The way
