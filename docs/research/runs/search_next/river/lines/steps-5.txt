@@ -2,3 +2,9 @@
 2026-12-24T14:00:56Z card tables k10s
 2026-12-24T14:01:43Z train B5
 2026-12-24T14:33:41Z train S5
+2026-12-24T15:07:09Z ready
+2026-12-24T15:14:21Z strangers from 500000 done
+2026-12-24T15:18:04Z stations from 500000 done
+2026-12-24T15:19:46Z formula from 500000 done
+2026-12-24T15:21:14Z amateur from 500000 done
+2026-12-24T15:22:18Z learned from 500000 done
