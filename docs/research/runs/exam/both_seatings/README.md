@@ -52,3 +52,18 @@ hand: the thinker's row in the exam still plays the first seating only.
 (`stations`).
 
 **Time in this run**: the other seating 3 minutes, the old tables 1.5.
+
+## B0 beside it, in the same run ($0)
+
+B0 played 1,000 sessions a kind and test in the version's seat, on the same cards: 1.8M hands in 1.1 core hours, no
+illegal move. Won in bb/100, both tests together:
+
+| New players every session | The longer-trained small file | B0 | The file minus B0 |
+| --- | --- | --- | --- |
+| `formula` | +20.9 ± 1.0 | +30.1 ± 1.1 | -9.2 ± 1.2 |
+| `amateur` | +5.8 ± 1.3 | +23.4 ± 1.5 | -17.6 ± 1.5 |
+| `learned` | +28.1 ± 1.3 | +35.9 ± 1.3 | -7.8 ± 1.5 |
+
+The small file beats its own shorter-trained copy at the weak tables, and is still far behind B0. So the page says that
+nobody may say it beats weak players. This is a file with 10 card groups after 8 minutes of training. How R+ or a new version
+stands against B0 is not measured yet.

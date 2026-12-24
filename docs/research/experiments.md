@@ -11625,6 +11625,8 @@ beforehand. **`runs/tree_choice/RESULTS.md`.** Seeds 1,317,001 to 1,317,094.
 - **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
 - **The chance to pass** is unchanged for a version that is better among strong files. For one better only at the weak
   tables it goes from 0.87 to 0.73 with one stranger, and from 0.99 to 0.98 with two.
+- **B0 beside it** (`tools/exam/b0.py`, 1.1 core hours): at the three weak kinds B0 wins 30.1, 23.4 and 35.9 bb/100, and is ahead
+  of the same small file by 9.2 ± 1.2 (`formula`), 17.6 ± 1.5 (`amateur`) and 7.8 ± 1.5 (`learned`).
 - Practice files: this says that the exam works, and nothing about a real version.
   `docs/research/runs/exam/both_seatings/README.md`.
 
