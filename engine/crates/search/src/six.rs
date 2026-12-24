@@ -612,6 +612,8 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// recorded by its own `keep_records` and counted by its own counts.
     pub preflop: Option<TablePreflop<B>>,
     caches: Mutex<Caches<B>>,
+    /// Reads only the other seats' ranges right ([`Search6::reading_others`]).
+    others_only: bool,
     /// How many multiway rounds the cache keeps ([`Search6::with_multi_cache`];
     /// [`CACHE_ENTRIES`] by default).
     multi_cache: usize,
@@ -807,6 +809,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             settings,
             preflop: None,
             caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
+            others_only: false,
             multi_cache: CACHE_ENTRIES,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
@@ -879,6 +882,27 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// questions, a table's reading of the actions) or a look at a plan.
     fn count_solve(&self) {
         self.counts.lock().unwrap().solves += 1;
+    }
+
+    /// This searcher for the checks that look at the other seats' ranges alone (`search quality`,
+    /// check B), with caches of its own. In a pot of two the others' actions are read by Mark 3 and only
+    /// the searcher's own by its solves, so those solves are left out: the others' ranges stay the
+    /// same to the bit, and the searcher's own is Mark 3's reading. Not for play. None with the preflop
+    /// search, whose own reading a pot of three starts from.
+    pub fn reading_others(&self) -> Option<Search6<B>> {
+        self.preflop.is_none().then(|| Search6 {
+            bp: Arc::clone(&self.bp),
+            leaf: self.leaf.clone(),
+            cells: self.cells.clone(),
+            settings: self.settings.clone(),
+            preflop: None,
+            others_only: true,
+            caches: Mutex::new(Caches::new(self.multi_cache)),
+            multi_cache: self.multi_cache,
+            records: Mutex::new(Vec::new()),
+            counts: Mutex::new(LimitCounts::default()),
+            keep_records: false,
+        })
     }
 
     /// Keeps at most `rounds` multiway rounds in the cache (at least [`MIN_MULTI_CACHE`]),
@@ -1070,7 +1094,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         }
         // In a searched pot of two the searcher's own actions are read by its solves; before
         // the flop, with the preflop search on, by what it played.
-        let own_by_solve = searched == Some(Subgame::TwoPlayer);
+        let own_by_solve = searched == Some(Subgame::TwoPlayer) && !self.others_only;
         let own = Own {
             agent: self,
             hand,

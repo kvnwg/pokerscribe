@@ -85,7 +85,8 @@ fn plain<B: Bucketer + Sync + Send>(file: &TableBlueprint<B>, hand: &Played, str
 /// Deals at `table` from the stream `seed` until `wanted[s]` of them have reached street `s` with
 /// the hero in, for each of [`STREETS`] (or `most` are played), read by the file and by every
 /// searcher. The file plays the hero. A street with enough isn't looked at any more: a guess on the
-/// river needs the solves of the flop and the turn, one on the flop needs none.
+/// river needs the solves of a flop and a turn with three or more, one on the flop needs none
+/// ([`Search6::reading_others`] leaves out the ones that only read the hero).
 pub fn read_table<B: Bucketer + Sync + Send + 'static>(
     file: &Arc<TableBlueprint<B>>,
     agents: &[Search6<B>],
@@ -94,6 +95,7 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
     wanted: [usize; 3],
     most: u64,
 ) -> TableLooks {
+    let quick: Vec<Option<Search6<B>>> = agents.iter().map(Search6::reading_others).collect();
     let readers = agents.len() + 1;
     let stream = mix(mix(seed) ^ table.name.bytes().fold(11, |h, b| h * 31 + b as u64));
     let mut out = TableLooks {
@@ -116,7 +118,8 @@ pub fn read_table<B: Bucketer + Sync + Send + 'static>(
                 let public = PublicState::new(state);
                 let hole = state.hole_cards(HERO);
                 let mut looks = vec![look(&plain(file, &hand, street), state, 0.001)];
-                for agent in agents {
+                for (agent, quick) in agents.iter().zip(&quick) {
+                    let agent = quick.as_ref().unwrap_or(agent);
                     let ranges = agent.start_ranges_for(&public, street, HERO, hole);
                     looks.push(look(&ranges, state, agent.settings.two.prune));
                 }

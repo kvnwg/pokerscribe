@@ -307,6 +307,35 @@ fn a_searcher_of_pots_of_two_reads_the_others_as_the_file_does() {
     }
 }
 
+/// What check B leaves out (the solves that only read the hero) changes nothing it scores.
+#[test]
+fn the_quick_reading_of_the_others_is_the_same_to_the_bit() {
+    let file = file();
+    for agent in [searcher(&file, Multiway::Blueprint), searcher(&file, multi(256, false))] {
+        let quick = agent.reading_others().expect("no preflop search");
+        let (mut hands, mut own) = (0, 0);
+        for deal in 0..400 {
+            if hands >= 12 && own > 0 {
+                break;
+            }
+            let hand = play(&file, &tables()[2], 7, deal, &mut |s, u| file_action(&file, s, u));
+            for street in [Street::Turn, Street::River] {
+                let Some(state) = hand.start_of(street) else { continue };
+                let (public, hole) = (PublicState::new(state), state.hole_cards(HERO));
+                let whole = agent.start_ranges_for(&public, street, HERO, hole);
+                let part = quick.start_ranges_for(&public, street, HERO, hole);
+                for seat in (0..6).filter(|&s| s != HERO) {
+                    assert_eq!(whole.seat(seat), part.seat(seat), "deal {deal}, seat {seat}");
+                }
+                hands += 1;
+                own += (whole.seat(HERO) != part.seat(HERO)) as u32;
+            }
+        }
+        // The hero's own range is where they part: the solves were really left out.
+        assert!(hands >= 12 && own > 0, "{hands} hands, {own} own ranges apart");
+    }
+}
+
 #[test]
 fn the_decisions_are_counted_by_the_size_of_the_pot() {
     let file = file();
