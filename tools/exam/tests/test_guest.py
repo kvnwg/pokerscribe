@@ -12,9 +12,9 @@ from tools.exam.tests import made_up as M
 from tools.exam.tests.test_job import Lab
 
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "outside")
-OPTIONS = "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3"
+OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
-    "options": OPTIONS, "frozen in": "abc1234", "fakes weakness": "made up, +1.0 ± 0.5", "owner on memory": "yes, 24 December"}}
+    "options": OPTIONS, "frozen in": "abc1234", "fakes weakness": "+10.0 ± 0.5", "how": "made up", "owner on memory": "yes, 24 December"}}
 
 
 def program(name):
@@ -33,7 +33,7 @@ def refused(**change):
 def test_no_config_while_a_setting_is_empty(tmp_path, monkeypatch):
     assert "no stored answer is still empty" in refused(**{"no stored answer": " "})
     assert "one option as name=value" in refused(**{"no stored answer": "ask r4"})
-    for one in ("options", "frozen in", "fakes weakness"):
+    for one in ("options", "frozen in", "fakes weakness", "how"):
         assert f"{one} still empty" in refused(council={**MADE_UP["council"], one: ""})
     assert "owner on memory" in refused(council={**MADE_UP["council"], "owner on memory": ""})
     assert "limit=250 isn't allowed" in refused(council={**MADE_UP["council"], "options": OPTIONS + "&limit=250"})
@@ -73,7 +73,7 @@ def test_the_config():
     # Each at its own size, on the same players, beside the same two files.
     arms = {x["group"]: x["arms"] for x in J.plays(cfg)}
     assert arms["versions"] == ["b", "r4", "r-plus"] and arms["council"] == ["b-council", "r4", "r-plus"]
-    assert R.row_config(cfg, "b")["sessions"] == MC.FULL and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS[True]["strong"]
+    assert R.row_config(cfg, "b")["sessions"] == MC.FULL and R.row_config(cfg, "b-council")["sessions"]["strong"] == MC.COUNCIL_SESSIONS["strong"]
 
 
 def test_a_better_answer_where_nothing_is_stored_is_part_of_the_version():

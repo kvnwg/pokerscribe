@@ -17,19 +17,19 @@ K = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R = K.MC, K.R
 
-SETTINGS = {"no stored answer": MC.OWN_RULE, "council": {**K.SETTINGS[True], "options": K.SETTINGS[True]["options"].replace("0.6", "0.3")}}
+SETTINGS = {"no stored answer": MC.OWN_RULE, "council": K.MADE_UP}
 # B over R4, bb/100 (docs/research/runs/outside_bot/). "ours": B among five of R4, the paid match (full_size/RESULTS.md). "strangers": B never met
 # these two files; taken as its lead over R4 in that whole match. The weak kinds: AS_BASE.md, part 1, and their errors. "turned": what R4, and then
 # another file, wins more from five of B than from five of R4: the paid match again. The attackers haven't tried B: 0 more than from R+.
 B = {"ours": 1.25, "strangers": 1.41, "formula": -0.36, "amateur": -0.23, "learned": -1.45, "turned": (-1.57, -1.41)}
 WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
 # What the council adds, on R4 (../council/chances.py, its case 1). On B nobody has measured it.
-COUNCIL = {k: v for k, v in K.WITH.items() if k not in ("fcpa6", "wide-t")}
+COUNCIL = {k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}
 # One session's spread of B against R4, and one deal's of an attacker, B against R+ (dry_run.py on lab files).
 SPREAD = {"strong": 45, "turned": 45, "formula": 42, "amateur": 50, "learned": 47, "fcpa6": 550, "wide-t": 700}
 # The council's page adds R4's own spread against R+ to an attacker's. Here that is already in it.
 SPREAD.update({k: math.sqrt(SPREAD[k] ** 2 - K.R4_SPREAD[k] ** 2) for k in ("fcpa6", "wide-t")})
-ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[True][k] ** 2) ** 0.5 for k in SPREAD}
+ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
 
 
 def truth(over: dict, fcpa6: float = 0.0, wide: float = 0.0) -> dict:

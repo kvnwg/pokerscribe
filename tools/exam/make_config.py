@@ -301,6 +301,17 @@ COUNCIL_SESSIONS = {"strong": 4000, "weak": 1000, "turned": 900, "old": 150}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
 
 
+def cannot_see(x: dict, on: str) -> List[str]:
+    """What stands beside every verdict about the council (``x``: its settings) on the file ``on``."""
+    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
+    return [
+        f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
+        f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
+        "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
+        "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
+        f"{on} and not about the council.** The owner on this: {x['owner on memory']}"]
+
+
 def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     """The exam of the council on ``COUNCIL_ON``, against that file alone. There is no new file."""
     have, on, x = our_files(), COUNCIL_ON, council_settings(made_up)
@@ -308,13 +319,7 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     cfg = with_strangers(strong("council", f"The exam of the council on {on}, against {on} alone. Its settings were frozen in {x['frozen in']}.",
                                 seed, files, [{"name": "council", "br6": NOT_A_FILE}], [on], kept(), best=on, br6=BR6, old_tables=OLD_TABLES))
     cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (on, x["options"])
-    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
-    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=[
-        f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
-        f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
-        "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
-        "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
-        f"{on} and not about the council.** The owner on this: {x['owner on memory']}"])
+    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=cannot_see(x, on))
     return cfg
 
 
@@ -353,12 +358,9 @@ def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
     cfg["fetched"], cfg["strangers"] = ["b"], [BEST] + cfg["strangers"]
     more = "" if x["no stored answer"] == OWN_RULE else "&" + x["no stored answer"]
     cfg["agents"].update({"b": "plcp:{b}" + more, "b-council": "council:plcp:{b}" + more + "&map=1&" + x["council"]["options"]})
-    beside = [f"Somebody who knows the council and fakes weakness doesn't sit here. The lab: {x['council']['fakes weakness']}"]
-    if x["council"]["memory"]:
-        beside.append("The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What "
-                      f"they say is about the file and not about the council.** The owner on this: {x['council']['owner on memory']}")
     cfg["rows"]["b"]["beside"] = [NO_OUTSIDER]
-    cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS[x["council"]["memory"]].items() if k != "outside"}, beside=[NO_OUTSIDER, *beside])
+    cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
+                                    beside=[NO_OUTSIDER, *cannot_see(x["council"], "the outside bot's file")])
     return cfg
 
 
