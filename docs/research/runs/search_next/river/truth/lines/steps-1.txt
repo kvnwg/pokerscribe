@@ -1,3 +1,16 @@
 18:19 B-ours from 0
 push failed, the lines are kept
 18:20 B-ours from 150
+18:21 B-ours from 300
+18:21 B-ours from 450
+18:22 B-ours from 600
+18:23 B-ours from 750
+18:23 B-ours from 900
+18:24 B-ours from 1050
+18:25 B-ours from 1200
+18:26 B-ours from 1350
+18:27 B-same from 0
+18:28 B-same from 150
+18:29 B-same from 300
+18:30 B-same from 450
+18:31 B-same from 600
