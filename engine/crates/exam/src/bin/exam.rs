@@ -14,8 +14,10 @@ use exam::tables::{players, Kind, Range, OTHERS};
 
 const USAGE: &str = "usage:
   exam tables --seed N [--kind formula|amateur|learned] [--tables 20] [--hands 3000] [--open-sealed WHY]
-  exam play --seed N --table formula|amateur|learned|strong:AGENT --arms AGENT[,AGENT...]
+  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT --arms AGENT[,AGENT...]
             --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--open-sealed WHY]
+            strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
+            and the figures are AGENT's
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -89,13 +91,10 @@ fn play(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let table = args.need("--table")?;
     let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
-    let strong = table.strip_prefix("strong:");
-    names.extend(strong);
+    let (strong, lone) = (table.strip_prefix("strong:"), table.strip_prefix("lone:"));
+    names.extend(strong.or(lone));
     let mut arms = open(&names)?;
-    let others = match strong {
-        Some(_) => Others::Strong(arms.pop().expect("it was opened last")),
-        None => Others::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
-    };
+    let named = strong.or(lone).map(|_| arms.pop().expect("it was opened last"));
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         hands: args.number("--hands", 300)? as u32,
@@ -103,7 +102,15 @@ fn play(args: &Args) -> Result<(), String> {
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
     };
     let opened = started.elapsed().as_secs_f64();
-    let rows = exam::play::play(&config, args.number("--stream", 0)?, &others, &arms)?;
+    let stream = args.number("--stream", 0)?;
+    let rows = match (named, lone) {
+        (Some(one), Some(_)) => exam::play::lone(&config, stream, &one, &arms)?,
+        (Some(five), None) => exam::play::play(&config, stream, &Others::Strong(five), &arms)?,
+        (None, _) => {
+            let kind = Kind::named(table).ok_or(format!("no kind is called {table}"))?;
+            exam::play::play(&config, stream, &Others::Weak(kind), &arms)?
+        }
+    };
     let mut line = exam::play::report(&rows, arms.len(), started);
     line["opened"] = opened.into();
     line["hands"] = config.hands.into();

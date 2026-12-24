@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use arena::{Agent, SessionConfig, SessionRow};
-use exam::play::{open, play, report, Others};
+use exam::play::{lone, open, play, report, Others};
 use exam::tables::Kind;
 
 const SEED: u64 = 1_316_606;
@@ -47,6 +47,34 @@ fn tables_of_one_test_have_their_own_cards() {
 }
 
 #[test]
+fn the_other_seating_seats_one_among_five_of_each_arm_on_the_same_cards() {
+    let arms = open(&["lbr-call", "tag", "lbr-call"]).unwrap();
+    let one = arms[1].clone();
+    let config = SessionConfig { hands: 30, threads: 2, ..SessionConfig::new(SEED, 5) };
+    let rows = lone(&config, 4, &one, &arms).unwrap();
+    // Each arm's figure is `one`'s own in a table of five of that arm.
+    for (a, five) in arms.iter().enumerate() {
+        let alone = play(&config, 4, &Others::Strong(five.clone()), std::slice::from_ref(&one)).unwrap();
+        for (row, by_itself) in rows.iter().zip(&alone) {
+            assert_eq!((row.session, row.bb_per_100.len(), row.illegal[a]), (by_itself.session, 3, 0));
+            assert_eq!(row.bb_per_100[a], by_itself.bb_per_100[0]);
+        }
+    }
+    // The same arm twice reads exactly 0, another one doesn't.
+    let line = report(&rows, 3, Instant::now());
+    assert_eq!(line["minus"][1]["sums"], serde_json::json!([0.0, 0.0]));
+    assert_ne!(line["minus"][0]["sums"], serde_json::json!([0.0, 0.0]));
+}
+
+#[test]
+fn a_player_alone_among_copies_of_itself_reads_the_same_in_both_seatings() {
+    let arms = open(&["tag"]).unwrap();
+    let config = SessionConfig { hands: 30, threads: 2, ..SessionConfig::new(SEED, 4) };
+    let first = play(&config, 9, &Others::Strong(arms[0].clone()), &arms).unwrap();
+    assert_eq!(first, lone(&config, 9, &arms[0], &arms).unwrap());
+}
+
+#[test]
 fn sealed_seeds_stay_shut() {
     let run = |seed: &str, more: &[&str]| {
         let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_exam"));
@@ -58,4 +86,18 @@ fn sealed_seeds_stay_shut() {
     let out = run("1316606", &["--stream", "2"]);
     let line: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!((&line["sessions"], &line["hands"], line["minus"].as_array().unwrap().len()), (&2.into(), &10.into(), 1));
+}
+
+#[test]
+fn the_command_knows_both_seatings() {
+    let run = |table: &str| {
+        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_exam"));
+        let out = cmd.args(["play", "--seed", "1316606", "--table", table, "--arms", "lbr-call,tag,lbr-call", "--sessions", "3", "--hands", "20"]).output().unwrap();
+        serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap()
+    };
+    let (strong, lone) = (run("strong:tag"), run("lone:tag"));
+    // `tag` among five `tag`: the second arm's own figure, the same in both.
+    assert_eq!(strong["arms"][1], lone["arms"][1]);
+    assert_ne!(strong["arms"][0], lone["arms"][0]);
+    assert_eq!((&lone["minus"][1]["sums"], &lone["illegal"]), (&serde_json::json!([0.0, 0.0]), &serde_json::json!([0, 0, 0])));
 }

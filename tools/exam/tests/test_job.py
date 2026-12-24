@@ -103,7 +103,11 @@ def test_a_whole_run(tmp_path):
     first = [i for i, c in enumerate(calls) if c.startswith("exam ")][0]
     assert sum("lbr6" in c for c in calls[:first]) == 2
     streams = [(c.split("--seed ")[1].split()[0], c.split("--stream ")[1].split()[0]) for c in lab.calls("exam play")]
-    assert len(set(streams)) == len(streams) == 2 * ((3 + 3) + (2 + 3) + 1 + (3 + 3))
+    assert len(set(streams)) == len(streams) == 2 * ((3 + 3) + (2 + 3) + 1 + (3 + 3) + (3 + 3))
+    # The other seating: every strong file alone among five of the version, today's best and the fixed file.
+    lone = [c for c in lab.calls("exam play") if "--table lone:" in c]
+    assert len(lone) == 2 * (3 + 3) and {len(c.split("--arms ")[1].split()[0].split(",")) for c in lone} == {3, 2}
+    assert "one strong file among five of it" in card and got["rows"]["twin"]["measured"]["turned"]["cousin"]["tests"]["1"]["fixed"] == {"mean": 0, "se": 0}
     # The fixed file's deals are played once, whoever is measured against it.
     asked = [c.split("--deal-rows")[0] for c in lab.calls("search lbr6")]
     assert len(set(asked)) == len(asked)
@@ -242,6 +246,26 @@ def test_nothing_that_loosens_the_rule_can_be_typed_in():
     assert "how" in refused(lambda c: c["processed"].update(cut={"of": "rplus", "how": "polish"}))
 
 
+def test_both_seatings_cant_be_loosened():
+    assert "isn't typed in" in refused(lambda c: c["rows"]["new"].update(turned=[]))
+    assert "isn't typed in" in refused(lambda c: c["rows"]["twin"].update(turned=["rplus"]))
+    assert "how many sessions of the other seating" in refused(lambda c: c["rows"]["new"]["sessions"].pop("turned"))
+    assert "both_seatings is true" in refused(lambda c: c.update(both_seatings="no time"))
+    # A known bad version may name its own.
+    cfg = M.config()
+    cfg["rows"]["thinker"].update(turned=["stranger"], sessions={"strong": 3000, "weak": 3000, "turned": 3000})
+    J.check_config(cfg)
+    assert [x["table"] for x in J.plays(cfg) if x["part"] == "turned" and x["group"] == "thinker"] == ["stranger"] * 2
+
+
+def test_the_first_seatings_tables_keep_their_cards():
+    # A table's number names its cards: with the second seating added, the old tables have the numbers they had.
+    both, one = M.config(), M.config()
+    del one["both_seatings"]
+    cards = [{(x["test"], x["group"], x["part"], x["table"]): x["stream"] for x in J.plays(c)} for c in (both, one)]
+    assert cards[1].items() < cards[0].items() and len(set(cards[0].values())) == len(cards[0]) / 2
+
+
 def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
     for name, menu in (("a", "lean"), ("longer", "lean"), ("b", "limps")):
         (tmp_path / name).write_bytes(M.strategy(name, menu))
@@ -252,7 +276,7 @@ def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
 
 
 def test_the_faulty_searcher_is_played_only_on_purpose_and_by_name():
-    row = M.bad("big-pot", "strong", pool=["rplus"], sessions={"strong": 40, "weak": 2})
+    row = M.bad("big-pot", "strong", pool=["rplus"], sessions={"strong": 40, "weak": 2, "turned": 40})
 
     def put(cfg, faulty, **more):
         cfg["rows"]["big-pot"] = {**row, **more}
@@ -280,6 +304,8 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         assert R.full_strangers(cfg) == []
+    # The trial and its second look are the exam as it was then: one seating. Every later one has both.
+    assert "both_seatings" not in trial and "both_seatings" not in second and version["both_seatings"] is True
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]
