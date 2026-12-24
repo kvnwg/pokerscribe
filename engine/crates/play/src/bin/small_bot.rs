@@ -1,6 +1,6 @@
 //! Makes the small bot for the play table, in one go: the card groups, the training, the strategy file.
 //!
-//! The same steps as `abstraction-build build` and `blueprint train` (a test holds the card groups together), without a
+//! The same steps as `abstraction-build build` and `blueprint train` (the card groups were compared byte for byte, 24 December 2026), without a
 //! checkpoint: the trainer's own would take 1.9 GB on the disk, twice while it is being saved, and the owner's laptop has
 //! about 3 GB free. A run that is stopped starts again from nothing; it takes minutes.
 //!

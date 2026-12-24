@@ -12080,7 +12080,8 @@ rounds. The recipe of the council's lab stranger, without the checkpoint (1.9 GB
 - **Rounds:** 1 and 2.5 million on the same cards: `amateur` -0.9 and +2.4, the other two tables level with 6 million within 2 errors.
 - **With the frozen "pays first" council on top** (100 sessions each, same cards): +14.6 ± 2.4, +14.0 ± 2.7 and +10.1 ± 2.2 more.
 - **At the table:** five councils answer in 0.4 ms in the middle and 0.7 s at worst (4 busy cores), with 0.55 GB of memory, mostly the mapped file.
-@B0@
+- **One of it among five B0** (2,000 deals, each in every seat, seeds 1,317,703 and 1,317,704): -5.1 ± 6.0. Mark 3 read +2.5 ± 3.2 and +8.4 ± 3.2 there. Too few deals to say more than "somewhat weaker".
+- **The council's code was moved, not changed** (`Seated::answers`, so that it can also advise): 12 sessions of 300 hands at `learned` with main's code and with this one, the file and the council on it: every row the same.
 
 ## Research notes (paraphrased, with sources)
 

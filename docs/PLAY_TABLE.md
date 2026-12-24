@@ -94,7 +94,8 @@ hands, one standard error after the ±:
 
 So it is level with R4 at one table and about 6 behind at the other two. R4's figures come from the first exam, on other cards.
 **Against strong players it is surely weaker than that**: it sorts hands into 10 groups a street where R4 has 200, and R4 was
-trained for much longer. @B0@
+trained for much longer. Among five of B0, our old rule engine, it lost
+5.1 ± 6.0, where a file of the big size once won 2.5 ± 3.2 and 8.4 ± 3.2. That is a rough sign and no more.
 
 Longer training would help a little against the amateurs (2.5 million rounds: +2.4, 6 million: +6.8) and nothing that could
 be seen at the other two tables. That is why the script stops at six million.
@@ -130,4 +131,4 @@ program of its own: the engine refuses to open the table in a program that has t
 
 The window is `app/play`, the engine part `engine/crates/play`. Tests: `app/tests/test_play_table.py` (a robot plays 300 hands with the
 window's own buttons) and `cargo test --release -p play` (the council plays here move for move as in the exam). Seeds: 1,317,701 to
-1,317,720 (`docs/research/seeds.json`, "play-table"): 1,317,701 the small bot's card groups, 1,317,702 its training, 1,317,703 its match against B0.
+1,317,720 (`docs/research/seeds.json`, "play-table"): 1,317,701 the small bot's card groups, 1,317,702 its training, 1,317,703 and 1,317,704 its match against B0.
