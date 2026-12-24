@@ -9,14 +9,12 @@ the last one stopped:
 
 1. ``s1b-bp2-job.json``, ``-sources.json``, ``-files.json``, ``-engine.json``: the config, the
    code, R+ and the card tables are the planned ones.
-2. ``s1b-bp2-speed-<threads>.json``: ``blueprint bench``, one minute at each planned number of
-   threads, and ``s1b-bp2-speed.json``: the readings and the fastest, which training uses. More
-   threads can be slower: they wait for each other at the tree's first decisions. The numbers are
-   all in memory for the first time here, so a machine that is too small fails now, not in hour
-   three.
-3. ``s1b-bp2-points.json``: the four training lengths, by ``points`` from that speed. Fixed before
-   training starts; a restart never works them out again. Refused above ``max_iterations``, where
-   the plan's number scale may run out.
+2. ``s1b-bp2-speed.json``: the first stretch of the real training (``calibration.after_seconds``),
+   then a save, and the speed over the stretch's second half. A short bench would read the warm-up:
+   while the memory is touched for the first time, training runs at about half its speed.
+3. ``s1b-bp2-points.json``: the four training lengths, by ``points`` from that speed. A restart
+   never works them out again. Refused above ``max_iterations``, where the plan's number scale may
+   run out, and when a file would end inside the linear weighting (a quarter of the plan's speed).
 4. ``s1b-bp2-training.json``: one training, a strategy file at each length
    (``big-tree-<iterations>.bps``), written block by block, with each file's sha256, fingerprint,
    cost and where its regrets stand, and the memory.
@@ -69,33 +67,56 @@ def check_config(cfg: dict) -> None:
     need(cfg["agents"] == {"R": cfg["files"]["R"]["file"]}, "the agents")
     t = cfg["training"]
     spec = t["trainer"]["spec"]["training"]
-    need(spec.get("every_hand") is True and "dense" in spec and "linear" not in spec,
-         "training is the new trainer's, its linear weighting worked out from the points")
+    need(spec.get("every_hand") is True and "dense" in spec and len(spec.get("linear") or []) == 2,
+         "training is the new trainer's, its linear weighting fixed beforehand")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
-    need(t["speeds"] == sorted(set(t["speeds"])) and t["speeds"][0] > 0
-         and t["speeds"][-1] == t["cores"] == spec["threads"], "speeds up to all the cores")
+    need(spec["threads"] == t["cores"], "training is on all the cores")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
-         and t["minutes"][0] > 0 and 0 < t["margin"] <= 1, "four rising lengths and a margin")
+         and 0 < t["margin"] <= 1, "four rising lengths and a margin")
+    need(0 < t["calibration"]["after_seconds"] < t["minutes"][0] * 60 * t["margin"],
+         "the speed is read before the first file")
     need(sorted(cfg["matches"]) == sorted(p + s for p in LABELS for s in "ab"), "both seatings")
     for name, c in cfg["matches"].items():
         need(c["kind"] == "arena" and c["deals"] % c["shard_deals"] == 0, name)
 
 
-def points(cfg: dict, iterations_per_second: float) -> dict:
+def settled(lines: List[dict]) -> dict:
+    """The training speed once the memory is warm: the trainer's reports of one stretch, those that
+    began in its second half. The first half's is there to show the difference."""
+    done = next((x["iterations"] for x in lines if x.get("event") in ("started", "resumed")), 0)
+    seconds, halves, reports = 0.0, ([0, 0.0], [0, 0.0]), []
+    for x in lines:
+        if not x.get("iterations_per_second") or x.get("iterations", 0) <= done:
+            continue
+        n = x["iterations"] - done
+        reports.append((seconds, n, n / x["iterations_per_second"]))
+        done, seconds = x["iterations"], seconds + reports[-1][2]
+    for start, n, secs in reports:
+        h = halves[start >= seconds / 2]
+        h[0], h[1] = h[0] + n, h[1] + secs
+    if not halves[1][0]:
+        raise Failed("the first stretch of training has no reports in its second half")
+    first, second = (h[0] / h[1] if h[0] else None for h in halves)
+    return {"iterations_per_second": second, "first_half": first, "seconds": seconds,
+            "reports": len(reports)}
+
+
+def points(cfg: dict, iterations_per_second: float, trained: int = 0) -> dict:
     """The four training lengths in iterations: the planned minutes at the speed just measured,
-    less a margin for a slower long run. The linear weighting has the audit's shape (40 discounts
-    ending at 27% of the shortest file), so every file is the same whether or not the run goes on."""
+    less a margin for a slower long run. The first is past what is trained already (a machine lost
+    twice at the start could have trained longer than planned)."""
     t = cfg["training"]
     speed, unit = iterations_per_second * t["margin"], t["round"]
     at = [int(speed * 60 * m / unit + 0.5) * unit for m in t["minutes"]]
-    if at[0] <= 0 or len(set(at)) < len(at):
-        raise Refused(f"{iterations_per_second:,.0f} iterations a second buy no training")
+    at[0] = max(at[0], (trained // unit + 1) * unit)
+    warm = t["trainer"]["spec"]["training"]["linear"][1]
+    if at != sorted(set(at)) or at[0] <= warm:
+        raise Refused(f"{iterations_per_second:,.0f} iterations a second with {trained:,} trained: "
+                      f"the first file must end past {warm:,}, look before spending the rest")
     if at[-1] > t["max_iterations"]:
         raise Refused(f"{at[-1]:,} iterations are over the {t['max_iterations']:,} that the plan's "
                       f"number scale was chosen for")
-    every = max(1, round(at[0] * t["linear_share"] / t["linear_steps"]))
-    return {"iterations_per_second": iterations_per_second, "minutes": t["minutes"], "at": at,
-            "linear": [every, every * t["linear_steps"]]}
+    return {"iterations_per_second": iterations_per_second, "minutes": t["minutes"], "at": at}
 
 
 def curve(files: List[dict], figs: Dict[str, dict]) -> List[dict]:
@@ -135,32 +156,40 @@ class Job(FT.Job):
     def builds(self) -> None:
         """Nothing to build: the matches are the trainer's own program."""
 
+    def session(self, name: str, calibrate: bool, **config) -> tuple:
+        """One start of the trainer, going on from its checkpoint if there is one."""
+        t = json.loads(json.dumps(self.cfg["training"]["trainer"]))
+        t.update(stage_prefix=STAGE_PREFIX, **config)
+        write_json(self.dir, name, t)
+        if self.stop.is_set():
+            raise Stopped()
+        rc, lines, peak = self.run_trainer(name, calibrate)
+        if self.stop.is_set():
+            raise Stopped()
+        if rc != (EXIT_STOPPED if calibrate else 0):
+            raise Failed(f"the trainer exited with status {rc}: "
+                         f"{J.tail(os.path.join(self.scratch, 'trainer.err'))}")
+        return lines, peak
+
     def measure(self) -> dict:
-        """The speed at each number of threads, after a warm-up of as many thread-seconds each (a
-        young table is faster than an old one), and the fastest."""
+        """The first stretch of the training itself, towards a length it never reaches."""
         rec = read_json(self.dir, SPEED)
         if rec is None:
-            readings = []
-            for n in self.cfg["training"]["speeds"]:
-                f = f"{PREFIX}speed-{n}.json"
-                x = read_json(self.dir, f)
-                if x is None:
-                    self.cfg["bench"]["warmup"] = self.cfg["bench"]["warmup_thread_seconds"] / n
-                    x = self.speed(str(n), n)
-                    write_json(self.dir, f, x)
-                readings.append(x)
-            best = max(readings, key=lambda x: x["iterations_per_second"])
-            rec = {**{k: best[k] for k in ("threads", "iterations_per_second")},
-                   "readings": readings}
+            top = self.cfg["training"]["max_iterations"]
+            self.say(event="step", step="speed", state="running")
+            lines, peak = self.session(PREFIX + "trainer-start.json", True, until=top,
+                                       strategies={"at": [top // 2]})
+            rec = {**settled(lines), "threads": self.cfg["training"]["cores"],
+                   "trained": max(x.get("iterations") or 0 for x in lines), "peak_bytes": peak}
             write_json(self.dir, SPEED, rec)
+            self.say(event="step", step="speed", state="done", speed=rec["iterations_per_second"])
             self.summarize()
-        self.cfg["training"]["trainer"]["spec"]["training"]["threads"] = rec["threads"]
         return rec
 
     def plan_points(self, speed: dict) -> dict:
         rec = read_json(self.dir, POINTS)
         if rec is None:
-            rec = points(self.cfg, speed["iterations_per_second"])
+            rec = points(self.cfg, speed["iterations_per_second"], speed["trained"])
             write_json(self.dir, POINTS, rec)
         for label, at in zip(LABELS, rec["at"]):
             self.cfg["agents"][label] = f"{STAGE_PREFIX}-{at}.bps"
@@ -169,20 +198,8 @@ class Job(FT.Job):
     def train(self, pts: dict) -> List[dict]:
         rec = read_json(self.dir, TRAINING)
         if rec is None:
-            t = json.loads(json.dumps(self.cfg["training"]["trainer"]))
-            t["spec"]["training"]["linear"] = pts["linear"]
-            t.update(until=pts["at"][-1], stage_prefix=STAGE_PREFIX,
-                     strategies={"at": pts["at"][:-1]})
-            cname = PREFIX + "trainer.json"
-            write_json(self.dir, cname, t)
-            if self.stop.is_set():
-                raise Stopped()
-            rc, _, peak = self.run_trainer(cname, False)
-            if self.stop.is_set() or rc == EXIT_STOPPED:
-                raise Stopped()
-            if rc != 0:
-                raise Failed(f"the trainer exited with status {rc}: "
-                             f"{J.tail(os.path.join(self.scratch, 'trainer.err'))}")
+            _, peak = self.session(PREFIX + "trainer.json", False, until=pts["at"][-1],
+                                   strategies={"at": pts["at"][:-1]})
             rec = self.trained(pts, peak)
             write_json(self.dir, TRAINING, rec)
             self.summarize()
@@ -194,8 +211,7 @@ class Job(FT.Job):
         return rec["files"]
 
     def trained(self, pts: dict, peak: int) -> dict:
-        """Each file's cost from the trainer's own log (the machine's core hours, whatever the
-        threads), and the memory."""
+        """Each file's cost from the trainer's own log, and the memory."""
         gap = F.hole(J.read_jsonl(self.path("log.jsonl")), pts["at"][-1])
         if gap:     # the files are good; only their cost would read too low
             self.log(f"the trainer's log.jsonl misses iterations {gap[0]:,} to {gap[1]:,}")
@@ -215,9 +231,7 @@ class Job(FT.Job):
                           "edges": F.edges(line.get("regrets")),
                           "train_seconds": line["train_seconds"],
                           "core_hours": line["train_seconds"] * cores / 3600})
-        return {"files": files, "cores": cores,
-                "threads": self.cfg["training"]["trainer"]["spec"]["training"]["threads"],
-                "linear": pts["linear"], "log_misses": gap,
+        return {"files": files, "cores": cores, "log_misses": gap,
                 "peak_resident_bytes": max([peak] + [x.get("peak_resident_bytes") or 0
                                                       for x in log + list(lines.values())]),
                 "log": [{k: x.get(k) for k in ("iterations", "iterations_per_second", "visited",

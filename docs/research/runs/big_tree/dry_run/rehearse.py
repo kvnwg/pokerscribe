@@ -109,15 +109,15 @@ class Rehearsal:
         cfg["tables"] = {"dir": self.a.tables, "files": {
             t: {"bytes": os.path.getsize(os.path.join(self.a.tables, t)),
                 "sha256": sha256_of(os.path.join(self.a.tables, t))} for t in TABLES}}
-        cfg["bench"] = {"seconds": 4, "warmup_thread_seconds": n}
         t = cfg["training"]
-        t.update(cores=n, speeds=[1, n], round=1000, minutes=self.a.minutes)
+        t.update(cores=n, round=1000, minutes=self.a.minutes,
+                 calibration={"after_seconds": self.a.minutes[0] * 40})
         spec = t["trainer"]["spec"]
         spec.update(menu=self.a.menu, abstraction=self.a.tables)
         if self.a.menu == "six-test":
             spec.pop("limp")
-        spec["training"]["threads"] = n
-        t["trainer"].update(every_minutes=self.a.minutes[0] * 0.8, report_minutes=0.1,
+        spec["training"].update(threads=n, linear=[1000, 40000])
+        t["trainer"].update(every_minutes=self.a.minutes[0] * 0.8, report_minutes=0.02,
                             huge_pages=False)
         for c in cfg["matches"].values():
             c.update(deals=4000, shard_deals=1000)

@@ -36,6 +36,7 @@ class Machine:
         for c in cfg["matches"].values():
             c.update(deals=4, shard_deals=2)
         cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
+        cfg["training"]["calibration"]["after_seconds"] = 0.2
         r = cfg["files"]["R"]
         self.write(os.path.join(self.dir, r["file"]), "mark 3\n", r)
         tdir = cfg["tables"]["dir"] = os.path.join(tmp, "k200")
@@ -101,10 +102,14 @@ def test_the_committed_config_is_the_plan():
         cfg = json.load(f)
     assert cfg == MC.plan()
     t = cfg["training"]
-    assert t["minutes"] == [45, 90, 180, 360] and t["speeds"] == [16, 24, 32] and t["margin"] == 0.9 and t["round"] == 250000
+    assert t["minutes"] == [45, 90, 180, 360] and t["margin"] == 0.9 and t["round"] == 250000
+    assert t["calibration"] == {"after_seconds": 1200}
     spec = t["trainer"]["spec"]
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
     assert t["trainer"]["streamed_export"] and spec["training"]["every_hand"]
+    # 40 discounts, ending at 27% of the first file at the planned 55,000 a second.
+    every, end = spec["training"]["linear"]
+    assert end == 40 * every == pytest.approx(0.27 * 55000 * 0.9 * 45 * 60, rel=0.01)
 
 
 def test_every_seed_is_this_runs_own():
@@ -129,14 +134,13 @@ def test_the_whole_run(machine):
     s = machine.read("summary")
     at = s["points"]["at"]
     assert s["complete"] and s["outcome"] == {"end": "trained", "exam": f"big-tree-{at[3]}.bps"}
-    # Every number of threads after the same warm-up; the fastest trains, not the most.
-    assert machine.calls("bench") == [["16", "60", "80"], ["24", "60", "53"], ["32", "60", "40"]]
-    assert s["speed"]["threads"] == 24 == s["training"]["threads"]
-    with open(os.path.join(machine.dir, P + "trainer.json")) as f:
-        assert json.load(f)["spec"]["training"]["threads"] == 24
+    # The speed is the warm half's of the training's own first stretch, and the training goes on.
+    assert machine.calls("stretch") == [["0", "3000000000"]] and not machine.calls("bench")
+    assert s["speed"]["iterations_per_second"] == pytest.approx(100000)
+    assert s["speed"]["first_half"] == pytest.approx(40000) and s["speed"]["trained"] == 7000000
     # 100,000 a second, a tenth less, for 45, 90, 180 and 360 minutes.
     assert at == [243000000, 486000000, 972000000, 1944000000]
-    assert machine.calls("train") == [["0", str(at[3])]]
+    assert machine.calls("train") == [["7000000", str(at[3])]]
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
         (p, "R") for p in J.LABELS} | {("R", p) for p in J.LABELS}
     assert not machine.calls("lbr6") and not machine.calls("respond")
@@ -152,39 +156,39 @@ def test_the_whole_run(machine):
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n
 
 
-def test_a_stop_in_training_goes_on_where_it_was(machine):
-    p = machine.start(FAKE_TRAIN_SLEEP=0.7)
-    first = os.path.join(machine.dir, "checkpoint.ckpt")
+def stop_when(machine, ready, **kw):
+    """Starts the job and stops it, as a Spot stop does, once ``ready`` says so."""
+    p = machine.start(**kw)
     end = time.time() + 60
-    while not os.path.exists(first) and time.time() < end:
+    while not ready() and time.time() < end:
         time.sleep(0.02)
     p.send_signal(signal.SIGTERM)
     p.communicate(timeout=60)
     assert p.returncode == 75
+
+
+def test_a_stop_in_training_goes_on_where_it_was(machine):
+    points = os.path.join(machine.dir, J.POINTS)
+    stop_when(machine, lambda: os.path.exists(points) and machine.calls("train"), FAKE_TRAIN_SLEEP=0.7)
     pts = machine.read("points")
     assert "NOT FINISHED" in prepare().result(machine.dir)
     r = machine.run(FAKE_SPEED=50000)           # another machine's speed changes no length
     assert r.returncode == 0, r.err
-    assert machine.read("points") == pts and len(machine.calls("bench")) == 3
-    assert machine.read("training")["threads"] == 24
+    assert machine.read("points") == pts and len(machine.calls("stretch")) == 1
     a, b = machine.calls("train")
-    assert a[0] == "0" and int(b[0]) > 0 and a[1] == b[1]
+    assert a[0] == "7000000" and int(b[0]) >= 7000000 and a[1] == b[1]
 
 
-def test_a_stop_between_the_speeds_measures_only_the_rest(machine):
-    assert machine.run(FAKE_CROWD=1.2).returncode == 0
-    assert machine.read("speed")["threads"] == 32
-    # What a machine lost during the last speed leaves behind.
-    kept = {machine.cfg["files"]["R"]["file"]} | {
-        f"{P}{x}.json" for x in ("job", "sources", "files", "speed-16", "speed-24")}
-    for name in set(os.listdir(machine.dir)) - kept:
-        full = os.path.join(machine.dir, name)
-        shutil.rmtree(full) if os.path.isdir(full) else os.remove(full)
-    shutil.rmtree(machine.state)
-    os.makedirs(machine.state)
-    assert machine.run(FAKE_CROWD=0.5).returncode == 0
-    assert [x[0] for x in machine.calls("bench")] == ["16", "24", "32", "32"]
-    assert machine.read("speed")["threads"] == 24
+def test_a_stop_in_the_first_stretch_reads_the_speed_again_from_there(machine):
+    machine.cfg["training"]["calibration"]["after_seconds"] = 30
+    stop_when(machine, lambda: machine.calls("stretch"))
+    assert not os.path.exists(os.path.join(machine.dir, J.SPEED))
+    machine.cfg["training"]["calibration"]["after_seconds"] = 0.2
+    os.remove(os.path.join(machine.dir, P + "job.json"))        # the test's shorter stretch
+    assert machine.run().returncode == 0
+    assert [x[0] for x in machine.calls("stretch")] == ["0", "7000000"]
+    s = machine.read("speed")
+    assert s["iterations_per_second"] == pytest.approx(100000) and s["trained"] == 14000000
 
 
 def test_a_lost_log_is_reported_and_loses_no_file(machine):
@@ -215,7 +219,7 @@ def test_other_code_or_another_config_is_refused_before_anything_runs(machine):
     assert r.returncode == 2 and "tools/big_tree/job.py" in r.err
     machine.cfg["sources"]["python"]["tools/big_tree/job.py"] = good
     r = machine.run()
-    assert r.returncode == 2 and "another config" in r.err and not machine.calls("bench")
+    assert r.returncode == 2 and "another config" in r.err and not machine.calls("stretch")
 
 
 @pytest.mark.parametrize("change", [
@@ -224,7 +228,8 @@ def test_other_code_or_another_config_is_refused_before_anything_runs(machine):
     lambda c: c["training"]["trainer"]["spec"]["training"].pop("every_hand"),
     lambda c: c["training"].update(minutes=[30, 60, 240, 120]),
     lambda c: c["training"].update(cores=64),
-    lambda c: c["training"].update(speeds=[16, 24]),
+    lambda c: c["training"]["calibration"].update(after_seconds=2700),
+    lambda c: c["training"]["trainer"]["spec"]["training"].pop("linear"),
     lambda c: c["matches"].pop("p3b"),
 ])
 def test_a_config_that_isnt_the_plans_is_refused(machine, change):
@@ -234,13 +239,26 @@ def test_a_config_that_isnt_the_plans_is_refused(machine, change):
         J.check_config(machine.cfg)
 
 
-def test_the_lengths_are_rounded_and_the_weighting_ends_before_the_first_file():
-    p = J.points(MC.plan(), 61234.5)
+def test_the_lengths_are_rounded_and_past_what_is_trained():
+    p = J.points(MC.plan(), 61234.5, 60000000)
     assert all(x % 250000 == 0 for x in p["at"])
     assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 6 * 3600, abs=125000)
-    assert p["linear"][1] == 40 * p["linear"][0] == pytest.approx(0.27 * p["at"][0], rel=1e-4)
+    late = J.points(MC.plan(), 61234.5, 200100000)
+    assert late["at"] == [200250000] + p["at"][1:]
     with pytest.raises(J.Refused):
-        J.points(MC.plan(), 10.0)
+        J.points(MC.plan(), 61234.5, 400000000)     # past the second file too
+    with pytest.raises(J.Refused):
+        J.points(MC.plan(), 14000.0)                # a file inside the linear weighting
+
+
+def test_the_speed_is_the_second_halfs():
+    lines = [{"event": "resumed", "iterations": 100}, {"iterations": 200, "iterations_per_second": 10},
+             {"iterations": 400, "iterations_per_second": 20}, {"event": "saved", "iterations": 400},
+             {"iterations": 800, "iterations_per_second": 40}]
+    x = J.settled(lines)
+    assert (x["iterations_per_second"], x["first_half"], x["seconds"]) == (40, 15, 30)
+    with pytest.raises(J.Failed):
+        J.settled(lines[:1])
 
 
 # --- the launch's small steps ------------------------------------------------------------------
