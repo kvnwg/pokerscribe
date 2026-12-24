@@ -565,7 +565,7 @@ The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3,
 - Nobody loses anything after the change. The three weak kinds had been read above (+17.3 ± 1.0); their fresh sessions follow.
 - **The settings are frozen**, 10:35 UTC, commit 35d56df: `FROZEN.md`. The page for the exam: `FOR_THE_EXAM.md`.
 
-## The blind check: a kind of weak player nobody here has seen, written before it was opened (24 December 2026, 10:42 UTC)
+## The blind check: a kind of weak player nobody here has seen, written before it was opened (24 December 2026, 10:41 UTC)
 
 A session that knew nothing of the council wrote a fourth kind of weak player (pull request 339). I haven't opened it, nor searched for it. The settings are frozen
 and pushed since 10:35 UTC, so now it may be opened. The manager's rule and sizes, 10:40 UTC.
