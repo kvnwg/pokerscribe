@@ -11825,6 +11825,23 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
   - a version better than both wins both questions and fails nothing. It ends at "not yet", because two attackers play too few deals at this size to settle;
   - the four bad versions are refused, `twin` reads 0, the known reading is the same, no illegal moves.
 
+## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
+
+R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone. Not launched, and on hold since 13:13 UTC: the next exam is #362. Plan, launch page and every figure:
+`runs/exam/council/`. Small lab files, tuning seeds 1,316,642 to 1,316,649. bb/100, one standard error.
+
+- **The small whole run is sound:** 81 minutes on a free container, from the first step to the page. The four known bad versions were refused, each by its own check. The fixed file under a second
+  name and a council without models read exactly 0, and the known reading repeated.
+- **The other seating refuses the council *without* memory.** One strong file among five of it wins +8.2 ± 1.6 more than among five plain files (a copy of ours, 360 sessions, hedge 0.6), +8.5 ± 1.8 at
+  0.9, and a stranger +4.4 ± 2.1. The exam allows 0.75. Yet one such council among five files wins +6.4 ± 2.7: **a win in one seating says nothing about the other.** *With* memory: 0.00 and -0.35 ± 0.22.
+- **A figure doesn't depend on the order or the threads,** and the notes begin empty at every new table. Tests hold that.
+- **The attackers nearly always meet the file underneath:** 9 of 4,000 deals changed at fcpa6, 6 of 200 at wide-T, where odd sizes can open the gate within one hand.
+- **Price:** 73 core hours for the council, the whole exam about 2 hours 10 and $3.30, cap $5. A rented core was 1.6 times as fast as the lab's at the same table.
+- **The free check with the frozen settings passed** (seed 1,316,648, 300 sessions a table): 0.00 among copies, +0.49 ± 0.40 among strangers, 0.00 and -0.27 ± 0.35 in the other seating (limits 0.75), and
+  +18.6, +18.0 and +15.3 at the weak tables.
+- **The chance that it is adopted: a little over 4 in 5.** The question is what it loses to full-size strangers. Five readings at small ones average +0.1 ± 0.2.
+- **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
+
 ## A fourth kind of weak player, written blind (24 Dec 2026, $0)
 
 `engine/crates/gut` (pull request 339). A session that knew nothing of the council wrote it, so that the council could be judged on players its makers had never seen. No strength result of its own.

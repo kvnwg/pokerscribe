@@ -83,7 +83,7 @@ def main():
             print(json.dumps({"iterations": int(get("--iterations")), "train_seconds": 1.0,
                               "value": {"bb_per_100": v, "std_err": 0.3, "by_seat": []}}))
         else:
-            assert ARGS[0] == "post-process" and get("--how") in ("purify", "threshold:0.1")
+            assert ARGS[0] == "pack" or ARGS[0] == "post-process" and get("--how") in ("purify", "threshold:0.1", "before-the-flop")
             print("{}")
 
 
