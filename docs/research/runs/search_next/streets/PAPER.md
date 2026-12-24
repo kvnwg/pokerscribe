@@ -42,11 +42,28 @@ Five copies of the file (`results/copies-*.json`, read with `paper.py`):
 
 ## Weaker tables
 
-Still running.
+| Table | Street | Spots | Pots of two, per 100 hands | The file gives up, bb a spot | The searcher | **Gain, bb/100** |
+| --- | --- | --- | --- | --- | --- | --- |
+| `stations` | River | 400 | 6.7 | 0.62 | 0.05 | **+3.8 ± 0.5** |
+| `stations` | Flop | 200 | 6.9 | 0.34 | 0.05 | **+2.0 ± 0.4** |
+| `fish247` | River | 400 | 7.7 | 0.43 | 0.04 | **+3.0 ± 0.4** |
+| `fish247` | Flop | 200 | 10.5 | 0.28 | 0.04 | **+2.5 ± 0.5** |
+
+- **At weak tables the river is worth more than the flop**, and about as much as among strong opponents. Fewer hands are pots of two there.
+- The turn at weak tables, `mixed` and more flops among copies weren't run: the match on the river alone (`../river/`) came first, by the manager's word of 12:34 UTC.
+- Weak players don't play the solved answer, so read these with care. The match says what is real.
 
 ## Pots of three on the river
 
-Still running.
+With the repaired search, 60 rivers of three each (`river3`):
+
+| Table | Per 100 hands | The file gives up, bb a spot | The searcher | **Gain, bb/100** | Seconds a solve |
+| --- | --- | --- | --- | --- | --- |
+| Copies of the file | 0.4 | 0.33 | 0.24 | **+0.04 ± 0.02** | 0.4 |
+| `stations` | 6.7 | 1.10 | 0.24 | **+5.8 ± 2.4** | 0.4 |
+
+- **Among strong opponents they add nothing**: they come up once in 230 hands.
+- **At stations they may add more than pots of two do.** They come up as often, and the pots are bigger. So the river match plays them as a player of its own.
 
 ## What search asks of a file (for the outside file B)
 
