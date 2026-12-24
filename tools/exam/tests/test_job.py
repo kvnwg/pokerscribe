@@ -1,5 +1,6 @@
 """The exam's job on stand-ins for the programs: a whole run, going on after a stop, every refusal."""
 import copy
+import csv
 import hashlib
 import json
 import os
@@ -103,7 +104,14 @@ def test_a_whole_run(tmp_path):
     first = [i for i, c in enumerate(calls) if c.startswith("exam ")][0]
     assert sum("lbr6" in c for c in calls[:first]) == 2
     streams = [(c.split("--seed ")[1].split()[0], c.split("--stream ")[1].split()[0]) for c in lab.calls("exam play")]
-    assert len(set(streams)) == len(streams) == 2 * ((3 + 3) + (2 + 3) + 1 + (3 + 3))
+    assert len(set(streams)) == len(streams) == 2 * ((3 + 3) + (2 + 3) + 1 + (3 + 3) + (3 + 3) + 7)
+    # The other seating: every strong file alone among five of the version, today's best and the fixed file.
+    lone = [c for c in lab.calls("exam play") if "--table lone:" in c]
+    assert len(lone) == 2 * (3 + 3) and {len(c.split("--arms ")[1].split()[0].split(",")) for c in lone} == {3, 2}
+    assert "one strong file among five of it" in card and got["rows"]["twin"]["measured"]["turned"]["cousin"]["tests"]["1"]["fixed"] == {"mean": 0, "se": 0}
+    # The first sessions of the versions' tables are kept by themselves, for B0.
+    assert {c.split("--table ")[1].split()[0] for c in lab.calls("--keep 20")} == set(R.WEAK)
+    assert "nobody may say that this version beats weak players" in card
     # The fixed file's deals are played once, whoever is measured against it.
     asked = [c.split("--deal-rows")[0] for c in lab.calls("search lbr6")]
     assert len(set(asked)) == len(asked)
@@ -111,6 +119,76 @@ def test_a_whole_run(tmp_path):
     before = len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond"))
     assert lab.run()[0] == 0
     assert len(lab.calls("exam play") + lab.calls("lbr6") + lab.calls("respond")) == before
+
+
+def in_another_tree(tmp_path, plan=GOOD):
+    lab = Lab(tmp_path, plan)
+    lab.file("new", lab.cfg["files"]["new"], menu="limps")
+    return lab
+
+
+def test_br6_in_another_tree_is_the_last_step_and_decides_nothing(tmp_path):
+    # It wins 90 there, and the word is the same as without it.
+    lab = in_another_tree(tmp_path, {"agents": {**GOOD["agents"], "new": {"all": 2.0, "br6": 90.0}}})
+    code, err = lab.run()
+    assert code == 0, err
+    got, card = lab.reading(), (lab.dir / "exam-scorecard.md").read_text()
+    assert got["faults"] == [] and got["rows"]["new"]["verdict"] == R.READY
+    line = next(x for x in card.splitlines() if "+90.00 ± 0.30 and +5.00 ± 0.30" in x)
+    assert "fcpa6 and wide-T decide" in line and line.endswith("| reported only |")
+    asked = [c.split("--strategy ")[1].split()[0] for c in lab.calls("respond")]
+    assert lab.calls()[-1].startswith("blueprint respond") and asked[-1].endswith("new.bps") and len(asked) == len(set(asked))
+    ledger = dict(zip(*csv.reader((lab.dir / "exam-ledger.csv").read_text().splitlines())))
+    assert ledger["br6"] == "" and ledger["fcpa6"]      # two trees: no difference is written down
+    assert lab.run()[0] == 0 and len(lab.calls("respond")) == len(asked)
+
+
+def test_br6_in_a_larger_tree_trains_longer(tmp_path):
+    lab = in_another_tree(tmp_path)
+    f = lab.cfg["files"]["new"]
+    data = (lab.dir / f["file"]).read_bytes()
+    data += b"x" * (3 * lab.cfg["files"]["rplus"]["bytes"] - len(data))
+    (lab.dir / f["file"]).write_bytes(data)
+    f.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    assert lab.run()[0] == 0
+    its = {c.split("--strategy ")[1].split()[0].rsplit("/")[-1]: [int(x) for x in (c.split("--iterations ")[1].split()[0], *c.split("--linear ")[1].split()[0].split(","))]
+           for c in lab.calls("respond")}
+    assert its[f["file"]] == [3 * x for x in its["rplus.bps"]]
+
+
+def test_a_failure_in_another_tree_costs_the_exam_nothing(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "fail": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    code, err = lab.run()
+    assert code == 0, err
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY and "In its own tree: not read, because it failed (br6-new: exit" in card
+    assert lab.run()[0] == 0 and len([c for c in lab.calls("respond") if "new.bps" in c]) == 1      # not again
+
+
+def test_a_machine_that_dies_in_another_tree_does_not_go_round(tmp_path):
+    lab = in_another_tree(tmp_path, {**GOOD, "hang": ["respond --strategy " + str(tmp_path / "run" / "new.bps")]})
+    for tries in (1, 2):
+        p = subprocess.Popen(lab.command(), cwd=J.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        end = time.monotonic() + 60
+        while len([c for c in lab.calls("respond") if "new.bps" in c]) < tries and time.monotonic() < end:
+            time.sleep(0.05)
+        p.send_signal(signal.SIGTERM)
+        assert p.wait(30) == 75
+        assert json.loads((lab.dir / R.br6_name("new")).read_text()) == {"tries": tries}
+        assert lab.reading()["rows"]["new"]["verdict"] == R.READY       # the page was there before
+    assert lab.run()[0] == 0
+    assert "never came to its end" in (lab.dir / "exam-scorecard.md").read_text() and len([c for c in lab.calls("respond") if "new.bps" in c]) == 2
+
+
+def test_too_little_memory_for_another_tree_is_known_before_it_starts(tmp_path, monkeypatch):
+    lab = in_another_tree(tmp_path)
+    assert lab.run()[0] == 0
+    os.remove(lab.dir / R.br6_name("new"))
+    monkeypatch.setattr(J, "free_memory", lambda: 2e9)
+    before = len(lab.calls("respond"))
+    job = J.Job(lab.cfg, str(lab.dir), text="", bins=str(lab.bins))
+    job.own_tree()
+    assert "it needs about 3 GB of memory and 2 GB are free" in (lab.dir / "exam-scorecard.md").read_text() and len(lab.calls("respond")) == before
 
 
 def test_an_attacker_that_has_decided_stops_after_the_record(tmp_path):
@@ -242,6 +320,34 @@ def test_nothing_that_loosens_the_rule_can_be_typed_in():
     assert "how" in refused(lambda c: c["processed"].update(cut={"of": "rplus", "how": "polish"}))
 
 
+def test_both_seatings_cant_be_loosened():
+    assert "isn't typed in" in refused(lambda c: c["rows"]["new"].update(turned=[]))
+    assert "isn't typed in" in refused(lambda c: c["rows"]["twin"].update(turned=["rplus"]))
+    assert "how many sessions of the other seating" in refused(lambda c: c["rows"]["new"]["sessions"].pop("turned"))
+    assert "both_seatings is true" in refused(lambda c: c.update(both_seatings="no time"))
+    # A known bad version may name its own.
+    cfg = M.config()
+    cfg["rows"]["thinker"].update(turned=["stranger"], sessions={"strong": 3000, "weak": 3000, "turned": 3000})
+    J.check_config(cfg)
+    assert [x["table"] for x in J.plays(cfg) if x["part"] == "turned" and x["group"] == "thinker"] == ["stranger"] * 2
+
+
+def test_the_first_seatings_tables_keep_their_cards():
+    # A table's number names its cards: with the second seating and the old tables added, the others keep theirs.
+    more, one = M.config(), M.config()
+    del one["both_seatings"], one["old_tables"]
+    cards = [{(x["test"], x["group"], x["part"], x["table"]): x["stream"] for x in J.plays(c)} for c in (more, one)]
+    assert cards[1].items() < cards[0].items() and len(set(cards[0].values())) == len(cards[0]) / 2
+
+
+def test_the_old_tables_are_the_seven_and_only_versions_sit_them():
+    cfg = M.config()
+    old = [x for x in J.plays(cfg) if x["part"] == "old"]
+    assert [x["table"] for x in old] == [*R.OLD, *R.OLD] and {x["group"] for x in old} == {"versions"}
+    assert "aren't typed in" in refused(lambda c: c["rows"]["new"].update(old=["wildcards"]))
+    assert "how many sessions at the old tables" in refused(lambda c: c["rows"]["new"]["sessions"].pop("old"))
+
+
 def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
     for name, menu in (("a", "lean"), ("longer", "lean"), ("b", "limps")):
         (tmp_path / name).write_bytes(M.strategy(name, menu))
@@ -252,7 +358,7 @@ def test_the_tree_is_the_game_without_its_card_groups(tmp_path):
 
 
 def test_the_faulty_searcher_is_played_only_on_purpose_and_by_name():
-    row = M.bad("big-pot", "strong", pool=["rplus"], sessions={"strong": 40, "weak": 2})
+    row = M.bad("big-pot", "strong", pool=["rplus"], sessions={"strong": 40, "weak": 2, "turned": 40, "old": 2})
 
     def put(cfg, faulty, **more):
         cfg["rows"]["big-pot"] = {**row, **more}
@@ -268,6 +374,8 @@ def test_the_faulty_searcher_is_played_only_on_purpose_and_by_name():
 def test_the_configs_that_are_written(tmp_path, monkeypatch):
     made = {n: {"sha256": n[0].encode().hex() * 32, "cards": {x: SHA for x in J.ABS}, "made": []} for n in ("stranger", "small")}
     (tmp_path / "made.json").write_text(json.dumps(made))
+    J.check_config(MC.second("r4"))         # with the files that the trial made on 24 December 2026
+    monkeypatch.setattr(MC, "KEPT", str(tmp_path / "not-made-yet.json"))
     with pytest.raises(SystemExit):
         MC.second("r4")         # not before the trial has made its small files
     trial = MC.trial()
@@ -281,6 +389,9 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         # The outside bot sits at a version's exam only. It is one full-size stranger, and the exam needs two.
         assert R.full_strangers(cfg) == (["outside"] if cfg is version else [])
+    # The trial and its second look are the exam as it was then: one seating. Every later one has both.
+    for key in ("both_seatings", "old_tables", "b0"):
+        assert key not in trial and key not in second and version[key]
     # The stranger is trained once. The second look has the same strong files and other seeds.
     assert MC.trial() == trial and "sha256" not in trial["trained"]["stranger"]
     assert second["trained"]["stranger"]["sha256"] == version["trained"]["stranger"]["sha256"] == made["stranger"]["sha256"]

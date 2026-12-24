@@ -115,7 +115,8 @@ def test_nothing_of_theirs_runs_after_a_failed_check(tmp_path, monkeypatch, step
 # --- the downloads -------------------------------------------------------------------------------------
 
 def run(name, cmd, *, cwd=None, env=None, limit=60):
-    p = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, timeout=limit)
+    p = subprocess.run([str(c) for c in cmd], cwd=cwd, env={**os.environ, **(env or {})}, capture_output=True,
+                       text=True, timeout=limit)
     if p.returncode:
         raise B.Failed(p.stderr)
     return p.stdout
@@ -176,6 +177,22 @@ def test_another_checksum_stops_it(tmp_path, what):
     with pytest.raises(B.Refused, match="another checksum"):
         bot.fetch_source() if what == "source" else bot.fetch_weights()
     assert not os.path.exists(bot.path("code")) and not os.path.exists(bot.path("w.plcp" if what == "weights" else "c.tar"))
+
+
+def test_cargo_finds_its_compiler_where_rust_is_not_on_the_path(tmp_path, monkeypatch):
+    # The rented machine (24 Dec 2026): the job stopped at "could not execute process `rustc -vV`".
+    rust = tmp_path / "rust" / "bin"
+    rust.mkdir(parents=True)
+    for name, does in (("cargo", "rustc -vV"), ("rustc", "echo rustc 1.97.0")):
+        (rust / name).write_text(f"#!/bin/sh\nexec {does}\n")
+        (rust / name).chmod(0o755)
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    said = {}
+    bot = B.Bot(str(tmp_path / "bot"), lambda name, cmd, **k: said.setdefault(name, run(name, cmd, **k)),
+                cargo=str(rust / "cargo"), secret=["/"], env={"CARGO_HOME": str(tmp_path / "rust")},
+                pinned=pins(tmp_path)[1])
+    bot.fetch_source()
+    assert said["download-packages"] == "rustc 1.97.0\n"
 
 
 @pytest.mark.parametrize("member", [("top/x", tarfile.SYMTYPE, b"/etc/shadow"), ("top/../../x", tarfile.REGTYPE, b"x"),
