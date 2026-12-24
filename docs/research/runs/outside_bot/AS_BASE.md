@@ -1,6 +1,9 @@
 # Should the outside bot's file B be our base?
 
-24 December 2026, $0. **Status: part 1 is being played** (`claude/outside-weak-1`). No reading yet.
+24 December 2026, $0. **Status: part 1 is read at 3,000 of 6,000 sessions; the other half is being played.** The final word needs fcpa6.
+
+**So far B holds up at our weak tables: 0.78 ± 0.42 bb/100 behind R4 over the three kinds.** That rules out "No" by part 1. Whether it is "Yes, as it is" or
+"Only with the council on top" is still open there: two of the three lower bounds are just below -2.
 
 B runs again, on the session that has its source. Its file was gone there too and was fetched again with the same script, all checksums right.
 The short run (seed 1,316,640) had no illegal move and no unusable answer. The attackers' check on B passed: with `?suits=on` all 7,647
@@ -45,7 +48,19 @@ today. Without memory fcpa6 wins 14.9 ± 2.7 more from it, and 10 are allowed (#
 
 ## Part 1: weaker players
 
-**Not played.** B sits in the version's seat at the exam's tables: seeds 1,316,710 and 1,316,711, sessions from 0, 300 hands, and the exam's own
+**Half time, 3,000 sessions a kind and seed** (18,000 in all), B minus R4, bb/100. R4 played 18,000 sessions at each table in the exam.
+
+| Kind | Seed 1,316,710 | Seed 1,316,711 | Both | Lower 95% bound (bar: above -2) |
+| --- | --- | --- | --- | --- |
+| formula | -1.68 ± 0.94 | -0.38 ± 0.93 | -1.03 ± 0.66 | -2.33 |
+| amateur | +0.98 ± 1.07 | -0.95 ± 1.09 | +0.02 ± 0.76 | -1.48 |
+| learned | -0.72 ± 1.07 | -1.93 ± 1.06 | -1.32 ± 0.75 | -2.79 |
+| **Together** | | | **-0.78 ± 0.42** | (bar for the average: above -8) |
+
+No illegal move, no unusable answer. B had no stored answer in 0.28%, 0.25% and 0.17% of its decisions. L4096, the file with limps, is 2 to 6 ahead
+of B at every table, as it is ahead of R4.
+
+**How it is played.** B sits in the version's seat at the exam's tables: seeds 1,316,710 and 1,316,711, sessions from 0, 300 hands, and the exam's own
 card streams (4, 5 and 6). 6,000 sessions a kind and seed, at least 3,000. The exam kept R4's first 1,000 sessions of each table one by one. Only
 those can be paired with B's, the others are compared by their averages.
 
