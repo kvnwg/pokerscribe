@@ -223,6 +223,10 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
 
+With `"streamed_export": true` the stage files are written block by block, as `train --streamed-export on`
+writes them: the same files and the same lines, without the file and its weights in memory (for `six-mwi` at 200
+groups 47 GB less at the peak). It needs `training.dense` and `strategies`.
+
 A stop between a stage's save and its file is caught up when the run resumes. The export
 reads the tables in place (no copy of them), one part of cfr's index a thread on all the
 run's threads (`Mccfr::for_each_set_in`); each information set writes only its own

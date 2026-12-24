@@ -252,3 +252,84 @@ fn it_trains_stops_resumes_and_plays() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// `streamed_export` in the cloud trainer's config: the stage files and what their lines say are
+/// the same with it as without, and it is refused where it can't work.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_cloud_trainer_streams_the_same_files() {
+    use serde_json::{json, Value};
+    let tables = std::env::var("BLUEPRINT_TABLES").expect("set BLUEPRINT_TABLES");
+    let base = std::env::temp_dir().join(format!("big-tree-cloud-{}", std::process::id()));
+    let run = |name: &str, change: &dyn Fn(&mut Value)| {
+        let dir = base.join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut config = json!({
+            "spec": {"players": 6, "stack_bb": 12, "menu": NAME, "abstraction": tables,
+                     "training": {"seed": 3, "threads": 1, "compact_scale": 100.0,
+                                  "regret_floor": -3100000.0, "linear": [50, 500],
+                                  "dense": {}, "every_hand": true}},
+            "until": 2_000, "strategies": {"at": [500, 1_000]}, "stage_prefix": "big"});
+        change(&mut config);
+        let path = dir.join("config.json");
+        std::fs::write(&path, config.to_string()).unwrap();
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_blueprint"))
+            .arg("--config")
+            .arg(&path)
+            .arg("--checkpoint-dir")
+            .arg(&dir)
+            .output()
+            .unwrap();
+        (out.status.success(), dir)
+    };
+    let stream = |c: &mut Value| c["streamed_export"] = json!(true);
+    let (ok, plain) = run("plain", &|_| ());
+    let (streamed_ok, streamed) = run("streamed", &stream);
+    assert!(ok && streamed_ok);
+    let lines = |dir: &std::path::Path| -> Vec<Value> {
+        std::fs::read_to_string(dir.join("stages.jsonl"))
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
+    };
+    let (a, b) = (lines(&plain), lines(&streamed));
+    assert_eq!((a.len(), b.len()), (3, 3));
+    for (a, b) in a.iter().zip(&b) {
+        for key in [
+            "iterations",
+            "strategy",
+            "strategy_bytes",
+            "fingerprint",
+            "change_from",
+            "info_sets",
+            "visited",
+            "from_regrets",
+            "regrets",
+        ] {
+            assert_eq!(a[key], b[key], "{key}");
+            assert!(key == "change_from" || !a[key].is_null(), "{key}");
+        }
+        let change = |l: &Value| l["change"].as_f64().unwrap_or(-1.0);
+        assert!((change(a) - change(b)).abs() < 1e-9, "{a} {b}");
+        assert_eq!((a.get("streamed"), &b["streamed"]), (None, &json!(true)));
+        let name = b["strategy"].as_str().unwrap();
+        let print = StrategyFile::fingerprint(&streamed.join(name)).unwrap();
+        assert_eq!(b["fingerprint"], format!("{print:016x}"));
+        assert!(!streamed.join(format!("{name}.part")).exists());
+    }
+    assert!(b[2]["change"].as_f64().unwrap() > 0.0);
+    // Refused without the dense layout, and with no stage files to write.
+    let no_dense = run("no-dense", &|c| {
+        stream(c);
+        let t = c["spec"]["training"].as_object_mut().unwrap();
+        t.remove("dense");
+        t.remove("every_hand");
+    });
+    let no_stages = run("no-stages", &|c| {
+        stream(c);
+        c.as_object_mut().unwrap().remove("strategies");
+    });
+    assert!(!no_dense.0 && !no_stages.0);
+    std::fs::remove_dir_all(&base).unwrap();
+}
