@@ -77,6 +77,8 @@ pub struct Followed {
     ranges: Vec<Range>,
     /// By seat: moves read, and each hand's chance as our own file would play it.
     as_file: [(usize, Vec<f32>); SEATS],
+    /// By seat: whether the council was open against it at one of our decisions.
+    pub(crate) open: [bool; SEATS],
 }
 
 impl Followed {

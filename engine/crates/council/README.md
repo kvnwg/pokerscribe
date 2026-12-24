@@ -46,6 +46,9 @@ Two switches come on top (`notes.rs`):
 - **Notes.** After each hand of a session, how well did each model foretell each player? The twelve that fit
   best are asked. Notes end with the session.
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
+  - `pays=0.06` (off by default, for fixed councils) lets the council act only while everybody still in has paid for it in hands with shown cards (`account.rs`):
+    0.06 big blinds a hand, and as much again for everybody else at the table who may be a council too (`shared=off` drops that). `credit=7.5` is what every account
+    starts with. `docs/research/runs/council/PLAN.md`, "Pays first".
   - `loudest=1` caps what a single hand may say for "not like us": a factor of e at most, the hand being played included. What it says for
     "like us" isn't capped, so the gate closes faster than it opens. Without the cap one odd hand can open it, a limp for example,
     and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default. **It isn't enough:** who limps at
@@ -77,6 +80,9 @@ council:FILE?tables=DIR&salt=1
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
 with the player's cards and with what the others would hold. No council plays. `docs/research/runs/council/shown.py` reads it.
+
+**Somebody who knows `pays=`**, `--example faker`: they sit down with five live councils, act weak until they have paid, strike as fcpa6 while the councils are open, and pay again.
+`docs/research/runs/council/pays.py` reads it.
 
 ## For the attackers
 

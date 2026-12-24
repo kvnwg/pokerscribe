@@ -220,6 +220,7 @@ dependencies = [
  "eval",
  "exam",
  "lbr",
+ "lbr6",
  "nlhe",
  "rayon",
 ]

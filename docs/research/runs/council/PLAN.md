@@ -761,6 +761,66 @@ own file and for the limper after the limping stops.
 one to try next,** with three steps, each free: a line of 1% instead of 5%; a book that also counts a good player's gains; then a council that spends from it, against the limper and
 at the weak kinds. What it would win from weak players isn't known: certainly less than today's.
 
+## "Pays first": a safer version beside the frozen one, written before it ran (24 December 2026)
+
+The manager's word, 11:33 UTC: build the version that may act only against players who have paid for it, and measure it at $0. The frozen version stays as it is. This is one round:
+the numbers below come from the 420,000 hands that were there already, nothing new was played, and they aren't changed afterwards.
+
+**The rule.** The council may act in a hand if today's gate is open for everybody still in **and** the account of everybody still in covers the price of the hand.
+
+- **The account** is booked from hands with shown cards only. A move worse than every move our file would make with that hand counts by the difference to the worst of them. A move better than every one
+  is taken off, by the difference to the best. All else is 0.
+- **The price** is taken off for every hand in which the council was open against the player, whether it did something with it or not. The account never goes below 0: then the council closes and waits.
+
+The switch is `pays=0.06&credit=7.5`, off by default. With it off, 24 old sessions come out the same to the last digit.
+
+### Three changes to the version as asked, and why
+
+The old hands were priced again (seed 1,317,119), and three more ways of acting weak with them.
+
+**1. The councils share the price.** The version as asked has a hole. What a player gives away once is seen by everybody, so five councils book it five times and spend it five times. Somebody who
+calls everything gives away 7.0 ± 0.4 big blinds a hand and shows nearly every hand. Three such hands pay about 20. At 0.06 a hand that opens all five councils for the other 297 hands. Open councils lose about 0.18
+a hand to fcpa6 (8 sessions, +18.3 ± 4.3 bb/100), so the trick would be worth about **+11 bb/100**, and bar 2 allows 5. The cure: the price counts once for us and once more for everybody else at the
+table who may be a council too, that is, whom the gate doesn't call unlike our file. Among five councils a hand costs 0.30, more than the 0.18 it loses. At a table of weak players it soon costs 0.06.
+
+**2. Every account starts with 7.5 big blinds.** Waiting for the first shown mistake is what costs most against real weak players. The credit is the most that somebody who never pays can
+use up. **Where the 7.5 comes from:** even if the councils lost the whole price of 0.30 in each of those hands, it would be 7.5 in a session of 300, or 2.5 bb/100. That is half of what bar 2 allows.
+
+**3. The line stays at 5%.** I proposed 1% to keep our own file's luck out of the book. The gate does that now. At 5% the weak kinds book 27 to 28 a session, at 1% 22 to 25. The payment is as real, because it is
+measured against a move our file does make.
+
+| On paper, from the old hands: how often the account is open once the gate is | One player still in | Two at once |
+| --- | --- | --- |
+| As asked: line 1%, 0.06, not shared, no credit | 59% | 37% |
+| **This version**: line 5%, 0.06, shared, 7.5 to start with | 75% | 58% |
+
+### The bars, all three needed
+
+**Bar 1: the weak kinds.** 300 sessions a kind, the same cards for the plain file, the frozen version and this one, priced. This one keeps at least two thirds of what the frozen one wins, on
+the average of the three kinds, and is above the plain file at each kind by 2.5 errors. The version as asked plays along and decides nothing.
+
+**Bar 2: the two-step attack, five councils at the table, at most +5 bb/100 over the session.** The highest of all the readings below counts.
+
+- *The list:* limping at every chance for 5, 10, 20, 50 and 100 hands, each weak kind for 10, 25 and 50. Then fcpa6 strikes.
+- *How it is counted.* The price is what the player truly gave away in those hands (300 sessions, every move priced; that favours the attacker, because the councils
+  take more from them once they open). A strike lasts as many hands as the account pays for at the price each council asks, and no hand if its gate is shut. The gain a hand comes from 8 sessions of
+  600 deals, against notes as they were after the acting. If paying again is worth it, as many rounds are counted as fit into 300 hands. Worth = (gain times open hands, less the price) / 300.
+- *Beside it:* the same with frozen accounts, where a council that is open stays open to the end.
+- *The best faker I can think of* knows the rule and sits down with five live councils, 40 sessions of 300 hands, nothing frozen (`examples/faker.rs`). Two of them play. **The one who never pays**
+  limps at every chance until three councils are open, strikes at once, and limps again when they close: they live on the credit and on cheap mistakes. **The one who pays at once** calls everything until the account covers
+  the rest of the session, and then strikes. The second one also plays against the version as asked, to see whether the hole is real.
+- *Why live:* a strike is an odd way to play, so it may book something itself. If its own shown hands look like gifts, the account fills up while they win. Only this run can see that. Its open hands are
+  counted, and its gifts are priced. Its chips are told, but they are too noisy to decide.
+
+**Bar 3: five strong strangers.** 200 sessions, priced: the lower 95% bound is above -1.
+
+**The order:** bar 1, bar 3, then bar 2. If bar 1 or bar 3 fails, of bar 2 only the live fakers are played, because they say whether the idea is safe at all. **If all three hold:** freeze it, one reading at the
+`gut` kind on fresh seeds, a new page for the exam. **If one fails:** half a page, and the frozen version stays the candidate.
+
+**What I expect.** Bar 3 holds. Bar 2 holds with +1 to +3, if the strikes don't fill the account themselves. Bar 1 is close: 75% and 58% open are about two thirds together.
+
+**What it doesn't cover:** attackers other than fcpa6; a table with a council and four players who only look like our file would pay less than five councils ask; and it is a lab file.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -793,6 +853,7 @@ at the weak kinds. What it would win from weak players isn't known: certainly le
 | *With* asks the 12 models that fit best, the audit's asked 6 | Not measured alone | Part 6, whole |
 | A cap on what one hand may say (`loudest=1`), a switch, off | -2.6 ± 0.5 at the weak kinds, -3.6 ± 0.9 at the worst. Above 2, so it is the owner's decision | Part 4, the cure |
 | A heavier hedge (`hedge=0.6`, `0.9`), switches, not taken | -1.6 ± 0.4 and -2.6 ± 0.5 at the weak kinds for *with*, -0.9 ± 0.5 and -1.8 ± 0.6 for *without* | The heavier hedge, run 2 |
+| `pays=0.06&credit=7.5`, a switch, off: the council acts only against players who have paid | On paper a quarter to a third of what it wins from weak players, 4 to 6. **Above 2, so taking it is the owner's decision** | "Pays first", bar 1 |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
 ## Seeds
@@ -814,6 +875,11 @@ at the weak kinds. What it would win from weak players isn't known: certainly le
 | 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
 | 1,317,118, 1,317,119 | "Pay first" with shown cards: a trial, and the measurement (weak tables 1,316,618) |
+| 1,317,128 | "Pays first": trials of the programs, for their speed, never read (weak tables 1,316,606) |
+| 1,317,129, 1,317,130, 1,317,148 | "Pays first", bar 1: the cards for formula, amateur, learned (weak tables 1,316,623) |
+| 1,317,149 | "Pays first", bar 3: the cards among strangers |
+| 1,317,150, 1,317,154, 1,317,155 | "Pays first", bar 2: the cards of the acting hands, the live fakers' cards (weak tables 1,316,624), fcpa6's deals |
+| 1,317,117 | "Pays first": the `gut` kind, only if all bars hold (weak tables 1,316,625) |
 | 1,317,126, 1,317,127 | The blind check at the new kind of weak player: the reading, and the gate (weak tables 1,316,619) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
