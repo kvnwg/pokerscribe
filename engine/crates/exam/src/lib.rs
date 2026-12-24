@@ -6,6 +6,7 @@
 //! - [`learn`]: fits the learned players to recorded hands.
 //! - [`play`]: one table of the exam, for the test job (`tools/exam`).
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
+//! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -18,5 +19,6 @@ pub mod play;
 pub mod shares;
 pub mod spot;
 pub mod tables;
+pub mod truth;
 
 pub use tables::{table, Kind, Range};
