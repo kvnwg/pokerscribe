@@ -1,6 +1,6 @@
 # The bigger tree with 128 hands a deal: six pairs on six free machines ($0)
 
-Written on 24 December 2026, 18:35 UTC, before any of the six machines started and before anything of the bigger tree with 128 hands was read. The idea of the six pairs and the two sets of rules are the manager's.
+Written on 24 December 2026, 18:46 UTC, before any of the six machines started and before anything of the bigger tree with 128 hands was read. The idea of the six pairs and the two sets of rules are the manager's.
 It replaces the test in `../NEXT.md`. **RESULT: open.**
 
 **The question.** Is `six-mwi` (today's tree, plus limps from every seat and two extra raises) worth a paid full-size training with the new trainer? Its gain has to come from weaker players, without a clear loss
@@ -17,14 +17,17 @@ among strong ones.
 
 | Step | What | Minutes (estimated) |
 | --- | --- | --- |
-| Build, card tables | 60 groups for the pair, 60 of another kind for the stranger. The same on every machine | 10 |
+| Build, card tables | 60 groups for the pair, 60 of another kind for the stranger. The same on every machine | 7 |
 | Its own stranger | Today's tree, 128 hands, other card tables, 15 minutes on 4 threads | 15 |
 | **Its own pair** | `six-mwi` and today's tree, 128 hands, 40 minutes on 4 threads each, a file at half time. Odd machines begin with the bigger tree, even ones with today's | 82 |
-| Among strangers | One seat among five, and a stranger alone among five of the file: 1.5 million deals each way | 4 |
-| Ten weaker tables | The seven old tuning tables and the exam's three weak kinds, 4,000 sessions of 300 hands each | 8 |
-| fcpa6 | 50,000 deals against each file, the same deals, with every pot's kind | 4 |
-| Bets off the menu | Resized bets (4,000 sessions), bots that always make the smallest raise or always raise the pot (1,500 each) | 8 |
-| Among strangers, half-time files | Shown only | 4 |
+| Among strangers | One seat among five, and a stranger alone among five of the file: 3 million deals each way | 8 |
+| Ten weaker tables | The seven old tuning tables and the exam's three weak kinds, 4,000 sessions of 300 hands each | 15 |
+| fcpa6 | 100,000 deals against each file, the same deals, with every pot's kind | 7 |
+| Bets off the menu | Resized bets (4,000 sessions), bots that always make the smallest raise or always raise the pot (1,500 each) | 6 |
+| Among strangers, half-time files | 1.5 million deals each way, shown only | 4 |
+
+**About 2 hours 25 minutes in all.** The whole script ran on my machine with tiny sizes (18:31 to 18:45 UTC, build included), and the same command again did nothing twice. From that trial I took only times, memory and errors: with these sizes the cards'
+luck over six machines is about 0.15 over the ten tables, 0.10 among strangers, 0.5 for fcpa6 and 1.6 at the bots that always raise the pot (estimated).
 
 Both files of a pair meet the same cards. No two machines share a card or a training seed. After every step the figures go to the branch `claude/pair-lines-M`.
 The held-out tables and LBR6-wide-H aren't used.
