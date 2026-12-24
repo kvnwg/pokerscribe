@@ -3,3 +3,6 @@
 2026-12-24T18:44:41Z card tables k60s
 2026-12-24T18:47:21Z train stranger
 2026-12-24T18:47:47Z train stranger
+2026-12-24T19:03:05Z train mwi
+2026-12-24T19:03:21Z train mwi FAILED: memory allocation of 17179869184 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
