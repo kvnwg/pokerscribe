@@ -1,0 +1,15 @@
+{"gb":5.63,"leg":0,"per_second":40141.0,"rounds":2408472,"way":"one"}
+{"gb":6.13,"leg":1,"per_second":41300.0,"rounds":2478074,"way":"one"}
+{"gb":6.39,"leg":2,"per_second":35454.0,"rounds":2127499,"way":"one"}
+{"gb":4.16,"leg":0,"per_second":29148.0,"rounds":1749129,"way":"8"}
+{"gb":4.7,"leg":1,"per_second":23225.0,"rounds":1393720,"way":"8"}
+{"gb":5.03,"leg":2,"per_second":20273.0,"rounds":1216422,"way":"8"}
+{"gb":3.3,"leg":0,"per_second":15559.0,"rounds":933595,"way":"32"}
+{"gb":4.07,"leg":1,"per_second":20726.0,"rounds":1243794,"way":"32"}
+{"gb":4.46,"leg":2,"per_second":18304.0,"rounds":1098327,"way":"32"}
+{"gb":3.11,"leg":0,"per_second":13663.0,"rounds":819984,"way":"128"}
+{"gb":3.64,"leg":1,"per_second":13433.0,"rounds":806118,"way":"128"}
+{"gb":3.97,"leg":2,"per_second":12957.0,"rounds":777564,"way":"128"}
+{"gb":2.73,"leg":0,"per_second":9211.0,"rounds":552726,"way":"all"}
+{"gb":3.15,"leg":1,"per_second":8623.0,"rounds":517533,"way":"all"}
+{"gb":3.44,"leg":2,"per_second":7903.0,"rounds":474402,"way":"all"}

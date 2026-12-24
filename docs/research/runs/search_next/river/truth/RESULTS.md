@@ -61,7 +61,9 @@ So a better reading of odd sizes would probably win back little. The guess is wr
 - B's table at `learned` was played twice by accident, in part, on two machines: 1,350 of 1,350 numbers are the same.
 - One lab file, one seed, rivers of two only. `truth` knows the others' hands, not their habits. What knowing the habits is worth at the weak tables is not in these figures.
 
-## Step 2, as a proposal. Nothing of it is built
+## Step 2, as a proposal
+
+**Later the same day: the three readings are built and tried, and all fail by far (`../better/RESULTS.md`).** R4 in the seat is still open.
 
 **First R4 in the seat** (point 3 above, no new code). It decides whether any reading is worth building:
 

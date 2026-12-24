@@ -76,7 +76,7 @@ def train(argv):
                                              "seconds": (to - first) / ips}) + "\n")
     start = at
     spent = sum(x["seconds"] for x in before)       # as the engine: its log's sessions, added up
-    for stage in cfg["strategies"]["at"] + [cfg["until"]]:
+    for stage in cfg["strategies"].get("at", []) + [cfg["until"]]:
         if stage <= at:
             continue
         time.sleep(float(os.environ.get("FAKE_TRAIN_SLEEP", "0")))

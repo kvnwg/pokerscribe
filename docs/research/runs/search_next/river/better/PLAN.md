@@ -1,6 +1,6 @@
 # A better guess of the others' hands for river search: three candidates
 
-Written on 24 December 2026, before a line of the code and before any figure. $0, lab only. It adopts nothing. This is step 2 of `../READING.md`; the reason for it is `../truth/RESULTS.md`: the wrong guess costs
+Written on 24 December 2026, before a line of the code and before any figure. $0, lab only. It adopts nothing. **The answer: `RESULTS.md`.** This is step 2 of `../READING.md`; the reason for it is `../truth/RESULTS.md`: the wrong guess costs
 river search 2.0 to 3.9 bb/100 among strong strangers.
 
 ## The candidates

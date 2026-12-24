@@ -56,3 +56,19 @@ At $0.016 to $0.025 a core hour (what the audit and the outside bot's page came 
 - The three weak kinds were used to measure this version, though only on tuning seeds. The council's own models were made from other people and other numbers, but the choice of this version isn't blind to these three any more. **A new kind of weak player
   is the fairer question, and now it has a figure:** at the players of pull request 339, written by a session that knew nothing of the council and opened only after the freeze, it
   wins **+32.3 ± 2.8** (chips: +39.9 ± 5.2), 167 sessions, read once.
+
+## If the safer version sits it instead ("pays first", added 24 December, 17:22 UTC)
+
+Everything above holds for it too, with these changes. The version is frozen in `FROZEN_PAYS.md`, which also has the lines for the exam's settings.
+
+| | Frozen version | Safer version |
+| --- | --- | --- |
+| The name's end | `...&home=seat` | `...&home=seat&pays=0.06&credit=7.5` |
+| 1. Strong players, strangers among them: expected | +0.4 ± 0.3 | +0.3 ± 0.2 |
+| 2. Weaker players, a new table every 300 hands: expected | +14 to +18 a kind | +10 to +14 a kind, +12.2 ± 0.6 on average; +30 at the blind kind |
+| 3. Attackers | a pass is a pass of the file | the same |
+| A faker, only in our own test, five of ours | +18.4 ± 4.3 | **+1.6 ± 1.0** |
+| The notes after a hand | 8 to 9 ms a decision among weak players | 12 to 17 ms: it prices every shown hand |
+| Core hours at the smaller sizes | about 60 | 85 to 95 (reckoned from the lab's times, not measured on the rented machine) |
+
+**The sentence beside the verdict** is the label in `FROZEN_PAYS.md`. The exam's attackers never fake, so a pass still says nothing about that. Its weak tables are new every 300 hands, so the credit is new there too, as in the lab.

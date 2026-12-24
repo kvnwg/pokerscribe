@@ -11614,6 +11614,23 @@ each (cards 1,317,119, weak tables 1,316,618). Each move is priced against our f
 - **The prices check out:** formula gives 0.33 a hand by the sums and loses 0.30 ± 0.04 at the table, amateur 0.17 and 0.16 ± 0.05, learned 0.34 and 0.41 ± 0.05.
 - Nothing is built. It is the best next idea if a safer council is wanted.
 
+## "Pays first": a safer council passes its three bars (24 Dec 2026, $0)
+
+The frozen council with one rule more: it acts only against players who have paid for it with mistakes in shown hands (`pays=0.06&credit=7.5`, off by default). Plan and bars, written before: `runs/council/PLAN.md`, "Pays first".
+Lab file, bb/100, one standard error, seeds 1,317,117, 1,317,128 to 130 and 1,317,148 to 158.
+
+- **Weak players: +12.2 ± 0.6**, the frozen version +16.6 ± 0.7 on the same cards (three kinds, 300 sessions each). It keeps 73.4% ± 2.0%; two thirds were asked for.
+- **Strong strangers: +0.28 ± 0.16** (200 sessions).
+- **The two-step attack: at most +1.6 ± 1.0**, five allowed, from the best of 21 attacks; the frozen version loses +18.4 ± 4.3. The best one lives on the credit of 7.5 big blinds and stops. Paying for more hands loses.
+- **A kind of weak player it wasn't built on: +30.3 ± 2.9**, 84% ± 4% of the frozen version's win (167 sessions, read once, after the freeze).
+- **One council among four weak players and a faker:** a strike wins +0.011 ± 0.010 big blinds a hand (216,000 hands a side). So alone, the frozen version loses only about 1.1 ± 0.9 a session, this one 0.5 ± 0.4. The 18.4 needs five of
+  them at one table.
+- **Who leaves and comes back under a new name** gets the credit again: about 2 per 100 hands from one council alone (+1.7 ± 1.5, the highest row +2.4 ± 2.7), 7 to 11 from five. A credit that grows with the hands would close it.
+- **It costs 4.4 at the weak tables**, more than 2, so which of the two is used is the owner's decision. Frozen at 97198bb2 (`runs/council/FROZEN_PAYS.md`). Nothing is adopted.
+- **The attack test with search on the river in the same bot** (`&river=0.2`, code on a branch, not in main; the same deals, seeds 1,317,150, 155 and 156): the bar of 5 holds, **+3.6 ± 1.3** for the best of three attacks, counted against
+  the same bot with its gate shut; +1.4 ± 1.2 against the plain file, where the version without the river has +1.6 ± 1.1. River search makes the shut bot harder to hit (fcpa6 wins 0.20 ± 0.04 big blinds a hand less from five) and a faker who
+  limps switches most of that off. `runs/council/PLAN.md`, "The attack test again".
+
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
 S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards
@@ -11969,22 +11986,37 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - **fcpa6 with B's own play before the flop, 100,000 deals: +5.67 ± 1.72** (45.34 against 39.66). Doubtful too, and a clear difference by itself.
 - **wide-T, 5,000 deals: 137.8 ± 11.7 less from B** (193.1 against 330.9). About 120 ± 13 less than from R+ in the first exam, on other deals.
 
+## One bot with both, the council and search on the river: not shown (24 Dec 2026, $0)
+
+`docs/research/runs/search_next/both/RESULTS.md`, rule and sizes in `PLAN.md` there. Six lab bases, 5,880 sessions of 300 hands (tuning seed 1,316,683), read once, no illegal move.
+
+- **Both minus the council alone:** formula +0.9 ± 0.7, amateur -0.8 ± 0.8, learned +2.1 ± 0.8, strangers +1.8 ± 0.3. The rule asked for more than -1 at every weak kind with two errors counted. `amateur` fails it.
+- **Both minus river search alone:** +10.6 to +14.0 at the weak kinds, +0.2 ± 0.1 among strangers.
+- The plan's shortcut (the river's gain taken from the river match) made the reading less exact, not more. This match alone says +0.2 ± 0.5 at `amateur`, which would have passed. The rule stands as it was written.
+- Nothing is adopted, and the code stays out of main (commit `2cb995e5`, `claude/council-river-1`). It is worth asking again only if river search wins something on R4.
+
+## Search on the river on top of the outside bot's file: it fails (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/outside_bot/river/`. Tuning seed 1,316,681, one seat of six, the same cards, 10,800 sessions of 300 hands. The rule was written before the first hand and read once.
+
+- **Failed.** River search minus the plain file, bb/100: five copies +3.63 ± 0.58, five of our lab file **-1.26 ± 0.58**, `formula` -0.19 ± 0.49, `amateur` +0.06 ± 0.58,
+  `learned` **-1.64 ± 0.41**. It had to be ahead at the lab file's table, and above -1 with 2 errors off at each weak table.
+- **The gain is only among copies.** Likely because the search takes the others for players of the same file. Not tested.
+- It doesn't go into the exam. Nothing here is about river search on R4.
+
+## The safer council on the outside bot's file loses nothing to strong strangers (24 Dec 2026, $0)
+
+Rule, results, raw lines: `runs/outside_bot/council_on_b/STRONG.md`. Tuning seed 1,316,684, one seat among five of our lab file (another tree than the bot's), the same cards, 1,200 sessions.
+
+- **The council minus the bot's plain file: +0.28 ± 0.28 bb/100.** It holds: the bar was above -1 with two errors off, and it is -0.28.
+- It plays differently in 7 of 10 sessions there, so its gate isn't shut against strangers. That costs nothing visible.
+- One lab file, weaker than R4 and R+. Not the exam's answer.
+
 ## Which street brings search's gain, on paper (24 Dec 2026, $0)
 
 - **What**: at every pot of two that one seat reaches, a long solve says what the file's play on that street gives up and what the searcher's does. Lab file with 10 card groups, five copies of it at the table.
   Method written first. **`runs/search_next/streets/PAPER.md`.**
 - **River +3.6 ± 0.4, turn +1.9 ± 0.3, flop +4.1 ± 0.9 bb/100.** About half of a paper gain has reached the chips so far. A river solve costs a tenth of a core second, a flop solve 1.7, a turn solve 14.
-
-## Search on the river alone: passes on our lab files, fails on the outside bot's (24 Dec 2026, $0)
-
-- **What**: the plain file, the same with search on the river in pots of two, and with search in bigger pots on the river too. One seat of six, the same cards, 12,000 sessions of 300 hands on six free machines, each with a base
-  and a stranger of its own (51.2 million iterations, 10 card groups). Rule written first, read once. Seed 1,316,678. **`runs/search_next/river/RESULTS.md`.**
-- **Among strangers +1.8 ± 0.3, with big pots +1.9 ± 0.3.** Stations +2.4 and +22.1, formula +0.7 and +1.6, amateur +0.8 and +2.3, learned +2.4 and +2.5. **Both pass, and big pots go with it.** All six bases agree. No illegal move.
-- **On the outside bot's file the same search failed on the same day** (`runs/outside_bot/river/RESULTS.md`): +3.6 among its copies, -1.3 among our lab file, -1.6 at the learned players. Our strangers share our tree and trainer, so there the guess at the
-  others' hands is nearly right.
-- **Our searcher among five of the outside bot: +2.19 ± 0.54, with big pots +2.38 ± 0.55. The gain holds** (2,400 sessions, seed 1,316,669, the lab file of training 1,317,333, rule written first, read once;
-  `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
-- Nothing is adopted.
 
 ## What a wrong guess of the others' hands costs river search (24 Dec 2026, $0)
 
@@ -11997,6 +12029,41 @@ R+ wasn't on the machine, so this isn't the exam's figure.
 - **Our lab file:** the truth beats it by 1.1 to 6.0, today's search by 0.5 to 2.3.
 - The instrument agreed with all five matches of the outside bot's file, within 1.2 joint errors.
 - **Next, proposed:** the same test with R4 in the seat, about an hour on 4 cores, $0. Nothing is adopted.
+
+## Search on the river alone: passes on our lab files, fails on the outside bot's (24 Dec 2026, $0)
+
+- **What**: the plain file, the same with search on the river in pots of two, and with search in bigger pots on the river too. One seat of six, the same cards, 12,000 sessions of 300 hands on six free machines, each with a base
+  and a stranger of its own (51.2 million iterations, 10 card groups). Rule written first, read once. Seed 1,316,678. **`runs/search_next/river/RESULTS.md`.**
+- **Among strangers +1.8 ± 0.3, with big pots +1.9 ± 0.3.** Stations +2.4 and +22.1, formula +0.7 and +1.6, amateur +0.8 and +2.3, learned +2.4 and +2.5. **Both pass, and big pots go with it.** All six bases agree. No illegal move.
+- **On the outside bot's file the same search failed on the same day** (`runs/outside_bot/river/RESULTS.md`): +3.6 among its copies, -1.3 among our lab file, -1.6 at the learned players. Our strangers share our tree and trainer, so there the guess at the
+  others' hands is nearly right.
+- **Our searcher among five of the outside bot: +2.19 ± 0.54, with big pots +2.38 ± 0.55. The gain holds** (2,400 sessions, seed 1,316,669, the lab file of training 1,317,333, rule written first, read once;
+  `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
+- Nothing is adopted.
+
+## The new trainer, how many hands a deal: 128 beat all 666 (24 Dec 2026, $0)
+
+Today's trainer updates one hand of the trained player on each deal, the new one all 666. With 200 card groups, is a handful on more deals better? Edge over a stranger that sorts cards differently, bb/100,
+all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and rules in `PLAN.md` there. One training of each at six and three players, two at four. Seeds 1,317,401 to 1,317,440.
+
+- **Six players, 40 minutes on 4 threads:** today's trainer +1.27, 8 hands +7.58, 32 hands +8.58, **128 hands +8.63**, all hands +8.12 (± 0.04 to 0.05 each, the cards only). 128 minus all hands on the same deals +0.51 ± 0.03.
+- **Four players:** 128 hands are +1.30 and +1.26 ahead of all hands in two trainings.
+- **The lead shrinks and lasts.** Three players, 128 hands over today's trainer after 22, 45, 67 and 90 minutes: +9.85, +6.01, +4.58, +3.83 (± 0.05 to 0.07). Each doubling leaves 0.61 to 0.68 of it at three, four and six players.
+  A quarter of the time with 128 hands beats today's trainer after all of it: more than 4 times less computing at three players.
+- **fcpa6 sees no price:** it wins +0.85 ± 1.28 more from 128 hands than from today's trainer's file (100,000 deals).
+- **On today's tree it isn't worth a paid file:** carried on to R4's length the gain is about +0.5 (+0.4 to +0.8, estimated), at the line, not above it.
+- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
+- The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
+
+## A better guess of the others' hands for river search: three tries, all far from the bar (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/search_next/river/better/`. Tuning seed 1,316,692, the truth test's instrument, 8,571 rivers of two from five tables, every way of playing on the same rivers.
+
+- **None comes near.** The bar asked for a third of what the wrong guess costs among strong strangers (0.9 to 1.6 bb/100). The best of seven settings wins back 0.13 ± 0.08 at any such table. All are 8 to 15 errors below it.
+- The three: reading an odd raise only as "a raise"; the safeguard (safe re-solving: a wrong guess can't make us easier to beat than the file); less blind guess after known sizes, more after odd ones.
+- **Stopped after the choosing step.** The long test (seeds 1,316,693 and 1,316,694) was not played: it could only have confirmed the fail. The plan had no such stop, the page says so.
+- **On the outside bot's file river search still loses 2.1 to 2.3 to the plain file** with every candidate, and even the truth wins only 0.6 ± 0.4 there. One suspect left: the solve doesn't offer the raises that file makes. Not tested.
+- Less blind guess wins 0.4 to 0.7 among copies and nothing sure among strangers. Not strength. Nothing is adopted.
 
 ## Research notes (paraphrased, with sources)
 

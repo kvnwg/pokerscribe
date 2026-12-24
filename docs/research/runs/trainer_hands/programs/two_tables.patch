@@ -1,0 +1,123 @@
+--- vec_lab.rs
++++ vec_lab.rs
+@@ -294,10 +294,14 @@
+ unsafe impl Send for FileStrat {}
+ impl FileStrat {
+     fn open(path: &str, game: &blueprint::TableBlueprintGame) -> FileStrat {
++        Self::open_on(path, game, &game.bucketer().info().checksums)
++    }
++    /// A file whose card tables have these checksums.
++    fn open_on(path: &str, game: &blueprint::TableBlueprintGame, tables: &[String; 3]) -> FileStrat {
+         let layout = Layout::of_table(game);
+         // The same tree and the same bucket tables, or the file would be read wrongly.
+         let h = StrategyFile::read_header(Path::new(path)).unwrap();
+-        let (info, tables) = (game.game_info(), &game.bucketer().info().checksums);
++        let info = game.game_info();
+         assert!(h.game == info, "{path}: another game than the spec's");
+         assert_eq!(h.tables.as_ref().map(|t| &t.checksums), Some(tables), "{path}: other bucket tables");
+         let f = std::fs::File::open(path).unwrap();
+@@ -396,6 +400,8 @@
+     sh: &'a Shared,
+     fixed: Option<&'a FileStrat>,
+     own: Option<&'a FileStrat>,
++    /// The card groups of the seat and of the others.
++    rows: [&'a Rows; 2],
+     eval: bool,
+     avg: Avg,
+     want: usize,
+@@ -456,6 +462,7 @@
+             sh,
+             fixed: None,
+             own: None,
++            rows: [&sh.rows; 2],
+             eval: false,
+             avg,
+             want,
+@@ -551,14 +558,11 @@
+     }
+ 
+     #[inline]
+-    fn row(&self, st: usize) -> (&[u8], &[u16; 1326]) {
++    fn row(&self, st: usize, rows: &'a Rows) -> (&'a [u8], &'a [u16; 1326]) {
+         let k = [0, 3, 4, 5][st];
+         let (key, to) = canon(&self.board[..k]);
+-        let id = self.sh.rows.maps[st - 1][&key] as usize;
+-        (
+-            &self.sh.rows.data[st - 1][id * 1326..(id + 1) * 1326],
+-            &self.sh.rows.perm[perm_id(to)],
+-        )
++        let id = rows.maps[st - 1][&key] as usize;
++        (&rows.data[st - 1][id * 1326..(id + 1) * 1326], &rows.perm[perm_id(to)])
+     }
+ 
+     fn need(&mut self, st: usize) {
+@@ -569,10 +573,10 @@
+         let mut out = [0u8; H];
+         if st == 0 {
+             for h in 0..self.n {
+-                out[h] = self.sh.rows.pre[self.combos[h] as usize];
++                out[h] = self.rows[0].pre[self.combos[h] as usize];
+             }
+         } else {
+-            let (row, perm) = self.row(st);
++            let (row, perm) = self.row(st, self.rows[0]);
+             for h in 0..self.n {
+                 out[h] = row[perm[self.combos[h] as usize] as usize];
+             }
+@@ -588,9 +592,9 @@
+         }
+         let c = combo(self.hole[q][0], self.hole[q][1]);
+         let b = if st == 0 {
+-            self.sh.rows.pre[c]
++            self.rows[1].pre[c]
+         } else {
+-            let (row, perm) = self.row(st);
++            let (row, perm) = self.row(st, self.rows[1]);
+             row[perm[c] as usize]
+         };
+         self.ob[q][st] = b as u16;
+@@ -1334,23 +1338,43 @@
+         }
+         // Both seatings of each pair on the same deals, FROM to FROM + N, so that shards don't
+         // meet: X among five Y (x), Y among five X (y), and half the difference (d).
++        // `Y@2` in a pair: Y sorts cards by the tables in --second DIR (--second-rows CACHE).
+         "duel" => {
+             let from: u64 = get("from", "0").parse().unwrap();
++            let second = a.get("second").map(|dir| {
++                let b = Buckets::load(Path::new(dir)).unwrap();
++                (Rows::load_or_build(a.get("second-rows").map(Path::new), &b), b.info().checksums.clone())
++            });
++            let open = |x: &str| match x.strip_suffix("@2") {
++                None => (FileStrat::open(x, &sh.game), &sh.rows),
++                Some(x) => {
++                    let (rows, tables) = second.as_ref().expect("--second");
++                    (FileStrat::open_on(x, &sh.game, tables), rows)
++                }
++            };
+             for pair in a["pairs"].split(',') {
+                 let (x, y) = pair.split_once(':').unwrap();
+-                let (fx, fy) = (FileStrat::open(x, &sh.game), FileStrat::open(y, &sh.game));
++                let ((fx, rx), (fy, ry)) = (open(x), open(y));
+                 let mut ws = [Worker::new(&sh, 1, 0, Avg::Off, 0), Worker::new(&sh, 1, 0, Avg::Off, 0)];
+                 (ws[0].own, ws[0].fixed) = (Some(&fx), Some(&fy));
+                 (ws[1].own, ws[1].fixed) = (Some(&fy), Some(&fx));
++                (ws[0].rows, ws[1].rows) = ([rx, ry], [ry, rx]);
+                 let t = cpu();
+                 let mut sums = [[0f64; 2]; 3];
++                let mut each: Vec<u8> = Vec::new();
+                 for d in from..from + deals {
+                     let v = [ws[0].one_deal(d, seed), ws[1].one_deal(d, seed)];
++                    v.iter().for_each(|&x| each.extend((x as f32).to_le_bytes()));
+                     for (s, v) in sums.iter_mut().zip([v[0], v[1], (v[0] - v[1]) / 2.0]) {
+                         s[0] += v;
+                         s[1] += v * v;
+                     }
+                 }
++                // --each PREFIX: both values of every deal, 32-bit floats, in PREFIX-X-FROM.f32.
++                if let Some(prefix) = a.get("each") {
++                    let name = Path::new(x).file_stem().unwrap().to_string_lossy().into_owned();
++                    std::fs::write(format!("{prefix}-{name}-{from}.f32"), &each).unwrap();
++                }
+                 println!("{}", serde_json::json!({"x": x, "y": y, "from": from, "deals": deals, "seed": seed, "sums": sums, "cpu": cpu() - t}));
+             }
+         }

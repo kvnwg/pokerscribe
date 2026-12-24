@@ -140,6 +140,37 @@ def test_the_play_before_the_flop_is_kept_for_later_and_nothing_waits_for_it(tmp
         J.check_config(lab.cfg)
 
 
+def test_one_more_attacker_is_reported_and_decides_nothing(tmp_path):
+    lab = Lab(tmp_path, {"agents": {**GOOD["agents"], "new": {"all": 2.0, "off6": 9.0}, "rplus": {**GOOD["agents"].get("rplus", {}), "off6": 4.0}}})
+    more = lab.cfg[J.MORE] = {"setting": "off6", "against": ["new", "rplus"], "deals": 50, "seed": 5}
+    code, err = lab.run()
+    assert code == 0, err
+    got = json.loads((lab.dir / "exam-more-off6.json").read_text())
+    assert {k: got[k] for k in more} == more
+    # A hand in six is the limped pot, another the raised one, and a limped pot of two is neither.
+    limped, many, whole = (got["wins"][p] for p in reversed(J.POTS))
+    assert (limped["new"][0], many["new"][0], whole["new"][0]) == pytest.approx((9, 109, 119)) and limped["new"][1] == pytest.approx(20 / 6 / 7)
+    assert all(x["more"] == {"rplus": [pytest.approx(5), pytest.approx(0, abs=1e-9)]} for x in (limped, many, whole))        # the same deals, the same luck
+    calls = [c for c in lab.calls("search lbr6") if "off6" in c]
+    assert len(calls) == 2 and all("--seed 5 " in c and "--play" in c for c in calls) and lab.calls()[-2:] == calls
+    card = (lab.dir / "exam-scorecard.md").read_text()
+    assert "off6" not in card and lab.reading()["rows"]["new"]["verdict"] == R.READY
+    assert lab.run()[0] == 0 and len([c for c in lab.calls("search lbr6") if "off6" in c]) == 2
+    for bad in ({**more, "against": ["new", "nobody"]}, {**more, "against": ["new"]}, {"setting": "off6"}):
+        with pytest.raises(J.Refused, match="one more attacker"):
+            J.check_config({**lab.cfg, J.MORE: bad})
+
+
+def test_one_more_attacker_that_fails_costs_the_exam_nothing(tmp_path):
+    lab = Lab(tmp_path, {**GOOD, "fail": ["--settings off6"]})
+    lab.cfg[J.MORE] = {"setting": "off6", "against": ["new", "rplus"], "deals": 50, "seed": 5}
+    code, err = lab.run()
+    assert code == 0, err
+    assert "it failed (exam-more-off6-" in json.loads((lab.dir / "exam-more-off6.json").read_text())["why"]
+    assert lab.reading()["rows"]["new"]["verdict"] == R.READY and lab.run()[0] == 0
+    assert len([c for c in lab.calls("search lbr6") if "off6" in c]) <= 2       # not again
+
+
 def in_another_tree(tmp_path, plan=GOOD):
     lab = Lab(tmp_path, plan)
     lab.file("new", lab.cfg["files"]["new"], menu="limps")

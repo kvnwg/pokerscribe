@@ -181,6 +181,8 @@ that reads a strategy file reads these.
 
 - **Iterations don't compare** between the two ways: compare time, and how the files play. Linear
   weighting's two numbers are iterations too, so they are chosen again for it.
+- `"hands_per_deal": 32` beside it updates only 32 of the hands in each walk, drawn at random (all of
+  them without it). For the lab so far: `docs/research/runs/trainer_hands/`.
 - Refused: a heads-up spec, a spec without `dense`, pruning, and more than 256 buckets on a street.
 - `train --snapshots N1,N2,...` and the cloud trainer's `"strategies": {"at": [N1, N2, ...]}` write
   the strategy at iterations fixed in advance, without a save first. `--report-minutes R` and
@@ -618,7 +620,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
   plays at a table with today's.
 - `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
-  a resume the run in one session, byte for byte; situations never visited or never averaged are
+  a resume the run in one session, byte for byte; a spec without `hands_per_deal` trains the file and
+  the checkpoint that `main` trained before the setting was there (hashes recorded on it, at 2, 3 and 6
+  seats); situations never visited or never averaged are
   exported by today's rule; the files load, map, play in the arena and are answered by BR6; the
   fingerprint leaves out the time and nothing else; on a small hold'em game the file ties with
   today's trainer's within a tolerance written down first (a fast test, and a slow one that is
