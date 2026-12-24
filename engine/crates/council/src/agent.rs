@@ -119,6 +119,8 @@ pub struct Council {
     options: Options,
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
+    /// Decisions a fixed council was asked about, and those at which nothing kept it quiet ([`Council::acted`]).
+    acted: [AtomicU64; 2],
 }
 
 /// What is known of each seat's player. `None`: nothing.
@@ -138,7 +140,7 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Doubles];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, river: None, library, order, say, options, struck: AtomicU64::new(0) }
+        Council { file, river: None, library, order, say, options, struck: AtomicU64::new(0), acted: Default::default() }
     }
 
     /// The same council, with `river` for its own move on the river: the move it falls back on, and the one that the others
@@ -216,6 +218,12 @@ impl Council {
         self.struck.load(Ordering::Relaxed)
     }
 
+    /// Decisions a fixed council was asked about, and those at which it compared moves: everybody still in had paid and was surely
+    /// unlike us.
+    pub fn acted(&self) -> [u64; 2] {
+        [0, 1].map(|i: usize| self.acted[i].load(Ordering::Relaxed))
+    }
+
     pub fn is_fixed(&self) -> bool {
         self.options.fixed.is_some()
     }
@@ -289,6 +297,7 @@ impl Council {
         if self.library.is_empty() {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
+        self.acted[0].fetch_add(1, Ordering::Relaxed);
         let file = &*self.file;
         if !self.everybody_paid(s, known) {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -306,6 +315,7 @@ impl Council {
                 return asked.iter().map(|x| x.homes.clone()).collect();
             }
         }
+        self.acted[1].fetch_add(1, Ordering::Relaxed);
         others.live().iter().for_each(|&seat| followed.open[seat] = true);
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         if unstored.iter().all(|gap| *gap) {

@@ -178,3 +178,38 @@ def test_the_river_match_passes_only_ahead_of_strangers_and_nowhere_clearly_behi
     assert say(3.0, {}, big=1.0).endswith("For the exam: river, big pots too.")
     assert say(3.0, {}, big=-0.5).endswith("For the exam: river.")
     assert say(3.0, {}, illegal=1).startswith("an illegal move")
+
+
+def test_both_together_passes_only_if_neither_alone_is_better(tmp_path, capsys):
+    read = load("both/read")
+    tables = (*read.WEAK, "strangers")
+    wobble = (-3.0, -1.0, 1.0, 3.0) * 25
+
+    def line(t, k, arms, illegal=0):
+        pairs = [(a, b) for a in range(len(arms[0])) for b in range(a + 1, len(arms[0]))]
+        sums = lambda a, b: [sum(x[a] - x[b] for x in arms), sum((x[a] - x[b]) ** 2 for x in arms)]
+        return {"table": t, "base": "M1", "first": 100 * k, "sessions": len(arms), "illegal": [0] * (len(arms[0]) - 1) + [illegal],
+                "seconds": 1.0, "minus": [{"a": a, "b": b, "sums": sums(a, b)} for a, b in pairs]}
+
+    def played(extra, illegal=0):
+        """The council wins 6 more than the file at a weak kind, the river 2 everywhere; `extra` more than their sum is what both win."""
+        council = lambda t: 0.0 if t == "strangers" else 6.0
+        return [line(t, k, [[0.0, council(t) + 2 * w, 2.0 + w, council(t) + 2.0 + extra + 3.5 * w] for w in wobble], illegal)
+                for t in tables for k in range(4)]
+    rivers = read.match.pool([line(t, 0, [[0.0, 2.0 + w / 4, 2.0] for w in wobble]) for t in tables], read.RIVER_ARMS)
+    pooled = lambda *a: read.match.pool(played(*a), read.ARMS)
+    m, s = read.together(pooled(1.5)["formula"])  # (both - council) - (river - file) = 1.5 + w / 2
+    assert m == pytest.approx(1.5) and s == pytest.approx(math.sqrt(5.0) / 2 / math.sqrt(399))
+    m, s = read.over_council(pooled(1.5), rivers, "formula")
+    assert m == pytest.approx(3.5) and s == pytest.approx(math.hypot(math.sqrt(5.0) / 2 / math.sqrt(399), math.sqrt(5.0) / 4 / math.sqrt(99)))
+    say = lambda *a: read.verdict(pooled(*a), rivers)
+    assert say(0.0).startswith("both together it is") and say(-1.0).startswith("both together it is")  # 1 more than the council alone
+    assert "against the council alone" in say(-3.0) and "the river alone" not in say(-3.0)
+    assert "among strangers" in say(-2.0) and "against" not in say(-2.0)  # nothing more than the council alone, but no loss
+    assert "against the river alone" in say(-7.0)
+    assert say(0.0, 1).startswith("an illegal move")
+    here, there = tmp_path / "here.jsonl", tmp_path / "there.jsonl"
+    here.write_text("\n".join(json.dumps(x) for x in played(0.0)))
+    there.write_text("\n".join(json.dumps(line(t, 0, [[0.0, 2.0 + w / 4, 2.0] for w in wobble])) for t in (*tables, "stations")))
+    read.main([str(here), "--river", str(there)])
+    assert "both together it is" in capsys.readouterr().out

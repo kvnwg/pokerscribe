@@ -56,6 +56,10 @@ Two switches come on top (`notes.rs`):
 
 ## On the outside bot's file
 
+**Search on the river** (`river=0.2`, off by default): on the river of a pot of two our own move, the one the council falls back on and compares with, comes
+from search over the file instead of from the file, with that share of blind guess. All it asks about the others stays the file's. The searcher lives in the `search`
+crate, so `search::agents` opens such a name, and `Named::open` refuses it. `docs/research/runs/search_next/both/PLAN.md` has the reasons and the test.
+
 `council:plcp:FILE?tables=DIR` stands on the outside bot's file, read by our own reader (`outside::plcp`), and takes every option but `read=`.
 That file has gaps: hands and spots without a stored answer, where the bot plays a rule on hand strength. There (`gaps.rs`):
 

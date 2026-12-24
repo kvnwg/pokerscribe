@@ -84,3 +84,17 @@ With the repaired search, 60 rivers of three each (`river3`):
 - The flop's part takes the leaf tables as true. If they are wrong, search's gain there is smaller.
 - The file has 10 card groups. One with 200 leaves less to repair, and not necessarily by the same part on each street.
 - Weak players don't play the solved answer at all, so there it says least.
+
+## The outside bot's file, 24 December 2026
+
+The same estimate, for search on the river on top of the outside bot's file B (`over:streets=river&blind=0.2@plcp:...`, menu `six-lean`), 200 rivers a table. `search quality` reads
+`over:` names since today, check A only, on pots of two. On one of our own files it gives the same page as the file's own searcher.
+
+| Table | Pots, per 100 hands | The file gives up, bb a spot | With search | **Gain on paper, bb/100** | Seconds a solve |
+| --- | --- | --- | --- | --- | --- |
+| copies of B | 9.5 | 0.322 | 0.050 | **+2.58 ± 0.35** | 0.12 |
+| stations | 7.8 | 0.767 | 0.044 | **+5.63 ± 1.40** | 0.15 |
+| fish247 | 8.3 | 0.358 | 0.035 | **+2.67 ± 0.63** | 0.23 |
+
+**B leaves search a little less to win than our lab file** (copies +3.57 ± 0.43 there), but clearly something. Paper counts the most there is to win, against a player who
+answers best. A match usually finds less.

@@ -444,7 +444,7 @@ fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
 
 /// The council of a name, with search on the river when it asks for that (`river=SHARE`): [`Over`] on the council's own file, on
 /// the river of pots of two, with that blind share.
-fn open_council(named: &council::agent::Named<'_>) -> Result<council::agent::Council, String> {
+pub fn open_council(named: &council::agent::Named<'_>) -> Result<council::agent::Council, String> {
     let base = named.base()?;
     let council = council::agent::Council::new(base.file(), named.options.clone());
     let Some(blind) = named.options.river else { return Ok(council) };

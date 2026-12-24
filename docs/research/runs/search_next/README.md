@@ -19,6 +19,8 @@ R4 became the base file on 24 December, while this work ran. These lab files dif
   enough. A match for ten free machines is ready and waits (`streets/PLAN.md`).
 - **Search on the river alone may sit the next exam on R4** (`river/`): cheap, no leaf tables. A match against the plain file is running, and
   `river/FOR_THE_EXAM.md` has what the exam needs. On paper it is worth about as much at weak tables as among strong opponents.
+- **One bot with both, the council and search on the river** (`both/PLAN.md`), is built and off by default. Copies of it aren't taken for weak players: the council acted at 0.17% of the
+  decisions among them, the line was 5%. The match that says whether the two gains add up is ready to play.
 - **Flop and river without the turn** would bring four fifths of the gain on paper for a sixth of the computing (`streets=flop+river`).
 
 ## Step 6.1: one page that says whether a searcher is any good
