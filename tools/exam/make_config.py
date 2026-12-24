@@ -2,7 +2,8 @@
 
     python3 -m tools.exam.make_config trial [OUT]           # the exam's own trial (exam/trial/trial.json)
     python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT
-                                                            # one new plain file, on R+'s card tables
+                                                            # one new plain file, on R+'s card tables. The outside
+                                                            # bot sits in, and our second stranger once it is trained
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
     python3 -m tools.exam.make_config lab FOLDER OUT        # a small whole run on a free container
@@ -23,10 +24,14 @@ import sys
 from typing import List, Optional
 
 from tools.exam import job as J
+from tools.exam import read as R
 from tools.s1b_b.job import sha256_of, tree_digest
 
 RUN = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "trial")
 KEPT = os.path.join(RUN, "results", "exam-prepared.json")
+# Our own full-size stranger, written when it is trained (docs/research/runs/exam/strangers/second/LAUNCH.md): its
+# file, bytes and sha256, and its card tables' sha256s.
+SECOND = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "strangers", "second", "file.json")
 VM = "/opt/pscloud"
 FILES = VM + "/bundle/files"
 READ = "never-all-in+near-all-in"
@@ -51,6 +56,9 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
 FULL = {"strong": 15000, "weak": 18000}     # sessions a table and test: a standard error of 0.22 or less a question
+# The outside bot answers slowly. With this many sessions the question still has its 0.22, even with only two other
+# strong files in the pool (docs/research/runs/exam/strangers/outside_bot/README.md).
+OUTSIDE, OUTSIDE_SESSIONS = {"servers": 8, "threads": 64, "part": 1500}, 9000
 
 
 def trained(groups: int, seed: int, *, seconds: int = 240, threads: int = 32, linear: str = "20000,800000",
@@ -164,9 +172,27 @@ def longer_br6(iterations: int) -> dict:
             "faulty": [], "agents": {n: a for n, a in cfg["agents"].items() if n in ("r-plus", "r4", "cut")}}
 
 
+def with_strangers(cfg: dict, second: str = SECOND) -> dict:
+    """An exam with the full-size strangers that exist: the outside bot, and our own second one."""
+    names = ["outside"]
+    cfg["agents"]["outside"], cfg["outside"] = R.OUTSIDE, dict(OUTSIDE)
+    if os.path.exists(second):
+        with open(second, encoding="utf-8") as f:
+            x = json.load(f)
+        names.append("second")
+        cfg["cards"]["second"] = {"dir": FILES + "/k200-second", "files": x["cards"]}
+        cfg["files"]["second"] = {**{k: x[k] for k in ("file", "bytes", "sha256")}, "cards": "second", "read": READ}
+        cfg["agents"]["second"] = FILE % "second"
+    cfg["pool"], cfg["strangers"] = cfg["pool"] + names, cfg["strangers"] + names
+    for r in cfg["rows"].values():
+        if r.get("group") == "versions":
+            r["sessions"] = {**r["sessions"], "outside": OUTSIDE_SESSIONS}
+    return cfg
+
+
 def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
     files = {**STRONG, name: {"file": file, "bytes": size, "sha256": sha, "cards": "k200", "read": READ}}
-    return strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept())
+    return with_strangers(strong(name, f"The exam of {name}.", seed, files, [{"name": name}], ["r-plus"], kept()))
 
 
 def lab(folder: str) -> dict:

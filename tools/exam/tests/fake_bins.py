@@ -37,14 +37,18 @@ def main():
         sys.exit("told to fail")
     if ME == "exam":
         t = get("--table")
-        t = who(t[len("strong:"):]) if t.startswith("strong:") else t
+        guest = t.startswith("strong:outside:")
+        t = "outsider" if guest else who(t[len("strong:"):]) if t.startswith("strong:") else t
         n, arms = int(get("--sessions")), [who(a) for a in get("--arms").split(",")]
         assert get("--open-sealed") or int(get("--seed")) < 1316801
 
         def sums(mean, se):
             return [n * mean, (n - 1) * n * se * se + n * mean * mean]
         x, se = [level(plan, a, t) for a in arms], plan.get("sd", 40.0) / n ** 0.5
-        print(json.dumps({"sessions": n, "hands": 300, "illegal": [0] * len(arms), "arms": [sums(v, se) for v in x], "minus": [
+        bad = plan.get("bad answers", 0) if guest else 0
+        more = {"outside": {"decisions": 1000 * n, "asked": 500 * n, "refused": 0, "bad_answers": bad, "sources": {"blueprint": 990 * n},
+                            "examples": ["one"] * bad}} if guest else {}
+        print(json.dumps({"sessions": n, "first": int(get("--first")), "seconds": 1.0, **more, "hands": 300, "illegal": [bad] + [0] * (len(arms) - 1), "arms": [sums(v, se) for v in x], "minus": [
             {"a": i, "b": k, "sums": sums(x[i] - x[k], se if arms[i] != arms[k] else 0.0)} for i in range(len(x)) for k in range(i + 1, len(x))]}))
     elif ME == "search" and ARGS[0] == "lbr6":
         first, n = int(get("--first-deal")), int(get("--deals"))
