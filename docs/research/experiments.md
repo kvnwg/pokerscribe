@@ -12220,6 +12220,16 @@ All ten checks of 22 December's review are in. **`runs/s1b/limp_review/README.md
 - **What the two raises do:** the attacker's extra win falls from +6.87 ± 0.74 to +0.26 ± 0.73 at 256M. They cost 0.91 ± 0.12 of the 2.25 ± 0.12 that limps win at ten weaker tables.
 - A small lab, one training of each tree at 256M. The six pairs with the new trainer ask the same tree again (`runs/trainer_hands/pairs/`).
 
+## The bigger tree keeps its lead with the safer council on top: part C holds (24 Dec 2026, $0)
+
+The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 card groups, 40 minutes each), now with the safer council on both files. Rule written before: ahead by 2 errors over the exam's three weak kinds together.
+200 sessions of 300 hands a kind with the council, 20,000 without, on each of six machines. Seeds 1,316,686 to 1,316,691. **`runs/trainer_hands/pairs/COUNCIL.md`**, bb/100, bigger tree minus today's:
+
+- **It holds: +3.03 ± 0.45** (0.89 needed), ahead in every pair, +1.38 to +4.30. `formula` +4.16 ± 0.75, `amateur` +2.96 ± 0.92, `learned` +1.96 ± 0.48. By the plain chips +3.14 ± 0.56.
+- **The council takes nothing of the lead away.** Without it the lead is +1.81 ± 0.09 on the same machines. The council adds +12.33 ± 0.30 to today's tree and +13.54 ± 0.32 to the bigger one.
+- That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
+- **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
