@@ -11940,6 +11940,14 @@ Plan, results, raw lines: `runs/outside_bot/river/`. Tuning seed 1,316,681, one 
 - **The gain is only among copies.** Likely because the search takes the others for players of the same file. Not tested.
 - It doesn't go into the exam. Nothing here is about river search on R4.
 
+## The safer council on the outside bot's file loses nothing to strong strangers (24 Dec 2026, $0)
+
+Rule, results, raw lines: `runs/outside_bot/council_on_b/STRONG.md`. Tuning seed 1,316,684, one seat among five of our lab file (another tree than the bot's), the same cards, 1,200 sessions.
+
+- **The council minus the bot's plain file: +0.28 ± 0.28 bb/100.** It holds: the bar was above -1 with two errors off, and it is -0.28.
+- It plays differently in 7 of 10 sessions there, so its gate isn't shut against strangers. That costs nothing visible.
+- One lab file, weaker than R4 and R+. Not the exam's answer.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

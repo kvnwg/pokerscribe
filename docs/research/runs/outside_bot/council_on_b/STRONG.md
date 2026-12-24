@@ -1,6 +1,19 @@
 # Does the safer council on the outside bot's file lose anything to strong players who aren't its copies?
 
-24 December 2026, $0, one free machine. **Being played. This page was written and pushed before the first hand.**
+24 December 2026, $0, one free machine. **It holds: nothing lost that we can see.** The rule below was pushed before the first hand and read once, when all was played.
+
+| 1,200 sessions of 300 hands among five of our lab file | bb/100 |
+| --- | --- |
+| Plain B | +6.25 |
+| **The safer council on B, minus plain B** | **+0.28 ± 0.28** |
+| Minus two errors (asked for: above -1) | **-0.28** |
+
+- No illegal move. The spread of a session was 10.
+- **The council does leave B's play at this table.** Only 358 of the 1,200 sessions were exactly the same, so in 7 of 10 something changed. It is ahead in 412 and behind in 430.
+  So its gate does take our file's players for weak ones now and then, or something near it. It just doesn't cost anything here: a loss of more than about 0.3 bb/100 is unlikely.
+- It is no gain either: +0.28 is one error.
+
+## The plan, as written before
 
 The council plays another move than the file's when it takes everybody still in for a weak player. On the outside bot's file B that could go wrong: our own files
 play another tree, so the council could take a strong stranger for a weak one. Tonight's exam seats this version, and nobody has measured this yet.
