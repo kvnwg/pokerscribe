@@ -2,7 +2,7 @@
  "versions": {
   "b": "no",
   "b-council": "council-pays-first.json",
-  "b-river": "b-river.json",
+  "b-river": "no",
   "r4-river": "river.json",
   "fifth": "no"
  },

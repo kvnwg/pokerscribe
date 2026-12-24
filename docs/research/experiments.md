@@ -11846,9 +11846,10 @@ R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 a
 
 A kit, no strength result, and nothing launched. `runs/exam/outside/`.
 
-- **Up to four versions meet R4 on the same cards**: B with the council, B with search on the river, R4 with search on the river, and B alone, which isn't proposed. One switch each, and one left out changes nothing for the others.
+- **Two versions are proposed, on the same cards as R4**: B with the council, and R4 with search on the river if its free match passes. The kit can seat B alone and B with search on the river too. **B with search is out: its own free
+  match failed** (`runs/outside_bot/river/`). One switch each, and one left out changes nothing for the others.
 - **B is read by our own reader.** Who is a stranger is now asked for each version by itself. To B all our files are strangers. To R4 with search, B is the second full-size one.
-- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.77 to 0.96, for less than half the time. B with search can't sit without it.
+- **Results can be read in two steps**: what is added to B on a few sessions, and how B does by itself on many cheap ones. The council's chance goes from 0.76 to 0.96, for less than half the time.
   Off until the owner's word.
 - **B alone is likely to be refused (2 in 3)**, for the players learned from recorded hands: it is 1.45 ± 0.58 behind R4 there, and at most about 1.2 can pass. **B with search passes 3 times in 4 if the search adds 1 at the weak
   kinds, and 1 in 6 if it adds nothing there.**

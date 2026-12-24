@@ -1,4 +1,4 @@
-# Launch: the outside bot's file with the council or with river search, and R4 with river search (cap $5)
+# Launch: the outside bot's file with the council, and R4 with river search (cap $5)
 
 `PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything
 unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
@@ -12,9 +12,9 @@ or the repo. Write `<project>`, `<bucket>`, `<account>`.
 - The code of every version that sits is on main, with this folder. **The council needs the repair of pull request 370** (`PLAN.md`, "Two steps"): without it its few sessions say far too little.
 - The council on this file, and the search, have each had their own free check and their own freeze. Their frozen pages in this folder have no blanks left, and the council's is the one of decision 5.
 - The owner has said yes to this launch and its cap, and has answered the decisions in `PLAN.md`. The answers stand in `settings.json` in the owner's own words: `owner on the file`,
-  `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step, `b-river` must say `no`, and `b-council` with `r4-river` takes about as long as all three do in two steps.
-- `b-river` and `r4-river` each say `no` unless its own free match passed by its own rule. `b` says `no`: it then only measures.
-- The sizes of both searches are set already. If a frozen page names more than 5 core seconds a session, stop: the times in `PLAN.md` are then wrong.
+  `owner on memory` and `owner on two steps`. The last one may stay blank. Then results are read in one step, and `b-council` with `r4-river` takes 3 h 19 at the lab's speed, a bit more than fits.
+- `b-river` says `no`: its free match failed. `r4-river` says `no` unless its own free match passed by its own rule. `b` says `no`: it then only measures.
+- The size of the search is set already. If a frozen page names more than 5 core seconds a session, stop: the times in `PLAN.md` are then wrong.
 - R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. The outside bot's file isn't needed there: the machine
@@ -27,7 +27,7 @@ cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, that
-`settings.json` is in it, and that the council and both searches are the ones that were frozen, or that none sits it, and how results are read. While a setting is blank it refuses and names it.
+`settings.json` is in it, and that the council and the search are the ones that were frozen, or that none sits it, and how results are read. While a setting is blank it refuses and names it.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/exam/outside/prepare.py settings && python3 docs/research/runs/exam/outside/prepare.py sources

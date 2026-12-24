@@ -1,7 +1,7 @@
 {
  "options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "frozen in": "97198bb2",
- "label": "",
- "fakes weakness": "",
- "how": ""
+ "label": "Wins about 2.4 bb/100 from each weak player within 300 hands, 1 less than the version without the account. Somebody who has our file, knows this rule and fakes weakness takes about 1.6 from five of them over a session. If they keep leaving and come back under a new name: about 2 per 100 hands from one alone, 7 to 11 from five.",
+ "fakes weakness": "+1.6 ± 0.9",
+ "how": "it limped until the councils opened, struck for as long as the credit of 7.5 big blinds lasted, and then played our file; paying for more hands loses (-5.4 ± 1.7 at best)"
 }

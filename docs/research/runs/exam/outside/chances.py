@@ -33,18 +33,21 @@ WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
 # What the council adds. At the weak kinds: measured on B itself (../../outside_bot/COUNCIL_ON_B.md, section 4: +14.3 ± 0.9). The rest is measured on R4 only
 # (../council/chances.py, its case 1): 0.5 lost to strangers.
 COUNCIL = {**{k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}, "formula": 14.8, "amateur": 16.0, "learned": 12.0}
+# One session's spread, what the council adds. Among strong files measured with B's real file and the repair of the council's draw (PLAN.md, "Two steps"): 14. The rest is
+# measured on R4 (../council/chances.py).
+COUNCIL_SPREAD = {**K.SPREAD, "strong": 14}
 # One session's spread of B against one of our files, measured with B's real file (dry_run.py; the weak kinds agree with AS_BASE.md's errors), and one
 # attacker's deal, B against R+.
 SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 540, "wide-t": 840}
 # The council's page adds R4's own spread against R+ to an attacker's. Here that is already in it.
 SPREAD.update({k: math.sqrt(SPREAD[k] ** 2 - K.R4_SPREAD[k] ** 2) for k in ("fcpa6", "wide-t")})
-ON_TOP = {k: (SPREAD[k] ** 2 + K.SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
+ON_TOP = {k: (SPREAD[k] ** 2 + COUNCIL_SPREAD[k] ** 2) ** 0.5 for k in SPREAD}
 # R4 with search on the river, one session against R4 in the same seat: a lab file with and without it (PLAN.md, "The small whole run"), and the search
 # session's own match, 23 among strangers and 17 to 22 at the weak kinds. An attacker's deal, against R4: nobody has measured it, a guess.
 RIVER_SPREAD = {"strong": 27, "turned": 25, "formula": 22, "amateur": 26, "learned": 24, "fcpa6": 200, "wide-t": 300}
 # What one session's result differs by, against R4 in the same seat, read in one step. And what each adds to the file that it sits on.
 ALONE = {"b": SPREAD, "b-council": ON_TOP, "b-river": {k: math.hypot(SPREAD[k], RIVER_SPREAD[k]) for k in SPREAD}, "r4-river": RIVER_SPREAD}
-ADDS = {"b-council": K.SPREAD, "b-river": RIVER_SPREAD, "r4-river": RIVER_SPREAD}
+ADDS = {"b-council": COUNCIL_SPREAD, "b-river": RIVER_SPREAD, "r4-river": RIVER_SPREAD}
 # What the attackers win more from B than from R+, and how sure that is (../../outside_bot/ATTACKERS.md). fcpa6: two readings against a lab file of ours, +2.46 ± 1.61 and
 # +5.67 ± 1.72, and +2.0 ± 1.9 against R+ on other deals. So around 4, give or take 2.
 ATTACKERS = {"fcpa6": (4.0, 2.0), "wide-t": (-120.0, 13.0)}
@@ -137,7 +140,8 @@ def main() -> None:
         *((f"{who}{read}", "b-council", lambda gain=gain, strong=strong: seen(with_council(unsure(), gain, strong)), two)
           for two, read in ((False, "; read in one step"), (True, "; **in two steps**")) for who, gain, strong in (
               ("B with the council, as measured on B at the weak kinds", 1.0, 1.0), ("The same, but it loses nothing among strong files", 1.0, 0.0),
-              ("B with the safer council (\"pays first\"): two thirds of the gain", 2 / 3, 1.0), ("The same, but it loses nothing among strong files", 2 / 3, 0.0))),
+              ("B with the safer council (\"pays first\"): two thirds of the gain", 2 / 3, 1.0), ("The same, but it loses nothing among strong files", 2 / 3, 0.0),
+              ("The safer council, if a third of the gain is left on B", 1 / 3, 1.0), ("The council, if it wins nothing at all on B", 0.0, 0.0))),
         *((f"B with search on the river: {gain:+} among strong files, {weak:+} at every weak kind; **in two steps**", "b-river",
            lambda gain=gain, weak=weak: seen({**searched(gain, weak), **{k: rng.gauss(B[k], WEAK_ERROR[k]) + weak for k in R.WEAK}}), True)
           for gain, weak in ((1, 0), (1, 0.5), (1, 1), (1, 2), (2, 2))),
