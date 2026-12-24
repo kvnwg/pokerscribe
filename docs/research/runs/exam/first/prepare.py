@@ -3,6 +3,7 @@
     python3 docs/research/runs/exam/first/prepare.py settings       # this run's tools/cloud file, with the account lines
                                                                     # of an earlier run's, and the config beside it
     python3 docs/research/runs/exam/first/prepare.py sources        # the config was made from exactly this checkout
+    python3 docs/research/runs/exam/first/prepare.py files          # every file the run takes from the bucket: name, size
     python3 docs/research/runs/exam/first/prepare.py result DIR     # the scorecards, then: which file is the new base?
 
 The config needs our own second stranger: its training's one command writes ``../strangers/second/file.json``.
@@ -58,6 +59,22 @@ def sources(conf: str = CONF) -> str:
     return "SOURCES DIFFER: stop" if dirty or got != config() else "sources match"
 
 
+def files(conf: str = CONF) -> str:
+    """Only names and sizes are printed, never where they are. An error's own words would name the bucket, so they aren't."""
+    with open(os.path.join(conf, SETTINGS), encoding="utf-8") as f:
+        env = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        planned = {x["file"]: x["bytes"] for x in json.load(f)["files"].values()}
+    lines, bad = [], 0
+    for run, name in (x.split(":", 1) for x in env["REUSE_ARTIFACTS"].split(",")):
+        got = subprocess.run(["gcloud", "storage", "ls", "-l", f"gs://{env['BUCKET']}/runs/{run}/artifacts/{name}"], capture_output=True, text=True)
+        size = next((int(w[0]) for x in got.stdout.splitlines() if (w := x.split()) and w[0].isdigit()), None) if got.returncode == 0 else None
+        wrong = "NOT THERE" if size is None else f"WRONG SIZE, planned {planned[name]:,}" if planned.get(name, size) != size else ""
+        bad += bool(wrong)
+        lines.append(f"{name}: " + (wrong if size is None else f"{size:,} bytes" + (f", {wrong}" if wrong else "")))
+    return "\n".join(lines + [f"{bad} WRONG: stop" if bad else f"all {len(lines)} files are there"])
+
+
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
 
 def direct(cfg: dict, got: Dict[str, dict], part: str, a: str = FIRST, b: str = OTHER) -> Optional[R.Fig]:
@@ -75,6 +92,18 @@ def ahead(strong: Optional[R.Fig], weak: Optional[R.Fig]) -> tuple:
     return OTHER, "neither is clearly ahead, and BR6 has seen this one"
 
 
+def switch(got: Dict[str, dict]) -> List[str]:
+    """What BR6 found in L4096's own tree. The exam's word stays, but over the limit, or unread, the owner sees it first."""
+    own = R.own_tree(got.get(R.br6_name(FIRST)), got.get(R.br6_name("r-plus")))
+    if own["figures"] is None:
+        return [f"**Not switched yet.** BR6 in {FIRST}'s own tree wasn't read, because {own['why']}. The owner sees that first and says yes or no."]
+    more = own["figures"][0].mean - own["figures"][1].mean
+    seen = f"BR6 wins {R.show(own['figures'][0])} from {FIRST} in its own tree and {R.show(own['figures'][1])} from R+ in its own, {more:+.2f} more"
+    if more > R.BR6:
+        return [f"**Not switched yet.** {seen}: over {R.BR6:g}. The owner sees that first and says yes or no."]
+    return [f"{seen}: not over {R.BR6:g}, so the base can be switched."]
+
+
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     read = R.reading(cfg, got)
     said = {n: read["rows"][n]["judged"]["verdict"] for n in (FIRST, OTHER)}
@@ -87,7 +116,8 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
         return ["Neither is adopted. R+ stays the base."]
     strong, weak = direct(cfg, got, "strong"), direct(cfg, got, "weak")
     base, why = ahead(strong, weak) if len(yes) == 2 else (yes[0], "the only one that passed")
-    return [f"**The new base is {base}**: {why}.", f"{FIRST} minus {OTHER} on the same cards: {R.show(strong)} among strong files, "
+    held = switch(got) if base == FIRST else []
+    return [f"**The new base is {base}**: {why}.", *held, f"{FIRST} minus {OTHER} on the same cards: {R.show(strong)} among strong files, "
             f"{R.show(weak)} at the weak tables."]
 
 
@@ -99,7 +129,7 @@ def result(folder: str, conf: str = CONF) -> str:
 
 
 if __name__ == "__main__":
-    what = {"settings": settings, "sources": sources, "result": result}
+    what = {"settings": settings, "sources": sources, "files": files, "result": result}
     if len(sys.argv) < 2 or sys.argv[1] not in what:
         raise SystemExit(__doc__)
     print(what[sys.argv[1]](*sys.argv[2:]))

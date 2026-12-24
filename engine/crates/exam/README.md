@@ -34,7 +34,8 @@ ledger line come out.
      best, and against the fixed file R+.
    - LBR6 may win at most 10 (fcpa6) and 20 (wide-T) more from it than from R+, error included.
      BR6 may win at most 5 more. BR6 runs only on plain files. If the betting tree changes, BR6 can't be
-     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree.
+     compared: fcpa6 and wide-T decide, and BR6 is reported in the file's own tree. That is the job's very last step, trained
+     longer in proportion to the file's size. No verdict waits for it, and if it fails, the page says why.
 
 | Verdict | When |
 | --- | --- |

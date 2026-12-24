@@ -9,7 +9,7 @@ six-max file. **Not launched.** The owner says yes or no. `LAUNCH.md` has the co
 | Versions | L4096 and R4, in the same seat on the same cards. Today's best and the fixed file: R+ |
 | Strong files | R+, the small stranger, the outside bot, our own second stranger (**not trained yet**: the one blank) |
 | Tables | Both seatings, the three weak kinds, the seven old tables for the record. B0 on a free container |
-| Attackers | fcpa6 100,000 deals, wide-T 22,000, against R+. BR6 for R4 only |
+| Attackers | fcpa6 100,000 deals, wide-T 22,000, against R+. BR6 for R4 against R+. BR6 for L4096 in its own tree: the last step, reported |
 | Judging seeds, never used | 1,316,710 (test 1), 1,316,711 (test 2), 1,316,712 (attackers and BR6) |
 | From the trial | The small stranger and the small file, by sha256 |
 
@@ -34,13 +34,19 @@ have: R4 by 1.41 ± 0.15 and R+ by 2.16 ± 0.16. L4096 has never met it.
 2. If nobody is: the same at the weak tables.
 3. If nobody is there either: R4, because BR6 has seen it.
 
+**If the base would be L4096, BR6 in its own tree comes first.** The exam's word stays as it is. But the base isn't switched before the
+owner has seen the figure and said yes, if
+
+- BR6 wins over 5 bb/100 more from L4096 in its tree than from R+ in R+'s, or
+- the figure couldn't be read. Then the page says why.
+
 `prepare.py result` prints this answer. It is code, with tests (`tools/exam/tests/test_first.py`). No second try on other seeds.
 
 ## If it ran today, with the outside bot alone
 
 **Nobody could be adopted.** The rule asks for two full-size strangers, and our own second one isn't trained yet. The best the page could say is
 "ready to adopt, strangers missing", and the answer "No answer yet". It could still refuse a file. It would cost nearly as much
-($1.35) and use up the fresh judging seeds, so the whole exam would have to be paid again on others. The kit therefore refuses to write its
+($1.75) and use up the fresh judging seeds, so the whole exam would have to be paid again on others. The kit therefore refuses to write its
 config until `strangers/second/file.json` exists. **From then on the launch takes minutes** (`LAUNCH.md`, part B).
 
 ## The chances
@@ -59,35 +65,46 @@ the two full-size strangers, which L4096 has never met.
 
 ## What this exam can't tell about L4096
 
-- **How exploitable it is by BR6.** BR6's limit compares two files on one tree. L4096 has another.
+- **How exploitable it is by BR6, next to R+.** BR6's limit compares two files on one tree. L4096 has another, so its figure is only reported.
 - **How it plays against people who limp.** The outside bot knows limps but hardly limps itself, and no other strong file here does.
 - **Whether search works on its tree**, or other stacks, or rake. Nothing of that is in the exam.
 - Weak players here are models, not people.
 
-**A figure for the record, not in this exam:** BR6 against L4096 in its own tree. Its file is 2.5 times as large, so about 8 minutes
-and $0.20 to $0.25, and about 65 GB of memory. It has never run there. If it doesn't fit, it would stop the exam's job, so it
-should be a small run of its own afterwards. It has no limit to be held against.
+## BR6 in L4096's own tree
+
+It is the job's very last step. The page is written before, so a failure there costs the exam nothing.
+
+| | Measured | Expected for L4096 |
+| --- | --- | --- |
+| Does it run? | Yes, on a small file with limps (10 groups), and as the job's step, on 4 cores | |
+| Training | A short training finds less: with 10M hands each, BR6 read 17 bb/100 lower on the larger of two small files, and +57 after 128M | 2.5 times R+'s: 1,500M, in proportion to the file |
+| Minutes | A training hand costs 1.6 times as much there. On R+'s tree 600M took 188 to 202 seconds in the trial | about 16, $0.40 |
+| Memory | It rises with the training, up to what the program reserves: 6.6 times the file. Of that, long trainings used 62% (a file of R+'s size, 24.0 to 25.6 GB) to 76% (128M on the small file with limps, 5.7 GB) | 60 to 75 GB. It can't pass 100, and the machine has 128 |
+
+It starts only if about 100 GB are free, and is cut off after 40 minutes. If memory runs out all the same, the machine stops the whole job
+and starts it again. The job counts these starts, and gives up after two.
 
 ## Time and cost
 
-`c4a-highcpu-64`, Spot, about $1.52 an hour. **About 55 minutes and $1.40. Cap $4** (2.6 hours). From the trial's real 39 minutes:
+`c4a-highcpu-64`, Spot, about $1.52 an hour. **About 70 minutes and $1.80. Cap $4** (2.6 hours). From the trial's real 39 minutes:
 
 | Compared with the trial | Minutes |
 | --- | --- |
 | One BR6 less, nothing trained, one file fewer for the attackers | -9 |
 | Our own files' tables: 319M hands instead of 258M | +4 |
 | The outside bot in both seatings, three files in its seat | +21 |
-| **This exam** | **about 55** |
+| BR6 in L4096's own tree, the last step | +16 |
+| **This exam** | **about 70**, the page after 55 |
 
 **The outside bot's share is measured, not guessed:** 17 minutes for five of it at a table, 4 for one of it, half a minute for the ends of
 its parts, or about $0.55. The match on the same machine held 2,734 and 12,113 deals a second (six hands each) from start to end, with 16 servers
-and 8 askers each. The exam now uses the same 16 and 128. With everything half as fast: 1 hour 50, $2.80.
+and 8 askers each. The exam now uses the same 16 and 128. With everything half as fast: 2 hours 20, $3.60.
 
 ## Trade-offs
 
 | Choice | What it may cost, in bb/100 | What catches it |
 | --- | --- | --- |
-| BR6 isn't asked about L4096 | **Unknown**, so over the line of 2. The owner decides it with this plan | fcpa6 and wide-T only. The record run above |
+| BR6 has no limit for L4096 | **Unknown**, so over the line of 2 | fcpa6 and wide-T decide. BR6 in its own tree is read, and over 5 more the owner decides |
 | L4096 passes fcpa6 with a true loss of up to about 7 | That much against such an attacker | Limit 10, error included, is the approved rule |
 | The outside bot plays 9,000 sessions, not 15,000 | Nothing on average. The error is 0.19 to 0.20 | The limit of 0.22 |
 | Two versions in one exam | Two chances of a false win, at two questions each. Each needs 2.5 standard errors twice, so about 0.0002 in all | The second test |
@@ -107,7 +124,7 @@ outside the PATH, as on the rented machine.** 19 minutes from nothing to the pag
 | The outside bot | Downloaded (28 GB) and locked up: 25 addresses tried and none reached, 17 of our paths tried and none readable, no rights |
 | Its tables, both seatings | 791,503 decisions, 0 unusable. `twin` reads exactly 0 in both seatings |
 | The launch's own setting, 16 servers and 128 askers from one program (tried by itself, not on Debian) | Both seatings played, 901,653 decisions, 0 unusable. The same results to the last digit as with 16 askers |
-| Attackers, BR6, the page | Done. L4096's page says why BR6 isn't asked |
+| Attackers, BR6, the page | Done. BR6 in the other tree came in afterwards and was tried on this run's results: once cut off, with the reason on the page, and once to its end |
 | The answer (`prepare.py result`) | "No answer: the exam itself can't be trusted", as it must be with 40 sessions a table |
 | B0 beside it | Done, 37 seconds |
 

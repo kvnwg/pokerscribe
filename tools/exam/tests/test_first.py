@@ -29,7 +29,10 @@ def test_the_config(kit, tmp_path):
     assert cfg["strangers"] == ["stranger", "outside", "second"] and len(R.full_strangers(cfg)) == 2
     assert cfg["both_seatings"] and cfg["old_tables"] and cfg["b0"] and cfg["attack"] == {"fcpa6": 100000, "wide-t": 22000}
     assert cfg["seeds"] == {"test": [1316710, 1316711], "attack": 1316712}      # never used by the trial or kept for it
-    assert R.row_config(cfg, "l4096")["br6"] != True and R.row_config(cfg, "r4")["br6"] is True  # noqa: E712
+    # BR6 is asked for both. L4096 plays another tree, so there it is the last step and only reported.
+    assert R.row_config(cfg, "l4096")["br6"] is R.row_config(cfg, "r4")["br6"] is True
+    trees = {R.PREFIX + "sources.json": {"trees": {**dict.fromkeys(cfg["files"], "lean"), "l4096": "limps"}}}
+    assert J.own_trees(cfg, trees) == {"l4096": "r-plus"} and "r-plus" in J.answered(cfg)
     # Both sit at the same tables on the same cards, and nothing is trained again.
     assert all(sorted(x["arms"]) == ["l4096", "r-plus", "r4"] for x in J.plays(cfg) if x["group"] == "versions")
     assert {len(x["sha256"]) for x in cfg["trained"].values()} == {64}
@@ -47,6 +50,38 @@ def test_the_settings(kit, tmp_path):
     there = {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
     assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps", "s1b-bp2-stage-s4096.json"} == there
     assert "already exists" in kit.settings(str(tmp_path))
+
+
+def test_the_files_step_names_no_bucket(kit, tmp_path, monkeypatch):
+    (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\n")
+    kit.settings(str(tmp_path))
+    size = {f["file"]: f["bytes"] for f in kit.config()["files"].values()}
+
+    def gcloud(gone="", other=""):
+        def run(cmd, **_):
+            name = cmd[-1].rsplit("/", 1)[1]
+            assert cmd[:4] == ["gcloud", "storage", "ls", "-l"] and cmd[4].startswith("gs://secret-bucket/runs/")
+            if name == gone:
+                return kit.subprocess.CompletedProcess(cmd, 1, "", f"ERROR: {cmd[-1]} matched no objects")
+            n = size.get(name, 7) + (name == other)
+            return kit.subprocess.CompletedProcess(cmd, 0, f"  {n}  2026-12-24T00:00:00Z  {cmd[-1]}\nTOTAL: 1 objects, {n} bytes\n", "")
+        return run
+
+    monkeypatch.setattr(kit.subprocess, "run", gcloud())
+    assert kit.files(str(tmp_path)).endswith("all 7 files are there")
+    monkeypatch.setattr(kit.subprocess, "run", gcloud(gone="made-up.bps", other="route-l-4096000000.bps"))
+    said = kit.files(str(tmp_path))
+    assert "made-up.bps: NOT THERE" in said and "WRONG SIZE" in said and said.endswith("2 WRONG: stop") and "secret" not in said
+
+
+def test_the_owner_sees_br6_in_the_other_tree_before_the_base_is_switched(kit):
+    mine, base = R.br6_name("l4096"), {R.br6_name("r-plus"): {"value": -1.0, "se": 0.4}}
+    for own, words in (({"value": 3.9, "se": 0.5}, "+4.90 more: not over 5, so the base can be switched"),
+                       ({"value": 4.1, "se": 0.5}, "+5.10 more: over 5. The owner sees that first"),
+                       ({"why": "it was started 2 times and never came to its end"}, "wasn't read, because it was started 2 times"),
+                       ({"tries": 1}, "it isn't done yet"), (None, "it isn't done yet")):
+        said = kit.switch({**base, **({mine: own} if own else {})})[0]
+        assert words in said and said.startswith("**Not switched yet.**") == (own is None or own.get("value") != 3.9)
 
 
 def test_which_of_two_adopted_files_is_the_base(kit, monkeypatch):

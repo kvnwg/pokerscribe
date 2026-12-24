@@ -26,17 +26,25 @@ cd ~/pokerscribe && git switch main && git pull --ff-only && python3 docs/resear
 cd ~/pokerscribe && python3 docs/research/runs/exam/first/prepare.py settings && python3 docs/research/runs/exam/first/prepare.py sources
 ```
 
-**3. The files in the bucket.** It must print seven names, each with a size, and no error.
+**3. The files in the bucket.** It prints seven names with their sizes and ends with `all 7 files are there`.
 
 ```bash
-cd ~/pokerscribe && E=~/.config/pokerscribe/cloud-exam-first.env && B=$(sed -n 's/^BUCKET=//p' $E) && for x in $(sed -n 's/^REUSE_ARTIFACTS=//p' $E | tr ',' ' '); do gcloud storage ls -l "gs://$B/runs/${x%%:*}/artifacts/${x#*:}" | awk '/gs:/ {n = split($NF, p, "/"); print p[n], $1}'; done
+cd ~/pokerscribe && python3 docs/research/runs/exam/first/prepare.py files
 ```
 
 **4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $4.00
 budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
-cd ~/pokerscribe && for x in leftovers check "launch --dry-run"; do python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env $x || break; done
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env launch --dry-run
 ```
 
 **5. Launch.** This step spends the money. In the background, never under a 10-minute limit.
@@ -51,7 +59,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/exam-first && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env recover 2>&1 | tee -a ~/exam-first/recover.log
 ```
 
-**7. The answer.** The scorecards, then the plan's own rule. During the run it says what is missing.
+**7. The answer.** The scorecards, then the plan's own rule. During the run it says what is missing. The page is there about 15 minutes before
+the job ends: the last step is BR6 in L4096's own tree. **If the answer says "Not switched yet", the base stays until the owner's yes.**
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-first.env artifacts --download ~/exam-first/results --only 'exam-*.json' && python3 docs/research/runs/exam/first/prepare.py result ~/exam-first/results

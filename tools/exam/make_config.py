@@ -216,7 +216,7 @@ def first(second: str = SECOND) -> dict:
         raise SystemExit(f"the first real exam needs our own second stranger ({second}) and the trial's small files ({KEPT})")
     files = {f: TRIAL[f] for f in ("r-plus", "r4", "l4096")}
     return with_strangers(strong("first-1", "The first real exam (docs/research/runs/exam/first/PLAN.md).", 1316710, files,
-                                 [{"name": "l4096", "br6": NO_BR6}, {"name": "r4"}], ["r-plus"], kept()), second)
+                                 [{"name": "l4096"}, {"name": "r4"}], ["r-plus"], kept()), second)
 
 
 def lab(folder: str, seed: int = 1316651) -> dict:
