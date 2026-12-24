@@ -248,17 +248,22 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
                                  best=BEST, br6=BR6, old_tables=OLD_TABLES))
 
 
+# The file underneath the council, in this one place. Alone it is also what the council has to beat. Another base later: change it here
+# (and give it to our_files), nowhere else. A base that is one of the strangers can't sit among them too.
+COUNCIL_ON = BEST
 # Every option of the council that its settings must name, and what each may be. Whatever isn't here is refused: a time
 # limit (on a slower machine it would play other moves), a kind of model left out, frozen notes, and the file, its card
-# tables and its reading rules, which the config names itself.
-COUNCIL_OPTIONS = {"salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on|off", "gate": "on|off", "hedge": r"0\.\d+|1"}
+# tables and its reading rules, which the config names itself. Without memory (notes and gate off) it doesn't come here either:
+# fcpa6 wins 11 to 15 bb/100 more from it, whatever its hedge (docs/research/runs/council/PLAN.md).
+COUNCIL_OPTIONS = {"salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on", "gate": "on", "hedge": r"0\.\d+|1"}
 COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
+FIGURE = r"\+(\d+\.\d) ± \d+\.\d"
 
 
 def council_settings(x: Optional[dict] = None) -> dict:
     """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they
-    were ``frozen in``, what somebody wins who knows the council and ``fakes weakness``, and, with memory, the ``owner on
-    memory``: that it is enough if the attackers read it with empty notes. ``memory`` follows from the options."""
+    were ``frozen in``, what somebody wins more from five councils who knows them and ``fakes weakness`` (a figure like +1.2 ± 0.3), ``how``
+    that player did it, and the ``owner on memory``: that it is enough if the attackers meet it with empty notes."""
     if x is None:
         with open(COUNCIL, encoding="utf-8") as f:
             x = json.load(f)
@@ -267,42 +272,42 @@ def council_settings(x: Optional[dict] = None) -> dict:
         if not ok:
             raise SystemExit(f"{COUNCIL}: {what}")
 
-    words = ("options", "frozen in", "fakes weakness", "owner on memory")
+    words = ("options", "frozen in", "fakes weakness", "how", "owner on memory")
     need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
-    blank = [k for k in words[:3] if not x[k].strip()]
+    blank = [k for k in words[:4] if not x[k].strip()]
     need(not blank, f"{', '.join(blank)} still empty. The council's session fills them once its settings are frozen")
     pairs = [o.partition("=")[::2] for o in x["options"].split("&")]
     options, may = dict(pairs), {**COUNCIL_OPTIONS, **COUNCIL_MORE}
     wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(may.get(k, "(?!)"), v)]
     need(not wrong and len(options) == len(pairs), f"options: {', '.join(wrong) or 'one named twice'} isn't allowed here")
     need(set(COUNCIL_OPTIONS) <= set(options), f"options: {', '.join(k for k in COUNCIL_OPTIONS if k not in options)} not named")
-    need(options["notes"] == options["gate"], "options: notes and gate are both on (with memory) or both off (without)")
     need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
-    memory = options["notes"] == "on"
-    need(not memory or bool(x["owner on memory"].strip()), "with memory the attackers only meet the file underneath. Without the owner's "
-         "word that this is enough (owner on memory) nobody can be adopted, so there is nothing to launch")
-    return {**x, "memory": memory}
+    need(re.fullmatch(FIGURE, x["fakes weakness"]) is not None, "fakes weakness is a figure in bb/100, like +1.2 ± 0.3")
+    need(bool(x["owner on memory"].strip()), "the attackers only meet the file underneath. Without the owner's word that this is enough "
+         "(owner on memory) nobody can be adopted, so there is nothing to launch")
+    return x
 
 
-# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/QUESTIONS.md,
-# "Time and price"). By memory: with it, the notes after each hand cost more than the decisions.
-COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 1500, "turned": 2500, "old": 300, "outside": 3500},
-                    True: {"strong": 3000, "weak": 1000, "turned": 900, "old": 150, "outside": 1500}}
+# The council thinks for milliseconds where a file needs microseconds, and its notes after each hand cost more than its decisions, so it
+# plays fewer sessions (exam/council/QUESTIONS.md, "Time and price"). "strong" is large enough to tell a loss of 0.5 bb/100 to strangers from 0.75.
+COUNCIL_SESSIONS = {"strong": 4000, "weak": 1000, "turned": 900, "old": 150}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
 
 
 def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
-    """The exam of the council on today's best, against today's best alone. There is no new file: the council plays today's best."""
-    have, x = our_files(), council_settings(made_up)
-    files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
-    cfg = with_strangers(strong("council", f"The exam of the council on {BEST}, against {BEST} alone. Its settings were frozen in {x['frozen in']}.",
-                                seed, files, [{"name": "council", "br6": NOT_A_FILE}], [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES))
-    cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (BEST, x["options"])
-    beside = [f"Somebody who knows the council and fakes weakness doesn't sit here. The lab: {x['fakes weakness']}"]
-    if x["memory"]:
-        beside.append("The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What "
-                      f"they say is about our file and not about the council.** The owner on this: {x['owner on memory']}")
-    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS[x["memory"]], beside=beside)
+    """The exam of the council on ``COUNCIL_ON``, against that file alone. There is no new file."""
+    have, on, x = our_files(), COUNCIL_ON, council_settings(made_up)
+    files = {n: have[n] for n in dict.fromkeys((FIXED, on, KNOWN["agent"]))}
+    cfg = with_strangers(strong("council", f"The exam of the council on {on}, against {on} alone. Its settings were frozen in {x['frozen in']}.",
+                                seed, files, [{"name": "council", "br6": NOT_A_FILE}], [on], kept(), best=on, br6=BR6, old_tables=OLD_TABLES))
+    cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (on, x["options"])
+    each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
+    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=[
+        f"**Somebody who knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
+        f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
+        "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
+        "The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What they say is about "
+        f"{on} and not about the council.** The owner on this: {x['owner on memory']}"])
     return cfg
 
 

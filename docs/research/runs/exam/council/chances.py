@@ -16,30 +16,26 @@ sys.path.insert(0, ROOT)
 from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
-SETTINGS = {memory: {"options": f"salt=1&home=seat&asked=12&set=0&notes={x}&gate={x}&hedge=0.6", "frozen in": "0000000", "fakes weakness": "made up",
-                     "owner on memory": "made up"} for memory, x in ((False, "off"), (True, "on"))}
+MADE_UP = {"options": "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3", "frozen in": "0000000", "fakes weakness": "+1.0 ± 1.0", "how": "made up",
+           "owner on memory": "made up"}
 # R4 over R+ in the first real exam (first/RESULTS.md). "ours": at the table of our own strong file, R+'s there and R4's here. "turned": what one
 # strong file wins more from five of them. The attackers: all three readings of R4 so far, weighted by their errors.
 R4 = {"ours": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formula": 0.37, "amateur": 2.40, "learned": -0.51, "turned": -1.00,
       "fcpa6": -0.7, "wide-t": 5.3}
 R4_SPREAD = {"strong": 33, "turned": 35, "formula": 32, "amateur": 38, "learned": 38, "fcpa6": 402, "wide-t": 522}
-# One session's spread of the council against R4, by memory, and one attacker's deal. The tables: this folder's lab runs (QUESTIONS.md, "Time and price").
-# The attackers: the council's own readings (docs/research/runs/council/PLAN.md); with memory they meet the file underneath.
-SPREAD = {False: {"strong": 34, "turned": 28, "formula": 31, "amateur": 34, "learned": 37, "fcpa6": 382, "wide-t": 660},
-          True: {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}}
+# One session's spread of the council against R4, and one attacker's deal. The tables: this folder's lab runs (QUESTIONS.md, "Time and price"), and at
+# strangers the paid test. The attackers: the council's own readings (docs/research/runs/council/PLAN.md); they meet the file underneath.
+SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}
 # bb/100 more than R4 alone in the same seat (the attackers: what they win more from it), at the hedge of 0.3. The weak tables and fcpa6: the
-# council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). wide-T: half of what 400 deals
-# read without memory. "turned": what one strong file, a copy of ours and then a stranger, wins more from five councils than from five of our
-# files: this folder's lab, 360 and 200 sessions without memory, 60 and 24 with it.
-WITHOUT = {"formula": 16.2, "amateur": 15.2, "learned": 16.0, "ours": 4.1, "strangers": 1.3, "turned": (8.2, 4.4), "fcpa6": 14.9, "wide-t": -64.0}
-WITH = {"formula": 16.6, "amateur": 11.7, "learned": 12.7, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
+# council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
+# copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab.
+LAB = {"formula": 16.6, "amateur": 11.7, "learned": 12.7, "ours": 0.0, "strangers": -0.5, "turned": (0.0, 0.0), "fcpa6": -0.3, "wide-t": 0.0}
 CASES = {
-    "1. With memory, as the lab and the paid test read it": (True, WITH),
-    "2. The same, but it loses nothing to strangers": (True, {**WITH, "strangers": 0.0}),
-    "3. The same, but it loses 0.8 to strangers": (True, {**WITH, "strangers": -0.8}),
-    "4. As 1, but half of the gain at the weak tables": (True, {**WITH, **{k: WITH[k] / 2 for k in R.WEAK}}),
-    "5. As 1, but one strong file wins 1 more from five of it": (True, {**WITH, "turned": (1.0, 1.0)}),
-    "6. Without memory, as in the lab (for the record)": (False, WITHOUT),
+    "1. As the lab and the paid test read it": LAB,
+    "2. The same, but it loses nothing to strangers": {**LAB, "strangers": 0.0},
+    "3. The same, but it loses 0.8 to strangers": {**LAB, "strangers": -0.8},
+    "4. As 1, but half of the gain at the weak tables": {**LAB, **{k: LAB[k] / 2 for k in R.WEAK}},
+    "5. As 1, but one strong file wins 1 more from five of it": {**LAB, "turned": (1.0, 1.0)},
 }
 
 
@@ -67,11 +63,11 @@ def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> d
     return out
 
 
-def chances(memory: bool, true: dict, repeats: int, rng: random.Random) -> Counter:
-    cfg = MC.council(made_up=SETTINGS[memory])
+def chances(true: dict, repeats: int, rng: random.Random, spread: dict = SPREAD) -> Counter:
+    cfg = MC.council(made_up=MADE_UP)
     row, said = R.row_config(cfg, "council"), Counter()
     for _ in range(repeats):
-        j = R.judge(row, drawn(row, cfg, true, SPREAD[memory], rng))
+        j = R.judge(row, drawn(row, cfg, true, spread, rng))
         said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
     return Counter({k: v / repeats for k, v in said.items()})
 
@@ -80,15 +76,15 @@ def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
     plain = {"turned": "the other seating", "strong": "strong files", "wide-t": "wide-T"}
     print("| The truth | Over R4: weak tables, strangers | fcpa6 | Adopted | Refused | Not yet | What stops it |\n| --- | --- | --- | --- | --- | --- | --- |")
-    for name, (memory, true) in CASES.items():
-        c = chances(memory, true, repeats, rng)
+    for name, true in CASES.items():
+        c = chances(true, repeats, rng)
         why = ", ".join(f"{plain.get(k[6:], k[6:])} {v:.2f}" for k, v in c.most_common() if k.startswith("fails") and v >= 0.005) or "nothing"
         print(f"| {name} | {sum(true[k] for k in R.WEAK) / 3:+.1f}, {true['strangers']:+.1f} | {true['fcpa6']:+.1f} | **{c['adopt']:.2f}** | "
               f"{c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {why} |")
-    name = next(iter(CASES))
-    print("\nCase 1, but at strangers it is really so much worse than R4: " + ", ".join(
-        f"{x:.1f}: {chances(True, {**CASES[name][1], 'strangers': -x}, repeats, rng)['adopt']:.2f}" for x in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)))
-    known = sum(chances(True, {**CASES[name][1], "strangers": rng.gauss(-0.5, 0.4)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
+    for words, spread in (("", SPREAD), (", and its results there vary as much as at the paid test's other table (14 a session, not 10)", {**SPREAD, "strong": 14})):
+        print(f"\nCase 1, but at strangers it is really so much worse than R4{words}: " + ", ".join(
+            f"{x:.1f}: {chances({**LAB, 'strangers': -x}, repeats, rng, spread)['adopt']:.2f}" for x in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)))
+    known = sum(chances({**LAB, "strangers": rng.gauss(-0.5, 0.4)}, 1, rng)["adopt"] for _ in range(repeats)) / repeats
     print(f"\nOver everything that the paid test leaves open there (-0.5 ± 0.4): {known:.2f}")
 
 

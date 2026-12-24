@@ -658,6 +658,8 @@ def page(got: dict) -> str:
         what = " (known bad)" if row["config"]["bad"] else " (a second name)" if row["config"]["same"] else ""
         out.append(f"| {name}{what} | {row['verdict']} | {j['fails'] or 'nothing'} | "
                    f"{won[0]} | {won[1]} |")
+    if some := [n for n, row in got["rows"].items() if row["config"]["beside"]]:
+        out += ["", f"**With every word about {', '.join(some)}** goes what this exam can't see: the first lines of its card below."]
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
     if k:
         out += ["", f"The known reading: {' ± '.join(k['now'])}, written down {' ± '.join(k['then'])}: {'the same' if k['same'] else '**not the same**'}."]

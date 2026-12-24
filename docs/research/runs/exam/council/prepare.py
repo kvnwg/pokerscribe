@@ -11,6 +11,7 @@
 Standard library only."""
 import json
 import os
+import re
 import subprocess
 import sys
 from typing import Dict, List
@@ -93,21 +94,38 @@ def files(conf: str = CONF) -> str:
 
 # --- the answer, by the plan's rule -----------------------------------------------------------------------
 
+def for_each(cfg: dict, row: dict) -> List[str]:
+    """The council's gain and its price, for one opponent instead of five."""
+    tests = [t["tests"][k]["best"] for n, t in row["measured"]["tables"].items() if n in row["config"]["weak"] for k in t["tests"]]
+    if not tests:
+        return []
+    won, lost = R.average(tests), float(re.search(MC.FIGURE, " ".join(row["config"]["beside"]))[1]) / 5
+    out = (f"**For one opponent.** Here the council won {won.mean:+.1f} ± {won.se:.1f} more than {cfg['best']} alone from five weak players together, so about "
+           f"{won.mean / 5:+.1f} from each. Each player who knows it and fakes weakness would cost it about {lost:.1f}.")
+    if won.mean > 0:
+        out += (f" By that sum it pays as long as fewer than about {100 * won.mean / 5 / (won.mean / 5 + lost):.0f} in 100 of the players who look weak "
+                "are fakers.")
+    return [out + " A fifth is an average: whether one opponent alone gives or takes a fifth of what five do, nobody has measured."]
+
+
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
+    """The answer in words. What the exam can't see stands beside it, whatever it is."""
     new, best = "council", cfg["best"]
     read = R.reading(cfg, got)
     row = read["rows"][new]
+    after = [*row["config"]["beside"], *for_each(cfg, row)]
     if read["faults"]:
-        return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
-    beside = row["config"]["beside"]
-    if row["verdict"] == "adopt":
+        said = ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
+    elif row["verdict"] == "adopt":
         won = " and ".join(w for k, w in (("strong", "among strong files"), ("weak", "at the weak tables")) if row["judged"]["won"][k] == "holds")
-        return [f"**The council is adopted.** It clearly beats {best} alone {won}, and fails nothing.", *beside,
-                f"{best} stays the file underneath, so `BEST` in `tools/exam/make_config.py` doesn't change (PLAN.md, \"Needs a decision\")."]
-    if row["verdict"] == "don't adopt":
-        return [f"**The council is refused.** {best} alone stays today's best." if row["judged"]["fails"] else
-                f"**The council isn't shown to be better.** It breaks no limit, but it has no clear win. {best} alone stays today's best.", *beside]
-    return [f"No answer yet: {row['verdict']}."]
+        said = [f"**The council is adopted.** It clearly beats {best} alone {won}, and fails nothing."]
+        after.append(f"{best} stays the file underneath, so `BEST` in `tools/exam/make_config.py` doesn't change (PLAN.md, \"Needs a decision\").")
+    elif row["verdict"] == "don't adopt":
+        said = [f"**The council is refused.** {best} alone stays today's best." if row["judged"]["fails"] else
+                f"**The council isn't shown to be better.** It breaks no limit, but it has no clear win. {best} alone stays today's best."]
+    else:
+        said = [f"No answer yet: {row['verdict']}."]
+    return said + after
 
 
 def result(folder: str, conf: str = CONF) -> str:

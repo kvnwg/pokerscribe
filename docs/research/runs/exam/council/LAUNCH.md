@@ -6,12 +6,21 @@ unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
 or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1, all of these:**
+**What has to be on main first, in this order.** Each only after its checks are green:
 
-- The council's session has filled `settings.json` in this folder and frozen them, and its code is on main (pull request 351), with this folder.
-- The owner has said yes to this launch and its cap, and has answered whether it is enough that the attackers never see the council itself
-  (`PLAN.md`, "Needs a decision", 1). The answer stands in `settings.json`, `owner on memory`, in the owner's own words.
-- R4 is still `BEST` in `tools/exam/make_config.py`. If the bigger tree's file was adopted first, stop: this page has R4's figures.
+| Pull request | What it brings | Why the launch needs it |
+| --- | --- | --- |
+| #355 | The next exam's kit | BR6 trained twice as long, so that a known bad version can't slip through |
+| #351 | The council, with the commit that froze its settings | It is the version |
+| #359 | This folder, with `settings.json` filled | The config, the page's words and these steps |
+
+**And three words before step 1:**
+
+- The owner's yes to this launch and its cap.
+- The owner's answer to whether it is enough that the attackers never see the council itself (`PLAN.md`, "Needs a decision", 1). It stands in
+  `settings.json`, `owner on memory`, in the owner's own words. While it is empty no config is written.
+- R4 is still `BEST` in `tools/exam/make_config.py`. If another file was adopted first, stop: this page has R4's figures. The file underneath the council is named there in
+  one place, `COUNCIL_ON`.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 

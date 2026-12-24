@@ -20,7 +20,7 @@ from tools.exam import read as R  # noqa: E402
 
 SEED = 1316644
 MADE_UP = {"options": "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3", "frozen in": "0000000",
-           "fakes weakness": "made up for the small run.", "owner on memory": "made up for the small run."}
+           "fakes weakness": "+18.4 ± 4.3", "how": "it limped at every chance for 5 hands, then struck", "owner on memory": "made up for the small run."}
 SESSIONS = {"strong": 100, "weak": 80, "turned": 24, "old": 6}
 DEALS = {"fcpa6": 4000, "wide-t": 200}
 

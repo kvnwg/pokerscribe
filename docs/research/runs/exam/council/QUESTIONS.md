@@ -1,12 +1,12 @@
 # The council's exam: the questions that a plain file doesn't raise
 
-Beside `PLAN.md`. Every figure here is from the lab, 24 December 2026, $0: small files, made-up settings (12 models of each kind, a hedge of 0.6), tuning seeds 1,316,642 and
-1,316,649. Only the version with memory is still in the race. The other one stands beside it, because it was measured before that was known.
+Beside `PLAN.md`. Every figure here is from the lab, 24 December 2026, $0, if nothing else is said: small files, 12 models of each kind, tuning seeds 1,316,642 and
+1,316,649. The council is the one with memory. Most runs had a hedge of 0.6, because they ran before 0.3 was settled.
 
 ## Speed, memory, attackers
 
 **Is it slower? Yes, some hundred times.** R4 needs about 15 millionths of a second a hand. The council plays the rest of the hand out many times before it moves. Measured in the
-lab on one core, a hand of the exam: 2.4 to 3.3 thousandths of a second *without* memory, 10 to 15 *with* it, because the notes after each hand cost more than the decisions. In
+lab on one core, a hand of the exam: 10 to 15 thousandths of a second. The notes after each hand cost more than the decisions. In
 the other seating five councils think, so five times that. "Time and price" has the sum. No clock is involved: the council has no
 time limit here, because then its moves would depend on the machine. A setting with a limit is refused.
 
@@ -14,67 +14,101 @@ time limit here, because then its moves would depend on the machine. A setting w
 councils at one table keep five separate notebooks. Tested in `engine/crates/exam/tests/council.rs`.
 
 **Is a figure the same whatever the order and the number of threads? Yes, to the last digit.** The same sessions played together on 4 threads, and one by one
-backwards on one thread by councils that had never played, gave the same results, in both seatings, with memory and without. Also with the
+backwards on one thread by councils that had never played, gave the same results, in both seatings. Also with the
 versions in another order. So it doesn't matter how the job splits the work, or whether a Spot stop falls in between. A council without a single model
 is the file itself: it reads exactly 0 against it.
 
 **BR6 can't run on it.** The owner's rule: plain files only. The page says "not asked" and why, and fcpa6 and wide-T decide.
 
-**What can fcpa6 and wide-T see?**
+**What can fcpa6 and wide-T see? Only R4.** They meet a council with empty notes, in every hand. The gate stays shut: in the lab 0.1% of the deals changed and fcpa6
+won -0.3 ± 0.2 more. So a pass says something about R4 and **nothing about what happens once the notes say "weak"**. The page says so beside every verdict.
 
-| | What they meet | What a pass says |
-| --- | --- | --- |
-| *Without* memory (out) | The very council that would play. Its answers to a spot are fixed, and the attacker is told the chances of every move, as with a file | Something about the council |
-| *With* memory | A council with empty notes, in every hand. The gate stays shut: in the lab 0.1% of the deals changed and fcpa6 won -0.3 ± 0.2 more | **Something about R4 only.** Nothing about what happens once the notes say "weak" |
-
-To see the second, the notes have to be frozen after some hands of acting weak, and the attacker then plays against that. The council's session has
+To see the other part, the notes have to be frozen after some hands of acting weak, and the attacker then plays against that. The council's session has
 done this in the lab (`PLAN.md`). It isn't in the exam, because the exam's rules don't change for one version.
+
+**How often does the gate open among strong players?** Almost never. On R4 itself, in the paid test, sessions of 300 hands at the same settings
+(`../../council_full_size/RESULTS.md`):
+
+| The strong opponents | It changed this share of its moves | Without a gate it would have been | bb/100 against the file alone |
+| --- | --- | --- | --- |
+| Five copies of R4 | 0.0% | 3.1% | 0.0 |
+| R4, playing only its likeliest move | 0.0% | 3.3% | 0.0 |
+| A stranger (10 card groups, trained for 4 minutes) | 0.3% | 3.0% | -0.5 ± 0.4 |
+| Route L (our cards, but it limps) | 0.7% | 3.3% | +0.6 ± 0.7 |
+| *For comparison: weak tables* | *4.3 to 8.5%* | *4.2 to 6.8%* | *+7 to +42* |
+
+So at a stranger the gate lets about one move in ten through, at route L one in five. In sessions of 3,000 hands it is less than half of that.
+
+__HEDGE__
 
 **What if somebody knows the council and fakes weakness?** Not in the exam. The lab's figure stands beside every verdict (`PLAN.md`).
 
-**What does the other seating say?** What one strong file wins more from five councils than from five plain files, bb/100, sessions of 300 hands. The exam's limit is 0.75:
+## For one opponent
 
-| The one strong file | The council | Sessions | It wins more |
-| --- | --- | --- | --- |
-| A copy of our lab file | without memory, hedge 0.6 | 120, then 240 fresh ones | +6.4 ± 2.6, then +9.1 ± 2.0, together +8.2 ± 1.6 |
-| The same | without memory, hedge 0.9 | 240 | +8.5 ± 1.8 |
-| A stranger (200 card groups, trained for a quarter of an hour) | without memory, 0.6 | 200 | +4.4 ± 2.1 |
-| A copy of our lab file | with memory, 0.6 | 60 | 0.00, no hand changed |
-| The stranger | with memory, 0.6 | 24 | -0.35 ± 0.22 |
+The lab's faker wins 18.4 ± 4.3 more **from five councils together**. The figures at the weak tables are what the council wins more **from five weak players together**. So both have to be
+divided by five before they are set beside each other: one council loses about 3.7 to each faker, and wins about 2.7 more from each truly weak player (13.7 in the lab).
 
-One council alone among five copies won 6.4 ± 2.7 more than the file did. So a win in the first seating says nothing about the second.
+**Is a fifth right?** As an average yes: five councils share what the faker wins, and five weak players share what the council wins. For a council that sits there *alone* it is a
+guess, because the seats aren't independent. In the lab with the version without memory, one council among five files won 6.4 ± 2.7 more, and one file among five councils won
+8.2 ± 1.6 more. If seats simply added up, the second would have been a loss. With memory nobody has measured it.
+
+## The other seating
+
+What one strong file wins more from five councils than from five plain files, bb/100, sessions of 300 hands. The exam's limit is 0.75:
+
+| The one strong file | Sessions | It wins more |
+| --- | --- | --- |
+| A copy of our lab file | 60 | 0.00, no hand changed |
+| A stranger (200 card groups, trained for a quarter of an hour) | 24 | -0.35 ± 0.22 |
+
+Without memory it was +8.2 ± 1.6 (360 sessions) and +4.4 ± 2.1 (200). That version is out, but the finding stands: a win in the first seating says nothing about the second.
 
 ## Time and price
 
 `c4a-highcpu-64`, Spot, $1.52 an hour. Core hours, from the lab's time a hand on a full free container:
 
-| | Without memory | With memory |
+| | Core hours |
+| --- | --- |
+| Strong files: 4 tables of 4,000 sessions, twice | 28 |
+| The other seating (five councils): 4 tables of 900, twice | 31 |
+| Weak tables: 3 of 1,000, twice. The seven old ones: 150, twice | 9 |
+| fcpa6, all 100,000 deals | 2 |
+| wide-T, all 22,000 deals (it may stop early) | 4 |
+| **Together** | **73** |
+
+| | Minutes | Price |
 | --- | --- | --- |
-| Sessions a table and test: strong files, outside bot, other seating, weak, old | 5,000, 3,500, 2,500, 1,500, 300 | 3,000, 1,500, 900, 1,000, 150 |
-| Strong files | 7 | 18 |
-| The other seating (five councils) | 29 | 36 |
-| Weak and old tables | 3 | 9 |
-| fcpa6, all 100,000 deals | 15 | 2 |
-| wide-T, all 22,000 deals (it may stop early) | 36 | 4 |
-| **Together** | **90** | **69** |
-| On 64 cores as fast as the lab's | 85 minutes | 65 minutes |
-| Everything else, as for a plain file (building, R4 and R+ at the tables, the exam's checks on itself) | about 50 minutes | about 50 minutes |
-| **The whole exam** | **about 2.2 hours, $3.40** | **about 1.9 hours, $2.90** |
-| If the rented cores are only half as fast | 3.7 hours, $5.60 | 3.1 hours, $4.70 |
+| The council, on 64 cores as fast as the lab's | 69 | $1.75 |
+| Everything else, as for a plain file (building, R4 and R+ at the tables, the exam's checks on itself) | about 50 | $1.25 |
+| **The whole exam** | **about 2.0 hours** | **$3.00** |
+| If the rented cores are only half as fast | 3.1 hours | $4.75 |
 
 - **Cap $5** (3.3 hours). In the audit's runs a rented core was between half and 1.7 times as fast as a lab core. If a run ever reaches the cap, the
   page says "not yet", and nothing is lost: finished tables stay in the bucket.
 - The 50 minutes are an estimate from the first exam's real 77 for two files. They grow if BR6 trains longer (`../br6_length/README.md`).
 
-**What the smaller sizes cost in certainty.** One standard error, both tests together, bb/100:
+**Why 4,000 sessions among strong files.** The risk is a loss to strangers that is a little under the limit. Case 1 of `PLAN.md` has it at 0.5, the limit is 0.75 with the error included:
 
-| | Without: here, usual | With: here, usual |
+| Sessions a strong file | Adopted if it loses 0.5 to strangers | If it loses 0.6 | The whole exam | On cores half as fast |
+| --- | --- | --- | --- | --- |
+| 3,000 (outside bot 1,500), the first plan | 0.78 | 0.39 | $2.90 | $4.55 |
+| 3,500 | 0.89 | 0.53 | $2.92 | $4.58 |
+| **4,000** | **0.91** | **0.59** | **$3.01** | **$4.75** |
+| 5,000 | 0.93 | 0.68 | $3.17 | $5.07, over the cap |
+
+The four strong files now have the same size, because each stranger counts the same in the average. The first plan gave the outside bot fewer sessions there and more
+at the other seating, where it costs most.
+
+**What the sizes cost in certainty.** One standard error, both tests together, bb/100:
+
+| | Here | At a plain file's sizes ($18) |
 | --- | --- | --- |
-| Strong files, against R4 | 0.18, 0.11 | 0.07, 0.03 |
-| Strong files, against R+ | 0.25, 0.15 | 0.25, 0.11 |
-| The other seating, against R4 | 0.19, 0.09 | 0.06, 0.02 |
-| One kind of weak player, against R4 | 0.68, 0.20 | 0.85, 0.20 |
-| Adopted, case 1 of `PLAN.md` | never | 0.78, 0.98 |
+| Strangers, against R4 | 0.06 | 0.04 |
+| Strong files, against R+ | 0.19 | 0.11 |
+| The other seating, against R4 | 0.06 | 0.02 |
+| The other seating, against R+ | 0.42 | 0.11 |
+| One kind of weak player, against R4 | 0.85 | 0.20 |
+| Adopted, case 1 of `PLAN.md` | 0.90 | 0.98 |
 
 So a good council is refused or left open a little more often. A bad one isn't adopted more often: every limit counts the error against it.
 
