@@ -1,0 +1,15 @@
+mixed      -0.64 ± 0.36
+stations   -0.36 ± 0.67
+nits       -2.92 ± 0.13
+tags       -2.23 ± 0.20
+lags       -1.63 ± 0.33
+maniacs    +1.13 ± 0.50
+fish247    +2.97 ± 0.31
+formula    -1.60 ± 0.33
+amateur    -2.34 ± 0.40
+learned    -1.47 ± 0.36
+raise      +52.61 ± 0.97
+all ten                    -0.91 ± 0.12 (z -7.4)
+the seven tuning tables    -0.52 ± 0.15 (z -3.5)
+the exam's three kinds     -1.80 ± 0.21 (z -8.6)
+the seven without fish247  -1.11 ± 0.17 (z -6.7)

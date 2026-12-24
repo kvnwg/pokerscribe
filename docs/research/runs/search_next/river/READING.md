@@ -2,7 +2,7 @@
 
 24 December 2026. On paper only, no code. Two matches are behind it: ours (`RESULTS.md`) and the outside bot's file B (`../../outside_bot/river/RESULTS.md`).
 
-**Step 1 is planned: `TRUTH.md`.**
+**Step 1 is played and read: `truth/RESULTS.md`.** For weak players it stops there. For strong strangers step 2 may be proposed, but on the outside bot's file there is little to win (1.3 at most). On our lab file there is more.
 
 **Added at 18:23 UTC, before any figure of that test: the reason below is in doubt.** Our lab file's searcher also wins among five of the outside bot, +2.2 ± 0.5 (`AMONG_B.md`), and they play nothing like it. So the table below holds for
 the outside bot's file, not for search in general. The simplest reading now: search wins what a file's own river leaves to repair, and pays for its wrong guess. A lab file leaves a lot, B little. `TRUTH.md` measures

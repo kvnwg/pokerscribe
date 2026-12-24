@@ -23,7 +23,23 @@ accepted it. Now the job asks in words the engine takes, the stand-in refuses wh
 
 A stop by an early look or by a slow speed is practised on a stand-in program only (`tools/hands_file/tests/`). In the dry run the looks and the speeds allow everything, because files of a few seconds can be anywhere beside the stand-in.
 
-**Not done: a rehearsal on a real Debian 12**, the rented machine's system. This container is Ubuntu 24.04 with Debian 12's Python version (3.11), and it couldn't unpack a Debian. The job under this one
-was reviewed for that (`../../../big_tree/REVIEW.md`): it needs only its engine and Python's standard library. Whoever has a machine with Docker should run the line above once in `debian:12` before a launch.
+## The same on a real Debian 12 ($0, 24 December 2026, 22:32 to 22:35 UTC)
+
+**Passed, at the first try, with nothing changed in the job.** The line above, with the 200-group card tables (built anew, the same sha256 as the project's own), on main at 14caacf5. It took
+2 minutes 41 seconds. `report-debian.json` has every figure.
+
+| Step | What happened |
+| --- | --- |
+| Machine 1 | Measured 42,412 rounds a second, fixed the four lengths, trained past its first file, was stopped the way Google stops a Spot machine, and saved at 1,326,375 rounds |
+| Machine 2, an empty disk | Went on at 1,326,375. After the second file it set the last two lengths again from the clock (40,111 rounds a second): 4,813,000 rounds instead of 5,089,000. All four files together trained for 118 of the 120 seconds planned |
+| The end | Outcome `trained`, all four files in the bucket, the longest named for the exam, and the machine deleted itself |
+
+**The system:** Debian 12.15 (bookworm) made with `debootstrap --variant=minbase` and entered with `chroot`, less than the rented machine's image has.
+
+- **Installed as `tools/cloud/vm/startup.sh` does it, and nothing else for the job:** curl 7.88.1, Python 3.11.2, apt-transport-https, ca-certificates, gnupg, google-cloud-cli 596.0.2, build-essential 12.9 (gcc 12.2.0),
+  and Rust 1.97.0 with rustup in `/opt/pscloud/rust`, not on the `PATH`. No Python packages. The engine was built there first with the startup script's own cargo line, in about a minute.
+- **For the rehearsal's own script only:** git 2.39.5 and procps 4.0.2 (`ps`). Every call of the two was logged: two and one, all by `rehearse.py`, none by the job or the supervisor.
+
+**What this still leaves out:** the rented machine is ARM and this one is x86. The startup script itself didn't run, only its installing commands by hand, and neither did systemd or `gcloud` (the bucket is a folder).
 
 **What it can't show:** 64 threads, 100 GB of memory, the machine's real speed, and Google itself.

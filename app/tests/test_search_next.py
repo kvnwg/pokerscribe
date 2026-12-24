@@ -180,6 +180,82 @@ def test_the_river_match_passes_only_ahead_of_strangers_and_nowhere_clearly_behi
     assert say(3.0, {}, illegal=1).startswith("an illegal move")
 
 
+def truth_row(number, rng, cost, most, before=0, late=0.0):
+    """One table number of the truth test: two rivers in 30 hands. `cost` is what the guess costs and `most` what the truth is worth,
+    in bb per 100 hands. `late`: the share of both that sits after an odd bet on the river."""
+    rivers = []
+    for k in range(2):
+        a, b = [100 * 30 / 100 / 2 * (x + rng.gauss(0, 6)) for x in (cost, most)]
+        split = lambda d: [d * (1 - late), 0.0, d * late]
+        rivers.append({"deal": number * 30 + k, "pot": 1500, "before": before, "values": [0.0, b - a, b], "parts": [split(a), split(b), split(b - a)],
+                       "odd": [[0.8, 0.0, 0.2]] * 3, "rare": 0.0, "solves": 8, "silent": 0})
+    return {"number": number, "hands": 30, "failed": 0, "seconds": 5.0, "rivers": rivers}
+
+
+def truth_file(tmp_path, table, count, **kinds):
+    rng = random.Random(7)
+    rows = [truth_row(n, rng, **kinds) for n in range(count)]
+    path = tmp_path / f"{table}.jsonl"
+    path.write_text("".join(json.dumps({"first": f, "table": table, "rows": rows[f:f + 20]}) + "\n" for f in range(0, count, 20)))
+    return str(path)
+
+
+def test_the_truth_test_reads_each_half_by_its_two_bars(tmp_path, capsys):
+    read = load("river/truth/read")
+    # The guess is the trouble among the weak: it costs 3, and the truth wins 1.4 where today's search loses 1.6.
+    weak = truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4)
+    # Among strangers it costs little, and what is lost is lost with the truth too.
+    ours = truth_file(tmp_path, "B-ours", 1500, cost=0.3, most=-1.0)
+    assert read.main([weak, ours]) == 0
+    out = capsys.readouterr().out
+    lines = [x for x in out.splitlines() if x.startswith(("Weak", "Strong"))]
+    assert "Step 2 may be proposed." in lines[0] and "This half stops here." in lines[1], out
+    # Not complete: nothing is read. The pilot's mode never prints an average.
+    cut = truth_file(tmp_path, "B-ours", 1499, cost=0.3, most=-1.0)
+    with pytest.raises(SystemExit, match="not complete"):
+        read.main([cut])
+    capsys.readouterr()
+    read.main(["--pilot", cut])
+    said = capsys.readouterr().out
+    assert "error at 22,500 hands" in said and "+" not in said and "minus" not in said
+
+
+def test_the_truth_test_concludes_nothing_where_its_search_isnt_the_matchs(tmp_path, capsys):
+    read = load("river/truth/read")
+    # Today's search wins 4 here, and lost 1.64 in the match.
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=7.0)])
+    assert "nothing is concluded" in capsys.readouterr().out
+
+
+def test_the_truth_test_keeps_the_two_suspects_apart(tmp_path, capsys):
+    read = load("river/truth/read")
+    first = "the reading of sizes comes first"
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, late=0.9)])
+    assert first in capsys.readouterr().out
+    read.main([truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, late=0.2)])
+    assert first not in capsys.readouterr().out
+    # Where every river has an odd bet before it, all of the loss sits after one and that says nothing.
+    path = truth_file(tmp_path, "B-learned", 1500, cost=3.0, most=1.4, before=2)
+    read.main([path])
+    assert first not in capsys.readouterr().out
+    rows = list(read.load([path])["B-learned"].values())
+    assert read.odd_rivers(rows) == (1.0, 1.0)
+    assert read.per_100(rows, read.odd(0)) == read.per_100(rows, read.difference(0))
+    # The five places of a decision add up to the whole, and to the odd part without the first.
+    for kinds in ({"late": 0.3}, {"before": 1, "late": 0.3}, {"before": 2}):
+        rows = list(read.load([truth_file(tmp_path, "B-learned", 40, cost=3.0, most=1.4, **kinds)])["B-learned"].values())
+        five = [read.per_100(rows, read.place(0, k))[0] for k in range(5)]
+        assert math.isclose(sum(five), read.per_100(rows, read.difference(0))[0])
+        assert math.isclose(sum(five[1:]), read.per_100(rows, read.odd(0))[0])
+
+
+def test_a_table_number_read_twice_stops_the_truth_test(tmp_path):
+    read = load("river/truth/read")
+    path = truth_file(tmp_path, "B-learned", 20, cost=1.0, most=1.0)
+    with pytest.raises(SystemExit, match="twice"):
+        read.load([path, path])
+
+
 def among_b(tmp_path, gain, sessions=2400, illegal=0, spread=23.0):
     """A made-up match among five of the outside bot, in lines of 100 sessions: big pots too wins `gain` over the file."""
     rng = random.Random(3)
@@ -208,3 +284,53 @@ def test_the_match_among_the_outside_bot_is_read_by_its_rule(tmp_path, capsys):
         read.main([among_b(tmp_path, 3.0, sessions=2300)])
     with pytest.raises(SystemExit, match="illegal"):
         read.main([among_b(tmp_path, 3.0, illegal=1)])
+
+
+def guess_tables(tmp_path, step, names, gains, cost=3.0, noise=1.0, short=None):
+    """A made-up file for every table of river/better: each candidate's gain over today's guess there, in bb/100."""
+    read, files = load("river/better/read"), []
+    most, weak = read.NUMBERS[step]
+    for t in read.STRONG + read.COPIES + (read.WEAK if weak else []):
+        rng, rows = random.Random(t), []
+        for n in range(weak if t in read.WEAK else most):
+            luck = [rng.gauss(0, noise) for _ in range(2 + len(names))]
+            of = lambda x, l: (x + l) * 30  # bb/100 to chips in 30 hands
+            values = [0.0, 0.0, of(cost, luck[0])] + [of(gains.get((t, name), gains.get(name, 0.0)), l) for name, l in zip(names, luck[2:])]
+            rows.append({"number": n, "hands": 30, "failed": 0, "seconds": 1.0, "rivers": [{"values": values, "silent": 0}]})
+        rows = rows[:-1] if t == short else rows
+        files.append(tmp_path / f"{step}-{t}.jsonl")
+        files[-1].write_text(json.dumps({"first": 0, "table": t, "step": step, "also": [f"streets=river&{x}" for x in names], "rows": rows}) + "\n")
+    return read, [str(f) for f in files]
+
+
+def test_a_better_guess_passes_by_a_third_among_strangers_and_half_among_copies(tmp_path, capsys):
+    names = ["odd=raise", "safe=0.6", "blind=0.1/0.3"]
+    gains = {"odd=raise": 0.2, "safe=0.6": 1.6, "blind=0.1/0.3": 1.3,
+             ("B-same", "safe=0.6"): -0.2, ("lab-same", "safe=0.6"): -0.9, ("lab-stranger", "blind=0.1/0.3"): 1.01, ("B-same", "blind=0.1/0.3"): 0.0}
+    read, files = guess_tables(tmp_path, "test", names, gains)
+    read.main(files)
+    said = capsys.readouterr().out
+    assert "B, odd=raise: fails (B-ours: -0.8" in said and "looser" not in said.split("B, odd=raise")[1].split("\n")[0]
+    assert "B, safe=0.6: passes" in said and "B, blind=0.1/0.3: passes" in said and "B: the winner is safe=0.6" in said
+    # On the lab file the safeguard costs too much among copies, and the third one wins back a third, but not by 2 errors.
+    assert "lab, safe=0.6: fails (lab-same: -0." in said
+    assert "lab, blind=0.1/0.3: fails (lab-stranger" in said and "would pass by the looser reading" in said.split("lab, blind=0.1/0.3")[1]
+    assert "lab: the winner" not in said
+
+
+def test_a_better_guess_is_not_read_before_every_table_is_there(tmp_path):
+    read, files = guess_tables(tmp_path, "test", ["safe=0.6"], {}, short="lab-same")
+    with pytest.raises(SystemExit, match="lab-same has 1499 of 1500"):
+        read.main(files)
+    with pytest.raises(SystemExit, match="twice"):
+        read.main(files + files[:1])
+
+
+def test_the_setting_chosen_wins_back_most_and_keeps_to_half_among_copies(tmp_path, capsys):
+    names = ["odd=raise", "safe=0.3", "safe=0.9", "blind=0.1/0.3", "blind=0.1/0.5"]
+    gains = {"safe=0.3": 1.0, "safe=0.9": 2.0, ("B-same", "safe=0.9"): -1.5, "blind=0.1/0.3": 0.4, "blind=0.1/0.5": 0.8,
+             ("lab-same", "blind=0.1/0.3"): -0.7, ("B-same", "blind=0.1/0.5"): -0.9}
+    read, files = guess_tables(tmp_path, "choose", names, gains)
+    read.main(files)
+    # The stricter safeguard loses too much among copies. Neither blind share keeps to the half, so the one that loses least there.
+    assert "Chosen: safe=0.3, blind=0.1/0.3" in capsys.readouterr().out

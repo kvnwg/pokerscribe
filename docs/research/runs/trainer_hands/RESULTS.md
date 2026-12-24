@@ -1,6 +1,6 @@
 # How many hands a deal? 128 beats all of them (24 December 2026, $0)
 
-**Read, but for the bigger tree:** its test runs on six other machines (`pairs/README.md`). Second trainings at six players were planned and dropped for it, so each six-player figure is one training.
+**The bigger tree's test on six machines is read too, and it holds** (`pairs/README.md`, part B): with 128 hands it wins +1.85 ± 0.30 more at the exam's weak kinds than today's tree, and loses nothing we can see among strangers. Second trainings at six players were planned and dropped for it, so each six-player figure is one training.
 
 **The question** (`PLAN.md`). Today's trainer deals the trained player one hand and updates that one. The new trainer updates all 666 hands it could hold. Is a handful
 of hands on more deals better, with 200 card groups?

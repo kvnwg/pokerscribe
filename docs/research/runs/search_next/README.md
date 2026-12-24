@@ -19,8 +19,12 @@ R4 became the base file on 24 December, while this work ran. These lab files dif
   enough. A match for ten free machines is ready and waits (`streets/PLAN.md`).
 - **Search on the river passed its match on our lab files, big pots too** (`river/RESULTS.md`, 12,000 sessions, read once): +1.9 ± 0.3 among strangers with other card groups, +2.1 ± 0.4 at
   the three weak kinds. **On the outside bot's file the same search failed**: it won among copies only. **Our lab file's searcher also gains among five of the outside bot, +2.2 ± 0.5**
-  (`river/AMONG_B.md`), so different opponents alone don't undo it. Whether R4 gains is open: its river is finer than a lab file's. Whether the wrong guess is the trouble is being tested (`river/TRUTH.md`). What the exam needs: `river/FOR_THE_EXAM.md`. Why big pots can't sit there today, and what would lift that: `river/BAN.md`.
+  (`river/AMONG_B.md`), so different opponents alone don't undo it. Whether R4 gains is open: its river is finer than a lab file's. **How much a wrong guess of the others' hands costs is measured** (`river/truth/RESULTS.md`): 0.6 to 5.2 bb/100. Even without it, search would win only 0.2 to 1.3 on the outside bot's file
+  at the two tables that decide, but 1.1 to 6.0 on our lab file. What the exam needs: `river/FOR_THE_EXAM.md`. Why big pots can't sit there today, and what would lift that: `river/BAN.md`.
 - **Flop and river without the turn** would bring four fifths of the gain on paper for a sixth of the computing (`streets=flop+river`).
+- **One bot with both, the council and search on the river: not shown** (`both/RESULTS.md`, 5,880 sessions, read once). Among strangers it is +1.8 ± 0.3 ahead of the council alone, but at `amateur` a loss of 1 bb/100 isn't ruled out.
+  Its code isn't in main.
+- **Where all this stands, and what is open:** `HANDOVER.md`.
 
 ## Step 6.1: one page that says whether a searcher is any good
 

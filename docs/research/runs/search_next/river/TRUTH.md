@@ -1,5 +1,8 @@
 # Is a wrong guess of the others' hands what makes river search lose?
 
+**Read on 24 December, 19:17 UTC (`truth/RESULTS.md`).** The guess costs 0.6 to 5.2 bb/100, everywhere. But on the outside bot's file even the truth wins little: nothing shown at `learned` (that half stops here), +1.3 ± 0.3
+among five of our lab file (step 2 may be proposed). On our lab file there is much more to win.
+
 The plan, written on 24 December 2026, 17:36 UTC, before a line of its code and before any figure. $0, lab only. It adopts nothing. This is step 1 of `READING.md`. If its answer is no, it stops here.
 
 ## The idea

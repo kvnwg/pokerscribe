@@ -7,7 +7,7 @@
 - `PLAN.md` has both results and its answer is to train. This folder is on main.
 - The owner has said yes to the cap and to the trade-offs in `PLAN.md`, and has seen two figures: such a file is probably about 1 bb/100 behind R4 against the outside bot, and how far behind it
   is against bots that always raise the pot. The outside bot's file isn't today's best (`../../big_tree/LAUNCH.md`, "First of all", has the reason).
-- The rehearsal has run once on a real Debian 12 (`dry_run/README.md`, "Not done").
+- The rehearsal has run once on a real Debian 12: done on 24 December 2026, passed (`dry_run/README.md`, "The same on a real Debian 12").
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk.
 
