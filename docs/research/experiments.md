@@ -12055,7 +12055,9 @@ Our council on top of file B, read by our own reader. Page, rule and raw results
 - **Where B has no stored answer it plays a rule**, and the council took equally good players for weak ones because of it (on a toy 94% of them after 300 hands). Now such a move never speaks against
   anybody and the council is quiet for the rest of the hand: 0 of 200. On B that is 0.24 to 0.32% of the decisions at the weak kinds, 35% among five calling stations.
 - **Tried and worse:** writing nothing into the notes about such a hand. The gate then opened against 0.5 to 1% of the good players.
-- Not measured: strong players, attackers, and the faker who knows the council's rule, on B.
+- **The faker who knows the rule and holds B** (`council_on_b/FAKER.md`, seeds 1,317,159 and 1,317,160): the better of two tricks is worth **+1.3 ± 1.1 bb/100** over a session against five of the safer version, 5 are allowed. On our
+  lab file it was +1.6 ± 0.9.
+- Not measured there: strong players and attackers. The exam has asked about both since (below).
 - **B needs a machine that holds its 28 GB in memory.** With 14 GB the safer version's trial took 2 hours 50 minutes, most of it waiting for the disk.
 
 ## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
@@ -12169,6 +12171,33 @@ Rule, results, raw lines: `runs/outside_bot/council_on_b/STRONG.md`. Tuning seed
 - **Our searcher among five of the outside bot: +2.19 ± 0.54, with big pots +2.38 ± 0.55. The gain holds** (2,400 sessions, seed 1,316,669, the lab file of training 1,317,333, rule written first, read once;
   `river/AMONG_B.md`). So what made it lose on the outside bot's own file isn't simply that the others play differently. That file's river leaves less to repair.
 - Nothing is adopted.
+
+## The new trainer, how many hands a deal: 128 beat all 666 (24 Dec 2026, $0)
+
+Today's trainer updates one hand of the trained player on each deal, the new one all 666. With 200 card groups, is a handful on more deals better? Edge over a stranger that sorts cards differently, bb/100,
+all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and rules in `PLAN.md` there. One training of each at six and three players, two at four. Seeds 1,317,401 to 1,317,440.
+
+- **Six players, 40 minutes on 4 threads:** today's trainer +1.27, 8 hands +7.58, 32 hands +8.58, **128 hands +8.63**, all hands +8.12 (± 0.04 to 0.05 each, the cards only). 128 minus all hands on the same deals +0.51 ± 0.03.
+- **Four players:** 128 hands are +1.30 and +1.26 ahead of all hands in two trainings.
+- **The lead shrinks and lasts.** Three players, 128 hands over today's trainer after 22, 45, 67 and 90 minutes: +9.85, +6.01, +4.58, +3.83 (± 0.05 to 0.07). Each doubling leaves 0.61 to 0.68 of it at three, four and six players.
+  A quarter of the time with 128 hands beats today's trainer after all of it: more than 4 times less computing at three players.
+- **fcpa6 sees no price:** it wins +0.85 ± 1.28 more from 128 hands than from today's trainer's file (100,000 deals).
+- **On today's tree it isn't worth a paid file:** carried on to R4's length the gain is about +0.5 (+0.4 to +0.8, estimated), at the line, not above it.
+- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
+- The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
+
+## The outside exam: the outside bot's file with the safer council passes, R4 with river search doesn't (24 Dec 2026, $2.95)
+
+Two versions, against R4, on fresh cards. The outside bot's file (B) with our safer council on top, and R4 with search on the river. Rules and chances written before. Seeds 1,316,719 to 1,316,721. **`runs/exam/outside/RESULTS.md`**, plan in `PLAN.md` there.
+bb/100 over R4 in the same seat, both tests together:
+
+- **B with the council: adopt.** +0.85 ± 0.15 among strong files (all strangers to it), **+9.57 ± 0.32 at the weak tables**, clear in each test, nothing failed. fcpa6 wins +0.03 ± 2.72 more from it than from R+ (limit 10), wide-T far less.
+- **The council brings the whole gain at weak tables** (+10.11 ± 0.31 on the same cards) and costs nothing among strong files (+0.06 ± 0.07). B alone is -0.55 ± 0.11 at the weak tables and +0.79 ± 0.13 among strong files.
+- **R4 with river search: not adopted.** Nothing failed, no clear win: +3.34 ± 0.40 among five of R4, -1.74 ± 0.39 among five of the small stranger, +0.23 ± 0.22 among all strangers, +0.28 ± 0.22 at the weak tables.
+- **Beside B0** (it decides nothing): B with the council is ahead at `formula` (+7.4 ± 1.2) and `learned` (+4.2 ± 1.3) and level at `amateur` (-1.6 ± 1.5). In the first exam B0 led R4 by 6.3 ± 0.8.
+- **The exam is sound:** the four known bad versions refused, a second copy of R+ read 0, the known reading repeated.
+- **Not seen by it:** B is public and can't be trained further; no bot of somebody else sat there; the attackers test the file and not the council; nobody who fakes weakness (in the lab +1.3 ± 1.1 on B, 5 are allowed).
+- The owner was asked whether it becomes our bot. Nothing changes for our own files either way: they are compared with R4.
 
 ## Research notes (paraphrased, with sources)
 

@@ -26,7 +26,9 @@ keeps those in the bucket, so a new machine goes on where the last one stopped):
 9. ``exam-scorecard.md``, ``exam-reading.json`` and ``exam-ledger.csv``, rewritten after every step.
 10. BR6 against a file with another betting tree, in that tree. It is reported and decides nothing, so it comes last,
    and a failure there only puts its reason on the page.
-11. If the config names a file under ``before the flop``: that file's play before the flop, small enough to keep
+11. If the config has ``one more attacker``: what that setting of LBR6 wins from the agents it names, on the same deals (``exam-more-*.json``).
+   Not on the page, and it decides nothing either.
+12. If the config names a file under ``before the flop``: that file's play before the flop, small enough to keep
    (``exam-before-the-flop.pack``), for attacks on a free machine later. No question of the exam uses it, and a failure is only logged.
 
 Exits: 0 done, 75 on SIGTERM, 2 on a refusal, 1 on another failure (tools/cloud starts the job
@@ -73,6 +75,8 @@ ABS = ("river.abs", "turn.abs", "flop.abs")
 # ever uses, docs/research/runs/exam/first/PLAN.md), how long it may take, and how often it is started.
 OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2}
 BEFORE = "before the flop"      # the config's key for the last step
+MORE = "one more attacker"      # and for the step before it: {"setting", "against" (two agents or more), "deals", "seed"}
+POTS = ("all", "flops of three or more", "limped pots of three or more")
 
 
 # --- the config --------------------------------------------------------------------------------------
@@ -152,6 +156,27 @@ def together(lines: List[dict]) -> dict:
             "outside": {**counts[0], **{k: sum(c[k] for c in counts) for k in ("decisions", "asked", "refused", "bad_answers")},
                         "sources": {k: sum(c["sources"].get(k, 0) for c in counts) for c in counts for k in c["sources"]},
                         "examples": [e for c in counts for e in c["examples"]][:5]}}
+
+
+def by_pot(rows: Dict[str, str], deals: int) -> Dict[str, dict]:
+    """From the attacker's hands, one CSV for each agent: by kind of pot what it wins from each (A6, bb/100 of all its hands), and from the first agent
+    more than from each other one, deal by deal. As the bigger tree's free checks count it: a limped pot is one with a limp in it."""
+    sums, seats = {}, 1
+    for a, path in rows.items():
+        d = sums[a] = [[0.0] * deals for _ in POTS]
+        with open(path, newline="", encoding="utf-8") as f:
+            for x in csv.DictReader(f):
+                won, k, many = float(x["a6"]), int(x["deal"]), int(x["players"]) >= 3 and x["line"] != "no-flop"
+                seats = max(seats, int(x["replay"]) + 1)
+                for i, here in enumerate((True, many, many and "limp" in x["line"])):
+                    d[i][k] += won * here
+
+    def fig(v: Sequence[float]) -> List[float]:         # 100 chips are a big blind, so chips a hand are bb/100
+        f = R.figure(deals, sum(v) / seats, sum(x * x for x in v) / seats ** 2)
+        return [f.mean, f.se]
+    first = next(iter(rows))
+    return {pot: {**{a: fig(sums[a][i]) for a in rows}, "more": {a: fig([y - z for y, z in zip(sums[first][i], sums[a][i])]) for a in rows if a != first}}
+            for i, pot in enumerate(POTS)}
 
 
 def attacked(cfg: dict) -> Dict[str, str]:
@@ -239,6 +264,8 @@ def check_config(cfg: dict) -> None:
     need(set(cfg["pool"]) <= set(agents) and set(cfg["strangers"]) <= set(cfg["pool"]), "pool and strangers name agents")
     need({cfg["best"], cfg["fixed"]} <= set(agents), "best and fixed name agents")
     need(cfg.get(BEFORE) is None or cfg[BEFORE] in files, f"{BEFORE}: a file in files")
+    need(cfg.get(MORE) is None or (set(cfg[MORE]) == {"setting", "against", "deals", "seed"} and len(cfg[MORE]["against"]) > 1 and cfg[MORE]["deals"] > 1
+                                   and all(a in agents and not R.outside(cfg, a) for a in cfg[MORE]["against"])), f"{MORE}: a setting, agents of ours, deals and a seed")
     guests = [n for n in agents if R.outside(cfg, n)]
     for n in cfg["rows"]:
         need("kind" not in cfg["rows"][n], f"rows.{n}: its kind comes from its agent's name, not from here")
@@ -788,7 +815,26 @@ class Job:
             write_json(self.dir, R.br6_name(who), got)
             self.progress("own_tree", 1)
 
-    # --- 11: for later, not for this exam ---
+    # --- 11: one more attacker, reported only ---
+    def one_more_attacker(self) -> None:
+        """What another of LBR6's settings wins from each agent named, on the same deals (``MORE`` in the config). Nothing rests on it: the page
+        is written before, and a failure is written down instead of stopping the job."""
+        x = self.cfg.get(MORE)
+        name = R.PREFIX + "more-" + x["setting"] if x else ""
+        if not x or self.got(name + ".json"):
+            return
+        rows = {a: os.path.join(self.work, f"{name}-{a}.csv") for a in x["against"]}
+        try:
+            self.run_all({f"{name}-{a}": [
+                self.bins["search"], "lbr6", "--against", self.agent(a), "--settings", x["setting"], "--play", self.agent(self.cfg["fixed"]), "--load", "map",
+                "--deals", x["deals"], "--seed", x["seed"], "--threads", self.threads, "--line-rows", rows[a]] for a in x["against"]}, limit=1200)
+            got = {"wins": by_pot(rows, x["deals"])}
+        except (Failed, OSError, ValueError, KeyError) as e:
+            self.log(f"{name}: {e}")
+            got = {"why": "it failed (" + " ".join(str(e).split())[:200].replace("|", "/") + ")"}
+        write_json(self.dir, name + ".json", {**x, **got})
+
+    # --- 12: for later, not for this exam ---
     def before_the_flop(self) -> None:
         """One file's play before the flop, cut out and packed (``blueprint``'s ``before-the-flop`` and ``pack``). A program that can't
         do that yet refuses at once, and the exam is done all the same."""
@@ -825,7 +871,7 @@ class Job:
         os.makedirs(self.work, exist_ok=True)
         try:
             for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.look, self.play,
-                         self.attackers, self.br6, self.play_last, self.read, self.own_tree, self.before_the_flop):
+                         self.attackers, self.br6, self.play_last, self.read, self.own_tree, self.one_more_attacker, self.before_the_flop):
                 if self.stop.is_set():
                     raise Stopped()
                 t0 = time.monotonic()

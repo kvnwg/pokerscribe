@@ -35,7 +35,7 @@ import os
 import re
 import signal
 import sys
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 from tools.fast_trainer import job as FT
 from tools.fast_trainer import read as F
@@ -54,12 +54,17 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
     return {rel: sha256_of(os.path.join(root, rel)) for rel in PYTHON_FILES}
 
 
-def check_config(cfg: dict) -> None:
-    def need(ok: bool, what: str) -> None:
-        if not ok:
-            raise Refused(f"the config: {what}")
+def need(ok: bool, what: str) -> None:
+    if not ok:
+        raise Refused(f"the config: {what}")
 
-    need(cfg.get("format") == FORMAT and cfg.get("kind") == KIND, f"format {FORMAT}")
+
+def todays_trainer(training: dict) -> None:
+    need("every_hand" not in training, "training is by today's trainer")
+
+
+def check_config(cfg: dict, form: str = FORMAT, kind: str = KIND, trainer: Callable[[dict], None] = todays_trainer) -> None:
+    need(cfg.get("format") == form and cfg.get("kind") == kind, f"format {form}")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None
          and isinstance(cfg.get("sources"), dict),
          "no build or sources: LAUNCH.md's settings step fills them in")
@@ -67,8 +72,9 @@ def check_config(cfg: dict) -> None:
     need(cfg["agents"] == {"R4": cfg["files"]["R4"]["file"]}, "the agents")
     t = cfg["training"]
     spec = t["trainer"]["spec"]["training"]
-    need("every_hand" not in spec and "dense" in spec and "pruning" not in spec and len(spec.get("linear") or []) == 2,
-         "training is dense, by today's trainer, without pruning, its linear weighting fixed beforehand")
+    trainer(spec)
+    need("dense" in spec and "pruning" not in spec and len(spec.get("linear") or []) == 2,
+         "training is dense, without pruning, its linear weighting fixed beforehand")
     need(t["trainer"].get("streamed_export") is True, "a file made in memory doesn't fit")
     need(spec["threads"] == t["cores"], "training is on all the cores")
     need(len(t["minutes"]) == len(LABELS) and t["minutes"] == sorted(set(t["minutes"]))
@@ -143,19 +149,24 @@ def curve(files: List[dict], figs: Dict[str, dict]) -> List[dict]:
 
 
 class Job(FT.Job):
+    FORMAT, KIND, STAGES = FORMAT, KIND, STAGE_PREFIX     # tools/hands_file has its own
+
     def log(self, text: str) -> None:
-        print(f"big-tree: {text}", file=self.err, flush=True)
+        print(f"{self.KIND}: {text}", file=self.err, flush=True)
 
     def check_job(self) -> None:
-        check_config(self.cfg)
+        self.check_config()
         saved = read_json(self.dir, J.JOB)
         if saved is None:
-            write_json(self.dir, J.JOB, {"format": FORMAT, "fingerprint": self.fingerprint})
+            write_json(self.dir, J.JOB, {"format": self.FORMAT, "fingerprint": self.fingerprint})
         elif saved.get("fingerprint") != self.fingerprint:
             raise Refused(f"this run was started with another config ({saved.get('fingerprint')})")
         src = read_json(self.dir, J.SOURCES)
         if src is not None and src.get("bad"):
             raise Refused(f"{J.SOURCES}: {'; '.join(src['bad'])}")
+
+    def check_config(self) -> None:
+        check_config(self.cfg)
 
     def builds(self) -> None:
         """Nothing to build: the matches are the trainer's own program."""
@@ -163,7 +174,7 @@ class Job(FT.Job):
     def session(self, name: str, calibrate: bool, **config) -> tuple:
         """One start of the trainer, going on from its checkpoint if there is one."""
         t = json.loads(json.dumps(self.cfg["training"]["trainer"]))
-        t.update(stage_prefix=STAGE_PREFIX, **config)
+        t.update(stage_prefix=self.STAGES, **config)
         write_json(self.dir, name, t)
         if self.stop.is_set():
             raise Stopped()
@@ -196,7 +207,7 @@ class Job(FT.Job):
             rec = points(self.cfg, speed["iterations_per_second"], speed["trained"])
             write_json(self.dir, POINTS, rec)
         for label, at in zip(LABELS, rec["at"]):
-            self.cfg["agents"][label] = f"{STAGE_PREFIX}-{at}.bps"
+            self.cfg["agents"][label] = f"{self.STAGES}-{at}.bps"
         return rec
 
     def train(self, pts: dict) -> List[dict]:
@@ -207,15 +218,19 @@ class Job(FT.Job):
             rec = self.trained(pts, peak)
             write_json(self.dir, TRAINING, rec)
             self.summarize()
-        for x in rec["files"]:
+        self.whole(rec["files"])
+        return rec["files"]
+
+    def whole(self, files: List[dict]) -> None:
+        for x in files:
             full = self.path(x["file"])
             if not os.path.isfile(full) or os.path.getsize(full) != x["bytes"] \
                     or sha256_of(full) != x["sha256"]:
                 raise Refused(f"{x['file']} is not the file this run trained")
-        return rec["files"]
 
-    def trained(self, pts: dict, peak: int) -> dict:
-        """Each file's cost from the trainer's own log, and the memory."""
+    def trained(self, pts: dict, peak: int, known: Sequence[dict] = ()) -> dict:
+        """Each file's cost from the trainer's own log, and the memory. ``known``: the records of the
+        first files, which aren't read again."""
         gap = F.hole(J.read_jsonl(self.path("log.jsonl")), pts["at"][-1])
         if gap:     # the files are good; only their cost would read too low
             self.log(f"the trainer's log.jsonl misses iterations {gap[0]:,} to {gap[1]:,}")
@@ -223,9 +238,9 @@ class Job(FT.Job):
                  if x.get("event") == "stage"}
         log = [x for x in J.read_jsonl(self.path(J.TRAIN_LOG)) if x.get("resident_bytes")]
         cores = self.cfg["training"]["cores"]
-        files = []
-        for label, at in zip(LABELS, pts["at"]):
-            name, line = f"{STAGE_PREFIX}-{at}.bps", lines.get(at)
+        files = list(known)
+        for label, at in list(zip(LABELS, pts["at"]))[len(files):]:
+            name, line = f"{self.STAGES}-{at}.bps", lines.get(at)
             if not os.path.isfile(self.path(name)):
                 raise Failed(f"the trainer finished without {name}")
             if line is None or not line.get("train_seconds"):
@@ -269,14 +284,14 @@ class Job(FT.Job):
         recs = {k: read_json(self.dir, f"{PREFIX}{k}.json")
                 for k in ("speed", "points", "training", "curve")}
         write_json(self.dir, J.SUMMARY, {
-            "format": FORMAT, "kind": KIND, "phase": self.cfg["phase"], "build": self.cfg["build"],
+            "format": self.FORMAT, "kind": self.KIND, "phase": self.cfg["phase"], "build": self.cfg["build"],
             "complete": complete, "outcome": outcome, **recs,
             "machine": {"cores": os.cpu_count(), "memory_bytes": R0.total_memory()}})
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    p = argparse.ArgumentParser(prog="python -m tools.big_tree.job",
-                                description=__doc__.split("::")[0])
+def main(argv: Optional[Sequence[str]] = None, kind: type = Job, prog: str = "tools.big_tree.job",
+         about: str = __doc__) -> int:
+    p = argparse.ArgumentParser(prog=f"python -m {prog}", description=about.split("::")[0])
     p.add_argument("--config", required=True)
     p.add_argument("--checkpoint-dir", required=True)
     p.add_argument("--resume", action="store_true",
@@ -289,7 +304,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     a = p.parse_args(argv)
     with open(a.config, encoding="utf-8") as f:
         text = f.read()
-    job = Job(json.loads(text), a.checkpoint_dir, engine=R0.engine_binary(a.engine),
+    job = kind(json.loads(text), a.checkpoint_dir, engine=R0.engine_binary(a.engine),
               config_text=text, cores=a.cores, tick_seconds=a.tick)
     signal.signal(signal.SIGTERM, job.on_signal)
     try:

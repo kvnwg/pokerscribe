@@ -198,22 +198,27 @@ fn train(game: TableGame<Made>, cfg: MccfrConfig) -> Mccfr<TableGame<Made>> {
 }
 
 /// On real cards: the traversal's regrets and sums are those of playing every hand by itself
-/// through the game's own rules.
+/// through the game's own rules, all of them or the ones drawn for the deal.
 #[test]
 fn an_update_is_the_sum_over_the_hands() {
-    let cfg = MccfrConfig::new(Sampling::EveryHand, 5);
-    for (players, stack_bb, rules, rounds) in [
-        (2, 12, rules(false, 0), 6),
-        (3, 8, rules(true, 10), 4),
-        (6, 4, rules(false, 0), 3),
+    for (players, stack_bb, rules, rounds, keep) in [
+        (2, 12, rules(false, 0), 6, None),
+        (3, 8, rules(true, 10), 4, None),
+        (6, 4, rules(false, 0), 3, None),
+        (2, 12, rules(false, 0), 12, Some(300)),
+        (3, 8, rules(true, 10), 20, Some(32)),
+        (6, 4, rules(false, 0), 20, Some(8)),
     ] {
         let slow_game = game(players, stack_bb, rules);
         let mut slow = Slow::new(&slow_game, slow_game.groups(), 5);
+        slow.keep = keep.map(|k| k as usize);
+        let mut cfg = MccfrConfig::new(Sampling::EveryHand, 5);
+        cfg.hands_per_deal = keep;
         let mut fast = train(game(players, stack_bb, rules), cfg);
         for _ in 0..rounds {
             slow.iterate();
             fast.run(1);
-            slow.check(&format!("{players} seats"), &fast, 0.02);
+            slow.check(&format!("{players} seats, {keep:?} hands"), &fast, 0.02);
         }
     }
 }

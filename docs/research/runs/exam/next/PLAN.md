@@ -10,7 +10,7 @@ and the file doesn't exist yet.** The owner says yes or no to its training first
 | The fixed file | R+, in the same seat too. The attackers are read against it |
 | Strong files | R4, the small stranger, the outside bot, our second stranger. Both seatings |
 | Weak tables | The three kinds, new players every session. The seven old tables, reported, for the second and last time |
-| Attackers | fcpa6 100,000 deals, wide-T 22,000. BR6 in the new tree: the last step, reported |
+| Attackers | fcpa6 100,000 deals, wide-T 22,000. BR6 in the new tree, and after it `off6` against the new file and R4 (fcpa6 with half-pot and two-pot raises, which the new tree doesn't have): both reported only |
 | Judging seeds, never used | 1,316,713 (test 1), 1,316,714 (test 2), 1,316,715 (attackers and BR6) |
 
 The limits and the sizes are the first exam's. Two things are new since then: R4 sits where R+ sat (`engine/crates/exam/README.md`, "Today's best and
@@ -56,7 +56,7 @@ the tables are all there is, and the owner decides on that.
 
 ## Time and price
 
-`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2 hours 10 minutes and $3.25. Cap $4** (2.6 hours). From the first exam's real 77 minutes:
+`c4a-highcpu-64`, Spot, $1.52 an hour. **About 2 hours 10 minutes and $3.30. Cap $4** (2.6 hours). From the first exam's real 77 minutes:
 
 | Part | Minutes | Why |
 | --- | --- | --- |
@@ -64,6 +64,7 @@ the tables are all there is, and the owner decides on that.
 | The tables | 37 | The same three files at the same tables. The outside bot sets the pace |
 | BR6 against R+, `likeliest` and `cut` | 30 | It trains three times as long now. It was 10 |
 | **The page is there** | **about 80** | |
+| `off6` against both files, 100,000 deals each | 1 | About $0.03. 4,000 hands a second on 4 threads (measured), 16 times that on 64 cores (estimated) |
 | BR6 in the new tree | 49 | 5,060M iterations, for the larger file. An estimate: 1.75M a second, and it was 1.85M for L4096 |
 
 If BR6 in the new tree is slow it stops after 60 minutes. That is still inside the cap.
