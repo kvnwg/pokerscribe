@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
 CONF = os.path.expanduser("~/.config/pokerscribe")
 ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
-SETTINGS, CONFIG = "cloud-outside.env", "outside-launch.json"
+# The second start (LAUNCH.md) has files of its own: the first one's stay as they were.
+EXAMPLE, SETTINGS, CONFIG = "cloud-outside.env.example", "cloud-outside-2.env", "outside-launch-2.json"
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
@@ -33,7 +34,7 @@ def settings(conf: str = CONF) -> str:
     with open(os.path.join(conf, "cloud-s1b-bp2-a0.env"), encoding="utf-8") as f:
         old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
     out = []
-    with open(os.path.join(HERE, SETTINGS + ".example"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
         for line in f:
             k = line.split("=", 1)[0]
             out.append(f"{k}={old[k]}\n" if k in ACCOUNT else f"{k}={cfg}\n" if k == "TRAINER_CONFIG" else line)

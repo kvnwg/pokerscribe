@@ -297,12 +297,21 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
             out["attacks"][s] = attack(cfg, got, s, r["agent"], r["fixed"])
     if r["br6"] is True:
         a, b = got.get(br6_name(r["agent"])), got.get(br6_name(r["fixed"]))
-        if r["agent"] == r["fixed"]:
+        if out["same tree"] is False:
+            out["own tree"] = own_tree(a, b)
+        elif r["agent"] == r["fixed"]:
             out["br6"] = Fig(0.0, 0.0)
         elif a and b:
             out["br6"] = Fig(a["value"] - b["value"], math.hypot(a["se"], b["se"]))
-            out["br6 alone"] = [Fig(x["value"], x["se"]) for x in (a, b)]
     return out
+
+
+def own_tree(a: Optional[dict], b: Optional[dict]) -> dict:
+    """What BR6 wins from a file in its own betting tree, beside the fixed file in its: ``figures`` once both are
+    there, else ``why`` not. It is the job's last step, and no verdict waits for it or rests on it."""
+    if a and b and "value" in a:
+        return {"figures": [Fig(x["value"], x["se"]) for x in (a, b)], "why": None}
+    return {"figures": None, "why": (a or {}).get("why", "it is the last step, and it isn't done yet")}
 
 
 def beside_b0(cfg: dict, got: Dict[str, dict], r: dict, test: int, table: str) -> Optional[dict]:
@@ -398,9 +407,10 @@ def judge(r: dict, m: dict) -> dict:
     # BR6 always has a line. Between two trees it can't be compared: then fcpa6 and wide-T decide.
     f, same = m["br6"], m["same tree"]
     if r["br6"] is True and same is False:
+        own = m["own tree"]
         cond("br6", "attacker BR6: the tree is another one, so fcpa6 and wide-T decide. " + (
-            "Not played yet" if f is None else "What BR6 wins in the file's own tree and in the fixed file's: "
-            + " and ".join(show(x) for x in m["br6 alone"])), "open" if f is None else "reported")
+            f"In its own tree: not read, because {own['why']}" if own["figures"] is None else
+            "What BR6 wins in the file's own tree and in the fixed file's: " + " and ".join(show(x) for x in own["figures"])), "reported")
     elif r["br6"] is True:
         cond("br6", "attacker BR6", "open" if f is None or same is None else "holds" if f.mean < BR6 else "fails", f, BR6)
     else:       # a plain file can't talk its way out of it
@@ -430,7 +440,7 @@ def judge(r: dict, m: dict) -> dict:
 
 def played(r: dict, m: dict) -> bool:
     """Whether a version has sat everything its row asks for."""
-    return not (m["missing"] or any(not a["done"] for a in m["attacks"].values()) or (r["br6"] is True and m["br6"] is None))
+    return not (m["missing"] or any(not a["done"] for a in m["attacks"].values()) or (r["br6"] is True and m["same tree"] is not False and m["br6"] is None))
 
 
 def failed(j: dict) -> set:

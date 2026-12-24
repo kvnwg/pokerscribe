@@ -1,0 +1,36 @@
+{
+ "cut": {
+  "made": [
+   "{\"by_street\":[{\"changed\":456145,\"mean_moved\":0.0041423834094399615,\"street\":\"preflop\",\"visited\":3632929},{\"changed\":3288901,\"mean_moved\":0.0064813359562911526,\"street\":\"flop\",\"visited\":17154364},{\"changed\":9321406,\"mean_moved\":0.007911784819873124,\"street\":\"turn\",\"visited\":39388080},{\"changed\":23826459,\"mean_moved\":0.00909932868754511,\"street\":\"river\",\"visited\":84557506}],\"bytes\":5881958733,\"changed\":36892911,\"command\":\"post-process\",\"how\":{\"at\":0.1,\"kind\":\"threshold\"},\"info_sets\":1384710084,\"iterations\":1024000000,\"load_seconds\":3.878991803,\"mean_moved\":0.008341426929943097,\"out\":\"/var/lib/pscloud/checkpoints/work/cut.bps\",\"peak_resident_bytes\":6356070400,\"seconds\":18.464384155,\"strategy\":\"/var/lib/pscloud/checkpoints/strategy-1024000000.bps\",\"threads\":64,\"visited\":144732879}"
+  ],
+  "sha256": "ef43f2fbea1e97493cb4188eed8bf4ba2ea4e9620132a02ad657625509b4503d"
+ },
+ "likeliest": {
+  "made": [
+   "{\"by_street\":[{\"changed\":2268012,\"mean_moved\":0.2286672735010987,\"street\":\"preflop\",\"visited\":3632929},{\"changed\":10965569,\"mean_moved\":0.22067201254900487,\"street\":\"flop\",\"visited\":17154364},{\"changed\":25307911,\"mean_moved\":0.20361367836504587,\"street\":\"turn\",\"visited\":39388080},{\"changed\":55565888,\"mean_moved\":0.18751373375075492,\"street\":\"river\",\"visited\":84557506}],\"bytes\":5881958721,\"changed\":94107380,\"command\":\"post-process\",\"how\":{\"kind\":\"purify\"},\"info_sets\":1384710084,\"iterations\":1024000000,\"load_seconds\":3.877960533,\"mean_moved\":0.19685827928828684,\"out\":\"/var/lib/pscloud/checkpoints/work/likeliest.bps\",\"peak_resident_bytes\":6356316160,\"seconds\":18.46763036,\"strategy\":\"/var/lib/pscloud/checkpoints/strategy-1024000000.bps\",\"threads\":64,\"visited\":144732879}"
+  ],
+  "sha256": "a78da7122c6facc0ebec2ffe7f93e418c0b4383a64947c189c3cfb4e6296b3f3"
+ },
+ "small": {
+  "cards": {
+   "flop.abs": "c3cb349a411f571c6d2c24c79b992dff3b5ee26ba758c20218b0694d62bbcb6b",
+   "river.abs": "2b26d223453183f6509785e86aa28b3636ebd73615c14333caefe93a7af0f64d",
+   "turn.abs": "6d3f2a4facf4723f84374721c1d03c045f809f90ac82eb2c5af5939073aeeab1"
+  },
+  "made": [
+   "{\"avg\":\"Opp\",\"cpu\":1583.591247009,\"ends_per_it\":282.9718701501877,\"file\":\"/var/lib/pscloud/checkpoints/work/small-train/small-60.bps\",\"hands\":0,\"it_per_cpu_s\":4036.0,\"it_per_wall_s\":106528.0,\"iterations\":6392000,\"mode\":\"vec\",\"nodes_per_it\":472.33709746558196,\"own_nodes_per_it\":107.10316911764706,\"rows_gb\":0.214533744,\"rss_gb\":0.933085184,\"stage\":60.0,\"threads\":32,\"visited\":8031824,\"wall\":60.002905683}"
+  ],
+  "sha256": "c97ba2ca5585e3874b116812ff60d3c7f8dc16a597a612c4da3997792d552f20"
+ },
+ "stranger": {
+  "cards": {
+   "flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
+   "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+   "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333"
+  },
+  "made": [
+   "{\"avg\":\"Opp\",\"cpu\":6501.781547902,\"ends_per_it\":286.0344230921761,\"file\":\"/var/lib/pscloud/checkpoints/work/stranger-train/stranger-240.bps\",\"hands\":0,\"it_per_cpu_s\":4072.0,\"it_per_wall_s\":110317.0,\"iterations\":26476500,\"mode\":\"vec\",\"nodes_per_it\":479.2163002662739,\"own_nodes_per_it\":106.68721537967632,\"rows_gb\":0.261298528,\"rss_gb\":0.981024768,\"stage\":240.0,\"threads\":32,\"visited\":10207155,\"wall\":240.002878381}"
+  ],
+  "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd"
+ }
+}

@@ -80,7 +80,7 @@
   "deals": 19200
  },
  "money": {
-  "cap": 5.0,
+  "cap": 4.8,
   "price_per_hour": 1.52,
   "before_the_job": 0.2
  }

@@ -6,8 +6,8 @@ plan, moved to the front after the outside review).
 Nobody had ever measured our six-player bot against a strong bot that somebody else made. This folder makes
 that possible, and holds the first readings.
 
-**The answer so far.** A small file of ours, trained for one hour on 4 cores, loses to the outside bot's plain file by 2 to 3.4
-bb/100. Both sides played without search. **Our full-size file hasn't played it yet**: `PLAN_FULL_SIZE.md`.
+**The answer.** Our best plain file is behind the outside bot's plain file by **1.41 ± 0.15** bb/100 (24 December, $1.09,
+`full_size/RESULTS.md`). A small file of ours, trained for one hour on 4 cores, was behind by 2 to 3.4. Both sides played without search.
 
 ## Where it stands
 
@@ -18,7 +18,7 @@ bb/100. Both sides played without search. **Our full-size file hasn't played it 
 | 3. The adapter, with tests that need no download | Done (`engine/crates/outside`) |
 | 4. The proof | **Passed**, all four parts |
 | 5. First strength reading at lab scale | **Done**, repeated on fresh deals |
-| 6. One-page plan for a full-size match | Written, `PLAN_FULL_SIZE.md`. Nothing is launched |
+| 6. The full-size match | **Done** on 24 December: both our files are behind, `full_size/RESULTS.md` |
 
 ## The bot
 
@@ -154,8 +154,8 @@ More training still helps a lot. On the first deals, the same file after 15 minu
 
 **What it can't show**
 
-- **Whether our real bot is stronger or weaker than theirs.** Our full-size files were trained far longer. It would be a
-  guess to carry the trend on to them.
+- **Whether our real bot is stronger or weaker than theirs.** Our full-size files were trained far longer. (Measured since:
+  `full_size/RESULTS.md`.)
 - Anything about search. It was off on both sides. By its author's own test, their search adds 8.7 ± 1.4
   bb/100 at a table of five SHARINGAN-1 files without search (the author gives 95% ranges; here they are one standard error).
 - Which part of the gap comes from training, from the bet sizes or from the card groups. The two bots differ in all three.
@@ -165,7 +165,7 @@ More training still helps a lot. On the first deals, the same file after 15 minu
 
 ## Seeds
 
-1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). Used: 1,316,901 to 1,316,908 and, for debugging and the ARM check, 1,316,912. The author's program ran on its own default seed 1.
+1,316,901 to 1,316,950 (`docs/research/seeds.json`, "outside-bot"). Used: 1,316,901 to 1,316,908, for debugging and the ARM check 1,316,912, and in the full-size match 1,316,913 to 1,316,917. The author's program ran on its own default seed 1.
 
 ## Files
 
