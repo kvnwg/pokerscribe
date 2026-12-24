@@ -68,7 +68,9 @@ known bad version that the config lists under `faulty`.
 ### Before the exam decides about a version
 
 - The trial has passed, and BR6 refused `cut` in it (`docs/research/runs/exam/trial/PLAN.md`).
-- Two full-size strangers are in: the outside bot, and one of our own files on other card tables.
+- Two full-size strangers are in: the outside bot, and one of our own files on other card tables. The outside bot is in
+  every version's config (`docs/research/runs/exam/strangers/outside_bot/`). Ours joins by itself once its training has
+  passed and `docs/research/runs/exam/strangers/second/file.json` names its file.
 - Both seatings: one old among five new, too. A no-loss limit of its own, the same numbers, never counted as a win.
 - The seven old tables, played and reported for two more cycles.
 - B0's score at the three weak kinds, before anybody claims to beat weak players.
@@ -97,7 +99,11 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 ```
 
 - **Another strong file**: add it to `files`, `agents` and `pool` in the config, and to `strangers`
-  if it sorts cards differently. An outside bot is one more name in `agents`.
+  if it sorts cards differently.
+- **The outside bot** is the word `outside` as an agent's value, and one of the `strangers`. The job runs it only through
+  `tools/outside_bot/bot.py`: checked, built and locked up there. It plays beside the other tables in parts, and has a
+  size of its own (`"outside": 9000` in the version's `sessions`). By hand, inside its lock: `exam play --table
+  strong:outside:127.0.0.1:8391-8398`.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
@@ -225,6 +231,8 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,616 | The thinking step on a file with 200 card groups, against a 10-group stranger, copies and the weak tables |
 | 1,316,617 | The repaired multiway search on the small file (the healthy twin of `big-pot`) |
+| 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
+| 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 
 ## How they compare with real people

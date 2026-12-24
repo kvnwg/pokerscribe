@@ -576,6 +576,7 @@ class Job:
                 write_json(self.dir, LOCK, {"checks": bot.checks})
                 self.log(f"the outside bot is locked up and answers after {time.monotonic() - t0:.0f} s")
                 for x in todo:
+                    t0 = time.monotonic()
                     self.played(x["name"], x, self.alone(x["name"][:-5], bot.beside(self.table(x, o["threads"])), limit=7200))
                     self.log(f"{x['name']}: {time.monotonic() - t0:.0f} s")
             except Refused as e:
