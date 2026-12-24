@@ -1,0 +1,2 @@
+{"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+ "training": {"seed": 1317388, "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0, "dense": {}, "every_hand": true, "linear": [450000, 18000000]}}
