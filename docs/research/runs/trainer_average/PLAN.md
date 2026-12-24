@@ -113,6 +113,27 @@ d is the edge over A at 18M rounds. One doubling of rounds was worth 1.07 bb/100
 
 For scale: p3 of the failed run needs about +1.6 to tie R+ at 6.8 times less computing.
 
+### Added after 4.5M rounds were read, before 9M (24 December 2026, 02:45 UTC)
+
+**What 4.5M showed** (measured, 400,000 deals, half the difference of the two seatings, bb/100): B - A -0.06 ± 0.01, D - A 0.00 ± 0.01, C - A +2.29 ± 0.02,
+C - B +2.37 ± 0.02, **Last - A +9.64 ± 0.03**.
+
+**Why C and Last can't be taken at face value.** The current strategy is what did best against how the others played so far, on average. And that average is
+A. So Last, and in part C, is close to a counter strategy to the very file it is measured against. It can beat A by a lot and still be a worse player. In Leduc Last is
+more than 100 times further from perfect play than A, and C 5 times.
+
+The reading rule above stays as it is, and I report what it says. But it was written for a file that has less luck in it, not for one that may counter A. So
+if C passes, three checks go next to the result, fixed here before any of them runs:
+
+1. **Leduc, exact:** what C and Last win from A head to head, beside their distance from perfect play. If they beat A there too while being further from perfect play, the
+   mechanism is real and an edge over A isn't strength.
+2. **A stranger:** today's trainer (one dealt hand, another seed) on the same tree and tables makes a file Z. C, Last and A each play Z, both seatings, same deals. C's edge
+   counts as strength only if C also does better than A against Z, by 3 standard errors, and by at least half of its edge over A.
+3. **Attackers:** fcpa6 and wide-T against A, C and Last at 18M on the same deals. C must not lose more than A by 2.5 standard errors.
+
+If C passes the rule but fails check 2 or 3, I report "passes as written, but not shown to be stronger" and leave the decision to the manager. Seeds: Z trains on 1,317,391, its
+matches 1,317,392 and 1,317,393 (from the held ones).
+
 ## Reported, never decides
 
 The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time
@@ -132,4 +153,4 @@ allows.
 | 18M rounds in place of 36M | None for the decision. The gain should shrink with more rounds, so 36M would show less | The next full-size test |
 
 Seeds 1,317,361 to 1,317,400 (`docs/research/seeds.json`, "trainer-average"): Leduc 361 to 370, the training 371, speeds 372, matches 373 to 379,
-attackers 380 and 381, tests and pilots (never read for strength) 382 to 385, checks of a combined version 386 to 390. The rest is held.
+attackers 380 and 381, tests and pilots (never read for strength) 382 to 385, checks of a combined version 386 to 390, the stranger Z 391 (training), 392 and 393 (matches). The rest is held.
