@@ -4,18 +4,20 @@ What stands behind `PLAN.md`. `length.py` prints the sums on length and price.
 
 ## What was known before the free check
 
-**Does a tree with limps pay at full size? Yes.** The exam's trial (24 December, its page is still to come) played L4096, Route L's file: today's tree plus
-the limps, 4.1 billion iterations. In bb/100 more than R+, same seat, same cards:
+**The first real exam** (24 December; the figures are the manager's, its page isn't on main yet). In bb/100 more than R+, same seat, same cards:
 
-| Against | R4, today's tree | L4096, with limps |
+| Against | R4, today's tree: **adopted** | L4096, with limps: **refused** |
 | --- | --- | --- |
-| Strong files | +1.23 ± 0.11 | **+1.78 ± 0.14** |
-| All weak tables | +0.78 ± 0.11 | **+4.26 ± 0.15** |
-| Weak players learned from recorded hands | -0.65 ± 0.20 | +1.33 ± 0.27 |
-| What fcpa6 wins more | -1.27 ± 2.55 | +0.42 ± 3.01 |
-| What wide-T wins more | +10.51 ± 3.45 | -14.83 ± 9.17 |
+| Strong files, all four | +1.11 ± 0.11 | +0.85 ± 0.13 |
+| Strangers only | +1.00 ± 0.12 | +0.68 ± 0.16 |
+| Of them the outside bot | +0.84 ± 0.25 | -0.57 ± 0.32 |
+| All weak tables | +0.75 ± 0.11 | **+4.09 ± 0.15** |
+| Weak players learned from recorded hands | -0.51 ± 0.20 | +0.96 ± 0.27 |
+| What fcpa6 wins more | -2.58 ± 2.50 | **+8.04 ± 1.51** (the limit is 10, error included) |
+| What wide-T wins more | +3.54 ± 4.97 | -8.54 ± 9.27 |
 
-So **L4096 is the file to beat**, though it isn't adopted: at its own gate on 17 December both attackers won too much from it (fcpa6 +9.27 ± 3.38, wide-T +11.89 ± 8.64).
+L4096 minus R4 on the same cards: -0.25 ± 0.12 among strong files, +3.33 ± 0.15 at the weak tables. The exam's trial had read the limps the same way at the
+weak tables, and fcpa6 at +0.42 ± 3.01.
 
 **What this tree has that Route L's hasn't:** the two extra raises. It is 13% bigger. **In the lab they bought safety, not winnings:**
 
@@ -26,35 +28,34 @@ So **L4096 is the file to beat**, though it isn't adopted: at its own gate on 17
 | Weaker players (one each) | +7.2 ± 2.2 | +6.1 ± 2.0 |
 | Among strong strangers | never played | +0.09 ± 0.12 |
 
-Among copies Route L's tree was ahead by about 1, which never decides. The two were never played beside each other among strangers. The free check does it now
-(question 7 of `free_check/README.md`).
+The lab's +6.4 for Route L's tree came true at full size (+8.0). Whether its 0.0 for this tree does is the question of this run. The free check repeats both on new
+trainings, and plays the two trees among strangers for the first time (questions 5 and 7 of `free_check/README.md`).
 
 ## How long: 5 hours of training, saved at 37.5, 75, 150 and 300 minutes
 
-**What 5 hours give.** Today's trainer made 754,613 iterations a second on today's tree on this machine, in its first minute. The bigger tree
-runs at 0.71 of that (`free_check/README.md`, "Speed"). That is 9.6 billion iterations, and up to 13 billion if it speeds up as R4's training did:
-2.1 to 2.8 times L4096's training for each situation, and 0.8 to 1.1 times R4's.
+**What 5 hours give.** Our second stranger, trained on this machine on 24 December, made 646,750 iterations a second in its first half and 636,694 in its
+second, on today's tree (`../exam/strangers/second/RESULTS.md`). The bigger tree runs at 0.71 of that (`free_check/README.md`, "Speed"): about 452,000. In 5 hours
+that is 8.1 billion iterations: 1.8 times L4096's training for each situation, and 0.7 times R4's.
 
-**Does it still need R4's training a situation? No.** L4096 had 0.4 times that, and was ahead of R4 already. Its level takes this tree about 2 hours. What the
-hours after that buy depends on what counts, so `length.py` works it out both ways: training for each situation, or simply iterations. All of it is estimated, among
-files of one kind. The project's line is 0.025 bb/100 a dollar (`ROADMAP.md`, 2.10).
+**Does it need R4's training a situation?** Not to win at weak tables: L4096 had 0.4 times that, and wins there by far. Among strong files L4096 is 0.25 behind R4.
+If only training a situation counted, it would be 0.62 behind. If only iterations counted, level. So the truth lies in between, and `length.py` works out both. All of it is
+estimated, among files of one kind. The project's line is 0.025 bb/100 a dollar (`ROADMAP.md`, 2.10).
 
-| Hours of training | More than L4096's training gives | What the last hour buys, a dollar | The whole run |
+| Hours of training | More than L4096 among strong files | What the last hour buys, a dollar | The whole run |
 | --- | --- | --- | --- |
-| 3 | +0.2 to +0.4 | 0.10 to 0.26 | $6.50 |
-| 4 | +0.3 to +0.6 | 0.05 to 0.14 | $8.10 |
-| **5** | **+0.3 to +0.7** | **0.03 to 0.09** | **$9.70** |
-| 6 | +0.4 to +0.8 | 0.02 to 0.06 | $11.30, no room for a Spot stop under $12 |
-| 8 | +0.4 to +0.9 | 0.01 to 0.04 | $14.60 |
+| 3 | about +0.1 | 0.13 to 0.28 | $6.50 |
+| 4 | +0.2 to +0.3 | 0.07 to 0.15 | $8.10 |
+| **5** | **+0.25 to +0.45** | **0.04 to 0.10** | **$9.70** |
+| 6 | +0.3 to +0.55 | 0.03 to 0.07 | $11.30, no room for a Spot stop under $12 |
+| 8 | +0.35 to +0.7 | 0.02 to 0.04 | $14.60 |
 
-**So 5 hours stays.** It is the longest that passes the line both ways, and the longest that fits the cap with a Spot stop. 4 hours would save $1.60 and cost
-0.05 to 0.15. The last checkpoint is kept until the exam is read, so
+**So 5 hours stays:** the longest that fits the cap with a Spot stop. The last checkpoint is kept until the exam is read, so
 more hours can be bought later, from where this run stopped, if the four files still rise.
 
 **The saving points.** The job trains for 20 minutes, saves and stops. It reads the speed over the second 10 minutes, turns the four times
 into iterations with a factor of 1.0 for the later speed, writes them down and trains on from where it stopped. A restart never changes them. A speed
-under 180,000 (a third of the planned) stops the job before the rest is spent. The factor is the careful end of what is known: in the lab a hand visits about 5% more
-decision points after that moment, but R4's whole training ran 1.36 times as fast as its first 20 minutes. If this one speeds up too, it ends sooner and costs less.
+under 150,000 (a third of the planned) stops the job before the rest is spent. The factor is 1.0 because the second stranger's training held its speed, and so did
+the lab's.
 **The longest file sits the exam.** The other three
 only draw the curve.
 
@@ -62,8 +63,8 @@ only draw the curve.
 
 | Setting | Here | Why |
 | --- | --- | --- |
-| When the discounts end (early rounds count less until then) | At 800 million iterations, 6 to 8% of the training | R+ and R4 both stopped at 280 million: 27% of R+'s training, 7% of R4's. 800 million is the same for each situation of this tree. Nobody had tested the choice, so the lab does. The result is in `PLAN.md` |
-| Number scale | 100 units a big blind, as R+ and R4 | Today's trainer adds one hand to a number at a time, not a whole group's, so its numbers grow slowly. The highest in the lab was 38,123, 0.2% of the 21.5 million that fit. The full run gives a situation about six times the lab's training. So the test of smaller numbers belongs to option B only |
+| When the discounts end (early rounds count less until then) | At 800 million iterations, 10% of the training | R+ and R4 both stopped at 280 million: 27% of R+'s training, 7% of R4's. 800 million is the same for each situation of this tree. Nobody had tested the choice, so the lab does. The result is in `PLAN.md` |
+| Number scale | 100 units a big blind, as R+ and R4 | Today's trainer adds one hand to a number at a time, not a whole group's, so its numbers grow slowly. The highest in the lab was 38,123, 0.2% of the 21.5 million that fit. The full run gives a situation about five times the lab's training. So they can stay as they are |
 | Skipping bad moves (pruning) | None | The owner's choice for the next file (3 December, `ROADMAP.md`, item 30). R4 had it. It saved about 7% of R4's work |
 | Memory layout | Dense, as in the new test | It is what makes today's trainer three times as fast as in R4's run |
 
@@ -79,7 +80,7 @@ December), $1.56 with its disk. It takes 64 of the project's 72 cores, so nothin
 | While writing a file | the same. Files are written in blocks (`streamed_export`, new in part 1). In memory it would be 47 GB more, too much for this machine |
 | A strategy file | 16.5 GB, four of them |
 | A checkpoint | 99 GB, 1.7 minutes to write at the disk's 1,000 MB/s |
-| Disk | 520 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files, L4096 and 30 GB spare |
+| Disk | 520 GB, by `tools/cloud`'s own rule: four checkpoints (one uploading, a newer one, one being written), the files, R4 and 30 GB spare |
 
 **Checkpoints every 30 minutes**, about 5% of the time. Copying one to the bucket takes about 22 minutes. So a
 Spot stop costs 25 to 55 minutes of work and 15 minutes of start, at most about $1.80. An ordinary machine would
@@ -100,8 +101,8 @@ file and plays with them (`PLAN.md`).
 
 | Test | Who sits there | Bets off this tree? |
 | --- | --- | --- |
-| The job's own matches | L4096 | Few |
-| The exam, strong players | Files with the same and with other card groups | Few |
+| The job's own matches | R4, whose tree has no limps | Some: five of R4 never limp, and the file's limps are off R4's tree |
+| The exam, strong players | R+ and three strangers, one of them the outside bot | The outside bot's |
 | The exam, weaker players | `formula`, `amateur`, `learned` | Yes, most of theirs |
 | fcpa6, wide-T | One attacker | Yes |
 | Nobody | Strong real people, and search on this file | Phase 6, the outside bot |
@@ -115,29 +116,13 @@ file and plays with them (`PLAN.md`).
 | Training | 300 |
 | 10 checkpoints | 17 |
 | Four files | 10 |
-| Matches against L4096 | 10 |
+| Matches against R4 | 10 |
 | Last uploads | 15 |
 | **Together** | **about 6.2 hours, $9.70** |
 
 The checkpoint costs $2 a month in the bucket and is deleted once the exam is read, unless more training is wanted.
 
-## Option B: the new trainer, if its repair works
-
-A separate session is testing a repair. Its likely fault: the average that becomes the file learns only from the one hand dealt to each
-other player. If the repair reads well before the launch, one word changes in the job (`TRAINER` in `tools/big_tree/make_config.py`), and with it all of
-this. The machine, the disk and the cap stay the same.
-
-| | A, today's trainer | B, the new one |
-| --- | --- | --- |
-| Speed on this tree | About 540,000 iterations a second | About 89,000 rounds a second, once 18 million are done. On today's tree 64 threads went on at 121,000 to 139,000 there, and 32 made 80,000 in a fresh minute |
-| Training | 5 hours | 4 hours, about 1.1 billion rounds. By the same rule, 3 if 9 million rounds of the repaired one tie R+, 5 if 37 million or more |
-| **The same strength among relatives costs** | 1 | **About a third, even unrepaired. An estimate:** its trend says about 65 million rounds tie R+, 470 seconds against about 1,360 for today's trainer. The longest length tried, 36 million, didn't tie |
-| Discounts end at | 800 million iterations | 40 million rounds |
-| Number scale | 100 | 25. At 100 the highest number would pass half of the top. Not before `free_check/OPTION_B.md` has run (4 hours, $0) |
-| Price | $9.70 | $8.00 |
-
-So why not B now? Its files lost to R+ at every length tried, and no attacker has played them. B still needs: the repaired trainer's own test read and passed,
-its files in the free check, and the number-scale test. Then the review looks at it again.
+**Option B, the new trainer, is out:** neither repair of its average passed its rule (`../trainer_average/RESULTS.md`, #345).
 
 ## Option C: train Route L's file further
 
@@ -145,12 +130,12 @@ L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion o
 
 | | A: this tree, from nothing | C: Route L's tree, from 4.1 billion |
 | --- | --- | --- |
-| Training | 5 hours, 9.6 to 13 billion iterations | 4 hours, about 7.8 billion more, 11.9 in all (estimate, two ways: Route L's speed at its end times 1.71, or today's tree's speed times 0.71; in the lab an iteration of its tree costs as much as one of this tree) |
-| Training a situation, against L4096's | 2.1 to 2.8 times | 2.9 times |
-| More than L4096, from training alone (estimate) | +0.3 to +0.7 | +0.4 to +0.7 |
-| The whole run | 6.2 hours, $9.70 | 5.3 hours, $8.30. For A's training a situation 2.3 to 3.8 hours would do |
+| Training | 5 hours, about 8.1 billion iterations | 4 hours, about 6.5 billion more, 10.6 in all (in the lab an iteration of its tree costs as much as one of this tree) |
+| Training a situation, against L4096's | 1.8 times | 2.6 times |
+| More than L4096 among strong files, from training alone (estimate) | +0.25 to +0.45 | +0.3 to +0.65 |
+| The whole run | 6.2 hours, $9.70 | 5.3 hours, $8.30. For A's training a situation 2 hours would do |
 | The two extra raises | Yes | No |
-| What is known of it | The lab only | Strong and weak tables: the trial, above. At its own gate both attackers won too much, and its last doubling gave +0.18 ± 0.47 at the tuning tables |
+| What is known of it | The lab only | The exam refused it on fcpa6, above. Its last doubling gave +0.18 ± 0.47 at the tuning tables. **Whether more training makes fcpa6 win less from this tree is question 8 of the free check** |
 | Memory, a checkpoint, a file | 99, 99 and 16.5 GB | 88, 88 and 14.7 GB |
 
 **Does today's trainer read that checkpoint?** Yes, tested. Route L's own program trained its tree at 10 groups to
@@ -158,7 +143,6 @@ L4096's last checkpoint (88 GB) is still in the bucket. It is due for deletion o
 thread; `free_check/option_c.sh`).
 **Is it the same training as a run that never stopped?** Yes. The discounts ended at 280 million, long before the checkpoint. Neither run
 prunes. The checkpoint holds the state of every thread's random numbers, so it needs 64 threads again, which this machine has.
-The new trainer (B) can't read it.
 
 **What C still needs:** the checkpoint copied into the new run's folder (bucket to bucket, about $2 a month), Route L's settings and lengths
 counted from 4.1 billion in the job, and one more dry run. No new seed: it goes on with its own.

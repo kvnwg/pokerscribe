@@ -1,4 +1,4 @@
-"""The free check's reader: README.md and OPTION_B.md have the rules, written before the first result.
+"""The free check's reader: README.md has the rules, written before the first result.
     python3 -I read.py RESULTS_DIR
 Every number is bb/100, ± one standard error."""
 import csv, json, math, os, sys
@@ -6,7 +6,6 @@ import csv, json, math, os, sys
 D = sys.argv[1]
 TEN = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247", "formula", "amateur", "learned"]
 OFF = ["odd-S", "odd-MWI", "minraise", "raise"]
-LUCK = math.sqrt(1.5) / math.sqrt(2)  # one file against the average of two, from the gap between those two
 
 
 def last(name):
@@ -40,11 +39,6 @@ def free():
     s = last("search.json"); print("\nSearch on MWI, illegal moves:", [x["illegal_actions"] for x in s["report"]["results"]], {k: s["other_seats"][0][k] for k in ("decisions", "searched", "solves", "multiway", "unsolved", "fallback")})
 
 
-def against(a, b):
-    """x minus the average of the two files at 100, from (x minus a) and (x minus b), whose difference is the gap between a and b."""
-    return (a[0] + b[0]) / 2, max((a[1] + b[1]) / 2, LUCK * abs(a[0] - b[0]))
-
-
 def seat(a, among):
     r = last(f"m-{a}-among-{among}.json")["report"]["results"][1]
     assert r["seats"] == 1 and r["illegal_actions"] == 0
@@ -65,23 +59,6 @@ def paired(a, b):
     assert a.keys() == b.keys()
     d = [a[k] - b[k] for k in a]; m = sum(d) / len(d)
     return m, math.sqrt(sum((x - m) ** 2 for x in d) / (len(d) - 1) / len(d))
-
-
-def scale():
-    print("\n| Against the two files at 100 | At 25 | At 1.25 | The two at 100 apart |\n| --- | --- | --- | --- |")
-    wins, values = {n: deals(f"wide-t-{n}") for n in ("MWI", "MWIb", "MWI25", "MWI1")}, {n: last(f"br6-{n}.json")["value"] for n in ("MWI", "MWIb", "MWI25", "MWI1")}
-    b6 = lambda a, b: (values[a]["bb_per_100"] - values[b]["bb_per_100"], math.hypot(values[a]["std_err"], values[b]["std_err"]))
-    ten = lambda a, b: mean([last(f"scale-{t}.json")["minus"][f"{a} minus {b}"] for t in TEN])
-    for name, f, ok in (("In a seat among copies", copies, lambda v: v[0] - 1.96 * v[1] > -0.5),
-                              ("The ten tables", ten, lambda v: v[0] - 1.96 * v[1] > -2),
-                              ("What wide-T wins", lambda a, b: paired(wins[a], wins[b]), lambda v: v[0] <= 2 * v[1]),
-                              ("What BR6 wins", b6, lambda v: v[0] <= 2 * v[1])):
-        out, gap = [], f("MWIb", "MWI")
-        for n in ("MWI25", "MWI1"):
-            v = against(f(n, "MWI"), f(n, "MWIb")); out.append(f"{show(v)} ({'passes' if ok(v) else 'fails'})")
-        print(f"| {name} | {out[0]} | {out[1]} | {show(gap)} |")
-    for t in TEN:
-        r = last(f"scale-{t}.json")["files"]; print(f"  {t}: " + ", ".join(f"{n} {x['bb_per_100'][0]:+.1f}" for n, x in r.items()))
 
 
 def strangers():
@@ -107,6 +84,11 @@ def route_l(among):
           f"{show(paired(wins['M'], wins['S']))} more from M than from S, {show(paired(wins['MWI'], wins['S']))} more from MWI than from S")
     ahead = ten[0] < -2 * ten[1] or among[0] < -2 * among[1]
     print("Rule:", "M is ahead and no easier to attack: stop and report" if ahead and not f6[0] > 2 * f6[1] else "nothing to stop for")
+    print("Rule:", "nothing to stop for" if f6[0] > 2 * f6[1] else "fcpa6 doesn't win less from this tree: stop and report")
+    if os.path.exists(os.path.join(D, "fcpa6-MWI-early.csv")):
+        half = {n: paired(deals(f"fcpa6-{n}-early"), wins[n]) for n in ("M", "MWI")}
+        print("fcpa6 wins less after twice the training: " + ", ".join(f"{n} {show(x)}" for n, x in half.items()))
+        print("Rule:", "option C stays possible" if half["M"][0] > 2 * half["M"][1] else "option C is out: more training doesn't clearly help Route L's tree")
 
 
 def discounts():
@@ -122,4 +104,3 @@ def discounts():
 free()
 if os.path.exists(os.path.join(D, "fcpa6-MWI.csv")): route_l(strangers())
 if os.path.exists(os.path.join(D, "m-MWI2-among-LONG2.json")): discounts()
-if os.path.exists(os.path.join(D, "wide-t-MWI1.csv")): scale()
