@@ -135,12 +135,13 @@ sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables
 | The same for the safer version (#363), its account included | Built, as a second patch |
 | **Next, in this order** | |
 | 1. The same trial for the safer version, on the same tables and cards | When #363's bars 1 and 3 are read. The rule and the command are below |
-| 2. fcpa6 against plain B, with R+'s play before the flop | Needs the cut from the next paid run (`AS_BASE.md`) |
+| 2. fcpa6 against plain B, with R+'s play before the flop | The program for the cut is on main (#364). R+'s own cut comes from the next paid run |
 | 3. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
 
 **The trial of the safer version, written before it runs.** As in section 4, with `--arms 'salt=1&home=seat&pays=0.06&credit=7.5'` (or what #363 settles on), tables 1,316,636 and cards 1,317,191 again, on purpose:
 then the two versions meet the same players with the same cards. It pays on B if its priced average is above 0 by 2.5 errors. What the safety costs is the difference between the two versions, session by session; that
-is reported and decides nothing here.
+is reported and decides nothing here. **It takes about 1 hour 40 minutes on 4 cores, not 50:** its account plays out 400 deals for each move of a shown hand (8 sessions took 96 s, with nothing else
+running). Checked before: the program of the second patch gives the trial's first rows again with the frozen version, and on a lab file the safer version plays the same as #363's own program, to the last digit.
 
 **Where the code is.** On branches that aren't on main yet. Until this has a branch of its own it lies here as a patch, one commit with its tests (the raw output is in `council_on_b/results.txt` and `trial/`):
 

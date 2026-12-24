@@ -9,7 +9,7 @@ this one: it has what B itself has shown so far.
 
 | What stops it | What would free it |
 | --- | --- |
-| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's. wide-T doesn't need it | R+'s play before the flop as a small file. The program that cuts it out is built (**"fcpa6 and R+", below**) and is pull request 364 |
+| **fcpa6 plays R+ before the flop**, and R+'s file (5.9 GB) isn't here. With another file there its figures can't be set beside the exam's. wide-T doesn't need it | R+'s play before the flop as a small file. The program that cuts it out is on main (#364, **"fcpa6 and R+", below**). R+'s own cut is made in the next paid run |
 
 ## Found on the way
 
