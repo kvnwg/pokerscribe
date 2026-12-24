@@ -22,6 +22,9 @@ pub struct Notes {
     pub(crate) models: Vec<Vec<f64>>,
     /// The same for our own file.
     pub(crate) file: f64,
+    /// How sure it is that the player isn't like us, where no hand may say more than so much
+    /// ([`Notes::add_capped`]): the logarithm of the odds.
+    pub(crate) sure: f64,
 }
 
 impl Notes {
@@ -29,12 +32,13 @@ impl Notes {
         Notes {
             models: library.iter().map(|kind| vec![0.0; kind.len()]).collect(),
             file: 0.0,
+            sure: 0.0,
         }
     }
 
     /// As one line of numbers, and back.
     pub fn line(&self) -> String {
-        let all = std::iter::once(&self.file).chain(self.models.iter().flatten());
+        let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten());
         all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ")
     }
 
@@ -42,12 +46,12 @@ impl Notes {
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
         let mut notes = Notes::new(library);
-        let places = notes.models.iter().map(|x| x.len()).sum::<usize>() + 1;
+        let places = notes.models.iter().map(|x| x.len()).sum::<usize>() + 2;
         if numbers.len() != places {
-            return Err(format!("notes on {} models, the council has {}", numbers.len() - 1, places - 1));
+            return Err(format!("notes on {} models, the council has {}", numbers.len().saturating_sub(2), places - 2));
         }
-        notes.file = numbers[0];
-        notes.models.iter_mut().flatten().zip(&numbers[1..]).for_each(|(x, &n)| *x = n);
+        (notes.sure, notes.file) = (numbers[0], numbers[1]);
+        notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         Ok(notes)
     }
 
@@ -59,10 +63,42 @@ impl Notes {
 
     /// How much better a kind foretold the player than our own file did, before this hand.
     pub fn odds(&self, kind: usize) -> f64 {
+        self.log_odds(kind).exp()
+    }
+
+    fn log_odds(&self, kind: usize) -> f64 {
         let models = &self.models[kind];
         let best = models.iter().copied().fold(f64::MIN, f64::max);
         let mean = models.iter().map(|x| (x - best).exp()).sum::<f64>() / models.len() as f64;
-        (mean.ln() + best - self.file).exp()
+        mean.ln() + best - self.file
+    }
+
+    /// The logarithm of the odds that the player isn't like our file, all kinds together. `now` is what
+    /// each kind says of a hand that isn't over yet, the logarithm of how much better than our file.
+    pub fn unlike_us(&self, now: impl IntoIterator<Item = f64>) -> f64 {
+        let all: Vec<f64> = now.into_iter().enumerate().map(|(kind, now)| self.log_odds(kind) + now).collect();
+        let best = all.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        if best == f64::NEG_INFINITY {
+            return best;
+        }
+        best + (all.iter().map(|x| (x - best).exp()).sum::<f64>() / all.len() as f64).ln()
+    }
+
+    fn before(&self) -> f64 {
+        self.unlike_us(self.models.iter().map(|_| 0.0))
+    }
+
+    /// How sure it is that the player isn't like us, the hand being played included, where no hand
+    /// may say more than `loudest`. What it says for "like us" isn't bounded.
+    pub fn capped(&self, now: impl IntoIterator<Item = f64>, loudest: f64) -> f64 {
+        self.sure + (self.unlike_us(now) - self.before()).min(loudest)
+    }
+
+    /// [`Notes::add`], and no hand may say more than `loudest` for "not like us".
+    pub fn add_capped(&mut self, library: &[Vec<Model>], reading: &Reading, s: &State, us: usize, seat: usize, loudest: f64) {
+        let before = self.before();
+        self.add(library, reading, s, us, seat);
+        self.sure += (self.before() - before).min(loudest);
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were

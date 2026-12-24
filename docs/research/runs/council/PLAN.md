@@ -358,6 +358,16 @@ says for "like us" isn't. So the gate closes faster than it opens, and it takes 
 - A heavier hedge until the notes are thick was the other idea. It costs winnings at every table, and an attacker who limps now and then gets thick
   notes too.
 
+**The cure's measurement, written before it ran (24 December 2026).** The cap is built as a switch, `loudest=1`, off by default. New sessions, new deals.
+
+1. **Is the attack below the line?** Eight sessions (tables 1,316,614, cards 1,317,137) of each of the three weak kinds, and of our own file that limps
+   in every fifth hand. The notes after 10, 25 and 50 hands, 600 deals for each session (seeds 1,317,185 to 1,317,192, the same for all).
+   The price of acting is what 100 sessions cost. For the limper it is read against our own file on the same cards.
+   - Passed if the best length is at most +5, read twice: the average of the three weak kinds, and the limper.
+   - The limper's notes after 25 hands are also struck at without the cap, to see whether the cheap trick truly works today.
+2. **What does the cap cost against real weak players?** *With* and *with the cap* at the three kinds, 167 sessions a kind (tables 1,316,615, cards 1,317,138),
+   priced. Told, with no bar: how much of the gain is lost.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -405,6 +415,8 @@ says for "like us" isn't. So the gate closes faster than it opens, and it takes 
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
 | 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 a trial of the strikes; 1,317,135 fcpa6 with 20,000 deals; 1,317,136 the strikes |
 | 1,317,161 to 1,317,184 | Part 4, the addition: LBR6's deals after acting weak for 10 and 25 hands |
+| 1,317,185 to 1,317,192 | Part 4, the cure: LBR6's deals |
+| 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
 | 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |

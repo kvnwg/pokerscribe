@@ -174,8 +174,12 @@ fn without_models_it_is_the_file() {
 /// the one at the table in the next hand, at every place.
 #[test]
 fn with_frozen_notes_it_plays_the_next_hand_the_same() {
+    frozen_notes("toy?salt=9");
+    frozen_notes("toy?salt=9&loudest=1");
+}
+
+fn frozen_notes(name: &str) {
     const HANDS: u32 = 60;
-    let name = "toy?salt=9";
     let council = Arc::new(Council::new(Arc::new(toy::Toy), Named::parse(name).expect("options").options));
     let text: Arc<Mutex<String>> = Arc::default();
     let write = Arc::clone(&text);

@@ -99,26 +99,32 @@ def worth(bb, se, gain, error, hands, session=300):
 
 
 def short(folder):
-    """DIR holds `warm.log` (the prices), `plain_KIND_SESSION` and `KIND_SESSION_HANDS`."""
+    """DIR holds `warm.log` (the prices), `KIND_SESSION_HANDS`, and the plain file: `plain_KIND_SESSION`, or
+    `plain_SESSION` where all kinds share a session's deals."""
     folder = Path(folder)
     price = {}
-    for kind, hands, bb, se in re.findall(r"^(\w+) for (\d+) hands: (\S+) ± (\S+) big blinds", (folder / "warm.log").read_text(), re.M):
-        price[kind, int(hands)] = (float(bb), float(se))
+    for kind, hands, bb, se in re.findall(r"^([\w:]+) for (\d+) hands: (\S+) ± (\S+) big blinds", (folder / "warm.log").read_text(), re.M):
+        price[kind.replace(":", ""), int(hands)] = (float(bb), float(se))
     load = lambda p: deals(p.with_suffix(".csv"), json.loads(p.read_text()))
     by = {}
-    for path in folder.glob("[!p]*_*_*.json"):
+    shared = any(folder.glob("plain_[0-9]*.json"))
+    for path in sorted(folder.glob("[!p]*_*_*.json")):
         kind, session, hands = path.stem.split("_")
-        by.setdefault((kind, int(hands)), []).extend(minus(load(path), load(folder / f"plain_{kind}_{session}.json")))
+        plain = folder / (f"plain_{session}.json" if shared else f"plain_{kind}_{session}.json")
+        by.setdefault((kind, int(hands)), []).extend(minus(load(path), load(plain)))
     for hands in sorted({h for _, h in by}):
         lines = []
         for kind in sorted({k for k, h in by if h == hands}):
             (bb, se), (m, e) = price[kind, hands], read(by[kind, hands])
-            lines.append((bb, se, m, e))
+            lines.append((bb, se, m, e, kind))
             print(f"{hands:3} hands {kind:8} {len(by[kind, hands])} deals  acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
-        n = len(lines)
+        weak = [k for k in ("amateur", "formula", "learned") if (k, hands) in by]
+        lines, n = [x for x in lines if x[4] in weak], len(weak)
         bb, m = (sum(x[k] for x in lines) / n for k in (0, 2))
         se, e = (math.sqrt(sum(x[k] ** 2 for x in lines)) / n for k in (1, 3))
-        print(f"{hands:3} hands, the {n} kinds: acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
+        if shared:
+            e = read([sum(x) / n for x in zip(*(by[k, hands] for k in weak))])[1]
+        print(f"{hands:3} hands, the {n} weak kinds: acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
 
 
 if __name__ == "__main__":

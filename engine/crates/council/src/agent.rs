@@ -62,6 +62,9 @@ pub struct Options {
     pub notes: bool,
     /// Act only when everybody still in is surely unlike us.
     pub gate: bool,
+    /// The most a single hand may say for "not like us", for the gate: the logarithm of the odds.
+    /// Without it one odd hand can open the gate.
+    pub loudest: Option<f64>,
     /// [`HEDGE`].
     pub hedge: f64,
     /// Draws the invented players and the amateurs.
@@ -75,6 +78,7 @@ impl Default for Options {
             kinds: Kind::ALL.to_vec(),
             notes: true,
             gate: true,
+            loudest: None,
             hedge: HEDGE,
             library_seed: 1,
         }
@@ -264,9 +268,17 @@ impl Council {
     fn unlike_us(&self, notes: Option<&Notes>, chances: impl Iterator<Item = f64>, by_file: f64) -> bool {
         let kinds = self.library.len() as f64;
         let by_file = by_file.max(1e-9);
+        if let Some(loudest) = self.options.loudest {
+            let now = chances.map(|chance| (chance / by_file).ln());
+            let sure = match notes {
+                Some(notes) => notes.capped(now, loudest),
+                None => Notes::new(&self.library).capped(now, loudest),
+            };
+            return sure >= (GATE / (1.0 - GATE)).ln();
+        }
         let odds = chances.enumerate().map(|(kind, chance)| notes.map_or(1.0, |n| n.odds(kind)) * chance / by_file / kinds);
         let odds = odds.sum::<f64>();
-        odds / (1.0 + odds) >= GATE
+        odds.is_infinite() || odds / (1.0 + odds) >= GATE
     }
 
     /// Our move at `s`, where the file would make `home`. `reading` has followed the hand; `seed`
@@ -354,7 +366,10 @@ impl Player for Seated {
             if let Some(id) = view.player_id(seat) {
                 let library = self.council.library();
                 let notes = self.notes.entry(id).or_insert_with(|| Notes::new(library));
-                notes.add(library, &self.reading, &s, view.seat(), seat);
+                match self.council.options.loudest {
+                    Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
+                    None => notes.add(library, &self.reading, &s, view.seat(), seat),
+                }
             }
         }
         self.session.1 += 1;
@@ -397,6 +412,7 @@ pub struct Named<'a> {
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
     /// as for a strategy file; `kinds=GTDR` (letters of [`Kind`]), `notes=on|off`, `gate=on|off`;
+    /// `loudest=X`, the most a single hand may say for "not like us" ([`Options::loudest`]);
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`].
     /// `kinds=none` asks nobody: the plain file.
@@ -422,6 +438,10 @@ impl<'a> Named<'a> {
                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
                 "notes" => named.options.notes = switch(value)?,
                 "gate" => named.options.gate = switch(value)?,
+                "loudest" => match value.parse::<f64>() {
+                    Ok(x) if x > 0.0 => named.options.loudest = Some(x),
+                    _ => return Err(format!("{option}: a number above 0")),
+                },
                 "salt" | "asked" | "set" | "limit" => {
                     let number: u64 = value.parse().map_err(|_| format!("{option}: a number"))?;
                     let fixed = named.options.fixed.get_or_insert(Fixed::salted(0));
@@ -490,7 +510,8 @@ mod tests {
         assert_eq!(core.read, ReadRules::parse("never-all-in+near-all-in").unwrap());
         assert_eq!(core.options.kinds, [Kind::Invented, Kind::Learned]);
         assert!(!core.options.notes && !core.options.gate);
-        for wrong in ["b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1"] {
+        assert_eq!((plain.options.loudest, Named::parse("b.bps?loudest=1").unwrap().options.loudest), (None, Some(1.0)));
+        for wrong in ["b.bps?kinds=GX", "b.bps?kinds=GG", "b.bps?kinds=", "b.bps?notes=yes", "b.bps?heat=1", "b.bps?map", "b.bps?asked=0", "b.bps?home=1", "b.bps?loudest=0", "b.bps?loudest=a"] {
             assert!(Named::parse(wrong).is_err(), "{wrong}");
         }
     }
