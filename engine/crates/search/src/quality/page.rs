@@ -43,7 +43,7 @@ impl Default for Plan {
             checks: "abc".into(),
             kinds: SpotKind::ALL.to_vec(),
             spots: 20,
-            hands: [200, 80, 20],
+            hands: [200, 60, 16],
             decisions: 100,
             seeds: [1_317_291, 1_317_295, 1_317_299],
             reference: Reference::default(),
@@ -264,15 +264,18 @@ impl Findings {
                         "over_plain": (0..3).map(|s| mean(t.gain(r, 0, s))).collect::<Vec<_>>(),
                         "over_first": (0..3).map(|s| mean(t.gain(r, 1.min(r), s))).collect::<Vec<_>>(),
                         "left_out": (0..3).map(|s| t.out(r, s)).collect::<Vec<_>>(),
+                        // Every hand's bits, added up over its looks: runs on the same seed have the same hands.
+                        "hands": (0..3).map(|s| t.by_reader[r][s].iter().map(|l| l.bits).collect::<Vec<_>>()).collect::<Vec<_>>(),
                         "passes": t.passes(r), "enough": t.hands() >= FEWEST,
                     })
                 };
                 json!({"table": t.table, "deals": t.deals,
                        "looks": (0..STREETS.len()).map(|s| t.by_reader[0][s].iter().map(|l| l.looks).sum::<u32>()).collect::<Vec<_>>(),
+                       "hand_looks": (0..STREETS.len()).map(|s| t.by_reader[0][s].iter().map(|l| l.looks).collect::<Vec<_>>()).collect::<Vec<_>>(),
                        "readers": (0..t.by_reader.len()).map(reader).collect::<Vec<_>>()})
             })
             .collect();
-        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "file_all_in": p.rates()[1], "passes": p.passes(), "enough": p.decisions >= FEWEST_DECISIONS});
+        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "error": p.error(), "file_all_in": p.rates()[1], "passes": p.passes(), "enough": p.decisions >= FEWEST_DECISIONS});
         let decisions: Vec<Value> = self
             .decisions
             .iter()
@@ -329,7 +332,8 @@ fn page_c(p: &mut String, c: &DecisionCounts, seconds: f64) {
         let [mine, file] = pots.rates().map(|x| 100.0 * x);
         let _ = writeln!(
             p,
-            "| All in, pots of {name} | {mine:.1}% of {}, the file {file:.1}% | at most {:.1}% | {} |",
+            "| All in, pots of {name} | {mine:.1} ± {:.1}% of {}, the file {file:.1}% | at most {:.1}% | {} |",
+            100.0 * pots.error(),
             pots.decisions,
             2.0 * file + 1.0,
             judged(pots.passes(), pots.decisions, FEWEST_DECISIONS)

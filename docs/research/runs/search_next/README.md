@@ -19,3 +19,47 @@ rivers for both. What the played move gives up, in % of the pot:
 
 The audit's own program found 61.5 ± 17.4 and 12.6 ± 5.3 on another file. So the check sees what it has to see, and it wasn't
 changed. (`results/faults-1.md`)
+
+### Then, the whole page for today's searcher
+
+The searcher is the repaired one, 4,096 iterations on the river (`results/page-today-1.md`). 20 spots of each kind.
+
+**A. What the played move gives up**, in % of the pot. It must give up less than the file by 2 errors, and at most 5%.
+
+| Spots | The file | The searcher | Bar A |
+| --- | --- | --- | --- |
+| River, two players | 3.3 ± 0.5 | 0.3 ± 0.0 | passes |
+| Turn, two players | 1.9 ± 0.6 | 0.4 ± 0.0 | passes |
+| Flop, two players | 1.8 ± 0.3 | 0.6 ± 0.0 | passes |
+| River, three players | 8.7 ± 1.8 | 14.2 ± 2.8 | **fails** |
+
+So search in pots of two does its job on every street, and the fault is where the audit said it is.
+
+**B. How well it guesses the others' cards**, in bits over a blind guess. Below 0 is worse than knowing nothing.
+
+| Table | Flop | Turn | River | Bar B |
+| --- | --- | --- | --- | --- |
+| Copies of the file | +2.03 ± 0.09 | +2.23 ± 0.19 | +2.36 ± 0.53 | passes |
+| Nits | +0.13 ± 0.23 | -0.65 ± 0.43 | -0.07 ± 0.84 | passes |
+| Tags | +0.01 ± 0.25 | -1.19 ± 0.52 | -2.15 ± 1.24 | **fails** |
+| Lags | -3.09 ± 0.33 | -3.57 ± 0.54 | -3.73 ± 1.02 | **fails** |
+| Mixed | -3.52 ± 0.33 | -4.04 ± 0.57 | -4.27 ± 1.18 | **fails** |
+| Fish | -3.99 ± 0.28 | -4.41 ± 0.42 | -4.42 ± 0.77 | **fails** |
+| Stations | -5.12 ± 0.24 | -5.30 ± 0.36 | -4.75 ± 0.81 | **fails** |
+| Maniacs | -5.64 ± 0.32 | -5.19 ± 0.61 | -6.15 ± 1.08 | **fails** |
+
+- **This is much worse than the audit found** (stations -1.4 to -2.3 bits, on an older kind of file). At the tables of stations and
+  maniacs, more than half of the real hands have so little weight that the solve leaves them out: the searcher is sure that the
+  player can't have what they have.
+- One likely reason: this file comes from the new trainer, whose moves before the flop are much purer. A pure file is
+  surer of what a move means, and so more wrong about players who don't play like it. Not tested.
+
+**C. Thin rows and all-ins**, over its own decisions.
+
+| | Found | Bar C | |
+| --- | --- | --- | --- |
+| Rows with under 50 updates, three or more players | 2.0% of 102 | under 10% | passes |
+| All in, pots of two | 2.6% of 162, the file 0.5% | at most 2.1% | **fails**, by a hair |
+| All in, pots of three or more | 2.5% of 102, the file 2.5% | at most 6.1% | passes |
+
+The all-in line hangs on a few hands: with 162 decisions its error is about 1 point. The page now prints that error.
