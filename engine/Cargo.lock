@@ -310,6 +310,7 @@ dependencies = [
  "arena",
  "blueprint",
  "eval",
+ "lbr",
  "nlhe",
  "outside",
  "rayon",

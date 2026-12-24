@@ -125,6 +125,12 @@ fn moves(s: &State, raises: u32) -> Moves {
     out
 }
 
+/// The seats that are all in in `game` but not in `real`, one bit each.
+fn short(game: &State, real: &State) -> u8 {
+    let seats = (0..game.num_players()).filter(|&p| game.is_all_in(p) && !real.is_all_in(p));
+    seats.fold(0, |m, p| m | 1 << p)
+}
+
 /// Where the bot is in its own game.
 #[derive(Clone, Debug)]
 pub struct Walk {
@@ -138,6 +144,14 @@ pub struct Walk {
     pub strange: bool,
     /// No move of its game keeps it in step with the real one any more.
     pub lost: bool,
+    /// The first move of the hand that made it `strange`, and the one that lost it.
+    pub strange_at: Option<usize>,
+    pub lost_at: Option<usize>,
+    /// Ours, not the bot's: seats that are all in in its game but not in the real one, one bit each. `None`: the
+    /// bot as it is ([`Walk::with_shoves`]).
+    shoved: Option<u8>,
+    /// Shoves are read before the flop too.
+    early: bool,
 }
 
 impl Walk {
@@ -148,12 +162,26 @@ impl Walk {
             line: 0x243F_6A88_85A3_08D3,
             strange: false,
             lost: false,
+            strange_at: None,
+            lost_at: None,
+            shoved: None,
+            early: false,
         }
     }
 
     /// The bot's place in its own game for the player to act in `public`, and the real game there.
     /// Every seat's place is its own, because its own raises are read in another way.
     pub fn to(public: &PublicState<'_>) -> (Walk, State) {
+        Walk::through(public, None, false)
+    }
+
+    /// [`Walk::to`], and where the bot would be lost because its game has no raise but all in, somebody else's
+    /// raise is read as all in. Its call there is all in too. Before the flop only if `early`.
+    pub fn with_shoves(public: &PublicState<'_>, early: bool) -> (Walk, State) {
+        Walk::through(public, Some(0), early)
+    }
+
+    fn through(public: &PublicState<'_>, shoved: Option<u8>, early: bool) -> (Walk, State) {
         let own = public.current_player().expect("someone is to act");
         let config = Config::new(
             public.starting_stacks(),
@@ -169,10 +197,13 @@ impl Walk {
         let deal = Deal::new(&holes, [47, 48, 49, 50, 51]).expect("different cards");
         let mut real = State::new(&config, deal).expect("different cards");
         let mut walk = Walk::new(real.clone());
-        for m in public.history() {
+        (walk.shoved, walk.early) = (shoved, early);
+        for (i, m) in public.history().iter().enumerate() {
             let mut after = real.clone();
             after.apply(m.action).expect("a hand that was played");
             walk.step(&real, m.action, &after, m.seat as usize == own);
+            walk.strange_at = walk.strange_at.or(walk.strange.then_some(i));
+            walk.lost_at = walk.lost_at.or(walk.lost.then_some(i));
             real = after;
         }
         (walk, real)
@@ -205,7 +236,8 @@ impl Walk {
         }
         let list = self.moves();
         let (read, exact) = self.read(&list, before, a, own);
-        let Some(i) = self.in_step(&list, before, a, after, read) else {
+        let i = self.in_step(&list, before, a, after, read);
+        let Some(i) = i.or_else(|| self.as_a_shove(&list, a, after, own)) else {
             self.lost = true;
             return;
         };
@@ -214,6 +246,9 @@ impl Walk {
         self.line = line ^ (line >> 29);
         let (street, m) = (self.game.street(), list.as_slice()[i]);
         self.game.apply(m).expect("a move of its own game");
+        if let Some(shoved) = &mut self.shoved {
+            *shoved = short(&self.game, after);
+        }
         if self.game.street() != street {
             self.raises = 0;
         } else if matches!(m, Action::RaiseTo(_)) {
@@ -276,6 +311,27 @@ impl Walk {
         (below, true)
     }
 
+    /// The all-in move, or the call of one, that `a` is read as (see [`Walk::with_shoves`]).
+    fn as_a_shove(&self, list: &Moves, a: Action, after: &State, own: bool) -> Option<usize> {
+        let before = self.shoved.filter(|_| !own && (self.early || self.game.street() != Street::Preflop))?;
+        let seat = self.game.current_player().expect("someone is to act");
+        let raise = |m: &Action| matches!(m, Action::RaiseTo(_));
+        let i = match a {
+            Action::RaiseTo(_) => list.as_slice().iter().rposition(raise)?,
+            Action::Fold => 0,
+            _ => usize::from(list.list[0] == Action::Fold),
+        };
+        if (a == Action::Fold) != (list.list[i] == Action::Fold) {
+            return None;
+        }
+        let mut game = self.game.clone();
+        game.apply(list.list[i]).expect("a move of its own game");
+        let same = (0..game.num_players()).all(|p| game.is_folded(p) == after.is_folded(p) && (game.is_all_in(p) || !after.is_all_in(p)));
+        let on = !game.is_terminal() && !after.is_terminal() && game.street() == after.street();
+        let shoved = short(&game, after) & !(before | 1 << seat) == 0;
+        (same && on && shoved && game.current_player() == after.current_player()).then_some(i)
+    }
+
     /// `read` if it keeps the two games in step, else the nearest move that does.
     fn in_step(
         &self,
@@ -331,6 +387,7 @@ impl Walk {
         for &m in list.as_slice() {
             out.push(match (m, legal.raise) {
                 (Action::Fold, _) if legal.fold => Action::Fold,
+                (Action::Call, Some(range)) if self.shoved.is_some_and(|s| s != 0) => Action::RaiseTo(range.max_to),
                 (Action::RaiseTo(to), Some(range)) => Action::RaiseTo(if to == most {
                     range.max_to
                 } else {
