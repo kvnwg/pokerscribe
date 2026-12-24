@@ -3,3 +3,7 @@
 2026-12-24T16:29:42Z amateur from 300000 done
 2026-12-24T16:31:50Z learned from 300000 done
 2026-12-24T16:32:46Z strangers from 300000 done
+2026-12-24T16:35:11Z formula from 300020 done
+2026-12-24T16:37:33Z amateur from 300020 done
+2026-12-24T16:39:46Z learned from 300020 done
+2026-12-24T16:40:45Z strangers from 300010 done
