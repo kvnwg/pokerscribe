@@ -341,6 +341,40 @@ impl SixSettings {
     }
 }
 
+/// Which hands are searched, by how many players see the flop ([`Search6::with_flops`]). Mark 3 plays the
+/// others whole.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Flops {
+    #[default]
+    All,
+    /// Hands whose flop two players see.
+    Two,
+    /// Hands whose flop three or more see, on every street.
+    Big,
+}
+
+impl Flops {
+    pub fn named(name: &str) -> Option<Flops> {
+        [Flops::All, Flops::Two, Flops::Big].into_iter().find(|f| f.name() == name)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Flops::All => "all",
+            Flops::Two => "two",
+            Flops::Big => "big",
+        }
+    }
+
+    fn has(self, players: usize) -> bool {
+        match self {
+            Flops::All => true,
+            Flops::Two => players == 2,
+            Flops::Big => players > 2,
+        }
+    }
+}
+
 struct Caches<B: Bucketer + Sync + Send> {
     ranges: Bounded<Arc<TableRanges>>,
     solves: Bounded<Arc<StreetSolve>>,
@@ -620,6 +654,8 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     caches: Mutex<Caches<B>>,
     /// Reads only the other seats' ranges right ([`Search6::reading_others`]).
     others_only: bool,
+    /// Which hands it searches ([`Search6::with_flops`]).
+    flops: Flops,
     /// How many solves of pots of two the cache keeps ([`Search6::with_two_cache`];
     /// [`CACHE_ENTRIES`] by default).
     two_cache: usize,
@@ -855,6 +891,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             bases: None,
             caches: Mutex::new(Caches::new(CACHE_ENTRIES, CACHE_ENTRIES)),
             others_only: false,
+            flops: Flops::All,
             two_cache: CACHE_ENTRIES,
             multi_cache: CACHE_ENTRIES,
             records: Mutex::new(Vec::new()),
@@ -878,6 +915,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             bases: Some(bases),
             others_only: self.others_only,
             caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            flops: self.flops,
             two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
@@ -968,6 +1006,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             bases: self.bases.clone(),
             others_only: true,
             caches: Mutex::new(Caches::new(self.two_cache, self.multi_cache)),
+            flops: self.flops,
             two_cache: self.two_cache,
             multi_cache: self.multi_cache,
             records: Mutex::new(Vec::new()),
@@ -1021,7 +1060,23 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// How the round being played at `public` is played: `None` before the flop and in the
     /// rounds Mark 3 plays, else the subgame it is searched with.
     pub fn searched(&self, public: &PublicState<'_>) -> Option<Subgame> {
-        searched_round(public, public.street(), self.settings.multiway)
+        self.searched_at(public, public.street())
+    }
+
+    /// The same for the round of `street`.
+    fn searched_at(&self, public: &PublicState<'_>, street: Street) -> Option<Subgame> {
+        if self.flops != Flops::All && !self.flops.has(RoundRoot::at(public, Street::Flop)?.players()) {
+            return None;
+        }
+        searched_round(public, street, self.settings.multiway)
+    }
+
+    /// This searcher, searching only the hands `flops` says: for a match about those hands alone. Two
+    /// searchers that part only in big pots play the same moves in every other hand, so with both on
+    /// [`Flops::Big`] their difference is what it is without, and the rest costs nothing.
+    pub fn with_flops(mut self, flops: Flops) -> Search6<B> {
+        self.flops = flops;
+        self
     }
 
     /// Every seat's weights over the 1,326 combos at the start of the round of `street`, for
@@ -1081,7 +1136,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                 .filter(|s| s.index() < street.index())
                 .any(|s| {
                     matches!(
-                        searched_round(public, s, self.settings.multiway),
+                        self.searched_at(public, s),
                         Some(Subgame::Multiway(_))
                     )
                 })
@@ -1130,7 +1185,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             Some((g, e)) => grow::share(self.bases.as_ref().map_or(g.start, |b| b[seat]), e[seat]),
             None => two.blind,
         };
-        let cut = match searched_round(public, street, self.settings.multiway) {
+        let cut = match self.searched_at(public, street) {
             Some(Subgame::Multiway(_)) => self.multi_prune(),
             _ => two.prune,
         };
@@ -1195,7 +1250,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         let history = public.history();
         let cfg = config(public);
         let (mut from, to) = (street_start(history, prev), street_start(history, street));
-        let searched = searched_round(public, prev, self.settings.multiway);
+        let searched = self.searched_at(public, prev);
         // In a searched multiway round every seat's actions are read by the searcher's last
         // solve there, as far as its tree and its play go; Mark 3 reads the rest.
         if let Some(Subgame::Multiway(_)) = searched {
@@ -1285,7 +1340,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         street: Street,
         me: usize,
     ) -> Option<(Arc<MultiRound<B>>, usize)> {
-        if !matches!(searched_round(public, street, self.settings.multiway), Some(Subgame::Multiway(_))) {
+        if !matches!(self.searched_at(public, street), Some(Subgame::Multiway(_))) {
             return None;
         }
         let history = public.history();

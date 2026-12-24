@@ -26,6 +26,8 @@
 //! - `work=F/T/R`: the limit's work caps by street ([`Limit::work`]), each a number or
 //!   `none` (default none);
 //! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
+//! - `flops=all|two|big`: which hands are searched, by the players who see the flop: every hand, those
+//!   two see, or those three or more see ([`Search6::with_flops`]; default all). The file plays the rest;
 //! - `cache=N`: the solves of pots of two the agent's cache keeps (default 1,024, at least 8;
 //!   `Search6::with_two_cache`). Like `mcache` below it saves memory, changes no play and is not in the
 //!   label: the default reaches several GB in a match of some hundred hands;
@@ -118,7 +120,7 @@ use serde_json::json;
 use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
 use crate::multi::RootKeys;
-use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
+use crate::six::{Flops, MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
 use crate::solve::LeafChoice;
 use crate::table_preflop::TablePreflopSettings;
 
@@ -155,6 +157,8 @@ pub struct Named {
     pub preflop: Option<TablePreflopSettings>,
     /// L3's X (`adapt=on`); `None`: S.
     pub adapt: Option<AdaptNamed>,
+    /// Which hands it searches (`flops=all|two|big`).
+    pub flops: Flops,
     /// The solves of pots of two the cache keeps (`cache=N`); `None`: the default.
     pub two_cache: Option<usize>,
     /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
@@ -182,6 +186,7 @@ impl Named {
             settings: SixSettings::gate(),
             preflop: None,
             adapt: None,
+            flops: Flops::All,
             two_cache: None,
             multi_cache: None,
         };
@@ -235,6 +240,9 @@ impl Named {
                 "min" => {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
+                }
+                "flops" => {
+                    named.flops = Flops::named(value).ok_or_else(|| format!("flops={value}: all, two or big"))?;
                 }
                 "cache" => {
                     named.two_cache = Some(
@@ -292,7 +300,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
-                         work, min, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
+                         work, min, flops, cache, blind, leaf-choice, leaf-values, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -302,6 +310,9 @@ impl Named {
             }
         }
         if adapt_on {
+            if named.flops != Flops::All {
+                return Err("flops= doesn't go with adapt=on, which searches by its own rules".into());
+            }
             let mut a = AdaptNamed::default();
             for &(key, value) in &x {
                 if value.is_empty() {
@@ -454,6 +465,7 @@ impl Named {
             Some(s) => agent.and_then(|a| a.open_preflop(&self.strategy, s.clone(), load)),
         }
         .map_err(|e| format!("{}: {e}", self.strategy.display()))?;
+        let agent = agent.with_flops(self.flops);
         let agent = match self.two_cache {
             None => agent,
             Some(n) => agent.with_two_cache(n)?,
@@ -465,7 +477,7 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`, `leaf-of`, `leaf-choice`, `leaf-values`, `multi`,
+    /// the play (`read`, `iters`, `work`, `min`, `flops`, `leaf-of`, `leaf-choice`, `leaf-values`, `multi`,
     /// `miters`, `mwork`, `mmin`, `mturn`, `mfocus`, `mkeys`, `preflop`, then the preflop
     /// search's own,
     /// [`TablePreflopSettings::options`], then L3's: `adapt=on`, `book`, `env`, `l3`,
@@ -501,6 +513,9 @@ impl Named {
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if self.flops != Flops::All {
+            options.push(format!("flops={}", self.flops.name()));
         }
         if let Some(of) = &self.leaf_of {
             options.push(format!("leaf-of={}", of.file_name().map_or_else(|| of.display().to_string(), |n| n.to_string_lossy().into())));

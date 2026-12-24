@@ -35,7 +35,7 @@ use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
 use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
-use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
+use search::six::{Flops, MultiPlay, MultiSix, Multiway, SixSettings};
 use search::solve::LeafChoice;
 use search::table_preflop::TablePreflopSettings;
 
@@ -302,6 +302,16 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     }
     assert!(on("mwork=0/none/none").contains("flop/turn/river"));
     assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
+}
+
+#[test]
+fn every_flop_is_searched_unless_a_name_says_which() {
+    assert_eq!(parse("f.bps").flops, Flops::All);
+    assert_eq!(parse("f.bps?flops=all").label(), "search6:f.bps");
+    let n = parse("f.bps?flops=big&blind=0.2");
+    assert_eq!((n.flops, n.label()), (Flops::Big, "search6:f.bps?flops=big&blind=0.2".into()));
+    assert!(refused("f.bps?flops=three").contains("all, two or big"));
+    assert!(refused("f.bps?adapt=on&env=arena&flops=two").contains("flops"));
 }
 
 #[test]

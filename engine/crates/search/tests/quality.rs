@@ -18,7 +18,7 @@ use search::quality::reading::{bits, read_table};
 use search::quality::spots::{collect, score, KindReading, Reference, SpotKind};
 use search::quality::vector::{ranks_on, River};
 use search::quality::{decisions, Mean};
-use search::six::{Limit, MultiSix, Multiway, Search6, SixSettings};
+use search::six::{Flops, Limit, MultiSix, Multiway, Search6, SixSettings};
 use search::solve::{LeafChoice, Settings};
 
 /// The 169 starting hands, then the category of the best hand (9 buckets a street).
@@ -337,6 +337,39 @@ fn the_quick_reading_of_the_others_is_the_same_to_the_bit() {
         // The hero's own range is where they part: the solves were really left out.
         assert!(hands >= 12 && own > 0, "{hands} hands, {own} own ranges apart");
     }
+}
+
+/// `flops=big` and `flops=two`: a hand is searched just as before, or played by the file.
+#[test]
+fn a_searcher_of_some_flops_plays_those_as_before_and_leaves_the_rest_to_the_file() {
+    let file = file();
+    let make = |flops| searcher(&file, multi(256, false)).with_flops(flops);
+    let (all, two, big) = (make(Flops::All), make(Flops::Two), make(Flops::Big));
+    let (mut small, mut large) = (0, 0);
+    for deal in 0..400 {
+        if small >= 8 && large >= 8 {
+            break;
+        }
+        let hand = play(&file, &tables()[2], 7, deal, &mut |s, u| file_action(&file, s, u));
+        let Some(flop) = hand.start_of(Street::Flop) else { continue };
+        let players = (0..6).filter(|&s| !flop.is_folded(s)).count();
+        for street in [Street::Flop, Street::Turn, Street::River] {
+            // The hero's first decision of the round: the searchers are asked when it is their turn.
+            let mine = |(s, _): &&(State, Action)| s.street() == street && s.current_player() == Some(HERO);
+            let Some((state, _)) = hand.moves.iter().find(mine) else { continue };
+            let (public, hole) = (PublicState::new(state), state.hole_cards(HERO));
+            let probs = |s: &dyn Strategy| {
+                let mut out = Default::default();
+                s.action_probs(&public, hole, &mut out);
+                out
+            };
+            let (searched, left) = if players == 2 { (&two, &big) } else { (&big, &two) };
+            assert_eq!(probs(searched), probs(&all), "deal {deal}, {street:?}");
+            assert_eq!(probs(left), probs(&*file), "deal {deal}, {street:?}");
+            *(if players == 2 { &mut small } else { &mut large }) += 1;
+        }
+    }
+    assert!(small >= 8 && large >= 8, "{small} and {large} decisions");
 }
 
 #[test]
