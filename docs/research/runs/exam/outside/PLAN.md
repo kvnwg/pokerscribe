@@ -9,7 +9,7 @@ get better if it thinks on the river. All three meet the same exam on the same c
 | --- | --- | --- |
 | `b`: B alone | about 1 in 3 | The players learned from recorded hands: B is 1.45 ± 0.58 behind R4 there |
 | `b-council`: B with the council | about 3 in 4 | Mostly nothing. In 1 of 5 exams the answer stays open, because the council plays too few sessions |
-| `r4-river`: R4 with search on the river | about 1 in 2 if it truly wins 2 or more, less if less | Its lab figure is on paper only. How wide its results spread is a guess, so this is too |
+| `r4-river`: R4 with search on the river | about 0.6 if it truly wins 3, 0.4 if it wins 2, next to nothing if it wins 1 | Its lab figure is on paper only. How wide its results spread is a guess, so this is too |
 
 What the attackers win from B or from R4 with search nobody knows yet, and it decides everything ("The chances").
 
@@ -144,6 +144,22 @@ sentence about B and not about the council.
   nobody knows. If it brings 1.0 at each weak kind, B alone passes in 9 of 10 exams.
 - **With the council the weak kinds are no risk**: it wins 14 to 18 more there. What stays open is the other seating (one strong file among five of it), in 1 exam of 5. Decision 4 cures that.
 - **Among strong files nothing is in doubt.** B's lead there, 1.41, is three times what a clear win takes (0.48).
+
+### R4 with search on the river
+
+On paper the search repairs 3.6 ± 0.4 bb/100 of a lab file among strong players. What it brings on R4 nobody has measured. The same sums, at the sizes above, if it loses nothing anywhere else:
+
+| It truly wins more than R4 among strong files | Adopted | Refused | Not yet |
+| --- | --- | --- | --- |
+| +0 | 0.00 | 1.00 | 0.00 |
+| +1 | 0.03 | 0.97 | 0.01 |
+| +2 | 0.38 | 0.48 | 0.13 |
+| +3 | 0.61 | 0.21 | 0.18 |
+| +3.6 | 0.60 | 0.22 | 0.18 |
+
+- **Its spread is a guess, and rather a wide one**: 52 in one session, what the exam's known bad thinker shows, which searches on every street. At 35 it would pass in 0.75 of exams at +2.
+- **One refusal in six has nothing to do with the search.** wide-T already wins 5.3 more from R4 than from R+, and the limit counts from R+. Any version built on R4 starts with that.
+- The attackers may win 5 more from it than from R4, and it still passes in 0.3 of exams. At 10 more it never does.
 
 ### The learned players: where B alone may be refused
 
