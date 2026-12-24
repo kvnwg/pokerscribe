@@ -21,23 +21,20 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEEDS = {"train": 1317230, "matches": 1317231}      # matches: to 1,317,238
-# The one setting that picks the trainer: "today" (PLAN.md's run) or "new" (its other option). After a
-# change, write big-tree.json again; prepare.py takes the machine, its prices and the cap from here.
+CORES = 64
+# The one setting that picks the trainer: "today" (PLAN.md's run) or "new" (its other option), on the
+# same machine and under the same cap. After a change, write big-tree.json again.
 TRAINER = "today"
 OPTIONS = {
     # speed: iterations a second expected once the memory is warm. factor: what the whole training's
     # speed is taken to be, against the stretch it is read in. linear: a discount every so many
     # iterations, and where they end. scale: units a big blind. slowest: below it the job stops.
-    "today": {"cores": 64, "hours": 5, "every_hand": False, "speed": 535000, "factor": 1.0,
+    "today": {"hours": 5, "every_hand": False, "speed": 535000, "factor": 1.0,
               "linear": [20000000, 800000000], "scale": 100.0, "slowest": 180000,
-              "max_iterations": 20000000000,
-              "settings": {"MACHINE_TYPE": "c4a-highcpu-64", "SPOT_PRICE_PER_HOUR": "1.445888",
-                           "STANDARD_PRICE_PER_HOUR": "2.42432", "BUDGET_USD": "12.00"}},
-    "new": {"cores": 32, "hours": 6, "every_hand": True, "speed": 55000, "factor": 0.9,
-            "linear": [900000, 36000000], "scale": 25.0, "slowest": 15000,
-            "max_iterations": 3000000000,
-            "settings": {"MACHINE_TYPE": "c4a-standard-32", "SPOT_PRICE_PER_HOUR": "0.857088",
-                         "STANDARD_PRICE_PER_HOUR": "1.4368", "BUDGET_USD": "10.00"}},
+              "max_iterations": 20000000000},
+    "new": {"hours": 4, "every_hand": True, "speed": 89000, "factor": 0.9,
+            "linear": [1000000, 40000000], "scale": 25.0, "slowest": 30000,
+            "max_iterations": 3000000000},
 }
 
 
@@ -58,14 +55,14 @@ def plan(trainer: Optional[str] = None) -> dict:
         "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. "
                  "Written by tools/big_tree/make_config.py; never changed once launched.",
         "files": {"R": dict(MC.MARK3["R"])}, "agents": {"R": MC.MARK3["R"]["file"]},
-        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": o["cores"],
+        "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": CORES,
         "training": {
-            "cores": o["cores"], "calibration": {"after_seconds": 1200},
+            "cores": CORES, "calibration": {"after_seconds": 1200},
             "minutes": [o["hours"] * 60 / k for k in (8, 4, 2, 1)], "factor": o["factor"],
             "slowest": o["slowest"], "round": 250000, "max_iterations": o["max_iterations"],
             "trainer": {"spec": {"players": 6, "stack_bb": 100, "menu": "six-mwi", "limp": "merged",
                                  "abstraction": MC.K200["dir"],
-                                 "training": {"seed": SEEDS["train"], "threads": o["cores"],
+                                 "training": {"seed": SEEDS["train"], "threads": CORES,
                                               "compact_scale": o["scale"],
                                               "regret_floor": -3100000.0, "linear": o["linear"],
                                               "dense": {}, **kind}},

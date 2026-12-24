@@ -106,10 +106,10 @@ def test_the_committed_config_is_the_plan():
     assert MC.TRAINER == "today" and cfg == MC.plan("today")
 
 
-@pytest.mark.parametrize("trainer, cores, hours", [("today", 64, 5), ("new", 32, 6)])
-def test_either_trainers_plan(trainer, cores, hours):
+@pytest.mark.parametrize("trainer, hours", [("today", 5), ("new", 4)])
+def test_either_trainers_plan(trainer, hours):
     o, t = MC.OPTIONS[trainer], MC.plan(trainer)["training"]
-    assert t["cores"] == cores and t["minutes"] == [hours * 60 / k for k in (8, 4, 2, 1)]
+    assert t["cores"] == 64 and t["minutes"] == [hours * 60 / k for k in (8, 4, 2, 1)]
     assert t["calibration"] == {"after_seconds": 1200} and t["round"] == 250000
     spec = t["trainer"]["spec"]
     assert (spec["players"], spec["stack_bb"], spec["menu"], spec["limp"]) == (6, 100, "six-mwi", "merged")
@@ -145,10 +145,10 @@ def test_the_tree_is_the_labs():
 
 # --- the run ---------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("trainer, cores, lengths", [
-    ("today", 64, [1125000000, 2250000000, 4500000000, 9000000000]),    # 500,000 a second, 37.5 minutes on
-    ("new", 32, [243000000, 486000000, 972000000, 1944000000])])        # 100,000, a tenth less, 45 on
-def test_the_whole_run(tmp_path, trainer, cores, lengths):
+@pytest.mark.parametrize("trainer, lengths", [
+    ("today", [1125000000, 2250000000, 4500000000, 9000000000]),    # 500,000 a second, 37.5 minutes on
+    ("new", [162000000, 324000000, 648000000, 1296000000])])        # 100,000, a tenth less, 30 on
+def test_the_whole_run(tmp_path, trainer, lengths):
     machine = Machine(str(tmp_path), trainer)
     r = machine.run(FAKE_TIES="p1=-3,p2=-1,p3=0,p4=0.5")
     assert r.returncode == 0, r.err
@@ -160,7 +160,7 @@ def test_the_whole_run(tmp_path, trainer, cores, lengths):
     assert machine.calls("stretch") == [["0", top]] and not machine.calls("bench")
     assert s["speed"]["iterations_per_second"] == pytest.approx(machine.speed)
     assert s["speed"]["first_half"] == pytest.approx(0.4 * machine.speed)
-    assert s["speed"]["trained"] == 7000000 and s["speed"]["threads"] == cores and at == lengths
+    assert s["speed"]["trained"] == 7000000 and s["speed"]["threads"] == 64 and at == lengths
     assert machine.calls("train") == [["7000000", str(at[3])]]
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
         (p, "R") for p in J.LABELS} | {("R", p) for p in J.LABELS}
@@ -272,9 +272,9 @@ def test_the_lengths_are_rounded_and_past_what_is_trained():
     cfg = MC.plan("new")
     p = J.points(cfg, 61234.5, 60000000)
     assert all(x % 250000 == 0 for x in p["at"])
-    assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 6 * 3600, abs=125000)
-    late = J.points(cfg, 61234.5, 200100000)
-    assert late["at"] == [200250000] + p["at"][1:]
+    assert p["at"][3] == pytest.approx(61234.5 * 0.9 * 4 * 3600, abs=125000)
+    late = J.points(cfg, 61234.5, 150100000)
+    assert late["at"] == [150250000] + p["at"][1:]
     with pytest.raises(J.Refused):
         J.points(cfg, 61234.5, 400000000)       # past the second file too
     with pytest.raises(J.Refused):
@@ -296,10 +296,9 @@ def test_the_speed_is_the_second_halfs():
 
 # --- the launch's small steps ------------------------------------------------------------------
 
-@pytest.mark.parametrize("trainer, machine_type, budget", [
-    ("today", "c4a-highcpu-64", 12.0), ("new", "c4a-standard-32", 10.0)])
+@pytest.mark.parametrize("trainer", ["today", "new"])
 def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_check(
-        tmp_path, monkeypatch, trainer, machine_type, budget):
+        tmp_path, monkeypatch, trainer):
     monkeypatch.setattr(MC, "TRAINER", trainer)
     prep = prepare()
     with open(tmp_path / "cloud-fast64.env", "w") as f:
@@ -308,7 +307,7 @@ def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_c
     s = cloud.load(str(tmp_path / "cloud-big-tree.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT) == ("p", "bucket-b", "s")
-    assert s.BUDGET_USD == budget and s.MACHINE_TYPE == machine_type and s.spot
+    assert s.BUDGET_USD == 12.0 and s.MACHINE_TYPE == "c4a-highcpu-64" and s.spot
     assert s.TERMINATION_ACTION == "DELETE" and s.DELETE_WHEN_FINISHED is True
     # A new machine gets back the files, and the log with the seconds trained so far.
     assert {"log.jsonl", "stages.jsonl", "big-tree-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
@@ -316,12 +315,6 @@ def test_the_settings_step_fills_in_the_account_and_passes_the_cloud_tools_own_c
     J.check_config(cfg)
     assert MC.same_plan(cfg, MC.plan(trainer)) and cfg["sources"]["python"] == J.python_sources()
     assert "stop" in prep.settings(str(tmp_path))       # never written over
-
-
-def test_the_example_settings_are_the_chosen_trainers():
-    with open(os.path.join(FOLDER, "cloud-big-tree.env.example")) as f:
-        lines = f.read().splitlines()
-    assert all(f"{k}={v}" in lines for k, v in MC.OPTIONS[MC.TRAINER]["settings"].items())
 
 
 def test_every_launch_command_stands_alone():

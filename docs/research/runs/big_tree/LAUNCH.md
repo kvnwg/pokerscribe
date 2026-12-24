@@ -8,7 +8,7 @@ more than 8 may run in the project at the same time.
 
 - `TRAINER` in `tools/big_tree/make_config.py` is `"today"`. If the owner and the manager chose the new
   trainer instead (the plan's option B), it is `"new"`, `big-tree.json` was written again after the
-  change, and both are on main. The steps below stay the same. The machine and the cap are then B's.
+  change, and both are on main. The steps, the machine and the cap stay the same.
 - The free check is read and its rules are met (`free_check/README.md`).
 - The independent review is answered.
 - The owner has said yes to the cap and to the trade-offs that the plan names for them.
@@ -69,7 +69,7 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 | What | Then |
 | --- | --- |
 | The machine is too small | Training fails at its second start, after about 45 minutes: about $1.20. Go back to the plan, "The machine" |
-| The speed is under a third of the planned 535,000 iterations a second, or over twice as high | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
+| The speed is under a third of the planned 535,000 iterations a second, or over twice as high (option B: 89,000 rounds) | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is reached | The machine deletes itself. The files written so far and the last checkpoint are in the bucket |
 

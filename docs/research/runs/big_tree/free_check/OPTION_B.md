@@ -34,4 +34,4 @@ so BR6 can be compared here.
 | Start at 100, and halve every number once when the highest passes a quarter of the top | None | New code, and the scale saved with the checkpoint. The numbers are large by then, so rounding matters less |
 | Let the few hottest numbers stop at the top (they do that today) | None | Nothing, but nobody has measured what it costs |
 | A wider number for the hottest places only | 16 bytes for each of them. How many: unknown | New code in the trainer's innermost loop |
-| 8 bytes instead of 4 for every regret | 33 GB more, 132 GB in all | c4a-highmem-32, about $2.00 more |
+| 8 bytes instead of 4 for every regret | 33 GB more, 132 GB in all | c4a-highmem-64 ($2.25 an hour), about $4 more |
