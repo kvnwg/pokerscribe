@@ -13,6 +13,8 @@ match = both.match
 
 WEAK, STRONG = both.WEAK, ("ours", "copies")
 TABLES = (*STRONG, *WEAK)
+HERE = {"ours": 200, "copies": 200, "formula": 600, "amateur": 600, "learned": 600}  # the sessions the plan asks for, here and there
+THERE = {"ours": 2200, "copies": 2200, "formula": 1600, "amateur": 1600, "learned": 3200}
 
 
 def pool(paths, arms):
@@ -62,9 +64,9 @@ def verdict(pooled, rivers):
 def main(args):
     cut = args.index("--river")
     pooled, rivers = pool(args[:cut], both.ARMS), pool(args[cut + 1:], ("file", "river"))
-    short = [t for t in TABLES if pooled[t]["n"] < 2 or rivers[t]["n"] < 2]
+    short = [f"{t} ({x[t]['n']} of {n[t]})" for x, n in ((pooled, HERE), (rivers, THERE)) for t in TABLES if x[t]["n"] < n[t]]
     if short:
-        sys.exit(f"no reading yet, these tables are missing: {', '.join(short)}")
+        sys.exit(f"no reading yet, not finished: {', '.join(short)}")
     show = lambda ms: "%+.2f ± %.2f" % tuple(ms)
     print("| Table | Sessions | " + " | ".join(both.HEADS.values()) + " |\n| --- | --- |" + " --- |" * len(both.HEADS))
     for t in TABLES:

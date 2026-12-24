@@ -258,7 +258,10 @@ def test_both_on_the_outside_file_must_win_at_the_strong_tables_and_not_among_co
     assert error < min(1.5 * math.sqrt(luck), math.hypot(0.5 * math.sqrt(luck), math.sqrt(long)))  # better than none of it and than all of it
     there = tmp_path / "there.jsonl"
     there.write_text("\n".join(json.dumps(x) for x in rivers(lambda t: 2.0)))
+    with pytest.raises(SystemExit, match="amateur .400 of 600."):
+        read.main([*saved(played(lambda t: 0.0)), "--river", str(there)])
+    read.HERE, read.THERE = dict.fromkeys(read.TABLES, 400), dict.fromkeys(read.TABLES, 100)
     read.main([*saved(played(lambda t: 0.0)), "--river", str(there)])
     assert "both together it is" in capsys.readouterr().out
-    with pytest.raises(SystemExit, match="ours"):
+    with pytest.raises(SystemExit, match="ours .0 of 400."):
         read.main([*saved([x for x in played(lambda t: 0.0) if x["table"] != "ours"]), "--river", str(there)])
