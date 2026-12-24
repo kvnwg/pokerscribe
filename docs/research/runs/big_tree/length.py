@@ -63,3 +63,16 @@ for h in (4, 5):
     print(f"B, {h} h: {its / 1e9:.2f} billion rounds; the highest number, scale 100: "
           f"{4.47 * 1.5 ** math.log2(k):.0f}% at 1.5 a doubling, {4.47 * k ** .624:.0f}% at its last "
           f"growth, {4.47 * k:.0f}% in a straight line; a quarter of that at 25")
+
+# C, more training for L4096 from its checkpoint at 4,096 million. Its speed: Route L's at its end
+# (318,572 before the speed-ups) times their 1.71, on the same 64 cores.
+VC = 318572 * 1.71
+print(f"C, {VC:,.0f} iterations a second:")
+for h in (2, 3, 4, 5):
+    t = 1 + h * 3600 * VC / 4.096e9     # times L4096's training, a situation as well as an iteration
+    a = [((past(x) - past(1 / d)), (past(x) - past(y)) / RATE) for d in (ROUTE_L, 1)
+         for x, y in [(t / d, (t - 3600 * VC / 4.096e9) / d)]]
+    print(f"  {h} h: {h * 3600 * VC / 1e9:.1f} billion more, {t:.1f} times L4096's in all; {a[0][0]:+.2f} (situations) or "
+          f"{a[1][0]:+.2f} (iterations); the last hour {a[0][1]:.3f} or {a[1][1]:.3f} a $")
+price({"start and builds": 15, "fetching the checkpoint": 20, "training": 240, "8 checkpoints": 13,
+       "three files": 7, "matches": 10, "last uploads": 15}, RATE, 12)
