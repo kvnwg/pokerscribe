@@ -1,7 +1,7 @@
 # One full-size file: the bigger tree, 128 hands a deal (cap $7)
 
-**Not launched. Only worth launching if three free tests pass**, all on 24 December 2026: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
-`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/README.md`, part C). **RESULT: open.** If C fails, the other purchase below is on the table instead. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
+**All three free tests have passed, so the answer is: train. Not launched: it waits for the owner's yes**, asked on 24 December 2026, 22:32 UTC. The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+`../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/COUNCIL.md`). **B holds** (read once, 21:42 UTC). **A holds by its rules as written**, with a loss against Route L's tree that a finer test sees. **C holds** (read once, 22:29 UTC): +3.03 ± 0.45 at the three weak kinds with the council on both files, ahead in all six pairs. So the other purchase below isn't needed. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
 less computing for the same strength (`../RESULTS.md`).
 
 Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the end.
@@ -15,9 +15,9 @@ with the limpers. The bigger tree's first plan (`../../big_tree/PLAN.md`) was st
 | --- | --- | --- |
 | Strong files | -0.2 to +0.1 by its training, less what limps cost (L4096: -0.25 ± 0.12, measured) | `length.py` |
 | **The outside bot alone** | **Probably about 1 behind** | L4096, the other file with limps, was 1.41 behind R4 there (measured) |
-| The exam's weak tables | +1.4 to +3.3 | Limps gave L4096 +3.33 ± 0.15. The two raises may cost up to 1.9 of it |
-| fcpa6 wins more than from R+ (limit 10, error included) | About +1 to +5 | The lab. L4096 had +8.04 ± 1.51 and was refused |
-| Bots that always raise the pot | **Far behind** (29.6 ± 1.0 in the lab with today's trainer, measured) | Not part of the exam. The owner gets tonight's figure in any case |
+| The exam's weak tables | +1.4 to +3.3 | Limps gave L4096 +3.33 ± 0.15. The two raises may cost up to 1.9 of it. The six pairs: +1.85 ± 0.30 over today's tree (measured, 60 groups) |
+| fcpa6 wins more than from R+ (limit 10, error included) | About +1 to +5 | The lab. L4096 had +8.04 ± 1.51 and was refused. Better in the six pairs: 2.84 ± 0.50 less than from today's tree (measured, 60 groups). The guess stays |
+| Bots that always raise the pot | **Nobody knows: it is the luck of the training.** Six pairs with this trainer: +33 ± 23, from 64 behind to 99 ahead (measured). Before: 29.6 behind and 64.3 ahead, one training each | Not part of the exam. For the owner to see |
 
 ## How long: 120 minutes, files at 30, 60, 90 and 120
 
@@ -55,7 +55,7 @@ nobody has seen yet of 0, 0.3 or 0.5:
 | | The bigger tree | Today's tree |
 | --- | --- | --- |
 | Training, the whole run, price | 120 minutes, 196, **$5.08** (cap $7) | 107 minutes (R4's time with today's trainer), 160, **$4.16** (cap $6) |
-| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, part of which the council may bring anyway (part C) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
+| Gain over R4 | None among strong files. +1.4 to +3.3 at the weak tables, and in the lab the council takes none of it away (part C: +3.03 ± 0.45 with it, +1.81 ± 0.09 without) | Among strong files **+0.3 to +0.4** by the range of 2.5 to 4.5. +0.4 to +0.8 if the lab's lead is carried on instead, but endless training is worth only about +0.6 to +1.0 |
 | Chance that the exam adopts it | 0.63 | **0.1 to 0.3** by the range, 0.7 if the gain is +0.55 (by the strong question alone, its error 0.16 in each of the two tests) |
 
 All estimated (`length.py`, last lines). **So today's tree is a smaller and less certain gain than "about +0.5" sounds:** the review's range for the trainer lowers it. The kit would differ in one word, `TREE = "today"` in `prepare.py` (lengths, stops and seeds 1,317,441 to 1,317,449 are
@@ -104,7 +104,8 @@ is a normal end: the machine deletes itself and nothing starts again. R4 sorts c
 | Numbers that could be cut off at their largest value | None expected: 14 to 27% of it after 90 minutes (the review, estimated) | Counted in every file, `result` prints it |
 
 **2. The free check:** the bigger tree's test, at 60 card groups because 200 don't fit in a free machine's memory (`../pairs/README.md`), with six players and every kind of table the exam uses: strangers, the exam's three
-weak kinds on tuning seeds, the seven old tuning tables, bets off the menu, fcpa6, and the share of decisions off its tree. **RESULT: open.**
+weak kinds on tuning seeds, the seven old tuning tables, bets off the menu, fcpa6, and the share of decisions off its tree. **It holds** (`../pairs/README.md`, part B): +3.31 ± 0.24 over ten weaker tables, +1.85 ± 0.30 at the exam's three weak kinds,
++0.11 ± 0.07 among strangers, fcpa6 wins 2.84 ± 0.50 less.
 
 **3. Coverage:** the job itself only meets R4. Bets off the menu and weak players are met in the free check and in the exam. No strong file anywhere here limps, and no real people play.
 

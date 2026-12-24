@@ -29,6 +29,7 @@
 //! | [`tree`] | The betting tree: the format's size rules, and the river card on turn spots. |
 //! | [`game`] | Ranges as combo weight vectors, exact card removal, sorted showdowns. |
 //! | [`cfr`] | Discounted CFR over all combos, and `solve`. |
+//! | [`door`] | Extra hands that may walk away at the start: safe re-solving. |
 //! | [`exploit`] | Exact best response, strategy values and exploitability (NashConv with a rake). |
 //! | [`rake`] | The rake at a raked table (Phase 10). |
 //! | [`result`] | Writing a RESULT, and reading one (plain or gzipped) as a strategy. |
@@ -36,6 +37,7 @@
 
 pub mod cards;
 pub mod cfr;
+pub mod door;
 pub mod expected;
 pub mod exploit;
 pub mod game;
@@ -52,6 +54,7 @@ pub use cards::Combo;
 pub use cfr::{
     solve, solve_as, solve_warm, Method, Play, Precision, Solution, SolveConfig, Solver, Ties,
 };
+pub use door::Door;
 pub use exploit::{exploitability, Exploitability, Policy, Strategy};
 pub use game::{Game, Restriction};
 pub use rake::Rake;

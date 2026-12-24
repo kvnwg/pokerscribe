@@ -25,6 +25,7 @@
 use eval::{Card, Hand};
 
 use crate::cards::Combo;
+use crate::door::Door;
 use crate::rake::Rake;
 use crate::spot::{Spot, SpotError, Street};
 use crate::tree::{Node, NodeId, NodeKind, Tree};
@@ -87,6 +88,9 @@ pub struct Game {
     /// part, a best response treats the node as free (`exploit.rs`), and only the
     /// restricted measures read it.
     pub restricted: Vec<Option<Restriction>>,
+    /// Hands of one player that may walk away at the start instead of playing ([`Door`]).
+    /// `None` unless [`Game::with_door`] sets one.
+    pub door: Option<Door>,
 }
 
 /// The restriction at one decision node: the player to act follows `fixed`
@@ -165,6 +169,7 @@ impl Game {
             rake: Rake::NONE,
             frozen: Vec::new(),
             restricted: Vec::new(),
+            door: None,
         };
         let mut meets = vec![0.0; game.n(0)];
         game.meets(0, &game.weights[1], &mut meets);
@@ -181,6 +186,23 @@ impl Game {
     pub fn with_rake(mut self, rake: Rake) -> Game {
         self.rake = rake;
         self
+    }
+
+    /// The same game with a door for one player's extra hands ([`Door`]). Refused at a raked table, where what the
+    /// player who stays gets isn't what is left of the pot.
+    pub fn with_door(mut self, door: Door) -> Result<Game, SpotError> {
+        let n = self.n(door.player);
+        if door.mass.len() != n || door.value.len() != n {
+            return Err(SpotError("a door has a mass and a value for every combo".into()));
+        }
+        if door.mass.iter().any(|m| !m.is_finite() || *m < 0.0) || door.value.iter().any(|v| v.is_nan()) {
+            return Err(SpotError("a door's masses are 0 or more and its values numbers".into()));
+        }
+        if !self.is_zero_sum() {
+            return Err(SpotError("a door needs a table without a rake".into()));
+        }
+        self.door = Some(door);
+        Ok(self)
     }
 
     /// What the house takes at a fold or showdown node: the rake of the called pot (the

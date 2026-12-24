@@ -176,6 +176,9 @@ fn played(file: &Shared, others: &[Agent], seed: u64, deal: u64) -> Option<State
 pub struct Job {
     /// Today's search, on the plain file.
     pub over: Arc<Over<dyn Strategy + Send + Sync>>,
+    /// Other searchers on the same file, played on the same rivers. Their values come after the three [`WAYS`], and the difference of
+    /// each to today's search after the three [`PAIRS`].
+    pub others: Vec<Over<dyn Strategy + Send + Sync>>,
     pub five: Five,
     pub seed: u64,
     /// Hands for each table number.
@@ -299,14 +302,18 @@ impl Job {
             }
             Five::Weak(_) => &real,
         };
-        let rest = Rest { hands: &hands, me: HERO, ways: &[&plain, &guess, &truth], them, pairs: &PAIRS, rare: self.rare };
+        let others: Vec<_> = self.others.iter().map(|o| o.beside(None)).collect();
+        let mut ways: Vec<&dyn Moves> = vec![&plain, &guess, &truth];
+        ways.extend(others.iter().map(|o| o as &dyn Moves));
+        let pairs: Vec<(usize, usize)> = PAIRS.into_iter().chain((WAYS.len()..ways.len()).map(|w| (w, 1))).collect();
+        let rest = Rest { hands: &hands, me: HERO, ways: &ways, them, pairs: &pairs, rare: self.rare };
         let worked = rest.work(start, &mine, &theirs)?;
         Some(River {
             deal,
             pot: start.pot(),
             before: odd_before(start, HERO, &plain, &hands),
             worked,
-            solves: guess.counts().solves + truth.counts().solves,
+            solves: guess.counts().solves + truth.counts().solves + others.iter().map(|o| o.counts().solves).sum::<u64>(),
             silent: a + b,
         })
     }
