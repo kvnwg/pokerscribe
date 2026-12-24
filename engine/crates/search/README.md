@@ -1155,11 +1155,11 @@ still reads as raises.
 
 ### For lab matches: which hands are searched, whose leaf tables, how much is kept
 
-Three more settings in a searcher's name (`docs/research/runs/search_next/MATCH.md`, `OLD_TABLES.md`). All are off unless named.
+Three more settings in a searcher's name (`docs/research/runs/search_next/MATCH.md`, `old_tables/PLAN.md`). All are off unless named.
 
 - `flops=big` or `flops=two`: only hands whose flop three or more players, or just two, see are searched. The file plays the
   rest. When two searchers differ in big pots alone, `flops=big` in both leaves the difference between them the same to
-  the last digit, and a match costs about an eighth. It doesn't go with `adapt=on`.
+  the last digit, and a match costs an eighth to a third. It doesn't go with `adapt=on`.
 - `leaf-of=FILE`: the leaf tables are FILE's, not the strategy's own. Refused unless both files have the same tree and card
   tables. Without it, tables of another file are refused as before.
 - `cache=N`: how many solves of pots of two are kept (at least 8; 1,024 without it). It bounds memory and never changes play.

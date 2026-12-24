@@ -113,3 +113,14 @@ def test_a_session_is_never_counted_twice():
         read.pool(twice)
     # The same numbers on another base file are other hands.
     read.pool([twice[0], dict(twice[1], base="M2")])
+
+
+def test_older_leaf_tables_do_only_when_they_clearly_lose_little():
+    read = load("old_tables/read")
+    say = lambda ls: read.verdict(read.match.pool(ls, read.ARMS))
+    # lines(own, old): each session's result over the file. The wobble leaves an error of about 0.3 a table, 0.15 over all.
+    assert say(lines(5.0, 4.8)) == "the old tables will do"
+    assert say(lines(5.0, 2.0)) == "the old tables won't do"
+    few = [line(t, 0, [(5.0 + w, 5.0 - w) for w in (-6.0, 6.0)]) for t in TABLES]
+    assert say(few).startswith("not settled")
+    assert say(lines(5.0, 4.8, illegal=1)).startswith("an illegal move")

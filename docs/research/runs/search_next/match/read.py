@@ -15,7 +15,7 @@ def mean(n, total, squares):
     return m, math.sqrt(max(squares / n - m * m, 0.0) / (n - 1)) if n > 1 else math.inf
 
 
-def pool(lines):
+def pool(lines, arms=ARMS):
     """Sessions and sums a table: {table: {"n": .., (a, b): [sum, squares]}}, b minus a. Refuses a session played twice."""
     seen, out = set(), {t: {"n": 0, "illegal": 0} for t in TABLES}
     for x in lines:
@@ -27,7 +27,7 @@ def pool(lines):
         t["n"] += x["sessions"]
         t["illegal"] += sum(x["illegal"])
         for d in x["minus"]:
-            pair = t.setdefault((ARMS[d["a"]], ARMS[d["b"]]), [0.0, 0.0])
+            pair = t.setdefault((arms[d["a"]], arms[d["b"]]), [0.0, 0.0])
             pair[0] -= d["sums"][0]  # the line has a minus b
             pair[1] += d["sums"][1]
     return out
@@ -51,21 +51,25 @@ def verdict(pooled):
         "searching them too isn't clearly better" if clear["file", "all"] else "the repaired search isn't clearly ahead of the file")
 
 
-def main(paths):
+def report(paths, arms, heads, verdict):
+    """Prints every table, one column a pair of `heads`, all five together, and what `verdict` says."""
     lines = [json.loads(l) for p in paths for l in open(p) if l.strip()]
-    pooled = pool(lines)
+    pooled = pool(lines, arms)
     missing = [t for t in TABLES if pooled[t]["n"] < 2]
     if missing:
         sys.exit(f"no reading yet, these tables are missing: {', '.join(missing)}")
-    pairs = (("file", "all"), ("two", "all"), ("file", "two"))
+    pairs = tuple(heads)
     show = lambda ms: "%+.1f ± %.1f" % ms
-    print("| Table | Sessions | Repaired search minus the file | Minus search in pots of two alone | Pots of two alone minus the file |")
-    print("| --- | --- | --- | --- | --- |")
+    print("| Table | Sessions | " + " | ".join(heads.values()) + " |")
+    print("| --- | --- |" + " --- |" * len(pairs))
     for t in TABLES:
         print(f"| {t} | {pooled[t]['n']} | " + " | ".join(show(mean(pooled[t]["n"], *pooled[t][p])) for p in pairs) + " |")
     print(f"| **All five, each counting the same** | {sum(t['n'] for t in pooled.values())} | " + " | ".join(show(average(pooled, p)) for p in pairs) + " |")
     print(f"\n{verdict(pooled)}\n\nIllegal moves: {sum(t['illegal'] for t in pooled.values())}. Hours of 4 cores: {sum(x['seconds'] for x in lines) / 3600:.1f}.")
 
 
+HEADS = {("file", "all"): "Repaired search minus the file", ("two", "all"): "Repaired search minus the file in big pots, search in pots of two",
+         ("file", "two"): "That one minus the file"}
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    report(sys.argv[1:], ARMS, HEADS, verdict)

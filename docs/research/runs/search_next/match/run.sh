@@ -6,7 +6,7 @@
 # goes to $W/lines.jsonl, and with RES set to the branch after every round. The same command goes on after a stop.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); W=${W:?}; M=${M:?}; T=${T:-4}
-ROUNDS=${ROUNDS:-20}; SESSIONS=${SESSIONS:-4}; SEED=1316661; export L="$W/lab" BIN="${BIN:-$ROOT/engine/target/release}" T; mkdir -p "$W"
+ROUNDS=${ROUNDS:-16}; SESSIONS=${SESSIONS:-4}; SEED=1316661; export L="$W/lab" BIN="${BIN:-$ROOT/engine/target/release}" T; mkdir -p "$W"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 [[ $M =~ ^[0-9]$ ]] || { echo "M is 0 to 9"; exit 1; }
 [ -n "${NOBUILD:-}" ] || (cd "$ROOT/engine" && cargo build --release -p blueprint -p search -p abstraction -p exam) || { log "BUILD FAILED"; exit 1; }
@@ -19,11 +19,13 @@ ALL="${TWO%&multi=off}&multi=average&miters=6976/33984/32768&mmin=4096&mcache=32
 FILE="blueprint:$F?tables=$L/k10&read=never-all-in+near-all-in&map=1"; STRANGER="blueprint:$L/MS$b.bps?tables=$L/k10s&read=never-all-in+near-all-in&map=1"
 python3 "$ROOT/tools/multiway_guard.py" "$TWO" "$ALL" || exit 2
 for ((r = 0; r < ROUNDS; r++)); do
-  first=$((M * 100000 + r * SESSIONS)); k=0
+  k=0
   for t in stations formula amateur learned strangers; do
     k=$((k + 1)); case $t in stations) table=strong:sim:station;; strangers) table="strong:$STRANGER";; *) table=$t;; esac
+    n=$SESSIONS; [ $t = stations ] && n=$((2 * SESSIONS)) # the widest spread, so twice the sessions
+    first=$((M * 100000 + r * n))
     grep -q "\"table\": \"$t\", .*\"first\": $first," "$W/lines.jsonl" 2>/dev/null && continue
-    "$BIN/exam" play --seed $SEED --stream $k --table "$table" --arms "$FILE,$TWO,$ALL" --sessions "$SESSIONS" --first "$first" --hands 300 --threads "$T" > "$W/one.json" 2> "$W/one.err" || { log "$t from $first FAILED: $(tail -c 300 "$W/one.err")"; continue; }
+    "$BIN/exam" play --seed $SEED --stream $k --table "$table" --arms "$FILE,$TWO,$ALL" --sessions $n --first "$first" --hands 300 --threads "$T" > "$W/one.json" 2> "$W/one.err" || { log "$t from $first FAILED: $(tail -c 300 "$W/one.err")"; continue; }
     python3 -c 'import json, sys; t, b, f = sys.argv[1:4]; x = json.load(open(sys.argv[4])); print(json.dumps({"table": t, "base": b, "first": int(f), **{k: v for k, v in x.items() if k != "first"}}))' \
       "$t" "M$b" "$first" "$W/one.json" >> "$W/lines.jsonl" && log "$t from $first done"
   done
