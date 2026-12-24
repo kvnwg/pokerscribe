@@ -224,6 +224,7 @@ dependencies = [
  "nlhe",
  "outside",
  "rayon",
+ "search",
 ]
 
 [[package]]

@@ -18,3 +18,5 @@ outside = { path = "../outside" }
 exam = { path = "../exam" }
 lbr6 = { path = "../lbr6" }
 rayon = "1"
+# Opens a council with search on the river (examples/faker.rs, warm.rs).
+search = { path = "../search" }
