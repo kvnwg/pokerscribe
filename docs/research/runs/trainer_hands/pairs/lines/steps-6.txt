@@ -27,3 +27,5 @@
 2026-12-24T20:52:49Z among-lean-1-0.json done
 2026-12-24T20:53:42Z among-lean-1-1.json done
 2026-12-24T20:54:43Z among-mwi-1-0.json done
+2026-12-24T20:55:54Z among-mwi-1-1.json done
+2026-12-24T20:56:02Z machine 6 finished
