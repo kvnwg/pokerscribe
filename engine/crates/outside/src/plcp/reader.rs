@@ -522,18 +522,23 @@ impl Player for Beside {
         self.0
             .action_probs(&PublicState::new(&state), view.hole(), &mut probs);
         self.1 = probs.as_slice().to_vec();
-        // The file's order: fold, check or call, then the raises by size.
-        self.1.sort_by_key(|&(a, _)| match a {
-            Action::Fold => (0, 0),
-            Action::Check | Action::Call => (1, 0),
-            Action::RaiseTo(to) => (2, to),
-        });
-        drawn(&self.1, rule::move_draw(view.rng().next_u64()))
+        drawn_as_the_bot(view, &mut self.1)
     }
 
     fn probabilities(&self) -> Option<&[(Action, f64)]> {
         Some(&self.1)
     }
+}
+
+/// The move that the bot itself draws from `chances` at `view`: the same random number, over the moves in the file's order (fold, check or
+/// call, then the raises by size). `chances` are put into that order.
+pub fn drawn_as_the_bot(view: &View<'_>, chances: &mut [(Action, f64)]) -> Action {
+    chances.sort_by_key(|&(a, _)| match a {
+        Action::Fold => (0, 0),
+        Action::Check | Action::Call => (1, 0),
+        Action::RaiseTo(to) => (2, to),
+    });
+    drawn(chances, rule::move_draw(view.rng().next_u64()))
 }
 
 /// `strategy`, built on the bot's file, as an agent that draws as [`agent`] does.
