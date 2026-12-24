@@ -15,8 +15,8 @@ $0 spent. All work is on `claude/council-5` (pull request 351), which holds pull
 ## What is open
 
 1. The owner's word on the exam. The exam's own session fills in its settings from `FROZEN.md`; `FOR_THE_EXAM.md` has the costs and what each question can say.
-2. "Pay first" with shown cards, a free measurement with no council at the table (`PLAN.md`; `examples/gifts.rs`, `shown.py`). It says whether another
-   council, one that only spends what a player has given away, is worth building at all.
+2. "Pay first" with shown cards is measured: not proven, but close with the strict book (`PLAN.md`, "The result: not passed"). It is the best next idea if the
+   owner wants a safer council. Three free steps are named there. Nothing of it is built.
 
 ## The lab
 
