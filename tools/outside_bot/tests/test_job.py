@@ -256,14 +256,14 @@ def test_settings_are_filled_in_outside_the_repo(tmp_path, monkeypatch):
     p = prepare(monkeypatch)
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("# old\nPROJECT=p-1\nBUCKET=b-1\nSERVICE_ACCOUNT=s@x\nBUDGET_USD=99\n")
     assert p.settings(str(tmp_path)) == "ready"
-    env = (tmp_path / "cloud-outside.env").read_text()
-    assert "PROJECT=p-1\n" in env and "BUDGET_USD=5.00\n" in env and f"TRAINER_CONFIG={tmp_path}/outside-launch.json\n" in env
+    env, config = (tmp_path / p.SETTINGS).read_text(), tmp_path / p.CONFIG
+    assert "PROJECT=p-1\n" in env and "BUDGET_USD=4.80\n" in env and f"TRAINER_CONFIG={config}\n" in env
     monkeypatch.setattr(p.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "", ""))
     assert p.sources(str(tmp_path)) == "sources match"
-    launch = json.loads((tmp_path / "outside-launch.json").read_text())
+    launch = json.loads(config.read_text())
     J.check_config(launch)
     launch["deals"] = 1
-    (tmp_path / "outside-launch.json").write_text(json.dumps(launch))
+    config.write_text(json.dumps(launch))
     assert p.sources(str(tmp_path)).startswith("SOURCES DIFFER")
     assert p.settings(str(tmp_path)).endswith("already exists: stop")
 

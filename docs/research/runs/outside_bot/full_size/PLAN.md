@@ -1,6 +1,6 @@
 # Our two full-size files against the outside bot: one small paid run
 
-**Status:** ready to launch, not launched. This is part 1 of [the plan](../PLAN_FULL_SIZE.md), approved in outline.
+**Status:** started once on 24 Dec 2026, stopped before a hand was played ($0.16, `LAUNCH.md`); the second start is ready. This is part 1 of [the plan](../PLAN_FULL_SIZE.md), approved in outline.
 Cap $5. `LAUNCH.md` has the commands.
 
 **The question.** Is our best plain file ahead of, level with or behind a strong six-player bot that somebody else
