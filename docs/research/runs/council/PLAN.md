@@ -494,7 +494,7 @@ Point 3 stays: if no weight passes point 1, stop. No third cure.
 - **Why so little, as I read it (not measured):** the hedge asks what a move loses against copies of our file. An attacker isn't one. It knows with which hands we
   leave the file, and plays to that.
 
-## Part 6, written before it ran (24 December 2026, 10:20 UTC)
+## Part 6, written before it ran (24 December 2026, 10:13 UTC)
 
 The manager's word, 10:12 UTC: go on with part 6 for *with* at the hedge of 0.3, the version tested at full size.
 
@@ -538,6 +538,42 @@ and it grows by itself with a real weak player.
   looking like a gift; and how large a gift our own file would seem to give, since it isn't perfect either.
 - **The first test, if it is ever wanted:** no council at all. The hands of the three weak kinds, of our own file and of the limper can be played again from their seeds. The
   estimate is worked out for each after 10, 25, 50 and 150 hands and laid beside what they truly lost. $0.
+
+## "Pay first" with shown cards: a measurement, written before it ran (24 December 2026)
+
+The manager's word, 10:12 UTC: one estimate can't be faked. Book only what a player gives away in hands where the cards are shown at the end. **The
+question: could the council stay open on that alone?** No council is at the table and nothing is changed in it. $0. It runs after part 6.
+
+**What a gift is.** For each decision: what our file's move is worth there (the average over its chances), minus what the player's move is worth. Both are
+played out with the player's own cards, and everybody plays on by our file. The gift of a hand is the sum.
+
+**One change to the proposal: the others' cards are drawn from what our file would hold, not taken as they were.** With the real cards the book
+would lie. A bluff that is called looks like a big gift and is shown; the same bluff that works looks like a gain and nobody sees it. So our own file, which
+gives nothing away, would seem to give a lot.
+
+| | |
+| --- | --- |
+| Players | The three weak kinds, our own file, our file limping at every chance, the same but only for the first 20 hands, the stranger |
+| Table | Each with five copies of our file; the same cards for all seven |
+| Size | 200 sessions of 300 hands a player; 100 deals a decision, 400 in a hand that is shown |
+| Seeds | Cards 1,317,119, weak tables 1,316,618 |
+| Programs | `examples/gifts.rs`, `shown.py` |
+
+**The rule for opening.** The council may act in a hand if the account covers that hand's price. The account is: the gifts booked so far, less two
+errors, less the price of each hand it was open before. The error is the root of the sum of the squared gifts. **The two errors are my addition.** Without
+them luck opens the council: the book of a player who gives nothing goes up and down around zero, and is above it half of the time.
+
+**The prices.** 0.03 big blinds a hand for one council, 0.15 for five, and twice each.
+
+**The bar, the manager's:** at twice the price of one council (0.06) the council is open in at least two thirds of the hands on the average of the three weak
+kinds, and in at most 5% for our own file, and for the limper after the limping stops. Read at two errors. One error and none are told too, and so is what would come
+out if every card were seen. That last one says whether the hidden cards are the problem or the luck.
+
+**What I had seen before.** A trial of 240 hands a player (seed 1,317,118): only 3 to 5% of the hands were shown, 9% for the limper. A booked hand
+varies by 1 to 2.5 big blinds. **So I expect it to fail:** about 15 shown hands a session are few, and the weak kinds' gift is about 0.3 to 0.6 a hand.
+
+**A limit of the idea itself.** A player chooses which hands get shown. What is booked was truly paid, but what the same player gains in hidden hands isn't
+in the book.
 
 ## Part 5's measurement, written before it ran
 
@@ -590,6 +626,7 @@ and it grows by itself with a real weak player.
 | 1,317,185 to 1,317,192 | Part 4, the cure: LBR6's deals |
 | 1,317,137, 1,317,138 | Part 4, the cure: the cards of the acting hands (weak tables 1,316,614), and of the cap's price (1,316,615) |
 | 1,317,193 to 1,317,200, 1,317,139 | Part 4, the cure against somebody who knows the cap: LBR6's deals, and the cards of the acting hands (weak tables 1,316,616) |
+| 1,317,118, 1,317,119 | "Pay first" with shown cards: a trial, and the measurement (weak tables 1,316,618) |
 | 1,317,123 to 1,317,125 | The heavier hedge: the cards at the weak tables (1,316,617), LBR6's fresh deals of fcpa6 and of wide-T |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
