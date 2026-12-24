@@ -62,8 +62,8 @@ answered in `QUESTIONS.md`.
 - **"Passed the attackers" is a sentence about R4 and not about the council.** The page says it in those words.
 - **The weak players are of the same three ideas as the council's own models**: formulas, written habits, players learned from hands. The numbers and the
   recorded hands are others (`engine/crates/council/data/README.md`), but the ideas aren't. So a win there is a win over players it can
-  picture. This version was also measured at these three kinds before (on other seeds), so they aren't new to its makers. The seven old tables stand beside it, and its session is testing it
-  now at a fourth kind that nobody there had seen (`../../council/PLAN.md`, "The blind check"). That answer belongs beside this page.
+  picture. This version was also measured at these three kinds before (on other seeds), so they aren't new to its makers. The seven old tables stand beside it. **The fairer question is
+  answered already:** at a fourth kind, which nobody there had seen before the freeze, it won +32.3 ± 2.8 in the lab (`../../council/PLAN.md`, "The blind check's result").
 
 ## The chances
 
