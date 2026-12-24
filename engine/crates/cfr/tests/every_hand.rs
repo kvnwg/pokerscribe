@@ -204,11 +204,9 @@ fn the_two_traversals_refuse_each_other_s_checkpoints() {
 /// short by one.
 #[test]
 fn several_threads_lose_no_update() {
-    let plain = [2, 4, 8].map(|threads| config(2).threads(threads));
-    for cfg in plain
-        .into_iter()
-        .chain([config(2).threads(4).growing_average()])
-    {
+    let mut runs = vec![config(2).threads(4).growing_average()];
+    runs.extend([2, 4, 8].map(|threads| config(2).threads(threads)));
+    for cfg in runs {
         let threads = cfg.threads;
         let mut s = solver(Kuhn::new(3), cfg);
         let iterations = 100_000;
