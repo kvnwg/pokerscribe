@@ -4,6 +4,7 @@ arithmetic; the launch's small steps and settings."""
 import importlib.util
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -173,8 +174,14 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
 def test_a_stop_between_the_speeds_measures_only_the_rest(machine):
     assert machine.run(FAKE_CROWD=1.2).returncode == 0
     assert machine.read("speed")["threads"] == 32
-    for name in ("speed", "speed-32", "points", "training", "curve"):
-        os.remove(os.path.join(machine.dir, f"{P}{name}.json"))
+    # What a machine lost during the last speed leaves behind.
+    kept = {machine.cfg["files"]["R"]["file"]} | {
+        f"{P}{x}.json" for x in ("job", "sources", "files", "speed-16", "speed-24")}
+    for name in set(os.listdir(machine.dir)) - kept:
+        full = os.path.join(machine.dir, name)
+        shutil.rmtree(full) if os.path.isdir(full) else os.remove(full)
+    shutil.rmtree(machine.state)
+    os.makedirs(machine.state)
     assert machine.run(FAKE_CROWD=0.5).returncode == 0
     assert [x[0] for x in machine.calls("bench")] == ["16", "24", "32", "32"]
     assert machine.read("speed")["threads"] == 24

@@ -1,7 +1,7 @@
 # Launch brief: the bigger tree's full-size training (cap $10)
 
 `PLAN.md` says what it is for. The manager launches it from the Mac, in this order. Stop at anything
-unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the
+unexpected. Never raise `BUDGET_USD`. Nothing else of more than 40 vCPUs may run in the project at the
 same time.
 
 **Before step 1**, all of these must be true:
