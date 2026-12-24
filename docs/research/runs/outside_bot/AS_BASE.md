@@ -14,7 +14,7 @@ file is on the machine with the right checksum, but B itself doesn't run here ye
 
 **Our adapter can't see when B has no stored answer.** In one and the same match, against five calling stations, the author's program counted
 34% of B's decisions without one (`results/bench-station.txt`). Ours counted 0 of 211,955 (`results/station.json`): the answer's `source` says
-"blueprint" either way. So "always with a stored answer", in `full_size/RESULTS.md` and in the exam's `first/RESULTS.md`, **isn't shown**.
+"blueprint" either way. So "it had a stored answer every time", in `full_size/RESULTS.md`, **isn't shown** (the exam's page says so by now).
 Their scores aren't touched. The new code splits B's result by how it answered, but it first has to be told where B says so.
 
 ## The reading, fixed before the first real session
@@ -35,7 +35,8 @@ today. Without memory fcpa6 wins 14.9 ± 2.7 more from it, and 10 are allowed (#
 
 **Not played.** B sits in the version's seat at the exam's tables: seeds 1,316,710 and 1,316,711, sessions from 0, 300 hands, and the exam's own
 card streams (4, 5 and 6). 6,000 sessions a kind and seed, at least 3,000. The exam kept R4's first 1,000 sessions of each table one by one. Only
-those can be paired with B's, the others are compared by their averages.
+those can be paired with B's, the others are compared by their averages. That is enough: 6,000 sessions leave an error of about 0.5 a
+kind, so "yes" needs B no more than 1 behind R4 at each kind.
 
 The short run before it uses 1,316,640, a tuning seed that this bot has used before. `exam play` refuses 1,316,931 to 1,316,950, because
 they are outside the exam's ranges.
@@ -53,6 +54,17 @@ seat's chances at every decision. The same check on B comes first (`outside-lbr6
 
 Not B's own figures: the stand-in bets differently. The shortcut holds only if B treats suits alike, and the check tests that too. **One
 question a card group** would be faster still. Whether B's program tells its groups is the first thing to look up in its source.
+
+**A night's reading is coarse.** From the exam's raw files, fcpa6 against ours, minus R+ on the same deals:
+
+| Deals from 0 on | R4 | L4096 |
+| --- | --- | --- |
+| 1,000 | -8.7 ± 12.2 | -4.3 ± 15.2 |
+| 5,000 | +0.7 ± 5.6 | +3.3 ± 6.7 |
+| All (25,000 and 100,000) | -2.6 ± 2.5 | **+8.0 ± 1.5** |
+
+The exam refused L4096 for that last figure, and 5,000 deals don't show it. For B the error is probably 7 or more. So "no" by fcpa6 needs an estimate
+of about +24, and a "yes" from one night says little. An error of 3 needs some 25,000 deals, about 25 hours. The exam itself would use more.
 
 ## Part 3: our own reader of B's file
 

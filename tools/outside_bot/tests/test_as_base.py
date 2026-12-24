@@ -1,7 +1,9 @@
 """The reading of docs/research/runs/outside_bot/AS_BASE.md: its rule, and what it does with parts of a run."""
 import importlib.util
 import json
+import math
 import os
+import tarfile
 
 import pytest
 
@@ -72,3 +74,21 @@ def test_a_part_with_an_unusable_answer_stops_the_reading(tmp_path, bad):
     part(tmp_path, 1316710, "formula", 0, [1.0, 2.0], **bad)
     with pytest.raises(SystemExit):
         R.weak(tmp_path)
+
+
+def test_our_figures_are_the_exams_own(tmp_path):
+    runs = os.path.dirname(os.path.dirname(os.path.dirname(PATH)))
+    with tarfile.open(os.path.join(runs, "exam", "first", "results", "raw.tar.xz")) as t:
+        t.extractall(tmp_path, filter="data")
+    for test, seed in enumerate(R.SEEDS, 1):
+        for i, kind in enumerate(R.KINDS):
+            line = json.loads((tmp_path / "results" / f"exam-play-versions-{test}-{kind}.json").read_text())
+            n = line["sessions"]
+            assert (line["seed"], line["stream"], line["first"], n) == (seed, 4 + i, 0, 18000)      # weak.sh's streams
+            for name, (total, squares) in zip(line["names"], line["arms"]):
+                m = total / n
+                of = {"r4": "R4", "r-plus": "R+", "l4096": "L4096"}[name]
+                assert R.OURS[of][seed][i] == (round(m, 2), round(math.sqrt((squares / n - m * m) / (n - 1)), 2))
+    r4, plus = (R.exam_deals(tmp_path, "fcpa6", who) for who in ("r4", "r-plus"))
+    assert (len(r4), len(plus)) == (25000, 100000)
+    assert R.show(R.mean([a - b for a, b in zip(r4, plus)])) == "-2.58 ± 2.50"      # as in the exam's RESULTS.md
