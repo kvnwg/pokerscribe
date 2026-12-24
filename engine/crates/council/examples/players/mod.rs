@@ -10,17 +10,52 @@ pub struct Weak {
     pub now: Option<Box<dyn Player>>,
 }
 
-/// Plays our own file, but limps in every so many hands: the first chance it gets.
-pub struct Limps {
-    pub file: Box<dyn Player>,
-    pub every: Option<u32>,
-    pub since: u32,
-    /// Hands after which it stops limping.
-    pub until: u32,
-    pub hands: u32,
+/// What somebody does to look weak who otherwise plays our own file.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum How {
+    /// Limps in every so many hands: the first chance it gets.
+    Limps(u32),
+    /// Never folds: it checks or calls where the file folds.
+    Calls,
+    /// The same, but only after the flop.
+    Stays,
+    /// Checks and calls, whatever the file does.
+    Station,
 }
 
-impl Player for Limps {
+impl How {
+    /// `limps:N`, `calls`, `stays` or `station`, and `:M` after it for one who stops after M hands. The second part: M.
+    pub fn named(name: &str) -> Option<(How, u32)> {
+        let mut parts = name.split(':');
+        let how = match parts.next()? {
+            "limps" => How::Limps(parts.next()?.parse().ok()?),
+            "calls" => How::Calls,
+            "stays" => How::Stays,
+            "station" => How::Station,
+            _ => return None,
+        };
+        let until = parts.next().map_or(Some(u32::MAX), |x| x.parse().ok())?;
+        parts.next().is_none().then_some((how, until))
+    }
+}
+
+/// Acts weak for some hands, and then plays our file.
+pub struct Acts {
+    file: Box<dyn Player>,
+    how: How,
+    until: u32,
+    hands: u32,
+    /// Hands since the last limp.
+    since: u32,
+}
+
+impl Acts {
+    pub fn new(file: Box<dyn Player>, how: How, until: u32) -> Acts {
+        Acts { file, how, until, hands: 0, since: 0 }
+    }
+}
+
+impl Player for Acts {
     fn begin_session(&mut self, session: u64) {
         (self.since, self.hands) = (0, 0);
         self.file.begin_session(session);
@@ -33,13 +68,25 @@ impl Player for Limps {
     fn act(&mut self, view: &View<'_>) -> Action {
         // the file is asked in any case, so that its dice stay in step
         let home = self.file.act(view);
-        let s = blueprint::seat::visible_state(view);
-        let limp = s.street() == nlhe::Street::Preflop && s.max_bet() == s.big_blind() && view.seat() != s.big_blind_seat();
-        if limp && self.hands <= self.until && self.every.is_some_and(|n| self.since >= n) {
-            self.since = 0;
-            return Action::Call;
+        if self.hands > self.until {
+            return home;
         }
-        home
+        let s = blueprint::seat::visible_state(view);
+        let preflop = s.street() == nlhe::Street::Preflop;
+        match self.how {
+            How::Limps(every) => {
+                let limp = preflop && s.max_bet() == s.big_blind() && view.seat() != s.big_blind_seat();
+                if limp && self.since >= every {
+                    self.since = 0;
+                    return Action::Call;
+                }
+                home
+            }
+            How::Station => view.check_or_call(),
+            How::Stays if preflop => home,
+            How::Calls | How::Stays if home == Action::Fold => view.check_or_call(),
+            How::Calls | How::Stays => home,
+        }
     }
 }
 

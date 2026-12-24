@@ -124,9 +124,12 @@ known bad version that the config lists under `faulty`.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
-- For the council: pull request #333 (not merged yet) lets LBR6 read it. Without memory its answers are fixed, and LBR6
-  plays it like a file. With memory, LBR6 reads it only with its notes frozen. The owner decides before that version's
-  exam whether this is enough to adopt it.
+- For the council, the version with memory: the attackers of the exam meet it with empty notes, so they meet the file underneath. The owner decides
+  before its exam whether this is enough to adopt it. Its kit is ready but on hold (`docs/research/runs/exam/council/PLAN.md`), and
+  `make_config.py council` refuses until the owner's word stands in `settings.json` there.
+- A version may have words on its page for what the exam can't see (`beside` in the config). They change nothing in the verdict.
+- A config may name a file under `before the flop`. As its very last step the job then keeps that file's play before the flop, packed, for attacks on a free machine later.
+  Nothing in the exam uses it, and a failure is only logged.
 
 ### Use
 
@@ -333,11 +336,14 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
 | 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
 | 1,316,634 | Its known reading |
+| 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading); its free check 1,316,648 |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
+| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before |
+| 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,699 | Trying `free_check` on a tiny file |
 

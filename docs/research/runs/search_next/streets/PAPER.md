@@ -56,8 +56,8 @@ Still running.
 - **A turn or river solve goes to the end of the hand with real cards**: every hand, every river card. So B's card groups don't matter there. They matter
   only in how B itself plays, and so in the ranges the solve starts from.
 - **The code is there since 24 December, 14:00 UTC**: `over:streets=river&blind=0.2@NAME` (`engine/crates/search/src/over.rs`), for pots of two on the river, the
-  turn as a switch. On our own file it plays the same as our own searcher to the last digit. Pots of three stay with the file. B's reader isn't on main yet, so nobody has
-  tried it on B.
+  turn as a switch. On our own file it plays the same as our own searcher to the last digit. Pots of three stay with the file. Its trial on
+  B is running (`claude/outside-river-1`).
 - **On the flop** the solve also needs what each hand is worth at every turn card. That is the leaf tables, and that is what B can't have.
 
 ## What it can't say

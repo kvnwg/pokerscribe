@@ -20,6 +20,8 @@ from tools.exam import read as R  # noqa: E402
 L4096 = {"r-plus": 1.38, "stranger": 1.66, "outside": -0.57, "second": 0.95, "formula": 5.35, "amateur": 5.96, "learned": 0.96, "fcpa6": 8.04, "wide-t": -8.54,
          "turned": -1.58}
 R4 = {"r-plus": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formula": 0.37, "amateur": 2.40, "learned": -0.51, "turned": -1.00}
+# The next exams have a table of five R4 too (#355). Nobody has played it: taken as the table of five R+.
+L4096["r4"], R4["r4"] = L4096["r-plus"], R4["r-plus"]
 # One session's spread, L4096's minus R+ and minus R4 (its errors in that exam), and one attacker's deal.
 SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur": (55, 55), "learned": (51, 51), "fcpa6": 478, "wide-t": 669}
 # What the five hours add to L4096's level (length.py, the middle), and what the two raises change in the lab: this tree minus Route L's.

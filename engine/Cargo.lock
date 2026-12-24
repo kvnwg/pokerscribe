@@ -220,6 +220,7 @@ dependencies = [
  "eval",
  "exam",
  "lbr",
+ "lbr6",
  "nlhe",
  "outside",
  "rayon",
@@ -310,6 +311,7 @@ version = "0.1.0"
 dependencies = [
  "arena",
  "blueprint",
+ "council",
  "eval",
  "lbr",
  "nlhe",

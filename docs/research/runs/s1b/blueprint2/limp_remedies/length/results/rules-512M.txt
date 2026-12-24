@@ -1,0 +1,65 @@
+Section 9 at the top rung, 512M (each figure over the seeds that have it), bb/100
+
+Tab M
+  gap 64M       -0.37 ± 0.77 (evaluation only 1.01) [-2.82, +2.07] n 4  no clear difference
+  gap 128M      +0.83 ± 0.86 (evaluation only 0.93) [-1.92, +3.57] n 4  no clear difference
+  gap 256M      +2.14 ± 1.19 (evaluation only 0.93) [-1.64, +5.91] n 4  no clear difference
+  gap 512M      +3.30 ± 0.81 (evaluation only 0.86) [-0.18, +6.78] n 3  no clear difference; with rho +0.14: SE 0.98, no clear difference
+  64M to 512M   +3.67 ± 1.15 (evaluation only 1.21) [-1.27, +8.61] n 3  no clear change; with rho +0.03: SE 1.21, no clear change
+  256M to 512M  +1.31 ± 0.88 (evaluation only 0.83) [-2.49, +5.10] n 3  no clear change at the top; with rho -0.01: SE 0.87, no clear change at the top
+  a doubling    +1.21 ± 0.40 (evaluation only 0.40) [-0.51, +2.94] n 3
+Tab L2
+  gap 64M       +1.69 ± 0.64 (evaluation only 0.89) [-0.33, +3.71] n 4  no clear difference
+  gap 128M      +1.14 ± 0.42 (evaluation only 0.77) [-0.21, +2.49] n 4  no clear difference
+  gap 256M      +1.42 ± 0.31 (evaluation only 0.74) [+0.43, +2.40] n 4  ahead
+  gap 512M      +0.96 ± 1.08 (evaluation only 0.82) [-3.70, +5.63] n 3  no clear difference; with rho -0.00: SE 1.08, no clear difference
+  64M to 512M   -1.14 ± 0.69 (evaluation only 1.15) [-4.09, +1.82] n 3  no clear change; with rho +0.02: SE 0.74, no clear change
+  256M to 512M  -0.19 ± 1.33 (evaluation only 0.83) [-5.91, +5.52] n 3  no clear change at the top; with rho -0.02: SE 1.31, no clear change at the top
+  a doubling    -0.38 ± 0.17 (evaluation only 0.38) [-1.11, +0.35] n 3
+Tab L2-M
+  gap 64M       +2.06 ± 0.80 (evaluation only 1.13) [-0.50, +4.62] n 4  no clear difference
+  gap 128M      +0.31 ± 0.78 (evaluation only 0.98) [-2.17, +2.80] n 4  no clear difference
+  gap 256M      -0.72 ± 1.05 (evaluation only 0.95) [-4.04, +2.61] n 4  no clear difference
+  gap 512M      -2.34 ± 1.29 (evaluation only 0.95) [-7.90, +3.23] n 3  no clear difference; with rho +0.08: SE 1.37, no clear difference
+  64M to 512M   -4.81 ± 1.47 (evaluation only 1.34) [-11.12, +1.50] n 3  no clear change; with rho +0.02: SE 1.51, no clear change
+  256M to 512M  -1.50 ± 0.72 (evaluation only 0.96) [-4.61, +1.61] n 3  no clear change at the top; with rho +0.00: SE 0.72, no clear change at the top
+  a doubling    -1.59 ± 0.48 (evaluation only 0.45) [-3.68, +0.49] n 3
+  rule 3, L2's growth against M's: no clear difference
+
+X3 M
+  gap 64M       +7.59 ± 0.41 (evaluation only 0.43) [+6.29, +8.89] n 4  ahead
+  gap 128M      +6.73 ± 0.51 (evaluation only 0.43) [+5.12, +8.34] n 4  ahead
+  gap 256M      +6.42 ± 0.66 (evaluation only 0.44) [+4.32, +8.53] n 4  ahead
+  gap 512M      +7.47 ± 0.12 (evaluation only 0.42) [+6.95, +7.99] n 3  ahead; with rho +0.14: SE 0.30, ahead
+  64M to 512M   -0.07 ± 0.63 (evaluation only 0.58) [-2.80, +2.65] n 3  no clear change; with rho +0.01: SE 0.64, no clear change
+  256M to 512M  +1.15 ± 0.92 (evaluation only 0.44) [-2.79, +5.09] n 3  no clear change at the top; with rho -0.01: SE 0.91, no clear change at the top
+  a doubling    -0.06 ± 0.17 (evaluation only 0.19) [-0.80, +0.67] n 3
+X3 L2
+  gap 64M       +3.28 ± 0.23 (evaluation only 0.40) [+2.53, +4.02] n 4  ahead
+  gap 128M      +1.94 ± 0.17 (evaluation only 0.37) [+1.39, +2.49] n 4  ahead
+  gap 256M      +2.01 ± 0.24 (evaluation only 0.37) [+1.26, +2.77] n 4  ahead
+  gap 512M      +2.60 ± 0.35 (evaluation only 0.37) [+1.08, +4.12] n 3  ahead; with rho +0.05: SE 0.38, ahead
+  64M to 512M   -0.82 ± 0.47 (evaluation only 0.54) [-2.83, +1.19] n 3  no clear change; with rho +0.02: SE 0.48, no clear change
+  256M to 512M  +0.64 ± 0.59 (evaluation only 0.41) [-1.90, +3.18] n 3  no clear change at the top; with rho +0.00: SE 0.59, no clear change at the top
+  a doubling    -0.26 ± 0.12 (evaluation only 0.18) [-0.77, +0.25] n 3
+X3 L2-M
+  gap 64M       -4.32 ± 0.38 (evaluation only 0.44) [-5.51, -3.12] n 4  behind
+  gap 128M      -4.79 ± 0.51 (evaluation only 0.44) [-6.43, -3.16] n 4  behind
+  gap 256M      -4.41 ± 0.50 (evaluation only 0.44) [-6.00, -2.82] n 4  behind
+  gap 512M      -4.87 ± 0.29 (evaluation only 0.43) [-6.11, -3.63] n 3  behind; with rho +0.11: SE 0.38, behind
+  64M to 512M   -0.75 ± 0.23 (evaluation only 0.60) [-1.73, +0.23] n 3  no clear change; with rho +0.03: SE 0.29, no clear change
+  256M to 512M  -0.51 ± 0.34 (evaluation only 0.45) [-1.95, +0.94] n 3  no clear change at the top; with rho +0.03: SE 0.36, no clear change at the top
+  a doubling    -0.19 ± 0.06 (evaluation only 0.20) [-0.46, +0.08] n 3
+X3 S
+  gap 64M       +7.49 ± 0.30 (evaluation only 0.35) [+6.52, +8.46] n 4  ahead
+  gap 128M      +7.96 ± 0.37 (evaluation only 0.36) [+6.77, +9.15] n 4  ahead
+  gap 256M      +8.18 ± 0.46 (evaluation only 0.36) [+6.70, +9.66] n 4  ahead
+  gap 512M      +7.50 ± 0.37 (evaluation only 0.30) [+5.89, +9.11] n 3  ahead; with rho +0.26: SE 0.46, ahead
+  64M to 512M   -0.01 ± 0.38 (evaluation only 0.38) [-1.64, +1.62] n 3  no clear change; with rho +0.02: SE 0.39, no clear change
+  256M to 512M  -0.61 ± 0.41 (evaluation only 0.28) [-2.36, +1.14] n 3  no clear change at the top; with rho +0.00: SE 0.41, no clear change at the top
+  a doubling    +0.01 ± 0.12 (evaluation only 0.13) [-0.51, +0.53] n 3
+
+Self: share of hands reaching a flop of three or more, seeds with both rungs
+  S   3.87% to 3.74%  by seed 1: -0.18, 3: +0.06, 4: -0.29
+  M   15.64% to 16.85%  by seed 1: +1.32, 3: +0.97, 4: +1.36
+  L2  9.46% to 8.72%  by seed 1: -0.19, 3: -1.23, 4: -0.81
