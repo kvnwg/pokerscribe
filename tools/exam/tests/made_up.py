@@ -21,7 +21,7 @@ def config(rows=None, **more):
         "format": "exam/1", "name": "made-up", "engine": {}, "python": {}, "trainer": {}, "cargo": {}, "threads": 2, "at_once": 2,
         "cards": {k: {"dir": "/" + k, "files": {}} for k in ("k200", "k300")}, "files": files,
         "trained": {}, "processed": {"likeliest": {"of": "rplus", "how": "purify"}},
-        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "likeliest")}, "outsider": "outside:1",
+        "agents": {**{n: "blueprint:{%s}&map=1" % n for n in (*files, "likeliest")}, "outsider": "outside",
                    "twin": "blueprint:{rplus}&map=1", "thinker": "think:{rplus}&map=1",
                    "big-pot": MC.FAULTY.replace("small", "cousin")},
         "best": "best", "fixed": "rplus", "pool": ["rplus", "cousin", "stranger", "outsider"], "strangers": ["stranger", "outsider"],
@@ -34,6 +34,7 @@ def config(rows=None, **more):
         "attack": {"fcpa6": 1000, "wide-t": 1000}, "br6": {"iterations": 10, "linear": "1,2", "value_hands": 10},
         "known": {"setting": "fcpa6", "agent": "best", "fixed": "rplus", "deals": 10, "seed": 5, "mean": "+1.00", "se": "0.33"},
         "seeds": {"test": [1316621, 1316622], "attack": 1316623}, "faulty": ["big-pot"],
+        "outside": {"servers": 2, "threads": 3, "part": 4000},
     }
     cfg.update(more)
     return cfg

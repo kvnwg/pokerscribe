@@ -27,6 +27,14 @@ pub enum Size {
     /// The smallest legal raise: the bet faced plus the last raise's increment (at least a
     /// big blind), so a min-bet after the flop and a min re-raise before it.
     MinRaise,
+    /// `Times(times)`, plus `per` times the bet faced for each limper before the flop: an
+    /// isolation raise that grows with the limpers (the limp review's remedies screen,
+    /// `docs/research/runs/s1b/limp_review/remedies_screen/`). The limpers are the players
+    /// other than the blinds who have called the big blind, counted only before the flop with
+    /// no raise yet (the small blind's complete is not one); everywhere else, and with no such
+    /// limper, it is exactly `Times(times)`. So `Iso(2.5, 1.5)` opens to 2.5 big blinds and
+    /// raises over one limper to 4 and over two to 5.5.
+    Iso(f64, f64),
 }
 
 impl fmt::Display for Size {
@@ -36,6 +44,7 @@ impl fmt::Display for Size {
             Size::Times(x) => write!(f, "{x}x"),
             Size::AllIn => write!(f, "all in"),
             Size::MinRaise => write!(f, "min raise"),
+            Size::Iso(x, per) => write!(f, "{x}x + {per}x a limper"),
         }
     }
 }
@@ -255,6 +264,9 @@ impl Menus {
                     let ok = match size {
                         Size::Pot(x) => x.is_finite() && x > 0.0,
                         Size::Times(x) => x.is_finite() && x > 1.0,
+                        Size::Iso(x, per) => {
+                            x.is_finite() && x > 1.0 && per.is_finite() && per >= 0.0
+                        }
                         Size::AllIn | Size::MinRaise => true,
                     };
                     if !ok {
@@ -393,8 +405,11 @@ fn offer_each<const LABELS: bool>(
         for (i, &size) in sizes.iter().enumerate() {
             let target = match size {
                 Size::Pot(share) => max_bet as f64 + share * pot_after_call,
-                Size::Times(_) if max_bet == 0 => continue,
+                Size::Times(_) | Size::Iso(..) if max_bet == 0 => continue,
                 Size::Times(times) => times * max_bet as f64,
+                Size::Iso(times, per) => {
+                    (times + per * isolated_limpers(state) as f64) * max_bet as f64
+                }
                 Size::AllIn => range.max_to as f64,
                 Size::MinRaise => range.min_to as f64,
             };
@@ -452,6 +467,19 @@ fn offer_each<const LABELS: bool>(
         };
         emit(Action::RaiseTo(to), label);
     }
+}
+
+/// [`Size::Iso`]'s limpers at `state`: before the flop with no raise yet, the players other
+/// than the two blinds who have called the big blind and not folded; 0 anywhere else.
+pub fn isolated_limpers(state: &State) -> usize {
+    if state.street() != Street::Preflop || raises_this_street(state) > 0 {
+        return 0;
+    }
+    let (small, big) = (state.small_blind_seat(), state.big_blind_seat());
+    let max_bet = state.max_bet();
+    (0..state.num_players())
+        .filter(|&i| i != small && i != big && !state.is_folded(i) && state.bets()[i] == max_bet)
+        .count()
 }
 
 /// How many bets and raises have been made on the street `state` is on.

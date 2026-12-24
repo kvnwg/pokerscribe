@@ -314,7 +314,8 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
         assert set(cfg["strangers"]) and cfg["best"] == cfg["fixed"] == "r-plus"
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
-        assert R.full_strangers(cfg) == []
+        # The outside bot sits at a version's exam only. It is one full-size stranger, and the exam needs two.
+        assert R.full_strangers(cfg) == (["outside"] if cfg is version else [])
     # The trial and its second look are the exam as it was then: one seating. Every later one has both.
     for key in ("both_seatings", "old_tables", "b0"):
         assert key not in trial and key not in second and version[key]

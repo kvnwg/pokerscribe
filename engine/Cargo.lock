@@ -309,6 +309,7 @@ dependencies = [
  "arena",
  "eval",
  "nlhe",
+ "outside",
  "rayon",
  "search",
  "serde_json",

@@ -53,12 +53,10 @@ bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading th
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
 
-**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine: about 50 minutes and $1.25, an
-estimate from measured speeds (`docs/research/runs/exam/trial/PLAN.md` has the steps).
-
-The other seating adds about 2.5 minutes with two strong files and 5 with four, the seven old tables under 2: about
-4 minutes and $0.10 together. These are estimates from speeds measured on a container. A searcher pays more for the
-other seating: five of it think at a table instead of one.
+**Time and cost.** One plain file on a `c4a-highcpu-64` Spot machine, with both seatings, the old tables and both
+full-size strangers: about 40 minutes and $1.00, an estimate from the trial's real 39 minutes. Allow 60 and $1.50
+(`docs/research/runs/exam/both_seatings/README.md` has the parts). The other seating and the old tables are about 9
+minutes of it. A searcher pays more for the other seating: five of it think at a table instead of one.
 
 **The seven old tables** (`mixed`, `stations`, `nits`, `tags`, `lags`, `fish247`, `maniacs`) are played and shown on the
 page. They decide nothing. They stay for the first two exams of a new version; then `OLD_TABLES` in `make_config.py`
@@ -92,7 +90,9 @@ known bad version that the config lists under `faulty`.
 ### Before the exam decides about a version
 
 - The trial has passed, and BR6 refused `cut` in it (`docs/research/runs/exam/trial/PLAN.md`).
-- Two full-size strangers are in: the outside bot, and one of our own files on other card tables.
+- Two full-size strangers are in: the outside bot, and one of our own files on other card tables. The outside bot is in
+  every version's config (`docs/research/runs/exam/strangers/outside_bot/`). Ours joins by itself once its training has
+  passed and `docs/research/runs/exam/strangers/second/file.json` names its file.
 - Both seatings: **built** (`turned` in the code). Every config but the trial's has it.
 - The seven old tables: **built** (`old`), reported for the first two exams of a new version.
 - B0's score at the three weak kinds: **built** (`tools/exam/b0.py`), to be run beside every exam.
@@ -127,7 +127,11 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 ```
 
 - **Another strong file**: add it to `files`, `agents` and `pool` in the config, and to `strangers`
-  if it sorts cards differently. An outside bot is one more name in `agents`.
+  if it sorts cards differently.
+- **The outside bot** is the word `outside` as an agent's value, and one of the `strangers`. The job runs it only through
+  `tools/outside_bot/bot.py`: checked, built and locked up there. It plays beside the other tables in parts, and has a
+  size of its own (`"outside": 9000` in the version's `sessions`). By hand, inside its lock: `exam play --table
+  strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
@@ -270,6 +274,8 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,621 to 1,316,623 | The small whole run with both seatings: test 1, test 2, the attackers. Tests use the first two as well |
 | 1,316,624 | Its known reading |
 | 1,316,625 | The thinking step in the other seating |
+| 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
+| 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |
 | 1,316,650 to 1,316,653 | The whole run on a free container: the known reading, test 1, test 2, the attackers |
 
 ## How they compare with real people

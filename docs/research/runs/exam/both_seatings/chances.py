@@ -33,12 +33,11 @@ CASES = {
 }
 
 
-def adopted(kin: int, strangers: int, case: tuple, repeats: int, rng: random.Random) -> tuple:
-    """The chance that the rule says adopt, without and with the other seating."""
+def adopted(names: list, case: tuple, repeats: int, rng: random.Random) -> tuple:
+    """The chance that the rule says adopt, without and with the other seating. ``names``: R+, then strangers."""
     cfg = MC.version("new", "new.bps", 1, "a" * 64, 1316620)
-    names = [f"kin-{i}" for i in range(kin)] + [f"stranger-{i}" for i in range(strangers)]
-    cfg["agents"].update({n: "blueprint:{r-plus}&map=1" for n in names})
-    cfg.update(pool=names, strangers=names[kin:])
+    cfg["agents"].setdefault("second", "blueprint:{r-plus}&map=1")      # sits in by itself once it is trained
+    cfg.update(pool=names, strangers=names[1:])
     r = R.row_config(cfg, "new")
     r.update(attack="taken as passed", br6="taken as passed", version=False)
     n = [0, 0]
@@ -46,9 +45,9 @@ def adopted(kin: int, strangers: int, case: tuple, repeats: int, rng: random.Ran
         m = {"tables": {}, "turned": {}, "attacks": {}, "br6": None, "same tree": True, "illegal": 0, "missing": []}
         for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
             for t in tables:
-                own = t.startswith("kin")
+                own = t == names[0]
                 true = case[2] if part == "weak" else case[(0 if own else 1) + (3 if part == "turned" else 0)]
-                se = SESSION[t if part == "weak" else part] / math.sqrt(r["sessions"][part])
+                se = SESSION[t if part == "weak" else part] / math.sqrt(r["sessions"].get(t, r["sessions"][part]))
                 tests = {}
                 for k in (1, 2):
                     f = R.Fig(rng.gauss(-true if part == "turned" else true, se), se)
@@ -61,11 +60,12 @@ def adopted(kin: int, strangers: int, case: tuple, repeats: int, rng: random.Ran
 
 def main() -> None:
     repeats, rng = int(sys.argv[1]) if len(sys.argv) > 1 else 4000, random.Random(1)
-    pools = ((1, 1), (1, 2), (1, 3))
-    print("| True effect | " + " | ".join(f"R+ and {s} stranger{'s' if s > 1 else ''}" for _, s in pools) + " |")
+    pools = {"R+ and the small stranger": ["r-plus", "stranger"], "and the outside bot": ["r-plus", "stranger", "outside"],
+             "and our second stranger": ["r-plus", "stranger", "outside", "second"]}
+    print("| True effect | " + " | ".join(pools) + " |")
     print("| --- |" + " --- |" * len(pools))
     for name, case in CASES.items():
-        print(f"| {name} | " + " | ".join("{:.2f} to {:.2f}".format(*adopted(*p, case, repeats, rng)) for p in pools) + " |")
+        print(f"| {name} | " + " | ".join("{:.2f} to {:.2f}".format(*adopted(p, case, repeats, rng)) for p in pools.values()) + " |")
 
 
 if __name__ == "__main__":

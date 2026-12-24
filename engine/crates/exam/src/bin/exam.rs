@@ -22,6 +22,7 @@ const USAGE: &str = "usage:
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
+  AGENT of --table may be outside:127.0.0.1:PORT[-LAST_PORT], a bot of somebody else (crates/outside)
   learn, score and people count players with 50 to 250 big blinds: --stacks LOW:HIGH for others
   (a stack nobody recorded reads 9999)";
 
@@ -93,9 +94,17 @@ fn play(args: &Args) -> Result<(), String> {
     let table = args.need("--table")?;
     let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
     let (strong, lone) = (table.strip_prefix("strong:"), table.strip_prefix("lone:"));
-    names.extend(strong.or(lone));
+    // One file under two names is there to read exactly 0: then a bot is really asked twice. Alone among five
+    // of each arm it is asked twice too: the arms play one after the other.
+    let twice = names.iter().enumerate().any(|(i, n)| names[..i].contains(n));
+    let outside = strong.or(lone).and_then(|s| s.strip_prefix("outside:"));
+    let outside = outside.map(|at| outside::seat(at, lone.is_none() && !twice)).transpose()?;
+    names.extend(strong.or(lone).filter(|_| outside.is_none()));
     let mut arms = open(&names)?;
-    let named = strong.or(lone).map(|_| arms.pop().expect("it was opened last"));
+    let named = strong.or(lone).map(|_| match &outside {
+        Some(bot) => (bot.make)(table),
+        None => arms.pop().expect("it was opened last"),
+    });
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         hands: args.number("--hands", 300)? as u32,
@@ -115,6 +124,9 @@ fn play(args: &Args) -> Result<(), String> {
     line["first"] = config.first.into();
     if let keep @ 1.. = args.number("--keep", 0)? as usize {
         line["kept"] = exam::play::kept(&rows, arms.len(), keep);
+    }
+    if let Some(bot) = outside {
+        line["outside"] = (bot.report)();
     }
     println!("{line}");
     Ok(())

@@ -23,5 +23,9 @@ cargo build --release -p outside
 - **Where it is won and lost.** The line also has `by_street`: each agent's hands and chips by the
   street of its last decision in the hand. The match's own figures don't change.
 - **It repeats.** The bot's random number comes from the match seed.
+- **Several servers.** `outside:127.0.0.1:8391-8398` shares the seats out over eight servers of the same bot. The result
+  is the same.
+- **For the exam** (`outside::seat`): inside one session the same question is asked once and its answer kept. It can't be
+  used with `?search=on`, where an answer isn't fixed. `asked` in the counts is what the bot was really asked.
 
 The tests (`tests/stand_in.rs`) use a stand-in server, so they need no download.

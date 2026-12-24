@@ -60,6 +60,8 @@ import re
 import sys
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from tools.outside_bot.read import TROUBLE
+
 WIN, STRANGER, Z95 = 2.5, 2.0, 1.96
 KINDS = {"file": {"weak": -2.0, "strong": -0.75, "se": 0.22}, "searcher": {"weak": -3.0, "strong": -3.0, "se": 1.25}}
 LIMITS = {"fcpa6": 10.0, "wide-t": 20.0}
@@ -70,6 +72,7 @@ DEALS = {"fcpa6": 100000, "wide-t": 22000}      # the attackers' planned deals
 RECORD = 0.25       # an attacker that stopped earlier still plays this share, for the record
 RANGES = {"tuning": (1316601, 1316700), "judging": (1316701, 1316800), "sealed": (1316801, 1316900)}
 PREFIX = "exam-"
+OUTSIDE = "outside"     # the agent that is the outside bot (tools/outside_bot/bot.py starts it)
 WEAK = ("formula", "amateur", "learned")
 OLD = ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")       # never a held-out one
 CHECKS = ("strong", "strangers", "weak", "turned", "fcpa6", "wide-t", "br6")      # what can catch a bad version
@@ -127,6 +130,15 @@ def minus(line: dict, a: str, b: str) -> Fig:
 
 def play_name(group: str, test: int, table: str) -> str:
     return f"{PREFIX}play-{group}-{test}-{table}.json"
+
+
+def part_name(whole: str, part: int) -> str:
+    """A part of the table that ``whole`` keeps."""
+    return f"{PREFIX}part-{whole[len(PREFIX):-5]}-{part:03d}.json"
+
+
+def outside(cfg: dict, agent: str) -> bool:
+    return cfg["agents"].get(agent) == OUTSIDE
 
 
 def turned_name(group: str, test: int, table: str) -> str:
@@ -228,6 +240,24 @@ def full_strangers(cfg: dict) -> List[str]:
     return [s for s in cfg["strangers"] if not set(re.findall(r"{([^}.]*)", cfg["agents"][s])) & set(cfg["trained"])]
 
 
+def unusable(line: dict) -> int:
+    """The outside bot's answers at a table that could not be used. The arena counts each as one illegal move."""
+    return line["outside"]["refused"] + line["outside"]["bad_answers"] if "outside" in line else 0
+
+
+def guest(got: Dict[str, dict]) -> Optional[dict]:
+    """The outside bot over the whole exam, by its own run's rule (``tools/outside_bot/read.py``): with more than 1
+    in 100,000 answers refused, wrong or illegal, nothing that it played is read."""
+    lines = [x for n, x in got.items() if n.startswith((PREFIX + "play-", PREFIX + "turned-")) and "outside" in x]
+    if not lines:
+        return None
+    n = sum(x["outside"]["decisions"] for x in lines)
+    bad = sum(unusable(x) + sum(x["illegal"]) for x in lines)
+    stored = sum(x["outside"]["sources"].get("blueprint", 0) for x in lines)
+    return {"decisions": n, "unusable": sum(unusable(x) for x in lines), "too many": bad > TROUBLE * n,
+            "no stored answer": 1 - stored / n if n else 0.0, "examples": [e for x in lines for e in x["outside"]["examples"]][:3]}
+
+
 def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]:
     """Whether two plain files play the same betting tree, by the headers the job has read. None: not known."""
     trees = got.get(PREFIX + "sources.json", {}).get("trees", {})
@@ -250,7 +280,7 @@ def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
                     continue
                 cell[test] = {who: minus(line, r["agent"], r[who]) for who in ("best", "fixed")}
                 cell[test]["hands"] = line["sessions"] * line["hands"]
-                out["illegal"] += sum(line["illegal"])
+                out["illegal"] += sum(line["illegal"]) - unusable(line)
             # Turned: what the one strong file wins more from five of the version, so more is worse.
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
@@ -460,6 +490,9 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
             faults.append(f"it has no known bad version for the check: {check}")
     if not any(row["config"]["same"] for row in rows.values()):
         faults.append("it has no file under a second name")
+    out = guest(got)
+    if out and out["too many"]:
+        faults.append(f"too many of the outside bot's answers could not be used: {out['unusable']} of {out['decisions']:,}")
     full = full_strangers(cfg)
     for row in rows.values():       # an unsound exam adopts nobody and refuses nobody
         j, r = row["judged"], row["config"]
@@ -476,7 +509,7 @@ def reading(cfg: dict, got: Dict[str, dict]) -> dict:
             row["reasons"] = ["a clear win, and it fails nothing, but no strong file sat alone among five of it"]
     where = next(k for k, (a, b) in RANGES.items() if a <= cfg["seeds"]["test"][0] <= b)
     return {"name": cfg["name"], "range": where, "rows": rows, "faults": faults, "known": known, "seeds": cfg["seeds"],
-            "b0": cfg.get("b0")}
+            "b0": cfg.get("b0"), "outside": out}
 
 
 # --- the page and the ledger ---------------------------------------------------------------------
@@ -616,6 +649,9 @@ def page(got: dict) -> str:
     out += ["", "**The exam itself.** " + ("It is sound." if not got["faults"] else "It can't be trusted yet: " + "; ".join(got["faults"]) + ".")]
     if k:
         out += ["", f"The known reading: {' ± '.join(k['now'])}, written down {' ± '.join(k['then'])}: {'the same' if k['same'] else '**not the same**'}."]
+    if o := got["outside"]:
+        out += ["", f"The outside bot decided {o['decisions']:,} times, {100 * o['no stored answer']:.1f}% without a stored answer. "
+                f"{o['unusable']} answers could not be used (allowed: 1 in {1 / TROUBLE:,.0f})."]
     s = got["seeds"]
     out += ["", f"Seeds ({got['range']}): tests {s['test'][0]} and {s['test'][1]}, attackers {s['attack']}.", ""]
     order = sorted(got["rows"], key=lambda n: not got["rows"][n]["config"]["version"])
