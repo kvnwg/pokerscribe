@@ -22,3 +22,4 @@
 2026-12-24T20:38:04Z fcpa6-mwi.txt done
 2026-12-24T20:41:13Z fcpa6-lean.txt done
 2026-12-24T20:41:47Z free-odd.json done
+2026-12-24T20:43:34Z free-minraise.json done
