@@ -53,7 +53,7 @@ bets off the menu (resized bets, always the minimum raise, always the pot), and 
 3. fcpa6 doesn't win more from it by 2 errors;
 4. behind by 3 errors and more than 2 against any of the bets off the menu: then the owner sees that figure first.
 
-**Also read, but no rule** (added at 15:08 UTC, before it runs): what fcpa6 wins in flops of three or more players, and in limped ones among them, from both files on the same deals
+**Also read, but no rule** (added at 15:04 UTC, before it runs): what fcpa6 wins in flops of three or more players, and in limped ones among them, from both files on the same deals
 (`programs/lines.py`). Full limps have a hole there that more training doesn't close (#297), and this tree was built to close it. Nobody has looked at 200 groups.
 
 **What it can't show:** the stranger knows no limps and reads one as a raise (this tree lost 0.51 to such a stranger in the lab, and won 0.68 from one that knows limps). One training of each tree. A stage before R+'s, not R4's.

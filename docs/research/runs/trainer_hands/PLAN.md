@@ -118,7 +118,7 @@ the first half and gets near R4's 134 at the end. It is read as before, against 
 What decides now is the lead of 128 hands and of all hands over today's trainer there, and how it changes from quarter to
 quarter. It runs before the second six-player trainings.
 
-**The rule for the three-player table, written at 15:08 UTC, before its first training** (0.5 is the manager's proposal, the rest is mine). The stage of
+**The rule for the three-player table, written at 15:04 UTC, before its first training** (0.5 is the manager's proposal, the rest is mine). The stage of
 a training is its traversals for each situation reached, as in the table above. All readings are leads over today's trainer at the same
 processor time, against the stranger, after each of the four quarters.
 
