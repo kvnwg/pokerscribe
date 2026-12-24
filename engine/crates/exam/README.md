@@ -171,6 +171,10 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   downloads the file with the checksums pinned in `tools/outside_bot/bot.py`. Nothing of the bot's program is downloaded, built or started then.
 - **Several versions of different sizes in one exam**: `"same cards": true` gives every table its own cards, whoever sits there and however many sessions they play. Then one version left out
   changes nothing for the others. `keep` names the groups whose sessions are kept one by one, so that two versions can be compared on the same cards afterwards.
+- **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
+  few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps".
+- **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit.
+- `last` names tables that wait until everything else is done, a group and a part each. If a run's time ends, only they are missing.
 - **Who is a stranger** is asked for each version by itself: a file whose own cards are a table's cards never counts that table as a stranger's, and never sits at a table of its own copies. The two
   full-size strangers are counted for each version too.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256

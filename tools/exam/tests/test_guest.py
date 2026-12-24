@@ -1,7 +1,9 @@
 """The outside bot's file as a version (docs/research/runs/exam/outside/): who is a stranger to it, its settings, its config, its kit."""
 import importlib.util
 import json
+import math
 import os
+import random
 
 import pytest
 
@@ -16,7 +18,7 @@ OPTIONS = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat
 PAGE = {"options": OPTIONS, "frozen in": "abc1234", "label": "made up", "fakes weakness": "+10.0 ± 0.5", "how": "made up"}
 RIVER = {"options": "streets=river&iters=400/300/1000", "frozen in": "def5678", "label": "made up", "speed": "made up", "attackers": "made up"}
 MADE_UP = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": RIVER["options"]}, "frozen pages": {"b-council": PAGE, "r4-river": RIVER},
-           "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December"}
+           "no stored answer": MC.OWN_RULE, "owner on the file": "yes, 24 December", "owner on memory": "yes, 24 December", "owner on two steps": ""}
 
 
 def without(*names, **more):
@@ -272,12 +274,119 @@ def test_the_two_that_think_are_compared_on_the_same_cards():
     assert kit.side_by_side(cfg, got) == [] == kit.side_by_side(*answered(WINS, TOP, None))
 
 
-def test_a_searcher_is_also_read_by_a_plain_files_limits():
-    kit = program("prepare")
-    for more, words in (({}, "holds everything too"), ({"learned": -2.5}, "doesn't hold: learned against")):
+def test_the_river_search_is_held_to_a_plain_files_limits():
+    """Two and a half behind at one weak kind, or one behind among strong files: allowed to a searcher by the exam's rule, and not to this one."""
+    for more, fails in (({}, False), ({"learned": -2.5}, True), ({"weak": 9.0, "strong": -1.0}, True)):
         cfg, got = answered(WINS, TOP, {**RIVER_WINS, **more})
         row = R.reading(cfg, got)["rows"]["r4-river"]
-        assert row["verdict"] == "adopt" and words in kit.as_a_file(row)[0]
+        assert row["verdict"] == ("don't adopt" if fails else "adopt") and "a plain file's limits" in " ".join(row["config"]["beside"])
+        del cfg["rows"]["r4-river"]["strict"]
+        assert R.reading(cfg, got)["rows"]["r4-river"]["verdict"] == "adopt"          # the exam's rule for searchers is what it was
+    with pytest.raises(J.Refused, match="strict is true"):
+        J.check_config({**cfg, "rows": {**cfg["rows"], "r4-river": {**cfg["rows"]["r4-river"], "strict": False}}})
+
+
+# --- the council's row in two steps ----------------------------------------------------------------------
+
+WORD = {**MADE_UP, "owner on two steps": "yes, in two steps"}
+
+
+def test_two_steps_only_with_the_owners_word():
+    one, two = (json.loads(json.dumps(MC.outside(made_up=x))) for x in (MADE_UP, WORD))
+    J.check_config(two)
+    a, b = R.row_config(one, "b-council"), R.row_config(two, "b-council")
+    assert (a["through"], a["sessions"]["strong"], b["through"], b["sessions"]) == (None, 4000, "b", MC.TWO_STEPS)
+    assert "two steps" not in " ".join(a["beside"]) and b["beside"][-1].endswith("The owner on this: yes, in two steps")
+    assert {n: R.row_config(two, n) for n in two["rows"] if n != "b-council"} == {n: R.row_config(one, n) for n in one["rows"] if n != "b-council"}
+    # The file underneath sits beside the council on the council's own cards, which are the first of its many.
+    assert J.groups(two)["council"]["arms"] == ["b-council", "b", "r4", "r-plus"]
+    for out in ("b", "b-council"):
+        assert "takes both b and b-council" in refused(without(out, **{"owner on two steps": "yes"}))
+
+
+def test_two_steps_need_the_same_cards_and_as_many_sessions():
+    cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+    for wrong in ({"same cards": None}, {"rows": {**cfg["rows"], "b": {**cfg["rows"]["b"], "sessions": {**MC.GUEST_SESSIONS, "turned": 200}}}},
+                  {"rows": {**cfg["rows"], "b-council": {**cfg["rows"]["b-council"], "through": "nobody"}}},
+                  {"rows": {**cfg["rows"], "b-council": {**cfg["rows"]["b-council"], "through": "twin"}}}):
+        with pytest.raises((J.Refused, KeyError)):
+            J.check_config({**cfg, **wrong})
+    got = M.played(cfg, "b-council", {}, got=M.played(cfg, "b", {}))
+    assert R.measured(cfg, got, "b-council")["missing"] == []
+    # Another test's cards, or none yet: that table isn't there.
+    name = R.play_name("b", 2, "learned")
+    for bad in ({**got[name], "seed": cfg["seeds"]["test"][0]}, {**got[name], "stream": 99}, None):
+        m = R.measured(cfg, {k: v for k, v in {**got, name: bad}.items() if v}, "b-council")
+        assert m["missing"] == ["learned, test 2"] and list(m["tables"]["learned"]["tests"]) == [1]
+
+
+def dealt(rng, few, many, adds, lead, *, spread=58.0, own=10.0, shared=0.0):
+    """Two lines of one table: the council and its file on ``few`` sessions, the file on ``many``, the first ones the same. ``shared``: how much of
+    the file's own luck against R4 goes into what the council adds."""
+    file = [rng.gauss(lead, spread) for _ in range(many)]
+    more = [adds + rng.gauss(0, own) + shared * (x - lead) for x in file[:few]]
+
+    def line(names, arms):
+        n = len(arms[0])
+        both = [[x - y for x, y in zip(arms[i], arms[k])] for i in range(len(arms)) for k in range(i + 1, len(arms))]
+        at = [(i, k) for i in range(len(arms)) for k in range(i + 1, len(arms))]
+        return {"names": names, "sessions": n, "minus": [{"a": i, "b": k, "sums": [sum(d), sum(v * v for v in d)]} for (i, k), d in zip(at, both)]}
+
+    return line(["c", "b", "r4"], [[x + y for x, y in zip(file, more)], file[:few], [0.0] * few]), line(["b", "r4"], [file, [0.0] * many])
+
+
+@pytest.mark.parametrize("shared", [0.0, 0.5, -0.5])
+def test_both_ways_give_the_same_average_and_the_promised_error(shared):
+    """The same made-up truth, 400 exams: read straight from the council's few sessions, and in two steps."""
+    rng, one, two = random.Random(4), [], []
+    for _ in range(400):
+        few, many = dealt(rng, 60, 1200, 3.0, 1.4, shared=shared)
+        one.append(R.minus(few, "c", "r4"))
+        two.append(R.through(few, many, "c", "b", "r4"))
+    for figs in (one, two):
+        mean = sum(f.mean for f in figs) / 400
+        real = math.sqrt(sum((f.mean - mean) ** 2 for f in figs) / 399)
+        said = math.sqrt(sum(f.se ** 2 for f in figs) / 400)
+        assert abs(mean - 4.4) < 3 * real / 20 and 0.9 < said / real < 1.1
+    # It pays where what the council adds has little to do with the file's own luck. Where the two cancel out, the straight way is as good.
+    assert sum(f.se for f in two) < (0.4 if shared == 0 else 1.05 if shared < 0 else 0.7) * sum(f.se for f in one)
+    # With all its sessions in both steps it is the plain figure itself.
+    few, many = dealt(rng, 50, 50, 3.0, 1.4, shared=shared)
+    a, b = R.minus(few, "c", "r4"), R.through(few, many, "c", "b", "r4")
+    assert (a.mean, a.se) == (pytest.approx(b.mean), pytest.approx(b.se))
+
+
+def test_a_council_that_adds_nothing_never_passes_where_its_file_fails():
+    """It has the file's lead among strong files, and the file's loss at one limit: at every limit in turn, and with a council that adds nothing."""
+    for more, fails in (({"learned": -2.5}, "learned against"), ({"formula": -2.5}, "formula against"), ({"turned": -1.5}, "among five of it"),
+                        ({"strong": -1.5, "weak": 9.0}, "strong files against"), ({}, None)):
+        cfg = json.loads(json.dumps(MC.outside(made_up=WORD)))
+        got = M.played(cfg, "b", {**WINS, **more}, se=0.2)
+        M.played(cfg, "b-council", {**WINS, **more}, se=0.2, got=got)
+        for x in J.plays(cfg):
+            if x["group"] == "council":     # every session of the two is the same one
+                line = got[J.result_name(x)]
+                line["minus"] = [{**m, "sums": [0.0, 0.0]} if {line["names"][m["a"]], line["names"][m["b"]]} == {"b", "b-council"} else
+                                 {**m, "sums": M.sums(0.0, 1.5, line["sessions"])} for m in line["minus"]]
+        file, council = (R.judge(R.row_config(cfg, n), R.measured(cfg, got, n)) for n in ("b", "b-council"))
+        states = [[(c["text"], c["state"]) for c in j["conditions"] if c["check"] in ("weak", "strong", "strangers", "turned")] for j in (file, council)]
+        assert states[0] == states[1] and file["won"] == council["won"]
+        assert (fails is None) == all(s == "holds" for _, s in states[1]) and (fails is None or council["verdict"] == "don't adopt")
+        assert fails is None or any(fails in t and s == "fails" for t, s in states[1])
+
+
+def test_the_councils_strong_tables_are_the_jobs_last(tmp_path):
+    cfg = json.loads(json.dumps(MC.outside(made_up=MADE_UP)))
+    assert {(x["group"], x["part"]) for x in J.plays(cfg) if J.at_the_end(cfg, x)} == {("council", "strong")}
+    with pytest.raises(J.Refused, match="last: a group and a part"):
+        J.check_config({**cfg, "last": [["nobody", "strong"]]})
+    lab = Lab(tmp_path)
+    lab.cfg["last"] = [["versions", "strong"]]
+    assert lab.run()[0] == 0
+    calls = lab.calls()
+    strong = [i for i, x in enumerate(calls) if "exam play --seed" in x and "--table strong:" in x and "new" in x]
+    others = [i for i, x in enumerate(calls) if "lbr6" in x or "respond" in x or "exam play" in x and i not in strong]
+    assert strong and min(strong) > max(others)
 
 
 def test_the_fixed_file_counts_too():
@@ -295,8 +404,9 @@ def test_the_chances_page_plays_the_real_exam():
     assert m.chances("b", m.truth(good, fcpa6=25.0), 40, rng)["fails fcpa6"] > 0.9
     assert m.chances("b", m.truth({**good, "learned": -4.0}), 40, rng)["fails weak"] > 0.9
     assert m.chances("b-council", m.truth(m.with_council(m.B)), 40, rng)["adopt"] > 0.7
-    # Its spread is a guess, and a wide one: even a true +3.6 passes in 0.6 of exams only (2,000 of them).
-    assert m.chances("r4-river", m.river(3.6), 40, rng)["adopt"] > 0.4 and m.chances("r4-river", m.river(0.0), 40, rng)["adopt"] < 0.1
+    # Its real spread isn't known yet, and with the page's wide guess it can't show a plain file's limits at these sizes.
+    m.RIVER_SPREAD.update(dict.fromkeys(("strong", "turned", *R.WEAK), 12))
+    assert m.chances("r4-river", m.river(3.6), 40, rng)["adopt"] > 0.5 and m.chances("r4-river", m.river(0.0), 40, rng)["adopt"] < 0.1
 
 
 def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
@@ -321,7 +431,7 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(kit.subprocess, "run", run)
     assert kit.sources(str(tmp_path)) == ("sources match: commit abc1234, settings.json is in it, the council is the one frozen in abc1234, "
-                                          "the river search is the one frozen in def5678")
+                                          "the river search is the one frozen in def5678, its row is read in one step: the owner's word on two isn't there")
     for file, name in (("council/src/rule.rs", "COUNCIL"), ("search/src/lib.rs", "RIVER SEARCH"), ("blueprint/src/lib.rs", "COUNCIL")):
         moved[:] = ["engine/crates/" + file]
         assert kit.sources(str(tmp_path)).startswith(f"THE CODE OF THE {name} CHANGED after ")

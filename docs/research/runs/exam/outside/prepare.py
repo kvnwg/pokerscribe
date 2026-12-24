@@ -72,6 +72,8 @@ def sources(conf: str = CONF) -> str:
         if moved:
             return f"THE CODE OF THE {name.upper()} CHANGED after {page['frozen in']} ({', '.join(moved.splitlines())}): stop"
         said.append(f"the {name} is the one frozen in {page['frozen in']}")
+    if x["council"]:
+        said.append("its row is read in two steps, by the owner's word" if x["two steps"] else "its row is read in one step: the owner's word on two isn't there")
     return ", ".join(said)
 
 
@@ -116,14 +118,6 @@ def side_by_side(cfg: dict, got: Dict[str, dict]) -> List[str]:
     return [f"**Side by side, on the same cards** (reported, it decides nothing): {CALLED[COUNCIL]} minus {CALLED[RIVER]}: {', '.join(out)} bb/100."]
 
 
-def as_a_file(row: dict) -> List[str]:
-    """A searcher has looser limits by the exam's rule. This one is quick enough to be held to a plain file's too: reported."""
-    strict = R.judge({**row["config"], "kind": "file"}, row["measured"])
-    over = [c["text"] for c in strict["conditions"] if c["state"] != "holds" and c["state"] not in ("reported", "not asked")]
-    return ["The exam's rule lets a searcher lose up to 3 at a limit where a plain file may lose 0.75 or 2. By a plain file's limits this one " +
-            ("holds everything too." if not over else "doesn't hold: " + "; ".join(over) + ".")]
-
-
 def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
     best, read = cfg["best"], R.reading(cfg, got)
     if read["faults"]:
@@ -146,7 +140,7 @@ def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
         out.append(THEN[yes].format(best=best.upper()))
         if yes:
             out.append("**The owner says yes before anything is switched** (PLAN.md, \"Needs a decision\").")
-    out += side_by_side(cfg, got) + (as_a_file(rows[RIVER]) if RIVER in sat else [])
+    out += side_by_side(cfg, got)
     return out + list(dict.fromkeys(x for n in sat for x in rows[n]["config"]["beside"]))
 
 

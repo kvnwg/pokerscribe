@@ -10,6 +10,7 @@ import os
 import random
 import sys
 from collections import Counter
+from typing import Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("council_chances", os.path.join(HERE, "..", "council", "chances.py"))
@@ -18,7 +19,7 @@ _spec.loader.exec_module(K)                     # type: ignore[union-attr]
 MC, R = K.MC, K.R
 
 OPTIONS = K.MADE_UP["options"]
-SETTINGS = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": "streets=river"}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up",
+SETTINGS = {"versions": {"b": "yes", "b-council": OPTIONS, "r4-river": "streets=river"}, "no stored answer": MC.OWN_RULE, "owner on the file": "made up", "owner on two steps": "",
             "owner on memory": "made up", "frozen pages": {"b-council": {k: v for k, v in K.MADE_UP.items() if k != "owner on memory"}, "r4-river": {
                 "options": "streets=river", "frozen in": "0000000", "label": "made up", "speed": "made up", "attackers": "made up"}}}
 K.R4["bot"] = K.R4["outside"]
@@ -27,8 +28,9 @@ K.R4["bot"] = K.R4["outside"]
 # another file, wins more from five of B than from five of R4: the paid match again. The attackers haven't tried B: 0 more than from R+.
 B = {"ours": 1.25, "strangers": 1.41, "formula": -0.36, "amateur": -0.23, "learned": -1.45, "turned": (-1.57, -1.41)}
 WEAK_ERROR = {"formula": 0.50, "amateur": 0.58, "learned": 0.58}
-# What the council adds, on R4 (../council/chances.py, its case 1). On B nobody has measured it.
-COUNCIL = {k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}
+# What the council adds. At the weak kinds: measured on B itself (../../outside_bot/COUNCIL_ON_B.md, section 4: +14.3 ± 0.9). The rest is measured on R4 only
+# (../council/chances.py, its case 1): 0.5 lost to strangers.
+COUNCIL = {**{k: v for k, v in K.LAB.items() if k not in ("fcpa6", "wide-t")}, "formula": 14.8, "amateur": 16.0, "learned": 12.0}
 # One session's spread of B against one of our files, measured with B's real file (dry_run.py; the weak kinds agree with AS_BASE.md's errors), and one
 # attacker's deal, B against R+.
 SPREAD = {"strong": 58, "turned": 58, "formula": 55, "amateur": 64, "learned": 63, "fcpa6": 550, "wide-t": 700}
@@ -45,24 +47,38 @@ def truth(over: dict, fcpa6: float = 0.0, wide: float = 0.0) -> dict:
     return {**over, "fcpa6": fcpa6 - K.R4["fcpa6"], "wide-t": wide - K.R4["wide-t"]}
 
 
-def with_council(b: dict, gain: float = 1.0) -> dict:
-    out = {k: b[k] + COUNCIL[k] * (gain if k in R.WEAK else 1.0) for k in b if k != "turned"}
+def with_council(b: dict, gain: float = 1.0, strong: float = 1.0) -> dict:
+    """``gain``: this share of what the council adds at the weak kinds. ``strong``: of what it does among strong files."""
+    out = {k: b[k] + COUNCIL[k] * (gain if k in R.WEAK else strong) for k in b if k != "turned"}
     return {**out, "turned": tuple(x + y for x, y in zip(b["turned"], COUNCIL["turned"]))}
 
 
-def river(gain: float, weak: float = 0.0, turned: float = 0.0, attackers: float = 0.0) -> dict:
-    """R4 with search on the river, over R4: at every strong table, at the weak tables, what a strong file wins more from five of it, and what the
-    attackers win more from it than from R4."""
+def river(gain: float, weak: float = 0.0, turned: Optional[float] = None, attackers: float = 0.0) -> dict:
+    """R4 with search on the river, over R4: at every strong table, at the weak tables, what a strong file wins more from five of it (by itself: what
+    it wins from five of us, the five win from it, so ``-gain``; B's two seatings agree like that, 1.25 and -1.57), and what the attackers win more
+    from it than from R4."""
+    turned = -gain if turned is None else turned
     return {"ours": gain, "strangers": gain, **dict.fromkeys(R.WEAK, weak), "turned": (turned, turned), "fcpa6": attackers, "wide-t": attackers}
 
 
-def chances(name: str, true, repeats: int, rng: random.Random) -> Counter:
-    """``true``: the truth, or a program that draws one for every exam."""
-    cfg = MC.outside(made_up=SETTINGS)
+def in_two_steps(cfg: dict) -> tuple:
+    """The spreads of one session that give the errors of the two-step reading at the council's own sessions: what it adds on those, B against
+    our files on B's many more. (That the first sessions are the same ones is left out: what the council adds has little to do with B's own luck.)"""
+    n, many = (R.row_config(cfg, x)["sessions"] for x in ("b-council", "b"))
+    on, base = dict(ON_TOP), dict(K.R4_SPREAD)
+    for k in ("strong", "turned", *R.WEAK):
+        few, all_ = n["weak" if k in R.WEAK else k], many.get(k, many["weak" if k in R.WEAK else k])
+        on[k], base[k] = math.hypot(K.SPREAD[k], SPREAD[k] * math.sqrt(few / all_)), K.R4_SPREAD[k] * math.sqrt(few / all_)
+    return on, base
+
+
+def chances(name: str, true, repeats: int, rng: random.Random, two: bool = False) -> Counter:
+    """``true``: the truth, or a program that draws one for every exam. ``two``: the council's row is read in two steps."""
+    cfg = MC.outside(made_up={**SETTINGS, "owner on two steps": "made up" if two else ""})
     row, said = R.row_config(cfg, name), Counter()
-    spread = {"b": SPREAD, "b-council": ON_TOP, "r4-river": RIVER_SPREAD}[name]
+    spread, base = in_two_steps(cfg) if two else ({"b": SPREAD, "b-council": ON_TOP, "r4-river": RIVER_SPREAD}[name], None)
     for _ in range(repeats):
-        j = R.judge(row, K.drawn(row, cfg, true() if callable(true) else true, spread, rng))
+        j = R.judge(row, K.drawn(row, cfg, true() if callable(true) else true, spread, rng, base))
         said.update([j["verdict"], *(k for k, v in j["won"].items() if v == "holds")] + [f"fails {c}" for c in R.failed(j)])
         if j["verdict"] == "not yet":
             said.update({f"open {c['check']}" for c in j["conditions"] if c["state"] == "open"})
@@ -91,12 +107,14 @@ def main() -> None:
         ("B alone, over what the weak tables leave open", "b", lambda: truth(unsure())),
         ("The same, and a better answer where nothing is stored brings 1 at every weak kind", "b",
          lambda: truth({k: v + 1.0 if k in R.WEAK else v for k, v in unsure().items()})),
-        ("With the council, which adds what it adds to R4", "b-council", lambda: truth(with_council(unsure()))),
-        ("With the council, half of its gain at the weak tables", "b-council", lambda: truth(with_council(unsure(), 0.5))),
+        *((f"{who}{read}", "b-council", lambda gain=gain, strong=strong: truth(with_council(unsure(), gain, strong)), two)
+          for two, read in ((False, "; read in one step"), (True, "; **in two steps**")) for who, gain, strong in (
+              ("B with the council, as measured on B at the weak kinds", 1.0, 1.0), ("The same, but it loses nothing among strong files", 1.0, 0.0),
+              ("B with the safer council (\"pays first\"): two thirds of the gain", 2 / 3, 1.0), ("The same, but it loses nothing among strong files", 2 / 3, 0.0))),
     ]
     print("| The truth, the attackers winning no more than from R+ | Adopted | Refused | Not yet | What stops it | What leaves it open |\n| --- | --- | --- | --- | --- | --- |")
-    for name, who, true in cases:
-        c = chances(who, true, repeats, rng)
+    for name, who, true, *two in cases:
+        c = chances(who, true, repeats, rng, *two)
         stops, opens = (", ".join(f"{plain.get(w, w)} {v:.2f}" for k, v in c.most_common() if v >= 0.005 and (w := k[len(how):]) and k.startswith(how)) or "nothing"
                         for how in ("fails ", "open "))
         print(f"| {name} | **{c['adopt']:.2f}** | {c['don' + chr(39) + 't adopt']:.2f} | {c['not yet']:.2f} | {stops} | {opens} |")

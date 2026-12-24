@@ -344,8 +344,9 @@ def guest_settings(x: Optional[dict] = None) -> dict:
     """Who sits the outside bot's exam (``x``: made-up settings, for tests and the lab), all in words. ``versions``, one switch each, ``OUT`` to leave it
     out: ``b`` ("yes"), ``b-council`` (the council's options, in one line), ``r4-river`` (the search's options, in one line). ``frozen pages``: for
     the last two the file (from this folder) that their freeze wrote, with those very options. ``no stored answer``: what the outside bot's
-    file does where it has none (``OWN_RULE``, or the option our reader has for it). And two words of the owner's: that this file may be our base at
-    all (``owner on the file``), and ``owner on memory`` (``council_settings``). A blank that somebody on the list needs is refused."""
+    file does where it has none (``OWN_RULE``, or the option our reader has for it). And words of the owner's: that this file may be our base at
+    all (``owner on the file``), and ``owner on memory`` (``council_settings``). A blank that somebody on the list needs is refused. Only ``owner on two
+    steps`` may stay blank: it changes how the council's result is read (``read.py``, ``through``), so without the owner's word it is read in one."""
     if x is None:
         with open(GUEST, encoding="utf-8") as f:
             x = json.load(f)
@@ -365,7 +366,7 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         need(page.get("options") == on[name], f"{name} isn't the one on its frozen page")
         return page
 
-    words = ("versions", "frozen pages", "no stored answer", "owner on the file", "owner on memory")
+    words = ("versions", "frozen pages", "no stored answer", "owner on the file", "owner on memory", "owner on two steps")
     need(set(x) == set(words) and set(x["versions"]) == {"b", "b-council", "r4-river"} and set(x["frozen pages"]) == {"b-council", "r4-river"},
          f"it has {', '.join(words)}, with b, b-council and r4-river")
     on = {}
@@ -374,7 +375,8 @@ def guest_settings(x: Optional[dict] = None) -> dict:
         if v != OUT:
             on[n] = v
     need(bool(on) and on.get("b", "yes") == "yes", "versions: at least one, and b is yes or no")
-    out = {"b": "b" in on, "alone": None, "council": None, "river": None}
+    out = {"b": "b" in on, "alone": None, "council": None, "river": None, "two steps": x["owner on two steps"].strip()}
+    need(not out["two steps"] or {"b", "b-council"} <= set(on), "owner on two steps: that takes both b and b-council, because the second step is b's own many sessions")
     if "b" in on or "b-council" in on:
         need(bool(x["owner on the file"].strip()), "owner on the file is still empty: without the owner's word that the outside bot's file may be our base it can't sit")
         rule = x["no stored answer"]
@@ -398,6 +400,8 @@ def guest_settings(x: Optional[dict] = None) -> dict:
 # Two sentences that stand on the page of both versions.
 NO_OUTSIDER = ("No bot of somebody else sits here, because the only one we have is the version itself. All strong files are ours, from one trainer and "
                "with one betting tree, which is also today's best's own")
+IN_TWO_STEPS = ("Its figures are read in two steps, each on this test's own cards: what the council adds to the outside bot's file, on its own few sessions, and how that "
+                "file alone does, on its many more. The first sessions are the same ones, and the errors count that. The owner on this: ")
 MEETS_FILE = "it is another program's file in another tree, and BR6 trains only inside our own, so fcpa6 and wide-T decide"
 
 
@@ -407,8 +411,12 @@ MEETS_FILE = "it is another program's file in another tree, and BR6 trains only 
 GUEST_SESSIONS = {"strong": 30000, "weak": 36000, "learned": 144000, "turned": 30000, "old": 3000}
 
 
+# The council's own sessions if its row is read in two steps: they only have to show what it adds to the outside bot's file (exam/outside/PLAN.md, "Two steps").
+TWO_STEPS = {"strong": 1500, "weak": 1000, "turned": 300, "old": 150}
 # R4 with search on the river thinks a second in 100 hands, and it differs from R4 only there. A guess until its spread is measured; fixed before the launch.
 RIVER_SESSIONS = {"strong": 2000, "weak": 4000, "turned": 400, "old": 100}
+STRICT = ("It is held to a plain file's limits: 0.75 among strong files, 2 at a weak kind. The exam's rule lets a searcher lose 3, for slow ones that play few sessions. "
+          "This one is quick (written down before any figure of it existed)")
 NO_SEARCH = "it can't run on search, so fcpa6 and wide-T decide"
 
 
@@ -435,9 +443,13 @@ def outside(seed: int = GUEST_SEED, made_up: Optional[dict] = None) -> dict:
         cfg["agents"]["b-council"] = council_on(x["alone"], council["options"])
         cfg["rows"]["b-council"].update(group="council", sessions={k: n for k, n in COUNCIL_SESSIONS.items() if k != "outside"},
                                         beside=[NO_OUTSIDER, *council_beside("the outside bot's file", council)])
+        cfg["last"] = [["council", "strong"]]       # if the time ends, these are what is missing, and everybody else has an answer
+        if x["two steps"]:
+            cfg["rows"]["b-council"].update(through="b", sessions=TWO_STEPS)
+            cfg["rows"]["b-council"]["beside"].append(IN_TWO_STEPS + x["two steps"])
     if river:
         cfg["agents"]["r4-river"] = "search6:{%s}&map=1&%s" % (BEST, river["options"])
-        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, beside=[
+        cfg["rows"]["r4-river"].update(group="river", sessions=RIVER_SESSIONS, strict=True, beside=[STRICT,
             f"Its label, in its makers' words from before this exam: \"{river['label']}\"", f"Its decision times (reported, never a gate): {river['speed']}",
             f"How the attackers read it: {river['attackers']}"])
     cfg["keep"] = [g for g, there in (("council", council), ("river", river)) if there]

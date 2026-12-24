@@ -126,6 +126,18 @@ def minus(line: dict, a: str, b: str) -> Fig:
     return f if i < j else -f
 
 
+def through(line: dict, other: dict, a: str, b: str, c: str) -> Fig:
+    """Agent a minus agent c in two steps: a minus b over the few sessions of ``line``, and b minus c over the many of ``other``, whose
+    first sessions are those same ones. It has the same average as a minus c straight from ``line``. Its error counts that the two steps share those
+    sessions: with n and N of them, var(a-b)/n + (var(b-c) + 2 cov(a-b, b-c))/N."""
+    few, many = line["sessions"], other["sessions"]
+    if c == b:
+        return minus(line, a, b)
+    step, rest, whole, inner = minus(line, a, b), minus(other, b, c), minus(line, a, c), minus(line, b, c)
+    shared = few * (whole.se ** 2 - step.se ** 2 - inner.se ** 2)       # twice the covariance of one session
+    return Fig(step.mean + rest.mean, math.sqrt(max(0.0, step.se ** 2 + rest.se ** 2 + shared / many)))
+
+
 # --- what was measured ---------------------------------------------------------------------------
 
 def play_name(group: str, test: int, table: str) -> str:
@@ -240,9 +252,10 @@ def row_config(cfg: dict, name: str) -> dict:
     file doesn't sit among copies of itself: a version that plays it leaves that table out of its ``pool``. ``turned``: the
     strong files that sit alone among five of it. In an exam with both seatings that is every one of them for a
     version and for the file under a second name; a known bad version names its own, if any. ``old``: the old
-    tables, in an exam that still reports them."""
+    tables, in an exam that still reports them. ``through``: see ``measured``. ``strict``: a searcher
+    that may lose no more than a plain file (it can only tighten the rule)."""
     r = {**{"best": cfg["best"], "fixed": cfg["fixed"], "pool": cfg["pool"], "weak": list(WEAK), "bad": None, "same": None,
-            "group": name, "turned": [], "beside": []}, **cfg["rows"][name], "name": name}
+            "group": name, "turned": [], "beside": [], "through": None, "strict": None}, **cfg["rows"][name], "name": name}
     searches = cfg["agents"][r["agent"]].startswith(("search:", "search6:"))
     mine = cards_of(cfg, r["agent"])
     if not r["bad"]:
@@ -284,29 +297,41 @@ def same_tree(cfg: dict, got: Dict[str, dict], a: str, b: str) -> Optional[bool]
     return None if x is None or y is None else x == y
 
 
+def cards(line: dict) -> tuple:
+    return tuple(line[k] for k in ("seed", "stream", "hands"))
+
+
 def measured(cfg: dict, got: Dict[str, dict], name: str) -> dict:
-    """Every figure of a version that is there."""
+    """Every figure of a version that is there. A row with ``through`` (another version's name: the same agent without what this one
+    adds) is read in two steps, table by table and test by test (``through``): what it adds to that one on its own sessions, and how
+    that one does on its many more."""
     r = row_config(cfg, name)
+    via = row_config(cfg, r["through"]) if r["through"] else None
+
+    def over(line: dict, other: Optional[dict]) -> Dict[str, Fig]:
+        return {who: minus(line, r["agent"], r[who]) if via is None else through(line, other or {}, r["agent"], via["agent"], r[who]) for who in ("best", "fixed")}
+
     out: dict = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": same_tree(cfg, got, r["agent"], r["fixed"]),
                  "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
             cell, name_of = {}, turned_name if part == "turned" else play_name
             for test in (1, 2):
-                line = got.get(name_of(r["group"], test, t))
-                if line is None or r["agent"] not in line["names"]:
+                line, other = got.get(name_of(r["group"], test, t)), got.get(name_of(via["group"], test, t)) if via else None
+                if line is None or r["agent"] not in line["names"] or via and (other is None or cards(line) != cards(other)):
                     out["missing"].append(f"{t}{' alone' if part == 'turned' else ''}, test {test}")
                     continue
-                cell[test] = {who: minus(line, r["agent"], r[who]) for who in ("best", "fixed")}
+                cell[test] = over(line, other)
                 cell[test]["hands"] = line["sessions"] * line["hands"]
                 out["illegal"] += sum(line["illegal"]) - unusable(line)
             # Turned: what the one strong file wins more from five of the version, so more is worse.
             out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": cell}
     for t in r["old"]:          # reported only: neither missing nor an illegal move there says anything about the exam
         lines = {k: x for k in (1, 2) if (x := got.get(old_name(r["group"], k, t))) and r["agent"] in x["names"]}
+        many = {k: got.get(old_name(via["group"], k, t)) if via else None for k in lines}
         out["old"][t] = {"part": "old", "stranger": False, "tests": {
-            k: {**{who: minus(x, r["agent"], r[who]) for who in ("best", "fixed")}, "hands": x["sessions"] * x["hands"],
-                "illegal": x["illegal"][x["names"].index(r["agent"])]} for k, x in lines.items()}}
+            k: {**over(x, many[k]), "hands": x["sessions"] * x["hands"], "illegal": x["illegal"][x["names"].index(r["agent"])]}
+            for k, x in lines.items() if via is None or many[k] and cards(x) == cards(many[k])}}
     for t in r["weak"] if r["version"] and cfg.get("b0") else ():
         if cells := [x for k in (1, 2) if (x := beside_b0(cfg, got, r, k, t))]:
             out["b0"][t] = {"sessions": sum(x["sessions"] for x in cells), "tests": len(cells),
@@ -366,7 +391,7 @@ def no_loss(f: Optional[Fig], limit: float, full: bool) -> str:
 
 def judge(r: dict, m: dict) -> dict:
     """The rule for one version: every condition with its state (holds, fails or open), and the verdict."""
-    limits, conds = KINDS[r["kind"]], []
+    limits, conds = {**KINDS[r["kind"]], **({k: KINDS["file"][k] for k in ("weak", "strong")} if r["strict"] else {})}, []
 
     def cond(check: str, text: str, state: str, fig: Optional[Fig] = None, bar: Optional[float] = None) -> str:
         conds.append({"check": check, "text": text, "state": state, "figure": fig, "bar": bar})

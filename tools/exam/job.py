@@ -88,7 +88,7 @@ def groups(cfg: dict) -> Dict[str, dict]:
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        out[r["group"]]["arms"] += [r["best"], r["fixed"]]
+        out[r["group"]]["arms"] += [*([R.row_config(cfg, r["through"])["agent"]] if r["through"] else []), r["best"], r["fixed"]]
     for g in out.values():
         g["arms"] = list(dict.fromkeys(g["arms"]))
     return out
@@ -111,6 +111,11 @@ def plays(cfg: dict) -> List[dict]:
                                     "arms": g["arms"], "sessions": g["sessions"].get(t, g["sessions"][part])})
                         stream += 1
     return out
+
+
+def at_the_end(cfg: dict, x: dict) -> bool:
+    """The tables that wait until everything else is there (``last``: a group and a part), so that a run whose time ends lacks only them."""
+    return [x["group"], x["part"]] in cfg.get("last", [])
 
 
 def numbers(cfg: dict) -> Dict[Tuple[str, str], int]:
@@ -287,6 +292,17 @@ def check_config(cfg: dict) -> None:
         need(not unlike or n in cfg["strangers"], f"strangers: {n} sorts cards differently from {unlike[0] if unlike else ''}, so it is one")
     need(set(cfg.get("keep", ())) <= {R.row_config(cfg, n)["group"] for n in cfg["rows"]}, "keep: a group nobody named")
     need(cfg.get("same cards") in (None, True), "same cards is true, or left out")
+    for n in cfg["rows"]:       # read in two steps: the second one's sessions are the first of the other's many, table by table
+        if (r := R.row_config(cfg, n))["through"]:
+            need(r["through"] in cfg["rows"] and r["through"] != n, f"through: {n} names another version")
+            v = R.row_config(cfg, r["through"])
+            need(v["version"] and r["version"] and v["through"] is None and v["group"] != r["group"] and cfg.get("same cards") is True
+                 and all(r[k] == v[k] for k in ("best", "fixed", "pool", "weak", "turned", "old", "strangers"))
+                 and all(v["sessions"].get(t, v["sessions"][p]) >= r["sessions"].get(t, r["sessions"][p])
+                         for p in ("strong", "weak", "turned", "old") for t in r["pool" if p == "strong" else p]),
+                 f"through: {n} and {r['through']} sit at the same tables on the same cards, and {r['through']} plays at least as many sessions")
+    need(all(r.get("strict") in (None, True) for r in cfg["rows"].values()), "strict is true, or left out")
+    need(all(len(x) == 2 and x[0] in groups(cfg) and x[1] in ("strong", "weak", "turned", "old") for x in cfg.get("last", [])), "last: a group and a part each")
 
 def batches(wanted: Dict[str, dict], size: int) -> List[Dict[str, dict]]:
     names = list(wanted)
@@ -607,23 +623,30 @@ class Job:
             raise Failed(f"{name}: not the table asked for")
         write_json(self.dir, name, {**line, "names": x["arms"], "seed": self.cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"]})
 
-    def play(self) -> None:
+    def play_ours(self, last: bool) -> None:
         cfg = self.cfg
+        for test in (1, 2):
+            wanted = {name: x for x in plays(cfg) if x["test"] == test and not R.outside(cfg, x["table"]) and at_the_end(cfg, x) == last
+                      and not self.got(name := result_name(x))}
+            for some in batches(wanted, cfg["at_once"]):
+                out = self.run_all({name[:-5]: self.table(x, self.threads) for name, x in some.items()})
+                for name, x in some.items():
+                    self.played(name, x, out[name[:-5]])
+                self.progress("tables", test)
+
+    def play(self) -> None:
         with ThreadPoolExecutor(1) as ex:
             guest = ex.submit(self.outside)
             try:
-                for test in (1, 2):
-                    wanted = {name: x for x in plays(cfg) if x["test"] == test and not R.outside(cfg, x["table"])
-                              and not self.got(name := result_name(x))}
-                    for some in batches(wanted, cfg["at_once"]):
-                        out = self.run_all({name[:-5]: self.table(x, self.threads) for name, x in some.items()})
-                        for name, x in some.items():
-                            self.played(name, x, out[name[:-5]])
-                        self.progress("tables", test)
+                self.play_ours(last=False)
             except BaseException:
                 self.given_up.set()     # the outside bot's tables end with the others
                 raise
             guest.result()
+        self.read()
+
+    def play_last(self) -> None:
+        self.play_ours(last=True)
         self.read()
 
     def ours(self) -> List[str]:
@@ -737,8 +760,8 @@ class Job:
     # --- 9: the reading ---
     def progress(self, what: str, k: int) -> None:
         cfg, self.step = self.cfg, self.step + 1
-        ours = sum(not R.outside(cfg, x["table"]) for x in plays(cfg)) // 2
-        tables = 2 * len(batches({str(i): {} for i in range(ours)}, cfg["at_once"]))
+        ours = [sum(not R.outside(cfg, x["table"]) and at_the_end(cfg, x) == last for x in plays(cfg)) // 2 for last in (False, True)]
+        tables = 2 * sum(len(batches({str(i): {} for i in range(n)}, cfg["at_once"])) for n in ours)
         self.say(iterations=self.step, target_iterations=tables + len(R.LOOKS) + len(answered(cfg)), step=what, part=k)
         self.read()
 
@@ -755,7 +778,7 @@ class Job:
         os.makedirs(self.work, exist_ok=True)
         try:
             for step in (self.check_job, self.sources, self.build, self.fetch, self.prepare, self.known, self.play,
-                         self.attackers, self.br6, self.read, self.own_tree, self.before_the_flop):
+                         self.attackers, self.br6, self.play_last, self.read, self.own_tree, self.before_the_flop):
                 if self.stop.is_set():
                     raise Stopped()
                 t0 = time.monotonic()

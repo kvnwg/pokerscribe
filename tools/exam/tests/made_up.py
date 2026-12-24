@@ -80,7 +80,7 @@ def played(cfg, name, gains, se=0.35, got=None):
         level = {r["agent"]: 0.0, r["best"]: -side * of(x["table"], x["part"], x["test"], "best"),
                  r["fixed"]: -side * of(x["table"], x["part"], x["test"], "fixed")}
         got[J.result_name(x)] = {
-            "names": names, "sessions": n, "hands": 300, "illegal": [0] * len(names),
+            "names": names, "sessions": n, "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(names),
             "arms": [sums(level.get(a, 0.0), 0.4, n) for a in names],
             "minus": [{"a": i, "b": k, "sums": sums(level.get(names[i], 0.0) - level.get(names[k], 0.0), se, n)}
                       for i in range(len(names)) for k in range(i + 1, len(names))]}

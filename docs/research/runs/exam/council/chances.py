@@ -10,6 +10,7 @@ import os
 import random
 import sys
 from collections import Counter
+from typing import Optional
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 5))
 sys.path.insert(0, ROOT)
@@ -42,7 +43,9 @@ CASES = {
 }
 
 
-def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> dict:
+def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random, base_spread: Optional[dict] = None) -> dict:
+    """One made-up exam. ``base_spread``: R4's against R+, if it isn't ``R4_SPREAD``."""
+    R4_SPREAD = base_spread or globals()["R4_SPREAD"]
     out = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": None, "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
