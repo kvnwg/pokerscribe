@@ -106,6 +106,7 @@ outside the PATH, as on the rented machine.** 19 minutes from nothing to the pag
 | Build, prepare, known reading | The small files were taken by sha256, not trained again. The known reading came out the same to the last digit |
 | The outside bot | Downloaded (28 GB) and locked up: 25 addresses tried and none reached, 17 of our paths tried and none readable, no rights |
 | Its tables, both seatings | 791,503 decisions, 0 unusable. `twin` reads exactly 0 in both seatings |
+| The launch's own setting, 16 servers and 128 askers from one program (tried by itself, not on Debian) | Both seatings played, 901,653 decisions, 0 unusable. The same results to the last digit as with 16 askers |
 | Attackers, BR6, the page | Done. L4096's page says why BR6 isn't asked |
 | The answer (`prepare.py result`) | "No answer: the exam itself can't be trusted", as it must be with 40 sessions a table |
 | B0 beside it | Done, 37 seconds |
