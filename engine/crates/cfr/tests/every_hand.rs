@@ -6,7 +6,9 @@ mod common;
 #[path = "common/slow_hands.rs"]
 mod slow_hands;
 
-use cfr::{expected_values, exploitability, nash_conv, Mccfr, MccfrConfig, Sampling, Solver};
+use cfr::{
+    expected_values, exploitability, nash_conv, Average, Mccfr, MccfrConfig, Sampling, Solver,
+};
 use common::{run_state, TempDir};
 use slow_hands::{Dealt, Slow};
 use toygames::{Kuhn, Leduc, Toy, ToyCards, ToyDeal};
@@ -32,17 +34,32 @@ impl<G: ToyCards> Dealt for Toy<G> {
     }
 }
 
+/// Every hand the others could hold, by weight and by how often.
+const RANGES: [Average; 3] = [range(1, false), range(1, true), range(3, false)];
+
+const fn range(every: u32, growing: bool) -> Average {
+    Average::Range { every, growing }
+}
+
 fn is_the_sum_over_the_hands<G: ToyCards>(name: &str, inner: G) {
+    for average in [Average::Dealt].into_iter().chain(RANGES) {
+        is_the_sum_with(name, inner, average);
+    }
+}
+
+fn is_the_sum_with<G: ToyCards>(name: &str, inner: G, average: Average) {
+    let name = &format!("{name}, {average:?}");
     let game = Toy::new(inner);
     let mut slow = Slow::new(&game, game.layout().groups(), 5);
-    let mut fast = solver(inner, config(5));
+    slow.average = average;
+    let mut fast = solver(inner, config(5).average(average));
     for _ in 0..12 {
         for _ in 0..25 {
             slow.iterate();
         }
         fast.run(25);
         // The traversal computes in 32-bit floats.
-        slow.check(name, &fast, 2e-3);
+        slow.check(name, &fast, if average == range(1, true) { 0.2 } else { 2e-3 });
     }
 }
 

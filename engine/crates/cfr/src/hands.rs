@@ -45,9 +45,38 @@ pub const MAX_SEATS: usize = 9;
 /// Actions a decision point can have.
 pub const MAX_ACTIONS: usize = 16;
 
+/// Hands beyond the traversing player's that another player could hold: its own and those
+/// with one card of it, 91 in hold'em with two players.
+pub const MAX_MORE: usize = 128;
+
 /// Rows of scratch a thread has (4 MB; what is never used takes no memory). A decision point
 /// of the traversing player takes `2 x actions + 1`, a betting round about 30.
 const SCRATCH: usize = 4096;
+
+/// Rows a thread has for the others' ranges: one for each of their decisions on a path.
+const PATH: usize = 256;
+
+/// What an every-hand run adds to the strategy sums at another player's decision. The
+/// regrets don't depend on it: on one thread they are bit for bit the same either way.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Average {
+    /// The current strategy of the hand that player was dealt, with weight 1.
+    #[default]
+    Dealt,
+    /// The current strategies of all the hands that player could hold, each weighted by the
+    /// chance that it is the one, given how that player has played on the way here: the hands
+    /// that aren't among the other cards dealt, times the chance each would have played as
+    /// that player did, over their sum. It is what [`Average::Dealt`] adds on average over
+    /// that player's hand, so the average strategy goes to the same place with less luck in
+    /// it.
+    Range {
+        /// Only in every so many iterations, to save time: 1 is all of them.
+        every: u32,
+        /// Iteration `t` weighs `t`, so that the late strategies count for more. Linear
+        /// weighting then leaves the sums alone.
+        growing: bool,
+    },
+}
 
 /// One number a bucket.
 pub(crate) type Row = [f32; ROW];
@@ -111,6 +140,12 @@ pub trait HandGame: Game + Sync {
 
     /// The bucket of another player's hand in `round`.
     fn other_bucket(&self, deal: &Self::Deal, seat: usize, round: usize) -> usize;
+
+    /// The hands another player `seat` could hold that the traversing player could not, with
+    /// everybody else's cards and the public ones out: its own hand, and those that share a
+    /// card with it. Writes their buckets in `round` to `out`, in an order that is the same
+    /// for every round, and returns how many there are, at most [`MAX_MORE`].
+    fn more_buckets(&self, deal: &Self::Deal, seat: usize, round: usize, out: &mut [u8]) -> usize;
 
     /// The rank of each of `player`'s hands at a showdown: higher wins. Called at most once a
     /// deal, before the first [`Payoff::Showdown`] is used.
@@ -223,6 +258,52 @@ struct Cut {
     count: [[Row; 3]; MAX_ROUNDS],
 }
 
+/// What another player could hold in one betting round of the deal ([`Average::Range`]).
+struct Range {
+    /// Whether `more` is there for this deal, and `chance` and `mass` for this entry.
+    dealt: bool,
+    ready: bool,
+    /// The buckets of the hands that the traversing player couldn't hold.
+    more: [u8; MAX_MORE],
+    more_len: usize,
+    /// How likely each hand is to have played to the start of the round as it was played: the
+    /// traversing player's hands, then the others. Not written in the first round (all 1).
+    chance: [f32; MAX_HANDS],
+    more_chance: [f32; MAX_MORE],
+    /// `chance` added up by bucket.
+    mass: Row,
+}
+
+/// The others' ranges along a traversal.
+struct Ranges {
+    /// By round, then player.
+    seats: Vec<Range>,
+    /// For each of the others' decisions on the path, by bucket: the chance to have played the
+    /// round as it was played so far, scaled so that `mass` times it adds up to 1.
+    path: Vec<Row>,
+    /// Where each round's play ended on this path, and the round it went on from.
+    left: [Path; MAX_ROUNDS],
+    before: [usize; MAX_ROUNDS],
+    /// The strategy at the decision point at hand.
+    strategy: Vec<Row>,
+}
+
+/// Where the path is: each player's last row of [`Ranges::path`] in this round
+/// ([`Path::NONE`] if it hasn't acted), and how many rows are taken.
+#[derive(Clone, Copy)]
+struct Path {
+    last: [u16; MAX_SEATS],
+    used: u16,
+}
+
+impl Path {
+    const NONE: u16 = u16::MAX;
+    const START: Path = Path {
+        last: [Path::NONE; MAX_SEATS],
+        used: 0,
+    };
+}
+
 /// What a thread keeps between traversals: memory only, nothing a run depends on.
 struct Scratch<D> {
     deal: D,
@@ -230,6 +311,7 @@ struct Scratch<D> {
     rounds: Vec<Round>,
     ranks: Vec<u32>,
     cuts: Vec<Cut>,
+    ranges: Ranges,
 }
 
 impl<D: Default> Scratch<D> {
@@ -254,13 +336,46 @@ impl<D: Default> Scratch<D> {
                     count: [[[0.0; ROW]; 3]; MAX_ROUNDS],
                 })
                 .collect(),
+            ranges: Ranges {
+                seats: Vec::new(),
+                path: Vec::new(),
+                left: [Path::START; MAX_ROUNDS],
+                before: [0; MAX_ROUNDS],
+                strategy: Vec::new(),
+            },
+        }
+    }
+}
+
+impl Ranges {
+    /// Ready for a new deal.
+    fn start(&mut self) {
+        if self.seats.is_empty() {
+            self.seats = (0..MAX_ROUNDS * MAX_SEATS)
+                .map(|_| Range {
+                    dealt: false,
+                    ready: false,
+                    more: [0; MAX_MORE],
+                    more_len: 0,
+                    chance: [0.0; MAX_HANDS],
+                    more_chance: [0.0; MAX_MORE],
+                    mass: [0.0; ROW],
+                })
+                .collect();
+            self.path = vec![[0.0; ROW]; PATH];
+            // One more for the totals.
+            self.strategy = vec![[0.0; ROW]; MAX_ACTIONS + 1];
+        }
+        for r in &mut self.seats {
+            r.dealt = false;
+            r.ready = false;
         }
     }
 }
 
 /// How the solver runs an iteration of this kind: a function made for the game's type where
 /// the solver is made, so that a solver on any other game doesn't need a [`HandGame`].
-pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker);
+pub(crate) type Iteration<G> = fn(&Core<G>, &mut Worker, u64);
 
 /// What a solver needs beyond the dense layout's arrays to run every-hand iterations.
 pub(crate) struct EveryHand<G: Game> {
@@ -277,8 +392,15 @@ impl<G: HandGame> EveryHand<G> {
     }
 }
 
-/// One traversal per player, players in order, each on cards of its own.
-fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
+/// Iteration `t`: one traversal per player, players in order, each on cards of its own.
+fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker, t: u64) {
+    let (dealt, range) = match core.cfg.average {
+        Average::Dealt => (true, None),
+        Average::Range { every, growing } => {
+            let weight = if growing { t as f64 } else { 1.0 };
+            (false, t.is_multiple_of(every as u64).then_some(weight))
+        }
+    };
     let mut scratch: Box<Scratch<G::Deal>> =
         match w.hands.take().map(<Box<dyn Any + Send + Sync>>::downcast) {
             Some(Ok(s)) => s,
@@ -289,6 +411,9 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
         let hands = core.game.deal_others(&mut s.deal, player, &mut w.rng);
         assert!(hands <= MAX_HANDS, "at most {MAX_HANDS} hands");
         s.rounds.iter_mut().for_each(|r| r.ready = false);
+        if range.is_some() {
+            s.ranges.start();
+        }
         let Places::Dense(layout) = &core.places else {
             unreachable!("every-hand runs have the dense layout");
         };
@@ -299,6 +424,7 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             layout,
             locks: (core.cfg.threads > 1).then_some(&every.locks),
             player,
+            first: core.game.point(core.game.first()).round as usize,
             hands,
             deal: &mut s.deal,
             rounds: &mut s.rounds,
@@ -307,6 +433,10 @@ fn iteration<G: HandGame>(core: &Core<G>, w: &mut Worker) {
             cuts: &mut s.cuts,
             cuts_used: 0,
             others: [[u16::MAX; MAX_ROUNDS]; MAX_SEATS],
+            dealt,
+            range,
+            ranges: &mut s.ranges,
+            path: Path::START,
             rng: &mut w.rng,
             nodes: 0,
             waits: 0,
@@ -330,6 +460,8 @@ struct Traversal<'a, G: HandGame> {
     /// `None` on one thread.
     locks: Option<&'a Locks>,
     player: usize,
+    /// The first betting round.
+    first: usize,
     hands: usize,
     deal: &'a mut G::Deal,
     rounds: &'a mut [Round],
@@ -339,6 +471,12 @@ struct Traversal<'a, G: HandGame> {
     cuts_used: usize,
     /// The others' buckets, `u16::MAX` where not looked up yet.
     others: [[u16; MAX_ROUNDS]; MAX_SEATS],
+    /// Whether the strategy of the hand dealt is added to the sums ([`Average::Dealt`]).
+    dealt: bool,
+    /// The weight with which the strategies of the whole range are ([`Average::Range`]).
+    range: Option<f64>,
+    ranges: &'a mut Ranges,
+    path: Path,
     rng: &'a mut Rng,
     nodes: u64,
     waits: u64,
@@ -451,6 +589,11 @@ impl<G: HandGame> Traversal<'_, G> {
         self.need_round(round);
         let buckets = self.game.buckets(round);
         let seats = self.game.num_players();
+        if self.range.is_some() {
+            for r in &mut self.ranges.seats[round * MAX_SEATS..][..seats] {
+                r.ready = false;
+            }
+        }
         let (mine, rows) = rows.split_at_mut(3 + 4 * seats);
         let [likely, out, same, shown @ ..] = mine else {
             unreachable!("three rows and the showdowns'")
@@ -515,8 +658,7 @@ impl<G: HandGame> Traversal<'_, G> {
     }
 
     /// Another player's decision: adds its strategy to the average and draws its action,
-    /// exactly as today's traversal does.
-    #[inline]
+    /// exactly as today's traversal does ([`Average::Dealt`]), or adds its whole range's.
     fn other(&mut self, p: Point, round: usize) -> usize {
         let seat = p.seat as usize;
         let mut bucket = self.others[seat][round] as usize;
@@ -529,11 +671,134 @@ impl<G: HandGame> Traversal<'_, G> {
         let mut probs = [0f64; MAX_ACTIONS];
         let probs = &mut probs[..actions];
         self.core.regret.matching(place.offset, probs);
-        if let Some(sum) = place.sum {
+        if let (Some(sum), true) = (place.sum, self.dealt) {
             let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
             self.core.sums.add_plain(sum, probs);
         }
-        self.rng.sample(probs)
+        let action = self.rng.sample(probs);
+        if let Some(weight) = self.range {
+            self.add_range(p, round, action, weight);
+        }
+        action
+    }
+
+    /// Makes sure that what player `seat` could hold at the start of `round`, as it has
+    /// played so far on this path, is there.
+    fn need_range(&mut self, seat: usize, round: usize) {
+        let at = round * MAX_SEATS + seat;
+        if self.ranges.seats[at].ready {
+            return;
+        }
+        let r = &mut self.ranges.seats[at];
+        r.ready = true;
+        if !r.dealt {
+            r.dealt = true;
+            r.more_len = self
+                .game
+                .more_buckets(self.deal, seat, round, &mut r.more);
+        }
+        let hands = &self.rounds[round];
+        let n = r.more_len;
+        if round == self.first {
+            // Every hand as likely as any other.
+            r.mass = hands.count;
+            for &b in &r.more[..n] {
+                r.mass[b as usize] += 1.0;
+            }
+            return;
+        }
+        let before = self.ranges.before[round];
+        let last = self.ranges.left[before].last[seat];
+        if before != self.first {
+            // It may not have acted there.
+            self.need_range(seat, before);
+        }
+        let (earlier, later) = self.ranges.seats.split_at_mut(at);
+        let old = &earlier[before * MAX_SEATS + seat];
+        let r = &mut later[0];
+        let bucket = &self.rounds[before].bucket[..self.hands];
+        let ones;
+        let played = if last == Path::NONE {
+            ones = [1.0; ROW];
+            &ones
+        } else {
+            &self.ranges.path[last as usize]
+        };
+        let chance = &mut r.chance[..self.hands];
+        for (x, &b) in chance.iter_mut().zip(bucket) {
+            *x = played[b as usize];
+        }
+        for (x, &b) in r.more_chance[..n].iter_mut().zip(&old.more) {
+            *x = played[b as usize];
+        }
+        if before != self.first {
+            for (x, &y) in chance.iter_mut().zip(&old.chance) {
+                *x *= y;
+            }
+            for (x, &y) in r.more_chance[..n].iter_mut().zip(&old.more_chance) {
+                *x *= y;
+            }
+        }
+        let hands = &self.rounds[round];
+        gather(
+            self.game.buckets(round),
+            &hands.bucket[..self.hands],
+            chance,
+            &mut r.mass,
+        );
+        for (&b, &x) in r.more[..n].iter().zip(&r.more_chance) {
+            r.mass[b as usize] += x;
+        }
+    }
+
+    /// Adds the strategies of every hand the player at `p` could hold to the sums, and notes
+    /// what its `action` says about its hand ([`Average::Range`]).
+    fn add_range(&mut self, p: Point, round: usize, action: usize, weight: f64) {
+        let (seat, actions) = (p.seat as usize, p.actions as usize);
+        let buckets = self.game.buckets(round);
+        self.need_range(seat, round);
+        let ranges = &mut *self.ranges;
+        let mass = &ranges.seats[round * MAX_SEATS + seat].mass;
+        let used = self.path.used as usize;
+        assert!(used < PATH, "a betting tree too deep for the scratch");
+        let (done, free) = ranges.path.split_at_mut(used);
+        let new = &mut free[0];
+        let (strategy, total) = ranges.strategy.split_at_mut(actions);
+        let total = &mut total[0];
+        let place = self.layout.member(p.group, 0, actions);
+        self.core
+            .regret
+            .matching_rows(place.offset, buckets, strategy, total);
+        // `total` now holds the chance of each bucket.
+        let last = self.path.last[seat];
+        if last == Path::NONE {
+            let scale = 1.0 / mass[..buckets].iter().sum::<f32>();
+            new[..buckets].fill(scale);
+        } else {
+            new[..buckets].copy_from_slice(&done[last as usize][..buckets]);
+        }
+        for b in 0..buckets {
+            total[b] = mass[b] * new[b];
+        }
+        if let Some(sum) = place.sum {
+            let _held = self.locks.map(|l| l.hold(p.group, &mut self.waits));
+            self.core.sums.add_rows(sum, buckets, strategy, total, weight);
+        }
+        let played = &strategy[action];
+        let mut all = 0.0;
+        for b in 0..buckets {
+            all += total[b] * played[b];
+        }
+        // The hand dealt plays `action`, so this is never 0, unless another thread changed the
+        // regrets in between: then the action tells nothing.
+        if all > 0.0 {
+            let scale = 1.0 / all;
+            for b in 0..buckets {
+                new[b] *= played[b] * scale;
+            }
+        }
+        self.path.last[seat] = used as u16;
+        self.path.used += 1;
     }
 
     /// The traversing player's decision: every action for every bucket, then the regrets.
@@ -559,7 +824,9 @@ impl<G: HandGame> Traversal<'_, G> {
         self.core
             .regret
             .matching_rows(place.offset, buckets, strategy, next);
+        let path = self.path;
         for a in 0..actions {
+            self.path = path;
             let s = &strategy[a];
             for b in 0..buckets {
                 next[b] = likely[b] * s[b];
@@ -596,6 +863,12 @@ impl<G: HandGame> Traversal<'_, G> {
         const N: usize = MAX_HANDS / ROW;
         let (value, rows) = rows.split_at_mut(N);
         let value = &mut value.as_flattened_mut()[..self.hands];
+        if self.range.is_some() {
+            let round = self.game.point(id).round as usize;
+            self.ranges.left[e.round] = self.path;
+            self.ranges.before[round] = e.round;
+            self.path.last = Path::START.last;
+        }
         self.enter(id, value, rows);
         let bucket = &self.rounds[e.round].bucket[..self.hands];
         gather(e.buckets, bucket, value, out);

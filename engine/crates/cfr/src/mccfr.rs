@@ -28,7 +28,7 @@ use std::time::Instant;
 
 use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
-use crate::hands::{EveryHand, HandGame};
+use crate::hands::{Average, EveryHand, HandGame};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
@@ -124,6 +124,8 @@ pub struct MccfrConfig {
     /// Threads that traverse at once. 1 (the default) is deterministic.
     /// More needs external sampling and gives a run that depends on timing.
     pub threads: usize,
+    /// What an every-hand run adds to the average strategy; the others know one way only.
+    pub average: Average,
 }
 
 impl MccfrConfig {
@@ -136,7 +138,14 @@ impl MccfrConfig {
             regret_floor: None,
             storage: RegretStorage::F64,
             threads: 1,
+            average: Average::Dealt,
         }
+    }
+
+    /// How an every-hand run averages.
+    pub fn average(mut self, average: Average) -> Self {
+        self.average = average;
+        self
     }
 
     /// Regrets as 32-bit integers: half the memory of the floats. See
@@ -450,7 +459,7 @@ impl<G: Game> Core<G> {
     /// Iteration `t`: one traversal per player, players in order.
     fn traverse(&self, w: &mut Worker, t: u64) {
         if let Some(every) = &self.every_hand {
-            return (every.iteration)(self, w);
+            return (every.iteration)(self, w, t);
         }
         let root = self.game.root();
         for p in 0..self.game.num_players() {
@@ -737,6 +746,13 @@ impl<G: Game> Mccfr<G> {
                 "outcome sampling needs 0 < epsilon <= 1"
             );
         }
+        if let Average::Range { every, .. } = cfg.average {
+            assert!(
+                cfg.sampling == Sampling::EveryHand,
+                "only an every-hand run averages over the others' ranges"
+            );
+            assert!(every > 0, "an average needs iterations to be taken in");
+        }
         assert!(cfg.threads >= 1, "at least one thread");
         assert!(
             cfg.threads == 1 || cfg.sampling.many_threads(),
@@ -1022,6 +1038,10 @@ impl<G: Game> Mccfr<G> {
         self.core
             .regret
             .scale_all(self.core.places.used_slots(), d, threads);
+        if matches!(self.core.cfg.average, Average::Range { growing: true, .. }) {
+            // The iterations' own weights grow already.
+            return;
+        }
         self.core
             .sums
             .scale_all(self.core.places.used_sum_slots(), d, threads);

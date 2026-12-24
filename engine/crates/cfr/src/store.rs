@@ -812,6 +812,59 @@ impl Sums {
         }
     }
 
+    /// Adds `weight * chance[m] * probs[a][m]` to action `a` of set `m`, for `sets` sets in a
+    /// row from `offset`: a decision point's strategy for every bucket, each bucket with the
+    /// chance to be there. The caller holds the group's lock when other threads run.
+    #[inline]
+    pub fn add_rows(
+        &self,
+        offset: usize,
+        sets: usize,
+        probs: &[Row],
+        chance: &Row,
+        weight: f64,
+    ) {
+        match probs.len() {
+            1 => self.add_rows_of::<1>(offset, sets, probs, chance, weight),
+            2 => self.add_rows_of::<2>(offset, sets, probs, chance, weight),
+            3 => self.add_rows_of::<3>(offset, sets, probs, chance, weight),
+            4 => self.add_rows_of::<4>(offset, sets, probs, chance, weight),
+            5 => self.add_rows_of::<5>(offset, sets, probs, chance, weight),
+            6 => self.add_rows_of::<6>(offset, sets, probs, chance, weight),
+            7 => self.add_rows_of::<7>(offset, sets, probs, chance, weight),
+            8 => self.add_rows_of::<8>(offset, sets, probs, chance, weight),
+            n => {
+                for (m, &w) in chance.iter().enumerate().take(sets) {
+                    let cells = self.0.slice(offset + m * n, n);
+                    for (cell, row) in cells.iter().zip(probs) {
+                        let x = f64::from_bits(cell.load(Ordering::Relaxed));
+                        let x = x + (w * row[m]) as f64 * weight;
+                        cell.store(x.to_bits(), Ordering::Relaxed);
+                    }
+                }
+            }
+        }
+    }
+
+    fn add_rows_of<const A: usize>(
+        &self,
+        offset: usize,
+        sets: usize,
+        probs: &[Row],
+        chance: &Row,
+        weight: f64,
+    ) {
+        let probs: &[Row; A] = probs.try_into().expect("one row an action");
+        let cells = self.0.slice(offset, sets * A);
+        for (m, set) in cells.chunks_exact(A).enumerate().take(ROW) {
+            for a in 0..A {
+                let x = f64::from_bits(set[a].load(Ordering::Relaxed));
+                let x = x + (chance[m] * probs[a][m]) as f64 * weight;
+                set[a].store(x.to_bits(), Ordering::Relaxed);
+            }
+        }
+    }
+
     #[inline]
     pub fn get(&self, slot: usize) -> f64 {
         f64::from_bits(self.0.slice(slot, 1)[0].load(Ordering::Relaxed))
