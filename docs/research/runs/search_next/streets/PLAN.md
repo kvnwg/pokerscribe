@@ -2,6 +2,9 @@
 
 Written on 24 December 2026, before the match. $0, free machines, lab files only. Nothing here adopts a version.
 
+**Ready, not started** (the manager's word, 24 December, 12:34 UTC). Its answer would come from files with 10 card groups and would probably land in the
+middle. The flop can be measured at full size later.
+
 ## The question
 
 An outside file (B) is the front runner for the next base. It is 1.41 ± 0.15 bb/100 ahead of R4 among strong strangers. But B can be searched only
