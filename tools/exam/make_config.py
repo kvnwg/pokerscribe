@@ -4,6 +4,8 @@
     python3 -m tools.exam.make_config version NAME FILE BYTES SHA256 SEED OUT
                                                             # one new plain file, on R+'s card tables, against today's
                                                             # best (BEST) and the fixed file R+
+    python3 -m tools.exam.make_config council OUT           # the council on today's best (exam/council/PLAN.md), with the
+                                                            # settings in exam/council/settings.json
     python3 -m tools.exam.make_config first OUT             # the first real exam: L4096 and R4 (exam/first/PLAN.md)
     python3 -m tools.exam.make_config second NAME OUT       # the trial's second look at m2048, r4 or l4096 (PLAN.md)
     python3 -m tools.exam.make_config br6 ITERATIONS OUT    # only BR6, trained longer, on R+ and R+ without its rare moves
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 from typing import List, Optional
@@ -45,6 +48,9 @@ FIXED = "r-plus"
 # The file the next exam is about, once its training has passed: name, file, bytes, sha256 and run, written from the training's own
 # record (docs/research/runs/exam/next/prepare.py). It keeps its name here, so BEST can name it.
 NEXT = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "next", "file.json")
+# The council's settings. Its own session fills them once they are frozen; until then no config is written.
+COUNCIL = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council", "settings.json")
+COUNCIL_SEED = 1316716      # the first of three judging seeds that nobody has used
 # Mark 3's own card tables, as its fresh-deals run pinned them (docs/research/runs/s1b/blueprint2/m4r/m4r.json).
 K200 = {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
         "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
@@ -242,6 +248,63 @@ def version(name: str, file: str, size: int, sha: str, seed: int) -> dict:
                                  best=BEST, br6=BR6, old_tables=OLD_TABLES))
 
 
+# Every option of the council that its settings must name, and what each may be. Whatever isn't here is refused: a time
+# limit (on a slower machine it would play other moves), a kind of model left out, frozen notes, and the file, its card
+# tables and its reading rules, which the config names itself.
+COUNCIL_OPTIONS = {"salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on|off", "gate": "on|off", "hedge": r"0\.\d+|1"}
+COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
+
+
+def council_settings() -> dict:
+    """The council's frozen settings, all in words: its ``options``, the commit they were ``frozen in``, what somebody wins who
+    knows the council and ``fakes weakness``, and, with memory, the ``owner on memory``: that it is enough if the attackers
+    read it with empty notes. ``memory`` follows from the options."""
+    with open(COUNCIL, encoding="utf-8") as f:
+        x = json.load(f)
+
+    def need(ok: bool, what: str) -> None:
+        if not ok:
+            raise SystemExit(f"{COUNCIL}: {what}")
+
+    words = ("options", "frozen in", "fakes weakness", "owner on memory")
+    need(set(x) == set(words) and all(isinstance(v, str) for v in x.values()), f"it has {', '.join(words)}, each in quotes")
+    blank = [k for k in words[:3] if not x[k].strip()]
+    need(not blank, f"{', '.join(blank)} still empty. The council's session fills them once its settings are frozen")
+    pairs = [o.partition("=")[::2] for o in x["options"].split("&")]
+    options, may = dict(pairs), {**COUNCIL_OPTIONS, **COUNCIL_MORE}
+    wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(may.get(k, "(?!)"), v)]
+    need(not wrong and len(options) == len(pairs), f"options: {', '.join(wrong) or 'one named twice'} isn't allowed here")
+    need(set(COUNCIL_OPTIONS) <= set(options), f"options: {', '.join(k for k in COUNCIL_OPTIONS if k not in options)} not named")
+    need(options["notes"] == options["gate"], "options: notes and gate are both on (with memory) or both off (without)")
+    need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
+    memory = options["notes"] == "on"
+    need(not memory or bool(x["owner on memory"].strip()), "with memory the attackers only meet the file underneath. Without the owner's "
+         "word that this is enough (owner on memory) nobody can be adopted, so there is nothing to launch")
+    return {**x, "memory": memory}
+
+
+# The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/PLAN.md, "Time and
+# price"). By memory: with it, the notes after each hand cost more than the decisions.
+COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 3000, "turned": 1500, "old": 300, "outside": 5000},
+                    True: {"strong": 3000, "weak": 2000, "turned": 600, "old": 200, "outside": 3000}}
+NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
+
+
+def council(seed: int = COUNCIL_SEED) -> dict:
+    """The exam of the council on today's best, against today's best alone. There is no new file: the council plays today's best."""
+    have, x = our_files(), council_settings()
+    files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
+    cfg = with_strangers(strong("council", f"The exam of the council on {BEST}, against {BEST} alone. Its settings were frozen in {x['frozen in']}.",
+                                seed, files, [{"name": "council", "br6": NOT_A_FILE}], [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES))
+    cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (BEST, x["options"])
+    beside = [f"Somebody who knows the council and fakes weakness doesn't sit here. The lab: {x['fakes weakness']}"]
+    if x["memory"]:
+        beside.append("The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What "
+                      f"they say is about our file and not about the council.** The owner on this: {x['owner on memory']}")
+    cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS[x["memory"]], beside=beside)
+    return cfg
+
+
 def first(second: str = SECOND) -> dict:
     """The first real exam: L4096 and R4 side by side, on the same cards (docs/research/runs/exam/first/PLAN.md)."""
     if not (os.path.exists(second) and kept()):
@@ -294,6 +357,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg, out = trial(), a[1] if len(a) == 2 else os.path.join(RUN, "trial.json")
     elif a[:1] == ["version"] and len(a) == 7:
         cfg, out = version(a[1], a[2], int(a[3]), a[4], int(a[5])), a[6]
+    elif a[:1] == ["council"] and len(a) == 2:
+        cfg, out = council(), a[1]
     elif a[:1] == ["first"] and len(a) == 2:
         cfg, out = first(), a[1]
     elif a[:1] == ["second"] and len(a) == 3 and a[1] in ("m2048", "r4", "l4096"):

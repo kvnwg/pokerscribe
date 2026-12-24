@@ -1,0 +1,168 @@
+"""The council's exam (docs/research/runs/exam/council/): its settings, its config, its kit, and what the page says."""
+import importlib.util
+import json
+import os
+
+import pytest
+
+from tools.exam import job as J
+from tools.exam import make_config as MC
+from tools.exam import read as R
+from tools.exam.tests import made_up as M
+
+FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council")
+WITHOUT = "salt=1&home=seat&asked=12&set=0&notes=off&gate=off&hedge=0.6"
+WITH = "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.6"
+MADE_UP = {"options": WITHOUT, "frozen in": "abc1234", "fakes weakness": "made up, +1.0 ± 0.5", "owner on memory": ""}
+
+
+def program(name):
+    spec = importlib.util.spec_from_file_location(f"exam_council_{name}", os.path.join(FOLDER, name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+@pytest.fixture
+def filled(monkeypatch, tmp_path):
+    """Fills the settings, made up, in place of the repository's own file."""
+    def fill(**change):
+        (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, **change}))
+        return MC.council()
+    monkeypatch.setattr(MC, "COUNCIL", str(tmp_path / "settings.json"))
+    return fill
+
+
+def refused(fill, **change):
+    with pytest.raises(SystemExit) as e:
+        fill(**change)
+    return str(e.value)
+
+
+def test_no_config_while_the_settings_are_empty(filled, tmp_path):
+    empty = {k: "" for k in MADE_UP}
+    assert "options, frozen in, fakes weakness still empty" in refused(filled, **empty)
+    for one in ("options", "frozen in", "fakes weakness"):
+        assert f"{one} still empty" in refused(filled, **{one: " "})
+    (tmp_path / "settings.json").write_text("{}")
+    with pytest.raises(SystemExit, match="each in quotes"):
+        MC.main(["council", str(tmp_path / "out.json")])
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_the_repositorys_own_settings_are_empty_or_whole():
+    """Empty until the council's session has frozen them. Then this test holds them to the same rules as any."""
+    with open(MC.COUNCIL, encoding="utf-8") as f:
+        mine = json.load(f)
+    if any(mine.values()):
+        J.check_config(MC.council())
+    else:
+        with pytest.raises(SystemExit, match="still empty"):
+            MC.council()
+
+
+def test_settings_that_are_refused(filled):
+    for wrong, words in (("&limit=250", "limit=250 isn't allowed"), ("&kinds=GTD", "kinds=GTD isn't allowed"), ("&tables=k", "tables=k isn't allowed"),
+                         ("&salt=2", "one named twice"), ("&loudest=loud", "loudest=loud isn't allowed")):
+        assert words in refused(filled, options=WITHOUT + wrong)
+    assert "hedge not named" in refused(filled, options=WITHOUT.replace("&hedge=0.6", ""))
+    assert "home=salt isn't allowed" in refused(filled, options=WITHOUT.replace("seat", "salt"))
+    assert "both on (with memory) or both off" in refused(filled, options=WITHOUT.replace("gate=off", "gate=on"))
+    assert "the commit" in refused(filled, **{"frozen in": "today"})
+    # With memory the attackers only meet the file underneath: the owner says first that this is enough.
+    assert "owner on memory" in refused(filled, options=WITH)
+
+
+def test_the_config(filled):
+    for options, words, memory in ((WITHOUT, "", False), (WITH + "&loudest=1", "yes, 24 December", True)):
+        cfg = filled(options=options, **{"owner on memory": words})
+        J.check_config(cfg)
+        assert (cfg["best"], cfg["fixed"], cfg["pool"]) == ("r4", "r-plus", ["r4", "stranger", "outside", "second"])
+        assert cfg["agents"]["council"] == "council:{r4}&map=1&" + options and list(cfg["files"]) == ["r-plus", "r4", "second"]
+        assert cfg["seeds"] == {"test": [1316716, 1316717], "attack": 1316718} and len(R.full_strangers(cfg)) == 2
+        row = R.row_config(cfg, "council")
+        # It is no plain file and no searcher: a file's limits, two attackers, no BR6.
+        assert (row["kind"], row["plain"], row["attack"], row["version"]) == ("file", False, True, True) and "plain files only" in row["br6"]
+        assert J.attacked(cfg)["council"] == "r-plus" and "council" not in J.answered(cfg)
+        assert row["sessions"] == MC.COUNCIL_SESSIONS[memory]
+        mine = [x for x in J.plays(cfg) if x["group"] == "council" or x["group"] == "versions"]
+        assert mine and all(x["arms"] == ["council", "r4", "r-plus"] for x in mine)
+        # What the exam can't see is on the page, whatever the verdict.
+        assert MADE_UP["fakes weakness"] in row["beside"][0] and (len(row["beside"]) == 2) == memory
+        # Everything else is as in any new file's exam.
+        other = MC.version("new", "n.bps", 1, "a" * 64, 1316716)
+        assert {k: v for k, v in cfg["rows"].items() if k != "council"} == {k: v for k, v in other["rows"].items() if k != "new"}
+        assert all(cfg[k] == other[k] for k in ("attack", "br6", "known", "strangers", "trained", "processed", "faulty", "outside"))
+
+
+def test_the_job_asks_the_programs_for_the_council(filled, tmp_path):
+    cfg = filled()
+    job = J.Job(cfg, str(tmp_path), text="", bins=str(tmp_path))
+    where = f"council:{tmp_path}/strategy-4096000000.bps?tables={MC.FILES}/k200&read={MC.READ}&map=1&{WITHOUT}"
+    assert job.agent("council") == where
+    lone = next(x for x in J.plays(cfg) if x["part"] == "turned" and "council" in x["arms"])
+    assert where in job.table(lone, 4)[job.table(lone, 4).index("--arms") + 1].split(",")
+
+
+def test_the_settings_and_the_files(filled, tmp_path, monkeypatch):
+    kit = program("prepare")
+    (tmp_path / kit.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
+    filled()
+    assert kit.settings(str(tmp_path)) == "ready" and "already exists" in kit.settings(str(tmp_path))
+    got = dict(x.split("=", 1) for x in (tmp_path / kit.SETTINGS).read_text().splitlines() if "=" in x and x[0] != "#")
+    assert (got["PROJECT"], got["RUN_NAME"], got["MACHINE_TYPE"]) == ("p", "exam-council-1", "c4a-highcpu-64")
+    assert got["TRAINER_CONFIG"] == str(tmp_path / kit.CONFIG)
+    cfg = json.loads((tmp_path / kit.CONFIG).read_text())
+    there = {x.split(":")[1] for x in got["REUSE_ARTIFACTS"].split(",")}
+    assert {f["file"] for f in cfg["files"].values()} | {"exam-stranger.bps", "exam-small.bps"} == there
+    changed, size = [], {f["file"]: f["bytes"] for f in cfg["files"].values()}
+
+    def run(cmd, **_):
+        if cmd[0] == "git":
+            out = "abc1234" if cmd[1] == "log" else "\n".join(f"?? {x}" for x in changed if any(x.startswith(p) for p in cmd[4:]))
+        else:
+            assert cmd[:4] == ["gcloud", "storage", "ls", "-l"] and cmd[4].startswith("gs://secret-bucket/runs/")
+            out = f"  {size.get(cmd[4].rsplit('/', 1)[1], 7)}  2026-12-24T00:00:00Z  {cmd[4]}"
+        return kit.subprocess.CompletedProcess(cmd, 0, out + "\n", "")
+
+    monkeypatch.setattr(kit.subprocess, "run", run)
+    said = kit.files(str(tmp_path))
+    assert said.endswith("all 5 files are there") and "secret" not in said
+    size[cfg["files"]["r4"]["file"]] = 5
+    assert kit.files(str(tmp_path)).endswith("1 WRONG: stop")
+    assert kit.sources(str(tmp_path)) == "sources match: commit abc1234, and settings.json is in it"
+    changed.append("engine/crates/council/src/rule.rs")
+    assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+    changed.clear()
+    filled(options=WITHOUT.replace("0.6", "0.9"))       # settings changed after the config was written
+    assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+
+
+def answered(gains, beside=("the lab's word",), **more):
+    cfg = M.config()
+    cfg["agents"]["council"] = "council:{best}&map=1&" + WITHOUT
+    cfg["rows"]["council"] = {**cfg["rows"].pop("new"), "agent": "council", "br6": MC.NOT_A_FILE, "beside": list(beside)}
+    got = M.good_exam({**cfg, "rows": {**cfg["rows"], "new": cfg["rows"]["council"]}}, {}, **more)
+    M.played(cfg, "council", gains, got=got)
+    for s, x in (("fcpa6", more.get("fcpa6", 0.0)), ("wide-t", more.get("wide", 0.0))):
+        M.attacked(cfg, s, "council", x, 40.0, got)
+    return cfg, got
+
+
+def test_the_answer():
+    kit = program("prepare")
+    cfg, got = answered({"weak": 9.0, "strong": 0.1})
+    said = " ".join(kit.outcome(cfg, got))
+    assert said.startswith("**The council is adopted.** It clearly beats best alone at the weak tables, and fails nothing.") and "the lab's word" in said
+    page = R.page(R.reading(cfg, got))
+    assert "What this exam can't see:\n\n- the lab's word" in page and "| attacker BR6, not asked: it runs on plain files only" in page
+    cfg, got = answered({"weak": 9.0, "strong": 0.1}, fcpa6=15.0)
+    said = " ".join(kit.outcome(cfg, got))
+    assert said.startswith("**The council is refused.** best alone stays today's best.") and "the lab's word" in said
+    cfg, got = answered({"weak": 9.0, "strong": 0.1, "turned": -2.0})
+    assert "**The council is refused.**" in " ".join(kit.outcome(cfg, got))
+    cfg, got = answered({"all": 0.0})
+    assert "**The council isn't shown to be better.**" in " ".join(kit.outcome(cfg, got))
+    # The words change nothing in the verdict.
+    a, b = (R.reading(*answered({"weak": 9.0}, beside=x))["rows"]["council"] for x in ((), ("adopt it!",)))
+    assert (a["verdict"], a["reasons"], a["judged"]) == (b["verdict"], b["reasons"], b["judged"])

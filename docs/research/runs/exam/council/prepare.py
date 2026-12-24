@@ -1,0 +1,113 @@
+"""LAUNCH.md's small steps for the council's exam, and its answer in words (PLAN.md)::
+
+    python3 docs/research/runs/exam/council/prepare.py settings        # this run's tools/cloud file, with the account lines of
+                                                                       # an earlier run's, and the config beside it
+    python3 docs/research/runs/exam/council/prepare.py sources         # the config was made from exactly this checkout, and
+                                                                       # which commit that is
+    python3 docs/research/runs/exam/council/prepare.py files           # every file the run takes from the bucket: name, size
+    python3 docs/research/runs/exam/council/prepare.py result DIR      # the scorecards, then the answer
+
+Standard library only."""
+import json
+import os
+import subprocess
+import sys
+from typing import Dict, List
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
+CONF = os.path.expanduser("~/.config/pokerscribe")
+ACCOUNT = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
+OLD, EXAMPLE, SETTINGS, CONFIG = "cloud-s1b-bp2-a0.env", "cloud-exam-council.env.example", "cloud-exam-council.env", "exam-council.json"
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from tools.exam import make_config as MC  # noqa: E402
+from tools.exam import read as R  # noqa: E402
+
+SECOND_RUN = "stranger2"        # the run that trained our second stranger
+
+
+def config() -> dict:
+    return json.loads(json.dumps(MC.council()))
+
+
+def settings(conf: str = CONF) -> str:
+    new, cfg = os.path.join(conf, SETTINGS), os.path.join(conf, CONFIG)
+    for f in (new, cfg):
+        if os.path.exists(f):
+            return f"{f} already exists: stop"
+    made = config()
+    with open(os.path.join(conf, OLD), encoding="utf-8") as f:
+        old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+    change = {k: old[k] for k in ACCOUNT} | {"TRAINER_CONFIG": cfg}
+    with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
+        lines = [f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f]
+    more = f",{SECOND_RUN}:{made['files']['second']['file']}\n"
+    lines = [line.rstrip() + more if line.startswith("REUSE_ARTIFACTS=") else line for line in lines]
+    for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):
+        with open(path, "x", encoding="utf-8") as f:
+            f.write(text)
+    return "ready"
+
+
+def sources(conf: str = CONF) -> str:
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        got = json.load(f)
+
+    def git(*x: str) -> str:
+        return subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    if git("status", "--porcelain", "--", "engine", "tools") or got != config():
+        return "SOURCES DIFFER: stop"
+    changed = git("status", "--porcelain", "--", os.path.relpath(MC.COUNCIL, ROOT))
+    return f"sources match: commit {git('log', '-1', '--format=%h')}, and settings.json " + ("ISN'T COMMITTED: stop" if changed else "is in it")
+
+
+def files(conf: str = CONF) -> str:
+    """Only names and sizes are printed, never where they are. An error's own words would name the bucket, so they aren't."""
+    with open(os.path.join(conf, SETTINGS), encoding="utf-8") as f:
+        env = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        planned = {x["file"]: x["bytes"] for x in json.load(f)["files"].values()}
+    lines, bad = [], 0
+    for run, name in (x.split(":", 1) for x in env["REUSE_ARTIFACTS"].split(",")):
+        got = subprocess.run(["gcloud", "storage", "ls", "-l", f"gs://{env['BUCKET']}/runs/{run}/artifacts/{name}"], capture_output=True, text=True)
+        size = next((int(w[0]) for x in got.stdout.splitlines() if (w := x.split()) and w[0].isdigit()), None) if got.returncode == 0 else None
+        wrong = "NOT THERE" if size is None else f"WRONG SIZE, planned {planned[name]:,}" if planned.get(name, size) != size else ""
+        bad += bool(wrong)
+        lines.append(f"{name}: " + (wrong if size is None else f"{size:,} bytes" + (f", {wrong}" if wrong else "")))
+    return "\n".join(lines + [f"{bad} WRONG: stop" if bad else f"all {len(lines)} files are there"])
+
+
+# --- the answer, by the plan's rule -----------------------------------------------------------------------
+
+def outcome(cfg: dict, got: Dict[str, dict]) -> List[str]:
+    new, best = "council", cfg["best"]
+    read = R.reading(cfg, got)
+    row = read["rows"][new]
+    if read["faults"]:
+        return ["No answer: the exam itself can't be trusted (" + "; ".join(read["faults"]) + ")."]
+    beside = row["config"]["beside"]
+    if row["verdict"] == "adopt":
+        won = " and ".join(w for k, w in (("strong", "among strong files"), ("weak", "at the weak tables")) if row["judged"]["won"][k] == "holds")
+        return [f"**The council is adopted.** It clearly beats {best} alone {won}, and fails nothing.", *beside,
+                f"{best} stays the file underneath, so `BEST` in `tools/exam/make_config.py` doesn't change (PLAN.md, \"Needs a decision\")."]
+    if row["verdict"] == "don't adopt":
+        return [f"**The council is refused.** {best} alone stays today's best." if row["judged"]["fails"] else
+                f"**The council isn't shown to be better.** It breaks no limit, but it has no clear win. {best} alone stays today's best.", *beside]
+    return [f"No answer yet: {row['verdict']}."]
+
+
+def result(folder: str, conf: str = CONF) -> str:
+    with open(os.path.join(conf, CONFIG), encoding="utf-8") as f:
+        cfg = json.load(f)
+    got = R.load(os.path.expanduser(folder))
+    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(outcome(cfg, got)) + "\n"
+
+
+if __name__ == "__main__":
+    what = {"settings": settings, "sources": sources, "files": files, "result": result}
+    if len(sys.argv) < 2 or sys.argv[1] not in what:
+        raise SystemExit(__doc__)
+    print(what[sys.argv[1]](*sys.argv[2:]))
