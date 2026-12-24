@@ -1,6 +1,6 @@
 # Is the outside bot's file better with search on the river? The plan
 
-24 December 2026, $0, two free cloud machines. **Written and pushed before the first hand of the match.**
+24 December 2026, $0, two free cloud machines. **Written and pushed before the first hand of the match.** The answer: `RESULTS.md`.
 
 B is the outside bot's file of 28 GB, played by our own reader (`../READER.md`). Tonight's exam could get it with our search on top: on the river, in pots of two, the
 hand is worked out on the spot in place of read from the file. If that version wins here, it goes into the exam as `b-river`, in place of plain B. Passing here adopts nothing.

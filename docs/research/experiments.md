@@ -11872,6 +11872,15 @@ iterations each (117 million for today's tree, the same time). Rules written bef
 - **After the fact, deciding nothing:** against today's early file, with as much training a situation, this tree is ahead at all ten tables (+6.69 ± 0.14).
 - **Next, $0:** the same tables with #302's files at 256 million iterations, by four rules written before anybody read that tree there (`runs/big_tree/free_check/AT_256M.md`).
 
+## Search on the river on top of the outside bot's file: it fails (24 Dec 2026, $0)
+
+Plan, results, raw lines: `runs/outside_bot/river/`. Tuning seed 1,316,681, one seat of six, the same cards, 10,800 sessions of 300 hands. The rule was written before the first hand and read once.
+
+- **Failed.** River search minus the plain file, bb/100: five copies +3.63 ± 0.58, five of our lab file **-1.26 ± 0.58**, `formula` -0.19 ± 0.49, `amateur` +0.06 ± 0.58,
+  `learned` **-1.64 ± 0.41**. It had to be ahead at the lab file's table, and above -1 with 2 errors off at each weak table.
+- **The gain is only among copies.** Likely because the search takes the others for players of the same file. Not tested.
+- It doesn't go into the exam. Nothing here is about river search on R4.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
