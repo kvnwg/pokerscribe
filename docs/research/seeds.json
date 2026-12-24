@@ -742,6 +742,14 @@
       "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
       "date": "2026-12-23"
+    },
+    {
+      "name": "trainer-average",
+      "milestone": "later",
+      "seeds": [1317361, 1317400],
+      "use": "Whether the new trainer's average is too thin at 200 card groups, and the repair (docs/research/runs/trainer_average/PLAN.md, $0): Leduc trainings 1,317,361 to 1,317,370; the side-by-side training on today's tree 1,317,371; speeds 1,317,372 (timed, never read for strength); matches 1,317,373 to 1,317,379; LBR6-fcpa6 1,317,380 and LBR6-wide-T 1,317,381; tests and pilots 1,317,382 to 1,317,385 (never read for strength); checks of a combined version 1,317,386 to 1,317,390. 1,317,391 to 1,317,400 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_average/PLAN.md",
+      "date": "2026-12-24"
     }
   ]
 }

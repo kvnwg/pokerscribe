@@ -1,0 +1,107 @@
+# Is the new trainer held back by a thin average? ($0)
+
+Written on 24 December 2026, before any of the runs below.
+
+**What happened.** The new trainer (`every_hand`) failed its full-size test. Against R+ (Mark 3's 1,024M file) it was
+5.7, 3.4, 1.6 and 0.5 bb/100 behind after 4.5M, 9M, 18M and 36M rounds (averages of the two seatings). In the lab, with 10 card
+groups in place of 200, it needed 22.9 times less computing. So something is lost between 10 and 200 groups.
+
+**The idea to test.** In every traversal the regrets of all of the trained player's hands are updated. The *average* strategy,
+which is what we save and play, only gets the one hand each other player was dealt. With 200 groups, a visit feeds 1 group in 200.
+So the regrets run ahead and the average stays thin.
+
+| Per group, in millions of rounds (worked out, not measured) | Regrets learned from | Average fed |
+| --- | --- | --- |
+| R+, 1,024M rounds of today's trainer, 1 hand in 200 | 5.1 | 5.1 |
+| New trainer, 18M rounds, 200 groups | 18 | 0.09 |
+| New trainer at its tie in the lab, about 8M rounds, 10 groups | 8 | 0.8 |
+
+**The repair.** At another player's decision, add the current strategy of *every* hand that player could hold, each weighted by the
+chance that it is the one, given how that player has played on the way here.
+
+## Is the repair right? Checked on paper first: yes
+
+Take one decision point of player q on one path of a traversal. Whether the traversal gets there depends on the actions drawn, and on
+nothing else about q's hand. Given the board, the other hands dealt and those actions, q's hand is h with chance
+`w(h) = reach(h) / sum of the reaches`, where the reach is the product of q's chances to play as it did. Today we add `strategy(h)` for the
+hand drawn. Its expected value given all that is `sum of w(h) x strategy(h)`, which is what the repair adds. So the expected sums are the
+same and only luck is removed. This holds for any number of players. Three details:
+
+- **Which hands.** All that aren't blocked by the board or by the *other* dealt hands. The trained player's hands are 666 of q's 741. The
+  missing ones are q's own hand and the 74 that share one card with it. Leaving them out would shift the weights a little towards hands far from
+  the range's centre. They cost 75 look-ups a round, so they are added and the set is exact. Nothing has to be argued away.
+- **The drawn action** still comes from the dealt hand, with the same arithmetic. So on one thread the regrets are the same bit for bit.
+- **It isn't free.** A visit now reads and writes 200 rows in place of 1.
+
+## The averages compared
+
+One training collects them side by side from the same regrets, so luck between trainings cancels.
+
+| | At another player's decision | Weight of round t |
+| --- | --- | --- |
+| A | the dealt hand (today) | 1, and today's discounts of the first 1.2M rounds |
+| B | every hand | as A |
+| C | every hand | t (no discounts on the average) |
+| D | every hand, but only in one round in four | as B |
+| Last | none: the last strategy as it is | reported only |
+
+D is my addition. If B costs much time, collecting it in fewer rounds could keep most of the gain for a quarter of the price.
+
+## 1. Exact games
+
+Leduc with two players (10 seeds, 1,000 to 1M rounds) and three (6 seeds, 1,000 to 300,000 rounds). Distance from perfect play for A, B, C, D and
+Last after the same rounds. Before that, the code must match a slow reference that works one hand at a time.
+
+**Go on if** B isn't worse than A by more than 2 standard errors (paired by seed) at either of the two longest points, and B's distance still
+falls between them. Otherwise stop and find out why.
+
+## 2. Today's tree with all 200 card groups
+
+Settings of the failed run (`../fast_trainer/full_size/fast64.json`): six-lean, k200, whole-number regrets, its discounts (every 30,375 rounds up
+to 1,215,000), but 4 threads and another seed. Files at 4.5M, 9M and 18M rounds. B, C and D are kept as 32-bit numbers outside the first betting
+round, to fit in memory. Before the flop they are 64-bit, because 90 million small additions to one 32-bit number would lose the last ones.
+
+## 3. Matches
+
+The audit's evaluator (`../audit_2026_12_23/programs/vec/`, `eval`), which is exact over the single player's hands and agreed with the project's own
+in two tests. Each pair is played both ways round, one player with file X among five with Y and the reverse, on the same deals. **d is half the
+difference.** At least 200,000 deals each way, and more until the standard error of d is 0.15 or less (0.3 is the limit). One pair is also
+played with the project's own `table-match` as a check. Pairs at every point: B, C, D and Last against A, and C against B. Held-out tables and LBR6-wide-H are never
+used.
+
+## 4. Price
+
+c is the time a round takes, divided by A's. Both are measured with the real code, one average at a time, on 4 threads, after 2 million rounds of
+warm-up, in turns of about half a minute (A, B, D, A, B, D, ...) so that a noisy machine hits all alike. Memory of the whole process is reported too.
+
+## The reading rule, fixed now
+
+d is the edge over A at 18M rounds. One doubling of rounds was worth 1.07 bb/100 from 18M to 36M. The net gain is **d - 1.07 x log2(c)**.
+
+- **Build it** if the net gain is at least 0.5, at least 3 of its standard errors above 0, and the edge at 9M has the same sign.
+- **Otherwise don't build**, and say what else looks like the bottleneck.
+- If several pass, the one with the largest net gain. If C beats B by 2 errors and D's net gain is larger than B's, the two changes are
+  combined (every hand, growing weight, one round in four), and that combination must pass the same rule in a check of its own.
+
+For scale: p3 of the failed run needs about +1.6 to tie R+ at 6.8 times less computing.
+
+## Reported, never decides
+
+The share of visited situations without any average in each file. fcpa6 and wide-T against A's and the winner's 18M files on the same deals, if time
+allows.
+
+## What this can't show
+
+- 64 threads. A holds a lock for one row, B for 200, so the price could be higher there.
+- One training. The luck between trainings cancels in d, but the gain itself is measured on one set of regrets.
+- Other opponents than files of the same tree and card groups.
+
+## Trade-offs (quality safeguard 1)
+
+| Choice | Possible cost to play | Who would see it |
+| --- | --- | --- |
+| 32-bit sums for B, C and D in the test | Under 0.01 bb/100 (estimated): a sum of 5 million additions keeps 3 or more digits of each | Nobody. The real code uses 64 bits |
+| 18M rounds in place of 36M | None for the decision. The gain should shrink with more rounds, so 36M would show less | The next full-size test |
+
+Seeds 1,317,361 to 1,317,400 (`docs/research/seeds.json`, "trainer-average"): Leduc 361 to 370, the training 371, speeds 372, matches 373 to 379,
+attackers 380 and 381, tests and pilots (never read for strength) 382 to 385, checks of a combined version 386 to 390. The rest is held.
