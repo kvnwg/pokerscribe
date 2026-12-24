@@ -1,6 +1,6 @@
-From 081d273835799679da920eb99a4b42cca8ed29c4 Mon Sep 17 00:00:00 2001
+From a843d21c32d894725294104809326c93d63a5dba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 13:03:49 +0000
+Date: Thu, 24 Dec 2026 13:50:38 +0000
 Subject: [PATCH] The council on the outside bot's file:
  council:plcp:FILE?tables=DIR, what it does where nothing is stored, and its
  account
@@ -13,10 +13,12 @@ Subject: [PATCH] The council on the outside bot's file:
 - The account of `pays=` books nothing for a shown hand that met such a gap, neither a gift nor a gain.
 - Our own files always have an answer, so nothing changes on them.
 - The outside bot's file refuses a table with an ante, under the council and by itself (`plcp:` alone was let in).
+- `FROZEN.md` says what came into the council's code since the freeze, and that no move of the frozen version changes.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
 ---
+ docs/research/runs/council/FROZEN.md        |   8 +
  engine/crates/arena/agents.json             |   2 +-
  engine/crates/council/Cargo.toml            |   2 +-
  engine/crates/council/README.md             |  16 ++
@@ -35,13 +37,32 @@ Claude-Session: https://claude.ai/code/session_01UoYu8qTtT1REEXGh7KidQF
  engine/crates/outside/src/plcp/reader.rs    |  18 +++
  engine/crates/search/src/agents.rs          |  32 ++--
  engine/crates/search/tests/council_name.rs  |  93 +++++++++++
- 18 files changed, 842 insertions(+), 87 deletions(-)
+ 19 files changed, 850 insertions(+), 87 deletions(-)
  create mode 100644 engine/crates/council/examples/gaps.rs
  create mode 100644 engine/crates/council/src/gaps.rs
  create mode 100644 engine/crates/council/tests/common/holed.rs
  create mode 100644 engine/crates/council/tests/gaps.rs
  create mode 100644 engine/crates/search/tests/council_name.rs
 
+diff --git a/docs/research/runs/council/FROZEN.md b/docs/research/runs/council/FROZEN.md
+index ccc0e63a..4f8d1713 100644
+--- a/docs/research/runs/council/FROZEN.md
++++ b/docs/research/runs/council/FROZEN.md
+@@ -31,6 +31,14 @@ file; every kind must see a gain after one standard error; the gate at 95%.
+ **The code:** the folder `engine/` as git's tree `049f2219db4bc91724626342f3e745374d5fb9dd`. Any change to a move of the council is a new version and
+ needs a new freeze.
+ 
++**Since the freeze (24 December 2026)** the folder is no longer that tree. To get it, check out commit `12dfd64b`. Two things were added to the council's own code:
++- the switch `pays` (`PLAN.md`, "Pays first"), off unless the name asks for it;
++- it can also stand on the outside bot's file (`council:plcp:FILE`, `docs/research/runs/outside_bot/COUNCIL_ON_B.md`), and is quiet there where that file has no stored answer (`quiet`).
++  Our own files have an answer everywhere, so on them this never acts.
++
++**Under the frozen name not one move changes, so this is no new version.** Checked on a lab file, the program from before both changes against the one after: 16 sessions of 300 hands with memory, 16 without
++and 16 without a salt gave the same rows to the last digit. So did 40 deals of the small attacker (fcpa6).
++
+ **On which grounds.** The rule in `PLAN.md`, step 1: safe among strong strangers (+0.4 ± 0.3), against players who change, and at the three weak kinds
+ (+16.4 ± 0.5, 1,500 sessions). Step 1b: the small attacker wins -0.3 ± 0.2 more. **What it fails:** the two-step attack, +18.4 ± 4.3 where the line is +5. That belongs on its
+ label. **At a kind of weak player nobody here had seen**, opened after the freeze: +32.3 ± 2.8 (`PLAN.md`, "The blind check").
 diff --git a/engine/crates/arena/agents.json b/engine/crates/arena/agents.json
 index 4ecbcbc9..d2f2aa97 100644
 --- a/engine/crates/arena/agents.json
