@@ -5,7 +5,7 @@ trainer that day, so the files are made again with **today's trainer**. A first 
 half way and nobody read it.
 
 **The files**, all with 10 card groups and 2 threads each. The lengths were fixed at the start, after three minutes of trying each tree: 117 million
-iterations for today's tree, about 80 minutes, and 83 million for each of the others, 0.71 of that. Route L's tree costs as much an iteration as
+iterations for today's tree, about 80 minutes, and 83 million for each of the others, 0.71 of that. They took 83 minutes, and 94 to 113 for the others. Route L's tree costs as much an iteration as
 `six-mwi` (783 decision points against 768 at the same moment), so the same number is the same time.
 
 | Name | Tree | Training | The discounts end at | Seed |
@@ -16,6 +16,9 @@ iterations for today's tree, about 80 minutes, and 83 million for each of the ot
 | MWI2 | `six-mwi` | As many hands as MWI | 8% | 1,317,229 |
 | LONG, LONG2 | `six-mwi` | As many hands as MWI | 27%, as R+'s did | 1,317,228 and 1,317,246 |
 | Sb, Mb | Today's and one with limps | The strangers: other card groups, 15 minutes of the new trainer on 4 threads | | 1,317,249 and 1,317,250 |
+
+**One restart.** LONG and LONG2 first trained at the same time, and together they needed more memory than the machine has. The system stopped LONG after five
+minutes. It was trained again from the start, alone, with the same seed and length, while the first matches used the other two cores. Nothing had been read.
 
 ## The questions
 

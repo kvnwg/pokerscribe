@@ -1,5 +1,5 @@
 #!/bin/bash
-# The files of the free check, option A (README.md has the table). $0, 4 cores, about 4 hours; a file that is there is skipped.
+# The files of the free check, option A (README.md has the table). $0, 4 cores, 16 GB, about 6 hours; a file that is there is skipped.
 #   bash train.sh LAB K10      LAB: a folder for everything. K10: the card tables with 10 groups.
 set -uo pipefail
 L=$1; K=$2; B=${BIN:-$(cd "$(dirname "$0")/../../../../.." && pwd)/engine/target/release}; SECS=${SECS:-4800}
@@ -41,5 +41,5 @@ echo "S and MWI are there" >> done.txt
 spec M six-lean 1317252 2 "$NL" 0.08 $((NL / 2)); spec MWI2 six-mwi 1317229 2 "$NM" 0.08 $((NM / 2))
 spec LONG six-mwi 1317228 2 "$NM" 0.27 $((NM / 2)); spec LONG2 six-mwi 1317246 2 "$NM" 0.27 $((NM / 2))
 train M & train MWI2 & wait
-train LONG & train LONG2 & wait
+train LONG; train LONG2 # in turn: two of the bigger tree need 15 GB, more than a 16 GB machine has free
 echo "all there" >> done.txt

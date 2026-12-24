@@ -52,8 +52,10 @@ files of one kind. The project's line is 0.025 bb/100 a dollar (`ROADMAP.md`, 2.
 more hours can be bought later, from where this run stopped, if the four files still rise.
 
 **The saving points.** The job trains for 20 minutes, saves and stops. It reads the speed over the second 10 minutes, turns the four times
-into iterations with a factor of ____ for the later speed, writes them down and trains on from where it stopped. A restart never changes them. A speed
-under 180,000 (a third of the planned) stops the job before the rest is spent. **The longest file sits the exam.** The other three
+into iterations with a factor of 1.0 for the later speed, writes them down and trains on from where it stopped. A restart never changes them. A speed
+under 180,000 (a third of the planned) stops the job before the rest is spent. The factor is the careful end of what is known: in the lab a hand visits about 5% more
+decision points after that moment, but R4's whole training ran 1.36 times as fast as its first 20 minutes. If this one speeds up too, it ends sooner and costs less.
+**The longest file sits the exam.** The other three
 only draw the curve.
 
 ## The trainer's settings
@@ -61,7 +63,7 @@ only draw the curve.
 | Setting | Here | Why |
 | --- | --- | --- |
 | When the discounts end (early rounds count less until then) | At 800 million iterations, 6 to 8% of the training | R+ and R4 both stopped at 280 million: 27% of R+'s training, 7% of R4's. 800 million is the same for each situation of this tree. Nobody had tested the choice, so the lab does. The result is in `PLAN.md` |
-| Number scale | 100 units a big blind, as R+ and R4 | Today's trainer adds one hand to a number at a time, not a whole group's, so its numbers grow slowly. HIGHEST IN THE LAB: ____. So the test of smaller numbers belongs to option B only |
+| Number scale | 100 units a big blind, as R+ and R4 | Today's trainer adds one hand to a number at a time, not a whole group's, so its numbers grow slowly. The highest in the lab was 38,123, 0.2% of the 21.5 million that fit. The full run gives a situation about six times the lab's training. So the test of smaller numbers belongs to option B only |
 | Skipping bad moves (pruning) | None | The owner's choice for the next file (3 December, `ROADMAP.md`, item 30). R4 had it. It saved about 7% of R4's work |
 | Memory layout | Dense, as in the new test | It is what makes today's trainer three times as fast as in R4's run |
 
