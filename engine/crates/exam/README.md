@@ -62,7 +62,8 @@ ledger line come out.
 | not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
 
 **Nothing that loosens the rule can be typed in.** Whether a version is a searcher comes from its agent's name.
-Whether the tree changed comes from the files' own headers. A stranger that uses R+'s card tables is refused.
+Whether the tree changed comes from the files' own headers. Who is a stranger is measured against the version itself: a strong file that
+sorts cards by the version's own tables can't be called one, and one that doesn't must be. So R4 is a stranger to the outside bot's file, and not to R+.
 
 **Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
 attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
@@ -164,6 +165,8 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
+- **The outside bot's file as a version** (`docs/research/runs/exam/outside/`): `fetched` names it, and `plcp:{b}` plays it with our own reader. The job
+  downloads the file with the checksums pinned in `tools/outside_bot/bot.py`. Nothing of the bot's program is downloaded, built or started then.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
   (`exam/trial/results/exam-prepared.json`) and fetch it from the bucket.
 
@@ -314,6 +317,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
 | 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
 | 1,316,634 | Its known reading |
+| 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
 | 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading) |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |

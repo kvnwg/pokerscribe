@@ -206,3 +206,19 @@ def test_the_settings_and_the_config_file(tmp_path, monkeypatch):
     assert kit.sources(str(tmp_path)).startswith("THE COUNCIL CHANGED after abc1234")
     (tmp_path / "settings.json").write_text(json.dumps({**MADE_UP, "no stored answer": "else={r4}"}))
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+
+
+def test_the_small_whole_run(tmp_path):
+    """The dry run's config is a whole exam with the outside bot's real file, on tuning seeds."""
+    for f in ("one", "half", "mid", "two", "wide"):
+        (tmp_path / f"{f}.bps").write_text(f)
+    for k in ("k10", "k200"):
+        (tmp_path / k).mkdir()
+        for f in J.ABS:
+            (tmp_path / k / f).write_text(k + f)
+    (tmp_path / "known.json").write_text(json.dumps({**MC.KNOWN, "agent": "two", "fixed": "one"}))
+    cfg = program("dry_run").config(str(tmp_path))
+    J.check_config(cfg)
+    assert all(R.RANGES["tuning"][0] <= x <= R.RANGES["tuning"][1] for x in (*cfg["seeds"]["test"], cfg["seeds"]["attack"]))
+    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["b", "b-council"] and cfg["fetched"] == ["b"]
+    assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)

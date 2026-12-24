@@ -1,0 +1,53 @@
+"""The outside bot's exam, small and whole, on a free container ($0, 29 GB more of disk)::
+
+    python3 docs/research/runs/exam/outside/dry_run.py FILES OUT.json      # writes its config
+    python3 docs/research/runs/exam/outside/dry_run.py page OUT.json DIR   # the page and the answer, from the job's results
+
+FILES is the folder of engine/crates/exam/README.md, "On a free container". It is that small run with the outside bot's real file as the version, alone
+and with the council on top, against our small lab files. So its results say nothing about R4. It shows that the job works, how fast it is, and how
+wide the spread is. The council's settings are made up unless ``settings.json`` has them. Tuning seeds only."""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
+sys.path[:0] = [ROOT, HERE]
+
+import prepare  # noqa: E402
+
+MC, R = prepare.MC, prepare.R
+SEED = 1316635
+MADE_UP = {"no stored answer": MC.OWN_RULE, "council": {
+    "options": "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3", "frozen in": "0000000",
+    "fakes weakness": "made up for the small run.", "owner on memory": "made up for the small run."}}
+SESSIONS = {"b": {"strong": 1200, "weak": 1200, "turned": 1200, "old": 40}, "b-council": {"strong": 24, "weak": 24, "turned": 8, "old": 2}}
+DEALS = {"fcpa6": 2000, "wide-t": 100}
+
+
+def config(folder: str, made_up: dict = MADE_UP) -> dict:
+    cfg, real = MC.lab(folder, SEED), MC.outside(made_up=made_up)
+    for n in ("half", "again", "two"):
+        del cfg["rows"][n], cfg["agents"][n]
+    del cfg["files"]["half"]
+    versions = {n: {**real["rows"][n], "sessions": SESSIONS[n]} for n in ("b", "b-council")}
+    cfg["agents"].update({n: real["agents"][n] for n in versions}, two=MC.FILE % "two")
+    return {**cfg, "name": "outside-lab", "about": "The outside bot's exam, small.", "rows": {**versions, **cfg["rows"]}, "attack": DEALS,
+            "fetched": real["fetched"], "strangers": list(cfg["pool"])}
+
+
+def page(path: str, folder: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    got = R.load(folder)
+    return R.page(R.reading(cfg, got)) + "\n# The answer, by the plan's own rule\n\n" + "\n\n".join(prepare.outcome(cfg, got)) + "\n"
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["page"] and len(sys.argv) == 4:
+        print(page(*sys.argv[2:]))
+    elif len(sys.argv) == 3:
+        with open(sys.argv[2], "w", encoding="utf-8") as f:
+            json.dump(config(sys.argv[1]), f, indent=1)
+    else:
+        raise SystemExit(__doc__)
