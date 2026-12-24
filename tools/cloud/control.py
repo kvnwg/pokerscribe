@@ -17,6 +17,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from . import gce
 from .gce import GcloudError
@@ -83,6 +84,11 @@ class DryStore:
 
     def put_file(self, name, path):
         self.out(f"would upload {path} ({os.path.getsize(path)} bytes) to {self.base}/{name}")
+
+    def put_files(self, prefix, paths):
+        for path in paths:
+            self.put_file(prefix + os.path.basename(path), path)
+        return []
 
     def get_bytes(self, name):
         return self._read(lambda r: r.get_bytes(name), None)
@@ -603,8 +609,26 @@ def build_bundle(s: Settings, folder: str) -> dict:
 
 
 def upload_bundle(ctx: Ctx, folder: str, manifest: dict) -> None:
+    """One gcloud call a folder, four at a time: a call a file took 15 minutes for 199 files
+    (24 Dec 2026). ``put_files`` checks every size against the bucket's listing. The manifest goes
+    last and alone: a machine reads it first, so it must never name a file that isn't there."""
+    groups: dict[str, list[str]] = {}
     for name in manifest["files"]:
-        ctx.store.put_file(BUNDLE + name, os.path.join(folder, name))
+        sub = os.path.dirname(name)
+        groups.setdefault(f"{BUNDLE}{sub}/" if sub else BUNDLE, []).append(os.path.join(folder, name))
+
+    def send(prefix: str) -> None:
+        for attempt in range(3):
+            try:
+                ctx.store.put_files(prefix, groups[prefix])
+                return
+            except StoreError:
+                if attempt == 2:
+                    raise
+                ctx.sleep(5 * (attempt + 1))
+
+    with ThreadPoolExecutor(1 if ctx.gcloud.dry_run else 4) as ex:
+        list(ex.map(send, sorted(groups)))      # raises what a folder's last try raised
     ctx.store.put_file(BUNDLE + "manifest.json", os.path.join(folder, "manifest.json"))
 
 
