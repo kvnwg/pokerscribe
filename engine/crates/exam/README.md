@@ -118,7 +118,7 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **The outside bot** is the word `outside` as an agent's value, and one of the `strangers`. The job runs it only through
   `tools/outside_bot/bot.py`: checked, built and locked up there. It plays beside the other tables in parts, and has a
   size of its own (`"outside": 9000` in the version's `sessions`). By hand, inside its lock: `exam play --table
-  strong:outside:127.0.0.1:8391-8398`.
+  strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
