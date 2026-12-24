@@ -9,3 +9,6 @@
 2026-12-24T20:30:38Z among-lean-2-1.json done
 2026-12-24T20:32:11Z among-mwi-2-0.json done
 2026-12-24T20:34:06Z among-mwi-2-1.json done
+2026-12-24T20:34:29Z free-mixed.json done
+2026-12-24T20:34:51Z free-stations.json done
+2026-12-24T20:35:11Z free-nits.json done
