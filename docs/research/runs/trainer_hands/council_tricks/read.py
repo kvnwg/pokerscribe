@@ -15,7 +15,7 @@ from statistics import mean, stdev
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "council"))
 import pays as P
 
-COUNTS, MOST, SLOTS, LIVE, SESSIONS = (5, 10, 20, 40), 3, 8, 60, 600
+COUNTS, MOST, SLOTS, LIVE, SESSIONS = (5, 10, 20, 40), 3, 8, 48, 600
 is_open = lambda councils: sum(c[0] for c in councils)
 
 

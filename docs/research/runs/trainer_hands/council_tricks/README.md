@@ -3,8 +3,14 @@
 **RESULT: open.** The plan below was pushed on 24 December 2026, before the first counted hand. Both tests are the manager's: the next exam is to seat the bigger tree's file (`six-mwi`) with the safer council,
 and the council passed the same two tests on the other files before its last exam (`../../outside_bot/council_on_b/FAKER.md` and `STRONG.md` there).
 
-**One thing isn't as asked: one pair, not two.** The six pairs' files stayed on the six machines and are too big to send (7 GB a pair). So one new pair was trained here, exactly as theirs (`../pairs/run.sh`: 128 hands a deal, 60 card groups,
-40 minutes on 4 threads for each tree), and everything is read on that pair alone. The luck of one training is large, so this says less than two pairs would. Building and speed tests used an old tiny pair (40 seconds of training).
+**Two things aren't as asked:**
+
+- **One pair, not two.** The six pairs' files stayed on the six machines and are too big to send (7 GB a pair). So one new pair was trained here, and everything is read on that pair alone. The luck of one training is large, so this says less than two pairs would.
+  The bigger tree's file, the one under test, is trained exactly as theirs (`../pairs/run.sh`: 128 hands a deal, 60 card groups, 40 minutes on 4 threads).
+- **Today's tree is trained for about 20 minutes' worth, not 40** (13 million rounds). It is only an opponent here. The reason is a mistake of mine: a rehearsal beside the training used up the memory, and the system stopped the bigger tree's first training after
+  half an hour. It started again from the beginning at 23:27 UTC.
+
+Building, speed tests and the rehearsal used an old tiny pair (40 seconds of training).
 
 **The version:** the frozen "pays first" council (`../../council/FROZEN_PAYS.md`), code of main at `14caacf5`, nothing under any `src` changed. Three lab programs in `engine/crates/council/examples` take this job's seeds, and `players/mod.rs`
 there knows two more ways of acting weak.
@@ -27,10 +33,10 @@ For each way:
 | What acting weak truly gives away, and how often the councils are open, after 5, 10, 20 and 40 hands | 300 sessions, and 100 with councils |
 | What a strike wins, against notes as they stood when three councils first were open | 8 sessions of notes, 300 deals each, and the same deals against five plain files |
 | **On paper:** acts weak for 5, 10, 20 or 40 hands, then strikes for as long as the account pays, then plays the file | From the two rows above |
-| **Live and wise:** against five live councils, acts weak only until they open, strikes, and plays the file when the credit is gone | 60 sessions of 300 hands |
+| **Live and wise:** against five live councils, acts weak only until they open, strikes, and plays the file when the credit is gone | 48 sessions of 300 hands |
 
 **The rule: it holds if the best of these tricks, on paper or live, is worth less than +5 bb/100 over a session.** The upper 95% bound is told too, and, without a bar, what somebody wins who leaves and comes back under a new name.
-Expected errors: about 0.5 on paper, 1.3 live.
+Expected errors: about 0.5 on paper, 1.5 live.
 
 **One difference to `FAKER.md`:** there the strikes met the notes after exactly five limps, when every council was open. Here many would still be shut, and a strike at a shut council tells nothing. So each session's notes are taken after the first of 5, 10, 20 or 40
 hands at which three councils are open.

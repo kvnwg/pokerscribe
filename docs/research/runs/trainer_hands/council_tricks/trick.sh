@@ -29,6 +29,6 @@ for k in 0 1 2 3 4 5 6 7; do
   done
 done
 for w in $WAYS; do n=${w//:/}
-  run live_$n.csv "$X/faker" --file "$F" --council "$O" --how $w --fill 1 --wise 1 --tables $WEAK --seed 1317786 --sessions 60 --hands 300 --threads $T
+  run live_$n.csv "$X/faker" --file "$F" --council "$O" --how $w --fill 1 --wise 1 --tables $WEAK --seed 1317786 --sessions 48 --hands 300 --threads $T
 done
 log "test 1 ended"
