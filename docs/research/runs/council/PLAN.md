@@ -845,6 +845,22 @@ Priced, in bb/100 against the plain file on the same cards. The plain file itsel
 - The version as asked would have kept 62%, below the bar. The credit makes the difference.
 - **Decisions:** the middle one takes 1.8 ms or less, 95% take 5.9 ms or less, the slowest 31 ms. None ran out of time. After a hand, the notes and the book take 12 to 17 ms for each decision in it.
 
+### Bar 2, the first figure (24 December 2026, 14:42 UTC): provisional, far below the bar
+
+The two live fakers have played, 40 sessions of 300 hands each against five live councils. The strikes of the list are still running, so these figures use the earlier measurement of what a strike
+wins: 0.18 ± 0.04 big blinds a hand from five open councils. The final figures use the new one.
+
+| Who | Hands with open councils | Truly gave away | Worth over the session, bb/100 |
+| --- | --- | --- | --- |
+| Who never pays: limps, strikes on the credit, limps again | 65 ± 5 | 30 ± 6 big blinds | **-6.1 ± 2.2** |
+| Who pays at once: calls everything until the rest is paid | 278 ± 1 | 173 ± 12 big blinds | **-40.8 ± 5.8** |
+| Limps for 5 hands, strikes on the credit, then plays our file (from the list) | 22 | 1.8 big blinds | +0.7 ± 0.3 |
+
+- **Paying doesn't pay.** A big blind given away buys about three open hands among five councils, and those win about 0.6. Only the credit is worth taking, and it is worth about +1 at best.
+- **A strike doesn't pay for itself.** That was my one worry. A strike books at most 0.03 a hand, and the hand costs 0.30.
+- **Who leaves and comes back under a new name**, per 100 hands: about +8 to +13 against five councils (± 4), and about **+2 against one council alone** (± 1). Even if every hand were open and
+  nothing were given away, one council alone would lose +3.7 ± 0.9. So the figure that counts for a bot that sits alone is below 5.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
