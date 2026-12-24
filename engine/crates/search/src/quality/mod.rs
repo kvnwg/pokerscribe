@@ -19,6 +19,11 @@ pub mod reading;
 pub mod spots;
 pub mod vector;
 
+/// The fewest spots of a kind, or hands at a table, that a bar is read on.
+pub const FEWEST: usize = 10;
+/// The fewest decisions, or rows, that bar C is read on.
+pub const FEWEST_DECISIONS: u64 = 50;
+
 /// A mean and its standard error.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Mean {

@@ -293,10 +293,12 @@ fn a_searcher_of_pots_of_two_reads_the_others_as_the_file_does() {
     let file = file();
     let agents = [searcher(&file, Multiway::Blueprint)];
     let all = tables();
-    let looks = read_table(&file, &agents, &all[2], 3, 20, 4_000);
+    let looks = read_table(&file, &agents, &all[2], 3, [40, 30, 20], 4_000);
     assert_eq!(looks.table, "stations");
-    for s in 0..3 {
-        assert!(!looks.by_reader[0][s].is_empty());
+    for (s, wanted) in [40, 30, 20].into_iter().enumerate() {
+        // Each street stops at its own number of hands, give or take the last eight deals.
+        let hands = looks.by_reader[0][s].len();
+        assert!((wanted..wanted + 8).contains(&hands), "street {s}: {hands}");
         for (a, b) in looks.by_reader[0][s].iter().zip(&looks.by_reader[1][s]) {
             assert_eq!(a.looks, b.looks);
             assert!((a.bits - b.bits).abs() < 1e-9);

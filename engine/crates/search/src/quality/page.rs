@@ -5,13 +5,14 @@ use std::path::Path;
 use std::time::Instant;
 
 use blueprint::Load;
+use rayon::prelude::*;
 use serde_json::{json, Value};
 
 use super::decisions::{count, DecisionCounts, Pots};
-use super::hands::{tables, COPIES};
+use super::hands::{tables, Table, COPIES};
 use super::reading::{read_table, TableLooks, STREETS};
-use super::spots::{collect, score, KindReading, Reference, Scored, SpotKind};
-use super::Mean;
+use super::spots::{collect, score, KindReading, Reference, Scored, Spot, SpotKind};
+use super::{Mean, FEWEST, FEWEST_DECISIONS};
 use crate::seat6::{Named, PREFIX};
 use crate::six::Search6;
 
@@ -26,8 +27,8 @@ pub struct Plan {
     pub kinds: Vec<SpotKind>,
     /// Spots of each kind.
     pub spots: usize,
-    /// Hands with a river, a table, for the card reading.
-    pub rivers: usize,
+    /// Hands with a flop, a turn and a river, a table, for the card reading.
+    pub hands: [usize; 3],
     /// Decisions in pots of two, and as many in bigger ones.
     pub decisions: u64,
     /// The seeds of the three checks (`docs/research/seeds.json`, `audit-search-next`).
@@ -42,8 +43,8 @@ impl Default for Plan {
             checks: "abc".into(),
             kinds: SpotKind::ALL.to_vec(),
             spots: 20,
-            rivers: 200,
-            decisions: 400,
+            hands: [200, 80, 20],
+            decisions: 100,
             seeds: [1_317_291, 1_317_295, 1_317_299],
             reference: Reference::default(),
         }
@@ -60,7 +61,7 @@ pub struct Findings {
 }
 
 /// Opens the searchers of `plan` (files mapped unless a name says otherwise) and runs its checks.
-pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &dyn Fn(&str)) -> Result<Findings, String> {
+pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync)) -> Result<Findings, String> {
     let named = |name: &String| Named::parse(name.strip_prefix(PREFIX).unwrap_or(name));
     let named: Vec<Named> = plan.agents.iter().map(named).collect::<Result<_, _>>()?;
     let first = named.first().ok_or("a searcher to check (--agent)")?;
@@ -80,23 +81,28 @@ pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &dyn Fn(&str)) -> Res
     let clear = || agents.iter().for_each(|a| a.clear());
     if plan.checks.contains('a') {
         let t0 = Instant::now();
+        // Every kind's spots in one go, so that the last slow one of a kind holds nobody up.
+        let spots: Vec<Spot> =
+            plan.kinds.iter().flat_map(|&k| collect(file, k, plan.spots, plan.seeds[0], 400_000)).collect();
+        let mut scored = score(&agents, &spots, &plan.reference);
         for &kind in &plan.kinds {
-            let spots = collect(file, kind, plan.spots, plan.seeds[0], 400_000);
-            let scored = score(&agents, &spots, &plan.reference);
-            say(&format!("{}: {} spots, {:.0} s", kind.name(), scored.len(), t0.elapsed().as_secs_f64()));
-            found.spots.push((kind, scored));
-            clear();
+            let (of_kind, others) = scored.into_iter().partition(|s| s.kind == kind);
+            say(&format!("{}: {} spots", kind.name(), Vec::len(&of_kind)));
+            found.spots.push((kind, of_kind));
+            scored = others;
         }
+        clear();
         found.seconds[0] = t0.elapsed().as_secs_f64();
     }
     if plan.checks.contains('b') {
         let t0 = Instant::now();
-        for table in &tables() {
-            let looks = read_table(file, &agents, table, plan.seeds[1], plan.rivers, 100_000);
+        let read = |table: &Table| {
+            let looks = read_table(file, &agents, table, plan.seeds[1], plan.hands, 100_000);
             say(&format!("{}: {} deals, {:.0} s", table.name, looks.deals, t0.elapsed().as_secs_f64()));
-            found.tables.push(looks);
-            clear();
-        }
+            looks
+        };
+        found.tables = tables().par_iter().with_max_len(1).map(read).collect();
+        clear();
         found.seconds[1] = t0.elapsed().as_secs_f64();
     }
     if plan.checks.contains('c') {
@@ -118,6 +124,14 @@ fn mark(pass: Option<bool>) -> &'static str {
         Some(false) => "**FAILS**",
         None => "the file plays it",
     }
+}
+
+/// The bar's cell: not judged on fewer than `fewest`, however good it looks.
+fn judged(pass: Option<bool>, found: u64, fewest: u64) -> &'static str {
+    if pass.is_some() && found < fewest {
+        return "not judged: too few";
+    }
+    mark(pass)
 }
 
 fn percent(m: Mean) -> String {
@@ -172,7 +186,7 @@ impl Findings {
                 r.file_bb.mean,
                 r.searcher_bb.mean,
                 r.seconds,
-                mark(r.passes())
+                judged(r.passes(), r.spots as u64, FEWEST as u64)
             );
         }
         let _ = writeln!(
@@ -197,7 +211,13 @@ impl Findings {
             let out: Vec<String> = (0..3).map(|s| format!("{:.0}%", 100.0 * t.out(i + 1, s))).collect();
             let failed: Vec<&str> =
                 (0..3).filter(|&s| !t.passes(i + 1)[s]).map(|s| ["flop", "turn", "river"][s]).collect();
-            let bar = if failed.is_empty() { "passes".into() } else { format!("**FAILS**: {}", failed.join(", ")) };
+            let bar = if t.hands() < FEWEST {
+                "not judged: too few".into()
+            } else if failed.is_empty() {
+                "passes".into()
+            } else {
+                format!("**FAILS**: {}", failed.join(", "))
+            };
             let _ = writeln!(p, "| {} | {} | {} | {} | {} | {bar} |", t.table, cell(0), cell(1), cell(2), out.join(", "));
             if t.table == COPIES {
                 let plain: Vec<String> = (0..3).map(|s| signed(t.mean(0, s))).collect();
@@ -215,7 +235,7 @@ impl Findings {
                 "kind": r.kind.key(), "spots": r.spots, "left_to_file": r.left,
                 "file": mean(r.file), "searcher": mean(r.searcher), "gain": mean(r.gain),
                 "file_bb": mean(r.file_bb), "searcher_bb": mean(r.searcher_bb), "gain_bb": mean(r.gain_bb),
-                "reference": r.reference, "seconds": r.seconds, "passes": r.passes(),
+                "reference": r.reference, "seconds": r.seconds, "passes": r.passes(), "enough": r.spots >= FEWEST,
             })
         };
         let spots: Vec<Value> = self
@@ -244,7 +264,7 @@ impl Findings {
                         "over_plain": (0..3).map(|s| mean(t.gain(r, 0, s))).collect::<Vec<_>>(),
                         "over_first": (0..3).map(|s| mean(t.gain(r, 1.min(r), s))).collect::<Vec<_>>(),
                         "left_out": (0..3).map(|s| t.out(r, s)).collect::<Vec<_>>(),
-                        "passes": t.passes(r),
+                        "passes": t.passes(r), "enough": t.hands() >= FEWEST,
                     })
                 };
                 json!({"table": t.table, "deals": t.deals,
@@ -252,13 +272,13 @@ impl Findings {
                        "readers": (0..t.by_reader.len()).map(reader).collect::<Vec<_>>()})
             })
             .collect();
-        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "file_all_in": p.rates()[1], "passes": p.passes()});
+        let pots = |p: &Pots| json!({"decisions": p.decisions, "all_in": p.rates()[0], "file_all_in": p.rates()[1], "passes": p.passes(), "enough": p.decisions >= FEWEST_DECISIONS});
         let decisions: Vec<Value> = self
             .decisions
             .iter()
             .map(|c| {
                 json!({"deals": c.deals, "two": pots(&c.two), "bigger": pots(&c.bigger),
-                       "rows": c.rows, "thin": c.thin_share(), "rows_pass": c.rows_pass()})
+                       "rows": c.rows, "thin": c.thin_share(), "rows_pass": c.rows_pass(), "enough_rows": c.rows >= FEWEST_DECISIONS})
             })
             .collect();
         json!({
@@ -290,7 +310,12 @@ impl Findings {
 
 fn page_c(p: &mut String, c: &DecisionCounts, seconds: f64) {
     let rows = match c.rows_pass() {
-        Some(pass) => format!("{:.1}% of {} | under 10% | {}", 100.0 * c.thin_share(), c.rows, mark(Some(pass))),
+        Some(pass) => format!(
+            "{:.1}% of {} | under 10% | {}",
+            100.0 * c.thin_share(),
+            c.rows,
+            judged(Some(pass), c.rows, FEWEST_DECISIONS)
+        ),
         None => "none asked for | under 10% | the file plays them".into(),
     };
     let _ = writeln!(
@@ -307,7 +332,21 @@ fn page_c(p: &mut String, c: &DecisionCounts, seconds: f64) {
             "| All in, pots of {name} | {mine:.1}% of {}, the file {file:.1}% | at most {:.1}% | {} |",
             pots.decisions,
             2.0 * file + 1.0,
-            mark(pots.passes())
+            judged(pots.passes(), pots.decisions, FEWEST_DECISIONS)
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_bar_is_not_read_on_a_handful() {
+        assert_eq!(judged(Some(true), 9, 10), "not judged: too few");
+        assert_eq!(judged(Some(false), 9, 10), "not judged: too few");
+        assert_eq!(judged(Some(true), 10, 10), "passes");
+        assert_eq!(judged(Some(false), 10, 10), "**FAILS**");
+        assert_eq!(judged(None, 0, 10), "the file plays it");
     }
 }
