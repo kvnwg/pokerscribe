@@ -93,3 +93,21 @@ File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting 
 
 The first question was how many limps the plain reading still takes for raises. **None of 4,077**, over all eight tables. The new tree
 knows limps, so no switch was built.
+
+### Repair 4, turns of three cut off at the river card: no clear gain, so it stays off
+
+20 real turns with three players at the table of stations, 6 hands each. The judge solves every hand at once over all 48 river
+cards, with a small menu and 150 hands a player. It takes 158 seconds a turn, so it's no standing check (`results/turn-1.md`).
+
+| The play on the turn | Gives up, % of the pot | Seconds a solve |
+| --- | --- | --- |
+| The plain file | 5.8 ± 1.5 | |
+| Search to the end of the hand, today | 4.6 ± 1.0 | 0.8 |
+| Search cut off at the river card | 3.3 ± 1.0 | 6.7 |
+| The judge's own play, to the end | 0.6 ± 0.1 | 158 |
+
+- **The judge is settled**: its own play gives up less than the 1% the plan asks for.
+- **The cut gains 1.3 ± 1.3%**, one error. The plan asks for two, so file 2 wasn't read.
+- In big blinds it is nothing: 0.02 ± 0.07 a turn. And it costs 6 seconds more a solve.
+- **Worth knowing:** on these turns search isn't clearly better than the plain file either way: 1.2 ± 1.8% less to the end of the hand,
+  2.5 ± 1.8% less with the cut. The page has no spots of this kind. The lab match is what tests it.
