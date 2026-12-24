@@ -5,9 +5,9 @@ use std::sync::OnceLock;
 use nlhe::{Action, Card, State};
 
 use crate::amateur::{Amateur, Holds};
-use crate::cards::{self, mask, seen_by_amateur, strength, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
+use crate::cards::{self, made, mask, seen_by_amateur, strength, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
-use crate::doubles::Doubles;
+use crate::doubles::{self, Doubles, Holding};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
 use crate::spot::{Facts, Seen};
@@ -107,44 +107,53 @@ impl Boards {
 }
 
 impl Model {
+    /// The chance that this player does `o`, a move before the flop, by starting hand.
+    fn before(&self, o: &Seen) -> [f64; STARTS] {
+        let starts = Starts::get();
+        match self {
+            Model::Invented(m) => *m.before(&o.facts, o.did),
+            Model::Amateur(m) => std::array::from_fn(|k| {
+                let holds = Holds { place: starts.each_looks[k], ..Holds::default() };
+                m.chances(&o.facts, &holds, false)[o.did as usize]
+            }),
+            Model::Learned(file, t) => {
+                let t = &files().types[*file].types[*t];
+                std::array::from_fn(|k| t.chance(o, k as u8))
+            }
+            Model::Double(person) => files().doubles.before(*person, o),
+        }
+    }
+
     /// Multiplies each hand's weight by the chance that this player does `o` with it. Hands of
     /// weight 0 stay there.
     pub fn weigh(&self, boards: &Boards, o: &Seen, weights: &mut [f64]) {
-        let starts = Starts::get();
-        let did = o.did as usize;
+        if o.street == 0 {
+            let before = self.before(o);
+            let start = &Starts::get().start;
+            return weights.iter_mut().zip(start).for_each(|(w, &s)| *w *= before[s as usize]);
+        }
+        let b = boards.on(o.street);
         match self {
             Model::Invented(m) => {
-                let chance = |x: f64| m.chances(&o.facts, x)[did].max(LEAST);
-                if o.street == 0 {
-                    let by_start: Vec<f64> = starts.places.iter().map(|&x| chance(x)).collect();
-                    weights.iter_mut().zip(&starts.start).for_each(|(w, &s)| *w *= by_start[s as usize]);
-                } else {
-                    // By hundredths of the place and by draw.
-                    let rows: Vec<f64> = (0..3 * 101)
-                        .map(|row| chance(m.worth((row % 101) as f64 / 100.0, (row / 101) as u8)))
-                        .collect();
-                    let row = &boards.on(o.street).row;
-                    weights.iter_mut().zip(row).for_each(|(w, &r)| *w *= rows[r as usize]);
-                }
+                let rows = m.after(&o.facts, o.did, &b.rows);
+                weights.iter_mut().zip(&b.row).for_each(|(w, &r)| *w *= rows[r as usize]);
             }
             Model::Amateur(m) => {
-                for (i, w) in weights.iter_mut().enumerate().filter(|(_, w)| **w != 0.0) {
-                    *w *= m.chances(&o.facts, &holds(boards, o.street, i), o.street == 3)[did];
+                // By what it sees and whether there is a draw.
+                let rows: [f64; 8] = std::array::from_fn(|row| {
+                    let holds = Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 };
+                    m.chances(&o.facts, &holds, o.street == 3)[o.did as usize]
+                });
+                for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(&b.draw) {
+                    *w *= rows[made as usize * 2 + (draw != NO_DRAW) as usize];
                 }
             }
             Model::Learned(file, t) => {
                 let t = &files().types[*file].types[*t];
-                let (columns, count) = match o.street {
-                    0 => (&starts.start, STARTS),
-                    s => (&boards.on(s).kind, cards::KINDS),
-                };
-                let chances: Vec<f64> = (0..count).map(|c| t.chance(o, c as u8)).collect();
-                weights.iter_mut().zip(columns).for_each(|(w, &c)| *w *= chances[c as usize]);
+                let chances: [f64; cards::KINDS] = std::array::from_fn(|k| t.chance(o, k as u8));
+                weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
-            Model::Double(person) => {
-                let on = (o.street > 0).then(|| boards.on(o.street));
-                files().doubles.weigh(*person, o, on.map(|b| (&b.place[..], &b.kind[..])), weights);
-            }
+            Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
         }
     }
 }
@@ -188,55 +197,73 @@ pub fn range(model: &Model, boards: &Boards, seen: &[Seen], dead: u64) -> (Vec<f
     (weights, sum / live)
 }
 
+/// The second part of [`range`] for a player who was seen before the flop only, over all hands.
+pub fn likely_before(model: &Model, seen: &[Seen]) -> f64 {
+    let mut chances = [1.0; STARTS];
+    for o in seen {
+        chances.iter_mut().zip(model.before(o)).for_each(|(c, x)| *c *= x);
+    }
+    chances.iter().zip(&Starts::get().count).map(|(c, n)| c * n).sum::<f64>() / HANDS as f64
+}
+
 /// What a model remembers of its hand during one play-out, street by street.
 #[derive(Clone, Copy, Default)]
 pub struct Memo([Option<Held>; 4]);
 
-#[derive(Clone, Copy)]
-enum Held {
+/// What a hand is to a player on one street.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Held {
     Worth(f64),
     Amateur(Holds),
     Column(u8),
+    Double(Holding),
 }
 
 /// Random hands an invented player compares its own with.
 const COMPARED: usize = 20;
 
 impl Model {
+    /// What `hand` is to this player on this board (none before the flop). Some guess its place from
+    /// a few random hands of `dice`.
+    pub(crate) fn hold(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Held {
+        let starts = Starts::get();
+        let before = board.is_empty();
+        match self {
+            Model::Invented(_) if before => Held::Worth(starts.place[starts.at(hand)]),
+            Model::Invented(m) => Held::Worth(worth(m, hand, board, dice)),
+            Model::Amateur(_) if before => Held::Amateur(Holds { place: starts.looks[starts.at(hand)], ..Holds::default() }),
+            Model::Amateur(_) => {
+                let draw = board.len() < 5 && strength(hand, board).1 != NO_DRAW;
+                Held::Amateur(Holds { place: 0.0, made: seen_by_amateur(hand, board), draw })
+            }
+            Model::Learned(..) => Held::Column(learned::column(hand, board)),
+            Model::Double(_) => Held::Double(doubles::holding(hand, board, dice)),
+        }
+    }
+
+    /// The move of a player of this model whose hand is `held` on this street.
+    pub(crate) fn act_holding(&self, s: &State, held: &Held, dice: &mut Dice) -> Action {
+        let f = Facts::of(s);
+        match (self, held) {
+            (Model::Invented(m), Held::Worth(x)) => m.act(s, &f, *x, dice),
+            (Model::Amateur(m), Held::Amateur(h)) => m.act(s, &f, h, dice),
+            (Model::Learned(file, t), Held::Column(c)) => {
+                files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
+            }
+            (Model::Double(person), Held::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            _ => unreachable!("a hand held by another kind of model"),
+        }
+    }
+
     /// The move of a player of this model holding `hand`. `dice` is new at every decision.
     pub fn act(&self, s: &State, hand: [Card; 2], memo: &mut Memo, dice: &mut Dice) -> Action {
-        let f = Facts::of(s);
-        let starts = Starts::get();
-        let board = s.board();
-        let memo = &mut memo.0[s.street().index()];
-        match self {
-            Model::Invented(m) => {
-                let held = memo.get_or_insert_with(|| {
-                    Held::Worth(if f.preflop { starts.place[starts.at(hand)] } else { worth(m, hand, board, dice) })
-                });
-                let Held::Worth(x) = *held else { unreachable!("one model, one memo") };
-                m.act(s, &f, x, dice)
-            }
-            Model::Amateur(m) => {
-                let held = memo.get_or_insert_with(|| {
-                    Held::Amateur(if f.preflop {
-                        Holds { place: starts.looks[starts.at(hand)], ..Holds::default() }
-                    } else {
-                        let draw = board.len() < 5 && strength(hand, board).1 != NO_DRAW;
-                        Holds { place: 0.0, made: seen_by_amateur(hand, board), draw }
-                    })
-                });
-                let Held::Amateur(h) = *held else { unreachable!("one model, one memo") };
-                m.act(s, &f, &h, dice)
-            }
-            Model::Learned(file, t) => {
-                let held = memo.get_or_insert_with(|| Held::Column(learned::column(hand, board)));
-                let Held::Column(c) = *held else { unreachable!("one model, one memo") };
-                let types = &files().types[*file];
-                types.types[*t].act(&files().types[0].sizes, s, &f, c, dice)
-            }
-            Model::Double(person) => files().doubles.act(*person, s, &f, hand, dice),
+        if let Model::Double(_) = self {
+            // The doubles look at their hand anew each time, as in the audit's program.
+            let held = self.hold(hand, s.board(), dice);
+            return self.act_holding(s, &held, dice);
         }
+        let held = *memo.0[s.street().index()].get_or_insert_with(|| self.hold(hand, s.board(), dice));
+        self.act_holding(s, &held, dice)
     }
 
     /// The audit's program seeded the invented players' dice in another way than the others'.
@@ -264,11 +291,6 @@ fn worth(m: &Invented, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 
         }
     };
     m.worth((0..COMPARED).map(beaten).sum::<f64>() / COMPARED as f64, draw)
-}
-
-/// [`strength`] without the draw.
-fn made(hand: [Card; 2], board: &[Card]) -> f64 {
-    (cards::evaluated(hand, board).value() as f64 - 1.0) / 7461.0
 }
 
 /// The running sums of weights, for drawing a hand by them.

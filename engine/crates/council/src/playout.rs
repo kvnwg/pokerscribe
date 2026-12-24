@@ -39,7 +39,7 @@ pub const PLANS: [Plan; 4] = [
 ];
 
 /// A hand's strength as the plans count it.
-fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
+pub(crate) fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
     let (made, draw) = strength(hand, board);
     let made = made.powf(2.2);
     match draw {
@@ -49,10 +49,60 @@ fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
     }
 }
 
+/// What a plan does at one spot with one draw of its dice, for every hand: `does[k]` where `k` of the
+/// `cuts` lie below the hand's place or strength.
+pub(crate) struct Moves {
+    cuts: [f64; 3],
+    does: [Action; 4],
+    /// A hand of just a cut's strength: below it before the flop, above it after.
+    preflop: bool,
+}
+
+impl Moves {
+    #[inline]
+    pub(crate) fn with(&self, x: f64) -> Action {
+        let below = |cut: &f64| if self.preflop { x > *cut } else { x >= *cut };
+        self.does[self.cuts.iter().map(|cut| below(cut) as usize).sum::<usize>()]
+    }
+}
+
 impl Plan {
-    /// Our move with a hand of place or strength `x`.
-    fn act(&self, s: &State, f: &Facts, x: f64, dice: &mut Dice) -> Action {
-        let (u, z) = (dice.unit(), dice.unit());
+    /// [`Plan::act`] for every hand at once.
+    pub(crate) fn moves(&self, s: &State, f: &Facts, luck: (f64, f64)) -> Moves {
+        let act = |x| self.act(s, f, x, luck);
+        let mut cuts = if f.preflop && f.unraised() {
+            [self.raises, self.plays, self.plays]
+        } else if f.preflop {
+            let (reraises, calls) = self.once_raised(f);
+            [reraises, calls, calls]
+        } else if f.free() {
+            [0.35, self.bets, 0.9]
+        } else {
+            let (calls, raises) = self.once_bet(f);
+            [calls, raises, raises]
+        };
+        cuts.sort_by(f64::total_cmp);
+        // Between two cuts it does the same as on the cut that belongs to that side.
+        let [a, b, c] = cuts;
+        let does = if f.preflop { [act(a), act(b), act(c), act(2.0)] } else { [act(-1.0), act(a), act(b), act(c)] };
+        Moves { cuts, does, preflop: f.preflop }
+    }
+
+    /// Before the flop, after a raise: up to which place it raises again, and calls.
+    fn once_raised(&self, f: &Facts) -> (f64, f64) {
+        let big = f.bet >= 25.0 * f.bb;
+        let calls = (self.plays - self.raises) * 0.6 + self.raises * 0.5;
+        (self.reraises * if big { 0.5 } else { 1.0 }, if big { calls * 0.4 } else { calls })
+    }
+
+    /// After a bet: from which strength on it calls, and may raise.
+    fn once_bet(&self, f: &Facts) -> (f64, f64) {
+        let price = f.price();
+        ((self.calls * (0.6 + price)).max(price + 0.1), (self.bets + 0.15).max(0.85))
+    }
+
+    /// Our move with a hand of place or strength `x`; `u` and `z` are two random numbers in [0, 1).
+    pub(crate) fn act(&self, s: &State, f: &Facts, x: f64, (u, z): (f64, f64)) -> Action {
         let raise = |to: f64| raise_to(s, f.most.min(to));
         if f.preflop {
             if f.unraised() {
@@ -64,12 +114,10 @@ impl Plan {
                     check_or_fold(f)
                 };
             }
-            let big = f.bet >= 25.0 * f.bb;
-            if x <= self.reraises * if big { 0.5 } else { 1.0 } {
+            let (reraises, calls) = self.once_raised(f);
+            if x <= reraises {
                 return raise(if f.most <= 20.0 * f.bb { f.most } else { f.bet * 3.0 });
             }
-            let calls = (self.plays - self.raises) * 0.6 + self.raises * 0.5;
-            let calls = if big { calls * 0.4 } else { calls };
             return if x <= calls { check_or_call(f) } else { check_or_fold(f) };
         }
         if f.free() {
@@ -87,10 +135,9 @@ impl Plan {
                 _ => Action::Check,
             };
         }
-        let price = f.price();
-        let calls = x >= (self.calls * (0.6 + price)).max(price + 0.1);
-        let raises = if x >= (self.bets + 0.15).max(0.85) { self.often } else { 0.0 };
-        match drawn(&f.chances(raises, if calls { 1.0 } else { 0.0 }), u, 0) {
+        let (calls, raises) = self.once_bet(f);
+        let raises = if x >= raises { self.often } else { 0.0 };
+        match drawn(&f.chances(raises, if x >= calls { 1.0 } else { 0.0 }), u, 0) {
             k if k == Did::Raise as usize => raise(f.bet * 3.0 + f.pot * 0.2),
             k if k == Did::Call as usize => Action::Call,
             _ => Action::Fold,
@@ -114,7 +161,7 @@ pub fn against_models(mut s: State, us: usize, plan: &Plan, them: &[Option<&Mode
                 *x = if f.preflop { starts.place[starts.at(hand)] } else { counted(hand, s.board()) };
             }
             let mut dice = Dice::new(mix(seed, (p as u64) << 8 | (turns[p] + 1)));
-            let action = plan.act(&s, &f, *x, &mut dice);
+            let action = plan.act(&s, &f, *x, (dice.unit(), dice.unit()));
             if action == Action::Fold {
                 return lost(&s, us);
             }
