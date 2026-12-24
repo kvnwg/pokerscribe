@@ -27,4 +27,15 @@ LBR6 fcpa6 against blueprint:six-32-2.bps?read=never-all-in+near-all-in (6 playe
 {"name": "fcpa6 wins, six-32-2 minus six-one-2", "deals": 100000, "a6": {"against A": ["33.88", "1.08"], "against B": ["34.98", "1.06"], "A minus B": ["-1.10", "1.27"]}, "all_in_equity": {"against A": ["32.23", "1.30"], "against B": ["32.25", "1.32"], "A minus B": ["-0.02", "1.57"]}, "actual": {"against A": ["33.16", "1.46"], "against B": ["31.86", "1.57"], "A minus B": ["1.31", "1.82"]}}
 14:01:07 attackers done
 14:01:07 speeds, four players
+{"gb":0.72,"leg":0,"per_second":18481.0,"rounds":554432,"way":"one"}
+{"gb":0.74,"leg":1,"per_second":20210.0,"rounds":606336,"way":"one"}
+{"gb":0.85,"leg":0,"per_second":14738.0,"rounds":442176,"way":"8"}
+{"gb":0.89,"leg":1,"per_second":11752.0,"rounds":352576,"way":"8"}
+{"gb":0.78,"leg":0,"per_second":6709.0,"rounds":201280,"way":"32"}
+{"gb":0.83,"leg":1,"per_second":7316.0,"rounds":219520,"way":"32"}
+{"gb":0.79,"leg":0,"per_second":7094.0,"rounds":212864,"way":"128"}
+{"gb":0.83,"leg":1,"per_second":6323.0,"rounds":189696,"way":"128"}
+{"gb":0.7,"leg":0,"per_second":3266.0,"rounds":97984,"way":"all"}
+{"gb":0.75,"leg":1,"per_second":2737.0,"rounds":82112,"way":"all"}
+14:07:03 batch 1
 ```

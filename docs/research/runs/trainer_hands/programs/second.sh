@@ -1,7 +1,7 @@
 #!/bin/bash
 # second.sh : after the smaller table: a second evaluator, the attacker against all hands, then second trainings of 128 and all hands.
-cd /root/hands; until ! pgrep -f "\./then.sh" > /dev/null; do sleep 2; done
-grep -q "ALL DONE" then.log || { echo "THE SMALLER TABLE DID NOT FINISH"; exit 1; }
+cd /root/hands; until ! pgrep -f "\./small2.sh" > /dev/null; do sleep 2; done
+grep -q "ALL DONE" small2.log || { echo "THE SMALLER TABLE DID NOT FINISH"; exit 1; }
 R="read=never-all-in+near-all-in"
 for x in six-128-2 six-all-2; do for l in 0,1,1,1,1,1 1,0,0,0,0,0; do
   /root/hands-target/release/blueprint table-match --strategies "$x.bps?$R,S.bps?$R" --lineup $l --deals 1600000 --seed 1317412 --threads 4 --aivat off --map on > match/arena-$x-${l%%,*}.json 2> arena.err || { echo "ARENA FAILED"; tail -3 arena.err; }

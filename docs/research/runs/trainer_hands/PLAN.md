@@ -82,4 +82,15 @@ and it is given for this size and for the smaller table separately.
 - **The setting is off by default and changes nothing then:** a one-thread training of the four-player table gives the
   same file as main's code, for the new trainer (off, and with k = 990) and for today's.
 
+## Changed at 14:07 UTC, before any reading of the smaller table
+
+- The four-player settings file still said one thread, from the exact check in the morning. The first start was
+  stopped after seven minutes; nothing had been read. Its trainings now run **on one thread each, four side by side,
+  1,800 seconds**, so that every setting meets the same machine at the same moment. That is 0.5 core hours, 24 in
+  six-player terms (48 times): the low end of R+'s 24 to 34.
+- Two batches. First the stranger, today's trainer, 128 and all hands. Then second trainings of those three settings,
+  which show the luck between two trainings, and 32 hands. 8 hands is left out: it lost to all hands at six.
+- The second six-player trainings are of 128 and **all** hands. Today's trainer is 7 bb/100 behind, which luck can't
+  explain; the 0.5 between 128 and all hands could be luck.
+
 Seeds: 1,317,401 to 1,317,440, in `docs/research/seeds.json`.

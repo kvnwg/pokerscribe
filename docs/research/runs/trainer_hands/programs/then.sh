@@ -7,5 +7,5 @@ best=$(python3 -I read_versus.py match six-all-2 six-8-2 six-32-2 six-128-2 | aw
 echo "$(date -u +%T) attackers: six-one-2" $best
 ./attack.sh 1317417 six-one-2 $best
 echo "$(date -u +%T) attackers done"
-./small.sh
+./small2.sh  # started by itself at 14:07
 echo "$(date -u +%T) ALL DONE"
