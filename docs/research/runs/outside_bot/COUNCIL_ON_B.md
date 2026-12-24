@@ -1,18 +1,23 @@
 # The council on the outside bot's file B
 
-24 December 2026, $0. **Status: the council pays on B. At the three weak kinds it wins 14.3 ± 0.9 bb/100 more than plain B** (section 4), played on B's real file with our own reader.
-Eighty fresh sessions a kind say the same: +14.3 ± 1.2.
-**The safer version's trial, as of 16:30 UTC:** formula priced **+11.5 ± 1.3** (the frozen version +14.8 ± 1.4 there), amateur **+11.8 ± 1.4** (+16.0 ± 1.7). Learned has begun 120 of 167 sessions and should end before 16:50.
-Then all three are there in full, which is what the rule asks; it is read then and not before.
-Nothing is adopted by it. The older page, for the way through B's server, is in this file's history.
+24 December 2026, $0. **Status: the council pays on B, and so does its safer version** (section 4). Played on B's real file with our own reader, at the three weak kinds, against plain B on the same cards:
 
-**Three things to know:**
+| bb/100, priced | More than plain B |
+| --- | --- |
+| The council as frozen | **+14.3 ± 0.9**, and +14.3 ± 1.2 on fresh sessions |
+| **The safer version** (`pays=0.06&credit=7.5`, #363) | **+10.6 ± 0.8** |
+
+Nothing is adopted by this. The older page, for the way through B's server, is in this file's history.
+
+**Four things to know:**
 
 1. **The council needs nothing from B that our reader can't give**, and the reader even says where B has no stored answer.
 2. **Those gaps are now treated.** Without that, the council takes a good player for a weak one. At the exam's weak tables they are rare
    (0.23 to 0.29% of our decisions), at a table of calling stations a third.
 3. **One point of the treatment is different from what I had proposed.** Writing nothing into the notes about a hand with a gap was worse than writing
    it down with the gap counted in the player's favour (section 3).
+4. **Give B a machine that can hold its 28 GB in memory.** Here it had 14 GB, and most new places in the file came from the disk. The safer version's trial took 2 hours 50 minutes for that reason, with the river match beside
+   it, and one decision in a hundred took about half a second.
 
 ## 1. What the council asks of the file underneath
 
@@ -127,6 +132,30 @@ the cause is found.
 **The check holds: +14.3 ± 1.2** on the 80 new sessions a kind (formula +14.9 ± 2.0, amateur +14.1 ± 2.3, learned +13.7 ± 2.0; chips +14.9 ± 1.6). The difference from the trial is 0.0 ± 1.6. The first 8
 sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables were bad luck, and 8 sessions a kind are too few to say anything, even as a hint.
 
+### The safer version pays too
+
+**Written before it ran.** As above, with `--arms 'salt=1&home=seat&pays=0.06&credit=7.5'` (what #363 settled on), tables 1,316,636 and cards 1,317,191 again, on purpose:
+then the two versions meet the same players with the same cards. It pays on B if its priced average is above 0 by 2.5 errors. What the safety costs is the difference between the two versions, session by session; that
+is reported and decides nothing here. **It takes about 1 hour 40 minutes on 4 cores, not 50:** its account plays out 400 deals for each move of a shown hand (8 sessions took 96 s, with nothing else
+running). Checked before: the program gives the trial's first rows again with the frozen version, and on a lab file the safer version plays the same as #363's own program, to the last digit.
+
+**The result.** 501 sessions of 300 hands, bb/100, one standard error (`trial/pays-*`, `read.py --beside=`):
+
+| Priced | More than plain B | The frozen version there | The difference, session by session |
+| --- | --- | --- | --- |
+| formula | +11.5 ± 1.3 | +14.8 ± 1.4 | -3.4 ± 0.7 |
+| amateur | +11.8 ± 1.4 | +16.0 ± 1.7 | -4.1 ± 0.9 |
+| learned | +8.5 ± 1.3 | +12.0 ± 1.3 | -3.5 ± 0.6 |
+| **The average, by session** | **+10.6 ± 0.8** (z 12.8) | +14.3 ± 0.9 | **-3.7 ± 0.4** |
+
+- **By the rule it pays on B.** In chips it is +10.0 ± 1.1 (+11.0, +11.8 and +7.3). No illegal move in 424,000 decisions, and plain B's rows are the same as in the first trial.
+- **It keeps 74% ± 2% of the frozen version's gain.** #363 measured 73% ± 2% on our lab file. So the safety costs 3.7 here and 4.4 there.
+- **With `AS_BASE.md`'s figure** (plain B 0.68 ± 0.32 behind R4 at these kinds) it would be about 10 ahead of plain R4 there. That is a sum, not a match.
+- **What it doesn't say** is the same as above: tuning tables, no strong players on B, no attacker and no faker on B. The faker was tried on our lab file: there he wins 1.6 ± 0.9 from the safer version, 5 were allowed (bar 2, another session's result, `claude/council-8`). On B nobody has tried.
+- **It costs more to play:** about 30 core seconds a session with the pricing, against 20, because of its account. The kinds ran side by side and with more than 4 threads, which changes no row.
+- **The program is from before the repair of the draws** (`b4af9d36`, #370). The version that goes on from here makes every move with the same chance, only with other random numbers. So the figure holds for it, but its sessions
+  aren't these.
+
 ## 5. What is built, and what isn't
 
 | | State |
@@ -135,18 +164,13 @@ sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables
 | The treatment, with tests on the toy with the hole and on a made-up file in B's format | Built |
 | Nothing changes on our own files | Checked against #351 on a lab file, with the program as it went to main: the same rows to the last digit in 16 sessions with memory, 16 without and 16 without a salt, and the same 40 deals of fcpa6 |
 | Tests of the arena, council, exam and outside crates, search's own and the new one on the name | 220 pass, 2 are the usual slow ones left for the night |
-| Speed (the trial, 4 threads) | A decision takes 6 to 12 ms in the middle and 42 to 78 at 99%. 3 of 209,000 took more than 250 ms, the slowest 275. The notes are 32 to 54 ms more for each decision. The higher figures are from the first kind, when tests ran beside it |
-| The trial | Played: +14.3 ± 0.9, and +14.3 ± 1.2 on fresh sessions |
+| Speed (the first trial, 4 threads) | A decision takes 6 to 12 ms in the middle and 42 to 78 at 99%. 3 of 209,000 took more than 250 ms, the slowest 275. The notes are 32 to 54 ms more for each decision. The higher figures are from the first kind, when tests ran beside it. The safer version's trial says nothing about speed, its disk was the limit |
+| The trials | Played, both versions (section 4) |
 | The same for the safer version (#363), its account included | Built, on main with the rest (#367) |
 | **Next, in this order** | |
-| 1. The same trial for the safer version, on the same tables and cards | **Running since 13:50 UTC, expected until about 17:00.** #363's bars 1 and 3 hold, so it goes on. The rule and the command are below |
-| 2. fcpa6 against plain B, with R+'s play before the flop | The program for the cut is on main (#364). R+'s own cut comes from the next paid run. A first look without it is on `claude/outside-gaps` (`ATTACKERS.md`, another session's work): fcpa6 wins 2.5 ± 1.6 more from B than from our lab file, wide-T about 120 less than from R+ |
-| 3. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
-
-**The trial of the safer version, written before it runs.** As in section 4, with `--arms 'salt=1&home=seat&pays=0.06&credit=7.5'` (what #363 settled on), tables 1,316,636 and cards 1,317,191 again, on purpose:
-then the two versions meet the same players with the same cards. It pays on B if its priced average is above 0 by 2.5 errors. What the safety costs is the difference between the two versions, session by session; that
-is reported and decides nothing here. **It takes about 1 hour 40 minutes on 4 cores, not 50:** its account plays out 400 deals for each move of a shown hand (8 sessions took 96 s, with nothing else
-running). Checked before: the program gives the trial's first rows again with the frozen version, and on a lab file the safer version plays the same as #363's own program, to the last digit.
+| 1. fcpa6 against plain B, with R+'s play before the flop | R+'s own cut comes from the next paid run. The first look is in `ATTACKERS.md`: fcpa6 wins 2.5 ± 1.6 and 5.7 ± 1.7 more from B than from our lab file, wide-T about 120 less than from R+ |
+| 2. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
+| 3. The council on B against strong players and the faker | Not measured |
 
 **Where the code is.** On main since #367, with the reader (#365) and the safer version (#363). The raw output is in `council_on_b/results.txt` and `trial/`.
 

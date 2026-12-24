@@ -11874,17 +11874,20 @@ B needs no server any more: `plcp:FILE?tables=DIR` seats it in the exam, the att
 - **A mistake:** the first run of two checks used 1,316,800 (the exam's judging range) and 1,316,801 (its **sealed** range). Random players only, no version and no
   score. Repeated on 1,316,912. Both seeds are left out of the exam for good (`seeds.json`).
 
-## The council on the outside bot's file: it pays there too (24 Dec 2026, $0)
+## The council on the outside bot's file: it pays there too, and so does its safer version (24 Dec 2026, $0)
 
 Our council on top of file B, read by our own reader. Page, rule and raw results: `runs/outside_bot/COUNCIL_ON_B.md`, `council_on_b/` there. The code is on main (#367).
 
 - **The council (frozen, *with* memory) against plain B at the three weak kinds: +14.3 ± 0.9 priced** (formula +14.8 ± 1.4, amateur +16.0 ± 1.7, learned +12.0 ± 1.3), chips +13.0 ± 1.3.
   167 sessions a kind, tuning tables 1,316,636, cards 1,317,191. The rule was pushed before it ran. Nothing is adopted by it.
 - **Fresh sessions say the same: +14.3 ± 1.2** (80 a kind, tables 1,316,638, cards 1,317,130). They were played because the 8 sessions a kind before them, for the time, had said +1.6 ± 3.8.
+- **The safer version (`pays=0.06&credit=7.5`), same tables and cards: +10.6 ± 0.8 priced** (formula +11.5 ± 1.3, amateur +11.8 ± 1.4, learned +8.5 ± 1.3), chips +10.0 ± 1.1. It pays by the same rule. The safety costs
+  3.7 ± 0.4 and leaves 74% ± 2% of the gain (73% on our lab file).
 - **Where B has no stored answer it plays a rule**, and the council took equally good players for weak ones because of it (on a toy 94% of them after 300 hands). Now such a move never speaks against
   anybody and the council is quiet for the rest of the hand: 0 of 200. On B that is 0.24 to 0.32% of the decisions at the weak kinds, 35% among five calling stations.
 - **Tried and worse:** writing nothing into the notes about such a hand. The gate then opened against 0.5 to 1% of the good players.
 - Not measured: strong players, attackers, and the faker who knows the council's rule, on B.
+- **B needs a machine that holds its 28 GB in memory.** With 14 GB the safer version's trial took 2 hours 50 minutes, most of it waiting for the disk.
 
 ## The bigger tree's free check says stop: no full-size training (24 Dec 2026, $0)
 
