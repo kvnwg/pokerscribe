@@ -33,9 +33,12 @@ All of C's gain comes from the weight, not from the extra hands, because B gains
 | Against a stranger (today's trainer, another seed, 64M iterations) | +8.46 ± 0.04 | +9.47 ± 0.04 | +9.88 ± 0.04 |
 | fcpa6 wins from it, 100,000 deals | 37.5 ± 1.1 | 43.2 ± 1.1 | 74.2 ± 1.1 |
 | The same, more than from A | | **+5.71 ± 0.83** | +36.6 ± 1.2 |
+| wide-T, more than from A, 6,000 deals | | +2.4 ± 4.2 | +33.0 ± 7.4 |
 
 The current strategy is what did best against how the others played so far. So it, and in part C, beats A and files like it, and pays for that when somebody attacks it. Leduc shows the same exactly: after 100,000 rounds with two
 players C and Last win from A, and are 3 and 36 times further from perfect play.
+
+The evaluator behind all the matches was checked with the project's own `table-match` (800,000 deals): A alone among five of C reads -1.62 ± 0.33 there and -1.75 ± 0.12 here.
 
 **Worth remembering: a win over close relatives was wrong here.** Judged by matches alone, C would have looked 1.8 better, and the last strategy 5.6.
 
