@@ -31,10 +31,12 @@ The stranger lab file sorts cards differently and comes from the fast trainer (s
 
 1. **Choosing**, seed 1,316,692, strong tables and copies only, 22,500 hands each. For candidates 2 and 3 one setting is taken: the one that wins back most among strong strangers (the mean of the three tables) while losing at most 0.5 among
    copies at both tables. If none keeps to the 0.5, the one that loses least there.
-2. **The test**, seed 1,316,693, every table, read once when all are complete: candidate 1 and the two chosen, side by side. Strong tables and copies 90,000 hands each, weak ones 22,500.
+2. **The test**, seed 1,316,693, every table, read once when all are complete: candidate 1 and the two chosen, side by side. Strong tables and copies 45,000 hands each, weak ones 22,500.
 3. **The winner once more** on fresh rivers, seed 1,316,694, the same sizes and the same bar.
 
-Pilots for times and errors only: seed 1,316,695, no average looked at. If they say a size takes too long, it is changed here before anything is read.
+Pilots for times and errors only: seed 1,316,695, no average looked at.
+
+**Changed at 20:00 UTC, before anything was read:** the strong tables were planned at 90,000 hands. The first pilot (960 hands) says 45,000 leave errors of about 0.1 and take half the night less.
 
 ## The bar
 
@@ -46,6 +48,12 @@ By the search session, written before this plan (`../truth/RESULTS.md`): it wins
 A candidate can pass for B, for our lab file, or for both. If a looser reading of the words would decide otherwise, the page says so and doesn't decide. Of several that pass, the winner is the one that wins back most among strong strangers.
 
 **Passing isn't yet being useful.** On B today's search loses 1.8 to the plain file among strong strangers. So the page also says for every candidate whether it beats the plain file by 2 errors. If it doesn't on B, search stays off there.
+
+## Found while building, kept apart
+
+**Today's search doesn't offer B's own raises.** The bets of a solve on B come from our menu. Over a bet B raises by the pot; the solve offers half the pot or all in. As a first bet B never makes one and a half pots; the solve offers it. In the pilot
+22 to 34% of what B's file would raise was a size the solve doesn't have. That may be a part of why search loses on B, whatever the guess. It isn't one of the three candidates, so it isn't in this test. For the safeguard such a raise counts as the
+nearest one the solve has, so on B "what the plain file would have given them" is a little rough.
 
 ## What it can't show
 
