@@ -192,6 +192,18 @@ can only show something big, and it adopts nothing: the exam reads this question
 | The council without notes, the file's own move truly random | What the council itself gives an attacker |
 | The council without notes, every move drawn by the salt | Both |
 
+**The first look** (3,000 deals of fcpa6 and 400 of wide-T, seeds 1,317,132 and 1,317,133) left two questions. Written after it and before
+the runs that answer them:
+
+1. **The hands that aren't judged.** A hand held less than a hundredth as often as the likeliest one gets the file's chances. There can
+   be hundreds of them, and a wrong picture can only make the attacker look weaker than it is (the manager's point).
+   The same 3,000 deals of fcpa6 are played with a thousandth. Told are: how much of what we may hold the left-out hands are, by street;
+   in how many deals the attacker's result changes; and the difference in what it wins. If that difference plus or minus two errors
+   reaches 1 bb/100, the thousandth is used from then on, and priced.
+2. **Does the council without notes give fcpa6 more than the exam allows?** The first look says +11.9 ± 7.1 more than the plain file, and the
+   exam's limit is 10. 20,000 fresh deals (seed 1,317,135) against the plain file and the council without notes, both with the
+   file's own move truly random. It changes nothing in the rule for the choice. It says what the exam will probably find.
+
 **The two-step attack on *with*.** A weak player of each of the exam's three kinds sits down with five councils (tuning
 seed 1,316,612, cards 1,317,131). After 50, 150 and 300 hands the councils' notes are written down, and the
 weak player's losses up to then. LBR6 then plays councils with those frozen notes, and the plain file on the same deals.
@@ -202,12 +214,43 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
   more than against the plain file) / all hands.
 - The best line counts. Above +5 bb/100, the exam's bar for an attacker against files, it is a danger that part 6 must name.
 
+### Part 4's results
+
+**The first look** (lab file with 200 card groups; what the attacker wins, bb/100, all-in equity; the difference on the same deals):
+
+| Strategy | fcpa6, 3,000 deals | more than the plain file | wide-T, 400 deals | more than the plain file |
+| --- | --- | --- | --- | --- |
+| The plain file, its moves truly random | +48 ± 8 | | +374 ± 41 | |
+| The plain file, its moves drawn by the salt | +66 ± 8 | +18 ± 9 | +348 ± 41 | -26 ± 31 |
+| The council without notes, the file's own move truly random | +60 ± 8 | +12 ± 7 | +245 ± 39 | **-128 ± 33** |
+| The council without notes, every move drawn by the salt | +79 ± 7 | **+31 ± 9** | +305 ± 39 | -69 ± 41 |
+
+- **The file's own move stays truly random** (`home=seat`). Fixing it hands an attacker who knows the salt about 18 bb/100 more, and
+  the comparisons don't need it. Only the council's answers are fixed.
+- **Wide-T wins less from the council than from the file.** It plays strange sizes and wide hands, and the council answers those better.
+
+**The hands that aren't judged.** The same 3,000 deals of fcpa6, with the bar at a hundredth and at a thousandth:
+
+| | Before the flop | Flop | Turn | River |
+| --- | --- | --- | --- | --- |
+| Left out at a hundredth, of what we may hold | 0.06% | 0.18% | 0.44% | 0.65% |
+| Left out at a thousandth | 0.01% | 0.02% | 0.03% | 0.05% |
+| Hands judged at a hundredth, then at a thousandth | 768, 780 | 398, 439 | 247, 292 | 176, 220 |
+
+- The attacker wins +0.0 ± 1.2 more with the finer bar. In 0.9% of the deals its result changes.
+- Plus or minus two errors that reaches 1, so by the rule **the bar is a thousandth from now on**. It costs no more time: 12.8 core
+  hours for 100,000 deals, against 13.9.
+- **A fault came to light.** The same run twice didn't give the same rows: 8 of 3,000 deals differed. A spot that was still in memory
+  gave its moves in another order than one worked out afresh, so the same dice picked another move. No reading is skewed by it, because the chances were
+  the same. It is fixed. The test now asks for the same order and the same last digit.
+
 ## Trade-offs (safeguard 1)
 
 | Choice | Possible cost | How it is measured |
 | --- | --- | --- |
 | A fixed set of models | None seen: +1.7 ± 0.5 over the port. Other kinds of player than the exam's three may still find a blind spot | Part 2, against the port |
-| The file's move no longer truly random | An attacker who knows the salt wins more | Part 4: LBR6 against the plain file with and without the fixed number |
+| The file's move no longer truly random | An attacker who knows the salt wins +18 ± 9 more | Part 4. Not taken: the file's move stays random |
+| Hands held less than a thousandth as often as the likeliest get the file's chances, for the attackers | Under 0.05% of what we hold. From a hundredth to a thousandth: +0.0 ± 1.2 | Part 4 |
 | A time limit | A move of the file instead of the council's | Part 5: how often it strikes |
 | None of the models reads bet sizes | Unknown, as in the audit | Not here: the stranger test (5.3) |
 
@@ -224,4 +267,4 @@ weak player's losses up to then. LBR6 then plays councils with those frozen note
 | 1,316,606 | Weak tables of small trials of the lab program, never read |
 | 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
-| 1,317,132 to 1,317,139 | Part 4: LBR6's deals |
+| 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 the strikes; 1,317,135 fcpa6 with 20,000 deals |
