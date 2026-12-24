@@ -11768,6 +11768,20 @@ groups, 18M rounds on 4 threads, several averages from one training. Rule writte
 - **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
 - The engine is unchanged. The two repairs are kept as patches with their tests.
 
+## The next exam is ready: R4 is today's best, and BR6 trains longer (24 Dec 2026, $0)
+
+Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today's best and the fixed file"; `runs/exam/br6_length/`; `runs/exam/next/`.
+
+- **R4 is the file to beat, R+ stays the fixed file.** The next adoption is a change of one line. The configs of the trial and of the first exam come out as before, to
+  the last byte.
+- **BR6 trains for 1,800M iterations now, not 600M**, by a rule written down before anything was measured. At 600M the known bad file `cut` would have slipped through in
+  21% of exams (its two readings, +5.93 and +5.55, were just over the limit of 5). Now in 0.7%. That is stricter for every file, never looser. About $0.66 more an exam.
+- **Measured on two small files, seeds 1,316,629 and 1,316,630:** twice the training finds 1.20 and 1.24 times the hole, four times 1.44 and 1.41 times. BR6 still finds more at the
+  longest length, so its figure isn't the real size of a hole.
+- **The kit for the bigger tree's file is ready** (`runs/exam/next/`, about $3.25, cap $4). Not launched. Its chances with R4 as the best agree with the training plan's own:
+  adopted 1.00, 0.90 or 0.25, by three guesses.
+- **A small whole run with today's best and the fixed file different:** still running; its result comes in here before the pull request leaves draft.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

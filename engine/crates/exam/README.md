@@ -217,7 +217,7 @@ give an error of 1.0, 1.7 and 1.5 with both tests together.
 The whole job at small size, with today's best and the fixed file different. One training of the 10-group game, saved four times,
 stands in for them (after 2 minutes the fixed file, after 4 today's best) and for three versions with known answers: `two` (8 minutes) is
 better than both, `again` is today's best under a second name, `half` (3 minutes) is better than the fixed file only.
-It takes about __LAB__ minutes on 4 cores, and 80 more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+It takes over an hour on 4 cores (the exact time follows from the run now going), and 80 minutes more once for the files (70 for the one with 200 card groups). It needs 16 GB of
 disk. Seeds: the table below. Never a judging seed.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
