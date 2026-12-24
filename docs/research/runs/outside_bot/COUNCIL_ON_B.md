@@ -2,6 +2,8 @@
 
 24 December 2026, $0. **Status: the council pays on B. At the three weak kinds it wins 14.3 ± 0.9 bb/100 more than plain B** (section 4), played on B's real file with our own reader.
 Eighty fresh sessions a kind say the same: +14.3 ± 1.2.
+**The safer version's trial is later than planned: about 18:00 UTC, not 15:30** (seen at 15:42 UTC). B is 28 GB and this machine has 14 for it, so the disk is the limit; the river match plays beside it and hardly slows it. That one needs until
+about 17:15 UTC. No kind has ended yet.
 Nothing is adopted by it. The older page, for the way through B's server, is in this file's history.
 
 **Three things to know:**
@@ -137,7 +139,7 @@ sessions again were low with the newer reader too (+5.4 ± 2.8). So those tables
 | The trial | Played: +14.3 ± 0.9, and +14.3 ± 1.2 on fresh sessions |
 | The same for the safer version (#363), its account included | Built, on main with the rest (#367) |
 | **Next, in this order** | |
-| 1. The same trial for the safer version, on the same tables and cards | **Running since 13:50 UTC.** #363's bars 1 and 3 hold, so it goes on. The rule and the command are below |
+| 1. The same trial for the safer version, on the same tables and cards | **Running since 13:50 UTC, expected until about 18:00.** #363's bars 1 and 3 hold, so it goes on. The rule and the command are below |
 | 2. fcpa6 against plain B, with R+'s play before the flop | The program for the cut is on main (#364). R+'s own cut comes from the next paid run. A first look without it is on `claude/outside-gaps` (`ATTACKERS.md`, another session's work): fcpa6 wins 2.5 ± 1.6 more from B than from our lab file, wide-T about 120 less than from R+ |
 | 3. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
 
