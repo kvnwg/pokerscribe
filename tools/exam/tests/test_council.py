@@ -166,3 +166,55 @@ def test_the_answer():
     # The words change nothing in the verdict.
     a, b = (R.reading(*answered({"weak": 9.0}, beside=x))["rows"]["council"] for x in ((), ("adopt it!",)))
     assert (a["verdict"], a["reasons"], a["judged"]) == (b["verdict"], b["reasons"], b["judged"])
+
+
+def test_the_chances_page_plays_the_real_exam():
+    m = program("chances")
+    rng = m.random.Random(1)
+    without = next(true for memory, true in m.CASES.values() if not memory)
+    assert m.chances(False, {**without, "fcpa6": 0.0, "turned": (0.0, 0.0)}, 40, rng)["adopt"] > 0.9
+    assert m.chances(False, {**without, "fcpa6": 25.0}, 40, rng)["fails fcpa6"] > 0.9
+    assert m.chances(False, {**without, "turned": (3.0, 3.0)}, 40, rng)["fails turned"] > 0.9
+    assert m.chances(True, {**without, "strangers": -2.0}, 40, rng)["fails strangers"] > 0.9
+
+
+def test_the_small_whole_run(tmp_path):
+    """The dry run's config is a whole exam: the council, and a council that asks nobody, on the lab's files."""
+    for f in ("one", "half", "mid", "two", "wide"):
+        (tmp_path / f"{f}.bps").write_text(f)
+    for k in ("k10", "k200"):
+        (tmp_path / k).mkdir()
+        for f in J.ABS:
+            (tmp_path / k / f).write_text(k + f)
+    (tmp_path / "known.json").write_text(json.dumps({**MC.KNOWN, "agent": "two", "fixed": "one"}))
+    m = program("dry_run")
+    cfg = m.config(str(tmp_path))
+    J.check_config(cfg)
+    assert all(R.RANGES["tuning"][0] <= x <= R.RANGES["tuning"][1] for x in (*cfg["seeds"]["test"], cfg["seeds"]["attack"]))
+    assert cfg["agents"]["council"].startswith("council:{mid}&map=1&") and cfg["agents"]["nobody"] == cfg["agents"]["council"] + "&kinds=none"
+    assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["council", "nobody"]
+    assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
+
+
+def test_the_free_check_before_anybody_pays(filled, monkeypatch, capsys):
+    m = program("free_check")
+    more, asked = {}, []
+
+    def run(cmd, **_):
+        table = cmd[cmd.index("--table") + 1].split(":")[0]
+        asked.append(cmd)
+        x, n = more.get(table, 0.0), 400
+        line = {"sessions": n, "minus": [{"a": 0, "b": 1, "sums": [n * x, n * (x * x + 900.0)]}]}
+        return m.subprocess.CompletedProcess(cmd, 0, json.dumps(line) + "\n", "")
+
+    monkeypatch.setattr(m.subprocess, "run", run)
+    filled()        # the settings come from settings.json, as the exam's do
+    argv = ["exam", "/x/mid.bps:/x/k10", "/x/mid.bps:/x/k10,/x/wide.bps:/x/k200", "400"]
+    assert m.main(argv) == 0 and "Nothing here stops the launch" in capsys.readouterr().out
+    assert [c[c.index("--seed") + 1] for c in asked] == ["1316648"] * 7 and len({c[c.index("--stream") + 1] for c in asked}) == 7
+    assert all(WITHOUT in c[c.index("--arms") + 1] for c in asked)
+    for table, x, stops in (("lone", 6.0, 2), ("lone", -6.0, 0), ("strong", -6.0, 2), ("strong", 6.0, 0), ("weak", 9.0, 0), ("learned", -9.0, 1)):
+        more.clear()
+        more[table] = x
+        assert m.main(argv) == int(stops > 0)
+        assert capsys.readouterr().out.count("STOP") == stops + int(stops > 0)

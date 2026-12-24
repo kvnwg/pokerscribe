@@ -255,12 +255,13 @@ COUNCIL_OPTIONS = {"salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": 
 COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
 
 
-def council_settings() -> dict:
-    """The council's frozen settings, all in words: its ``options``, the commit they were ``frozen in``, what somebody wins who
+def council_settings(x: Optional[dict] = None) -> dict:
+    """The council's frozen settings (``x``: made-up ones, for tests and the lab), all in words: its ``options``, the commit they were ``frozen in``, what somebody wins who
     knows the council and ``fakes weakness``, and, with memory, the ``owner on memory``: that it is enough if the attackers
     read it with empty notes. ``memory`` follows from the options."""
-    with open(COUNCIL, encoding="utf-8") as f:
-        x = json.load(f)
+    if x is None:
+        with open(COUNCIL, encoding="utf-8") as f:
+            x = json.load(f)
 
     def need(ok: bool, what: str) -> None:
         if not ok:
@@ -285,14 +286,14 @@ def council_settings() -> dict:
 
 # The council thinks for milliseconds where a file needs microseconds, so it plays fewer sessions (exam/council/PLAN.md, "Time and
 # price"). By memory: with it, the notes after each hand cost more than the decisions.
-COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 3000, "turned": 1500, "old": 300, "outside": 5000},
-                    True: {"strong": 3000, "weak": 2000, "turned": 600, "old": 200, "outside": 3000}}
+COUNCIL_SESSIONS = {False: {"strong": 5000, "weak": 1500, "turned": 2500, "old": 300, "outside": 5000},
+                    True: {"strong": 3000, "weak": 1000, "turned": 900, "old": 150, "outside": 3000}}
 NOT_A_FILE = "it runs on plain files only (the owner's rule), so fcpa6 and wide-T decide"
 
 
-def council(seed: int = COUNCIL_SEED) -> dict:
+def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     """The exam of the council on today's best, against today's best alone. There is no new file: the council plays today's best."""
-    have, x = our_files(), council_settings()
+    have, x = our_files(), council_settings(made_up)
     files = {n: have[n] for n in dict.fromkeys((FIXED, BEST, KNOWN["agent"]))}
     cfg = with_strangers(strong("council", f"The exam of the council on {BEST}, against {BEST} alone. Its settings were frozen in {x['frozen in']}.",
                                 seed, files, [{"name": "council", "br6": NOT_A_FILE}], [BEST], kept(), best=BEST, br6=BR6, old_tables=OLD_TABLES))

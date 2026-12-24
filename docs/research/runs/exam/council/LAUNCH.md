@@ -1,0 +1,104 @@
+# Launch: the council's exam (cap $__CAP__)
+
+`PLAN.md` says what it is. The manager launches it from the owner's Mac after the owner's yes, in this order. Stop at anything
+unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
+
+**Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
+or the repo. Write `<project>`, `<bucket>`, `<account>`.
+
+**Before step 1, all of these:**
+
+- The council's session has filled `settings.json` in this folder and frozen them, and its code is on main (pull request 351), with this folder.
+- The owner has said yes to this launch and its cap. If the version has memory, also the owner's word that it is enough if the attackers read it with empty notes
+  (`PLAN.md`, "Needs a decision", 2). It stands in `settings.json`, `owner on memory`.
+- R4 is still `BEST` in `tools/exam/make_config.py`. If the bigger tree's file was adopted first, stop: this page has R4's figures.
+
+On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
+
+**0. The free check, $0, on a free container, by the council's session** (`PLAN.md`, "Needs a decision", 1). The frozen settings play the exam's tables on small
+files, the other seating too. `BEST` is a lab file of our own, `STRANGER` one with other card tables, each with its card tables after a colon. It must end with
+`Nothing here stops the launch.` If it says STOP: no launch, and the owner hears it first.
+
+```bash
+cd ~/pokerscribe/engine && cargo build --release -p exam && cd .. && python3 docs/research/runs/exam/council/free_check.py engine/target/release/exam BEST BEST,STRANGER 1000
+```
+
+**1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
+
+```bash
+cd ~/pokerscribe && git switch main && git pull --ff-only && git status --short
+```
+
+**2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, and that
+`settings.json` is in it. While a setting is blank it refuses and names it.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/council/prepare.py settings && python3 docs/research/runs/exam/council/prepare.py sources
+```
+
+**3. The files in the bucket.** It prints five names with their sizes and ends with `all 5 files are there`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/council/prepare.py files
+```
+
+**4. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and a $__CAP2__
+budget. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env leftovers
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env check
+```
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env launch --dry-run
+```
+
+**5. Launch.** This step spends the money. In the background, never under a 10-minute limit.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env launch
+```
+
+**6. Watch over Spot stops**, in its own window, until it says the run finished.
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/exam-council && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env recover 2>&1 | tee -a ~/exam-council/recover.log
+```
+
+**7. The answer.** The scorecards, then the plan's own rule, and what the exam can't see. During the run it says what is missing.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env artifacts --download ~/exam-council/results --only 'exam-*.json' && python3 docs/research/runs/exam/council/prepare.py result ~/exam-council/results
+```
+
+**8. The clean-up check.** It must find no machine and no disk.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env leftovers
+```
+
+**9. B0 beside it**, $0, about 20 minutes on a free container or the Mac. It decides nothing.
+
+```bash
+cd ~/pokerscribe && .venv/bin/python -m pip install treys ./engine/crates/py && .venv/bin/python -m tools.exam.b0 --config ~/.config/pokerscribe/exam-council.json ~/exam-council/results
+```
+
+**10. The ledger's line**, then the result and the real cost in `experiments.md` and `MANAGER.md`, "Spend".
+
+```bash
+cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/exam-council.json --ledger docs/research/exam_ledger.csv ~/exam-council/results
+```
+
+**Afterwards, one pull request** with the result. `BEST` in `tools/exam/make_config.py` stays `"r4"`, whatever the answer is (`PLAN.md`, "Needs a decision", 4).
+`OLD_TABLES` there becomes `False` if this was the second exam with the seven old tables.
+
+**If something isn't as it must be**
+
+- **"The known reading didn't repeat"**, or a known bad version wasn't refused: no answer about anybody. Don't launch again. The owner
+  hears it first.
+- **`exam-refused.json`**: the outside bot's lock didn't hold. The run never starts it again. Don't launch again.
+- **Anything else**: look at the failed step first. The job goes on from where it stopped if it is started again.
