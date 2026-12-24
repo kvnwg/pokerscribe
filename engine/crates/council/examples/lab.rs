@@ -65,13 +65,19 @@ struct Clock {
     each: Mutex<Vec<f32>>,
 }
 
+/// Decisions slower than this are counted, in milliseconds.
+const GUARD: f32 = 250.0;
+
 impl Clock {
-    /// The middle decision, the slowest of the quickest 95% and 99%, and the slowest of all.
-    fn times(&self) -> [f32; 4] {
+    /// The middle decision, the slowest of the quickest 95% and 99%, and the slowest of all; how many took
+    /// longer than [`GUARD`]; and what the notes took after a hand, on average for each decision.
+    fn times(&self) -> ([f32; 4], usize, f32) {
         let mut each = self.each.lock().expect("no thread has died").clone();
         each.sort_by(f32::total_cmp);
         let at = |share: f64| each[((share * each.len() as f64).ceil() as usize).clamp(1, each.len()) - 1];
-        [at(0.5), at(0.95), at(0.99), at(1.0)]
+        let slow = each.iter().filter(|&&x| x > GUARD).count();
+        let notes = self.nanos.load(Ordering::Relaxed) as f64 / 1e6 - each.iter().map(|&x| x as f64).sum::<f64>();
+        ([at(0.5), at(0.95), at(0.99), at(1.0)], slow, (notes / each.len() as f64) as f32)
     }
 }
 
@@ -304,11 +310,12 @@ fn main() {
             "{:60} played {:+7.2} ± {:5.2}  priced {:+7.2} ± {:5.2}  changed {:5.2}%  {ms:7.3} ms a move",
             a.name(), played.0, played.1, priced.0, priced.1, 100.0 * sum(&|c| c.changed) / sum(&|c| c.moves)
         );
-    }    println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how often the time was up");
+    }
+    println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");
     for (arm, a) in arms.iter().enumerate() {
-        let [middle, most, nearly_all, slowest] = clocks[arm].times();
+        let ([middle, most, nearly_all, slowest], slow, notes) = clocks[arm].times();
         let struck = if arm > 0 { councils[arm - 1].struck() } else { 0 };
         let moves = clocks[arm].moves.load(Ordering::Relaxed);
-        println!("{:60} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {struck} of {moves}", a.name());
+        println!("{:60} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {slow} and {struck} of {moves}  {notes:.3}", a.name());
     }
 }
