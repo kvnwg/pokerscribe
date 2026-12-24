@@ -11614,6 +11614,20 @@ each (cards 1,317,119, weak tables 1,316,618). Each move is priced against our f
 - **The prices check out:** formula gives 0.33 a hand by the sums and loses 0.30 ± 0.04 at the table, amateur 0.17 and 0.16 ± 0.05, learned 0.34 and 0.41 ± 0.05.
 - Nothing is built. It is the best next idea if a safer council is wanted.
 
+## "Pays first": a safer council passes its three bars (24 Dec 2026, $0)
+
+The frozen council with one rule more: it acts only against players who have paid for it with mistakes in shown hands (`pays=0.06&credit=7.5`, off by default). Plan and bars, written before: `runs/council/PLAN.md`, "Pays first".
+Lab file, bb/100, one standard error, seeds 1,317,117, 1,317,128 to 130 and 1,317,148 to 158.
+
+- **Weak players: +12.2 ± 0.6**, the frozen version +16.6 ± 0.7 on the same cards (three kinds, 300 sessions each). It keeps 73.4% ± 2.0%; two thirds were asked for.
+- **Strong strangers: +0.28 ± 0.16** (200 sessions).
+- **The two-step attack: at most +1.6 ± 0.9**, five allowed, from the best of eight attacks; the frozen version loses +18.4 ± 4.3. The best one lives on the credit of 7.5 big blinds and stops. Paying for more hands loses.
+- **A kind of weak player it wasn't built on: +30.3 ± 2.9**, 84% ± 4% of the frozen version's win (167 sessions, read once, after the freeze).
+- **One council among four weak players and a faker:** a strike wins +0.011 ± 0.010 big blinds a hand (216,000 hands a side). So alone, the frozen version loses only about 1.1 ± 0.9 a session, this one 0.5 ± 0.4. The 18.4 needs five of
+  them at one table.
+- **Who leaves and comes back under a new name** gets the credit again: about 2 per 100 hands from one council alone, 7 to 11 from five. A credit that grows with the hands would close it.
+- **It costs 4.4 at the weak tables**, more than 2, so which of the two is used is the owner's decision. Frozen at 97198bb2 (`runs/council/FROZEN_PAYS.md`). Nothing is adopted.
+
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
 S_off against its own base file in the same seat, on the same deals, among five strangers (files that sort cards

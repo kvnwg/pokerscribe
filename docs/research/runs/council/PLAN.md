@@ -953,6 +953,20 @@ LBR6's deals, weak tables 1,316,626.
 
 **What I expect:** 0.03 to 0.08. Whatever comes out, the bars and the settings stay as they are.
 
+**The result (24 December 2026, 17:08 UTC): a strike wins almost nothing there.** 36 sessions, 216,000 hands a side, in big blinds a hand:
+
+| The four others | The strike wins more from the council than from our file |
+| --- | --- |
+| formula | +0.005 ± 0.016 |
+| amateur | +0.019 ± 0.016 |
+| learned | +0.011 ± 0.017 |
+| **together** | **+0.011 ± 0.010**, at most 0.030 (95%) |
+
+- **That is far below 0.06, so paying doesn't pay there either.** The credit's 125 hands cost us about 0.5 ± 0.4 bb/100 over a session.
+- **The frozen version, alone at such a table, would lose about 1.1 ± 0.9** over a session. So its 18.4 is a matter of five of them at one table. Alone it is a small leak.
+- The gate was open to the faker after 5 hands in 35 of the 36 sessions, and to 4 or 5 of the five players in all of them.
+- My fear was that a strike wins more where the gate opens more often. It doesn't. My reading: with four weak players there the chips come from them; fcpa6 wins about 1.2 a hand from that table whoever sits in our seat.
+
 ### The blind reading of the safer version, written before it ran (24 December 2026, 16:44 UTC)
 
 The three bars hold, the version is frozen (`FROZEN_PAYS.md`). So one reading at the kind of weak player that a session wrote without knowing the council (`gut`), on fresh seeds: 167 sessions of 300 hands, five such players, the same cards for the plain
@@ -963,6 +977,31 @@ file, the frozen version and this one, priced, the chips beside it. Cards 1,317,
 
 One reading, and the version stays as it is. The kind isn't new to the council's work any more: the frozen version was read there this morning. But nothing in the rule for the account was chosen on it. **I expect** about 80%: these players open the gate
 sooner, play more hands and give more away.
+
+**The result (24 December 2026, 17:20 UTC): it holds.** Read once, bb/100 more than the plain file on the same cards:
+
+| | Priced | Chips |
+| --- | --- | --- |
+| The frozen version | +36.1 ± 3.0 | +31.7 ± 4.8 |
+| **The safer version** | **+30.3 ± 2.9** | +28.2 ± 4.9 |
+
+It is 10.6 errors above the plain file and keeps **84% ± 4%** of the frozen version's win; two thirds were asked for. The frozen version's first reading there was +32.3 ± 2.8, so it repeats. The copies of the players made all 1,507,533 moves.
+
+### The owner's choice, both versions side by side
+
+| bb/100, lab file | Frozen version | Safer version |
+| --- | --- | --- |
+| **Won from one weak player** | 3.3 (at the blind kind 7.2) | 2.4 (6.1) |
+| **Lost to one faker who knows the rule**, over a session: five of ours at the table | 18.4 ± 4.3 | 1.6 ± 0.9 |
+| the same, one of ours among four weak players | 1.1 ± 0.9 | 0.5 ± 0.4 |
+| **Lost to one who leaves and comes back**, per 100 hands: five of ours at the table | 18.4 (leaving brings them nothing) | 7 to 11 |
+| the same, one of ours alone | about 1 to 4 (leaving brings them nothing) | about 2 |
+
+- **If one of ours always sits alone, the frozen version wins more**, even with a faker beside it: about 3.3 from each of four weak players less 1 is 12, the safer one comes to about 9.
+- **If several of ours may share a table, the safer version** is the right one: there the frozen one can lose all it wins.
+- **What the figures can't say:** fcpa6 isn't the best attacker there could be. Against a better one the frozen version is open for the whole session. The safer one limits the hands, not the loss in a hand: on the credit
+  25 open hands a session among five of ours, 125 for one alone, and every further one has to be paid for. If a better attacker won more than 0.30 a hand from five of ours (fcpa6 wins 0.17), paying would begin to pay.
+- Taking the safer version costs 4.4 bb/100 at the weak tables, more than 2, so this is the owner's decision.
 
 ## Part 5's measurement, written before it ran
 

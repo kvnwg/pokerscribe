@@ -1,27 +1,24 @@
-# Handover: the council, frozen
+# Handover: the council, two frozen versions
 
-24 December 2026. For the session that goes on from here. Read this, then `FROZEN.md`, `FOR_THE_EXAM.md` and, where you need it, `PLAN.md`.
-$0 spent. All work is on `claude/council-5` (pull request 351), which holds pull requests 331, 333 and 334 too. Only that one gets merged.
+24 December 2026, evening. For the session that goes on from here. Read this, then `FROZEN.md`, `FROZEN_PAYS.md`, `FOR_THE_EXAM.md` and, where you need it, `PLAN.md`. $0 spent. The code is on main (last change to it: 97198bb2).
 
 ## Where it stands
 
-- **Parts 1 to 6 are done, and the settings are frozen:** *with* memory, hedge 0.3 (`FROZEN.md`). It is no adoption.
-- **It isn't safe against somebody who has our file and knows its rule:** +18.4 ± 4.3 bb/100 to a faker, the line was +5. Two cures failed: a cap on what one hand
-  may say, and a heavier hedge. No third one was tried, on purpose.
-- **The owner decides** whether it may sit the exam with that on its label (`PLAN.md`, "For the owner").
-- **The blind check** at a kind of weak player nobody here had seen: `PLAN.md`, "The blind check".
-- **Any change to a move of the council needs a new freeze.** A test ties the frozen name to the version that was measured.
+- **Two versions are frozen, neither is adopted.** The first one, *with* memory, hedge 0.3 (`FROZEN.md`), wins +16.4 at the weak kinds, and five of them at a table lose +18.4 ± 4.3 to somebody who has our file and fakes weakness. **The safer one**, "pays first"
+  (`FROZEN_PAYS.md`), wins +12.2 and loses +1.6 ± 0.9. It passed its three bars and the blind reading.
+- **The owner decides** which of them sits the exam and which is ever used: `PLAN.md`, "The owner's choice, both versions side by side".
+- **Any change to a move of the council needs a new freeze.** Tests tie the frozen names to the versions that were measured.
 
 ## What is open
 
-1. The owner's word on the exam. The exam's own session fills in its settings from `FROZEN.md`; `FOR_THE_EXAM.md` has the costs and what each question can say.
-2. "Pay first" with shown cards is measured: not proven, but close with the strict book (`PLAN.md`, "The result: not passed"). It is the best next idea if the
-   owner wants a safer council. Three free steps are named there. Nothing of it is built.
+1. The owner's word. The exam's lines for both versions are in `docs/research/runs/exam/outside/`.
+2. Not tried: a faker on the outside bot's file, and an attacker better than fcpa6.
+3. A credit that grows with the hands played would close the trick of leaving and coming back. Not built, and a new version if it is.
 
 ## The lab
 
 It lives in the session's container and is gone with it. To make it again, build `blueprint`, `abstraction-build`, `search` and the
-council's examples `lab` and `warm` in `engine/`, then:
+council's examples `lab`, `warm`, `faker` and `lone` in `engine/`, then:
 
 ```
 echo 1 > /proc/sys/vm/overcommit_memory; echo never > /sys/kernel/mm/transparent_hugepage/enabled
@@ -57,6 +54,9 @@ gifts --file "$F?$O" --who "formula,amateur,learned,file,limps:1,limps:1:20,file
 python3 shown.py hands.csv
 ```
 
+**The safer version's runs** are the scripts in `pays/`, run from the lab's folder with the programs in `p7/`: `p7.sh weak|strangers` (bars 1 and 3), `p7b.sh acts|strikes|alone|fakers|wise` (bar 2), `p7c.sh` (one council among weak players). `pays.py --bars` and
+`--attack` read them. The blind reading: `blind/README.md`.
+
 ## Good to know
 
 - **The readers.** `read.py` for the lab's rows (all versions, `--sets` for part 2, `--choice` for part 6). `attack.py` for LBR6's: a folder of
@@ -72,3 +72,5 @@ python3 shown.py hands.csv
 - `tests/common/toy.rs` is the strategy the stored hands were played on. If it changes, they no longer fit.
 - One oddity of the prototype is kept: every learned type uses the bet sizes of the first library file.
 - Seeds: the table at the end of `PLAN.md`.
+- **Notes files of a version with an account** carry it as a last number, and the frozen version doesn't load them. `cut -d' ' -f1-538` takes it off.
+- **A strike at five open councils takes about two minutes** for 600 deals on 4 threads. Count with that before planning a list.

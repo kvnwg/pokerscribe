@@ -31,10 +31,16 @@ bar 1 were played again with `97198bb2`, and none of the 32 rows differs. Any ch
 | 2. The two-step attack, five councils | at most +5 bb/100 over a session | **+1.6 ± 0.9**, the best of eight attacks |
 | 3. Five strong strangers, 200 sessions | lower 95% bound above -1 | **+0.28 ± 0.16**, lower bound -0.05 |
 
+Beside the bars:
+
+- **The blind reading** at a kind of weak player it wasn't built on, once, after the freeze: **+30.3 ± 2.9**, 84% ± 4% of the frozen version's win on the same cards.
+- **One of ours among four real weak players and a faker:** a strike wins +0.011 ± 0.010 big blinds a hand, so a session costs us about 0.5 ± 0.4 bb/100.
+- **On the outside bot's file** (another session's trial, `../outside_bot/COUNCIL_ON_B.md`): +10.6 ± 0.8 at the three weak kinds, the frozen version +14.3 ± 0.9.
+
 **The label:**
 
-> Wins about 2.4 bb/100 from each weak player within 300 hands, where the version without the account wins about 3.3. Five of them at one table lose about 1.6 bb/100 to somebody who has our file, knows this rule and fakes weakness. Somebody who keeps leaving and
-> comes back under a new name takes about 2 per 100 hands from one of them alone, and 7 to 11 from five.
+> Wins about 2.4 bb/100 from each weak player within 300 hands, 1 less than the version without the account. Somebody who has our file, knows this rule and fakes weakness takes about 1.6 from five of ours over a session, about 0.5 from one alone among weak players.
+> If they keep leaving and come back under a new name: about 2 per 100 hands from one alone, 7 to 11 from five.
 
 **For the exam's page** (`../exam/outside/council-pays-first.json`):
 
@@ -42,10 +48,10 @@ bar 1 were played again with `97198bb2`, and none of the 32 rows differs. Any ch
 {
  "options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "frozen in": "97198bb2",
- "label": "Wins about 2.4 bb/100 from each weak player within 300 hands, 1 less than the version without the account. Somebody who has our file, knows this rule and fakes weakness takes about 1.6 from five of them over a session. If they keep leaving and come back under a new name: about 2 per 100 hands from one alone, 7 to 11 from five.",
+ "label": "Wins about 2.4 bb/100 from each weak player within 300 hands, 1 less than the version without the account. Somebody who has our file, knows this rule and fakes weakness takes about 1.6 from five of ours over a session, about 0.5 from one alone among weak players. If they keep leaving and come back under a new name: about 2 per 100 hands from one alone, 7 to 11 from five.",
  "fakes weakness": "+1.6 ± 0.9",
  "how": "it limped until the councils opened, struck for as long as the credit of 7.5 big blinds lasted, and then played our file; paying for more hands loses (-5.4 ± 1.7 at best)"
 }
 ```
 
-All figures come from our lab file of 16 million rounds. On the outside bot's file the frozen version's trial and the exam say more.
+The figures of the label come from our lab file of 16 million rounds. No faker has been tried on the outside bot's file.
