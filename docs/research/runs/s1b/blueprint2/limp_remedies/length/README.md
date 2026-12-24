@@ -1,9 +1,13 @@
 # Limped pots: does longer training change the picture? (item 1 of the limp review)
 
+**No, L2 was not judged unfairly because it was undertrained.** Trained eight times longer, its lead over
+today's tree stays at about +1.1 bb/100 while the lead of full limps (M) grows to +2.59, so L2 falls 1.50
+behind M. Longer training does not close the hole the exploiter finds in either tree.
+
 **Read at 512M on 24 Dec 2026, $0.** Pre-registered in `../PREREG_LENGTH.md`; three trees (in S
 only the small blind may limp, today's rule; in M every seat may; in L2 only the cutoff, button and small
 blind, two a pot), each trained to 64M, 128M, 256M and 512M iterations at lab scale. Seeds 1, 3 and 4 at 512M,
-seeds 1 to 4 below it. Draft PR #297. It decides nothing: no gate, rule, agent or B0 changes.
+seeds 1 to 4 below it. PR #297. It decides nothing: no gate, rule, agent or B0 changes.
 
 ## The answer
 
@@ -102,13 +106,29 @@ study's two trainings, not their length.
   `analyze.py`'s figures there; it was written after the reading, when the block was seen to stop. The
   one place it matters is rule 5: "falls" to 256M on four seeds, "no clear change" to 512M on three.
 - **The shared-deck term is missing from the Tab and exploiter figures at 512M**: it is measured from
-  seeds 1 and 2, and seed 2 is not there yet. With the 256M value put in, no label changes
+  seeds 1 and 2, and seed 2 was not read there. With the 256M value put in, no label changes
   (`results/rules-512M.txt`). Below 512M it is small, and the evaluation SE itself is checked
   (`se_check.py`).
 
-**Seed 2 at 512M** is the registered extra ("and 2 if time allows"). It is training and should be read
-about 06:00 UTC on 25 Dec. It will be added by the same rules whatever it shows, beside this reading,
-which stays.
+**Seed 2 at 512M was not run.** It was the registered extra ("and 2 if time allows"). The manager called
+it off on 24 Dec, after the reading above, because no new limp work is planned. Its training had run for
+six minutes past 256M; it was stopped at 14:53 UTC and nothing of it was read.
+
+## What it changes in the synthesis draft (#299)
+
+Sentences of `../../../limp_review/design/SYNTHESIS.md` as of b218416c. That draft has since been overtaken:
+the next file's tree is chosen (`../../../../tree_choice/RESULTS.md`), and it is not L2's.
+
+| Where | What it says | After 512M |
+|---|---|---|
+| Section 1's table | "More training won't close the hole": unsupported | **Changes: supported at lab scale**, to 512M, for M and L2 |
+| Finding 13; section 4, "Lab scale" | Limps' strength appears only from 256M | **Confirmed for M** on fresh seeds. Not for L2, which is ahead of S at 64M already |
+| End of section 2; section 4 | Open: whether the leak shrinks with training | **Answered: no clear change** per 100 hands, 64M to 512M. The loss per such pot was not read here |
+| Finding 5; section 3 | What is left may be undertraining, buckets or both | **Weakened:** eight times the training did not shrink it in M or L2. The trees with the added raise were not trained here |
+| Section 5, row 3 | L2's lead over S is about 0.6 of M's | **Changes:** 0.5 at 256M on four seeds, 0.4 at 512M |
+| Section 7.1, the gap and the preliminary look | "It points to b" (L2 grows less than M) | **Still points to b, but the label is not b.** Rule 3 reads "no clear difference" at 512M, so by the table it is row f, no change. Rows c, d and e do not happen |
+| Section 9.1, "item 1 says a" | L2W could then replace the first choice | **Not met:** nothing here shows L2 growing as M does |
+| Section 9.1, "item 1 doesn't find L2 growing less than M" | One condition for L2W as a last resort | True by the label only. It should not be used as evidence for L2W |
 
 ## Transfer to full size (section 10)
 

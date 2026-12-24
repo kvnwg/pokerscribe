@@ -11868,7 +11868,8 @@ pre-registered in `../PREREG_LENGTH.md`. Seeds 1, 3 and 4 at 512M, 1 to 4 below 
 - **After the fact, by table:** longer training gains most at stations at every length. At maniacs it gains to 256M, nearly stops by 512M and
   points down after it (-2.26 ± 0.98 to 2,048M, 95% -4.8 to +0.3).
 - `analyze.py`'s rules block stops at 256M while seed 2 has no 512M; `rules_512.py` applies the same rules at the registered top.
-- Seed 2 at 512M is a registered extra, still training; it is added by the same rules whatever it shows.
+- Seed 2 at 512M, a registered extra, was called off after this reading (no new limp work) and stopped unread. What the reading changes in
+  the synthesis draft (#299) is in the README.
 - Cost: $0 (three containers). Five gaps, no reading opened twice (the README's table).
 
 ## Research notes (paraphrased, with sources)
