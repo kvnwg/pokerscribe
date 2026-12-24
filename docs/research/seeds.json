@@ -752,6 +752,14 @@
       "date": "2026-12-23"
     },
     {
+      "name": "exam-strangers",
+      "milestone": "later",
+      "seeds": [1317261, 1317280],
+      "use": "The exam's two full-size strangers (docs/research/runs/exam/strangers/), $0 here. Our own second stranger: its card tables 1,317,261; its full-size training 1,317,262 and what that job plays 1,317,263 to 1,317,267; the free check at lab scale 1,317,268 to 1,317,274 (card tables, trainings, matches, attackers, each named in the plan). The outside bot at the exam's table: speed and dry runs outside the exam's own seeds 1,317,275 to 1,317,277 (timed, never read for strength). 1,317,278 to 1,317,280 held. Exam tables use the exam's tuning seeds 1,316,640 to 1,316,649. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/exam/strangers/README.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "trainer-average",
       "milestone": "later",
       "seeds": [1317361, 1317400],
