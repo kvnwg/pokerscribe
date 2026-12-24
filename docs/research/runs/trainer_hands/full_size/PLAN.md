@@ -1,7 +1,8 @@
 # One full-size file: the bigger tree, 128 hands a deal (cap $6)
 
 **Not launched. Only worth launching if two free tests pass**, both running on 24 December 2026: the bigger tree at 200 card groups (`../NEXT.md`, its four rules) and the three-player table
-(`../PLAN.md`). **RESULT OF BOTH: open.** A draft, not yet reviewed by a fresh session.
+(`../PLAN.md`). **The three-player table: read, the lead lasts** (128 hands +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and more than 4 times less computing for the same strength;
+`../RESULTS.md`). **The bigger tree: RESULT open.** A draft, not yet reviewed by a fresh session.
 
 ## What the money buys
 

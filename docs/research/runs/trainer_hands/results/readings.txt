@@ -122,3 +122,7 @@ three-one-4    edge  -0.72 ± 0.06   alone  -0.74 ± 0.25   the stranger alone  
 three-128-4    edge  +3.11 ± 0.06   alone  +3.03 ± 0.24   the stranger alone  -3.19 ± 0.24   400,000 deals   minus three-all-4: +0.64 ± 0.03 (z +19.1)
 17:34:56 THREE DONE
 17:34:56 six-mwi, speed
+{"gb":9.62,"leg":0,"per_second":12360.0,"rounds":741744,"way":"128"}
+{"gb":11.54,"leg":1,"per_second":13101.0,"rounds":786226,"way":"128"}
+{"gb":12.58,"leg":2,"per_second":11690.0,"rounds":701692,"way":"128"}
+17:38:07 six-mwi, 128 hands, about 28056000 rounds
