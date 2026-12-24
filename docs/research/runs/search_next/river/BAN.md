@@ -12,7 +12,7 @@ card groups, and it plays 8 times as many rounds. It leaves the flop and the tur
 
 ## What is shown already, on lab files with 10 card groups
 
-- **In chips:** 12,000 sessions on six files. Searching big pots too costs nothing among strangers (+0.1 ± 0.05 over pots of two alone), nor at any of the weaker tables. At stations it wins +19.7 ± 1.4.
+- **In chips:** 12,000 sessions on six files. Searching big pots too costs nothing among strangers (+0.11 ± 0.05 over pots of two alone), nor at any of the weaker tables. At stations it wins +19.7 ± 1.4.
 - **On paper:** on 60 rivers of three at stations it gives up 0.27 big blinds a spot, the version with the focus 0.24, the file 1.10.
 - **For attackers:** they can ask it everything. The version with the focus can't be tested that way.
 
