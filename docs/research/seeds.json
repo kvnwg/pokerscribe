@@ -817,6 +817,17 @@
       "use": "The bigger tree, six-mwi, with 128 hands a deal against today's tree, both with 60 card groups: six pairs of trainings on six free machines (docs/research/runs/trainer_hands/pairs/README.md, $0). Machine M (1 to 6) has S = 1,317,461 + 20 (M - 1): its stranger's training S, the bigger tree's S+1, today's tree's S+2, matches among strangers S+3, LBR6-fcpa6 S+4, the seven old tuning tables S+5 to S+11, bets off the menu S+12 to S+14; the exam's weak kinds on 1,316,685 + M of its tuning range. The strangers' card tables 1,317,477, the same on every machine. The trial with tiny sizes, never read for strength, 1,317,581 to 1,317,600. Registered before any of them is used.",
       "registered_in": "docs/research/runs/trainer_hands/pairs/README.md",
       "date": "2026-12-24"
+    },
+    {
+      "name": "council-room",
+      "milestone": "later",
+      "seeds": [
+        1317721,
+        1317780
+      ],
+      "use": "How much is left at the exam's weak tables and which step of the council leaves it (docs/research/runs/council/room/PLAN.md, $0). The two lab files' trainings 1,317,721 and 1,317,722; 200 others of a weak kind's maker 1,317,723; trials 1,317,724, never counted; counted cards 1,317,731 (formula), 1,317,732 (amateur), 1,317,733 (learned), 1,317,734 (very loose amateurs); 1,317,735 to 1,317,780 for follow-ups. Weak players from the exam's tuning range: 1,316,605 for tests and trials, 1,316,608 for the three kinds, 1,316,654 for the very loose. The measuring program refuses every other seed. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/council/room/PLAN.md",
+      "date": "2026-12-24"
     }
   ]
 }
