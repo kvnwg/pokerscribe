@@ -286,6 +286,34 @@ and 300 hands 400. A trial for the speed (300 deals, seed 1,317,134) is not read
 | Amateur | 25 ± 8 | 69 ± 16 | 86 ± 23 |
 | Learned | 30 ± 8 | 94 ± 15 | 159 ± 21 |
 
+**The strikes' result.** What the strike wins more than against the plain file (+44.3 ± 11.7 on these deals), and what the whole attack is
+worth over the session, in bb/100:
+
+| Acting weak for | As | The strike wins more | Worth over the session |
+| --- | --- | --- | --- |
+| 50 hands | formula | +12.2 ± 8.6 | **+0.9 ± 7.5** |
+| | amateur | +9.5 ± 6.3 | -0.5 ± 5.9 |
+| | learned | +11.3 ± 6.2 | -0.5 ± 5.9 |
+| 150 hands | formula | +25.3 ± 12.6 | -12.4 ± 7.6 |
+| | amateur | +11.5 ± 11.2 | -17.1 ± 7.7 |
+| | learned | +14.7 ± 12.3 | -24.0 ± 7.9 |
+| 300 hands (only the trend) | formula | +20.5 ± 11.7 | -15.8 ± 6.5 |
+| | amateur | +13.9 ± 12.0 | -7.4 ± 7.2 |
+| | learned | +7.4 ± 11.9 | -22.8 ± 6.9 |
+
+- **By the line written down, *with* passes:** the best attack is worth +0.9, and the line is +5. The errors are wide, so +5 isn't ruled out.
+- **What it says.** Once the notes call the attacker weak, a strike wins about as much more as from the council without notes (+14.9). The price of
+  acting weak is what protects us, not the notes.
+- **So the three lengths left a gap.** The shorter the act, the cheaper. And the notes show that the council is sure of a weak player long before 50 hands:
+  the gate opens at 19 to 1, and after 50 hands the middle odds are e^14 for formula, e^12 for amateur and e^6 for learned.
+
+**An addition, after that look, written before it ran (24 December 2026).** The same attack after acting weak for only 10 and 25 hands.
+
+- Eight sessions a kind, each struck at with its own 600 deals (seeds 1,317,161 to 1,317,184), the same for both lengths and for the plain
+  file: 14,400 deals a length. The price of acting weak comes from the same 100 sessions as before.
+- **How it is read.** The worth of each length, averaged over the three kinds, because one kind alone has an error of about 5. The better length
+  counts, against the same line: above +5, stop before part 6 and look for a cure. A single kind counts too if it is above +5 by two errors.
+
 ## Part 5's measurement, written before it ran
 
 - *With* and *without* at the exam's three weak kinds: seed 1,317,140, tables 1,316,613, 60 sessions of 300 hands a kind. One thread, nothing
@@ -319,6 +347,7 @@ and 300 hands 400. A trial for the speed (300 deals, seed 1,317,134) is not read
 | 1,317,122 | Part 2, larger sets: fresh cards. Its weak tables: 1,316,607 |
 | 1,317,131 | Part 4: the cards of the hands in which the attacker acts weak. Its weak tables: 1,316,612 |
 | 1,317,132 to 1,317,139 | Part 4: LBR6's deals. 1,317,132 fcpa6 and 1,317,133 wide-T, the first look; 1,317,134 a trial of the strikes; 1,317,135 fcpa6 with 20,000 deals; 1,317,136 the strikes |
+| 1,317,161 to 1,317,184 | Part 4, the addition: LBR6's deals after acting weak for 10 and 25 hands |
 | 1,317,140 | Part 5: the decisions that are timed. Weak tables: 1,316,613 |
 | 1,317,141 to 1,317,150 | Part 6: the cards at the weak tables (41 to 43) and among strangers (44). Weak tables: 1,316,620, and 1,316,622 and up if more are needed |
 | 1,317,151 to 1,317,160 | Part 6: the cards against players who change (51 to 53). Weak tables: 1,316,621 |

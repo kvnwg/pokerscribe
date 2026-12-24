@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reads part 4's runs of `search lbr6`: `attack.py DIR` (several strategies, the same deals) and
-`attack.py --strikes DIR PRICES` (the two-step attack). The deal is the unit; differences are paired.
+`attack.py --strikes DIR PRICES` (the two-step attack). `attack.py --short DIR` reads the same attack after 10 and 25 hands,
+where each session has its own deals. The deal is the unit; differences are paired.
 
 DIR holds `NAME.json` and `NAME.csv` (`--out`, `--deal-rows`) as `runs/council/PLAN.md`, part 4, names them.
 PRICES is a file with a line "KIND HANDS BIG_BLINDS SE" for each half of acting weak (`warm`).
@@ -8,6 +9,7 @@ PRICES is a file with a line "KIND HANDS BIG_BLINDS SE" for each half of acting 
 import csv
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -43,7 +45,7 @@ def show(m, e):
 def main(folder):
     for settings, full in DEALS.items():
         first = None
-        for name in ["random", "drawn", "council", "pure", "hundredth", "thousandth"]:
+        for name in ["random", "drawn", "council", "with", "pure", "hundredth", "thousandth"]:
             path = Path(folder) / f"{settings}_{name}.json"
             if not path.exists():
                 continue
@@ -90,5 +92,34 @@ def strikes(folder, prices):
         print(f"{hands:4} hands, the three kinds: the strike wins {show(*read(whole))} more")
 
 
+def worth(bb, se, gain, error, hands, session=300):
+    """The attack over the whole session, in bb/100: what acting weak costs and what the strike wins more."""
+    left = session - hands
+    return (bb + gain * left / 100) / session * 100, math.hypot(se, error * left / 100) / session * 100
+
+
+def short(folder):
+    """DIR holds `warm.log` (the prices), `plain_KIND_SESSION` and `KIND_SESSION_HANDS`."""
+    folder = Path(folder)
+    price = {}
+    for kind, hands, bb, se in re.findall(r"^(\w+) for (\d+) hands: (\S+) ± (\S+) big blinds", (folder / "warm.log").read_text(), re.M):
+        price[kind, int(hands)] = (float(bb), float(se))
+    load = lambda p: deals(p.with_suffix(".csv"), json.loads(p.read_text()))
+    by = {}
+    for path in folder.glob("[!p]*_*_*.json"):
+        kind, session, hands = path.stem.split("_")
+        by.setdefault((kind, int(hands)), []).extend(minus(load(path), load(folder / f"plain_{kind}_{session}.json")))
+    for hands in sorted({h for _, h in by}):
+        lines = []
+        for kind in sorted({k for k, h in by if h == hands}):
+            (bb, se), (m, e) = price[kind, hands], read(by[kind, hands])
+            lines.append((bb, se, m, e))
+            print(f"{hands:3} hands {kind:8} {len(by[kind, hands])} deals  acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
+        n = len(lines)
+        bb, m = (sum(x[k] for x in lines) / n for k in (0, 2))
+        se, e = (math.sqrt(sum(x[k] ** 2 for x in lines)) / n for k in (1, 3))
+        print(f"{hands:3} hands, the {n} kinds: acting weak {bb:+6.1f} ± {se:4.1f} bb   the strike wins {show(m, e)} more   worth {show(*worth(bb, se, m, e, hands))}")
+
+
 if __name__ == "__main__":
-    strikes(*sys.argv[2:]) if sys.argv[1] == "--strikes" else main(sys.argv[1])
+    {"--strikes": strikes, "--short": short}[sys.argv[1]](*sys.argv[2:]) if sys.argv[1].startswith("--") else main(sys.argv[1])
