@@ -215,8 +215,18 @@ give an error of 1.0, 1.7 and 1.5 with both tests together.
 The whole job at small size, with today's best and the fixed file different. One training of the 10-group game, saved four times,
 stands in for them (after 2 minutes the fixed file, after 4 today's best) and for three versions with known answers: `two` (8 minutes) is
 better than both, `again` is today's best under a second name, `half` (3 minutes) is better than the fixed file only.
-It takes over an hour on 4 cores (the exact time follows from the run now going), and 80 minutes more once for the files (70 for the one with 200 card groups). It needs 16 GB of
+It takes 72 minutes on 4 cores (49 of them the tables, 8 the attackers, 5 BR6), and 80 minutes more once for the files (70 for the one with 200 card groups). It needs 16 GB of
 disk. Seeds: the table below. Never a judging seed.
+
+What it must say, and said on 24 Dec 2026:
+
+| Version | Over today's best: strong files, weak tables | Over the fixed file | Verdict |
+| --- | --- | --- | --- |
+| `two` | +1.30 ± 0.12, +0.96 ± 0.10 | +3.39 ± 0.16, +2.73 ± 0.13 | both questions won, nothing failed; "not yet", because two attackers are too short at this size |
+| `again` | exactly 0 at every table and seating | +2.09 ± 0.13, +1.77 ± 0.11 | not adopted |
+| `half` | -0.99 ± 0.10, -0.53 ± 0.08 | +1.10 ± 0.12, +1.25 ± 0.09 | not adopted: it is better than the fixed file, and four limits against today's best refuse it |
+
+`twin` read 0, the known reading came back the same, the four bad versions were refused, and nobody made an illegal move.
 
 The audit's quick trainer isn't part of our engine, so it is built in a copy:
 
