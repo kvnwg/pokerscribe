@@ -257,7 +257,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
   `docs/research/runs/s0/spot_bank.md`), `policynet` (the neural ladder's N1: heads-up short-stack
   game, observation, network forward pass and mixture agent; `docs/research/runs/n1/`), `exam` (the exam's weak tables: three kinds of players on three seed ranges), `outside` (seats a bot
   somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `council` (the file, and four kinds
-  of model of weaker players that must agree before it plays another move), `py` (Python
+  of model of weaker players that must agree before it plays another move),
+  `gut` (a fourth kind of weak player, written blind to test the council), `py` (Python
   bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
@@ -272,6 +273,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **24 Dec 2026**: the council with memory is frozen (`docs/research/runs/council/FROZEN.md`), not adopted: far better at weak
+  tables, but somebody who holds our file can fool it. Whether it may sit the exam is Kevin's word.
 - **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): the base file now, and today's best in
   the exams that follow. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
 - **23 Dec 2026**: Kevin approved the engineering audit's plan (all ten decisions; the one about a
