@@ -45,6 +45,9 @@ Two switches come on top (`notes.rs`):
 - **Notes.** After each hand of a session, how well did each model foretell each player? The twelve that fit
   best are asked. Notes end with the session.
 - **Gate.** The council may act only when everybody still in is 95% sure to be unlike our file.
+  - `loudest=1` caps what a single hand may say for "not like us": a factor of e at most, the hand being played included. What it says for
+    "like us" isn't capped, so the gate closes faster than it opens. Without the cap one odd hand can open it, a limp for example,
+    and an attacker can use that (`docs/research/runs/council/PLAN.md`, part 4). Off by default.
 
 ## Use
 
@@ -85,6 +88,7 @@ search lbr6 --settings fcpa6 --against 'council:FILE?tables=DIR&map=1&salt=1&hom
   really held is always judged. `seldom=N` sets another bar than 0.001, and 0 judges every hand.
 - **With notes**, the attacker needs to know what the council knows. `frozen=NOTES@SESSION@HANDS` gives it notes that stay as
   they are, one council a place. `examples/warm.rs` makes them: somebody acts weak among five councils for a while.
+  Its `--odds` tells after every hand how sure each council is that a player isn't like our file.
 
 LBR6's report counts the spots and the time (`council` in its JSON). What a reading costs: `docs/research/runs/council/PLAN.md`.
 
@@ -97,4 +101,5 @@ LBR6's report counts the spots and the time (`council` in its JSON). What a read
   one. An ignored test does all this on a real strategy file (`COUNCIL_FILE`).
 - **What the attackers read** (`tests/strategy.rs`) is what it plays: at the table, for all hands at once, and with frozen
   notes in the next hand of a session.
+- `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
