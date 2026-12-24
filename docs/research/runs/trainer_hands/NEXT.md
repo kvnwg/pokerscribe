@@ -54,7 +54,7 @@ So with the new trainer the bigger tree isn't behind at equal time. But at 10 gr
   one of the ten tables, and the owner sees first if more than 5% of its decisions at the weak kinds are off its tree. The bots that always raise the pot will probably go to the owner: this tree was 29.6 behind there before.
 
 **Read at 21:42 UTC, once: B holds.** At the exam's three weak kinds the bigger tree is +1.85 ± 0.30 ahead, over ten weaker tables +3.31 ± 0.24, among strangers +0.11 ± 0.07, and fcpa6 wins 2.84 ± 0.50 less from it. **More card groups didn't make it worse:** with
-10 groups it was +3.66 ± 0.33 over ten weaker tables (not the same ten) and -0.51 ± 0.11 among strangers that read a limp as a raise, the kind met here. A holds by its rules, with a remark for the owner. C, the same with the safer council on both files, is open.
+10 groups it was +3.66 ± 0.33 over ten weaker tables (not the same ten) and -0.51 ± 0.11 among strangers that read a limp as a raise, the kind met here. A holds by its rules, with a remark for the owner. C, the same with the safer council on both files, holds too: +3.03 ± 0.45 at the three weak kinds (22:29 UTC, `pairs/COUNCIL.md`).
 
 **What was tried first is below, for the record. None of it left a result that anybody read.** After the start with 60 groups at 18:25 UTC came the better idea of six machines, so that start was stopped too.
 
