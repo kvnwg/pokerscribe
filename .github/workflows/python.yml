@@ -19,11 +19,11 @@ concurrency:
   group: python-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
-# The suite runs in two parts on two machines, for each Python: app/tests, and every other folder
-# in pytest.ini. "pytest (Python 3.12)" and "pytest (Python 3.13)" are green only if all parts are.
+# The suite runs in three parts on three machines, for each Python (tools/ci/pytest_parts.py says
+# what is in each). "pytest (Python 3.12)" and "pytest (Python 3.13)" are green only if all parts are.
 jobs:
   part:
-    name: Python ${{ matrix.python }}, ${{ matrix.part }}
+    name: Python ${{ matrix.python }}, part ${{ matrix.part }} of 3
     runs-on: ubuntu-24.04
     # The limit stops a hung job, not a slow one.
     timeout-minutes: 50
@@ -34,11 +34,7 @@ jobs:
         # They don't get the same text reader: pip installs RapidOCR 1.4 on 3.12 and older,
         # and RapidOCR 1.2 on 3.13 and newer. Both are tested.
         python: ["3.12", "3.13"]
-        # The second part is the first one's opposite, so a new folder in pytest.ini is in it.
-        part: [app, tools]
-        include:
-          - {part: app, select: app/tests}
-          - {part: tools, select: --deselect app/tests}
+        part: [1, 2, 3]
     # The Ubuntu packages the tests need. Xvfb is the virtual display (test_capture.py starts
     # it with xvfb-run). The lib* packages are what PySide6 (Qt) and the screen grabber load.
     # tesseract-ocr is the third text reader. The fonts are the ones app/tests/synthetic.py
@@ -46,6 +42,7 @@ jobs:
     # the avatars and portrait layouts, FreeSans on stock, Carlito on levels. Without them those
     # layouts are drawn in DejaVu and the tests read a different picture.
     env:
+      PART: -p tools.ci.pytest_parts --part ${{ matrix.part }}
       APT_PACKAGES: >-
         xvfb
         libegl1 libgl1 libdbus-1-3 libfontconfig1 libglib2.0-0t64
@@ -189,17 +186,17 @@ jobs:
 
       # This part's list, which every report is checked against, below.
       - name: List the tests
-        run: python -m pytest ${{ matrix.select }} --collect-only > "$RUNNER_TEMP/collected.txt" || { cat "$RUNNER_TEMP/collected.txt"; exit 1; }
+        run: python -m pytest $PART --collect-only > "$RUNNER_TEMP/collected.txt" || { cat "$RUNNER_TEMP/collected.txt"; exit 1; }
 
       # The runner has 4 cores: 4 processes (pytest-xdist) share the tests. worksteal: a process
       # that is through takes tests from the one with the most left.
       - name: python -m pytest, on 4 processes
-        run: python -m pytest ${{ matrix.select }} -n 4 --dist worksteal -m "not alone" -rfEs --durations=25 --junitxml="$RUNNER_TEMP/parallel.xml"
+        run: python -m pytest $PART -n 4 --dist worksteal -m "not alone" -rfEs --durations=25 --junitxml="$RUNNER_TEMP/parallel.xml"
 
       # Tests that measure time are marked "alone" (pytest.ini): here nothing runs beside them.
       - name: python -m pytest, the tests that run alone
         if: ${{ !cancelled() }}
-        run: python -m pytest ${{ matrix.select }} -m alone -rfEs --durations=15 --junitxml="$RUNNER_TEMP/alone.xml"
+        run: python -m pytest $PART -m alone -rfEs --durations=15 --junitxml="$RUNNER_TEMP/alone.xml"
 
       # Several tests skip themselves when a program or package is missing (Xvfb, RapidOCR,
       # Tesseract, PokerKit, PyTorch, the Rust engine). Everything they need is installed above, so a
@@ -209,7 +206,7 @@ jobs:
       - name: No test may be skipped, and every test must have run
         if: ${{ !cancelled() }}
         run: |
-          python -m pytest tools/ci/tests/test_check_pytest.py
+          python -m pytest tools/ci/tests/test_check_pytest.py tools/ci/tests/test_pytest_parts.py
           python tools/ci/check_pytest.py "$RUNNER_TEMP/collected.txt" "$RUNNER_TEMP/parallel.xml" "$RUNNER_TEMP/alone.xml"
 
   pytest:

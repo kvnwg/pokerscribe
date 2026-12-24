@@ -277,7 +277,7 @@ All three run on Linux. The Python check installs what the tests need there: a v
 
 The checks run the same tests as those commands, spread over several machines and processes (24 Dec 2026). Each check named above is green only if all its parts are, and each part fails unless every test it lists ran.
 
-- Python runs in two parts, `app/tests` and every other folder. In each, `python -m pytest -n 4 -m "not alone"` runs most tests on 4 processes, then `python -m pytest -m alone` the rest one after another. Mark a test `@pytest.mark.alone` if it measures time. `tools/ci/check_pytest.py` compares what ran with the list, name by name.
+- Python runs in three parts (`tools/ci/pytest_parts.py`). In each, `python -m pytest -n 4 -m "not alone"` runs most tests on 4 processes, then `python -m pytest -m alone` the rest one after another. Mark a test `@pytest.mark.alone` if it measures time. `tools/ci/check_pytest.py` compares what ran with the list, name by name.
 - Rust runs in three parts, three test programs side by side (`tools/ci/cargo_tests.py`). A program that measures time goes on its `ALONE` list.
 - `tools/ci/cargo_freshness.py` lets cargo reuse `main`'s cached build for the files that haven't changed, so a pull request rebuilds only the crates it touches and the ones that use them.
 
