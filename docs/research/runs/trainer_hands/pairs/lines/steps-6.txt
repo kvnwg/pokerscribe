@@ -16,3 +16,5 @@
 2026-12-24T20:35:53Z free-lags.json done
 2026-12-24T20:36:27Z free-maniacs.json done
 2026-12-24T20:36:46Z free-fish247.json done
+2026-12-24T20:37:06Z free-formula.json done
+2026-12-24T20:37:25Z free-amateur.json done
