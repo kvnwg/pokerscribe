@@ -57,7 +57,7 @@ def copies(a, b):
 
 
 def deals(name):
-    with open(os.path.join(D, f"wide-t-{name}.csv")) as f:
+    with open(os.path.join(D, f"{name}.csv")) as f:
         return {r["deal"]: float(r["a6"]) / float(r["hands"]) for r in csv.DictReader(f)}
 
 
@@ -69,7 +69,7 @@ def paired(a, b):
 
 def scale():
     print("\n| Against the two files at 100 | At 25 | At 1.25 | The two at 100 apart |\n| --- | --- | --- | --- |")
-    wins, values = {n: deals(n) for n in ("MWI", "MWIb", "MWI25", "MWI1")}, {n: last(f"br6-{n}.json")["value"] for n in ("MWI", "MWIb", "MWI25", "MWI1")}
+    wins, values = {n: deals(f"wide-t-{n}") for n in ("MWI", "MWIb", "MWI25", "MWI1")}, {n: last(f"br6-{n}.json")["value"] for n in ("MWI", "MWIb", "MWI25", "MWI1")}
     b6 = lambda a, b: (values[a]["bb_per_100"] - values[b]["bb_per_100"], math.hypot(values[a]["std_err"], values[b]["std_err"]))
     ten = lambda a, b: mean([last(f"scale-{t}.json")["minus"][f"{a} minus {b}"] for t in TEN])
     for name, f, ok in (("In a seat among copies", copies, lambda v: v[0] - 1.96 * v[1] > -0.5),
@@ -86,13 +86,27 @@ def scale():
 
 def strangers():
     print("\n| One seat among five strangers | Of today's tree | That know limps | Both |\n| --- | --- | --- | --- |")
-    got = {f: [seat(f, x) for x in ("Sb", "Mb")] for f in ("MWI", "S", "S-early")}
+    got = {f: [seat(f, x) for x in ("Sb", "Mb")] for f in ("MWI", "S", "S-early", "M")}
     for f, v in got.items(): print(f"| {f} | {show(v[0])} | {show(v[1])} | {show(mean(v))} |")
     # The two share their cards but not their play, so adding the errors as if they didn't is on the safe side.
-    for f, what in (("S", "after the same time"), ("S-early", "with as much training a situation")):
-        d = [(a[0] - b[0], math.hypot(a[1], b[1])) for a, b in zip(got["MWI"], got[f])]; m = mean(d)
-        print(f"| MWI minus S {what} | {show(d[0])} | {show(d[1])} | {show(m)} |")
+    gaps = {}
+    for f, what in (("S", "after the same time"), ("S-early", "with as much training a situation"), ("M", "after the same time")):
+        d = [(a[0] - b[0], math.hypot(a[1], b[1])) for a, b in zip(got["MWI"], got[f])]; m = gaps[f] = mean(d)
+        print(f"| MWI minus {f} {what} | {show(d[0])} | {show(d[1])} | {show(m)} |")
+    m = gaps["S-early"]
     print("Rule:", "MWI is behind S's early file: stop and report" if m[0] < -2 * m[1] and m[0] < -0.5 else "nothing to stop for")
+    return gaps["M"]
+
+
+def route_l(among):
+    """What the two extra raises add to Route L's tree, M. The seats' figures are M minus MWI, so they are turned round."""
+    d = {t: last(f"free-{t}.json")["minus"]["M minus MWI"] for t in TEN}; ten = mean(list(d.values())); ten = -ten[0], ten[1]
+    wins = {n: deals(f"fcpa6-{n}") for n in ("S", "M", "MWI")}; f6 = paired(wins["M"], wins["MWI"])
+    print("\nMWI minus M (Route L's tree), table by table: " + ", ".join(f"{t} {show((-x[0], x[1]))}" for t, x in d.items()))
+    print(f"The ten together {show(ten)}; among strangers {show(among)}; fcpa6 wins {show(f6)} more from M than from MWI, "
+          f"{show(paired(wins['M'], wins['S']))} more from M than from S, {show(paired(wins['MWI'], wins['S']))} more from MWI than from S")
+    ahead = ten[0] < -2 * ten[1] or among[0] < -2 * among[1]
+    print("Rule:", "M is ahead and no easier to attack: stop and report" if ahead and not f6[0] > 2 * f6[1] else "nothing to stop for")
 
 
 def discounts():
@@ -106,6 +120,6 @@ def discounts():
 
 
 free()
-if os.path.exists(os.path.join(D, "m-MWI-among-Mb.json")): strangers()
+if os.path.exists(os.path.join(D, "fcpa6-MWI.csv")): route_l(strangers())
 if os.path.exists(os.path.join(D, "m-MWI2-among-LONG2.json")): discounts()
 if os.path.exists(os.path.join(D, "wide-t-MWI1.csv")): scale()

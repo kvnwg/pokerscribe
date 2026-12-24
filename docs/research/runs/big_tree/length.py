@@ -4,26 +4,32 @@ import math
 
 SPOT, ORDINARY = 1.445888, 2.42432      # c4a-highcpu-64, us-central1, Google's pages, 24 Dec 2026
 DISK = (500 * 0.08 + (4000 - 3000) * 0.005 + (1000 - 140 * 1.048576) * 0.04) / 730
-SITUATIONS = 2.81                       # the bigger tree's against today's
+SITUATIONS, ROUTE_L = 2.81, 2.49        # the bigger tree's and Route L's, against today's
 R4 = 4.096e9 * SITUATIONS               # iterations that give this tree R4's training a situation
 
-# What more training buys. Today's trainer: 256M to 1,024M gave +3.45, each further step of 4 times
-# 2.4 times less. So a doubling is worth r times the one before it, and `first` is the last one before R4.
-r = 2.4 ** -0.5
-first = 3.45 / 2.4 / (1 + 1 / r)
+# What more training buys. Today's trainer: 256M to 1,024M gave +3.45, and 1,024M to 4,096M +1.23 (the
+# exam's trial, 24 Dec 2026). So a doubling is worth r times the one before it, and `first` is the last
+# one before R4.
+r = (1.23 / 3.45) ** 0.5
+first = 1.23 / (1 + 1 / r)
 whole = first * r / (1 - r)             # everything still to be had past R4
 
 
-def past(k: float) -> float:
-    """The gain k doublings past R4's training a situation (below 0: before it)."""
-    return whole * (1 - r ** k)
+def past(times: float) -> float:
+    """The gain of so many times R4's training (below 0: of less than R4's)."""
+    return whole * (1 - r ** math.log2(times))
 
 
 def table(hour: float, need: float, rate: float, hours) -> None:
+    """Two readings: training counts by the situation (the trees' sizes matter), or by the iteration
+    (they don't). The exam's trial says the truth is nearer the second: Route L's file, 4.1 billion
+    iterations on a tree 2.49 times as big, was ahead of R4 already."""
     for h in hours:
-        k, before = math.log2(h * hour / need), math.log2((h - 1) * hour / need)
-        print(f"  {h:2d} h: {h * hour / 1e9:5.2f} billion, {2 ** k:4.2f} times R4's; beside R4's strength "
-              f"{past(k):+.2f}; the last hour {(past(k) - past(before)) / rate:.3f} a $")
+        n, m = h * hour / need, (h - 1) * hour / need
+        s = SITUATIONS
+        print(f"  {h:2d} h: {h * hour / 1e9:5.2f} billion, {n * ROUTE_L:4.1f} times L4096's a situation; more than L4096's by "
+              f"{past(n) - past(1 / ROUTE_L):+.2f} (situations) or {past(n * s):+.2f} (iterations); the last hour "
+              f"{(past(n) - past(m)) / rate:.3f} or {(past(n * s) - past(m * s)) / rate:.3f} a $")
 
 
 def price(minutes: dict, rate: float, cap: float) -> None:
@@ -37,7 +43,7 @@ print(f"c4a-highcpu-64: ${RATE:.3f} an hour on Spot, ${ORDINARY + 0.005 + DISK:.
 V = 754613 * 0.71                       # today's trainer: its first minute on today's tree, times the lab's ratio
 for factor in (1.0, 1.2, 1.36):         # the whole training's speed against its first 20 minutes'
     print(f"A, {V * factor:,.0f} iterations a second:")
-    table(V * factor * 3600, R4, RATE, (3, 4, 5, 6, 8, 10, 12))
+    table(V * factor * 3600, R4, RATE, (2, 3, 4, 5, 6, 8, 10))
 price({"start and builds": 15, "stop and start to fix the lengths": 6, "training": 300, "10 checkpoints": 17,
        "four files": 10, "matches": 10, "last uploads": 15}, RATE, 12)
 

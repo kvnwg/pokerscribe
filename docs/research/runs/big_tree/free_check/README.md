@@ -10,6 +10,7 @@ half way and nobody read it.
 | --- | --- | --- | --- | --- |
 | S | Today's | 80 minutes, and a file after a quarter of that | 8% | 1,317,226 |
 | MWI | `six-mwi` | 80 minutes | 8%, as R4's did (7%) and as the plan says | 1,317,227 |
+| M | Route L's: today's, plus limps from every seat | 80 minutes | 8% | 1,317,252 |
 | MWI2 | `six-mwi` | As many hands as MWI | 8% | 1,317,229 |
 | LONG, LONG2 | `six-mwi` | As many hands as MWI | 27%, as R+'s did | 1,317,228 and 1,317,246 |
 | Sb, Mb | Today's and one with limps | The strangers: other card groups, 15 minutes of the new trainer on 4 threads | | 1,317,249 and 1,317,250 |
@@ -30,6 +31,10 @@ half way and nobody read it.
 6. **When should the discounts end?** The trainer weighs its early rounds down, up to a point. R4's point came at 7% of its
    training, R+'s at 27%. Nobody has tested the choice.
 
+7. **What do its two extra raises add to Route L's tree?** `six-mwi` is Route L's tree (M here) plus a pot-size raise in pots of three
+   or more, and raises that grow with the limpers. Route L's file L4096 is now the one to beat, and the lab never played these two
+   trees among strangers. M joins S and MWI in questions 1, 2 and 5, and fcpa6 attacks all three (100,000 deals, the same cards).
+
 The ten other weaker tables and the attackers are measured already (`../../tree_choice/`) and aren't repeated. A question for
 option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`.
 
@@ -39,6 +44,8 @@ option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`
   file makes an illegal move, or if more than 5% of its decisions fall off the tree at a table of the exam's kinds.
 - **Stop and report** if, among strangers (the average of both kinds), MWI is behind S's early file by 2 errors and by more than 0.5.
   Behind the file of the same time is only reported: it says what the bigger tree costs before it is trained enough.
+- **Stop and report** if M is ahead of MWI by 2 errors among strangers or over the ten tables, unless fcpa6 wins more from M by 2 errors.
+  Then the two raises bought nothing here, and training Route L's file further is the rival plan.
 - **The discounts end at 8%, unless the lab says 27% by a clear margin.** Each long file plays each short one, one among five of
   the other, both ways, half the difference, 2 million deals. The plan changes only if the average of the four pairs is ahead by 2.5 errors.
   The error is the larger of two: the cards', and the trainings' (from how far the four pairs lie apart).
@@ -46,7 +53,11 @@ option B only, whether smaller stored numbers cost anything, is in `OPTION_B.md`
 
 ## Results
 
-Not in yet. `run.sh` makes them.
+**Speed (done).** Today's trainer, 20 card groups, 4 threads, 6 minutes each, twice, in turn. After the first two minutes today's tree made
+50,600 iterations a second and `six-mwi` 35,800: **0.71**, the same as with the new trainer. An iteration visits 1.27 times as many decision
+points. With 200 groups it can't be measured here: today's trainer touches the whole memory within seconds, and this machine has 16 GB.
+
+**The rest** isn't in yet. `run.sh` makes it.
 
 ## Files
 

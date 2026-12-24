@@ -2,7 +2,7 @@
 # The bigger tree's free check, $0, on 4 cores (README.md has the questions and the rules, written first; OPTION_B.md the other trainer's).
 #   bash run.sh LAB K10 [today|new]
 # LAB holds S.bps and MWI.bps (today's tree and six-mwi at 10 card groups) and gets the results. K10: the card tables with 10 groups.
-# today: train.sh made LAB, also S-early, MWI2, LONG and LONG2. About 3 hours. new: LAB also holds MWI.json and MWI.export (the line
+# today: train.sh made LAB, also M, S-early, MWI2, LONG and LONG2. About 4 hours. new: LAB also holds MWI.json and MWI.export (the line
 # `blueprint export` prints); about 4 hours, most of it three trainings and wide-T. A step whose result is there is skipped.
 set -uo pipefail
 L=$1; K=$2; WHO=${3:-today}; B=${BIN:-$(cd "$(dirname "$0")/../../../../.." && pwd)/engine/target/release}; T=${THREADS:-4}
@@ -22,12 +22,13 @@ br6() { # what an opponent trained against a file wins from it
   step "br6-$1.json" "$B/blueprint" respond --strategy "$1.bps" --tables "$K" --out answer.bps --iterations "$BR" --linear $((BR/25)),$((BR/2)) --threads "$T" --seed 1317219 --value-hands 4000000 --value-seed 1317219; rm -f answer.bps; }
 among() { step "m-$1-among-$2.json" "$B/blueprint" table-match --strategies "$2.bps?$R,$1.bps?$R" --tables "$K" --deals "$D" --seed "${MS:-1317219}" --threads "$T" --aivat off --map on; }
 
-# 1. Both trees at the ten tables and against bets off the menu.
-tables free S=S.bps,MWI=MWI.bps
-seat free-odd-S.json S=S.bps,MWI=MWI.bps odd:S.bps 1317211
-seat free-odd-MWI.json S=S.bps,MWI=MWI.bps odd:MWI.bps 1317212
-seat free-minraise.json S=S.bps,MWI=MWI.bps bots:minraise 1317213
-seat free-raise.json S=S.bps,MWI=MWI.bps bots:raise 1317214
+# 1. The trees at the ten tables and against bets off the menu.
+F=S=S.bps,MWI=MWI.bps; [ "$WHO" = today ] && F=$F,M=M.bps
+tables free "$F"
+seat free-odd-S.json "$F" odd:S.bps 1317211
+seat free-odd-MWI.json "$F" odd:MWI.bps 1317212
+seat free-minraise.json "$F" bots:minraise 1317213
+seat free-raise.json "$F" bots:raise 1317214
 
 # 2. Can search stand on six-mwi? Coarse tables: the question is whether it runs, never how well it plays.
 step leaf.txt "$B/search" leaf --strategy MWI.bps --tables "$K" --lanes 16 --deals "${LEAF:-1000}" --seed 1317224 --threads "$T"
@@ -43,9 +44,12 @@ stranger() { # name, seed, what its spec has besides
   mkdir -p "run-$1"; timeout -s TERM "${STRANGER:-900}" "$B/blueprint" train --spec "$1.json" --dir "run-$1" --until 2000000000 --every-minutes 1000 --report-minutes 5 --streamed-export on > "$1.out" 2> "$1.err"
   "$B/blueprint" export --spec "$1.json" --checkpoint "run-$1/checkpoint.ckpt" --out "$1.bps" --streamed on > "$1.export" 2>&1 && rm -rf "run-$1"; }
 stranger Sb 1317249 "" && stranger Mb 1317250 '"limp": "merged", ' || exit 1
-for x in Sb Mb; do for f in S S-early MWI; do
+for x in Sb Mb; do for f in S S-early M MWI; do
   step "m-$f-among-$x.json" "$B/blueprint" table-match --strategies "$x.bps?$R,$f.bps?$R" --deals $((2 * D)) --seed 1317251 --threads "$T" --aivat off --map on
 done; done
+
+# What fcpa6 wins from each tree, on the same deals.
+for f in S M MWI; do step "fcpa6-$f.json" "$B/lbr6" --against "blueprint:$f.bps?$R" --settings fcpa6 --play "blueprint:S.bps?$R" --deals "${FC:-100000}" --seed 1317253 --players 6 --threads "$T" --tables "$K" --out "r/fcpa6-$f.out.json" --deal-rows "r/fcpa6-$f.csv"; done
 
 # 4. When the discounts end: at 8% (MWI, MWI2) or at 27% (LONG, LONG2) of the training.
 for a in LONG LONG2; do for b in MWI MWI2; do MS=1317247 among "$a" "$b"; MS=1317247 among "$b" "$a"; done; done
