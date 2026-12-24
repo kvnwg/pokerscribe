@@ -1105,6 +1105,32 @@ On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`
 deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
 flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
 
+### Is a searcher any good (`quality/`)
+
+`search quality --agent NAME [--tables DIR] [--threads T] [--out FILE]` prints one page about a
+`search6:` name, with a bar beside each figure. It plays no match, so there is no luck of the cards in
+it. The bars and the seeds are `docs/research/runs/search_next/PLAN.md`'s; the results are in that
+folder. Two names joined by a comma get the same spots and hands, and the second page says how it
+compares with the first.
+
+- **A, what the played move gives up** (`quality/spots.rs`). Real spots at the start of a round, from
+  hands at the seven tuning tables and among copies of the file. The searcher's play for the round is
+  scored against a best reply to a converged solve of the same spot, from the ranges the searcher
+  itself starts from. Pots of two: the same solver, run on until it is within 0.1% of the pot (river)
+  or 0.25% (turn, flop). Rivers of three: `quality/vector.rs`, a solver that updates every hand at
+  once. The bar: less than the plain file gives up, by 2 standard errors, and at most 5% of the pot.
+  There is no cheap reference for rivers of four or more and for turns and flops of three or more, and
+  the page says so.
+- **B, how well it guesses the others' cards** (`quality/reading.rs`). The weight on the real hand
+  against a blind guess, in bits, at the start of the flop, the turn and the river.
+- **C, thin rows and all-ins** (`quality/decisions.rs`). Over its own decisions: the share of rows with
+  under 50 updates, and how often it goes all in, against the file.
+
+`--checks`, `--kinds`, `--spots`, `--hands F/T/R` and `--decisions` choose what to check and how much of
+it. Under 10 spots or hands, or 50 decisions, the page says "not judged". The checks call the functions
+that the play calls (`Search6::start_ranges_for`, `solve_two`, `solve_multi`), so they can't test a
+different searcher by mistake, and they change nothing in how it plays.
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
@@ -1745,6 +1771,15 @@ method.
   twice, a missing action played, the frozen probabilities matched by position and not by
   action, and no size check.
 
+- `tests/quality.rs` (`search quality`, a small six-seat file): the river reference nears an equilibrium
+  by the exact measure (`multi/exact.rs`), gives up little against its own best reply, and no play beats
+  that reply; a hand that always wins or always folds is worth what it should be; every kind of spot is
+  scored the same on one thread and on several; a searcher as good as the reference gives up next to
+  nothing; bits count from a blind guess; a searcher of pots of two reads the others as the file does;
+  decisions are counted by the size of the pot, and a solve of 64 iterations fails the bar on thin rows;
+  the hands come from the tuning tables and from copies, never from a held-out table. In `page.rs`: a
+  bar isn't read on a handful.
+
 ## To do
 
 - **Bound `Search6`'s caches by memory, not by entries.** `Search6` (`src/six.rs`, `Caches`)
@@ -1809,6 +1844,9 @@ method.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
+- `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,
+  `decisions.rs`), their hands (`hands.rs`), the reference for rivers of three (`vector.rs`) and the
+  page (`page.rs`).
 - `src/census.rs`: `search census`, the counts of a file among copies of itself (ROADMAP 4.5).
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.
