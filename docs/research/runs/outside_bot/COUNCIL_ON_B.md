@@ -151,7 +151,7 @@ running). Checked before: the program gives the trial's first rows again with th
 - **By the rule it pays on B.** In chips it is +10.0 ± 1.1 (+11.0, +11.8 and +7.3). No illegal move in 424,000 decisions, and plain B's rows are the same as in the first trial.
 - **It keeps 74% ± 2% of the frozen version's gain.** #363 measured 73% ± 2% on our lab file. So the safety costs 3.7 here and 4.4 there.
 - **With `AS_BASE.md`'s figure** (plain B 0.68 ± 0.32 behind R4 at these kinds) it would be about 10 ahead of plain R4 there. That is a sum, not a match.
-- **What it doesn't say** is the same as above: tuning tables, no strong players on B, no attacker and no faker on B. The faker was tried on our lab file: there he wins 1.6 ± 0.9 from the safer version, 5 were allowed (bar 2, another session's result, `claude/council-8`). On B nobody has tried.
+- **What it doesn't say** is the same as above: tuning tables, no strong players and no attacker on B. The faker was tried on our lab file: there they win 1.6 ± 0.9 from the safer version, 5 were allowed (bar 2, another session's result, `claude/council-8`). **On B it is +1.3 ± 1.1** (`council_on_b/FAKER.md`).
 - **It costs more to play:** about 30 core seconds a session with the pricing, against 20, because of its account. The kinds ran side by side and with more than 4 threads, which changes no row.
 - **The program is from before the repair of the draws** (`b4af9d36`, #370). The version that goes on from here makes every move with the same chance, only with other random numbers. So the figure holds for it, but its sessions
   aren't these.
@@ -170,7 +170,7 @@ running). Checked before: the program gives the trial's first rows again with th
 | **Next, in this order** | |
 | 1. fcpa6 against plain B, with R+'s play before the flop | R+'s own cut comes from the next paid run. The first look is in `ATTACKERS.md`: fcpa6 wins 2.5 ± 1.6 and 5.7 ± 1.7 more from B than from our lab file, wide-T about 120 less than from R+ |
 | 2. The exam's settings file for the council on B | It pays, so this can be written. #359 has the kit for the council, #362 for B |
-| 3. The council on B against strong players and the faker | Not measured |
+| 3. The council on B against strong players | Not measured. The faker was tried: the safer version loses 1.3 ± 1.1 to them, 5 are allowed (`council_on_b/FAKER.md`) |
 
 **Where the code is.** On main since #367, with the reader (#365) and the safer version (#363). The raw output is in `council_on_b/results.txt` and `trial/`.
 
