@@ -312,7 +312,7 @@ fn pick<const N: usize>(felt: &[f64; N], wobble: f64, rng: &mut Rng) -> usize {
 
 fn card(used: u64, rng: &mut Rng) -> Card {
     loop {
-        let c = (rng.next_u64() >> 32) * 52 >> 32;
+        let c = ((rng.next_u64() >> 32) * 52) >> 32;
         if used & (1 << c) == 0 {
             return c as Card;
         }

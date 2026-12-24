@@ -161,6 +161,9 @@ fn figures(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// Per player of a table: whether each hand was played, and whether it was a big loss.
+type Nights = HashMap<(u64, u32), Vec<(bool, bool)>>;
+
 /// One player's hands, played, raised, result.
 type Line = (u64, u64, u64, f64);
 
@@ -208,7 +211,7 @@ fn moods(args: &Args) -> Result<(), String> {
     println!("| Kind | Hands played, usually | In the 12 hands after losing 20 bb or more in one | More | Error |\n|---|---|---|---|---|");
     for kind in KINDS {
         // Per player: hands since the last big loss; every player against themselves.
-        let since: Mutex<HashMap<(u64, u32), Vec<(bool, bool)>>> = Mutex::default();
+        let since: Mutex<Nights> = Mutex::default();
         watch(kind, seed, tables, 300, &|s| {
             let mut rows = [(false, false); 6];
             for (seat, row) in rows.iter_mut().enumerate() {
@@ -309,7 +312,7 @@ fn loses(args: &Args) -> Result<(), String> {
     println!("| Kind | {name} wins, bb/100 | So each of the five loses to it |\n|---|---|---|");
     for kind in KINDS {
         let config = SessionConfig::new(seed, sessions);
-        let rows = play_sessions(&config, &arm, &|s| six(kind, seed, s).split_off(1), &|_| {}).map_err(|e| e.to_string())?;
+        let rows = play_sessions(&config, &arm, &|s| six(kind, seed, s)[..5].to_vec(), &|_| {}).map_err(|e| e.to_string())?;
         let (m, se) = mean(&rows.iter().map(|r| r.bb_per_100[0]).collect::<Vec<_>>());
         println!("| {kind} | {m:+.1} ± {se:.1} | {:.1} |", m / 5.0);
     }
