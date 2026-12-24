@@ -49,6 +49,9 @@ file won 8.5 bb/100 from one that today's trainer made in 34 minutes. Yet at 5 t
 R+, which took 24 to 34. So the new trainer leads early and today's catches up. All hands will most likely pass
 the bar above, and it has already failed at full size. Passing the bar is therefore not enough. Two more readings:
 
+*(Correction, 14:45 UTC: "failed at full size" says too much. It didn't match R+ with 4.2 to 6.8 times **less** computing.
+At equal computing nobody has tested it at full size. The two readings below stay as they are.)*
+
 - **Against all hands.** The best k must also beat all hands by 0.5 or more, 2.5 errors above 0, against the
   stranger. If not, the idea is wrong at this size, whatever the lead over today's trainer.
 - **The lead as time grows.** The halfway files show whether the lead over today's trainer shrinks. And a **smaller
