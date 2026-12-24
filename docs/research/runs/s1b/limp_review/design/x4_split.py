@@ -533,7 +533,8 @@ def replay_shard(task):
     tmp = rows_path(out_dir, shard) + ".tmp"
     with open(tmp, "w") as out:
         for table, d in saved["tables"].items():
-            seed = a["seed"]
+            # Runs saved before 23 Dec 2026 name no such option: every table had the same cards.
+            seed = compare.table_seed(a["seed"], table, a.get("shared_cards", True))
             sa, sb = compare.new_stats(base, other), compare.new_stats(other)
             sa["profiles"] = None
             idx = d["hand_index"]

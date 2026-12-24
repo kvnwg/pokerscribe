@@ -12,7 +12,7 @@ $0, one cloud session's container. Read `PREREG.md` first.
 | `fallback.py`, `cost.py` | The arithmetic, from published figures; outputs in `results/` |
 | `bench.py`, `analyze_bench.py` | The benchmark and its reading; `results/bench.jsonl`, `results/bench.txt` |
 | `x4_split.py` | Item 9, step 2: Route L's x4 split by where the files part and who limped; not run yet (below) |
-| `SYNTHESIS.md` | Item 10, **draft**: the recommendation against S1b's base (Mark 3's 4,096M), with the remedies screen (item 5) folded in; which tree each outcome of the remedies' next rung would pick, written before it was read; the pre-registered design and its price; the router and Route L's file as options that need no training. Still open: the rung, item 1 at 512M, the x4 split. Start here |
+| `SYNTHESIS.md` | Item 10, closed on 24 December; the answer is in `../README.md`. As written on 23 December: the recommendation against S1b's base (Mark 3's 4,096M), with the remedies screen (item 5) folded in; which tree each outcome of the remedies' next rung would pick, written before it was read; the pre-registered design and its price; the router and Route L's file as options that need no training. Still open: the rung, item 1 at 512M, the x4 split. Start here |
 | `synthesis.py` | Item 10's arithmetic: pass probabilities at the formal sizes, costs at measured rates; `results/synthesis.txt`; tested by `app/tests/test_limp_synthesis.py` |
 | `results/sizes_k200.md`, `turn_starts.rs` | The trees' slots at 200 buckets and their two-player turn starts (for time, memory and leaf tables), and the counting helper |
 

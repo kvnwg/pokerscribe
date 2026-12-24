@@ -1,4 +1,7 @@
-# Item 10: the limp review's synthesis (DRAFT, 23 Dec 2026, $0)
+# Item 10: the limp review's synthesis (23 Dec 2026, $0)
+
+**Closed on 24 December 2026: everything it waited for is in, and the answer is in [`../README.md`](../README.md).** By section 9.1's rule, written before the results, the pick is MWI. The text below stays as it was written on 23 December: a draft, with its open
+items and the prices of that day. What item 1 changes in it is listed in `../../blueprint2/limp_remedies/length/README.md`.
 
 **This is a draft. Still missing**, each with what its outcomes would change written before the
 result exists:
