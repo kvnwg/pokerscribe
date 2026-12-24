@@ -2,10 +2,21 @@
 
 `PLAN.md` says what it is for. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
+**First of all: what does the outside bot's file say?** (`../outside_bot/AS_BASE.md`; its rule gives one word.) It was 1.41 ± 0.15 ahead of R4 when it sat among strong files. If it is
+today's best, a file that is level with R4 falls more than the exam's 0.75 behind it there, and can't be adopted, however much it wins from weak players.
+
+| Its word | This run |
+| --- | --- |
+| "No" (weak tables or attackers) | May start, by its own rules below |
+| "Yes, as it is", or "only with the council on top" with the attackers passed | **Isn't started** |
+| "Open", because no attacker has played it yet | **Doesn't start by itself.** The manager asks the owner, with both figures side by side |
+
 **Before step 1:**
 
 - `PLAN.md` has no blanks left and its answer is to train. This folder is on main.
-- Two free results are read: #302's reading of this tree, and the outside bot's file as a base (branch claude/outside-base-1). Neither speaks against this run.
+- #302's reading of this tree at 256 million iterations is in, by its own registered rules. **Don't launch** if the tree "loses M's strength" there (2 errors behind
+  Route L's tree at the seven tuning tables), or if the hole isn't "still closed" (fcpa6's extra win is over half of what it gets from Route L's tree, or not 2.5 errors less).
+- `free_check/read.py`'s last lines say `nothing to stop for`. "Not complete" is no pass.
 - The owner has said yes to the cap and to the trade-offs that the plan names for them.
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72.
 - On the Mac: the card tables in `~/abstraction/k200`, fast64's settings in `~/.config/pokerscribe/cloud-fast64.env`, and 1 GB of free disk
@@ -65,7 +76,7 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 | The speed is under 245,000 iterations a second (452,000 is planned), or over 1.1 million | The job stops after about 45 minutes: about $1.20. The plan's sums have to be looked at again |
 | Google takes the machine away | `recover` makes a new one. It goes on from the last checkpoint in the bucket and loses 25 to 55 minutes of training |
 | The cap is near | The machine deletes itself 30 minutes before it. The files written so far and the last checkpoint are in the bucket |
-| Only the third file exists (after two stops) | It doesn't sit the exam. The training is finished first, from its checkpoint, with a new small cap from the owner |
+| Only the third file exists (after two stops) | It doesn't sit the exam. The training is finished first, by "Going on after the cap" below |
 | The run ends as "failed" | Look which strategy files are in the bucket. If the longest one is there in full (16.5 GB), it still goes to the exam |
 
 **After an hour, look once** whether the four lengths are in the bucket. It must print one line. If it prints nothing, the small files aren't getting out, and a machine
@@ -73,6 +84,14 @@ lost later would train to other lengths. Then tell the owner, and don't stop the
 
 ```bash
 cd ~/pokerscribe && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-big-tree.env) && gcloud storage ls "gs://$B/runs/big-tree-1/artifacts/s1b-bp2-points.json" | wc -l
+```
+
+**Going on after the cap** (only with the owner's yes to more money). `BUDGET_USD` counts what is spent already. Finishing from the third file takes at most about 3.4 hours, $5.30, so
+the owner's new total would be $17.30: write that number, and no other, into `BUDGET_USD` in the settings file. Then this command makes a new machine, which goes on from the
+last checkpoint to the same four lengths. Then step 5 again.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-big-tree.env resume
 ```
 
 **6. The result: only small files, about 330 of them, 2 MB in all.** Never leave out `--only`: without it four strategy files of 16.5 GB come too. `result` prints the

@@ -1,5 +1,7 @@
 **Launch after these fixes: findings 1 and 2 before the launch, 3 in the question to the owner, 4 to 7 on paper. The blanks can still turn it into "don't launch" (table at the end).**
 
+**Re-check, 24 December, 09:45 UTC: launch after one line in the settings and six written rules. It is at the end of this page.**
+
 # Independent review of the bigger tree's full-size training
 
 24 December 2026, on commit 7eeb78dc. $0 spent. "Measured" is my own run or sum, "estimated" says so. **The job itself is sound.** The weak spots are the
@@ -103,3 +105,66 @@ it alone. Free check question 5 says that the full run gives a situation about a
 - **Sizes (measured with the engine):** 8.25 billion slots, 99.5 GB in memory, 99.0 GB a checkpoint, 16.5 GB a file. They match the plan. It is the first 100 GB
   training on a 128 GB machine. If it doesn't fit, that shows in the first hour, for about $1.20 to $1.60.
 - **Disk, prices, reading back from the bucket, seeds, the file to beat:** no finding.
+
+## Re-check
+
+24 December 2026, 09:45 UTC, on commit 9028a66a. $0 spent. I read the code and ran the real engine under the real supervisor, on Python 3.11 with an empty
+environment.
+
+**Launch after one line in the settings and six written rules.** All of it costs $0. The rules have to be on the branch before tonight's results are opened.
+
+### 1. The fixes in the job: they hold. One new fault, in the last upload
+
+| What I tried (measured) | What happened |
+| --- | --- |
+| Machine killed with the second file in the bucket and its line not; the same with the fourth | The next machine finished: `trained`, all four files, only that file's cost is unknown |
+| Engine killed, with a broken half-written `.part` file left on the disk | It wrote the file again. Its last checkpoint was byte for byte that of a run that never stopped |
+| Second file cut to half in the bucket | The engine's own checksum refuses it at the third file: "it is damaged". Stops, never trains on it. The size check in `trained()` is a second net. All our 200-group files of one tree are within 200 bytes of each other, so 4,096 is a safe limit |
+| Budget's stop, then a second start | With the same cap it stops at once and trains nothing. With a higher cap it went on from the checkpoint, to the same four lengths, and finished |
+| `tools/big_tree`'s tests on bare Python 3.11 | All pass |
+
+**The new fault: the run can end as "done" and delete its machine before its results are out.** At the end the supervisor waits 10 minutes for the upload that
+is running and 10 more for the rest (`FINAL_UPLOAD_SECONDS`, 600 unless set, `supervisor.py:1929` and `:1935`). The last checkpoint and strategy file are 116
+GB, 26 minutes at 75 MB/s, and the matches take only 10 of them. So below about 64 MB/s (estimated) the small files never go up. I made that happen on the small
+game (measured): state "done", four strategy files in the bucket, but no `s1b-bp2-training.json` (it holds the sizes and sha256), no curve, no final summary, no
+last checkpoint. "Done" can't be resumed. 75 MB/s was measured once, and a paid run has lost its last four small files this way before (`experiments.md`,
+"Incident"). I missed this in the first review.
+**Fix: `FINAL_UPLOAD_SECONDS=1800` in `cloud-big-tree.env.example`.** It costs time only when it is needed. It also helps the 30 minutes before the cap: with
+600, a checkpoint whose upload had just begun can be cut off.
+
+**The third file's rule** is right. `LAUNCH.md` should say how: `BUDGET_USD` counts what is spent already, so $3 more, with the owner's yes, means 15, and then
+`resume`.
+
+### 2. The discounts: the config is right, and 27% is sound as a default, not as a gain
+
+- **Units: right.** `linear` counts iterations, the same count as the four lengths. 40 steps of 55 million end at 2.2 billion, 27.0% of 8.14 billion. The share
+  moves with the speed: 20% at 600,000 iterations a second, 41% at 300,000. Harmless by #345, where 27% and 100% did equally well.
+- **A restart inside the discounts: exact.** Stopped three times inside them, one thread, the last checkpoint is byte for byte the same (measured).
+- **Speed: no change to speak of.** 40 passes over the table as before, about a second each (estimated from the lab's figure).
+- **The first two files** lie wholly inside the discounts. They are good files, but against R4, a relative, they may look up to 0.3 better than they are (#345:
+  +0.77 against +0.48 head to head, +0.25 against +0.27 at the stranger). So the curve can look flat too early. Don't read "more hours don't pay" from it.
+- **The evidence:** +0.27 ± 0.06 is one training of each on the other trainer. Two trainings of one recipe have differed by 0.3 to 0.5
+  (`trainer_length/README.md` on its branch), so the gain isn't shown, only that no harm was seen. wide-T's +5.1 ± 6.2 leaves room for some. Changing the rule
+  before the matches is fine.
+
+### 3. Results that ought to stop the run tonight and wouldn't
+
+I gave `read.py` a made-up night (measured): level with today's tree at all ten tables, 0.29 behind Route L's among strangers, 1.9 behind it at the tables,
+fcpa6 2.2 ± 0.9 less. **Every line said "nothing to stop for". The chance of adoption with those figures is 0.00.**
+
+1. **No gain at the weak tables passes.** It is the only thing that can get this file adopted. *Stop if this tree isn't ahead of today's by 2 errors, over the
+   ten tables and over the exam's three kinds.*
+2. **Each line is read alone.** 0.29 behind and 2.2 less for fcpa6, with the full weak gain, pass every line at a chance of 0.70, or 0.44 with half the
+   training's gain. *Put the measured cost and fcpa6's measured drop into `chances.py` as one row. Under 0.5 in case 1 or 2: ask the owner.*
+3. **No 27% file meets a stranger or an attacker.** Questions 1, 5 and 7 use the 8% files, question 6 only plays copies. *Add LONG: fcpa6 on question 7's deals,
+   and among Sb and Mb. If fcpa6 wins more from it than from MWI by 2 errors, or it is over 0.3 behind MWI: use the 10% config.*
+4. **Bets off the menu have no line.** 20 behind against pot raisers passes (measured). *Ask the owner if this tree is behind today's by 3 errors and by more
+   than 2 at any of question 2's four.*
+5. **A failed step looks like a pass.** Without fcpa6's result `read.py` leaves out the strangers' and Route L's rules and ends normally. The searcher's illegal
+   moves are printed without a rule. *No launch unless `failed.txt` is absent and all six "Rule:" lines are there, and give the searcher its own.*
+6. **"Neither speaks against this run" has no figures** (`LAUNCH.md`). *#302: stop if this tree "loses M's strength" or the hole isn't "still closed" by its own
+   registered rules. The outside bot's file: on "yes, as it is" don't train, on "only with the council" ask the owner, and say now what "open" means, because
+   its page expects fcpa6 to stay unclear after one night.*
+
+Smaller: 0.29 behind today's early file passes too. The full run has 0.7 of that comparison's training, worth up to 0.19 more (`length.py`). So ask the owner
+from 0.1 behind, not 0.3.

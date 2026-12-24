@@ -126,6 +126,9 @@ file and plays with them (`PLAN.md`).
 | Last uploads | 15 |
 | **Together** | **about 6.2 hours, $9.70** |
 
+**The last uploads can take longer.** The last checkpoint and file are 116 GB: 26 minutes at the 75 MB/s that was measured once, 10 of them beside the matches. The machine now waits up to twice 30 minutes for
+them (`FINAL_UPLOAD_SECONDS=1800`), not twice 10. At 50 MB/s that is 14 minutes more than planned, $0.36. At the very worst it is 45 minutes, $1.17, and the run costs $10.90.
+
 The budget's stop comes 30 minutes before the cap is spent, at about minute 432. One Spot stop at its worst (70 minutes) puts the last file at about minute 420.
 
 The checkpoint costs $2 a month in the bucket and is deleted once the exam is read, unless more training is wanted.

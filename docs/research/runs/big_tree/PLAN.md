@@ -1,11 +1,14 @@
 # One full-size training of a bigger tree (cap $12)
 
 Draft of 24 December 2026, before the run. Step 4.3 of the audit's plan. The job adopts nothing: the new exam decides, in a job of its own.
-The sums and the reasons are in `DETAILS.md`. An independent review read this plan (#354, `REVIEW.md`). Its eight findings are answered at the end.
+The sums and the reasons are in `DETAILS.md`. An independent review read this plan (#354, `REVIEW.md`). Its findings and its re-check are answered at the end.
 
 **What the money buys: more wins against weaker players.** Not strength against strong ones. Among strong files the new file should be about level with R4, today's
 best. Against the outside bot, the strongest real opponent we have, it is probably about 1 bb/100 behind R4 (1.06 ± 0.41, estimated). If the exam adopts it, it
 replaces R4 as the base all the same. **The chance of that is about 0.5 to 0.8** (a judgement, "The chances" below).
+
+**If the outside bot's file becomes our base first, this run isn't started.** It sat 1.41 ± 0.15 ahead of R4 among strong files, so a file level with R4 couldn't be adopted after it. This
+file would then only be good for the lab's questions at full size: a limping opponent for the exam, and a file of our own that can be trained further. `LAUNCH.md` has the rule.
 
 **What is trained.** `six-mwi`, the tree the lab picked (`../tree_choice/RESULTS.md`): today's tree, plus limps from every seat, a
 pot-size raise in pots of three or more, and raises that grow with the limpers. 200 card groups, one seed, from nothing.
@@ -68,10 +71,11 @@ of R4, and nothing we know promises that.
   0.04 to 0.10 bb/100 a dollar (the project's line is 0.025). A sixth hour would pass too, but leaves no room for a Spot stop under the cap. The job
   measures the speed for 20 minutes, then fixes the four points. A speed under 54% of the planned stops it, for about $1.20.
 - **Discounts** (early rounds count less) end at 2.2 billion iterations, 27% of the training, as R+'s did. R4's ended at 7%. With 200 card groups, 27% instead of 7% gave
-  +0.27 ± 0.06 against a stranger, and no attacker saw a price (#345: another trainer, one training of each, card luck only). The fallback is 10%, 800 million, if the free
+  +0.27 ± 0.06 against a stranger, and no attacker saw a price (#345: another trainer, one training of each, card luck only). That is a sensible default, not a proven gain. The fallback is 10%, 800 million, if the free
   check says that 8% is ahead: ____ Both configs are tested, and the job was practised with both.
 - **What that does to the four files:** the discounts cover all of the first two trainings, 54% of the third and 27% of the last. In #345 a training wholly inside the discounts was as
-  good against the stranger as one with 27% (+0.25 and +0.27). So the curve should bend little from this, but it is no proof, and alone no reason to buy more hours.
+  good against the stranger as one with 27% (+0.25 and +0.27). Beside a relative like R4 the first two may look up to 0.3 better than they are (+0.77 and +0.48 there). So the curve can
+  look flat too early. It is no proof that more hours don't pay, nor that they do.
 - **Machine:** c4a-highcpu-64, Spot, 520 GB of disk, $1.56 an hour. The training takes about 100 of its 134.8 GB. It is 64 of the project's 72 cores,
   so nothing else over 8 can run.
 - **Cap $12:** 7.7 hours. The machine deletes itself at the end, or 30 minutes before the cap, so that the last files and a checkpoint still reach the bucket. A
@@ -122,5 +126,8 @@ real people and search on this file are tested by nothing yet. The table is in `
 | 6. What if only the third file exists? | "The run" above. The margin is 30 minutes now, not 15 |
 | 7. The weak tables' price was one row of six | 1.9 now, not 1.1: the average of the six (4.0 against 9.4), scaled to what limps gave at full size |
 | 8. The curve looks too steep, and "as much training as R4" was wrong | The discounts changed since: "The run" above. The free check's page says 0.7 times now |
+| Re-check: the machine could delete itself before the small result files are out | `FINAL_UPLOAD_SECONDS=1800`. It can cost up to $1.17 more, at the very worst (`DETAILS.md`) |
+| Re-check: six results that ought to stop the run and wouldn't, and "ask from 0.1 behind", not 0.3 | All in `free_check/`, each with a test, before any result was opened. The figures for #302 and the outside bot are in `LAUNCH.md` |
+| Re-check: say how the third file's run goes on | `LAUNCH.md`, "Going on after the cap" |
 
 Seeds 1,317,201 to 1,317,260 (`docs/research/seeds.json`, "audit-big-tree"): training 1,317,230, matches 1,317,231 to 1,317,238.
