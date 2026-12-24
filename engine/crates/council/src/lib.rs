@@ -35,13 +35,21 @@ pub mod strategy;
 pub mod unlike;
 
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::Card;
+use arena::View;
+use nlhe::{Action, Card};
 
 /// A strategy the council can stand on. `chances` is asked millions of times, so a strategy that
 /// counts its questions skips the count there.
 pub trait File: Strategy + Send + Sync {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.action_probs(public, hand, out)
+    }
+
+    /// The move that the file's own player draws from its chances at `view`. A council that makes the file's move then plays the same hand as the
+    /// file alone in the same seat, until it first makes another.
+    fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+        let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
+        probs.as_slice()[view.pick(&weights)].0
     }
 
     /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.

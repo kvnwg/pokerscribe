@@ -21,9 +21,10 @@
 
 use std::sync::Arc;
 
+use arena::View;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, State};
-use outside::plcp::reader::Reader;
+use outside::plcp::reader::{drawn_as_the_bot, Reader};
 /// How the name of the outside bot's file starts, where a council's name has its file.
 pub use outside::plcp::reader::PREFIX as PLCP;
 
@@ -42,6 +43,10 @@ pub(crate) fn unstored(file: &dyn File, s: &State, hands: &[[Card; 2]]) -> Vec<b
 }
 
 impl File for Reader {
+    fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+        drawn_as_the_bot(view, &mut probs.as_slice().to_vec())
+    }
+
     fn has_gaps(&self) -> bool {
         true
     }
@@ -67,5 +72,9 @@ impl Strategy for Untold {
 impl File for Untold {
     fn chances(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
         self.0.chances(public, hand, out)
+    }
+
+    fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+        self.0.draw(view, probs)
     }
 }
