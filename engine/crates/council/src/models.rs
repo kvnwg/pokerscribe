@@ -10,7 +10,7 @@ use crate::dice::{mix, Dice};
 use crate::doubles::{self, Doubles, Holding};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
-use crate::spot::{Facts, Seen};
+use crate::spot::{Did, Facts, Seen};
 
 /// A kind of model. The council holds several models of each, and every kind has its own say.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -39,9 +39,22 @@ impl Kind {
     }
 }
 
+/// A player whose whole strategy is known: a stand-in for a model when somebody **measures** what perfect
+/// knowledge of the others would win (`docs/research/runs/council/room/README.md`). **Never part of a bot:** no kind of
+/// model is made of these, no agent's name leads to one, and the crate has none of its own.
+pub trait OpenBook: Send + Sync + std::fmt::Debug {
+    /// Multiplies each hand's weight, in the order of [`Starts::hands`], by the chance that the player to act at `s`
+    /// does `did` with it. The cards in `s` aren't looked at.
+    fn weigh(&self, s: &State, did: Did, weights: &mut [f64]);
+    /// The move at `s` with the cards that `s` gives the player to act; `seed` is new at every decision.
+    fn act(&self, s: &State, seed: u64) -> Action;
+}
+
 /// One model of a player.
 #[derive(Clone, Debug)]
 pub enum Model {
+    /// For measurements only ([`OpenBook`]).
+    Open(std::sync::Arc<dyn OpenBook>),
     Invented(Invented),
     Amateur(Amateur),
     /// The file and the type in it.
@@ -121,6 +134,7 @@ impl Model {
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
         }
     }
 
@@ -154,6 +168,20 @@ impl Model {
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+        }
+    }
+}
+
+/// An open book is read from the hand itself ([`Model::weigh_at`]).
+const NEEDS_STATE: &str = "an open book needs the whole spot";
+
+impl Model {
+    /// [`Model::weigh`] where the hand before the move, `s`, is at hand too.
+    pub fn weigh_at(&self, boards: &Boards, o: &Seen, s: &State, weights: &mut [f64]) {
+        match self {
+            Model::Open(book) => book.weigh(s, o.did, weights),
+            _ => self.weigh(boards, o, weights),
         }
     }
 }
@@ -182,6 +210,7 @@ impl Model {
                 files().types[*file].types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
+            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
         }
     }
 }
@@ -217,6 +246,8 @@ pub(crate) enum Held {
     Amateur(Holds),
     Column(u8),
     Double(Holding),
+    /// An open book looks for itself.
+    Open,
 }
 
 /// Random hands an invented player compares its own with.
@@ -238,6 +269,7 @@ impl Model {
             }
             Model::Learned(..) => Held::Column(learned::column(hand, board)),
             Model::Double(_) => Held::Double(doubles::holding(hand, board, dice)),
+            Model::Open(_) => Held::Open,
         }
     }
 
@@ -251,6 +283,7 @@ impl Model {
                 files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
             }
             (Model::Double(person), Held::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
+            (Model::Open(book), Held::Open) => book.act(s, dice.next()),
             _ => unreachable!("a hand held by another kind of model"),
         }
     }

@@ -1,0 +1,30 @@
+#!/bin/bash
+# The counted sessions of PLAN.md, in blocks of 40 sessions a table. $0, four cores. A block that is there already isn't played again.
+#   bash run.sh LAB ROOM     LAB holds k60/, run1/strategy.bps and run2/strategy.bps; ROOM is the program examples/room
+# A file named STOP in LAB ends it after the block that is being played.
+set -uo pipefail
+L=${1:?}; ROOM=${2:?}; O="$L/rows"; mkdir -p "$O/1" "$O/2"
+C='salt=1&home=seat'; ONE='margin=0&hedge=0'
+CHEAP="see=truth&$ONE,see=truth&margin=1&hedge=0.3"
+STEPS="see=maker&$ONE,$C&agree=off&$ONE&gate=off,$C&$ONE&gate=off,$C&hedge=0&gate=off,$C&gate=off,$C,$C&pays=0.06&credit=7.5,see=truth&$ONE&deals=8,$C&pool=on&deals=4"
+LOOSE="see=truth&$ONE,see=maker&$ONE,$C&agree=off&$ONE&gate=off,$C,$C&pays=0.06&credit=7.5,$C&pool=on&deals=4"
+block() { # file 1 or 2, name of the arms, arms, kind, tables, cards, first session
+  local out="$O/$1/$4-$2-$(printf %03d "$7")"; [ -s "$out.csv" ] && return
+  [ -e "$L/STOP" ] && { echo "$(date -u +%T) stopped before $out"; exit 0; }
+  until [ -s "$L/run$1/strategy.bps" ] && [ -e "$L/lean$1.ok" ]; do sleep 5; done
+  "$ROOM" --file "$L/run$1/strategy.bps?tables=$L/k60&read=never-all-in+near-all-in&map=1" --arms "$3" --table "$4" --tables "$5" --seed "$6" --first "$7" \
+    --sessions 40 --hands 300 --price 60 --threads 4 --out "$out.part" --moves "$out.moves.csv" > "$out.txt" 2>&1 && mv "$out.part" "$out.csv" || echo "$(date -u +%T) $out FAILED"
+  echo "$(date -u +%T) $1 $2 $4 $7: $(head -1 "$out.txt")"
+}
+kinds() { # file, name, arms, from, to
+  local first; for ((first = $4; first < $5; first += 40)); do
+    block "$1" "$2" "$3" formula 1316608 1317731 "$first"; block "$1" "$2" "$3" amateur 1316608 1317732 "$first"; block "$1" "$2" "$3" learned 1316608 1317733 "$first"
+  done
+}
+kinds 1 truth "$CHEAP" 0 160
+kinds 1 steps "$STEPS" 0 160
+for first in 0 40 80 120; do block 1 loose "$LOOSE" loose 1316654 1317734 $first; done
+kinds 2 truth "$CHEAP" 0 160
+kinds 1 truth "$CHEAP" 160 480
+kinds 2 truth "$CHEAP" 160 480
+echo "$(date -u +%T) all played"
