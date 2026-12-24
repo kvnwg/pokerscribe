@@ -78,6 +78,10 @@ LBR6 reads anything that implements `lbr::Strategy`:
   `tools/battery.py` passes them on. The arena's own name for a file works too
   (`blueprint:FILE?tables=DIR&read=RULES&map=1`): then two files with different card groups can
   meet, one as `--against` and one as `--play`.
+- **Only the play before the flop**, for `--play` with settings like fcpa6: a file made by
+  `blueprint post-process --how before-the-flop` gives the same result to the last bit, without the 5.9 GB and
+  without the card tables. It is refused everywhere else, and it stops if something asks it after the flop
+  (`tests/play_before_the_flop.rs`).
 - **Any arena agent** through its agent interface alone (`AgentStrategy`): the public state is
   rebuilt with each hand of the range in the agent's seat and the agent is asked for its chances
   (`chances_at`) or, failing that, its action (`act`, taken as a pure strategy). `agent:tag`,
