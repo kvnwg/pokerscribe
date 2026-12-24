@@ -273,8 +273,9 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
-- **24 Dec 2026**: the council with memory is frozen (`docs/research/runs/council/FROZEN.md`), not adopted: far better at weak
-  tables, but somebody who holds our file can fool it. Whether it may sit the exam is Kevin's word.
+- **24 Dec 2026**: the second exam (`docs/research/runs/exam/outside/RESULTS.md`): the outside bot's file with our safer council
+  passes, far better at weak tables and a little among strong files. It becomes our bot only with Kevin's yes (asked). Our own files
+  are trained and compared as before, with R4. The council without the safety stays out: somebody who holds our file can fool it.
 - **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): the base file now, and today's best in
   the exams that follow. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
 - **23 Dec 2026**: Kevin approved the engineering audit's plan (all ten decisions; the one about a
