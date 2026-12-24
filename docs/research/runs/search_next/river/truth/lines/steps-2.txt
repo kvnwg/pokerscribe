@@ -7,3 +7,16 @@
 18:42 B-learned from 900
 18:45 B-learned from 1050
 18:47 B-learned from 1200
+18:51 B-learned from 1350
+18:53 B-formula from 0
+18:54 B-formula from 150
+18:56 B-formula from 300
+18:57 B-formula from 450
+18:58 B-formula from 600
+19:01 B-amateur from 0
+19:03 B-amateur from 150
+19:05 B-amateur from 300
+19:07 B-amateur from 450
+19:09 B-amateur from 600
+finished
+2026-12-24T19:09:27Z machine 2 finished
