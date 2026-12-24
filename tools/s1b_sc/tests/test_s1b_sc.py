@@ -11,6 +11,7 @@ import os
 import shutil
 import struct
 import tarfile
+from unittest import mock
 
 import pytest
 
@@ -27,6 +28,14 @@ CHECK = os.path.join(DOCS, "runs", "s1b", "searcher_check")
 CONFIGS = {k: os.path.join(CHECK, k + ".json") for k in ("leaf-build", *J.PHASES)}
 STRENGTH, EXPLOITERS, RPLUS = (CONFIGS[k] for k in J.PHASES)
 BUILD = CONFIGS["leaf-build"]
+
+
+@pytest.fixture(autouse=True)
+def the_environment_is_put_back():
+    """The job puts its cargo's folder on the PATH. It runs inside this process here, so its stand-in
+    cargo would stay there for the tests that come next (tools/cloud's use the real one)."""
+    with mock.patch.dict(os.environ):
+        yield
 
 
 # --- the launch configs ---

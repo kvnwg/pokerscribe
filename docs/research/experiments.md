@@ -11679,6 +11679,19 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
   dealt, one card group in 200 at full size. 54% of the situations p3 visited have no average, against 18% in R+.
 - The attackers didn't run (they waited for a pass). Nothing is adopted.
 
+## The new exam passes its own trial (24 Dec 2026, $1.00)
+
+The audit's step 2.5: the exam sits an exam. Known good files must fail nothing, known bad versions must be refused. Rule written
+beforehand, reviewed by a fresh session. **`runs/exam/trial/RESULTS.md`.** Judging seeds 1,316,701 to 1,316,703, ledger `exam_ledger.csv`.
+
+- **Result: passed, so the exam is in force.** The three good files failed nothing and R4 was found better. All four bad versions were
+  refused. A second copy of R+ read exactly 0, and the old known reading came out the same to the last digit.
+- **One warning:** the mildest bad version was refused by BR6 only, at +5.93 ± 0.67 with a limit of 5. A smaller hole would pass.
+- **More than R+, bb/100** (strong files / the stranger / weak tables): R4 +1.23 ± 0.11, +0.96 ± 0.19, +0.78 ± 0.11. **L4096, the tree with limps:
+  +1.78 ± 0.14, +1.67 ± 0.24, +4.26 ± 0.15.** The first sign at full size that a tree with limps is worth it.
+- R4 and the 2,048M file are 0.5 to 0.65 behind R+ at the tables learned from recorded hands.
+- Nobody is adopted: two full-size strangers are still missing.
+
 ## The exam with both seatings: the small whole run is sound (24 Dec 2026, $0)
 
 - **What**: the exam now also seats one strong file among five of the new version, and plays the seven old tables for
@@ -11692,6 +11705,84 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
   of the same small file by 9.2 ± 1.2 (`formula`), 17.6 ± 1.5 (`amateur`) and 7.8 ± 1.5 (`learned`).
 - Practice files: this says that the exam works, and nothing about a real version.
   `docs/research/runs/exam/both_seatings/README.md`.
+
+## Our full-size files against the outside bot: both behind (24 Dec 2026, $1.09)
+
+The audit's step 2.6: R4 and R+ against Poker Sharingan's file B on a rented machine, both seatings, 1,000,000 deals a match, twice on fresh
+deals, search off. Reading rule written beforehand. **`runs/outside_bot/full_size/RESULTS.md`.** Seeds 1,316,913 to 1,316,917.
+
+- **Result: "behind", both files, in both tests and both seatings.** R4 **-1.41 ± 0.15** bb/100, R+ **-2.16 ± 0.16** (AIVAT -1.43 ± 0.11 and
+  -2.20 ± 0.11).
+- **R4 minus R+ on the same deals: +0.75 ± 0.12.** Four times the training helps against a stranger too.
+- **Where:** ours is 1.30 ahead in hands that end before the flop, 0.96 behind in those that end on the turn and 1.85 on the river. The blinds
+  are more than half of the gap. It shows where hands end, not where the mistake is made.
+- **The two files differ in training (4.1 against 20 billion rounds), in the tree (1.39 against 2.38 billion situations, limps) and in the card
+  groups' recipe.** Which of them counts wasn't tested.
+- 226 million questions to the outside bot, none refused, no bad answer, no illegal move.
+- **Cost:** $0.16 for a first start that found no `rustc`, $0.93 for the second. Cap $5.
+- A reading, not a gate. The match with its author's biggest file isn't bought: it was meant only if this one came out level or better.
+
+## Our own second stranger for the exam: the free check (24 Dec 2026, $0)
+
+The exam needs two strong strangers before it can adopt anybody. This is the check before paying for our own: a file with 200
+card groups sorted another way (strength against a random hand only, another seed). Today's tree and trainer, two trainings of 40M iterations
+on 4 cores, one on R+'s cards and one on the new ones. **`runs/exam/strangers/second/PLAN.md`.** Seeds 1,317,261 and 1,317,268 to 1,317,274.
+
+- **The new cards are as good, as far as this shows:** new minus R+'s cards -0.15 ± 0.14 at 40M iterations, +0.15 ± 0.15 at 20M (3 million
+  deals a seating, both seatings).
+- **They sort hands really differently:** two hands in one of R+'s river groups are together in the new tables 12% of the time. With
+  R+'s own recipe on another seed it is 51%.
+- **The quick thinking step loses its win there, but doesn't clearly lose:** +25.24 ± 0.60 among copies, +0.05 ± 0.58 among the new files (40M).
+  At 20M +1.89 ± 0.58. With the fast trainer +25.17 ± 0.62 and +1.23 ± 0.58.
+- **The second mark was changed after these figures were read, and before the run** (24 December, by the manager; the owner is told before
+  saying yes). It asked for a clear loss of the thinking step. Now it asks that the win is gone: the upper end of the 95% range below +2
+  bb/100, on 45,000 sessions instead of 15,000. The strict reading is still printed. The full-size run is the next entry.
+
+## Our own second stranger for the exam: it is one (24 Dec 2026, $1.67)
+
+One training of 2,048M iterations with today's trainer and tree on the new cards, then matches in the same job. Marks fixed before the run.
+**`runs/exam/strangers/second/RESULTS.md`.** Seeds 1,317,262 to 1,317,264; the thinking step on 1,316,645 to 1,316,649.
+
+- **Result: a stranger.** Against R+ it is at -0.25 ± 0.18 alone among five and -0.32 ± 0.18 in the other seating (each had to be above -2 at worst).
+  The thinking step wins +0.44 ± 0.25 among five of it, at best +0.93 (had to be below +2). Among copies of R+ it won +25.16 ± 0.67.
+- **By the second mark as first written it would have failed:** the thinking step doesn't clearly lose. The mark was changed before the run, by the
+  manager.
+- **The exam has its two full-size strangers** and can adopt a version from now on. This file itself is only an opponent.
+- **A hint about the cards:** at R+'s length (1,024M) the file is 0.73 ± 0.13 behind R+, so R+'s way of describing hands looks better at full size.
+  At 40M iterations there was no difference. One seed of each, so not a finding.
+- **The second half of the training** brought +0.44 ± 0.10. Speed 641,000 iterations a second over the whole training, 15% under the first minute's figure.
+- Launched from a branch before its merge, because the Mac's battery was nearly empty. Main was the same code afterwards. 65 minutes, no Spot stop.
+
+## The first real exam: R4 is adopted, L4096 is refused (24 Dec 2026, $1.94)
+
+L4096 (the tree with limps) and R4 (today's tree), both 4,096M iterations, in the same seat on the same cards. Today's best and the fixed file:
+R+. Rule written beforehand. **`runs/exam/first/RESULTS.md`.** Judging seeds 1,316,710 to 1,316,712, ledger `exam_ledger.csv`.
+
+- **Result: the new base is R4**, the first file the exam adopts. Over R+: +1.11 ± 0.11 among strong files (+1.00 ± 0.12 among strangers),
+  +0.75 ± 0.11 at the weak tables, both tests alike. Attackers: fcpa6 -2.58 ± 2.50, wide-T +3.54 ± 4.97, BR6 -0.35 ± 0.62. It is 0.51 ± 0.20 behind at the
+  tables learned from recorded hands, inside the limit.
+- **L4096 is refused by fcpa6 alone:** +8.04 ± 1.51 more than from R+, where 10 is the limit with the error in it. Otherwise +0.85 ± 0.13 among strong files and
+  **+4.09 ± 0.15** at the weak tables.
+- **Limps from every seat pay against weaker players only:** L4096 minus R4 is +3.33 ± 0.15 there and -0.25 ± 0.12 among strong files. Among five
+  outside bots L4096 is -0.57 ± 0.32 against R+, R4 +0.84 ± 0.25. So the trial's hint that limps help among strong files didn't hold.
+- **The lab's figure for this tree came true:** fcpa6 +6.4 ± 1.1 there. For the bigger tree with two extra raises the lab said 0.0 ± 1.1.
+- BR6 in L4096's own tree: -1.15 ± 0.43, R+ in its own -1.28 ± 0.44. Reported only.
+- The four known bad versions were refused, each by its own check. `cut` again only just: BR6 +5.55 ± 0.67, limit 5.
+- **R4 is today's best in the exams that follow.** R+ stays the fixed file. 77 minutes, no Spot stop.
+- **B0 beside it ($0): the old rule engine still beats weak players better.** On the same cards R4 is 6.3 ± 0.8 behind it over the three kinds (-6.2, -9.0
+  and -3.7), L4096 3.1 ± 0.8.
+
+## The new trainer's average isn't too thin (24 Dec 2026, $0)
+
+Why did the every-hand trainer miss its mark at 200 card groups? The suspect was its average, which only gets the hand each other player was dealt. Tested on today's tree, all 200
+groups, 18M rounds on 4 threads, several averages from one training. Rule written beforehand. **`runs/trainer_average/RESULTS.md`.** Seeds 1,317,361 to 1,317,392.
+
+- **Result: neither repair is built.** An average that every hand adds to: **-0.03 ± 0.01** bb/100 against today's at 18M (-0.06 at 4.5M, -0.02 at 9M), for 2.40 times the time a round.
+- **A weight that grows with the round:** +1.82 ± 0.02 against today's average and 1.01 ± 0.06 better against a stranger file, but fcpa6 wins **5.71 ± 0.83** more from it on the same 100,000 deals. The last
+  strategy: +5.56 head to head, and fcpa6 wins 36.6 ± 1.2 more. By matches alone both would have looked like progress.
+- **A longer discount (27% or 100% of the run, not 7%)** is worth about 0.25 against the stranger (+0.27 and +0.25, ± 0.06), with nothing seen by fcpa6 or wide-T. Real or luck between trainings: not measured. Not the main bottleneck.
+- **Next suspect, not tested:** in one round all card groups learn from the same board and opposing hands, so they err together.
+- The engine is unchanged. The two repairs are kept as patches with their tests.
 
 ## Research notes (paraphrased, with sources)
 

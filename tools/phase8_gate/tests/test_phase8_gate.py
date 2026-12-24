@@ -363,6 +363,7 @@ def test_a_failing_gate_is_measured_to_the_end_on_the_plain_figure(tmp_path, eng
     assert "**Part 1: failed.**" in open(os.path.join(d, g.SUMMARY_MD)).read()
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_sigterm_in_br6_kills_it_and_the_restart_runs_only_what_is_left(tmp_path, engine):
     config, d = setup(tmp_path)
     log = str(tmp_path / "commands.jsonl")
