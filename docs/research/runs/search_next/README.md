@@ -106,12 +106,13 @@ the seven tables and three streets, in bits over a blind guess (`results/blind-1
 - **No fixed share passes bar B.** The handover said this could happen. A share that is big enough for stations and maniacs costs too much
   among copies, who really do play like the file.
 - **The rule's choice is 20%**: the biggest one that keeps 80% among copies on every street. It gains 3.00 ± 0.16 bits over no share.
-- CONFIRM2
+- **Confirmed on file 2**, on fresh hands: the average goes from -3.51 ± 0.23 to -0.42 ± 0.10, a gain of 3.09 ± 0.15 bits. It keeps 90, 83
+  and 93% among copies. Bar B still fails there, at 12 of 21 places instead of 18 (`results/blind-2.md`).
 
 ### Repair 3, limps read as limps: nothing to repair
 
-The first question was how many limps the plain reading still takes for raises. **None of 4,077**, over all eight tables. The new tree
-knows limps, so no switch was built.
+The first question was how many limps the plain reading still takes for raises. **None of 4,077** on file 1 and none
+of 4,123 on file 2, over all eight tables. The new tree knows limps, so no switch was built.
 
 ### Repair 4, turns of three cut off at the river card: no clear gain, so it stays off
 
