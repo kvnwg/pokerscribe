@@ -131,6 +131,19 @@ if C passes, three checks go next to the result, fixed here before any of them r
    counts as strength only if C also does better than A against Z, by 3 standard errors, and by at least half of its edge over A.
 3. **Attackers:** fcpa6 and wide-T against A, C and Last at 18M on the same deals. C must not lose more than A by 2.5 standard errors.
 
+**Check 1, read (24 December 2026, 03:00 UTC, exact, 10 and 6 seeds): the mechanism is real, but it isn't the whole story early in a training.**
+
+| Leduc | Rounds | C wins from A | C's distance | Last wins from A | Last's distance | A's distance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 players | 1,000 | +0.197 | 1.16 | +0.391 | 1.88 | 1.10 |
+| 2 players | 100,000 | +0.0043 | 0.188 | +0.0222 | 2.14 | 0.059 |
+| 3 players | 1,000 | +0.300 | **3.79** | +0.623 | **3.81** | 4.36 |
+| 3 players | 10,000 | +0.098 | 1.40 | +0.212 | 2.61 | 1.37 |
+| 3 players | 100,000 | +0.020 | 0.347 | +0.047 | 2.24 | 0.242 |
+
+Both beat A every time, mostly while being further from perfect play. So an edge over A isn't strength. But with three players and only 1,000 rounds both were
+also closer to perfect play than A. A training of today's tree may still be that young. Checks 2 and 3 decide.
+
 If C passes the rule but fails check 2 or 3, I report "passes as written, but not shown to be stronger" and leave the decision to the manager. Seeds: Z trains on 1,317,391, its
 matches 1,317,392 and 1,317,393 (from the held ones).
 
