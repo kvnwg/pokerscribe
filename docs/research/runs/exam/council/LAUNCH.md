@@ -111,7 +111,7 @@ cd ~/pokerscribe && python3 -m tools.exam.read --config ~/.config/pokerscribe/ex
 ```
 
 **R+'s play before the flop, if it is there.** The job's last step tries to cut it out of R+ and pack it, 16 seconds in the lab (`exam-before-the-flop.pack`, 2 MB for a lab file, 15 at most). With it, later files can be attacked
-on a free machine. It needs the program of #364. Without it the job logs one line and is done all the same.
+on a free machine. The program for it is on main since 24 December (#364).
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-council.env artifacts --download ~/exam-council/kept --only 'exam-*.pack'
