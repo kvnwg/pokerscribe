@@ -84,6 +84,8 @@ Its solves are longer (see the end of step 6.2). `--spots 12 --decisions 60` wou
 ## Step 6.2: the four repairs
 
 File 1 chooses, file 2 confirms, each on fresh spots. Every repair is a setting that is off unless a searcher's name asks for it.
+Without them nothing changed: today's searchers (pots of two alone, the repaired setting at stations and among copies, and the exact-hand
+setting of 13 December) play the same hands to the last digit on the build from before this work and on the newest one.
 
 ### Repair 1, more work on rivers with three players: 32,768 iterations
 
