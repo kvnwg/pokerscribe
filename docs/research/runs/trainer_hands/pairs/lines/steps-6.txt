@@ -19,3 +19,4 @@
 2026-12-24T20:37:06Z free-formula.json done
 2026-12-24T20:37:25Z free-amateur.json done
 2026-12-24T20:37:46Z free-learned.json done
+2026-12-24T20:42:56Z fcpa6-mwi.txt done
