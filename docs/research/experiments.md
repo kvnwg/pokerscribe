@@ -12032,7 +12032,9 @@ all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and ru
   A quarter of the time with 128 hands beats today's trainer after all of it: more than 4 times less computing at three players.
 - **fcpa6 sees no price:** it wins +0.85 ± 1.28 more from 128 hands than from today's trainer's file (100,000 deals).
 - **On today's tree it isn't worth a paid file:** carried on to R4's length the gain is about +0.5 (+0.4 to +0.8, estimated), at the line, not above it.
-- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
+- **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`), 60 card groups, 40 minutes each.
+  **Read once, part B holds.** Bigger tree minus today's: ten weaker tables **+3.31 ± 0.24**, the exam's three weak kinds **+1.85 ± 0.30**, among strangers +0.11 ± 0.07, fcpa6 wins 2.84 ± 0.50 less. Bots that always raise the pot: +33 ± 23, the pairs from -64 to +99, so not known.
+  Seeds 1,317,461 to 1,317,575 and 1,316,686 to 1,316,691. Still open: the same with the safer council on both files (part C).
 - The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
 
 ## Research notes (paraphrased, with sources)

@@ -1,0 +1,34 @@
+2026-12-24T18:39:54Z build
+2026-12-24T18:42:23Z card tables k60
+2026-12-24T18:44:47Z card tables k60s
+2026-12-24T18:47:19Z train stranger
+2026-12-24T18:47:37Z train stranger
+2026-12-24T19:02:57Z train mwi
+2026-12-24T19:03:15Z train mwi FAILED: memory allocation of 17179869184 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-24T19:04:47Z train mwi
+2026-12-24T19:46:15Z train lean
+2026-12-24T20:28:06Z among-lean-2-0.json done
+2026-12-24T20:29:29Z among-lean-2-1.json done
+2026-12-24T20:31:03Z among-mwi-2-0.json done
+2026-12-24T20:32:55Z among-mwi-2-1.json done
+2026-12-24T20:33:15Z free-mixed.json done
+2026-12-24T20:33:37Z free-stations.json done
+2026-12-24T20:33:54Z free-nits.json done
+2026-12-24T20:34:14Z free-tags.json done
+2026-12-24T20:34:40Z free-lags.json done
+2026-12-24T20:35:12Z free-maniacs.json done
+2026-12-24T20:35:31Z free-fish247.json done
+2026-12-24T20:35:49Z free-formula.json done
+2026-12-24T20:36:07Z free-amateur.json done
+2026-12-24T20:36:26Z free-learned.json done
+2026-12-24T20:40:32Z fcpa6-mwi.txt done
+2026-12-24T20:43:55Z fcpa6-lean.txt done
+2026-12-24T20:44:31Z free-odd.json done
+2026-12-24T20:46:46Z free-minraise.json done
+2026-12-24T20:48:52Z free-raise.json done
+2026-12-24T20:49:52Z among-lean-1-0.json done
+2026-12-24T20:50:46Z among-lean-1-1.json done
+2026-12-24T20:51:54Z among-mwi-1-0.json done
+2026-12-24T20:52:55Z among-mwi-1-1.json done
+2026-12-24T20:53:04Z machine 5 finished
