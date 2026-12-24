@@ -53,4 +53,12 @@ four-all-2     edge +10.17 ± 0.06   alone  +9.32 ± 0.19   the stranger alone -
 four-one-2     edge  -0.54 ± 0.06   alone  -0.67 ± 0.20   the stranger alone  +0.42 ± 0.19   400,000 deals   minus four-all-2: -10.72 ± 0.06 (z -175.7)
 four-128-2     edge +11.47 ± 0.06   alone +10.76 ± 0.18   the stranger alone -12.19 ± 0.19   400,000 deals   minus four-all-2: +1.30 ± 0.04 (z +33.8)
 14:46:59 batch 2
+{"export_took":2.0,"file":"four-32-1.bps","rounds":5803712,"seconds":900.0,"visited":15159532,"way":"32","without_average":5277741}
+{"export_took":1.0,"file":"four-32-2.bps","rounds":10516224,"seconds":1800.0,"visited":16251165,"way":"32","without_average":5310432}
+{"export_took":1.0,"file":"four-oneb-1.bps","rounds":9349824,"seconds":900.0,"visited":12072636,"way":"one","without_average":1913379}
+{"export_took":1.0,"file":"four-oneb-2.bps","rounds":16874304,"seconds":1800.0,"visited":13601852,"way":"one","without_average":1995800}
+{"export_took":2.0,"file":"four-128b-1.bps","rounds":4177536,"seconds":900.0,"visited":15140838,"way":"128","without_average":5800889}
+{"export_took":1.0,"file":"four-128b-2.bps","rounds":7788928,"seconds":1800.0,"visited":16265508,"way":"128","without_average":5813412}
+{"export_took":2.0,"file":"four-allb-1.bps","rounds":1887552,"seconds":900.0,"visited":13561940,"way":"all","without_average":5809293}
+{"export_took":1.0,"file":"four-allb-2.bps","rounds":3525696,"seconds":1800.0,"visited":14866787,"way":"all","without_average":5961641}
 ```

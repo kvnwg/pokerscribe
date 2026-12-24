@@ -194,8 +194,10 @@ class Rehearsal:
         assert (read_json(self.st, STATE) or {}).get("state") == "done", read_json(self.st, STATE)
         assert os.path.exists(os.path.join(self.root, RUN, "machine-2.deleted"))
         assert json.load(open(os.path.join(d2, J.POINTS))) == pts
-        resumed = self.events("machine-2", "resumed")
-        assert resumed and resumed[-1]["iterations"] == at, (resumed, at)
+        # Machine 2 begins where machine 1 saved. A job with early looks starts the trainer again after each, from its file's length.
+        resumed = [x["iterations"] for x in self.events("machine-2", "resumed")]
+        assert at in resumed[1:], (resumed, at)     # the first is after the speed's stretch, on machine 1
+        self.report["resumed_at"] = resumed
         s = json.load(open(os.path.join(d2, J.J.SUMMARY)))
         assert s["complete"] and s["outcome"]["end"] == "trained", s["outcome"]
         assert s["training"]["log_misses"] is None

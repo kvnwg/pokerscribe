@@ -7,3 +7,12 @@
 {"gb":0.98,"per_second":4083.0,"rounds":3949440,"seconds":840.0,"way":"128"}
 {"gb":0.98,"per_second":3805.0,"rounds":4177536,"seconds":900.0,"way":"128"}
 {"export_took":2.0,"file":"four-128b-1.bps","rounds":4177536,"seconds":900.0,"visited":15140838,"way":"128","without_average":5800889}
+{"gb":0.99,"per_second":4211.0,"rounds":4682944,"seconds":1020.0,"way":"128"}
+{"gb":0.99,"per_second":3827.0,"rounds":5142272,"seconds":1140.0,"way":"128"}
+{"gb":0.99,"per_second":3725.0,"rounds":5589248,"seconds":1260.0,"way":"128"}
+{"gb":1.0,"per_second":3845.0,"rounds":6050752,"seconds":1380.0,"way":"128"}
+{"gb":1.0,"per_second":4109.0,"rounds":6543872,"seconds":1500.0,"way":"128"}
+{"gb":1.0,"per_second":4483.0,"rounds":7081920,"seconds":1620.0,"way":"128"}
+{"gb":1.0,"per_second":3869.0,"rounds":7546176,"seconds":1740.0,"way":"128"}
+{"gb":1.01,"per_second":4050.0,"rounds":7788928,"seconds":1800.0,"way":"128"}
+{"export_took":1.0,"file":"four-128b-2.bps","rounds":7788928,"seconds":1800.0,"visited":16265508,"way":"128","without_average":5813412}

@@ -1,0 +1,203 @@
+{
+ "threads": 4,
+ "menu": "six-test",
+ "commit": "5aaf599be34827a42633b9e4dc5fa7663abc4298",
+ "machine_1": {
+  "seconds": 32.69552254676819,
+  "saved_at": 293696
+ },
+ "resumed_at": [
+  183949,
+  293696,
+  584000,
+  1167000
+ ],
+ "machine_2": {
+  "seconds": 161.6476445198059,
+  "resumed_at": 293696
+ },
+ "points": {
+  "at": [
+   292000,
+   584000,
+   1167000,
+   2334000
+  ],
+  "iterations_per_second": 19453.607853232224,
+  "minutes": [
+   0.25,
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "outcome": {
+  "end": "trained",
+  "exam": "hands-file-2334000.bps"
+ },
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 46251331,
+    "core_hours": 0.019562880477777777,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.0006593712608606421,
+     "slots": 4886117
+    },
+    "file": "hands-file-292000.bps",
+    "fingerprint": "6bcfee6174a8bd13",
+    "iterations": 292000,
+    "label": "p1",
+    "sha256": "56aceefb6010af498616843d487a2b7e00945627159233fa3892a3dfee5cb099",
+    "train_seconds": 17.60659243,
+    "visited": 2327405
+   },
+   {
+    "bytes": 46251332,
+    "core_hours": 0.03882909570444445,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 0,
+     "highest": 0.0009041116577126607,
+     "slots": 6180922
+    },
+    "file": "hands-file-584000.bps",
+    "fingerprint": "2793cae661495c9e",
+    "iterations": 584000,
+    "label": "p2",
+    "sha256": "9a76eaccbca9c23eac46a8d081abcaf4840753b3cf8493966329e62a08056afa",
+    "train_seconds": 34.946186134,
+    "visited": 2949864
+   },
+   {
+    "bytes": 46251333,
+    "core_hours": 0.07688990155777778,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 57,
+     "highest": 0.0014781672514407745,
+     "slots": 7646300
+    },
+    "file": "hands-file-1167000.bps",
+    "fingerprint": "1eaf991a2e5a3347",
+    "iterations": 1167000,
+    "label": "p3",
+    "sha256": "4be8993aad8fe4446f4f46d51d618abc6618f289a45b8c7916215df2ad245ec5",
+    "train_seconds": 69.200911402,
+    "visited": 3655211
+   },
+   {
+    "bytes": 46251334,
+    "core_hours": 0.1546758163966667,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 401,
+     "highest": 0.002511345782555335,
+     "slots": 8971635
+    },
+    "file": "hands-file-2334000.bps",
+    "fingerprint": "30a50bab91c244aa",
+    "iterations": 2334000,
+    "label": "p4",
+    "sha256": "e381f57e9b501d486ecd99d742650c6ab2da2576ca16ab2aaf02a1696b45f188",
+    "train_seconds": 139.208234757,
+    "visited": 4293416
+   }
+  ],
+  "log_misses": null,
+  "peak_resident_bytes": 693501952
+ },
+ "curve": [
+  {
+   "alone_among_r4": {
+    "bb100": 62.20508809192944,
+    "se": 7.762849142894872
+   },
+   "both": {
+    "bb100": 59.8755262236987,
+    "se": 5.460049872009599
+   },
+   "core_hours": 0.019562880477777777,
+   "iterations": 292000,
+   "label": "p1",
+   "r4_alone_among_it": {
+    "bb100": -57.54596435546796,
+    "se": 7.680283302325801
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": 4.99361838165666,
+    "se": 7.702869428238927
+   },
+   "alone_among_r4": {
+    "bb100": 51.71379155105105,
+    "se": 7.465534276245477
+   },
+   "both": {
+    "bb100": 64.86914460535536,
+    "se": 5.43341999330678
+   },
+   "core_hours": 0.03882909570444445,
+   "iterations": 584000,
+   "label": "p2",
+   "r4_alone_among_it": {
+    "bb100": -78.02449765965966,
+    "se": 7.896455487423918
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": -0.18116481435663717,
+    "se": 7.463994193946091
+   },
+   "alone_among_r4": {
+    "bb100": 60.85499489311811,
+    "se": 6.965760327556047
+   },
+   "both": {
+    "bb100": 64.68820365874625,
+    "se": 5.104072435166645
+   },
+   "core_hours": 0.07688990155777778,
+   "iterations": 1167000,
+   "label": "p3",
+   "r4_alone_among_it": {
+    "bb100": -68.52141242437438,
+    "se": 7.4621983860493915
+   }
+  },
+  {
+   "a_doubling": {
+    "bb100": 2.2053335645645546,
+    "se": 7.316379042493019
+   },
+   "alone_among_r4": {
+    "bb100": 54.81025223302052,
+    "se": 6.71510325714517
+   },
+   "both": {
+    "bb100": 66.8935372233108,
+    "se": 5.241931597226646
+   },
+   "core_hours": 0.1546758163966667,
+   "iterations": 2334000,
+   "label": "p4",
+   "r4_alone_among_it": {
+    "bb100": -78.9768222136011,
+    "se": 8.05101085118451
+   }
+  }
+ ]
+}
