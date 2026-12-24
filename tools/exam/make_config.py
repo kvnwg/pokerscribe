@@ -283,7 +283,7 @@ def council_settings(x: Optional[dict] = None) -> dict:
     need(set(COUNCIL_OPTIONS) <= set(options), f"options: {', '.join(k for k in COUNCIL_OPTIONS if k not in options)} not named")
     need(re.fullmatch(r"[0-9a-f]{7,40}", x["frozen in"]) is not None, "frozen in is the commit that froze the settings")
     need(re.fullmatch(FIGURE, x["fakes weakness"]) is not None, "fakes weakness is a figure in bb/100, like +1.2 ± 0.3")
-    need(bool(x["owner on memory"].strip()), "the attackers only meet the file underneath. Without the owner's word that this is enough "
+    need(bool(x["owner on memory"].strip()), "the attackers nearly always meet the file underneath. Without the owner's word that this is enough "
          "(owner on memory) nobody can be adopted, so there is nothing to launch")
     return x
 
@@ -306,7 +306,7 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
         f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
         f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
         "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
-        "The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What they say is about "
+        "The two attackers are strangers to it in every hand, so its notes begin empty and they nearly always meet the file underneath. **What they say is about "
         f"{on} and not about the council.** The owner on this: {x['owner on memory']}"])
     return cfg
 

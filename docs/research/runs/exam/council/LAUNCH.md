@@ -6,13 +6,13 @@ unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
 or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**What has to be on main first, in this order.** Each only after its checks are green:
+**What has to be on main first.** Each only after its checks are green:
 
 | Pull request | What it brings | Why the launch needs it |
 | --- | --- | --- |
+| #351 | The council, frozen | It is the version. **Merged on 24 December, 11:32 UTC** |
 | #355 | The next exam's kit | BR6 trained three times as long, so that a known bad version can't slip through |
-| #351 | The council, with the commit that froze its settings | It is the version |
-| #359 | This folder, with `settings.json` filled | The config, the page's words and these steps |
+| #359 | This folder, with the owner's word in `settings.json` | The config, the page's words and these steps. After #355 |
 
 **And three words before step 1:**
 

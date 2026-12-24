@@ -10,7 +10,7 @@ The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to
 
 ## Needs a decision (the owner)
 
-1. **Is it enough that the attackers never see the council itself?** They are strangers in every hand, so its notes stay empty and they play against R4. The
+1. **Is it enough that the attackers never see the council itself?** They are strangers in every hand, so its notes begin empty and they nearly always play against R4. The
    lab has played the attack that the exam can't: somebody who has our file and knows the council limps at every chance for 5 hands, then strikes. That wins **18.4 ± 4.3 bb/100 more**
    over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 3.3 more
    (16.4 ± 0.5 from five, in the lab). By that sum it pays as long as fewer than about 45 in 100 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
@@ -59,7 +59,8 @@ answered in `QUESTIONS.md`.
   high side.
 - **All those figures are for five councils or five weak players together.** For one opponent it is about a fifth. For the faker that is a guess and
   maybe too low, because among weak players the gate is open more often (`QUESTIONS.md`, "For one opponent").
-- **"Passed the attackers" is a sentence about R4 and not about the council.** The page says it in those words.
+- **"Passed the attackers" is a sentence about R4 and not about the council.** The page says it in those words. In the small whole run 9 of 4,000 deals changed at fcpa6 and 6 of 200 at
+  wide-T, because very odd play can open the gate within one hand.
 - **The weak players are of the same three ideas as the council's own models**: formulas, written habits, players learned from hands. The numbers and the
   recorded hands are others (`engine/crates/council/data/README.md`), but the ideas aren't. So a win there is a win over players it can
   picture. This version was also measured at these three kinds before (on other seeds), so they aren't new to its makers. The seven old tables stand beside it. **The fairer question is
@@ -71,18 +72,18 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 
 | The truth | Over R4: weak tables, strangers | fcpa6 | Adopted | Refused | Not yet | What stops it |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. As the lab and the paid test read it | +16.4, -0.5 | -0.3 | **0.90** | 0.10 | 0.00 | the other seating 0.06, strangers 0.03, wide-T 0.02 |
-| 2. The same, but it loses nothing to strangers | +16.4, +0.0 | -0.3 | **0.94** | 0.06 | 0.00 | the other seating 0.04, wide-T 0.02 |
-| 3. The same, but it loses 0.8 to strangers | +16.4, -0.8 | -0.3 | **0.00** | 1.00 | 0.00 | strangers 1.00, strong files 0.24, the other seating 0.05, wide-T 0.02 |
-| 4. As 1, but half of the gain at the weak tables | +8.2, -0.5 | -0.3 | **0.91** | 0.09 | 0.00 | the other seating 0.04, strangers 0.03, wide-T 0.02 |
-| 5. As 1, but one strong file wins 1 more from five of it | +16.4, -0.5 | -0.3 | **0.00** | 1.00 | 0.00 | the other seating 1.00, strangers 0.03, wide-T 0.02 |
+| 1. As the lab and the paid test read it | +16.4, -0.5 | -0.3 | **0.89** | 0.11 | 0.00 | the other seating 0.06, wide-T 0.03, strangers 0.03 |
+| 2. The same, but it loses nothing to strangers | +16.4, +0.0 | -0.3 | **0.93** | 0.07 | 0.00 | the other seating 0.04, wide-T 0.03 |
+| 3. The same, but it loses 0.8 to strangers | +16.4, -0.8 | -0.3 | **0.00** | 1.00 | 0.00 | strangers 1.00, strong files 0.24, the other seating 0.05, wide-T 0.03 |
+| 4. As 1, but half of the gain at the weak tables | +8.2, -0.5 | -0.3 | **0.90** | 0.10 | 0.00 | the other seating 0.04, wide-T 0.03, strangers 0.03 |
+| 5. As 1, but one strong file wins 1 more from five of it | +16.4, -0.5 | -0.3 | **0.00** | 1.00 | 0.00 | the other seating 1.00, wide-T 0.03, strangers 0.03 |
 
 **The strangers decide.** The chance of adoption, if the council is really so much worse than R4 there:
 
 | Worse by | 0.0 | 0.2 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Adopted | 0.94 | 0.93 | 0.93 | 0.91 | 0.61 | 0.11 | 0.00 |
-| The same, if its results there vary as much as at the paid test's other table | 0.93 | 0.93 | 0.91 | 0.74 | 0.36 | 0.07 | 0.01 |
+| Adopted | 0.93 | 0.92 | 0.92 | 0.90 | 0.60 | 0.11 | 0.00 |
+| The same, if its results there vary as much as at the paid test's other table | 0.92 | 0.92 | 0.90 | 0.73 | 0.35 | 0.07 | 0.01 |
 
 **How much does it lose there? Four readings so far**, all at small strangers, bb/100 against the file alone:
 
@@ -93,12 +94,12 @@ Five guesses about the truth, 4,000 made-up exams each, through the exam's own r
 | The council's own session, 200 sessions | +0.4 ± 0.3 |
 | **Together** | **0.0 ± 0.2** |
 
-**So the chance that it is adopted is about 5 in 6 (0.83).** That lets the exam's full-size strangers differ from the small ones by 0.4 or so. If they don't differ, it is 0.93. With the paid test alone it
-would be 0.58.
+**So the chance that it is adopted is about 4 in 5 (0.82).** That lets the exam's full-size strangers differ from the small ones by 0.4 or so. If they don't differ, it is 0.92. With the paid test alone it
+would be 0.57.
 
 - **The weak tables aren't in doubt.** The council wins there clearly in every case.
 - **The gate is nearly always shut among strangers:** 1 to 3 moves in 1,000 changed. The outside bot and our second stranger have never met the council, so that is the open question.
-- **The sizes are set for the strangers.** 4,000 sessions a strong file instead of 3,000 brought case 1 from 0.78 to 0.90, for fifteen cents. More of them would buy little: then
+- **The sizes are set for the strangers.** 4,000 sessions a strong file instead of 3,000 brought case 1 from 0.78 to about 0.90, for fifteen cents. More of them would buy little: then
   the limit itself decides, 0.75 with the error included. The council's page proposed fewer (1,500). That is enough to see the gate stay shut, and not enough to pass that limit safely.
 - **About 1 in 20 is plain bad luck** at the other seating. R+ is compared there too, and that figure is loose.
 
@@ -107,7 +108,7 @@ would be 0.58.
 `c4a-highcpu-64`, Spot, $1.52 an hour. **About 2 hours 10 and $3.30. Cap $5** (3.3 hours). If the rented cores are as fast as in the first exam, 1 hour 45 and $2.65. These are smaller sizes than a plain file's, because the council thinks for
 thousandths of a second where a file needs millionths. What that costs in certainty, and the sum: `QUESTIONS.md`.
 
-A small whole run of the job, $0, stands in `QUESTIONS.md`.
+**A small whole run of the job, $0, was sound from the first step to the page** (`QUESTIONS.md`).
 
 ## Trade-offs
 

@@ -26,7 +26,7 @@ R4 = {"ours": 1.42, "stranger": 1.02, "outside": 0.84, "second": 1.15, "formula"
 R4_SPREAD = {"strong": 33, "turned": 35, "formula": 32, "amateur": 38, "learned": 38, "fcpa6": 402, "wide-t": 522}
 # One session's spread of the council against R4, and one attacker's deal. The tables: this folder's lab runs (QUESTIONS.md, "Time and price"), and at
 # strangers the paid test. The attackers: the council's own readings (docs/research/runs/council/PLAN.md); they meet the file underneath.
-SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 100}
+SPREAD = {"strong": 10, "turned": 5, "formula": 24, "amateur": 38, "learned": 33, "fcpa6": 28, "wide-t": 200}
 # bb/100 more than R4 alone in the same seat (the attackers: what they win more from it), at the hedge of 0.3. The weak tables (500 sessions a
 # kind) and fcpa6: the council's lab. "ours" and "strangers": its paid test on R4 (docs/research/runs/council_full_size/RESULTS.md). "turned": what one strong file, a
 # copy of ours and then a stranger, wins more from five councils than from five of our files: this folder's lab.

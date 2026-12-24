@@ -11787,6 +11787,21 @@ Tools and a kit, no new strength result. `engine/crates/exam/README.md`, "Today'
   adopted 1.00, 0.90 or 0.25, by three guesses.
 - **A small whole run with today's best and the fixed file different:** still running; its result comes in here before the pull request leaves draft.
 
+## The council's exam: the kit and the small whole run (24 Dec 2026, $0)
+
+R4 with the council (*with* memory, hedge 0.3, frozen that morning) against R4 alone, ready to launch but for the owner's word. Plan, launch page and every figure:
+`runs/exam/council/`. Small lab files, tuning seeds 1,316,642 to 1,316,649. bb/100, one standard error.
+
+- **The small whole run is sound:** 81 minutes on a free container, from the first step to the page. The four known bad versions were refused, each by its own check. The fixed file under a second
+  name and a council without models read exactly 0, and the known reading repeated.
+- **The other seating refuses the council *without* memory.** One strong file among five of it wins +8.2 ± 1.6 more than among five plain files (a copy of ours, 360 sessions, hedge 0.6), +8.5 ± 1.8 at
+  0.9, and a stranger +4.4 ± 2.1. The exam allows 0.75. Yet one such council among five files wins +6.4 ± 2.7: **a win in one seating says nothing about the other.** *With* memory: 0.00 and -0.35 ± 0.22.
+- **A figure doesn't depend on the order or the threads,** and the notes begin empty at every new table. Tests hold that.
+- **The attackers nearly always meet the file underneath:** 9 of 4,000 deals changed at fcpa6, 6 of 200 at wide-T, where odd sizes can open the gate within one hand.
+- **Price:** 73 core hours for the council, the whole exam about 2 hours 10 and $3.30, cap $5. A rented core was 1.6 times as fast as the lab's at the same table.
+- **The chance that it is adopted: about 4 in 5.** The question is what it loses to full-size strangers. Four readings at small ones average 0.0 ± 0.2.
+- **What the exam can't see** stands beside every verdict: somebody who has our file and fakes weakness wins +18.4 ± 4.3 more from five councils, about 3.7 from each.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -20,8 +20,9 @@ is the file itself: it reads exactly 0 against it.
 
 **BR6 can't run on it.** The owner's rule: plain files only. The page says "not asked" and why, and fcpa6 and wide-T decide.
 
-**What can fcpa6 and wide-T see? Only R4.** They meet a council with empty notes, in every hand. The gate stays shut: in the lab 0.1% of the deals changed and fcpa6
-won -0.3 ± 0.2 more. So a pass says something about R4 and **nothing about what happens once the notes say "weak"**. The page says so beside every verdict.
+**What can fcpa6 and wide-T see? Nearly only R4.** They meet a council with empty notes, in every hand, and the gate nearly always stays shut. fcpa6 won -0.3 ± 0.2 more in the
+council's lab, with 0.1% of the deals changed. In the small whole run below 9 of 4,000 deals changed at fcpa6 (-0.5 ± 0.5). At wide-T it was 6 of 200 (-26 ± 14, so in our favour if anything): its odd sizes can
+open the gate within one hand. So a pass says something about R4 and **nothing about what happens once the notes say "weak"**. The page says so beside every verdict.
 
 To see the other part, the notes have to be frozen after some hands of acting weak, and the attacker then plays against that. The council's session has
 done this in the lab (`PLAN.md`). It isn't in the exam, because the exam's rules don't change for one version.
@@ -105,7 +106,7 @@ Without memory it was +8.2 ± 1.6 (360 sessions) and +4.4 ± 2.1 (200). That ver
 | --- | --- | --- | --- | --- |
 | 3,000 (outside bot 1,500), the first plan | 0.78 | 0.39 | $3.15 | $4.80 |
 | 3,500 | 0.89 | 0.53 | $3.20 | $4.85 |
-| **4,000** | **0.91** | **0.59** | **$3.30** | **$5.00** |
+| **4,000** | **0.90** | **0.60** | **$3.30** | **$5.00** |
 | 5,000 | 0.93 | 0.68 | $3.45 | $5.35, over the cap |
 
 The council's own page proposes 1,500 a strong file and 500 at the other seating, about 50 cents cheaper. Then a council that loses 0.5 is adopted in 0.47 of exams, and one that
@@ -123,10 +124,31 @@ at the other seating, where it costs most.
 | The other seating, against R4 | 0.06 | 0.02 |
 | The other seating, against R+ | 0.42 | 0.11 |
 | One kind of weak player, against R4 | 0.85 | 0.20 |
-| Adopted, case 1 of `PLAN.md` | 0.90 | 0.98 |
+| Adopted, case 1 of `PLAN.md` | 0.89 | 0.97 |
 
 So a good council is refused or left open a little more often. A bad one isn't adopted more often: every limit counts the error against it.
 
 ## The small whole run
 
-Not done yet. It starts when the lab's last file is trained (24 December, about 10:25 UTC).
+**Sound, from the first step to the page.** 24 December 2026, 81 minutes on a free container with 4 cores, $0, tuning seeds 1,316,644 to 1,316,646. The real job with the real reader: small files, few
+sessions, and the council with the settings that were frozen while it ran (`dry_run.py`). It decides nothing about the council.
+
+| The exam's checks on itself | What had to come out | What came out |
+| --- | --- | --- |
+| The known reading | The same to the last digit | -1.39 ± 5.72, the same |
+| `likeliest`, `cut` | Refused by BR6 (limit 5) | +373.9 ± 1.3, +8.1 ± 1.0: refused |
+| `thinker` | Refused by the strangers | -8.1 ± 1.2 there: refused |
+| `big-pot` | Refused among strong files | -10.2 ± 1.8: refused |
+| `twin`, the fixed file under a second name | Exactly 0 everywhere | Exactly 0 |
+| `nobody`, the council without a single model | Exactly 0 against the file underneath | Exactly 0 at all 14 kinds of table, both tests |
+
+| The council, bb/100 against the file alone | |
+| --- | --- |
+| Among five copies of the file, among five strangers | 0.00, +0.11 ± 0.20 |
+| The other seating: a copy, a stranger wins more from five of it | 0.00, +0.63 ± 0.59 |
+| Weak tables: formula, amateur, learned | +22.2 ± 2.3, +17.1 ± 2.8, +13.7 ± 2.5 |
+| The seven old tables, average | +21.1 ± 3.3 |
+
+- **Its verdict was "don't adopt", as it must be at this size:** 100 sessions a strong file can't show that it is above the limits against the fixed file. At the real size that error is 0.19 instead of 1.5.
+- **The page prints both sentences** about what the exam can't see, and the sum for one opponent, beside that refusal too.
+- The page was printed again with the words as they are now. The figures are the run's own.
