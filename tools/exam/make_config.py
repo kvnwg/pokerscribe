@@ -65,13 +65,13 @@ FAULTY = ("search6:{small}&iters=400/300/1000&min=32&work=1/1/1&multi=average&mi
 KNOWN = {"setting": "fcpa6", "agent": "r4", "fixed": "r-plus", "deals": 100000, "seed": 1316495,
          "mean": "+0.00", "se": "1.27", "source": "docs/research/runs/s1b/blueprint2/m4r"}
 # BR6's training, the same for every file of an exam. The trial and the first exam had 600M iterations, and `cut` was only just
-# refused there. The length since then: docs/research/runs/exam/br6_length/README.md.
+# refused there. The length since then, chosen by a rule: docs/research/runs/exam/br6_length/README.md.
 def br6(millions: int, hands: int) -> dict:
     n = millions * 1000000
     return {"iterations": n, "linear": f"{n // 30},{n // 2}", "value_hands": hands * 1000000}
 
 
-BR6_THEN, BR6 = br6(600, 6), br6(1200, 24)
+BR6_THEN, BR6 = br6(600, 6), br6(1800, 6)
 # Sessions a table and test: a standard error of 0.22 or less a question. "turned": one strong file among five of it.
 # "old": the seven old tables, reported in the first two exams of a new version; then OLD_TABLES becomes False.
 FULL = {"strong": 15000, "weak": 18000, "turned": 15000, "old": 3000}
