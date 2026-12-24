@@ -20,6 +20,9 @@ from tools.s1b_b.job import tree_digest
 from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
+# Route L's file, the one to beat. Its sha256 is in its own run's record, not in the repo; the job checks
+# the size and keeps the sha256 it sees first, and the exam's trial has read the same file by its record.
+L4096 = {"file": "route-l-4096000000.bps", "bytes": 14664264888, "sha256": None}
 SEEDS = {"train": 1317230, "matches": 1317231}      # matches: to 1,317,238
 CORES = 64
 # The one setting that picks the trainer: "today" (PLAN.md's run) or "new" (its other option), on the
@@ -39,11 +42,11 @@ OPTIONS = {
 
 
 def matches(deals: int = 1000000) -> dict:
-    """Each file alone among five of R+ (a), and R+ alone among five of it (b)."""
+    """Each file alone among five of L4096 (a), and L4096 alone among five of it (b)."""
     out = {}
     for i, p in enumerate(J.LABELS):
-        out[p + "a"] = arena(p, "R", deals, SEEDS["matches"] + 2 * i)
-        out[p + "b"] = arena("R", p, deals, SEEDS["matches"] + 2 * i + 1)
+        out[p + "a"] = arena(p, "L", deals, SEEDS["matches"] + 2 * i)
+        out[p + "b"] = arena("L", p, deals, SEEDS["matches"] + 2 * i + 1)
     return out
 
 
@@ -54,7 +57,7 @@ def plan(trainer: Optional[str] = None) -> dict:
         "format": J.FORMAT, "kind": J.KIND, "phase": "launch", "build": None, "sources": None,
         "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. "
                  "Written by tools/big_tree/make_config.py; never changed once launched.",
-        "files": {"R": dict(MC.MARK3["R"])}, "agents": {"R": MC.MARK3["R"]["file"]},
+        "files": {"L": dict(L4096)}, "agents": {"L": L4096["file"]},
         "read": MC.READ, "tables": json.loads(json.dumps(MC.K200)), "stages": [], "slots": CORES,
         "training": {
             "cores": CORES, "calibration": {"after_seconds": 1200},

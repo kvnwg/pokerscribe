@@ -39,7 +39,7 @@ class Machine:
             c.update(deals=4, shard_deals=2)
         cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
         cfg["training"]["calibration"]["after_seconds"] = 0.2
-        r = cfg["files"]["R"]
+        r = cfg["files"]["L"]
         self.write(os.path.join(self.dir, r["file"]), "mark 3\n", r)
         tdir = cfg["tables"]["dir"] = os.path.join(tmp, "k200")
         for name, rec in cfg["tables"]["files"].items():
@@ -136,6 +136,12 @@ def test_every_seed_is_this_runs_own():
     assert sorted(seeds) == list(range(1317230, 1317239))
 
 
+def test_the_file_to_beat_is_the_exams():
+    with open(os.path.join(ROOT, "docs", "research", "runs", "exam", "trial", "trial.json")) as f:
+        exams = json.load(f)["files"]["l4096"]
+    assert all(MC.L4096[k] == exams[k] for k in ("file", "bytes", "sha256"))
+
+
 def test_the_tree_is_the_labs():
     lab = "docs/research/runs/audit_2026_12_23/programs/x21/specs/MWI.json"
     with open(os.path.join(ROOT, lab)) as f:
@@ -163,7 +169,7 @@ def test_the_whole_run(tmp_path, trainer, lengths):
     assert s["speed"]["trained"] == 7000000 and s["speed"]["threads"] == 64 and at == lengths
     assert machine.calls("train") == [["7000000", str(at[3])]]
     assert {tuple(x[:2]) for x in machine.calls("arena")} == {
-        (p, "R") for p in J.LABELS} | {("R", p) for p in J.LABELS}
+        (p, "L") for p in J.LABELS} | {("L", p) for p in J.LABELS}
     assert not machine.calls("lbr6") and not machine.calls("respond")
     c = s["curve"]
     assert [x["both"]["bb100"] for x in c] == pytest.approx([-3, -1, 0, 0.5])

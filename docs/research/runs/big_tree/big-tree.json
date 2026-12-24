@@ -6,14 +6,14 @@
  "sources": null,
  "about": "The bigger tree's one full-size training: docs/research/runs/big_tree/PLAN.md. Written by tools/big_tree/make_config.py; never changed once launched.",
  "files": {
-  "R": {
-   "file": "strategy-1024000000.bps",
-   "bytes": 5881958696,
-   "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+  "L": {
+   "file": "route-l-4096000000.bps",
+   "bytes": 14664264888,
+   "sha256": null
   }
  },
  "agents": {
-  "R": "strategy-1024000000.bps"
+  "L": "route-l-4096000000.bps"
  },
  "read": "never-all-in+near-all-in",
  "tables": {
@@ -79,14 +79,14 @@
   "p1a": {
    "kind": "arena",
    "agent": "p1",
-   "field": "R",
+   "field": "L",
    "deals": 1000000,
    "seed": 1317231,
    "shard_deals": 50000
   },
   "p1b": {
    "kind": "arena",
-   "agent": "R",
+   "agent": "L",
    "field": "p1",
    "deals": 1000000,
    "seed": 1317232,
@@ -95,14 +95,14 @@
   "p2a": {
    "kind": "arena",
    "agent": "p2",
-   "field": "R",
+   "field": "L",
    "deals": 1000000,
    "seed": 1317233,
    "shard_deals": 50000
   },
   "p2b": {
    "kind": "arena",
-   "agent": "R",
+   "agent": "L",
    "field": "p2",
    "deals": 1000000,
    "seed": 1317234,
@@ -111,14 +111,14 @@
   "p3a": {
    "kind": "arena",
    "agent": "p3",
-   "field": "R",
+   "field": "L",
    "deals": 1000000,
    "seed": 1317235,
    "shard_deals": 50000
   },
   "p3b": {
    "kind": "arena",
-   "agent": "R",
+   "agent": "L",
    "field": "p3",
    "deals": 1000000,
    "seed": 1317236,
@@ -127,14 +127,14 @@
   "p4a": {
    "kind": "arena",
    "agent": "p4",
-   "field": "R",
+   "field": "L",
    "deals": 1000000,
    "seed": 1317237,
    "shard_deals": 50000
   },
   "p4b": {
    "kind": "arena",
-   "agent": "R",
+   "agent": "L",
    "field": "p4",
    "deals": 1000000,
    "seed": 1317238,

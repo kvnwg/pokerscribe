@@ -13,6 +13,8 @@ more than 8 may run in the project at the same time.
 - The independent review is answered.
 - The owner has said yes to the cap and to the trade-offs that the plan names for them.
 - The pull requests of parts 1, 2 and 3 are on main.
+- L4096 is in the bucket. `gcloud storage ls -l "gs://<bucket>/runs/s1b-bp2-route-l/artifacts/route-l-4096000000.bps"` shows 14664264888
+  bytes, as it did for the exam's trial.
 - The card tables are in `~/abstraction/k200`, and fast64's settings are in
   `~/.config/pokerscribe/cloud-fast64.env`.
 
@@ -35,7 +37,7 @@ cd ~/pokerscribe && python3 docs/research/runs/big_tree/prepare.py sources
 ```
 
 **3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show
-`c4a-highcpu-64`, Spot, a 500 GB disk and a $12.00 budget. If today's Spot price is above
+`c4a-highcpu-64`, Spot, a 520 GB disk and a $12.00 budget. If today's Spot price is above
 `SPOT_PRICE_PER_HOUR`, put today's in the settings file.
 
 ```bash
@@ -74,7 +76,7 @@ cd ~/pokerscribe && mkdir -p ~/big-tree && caffeinate -i python3 -m tools.cloud 
 | The cap is reached | The machine deletes itself. The files written so far and the last checkpoint are in the bucket |
 
 **6. The result, then the clean-up check.** `result` prints the speed, the memory, how full the numbers
-got, each file beside R+, and the name, size and sha256 that the exam's config needs.
+got, each file beside L4096, and the name, size and sha256 that the exam's config needs.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-big-tree.env artifacts --download ~/big-tree/results --only 's1b-bp2-*'
