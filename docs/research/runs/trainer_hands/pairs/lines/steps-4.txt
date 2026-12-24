@@ -9,3 +9,12 @@
 2026-12-24T21:16:04Z among-mwi-2-0.json done
 2026-12-24T21:18:38Z among-mwi-2-1.json done
 2026-12-24T21:19:06Z free-mixed.json done
+2026-12-24T21:19:32Z free-stations.json done
+2026-12-24T21:19:51Z free-nits.json done
+2026-12-24T21:20:14Z free-tags.json done
+2026-12-24T21:20:39Z free-lags.json done
+2026-12-24T21:21:25Z free-maniacs.json done
+2026-12-24T21:21:49Z free-fish247.json done
+2026-12-24T21:22:13Z free-formula.json done
+2026-12-24T21:22:35Z free-amateur.json done
+2026-12-24T21:22:57Z free-learned.json done
