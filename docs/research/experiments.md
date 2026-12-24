@@ -11616,6 +11616,18 @@ beforehand. **`runs/tree_choice/RESULTS.md`.** Seeds 1,317,001 to 1,317,094.
   +5. Among strong players it's a draw at lab size, still improving with training.
 - Nothing is adopted. Next: one full-size training of MWI (step 4.3, up to $25), after the trainer's full-size run has passed.
 
+## The exam with both seatings: the small whole run is sound (24 Dec 2026, $0)
+
+- **What**: the exam now also seats one strong file among five of the new version, and plays the seven old tables for
+  the record. Small files on 4 cores, tuning seeds 1,316,620 to 1,316,625.
+- **Result**: a longer-trained small file reads +3.09 ± 0.16 in the first seating. In the other, a strong file wins 3.11 ± 0.18
+  less from five of it. The four known bad versions were refused, and `twin` read exactly 0.
+- **The quick thinking step fails the new limit too**: a stranger wins 10.2 ± 2.2 more from five of it.
+- **The chance to pass** is unchanged for a version that is better among strong files. For one better only at the weak
+  tables it goes from 0.87 to 0.73 with one stranger, and from 0.99 to 0.98 with two.
+- Practice files: this says that the exam works, and nothing about a real version.
+  `docs/research/runs/exam/both_seatings/README.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
