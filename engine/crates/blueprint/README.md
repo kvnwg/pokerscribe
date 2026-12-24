@@ -620,7 +620,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   tree, the bot reads each of its lines as itself and a limp never as a raise, and it trains, stops, resumes and
   plays at a table with today's.
 - `tests/every_hand.rs`: runs that update every hand at once. The same seed gives the same file, and
-  a resume the run in one session, byte for byte; situations never visited or never averaged are
+  a resume the run in one session, byte for byte; a spec without `hands_per_deal` trains the file and
+  the checkpoint that `main` trained before the setting was there (hashes recorded on it, at 2, 3 and 6
+  seats); situations never visited or never averaged are
   exported by today's rule; the files load, map, play in the arena and are answered by BR6; the
   fingerprint leaves out the time and nothing else; on a small hold'em game the file ties with
   today's trainer's within a tolerance written down first (a fast test, and a slow one that is

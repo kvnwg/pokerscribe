@@ -160,6 +160,51 @@ fn the_same_seed_gives_the_same_file_and_a_resume_changes_nothing() {
     assert_eq!(file.to_bytes(), file_of(&solver, 0.0).to_bytes());
 }
 
+/// FNV-1a over 64 bits: no dependency, the same on every machine.
+fn hash(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+        (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3)
+    })
+}
+
+/// Players, then the hashes of the strategy file and of the checkpoint.
+const ON_MAIN: [(usize, u64, u64); 3] = [
+    (2, 1675608724424013915, 15697161169120335292),
+    (3, 17616448780820612861, 1628305913643833882),
+    (6, 2282659581371838598, 8413744052252449045),
+];
+
+/// A spec that doesn't ask for `hands_per_deal` trains the file it trained before the setting
+/// was there: the hashes of the strategy file and of the checkpoint (every regret and every
+/// strategy sum) were recorded on `main` at c366ebab, whose code doesn't know the setting.
+/// Nothing here may change. (Today's trainer is pinned the same way in `bp2_golden.rs`.)
+#[test]
+fn without_hands_per_deal_the_files_are_as_on_main() {
+    let dir = Scratch::new("as-on-main");
+    let training = r#"{"seed": 3, "threads": 1, "compact_scale": 100.0, "regret_floor": -3.1e6,
+        "linear": [100, 800], "pruning": null, "dense": {},
+        "every_hand": true}"#;
+    let cfg = serde_json::from_str::<Training>(training)
+        .unwrap()
+        .mccfr_config();
+    let mut got = Vec::new();
+    for (players, stack_bb, iterations) in [(2, 20, 3_000), (3, 10, 3_000), (6, 10, 1_500)] {
+        let game = table(players, stack_bb);
+        let layout = game.dense_layout().unwrap();
+        let mut solver = Mccfr::every_hand(game, cfg, layout);
+        solver.run(iterations);
+        let path = dir.path("run.ckpt");
+        solver.save(&path).unwrap();
+        got.push((
+            players,
+            hash(&file_of(&solver, 0.0).to_bytes()),
+            hash(&std::fs::read(&path).unwrap()),
+        ));
+    }
+    println!("{got:?}");
+    assert_eq!(got, ON_MAIN);
+}
+
 #[test]
 fn the_export_is_todays_rule_for_sets_without_an_average() {
     let mut solver = every_hand(9, 1, [100, 800]);

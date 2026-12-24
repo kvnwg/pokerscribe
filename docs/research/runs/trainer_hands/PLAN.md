@@ -84,6 +84,8 @@ and it is given for this size and for the smaller table separately.
   core hours did (10 minutes on 4 threads, 48 times over, are 32). It gets a stranger of its own, trained the same way for the same time.
 - **The setting is off by default and changes nothing then:** a one-thread training of the four-player table gives the
   same file as main's code, for the new trainer (off, and with k = 990) and for today's.
+  *(Since 20:10 UTC on 24 Dec a test shows it for good: `without_hands_per_deal_the_files_are_as_on_main` in
+  `engine/crates/blueprint/tests/every_hand.rs`, with hashes recorded on main's code.)*
 
 ## Changed at 14:07 UTC, before any reading of the smaller table
 
