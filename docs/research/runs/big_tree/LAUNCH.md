@@ -1,5 +1,7 @@
 # Launch brief: the bigger tree's full-size training (cap $12)
 
+**Don't launch. The free check said stop on 24 December 2026** (`PLAN.md`, the first lines). The steps below are kept ready in case a new check, with its own rules, says otherwise.
+
 `PLAN.md` says what it is for. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **First of all: what does the outside bot's file say?** (`../outside_bot/AS_BASE.md`; its rule gives one word.) Head to head it is 1.41 ± 0.15 ahead of R4. The exam allows

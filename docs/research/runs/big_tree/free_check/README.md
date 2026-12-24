@@ -81,19 +81,62 @@ The ten other weaker tables and wide-T are measured already (`../../tree_choice/
   7. **Ask the owner** if the searcher makes an illegal move or never searches. It has its own line now.
 - One training of each: a gap of 1 to 4 at a single table can be training luck (`../../tree_choice/PLAN.md`).
 
-## Results
+## Results (24 December 2026, 11:41 UTC)
 
-**Speed (done).** Today's trainer, 20 card groups, 4 threads, 6 minutes each, twice, in turn. After the first two minutes today's tree made
+**The answer, by the rules above: stop. Nothing is trained.** Every step finished, and no file made an illegal move. `results/reading.txt` has what `read.py` printed.
+
+| Question | What came out | The rule |
+| --- | --- | --- |
+| 1. The weak tables, against today's tree after the same time | **2.44 ± 0.13 behind** over the ten, 1.69 ± 0.22 behind at the exam's three kinds. Behind by 3 errors at `stations` (-11.3), `maniacs` (-5.1), `amateur` (-5.0), `lags` (-2.8), `tags` (-0.8). Ahead only at `fish247` (+0.8 ± 0.4) | **Stop, by two rules** |
+| 2. Bets off the menu | 29.6 ± 1.0 behind against five bots that always raise the pot (it wins 237 there, today's tree 266), 19.7 ± 0.7 ahead against minimum raises. Resized bets: 1.6 to 1.8 behind | **Ask the owner** |
+| 3. Off the tree | 0.03% to 1.1% of its decisions, less than today's tree everywhere but against minimum raises (87% and 86%) | Nothing |
+| 4. Search on it | 170 searched decisions, no illegal move, no fallback | Nothing |
+| 5. Strong strangers | **2.29 ± 0.16 ahead** of today's early file (as much training a situation), 1.97 ± 0.15 behind the file of the same time | Nothing |
+| 6. The discounts' end | 27% is 1.04 ± 0.15 ahead of 8%, all four pairs. Beside others: +0.77 ± 0.16 among strangers, and fcpa6 wins no more (+0.60 ± 1.07) | 27% stays |
+| 7. The two extra raises, against Route L's tree | fcpa6 wins **6.75 ± 1.10 less**, as in the audit's lab (6.4 ± 1.1). Among strangers level (+0.28 ± 0.16). At the ten tables 0.65 ± 0.14 behind | Nothing |
+| 8. Twice the training, and fcpa6 | It wins 3.63 ± 0.92 less from this tree, 1.89 ± 0.91 less from Route L's | Reported only |
+
+### How far this answer can be trusted
+
+**The lab also gets a known answer wrong.** We know what limps give at full size, on the same seven old tables. Route L's tree against today's:
+
+| | mixed | stations | nits | tags | lags | maniacs | fish247 | All seven | The exam's three kinds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Full size (L4096 minus R4, `../../exam/first/`) | +5.1 | +4.9 | +4.1 | +2.9 | +2.2 | +2.1 | +7.8 | **+4.2** | **+3.33 ± 0.15** |
+| This lab (M minus S) | +0.3 | -10.8 | +2.1 | +0.7 | -2.0 | -6.3 | -2.7 | **-2.7** | **+0.25 ± 0.23** |
+
+So "no gain at the weak tables" isn't shown to be true at full size. The lab couldn't see a gain that we know is there.
+
+**The reason is known, and I missed it when I fixed the lengths: the check was too short.** #297 trained today's tree and Route L's four times each, with today's trainer and 10 card
+groups. Limps gave +0.47 ± 0.36 at 64 million iterations and **+2.03 ± 0.25 at 256 million** (preliminary, against one fixed file). This check stopped at 83 million. And the rule compared
+files of the same time, so today's tree had 4.5 times the training a situation. Rounds of training for each situation (iterations over stored numbers):
+
+| | Today's tree | Route L's | This tree | This tree's share of today's |
+| --- | --- | --- | --- | --- |
+| This lab | 0.73 | 0.18 | 0.16 | 0.22 |
+| Full size | 1.59 (R4) | 0.55 (L4096) | 0.99 (the planned run) | 0.62 |
+
+The lab gave this tree a sixth of the planned training. The weak tables feel that: at `stations`, four times the training alone gave +11.85 ± 0.98 at full size, on one and the
+same tree (R4 minus R+). So the stop says "not shown here", not "shown to be bad". One figure has no such excuse yet: nobody has played the five bots that always raise the pot at full size.
+
+**It doesn't change the answer.** The rules were written first, and they say stop. A better check needs its own rules, written before it runs (`../PLAN.md`, "What could settle it").
+
+### One look afterwards (it changes no rule and no answer)
+
+Written at 11:45 UTC, before it was opened. `after.sh` plays the same ten tables on the same cards with every file the lab has: the early files and the second trainings too ($0). Two questions:
+does this tree beat today's early file, which has about as much training a situation? And how much does each tree gain from more training? OPEN
+
+### Measured before
+
+**Speed.** Today's trainer, 20 card groups, 4 threads, 6 minutes each, twice, in turn. After the first two minutes today's tree made
 50,600 iterations a second and `six-mwi` 35,800: **0.71**, the same as with the new trainer. An iteration visits 1.27 times as many decision
 points. With 200 groups it can't be measured here: today's trainer touches the whole memory within seconds, and this machine has 16 GB.
 
-**Option C's checkpoint (done).** Route L's program trained its tree at 10 card groups to 400,000 iterations and saved. Today's program went on to
+**Option C's checkpoint.** Route L's program trained its tree at 10 card groups to 400,000 iterations and saved. Today's program went on to
 800,000. Its checkpoint is the same, byte for byte (sha256 e51fefbd...), as that of Route L's program going there without a stop. One thread,
 seed 1,317,223, nothing read for strength (`option_c.sh`).
 
-**The rest** isn't in yet. `run.sh` makes it.
-
 ## Files
 
-`run.sh` runs everything after the trainings, `read.py` applies the rules to its results, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
+`run.sh` runs everything after the trainings, `after.sh` the look afterwards, `read.py` applies the rules to the results in a folder, `results/` holds them, `train.sh` makes the files, `option_c.sh` is the checkpoint test. The
 seats are played by `engine/crates/exam/examples/free_check.rs`.

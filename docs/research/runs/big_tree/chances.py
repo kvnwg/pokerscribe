@@ -26,8 +26,8 @@ SPREAD = {"strong": (42, 39), "turned": (44, 41), "formula": (44, 44), "amateur"
 TRAINING = 0.35
 # "weak": the audit's six weaker rows, +4.0 for this tree against +9.4 for Route L's, scaled to what limps gave at full size (+3.3, not +9.4).
 LAB = {"weak": -1.9, "fcpa6": -6.4, "wide-t": -14.5}
-# What the free check read (free_check/read.py prints it): behind Route L's tree among strong files, at the weak tables, and what fcpa6 wins less. None: not read yet.
-MEASURED = None
+# What the free check read (free_check/read.py prints it): behind Route L's tree among strong files, at the weak tables, and what fcpa6 wins less. None if not read.
+MEASURED = (0.0, -0.65, 6.75)
 COSTS = (0, 0.2, 0.3, 0.4, 0.5, 0.75)
 # name: the share of the training's gain among strong files, of the lab's gain against attackers, of the lab's loss at the weak tables
 CASES = {"1. As in the lab": (1, 1, 1), "2. Half of the gains, all of the loss": (0.5, 0.5, 1), "3. The two raises do nothing at full size": (1, 0, 0)}
