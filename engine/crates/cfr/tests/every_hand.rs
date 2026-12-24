@@ -71,11 +71,91 @@ fn an_update_is_the_sum_of_today_s_over_the_hands() {
     is_the_sum_over_the_hands("Leduc 3", Leduc::new(3));
 }
 
+/// Whatever is averaged, the regrets of a run on one thread are the same bit for bit: the
+/// hand dealt draws the actions.
+#[test]
+fn the_average_never_changes_the_regrets() {
+    for cfg in [config(8), real(8)] {
+        // The sets with a regret: with whole ranges, more sets have a sum and no regret yet.
+        let regrets = |s: &Mccfr<Toy<Leduc>>| {
+            let mut all = std::collections::BTreeMap::new();
+            s.for_each_set(|key, regrets, _| {
+                if regrets.iter().any(|&r| r != 0.0) {
+                    let bits: Vec<u64> = regrets.iter().map(|x| x.to_bits()).collect();
+                    all.insert(key, bits);
+                }
+            });
+            all
+        };
+        let mut dealt = solver(Leduc::new(3), cfg);
+        dealt.run(6_000);
+        let want = regrets(&dealt);
+        for average in RANGES {
+            let mut s = solver(Leduc::new(3), cfg.average(average));
+            s.run(6_000);
+            assert!(regrets(&s) == want, "{average:?}: other regrets");
+            assert_eq!(s.nodes_touched(), dealt.nodes_touched());
+            assert!(s.strategy_sums() != dealt.strategy_sums(), "{average:?}");
+        }
+    }
+}
+
+/// With the regrets held still, the hand dealt and the whole range add the same on average,
+/// for every decision point, bucket and action: the range's weights are the right ones.
+#[test]
+fn the_range_is_what_the_dealt_hand_adds_on_average() {
+    let game = Toy::new(Leduc::new(3));
+    let mut slow = Slow::new(&game, game.layout().groups(), 21);
+    // Strategies that differ between hands, so that how a player played tells something.
+    (0..300).for_each(|_| slow.iterate());
+    slow.frozen = true;
+    // Batches, for the error of the difference.
+    let (batches, size) = (40, 1_500);
+    let mut diffs: std::collections::HashMap<_, Vec<f64>> = Default::default();
+    for batch in 0..batches {
+        for (average, sign) in [(Average::Dealt, 1.0), (range(1, false), -1.0)] {
+            slow.average = average;
+            slow.sums.clear();
+            (0..size).for_each(|_| slow.iterate());
+            for (&(group, bucket), sums) in &slow.sums {
+                for (a, x) in sums.iter().enumerate() {
+                    diffs
+                        .entry((group, bucket, a))
+                        .or_insert_with(|| vec![0.0; batches])[batch] += sign * x;
+                }
+            }
+        }
+    }
+    let (mut worst, mut squares, mut read) = (0f64, 0.0, 0.0);
+    for d in diffs.values() {
+        let n = d.len() as f64;
+        let mean = d.iter().sum::<f64>() / n;
+        let var = d.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0);
+        // Only where there is enough to tell.
+        if d.iter().filter(|x| **x != 0.0).count() == d.len() && var > 1.0 {
+            let z = mean / (var / n).sqrt();
+            worst = worst.max(z.abs());
+            squares += z * z;
+            read += 1.0;
+        }
+    }
+    println!("{read} slots, mean z^2 {:.2}, largest {worst:.2}", squares / read);
+    assert!(read > 500.0, "only {read} slots with enough to read");
+    assert!(squares / read < 1.35, "mean z^2 {}", squares / read);
+    assert!(worst < 5.5, "a slot is {worst} standard errors off");
+}
+
 /// Kuhn's known value for the first player is -1/18 with two players.
 #[test]
 fn kuhn_reaches_its_known_value() {
-    for seed in [1, 2, 3] {
-        let mut s = solver(Kuhn::new(2), config(seed));
+    for (seed, average) in [
+        (1, Average::Dealt),
+        (2, Average::Dealt),
+        (3, Average::Dealt),
+        (1, range(1, false)),
+        (2, range(4, false)),
+    ] {
+        let mut s = solver(Kuhn::new(2), config(seed).average(average));
         s.run(200_000);
         let policy = s.average_policy();
         let e = exploitability(s.game(), &policy);
@@ -154,7 +234,12 @@ fn real(seed: u64) -> MccfrConfig {
 
 #[test]
 fn a_seed_on_one_thread_gives_one_run() {
-    for cfg in [config(9), real(9)] {
+    for cfg in [
+        config(9),
+        real(9),
+        real(9).average(range(1, false)),
+        real(9).average(range(3, true)),
+    ] {
         let mut a = solver(Leduc::new(2), cfg);
         let mut b = solver(Leduc::new(2), cfg);
         a.run(8_000);
@@ -181,7 +266,12 @@ fn integer_regrets_play_as_floats_do() {
 fn a_resumed_run_is_the_unbroken_one() {
     let dir = TempDir::new("every-hand");
     let path = dir.file("run.ckpt");
-    for cfg in [config(6), real(6)] {
+    for cfg in [
+        config(6),
+        real(6),
+        real(6).average(range(1, false)),
+        real(6).average(range(3, true)),
+    ] {
         let mut whole = solver(Leduc::new(2), cfg);
         whole.run(9_000);
         let mut first = solver(Leduc::new(2), cfg);

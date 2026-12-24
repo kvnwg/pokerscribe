@@ -55,6 +55,34 @@ Last after the same rounds. Before that, the code must match a slow reference th
 **Go on if** B isn't worse than A by more than 2 standard errors (paired by seed) at either of the two longest points, and B's distance still
 falls between them. Otherwise stop and find out why.
 
+### What came out, and a change to the rule (24 December 2026, written before any run of part 2)
+
+**The condition above failed as written.** B isn't worse with three players, but with two it is, by a little and clearly:
+
+| Leduc | Rounds | Seeds | A | B | C | D | Last |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 players | 100,000 | 10 | 0.0588 | 0.0607 (+0.0019 ± 0.0004) | 0.188 | 0.067 | 2.1 |
+| 2 players | 1M | 10 | 0.0174 | 0.0182 (+0.0008 ± 0.0001) | 0.084 | 0.020 | 2.0 |
+| 3 players | 100,000 | 6 | 0.2420 | 0.2429 (+0.0009 ± 0.0007) | 0.347 | 0.255 | 2.2 |
+| 3 players | 300,000 | 6 | 0.1114 | 0.1125 (+0.0010 ± 0.0005) | 0.230 | 0.117 | 2.4 |
+
+So I stopped and looked for the reason. It isn't a bias:
+
+- **With the regrets held still, A and B add the same on average.** 4,689 numbers compared in three-player Leduc: the mean squared error is 1.00 of what luck
+  gives, and the largest gap is 3.9 standard errors. This is a test in the code now.
+- **A profits from a link that B lacks.** A's average is made of the very hands that the regrets were trained against, so part of the errors of the two cancel. I took
+  both averages in a second walk on fresh cards that teaches no regret (same regrets, bit for bit). Then B beats A, as the idea says. After 1M rounds: A 0.0207, B 0.0199, difference
+  0.0007 ± 0.0002. With the link they are 0.0174 and 0.0182.
+
+My paper check missed this link. It costs B about 4% of a small distance in a game with 6 cards, where every hand is fed all the time. With 200 groups the thin average should weigh
+far more, but that is what part 2 measures, link included.
+
+**The change:** part 2 goes on, because B goes to the same place and its small loss is explained. The condition "not worse" stays recorded as failed for two players. The
+reading rule below doesn't change.
+
+**C is not a good idea in theory either, and Leduc shows it** (5 times further from perfect play at 1M). The regrets weigh all rounds alike after the first 1.2M, and an
+average that weighs late rounds more has no guarantee then. It stays in part 2 as planned.
+
 ## 2. Today's tree with all 200 card groups
 
 Settings of the failed run (`../fast_trainer/full_size/fast64.json`): six-lean, k200, whole-number regrets, its discounts (every 30,375 rounds up
