@@ -18,7 +18,7 @@ every new table. The time of a decision needs no limit (99% under 9 ms, slowest 
 | --- | --- | --- | --- |
 | 1. Strong players, strangers among them | +0.4 ± 0.3; it changes 1 or 2 moves in 1,000 | It stays out of the way | That it is a stronger player. A clear win here isn't expected |
 | 1, the other seating: one strong file among five councils | Nothing: against a player like us the gate stays shut | The same | |
-| 2. Weaker players, a new table every 300 hands | +12 to +20 a kind, about +15 on average | It wins more from weak players it has never met, within 300 hands | Anything about players who change on purpose |
+| 2. Weaker players, a new table every 300 hands | +12 to +20 a kind, about +15 on average; +32 at a kind it had never met | It wins more from weak players it has never met, within 300 hands | Anything about players who change on purpose |
 | 3. Attackers (LBR6 fcpa6 and wide-T) | -0.3 ± 0.2 for fcpa6 | **Something about our plain file, and nothing about the council** | See below |
 | BR6 | It can't run: the council has a memory | | |
 
@@ -53,5 +53,6 @@ At $0.016 to $0.025 a core hour (what the audit and the outside bot's page came 
 ## Good to know for the reader
 
 - All figures here come from a lab file (16 million rounds). The paid test at full size (`../council_full_size/`) read +22 at its 12 weaker tables and nothing lost among strong players.
-- The three weak kinds were used to measure this version, though only on tuning seeds. The council's own models were made from other people and other numbers, but the choice of this version isn't blind to these three any more. **A new kind of weak
-  player that this work hasn't seen is the fairer question.**
+- The three weak kinds were used to measure this version, though only on tuning seeds. The council's own models were made from other people and other numbers, but the choice of this version isn't blind to these three any more. **A new kind of weak player
+  is the fairer question, and now it has a figure:** at the players of pull request 339, written by a session that knew nothing of the council and opened only after the freeze, it
+  wins **+32.3 ± 2.8** (chips: +39.9 ± 5.2), 167 sessions, read once.

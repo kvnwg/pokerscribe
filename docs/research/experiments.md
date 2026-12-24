@@ -11597,7 +11597,11 @@ gate, and *without*. Seeds 1,317,131 to 1,317,140 and 1,317,161 to 1,317,200.
   +14.2 ± 0.9 at 0.9; *with* +17.3 ± 1.0, +15.6 ± 0.9 and +14.7 ± 0.9. Cheap, but no cure. Not taken, and no third cure was tried.
 - **By opponent it is nearly even:** *with* wins about 3 from each weak player and gives about 3.7 to each faker who has our file and knows the rule.
 - **Limits:** a lab file; notes that stand still make the strikes read high; eight sessions a kind.
-- Nothing is adopted. Whether *with* may sit the exam with that on its label is the owner's decision.
+- **Frozen: *with* memory, hedge 0.3** (`runs/council/FROZEN.md`). It passed step 1 of its rule: +0.4 ± 0.3 among five strong strangers (200 sessions, seed 1,317,144), and nothing lost to
+  players who turn into our own file after 150 hands (seeds 1,317,151 to 153).
+- **The blind check holds: +32.3 ± 2.8** priced (chips +39.9 ± 5.2) at a fourth kind of weak player, written by a session that knew nothing of the council and opened after the freeze (167 sessions, cards
+  1,317,126, tables 1,316,619; the bar, written before, was +7.5). Read once.
+- Nothing is adopted. Whether *with* may sit the exam with the attack on its label is the owner's decision.
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
