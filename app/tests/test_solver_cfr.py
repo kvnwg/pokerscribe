@@ -67,6 +67,7 @@ def test_solver_stops_at_its_target():
     assert loose.iterations < tight.iterations
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_solver_keeps_to_its_time_budget():
     spot = benchmark_spots(1, seed=5, ranges="medium")[0]
     st = solve_river(spot, 80, target_exploitability=0)

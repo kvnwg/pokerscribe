@@ -219,6 +219,32 @@ def test_a_malformed_config_is_refused(change):
         J.check_config(cfg)
 
 
+@pytest.mark.parametrize("name", ["pilot.json", "judged.json"])
+def test_the_faulty_searcher_plays_only_the_finished_runs(name):
+    """S is faulty in pots of three or more (docs/research/runs/s1b/launch/PLAN.md, line 70): the
+    finished runs may be replayed, new play with it is refused, and a build that plays nothing
+    isn't."""
+    def other_seed(c):
+        tr = c["tables_run"]
+        tr["seed"] += 1000
+        tr["seeds"] = {tb: s + 1000 for tb, s in tr["seeds"].items()}
+
+    def other_file(c):
+        c.update(json.loads(json.dumps(c).replace("strategy-1024000000", "strategy-4096000000")))
+
+    J.check_config(judged(name))
+    for change in (other_seed, other_file, lambda c: c["tables_run"].update(hands=60000),
+                   lambda c: c["speed"].update(seed=5)):
+        cfg = judged(name)
+        change(cfg)
+        with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+            J.check_config(cfg)
+    other_file(cfg)
+    cfg.update(comparisons=[], speed=None)
+    cfg["memory"]["shard_gb"] = {}
+    J.check_config(cfg)
+
+
 # --- runs on the stand-in ---
 
 class Setup:
@@ -555,7 +581,7 @@ def test_a_source_or_the_disk_is_refused(setup, what):
 def test_another_config_on_the_run_is_refused(setup):
     assert setup.run().returncode == 0
     cfg = copy.deepcopy(setup.cfg)
-    cfg["speed"]["deals"] = 13
+    cfg["speed"]["deals"] = 11
     r = setup.run(cfg)
     assert r.returncode == 2 and "another config" in r.stderr
 

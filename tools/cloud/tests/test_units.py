@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -1334,3 +1335,24 @@ def test_the_machine_can_be_set_to_leave_nothing_billing(tmp_path):
     assert control.run_config(s)["delete_when_finished"] is False
     bad = make_settings(tmp_path, TERMINATION_ACTION="KEEP")
     assert "TERMINATION_ACTION must be STOP or DELETE" in bad.problems(for_launch=False)
+
+
+@pytest.mark.parametrize("script", ["simulate", "compare", "b0_arena"])
+def test_the_shipped_simulator_needs_nothing_else_of_the_repo(tmp_path, script):
+    """Paid jobs run these from the Python files alone (TRAINER_PYTHON_PACKAGES=app,tools). A file they read as they
+    start that isn't shipped stops a job at its first table. tools/phase8_gate's test plays them; this one is quick."""
+    pytest.importorskip("pokerscribe_engine")
+
+    class Packages:
+        def python_packages(self):
+            return ["app", "tools"]
+
+    for name, src in control.python_file_list(Packages()):
+        dest = tmp_path / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+    shipped = tmp_path / "python"
+    run = subprocess.run([sys.executable, "-c", f"import {script}; print({script}.__file__)"], cwd=tmp_path,
+                         env=dict(os.environ, PYTHONPATH=f"{shipped}:{shipped / 'tools'}"), capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-2000:]
+    assert run.stdout.strip() == str(shipped / "tools" / f"{script}.py")

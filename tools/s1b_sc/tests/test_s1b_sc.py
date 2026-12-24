@@ -11,6 +11,7 @@ import os
 import shutil
 import struct
 import tarfile
+from unittest import mock
 
 import pytest
 
@@ -27,6 +28,14 @@ CHECK = os.path.join(DOCS, "runs", "s1b", "searcher_check")
 CONFIGS = {k: os.path.join(CHECK, k + ".json") for k in ("leaf-build", *J.PHASES)}
 STRENGTH, EXPLOITERS, RPLUS = (CONFIGS[k] for k in J.PHASES)
 BUILD = CONFIGS["leaf-build"]
+
+
+@pytest.fixture(autouse=True)
+def the_environment_is_put_back():
+    """The job puts its cargo's folder on the PATH. It runs inside this process here, so its stand-in
+    cargo would stay there for the tests that come next (tools/cloud's use the real one)."""
+    with mock.patch.dict(os.environ):
+        yield
 
 
 # --- the launch configs ---
@@ -95,6 +104,22 @@ def test_who_plays_what_in_each_run():
         J.check_config(dict(a, anchor=x["anchor"]))
     with pytest.raises(J.Refused, match="its phase's"):
         J.check_config(dict(b, phase="strength-r4"))
+
+
+def test_the_judged_searcher_plays_only_its_own_shards_again():
+    """S's multiway setting is faulty (../s1b/launch/PLAN.md, line 70): condition e replays the
+    judged run's shards with it, and nothing else may play it."""
+    cfg = R.load(RPLUS)
+    J.check_config(cfg)
+    for cond in ("to", "ao", "vo"):
+        new = json.loads(json.dumps(cfg))
+        new["conditions"][cond]["agent"] = "S"
+        with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+            J.check_config(new)
+    new = json.loads(json.dumps(cfg))
+    new["conditions"]["e"]["seed"] += 1000
+    with pytest.raises(J.Refused, match="launch/PLAN.md, line 70"):
+        J.check_config(new)
 
 
 def test_the_leaf_build_is_the_judged_build_on_the_new_base():

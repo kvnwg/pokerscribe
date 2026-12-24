@@ -1,0 +1,18 @@
+[pf20 D1-ff-a0.025 1305002] checkpoint 0 t 0 E 0.84698 H 0.6931 cpu 0.000 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 1 t 2,097,643 E 0.028026 H 0.2245 cpu 0.058 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 2 t 4,194,661 E 0.018192 H 0.1909 cpu 0.115 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 3 t 6,292,560 E 0.014837 H 0.1753 cpu 0.173 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 4 t 8,389,366 E 0.013931 H 0.1643 cpu 0.229 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 5 t 10,486,423 E 0.011459 H 0.1587 cpu 0.286 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 6 t 12,584,156 E 0.0096285 H 0.1503 cpu 0.342 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 7 t 14,680,339 E 0.0079168 H 0.1415 cpu 0.399 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 8 t 16,777,690 E 0.0069708 H 0.1358 cpu 0.456 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 9 t 18,874,679 E 0.0060598 H 0.1305 cpu 0.511 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 10 t 20,972,264 E 0.0054842 H 0.1233 cpu 0.566 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 11 t 23,068,715 E 0.0048227 H 0.1161 cpu 0.620 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 12 t 25,167,238 E 0.0040038 H 0.1077 cpu 0.676 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 13 t 27,263,582 E 0.0037502 H 0.1030 cpu 0.728 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 14 t 29,361,139 E 0.0035319 H 0.0992 cpu 0.784 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 15 t 31,457,632 E 0.0034258 H 0.0962 cpu 0.841 h
+[pf20 D1-ff-a0.025 1305002] checkpoint 16 t 33,555,080 E 0.0032317 H 0.0931 cpu 0.897 h
+/home/user/pokerscribe/docs/research/runs/n1/results/gate/pf20/ff-1305002: done at t 33,555,080, 0.897 CPU hours

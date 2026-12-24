@@ -118,13 +118,14 @@ pub struct TableMenus {
 
 /// The named table menus ([`TableMenus::by_name`]): Phase 8's and S1b's, then the second
 /// blueprint's designs ([`crate::BP2_MENU_NAMES`]).
-pub const TABLE_MENU_NAMES: [&str; 9] = [
+pub const TABLE_MENU_NAMES: [&str; 10] = [
     "six-test",
     "six-lean",
     "six-rich",
     "six-wide",
     "six-lean-reraises",
     "six-lean-opens",
+    "six-mwi",
     "six-bp2-a",
     "six-bp2-b",
     "six-bp2-c",
@@ -160,6 +161,12 @@ impl TableMenus {
     ///   4-bet as well, they would need 19.7 GB at 10 buckets, too much for a 15 GB lab
     ///   container, so the lab trains them apart (243 and 197 million information sets at 10
     ///   buckets, against `six-lean`'s 75).
+    /// - `six-mwi`: `six-lean`, limps from every seat ([`Limp::Merged`]), a pot-size raise beside
+    ///   all in in pots of three or more (then no re-raise), and opens that grow with the
+    ///   limpers ([`Size::Iso`]: 2.5 times, the small blind 3 times, and 1.5 big blinds more a
+    ///   limper). The tree of the first full-size file from the every-hand trainer
+    ///   (`docs/research/runs/tree_choice/PLAN.md`, `docs/research/runs/big_tree/PLAN.md`): 8.25
+    ///   billion slots at 200 buckets, 2.81 times `six-lean`'s.
     /// - `six-bp2-a`, `six-bp2-b` and `six-bp2-c`: the second blueprint's three designs
     ///   (`docs/research/runs/s1b/blueprint2/DESIGN.md` 4), whose text is
     ///   [`crate::menu_spec::BP2_A`], `BP2_B` and `BP2_C`. A is `six-lean-reraises` with a
@@ -264,6 +271,19 @@ impl TableMenus {
                     opens,
                     limp: Limp::SmallBlind,
                 }
+            }
+            "six-mwi" => {
+                let mut menus = TableMenus::by_name("six-lean")?;
+                for lists in [&mut menus.heads_up, &mut menus.multiway] {
+                    lists[0][0] = vec![Iso(2.5, 1.5), AllIn];
+                }
+                menus.opens[1] = Some(vec![Iso(3.0, 1.5), AllIn]);
+                menus.multiway[1] = lists(&[&[Pot(0.5), AllIn], &[Pot(1.0), AllIn], &[]]);
+                for street in 2..4 {
+                    menus.multiway[street] = lists(&[&[Pot(0.66), AllIn], &[Pot(1.0), AllIn], &[]]);
+                }
+                menus.limp = Limp::Merged;
+                menus
             }
             "six-bp2-a" | "six-bp2-b" | "six-bp2-c" => {
                 let (pre, small_blind): (Vec<Vec<Size>>, &[Size]) = if name == "six-bp2-a" {
@@ -1017,6 +1037,16 @@ mod tests {
         let design_b = size("six-bp2-b");
         assert_eq!(design_b.tree.decision_points(), 149_558_300);
         assert_eq!(design_b.slots(b), 64_088_696_981);
+        // The bigger tree of 23 Dec 2026 (`docs/research/runs/big_tree/PLAN.md`).
+        let mwi = size("six-mwi");
+        assert_eq!(mwi.tree.decision_points(), 19_325_402);
+        assert_eq!(mwi.slots(b), 8_250_834_215);
+        assert_eq!(mwi.info_sets(b), 3_856_120_284);
+        let k10 = [169, 10, 10, 10];
+        assert_eq!(
+            (mwi.slots(k10), lean.slots(k10)),
+            (512_457_595, 160_397_865)
+        );
         assert!(TableMenus::by_name("six-nothing").is_none());
     }
 

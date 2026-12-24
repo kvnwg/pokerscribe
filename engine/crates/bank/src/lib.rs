@@ -17,6 +17,7 @@
 
 pub mod bank;
 pub mod bucket;
+pub mod errors;
 pub mod evloss;
 pub mod harvest;
 pub mod menu;

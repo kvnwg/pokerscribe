@@ -1,0 +1,705 @@
+{
+ "threads": 4,
+ "commit": "b3bb669fdeac477dac9e8f76f9278a36ccae6d69",
+ "machine_1": {
+  "seconds": 93.99390912055969,
+  "saved_at": 135637
+ },
+ "machine_2": {
+  "seconds": 146.81854557991028,
+  "resumed_at": 135637
+ },
+ "points": {
+  "at": [
+   134000,
+   268000,
+   536000,
+   1072000
+  ],
+  "iterations_per_second": 11912.961868596294,
+  "linear": [
+   904,
+   36160
+  ],
+  "seconds": 60.0
+ },
+ "speeds": {
+  "new-1": 6453.102624625212,
+  "new-32": 11482.19016485719,
+  "new-64": 11912.961868596294,
+  "new-8": 6190.595944280129,
+  "today-64": 65842.19855371199
+ },
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 2763372,
+    "core_hours": 0.016070610785555554,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 683,
+     "highest": 0.008142541632122613,
+     "slots": 585876
+    },
+    "file": "fast64-134000.bps",
+    "fingerprint": "7d080ab2219c3e4e",
+    "iterations": 134000,
+    "label": "p1",
+    "regrets": {
+     "ceiling": 21474836.47,
+     "floor": -3100000.0,
+     "streets": {
+      "flop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.0013674545809728462,
+       "at_floor_count": 42,
+       "below_1e3": 0.3735104512600117,
+       "below_1e4": 0.2616722016018754,
+       "below_1e5": 0.10099628833756594,
+       "below_1e6": 0.022888585010093117,
+       "below_threshold": null,
+       "highest": 112359.12,
+       "lowest": -3100000.0,
+       "slots": 30714
+      },
+      "preflop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 3.4751030585250796e-05,
+       "at_floor_count": 8,
+       "below_1e3": 0.3098271570616266,
+       "below_1e4": 0.14032900538206586,
+       "below_1e5": 0.028708695142240313,
+       "below_1e6": 0.0012466932222458722,
+       "below_threshold": null,
+       "highest": 24233.43,
+       "lowest": -3100000.0,
+       "slots": 230209
+      },
+      "river": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.0023671819019346913,
+       "at_floor_count": 370,
+       "below_1e3": 0.37347732623605284,
+       "below_1e4": 0.24999360221107586,
+       "below_1e5": 0.10643361654212304,
+       "below_1e6": 0.01817611833350394,
+       "below_threshold": null,
+       "highest": 174859.75,
+       "lowest": -3100000.0,
+       "slots": 156304
+      },
+      "turn": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.0015594518793470462,
+       "at_floor_count": 263,
+       "below_1e3": 0.3460204329702518,
+       "below_1e4": 0.2161471458472923,
+       "below_1e5": 0.07503157445345066,
+       "below_1e6": 0.011123694774353836,
+       "below_threshold": null,
+       "highest": 138611.04,
+       "lowest": -3100000.0,
+       "slots": 168649
+      }
+     },
+     "threshold": null
+    },
+    "sha256": "928ba564d29ae3735fdd4b627b41cb8253ced8f7a58a5211ae7a1d3687f7330d",
+    "train_seconds": 14.463549706999999,
+    "visited": 279731
+   },
+   {
+    "bytes": 2763366,
+    "core_hours": 0.03021075116222222,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 1741,
+     "highest": 0.011774821212410379,
+     "slots": 630883
+    },
+    "file": "fast64-268000.bps",
+    "fingerprint": "fb06b1bed057a972",
+    "iterations": 268000,
+    "label": "p2",
+    "regrets": {
+     "ceiling": 21474836.47,
+     "floor": -3100000.0,
+     "streets": {
+      "flop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.004238219320001256,
+       "at_floor_count": 135,
+       "below_1e3": 0.3942799736288576,
+       "below_1e4": 0.2946033340658651,
+       "below_1e5": 0.13198128904655762,
+       "below_1e6": 0.03569522493956613,
+       "below_threshold": null,
+       "highest": 140374.7,
+       "lowest": -3100000.0,
+       "slots": 31853
+      },
+      "preflop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 1.7272126673777025e-05,
+       "at_floor_count": 4,
+       "below_1e3": 0.34381895356820547,
+       "below_1e4": 0.17756609826976472,
+       "below_1e5": 0.05278793714673104,
+       "below_1e6": 0.0032385237513331924,
+       "below_threshold": null,
+       "highest": 34638.74,
+       "lowest": -3100000.0,
+       "slots": 231587
+      },
+      "river": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.004930332261521972,
+       "at_floor_count": 874,
+       "below_1e3": 0.39104191346533534,
+       "below_1e4": 0.27748632030236364,
+       "below_1e5": 0.13488463925086028,
+       "below_1e6": 0.030665087155187003,
+       "below_threshold": null,
+       "highest": 252862.36,
+       "lowest": -3100000.0,
+       "slots": 177270
+      },
+      "turn": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.0038280933676179056,
+       "at_floor_count": 728,
+       "below_1e3": 0.3625488371114722,
+       "below_1e4": 0.2407124039690177,
+       "below_1e5": 0.09995109715890269,
+       "below_1e6": 0.0205234181508416,
+       "below_threshold": null,
+       "highest": 208316.27,
+       "lowest": -3100000.0,
+       "slots": 190173
+      }
+     },
+     "threshold": null
+    },
+    "sha256": "8f998c64fa43ec9aee4f6d007f406904a988947f1436ba9546389241f1dc6591",
+    "train_seconds": 27.189676046,
+    "visited": 301426
+   },
+   {
+    "bytes": 2763366,
+    "core_hours": 0.05956295187111111,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 3535,
+     "highest": 0.017836044085135706,
+     "slots": 691037
+    },
+    "file": "fast64-536000.bps",
+    "fingerprint": "dcaff50431e727a3",
+    "iterations": 536000,
+    "label": "p3",
+    "regrets": {
+     "ceiling": 21474836.47,
+     "floor": -3100000.0,
+     "streets": {
+      "flop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.006280339805825243,
+       "at_floor_count": 207,
+       "below_1e3": 0.4095873786407767,
+       "below_1e4": 0.32324029126213594,
+       "below_1e5": 0.1658373786407767,
+       "below_1e6": 0.049241504854368935,
+       "below_threshold": null,
+       "highest": 208136.71,
+       "lowest": -3100000.0,
+       "slots": 32960
+      },
+      "preflop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 6.857270206446691e-05,
+       "at_floor_count": 16,
+       "below_1e3": 0.37100403293204015,
+       "below_1e4": 0.21455969896583793,
+       "below_1e5": 0.08460157117203605,
+       "below_1e6": 0.008515872437630984,
+       "below_threshold": null,
+       "highest": 45182.13,
+       "lowest": -3100000.0,
+       "slots": 233329
+      },
+      "river": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.009194485254769943,
+       "at_floor_count": 1890,
+       "below_1e3": 0.40256278033450416,
+       "below_1e4": 0.29657322993996826,
+       "below_1e5": 0.15818406483814787,
+       "below_1e6": 0.04456163224004904,
+       "below_threshold": null,
+       "highest": 383026.13,
+       "lowest": -3100000.0,
+       "slots": 205558
+      },
+      "turn": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.006487522240978147,
+       "at_floor_count": 1422,
+       "below_1e3": 0.3762580409690223,
+       "below_1e4": 0.261239107623523,
+       "below_1e5": 0.12052557142205393,
+       "below_1e6": 0.0315479720790182,
+       "below_threshold": null,
+       "highest": 278827.03,
+       "lowest": -3100000.0,
+       "slots": 219190
+      }
+     },
+     "threshold": null
+    },
+    "sha256": "8d45d6e159a3fa8fb93ebf397f38a6b49460314dd5632aec676cadf14dfd843c",
+    "train_seconds": 53.606656684,
+    "visited": 330453
+   },
+   {
+    "bytes": 2763368,
+    "core_hours": 0.11521459454777777,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 6428,
+     "highest": 0.022003527740949547,
+     "slots": 763645
+    },
+    "file": "fast64-1072000.bps",
+    "fingerprint": "5ed607f00f811b56",
+    "iterations": 1072000,
+    "label": "p4",
+    "regrets": {
+     "ceiling": 21474836.47,
+     "floor": -3100000.0,
+     "streets": {
+      "flop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.00919356745890978,
+       "at_floor_count": 311,
+       "below_1e3": 0.43490599503369987,
+       "below_1e4": 0.3605592999881755,
+       "below_1e5": 0.20308620078041859,
+       "below_1e6": 0.06692680619605061,
+       "below_threshold": null,
+       "highest": 281409.78,
+       "lowest": -3100000.0,
+       "slots": 33828
+      },
+      "preflop": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.0003315297547954929,
+       "at_floor_count": 78,
+       "below_1e3": 0.39139637782490977,
+       "below_1e4": 0.24314732247219187,
+       "below_1e5": 0.1135234387286259,
+       "below_1e6": 0.021974472208880748,
+       "below_threshold": null,
+       "highest": 75909.78,
+       "lowest": -3100000.0,
+       "slots": 235273
+      },
+      "river": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.013903358634717467,
+       "at_floor_count": 3363,
+       "below_1e3": 0.41243323245853386,
+       "below_1e4": 0.31040912172777035,
+       "below_1e5": 0.17236361231003292,
+       "below_1e6": 0.057105885465760446,
+       "below_threshold": null,
+       "highest": 472522.16,
+       "lowest": -3100000.0,
+       "slots": 241884
+      },
+      "turn": {
+       "above_half": 0.0,
+       "above_quarter": 0.0,
+       "at_ceiling_count": 0,
+       "at_floor": 0.010591308477796248,
+       "at_floor_count": 2676,
+       "below_1e3": 0.38787698883875565,
+       "below_1e4": 0.278207868281485,
+       "below_1e5": 0.1389772817224729,
+       "below_1e6": 0.044031504789044565,
+       "below_threshold": null,
+       "highest": 393709.25,
+       "lowest": -3100000.0,
+       "slots": 252660
+      }
+     },
+     "threshold": null
+    },
+    "sha256": "bbb61f5978325e15e08766d6a207dafb0e5c27a1f9f5afaffafa416d10275270",
+    "train_seconds": 103.693135093,
+    "visited": 365482
+   }
+  ],
+  "linear": [
+   904,
+   36160
+  ],
+  "peak_resident_bytes": 387489792
+ },
+ "training_log_last": [
+  {
+   "iterations": 1072000,
+   "iterations_per_second": 10685.28950878735,
+   "lock_waits": 427802,
+   "peak_resident_bytes": 387391488,
+   "regrets": {
+    "ceiling": 21474836.47,
+    "floor": -3100000.0,
+    "streets": {
+     "flop": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.00919356745890978,
+      "at_floor_count": 311,
+      "below_1e3": 0.43490599503369987,
+      "below_1e4": 0.3605592999881755,
+      "below_1e5": 0.20308620078041859,
+      "below_1e6": 0.06692680619605061,
+      "below_threshold": null,
+      "highest": 281409.78,
+      "lowest": -3100000.0,
+      "slots": 33828
+     },
+     "preflop": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.0003315297547954929,
+      "at_floor_count": 78,
+      "below_1e3": 0.39139637782490977,
+      "below_1e4": 0.24314732247219187,
+      "below_1e5": 0.1135234387286259,
+      "below_1e6": 0.021974472208880748,
+      "below_threshold": null,
+      "highest": 75909.78,
+      "lowest": -3100000.0,
+      "slots": 235273
+     },
+     "river": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.013903358634717467,
+      "at_floor_count": 3363,
+      "below_1e3": 0.41243323245853386,
+      "below_1e4": 0.31040912172777035,
+      "below_1e5": 0.17236361231003292,
+      "below_1e6": 0.057105885465760446,
+      "below_threshold": null,
+      "highest": 472522.16,
+      "lowest": -3100000.0,
+      "slots": 241884
+     },
+     "turn": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.010591308477796248,
+      "at_floor_count": 2676,
+      "below_1e3": 0.38787698883875565,
+      "below_1e4": 0.278207868281485,
+      "below_1e5": 0.1389772817224729,
+      "below_1e6": 0.044031504789044565,
+      "below_threshold": null,
+      "highest": 393709.25,
+      "lowest": -3100000.0,
+      "slots": 252660
+     }
+    },
+    "threshold": null
+   },
+   "resident_bytes": 375894016,
+   "row_bytes": 9163740,
+   "visited": 365482
+  },
+  {
+   "iterations": 1072000,
+   "iterations_per_second": null,
+   "lock_waits": null,
+   "peak_resident_bytes": 387489792,
+   "regrets": {
+    "ceiling": 21474836.47,
+    "floor": -3100000.0,
+    "streets": {
+     "flop": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.00919356745890978,
+      "at_floor_count": 311,
+      "below_1e3": 0.43490599503369987,
+      "below_1e4": 0.3605592999881755,
+      "below_1e5": 0.20308620078041859,
+      "below_1e6": 0.06692680619605061,
+      "below_threshold": null,
+      "highest": 281409.78,
+      "lowest": -3100000.0,
+      "slots": 33828
+     },
+     "preflop": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.0003315297547954929,
+      "at_floor_count": 78,
+      "below_1e3": 0.39139637782490977,
+      "below_1e4": 0.24314732247219187,
+      "below_1e5": 0.1135234387286259,
+      "below_1e6": 0.021974472208880748,
+      "below_threshold": null,
+      "highest": 75909.78,
+      "lowest": -3100000.0,
+      "slots": 235273
+     },
+     "river": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.013903358634717467,
+      "at_floor_count": 3363,
+      "below_1e3": 0.41243323245853386,
+      "below_1e4": 0.31040912172777035,
+      "below_1e5": 0.17236361231003292,
+      "below_1e6": 0.057105885465760446,
+      "below_threshold": null,
+      "highest": 472522.16,
+      "lowest": -3100000.0,
+      "slots": 241884
+     },
+     "turn": {
+      "above_half": 0.0,
+      "above_quarter": 0.0,
+      "at_ceiling_count": 0,
+      "at_floor": 0.010591308477796248,
+      "at_floor_count": 2676,
+      "below_1e3": 0.38787698883875565,
+      "below_1e4": 0.278207868281485,
+      "below_1e5": 0.1389772817224729,
+      "below_1e6": 0.044031504789044565,
+      "below_threshold": null,
+      "highest": 393709.25,
+      "lowest": -3100000.0,
+      "slots": 252660
+     }
+    },
+    "threshold": null
+   },
+   "resident_bytes": 387489792,
+   "row_bytes": null,
+   "visited": 365482
+  }
+ ],
+ "verdict": {
+  "against_today": {
+   "core_hours": 0.01687536466761057,
+   "times_less": {
+    "p1": 1.0500761229796156,
+    "p2": 0.5585880528754541,
+    "p3": 0.28331981773044673,
+    "p4": 0.14646898454008456
+   }
+  },
+  "file": "p3",
+  "outcome": "build",
+  "points": [
+   {
+    "both": {
+     "bb100": 45.30982503328328,
+     "se": 4.811598057515692
+    },
+    "core_hours": 0.016070610785555554,
+    "holds_up": true,
+    "iterations": 134000,
+    "label": "p1",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 30.07787211989489,
+      "reads": "tie",
+      "se": 6.498491376022838
+     },
+     "r_plus_alone": {
+      "bb100": 60.54177794667167,
+      "reads": "tie",
+      "se": 7.0975709439294725
+     }
+    },
+    "times_less": 16.593436940576627
+   },
+   {
+    "both": {
+     "bb100": 30.732171847641396,
+     "se": 4.463416745918364
+    },
+    "core_hours": 0.03021075116222222,
+    "holds_up": true,
+    "iterations": 268000,
+    "label": "p2",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 31.56984762984235,
+      "reads": "tie",
+      "se": 6.404563953241849
+     },
+     "r_plus_alone": {
+      "bb100": 29.894496065440443,
+      "reads": "tie",
+      "se": 6.218514031487994
+     }
+    },
+    "times_less": 8.826879716917684
+   },
+   {
+    "both": {
+     "bb100": 45.0801320220971,
+     "se": 4.591276646721892
+    },
+    "core_hours": 0.05956295187111111,
+    "holds_up": true,
+    "iterations": 536000,
+    "label": "p3",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 30.370743856794295,
+      "reads": "tie",
+      "se": 6.26030726137143
+     },
+     "r_plus_alone": {
+      "bb100": 59.7895201873999,
+      "reads": "tie",
+      "se": 6.71772565532081
+     }
+    },
+    "times_less": 4.477055926370295
+   },
+   {
+    "both": {
+     "bb100": 44.53131431696697,
+     "se": 4.54160617022373
+    },
+    "core_hours": 0.11521459454777777,
+    "holds_up": true,
+    "iterations": 1072000,
+    "label": "p4",
+    "sides": {
+     "new_file_alone": {
+      "bb100": 42.40492884278028,
+      "reads": "tie",
+      "se": 6.311105936910315
+     },
+     "r_plus_alone": {
+      "bb100": 46.65769979115366,
+      "reads": "tie",
+      "se": 6.532586645024496
+     }
+    },
+    "times_less": 2.314521590891716
+   }
+  ],
+  "r_plus_core_hours": 0.26666666666666666,
+  "ties_at_times_less": {
+   "at_least": 16.593436940576627
+  }
+ },
+ "outcome": {
+  "attackers": {
+   "br6": {
+    "bb100": -23.315766666666654,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": -66.87928333333332,
+     "se": 5.27329960581083
+    },
+    "r_plus": {
+     "bb100": -43.563516666666665,
+     "se": 9.727497324748164
+    },
+    "se": 11.064894619273486,
+    "upper": -1.6285732128906218
+   },
+   "fcpa6": {
+    "bb100": 292.70833333333337,
+    "deals": 8,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": 313.5416666666667,
+     "se": 220.2101916847297
+    },
+    "r_plus": {
+     "bb100": 20.833333333333336,
+     "se": 16.666666666666668
+    },
+    "se": 222.38441966362436,
+    "upper": 728.5817958740371
+   },
+   "wide-t": {
+    "bb100": -192.53963901401403,
+    "deals": 4,
+    "holds": true,
+    "limit": 1000000000.0,
+    "new": {
+     "bb100": 464.58333333333337,
+     "se": 92.81945587477277
+    },
+    "r_plus": {
+     "bb100": 657.1229723473474,
+     "se": 363.5547260995002
+    },
+    "se": 374.0850092899431,
+    "upper": 540.6669791942745
+   }
+  },
+  "end": "build",
+  "holds": true
+ }
+}

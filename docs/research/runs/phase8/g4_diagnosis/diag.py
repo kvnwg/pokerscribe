@@ -119,7 +119,7 @@ def agent_decision(h, me, name):
 sim.play_hand, sim.agent_decision, sim.decision = play_hand, agent_decision, decision
 sa, sb, diffs, replayed, extra = compare.run_paired({}, sim.parse_variant(agent), hands, table, seed, 100.0, "even",
                                                     False, "duplicate", True, False, jobs, 6, False, False, True,
-                                                    True, 6)
+                                                    True, 6, shared_cards=True)
 json.dump({"diffs": diffs, "resampled": extra["resampled"], "base": sa["hands"], "other": sb["hands"],
            "replayed": replayed, "agent": dict(sb["agent"]),
            "base_by_street": {str(k): v for k, v in sa["by_street"].items()},

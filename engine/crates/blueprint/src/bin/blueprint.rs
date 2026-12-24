@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! blueprint train --spec FILE --dir RUN --until N [--every-minutes M] [--threads T]
-//!                 [--streamed-export on|off]
+//!                 [--streamed-export on|off] [--snapshots N1,N2,...] [--report-minutes R]
 //! blueprint lbr --strategy FILE[,FILE...] [--tables DIR] [--hands N] [--seed S] [--settings LIST]
 //!               [--small-bets smallest|check-or-call] [--map on|off]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
@@ -22,6 +22,9 @@
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
 //!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
+//! blueprint post-process --strategy FILE --out FILE --how before-the-flop
+//! blueprint pack --strategy FILE --out FILE
+//! blueprint unpack --packed FILE --out FILE
 //! blueprint latency record|run|hardest --option value ... (agents blueprint:FILE[?read=RULES])
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -41,6 +44,22 @@
 //! in the checkpoint directory, each with a line in `stages.jsonl` there: how much the
 //! strategy changed since the stage before, how far the regrets have fallen, and what
 //! pruning skipped (see `stage`).
+//!
+//! The stages can be listed instead, `"strategies": {"at": [N1, N2, ...]}`. With
+//! `"report_minutes": R` a progress line comes every R minutes, whether or not a save is due:
+//! iterations a second, the situations visited, the memory their numbers take and the memory
+//! of the whole process; stages are then written as the run passes them, with no save first.
+//!
+//! **Every hand at once** (`"every_hand": true` in a table spec's `training`, with
+//! `"dense": {}`; `cfr::hands`): each traversal updates every hand the trained player could
+//! hold instead of the one it was dealt. `train`, the cloud trainer, `export` and `bench` take
+//! it, and its files are strategy files like any other. It reports each minute unless told
+//! otherwise. `train --snapshots N1,N2,...` writes the strategy at those iterations too, and
+//! `--report-minutes R` sets the reports, for either way of training.
+//!
+//! `train`, the stages and `info` give each strategy file's fingerprint: a hash of the file
+//! without the time its training took (`StrategyFile::fingerprint`), so that two runs with the
+//! same result show it.
 //!
 //! `size` and `bench` take `--players N` (2 to 6) for a table game
 //! ([`abstract_game::TableGame`]): the menu is then a table menu (`six-lean` and the others
@@ -101,20 +120,19 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use abstract_game::{
-    count_table, table_root, table_root_with_ante, uniform_traversal, GameConfig, GroupMap,
-    TableGame, TableRules, TableSize, TableTree,
+    count_table, table_root, table_root_with_ante, uniform_traversal, BoardRows, GameConfig,
+    GroupMap, TableGame, TableRules, TableSize, TableTree,
 };
 use blueprint::{
     build_game, export_streamed, gate, lbr_match, menu, peak_resident_bytes, table_menus,
-    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RunSpec, ShareRule, SmallBets,
-    Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, MAX_TABLE_DECISIONS,
+    with_limp, Blueprint, Buckets, Deals, FileGame, LimpRule, Load, RegretSummary, RunSpec, ShareRule, SmallBets,
+    Spec, StrategyFile, StreamedExport, TableSpec, TablesInfo, Trainer, Watch, MAX_TABLE_DECISIONS,
 };
-use cfr::{signal, Game, Mccfr, Solver};
+use cfr::{signal, Game, Mccfr, Solver, Stop};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
-use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
@@ -249,13 +267,99 @@ fn train_with<S: RunSpec + 'static>(mut spec: S, a: &Args) -> Result<(), String>
     let until: u64 = a.num("until", 0)?;
     let every = a.get("every-minutes").map(|m| m.parse::<f64>()).transpose();
     let every = every.map_err(|_| "--every-minutes: a number")?;
+    // Reports as it goes, and snapshots at iterations fixed in advance: when asked for, and
+    // reports always for an every-hand run, whose iterations are long.
+    let snapshots = numbers(a.get("snapshots").unwrap_or(""), "--snapshots")?;
+    if !snapshots.is_empty() {
+        check_points(&snapshots, until).map_err(|e| format!("--snapshots: {e}"))?;
+    }
+    let report_minutes: f64 = a.num("report-minutes", 1.0)?;
+    if report_minutes.is_nan() || report_minutes <= 0.0 {
+        return Err("--report-minutes must be more than 0".into());
+    }
+    let watched =
+        !snapshots.is_empty() || a.get("report-minutes").is_some() || spec.training().every_hand;
     signal::watch_sigterm().map_err(|e| e.to_string())?;
     let opened = Instant::now();
     let mut run = Trainer::open(spec, &dir).map_err(|e| e.to_string())?;
     let open_seconds = opened.elapsed().as_secs_f64();
-    let session = run.train(until, every).map_err(|e| e.to_string())?;
+    if !watched {
+        let session = run.train(until, every).map_err(|e| e.to_string())?;
+        let mut line = write_strategy(&run, &dir, streamed)?;
+        line["session"] = json!(session);
+        line["open_seconds"] = json!(open_seconds);
+        return append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line);
+    }
+    let stages = dir.join("stages.jsonl").to_string_lossy().into_owned();
+    let other = |e: String| std::io::Error::other(e);
+    let mut session = None;
+    run.train_watched(
+        until,
+        Watch {
+            save_every: every.map_or(Duration::MAX, minutes),
+            report_every: minutes(report_minutes),
+            snapshots: &snapshots,
+            report: &mut |p| {
+                let mut line = json!(p);
+                line["command"] = json!("train");
+                line["event"] = json!("progress");
+                line["target_iterations"] = json!(until);
+                append(None, &line).map_err(other)
+            },
+            snapshot: &mut |run| {
+                let mut line = write_strategy(run, &dir, streamed).map_err(other)?;
+                line["event"] = json!("snapshot");
+                append(Some(&stages), &line).map_err(other)
+            },
+            saved: &mut |s| {
+                session = Some(s.clone());
+                Ok(())
+            },
+        },
+    )
+    .map_err(|e| e.to_string())?;
+    let mut line = write_strategy(&run, &dir, streamed)?;
+    line["session"] = json!(session);
+    line["open_seconds"] = json!(open_seconds);
+    append(Some(&stages), &line)
+}
+
+/// A list of whole numbers with commas between them; `what` names it in an error.
+fn numbers(list: &str, what: &str) -> Result<Vec<u64>, String> {
+    list.split(',')
+        .filter(|x| !x.trim().is_empty())
+        .map(|x| x.trim().parse().map_err(|_| format!("{what}: {x:?}")))
+        .collect()
+}
+
+/// Refuses snapshot points that don't rise from above 0 to at most `until`.
+fn check_points(points: &[u64], until: u64) -> Result<(), String> {
+    let rise = points.windows(2).all(|w| w[0] < w[1]);
+    let within = points.first().is_some_and(|&p| p > 0) && points.last() <= Some(&until);
+    if rise && within {
+        Ok(())
+    } else {
+        Err(format!(
+            "{points:?} must rise, from above 0 to at most {until}"
+        ))
+    }
+}
+
+/// A number of minutes, above 0, as a duration.
+fn minutes(m: f64) -> Duration {
+    Duration::try_from_secs_f64(m * 60.0).unwrap_or(Duration::MAX)
+}
+
+/// Writes the strategy of `run` as it is now to `strategy-<iterations>.bps` in `dir`, and
+/// gives its line of `stages.jsonl`: the file, its fingerprint and how far the strategy moved
+/// since the last one this run wrote.
+fn write_strategy<S: RunSpec + 'static>(
+    run: &Trainer<S>,
+    dir: &Path,
+    streamed: bool,
+) -> Result<serde_json::Value, String> {
     let exported = Instant::now();
-    let name = format!("strategy-{}.bps", session.to);
+    let name = format!("strategy-{}.bps", run.solver.iterations());
     let path = dir.join(&name);
     // How far the strategy moved since the last export of this run.
     let latest = dir.join("latest.txt");
@@ -296,11 +400,10 @@ fn train_with<S: RunSpec + 'static>(mut spec: S, a: &Args) -> Result<(), String>
     let mut line = json!({
         "command": "train",
         "dir": dir,
-        "session": session,
-        "open_seconds": open_seconds,
         "export_seconds": exported.elapsed().as_secs_f64(),
         "strategy": path,
         "strategy_bytes": export.bytes,
+        "fingerprint": fingerprint(&path)?,
         "info_sets": export.header.info_sets,
         "visited": export.header.visited,
         "from_regrets": export.from_regrets,
@@ -311,9 +414,16 @@ fn train_with<S: RunSpec + 'static>(mut spec: S, a: &Args) -> Result<(), String>
     if streamed {
         line["streamed"] = json!(true);
     }
-    dense_fields(&run, &mut line);
-    groups_fields(&run, &mut line);
-    append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)
+    dense_fields(run, &mut line);
+    groups_fields(run, &mut line);
+    Ok(line)
+}
+
+/// A strategy file's fingerprint (`StrategyFile::fingerprint`: the file without the time its
+/// training took) as the lines and `info` give it.
+fn fingerprint(path: &Path) -> Result<String, String> {
+    let print = StrategyFile::fingerprint(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(format!("{print:016x}"))
 }
 
 /// `--NAME on|off` for the streamed export (off when left out), refused when on for a spec
@@ -321,13 +431,20 @@ fn train_with<S: RunSpec + 'static>(mut spec: S, a: &Args) -> Result<(), String>
 /// trained, not after.
 fn streamed_option<S: RunSpec>(a: &Args, name: &str, spec: &S) -> Result<bool, String> {
     let on = on_off(a, name, false)?;
-    if on && spec.training().dense.is_none() {
+    if on {
+        needs_dense(&format!("--{name} on"), spec)?;
+    }
+    Ok(on)
+}
+
+fn needs_dense<S: RunSpec>(what: &str, spec: &S) -> Result<(), String> {
+    if spec.training().dense.is_none() {
         return Err(format!(
-            "--{name} on writes the strategy file in the dense layout's order: the spec needs \
+            "{what} writes the strategy file in the dense layout's order: the spec needs \
              `training.dense`"
         ));
     }
-    Ok(on)
+    Ok(())
 }
 
 /// The streamed export (`blueprint::export_streamed`, design B's E3) of `solver` to `path`,
@@ -562,17 +679,10 @@ struct Timing {
 
 fn time<G: Game + Sync>(solver: &mut Mccfr<G>, seconds: f64, warmup: f64) -> Timing {
     // Warm up: the first iterations mostly add information sets.
-    let start = Instant::now();
-    let mut chunk = 1_000u64;
-    while start.elapsed().as_secs_f64() < warmup {
-        solver.run(chunk);
-        chunk = (chunk * 2).min(200_000);
-    }
+    solver.train_for(u64::MAX, Duration::from_secs_f64(warmup));
     let (it0, nodes0) = (solver.iterations(), solver.nodes_touched());
     let start = Instant::now();
-    while start.elapsed().as_secs_f64() < seconds {
-        solver.run(chunk);
-    }
+    solver.train_for(u64::MAX, Duration::from_secs_f64(seconds));
     Timing {
         warmup_iterations: it0,
         iterations: (solver.iterations() - it0) as f64,
@@ -606,9 +716,7 @@ fn bench(a: &Args) -> Result<(), String> {
     let players = players(a)?.or(seats);
     let max_decisions: usize = a.num("max-decisions", 50_000_000)?;
     cfr::huge_pages::set_enabled(huge_pages(a)?);
-    if let Some(d) = spec.training.dense {
-        d.check()?;
-    }
+    spec.training.check(players.is_some())?;
     let buckets = Arc::new(Buckets::load(&spec.abstraction).map_err(|e| e.to_string())?);
     let threads: Vec<usize> = a
         .get("threads")
@@ -620,11 +728,8 @@ fn bench(a: &Args) -> Result<(), String> {
         let mut cfg = spec.training.mccfr_config();
         cfg.threads = t;
         // The huge pages and the resident memory are measured while the solver is alive.
-        let (timing, memory, table, (huge, resident)) = match players {
+        let (timing, memory, table, (huge, resident), lock_waits, regrets) = match players {
             None => {
-                if spec.training.dense.is_some() {
-                    return Err("the dense layout (`training.dense`) is for table runs only".into());
-                }
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
                 (
@@ -632,6 +737,8 @@ fn bench(a: &Args) -> Result<(), String> {
                     solver.memory(),
                     json!(null),
                     (huge_pages_report(), blueprint::resident_bytes()),
+                    0,
+                    RegretSummary::of(&solver, &spec.training),
                 )
             }
             Some(n) => {
@@ -678,12 +785,25 @@ fn bench(a: &Args) -> Result<(), String> {
                     .dense_layout()
                     .filter(|_| spec.training.dense.is_some())
                 {
+                    Some(layout) if spec.training.every_hand => {
+                        cfr::hands::fits(&game, &layout)?;
+                        let rows = BoardRows::build(&buckets, rayon::current_num_threads());
+                        Mccfr::every_hand(game.with_board_rows(Arc::new(rows)), cfg, layout)
+                    }
                     Some(layout) => Mccfr::dense(game, cfg, layout),
                     None => Mccfr::new(game, cfg),
                 };
                 let timing = time(&mut solver, seconds, warmup);
                 let alive = (huge_pages_report(), blueprint::resident_bytes());
-                (timing, solver.memory(), table, alive)
+                let regrets = RegretSummary::of(&solver, &spec.training);
+                (
+                    timing,
+                    solver.memory(),
+                    table,
+                    alive,
+                    solver.lock_waits(),
+                    regrets,
+                )
             }
         };
         let (it, s) = (timing.iterations, timing.seconds);
@@ -697,6 +817,8 @@ fn bench(a: &Args) -> Result<(), String> {
             "iterations_per_second_per_thread": it / s / t as f64,
             "nodes_per_second": timing.nodes / s,
             "nodes_per_iteration": timing.nodes / it,
+            "lock_waits": lock_waits,
+            "regrets": regrets.json(),
             "warmup_iterations": timing.warmup_iterations,
             "info_sets": memory.info_sets,
             "slots": memory.slots,
@@ -904,9 +1026,11 @@ fn compare(a: &Args) -> Result<(), String> {
 
 fn info(path: &Path) -> Result<(), String> {
     let file = StrategyFile::load(path).map_err(|e| e.to_string())?;
+    let mut line = json!(file.header);
+    line["fingerprint"] = json!(fingerprint(path)?);
     println!(
         "{}",
-        serde_json::to_string_pretty(&file.header).expect("valid JSON")
+        serde_json::to_string_pretty(&line).expect("valid JSON")
     );
     Ok(())
 }
@@ -930,6 +1054,15 @@ struct CloudConfig<S> {
     /// job: Mark 3's `strategy-*.bps`, put there by tools/cloud's REUSE_ARTIFACTS).
     #[serde(default = "strategy_prefix")]
     stage_prefix: String,
+    /// A progress line this often, with the situations visited and the memory, and stages
+    /// written without a checkpoint first (`Trainer::train_watched`). Left out: a line after
+    /// each save, as before, except for an every-hand run, which reports each minute.
+    #[serde(default)]
+    report_minutes: Option<f64>,
+    /// Write the strategy files block by block, as `train --streamed-export on`: the same
+    /// files and lines, without a file and its weights in memory. Needs `training.dense`.
+    #[serde(default)]
+    streamed_export: bool,
 }
 
 fn strategy_prefix() -> String {
@@ -949,18 +1082,40 @@ fn read_config(path: &str) -> Result<(serde_json::Value, bool), String> {
     Ok((value, table))
 }
 
-/// Where a run writes its strategy files: at `first` iterations, then at every `factor`
-/// times that (`factor` 2: at each doubling), and at the end.
-#[derive(serde::Deserialize, Clone, Copy, Debug)]
+/// Where a run writes its strategy files, fixed in advance: at `first` iterations, then at
+/// every `factor` times that (`factor` 2: at each doubling), or at the iterations listed in
+/// `at`; and at the end.
+#[derive(serde::Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 struct Stages {
+    #[serde(default)]
     first: u64,
+    #[serde(default)]
     factor: u64,
+    #[serde(default)]
+    at: Vec<u64>,
 }
 
 impl Stages {
+    fn check(&self, until: u64) -> Result<(), String> {
+        if !self.at.is_empty() {
+            if (self.first, self.factor) != (0, 0) {
+                return Err("strategies takes `first` and `factor`, or `at`, not both".into());
+            }
+            return check_points(&self.at, until).map_err(|e| format!("strategies.at: {e}"));
+        }
+        if self.first == 0 || self.factor < 2 {
+            return Err("strategies needs a first stage above 0 and a factor of 2 or more".into());
+        }
+        Ok(())
+    }
+
     /// The stages up to and including `until` (which is always the last one).
     fn upto(&self, until: u64) -> Vec<u64> {
+        if !self.at.is_empty() {
+            let before = self.at.iter().copied().filter(|&s| s < until);
+            return before.chain([until]).collect();
+        }
         let mut out = Vec::new();
         let mut at = self.first;
         while at < until {
@@ -1000,91 +1155,6 @@ fn ten_minutes() -> f64 {
 /// `--resume` (EX_TEMPFAIL, as `tools/cloud` suggests).
 const STOPPED: u8 = 75;
 
-/// How far the regrets have fallen, street by street: what negative-regret pruning can
-/// skip. For each street, the regret slots met so far, the share below -1,000, -10,000,
-/// -100,000 and -1,000,000 big blinds, below the run's pruning threshold, and at the floor
-/// (within a big blind of it), and the lowest regret. A key is `bucket x blocks + block`, a
-/// block a decision point, or a storage group when the game shares storage: the slots are
-/// then the groups'.
-fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
-    let layout = run.solver.game().layout();
-    let blocks = layout.len() as u64;
-    let levels = [-1e3, -1e4, -1e5, -1e6];
-    let threshold = run.spec.training().pruning.map(|p| p.threshold);
-    let floor = run.spec.training().regret_floor;
-    #[derive(Default, Clone)]
-    struct Street {
-        slots: u64,
-        below: [u64; 4],
-        below_threshold: u64,
-        at_floor: u64,
-        lowest: f64,
-    }
-    impl Street {
-        fn add(mut self, o: &Street) -> Street {
-            self.slots += o.slots;
-            for (a, b) in self.below.iter_mut().zip(o.below) {
-                *a += b;
-            }
-            self.below_threshold += o.below_threshold;
-            self.at_floor += o.at_floor;
-            self.lowest = self.lowest.min(o.lowest);
-            self
-        }
-    }
-    // The solver's parts on every core; counts and a minimum, so any order gives the same.
-    let solver = &run.solver;
-    let streets = (0..solver.set_parts())
-        .into_par_iter()
-        .map(|part| {
-            let mut streets = vec![Street::default(); 4];
-            solver.for_each_set_in(part, |key, regrets, _sums| {
-                let block = (key % blocks) as u32;
-                let st = &mut streets[layout.block_street(block)];
-                for &r in regrets {
-                    st.slots += 1;
-                    for (count, level) in st.below.iter_mut().zip(levels) {
-                        *count += (r < level) as u64;
-                    }
-                    if let Some(t) = threshold {
-                        st.below_threshold += (r < t) as u64;
-                    }
-                    if let Some(f) = floor {
-                        st.at_floor += (r <= f + 1.0) as u64;
-                    }
-                    st.lowest = st.lowest.min(r);
-                }
-            });
-            streets
-        })
-        .reduce(
-            || vec![Street::default(); 4],
-            |a, b| a.into_iter().zip(&b).map(|(x, y)| x.add(y)).collect(),
-        );
-    let names = ["preflop", "flop", "turn", "river"];
-    let by_street: serde_json::Map<String, serde_json::Value> = streets
-        .iter()
-        .zip(names)
-        .map(|(st, name)| {
-            let share = |n: u64| n as f64 / st.slots.max(1) as f64;
-            (
-                name.to_string(),
-                json!({
-                    "slots": st.slots,
-                    "below_1e3": share(st.below[0]),
-                    "below_1e4": share(st.below[1]),
-                    "below_1e5": share(st.below[2]),
-                    "below_1e6": share(st.below[3]),
-                    "below_threshold": threshold.map(|_| share(st.below_threshold)),
-                    "at_floor": share(st.at_floor),
-                    "lowest": st.lowest,
-                }),
-            )
-        })
-        .collect();
-    json!({"threshold": threshold, "floor": floor, "streets": by_street})
-}
-
 /// Pruning's counters so far: traversals that pruned, and actions they skipped.
 fn pruning_counters<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
     let stats = run.solver.stats();
@@ -1095,57 +1165,85 @@ fn pruning_counters<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
 /// Writes the strategy of the run as it is now, as the stage `strategy-<iterations>.bps`
 /// in `dir`, and a line in `dir/stages.jsonl`. The change is measured against the latest
 /// earlier stage whose file is in `dir` (the stage before, unless a file is missing).
-fn stage<S: RunSpec>(
+/// `streamed`: written block by block ([`streamed_export`]), the change measured with it, so
+/// `measure_seconds` is then in `export_seconds`; everything else is the same.
+fn stage<S: RunSpec + 'static>(
     run: &Trainer<S>,
     dir: &Path,
     stages: &[u64],
     until: u64,
     prefix: &str,
+    streamed: bool,
 ) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
-    let started = Instant::now();
-    let export = run.export().map_err(|e| e.to_string())?;
     let name = stage_file(prefix, at);
-    let bytes = export
-        .file
-        .save(&dir.join(&name))
-        .map_err(|e| e.to_string())?;
-    let export_seconds = started.elapsed().as_secs_f64();
+    let path = dir.join(&name);
     let before = stages
         .iter()
         .rev()
         .copied()
         .filter(|&s| s < at)
         .find(|&s| dir.join(stage_file(prefix, s)).exists());
-    let measured = Instant::now();
-    let change = match before {
-        Some(b) => {
-            let earlier =
-                StrategyFile::load(&dir.join(stage_file(prefix, b))).map_err(|e| e.to_string())?;
-            let layout = run.solver.game().layout();
-            Some(export.file.change_from(&earlier, &layout, &export.weights))
-        }
-        None => None,
+    let earlier = before.map(|b| dir.join(stage_file(prefix, b)));
+    let started = Instant::now();
+    let (export, export_seconds, measured) = if streamed {
+        // Under a temporary name first: a stage file on the disk is taken as whole, and a stop
+        // in the middle of a large one must not leave half of it.
+        let part = dir.join(format!("{name}.part"));
+        let export = streamed_export(
+            &run.spec,
+            &run.solver,
+            run.buckets.info().clone(),
+            run.train_seconds(),
+            &part,
+            earlier.as_deref(),
+        )?;
+        fs::rename(&part, &path).map_err(|e| e.to_string())?;
+        (export, started.elapsed().as_secs_f64(), Instant::now())
+    } else {
+        let export = run.export().map_err(|e| e.to_string())?;
+        let bytes = export.file.save(&path).map_err(|e| e.to_string())?;
+        let export_seconds = started.elapsed().as_secs_f64();
+        let measured = Instant::now();
+        let change = match earlier {
+            Some(p) => {
+                let earlier = StrategyFile::load(&p).map_err(|e| e.to_string())?;
+                let layout = run.solver.game().layout();
+                Some(export.file.change_from(&earlier, &layout, &export.weights))
+            }
+            None => None,
+        };
+        let export = StreamedExport {
+            header: export.file.header,
+            bytes,
+            from_regrets: export.from_regrets,
+            change,
+        };
+        (export, export_seconds, measured)
     };
     let mut line = json!({
         "event": "stage",
         "iterations": at,
         "target_iterations": until,
         "strategy": name,
-        "strategy_bytes": bytes,
+        "strategy_bytes": export.bytes,
+        "fingerprint": fingerprint(&path)?,
         "export_seconds": export_seconds,
-        "change": change,
+        "change": export.change,
         "change_from": before.map(|b| stage_file(prefix, b)),
-        "info_sets": export.file.header.info_sets,
-        "visited": export.file.header.visited,
+        "info_sets": export.header.info_sets,
+        "visited": export.header.visited,
         "from_regrets": export.from_regrets,
-        "train_seconds": export.file.header.train_seconds,
-        "regrets": regret_summary(run),
+        "train_seconds": export.header.train_seconds,
+        "regrets": RegretSummary::of(&run.solver, run.spec.training()).json(),
         "pruning": pruning_counters(run),
         "measure_seconds": measured.elapsed().as_secs_f64(),
         "resident_bytes": blueprint::resident_bytes(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    if streamed {
+        line["streamed"] = json!(true);
+    }
     dense_fields(run, &mut line);
     groups_fields(run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)?;
@@ -1170,7 +1268,7 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
     }
 }
 
-fn cloud_with<S: RunSpec>(
+fn cloud_with<S: RunSpec + 'static>(
     mut config: CloudConfig<S>,
     a: &Args,
     resume: bool,
@@ -1178,14 +1276,24 @@ fn cloud_with<S: RunSpec>(
     if !(config.every_minutes.is_finite() && config.every_minutes > 0.0) {
         return Err("--config: every_minutes must be more than 0".into());
     }
-    if let Some(s) = config.strategies {
-        if s.first == 0 || s.factor < 2 {
-            return Err(
-                "--config: strategies needs a first stage above 0 and a factor of 2 or more".into(),
-            );
-        }
+    if let Some(s) = &config.strategies {
+        s.check(config.until)
+            .map_err(|e| format!("--config: {e}"))?;
+    }
+    if config
+        .report_minutes
+        .is_some_and(|m| m.is_nan() || m <= 0.0)
+    {
+        return Err("--config: report_minutes must be more than 0".into());
     }
     check_stage_prefix(&config.stage_prefix)?;
+    let streamed = config.streamed_export;
+    if streamed {
+        needs_dense("streamed_export", &config.spec).map_err(|e| format!("--config: {e}"))?;
+        if config.strategies.is_none() {
+            return Err("--config: streamed_export writes the files of `strategies`".into());
+        }
+    }
     if let Some(t) = a.get("threads") {
         config.spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
@@ -1200,7 +1308,14 @@ fn cloud_with<S: RunSpec>(
     signal::watch_sigterm().map_err(|e| e.to_string())?;
     cfr::huge_pages::set_enabled(config.huge_pages);
     let until = config.until;
-    let stages = config.strategies.map(|s| s.upto(until)).unwrap_or_default();
+    let stages = config
+        .strategies
+        .as_ref()
+        .map(|s| s.upto(until))
+        .unwrap_or_default();
+    // An every-hand run reports each minute unless told otherwise; the others when asked to.
+    let every_hand = config.spec.training().every_hand;
+    let report_minutes = config.report_minutes.or(every_hand.then_some(1.0));
     let prefix = config.stage_prefix.clone();
     let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
     let started_at = run.solver.iterations();
@@ -1224,7 +1339,22 @@ fn cloud_with<S: RunSpec>(
         && stages.contains(&started_at)
         && !dir.join(stage_file(&prefix, started_at)).exists()
     {
-        stage(&run, &dir, &stages, until, &prefix)?;
+        stage(&run, &dir, &stages, until, &prefix, streamed)?;
+    }
+    if let Some(m) = report_minutes {
+        let every = minutes(config.every_minutes);
+        let stop = watched(
+            &mut run,
+            &dir,
+            &stages,
+            until,
+            &prefix,
+            streamed,
+            [every, minutes(m)],
+        )?;
+        if stop == Stop::Requested {
+            return Ok(ExitCode::from(STOPPED));
+        }
     }
     // Each session trains for about `every_minutes` (and never past the next stage) and
     // ends with a save (cfr saves when a train call returns), then reports. The first one
@@ -1268,7 +1398,7 @@ fn cloud_with<S: RunSpec>(
             && !stages.is_empty()
             && !dir.join(stage_file(&prefix, s.to)).exists()
         {
-            stage(&run, &dir, &stages, until, &prefix)?;
+            stage(&run, &dir, &stages, until, &prefix, streamed)?;
         }
         if s.iterations_per_second > 0.0 {
             chunk = ((s.iterations_per_second * config.every_minutes * 60.0) as u64).max(1_000);
@@ -1282,7 +1412,7 @@ fn cloud_with<S: RunSpec>(
         // The last stage is the end: its file is strategy.bps too (a hard link, so no
         // second copy on the disk).
         if !dir.join(stage_file(&prefix, until)).exists() {
-            stage(&run, &dir, &stages, until, &prefix)?;
+            stage(&run, &dir, &stages, until, &prefix, streamed)?;
         }
         let last = dir.join(stage_file(&prefix, until));
         let _ = fs::remove_file(&path);
@@ -1304,6 +1434,56 @@ fn cloud_with<S: RunSpec>(
         }),
     )?;
     Ok(ExitCode::SUCCESS)
+}
+
+/// The cloud trainer's training with a line every `report`: a stage's file is written as the
+/// run passes it, and a checkpoint every `save` and at the end.
+fn watched<S: RunSpec + 'static>(
+    run: &mut Trainer<S>,
+    dir: &Path,
+    stages: &[u64],
+    until: u64,
+    prefix: &str,
+    streamed: bool,
+    [save, report]: [Duration; 2],
+) -> Result<Stop, String> {
+    let other = |e: String| std::io::Error::other(e);
+    let stop = run
+        .train_watched(
+            until,
+            Watch {
+                save_every: save,
+                report_every: report,
+                snapshots: stages,
+                report: &mut |p| {
+                    let mut line = json!(p);
+                    line["target_iterations"] = json!(until);
+                    line["anon_huge_bytes"] = json!(blueprint::anon_huge_bytes());
+                    append(None, &line).map_err(other)
+                },
+                snapshot: &mut |run| {
+                    // A stage file already on the disk is kept, as below.
+                    if !dir
+                        .join(stage_file(prefix, run.solver.iterations()))
+                        .exists()
+                    {
+                        stage(run, dir, stages, until, prefix, streamed).map_err(other)?;
+                    }
+                    Ok(())
+                },
+                saved: &mut |s| {
+                    let line = json!({
+                        "event": if s.stopped { "saved on SIGTERM" } else { "saved" },
+                        "iterations": s.to,
+                        "target_iterations": until,
+                        "save_seconds": s.longest_save_seconds,
+                    });
+                    append(None, &line).map_err(other)
+                },
+            },
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(stop)
 }
 
 /// `export`: the strategy file of a saved checkpoint (see the module documentation).
@@ -1338,24 +1518,13 @@ fn export_with<S: RunSpec + 'static>(spec: S, a: &Args) -> Result<(), String> {
     let buckets =
         Arc::new(Buckets::load(&tables).map_err(|e| format!("{}: {e}", tables.display()))?);
     let game = spec.build(buckets.clone()).map_err(|e| e.to_string())?;
-    let dense = spec.training().dense;
-    if let Some(d) = dense {
-        d.check()?;
-    }
     // A shared game's checkpoint is read only with the groups it was trained with
     // (`groups.json` beside it), as a resume does.
     blueprint::train::check_groups(&checkpoint, game.game_info().groups.as_ref())
         .map_err(|e| e.to_string())?;
-    let solver = match dense {
-        Some(_) => {
-            let layout = game
-                .dense_layout()
-                .ok_or("the dense layout (`training.dense`) is for table runs only")?;
-            Mccfr::resume_dense(game, layout, &checkpoint)
-        }
-        None => Mccfr::resume(game, &checkpoint),
-    }
-    .map_err(|e| format!("{}: {e}", checkpoint.display()))?;
+    let solver = spec
+        .solver(game, Some(&checkpoint))
+        .map_err(|e| format!("{}: {e}", checkpoint.display()))?;
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
     let resumed = started.elapsed().as_secs_f64();
     let timer = Instant::now();
@@ -1396,13 +1565,18 @@ fn export_with<S: RunSpec + 'static>(spec: S, a: &Args) -> Result<(), String> {
 /// `post-process`: a table strategy file thresholded or purified (`blueprint::post`), written
 /// as a strategy file of the same game with the post-processing in its header. One JSON line:
 /// what changed, over the file and by street.
+///
+/// `--how before-the-flop` makes another kind of file, not for play: the tree with the numbers
+/// before the flop only (`blueprint::before_flop`). It needs no bucket tables.
 fn post_process(a: &Args) -> Result<(), String> {
     let path = PathBuf::from(a.need("strategy")?);
     let out = PathBuf::from(a.need("out")?);
-    let how = blueprint::PostProcess::parse(a.need("how")?)?;
+    let cut = a.need("how")? == "before-the-flop";
+    let how = if cut { None } else { Some(blueprint::PostProcess::parse(a.need("how")?)?) };
     if fs::canonicalize(&path).ok() == fs::canonicalize(&out).ok() || path == out {
         return Err("--out must be another file than --strategy".into());
     }
+    let Some(how) = how else { return cut_before_the_flop(a, &path, &out) };
     let tables = a.get("tables").map(PathBuf::from);
     let started = Instant::now();
     let (_, game, mut file) =
@@ -1436,6 +1610,57 @@ fn post_process(a: &Args) -> Result<(), String> {
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    append(a.get("log"), &line)
+}
+
+/// `post-process --how before-the-flop`. One JSON line, with both files' fingerprints.
+fn cut_before_the_flop(a: &Args, path: &Path, out: &Path) -> Result<(), String> {
+    let started = Instant::now();
+    let file = blueprint::before_flop::cut(path).map_err(|e| e.to_string())?;
+    let bytes = file.save(out).map_err(|e| e.to_string())?;
+    let line = json!({
+        "command": "post-process",
+        "strategy": path,
+        "out": out,
+        "how": file.header.post,
+        "of": fingerprint(path)?,
+        "fingerprint": fingerprint(out)?,
+        "bytes": bytes,
+        "iterations": file.header.iterations,
+        "info_sets": file.header.info_sets,
+        "visited": file.header.visited,
+        "seconds": started.elapsed().as_secs_f64(),
+        "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
+/// `pack`: a file made by `post-process --how before-the-flop`, as small as it gets
+/// (`blueprint::pack`). It is written only after it was unpacked again to the same bytes.
+fn pack(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let out = PathBuf::from(a.need("out")?);
+    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file = StrategyFile::from_bytes(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    let packed = blueprint::pack::pack(&file).map_err(|e| e.to_string())?;
+    if blueprint::pack::unpack(&packed).map_err(|e| e.to_string())?.to_bytes() != bytes {
+        return Err(format!("{} doesn't come back the same", path.display()));
+    }
+    fs::write(&out, &packed).map_err(|e| format!("{}: {e}", out.display()))?;
+    let line = json!({"command": "pack", "strategy": path, "out": out, "fingerprint": fingerprint(&path)?,
+                      "bytes": bytes.len(), "packed_bytes": packed.len()});
+    append(a.get("log"), &line)
+}
+
+/// `unpack`: the strategy file that was packed, byte for byte.
+fn unpack(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("packed")?);
+    let out = PathBuf::from(a.need("out")?);
+    let packed = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file = blueprint::pack::unpack(&packed).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = file.save(&out).map_err(|e| e.to_string())?;
+    let line = json!({"command": "unpack", "packed": path, "out": out, "fingerprint": fingerprint(&out)?,
+                      "bytes": bytes, "packed_bytes": packed.len()});
     append(a.get("log"), &line)
 }
 
@@ -1485,6 +1710,8 @@ fn respond(a: &Args) -> Result<(), String> {
         threads,
         linear: None,
         pruning: None,
+        // A response deals its one seat one hand, whichever way the file was trained.
+        every_hand: false,
         ..spec.training.clone()
     };
     if let Some(l) = a.get("linear") {
@@ -1653,11 +1880,13 @@ fn main() -> ExitCode {
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
             "post-process" => post_process(&a),
+            "pack" => pack(&a),
+            "unpack" => unpack(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
             "a command: train, lbr, reference, bench, size, compare, gate, export, \
-                     respond, respond-value, table-match, post-process, latency or info"
+                     respond, respond-value, table-match, post-process, pack, unpack, latency or info"
                 .into(),
         ),
     };
@@ -1680,6 +1909,7 @@ mod tests {
         let s = Stages {
             first: 1_000_000,
             factor: 2,
+            at: vec![],
         };
         assert_eq!(
             s.upto(8_000_000),
@@ -1696,6 +1926,29 @@ mod tests {
         assert!(check_stage_prefix("strategy").is_ok());
         for bad in ["", "../x", "a/b", "a.b", "a b"] {
             assert!(check_stage_prefix(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn stages_can_be_listed_and_must_rise_to_the_end() {
+        let read = |text: &str| serde_json::from_str::<Stages>(text).unwrap();
+        let listed = read(r#"{"at": [10, 300, 2000]}"#);
+        listed.check(5_000).unwrap();
+        assert_eq!(listed.upto(5_000), vec![10, 300, 2_000, 5_000]);
+        listed.check(2_000).unwrap();
+        assert_eq!(listed.upto(2_000), vec![10, 300, 2_000]);
+        read(r#"{"first": 10, "factor": 2}"#).check(5).unwrap();
+        for bad in [
+            r#"{"at": [0, 10]}"#,
+            r#"{"at": [10, 10]}"#,
+            r#"{"at": [300, 10]}"#,
+            r#"{"at": [10, 5001]}"#,
+            r#"{"at": [10], "first": 10, "factor": 2}"#,
+            r#"{"at": [], "first": 10}"#,
+            r#"{"first": 10, "factor": 1}"#,
+            "{}",
+        ] {
+            assert!(read(bad).check(5_000).is_err(), "{bad}");
         }
     }
 

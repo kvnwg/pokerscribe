@@ -566,12 +566,16 @@ def agent_name(overrides: Optional[dict]) -> Optional[str]:
 
 
 def parse_variant(text: str) -> dict:
-    """A variant from the command line: JSON overrides of advice.TUNING, or a Rust strategy's
-    name ("blueprint:<file>", "search6:<file>[?options]", "pfsearch:<file>[?options]",
-    "lbr-call", ...) for {"agent": name}."""
-    if text.startswith(("blueprint:", "search6:", "pfsearch:", "lbr-")):
+    """A variant from the command line: JSON overrides of advice.TUNING, or the name of a Rust strategy
+    ("blueprint:<file>", "search6:<file>[?options]", "lbr-call", ...) for {"agent": name}. The names are the one
+    list's (engine/crates/arena/agents.json). The engine has it inside and refuses a name that isn't on it, or that
+    can't say its chances, when `strategy` opens it, so this file needs nothing more on a cloud machine."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        if text.lstrip().startswith("{"):
+            raise
         return {"agent": text}
-    return json.loads(text)
 
 
 def strategy(name: str):

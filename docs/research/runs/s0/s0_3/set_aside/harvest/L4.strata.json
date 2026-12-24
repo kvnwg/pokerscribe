@@ -1,0 +1,130 @@
+{
+  "agent": "strategy-16000000.bps",
+  "seed": 1300835,
+  "first": 0,
+  "hands": 200000,
+  "late_decisions": 21311,
+  "menu": "six-lean",
+  "strata": {
+    "r2-3bet-off": {
+      "decisions": 2647,
+      "solvable": 2647,
+      "kept": 254
+    },
+    "r2-3bet-on": {
+      "decisions": 1311,
+      "solvable": 1311,
+      "kept": 135
+    },
+    "r2-raised-off": {
+      "decisions": 2614,
+      "solvable": 2614,
+      "kept": 266
+    },
+    "r2-raised-on": {
+      "decisions": 919,
+      "solvable": 919,
+      "kept": 82
+    },
+    "r3-3bet-off": {
+      "decisions": 165,
+      "solvable": 165,
+      "kept": 22
+    },
+    "r3-3bet-on": {
+      "decisions": 136,
+      "solvable": 136,
+      "kept": 19
+    },
+    "r3-raised-off": {
+      "decisions": 107,
+      "solvable": 107,
+      "kept": 11
+    },
+    "r3-raised-on": {
+      "decisions": 108,
+      "solvable": 108,
+      "kept": 7
+    },
+    "r4-3bet-off": {
+      "decisions": 1,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-3bet-on": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-off": {
+      "decisions": 2,
+      "solvable": 0,
+      "kept": 0
+    },
+    "r4-raised-on": {
+      "decisions": 11,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t2-3bet-off": {
+      "decisions": 3430,
+      "solvable": 3383,
+      "kept": 333
+    },
+    "t2-3bet-on": {
+      "decisions": 1691,
+      "solvable": 1689,
+      "kept": 181
+    },
+    "t2-raised-off": {
+      "decisions": 4839,
+      "solvable": 4777,
+      "kept": 533
+    },
+    "t2-raised-on": {
+      "decisions": 1708,
+      "solvable": 1708,
+      "kept": 175
+    },
+    "t3-3bet-off": {
+      "decisions": 422,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-3bet-on": {
+      "decisions": 342,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-off": {
+      "decisions": 462,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t3-raised-on": {
+      "decisions": 310,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-off": {
+      "decisions": 7,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-3bet-on": {
+      "decisions": 13,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-off": {
+      "decisions": 30,
+      "solvable": 0,
+      "kept": 0
+    },
+    "t4-raised-on": {
+      "decisions": 34,
+      "solvable": 0,
+      "kept": 0
+    }
+  }
+}

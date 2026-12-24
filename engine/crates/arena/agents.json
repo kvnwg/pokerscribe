@@ -1,0 +1,40 @@
+{
+  "format": "pokerscribe-agents/1",
+  "about": "Every agent's name, for every program (Rust: arena::names; Python: tools/agents.py). A name ending in ':' is a prefix: the rest of the text says which one. match: who can seat it at a table, 'engine' (search::agents) or 'python'. strategy: it can say its chances for any hand, so tools/compare.py can seat it. lbr6: the command that lets the attackers read it, or null with the reason in lbr6_why. memory: it remembers the players of a session. To add an agent: one entry here and one arm in engine/crates/search/src/agents.rs; the tests in both languages walk this list.",
+  "agents": [
+    {"name": "fold", "form": "fold", "what": "checks when it is free, folds to any bet", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "call", "form": "call", "what": "checks or calls, never raises", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "raise", "form": "raise", "what": "raises the pot whenever it may", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "minraise", "form": "minraise", "what": "raises the minimum whenever it may", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "jam", "form": "jam", "what": "goes all in whenever it may", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "random", "form": "random", "what": "folds, calls or raises with equal chances", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "tag", "form": "tag", "what": "a tight, aggressive rule bot", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "tag-loose", "form": "tag-loose", "what": "the same, a little looser before the flop", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "mixed", "form": "mixed", "what": "a mixed strategy that reports its chances", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "mixed-loose", "form": "mixed-loose", "what": "the same, folding half as often", "match": "engine", "strategy": false, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-fold", "form": "lbr-fold", "what": "LBR's test player that folds", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-call", "form": "lbr-call", "what": "LBR's test player that calls", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-jam", "form": "lbr-jam", "what": "LBR's test player that goes all in", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-min-raise", "form": "lbr-min-raise", "what": "LBR's test player that raises the minimum", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-call-or-raise", "form": "lbr-call-or-raise", "what": "LBR's test player that calls or raises the pot", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "lbr-random", "form": "lbr-random", "what": "LBR's test player that picks a kind of move at random", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "sim:", "form": "sim:STYLE[#N]", "what": "a bot of the Python simulator (arena::simbots), the Nth of its table", "match": "engine", "strategy": false, "lbr6": null, "lbr6_why": "its bets have no fixed list of sizes to ask about", "memory": false},
+    {"name": "blueprint:", "form": "blueprint:FILE[?tables=DIR][&read=RULES][&map=1]", "what": "a strategy file", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "plcp:", "form": "plcp:FILE?tables=DIR", "what": "the strategy file of an outside bot (Poker Sharingan, the marker PLCP1), read by our own reader: engine/crates/outside/src/plcp.rs", "match": "engine", "strategy": true, "lbr6": "outside-lbr6", "memory": false},
+    {"name": "route:", "form": "route:BASE;PATCH[;SCOPE]", "what": "a strategy file with a second one for limped pots", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "search:", "form": "search:FILE[?tables=DIR][&map=1]", "what": "the heads-up searcher on a strategy file", "match": "engine", "strategy": false, "lbr6": null, "lbr6_why": "lbr6 reads no heads-up search agent (engine/crates/lbr6/README.md, \"Any agent\")", "memory": false},
+    {"name": "pfsearch:", "form": "pfsearch:FILE[?tables=DIR][&read=RULES][&pf-OPTION=VALUE...]", "what": "a table strategy file with search before the flop in pots of two", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": false},
+    {"name": "search6:", "form": "search6:FILE[?OPTION=VALUE&...]", "what": "the six-max searcher on a table strategy file; with adapt=on it remembers players", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": false},
+    {"name": "over:", "form": "over:streets=river|turn+river[&iters=T/R][&blind=SHARE][&menu=NAME]@NAME", "what": "search on the river, or the turn and the river, of pots of two, on top of any agent that says its chances (NAME); it needs no tree and no card groups", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": false},
+    {"name": "council:", "form": "council:FILE[?tables=DIR][&read=RULES][&map=1][&kinds=GTDR|none][&notes=on|off][&gate=on|off][&quiet=X|off][&pays=X[&credit=X][&shared=on|off]][&salt=N][&asked=N][&set=N][&home=salt|seat][&limit=MS]", "what": "a strategy file and the council: another move only when four kinds of model of weaker players agree; with salt=N a fixed strategy, which says its chances; FILE may be plcp:FILE, the outside bot's", "match": "engine", "strategy": true, "lbr6": "search lbr6", "memory": true},
+    {"name": "think:", "form": "think:FILE[?tables=DIR][&read=RULES][&map=1][&n=50][&heat=1]", "what": "a known bad version, for the exam: the audit's quick thinking step, which takes everybody for a copy of its own file", "match": "engine", "strategy": false, "lbr6": null, "lbr6_why": "every hand of a range would need its own play-outs", "memory": false},
+    {"name": "overfold:", "form": "overfold:FOLD[:THRESHOLD]", "what": "a test player that folds too often to big bets", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "no-own-limp:", "form": "no-own-limp:NAME", "what": "the agent NAME, never limping itself", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "force:", "form": "force:LINE:NAME", "what": "the agent NAME, taking one line before the flop", "match": "engine", "strategy": true, "lbr6": "lbr6", "memory": false},
+    {"name": "b0", "form": "b0", "what": "the frozen rule engine", "match": "python", "strategy": false, "lbr6": null, "lbr6_why": "B0 plays in Python: LBR6 reads it through the arena's interface at 30 to 90 s a question, too slow for a reading (engine/crates/lbr6/README.md, \"Any agent\")", "memory": false}
+  ],
+  "lbr6_names": {
+    "about": "LBR6's command line had names of its own before this list. They keep their meaning, so old commands replay: there 'random' is lbr-random, and the arena's bot is 'agent:random'.",
+    "fold": "lbr-fold", "call": "lbr-call", "jam": "lbr-jam", "min-raise": "lbr-min-raise", "call-or-raise": "lbr-call-or-raise", "random": "lbr-random"
+  }
+}

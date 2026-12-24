@@ -1,0 +1,52 @@
+Our files against the outside bot, bb/100 from our side (above 0 is good for us), ± one standard error
+Plain: all-in luck removed; it decides the word. Luck-corrected (AIVAT) stands beside it.
+
+R4 (4,096M)
+                                                       plain    luck-corrected
+  test 1, one of ours among five of theirs      -1.64 ± 0.31      -1.64 ± 0.22
+  test 1, one of theirs among five of ours      -1.05 ± 0.31      -1.08 ± 0.22
+  test 1, the average of the two seatings        -1.34 ± 0.22      -1.36 ± 0.16
+  test 2, one of ours among five of theirs      -1.49 ± 0.31      -1.56 ± 0.22
+  test 2, one of theirs among five of ours      -1.45 ± 0.31      -1.46 ± 0.22
+  test 2, the average of the two seatings        -1.47 ± 0.22      -1.51 ± 0.16
+  both tests together                           -1.41 ± 0.15      -1.43 ± 0.11
+  95% range of the plain score: -1.71 to -1.11
+  THE WORD: BEHIND the outside bot
+  Where: how much more ours wins than theirs in the same match, all matches together, plain
+    from this position              last decision     
+    UTG     -1.55 ± 0.32            before the flop     +1.30 ± 0.04
+    HJ      -1.09 ± 0.36            on the flop         -0.18 ± 0.05
+    CO      -0.75 ± 0.35            on the turn         -0.96 ± 0.10
+    BTN     -1.14 ± 0.45            on the river        -1.85 ± 0.15
+    SB      -3.05 ± 0.49            no decision         -0.01 ± 0.00
+    BB      -2.54 ± 0.45            
+    The positions average, and the streets add up, to 1.2 times the score.
+  The outside bot decided 113,095,901 times, 0.0% without a stored answer; 0 refused questions, 0 bad answers, 0 illegal moves
+  Our file could not follow the betting at 0.02% of its decisions
+
+R+ (1,024M)
+                                                       plain    luck-corrected
+  test 1, one of ours among five of theirs      -2.74 ± 0.31      -2.53 ± 0.23
+  test 1, one of theirs among five of ours      -1.74 ± 0.31      -1.91 ± 0.22
+  test 1, the average of the two seatings        -2.24 ± 0.22      -2.22 ± 0.16
+  test 2, one of ours among five of theirs      -2.26 ± 0.31      -2.35 ± 0.23
+  test 2, one of theirs among five of ours      -1.91 ± 0.31      -2.03 ± 0.22
+  test 2, the average of the two seatings        -2.08 ± 0.22      -2.19 ± 0.16
+  both tests together                           -2.16 ± 0.16      -2.20 ± 0.11
+  95% range of the plain score: -2.46 to -1.85
+  THE WORD: BEHIND the outside bot
+  Where: how much more ours wins than theirs in the same match, all matches together, plain
+    from this position              last decision     
+    UTG     -2.20 ± 0.32            before the flop     +0.90 ± 0.04
+    HJ      -1.38 ± 0.29            on the flop         -0.00 ± 0.06
+    CO      -1.62 ± 0.38            on the turn         -0.57 ± 0.10
+    BTN     -2.01 ± 0.45            on the river        -2.90 ± 0.15
+    SB      -3.59 ± 0.47            no decision         -0.01 ± 0.00
+    BB      -4.76 ± 0.41            
+    The positions average, and the streets add up, to 1.2 times the score.
+  The outside bot decided 113,075,622 times, 0.0% without a stored answer; 0 refused questions, 0 bad answers, 0 illegal moves
+  Our file could not follow the betting at 0.03% of its decisions
+
+On the same deals, R4 (4,096M) minus R+ (1,024M): +0.75 ± 0.12 (an extra, no word belongs to it)
+
+It is a reading, not a gate: nothing is adopted or refused on it.

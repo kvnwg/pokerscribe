@@ -222,6 +222,12 @@ impl Lbr6Config {
         c
     }
 
+    /// Whether the strategy given is played before the flop and nowhere else, so that a file cut
+    /// down to that is enough ([`blueprint::before_flop`]).
+    pub fn plays_only_before_the_flop(&self) -> bool {
+        self.streets[0] == StreetPolicy::Play && !self.streets[1..].contains(&StreetPolicy::Play)
+    }
+
     /// The setting by name: `fcpa6`, `fc6` (fcpa6 that never bets after the flop, a
     /// diagnostic), `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on every street),
     /// `fcpa-flop` and `fcpa-river` (check or call before the flop or the river, then fcpa),
@@ -232,9 +238,9 @@ impl Lbr6Config {
     /// `menu6` (as `fcpa6` with `six-lean`'s actions in pots of three or more instead of
     /// pot and all in: a first bet of half the pot on the flop or two thirds on the turn and
     /// river, or all in; a raise only all in) and `potbet6` (between the two: `fcpa6`'s first
-    /// bets, one pot or all in, with `menu6`'s raises, all in only). For its remedies screen
-    /// (`remedies_screen/OFFSIZE.md`): `off6` (as `fcpa6` with half a pot and two pots in
-    /// place of one pot, so it never raises the size that screen's trees train against).
+    /// bets, one pot or all in, with `menu6`'s raises, all in only). `off6`, a diagnostic of no
+    /// gate: `fcpa6` with half a pot and two pots in place of one pot, so it never raises the
+    /// size that trees with a pot-size raise train against.
     pub fn named(name: &str) -> Option<Lbr6Config> {
         let mut c = match name {
             "fcpa6" => Lbr6Config::fcpa6(),

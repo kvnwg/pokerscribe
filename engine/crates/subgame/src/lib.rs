@@ -50,7 +50,7 @@ pub mod warm;
 
 pub use cards::Combo;
 pub use cfr::{
-    solve, solve_as, solve_warm, Method, Play, Precision, Solution, SolveConfig, Solver,
+    solve, solve_as, solve_warm, Method, Play, Precision, Solution, SolveConfig, Solver, Ties,
 };
 pub use exploit::{exploitability, Exploitability, Policy, Strategy};
 pub use game::{Game, Restriction};

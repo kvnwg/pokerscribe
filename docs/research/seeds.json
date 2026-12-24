@@ -571,7 +571,7 @@
       "name": "l3-adaptation",
       "milestone": "later",
       "seeds": [1311001, 1312000],
-      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations.",
+      "use": "L3, opponent adaptation inside six-max search (ROADMAP 5.8; docs/research/runs/l3/DESIGN.md, section 11): the L3 sub-block of the later range, approved by the manager on 11 Dec 2026. The free check at lab scale (PREREG_FC.md in that folder, which splits this span into its pilot, its judged conditions and reruns before any run), the prototype's development on the training tables, and later L3 checks. Never the final validation's 1,310,001 to 1,310,100. The free check also reuses S1a's 1,301,536 and 1,301,537 on purpose, to pair with S_pf's and (b)'s rows; those stay with their own allocations. Since 23 Dec 2026 (Amendment 2) its readings use 1,311,301 to 1,311,603 only, X and S both played fresh; PREREG_FC.md, \"Seeds\", has the split.",
       "registered_in": "docs/research/runs/l3/DESIGN.md",
       "date": "2026-12-11"
     },
@@ -608,12 +608,28 @@
       "date": "2026-12-17"
     },
     {
+      "name": "s0-3-abstraction-errors",
+      "milestone": "later",
+      "seeds": [1316401, 1316440],
+      "use": "S0.3, the spot bank grown and the three abstraction errors measured at $0 (docs/research/runs/s0/s0_3/PREREG.md, sections 11 and 14). Moved here on 22 Dec 2026 from 1,300,831 to 1,300,850, which overlapped s0-4-keep-or-revert (1,300,831 to 1,300,860); every result on the old seeds is set aside, never read again or pooled. 1,316,401 trains the lab stand-in; 1,316,402 to 1,316,406 the five harvests, one a lineup; 1,316,407 the sample's order; 1,316,408 to 1,316,440 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/s0/s0_3/PREREG.md",
+      "date": "2026-12-22"
+    },
+    {
       "name": "s1b-limp-remedies",
       "milestone": "later",
       "seeds": [1316061, 1316100],
       "use": "S1b limps, the remedies at lab scale and $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md, section 8): training F_1 1,316,061, L2_1 1,316,062, L1_1 1,316,063, F_2 1,316,064, L2_2 1,316,065, L1_2 1,316,066 (six-lean with first_in, limited:co+btn+sb:2 and limited:co+btn+sb:1, k10, 64M); the seven tuning tables, table i of TUNING_TABLES on 1,316,067 + i (limp_tables.py, every comparison on the same decks); the search arm's pilot 1,316,074 (never read); the table timing pilot 1,316,075 (one table, run before the pre-registration, never read); the limp rules' spec check 1,316,076 (deleted, never read); M_1's leaf tables 1,316,077. 1,316,078 to 1,316,100 held for reruns. The LBR6 and self-play readings reuse the diagnosis's 1,316,047, 1,316,048 and 1,316,049 on purpose, to pair with its rows deal by deal. Registered before any of them is read; the two pilots and the spec check ran first and are never read.",
       "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG.md",
       "date": "2026-12-18"
+    },
+    {
+      "name": "s1b-limp-length",
+      "milestone": "later",
+      "seeds": [1316101, 1316160],
+      "use": "S1b limps, item 1 of the review of the limp decision: training length, at $0 (docs/research/runs/s1b/blueprint2/limp_remedies/PREREG_LENGTH.md, section 15). Training S_1 1,316,101, M_1 1,316,102, L2_1 1,316,103, S_2 1,316,104, M_2 1,316,105, L2_2 1,316,106, S_3, M_3, L2_3 1,316,107 to 1,316,109 (the seed-3 helper, branch claude/limp-training-length-seed3), and S_4, M_4, L2_4 1,316,150 to 1,316,152 (the seed-4 helper, branch claude/limp-training-length-seed4); six-lean, k10, dense, to 64M, 128M, 256M and 512M. The seven tuning tables against S (limp_tables.py), table i on 1,316,110 + i; LBR6-fcpa6 1,316,117; self-play 1,316,118; the reading-code check against the crossover's code 1,316,119 (one table, never scored); 1,316,120 held; the optional k5 check's S_k5, M_k5, L2_k5 1,316,121 to 1,316,123; this container's dry run 1,316,124 (never read); 1,316,125 to 1,316,139 held for reruns here; the seed-3 helper's dry run 1,316,140 (never read) and reruns 1,316,141 to 1,316,149; the seed-4 helper's dry run 1,316,153 (never read) and reruns 1,316,154 to 1,316,160. Every seed reads on the same reading seeds, on purpose. The reference R (1,302,890) and the R reading's decks (1,302,891 + i) are the crossover's, reused on purpose so every R figure pairs with its runs deck by deck. Registered before any reading.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/limp_remedies/PREREG_LENGTH.md",
+      "date": "2026-12-19"
     },
     {
       "name": "s1b-limp-review-mechanism",
@@ -624,12 +640,28 @@
       "date": "2026-12-19"
     },
     {
+      "name": "council-build",
+      "milestone": "later",
+      "seeds": [1317111, 1317200],
+      "use": "The council in the engine (docs/research/runs/council/PLAN.md), $0. The stored spots of the port test 1,317,111 (made with the audit's prototype); the port against the prototype on lab files 1,317,112 to 1,317,114; the lab files' trainings 1,317,115 to 1,317,119 and the strangers' card tables 1,317,120; the fixed strategy against the port 1,317,121 to 1,317,130; no peeking 1,317,131; the move for every hand at once and LBR6 1,317,132 to 1,317,139; decision times 1,317,140; strong files with other card groups 1,317,141 to 1,317,150; players who change 1,317,151 to 1,317,160. The exam's weak tables use the exam's own tuning seeds, 1,316,601 to 1,316,700, each named in PLAN.md. 1,317,161 to 1,317,200 held for reruns and fresh deals. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-limp-review-lbr6-power",
       "milestone": "later",
       "seeds": [1316201, 1316240],
       "use": "S1b limp review, items 4 and 6 (docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md, section 2): training S_a 1,316,201, M_a 1,316,202, L2_a 1,316,203 (k10, 64M; 1,316,204 held for a second S); LBR6 fcpa6, fcpa-all and mixed-population deals 1,316,205; LBR6-wide-T 1,316,206; ABR6 training 1,316,207 to 1,316,212; ABR6 evaluation 1,316,213; self-play counts 1,316,215; the power Monte Carlo 1,316,216; 1,316,214 and 1,316,217 to 1,316,229 held for reruns; pilots, dry runs and tests 1,316,230 to 1,316,240 (timed, deleted, never read). Registered before any of them is used.",
       "registered_in": "docs/research/runs/s1b/limp_review/lbr6_power/PREREG.md",
       "date": "2026-12-19"
+    },
+    {
+      "name": "council-full-size",
+      "milestone": "later",
+      "seeds": [1316951, 1317000],
+      "use": "The council at full size on Mark 3's 4,096M file (docs/research/runs/council_full_size/PLAN.md), eight blocks a half. doubles-small, stations, recs, recmix, nits, types-small, the strong opponents, and the players who change at doubles-big and real-average: 1,316,951 to 1,316,958 in half 1 and 1,316,959 to 1,316,966 in half 2. doubles-big, real-average, real-five, mixed, types-big, sensible-tag, copies, and the players who change at doubles-small and stations: 1,316,967 to 1,316,974 and 1,316,975 to 1,316,982. The dry runs on lab files 1,316,983 to 1,316,990 (never read). 1,316,991 to 1,317,000 held. The other-card-groups file trains on the training seed. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council_full_size/PLAN.md",
+      "date": "2026-12-23"
     },
     {
       "name": "s1b-a0-2048-repeat",
@@ -640,12 +672,44 @@
       "date": "2026-12-22"
     },
     {
+      "name": "outside-bot",
+      "milestone": "later",
+      "seeds": [1316901, 1316950],
+      "use": "The match against an outside six-player bot (docs/research/runs/outside_bot/README.md), offline, at lab scale. 1,316,901 the lab file's training; 1,316,902 the 10,000 hands without an illegal move, played twice; 1,316,903 the outside bot against itself; 1,316,904 it against five calling stations; 1,316,905 one of ours among five of theirs and 1,316,906 one of theirs among five of ours; 1,316,907 and 1,316,908 the same two on fresh deals; 1,316,909 and 1,316,910 the same two with the outside bot's search on, if it is affordable; 1,316,911 a second training of the lab file; 1,316,912 debugging and speed, never read as a result. 1,316,913 to 1,316,950 the full-size match (docs/research/runs/outside_bot/full_size/PLAN.md), R4 and R+ on the same deals: 1,316,913 one of ours among five of theirs and 1,316,914 one of theirs among five of ours; 1,316,915 and 1,316,916 the same two on fresh deals; 1,316,917 its speed test, never read; 1,316,918 to 1,316,922 its dry run on lab files, never read; 1,316,923 to 1,316,950 held. Registered before any of them is used. On 24 Dec 2026 the checks of our own reader of the bot's file (docs/research/runs/outside_bot/READER.md) used two seeds outside this range by mistake, 1,316,800 (exam-judging) and 1,316,801 (exam-sealed): random players only, no version and no score; repeated on 1,316,912.",
+      "registered_in": "docs/research/runs/outside_bot/README.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-searcher-check",
       "milestone": "later",
       "seeds": [1316451, 1316480],
       "use": "S1b, the searcher check on Mark 3 (docs/research/runs/s1b/searcher_check/PLAN.md), in one of two ways since 23 Dec 2026: strength on its 1,024M file (R+), or leaf tables and strength on its 4,096M file (R4); the exploiters only after a gain. The leaf tables of R4 1,316,456. The strength runs: the arena (each arm at one seat among five copies of the base, every arm on the same deals, and the same deals on either base, on purpose) 1,316,451, the latency harness on S_off and S_fix 1,316,454. The exploiters' run: LBR6-wide-T against S_off, R4 and R+ 1,316,452; LBR6-fcpa6 against the same three 1,316,453. The strength runs' tables play the judged run's own decks (s1b0-r0-search, 1,301,833 to 1,301,839) on purpose: S_off, R4 and B0 on the decks where R+, B0 and the judged S have been read; on R+ 14 of the judged run's own shards of S are played again. The free check at $0: training the lab file 1,316,461, its leaf tables 1,316,462, the seven tuning tables 1,316,463 + i (1,316,463 to 1,316,469), the arena 1,316,470, wide-T 1,316,471, fcpa6 1,316,472, the latency harness 1,316,473; the broken leaf tables' test 1,316,463 to 1,316,469 again (the same decks, on purpose); the dry runs 1,316,474 to 1,316,480 (every kind on 1,316,474, its tables 1,316,474 + i; never read). The Monte Carlo of the rule's outcomes (outcomes.py; no hand is played) 1,316,455. 1,316,457 to 1,316,460 held for reruns of a step that could not complete. 1,316,101 to 1,316,450 are taken on other branches. Registered before any of them is used.",
       "registered_in": "docs/research/runs/s1b/searcher_check/PLAN.md",
       "date": "2026-12-22"
+    },
+    {
+      "name": "exam-tuning",
+      "milestone": "later",
+      "seeds": [1316601, 1316700],
+      "use": "The new exam (approved 23 Dec 2026, docs/research/runs/audit_2026_12_23), tuning range: tables, dry runs and checks anyone may look at while building or choosing settings. 1,316,601 the pinned bot decisions (tools/pin_simbots.py), 1,316,602 a longer check of the same, 1,316,603 exam tables while the generator was built, 1,316,604 and 605 its tests. Each further use is written in the exam's README before it is played. Registered before any of them is used.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "exam-judging",
+      "milestone": "later",
+      "seeds": [1316701, 1316800],
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "exam-sealed",
+      "milestone": "later",
+      "seeds": [1316801, 1316900],
+      "use": "The new exam, sealed range: kept for the final validation. The job refuses it without a flag that names the reason. Registered before any of them is used. 1,316,801 is left out for good, for the same reason as 1,316,800 in the judging range.",
+      "registered_in": "engine/crates/arena/README.md",
+      "date": "2026-12-23"
     },
     {
       "name": "s1b-m4096-fresh",
@@ -656,12 +720,76 @@
       "date": "2026-12-22"
     },
     {
+      "name": "fast-trainer",
+      "milestone": "later",
+      "seeds": [1316501, 1316600],
+      "use": "The faster blueprint trainer (every hand of the trained player updated in each traversal; docs/research/runs/fast_trainer/README.md, the owner's decision 2 of the engineering audit, 23 Dec 2026). Part 1, the agreement test on a small hold'em game: training 1,316,501 to 1,316,506, matches 1,316,507 to 1,316,509, BR6 1,316,510 to 1,316,512; speed and memory measurements 1,316,513 to 1,316,519 (timed, never read for strength). Part 2, the small speed-ups: 1,316,520 to 1,316,529 (timed; files compared bit for bit). Part 3, the full-size run: 1,316,530 to 1,316,559, each use named in its plan before the launch. 1,316,560 to 1,316,600 held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/fast_trainer/README.md",
+      "date": "2026-12-23"
+    },
+    {
       "name": "s1b-limp-review-remedies",
       "milestone": "later",
       "seeds": [1316241, 1316320],
       "use": "S1b limp review, item 5, the targeted remedies screen at lab scale and $0 (docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md, section 7): training S_1 1,316,241, M_1 1,316,242, L2_1 1,316,243, S_2 1,316,244, M_2 1,316,245, L2_2 1,316,246 (six-lean with the small-blind rule, merged limps and limited:co+btn+sb:2, k10, 64M); 1,316,247 to 1,316,260 the remedy arms' trainings, each named in PREREG.md before it is used; the seven tuning tables, table i of TUNING_TABLES on 1,316,261 + i; LBR6-fcpa6 and its diagnostic settings 1,316,268 (every file on the same deals); LBR6-wide-T 1,316,269; self-play 1,316,270; pilots and dry runs 1,316,271 to 1,316,275 (never read). 1,316,276 to 1,316,320 held for fresh-seed repeats and reruns. Registered before any of them is used.",
       "registered_in": "docs/research/runs/s1b/limp_review/remedies_screen/PREREG.md",
       "date": "2026-12-19"
+    },
+    {
+      "name": "audit-tree-choice",
+      "milestone": "later",
+      "seeds": [1317001, 1317100],
+      "use": "Step 4.2 of the audit's plan, the choice of the tree at lab scale and $0 (docs/research/runs/tree_choice/PLAN.md, i = 1 to 4 for the machine): training S 1,317,000 + i, MW 1,317,010 + i, MWI 1,317,020 + i; the strangers' card tables 1,317,030 + i, their trainings 1,317,040 + i and 1,317,050 + i; matches 1,317,060 + i; weaker tables 1,317,070 + i; LBR6-fcpa6 1,317,080 + i; LBR6-wide-T 1,317,090 + i. The rest held for reruns. 1,316,501 to 1,317,000 are the audit's other lanes', registered on their own branches. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/tree_choice/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "audit-trainer-repeat",
+      "milestone": "later",
+      "seeds": [1317101, 1317110],
+      "use": "The repeat of the fast trainer's speed test at lab scale and $0 (docs/research/runs/trainer_repeat/PLAN.md): every pair of files 1,317,101, the project's evaluator 1,317,102, LBR6-fcpa6 1,317,103, LBR6-wide-T 1,317,104. 1,317,105 to 1,317,110 held. The new trainings are on seeds 2 and 3, outside the block, as the first test's was on 1. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_repeat/PLAN.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "audit-big-tree",
+      "milestone": "later",
+      "seeds": [1317201, 1317260],
+      "use": "Step 4.3 of the audit's plan, one full-size training of the chosen tree, six-mwi, with today's trainer (docs/research/runs/big_tree/PLAN.md; its option B, the every-hand trainer, was dropped on 24 December, so the seeds below for smaller stored numbers and for wide-T and BR6 stay unused). The free check at lab scale and $0: training today's tree 1,317,201 and six-mwi 1,317,202; the old tuning tables, table i of TUNING_TABLES on 1,317,203 + i (to 1,317,210); bets off the menu 1,317,211 to 1,317,216. Smaller stored numbers, read for play: training six-mwi at a scale of 25 on 1,317,217 and of 1.25 on 1,317,218, their matches 1,317,219 (their weaker tables use the free check's deals). Small measurements of speed and memory 1,317,220 to 1,317,222, never read for strength. Trying the tools on tiny files 1,317,223, never read. Search on the lab file (does it run without an illegal move?) 1,317,224. Six-mwi once more at a scale of 100, to see how far two trainings lie apart, 1,317,225; wide-T and BR6 against these four files use 1,317,219. The free check again with today's trainer, at 10 groups, after the plan changed trainer: training today's tree 1,317,226 and six-mwi 1,317,227 and 1,317,229 (discounts to 8%), 1,317,228 and 1,317,246 (discounts to 27%); the matches between those discounts 1,317,247; the strangers' card tables 1,317,248, their trainings 1,317,249 and 1,317,250, the matches among them 1,317,251; Route L's tree 1,317,252 and fcpa6 against the three trees, and against the half-way files of two of them, 1,317,253; its weaker tables, bets off the menu and search on the seeds named above for them (the first check with those was stopped half way and never read). The full-size run: training 1,317,230, everything it plays 1,317,231 to 1,317,238, each named in the plan. The free check stopped that run on 24 December. The same check with #302's files at 256 million iterations (free_check/AT_256M.md): the seven old tables 1,317,239 to 1,317,245, the bots that always raise the pot 1,317,255, and 1,316,663 to 1,316,665 of the exam's tuning range. The attacker off6 on the finished file and on R4, reported only, 1,317,254. 1,317,256 to 1,317,260 held. The exam's three weak kinds are played on its own tuning range (1,316,601 to 1,316,700). Registered before any of them is used (1,317,217 to 1,317,229 and 1,317,246 to 1,317,253 were given their use on 24 December, before they were used, except 1,317,223, whose tiny file was tried minutes before).",
+      "registered_in": "docs/research/runs/big_tree/README.md",
+      "date": "2026-12-23"
+    },
+    {
+      "name": "exam-strangers",
+      "milestone": "later",
+      "seeds": [1317261, 1317280],
+      "use": "The exam's two full-size strangers (docs/research/runs/exam/strangers/), $0 here. Our own second stranger: its card tables 1,317,261; its full-size training 1,317,262 and what that job plays 1,317,263 to 1,317,267; the free check at lab scale 1,317,268 to 1,317,274 (card tables, trainings, matches, attackers, each named in the plan). The outside bot at the exam's table: speed and dry runs outside the exam's own seeds 1,317,275 to 1,317,277 (timed, never read for strength). 1,317,278 to 1,317,280 held. Exam tables use the exam's tuning seeds 1,316,640 to 1,316,649. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/exam/strangers/README.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "audit-search-next",
+      "milestone": "later",
+      "seeds": [1317281, 1317340],
+      "use": "Steps 6.1 to 6.3 of the audit's plan, search made ready for the next base file, at lab scale and $0 (docs/research/runs/search_next/PLAN.md). Trainings of the six-mwi lab file 1,317,281 and 1,317,282; the lab's card tables with 10 groups 1,317,283; the strangers' card tables 1,317,284 and their trainings 1,317,285 and 1,317,286; search's leaf tables 1,317,287 and 1,317,288. The checks: spots 1,317,291 to 1,317,294, card reading 1,317,295 to 1,317,298, thin rows and all-ins 1,317,299 to 1,317,302; choosing a repair's setting 1,317,303 to 1,317,308, its second reading 1,317,309 to 1,317,312. The lab match 1,317,313 to 1,317,328. 1,317,330 to 1,317,332 named a throwaway file and trial runs whose figures decide nothing. Whether older leaf tables will do (old_tables/PLAN.md): the training 1,317,333 and the leaf tables 1,317,334 and 1,317,335. Which street brings search's gain (streets/): the paper estimate's spots 1,317,336, base trainings 1,317,337 and 1,317,338, stranger trainings 1,317,339 and 1,317,340. The leaf-table question uses such files too: 1,317,333 and 1,317,338 as bases, 1,317,340 as the stranger. The river match (river/PLAN.md, river/SPLIT.md) was played on 1,316,678, not on 1,316,664 as first planned, with the bases 1,317,313 to 1,317,318 and the strangers 1,317,319 to 1,317,324, one of each on every machine. Its searcher among five of the outside bot (river/AMONG_B.md): 1,316,669, base 1,317,333. Whether longer training leaves search less to win (river/LONGER.md): the same base. Whether a wrong guess of the others' hands makes river search lose (river/TRUTH.md): players, cards and draws 1,316,685 (first planned on 1,316,672, which was already used), the same base. The rest held. The exam's weak tables are played on 1,316,660 to 1,316,679 of its own tuning range. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/search_next/PLAN.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "trainer-average",
+      "milestone": "later",
+      "seeds": [1317361, 1317400],
+      "use": "Whether the new trainer's average is too thin at 200 card groups, and the repair (docs/research/runs/trainer_average/PLAN.md, $0): Leduc trainings 1,317,361 to 1,317,370; the side-by-side training on today's tree 1,317,371; speeds 1,317,372 (timed, never read for strength); matches 1,317,373 to 1,317,379; LBR6-fcpa6 1,317,380 and LBR6-wide-T 1,317,381; tests and pilots 1,317,382 to 1,317,385 (never read for strength); longer discounts, trainings 1,317,387 and 1,317,388 (1,317,386, 1,317,389 and 1,317,390, meant for a combined version, not used); a stranger file from today's trainer 1,317,391, matches against it 1,317,392. 1,317,393 to 1,317,400 not used. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_average/PLAN.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "weak-kind-gut",
+      "milestone": "later",
+      "seeds": [1317341, 1317360],
+      "use": "A fourth kind of weak player, written blind, at $0 (engine/crates/gut/DECISIONS.md): players while building 1,317,341 to 1,317,343; tests 1,317,344 and 1,317,345; the figures of the README, read once the players are frozen, 1,317,346 (shares), 1,317,347 (against the simple player), 1,317,348 (speed); 1,317,349 to 1,317,360 held for whoever uses the players. Registered before any of them is used.",
+      "registered_in": "engine/crates/gut/DECISIONS.md",
+      "date": "2026-12-24"
     }
   ]
 }

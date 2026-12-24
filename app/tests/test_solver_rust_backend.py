@@ -25,7 +25,11 @@ from app.state.model import Action
 
 from .test_advice import go, table
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="the stand-in program is started through a shell script")
+# It measures time: run by itself, never beside other tests (pytest.ini, "alone").
+pytestmark = [
+    pytest.mark.alone,
+    pytest.mark.skipif(os.name == "nt", reason="the stand-in program is started through a shell script"),
+]
 
 FAKE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_subgame_solve.py")
 BOARD = ("Kh", "8d", "5c", "3s", "2h")

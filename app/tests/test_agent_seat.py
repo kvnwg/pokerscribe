@@ -471,22 +471,22 @@ def test_the_saved_run_counts_each_strategys_decisions_by_name(tools, monkeypatc
 
     monkeypatch.setattr(sim, "_agent_decision", engine_step)
     path = tmp_path / "saved.json"
-    monkeypatch.setattr(sys, "argv", ["compare.py", "lbr-call", "12", "--base", "lbr-check", "--tables",
+    monkeypatch.setattr(sys, "argv", ["compare.py", "lbr-call", "12", "--base", "lbr-fold", "--tables",
                                       "stations", "--seed", "5", "--save", str(path)])
     compare.main()
     t = json.load(open(path))["tables"]["stations"]
     by = t["agent_by_name"]
-    assert set(by) == {"lbr-call", "lbr-check"}
-    assert by["lbr-check"]["decisions"] > 0 and by["lbr-check"]["unreplayable"] == 0
+    assert set(by) == {"lbr-call", "lbr-fold"}
+    assert by["lbr-fold"]["decisions"] > 0 and by["lbr-fold"]["unreplayable"] == 0
     assert by["lbr-call"]["decisions"] > by["lbr-call"]["unreplayable"] > 0
     for k in ("decisions", "unreplayable", "hand_over"):
-        assert by["lbr-call"][k] + by["lbr-check"][k] == t["agent"][k]
+        assert by["lbr-call"][k] + by["lbr-fold"][k] == t["agent"][k]
     assert 0 < len(t["agent_examples"]) <= 20
     assert all(x == "lbr-call: on the flop" for x in t["agent_examples"])
     assert compare.merge_agent_counts(by, None, {"lbr-call": {"decisions": 2, "unreplayable": 1}}) == {
         "lbr-call": {k: by["lbr-call"][k] + {"decisions": 2, "unreplayable": 1}.get(k, 0)
                      for k in ("decisions", "unreplayable", "hand_over")},
-        "lbr-check": by["lbr-check"]}
+        "lbr-fold": by["lbr-fold"]}
 
 
 def test_the_off_tree_count_is_the_same_on_two_processes(tools, monkeypatch):

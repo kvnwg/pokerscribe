@@ -1,0 +1,22 @@
+//! The exam every new version sits (approved 23 Dec 2026).
+//!
+//! - [`tables`]: the table generator, three kinds of weak players on three ranges of seeds.
+//! - [`people`], [`amateur`]: two of the kinds; the third is the simulator's formula
+//!   ([`arena::simbots`]).
+//! - [`learn`]: fits the learned players to recorded hands.
+//! - [`play`]: one table of the exam, for the test job (`tools/exam`).
+//! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
+//! - [`shares`]: how often players fold, call and raise, beside real people.
+//!
+//! See README.md.
+
+pub mod amateur;
+pub mod b0;
+pub mod learn;
+pub mod people;
+pub mod play;
+pub mod shares;
+pub mod spot;
+pub mod tables;
+
+pub use tables::{table, Kind, Range};

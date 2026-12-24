@@ -357,6 +357,7 @@ def test_an_unknown_decision_fails_its_check_only(tmp_path, engine):
     assert s["validation"] == "failed"
 
 
+@pytest.mark.alone  # it measures time (pytest.ini)
 def test_sigterm_kills_the_match_and_the_restart_plays_only_what_is_left(tmp_path, engine):
     config, d = setup(tmp_path, seeds=2)
     log = str(tmp_path / "commands.jsonl")

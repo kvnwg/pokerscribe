@@ -6,8 +6,10 @@ Kevin's macOS app (Python, PySide6). It reads a poker table from screen captures
 matching, amounts by OCR, layout analysis, a hand tracker between reads) and shows one instruction
 per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is the
 strongest six-max No-Limit Hold'em engine per dollar, with Pluribus a strength benchmark, not an
-architecture to copy (Kevin, 2 Dec 2026), following `docs/research/ROADMAP.md` (the heads-up
-phases before it are in `docs/research/README.md`). This repo is the source of truth (it replaced the zip
+architecture to copy (Kevin, 2 Dec 2026). The plan since 23 Dec 2026 is the engineering audit's
+(`docs/research/runs/audit_2026_12_23/`, the report's section E); `docs/research/ROADMAP.md` stays
+the record of the definitions it uses (the heads-up phases before it are in
+`docs/research/README.md`). This repo is the source of truth (it replaced the zip
 builds shared in chat on 26 Nov 2026).
 
 ## Project ownership and decision authority (Kevin, 3 Dec 2026)
@@ -86,6 +88,20 @@ Communication expectations (Kevin, 3 Dec 2026):
   simulation (`tools/compare.py`), the result repeats on fresh seeds, and its robustness is not
   materially worse: the exploiter condition, `docs/research/ROADMAP.md` section 2.2 (Kevin,
   2 Dec 2026). Log every run in `docs/research/experiments.md`.
+- The new exam (Kevin, 23 Dec 2026; `docs/research/runs/audit_2026_12_23/APPENDIX.md`, section 5, as
+  changed by `OUTSIDE_REVIEW.md` there) replaces S1b's gate: it is built (`tools/exam`) and passed
+  its own trial on 24 Dec 2026 (`docs/research/runs/exam/trial/RESULTS.md`). S1b as registered
+  isn't bought. Its two full-size strangers sit in it since 24 Dec 2026, so it can adopt. It asks
+  three questions: strong players, with real strangers among them (files that sort cards
+  differently, an outside bot); weaker players of at least three kinds, a new table every 300
+  hands; attackers, measured against one fixed file (R+). A version is adopted if it clearly wins
+  the first or second question and fails none. "Clearly" stays 2.5 standard errors, and again on
+  fresh deals: the audit's proposal to ask once was not carried out.
+- A win among copies or relatives of the agent's own file (the same card groups) is never called
+  strength by itself (audit, 23 Dec 2026: +33 ± 4 among copies was -6 ± 3 among strangers).
+- BR6 is a pass or fail check for plain files (Kevin, 23 Dec 2026): it wins at most 5 bb/100 more
+  from the new file than from the fixed file (R+). It can't run on search or on an agent with
+  memory.
 - A change that only saves memory or time may pass a no-worse bar instead (Kevin, 29 Nov 2026),
   never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
   -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
@@ -111,7 +127,9 @@ Communication expectations (Kevin, 3 Dec 2026):
   (`docs/research/runs/s1b/limp_review/lbr6_power/`, measured on blueprints; a plan that tests a
   searching agent prices these sizes from its own pilot).
 - Plain bug fixes (a misread, folding when checking is free) need a regression test, not a simulation.
-- Recorded human or Pluribus actions are observations, never labels of correct play.
+- Recorded human or Pluribus actions are observations, never labels of correct play. Recorded hands
+  are used again (Kevin, 23 Dec 2026), offline only, for test opponents and research: public
+  datasets, nameless, no file on any named or identifiable person.
 - The `TUNING` dict rule applies only to the frozen rule engine: new options for it go in `TUNING`
   in `app/poker/advice.py`, off by default until they pass the bar above. B0 itself isn't tuned
   any more (shelved).
@@ -167,6 +185,11 @@ Communication expectations (Kevin, 3 Dec 2026):
   cap, clean up resources automatically, track cumulative spend (`docs/research/MANAGER.md`,
   "Spend"), and report results and actual cost afterwards. Never subdivide a larger experiment
   to qualify. Never raise BUDGET_USD.
+- The audit's plan has one hard total (Kevin, 23 Dec 2026): **$170 for all of it**, inside the project
+  budget. Within it: up to $18 for the exam, up to $30 for the faster trainer, the choice of a tree
+  and one full-size training, up to $5 for the council's test. Runs that only test an idea may use
+  up to $75 a week and $25 a job without a separate cap from Kevin; they never adopt a version. The
+  free check, the independent review above $10, the short plan and the spend log stay for every one.
 
 ## Project governance (Kevin, 3 Dec 2026)
 
@@ -232,19 +255,34 @@ Rust engine as it does. README.md, "Checks", has the rest.
   tournament; `docs/research/runs/phase10/README.md`), `bank` (the spot bank: known mistakes
   with reference solves, EV loss against a tolerance; `data/spot_bank/`,
   `docs/research/runs/s0/spot_bank.md`), `policynet` (the neural ladder's N1: heads-up short-stack
-  game, observation, network forward pass and mixture agent; `docs/research/runs/n1/`), `py` (Python
+  game, observation, network forward pass and mixture agent; `docs/research/runs/n1/`), `exam` (the exam's weak tables: three kinds of players on three seed ranges), `outside` (seats a bot
+  somebody else made, running on localhost; `docs/research/runs/outside_bot/`), `council` (the file, and four kinds
+  of model of weaker players that must agree before it plays another move),
+  `gut` (a fourth kind of weak player, written blind to test the council), `py` (Python
   bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
   references (`docs/research/RIVER_SOLVER.md`).
 - `tools/slumbot/`: Slumbot benchmark; `tools/b0_arena.py`: B0 against Rust agents; `tools/phh/`:
-  hand histories, shelved. Each has a README or docstring.
+  hand histories (back in use for research since 23 Dec 2026). Each has a README or docstring.
+- `docs/research/runs/audit_2026_12_23/`: the engineering audit of 23 Dec 2026: report, evidence,
+  programs, and the plan in force.
 
-## Status, 2 Dec 2026
+## Status, 24 Dec 2026
 
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **24 Dec 2026**: the council with memory is frozen (`docs/research/runs/council/FROZEN.md`), not adopted: far better at weak
+  tables, but somebody who holds our file can fool it. Whether it may sit the exam is Kevin's word.
+- **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): the base file now, and today's best in
+  the exams that follow. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.
+- **23 Dec 2026**: Kevin approved the engineering audit's plan (all ten decisions; the one about a
+  single confirming test was then dropped after an outside review). Three projects at a time: a
+  stronger bot (the faster trainer, then a better tree), a better exam, the council. **Paused**, each
+  with a PARKED page in its folder: L3, the neural ladder, growing the spot bank, new limp studies.
+  S1b as registered and the searcher check's next two paid runs (R4's leaf tables, the exploiters)
+  wait for the new base file.
 - **10 Dec 2026**: Kevin raised the project budget from $100 to $2,000 (new spending from 2 Dec
   counts against it). Each paid run's cap still goes to Kevin one by one, with the four quality
   safeguards.
@@ -271,8 +309,8 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   LBR wins less against it. Slumbot passed: +12.51 ± 8.39 bb/100 on equity, z +1.49 (PR #135).
   The GTO Wizard Benchmark is parked by Kevin's choice. `experiments.md`, "Phase 7: the gate
   run"; `runs/phase7/results/`.
-- **Phase 8**: G4 failed; the six-max work now follows `ROADMAP.md`: S0-min, then S1a, then S1b.
-  `runs/phase8/README.md`.
+- **Phase 8**: G4 failed; the six-max work then followed `ROADMAP.md`: S0-min, S1a, and S1b's
+  preparation, until the audit's plan of 23 Dec 2026. `runs/phase8/README.md`.
 - **Phase 9 Stage 1**: O1 passed (z -4.81); Stages 2 and 3 stay paused. `runs/phase9/README.md`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 

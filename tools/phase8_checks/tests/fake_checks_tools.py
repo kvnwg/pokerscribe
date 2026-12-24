@@ -42,7 +42,10 @@ BASE = "strategy-1024000000.bps"
 def opts(args):
     out, i, rest = {}, 0, []
     while i < len(args):
-        if args[i].startswith("--"):
+        if args[i] == "--shared-cards":   # a flag, without a value
+            out["shared-cards"] = True
+            i += 1
+        elif args[i].startswith("--"):
             out[args[i][2:]] = args[i + 1]
             i += 2
         else:
@@ -146,6 +149,8 @@ def blueprint(argv):
 
 def compare(argv):
     o, rest = opts(argv)
+    # A finished run: compare.py must deal the cards it had (--shared-cards), or it is another run.
+    assert o.get("shared-cards") is True, "no --shared-cards"
     other, hands = rest[0], int(rest[1])
     hold_or_fail("compare")
     hands += (-hands) % 6

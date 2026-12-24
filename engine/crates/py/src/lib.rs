@@ -6,9 +6,9 @@
 #![cfg(feature = "python")]
 
 mod abr6;
-mod agents;
 mod arena;
 mod cards;
+mod exam_tables;
 mod game;
 mod hand_eval;
 mod policynet;
@@ -37,6 +37,8 @@ mod pokerscribe_engine {
     use crate::arena::{agents, run_match, MatchReport, View};
     #[pymodule_export]
     use crate::cards::{card_index, card_string};
+    #[pymodule_export]
+    use crate::exam_tables::{b0_equity, b0_range, exam_play};
     #[pymodule_export]
     use crate::game::{new_hand, LegalActions, State};
     #[pymodule_export]

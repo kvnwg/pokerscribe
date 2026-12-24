@@ -1,0 +1,16 @@
+{
+ "engine": "8ba9dda63f7db56bb431ac8a16d1a3aa201409bd24e98fe114a744231a9a31aa",
+ "python": {
+  "tools/exam/job.py": "818936fdae4781a6ae1a9c1055083b9611775719d9a0493ceb2f11efe5a3f41b",
+  "tools/exam/read.py": "0fa3874ef1706e38b697a932df295462e9e8110ac6d208d0356c8d557a7f20cf",
+  "tools/multiway_guard.py": "7a72af71b95fed6bff06b6d8c735fc39b4598ba47cfa000a59b5cbdbfc73dc74",
+  "tools/s1b_b/job.py": "382dfcd770cce92cb7a9646d8beea8cb405b2faa4d2ef32d13332c1dfc411a03",
+  "tools/outside_bot/bot.py": "06ca64375860866726566f97b21daab8ab8bb219f560e2a159ce64731f066826",
+  "tools/outside_bot/job.py": "65dfee44f3a317dd84163f483c270e0e47b8af392fb1582e344ea6ea56d80df9",
+  "tools/outside_bot/read.py": "acb66a426d9a8e710c1ee5221ad7d33d2e65b67dd134a25caa3f83bae1b36662"
+ },
+ "trainer": {
+  "spec-k10.json": "a647c0a2833f6b731c0bc82e5d9d278b62e6e206dfb88b11d2dccf2311305c90",
+  "vec_lab.rs": "677b4c17c6dc353f3634cc09dad20fd3509e09ca6a9a0aa23f5bb0baf3599b15"
+ }
+}

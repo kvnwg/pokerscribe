@@ -10,6 +10,7 @@ abstract_game = { path = "../abstract_game" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
+council = { path = "../council" }
 eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
@@ -19,6 +20,8 @@ lbr6 = { path = "../lbr6" }
 # Leaf tables memory-mapped to play (src/leaf.rs, LeafTables::map_as).
 memmap2 = "0.9"
 nlhe = { path = "../nlhe", features = ["eval"] }
+# Its reader of somebody else's strategy file (src/agents.rs).
+outside = { path = "../outside" }
 # L3, opponent adaptation in six-max search (src/adapt.rs).
 oppmodel = { path = "../oppmodel" }
 rayon = "1"

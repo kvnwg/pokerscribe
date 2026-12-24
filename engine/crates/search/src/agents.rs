@@ -1,0 +1,746 @@
+//! Every agent by name: the one opener behind the one list of names (`arena::names`,
+//! `engine/crates/arena/agents.json`). The Python bindings, the spot bank and the exam open their
+//! agents here; `lbr6` and `search lbr6` read the same names, with `lbr6`'s old short names kept.
+//!
+//! Two kinds of agent can play in the arena:
+//!
+//! - a [`Player`] (the arena's trait: it is shown a [`View`] and returns an action), made an
+//!   agent with [`Agent::of`] or [`Agent::new`];
+//! - a [`Strategy`] (LBR's trait: a probability for each action), made an agent with
+//!   [`strategy_agent`], which draws its action with [`View::pick`].
+//!
+//! To add an agent: an entry in `agents.json` and an arm in [`agent`] (and in [`strategy`] when
+//! it can say its chances). An agent that remembers players does it in its [`Player`]
+//! ([`Player::begin_session`], [`View::player_id`], [`Player::end_hand`]).
+
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Arc;
+
+use abstract_game::Bucketer;
+use arena::{bots, names, simbots, Agent, Player, View};
+use lbr::{ActionProbs, PublicState, Strategy};
+use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
+
+use crate::grow::{self, Grow, Note};
+use crate::over::Over;
+use crate::six::{Limit, Search6};
+
+/// A strategy every seat and thread shares.
+pub type Shared = Arc<dyn Strategy + Send + Sync>;
+/// A table strategy file with its bucket tables.
+pub type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
+
+/// The names of the list that take nothing after them and play in the engine.
+pub fn plain_names() -> Vec<&'static str> {
+    let plain = names::all().iter().filter(|e| !e.is_prefix() && e.seated_by == "engine");
+    plain.map(|e| e.name.as_str()).collect()
+}
+
+/// The agent `name` asks for, at a table with this ante and rake; an error for a name that isn't
+/// on the list, one that plays in Python, or a file that can't be opened or was trained for
+/// another table. Load big files once: an [`Agent`] can seat any number of players.
+pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String> {
+    let entry = names::known(name)?;
+    if entry.seated_by != "engine" {
+        return Err(format!("{name}: plays in Python, not in the engine"));
+    }
+    if let Some(made) = blueprint_agent(name, ante, rake)
+        .or_else(|| search_agent(name, ante))
+        .or_else(|| pfsearch_agent(name, ante))
+        .or_else(|| route_agent(name, ante, rake))
+        .or_else(|| search6_agent(name, ante))
+        .or_else(|| council_agent(name, ante))
+        .or_else(|| think_agent(name, ante, rake))
+        .or_else(|| outside_agent(name, ante))
+        .or_else(|| over_agent(name, ante))
+    {
+        return made;
+    }
+    if name.starts_with(simbots::PREFIX) {
+        return simbots::agent(name);
+    }
+    if let Some(agent) = bots::builtin(name) {
+        return Ok(agent);
+    }
+    Ok(shared_agent(name, strategy(name)?.strategy, true))
+}
+
+/// A strategy opened by name.
+pub struct Opened {
+    pub strategy: Shared,
+    /// The ante it was trained with (0 for the test players).
+    pub ante: Chips,
+    /// The strategy file itself, when that is all it is.
+    pub table: Option<Table>,
+}
+
+/// The strategy `name` asks for, for whoever reads its chances (the attackers, the spot bank, the
+/// app's seat in the simulator). An error for a name that isn't on the list or can't say its
+/// chances, and for a file trained with a rake.
+pub fn strategy(name: &str) -> Result<Opened, String> {
+    let entry = names::known(name)?;
+    if !entry.strategy {
+        return Err(format!("{name}: it plays, but can't say its chances for a hand"));
+    }
+    let opened = |strategy: Shared, ante| Opened {
+        strategy,
+        ante,
+        table: None,
+    };
+    if let Some(rest) = name.strip_prefix("route:") {
+        let route = blueprint::open_route(rest, blueprint::Load::Read)?;
+        let base = rest.split(';').next().unwrap_or("");
+        let (base, _) = blueprint::ReadRules::split(base)?;
+        let ante = trained_ante(name, Path::new(split_tables(base).0), None)?;
+        return Ok(opened(Arc::new(route), ante));
+    }
+    if let Some(rest) = name.strip_prefix(outside::plcp::reader::PREFIX) {
+        return outside::plcp::reader::Reader::named(rest).map(|r| opened(Arc::new(r), 0));
+    }
+    if let Some(rest) = name.strip_prefix("blueprint:") {
+        let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
+        let path = Path::new(path);
+        let table = blueprint::TableBlueprint::spec_of(path)
+            .map_err(|e| format!("{name}: {e}"))?
+            .is_some();
+        let ante = trained_ante(name, path, None)?;
+        if !table && read != blueprint::ReadRules::default() {
+            return Err(format!("{name}: read= is for table strategy files"));
+        }
+        if table {
+            let b: Table = Arc::new(
+                blueprint::TableBlueprint::open(path, tables, load)
+                    .map_err(|e| format!("{name}: {e}"))?
+                    .with_read_rules(read),
+            );
+            return Ok(Opened {
+                table: Some(b.clone()),
+                ..opened(b, ante)
+            });
+        }
+        return blueprint::Blueprint::open(path, tables, load)
+            .map(|b| opened(Arc::new(b), ante))
+            .map_err(|e| format!("{name}: {e}"));
+    }
+    if let Some(rest) = name.strip_prefix(crate::seat6::PREFIX) {
+        return search6(name, rest).map(|(agent, ante)| opened(Arc::new(agent), ante));
+    }
+    if let Some(rest) = name.strip_prefix(crate::table_preflop::PREFIX) {
+        return pfsearch(name, rest, None).map(|(agent, ante)| opened(Arc::new(agent), ante));
+    }
+    if let Some(read) = council_reader(name, None) {
+        return read.map(|council| opened(council, 0));
+    }
+    if let Some(over) = over_reader(name) {
+        return over.map(|(agent, ante)| opened(agent, ante));
+    }
+    // LBR's test players and the wrappers around another name: LBR6 opens them.
+    lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
+}
+
+/// The agent a name `blueprint:<file>` asks for: the blueprint in that strategy file
+/// (engine/crates/blueprint), with the bucket tables it was trained with (the directory
+/// the file records), played through [`answering_strategy_agent`]. `blueprint:<file>?tables=<dir>`
+/// loads the tables from `dir` instead, for a file trained on another machine; they must
+/// still be the same tables (the file's checksums are checked). `?map=1` (after the tables:
+/// `&map=1`) memory-maps the strategy file instead of reading it, and `&read=<rules>` (before
+/// `map`) plays a table file with `blueprint::ReadRules` ([`split_options`]). `None` for any
+/// other name; an error when the file or its tables can't be loaded. Play it at the stacks and
+/// blinds it was trained for (`blueprint info <file>` shows them).
+///
+/// A table strategy file (Phase 8, a header with a table spec) plays as a
+/// [`blueprint::TableBlueprint`], at a table of as many seats as it was trained for.
+///
+/// The table has a rake of `rake` and an ante of `ante` chips: a file trained with a rake plays
+/// only at that rake, and one trained with another ante is refused ([`trained_ante`],
+/// [`check_ante`]). A file trained without a rake plays at any table: the arena takes the
+/// table's rake from the pot when the hand ends.
+pub fn blueprint_agent(
+    name: &str,
+    ante: Chips,
+    rake: &nlhe::Rake,
+) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("blueprint:")?;
+    let (path, tables, load, read) = match split_options(rest) {
+        Ok(x) => x,
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
+    let path = Path::new(path);
+    let table = match blueprint::TableBlueprint::spec_of(path) {
+        Ok(spec) => spec.is_some(),
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
+    if let Err(e) =
+        trained_ante(name, path, Some(rake)).and_then(|trained| check_ante(name, trained, ante))
+    {
+        return Some(Err(e));
+    }
+    if !table && read != blueprint::ReadRules::default() {
+        return Some(Err(format!("{name}: read= is for table strategy files")));
+    }
+    Some(if table {
+        blueprint::TableBlueprint::open(path, tables, load)
+            .map(|b| answering_strategy_agent(name, b.with_read_rules(read)))
+            .map_err(|e| format!("{name}: {e}"))
+    } else {
+        blueprint::Blueprint::open(path, tables, load)
+            .map(|b| answering_strategy_agent(name, b))
+            .map_err(|e| format!("{name}: {e}"))
+    })
+}
+
+/// The agent a name `think:<file>` asks for: a known bad version ([`crate::think`]) on a table
+/// strategy file, the options as [`split_options`] reads them, then `&n=` and `&heat=`.
+pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(crate::think::PREFIX)?;
+    let open = || {
+        let (rest, n, heat) = crate::think::split(rest)?;
+        let (path, tables, load, read) = split_options(rest)?;
+        let path = Path::new(path);
+        check_ante(name, trained_ante(name, path, Some(rake))?, ante)?;
+        let base = blueprint::TableBlueprint::open(path, tables, load).map_err(|e| e.to_string())?;
+        Ok(crate::think::agent(name, Arc::new(base.with_read_rules(read)), n, heat))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
+/// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
+#[allow(clippy::type_complexity)]
+pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let open = || {
+        let named = crate::over::Named::parse(rest)?;
+        let base = strategy(&named.base)?;
+        let menus = match (&named.menu, &base.table) {
+            (None, Some(file)) => file.game().menus().clone(),
+            (menu, _) => {
+                let menu = menu.as_deref().unwrap_or("six-lean");
+                abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
+            }
+        };
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?;
+        let over = match base.table {
+            Some(file) => over.read_by(file),
+            None => over,
+        };
+        Ok((Arc::new(over), base.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`over_reader`]'s searcher at the table, at this ante.
+pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    over_reader(name).map(|r| {
+        let (over, trained) = r?;
+        check_ante(name, trained, ante)?;
+        // On the outside bot's file it draws its moves as the bot does (`plcp:`), so that the two play the same hands
+        // up to the first searched decision.
+        let base = name.split_once('@').map_or("", |(_, base)| base);
+        Ok(match base.starts_with(outside::plcp::reader::PREFIX) {
+            true => outside::plcp::reader::agent_beside(name, over),
+            false => crate::play::strategy_agent(name, over),
+        })
+    })
+}
+
+/// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
+/// blueprint (`blueprint::open_route`), played through [`answering_strategy_agent`]. Each
+/// file may carry `?tables=<dir>` and `&read=<rules>`; both are read into memory. `None` for
+/// any other name; an error when a file can't be loaded, the two don't play the same table,
+/// or the base was trained at another ante than `ante` or with a rake other than the table's
+/// `rake` (as [`blueprint_agent`]).
+pub fn route_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("route:")?;
+    let base = rest.split(';').next().unwrap_or("");
+    let checked = blueprint::ReadRules::split(base).and_then(|(base, _)| {
+        let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
+        trained_ante(name, Path::new(base), Some(rake))
+            .and_then(|trained| check_ante(name, trained, ante))
+    });
+    if let Err(e) = checked {
+        return Some(Err(e));
+    }
+    Some(
+        blueprint::open_route(rest, blueprint::Load::Read)
+            .map(|r| answering_strategy_agent(name, r))
+            .map_err(|e| format!("{name}: {e}")),
+    )
+}
+
+/// The agent a name `search:<file>` asks for: depth-limited search (engine/crates/search)
+/// on the blueprint in that strategy file, with the leaf tables `<file>.leaf` when they are
+/// there (`search leaf --strategy <file>` builds them; without them the flop's leaves are
+/// checked down), and the search crate's default settings. `search:<file>?tables=<dir>`
+/// loads the bucket tables from `dir`, as for the blueprint, and `?map=1` (or `&map=1`)
+/// memory-maps the strategy file and the leaf tables. `None` for any other name; an
+/// error when the file, its bucket tables or its leaf tables can't be loaded. Like the
+/// blueprint, play it at the stacks and blinds it was trained for and at the ante it was
+/// trained with (`ante`, the table's, is checked as for the blueprint). It searches without a
+/// rake, as its leaf tables were built: at a raked table it plays the game it was built for
+/// (the arena takes the rake), and a file trained with a rake is refused.
+pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("search:")?;
+    let (path, tables, load) = match split_options(rest) {
+        Ok((_, _, _, read)) if read != blueprint::ReadRules::default() => {
+            return Some(Err(format!("{name}: read= is for blueprint agents")))
+        }
+        Ok((path, tables, load, _)) => (path, tables, load),
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
+    if let Err(e) = trained_ante(name, Path::new(path), None)
+        .and_then(|trained| check_ante(name, trained, ante))
+    {
+        return Some(Err(e));
+    }
+    Some(
+        crate::SearchAgent::open(Path::new(path), tables, crate::Settings::default(), load)
+            .map(|s| strategy_agent(name, s))
+            .map_err(|e| format!("{name}: {e}")),
+    )
+}
+
+/// The agent a name `pfsearch:<file>` asks for: a table strategy file (Phase 8) played as
+/// its blueprint, with the preflop search of pots of two on (ROADMAP 4.1 item 2c,
+/// `crate::table_preflop`, its default settings: Pluribus's rule of one big blind). It
+/// needs the file's preflop leaf tables, `<file>.pfleaf` (`search leaf --start flop
+/// --strategy <file>`). The options are the blueprint's: `?tables=<dir>`, `&read=<rules>`
+/// (the blueprint's reading, `blueprint::ReadRules`) and `&map=1` ([`split_options`]). A
+/// heads-up file is refused: its preflop search is the search agent's preflop option. It
+/// is played through [`strategy_agent`], as the search agent is. `None` for any other name;
+/// an error when the file, its tables or its preflop leaf tables can't be loaded.
+pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(crate::table_preflop::PREFIX)?;
+    Some(pfsearch(name, rest, Some(ante)).map(|(agent, _)| strategy_agent(name, agent)))
+}
+
+/// The table blueprint with the preflop search on that a `pfsearch:` name asks for (`rest`,
+/// the name after its prefix; the options as [`split_options`] reads them) and the ante its
+/// file was trained with, refused before it is opened when `ante` is given and isn't that;
+/// errors name `name`. Its default settings (`TablePreflopSettings::default`) unless the
+/// name's preflop options (`pf-trigger=`, `pf-target=`, `pf-iters=`, `pf-leaf-choice=`,
+/// `pf-play=`, `pf-floor=`, `pf-leaf=`, after the others: `table_preflop::split_settings`)
+/// say otherwise, as in `search lbr6`.
+pub fn pfsearch(
+    name: &str,
+    rest: &str,
+    ante: Option<Chips>,
+) -> Result<(crate::table_preflop::TablePreflop, Chips), String> {
+    let (rest, settings) =
+        crate::table_preflop::split_settings(rest).map_err(|e| format!("{name}: {e}"))?;
+    let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
+    let path = Path::new(path);
+    match blueprint::TableBlueprint::spec_of(path) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: pfsearch: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, path, None)?;
+    if let Some(ante) = ante {
+        check_ante(name, trained, ante)?;
+    }
+    let agent = crate::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((agent, trained))
+}
+
+/// The agent a name `search6:<file>[?options]` asks for: Mark 4's six-max searcher
+/// (`crate::six::Search6`, Phase 8b) on that table strategy file, Mark 3 before the flop and
+/// in pots of three or more, Phase 7's search in pots of two. It needs the leaf tables of the
+/// file's two-player turn starts (`<file>.leaf`, `search leaf --strategy <file> --lanes 16`,
+/// or `leaf=<file>`). The options are `crate::seat6`'s, in any order: `tables=<dir>`,
+/// `leaf=<file>`, `read=<rules>` (R0 is `read=never-all-in`), `map=1`, `iters=F/T/R`,
+/// `work=F/T/R`, `min=N` and the others there (`preflop=two`: the table's preflop search of pots
+/// of two before the flop, its leaf tables `<file>.pfleaf`). A heads-up file is refused.
+/// Played through [`strategy_agent`], as the search agent is. `None` for any other name; an
+/// error when the name can't be read or the file, its tables or its leaf tables can't be
+/// loaded.
+pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(crate::seat6::PREFIX)?;
+    Some(search6(name, rest).and_then(|(agent, trained)| {
+        check_ante(name, trained, ante)?;
+        Ok(match agent.settings.two.grow {
+            Some(_) => knowing_agent(name, agent),
+            None => strategy_agent(name, agent),
+        })
+    }))
+}
+
+/// The searcher a `search6:` name asks for (`rest`, the name after its prefix) and the ante
+/// its file was trained with; errors name `name`.
+pub fn search6(name: &str, rest: &str) -> Result<(crate::six::Search6, Chips), String> {
+    let named = crate::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    named.not_x().map_err(|e| format!("{name}: {e}"))?;
+    match blueprint::TableBlueprint::spec_of(&named.strategy) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, &named.strategy, None)?;
+    let agent = named
+        .open(None, blueprint::Load::Read)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((agent, trained))
+}
+
+/// L3's X for an `adapt=on` `search6:` name (`rest`, the name after its prefix), in the
+/// simulator's environment (`crate::adapt_host::simulator_x`), and the ante its file was
+/// trained with; errors name `name`. Only [`crate::strategy::Strategy`] opens one, after its
+/// tripwire; `run_match` refuses the name ([`search6`]).
+pub fn search6_x(name: &str, rest: &str) -> Result<(crate::adapt::Adapt, Chips), String> {
+    let named = crate::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    if named.adapt.is_none() {
+        return Err(format!("{name}: not an adapt=on name"));
+    }
+    crate::adapt_host::for_simulator(&named).map_err(|e| format!("{name}: {e}"))?;
+    match blueprint::TableBlueprint::spec_of(&named.strategy) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, &named.strategy, None)?;
+    let x = crate::adapt_host::simulator_x(&named, blueprint::Load::Read)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((x, trained))
+}
+
+/// The agent a name `council:<file>[?<option>=<value>&...]` asks for: the council on a table
+/// strategy file of six (`council::agent::Named` has the options). `None` for any other name; an
+/// error when the file can't be loaded or was trained with another ante or with a rake, which its
+/// play-outs don't take.
+pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(council::agent::PREFIX)?;
+    let open = || {
+        let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+        check_council_ante(name, named.file, ante)?;
+        let council = named.open().map_err(|e| format!("{name}: {e}"))?;
+        Ok(council::agent::agent(name, Arc::new(council)))
+    };
+    Some(open())
+}
+
+/// Whether the file under a council may play at a table with this ante.
+fn check_council_ante(name: &str, file: &Path, table: Chips) -> Result<(), String> {
+    if file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP)) {
+        return check_outside_ante(name, table);
+    }
+    check_ante(name, trained_ante(name, file, None)?, table)
+}
+
+/// The outside bot's file has no header of ours, and its reader knows no table with an ante. ([`check_ante`]
+/// would let a file trained without one play anywhere.)
+fn check_outside_ante(name: &str, table: Chips) -> Result<(), String> {
+    match table {
+        0 => Ok(()),
+        _ => Err(format!("{name}: the outside bot's file plays without an ante, the table's is {table}")),
+    }
+}
+
+/// The same council as a strategy that LBR6 reads (`search lbr6`), for a name with `salt=N`; at a table
+/// without an ante. `place` is its seat, counted from LBR6's, where it has one of its own.
+pub fn council_reader(
+    name: &str,
+    place: Option<usize>,
+) -> Option<Result<Arc<council::strategy::Readable>, String>> {
+    let rest = name.strip_prefix(council::agent::PREFIX)?;
+    let open = || {
+        let file = Path::new(rest.split('?').next().unwrap_or(rest));
+        check_council_ante(name, file, 0)?;
+        let council = council::strategy::Readable::named(rest, place);
+        Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
+    };
+    Some(open())
+}
+
+/// The agent a name `plcp:<file>?tables=<dir>` asks for: an outside bot's strategy file and its card
+/// groups, read by us (`outside::plcp`). It draws its moves as the bot's own server does. `None` for any
+/// other name; an error when a file can't be opened, or at a table with an ante.
+pub fn outside_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(outside::plcp::reader::PREFIX)?;
+    Some(check_outside_ante(name, ante).and_then(|()| {
+        outside::plcp::reader::Reader::named(rest)
+            .map(|r| outside::plcp::reader::agent(name, Arc::new(r)))
+    }))
+}
+
+/// The ante a strategy file was trained with, read from its header alone, or an error naming
+/// `name` when it was trained with a rake it can't play here (Phase 10): a blueprint plays a
+/// raked strategy only at a table with the same rake (`table`); the searchers and
+/// [`crate::strategy`]'s strategies (`table` None) play without one, so they refuse it. A
+/// strategy trained without a rake plays at any table.
+pub fn trained_ante(
+    name: &str,
+    path: &Path,
+    table: Option<&nlhe::Rake>,
+) -> Result<Chips, String> {
+    let game = blueprint::StrategyFile::read_header(path)
+        .map_err(|e| format!("{name}: {e}"))?
+        .game;
+    let rake = game.rake();
+    if rake.is_none() || table == Some(&rake) {
+        return Ok(game.ante);
+    }
+    Err(match table {
+        Some(table) => format!(
+            "{name}: the strategy was trained with a rake of {} and the table's is {}",
+            rake_text(&rake),
+            rake_text(table)
+        ),
+        None => format!(
+            "{name}: the strategy was trained with a rake of {} and this agent plays without one \
+             in the Python bindings",
+            rake_text(&rake)
+        ),
+    })
+}
+
+/// A rake in chips as the errors write it.
+fn rake_text(rake: &nlhe::Rake) -> String {
+    if rake.is_none() {
+        return "none".into();
+    }
+    format!(
+        "{} basis points, cap {:?} chips, no flop no drop {}",
+        rake.basis_points, rake.cap, rake.no_flop_no_drop
+    )
+}
+
+/// [`blueprint::check_ante`] for a strategy trained with an ante of `trained` chips at a
+/// table whose ante is `table`, nothing asked (Python can't ask), the error naming `name`.
+pub fn check_ante(name: &str, trained: Chips, table: Chips) -> Result<(), String> {
+    match blueprint::check_ante(trained, table, false) {
+        Ok(()) => Ok(()),
+        Err(_) => Err(format!(
+            "{name}: the strategy was trained with an ante of {trained} chips and the table's \
+             is {table}"
+        )),
+    }
+}
+
+/// `<file>?tables=<dir>` as the file and the tables' directory (`None` without one).
+pub fn split_tables(rest: &str) -> (&str, Option<&Path>) {
+    match rest.rsplit_once("?tables=") {
+        Some((path, tables)) => (path, Some(Path::new(tables))),
+        None => (rest, None),
+    }
+}
+
+/// `<file>[?tables=<dir>][?read=<rules>][?map=1]` (each option after the first with `&`
+/// instead of `?`, in this order: `<file>?tables=<dir>&read=never-all-in&map=1`) as the file,
+/// the tables' directory, how the files are opened and the blueprint's read rules: `map=1`
+/// (or `map=on`) memory-maps the strategy file and the leaf tables rather than reading them
+/// into memory (`blueprint::Load`; the same play, bit for bit, in a fraction of the memory),
+/// `map=0` (or `map=off`, the default) reads them; another `map=` value is an error. `read=`
+/// is `blueprint::ReadRules` (ROADMAP 4.1 item 2), the default without it.
+pub fn split_options(
+    rest: &str,
+) -> Result<(&str, Option<&Path>, blueprint::Load, blueprint::ReadRules), String> {
+    let (rest, load) = match rest.rsplit_once(['?', '&']) {
+        Some((head, last)) => match last.strip_prefix("map=") {
+            Some("1" | "on") => (head, blueprint::Load::Map),
+            Some("0" | "off") => (head, blueprint::Load::Read),
+            Some(other) => return Err(format!("map={other}: map=1 or map=0")),
+            None => (rest, blueprint::Load::Read),
+        },
+        None => (rest, blueprint::Load::Read),
+    };
+    let (rest, read) = blueprint::ReadRules::split(rest)?;
+    let (path, tables) = split_tables(rest);
+    Ok((path, tables, load, read))
+}
+
+/// An agent that plays a [`Strategy`]: at each decision it asks the strategy for its action
+/// probabilities and draws one with [`View::pick`], so a match repeats exactly. It reports
+/// the probabilities ([`Player::probabilities`]), so AIVAT corrects its choices. It doesn't
+/// say what it would play at situations the hand didn't reach: for the search agent each
+/// answer would be a search.
+pub fn strategy_agent<S>(name: &str, strategy: S) -> Agent
+where
+    S: Strategy + Send + 'static,
+{
+    shared_agent(name, Arc::new(strategy), false)
+}
+
+/// [`strategy_agent`] that also says what the strategy would play at any situation
+/// ([`Player::chances_at`]), so AIVAT values the other players' actions by its answers. For
+/// a strategy that is cheap to ask and depends only on the public state and the cards, as a
+/// blueprint and LBR's chumps do.
+pub fn answering_strategy_agent<S>(name: &str, strategy: S) -> Agent
+where
+    S: Strategy + Send + 'static,
+{
+    shared_agent(name, Arc::new(strategy), true)
+}
+
+/// A strategy seated in the arena, every seat and thread sharing it; `answers`: it also tells
+/// AIVAT what it would play anywhere ([`answering_strategy_agent`]).
+pub fn shared_agent<S>(name: &str, strategy: Arc<S>, answers: bool) -> Agent
+where
+    S: Strategy + Send + ?Sized + 'static,
+{
+    Agent::new(name, move || {
+        Box::new(StrategyPlayer {
+            strategy: Arc::clone(&strategy),
+            probs: ActionProbs::new(),
+            weights: Vec::new(),
+            answers,
+        })
+    })
+}
+
+/// A [`Strategy`] seated at the table.
+pub struct StrategyPlayer<S: ?Sized> {
+    strategy: Arc<S>,
+    probs: ActionProbs,
+    weights: Vec<f64>,
+    answers: bool,
+}
+
+impl<S: Strategy + Send + ?Sized> Player for StrategyPlayer<S> {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let state = visible_state(view);
+        self.probs.clear();
+        self.strategy
+            .action_probs(&PublicState::new(&state), view.hole(), &mut self.probs);
+        self.weights.clear();
+        self.weights
+            .extend(self.probs.as_slice().iter().map(|&(_, p)| p.max(0.0)));
+        if self.weights.iter().sum::<f64>() <= 0.0 {
+            // An empty distribution breaks the Strategy contract: hand back an action that
+            // is never legal, so the arena counts it (as an illegal action) and replaces it.
+            return Action::RaiseTo(0);
+        }
+        self.probs.as_slice()[view.pick(&self.weights)].0
+    }
+
+    /// The strategy's probabilities: the action was drawn from them with `View::pick`, so
+    /// AIVAT can take the luck of this agent's choices out of its result.
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        Some(self.probs.as_slice())
+    }
+
+    /// What the strategy plays at any view: AIVAT values an action by these answers.
+    fn chances_at(&self, view: &View<'_>, out: &mut Vec<(Action, f64)>) -> bool {
+        if !self.answers {
+            return false;
+        }
+        let state = visible_state(view);
+        let mut probs = ActionProbs::new();
+        self.strategy
+            .action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+        out.extend_from_slice(probs.as_slice());
+        true
+    }
+}
+
+/// A searcher whose blind share grows ([`crate::grow`]), seated with its own notes in every seat.
+pub fn knowing_agent<B>(name: &str, searcher: Search6<B>) -> Agent
+where
+    B: Bucketer + Sync + Send + 'static,
+{
+    let searcher = Arc::new(searcher);
+    Agent::new(name, move || Box::new(KnowingPlayer::new(Arc::clone(&searcher))))
+}
+
+/// A searcher that keeps a note on every player it sits with ([`crate::grow::Note`]) until the
+/// session ends. In a match nobody is known ([`View::player_id`]), so everybody is always new.
+pub struct KnowingPlayer<B: Bucketer + Sync + Send + 'static> {
+    searcher: Arc<Search6<B>>,
+    grow: Grow,
+    notes: HashMap<u32, Note>,
+    /// The searcher for this hand, knowing who sits where.
+    hand: Option<StrategyPlayer<Search6<B>>>,
+}
+
+impl<B: Bucketer + Sync + Send + 'static> KnowingPlayer<B> {
+    /// The searcher's name must ask for the share that grows.
+    pub fn new(searcher: Arc<Search6<B>>) -> KnowingPlayer<B> {
+        let grow = searcher.settings.two.grow.expect("blind=grow:START:WEIGHT");
+        KnowingPlayer { searcher, grow, notes: HashMap::new(), hand: None }
+    }
+
+    /// The base share of player `id`: the start share for one it has never met.
+    pub fn base(&self, id: Option<u32>) -> f64 {
+        let note = id.and_then(|id| self.notes.get(&id)).copied().unwrap_or_default();
+        note.base(&self.grow)
+    }
+
+    fn seated(&self, view: &View<'_>) -> StrategyPlayer<Search6<B>> {
+        let bases = (0..view.num_players()).map(|s| self.base(view.player_id(s))).collect();
+        StrategyPlayer {
+            strategy: Arc::new(self.searcher.knowing(bases)),
+            probs: ActionProbs::new(),
+            weights: Vec::new(),
+            answers: false,
+        }
+    }
+}
+
+impl<B: Bucketer + Sync + Send + 'static> Player for KnowingPlayer<B> {
+    fn begin_session(&mut self, _session: u64) {
+        self.notes.clear();
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.hand = Some(self.seated(view));
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        if self.hand.is_none() {
+            self.hand = Some(self.seated(view));
+        }
+        self.hand.as_mut().expect("seated above").act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.hand = None;
+        let end = visible_state(view);
+        let evidence = grow::evidence(&PublicState::new(&end), end.history().len(), &*self.searcher.bp, &|s| view.shown(s));
+        for seat in (0..view.num_players()).filter(|&s| s != view.seat()) {
+            if let Some(id) = view.player_id(seat) {
+                self.notes.entry(id).or_default().learn(&self.grow, evidence[seat]);
+            }
+        }
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        self.hand.as_ref()?.probabilities()
+    }
+}
+
+/// What `view` shows, as an nlhe [`State`]: the same table, the same betting and the same
+/// board cards face up, this seat's own cards, and at a showdown the cards turned up
+/// ([`View::shown`]). Every other card (the other seats' hole cards, the board still to
+/// come) is made up: the lowest cards not in sight. A [`PublicState`] of it is the public
+/// situation for a [`Strategy`]; the Python `View` is built on it, so the real hidden cards
+/// never reach Python.
+pub fn visible_state(view: &View<'_>) -> State {
+    let n = view.num_players();
+    let shown: Vec<Option<[Card; 2]>> = (0..n).map(|seat| view.shown(seat)).collect();
+    let mut used = 0u64;
+    for &c in shown.iter().flatten().flatten().chain(view.board()) {
+        used |= 1 << c;
+    }
+    let mut spare = (0..52 as Card).filter(move |&c| used & (1 << c) == 0);
+    let mut hole = [[0 as Card; 2]; MAX_PLAYERS];
+    for (pair, seen) in hole.iter_mut().zip(&shown) {
+        *pair = match seen {
+            Some(cards) => *cards,
+            None => [spare.next().unwrap(), spare.next().unwrap()],
+        };
+    }
+    let mut board = [0 as Card; 5];
+    for (k, slot) in board.iter_mut().enumerate() {
+        *slot = match view.board().get(k) {
+            Some(&c) => c,
+            None => spare.next().unwrap(),
+        };
+    }
+    let deal = Deal::new(&hole[..n], board).expect("distinct cards");
+    let mut state = State::new(&view.config(), deal).expect("a valid deal");
+    for m in view.history() {
+        state.apply(m.action).expect("the history was legal");
+    }
+    state
+}

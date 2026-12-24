@@ -1,0 +1,328 @@
+{
+ "format": "council/1",
+ "about": "The council at full size (docs/research/runs/council_full_size/PLAN.md). Written by tools/council/make_config.py; never changed once launched.",
+ "engine": {
+  "path": "/opt/pscloud/src/engine",
+  "digest": "e7f89fdd4775ad49151e07e7d69ca8afa98d95f8422587072b30a6f8f2586c44"
+ },
+ "python": {
+  "tools/council/job.py": "98cf6f254e42dcaeae858bee219270a07d2905d8435fe2ec0f2bc6842d94c3a4",
+  "tools/council/read.py": "a09782cd2cffc9750d03871929a5ef107a3481a4dcf0e1bc239115d38bdc52dc",
+  "tools/s1b_b/job.py": "0f361b0c5bb0bc71ec90f99314d7dd2eb700ef813b28f43da6b95f5a6524d2df"
+ },
+ "programs": {
+  "dir": "/opt/pscloud/bundle/files",
+  "files": {
+   "vec/spec-k10.json": "a647c0a2833f6b731c0bc82e5d9d278b62e6e206dfb88b11d2dccf2311305c90",
+   "vec/vec_lab.rs": "677b4c17c6dc353f3634cc09dad20fd3509e09ca6a9a0aa23f5bb0baf3599b15",
+   "x24/Cargo.lock": "c716629d34535658804ef6ae39185c7e2cad6e7cb5b00c70f46ae448fea74821",
+   "x24/Cargo.toml": "b5f0c31d3d3608f6954f09e4dddebae72ea13c73fe63f8e578c290f1595915e6",
+   "x24/src/main.rs": "0ee8590ad9e1429b5812e626444df6625f5b2b797f6e237d3a4a79717f63c2f0",
+   "pops/big-even.bin": "fa73a632cf2faddaccc547d1034e9114f4c1ac90d49432fd706f930a03ea17ee",
+   "pops/big-odd.bin": "40668028b14350a1d68400768c13d67eae2f986d1c0ea80d83c6f8d97066e975",
+   "pops/small-even.bin": "f756a31614e744d49102aa45bf40aaa0935f0aec3a889017b84eb2bb5715574b",
+   "pops/small-odd.bin": "62b211369c36dd173ea70fc7ca624632fd85ec4634f29cf4d6b8337de50db5f6",
+   "pops/doubles-big-even2.bin": "70c6439fd121fef35ece20a55d92cf306f476d57571a11624c5ecbe6b8dfedc1",
+   "pops/doubles-big-odd2.bin": "60b0e3f7b0372cf92880eb4c6d243f6a3bb5e143d4bc328fa5bdcba28fc2ef77",
+   "pops/doubles-small-odd2.bin": "22d160b4f5a36fe8c821b577cf1b2adbcb204601f3a5d3aba7745c6e4fc8e8f5"
+  }
+ },
+ "cards": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
+   "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+   "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+  }
+ },
+ "files": {
+  "base": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  },
+  "route_l": {
+   "file": "route-l-4096000000.bps",
+   "bytes": 14664264888,
+   "sha256": null,
+   "record": "s1b-bp2-stage-s4096.json"
+  }
+ },
+ "cargo": {
+  "path": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  }
+ },
+ "stranger": {
+  "groups": 10,
+  "cards_seed": 1,
+  "seed": 1,
+  "seconds": 240,
+  "threads": 32,
+  "linear": "20000,800000"
+ },
+ "halves": 2,
+ "blocks": 8,
+ "threads": 8,
+ "seeds": {
+  "p": [
+   1316951,
+   1316959
+  ],
+  "q": [
+   1316967,
+   1316975
+  ]
+ },
+ "min_hands": 20000,
+ "tables": {
+  "doubles-small": {
+   "group": "weak",
+   "table": "doubles",
+   "council": "GTR",
+   "plain": "GTRuo",
+   "seconds": 240,
+   "session": 300,
+   "seeds": "p",
+   "priced": true,
+   "doubles-file": "doubles-small-odd2.bin"
+  },
+  "doubles-big": {
+   "group": "weak",
+   "table": "doubles",
+   "council": "GTR",
+   "plain": "GTRuo",
+   "seconds": 240,
+   "session": 300,
+   "seeds": "q",
+   "priced": true,
+   "doubles-file": "doubles-big-odd2.bin"
+  },
+  "real-average": {
+   "group": "weak",
+   "table": "real-average",
+   "council": "GTD",
+   "plain": "GTDuo",
+   "seconds": 120,
+   "session": 300,
+   "seeds": "q",
+   "priced": true
+  },
+  "stations": {
+   "group": "weak",
+   "table": "stations",
+   "council": "TDR",
+   "plain": "TDRuo",
+   "seconds": 100,
+   "session": 300,
+   "seeds": "p",
+   "priced": true
+  },
+  "real-five": {
+   "group": "weak",
+   "table": "real-five",
+   "council": "GTD",
+   "plain": "GTDuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "q",
+   "priced": true
+  },
+  "recs": {
+   "group": "weak",
+   "table": "recs",
+   "council": "GTD",
+   "plain": "GTDuo",
+   "seconds": 90,
+   "session": 300,
+   "seeds": "p",
+   "priced": true
+  },
+  "recmix": {
+   "group": "weak",
+   "table": "recmix",
+   "council": "GTD",
+   "plain": "GTDuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "p",
+   "priced": true
+  },
+  "mixed": {
+   "group": "weak",
+   "table": "mixed",
+   "council": "TDR",
+   "plain": "TDRuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "q",
+   "priced": true
+  },
+  "nits": {
+   "group": "weak",
+   "table": "nits",
+   "council": "TDR",
+   "plain": "TDRuo",
+   "seconds": 45,
+   "session": 300,
+   "seeds": "p",
+   "priced": true
+  },
+  "types-small": {
+   "group": "weak",
+   "table": "types",
+   "council": "GDR",
+   "plain": "GDRuo",
+   "seconds": 90,
+   "session": 300,
+   "seeds": "p",
+   "priced": true,
+   "bots": "small-odd.bin"
+  },
+  "types-big": {
+   "group": "weak",
+   "table": "types",
+   "council": "GDR",
+   "plain": "GDRuo",
+   "seconds": 90,
+   "session": 300,
+   "seeds": "q",
+   "priced": true,
+   "bots": "big-odd.bin"
+  },
+  "sensible-tag": {
+   "group": "weak",
+   "table": "sensible-tag",
+   "council": "GTDR",
+   "plain": "GTDRuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "q",
+   "priced": false
+  },
+  "copies": {
+   "group": "weak",
+   "table": "file",
+   "council": "GTDR",
+   "plain": "GTDRuo",
+   "seconds": 45,
+   "session": 300,
+   "seeds": "q",
+   "priced": true
+  },
+  "stranger-300": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": "GTDRuo",
+   "seconds": 150,
+   "session": 300,
+   "seeds": "p",
+   "priced": false,
+   "opp": "stranger"
+  },
+  "stranger-3000": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": null,
+   "seconds": 180,
+   "session": 3000,
+   "seeds": "p",
+   "priced": false,
+   "opp": "stranger"
+  },
+  "route-l-300": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": "GTDRuo",
+   "seconds": 150,
+   "session": 300,
+   "seeds": "p",
+   "priced": false,
+   "opp": "route-l"
+  },
+  "route-l-3000": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": null,
+   "seconds": 180,
+   "session": 3000,
+   "seeds": "p",
+   "priced": false,
+   "opp": "route-l"
+  },
+  "likeliest-300": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": "GTDRuo",
+   "seconds": 150,
+   "session": 300,
+   "seeds": "p",
+   "priced": false,
+   "opp": "likeliest"
+  },
+  "likeliest-3000": {
+   "group": "strong",
+   "table": "file",
+   "council": "GTDR",
+   "plain": null,
+   "seconds": 180,
+   "session": 3000,
+   "seeds": "p",
+   "priced": false,
+   "opp": "likeliest"
+  },
+  "change-doubles-small": {
+   "group": "change",
+   "table": "doubles",
+   "council": "GTR",
+   "plain": "GTRuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "q",
+   "priced": true,
+   "bait": 150,
+   "doubles-file": "doubles-small-odd2.bin"
+  },
+  "change-doubles-big": {
+   "group": "change",
+   "table": "doubles",
+   "council": "GTR",
+   "plain": "GTRuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "p",
+   "priced": true,
+   "bait": 150,
+   "doubles-file": "doubles-big-odd2.bin"
+  },
+  "change-real-average": {
+   "group": "change",
+   "table": "real-average",
+   "council": "GTD",
+   "plain": "GTDuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "p",
+   "priced": true,
+   "bait": 150
+  },
+  "change-stations": {
+   "group": "change",
+   "table": "stations",
+   "council": "TDR",
+   "plain": "TDRuo",
+   "seconds": 60,
+   "session": 300,
+   "seeds": "q",
+   "priced": true,
+   "bait": 150
+  }
+ }
+}

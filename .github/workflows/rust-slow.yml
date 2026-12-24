@@ -34,9 +34,11 @@ jobs:
           cargo --version
           cargo update --workspace --locked
           echo "rustc=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+          echo "sources=$(git rev-parse HEAD:engine)" >> "$GITHUB_OUTPUT"
 
-      # Keep the path and key the same as in rust.yml: this reads the cache that rust.yml
-      # saves on main (the slow tests are built from the same code).
+      # Keep the path and key the same as in rust.yml: this reads the cache that rust.yml's
+      # part 3 saves on main (the slow tests are built from the same code; part 3 has the libraries,
+      # the programs and most crates' tests).
       - name: Restore the cargo cache
         uses: actions/cache/restore@v6
         with:
@@ -45,9 +47,13 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-${{ hashFiles('engine/Cargo.lock', 'engine/Cargo.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part3-${{ steps.deps.outputs.sources }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part3-
+
+      # As in rust.yml: cargo rebuilds only what changed since the cached build.
+      - name: Date the unchanged sources back
+        run: python3 ../tools/ci/cargo_freshness.py restore
 
       # Some ignored tests check built bucket tables and pass without checking anything when
       # none are given: blueprint's tests/tables.rs (BLUEPRINT_TABLES, BLUEPRINT_OTHER_TABLES)

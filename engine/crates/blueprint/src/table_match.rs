@@ -133,7 +133,7 @@ pub fn command(flags: &[String], other: SeatHook<'_>) -> Result<(), String> {
 }
 
 /// `--name value` pairs, every flag with a value.
-fn parse_flags(items: &[String]) -> Result<HashMap<String, String>, String> {
+pub fn parse_flags(items: &[String]) -> Result<HashMap<String, String>, String> {
     let mut map = HashMap::new();
     let mut it = items.iter();
     while let Some(key) = it.next() {
@@ -262,6 +262,16 @@ pub fn match_spec(path: &Path, any_rake: bool, any_ante: bool) -> Result<TableSp
 /// agents took to load, the peak memory, each file's decisions and off-tree share, and, when
 /// a hook seated any, each other seat's report (`other_seats`).
 pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, String> {
+    run_scored(m, other, None)
+}
+
+/// [`run`] with a scorer of the caller's for the main figure (`None`: all-in equity, as
+/// always). `--rows` keeps the arena's own.
+pub fn run_scored(
+    m: &TableMatch,
+    other: SeatHook<'_>,
+    scorer: Option<&dyn arena::Scorer>,
+) -> Result<serde_json::Value, String> {
     let names: Vec<&str> = m
         .strategies
         .iter()
@@ -386,7 +396,11 @@ pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, Str
     // --rows: every hand of the agent at the first place of the lineup (the one being
     // measured), for tools/variance.py. The report is the same either way.
     let report = match &m.rows {
-        None => arena::run_match(&config, &agents).map_err(|e| e.to_string())?,
+        None => match scorer {
+            None => arena::run_match(&config, &agents),
+            Some(s) => arena::run_match_scored(&config, &agents, s),
+        }
+        .map_err(|e| e.to_string())?,
         Some(rows_path) => {
             let (report, rows) =
                 arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;

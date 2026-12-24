@@ -1,0 +1,29 @@
+[package]
+name = "exam"
+version = "0.1.0"
+edition = "2021"
+description = "The exam every new version sits: three kinds of weak tables (the simulator's formula, hand-written amateurs, players learned from recorded hands) on separate seed ranges, and the job that plays them."
+publish = false
+
+[dependencies]
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+# A bot somebody else made, running as its own program.
+outside = { path = "../outside" }
+rayon = "1"
+# Every agent by name (search::agents).
+search = { path = "../search" }
+serde_json = "1"
+
+[dev-dependencies]
+# examples/free_check.rs counts the decisions a file's tree couldn't follow.
+blueprint = { path = "../blueprint" }
+council = { path = "../council" }
+# examples/river_look.rs reads finished hands.
+lbr = { path = "../lbr" }
+
+[[bin]]
+name = "exam"
+path = "src/bin/exam.rs"

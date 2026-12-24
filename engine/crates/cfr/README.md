@@ -9,8 +9,10 @@ Pluribus). The crate has no dependencies. The test games live next to it in `../
 
 - `Game` trait (`src/game.rs`): n players, chance nodes with explicit probabilities, information
   set keys (`u64`), legal actions, terminal utilities. Lists are written into buffers the caller
-  owns. Optional hooks: `sample_chance` (deal without listing the deck) and `prune_exempt` (no
-  pruning on the last betting round, as in Pluribus).
+  owns. Optional hooks: `sample_chance` (deal without listing the deck), `prune_exempt` (no
+  pruning on the last betting round, as in Pluribus), and two for speed that change no result:
+  `look` (look something up only once a position needs it) and `visit` (play a move and take it
+  back, instead of playing it on a copy).
 - Full-width solvers (`Cfr`, `src/cfr.rs`): `Variant::Vanilla`, `CfrPlus`, `Linear`, and
   `Discounted { alpha, beta, gamma }` with `Variant::DCFR` = alpha 1.5, beta 0, gamma 2. Updates
   alternate between players, as in OpenSpiel's `CFRSolver`.
@@ -355,6 +357,46 @@ it failed BR6). It is an efficiency change, never a strength claim.
   to 787 MB and fails it.
 - **Threads** share the arrays as they share the index's: Leduc on 4 threads converges as the
   index run does (`tests/dense.rs`).
+
+## Every hand at once (`Sampling::EveryHand`)
+
+`Mccfr::every_hand(game, cfg, layout)` runs external sampling on every hand the trained player
+could hold (`src/hands.rs`). A traversal deals the other players' hands and the board, draws the
+others' actions from their strategy, and works out, for each hand of the trained player, what every
+action is worth. It then adds the exact regrets of all of them. Today's traversal does that for the
+one hand it dealt. The expected updates are the same; there are many more of them for each walk of
+the tree, and they carry less luck.
+
+- **The game** implements `HandGame`: a tree of decision points without cards, the deal, each hand's
+  card group in a round, and what an ending pays. `toygames` has Kuhn and Leduc, `abstract_game` the
+  hold'em tables.
+- **Storage** is the dense layout, one row of groups and actions for each decision point. Regrets,
+  sums, the average (added at the other players' decisions, weight 1), linear weighting, checkpoints
+  and exports are the ones above. A checkpoint says which traversal made it, and the other refuses
+  it.
+- **Work is done by group.** A decision point's strategy is the same for every hand of a group, so
+  the walk carries up to 256 numbers a row, not 1,225 hands, and goes back to single hands only where
+  a new card falls and the groups change.
+- **Threads never lose an update.** A thread holds a lock on a decision point while it adds to its
+  numbers, and only then; reading takes no lock. `Mccfr::lock_waits` counts how often one was taken.
+  The tests count every update at the first decision point on 2, 4 and 8 threads. One thread takes no
+  locks and repeats bit for bit.
+- **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
+  rounds and 9 seats.
+
+`tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
+numbers, and against known answers:
+
+| Game | Iterations | Every hand | One hand | |
+|---|---|---|---|---|
+| Leduc, 2 players | 20,000 | 0.144 | 0.406 | exploitability, lower is better |
+| Leduc, 2 players | 1,000,000 | 0.0161 | 0.0431 | the same, mean of three seeds |
+| Leduc, 3 players | 10,000 | 1.33 | 2.92 | distance from an equilibrium (NashConv) |
+| Leduc, 3 players | 300,000 | 0.114 | 0.359 | the same |
+
+Leduc's value for the first player comes out at -0.0867 to -0.0868 (known: -0.0856), Kuhn's at
+-1/18. Iterations of the two ways cost different amounts of work, so the table shows that it
+converges, not how much faster it is.
 
 ## Pruning
 

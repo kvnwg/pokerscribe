@@ -113,6 +113,11 @@ impl LeducState {
         self.folded[player]
     }
 
+    /// What `player` has put in the pot so far, the ante included.
+    pub fn put_in(&self, player: usize) -> i32 {
+        self.ante[player]
+    }
+
     /// Raises so far in the current round (the round's next one once round 1 is over).
     pub fn raises(&self) -> u8 {
         self.num_raises
