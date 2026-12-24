@@ -11629,6 +11629,21 @@ files, each against R+. Rule written beforehand. **`runs/fast_trainer/full_size/
   dealt, one card group in 200 at full size. 54% of the situations p3 visited have no average, against 18% in R+.
 - The attackers didn't run (they waited for a pass). Nothing is adopted.
 
+## Our own second stranger for the exam: the free check (24 Dec 2026, $0)
+
+The exam needs two strong strangers before it can adopt anybody. This is the check before paying for our own: a file with 200
+card groups sorted another way (strength against a random hand only, another seed). Today's tree and trainer, two trainings of 40M iterations
+on 4 cores, one on R+'s cards and one on the new ones. **`runs/exam/strangers/second/PLAN.md`.** Seeds 1,317,261 and 1,317,268 to 1,317,274.
+
+- **The new cards are as good, as far as this shows:** new minus R+'s cards -0.15 ± 0.14 at 40M iterations, +0.15 ± 0.15 at 20M (3 million
+  deals a seating, both seatings).
+- **They sort hands really differently:** two hands in one of R+'s river groups are together in the new tables 12% of the time. With
+  R+'s own recipe on another seed it is 51%.
+- **The quick thinking step loses its win there, but doesn't clearly lose:** +25.24 ± 0.60 among copies, +0.05 ± 0.58 among the new files (40M).
+  At 20M +1.89 ± 0.58. With the fast trainer +25.17 ± 0.62 and +1.23 ± 0.58.
+- **So the full-size run (cap $4, not launched) will probably miss its second mark**, which asks for a clear loss. The guess is one chance in
+  four that it meets it. The owner is told before saying yes.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

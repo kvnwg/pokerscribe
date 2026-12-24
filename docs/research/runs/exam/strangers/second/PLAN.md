@@ -112,6 +112,20 @@ here.
 **If the file is strong but the thinking step isn't caught**, the outcome is `NOT A STRANGER`. The mark stays as it is written, now and after the run. There is no
 automatic pass and no second reading of the same thing. `file.json` isn't written, and the figures go to the owner, who decides what the file is used for.
 
+**A question for the owner, before the launch and not after it.** The mark asks for a clear loss. The exam needs a table where a win that only works against
+copies is gone. Those are not the same: +25 among copies and about 0 here would fail this mark, though the win is gone.
+
+| | The mark as it stands | Another possible mark |
+| --- | --- | --- |
+| The thinking step must | lose clearly: at least 2.5 standard errors below R+ | not win: the upper end of its 95% range below +2 bb/100 |
+| If its true figure is 0 | passes less than 1 time in 100 | passes more than 99 times in 100 |
+| If its true figure is +2 | almost never | about 2 times in 100 |
+| If its true figure is -2 | passes 99 times in 100 | always |
+| For it | written before the free check was read, and it is the test the audit used | says what the exam needs, with the same 2 bb/100 as the strength mark |
+| Against it | may turn away a file that does the job | thought of after the free check was read, and easier |
+
+The kit runs the mark as it stands. Changing it takes the owner's word and a small change to `verdict` and its test, before anything is launched.
+
 ## Trade-offs
 
 | Choice | What it may cost, in bb/100 | Who would see it |
