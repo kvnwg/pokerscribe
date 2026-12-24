@@ -192,6 +192,18 @@ can only show something big, and it adopts nothing: the exam reads this question
 | The council without notes, the file's own move truly random | What the council itself gives an attacker |
 | The council without notes, every move drawn by the salt | Both |
 
+**The first look** (3,000 deals of fcpa6 and 400 of wide-T, seeds 1,317,132 and 1,317,133) left two questions. Written after it and before
+the runs that answer them:
+
+1. **The hands that aren't judged.** A hand held less than a hundredth as often as the likeliest one gets the file's chances. There can
+   be hundreds of them, and a wrong picture can only make the attacker look weaker than it is (the manager's point).
+   The same 3,000 deals of fcpa6 are played with a thousandth. Told are: how much of what we may hold the left-out hands are, by street;
+   in how many deals the attacker's result changes; and the difference in what it wins. If that difference plus or minus two errors
+   reaches 1 bb/100, the thousandth is used from then on, and priced.
+2. **Does the council without notes give fcpa6 more than the exam allows?** The first look says +11.9 ± 7.1 more than the plain file, and the
+   exam's limit is 10. 20,000 fresh deals (seed 1,317,135) against the plain file and the council without notes, both with the
+   file's own move truly random. It changes nothing in the rule for the choice. It says what the exam will probably find.
+
 **The two-step attack on *with*.** A weak player of each of the exam's three kinds sits down with five councils (tuning
 seed 1,316,612, cards 1,317,131). After 50, 150 and 300 hands the councils' notes are written down, and the
 weak player's losses up to then. LBR6 then plays councils with those frozen notes, and the plain file on the same deals.
