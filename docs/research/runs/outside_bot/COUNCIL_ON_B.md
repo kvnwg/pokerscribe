@@ -106,6 +106,9 @@ lab --file 'plcp:WEIGHTS/B-local-2e10.plcp?tables=DATA/buckets-200' --arms 'salt
 | **The average, by session** | **+14.3 ± 0.9** (z 15.4) | +13.0 ± 1.3 | |
 
 - **By the rule above it pays on B**, and the chips say the same as the pricing. No illegal move in 423,000 decisions.
+- **The errors in chips are larger than they need be, here and in every trial on this page.** The council drew B's own moves with other random numbers than plain B does, so the two played different hands
+  even where the council changed nothing (found by the exam's session, repaired in `b4af9d36`). The figures themselves are right. The pricing isn't touched: it values only the moves that
+  the council changes, and the rule reads that. No sessions from after the repair are mixed in.
 - **It is nearly what the council wins on our lab file** (+16.4 ± 0.5), and at the top of what `AS_BASE.md` had assumed "on any file" (11 to 14). I had warned not to expect that. The
   warning was wrong.
 - **With `claude/outside-weak-1`'s figure:** plain B is 0.68 ± 0.32 behind R4 at these kinds, so the council on B would be some 13 to 14 ahead of plain R4 there. That is a sum, not a match.
