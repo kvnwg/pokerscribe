@@ -571,6 +571,7 @@ fn quality(opts: &HashMap<String, String>) {
         plan.kinds = kinds.iter().map(|k| kind(k).expect("--kinds river2,river3,turn2,flop2")).collect();
     }
     plan.spots = get(opts, "spots", plan.spots);
+    plan.table = opts.get("table").cloned();
     if let Some(hands) = opts.get("hands") {
         let hands: Vec<usize> = hands.split('/').map(|n| n.parse().expect("--hands F/T/R")).collect();
         plan.hands = hands.try_into().expect("--hands F/T/R: hands a table on each street");

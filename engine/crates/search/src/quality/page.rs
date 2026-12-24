@@ -27,6 +27,8 @@ pub struct Plan {
     pub kinds: Vec<SpotKind>,
     /// Spots of each kind.
     pub spots: usize,
+    /// The one table every spot comes from ([`collect`]'s `only`); `None`: as each kind says.
+    pub table: Option<String>,
     /// Hands with a flop, a turn and a river, a table, for the card reading.
     pub hands: [usize; 3],
     /// The most deals a table; 0: as many as it takes.
@@ -45,6 +47,7 @@ impl Default for Plan {
             checks: "abc".into(),
             kinds: SpotKind::ALL.to_vec(),
             spots: 20,
+            table: None,
             hands: [200, 60, 16],
             deals: 0,
             decisions: 100,
@@ -86,7 +89,7 @@ pub fn run(plan: &Plan, bucket_tables: Option<&Path>, say: &(dyn Fn(&str) + Sync
         let t0 = Instant::now();
         // Every kind's spots in one go, so that the last slow one of a kind holds nobody up.
         let spots: Vec<Spot> =
-            plan.kinds.iter().flat_map(|&k| collect(file, k, plan.spots, plan.seeds[0], 400_000)).collect();
+            plan.kinds.iter().flat_map(|&k| collect(file, k, plan.spots, plan.seeds[0], 400_000, plan.table.as_deref())).collect();
         let mut scored = score(&agents, &spots, &plan.reference);
         for &kind in &plan.kinds {
             let (of_kind, others) = scored.into_iter().partition(|s| s.kind == kind);

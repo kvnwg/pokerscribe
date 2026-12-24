@@ -218,7 +218,7 @@ fn every_kind_of_spot_is_scored_the_same_on_any_number_of_threads() {
         hands: 2,
     };
     for kind in SpotKind::ALL {
-        let spots = collect(&file, kind, 2, 1, 20_000);
+        let spots = collect(&file, kind, 2, 1, 20_000, None);
         assert_eq!(spots.len(), 2, "{}", kind.name());
         assert!(spots.iter().all(|s| kind != SpotKind::River3 || s.table == "stations"));
         let run = |threads| {
@@ -261,7 +261,7 @@ fn a_searcher_as_good_as_the_reference_gives_up_next_to_nothing() {
         ..Reference::default()
     };
     for kind in [SpotKind::River2, SpotKind::Turn2, SpotKind::Flop2] {
-        let scored = score(&agents, &collect(&file, kind, 2, 2, 20_000), &reference);
+        let scored = score(&agents, &collect(&file, kind, 2, 2, 20_000, None), &reference);
         for s in &scored {
             let o = &s.outcomes[0];
             assert!(o.searcher.unwrap() < 0.02 * s.pot, "{}: {o:?} of {}", kind.name(), s.pot);
@@ -372,6 +372,56 @@ fn a_searcher_of_some_flops_plays_those_as_before_and_leaves_the_rest_to_the_fil
     assert!(small >= 8 && large >= 8, "{small} and {large} decisions");
 }
 
+/// `from=turn` and `from=river`: the file plays the streets before and reads everybody there, the searcher's own
+/// hands too; from its first street on it searches.
+#[test]
+fn a_searcher_that_starts_later_leaves_the_streets_before_to_the_file() {
+    let file = file();
+    let make = |first| searcher(&file, Multiway::Blueprint).from_street(first);
+    // It never searches a pot of two that saw the flop: the file's reading of every seat.
+    let plain = searcher(&file, Multiway::Blueprint).with_flops(Flops::Big);
+    let searchers = [make(Street::Flop), make(Street::Turn), make(Street::River)];
+    let streets = [Street::Flop, Street::Turn, Street::River];
+    let mut seen = [0; 3];
+    let mut other = 0;
+    for deal in 0..600 {
+        if seen.iter().all(|&n| n >= 6) {
+            break;
+        }
+        let hand = play(&file, &tables()[2], 7, deal, &mut |s, u| file_action(&file, s, u));
+        let Some(flop) = hand.start_of(Street::Flop) else { continue };
+        if (0..6).filter(|&s| !flop.is_folded(s)).count() != 2 {
+            continue;
+        }
+        for (k, street) in streets.into_iter().enumerate() {
+            let mine = |(s, _): &&(State, Action)| s.street() == street && s.current_player() == Some(HERO);
+            let Some((state, _)) = hand.moves.iter().find(mine) else { continue };
+            let (public, hole) = (PublicState::new(state), state.hole_cards(HERO));
+            let probs = |s: &dyn Strategy| {
+                let mut out = Default::default();
+                s.action_probs(&public, hole, &mut out);
+                out
+            };
+            let by_file = probs(&*file);
+            for (j, s) in searchers.iter().enumerate() {
+                if k < j {
+                    assert_eq!(probs(s), by_file, "deal {deal}, {street:?}");
+                    assert!(s.searched(&public).is_none());
+                } else {
+                    assert!(s.searched(&public).is_some());
+                    other += (probs(s) != by_file) as usize;
+                }
+                if k == j {
+                    let (a, b) = (s.round_ranges(&public, street, HERO), plain.round_ranges(&public, street, HERO));
+                    assert!((0..6).all(|seat| a.seat(seat) == b.seat(seat)), "deal {deal}, {street:?}");
+                }
+            }
+            seen[k] += 1;
+        }
+    }
+    assert!(seen.iter().all(|&n| n >= 6) && other > 0, "{seen:?} decisions, {other} searched ones apart");
+}
+
 #[test]
 fn the_decisions_are_counted_by_the_size_of_the_pot() {
     let file = file();
@@ -415,6 +465,18 @@ fn the_hands_come_from_the_tuning_tables_and_from_copies() {
     }
 }
 
+/// One table's spots are all its hands have, from the first deal on: more spots only add later deals.
+#[test]
+fn the_spots_of_one_table_are_a_run_of_its_hands() {
+    let file = file();
+    let spots = |n| collect(&file, SpotKind::River2, n, 5, 4_000, Some("mixed"));
+    let (few, many) = (spots(5), spots(12));
+    assert!(few.len() == 5 && many.len() == 12 && many.iter().all(|s| s.table == "mixed"));
+    let deals = |s: &[search::quality::spots::Spot]| s.iter().map(|s| s.deal).collect::<Vec<_>>();
+    assert_eq!(deals(&few), deals(&many)[..5]);
+    assert!(deals(&many).windows(2).all(|w| w[0] < w[1]));
+}
+
 #[test]
 fn a_mean_of_groups_varies_by_the_group() {
     let even = Mean::of(&[1.0, 2.0, 3.0]);
@@ -437,7 +499,7 @@ fn a_blind_share_goes_into_the_opponents_ranges_and_nowhere_else() {
     };
     let (off, on) = (with(0.0), with(0.2));
     let mut seen = 0;
-    for spot in collect(&file, SpotKind::River2, 6, 23, 4_000) {
+    for spot in collect(&file, SpotKind::River2, 6, 23, 4_000, None) {
         let public = PublicState::new(&spot.state);
         let hole = spot.state.hole_cards(HERO);
         let start = |a: &Search6<Category>| a.start_ranges_for(&public, Street::River, HERO, hole);
@@ -587,7 +649,7 @@ fn a_searcher_mixes_in_what_it_knows_of_each_player() {
     let bases: Vec<f64> = (0..6).map(|s| 0.1 + 0.1 * s as f64).collect();
     let knowing = agent.knowing(bases.clone());
     let mut seen = 0;
-    for spot in collect(&file, SpotKind::River2, 4, 23, 4_000) {
+    for spot in collect(&file, SpotKind::River2, 4, 23, 4_000, None) {
         let public = PublicState::new(&spot.state);
         let (street, hole) = (Street::Flop, spot.state.hole_cards(HERO));
         let len = public.history().iter().position(|m| m.street == street).unwrap();

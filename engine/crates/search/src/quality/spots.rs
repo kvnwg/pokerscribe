@@ -117,15 +117,20 @@ fn per_table(count: usize) -> usize {
 /// `count` spots of `kind` from the stream `seed`, in the order of the deals: rivers of three from
 /// the table of stations, the others from all eight tables in turn. The file plays the hero, so
 /// every searcher gets the same spots. Fewer when `most` deals don't have them.
+///
+/// With `only`, every such spot of that table's deals from the first on: what a street gives up a
+/// hand is then the sum over the spots by the deals up to the last one.
 pub fn collect<B: Bucketer + Sync + Send>(
     file: &Arc<TableBlueprint<B>>,
     kind: SpotKind,
     count: usize,
     seed: u64,
     most: u64,
+    only: Option<&str>,
 ) -> Vec<Spot> {
-    let seats = match kind {
-        SpotKind::River3 => vec![table("stations")],
+    let seats = match (only, kind) {
+        (Some(name), _) => vec![table(name)],
+        (None, SpotKind::River3) => vec![table("stations")],
         _ => tables(),
     };
     let cap = if seats.len() == 1 { count } else { per_table(count) };
