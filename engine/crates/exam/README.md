@@ -63,10 +63,11 @@ ledger line come out.
 | not yet | Something is missing or has too few hands to say, or the exam itself is at fault |
 
 **Nothing that loosens the rule can be typed in.** Whether a version is a searcher comes from its agent's name.
-Whether the tree changed comes from the files' own headers. A stranger that uses R+'s card tables is refused.
+Whether the tree changed comes from the files' own headers. Who is a stranger is measured against the version itself: a strong file that
+sorts cards by the version's own tables can't be called one, and one that doesn't must be. So R4 is a stranger to the outside bot's file, and not to R+.
 
 **Sizes.** The tables: a standard error of 0.22 or less for each question in each test. The
-attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000) and stop at the first
+attackers look at 3, 10, 25, 50 and 100% of their deals (100,000 and 22,000, if a plan doesn't name more) and stop at the first
 bar they pass (z 3.62, 3.19, 2.80, 2.48, 2.06). The stop decides. The reading then runs on to 25%
 for the record. Everything uses all-in equity. The session of 300 hands is the unit at the tables,
 the deal is the unit for the attackers.
@@ -166,6 +167,24 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
   strong:outside:127.0.0.1:8391-8398`, or `lone:` for the other seating.
 - **A searcher, or an agent with memory**: `br6` holds the reason why it can't run, and `attack` is `true` or the
   reason why not. An agent the attackers can't read is never adopted. The page prints both reasons.
+- **The outside bot's file as a version** (`docs/research/runs/exam/outside/`): `fetched` names it, and `plcp:{b}` plays it with our own reader. The job
+  downloads the file with the checksums pinned in `tools/outside_bot/bot.py`. Nothing of the bot's program is downloaded, built or started then.
+- **Several versions of different sizes in one exam**: `"same cards": true` gives every table its own cards, whoever sits there and however many sessions they play. Then one version left out
+  changes nothing for the others. `keep` names the groups whose sessions are kept one by one, so that two versions can be compared on the same cards afterwards.
+- **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
+  few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps". `base` names the stepping stone if it isn't that other version
+  itself: R4 with search is read through R4 (`"through": "b", "base": "r4"`), straight against R4, and against R+ with R4's many sessions beside `b`. A table where the other one doesn't sit is read in one step.
+- **A file that only measures** has `"measures": true`: it sits there so that others can be read through it. Nobody judges it, no attacker plays it, and somebody must be read through it.
+- **Search on top of any file** is `over:OPTIONS@NAME` (`engine/crates/search/README.md`). It counts as a searcher, and the attackers read it through `search lbr6`.
+- **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit. `"searches": true` says that a version searches though its name doesn't
+  begin with a searcher's (a council with search on the river).
+- **Fewer of the attackers' deals against one that thinks:** `deals` in a version's row, `{"fcpa6": 100000}` while the exam plays 300,000. It meets the first ones. If the row is read in two steps, the rest is read through its
+  `base` (what the attacker wins more from the version than from that one, on the fewer, plus what it wins more from that one than from the fixed file, on all). Else the fewer decide. No limit changes.
+- **A look before paying:** `look` in a searcher's row says how much it must have to repair on paper in its own file (`search quality`, one step after the known reading). With less it isn't played, nothing
+  takes its place, and the page says why (`read.py`, `sits`).
+- `last` names tables that wait until everything else is done, a group and a part each. If a run's time ends, only they are missing.
+- **Who is a stranger** is asked for each version by itself: a file whose own cards are a table's cards never counts that table as a stranger's, and never sits at a table of its own copies. The two
+  full-size strangers are counted for each version too.
 - **The small stranger is trained once**, in the trial. Later exams ask for that same file by its sha256
   (`exam/trial/results/exam-prepared.json`) and fetch it from the bucket.
 
@@ -281,6 +300,8 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
+**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
+
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
 ### Use of the tables
@@ -336,6 +357,9 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
 | 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
 | 1,316,634 | Its known reading |
+| 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
+| 1,316,638 | A first try at the time that river search takes in bigger pots, stopped early (`exam/outside/`) |
+| 1,316,639 | How much one session says for search on the river, and how long the council thinks on the outside bot's file (`exam/outside/`) |
 | 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading); its free check 1,316,648 |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
 | 1,316,640, 1,316,641, 1,316,643 | A small whole run with the real outside bot: test 1, test 2, the known reading |

@@ -10,6 +10,7 @@ import os
 import random
 import sys
 from collections import Counter
+from typing import Optional
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 5))
 sys.path.insert(0, ROOT)
@@ -43,7 +44,9 @@ CASES = {
 }
 
 
-def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> dict:
+def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random, base_spread: Optional[dict] = None) -> dict:
+    """One made-up exam. ``base_spread``: R4's against R+, if it isn't ``R4_SPREAD``."""
+    R4_SPREAD = base_spread or globals()["R4_SPREAD"]
     out = {"tables": {}, "turned": {}, "old": {}, "b0": {}, "attacks": {}, "br6": None, "same tree": None, "illegal": 0, "missing": []}
     for part, tables in (("strong", r["pool"]), ("weak", r["weak"]), ("turned", r["turned"])):
         for t in tables:
@@ -55,7 +58,7 @@ def drawn(r: dict, cfg: dict, true: dict, spread: dict, rng: random.Random) -> d
                 a, b = spread[k] / root * rng.gauss(0, 1), R4_SPREAD[k] / root * rng.gauss(0, 1)
                 # Against R+ both differences count: the council's from R4 and R4's from R+.
                 tests[test] = {"best": R.Fig(more + a, spread[k] / root), "fixed": R.Fig(more + base + a + b, math.hypot(spread[k], R4_SPREAD[k]) / root), "hands": 0}
-            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in cfg["strangers"], "tests": tests}
+            out["turned" if part == "turned" else "tables"][t] = {"part": part, "stranger": t in r["strangers"], "tests": tests}
     for s, limit in R.LIMITS.items():
         figs, total, n, sd = [], 0.0, 0, math.hypot(spread[s], R4_SPREAD[s])
         for share, _ in R.LOOKS:

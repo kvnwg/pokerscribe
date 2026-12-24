@@ -1,0 +1,144 @@
+The raw output behind COUNCIL_ON_B.md. B is the file B-local-2e10.plcp, read by our own reader (claude/outside-reader-1 at f06de705,
+before it was made faster and before it listed the moves in the server's order).
+
+1. The toy with the hole: five players who play our file as it would be without it. 40 sessions, cards 1,317,111. Open gates after
+10, 25, 50, 100, 150 and 300 hands. "wide": no answer for any hand after the flop in a pot that nobody raised before it; "thin": none for seven-deuce, anywhere.
+"forget true" writes nothing about a hand with a gap into the notes, "forget false" writes it with the gap in the player's favour.
+
+wide x?salt=1&home=seat forget true: open ["0.0%", "0.0%", "1.0%", "0.5%", "0.5%", "0.0%"]  won +0.09 +- 0.09
+wide x?salt=1&home=seat forget false: open ["0.0%", "0.0%", "0.0%", "0.0%", "0.0%", "0.0%"]  won +0.00 +- 0.00
+wide x?salt=1&home=seat&quiet=1 forget false: open ["0.0%", "0.0%", "0.0%", "0.0%", "0.0%", "0.0%"]  won +0.00 +- 0.00
+thin x?salt=1&home=seat&quiet=off forget false: open ["0.0%", "0.0%", "0.5%", "0.0%", "0.0%", "0.0%"]  won +0.00 +- 0.00
+thin x?salt=1&home=seat forget true: open ["0.0%", "0.0%", "0.0%", "0.0%", "0.0%", "0.0%"]  won +0.00 +- 0.00
+thin x?salt=1&home=seat forget false: open ["0.0%", "0.0%", "0.0%", "0.0%", "0.0%", "0.0%"]  won +0.00 +- 0.00
+
+2. The same toy with the first version of the treatment, 24 sessions, cards 1,316,935 ("TOLD": quiet, and nothing written):
+
+no hole, against copies: council minus plain +0.00 +- 0.00; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole, against copies: council minus plain +0.00 +- 0.00; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole, against the player without: council minus plain +14.27 +- 2.96; open after 1: 10.0%, 10: 20.0%, 25: 26.7%, 50: 30.8%, 100: 63.3%, 150: 83.3%, 300: 94.2%
+hole TOLD, against the player without: council minus plain -0.04 +- 0.04; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+hole TOLD, against copies: council minus plain -0.04 +- 0.04; open after 1: 0.0%, 10: 0.0%, 25: 0.0%, 50: 0.0%, 100: 0.0%, 150: 0.0%, 300: 0.0%
+
+3. How often a gap comes up on B (examples/gaps.rs):
+
+formula, tables 1316638, cards 1317130: 30000 hands, 41757 decisions of ours, 0.292% without a stored answer; 146612 hands of others
+a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others
+             0.0% | 0.251% | 0.378% | 0.616%
+             0.1% | 0.228% | 0.354% | 0.550%
+             1.0% | 0.208% | 0.340% | 0.497%
+             2.0% | 0.196% | 0.330% | 0.476%
+             5.0% | 0.184% | 0.319% | 0.446%
+            10.0% | 0.182% | 0.316% | 0.422%
+            20.0% | 0.177% | 0.311% | 0.387%
+            50.0% | 0.158% | 0.299% | 0.325%
+            90.0% | 0.144% | 0.295% | 0.261%
+amateur, tables 1316638, cards 1317130: 30000 hands, 43342 decisions of ours, 0.233% without a stored answer; 147366 hands of others
+a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others
+             0.0% | 0.212% | 0.314% | 0.856%
+             0.1% | 0.196% | 0.298% | 0.757%
+             1.0% | 0.185% | 0.288% | 0.679%
+             2.0% | 0.180% | 0.284% | 0.658%
+             5.0% | 0.171% | 0.277% | 0.626%
+            10.0% | 0.148% | 0.265% | 0.587%
+            20.0% | 0.132% | 0.256% | 0.540%
+            50.0% | 0.115% | 0.245% | 0.489%
+            90.0% | 0.078% | 0.233% | 0.425%
+learned, tables 1316638, cards 1317130: 30000 hands, 42205 decisions of ours, 0.225% without a stored answer; 146512 hands of others
+a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others
+             0.0% | 0.192% | 0.289% | 0.490%
+             0.1% | 0.163% | 0.263% | 0.432%
+             1.0% | 0.147% | 0.249% | 0.395%
+             2.0% | 0.142% | 0.244% | 0.377%
+             5.0% | 0.140% | 0.242% | 0.356%
+            10.0% | 0.135% | 0.237% | 0.338%
+            20.0% | 0.126% | 0.232% | 0.321%
+            50.0% | 0.114% | 0.232% | 0.297%
+            90.0% | 0.092% | 0.225% | 0.272%
+copies, tables 0, cards 1317130: 30000 hands, 47806 decisions of ours, 0.000% without a stored answer; 147975 hands of others
+a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others
+             0.0% | 0.000% | 0.000% | 0.002%
+             0.1% | 0.000% | 0.000% | 0.001%
+             1.0% | 0.000% | 0.000% | 0.001%
+             2.0% | 0.000% | 0.000% | 0.001%
+             5.0% | 0.000% | 0.000% | 0.000%
+            10.0% | 0.000% | 0.000% | 0.000%
+            20.0% | 0.000% | 0.000% | 0.000%
+            50.0% | 0.000% | 0.000% | 0.000%
+            90.0% | 0.000% | 0.000% | 0.000%
+stations, tables 0, cards 1317130: 6000 hands, 10455 decisions of ours, 33.123% without a stored answer; 30000 hands of others
+a gap in more than | decisions, others' moves | decisions, ours or others' | hands of others
+             0.0% | 34.634% | 36.136% | 91.573%
+             0.1% | 34.558% | 36.059% | 90.613%
+             1.0% | 34.051% | 35.552% | 87.790%
+             2.0% | 33.773% | 35.294% | 86.767%
+             5.0% | 33.582% | 35.141% | 84.840%
+            10.0% | 33.027% | 34.672% | 82.627%
+            20.0% | 32.367% | 34.232% | 79.120%
+            50.0% | 31.286% | 33.821% | 70.660%
+            90.0% | 24.792% | 33.219% | 52.863%
+
+4. The council on B, 8 sessions a kind, to measure the time and not the strength (examples/lab.rs):
+
+formula, tables 1316638, cards 1317130: 8 sessions, 2400 hands an arm, 120 s
+plain                                                        played  +50.78 ± 22.27  priced   +0.00 ±  0.00  changed  0.00%    0.051 ms a move
+                                                             0.36% of its moves without a stored answer
+salt=1&home=seat                                             played   +1.90 ±  8.28  priced   +0.66 ±  4.27  changed  4.91%   57.827 ms a move
+                                                             0.43% of its moves without a stored answer
+salt=1&home=seat&quiet=1                                     played   +1.90 ±  8.28  priced   +0.66 ±  4.27  changed  4.91%   39.298 ms a move
+                                                             0.43% of its moves without a stored answer
+salt=1&home=seat&quiet=off                                   played   -5.18 ±  9.55  priced   +0.08 ±  4.73  changed  5.01%   36.394 ms a move
+                                                             0.28% of its moves without a stored answer
+one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes
+plain                                                           0.005     0.18     1.10    11.29  0 and 0 of 3309  0.000
+salt=1&home=seat                                                8.079    54.16   100.34   177.53  0 and 0 of 3239  44.034
+salt=1&home=seat&quiet=1                                        7.599    20.58    36.76   186.87  0 and 0 of 3239  30.054
+salt=1&home=seat&quiet=off                                      6.826    18.41    29.04   157.81  0 and 0 of 3234  28.220
+amateur, tables 1316638, cards 1317130: 8 sessions, 2400 hands an arm, 137 s
+plain                                                        played  +39.50 ± 23.35  priced   +0.00 ±  0.00  changed  0.00%    0.037 ms a move
+                                                             0.20% of its moves without a stored answer
+salt=1&home=seat                                             played   +3.64 ±  7.81  priced   +2.14 ±  7.85  changed  4.50%   66.674 ms a move
+                                                             0.21% of its moves without a stored answer
+salt=1&home=seat&quiet=1                                     played   +3.64 ±  7.81  priced   +2.14 ±  7.85  changed  4.50%   43.380 ms a move
+                                                             0.21% of its moves without a stored answer
+salt=1&home=seat&quiet=off                                   played   +3.64 ±  7.81  priced   +2.14 ±  7.85  changed  4.50%   43.098 ms a move
+                                                             0.21% of its moves without a stored answer
+one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes
+plain                                                           0.005     0.17     0.45    12.38  0 and 0 of 3501  0.000
+salt=1&home=seat                                                9.349    47.26    90.91   233.81  0 and 0 of 3403  52.188
+salt=1&home=seat&quiet=1                                        8.022    22.04    36.72   128.86  0 and 0 of 3403  33.685
+salt=1&home=seat&quiet=off                                      8.053    19.32    26.97    94.03  0 and 0 of 3403  33.930
+learned, tables 1316638, cards 1317130: 8 sessions, 2400 hands an arm, 108 s
+plain                                                        played  +45.24 ± 19.86  priced   +0.00 ±  0.00  changed  0.00%    0.027 ms a move
+                                                             0.29% of its moves without a stored answer
+salt=1&home=seat                                             played   -6.97 ± 11.23  priced   +2.01 ±  3.27  changed  3.91%   49.476 ms a move
+                                                             0.30% of its moves without a stored answer
+salt=1&home=seat&quiet=1                                     played   -6.97 ± 11.23  priced   +2.01 ±  3.27  changed  3.91%   34.995 ms a move
+                                                             0.30% of its moves without a stored answer
+salt=1&home=seat&quiet=off                                   played   -7.37 ± 11.14  priced   +2.22 ±  3.30  changed  4.00%   35.468 ms a move
+                                                             0.27% of its moves without a stored answer
+one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes
+plain                                                           0.005     0.15     0.32     2.47  0 and 0 of 3395  0.000
+salt=1&home=seat                                                6.683    33.11    63.68   217.46  0 and 0 of 3329  39.166
+salt=1&home=seat&quiet=1                                        6.063    16.30    26.60    63.08  0 and 0 of 3329  27.837
+salt=1&home=seat&quiet=off                                      6.077    15.89    23.74    56.03  0 and 0 of 3327  28.480
+
+The safer version's trial (pays=0.06&credit=7.5), read by read.py --beside= against the first trial, 24 December 2026, 16:43 UTC:
+salt=1&home=seat&pays=0.06&credit=7.5  priced  pays-formula.csv       167 sessions  +11.45 ± 1.27
+salt=1&home=seat&pays=0.06&credit=7.5  priced  pays-amateur.csv       167 sessions  +11.81 ± 1.41
+salt=1&home=seat&pays=0.06&credit=7.5  priced  pays-learned.csv       167 sessions  +8.52 ± 1.27
+salt=1&home=seat&pays=0.06&credit=7.5  priced  average of the kinds   +10.59 ± 0.83  z +12.82  pays on B
+salt=1&home=seat&pays=0.06&credit=7.5  played  pays-formula.csv       167 sessions  +10.95 ± 1.79
+salt=1&home=seat&pays=0.06&credit=7.5  played  pays-amateur.csv       167 sessions  +11.78 ± 1.89
+salt=1&home=seat&pays=0.06&credit=7.5  played  pays-learned.csv       167 sessions  +7.30 ± 1.80
+salt=1&home=seat&pays=0.06&credit=7.5  played  average of the kinds   +10.01 ± 1.09  z +9.17
+minus the other  priced  pays-formula.csv       167 sessions  -3.36 ± 0.68
+minus the other  priced  pays-amateur.csv       167 sessions  -4.14 ± 0.87
+minus the other  priced  pays-learned.csv       167 sessions  -3.51 ± 0.60
+minus the other  priced  average of the kinds   -3.67 ± 0.38
+share kept       priced  average of the kinds   74.3% ± 2.4%
+minus the other  played  pays-formula.csv       167 sessions  -2.58 ± 1.04
+minus the other  played  pays-amateur.csv       167 sessions  -4.14 ± 1.31
+minus the other  played  pays-learned.csv       167 sessions  -2.28 ± 1.13
+minus the other  played  average of the kinds   -3.00 ± 0.63
+share kept       played  average of the kinds   77.0% ± 4.2%
