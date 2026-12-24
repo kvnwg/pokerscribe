@@ -1,7 +1,7 @@
 # The council's exam: the questions that a plain file doesn't raise
 
 Beside `PLAN.md`. Every figure here is from the lab, 24 December 2026, $0, if nothing else is said: small files, 12 models of each kind, tuning seeds 1,316,642 and
-1,316,649. The council is the one with memory. Most runs had a hedge of 0.6, because they ran before 0.3 was settled.
+1,316,649. The council is the one with memory. Most runs had a hedge of 0.6, because they ran before 0.3 was settled. The frozen version has 0.3 (`../../council/FROZEN.md`).
 
 ## Speed, memory, attackers
 
@@ -40,7 +40,8 @@ done this in the lab (`PLAN.md`). It isn't in the exam, because the exam's rules
 So at a stranger the gate lets about one move in ten through, at route L one in five. In sessions of 3,000 hands it is less than half of that.
 
 **Does the hedge change what it loses there? Not visibly.** On the same 80 sessions among five lab strangers with 200 card groups the council read +0.1 ± 0.7 against the file alone at a
-hedge of 0.3, and 0.0 ± 0.8 at 0.6. An earlier 60 sessions at 0.6 read -0.6 ± 0.5. The gate keeps nearly every move out, so there is little left for the hedge to do.
+hedge of 0.3, and 0.0 ± 0.8 at 0.6. An earlier 60 sessions at 0.6 read -0.6 ± 0.5. The
+council's own session read +0.4 ± 0.3 over 200 sessions at 0.3, with 1 or 2 moves in 1,000 changed. The gate keeps nearly every move out, so there is little left for the hedge to do.
 
 **What if somebody knows the council and fakes weakness?** Not in the exam. The lab's figure stands beside every verdict (`PLAN.md`).
 

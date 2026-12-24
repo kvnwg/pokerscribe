@@ -255,7 +255,7 @@ COUNCIL_ON = BEST
 # limit (on a slower machine it would play other moves), a kind of model left out, frozen notes, and the file, its card
 # tables and its reading rules, which the config names itself. Without memory (notes and gate off) it doesn't come here either:
 # fcpa6 wins 11 to 15 bb/100 more from it, whatever its hedge (docs/research/runs/council/PLAN.md).
-COUNCIL_OPTIONS = {"salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on", "gate": "on", "hedge": r"0\.\d+|1"}
+COUNCIL_OPTIONS = {"kinds": "GTDR", "salt": r"\d+", "home": "seat", "asked": r"[1-9]\d*", "set": r"\d+", "notes": "on", "gate": "on", "hedge": r"0\.\d+|1"}
 COUNCIL_MORE = {"loudest": r"\d+(\.\d+)?"}         # a switch that stays off unless it is named
 FIGURE = r"\+(\d+\.\d) ± \d+\.\d"
 
@@ -303,7 +303,7 @@ def council(seed: int = COUNCIL_SEED, made_up: Optional[dict] = None) -> dict:
     cfg["agents"]["council"] = "council:{%s}&map=1&%s" % (on, x["options"])
     each = float(re.fullmatch(FIGURE, x["fakes weakness"])[1]) / 5
     cfg["rows"]["council"].update(sessions=COUNCIL_SESSIONS, beside=[
-        f"**Somebody who knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
+        f"**Somebody who has our file, knows the council and fakes weakness doesn't sit here.** In the lab such a player won {x['fakes weakness']} bb/100 more over a "
         f"session from five councils than from five plain files ({x['how']}). That is about {each:.1f} from each council. The figures at the weak "
         "tables are for five opponents together too: about a fifth of them is what the council wins more from each truly weak player.",
         "The two attackers are strangers to it in every hand, so its notes stay empty and they meet the file underneath. **What they say is about "

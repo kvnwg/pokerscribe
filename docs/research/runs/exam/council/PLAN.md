@@ -1,16 +1,17 @@
 # The council's exam: does the council on R4 beat R4 alone?
 
 **The question.** The council (`engine/crates/council`) plays R4's strategy and leaves it when copies of weaker players say that another move
-wins more. Is R4 with the council better than R4 alone? **Not launched. Two things are missing: its settings (`settings.json`, filled by its own session
-once they are frozen) and the owner's decisions below.** After that the launch takes minutes (`LAUNCH.md`).
+wins more. Is R4 with the council better than R4 alone? **Not launched. Its settings are frozen (`../../council/FROZEN.md`,
+24 December, 10:35 UTC) and stand in `settings.json`. Only the owner's word is missing (below).** After that the launch takes minutes (`LAUNCH.md`).
 
 **Which council.** The one *with memory* at a hedge of 0.3: it keeps notes on each player, and a gate stays shut until somebody looks weak. 12 models of each kind, no time limit.
+Its session suggested R+ as the file underneath. This exam takes R4, which became today's best on the same morning. The reason is the same: whatever it then wins more comes from the council.
 The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to 15 bb/100 more from it, and the exam allows 10 (`../../council/PLAN.md`).
 
 ## Needs a decision (the owner)
 
 1. **Is it enough that the attackers never see the council itself?** They are strangers in every hand, so its notes stay empty and they play against R4. The
-   lab has played the attack that the exam can't: somebody who knows the council limps at every chance for 5 hands, then strikes. That wins **18.4 ± 4.3 bb/100 more**
+   lab has played the attack that the exam can't: somebody who has our file and knows the council limps at every chance for 5 hands, then strikes. That wins **18.4 ± 4.3 bb/100 more**
    over the session from five councils, so about 3.7 from each. The council's own line is 5 for all five. From each truly weak player one council wins about 3 more
    (13.7 and 17.3 from five, in the lab). By that sum it pays as long as fewer than about 4 in 10 of the players who look weak are fakers. *My advice:* pay for this exam only if this sentence is worth having: "R4 with the council wins more from weaker
    players and loses nothing to strong ones, as long as nobody plays against the council on purpose." If the council must also hold against somebody who knows it, no exam
@@ -24,7 +25,7 @@ The version without memory is out for good: whatever its hedge, fcpa6 wins 11 to
 
 | What | Setting |
 | --- | --- |
-| The version | The council on R4, with memory. Its session names the exact settings |
+| The version | The council on R4, with memory, as frozen in `../../council/FROZEN.md` |
 | Today's best | R4 alone, in the same seat on the same cards. A win is a win over it |
 | The fixed file | R+, in the same seat too. The attackers are read against it |
 | Strong files | R4, the small stranger, the outside bot, our second stranger. Both seatings |
@@ -46,14 +47,14 @@ answered in `QUESTIONS.md`.
 
 | The page says | In plain words | What happens |
 | --- | --- | --- |
-| adopt | It clearly beats R4 alone, twice on fresh cards, and breaks no limit | The bot is R4 with the council. The sentence about fakers below goes with every word about it |
+| adopt | It clearly beats R4 alone, twice on fresh cards, and breaks no limit | The bot is R4 with the council, for tables of weaker players. Its label: "Wins about 3 bb/100 from each weak player. Somebody who has our file and knows this rule can take about as much back. Off when that is possible." |
 | don't adopt | **Refused**: it breaks a limit. Or **not shown**: no clear win | R4 alone stays. The council isn't tried again with other settings on these seeds |
 | not yet | Something is missing, or a figure is too loose to say | No answer. R4 alone stays. More cards only with a new plan |
 | (the exam itself is at fault) | A check of the exam on itself failed | No answer about anybody. The owner hears it first |
 
 **With every verdict stands what the exam can't see**, printed by the page itself (`beside` in the config), for five opponents and for one:
 
-- **Somebody who knows the council and fakes weakness doesn't sit here.** What the lab found, bb/100 over a session (the council's own line is 5):
+- **Somebody who has our file, knows the council and fakes weakness doesn't sit here.** What the lab found, bb/100 over a session (the council's own line is 5):
   after acting weak for 10 hands +6.5 ± 1.8, after limping at every chance for 5 hands +18.4 ± 4.3. The notes stood still while the attacker struck, so this is on the
   high side.
 - **All those figures are for five councils or five weak players together.** For one opponent it is about a fifth. For the faker that is a guess and
@@ -61,7 +62,8 @@ answered in `QUESTIONS.md`.
 - **"Passed the attackers" is a sentence about R4 and not about the council.** The page says it in those words.
 - **The weak players are of the same three ideas as the council's own models**: formulas, written habits, players learned from hands. The numbers and the
   recorded hands are others (`engine/crates/council/data/README.md`), but the ideas aren't. So a win there is a win over players it can
-  picture. The seven old tables stand beside it.
+  picture. This version was also measured at these three kinds before (on other seeds), so they aren't new to its makers. The seven old tables stand beside it, and its session is testing it
+  now at a fourth kind that nobody there had seen (`../../council/PLAN.md`, "The blind check"). That answer belongs beside this page.
 
 ## The chances
 

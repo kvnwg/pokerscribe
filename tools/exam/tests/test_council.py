@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import re
 
 import pytest
 
@@ -11,7 +12,7 @@ from tools.exam import read as R
 from tools.exam.tests import made_up as M
 
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "council")
-WITH = "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3"
+WITH = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat"
 MADE_UP = {"options": WITH, "frozen in": "abc1234", "fakes weakness": "+12.0 ± 4.0", "how": "limping, made up", "owner on memory": "yes, made up"}
 
 
@@ -53,15 +54,23 @@ def test_the_repositorys_own_settings_are_empty_or_whole():
     """Empty until the council's session has frozen them. Then this test holds them to the same rules as any."""
     with open(MC.COUNCIL, encoding="utf-8") as f:
         mine = json.load(f)
-    if any(mine.values()):
+    if all(mine.values()):
         J.check_config(MC.council())
-    else:
-        with pytest.raises(SystemExit, match="still empty"):
-            MC.council()
+        return
+    with pytest.raises(SystemExit, match="still empty|owner's word"):
+        MC.council()
+    if not any(v for k, v in mine.items() if k != "owner on memory"):
+        return
+    # Frozen, and only the owner's word is missing: with it, this is the config. The council's own page names the same version.
+    cfg = MC.council(made_up={**mine, "owner on memory": "made up"})
+    J.check_config(cfg)
+    with open(os.path.join(J.ROOT, "docs", "research", "runs", "council", "FROZEN.md"), encoding="utf-8") as f:
+        name = next(x for x in f if x.startswith("council:FILE")).strip()
+    assert name == cfg["agents"]["council"].replace("{r4}", f"FILE?tables=DIR&read={MC.READ}")
 
 
 def test_settings_that_are_refused(filled):
-    for wrong, words in (("&limit=250", "limit=250 isn't allowed"), ("&kinds=GTD", "kinds=GTD isn't allowed"), ("&tables=k", "tables=k isn't allowed"),
+    for wrong, words in (("&limit=250", "limit=250 isn't allowed"), ("&kinds=GTD", "kinds=GTD isn't allowed"), ("&kinds=none", "kinds=none isn't allowed"), ("&tables=k", "tables=k isn't allowed"),
                          ("&salt=2", "one named twice"), ("&loudest=loud", "loudest=loud isn't allowed")):
         assert words in refused(filled, options=WITH + wrong)
     assert "hedge not named" in refused(filled, options=WITH.replace("&hedge=0.3", ""))
@@ -135,7 +144,7 @@ def test_the_settings_and_the_files(filled, tmp_path, monkeypatch):
     def run(cmd, **_):
         if cmd[0] == "git":
             if cmd[1] == "diff":
-                assert cmd[3:5] == ["abc1234", "HEAD"] and "engine/crates/council/src" in cmd
+                assert cmd[3:5] == ["abc1234", "HEAD"] and set(kit.COUNCIL) <= set(cmd)
                 if moved is None:
                     raise kit.subprocess.CalledProcessError(128, cmd)
             out = "abc1234" if cmd[1] == "log" else "\n".join(moved) if cmd[1] == "diff" else "\n".join(f"?? {x}" for x in changed if any(x.startswith(p) for p in cmd[4:]))
@@ -163,6 +172,17 @@ def test_the_settings_and_the_files(filled, tmp_path, monkeypatch):
     changed.clear()
     filled(options=WITH.replace("0.3", "0.9"))       # settings changed after the config was written
     assert kit.sources(str(tmp_path)) == "SOURCES DIFFER: stop"
+
+
+def test_every_crate_the_council_uses_is_held_to_the_freeze():
+    seen, todo = [], ["council"]
+    while todo:
+        c = todo.pop()
+        if c not in seen:
+            seen.append(c)
+            with open(os.path.join(J.ROOT, "engine", "crates", c, "Cargo.toml"), encoding="utf-8") as f:
+                todo += re.findall(r'path = "\.\./([a-z0-9_-]+)"', re.split(r"\[(?:dev|build)-dependencies\]", f.read())[0])
+    assert sorted(seen) == sorted(program("prepare").CRATES)
 
 
 def answered(gains, fakes="+12.0 ± 4.0", **more):
@@ -193,7 +213,7 @@ def test_the_answer():
     # 9.0 from five is 1.8 from each, a faker takes 2.4: it pays below 1.8 / 4.2.
     assert "about +1.8 from each" in words and "fewer than about 43 in 100" in words
     page = R.page(R.reading(*answered(good)))
-    assert "What this exam can't see:\n\n- **Somebody who knows the council" in page and "| attacker BR6, not asked: it runs on plain files only" in page
+    assert "What this exam can't see:\n\n- **Somebody who has our file, knows the council" in page and "| attacker BR6, not asked: it runs on plain files only" in page
     assert page.index("With every word about council") < page.index("**The exam itself.**")
     assert said(good, fcpa6=15.0).startswith("**The council is refused.** best alone stays today's best.")
     assert said({**good, "turned": -2.0}).startswith("**The council is refused.**")
@@ -230,7 +250,7 @@ def test_the_small_whole_run(tmp_path):
     cfg = m.config(str(tmp_path))
     J.check_config(cfg)
     assert all(R.RANGES["tuning"][0] <= x <= R.RANGES["tuning"][1] for x in (*cfg["seeds"]["test"], cfg["seeds"]["attack"]))
-    assert cfg["agents"]["council"].startswith("council:{mid}&map=1&") and cfg["agents"]["nobody"] == cfg["agents"]["council"] + "&kinds=none"
+    assert cfg["agents"]["council"].startswith("council:{mid}&map=1&") and cfg["agents"]["nobody"] == cfg["agents"]["council"].replace("GTDR", "none")
     assert [n for n in cfg["rows"] if R.row_config(cfg, n)["version"]] == ["council", "nobody"]
     assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
 

@@ -28,7 +28,9 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
 SECOND_RUN = "stranger2"        # the run that trained our second stranger
-COUNCIL = ("engine/crates/council/src", "engine/crates/council/data")
+# What the council's moves come from: its own crate, and every crate of ours that it uses.
+CRATES = ("council", "abstract_game", "abstraction", "arena", "blueprint", "cfr", "eval", "format", "lbr", "nlhe")
+COUNCIL = [f"engine/crates/{c}/src" for c in CRATES] + ["engine/crates/council/data"]
 
 
 def config() -> dict:
@@ -101,7 +103,7 @@ def for_each(cfg: dict, row: dict) -> List[str]:
         return []
     won, lost = R.average(tests), float(re.search(MC.FIGURE, " ".join(row["config"]["beside"]))[1]) / 5
     out = (f"**For one opponent.** Here the council won {won.mean:+.1f} ± {won.se:.1f} more than {cfg['best']} alone from five weak players together, so about "
-           f"{won.mean / 5:+.1f} from each. Each player who knows it and fakes weakness would cost it about {lost:.1f}.")
+           f"{won.mean / 5:+.1f} from each. Each player who has our file, knows the council and fakes weakness would cost it about {lost:.1f}.")
     if won.mean > 0:
         out += (f" By that sum it pays as long as fewer than about {100 * won.mean / 5 / (won.mean / 5 + lost):.0f} in 100 of the players who look weak "
                 "are fakers.")

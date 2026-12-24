@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import read as R  # noqa: E402
 
-MADE_UP = {"options": "salt=1&home=seat&asked=12&set=0&notes=on&gate=on&hedge=0.3", "frozen in": "0000000", "fakes weakness": "+1.0 ± 1.0", "how": "made up",
+MADE_UP = {"options": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat", "frozen in": "0000000", "fakes weakness": "+1.0 ± 1.0", "how": "made up",
            "owner on memory": "made up"}
 # R4 over R+ in the first real exam (first/RESULTS.md). "ours": at the table of our own strong file, R+'s there and R4's here. "turned": what one
 # strong file wins more from five of them. The attackers: all three readings of R4 so far, weighted by their errors.
