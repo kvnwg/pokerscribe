@@ -11627,6 +11627,9 @@ Lab file, bb/100, one standard error, seeds 1,317,117, 1,317,128 to 130 and 1,31
   them at one table.
 - **Who leaves and comes back under a new name** gets the credit again: about 2 per 100 hands from one council alone (+1.7 ± 1.5, the highest row +2.4 ± 2.7), 7 to 11 from five. A credit that grows with the hands would close it.
 - **It costs 4.4 at the weak tables**, more than 2, so which of the two is used is the owner's decision. Frozen at 97198bb2 (`runs/council/FROZEN_PAYS.md`). Nothing is adopted.
+- **The attack test with search on the river in the same bot** (`&river=0.2`, code on a branch, not in main; the same deals, seeds 1,317,150, 155 and 156): the bar of 5 holds, **+3.6 ± 1.3** for the best of three attacks, counted against
+  the same bot with its gate shut; +1.4 ± 1.2 against the plain file, where the version without the river has +1.6 ± 1.1. River search makes the shut bot harder to hit (fcpa6 wins 0.20 ± 0.04 big blinds a hand less from five) and a faker who
+  limps switches most of that off. `runs/council/PLAN.md`, "The attack test again".
 
 ## X32: does search beat strong strangers? It carries over, in the lab (23 Dec 2026, $0)
 
