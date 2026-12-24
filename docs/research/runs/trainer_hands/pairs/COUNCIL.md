@@ -1,6 +1,33 @@
 # Does the bigger tree still win more once the council sits on both files? ($0)
 
-Written on 24 December 2026, 20:15 UTC, before a hand of it was played and before anything of the six pairs was read. The question and the rule are the manager's. **RESULT: open.** Ready since 20:55 UTC, the machines wait for the manager's word.
+**RESULT: yes, part C holds. +3.03 ± 0.45 bb/100** for the bigger tree over the exam's three weak kinds, with the safer council on both files. The rule asks for more than 2 errors (0.89). Read once, 24 December, 22:29 UTC, all six machines complete.
+The whole output is in `council-reading.txt`, the machines' lines in `lines/`.
+
+| Bigger tree minus today's, bb/100 | Lowest pair | Highest pair | Together |
+| --- | --- | --- | --- |
+| **Under the council, the three weak kinds** | +1.38 | +4.30 | **+3.03 ± 0.45** |
+| `formula` | +1.18 | +6.07 | +4.16 ± 0.75 |
+| `amateur` | -0.73 | +5.16 | +2.96 ± 0.92 |
+| `learned` | +1.10 | +2.91 | +1.96 ± 0.48 |
+| Without the council, the same machines | +1.43 | +2.06 | +1.81 ± 0.09 |
+| By the chips instead of the pricing | +2.14 | +4.49 | +3.14 ± 0.56 |
+| Half weak kinds under the council, half strangers | +0.70 | +2.26 | +1.57 ± 0.24 |
+
+| What the council adds, priced | To today's tree | To the bigger tree |
+| --- | --- | --- |
+| The three together | +12.33 ± 0.30 | +13.54 ± 0.32 |
+| `formula` | +13.37 ± 0.52 | +14.68 ± 0.53 |
+| `amateur` | +13.28 ± 0.60 | +14.67 ± 0.80 |
+| `learned` | +10.34 ± 0.45 | +11.28 ± 0.54 |
+| Moves changed | 3.2% | 3.3% |
+
+- **The council takes nothing of the lead away.** The worry was that both win the same money. By the figures 167% of the lead is left: the lead without it, +1.81, plus the +1.21 ± 0.46 that the council adds more to the bigger tree.
+- **That the lead grows isn't shown.** We asked whether it stays, not whether it grows. The +1.21 is 2.6 errors, and two of the six pairs show about none of it (-0.42 and +0.22). Safe to say: the lead stays. Why it might grow, I didn't look into.
+- **The answer doesn't hang on the extra or on the pricing.** Every pair is ahead (+1.38 to +4.30), and the plain chips say the same.
+- **The error is the spread between the pairs** (0.45). The luck of the cards alone is 0.37 (worked out afterwards). So the pairs lie apart about as far as the cards explain.
+- **It says nothing about a full-size file,** or about the council on strong players with this tree: see "What it can't show".
+
+*Everything below was written before the reading: on 24 December 2026, from 20:15 UTC, before a hand of it was played and before anything of the six pairs was read. The question and the rule are the manager's. The machines started at 20:52 UTC, the last one finished at 22:28.*
 
 **Why.** All of the bigger tree's gain is at weaker players, and there our council already wins about 10 bb/100. If the council takes most of that gain on both trees, a paid training of the bigger tree buys little for the bot we would
 field, and today's tree, stronger among strong players, is the better buy.

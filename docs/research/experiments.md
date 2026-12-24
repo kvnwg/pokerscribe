@@ -12002,6 +12002,16 @@ all at the same processor time. **`runs/trainer_hands/RESULTS.md`**, plan and ru
 - **So the question is the bigger tree**, which today's trainer learns too slowly. Six pairs of trainings on six free machines, rules written before (`runs/trainer_hands/pairs/README.md`). **RESULT: open.**
 - The paid plan for that case is ready, reviewed and rehearsed, not launched (`runs/trainer_hands/full_size/`): 120 minutes, about $5.08, cap $7.
 
+## The bigger tree keeps its lead with the safer council on top: part C holds (24 Dec 2026, $0)
+
+The six pairs of trainings again (bigger tree and today's, 128 hands a deal, 60 card groups, 40 minutes each), now with the safer council on both files. Rule written before: ahead by 2 errors over the exam's three weak kinds together.
+200 sessions of 300 hands a kind with the council, 20,000 without, on each of six machines. Seeds 1,316,686 to 1,316,691. **`runs/trainer_hands/pairs/COUNCIL.md`**, bb/100, bigger tree minus today's:
+
+- **It holds: +3.03 ± 0.45** (0.89 needed), ahead in every pair, +1.38 to +4.30. `formula` +4.16 ± 0.75, `amateur` +2.96 ± 0.92, `learned` +1.96 ± 0.48. By the plain chips +3.14 ± 0.56.
+- **The council takes nothing of the lead away.** Without it the lead is +1.81 ± 0.09 on the same machines. The council adds +12.33 ± 0.30 to today's tree and +13.54 ± 0.32 to the bigger one.
+- That it adds more to the bigger tree (+1.21 ± 0.46) wasn't the question, and two pairs show about none of it: not proven.
+- **Not measured:** full-size files with 200 card groups, and the council among strong players on this tree.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
