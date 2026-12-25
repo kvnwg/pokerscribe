@@ -3,6 +3,7 @@
 #   lab.sh build                 today's judges from the commit this branch began at (as ../tremble/programs/pair.sh builds them), and this branch's programs into $W/bin
 #   lab.sh cards                 the two card tables, the stranger, the evaluator's rows
 #   lab.sh train NAME SEED KINDS CHANCE        one training of 12 minutes: NAME-time.bps
+#   lab.sh council NAME KIND...  our best bot's council on the file, on the exam's sessions of these kinds: what it wins on top of the file, priced
 #   lab.sh judge NAME...         each file beside e0, on the same cards: among strangers, at the weak kinds and the folk, against fcpa6
 # Nothing else may run beside a training: it goes by the clock.
 set -uo pipefail
@@ -41,5 +42,12 @@ judge() {
   step weak-folk.$g.json $BIN/free_check --files "$files" --tables $W/k20 --at folk --seed $FOLK --sessions $SESSIONS --threads $T
   for x in $BASE "$@"; do step fcpa6-$x-time.txt $BIN/lbr6 --against "blueprint:$O/$x-time.bps?$R&tables=$W/k20" --settings fcpa6 --play "blueprint:$W/S-time.bps?$R&tables=$W/k20s" --deals $FCPA --seed $((SEED + 1)) --players 6 --threads $T --out $O/fcpa6-$x-time.json --deal-rows $O/fcpa6-$x-time.csv; done
   log "judged: $*"
+}
+council() {
+  local x=$1 t w how; shift; how=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['options'])" $D/../../../exam/outside/council-pays-first.json)
+  for t in "$@"; do w=$WEAK; [ $t = folk ] && w=$FOLK
+    [ -s $O/council-$t.$x.csv ] && continue
+    $BIN/lab --file "$O/$x-time.bps?tables=$W/k20&$R&map=1" --arms "$how" --table $t --tables $w --seed $w --sessions ${CSESSIONS:-500} --price ${PRICE:-120} --threads $T --out $O/one.csv > $O/council-$t.$x.txt 2>&1 \
+      && mv $O/one.csv $O/council-$t.$x.csv && log "council on $x at $t" || stop "council $x $t" $O/council-$t.$x.txt; done
 }
 "$@"

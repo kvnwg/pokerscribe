@@ -1,5 +1,6 @@
 """python3 -I read_weak.py FOLDER BASE FILE...    what lab.sh judged: every FILE minus BASE on the same cards, bb/100, ± one standard error of the cards alone.
-With a05, a10, a20, gr10 and td10 there it also reads the plan's rule (../README.md): the unrelated gain, the honest share, and which form is chosen."""
+With a05, a10, a20, gr10 and td10 there it also reads the plan's rule (../README.md): the unrelated gain, the honest share, and which form is chosen.
+read_weak.py council FOLDER BASE FILE...    what is left of a FILE's gain when it and BASE both carry the same council (lab.sh council)."""
 import array, csv, glob, json, math, os, sys
 
 KINDS = ("formula", "amateur", "learned", "folk")
@@ -32,7 +33,25 @@ def weak(o, base):
     return r
 def over(rows): return sum(x[0] for x in rows) / len(rows), sum(x[1] for x in rows) / len(rows)   # tables that share cards: errors added straight
 
+def council(o, base, files):
+    """With the council on both: the plain files' difference (many sessions) plus the difference of what the council wins on top of each (fewer, priced)."""
+    top = {(t, x): {int(q["session"]): float(q["priced"]) for q in csv.DictReader(open(p)) if q["arm"] != "plain"} for t in KINDS for x in [base] + files if os.path.exists(p := f"{o}/council-{t}.{x}.csv")}
+    W = weak(o, base); left = {}
+    print(f"| Minus {base} | at | the plain files | the council wins on {base} | on the file | left with the council on both |\n| --- |" + " --- |" * 5)
+    for x in files:
+        for t in KINDS:
+            if (t, x) not in top: continue
+            a, b, plain = top[t, x], top[t, base], W[t]["minus"][x]; assert a.keys() == b.keys(), "not the same sessions"
+            left[t, x] = plain, {k: a[k] - b[k] for k in a}; m = mean(list(left[t, x][1].values()))
+            print(f"| {x} | {t} | {show(plain)} | {show(mean(list(b.values())))} | {show(mean(list(a.values())))} | {show((plain[0] + m[0], math.hypot(plain[1], m[1])))} |")
+    if any((t, w) not in left for t, w in UNRELATED.items()): return
+    L = [left[t, w] for t, w in UNRELATED.items()]; plain = over([x[0] for x in L])
+    more = mean([sum(x[1][k] for x in L) / 4 for k in L[0][1]])   # session by session, because the kinds share their cards
+    m, e = plain[0] + more[0], math.hypot(plain[1], more[1])
+    print(f"\nUnrelated gain, plain {show(plain)}; the council wins {show(more)} more on the file than on {base}; left with the council on both {show((m, e))}: " + ("NOT KNOWN YET, the error is above 1" if e > 1 else "DEAD for our best bot" if m < 1 or m < 2 * e else "ALIVE"))
+
 def main():
+    if sys.argv[1] == "council": return council(sys.argv[2], sys.argv[3], sys.argv[4:])
     o, base, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     E, S, W = {x: edge(o, x) for x in [base] + files}, {x: six(o, x) for x in [base] + files}, weak(o, base)
     own = lambda x, t: W[t]["files"][f"{x}-time"]["bb_per_100"]

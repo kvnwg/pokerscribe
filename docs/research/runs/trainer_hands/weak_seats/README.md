@@ -29,6 +29,30 @@ This is the restricted Nash response of Johanson, Zinkevich and Bowling (2007) a
 1. `cfr`: another player's move can come from outside, off unless asked for.
 2. `blueprint`: the bridge from a decision point of the tree to a real hand (betting so far, board, whose turn), and from a model's move to a move of the tree. A bet that isn't on the menu is read as the exam reads a real one: between two sizes by the pseudo-harmonic mapping, all in or nearly all in as the menu's all-in (`never-all-in+near-all-in`).
 3. `council`: the population.
+4. The lab: `programs/lab.sh` (every step) and `programs/read_weak.py` (every figure and the rule).
+
+## What is built and checked (11:00 UTC)
+
+| Check | Result |
+| --- | --- |
+| Without weak seats, and with p = 0, a run is bit for bit today's | Holds, in both number formats and on several threads |
+| A player from outside learns nothing and adds nothing to the average | Holds |
+| Trained against a known mixture, the trainer finds the right answer to that mixture | Holds |
+| At 400 random points of this tree for each kind, 400 draws each: the moves drawn in the trainer are the shares that the model says | Holds: off by 0.94 (G), 0.95 (T), 0.80 (D) and 0.86 (R) times what luck alone gives |
+| Who sits down: p, the kinds and the players each get their share | Holds |
+
+**One thing G does by itself.** An invented player guesses its hand's place from 20 random hands, as in the council. So at one point its shares wobble around the formula (3.9 times luck). Over all points they are equal: 58.6, 31.7 and 9.7% against 58.7, 31.7 and 9.7%.
+
+**Speed,** the pilot's trainer on 4 threads with nothing beside it, taking turns on one solver, 8 seconds a turn, two turns:
+
+| p | Rounds a second | Against none |
+| --- | --- | --- |
+| 0 | 11,265 and 11,267 | |
+| 0.05 | 11,604 and 10,682 | about 1% fewer |
+| 0.1 | 10,504 and 10,276 | 8% fewer |
+| 0.2 | 9,627 and 9,164 | 17% fewer |
+
+Far from a third. A model is asked for one hand only, and what it knows of a street is kept while the deal lasts. The first turns are a little quick, because a fresh solver has seen little. The rounds of the real trainings stand below.
 
 ## The pilot: the plan, written before any figure (10:42 UTC)
 
