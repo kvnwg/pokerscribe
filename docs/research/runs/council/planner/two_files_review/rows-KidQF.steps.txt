@@ -21,3 +21,17 @@
 2026-12-25T22:43:25Z strong/outside.T-gr10-0.05-0.11.b23.csv (60 s)
 2026-12-25T22:44:26Z strong/outside.V-gr10-0.06-0.20.b23.csv (61 s)
 2026-12-25T22:45:36Z strong/outside.T-td20-0.04-0.11.b23.csv (70 s)
+2026-12-25T22:46:48Z strong/outside.V-td20-0.04-0.20.b23.csv (72 s)
+2026-12-25T22:46:48Z KidQF: early main ended
+2026-12-25T22:54:07Z strong/outside.today.b30.csv (46 s)
+2026-12-25T22:54:52Z strong/outside.today.b31.csv (45 s)
+2026-12-25T22:54:52Z prices: base T - 0.06 +14.5;base V - 0.16 +11.8;gr10 T 0.05 0.11 +12.8;gr10 V 0.06 0.20 +11.8;td20 T 0.04 0.11 +12.5;td20 V 0.04 0.20 +12.0
+2026-12-25T22:55:52Z strong/outside.T-gr10-0.05-0.11.b30.csv (60 s)
+2026-12-25T22:56:50Z strong/outside.V-gr10-0.06-0.20.b30.csv (58 s)
+2026-12-25T22:57:48Z strong/outside.T-td20-0.04-0.11.b30.csv (58 s)
+2026-12-25T22:58:46Z strong/outside.V-td20-0.04-0.20.b30.csv (58 s)
+2026-12-25T22:59:43Z strong/outside.T-gr10-0.05-0.11.b31.csv (57 s)
+2026-12-25T23:00:39Z strong/outside.V-gr10-0.06-0.20.b31.csv (56 s)
+2026-12-25T23:01:37Z strong/outside.T-td20-0.04-0.11.b31.csv (58 s)
+2026-12-25T23:02:34Z strong/outside.V-td20-0.04-0.20.b31.csv (57 s)
+2026-12-25T23:02:34Z KidQF: early main ended
