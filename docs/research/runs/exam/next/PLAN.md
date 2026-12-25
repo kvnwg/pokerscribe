@@ -1,11 +1,17 @@
 # The next exam: is the bigger tree's file better than R4, alone and with the safer council?
 
-**The questions.** The bigger tree's file, `big-tree` (`../../trainer_hands/full_size/PLAN.md`): does it become today's best, or does R4 stay? And the same file with our
-safer council on top, `big-tree-council`: is that our best own bot? **Not launched, and the file doesn't exist yet.** The owner says yes or no to its
-training and to this exam. Once the training has passed, this exam takes minutes to start (`LAUNCH.md`).
+**Read on 25 December 2026: both are adopted by the rules below, and the owner chose `big-tree` with the council as our best bot. `RESULTS.md`.** The switch in `settings.json` is back on "no" until the next version is ready.
 
-**The council's version sits only if the switch in `settings.json` says "yes".** It says "no" until the two free tests on the bigger tree's lab files have passed: somebody who
-knows the council's rule, and the five strangers. With "no" nothing changes for the plain file: it sees the same cards at the same tables, and a test holds that.
+**The questions.** The bigger tree's file, `big-tree` (`../../trainer_hands/full_size/PLAN.md`): does it become today's best, or does R4 stay? And the same file with our
+safer council on top, `big-tree-council`: is that our best own bot? **Launched on 25 December 2026, 08:22 UTC, from commit `f53015b2`**, with the owner's yes ("Start all three", 03:29 UTC). The file is the longest of
+`../../trainer_hands/full_size/RESULTS.md`; its name, size and sha256 are in `file.json`.
+
+**The council's version sits only if the switch in `settings.json` says "yes", and since 25 December 2026 it does.** The two free tests on the bigger tree's lab files hold (`../../trainer_hands/council_tricks/README.md`):
+
+- **Somebody who holds the file, knows the council's rule and fakes weakness:** the best trick is worth +0.8 ± 0.5 bb/100 over a session, upper 95% bound +1.7, where 5 is allowed.
+- **Among strong files:** the council minus the plain file is +0.11 ± 0.12 in chips and -0.02 ± 0.06 priced over 1,200 sessions. At the real stranger alone: +0.22 ± 0.24 and -0.06 ± 0.13. More than -1 after two errors was wanted.
+
+Both were read on one pair of lab files, not on two as planned. The luck of one training is large, so that says less. If the switch goes back to "no", nothing changes for the plain file: it sees the same cards at the same tables, and a test holds that.
 
 | What | Setting |
 | --- | --- |
@@ -144,8 +150,10 @@ seeds 1,316,654 to 1,316,657. **The figures say nothing about any full-size file
 - **With the switch on "no" the plain file's tables are the same to the last digit**: all 36 tables of the file and of `twin`, both tests and both seatings.
 - **The page gives an answer for each version.** Both won clearly at the weak tables (+3.21 ± 0.53 and +18.53 ± 1.91 over the lab's R4), and neither got a verdict: the outside bot's tables have only 60 sessions there,
   too few for the limits among strong files. The page says so, and that nothing more will come.
-- **Today's engine plays the frozen council's very hands** (`same_council.py`). The council was frozen in commit 97198bb2, and the engine has changed since (#380, #382). The build of that day played the run's council tables again: 14 tables, 528 sessions,
-  every seat the same to the last digit, and in 367 of them the council played moves of its own. So the mark of today's code stands in `settings.json`, and step 2 of the launch refuses any other code.
+- **Today's engine plays the frozen council's very hands** (`same_council.py`). The council was frozen in commit 97198bb2, and the engine has changed since: #380, #382, the play table (#383) and the trainer's repair for many cores (#386). Each time the build
+  of that day and the new one played the same council's tables: 14 tables, 528 sessions, every seat the same to the last digit, and in about 370 of them the council played moves of its own. **The mark in `settings.json` is that of main with #386 in it.**
+  Step 2 of the launch refuses any other code. The mark covers the `src` folders of the council's crate and of the 11 crates that it uses, and the council's data. It doesn't see a changed version in
+  `engine/Cargo.lock`, a changed `Cargo.toml`, `eval/build.rs` or `arena/agents.json`: hold such changes back until the exam has run, or replay.
 - **`off6` runs and is read.** It wins 18.69 ± 10.83 more from the bigger tree's file than from the lab's R4. Those are only 1,000 deals, too few to say how much; the exam plays 100,000.
 
 ## Trade-offs

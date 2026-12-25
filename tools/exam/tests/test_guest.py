@@ -25,6 +25,12 @@ MADE_UP = {"versions": {"b": "yes", "b-council": PAGE, "b-river": MC.OUT, "r4-ri
 WORD = {**MADE_UP, "versions": {**MADE_UP["versions"], "b-river": B_RIVER}, "owner on two steps": "yes, in two steps"}
 
 
+@pytest.fixture(autouse=True)
+def that_days_best(monkeypatch):
+    """The second exam was made and read while R4 was today's best (24 December 2026), and its pages name it."""
+    monkeypatch.setattr(MC, "BEST", "r4")
+
+
 def without(*names, settings=MADE_UP, **more):
     """The settings with some versions switched off, and everything that only they need left blank."""
     x = json.loads(json.dumps({**settings, **more}))

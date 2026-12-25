@@ -195,6 +195,18 @@ def test_budget_spent_before_the_trainer_starts(tmp_path):
     assert (mdir / "powered-off").exists()
 
 
+def test_the_trainer_hears_when_the_cap_would_stop_it(tmp_path):
+    # $3.6 an hour with everything, $1.80 spent by an earlier machine (half an hour, its last minute without a report), a cap of $5.40: an hour is left, less the margin of 10 minutes.
+    trainer = tmp_path / "says.py"
+    trainer.write_text("import json, os, time; print(json.dumps({'iterations': 1, 'left': float(os.environ['PSCLOUD_STOP_AT']) - time.time()}), flush=True)")
+    run_json, store, mdir = make_run(tmp_path, trainer=[sys.executable, str(trainer)], machine_per_hour=3.0, ip_per_hour=0.6, disk_per_hour=0,
+                                     budget_usd=5.4, budget_margin_seconds=600)
+    write_json(store, "sessions/old.json", {"session": "old", "started_at": 0.0, "last_seen_at": 1740.0, "machine_per_hour": 3.0, "ip_per_hour": 0.6})
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    assert abs([e["left"] for e in events(mdir) if "left" in e][0] - 3000) < 15
+
+
 # --- stop requests -------------------------------------------------------------------------------
 
 def test_stop_marker_during_the_run(tmp_path):
@@ -633,7 +645,8 @@ def test_small_results_go_up_while_a_kept_table_is_in_flight(tmp_path):
         ck = run.mdir / "checkpoints"
 
         def small_ones_up():
-            return all(run.object(n) == (ck / n).read_bytes() for n in SMALL_RESULTS) \
+            # The trainer writes the last of them only now: a file that isn't there yet isn't up yet.
+            return all((ck / n).is_file() and run.object(n) == (ck / n).read_bytes() for n in SMALL_RESULTS) \
                 and "the trainer exited with code 0" in run.log()
 
         local_test.wait_for(small_ones_up, 30, "the small results, beside the table's upload")

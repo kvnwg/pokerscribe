@@ -300,7 +300,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are spoken for:** 1,316,719 to 1,316,721 for the four versions of `docs/research/runs/exam/outside/`, and 1,316,722 to 1,316,724 for the version after them, with the same kit.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the next version:** 1,316,722 to 1,316,724. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -337,6 +337,9 @@ cargo run --release -p exam --example free_check -- --files a=A.bps,b=B.bps --ta
 In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a table, ready for
 `arena::play_sessions`.
 
+**The players as an open book** (`exam::open_book`): the exact chances of each move with every hand, for the five who sit at a tuning table, for others of the
+same maker, and for a table of the loosest amateurs (no table of the exam). It is a measuring tool for `docs/research/runs/council/room/`. It opens no judging table, and nothing that uses it may sit an exam.
+
 ## Tuning seeds used
 
 | Seed | Use |
@@ -345,6 +348,7 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,602 | A longer check of the same |
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
 | 1,316,604 to 1,316,606 | Tests |
+| 1,316,605, 1,316,608, 1,316,609, 1,316,654, 1,316,655 | How much the council leaves at weak tables (`docs/research/runs/council/room/`): trials, the three kinds, the confirming run, the very loose table, the blind kind (`gut`) |
 | 1,316,610 to 1,316,614 | Trying `exam play`, and the spread of a session |
 | 1,316,615 | More deals of wide-T against the two small files (is the small run's +91 real?) |
 | 1,316,616 | The thinking step on a file with 200 card groups, against a 10-group stranger, copies and the weak tables |
@@ -369,12 +373,13 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 | 1,316,660 to 1,316,662 | The bigger tree's free check: `formula`, `amateur`, `learned` (`docs/research/runs/big_tree/free_check/`) |
 | 1,316,663 to 1,316,665 | The same check with #302's files at 256 million iterations (`AT_256M.md` there) |
 | 1,316,669, 1,316,678, 1,316,683, 1,316,685 | Search on the river, lab tests in `docs/research/runs/search_next/`: 678 the match, 669 the same among five of the outside bot, 683 with the council in one bot, 685 the truth test. Pilots on 1,316,660 |
-| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before |
+| 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |
 | 1,316,684 | The safer council on the outside bot's file among five of our lab file (`docs/research/runs/outside_bot/council_on_b/STRONG.md`) |
 | 1,316,686 to 1,316,691 | The bigger tree with 128 hands a deal, six pairs of trainings: the three weak kinds, one seed a machine (`docs/research/runs/trainer_hands/pairs/`) |
-| 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, were never used |
+| 1,316,692 to 1,316,695 | A better guess of the others' hands for river search (`docs/research/runs/search_next/river/better/PLAN.md`): 692 choosing settings, 695 pilots; 693 and 694, for the test itself, weren't used there |
+| 1,316,605, 1,316,608 again, 1,316,693, 1,316,694 | Reading weak players better (`docs/research/runs/council/reading/`): trials, the known ones, bits of the candidates, their chips |
 | 1,316,696, 1,316,697 | Weak tables for softer versions of the new council, if a strike pays for itself (`docs/research/runs/council/room_safety/`) |
 | 1,316,699 | Trying `free_check` on a tiny file |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |

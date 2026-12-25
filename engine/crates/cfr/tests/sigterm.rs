@@ -9,9 +9,9 @@ mod common;
 
 use std::time::Duration;
 
-use cfr::{signal, Checkpoints, Mccfr, MccfrConfig, Sampling, Solver, Stop};
+use cfr::{signal, Checkpoints, Mccfr, MccfrConfig, Sampling, Sharing, Solver, Stop};
 use common::{run_state, TempDir};
-use toygames::Leduc;
+use toygames::{Leduc, Toy};
 
 extern "C" {
     fn getpid() -> i32;
@@ -77,6 +77,34 @@ fn sigterm_stops_the_run_which_saves_and_resumes_to_the_same_end() {
     let back = Mccfr::resume(Leduc::new(2), saves.path()).unwrap();
     assert_eq!(run_state(&back), run_state(&team));
     assert_eq!(back.config().threads, 4);
+
+    // Threads with copies of the busiest rows put what these gained into the shared rows
+    // before the save: the file holds every update.
+    signal::clear();
+    let toy = || Toy::new(Leduc::new(3));
+    let scale = 1_000.0;
+    let every = MccfrConfig::new(Sampling::EveryHand, 17).compact(scale);
+    let mut team = Mccfr::every_hand(toy(), every.threads(4), toy().layout());
+    team.set_sharing(Sharing {
+        patient: true,
+        merge_every: 1_000,
+    });
+    team.count_updates();
+    let sender = sigterm_in(Duration::from_millis(40));
+    let report = team.train(u64::MAX / 2, Some(&saves)).unwrap();
+    sender.join().unwrap();
+    assert_eq!((report.stop, report.saves), (Stop::Requested, 1));
+    assert!(team.copies().0 > 0 && team.iterations() > 1_000);
+    let back = Mccfr::resume_every_hand(toy(), toy().layout(), saves.path()).unwrap();
+    assert_eq!(back.iterations(), team.iterations());
+    let (mut regrets, mut strategies) = (0, 0.0);
+    back.for_each_set(|_, r, q| {
+        regrets += r.iter().map(|x| (x * scale).round() as i64).sum::<i64>();
+        strategies += q.iter().sum::<f64>();
+    });
+    let added = team.added();
+    assert_eq!(regrets, added.regrets);
+    assert!((strategies - added.strategies as f64).abs() < 1e-3);
 
     // A stop asked for by hand does the same as the signal.
     signal::clear();

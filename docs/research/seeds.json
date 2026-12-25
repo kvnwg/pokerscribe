@@ -682,8 +682,8 @@
     {
       "name": "outside-bot",
       "milestone": "later",
-      "seeds": [1316901, 1316950],
-      "use": "The match against an outside six-player bot (docs/research/runs/outside_bot/README.md), offline, at lab scale. 1,316,901 the lab file's training; 1,316,902 the 10,000 hands without an illegal move, played twice; 1,316,903 the outside bot against itself; 1,316,904 it against five calling stations; 1,316,905 one of ours among five of theirs and 1,316,906 one of theirs among five of ours; 1,316,907 and 1,316,908 the same two on fresh deals; 1,316,909 and 1,316,910 the same two with the outside bot's search on, if it is affordable; 1,316,911 a second training of the lab file; 1,316,912 debugging and speed, never read as a result. 1,316,913 to 1,316,950 the full-size match (docs/research/runs/outside_bot/full_size/PLAN.md), R4 and R+ on the same deals: 1,316,913 one of ours among five of theirs and 1,316,914 one of theirs among five of ours; 1,316,915 and 1,316,916 the same two on fresh deals; 1,316,917 its speed test, never read; 1,316,918 to 1,316,922 its dry run on lab files, never read; 1,316,923 to 1,316,950 held. Registered before any of them is used. On 24 Dec 2026 the checks of our own reader of the bot's file (docs/research/runs/outside_bot/READER.md) used two seeds outside this range by mistake, 1,316,800 (exam-judging) and 1,316,801 (exam-sealed): random players only, no version and no score; repeated on 1,316,912.",
+      "seeds": [1316901, 1316922],
+      "use": "The match against an outside six-player bot (docs/research/runs/outside_bot/README.md), offline, at lab scale. 1,316,901 the lab file's training; 1,316,902 the 10,000 hands without an illegal move, played twice; 1,316,903 the outside bot against itself; 1,316,904 it against five calling stations; 1,316,905 one of ours among five of theirs and 1,316,906 one of theirs among five of ours; 1,316,907 and 1,316,908 the same two on fresh deals; 1,316,909 and 1,316,910 the same two with the outside bot's search on, if it is affordable; 1,316,911 a second training of the lab file; 1,316,912 debugging and speed, never read as a result. 1,316,913 to 1,316,950 the full-size match (docs/research/runs/outside_bot/full_size/PLAN.md), R4 and R+ on the same deals: 1,316,913 one of ours among five of theirs and 1,316,914 one of theirs among five of ours; 1,316,915 and 1,316,916 the same two on fresh deals; 1,316,917 its speed test, never read; 1,316,918 to 1,316,922 its dry run on lab files, never read; 1,316,923 to 1,316,950 were held: 1,316,923 to 1,316,930 went to trainer-length on 24 Dec 2026, the rest is free again. Registered before any of them is used. On 24 Dec 2026 the checks of our own reader of the bot's file (docs/research/runs/outside_bot/READER.md) used two seeds outside this range by mistake, 1,316,800 (exam-judging) and 1,316,801 (exam-sealed): random players only, no version and no score; repeated on 1,316,912.",
       "registered_in": "docs/research/runs/outside_bot/README.md",
       "date": "2026-12-23"
     },
@@ -827,6 +827,17 @@
       "date": "2026-12-24"
     },
     {
+      "name": "train-on",
+      "milestone": "later",
+      "seeds": [
+        1317601,
+        1317700
+      ],
+      "use": "Can a training go on from a strategy file alone? Trainings, holds and matches of the pilot 1,317,601 to 1,317,639, of the reading on fresh trainings 1,317,640 to 1,317,700 (docs/research/runs/trainer_hands/train_on/README.md, $0). Weak kinds, if played, on the exam's tuning range. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_hands/train_on/README.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "council-big-tree",
       "milestone": "later",
       "seeds": [1317781, 1317800],
@@ -843,11 +854,81 @@
       "date": "2026-12-24"
     },
     {
+      "name": "many-cores",
+      "milestone": "later",
+      "seeds": [1317801, 1317840],
+      "use": "The trainer on many cores (docs/research/runs/many_cores/README.md): the speed test 1,317,801 (timed, never read for strength); the strength check on 4 threads at $0, today's way against the new one: the stranger's training 1,317,802 and its card tables 1,317,807, today's way 1,317,803 and 1,317,804, the new way 1,317,805 and 1,317,806, 64 threads that take turns at three lags 1,317,808 to 1,317,810, matches 1,317,811 to 1,317,815; the manager's own half of the lag check (lag.sh with a stranger and a today's-way file of its own) 1,317,815 to 1,317,820, so 1,317,815 is used twice, for different files; the same check with 16 times as many merges, trainings 1,317,821 and 1,317,822, matches 1,317,823 to 1,317,826; tests and trials, never read for strength, 1,317,831 to 1,317,840. Registered before any of them is used for strength.",
+      "registered_in": "docs/research/runs/many_cores/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-room",
+      "milestone": "later",
+      "seeds": [
+        1317721,
+        1317780
+      ],
+      "use": "How much is left at the exam's weak tables and which step of the council leaves it (docs/research/runs/council/room/PLAN.md, $0). The two lab files' trainings 1,317,721 and 1,317,722; 200 others of a weak kind's maker 1,317,723; trials 1,317,724, never counted; counted cards 1,317,731 (formula), 1,317,732 (amateur), 1,317,733 (learned), 1,317,734 (very loose amateurs), 1,317,735 (the blind kind gut), 1,317,736 to 1,317,738 (the confirming run: formula, amateur, learned); 1,317,739 to 1,317,780 for follow-ups. Weak players from the exam's tuning range: 1,316,605 for tests and trials, 1,316,608 for the three kinds, 1,316,609 for the confirming run, 1,316,654 for the very loose, 1,316,655 for the blind kind. The measuring program refuses every other seed. Registered before any of them is used for a counted hand.",
+      "registered_in": "docs/research/runs/council/room/PLAN.md",
+      "date": "2026-12-24"
+    },
+    {
       "name": "council-room-safety",
       "milestone": "later",
       "seeds": [1317941, 1317980],
       "use": "The new council (the plain average of the four kinds) against fakers and among strong strangers, on the bigger tree's lab file (docs/research/runs/council/room_safety/README.md, $0): acting weak 1,317,941 and, for who calls everything, 1,317,947; LBR6's deals 1,317,942; live fakers 1,317,943; among strong strangers 1,317,944 to 1,317,946; weak tables for softer versions 1,317,951 to 1,317,954, with the players 1,316,697 (1,316,696 for practice) of the exam's tuning range; practice and speed tests, never counted, 1,317,980; the rest held. The weak tables' number 1,316,627 is given again and is used only by somebody who acts like the amateur kind. Registered before any of them is used for a counted hand.",
       "registered_in": "docs/research/runs/council/room_safety/README.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-reading",
+      "milestone": "later",
+      "seeds": [
+        1317881,
+        1317940
+      ],
+      "use": "Whether the council can read weak players better (docs/research/runs/council/reading/PLAN.md, $0). Trials 1,317,881, never counted. How well players are foretold, in bits: cards 1,317,882 (the known ones) and 1,317,883 (the candidates); our own practice players 1,317,891 with cards 1,317,892 (for learning) and 1,317,893 with cards 1,317,894 (for checking). Chips on fresh cards 1,317,901 (formula), 1,317,902 (amateur), 1,317,903 (learned). The rest held for follow-ups. Weak players from the exam's tuning range: 1,316,605 for trials, 1,316,608 (the room's), 1,316,693 and 1,316,694. The lab file's training is the room's 1,317,721. Registered before any of them is used for a counted figure.",
+      "registered_in": "docs/research/runs/council/reading/PLAN.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "trainer-length",
+      "milestone": "later",
+      "seeds": [1316923, 1316930],
+      "use": "Does training past 3 rounds a situation still pay, at lab scale and $0 (docs/research/runs/trainer_length/README.md): the training 1,316,923, a second one 1,316,924, the strangers' card tables 1,316,925 and 1,316,926, their trainings 1,316,927 and 1,316,928, every match 1,316,929, the weaker tables 1,316,930. Its trial in miniature used 1,316,918 to 1,316,921 again (the outside bot's dry run, never read). Registered before any of them is used.",
+      "registered_in": "docs/research/runs/trainer_length/README.md",
+      "date": "2026-12-24"
+    },
+    {
+      "name": "weak-kind-folk",
+      "milestone": "later",
+      "seeds": [1317841, 1317860],
+      "use": "A kind of weak player made of single real people, written blind, at $0 (engine/crates/folk/DECISIONS.md), tuning people: while building and tests 1,317,841 and 1,317,842; how they play 1,317,843; what simple players win from them 1,317,844, and at the same tables a lab file alone and with today's safer council (docs/research/runs/council/folk/README.md); speed 1,317,845; 1,317,846 to 1,317,860 held for whoever uses them. Registered before any of them is used.",
+      "registered_in": "engine/crates/folk/DECISIONS.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "weak-kind-folk-sealed",
+      "milestone": "later",
+      "seeds": [1317861, 1317880],
+      "use": "The same kind of weak player, sealed people: other real people than the tuning ones. Refused without a reason (folk::open_sealed, --open-sealed WHY). Nobody plays them before the manager says so.",
+      "registered_in": "engine/crates/folk/DECISIONS.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-trap-on-b",
+      "milestone": "later",
+      "seeds": [1317981, 1317985],
+      "use": "Does the attacker trap6 milk the safer council (\"pays first\") on the outside bot's smallest file, at $0 (docs/research/runs/outside_bot/council_on_b/trap/README.md): acting weak until three of five councils are open 1,317,981; the hands of both attackers after it 1,317,982; practice, never counted, 1,317,983; 1,317,984 and 1,317,985 held. Registered before any of them is counted.",
+      "registered_in": "docs/research/runs/outside_bot/council_on_b/FAKER.md",
+      "date": "2026-12-25"
+    },
+    {
+      "name": "council-next-version",
+      "milestone": "later",
+      "seeds": [1318256, 1318275],
+      "use": "The next version of the council, put together once from its finished parts, at $0 (docs/research/runs/council/next_version/PLAN.md): acting weak 1,318,256, its attackers' deals 1,318,257, who calls everything 1,318,258, strong strangers 1,318,259 to 1,318,261, the weak kinds' cards 1,318,262 to 1,318,265 with the players 1,316,698 of the exam's tuning range, practice 1,318,270, the rest held. The folk's open tables 1,317,850, the sealed ones 1,317,861, once. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/next_version/PLAN.md",
       "date": "2026-12-25"
     }
   ]

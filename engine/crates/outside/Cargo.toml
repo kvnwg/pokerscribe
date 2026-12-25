@@ -29,3 +29,7 @@ path = "src/bin/outside_lbr6.rs"
 [[bin]]
 name = "outside-reader"
 path = "src/bin/outside_reader.rs"
+
+[[bin]]
+name = "outside-small"
+path = "src/bin/outside_small.rs"

@@ -60,6 +60,7 @@ pub mod respond;
 pub mod route;
 pub mod seat;
 pub mod spec;
+pub mod speeds;
 pub mod stream;
 pub mod table_match;
 pub mod table_play;

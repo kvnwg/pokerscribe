@@ -129,7 +129,12 @@ impl Person {
 
     /// The chances of folding (or checking), calling and raising.
     fn chances(&self, view: &View<'_>) -> [f64; 3] {
-        let r = row(cell(view), kind(view.hole(), view.board()));
+        self.chances_at(cell(view), kind(view.hole(), view.board()))
+    }
+
+    /// The same for a situation and a kind of hand.
+    pub(crate) fn chances_at(&self, cell: usize, kind: usize) -> [f64; 3] {
+        let r = row(cell, kind);
         let of = |t: usize, a: usize| self.people.types[t].chances[r][a] as f64 / 255.0;
         let mix = |a: usize| self.part * of(self.types[0], a) + (1.0 - self.part) * of(self.types[1], a);
         let (call, raise) = (mix(0), mix(1));

@@ -8,7 +8,7 @@ mod slow_hands;
 
 use cfr::{
     draw_hands, expected_values, exploitability, nash_conv, Mccfr, MccfrConfig, Rng, Sampling,
-    Solver,
+    Sharing, Solver,
 };
 use common::{run_state, TempDir};
 use slow_hands::{Dealt, Slow};
@@ -288,6 +288,16 @@ fn the_two_traversals_refuse_each_other_s_checkpoints() {
     assert!(e.contains("one hand a traversal"), "{e}");
 }
 
+/// Today's locks, the patient ones, and copies merged every round, every few and every many.
+fn sharings() -> [Sharing; 5] {
+    [(false, 0), (true, 0), (true, 1), (false, 7), (true, 64)].map(|(patient, merge_every)| {
+        Sharing {
+            patient,
+            merge_every,
+        }
+    })
+}
+
 /// Every traversal of another player passes the first decision point and adds a strategy that
 /// sums to 1 there, so the sums there count the traversals. A lost update would leave them
 /// short by one.
@@ -296,25 +306,206 @@ fn several_threads_lose_no_update() {
     let some = config(2).threads(4).hands_per_deal(1);
     let all = [2, 4, 8].map(|threads| config(2).threads(threads));
     for cfg in all.into_iter().chain([some]) {
-        let threads = cfg.threads;
-        let mut s = solver(Kuhn::new(3), cfg);
-        let iterations = 100_000;
-        s.run(iterations);
-        let groups = s.dense_layout().unwrap().groups() as u64;
-        let mut total = 0.0;
-        s.for_each_set(|key, _, sums| {
-            if key % groups == 0 {
-                total += sums.iter().sum::<f64>();
+        for sharing in sharings() {
+            let threads = cfg.threads;
+            let mut s = solver(Kuhn::new(3), cfg);
+            s.set_sharing(sharing);
+            let iterations = 100_000;
+            s.run(iterations);
+            let groups = s.dense_layout().unwrap().groups() as u64;
+            let mut total = 0.0;
+            s.for_each_set(|key, _, sums| {
+                if key % groups == 0 {
+                    total += sums.iter().sum::<f64>();
+                }
+            });
+            let expected = 2.0 * iterations as f64;
+            assert!(
+                (total - expected).abs() < 1e-3,
+                "{threads} threads, {sharing:?}: {total} of {expected}, {} waits",
+                s.lock_waits()
+            );
+            let e = nash_conv(s.game(), &s.average_policy());
+            assert!(e < 0.1, "{threads} threads, {sharing:?}: NashConv {e}");
+            let (points, merges) = s.copies();
+            assert_eq!(
+                (points > 0, merges > 0),
+                (sharing.merge_every > 0, sharing.merge_every > 0)
+            );
+        }
+    }
+}
+
+/// What the shared rows hold: the regrets as whole numbers, and the strategy sums.
+fn held<G: cfr::Game + Sync>(s: &Mccfr<G>, scale: f64) -> (i64, f64) {
+    let (mut regrets, mut sums) = (0, 0.0);
+    s.for_each_set(|_, r, q| {
+        regrets += r.iter().map(|x| (x * scale).round() as i64).sum::<i64>();
+        sums += q.iter().sum::<f64>();
+    });
+    (regrets, sums)
+}
+
+/// Every whole number any thread added to any regret is there, and every strategy, after each
+/// of many short stretches: some end by their rounds, some by the clock, and threads are dropped
+/// and added, and the run saved and resumed on another number of them, in between.
+#[test]
+fn every_update_of_every_thread_is_there_at_every_stop() {
+    let dir = TempDir::new("every-hand-exact");
+    let path = dir.file("run.ckpt");
+    let scale = 1_000.0;
+    for sharing in sharings() {
+        for hands in [None, Some(2)] {
+            let mut cfg = config(8).compact(scale).threads(4);
+            cfg.hands_per_deal = hands;
+            let mut s = solver(Leduc::new(3), cfg);
+            s.set_sharing(sharing);
+            s.count_updates();
+            let mut before = (0, 0.0);
+            let check = |s: &Mccfr<Toy<Leduc>>, before: (i64, f64)| {
+                let (added, now) = (s.added(), held(s, scale));
+                assert_eq!(now.0 - before.0, added.regrets, "{sharing:?}, {hands:?}");
+                let strategies = now.1 - before.1;
+                assert!(
+                    (strategies - added.strategies as f64).abs() < 1e-3,
+                    "{sharing:?}, {hands:?}: {strategies} of {}",
+                    added.strategies
+                );
+                assert!(added.strategies > 0);
+                now
+            };
+            for rounds in [1, 2, 60, 300, 5_000] {
+                s.run(rounds);
+                check(&s, before);
+                s.iterate();
+                check(&s, before);
             }
+            for _ in 0..5 {
+                let time = std::time::Duration::from_millis(3);
+                assert!(s.train_for(u64::MAX, time).is_none());
+                check(&s, before);
+            }
+            for threads in [2, 6] {
+                s.set_threads(threads);
+                s.run(500);
+                check(&s, before);
+            }
+            for threads in [8, 1, 3] {
+                before = check(&s, before);
+                s.save(&path).unwrap();
+                let game = Toy::new(Leduc::new(3));
+                let layout = game.layout();
+                s = Mccfr::resume_every_hand(game, layout, &path).unwrap();
+                s.set_sharing(sharing);
+                s.set_threads(threads);
+                s.count_updates();
+                s.run(2_000);
+            }
+            check(&s, before);
+        }
+    }
+}
+
+/// NashConv on Leduc after `rounds` rounds with the discount and the floor of a real run, the
+/// average of `seeds` runs. The threads take turns on one core, so each lacks exactly what it
+/// would lack on cores of its own, however busy the machine is.
+fn conv_in_turns(threads: usize, merge_every: u32, rounds: u64, seeds: u64) -> f64 {
+    let run = |seed| {
+        let cfg = real(seed).linear(rounds / 200, rounds / 5).threads(threads);
+        let mut s = solver(Leduc::new(2), cfg);
+        s.set_sharing(Sharing {
+            patient: true,
+            merge_every,
         });
-        let expected = 2.0 * iterations as f64;
-        assert!(
-            (total - expected).abs() < 1e-3,
-            "{threads} threads: {total} of {expected}, {} waits",
-            s.lock_waits()
+        s.take_turns(1);
+        s.run(rounds);
+        nash_conv(s.game(), &s.average_policy())
+    };
+    std::thread::scope(|scope| {
+        let runs: Vec<_> = (1..=seeds).map(|i| scope.spawn(move || run(i))).collect();
+        runs.into_iter().map(|r| r.join().unwrap()).sum::<f64>() / seeds as f64
+    })
+}
+
+/// A strategy at the busiest points is as old as the threads' lag, `threads x merge_every`
+/// rounds, so what counts is how often it can change in a run: rounds / lag. The full-size run
+/// changes it about 270,000 times, this one 25,000 times, and gets as close to perfect play as a
+/// run whose threads share every number at once.
+#[test]
+fn copies_learn_as_well() {
+    let [today, copies] = [0, 4].map(|merge_every| conv_in_turns(4, merge_every, 400_000, 4));
+    println!("NashConv: today's locks {today:.4}, copies {copies:.4}");
+    assert!(copies < 0.1 && copies < 1.1 * today, "{copies} and {today}");
+}
+
+/// With few changes the lag does cost, and the cost falls nearly in step with their number: four
+/// times as many leave about a third of it. So it is measured where it shows, and a long run has
+/// next to none.
+#[test]
+fn a_lags_cost_falls_with_the_number_of_changes() {
+    let rounds = 400_000;
+    let today = conv_in_turns(64, 0, rounds, 2);
+    let [few, many] = [16, 4].map(|merge_every| {
+        let changes = (rounds / (64 * merge_every as u64)) as f64;
+        let cost = conv_in_turns(64, merge_every, rounds, 2) - today;
+        println!(
+            "{changes:.0} changes: {cost:.4} worse, times the changes {:.0}",
+            cost * changes
         );
-        let e = nash_conv(s.game(), &s.average_policy());
-        assert!(e < 0.1, "{threads} threads: NashConv {e}");
+        (cost, cost * changes)
+    });
+    assert!(few.0 > 2.5 * many.0, "{few:?} and {many:?}");
+    assert!(few.1 < 60.0 && many.1 < 60.0, "{few:?} and {many:?}");
+}
+
+/// Turns change where the threads run, not what they do: on one core a run is the same bit for bit
+/// every time, and on any number of cores no update is lost.
+#[test]
+fn threads_that_take_turns_lose_nothing() {
+    let run = |cores, merge_every| {
+        let mut s = solver(Kuhn::new(3), config(4).threads(10));
+        s.set_sharing(Sharing {
+            patient: true,
+            merge_every,
+        });
+        s.take_turns(cores);
+        s.count_updates();
+        for rounds in [1, 9, 20_000] {
+            s.run(rounds);
+        }
+        s
+    };
+    for merge_every in [0, 1, 64] {
+        let [a, b] = [(); 2].map(|_| run(1, merge_every));
+        assert!(run_state(&a) == run_state(&b), "{merge_every}");
+        for cores in [0, 1, 3, 4, 10, 99] {
+            let s = run(cores, merge_every);
+            assert_eq!(s.iterations(), 20_010);
+            let mut strategies = 0.0;
+            s.for_each_set(|_, _, sums| strategies += sums.iter().sum::<f64>());
+            assert!(
+                (strategies - s.added().strategies as f64).abs() < 1.0,
+                "{cores} {merge_every}"
+            );
+        }
+    }
+}
+
+/// One thread shares nothing: its run is the same bit for bit.
+#[test]
+fn sharing_changes_nothing_on_one_thread() {
+    let run = |sharing: Option<Sharing>| {
+        let mut s = solver(Leduc::new(2), real(9).hands_per_deal(2));
+        if let Some(sharing) = sharing {
+            s.set_sharing(sharing);
+        }
+        s.run(5_000);
+        assert_eq!((s.copies(), s.lock_waits()), ((0, 0), 0));
+        run_state(&s)
+    };
+    let plain = run(None);
+    for sharing in sharings() {
+        assert!(run(Some(sharing)) == plain, "{sharing:?}");
     }
 }
 
@@ -337,4 +528,70 @@ fn some_hands_a_deal_are_refused_elsewhere() {
 #[should_panic(expected = "pruning is only defined for external sampling")]
 fn pruning_is_refused() {
     solver(Kuhn::new(2), config(1).pruning(0, -1.0, 0.95));
+}
+
+/// Copying one run's numbers into a fresh one gives the same strategy, average and further
+/// training as the run itself, in both storages, and writing back what is there changes nothing.
+#[test]
+fn numbers_can_be_moved_into_a_fresh_run() {
+    for cfg in [config(11), real(11)] {
+        let mut old = solver(Leduc::new(3), cfg);
+        old.run(2_000);
+        let groups = old.dense_layout().unwrap().groups();
+        let before = run_state(&old);
+        old.edit_dense_sets(0..groups, |_, _, _| {});
+        assert!(run_state(&old) == before);
+
+        let mut numbers = std::collections::HashMap::new();
+        old.for_each_dense_set(0..groups, |key, r, s| {
+            numbers.insert(key, (r.to_vec(), s.to_vec()));
+        });
+        let mut fresh = solver(Leduc::new(3), cfg);
+        let mut seen = 0;
+        fresh.edit_dense_sets(0..groups, |key, r, s| {
+            let (regrets, sums) = &numbers[&key];
+            r.copy_from_slice(regrets);
+            s.copy_from_slice(sums);
+            seen += 1;
+        });
+        assert_eq!(seen, numbers.len());
+        assert_eq!(fresh.regrets(), old.regrets());
+        assert_eq!(fresh.strategy_sums(), old.strategy_sums());
+    }
+    // Integers stay in their range: at the floor below, at the largest above.
+    let mut s = solver(Leduc::new(2), real(1));
+    s.edit_dense_sets(0..1, |_, r, _| {
+        r[0] = -1e30;
+        r[1] = 1e30;
+    });
+    let floor = real(1).regret_floor.unwrap();
+    s.for_each_dense_set(0..1, |_, r, _| {
+        assert_eq!(r[0], floor);
+        assert!(r[1] > 1e5, "{r:?}");
+    });
+}
+
+/// Threads that keep copies of the busiest rows play from the edited numbers at once: with one
+/// action far ahead everywhere, nobody plays another one again, as an old copy would.
+#[test]
+fn edited_numbers_reach_the_threads_copies() {
+    for sharing in sharings() {
+        let mut s = solver(Kuhn::new(3), config(12).threads(4));
+        s.set_sharing(sharing);
+        s.run(20_000);
+        assert_eq!(s.copies().0 > 0, sharing.merge_every > 0);
+        let groups = s.dense_layout().unwrap().groups();
+        s.edit_dense_sets(0..groups, |_, r, sums| {
+            r.fill(-1e6);
+            r[0] = 1e6;
+            sums.fill(0.0);
+        });
+        s.run(1_000);
+        let mut first = 0.0;
+        s.for_each_dense_set(0..groups, |key, _, sums| {
+            first += sums[0];
+            assert_eq!(sums[1..].iter().sum::<f64>(), 0.0, "{sharing:?}: set {key:#x}");
+        });
+        assert!(first > 0.0);
+    }
 }

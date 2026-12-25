@@ -47,9 +47,9 @@
    120.0
   ],
   "factor": 1.0,
-  "slowest": 40000,
+  "slowest": 78000,
   "round": 250000,
-  "max_iterations": 2232000000,
+  "max_iterations": 3312000000,
   "trainer": {
    "spec": {
     "players": 6,
@@ -58,12 +58,12 @@
     "abstraction": "/opt/pscloud/bundle/files/k200",
     "training": {
      "seed": 1317451,
-     "threads": 64,
+     "threads": 62,
      "compact_scale": 100.0,
      "regret_floor": -3100000.0,
      "linear": [
-      7500000,
-      300000000
+      11250000,
+      450000000
      ],
      "dense": {},
      "every_hand": true,
@@ -74,7 +74,12 @@
    "every_minutes": 30.0,
    "report_minutes": 2.0,
    "huge_pages": true,
-   "streamed_export": true
+   "streamed_export": true,
+   "sharing": {
+    "patient": true,
+    "merge_every": 64
+   },
+   "written_first": true
   }
  },
  "matches": {

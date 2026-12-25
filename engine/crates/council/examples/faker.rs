@@ -24,7 +24,7 @@ use std::sync::{Arc, Mutex};
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use council::account::compare;
-use council::agent::{agent, heard, Council, Known, Listener, Named};
+use council::agent::{agent, heard, Council, Known, Listener, Named, Trial};
 use council::notes::Notes;
 use council::reading::Reading;
 use council::strategy::{Frozen, Readable};
@@ -188,7 +188,9 @@ fn main() {
         let name = format!("{}{sep}{options}", get("file", ""));
         Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}"))
     };
-    let council = Arc::new(open(get("council", "")));
+    // The words of a trial, if there are any (`council::agent::Trial`), and the council's own options.
+    let (trial, named) = Trial::split(get("council", "")).unwrap_or_else(|e| panic!("{e}"));
+    let council = Arc::new(open(&named).on_trial(trial));
     let plain = agent("plain", Arc::new(open("kinds=none&notes=off&gate=off")));
     let known: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
     let struck: Arc<Mutex<Strikes>> = Arc::default();
@@ -211,7 +213,7 @@ fn main() {
     let wise = number("wise", "0") == 1;
     let strike = Lbr6Config::named(get("strike", "fcpa6")).expect("--strike: one of LBR6's settings");
     let price = {
-        let options = Named::parse(&format!("{}{sep}{}", get("file", ""), get("council", ""))).expect("opened before").options;
+        let options = Named::parse(&format!("{}{sep}{}", get("file", ""), named)).expect("opened before").options;
         options.pays.expect("--council: one with pays=") * if options.shared { 5.0 } else { 1.0 }
     };
     let faker = {

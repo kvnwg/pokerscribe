@@ -84,6 +84,9 @@ es.run(1_000_000);
   4 threads) 0.77 GB was marked and 0.50 to 0.57 GB backed with huge pages, and training was
   4% faster (ABBA, 90 seconds each: 9.92 and 10.18 million states a second against 9.56 and
   9.75). `tests/huge_pages.rs` checks the marking and that the results are the same either way.
+  On Linux before 6.13 an array that is read before it is written gets hardly any huge pages.
+  `Mccfr::write_first` backs the dense arrays before the first round; they then take their whole
+  size in memory from the start.
 - No allocation in steady state: tree walks take per-depth buffers and put them back. A test
   (`tests/no_alloc.rs`) counts allocations with a custom global allocator and requires zero for
   warmed-up iterations of every solver.
@@ -333,6 +336,9 @@ it failed BR6). It is an efficiency change, never a strength claim.
   take no memory, so the sets play never reaches cost address space only. A group never
   straddles two segments (`store::fit`); the slots skipped are zeros. `Mccfr::memory()`
   reports the layout's totals; `reserve` doesn't apply.
+- **Numbers from elsewhere:** `Mccfr::edit_dense_sets` changes a run's regrets and strategy sums in
+  place, set by set in the layout's order, so that a run can start from another run's numbers or
+  from estimated ones (`docs/research/runs/trainer_hands/train_on/`). No training calls it.
 - **The same run where the algorithm is the same:** on one thread every regret, every kept
   strategy sum, every generator draw and every counter is the index run's, bit for bit
   (`tests/dense.rs`: Leduc under four settings, floats and integers, linear weighting,
@@ -381,6 +387,19 @@ the tree, and they carry less luck.
   numbers, and only then; reading takes no lock. `Mccfr::lock_waits` counts how often one was taken.
   The tests count every update at the first decision point on 2, 4 and 8 threads. One thread takes no
   locks and repeats bit for bit.
+- **Many threads** (`Mccfr::set_sharing`, off by default): every traversal passes the same few
+  decision points before the flop, and on 64 cores the threads queued for them. With `merge_every`
+  each thread keeps copies of the points it passes most (`src/copies.rs`) and merges them into the
+  shared rows every that many of its rounds, and always before the threads stop, so a save, a
+  discount and a strategy file see every update. A row lacks at most `threads x merge_every` rounds
+  of the others' updates, and never more than a sixteenth of the training so far. `patient` locks
+  look less and less often while they wait, and there are more of them. The tests compare every
+  whole number added with what the rows hold, at every stop. One thread's run is unchanged bit for
+  bit. What the lag costs falls with rounds / (`threads x merge_every`), the times the busiest rows'
+  strategies can change in a run: `docs/research/runs/many_cores/`, "What a lag costs".
+- **Threads that take turns** (`Mccfr::take_turns`, for tests and measurements): a run's 64 threads
+  on 1 to 4 real ones, round by round, so a small machine learns with the lag of a big one. On one
+  core the lag is exact and the run repeats bit for bit.
 - **Limits**: no pruning; at most 256 groups and 16 actions at a decision point, 1,024 hands, 4
   rounds and 9 seats.
 - **Some of the hands** (`MccfrConfig::hands_per_deal`, off by default): a traversal draws that many
