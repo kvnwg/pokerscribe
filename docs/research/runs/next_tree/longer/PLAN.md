@@ -1,6 +1,6 @@
 # The next tree with four times the training: is it ahead at full size after all? The plan ($0)
 
-THE NIGHT'S LOOK: written, not tried yet. READY comes after the trial, once this machine's attackers of the second lab are done (about 20:40 UTC)
+THE NIGHT'S LOOK: being tried in miniature since 20:43 UTC. First find: 30 card groups fail one of our 20 checks of card tables, so it is 36 for both trees now
 
 Written on 25 December 2026, 20:00 UTC, before any file of it was trained. The manager's order of 19:58 UTC. A lab test: $0, it adopts nothing, launches nothing and changes no rule.
 
@@ -14,13 +14,13 @@ At full size, where more training doesn't help `big-tree` any more: **would a fi
 
 | | Today's tree, `mwi` | The bigger one, `wide` |
 | --- | --- | --- |
-| Card groups | **30** | **30** |
+| Card groups | **36** | **36** |
 | Training | 160 minutes, with files after 40 and 80 on the way | the same |
 | Seeds | its own on each machine | its own on each machine |
 
 **One pair a machine, on machines 1 to 4.** The trees are the first look's (`../trees.txt`), the trainer and the discounts too.
 
-### One change to the order: 30 card groups for both, not 60
+### One change to the order: 36 card groups for both, not 60
 
 The order was equal groups, 60 and 60. Equal they are. But fewer groups learn faster, and the question is about files that have **finished** learning. What counts for that is roughly how many rounds each card group gets, in millions:
 
@@ -28,10 +28,11 @@ The order was equal groups, 60 and 60. Equal they are. But fewer groups learn fa
 | --- | --- | --- |
 | First look, 40 minutes (60 and 42 groups) | 0.41 | 0.46 |
 | 160 minutes with 60 groups | about 1.7 | about 1.3 |
-| **160 minutes with 30 groups** | **about 3.3** | **about 2.6** |
+| **160 minutes with 36 groups** | **about 2.8** | **about 2.2** |
 | Full size, 200 groups, 818 million rounds (where `big-tree` stopped getting better) | 4.1 | about 3.1 in the same time |
 
-- With 60 groups the lab would stand at 0.4 of the full-size training, and a "level" could again mean "not finished". With 30 it stands at about 0.8.
+- With 60 groups the lab would stand at 0.4 of the full-size training, and a "level" could again mean "not finished". With 36 it stands at about 0.7.
+- **Why not fewer still:** 30 groups were tried first (20:43 UTC). They fail one of the 20 checks that our card tables have to pass: A-K and A-Q with the same flush draw land in groups that aren't alike. 36 pass all 20.
 - **It also needs less memory,** so squeezed pages won't slow one tree more than the other.
 - **What it costs:** both files see the cards more coarsely than at full size. Knowing a bet size could be worth more or less then. I can't measure that here. It hits both files alike.
 - **If rounds count and not rounds a group,** the lab is at an eighth of full size with any number of groups. The curve below would show it: `mwi` would then still gain clearly from 80 to 160 minutes.
@@ -78,7 +79,7 @@ With four times the deals the cards' error is about 0.11 a pair, under the 0.2 o
 
 | Choice | What it may cost | What catches it |
 | --- | --- | --- |
-| 30 card groups instead of 200 | Not known | Nothing here. That is why a yes only allows a proposal, and the exam would judge the real file |
+| 36 card groups instead of 200 | Not known | Nothing here. That is why a yes only allows a proposal, and the exam would judge the real file |
 | Equal minutes, so fewer rounds for `wide` | It is the same at full size: a bigger tree is slower there too | The rounds stand beside every file |
 | The machines may differ in speed during the night | One tree may meet a busy neighbour | Odd machines train `mwi` first, even ones `wide`. The minutes' lines are kept |
 
@@ -92,7 +93,7 @@ M=2 nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night.txt 2>&1 
 ```
 
 - `LAB=...` if the lab's folder isn't `~/next-tree-lab`.
-- **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 21 GB of disk. If something is missing it stops within seconds and says what.
+- **It checks first** that nothing else of the lab runs, that all files are there, 13 GB of memory and 25 GB of disk. If something is missing it stops within seconds and says what.
 - **If the disk is short:** it deletes no old file by itself. In the lab's folder these may go once the second lab is over: `files/mwi-*`, `files/wide-*`, `files/between-*` and `two/files/*`. **`files/lean-1.bps`, `files/third-1.bps`, `tables/k60s` and `b/` must stay.**
 - It builds only the trainer (a small patch, `files_at.patch`, in its own copy) and uses the second lab's other programs.
 - Nothing else may run beside it. The same command goes on after a stop.

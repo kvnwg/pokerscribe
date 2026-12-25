@@ -8,11 +8,11 @@
 # The lines go to the branch claude/next-tree-lines-$M, folder next_tree/longer/lines/$M. NOPUSH=1 keeps them here. M=0 with TINY=1 is a trial.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); TWO="$D/../../council/two_files/second_lab"; M=${M:?}; T=4
-LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/longer}; G=${G:-30}; K="$W/k$G"; F="$W/files"; O="$W/out"; mkdir -p "$F" "$O"
+LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/longer}; G=${G:-36}; K="$W/k$G"; F="$W/files"; O="$W/out"; mkdir -p "$F" "$O"
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is the trial)"; exit 1; }
 S=$((1318801 + 8 * (M - 1))); [ "$M" != 0 ] || S=1318833
 if [ -n "${TINY:-}" ]; then LONG=120 CURVE=3000 FINAL=6000 ODD=3000 SESSIONS=40 MANY=80 FCPA=200 WIDE=20 ROOM=${ROOM:-8}
-else LONG=9600 CURVE=1000000 FINAL=4000000 ODD=1000000 SESSIONS=8000 MANY=30000 FCPA=100000 WIDE=6000 ROOM=${ROOM:-21}; fi
+else LONG=9600 CURVE=1000000 FINAL=4000000 ODD=1000000 SESSIONS=8000 MANY=30000 FCPA=100000 WIDE=6000 ROOM=${ROOM:-25}; fi
 export LEAST_GB=0.7 FILES_AT="40=$((LONG / 4)),80=$((LONG / 2))"
 R="read=never-all-in+near-all-in"
 TRAINER=f60baf5312abd57b288b9e362476cdb55b9756b2 PLAY_AT=e8d90935dba698ea09d573f1afc254cae1040eba
