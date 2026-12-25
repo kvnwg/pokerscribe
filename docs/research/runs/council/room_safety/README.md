@@ -7,7 +7,11 @@
 | Today's safer council | +0.02 ± 0.07 | **+0.29 ± 0.08** |
 | The new one, "the average" | **+0.48 ± 0.12** | **+0.92 ± 0.13** |
 
-**Today's council is just under the line against `trap6`:** with eight more sessions, as the rule below asks, +0.298 ± 0.066 a hand (`reading-today16.txt`). A strike doesn't pay for itself there, but nothing is left to spare.
+**Today's council, all 16 sessions: no, a strike doesn't pay for itself, but only just.** An open hand costs a faker 0.30 big blinds and brings +0.298 ± 0.066 with `trap6`, +0.106 ± 0.051 with `fcpa6` (`reading-today16.txt`).
+
+- **The best trick found so far is worth +1.7 ± 0.5 bb/100 over a session, and +5 is allowed.** Somebody calls at most one big blind for 5 hands and then strikes until the credit is used up. That is the earlier test's arithmetic with `trap6`'s figure (+0.8 ± 0.5 with `fcpa6`'s). Even at 0.43 a hand, two errors more, it would be +2.6.
+- **Still open:** somebody who pays for more open hands by calling everything. That is counted next.
+- **This is our own bigger tree's file.** On the outside bot's file `trap6` hasn't played yet. It will, because that version carries today's council.
 
 **Next: what a safe version costs at weak tables.** The plan for it is below, "A safe version".
 
