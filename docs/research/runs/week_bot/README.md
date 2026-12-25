@@ -1,6 +1,6 @@
 # Is our bot better than one somebody whips up in a week?
 
-**Status: the week bot is sealed (25 December 2026, 23:55 UTC). The matches come next.** $0, offline.
+**Status: the week bot is sealed (25 December 2026, 23:48 UTC). The matches come next.** $0, offline.
 
 ## Part 1: how the week bot is made
 
@@ -37,3 +37,37 @@ Its river solver takes 25 to 30 ms on an idle core; every other answer less than
 - `groups.bin` (the card groups): `7f6da186f6424c4d25b7d0e55f5224ad97d21414bf56c5f2aac4ca9e2f0de0a4`
 
 **Repairs after the seal** (only crashes and illegal moves are allowed): none so far.
+
+## Part 2: the matches (plan, written after the seal and before the first counted hand)
+
+**Our side** is a lab file of the same tree as our real ones: `docs/research/runs/council/planner/weak.sh train`, from branch
+`claude/outside-base-1` at 92ca0800 (60 card groups, 40 minutes on 4 cores; the real ones have 200 groups and far more training).
+If the lab file is ahead of the week bot, the real one is too; if it is behind, that is said plainly.
+"With the council" means today's: `salt=1&home=seat&pays=0.06&credit=7.5`.
+
+**The unit** is a session of 300 hands; the error is the standard error over sessions. All-ins before the river count by their
+chances, as in the exam. Everybody has 100 big blinds in every hand, no rake. The program is
+`engine/crates/folk/examples/stranger.rs`: one seat, several versions in it on the same cards, and a row for every hand.
+
+| | The seat | The five others | Versions in the seat, same cards | Cards (seed) |
+|---|---|---|---|---|
+| a1 | the week bot | our file | one | 1,318,881 |
+| a2 | the week bot | our file with the council | one, on the cards of a1 | 1,318,881 |
+| b | ours | the week bot | the file alone; with the council | 1,318,882 |
+| c | everybody in turn | weak players: formula | the week bot; our file; our file with the council | 1,318,883 |
+| c | the same | amateur | the same | 1,318,884 |
+| c | the same | learned | the same | 1,318,885 |
+| c | the same | the folk's open people | the same | 1,318,886 |
+| d | the play table's small bot | our file | one | 1,318,887 |
+
+The weak players are the exam's **tuning** ones (1,316,671) and the folk's **open** ones (1,317,849), never the judging, sealed or
+held-out ones. At the tables the council's own models come from, the kind it would be too good at is left out, as in our own tests: formula
+`kinds=TDR`, amateur `GTD`, learned `GR`. Practice and speed: 1,318,901 and up, never counted.
+
+**Sizes**: wanted are errors of about 3 bb/100 in a and b, and 3 to 4 a kind in c. The sessions are fixed by a short practice
+run (its speed and its spread) and written here before the first counted hand: **SIZES**.
+
+**Read once.** What counts as clear: 2.5 standard errors. Every refused question, unusable answer and illegal move is counted;
+more than a handful would mean a bug in the seat, to be found first. Then the 20 hands in which the week bot loses most to ours are looked at.
+
+This adopts nothing and changes no gate.
