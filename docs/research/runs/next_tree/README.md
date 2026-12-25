@@ -1,6 +1,6 @@
 # The next tree: where it stands
 
-**14:54 UTC, 25 December 2026. No result yet: the rule is read once, when all four machines are in (about 17:50).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
+**15:15 UTC, 25 December 2026. No result yet: the rule is read once, when all four machines are in (about 18:10).** The question, the sizes, the counts, the rule and the full-size estimate are in `PLAN.md`. This page gets the answer.
 
 ## The first pair, only a look
 
@@ -45,7 +45,7 @@ The trees are final. **What was tried, 12:16 to 12:38 UTC:** the whole script in
 | The reading of one machine's figures | Yes |
 | B's two tables | Yes, at 12:56 UTC with `lean`: 48,000 hands, no illegal move |
 | **`wide` for the full 40 minutes** | Yes, on machine 1: 10.5 GB of memory of 15, today's tree 9.2 |
-| `between` for the full 40 minutes | Running since 14:51 UTC |
+| `between` for the full 40 minutes | Running since 14:51 UTC, 9.5 GB after 23 minutes |
 
 The commands are in `PLAN.md`, "What each machine does".
 
@@ -59,7 +59,15 @@ The commands are in `PLAN.md`, "What each machine does".
 | `between` trained, `two` played | 15:50 (estimated) |
 | Attackers and the extra weak tables, finished | 16:45 (estimated) |
 
-The helpers also build the programs, the card tables and the outside bot's file, so they finish about 17:15. With the extra weak tables the reading by the rule comes about 17:50, when all four are in.
+**The helpers (15:14 UTC): all three run without a failure.** The outside bot's file took them between 70 and 105 minutes, which sets their order.
+
+| Machine | Trained so far | Finished, with the extra weak tables (estimated) |
+| --- | --- | --- |
+| 3 | Today's tree 14:40, `wide` since then | 17:25 |
+| 2 | `wide` 15:00, today's tree since then | 17:45 |
+| 4 | `wide` 15:14, today's tree since then | 18:00 |
+
+So the reading by the rule comes about 18:10, not 17:50.
 
 ## Full size says: go on (the rented job, 13:58 UTC)
 
