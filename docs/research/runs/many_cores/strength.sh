@@ -3,7 +3,8 @@
 #   bash docs/research/runs/many_cores/strength.sh BLUEPRINT TABLES OTHER_TABLES FOLDER
 # Two trainings in today's way and two in the new one, all of the same length in rounds, on today's tree with 20 card groups. Then each against
 # five strangers and a stranger against five of it, and the two ways against each other. A stranger sorts the cards by other tables. The new way
-# merges every 1,024 rounds here: on 4 threads a number is then as old as on 64 threads that merge every 64.
+# merges every 1,024 rounds here: on 4 threads a number is then as old as on 64 threads that merge every 64. But the run is 220 times shorter, so
+# the busiest rows change 1,221 times, not 272,000, and an old number costs far more here (README.md, "What a lag costs").
 set -euo pipefail
 BIN=$1 K=$2 KS=$3 W=$4 ROUNDS=${ROUNDS:-5000000} DEALS=${DEALS:-1500000}; mkdir -p "$W"
 R="read=never-all-in+near-all-in"

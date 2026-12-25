@@ -10,7 +10,7 @@ for x in 1024:1317808 256:1317809 64:1317810; do m=${x%:*} seed=${x#*:} name=lag
   if [ ! -s "$W/$name.bps" ]; then
     mkdir -p "$W/$name"
     echo "{\"spec\":{\"players\":6,\"stack_bb\":100,\"menu\":\"six-lean\",\"abstraction\":\"$K\",\"training\":{\"seed\":$seed,\"threads\":64,\"compact_scale\":100.0,\"regret_floor\":-3100000.0,\"dense\":{},\"every_hand\":true,\"hands_per_deal\":128,\"linear\":[$((ROUNDS * 27 / 4000)),$((ROUNDS * 27 / 100))]}},\"sharing\":{\"patient\":true,\"merge_every\":$m,\"cores\":4},\"until\":$ROUNDS,\"every_minutes\":60.0}" > "$W/$name.json"
-    "$BIN" --config "$W/$name.json" --checkpoint-dir "$W/$name" > "$W/$name.jsonl"
+    "$BIN" --config "$W/$name.json" --checkpoint-dir "$W/$name" $([ -e "$W/$name/checkpoint.ckpt" ] && echo --resume) >> "$W/$name.jsonl"
     mv "$W/$name/strategy.bps" "$W/$name.bps"; rm -r "${W:?}/$name"
   fi
   for l in 0,1,1,1,1,1 1,0,0,0,0,0; do f=$W/match-stranger-$name-${l%%,*}
