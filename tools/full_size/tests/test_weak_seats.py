@@ -12,6 +12,7 @@ import pytest
 from tools.big_tree.tests import test_big_tree as T
 from tools.cloud import settings as cloud
 from tools.full_size import job as J
+from tools.full_size import kit as K
 from tools.full_size import weak_seats as MC
 from tools.hands_file import make_config as H
 
@@ -65,9 +66,9 @@ def test_the_training_is_big_trees_but_for_the_weak_seats_and_the_seed():
 def test_the_first_two_files_are_where_big_trees_were():
     with open(os.path.join(H.ROOT, "docs", "research", "runs", "trainer_hands", "full_size", "RESULTS.md")) as f:
         text = f.read()
-    assert MC.BIG_TREE == [408750000, 817750000, 1438500000] and all(x in text for x in ("| 408.75 |", "| 817.75 |", "| **1,438.5** |"))
-    assert MC.plan(FORM)["training"]["at"] == [*MC.BIG_TREE[:2], 1190000000]
-    assert all(MC.BIG_TREE[1] < x < MC.BIG_TREE[2] for x in MC.LAST.values()) and sorted(MC.LAST.values(), reverse=True) == [MC.LAST[x] for x in sorted(MC.LAST)]
+    assert K.BIG_TREE == [408750000, 817750000, 1438500000] and all(x in text for x in ("| 408.75 |", "| 817.75 |", "| **1,438.5** |"))
+    assert MC.plan(FORM)["training"]["at"] == [*K.BIG_TREE[:2], 1190000000]
+    assert all(K.BIG_TREE[1] < x < K.BIG_TREE[2] for x in MC.LAST.values()) and sorted(MC.LAST.values(), reverse=True) == [MC.LAST[x] for x in sorted(MC.LAST)]
     assert MC.plan(FORM)["files"]["plain"]["file"] == "hands-file-1438500000.bps"
 
 
@@ -123,7 +124,7 @@ def test_the_whole_run(machine):
     assert [x["attack"]["wins"]["bb100"] for x in s["curve"]] == pytest.approx([24, 23, 22], abs=1.5)
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n        # a second start does nothing again
-    text = prepare().result(machine.dir)
+    text = prepare().STEPS.result(machine.dir)
     assert "For the exam: weak-seats-1190000000.bps" in text and "NO EXAM" not in text and "it alone among five big-tree +0.10 ± " in text
     assert f"what fcpa6 wins more from it than from big-tree {more[-1]['bb100']:+.2f} ± " in text
 
@@ -145,7 +146,7 @@ def test_a_match_and_an_attack_run_on_two_threads_and_take_two_of_the_cores(mach
 def test_a_file_that_gets_worse_with_training_is_asked_about(machine):
     r = machine.run(FAKE_TIES="plain=0,p1=0,p2=-0.3,p3=-0.6", FAKE_SE=0.05)
     assert r.returncode == 0, r.err
-    assert "alone among big-tree it got clearly worse with training" in prepare().result(machine.dir)
+    assert "alone among big-tree it got clearly worse with training" in prepare().STEPS.result(machine.dir)
 
 
 def test_no_speed_changes_the_rounds(machine):
@@ -169,7 +170,7 @@ def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, la
         return
     floor = 137000 if end == "the start" else 120000
     assert (o["end"], o["at"], o["slowest"]) == ("stopped early", end, floor) and "exam" not in o
-    text = prepare().result(machine.dir)
+    text = prepare().STEPS.result(machine.dir)
     assert f"STOPPED EARLY at {end}: " in text and f"the plan needs {floor:,}" in text and "DONE" not in text
 
 
@@ -180,7 +181,7 @@ def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, la
 def test_a_file_clearly_behind_big_tree_ends_the_run(machine, ties, end):
     r = machine.run(FAKE_TIES=ties, FAKE_SE=0.05)
     assert r.returncode == 0, r.err
-    s, text = machine.read("summary"), prepare().result(machine.dir)
+    s, text = machine.read("summary"), prepare().STEPS.result(machine.dir)
     o = s["outcome"]
     if end is None:
         assert o["end"] == "trained" and "NO EXAM before the manager has seen this" in text
@@ -196,7 +197,7 @@ def test_a_file_clearly_behind_big_tree_ends_the_run(machine, ties, end):
 def test_an_attacker_that_wins_clearly_more_ends_the_run(machine, wins, end):
     r = machine.run(FAKE_TIES=TIES, FAKE_ATTACK=wins, FAKE_LBR6_SD=1)
     assert r.returncode == 0, r.err
-    s, text = machine.read("summary"), prepare().result(machine.dir)
+    s, text = machine.read("summary"), prepare().STEPS.result(machine.dir)
     o = s["outcome"]
     if end is None:
         assert o["end"] == "trained" and "NO EXAM before the manager has seen this: fcpa6 wins over 5 more" in text
@@ -229,7 +230,7 @@ def test_a_last_stretch_over_the_machines_time_is_saved_and_its_file_written_the
     plan = machine.cfg["training"]["at"]
     assert cut == [{"label": "p3", "planned": plan[2]}] and at[:2] == plan[:2] and at[1] < at[2] < plan[2] and at[2] % 250000 == 0, open(points).read()
     assert s["outcome"] == {"end": "trained", "exam": f"weak-seats-{at[2]}.bps"}
-    text = prepare().result(machine.dir)
+    text = prepare().STEPS.result(machine.dir)
     assert "p3 was over its time: its file was planned at 1,190,000,000 rounds" in text
     assert "NO EXAM before the manager has seen this: it has only 5" in text        # under 60% of big-tree's rounds
 
@@ -240,7 +241,7 @@ def test_without_time_for_another_file_the_run_ends_with_the_ones_it_has(machine
     assert r.returncode == 0, r.err
     o = machine.read("summary")["outcome"]
     assert (o["end"], o["at"], o["file"]) == ("stopped early", "p1", "weak-seats-408750000.bps") and 0 < o["minutes_left"] < 5.1
-    assert "too few for the next file" in prepare().result(machine.dir)
+    assert "too few for the next file" in prepare().STEPS.result(machine.dir)
 
 
 def test_a_stop_in_training_goes_on_where_it_was(machine):
@@ -262,9 +263,9 @@ def test_a_stop_in_training_goes_on_where_it_was(machine):
     lambda c: c["training"]["trainer"].update(goes_on_from={}),
     lambda c: c["training"]["trainer"].pop("sharing"),
     lambda c: c["training"]["trainer"].update(written_first=False),
-    lambda c: c["training"].update(at=MC.BIG_TREE[:2]),
-    lambda c: c["training"].update(at=[1, *MC.BIG_TREE[1:]]),
-    lambda c: c["training"].update(at=[MC.BIG_TREE[1], MC.BIG_TREE[0], MC.BIG_TREE[2]]),
+    lambda c: c["training"].update(at=K.BIG_TREE[:2]),
+    lambda c: c["training"].update(at=[1, *K.BIG_TREE[1:]]),
+    lambda c: c["training"].update(at=[K.BIG_TREE[1], K.BIG_TREE[0], K.BIG_TREE[2]]),
     lambda c: c["training"].update(max_iterations=1000000000),
     lambda c: c["files"].pop("plain"),
     lambda c: c["training"].update(slowest_start=100000),
@@ -303,7 +304,7 @@ def kit(tmp_path, monkeypatch):
     monkeypatch.setattr(MC, "FORM", str(tmp_path / "form.json"))
     (tmp_path / "form.json").write_text(json.dumps({"chance": None, "kinds": None, "reading": None}))        # as before step 0
     shutil.copy(os.path.join(FOLDER, "cloud-hands-file-3.env.example"), tmp_path)
-    prep.HERE = prep.B.HERE = str(tmp_path)
+    prep.HERE = prep.STEPS.b.HERE = str(tmp_path)
     prep.conf = tmp_path / "conf"
     prep.conf.mkdir()
     (prep.conf / "cloud-fast64.env").write_text("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=s\nBUDGET_USD=9\n")
@@ -331,9 +332,9 @@ def test_the_form_goes_in_once_a_reading_is_named(kit):
 
 def test_the_settings_pass_the_cloud_tools_own_check(kit):
     with pytest.raises(SystemExit, match="aren't chosen yet"):
-        kit.settings(str(kit.conf))
+        kit.STEPS.settings(str(kit.conf))
     kit.form("0.1", "GTDR", "a page")
-    assert kit.settings(str(kit.conf)) == "ready: weak seats with a chance of 0.1 and the kinds GTDR, from a page"
+    assert kit.STEPS.settings(str(kit.conf)) == "ready: weak seats with a chance of 0.1 and the kinds GTDR, cap $6.00, from a page"
     s = cloud.load(str(kit.conf / "cloud-hands-file-3.env"), environ={}, require_file=True)
     assert s.problems(for_launch=False) == []
     assert (s.PROJECT, s.BUCKET, s.SERVICE_ACCOUNT, s.RUN_NAME) == ("p", "bucket-b", "s", "hands-file-3")
@@ -342,18 +343,18 @@ def test_the_settings_pass_the_cloud_tools_own_check(kit):
     assert (s.TRAINER_CARGO_BIN, s.TRAINER_CARGO_PACKAGE) == ("trainer", "trainer")
     assert {"log.jsonl", "stages.jsonl", "weak-seats-*.bps", "s1b-bp2-*"} == set(s.artifact_patterns)
     J.check_config(json.load(open(s.TRAINER_CONFIG)))
-    assert "stop" in kit.settings(str(kit.conf))       # never written over
+    assert "stop" in kit.STEPS.settings(str(kit.conf))       # never written over
 
 
 def test_the_two_files_are_looked_for_in_the_bucket(kit, capfd):
     kit.form("0.1", "GTDR", "a page")
-    kit.settings(str(kit.conf))
+    kit.STEPS.settings(str(kit.conf))
     r4, plain = "six-lean-1/artifacts/strategy-4096000000.bps", "hands-file-2/artifacts/hands-file-1438500000.bps"
     whole = {r4: 5881958700, plain: 16501669795}
     for there, said in ((whole, "the bucket has R4 and big-tree"), ({r4: 5881958700}, "hands-file-1438500000.bps ISN'T"),
                         ({**whole, plain: 5}, "hands-file-1438500000.bps ISN'T"), ({plain: 16501669795}, "strategy-4096000000.bps ISN'T")):
         kit.there.write_text(json.dumps(there))
-        assert kit.bucket(str(kit.conf)).startswith(said)
+        assert kit.STEPS.bucket(str(kit.conf)).startswith(said)
     assert "bucket-b" not in "".join(capfd.readouterr())
 
 
@@ -370,4 +371,4 @@ def test_the_time_and_the_price():
     for p, last in MC.LAST.items():
         assert 0.97 * last < 198613 * speed[p] * for_training, p
     # The slowest run that no stop ends has a last file that prepare.py lets through.
-    assert prepare().ENOUGH < MC.SLOWEST * for_training / MC.BIG_TREE[2] < 0.67
+    assert K.ENOUGH < MC.SLOWEST * for_training / K.BIG_TREE[2] < 0.67

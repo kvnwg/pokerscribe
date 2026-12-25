@@ -3,11 +3,12 @@ and the run ends early if that thing goes wrong::
 
     python3 -m tools.full_size.job --config F --checkpoint-dir D [--resume]
 
-It is tools/going_on's job, starting from nothing. ``training.change`` names the one thing: a word of the training's settings that the plain file
-was trained without. The first kit is "weak_seats" (tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_full``).
+It is tools/going_on's job, starting from nothing. ``training.change`` names the one thing: "menu", another tree (tools/full_size/next_tree.py,
+``docs/research/runs/next_tree/full_size``), or a word of the training's settings that the plain file was trained without ("weak_seats",
+tools/full_size/weak_seats.py, ``docs/research/runs/trainer_hands/weak_seats_full``).
 
-- The trainer's first line must say the word with the value that was asked for: a program that doesn't know it would train without it. It is
-  killed there, before it trains.
+- The trainer's first line must say a new word with the value that was asked for: a program that doesn't know it would train without it. It is
+  killed there, before it trains. (A menu that it doesn't know it refuses by itself.)
 - The first stretch only reads the speed. The run ends as ``stopped early`` if that is under ``training.slowest_start``, or the speed up to a
   file, its saves counted in, under ``training.slowest``.
 - The files come after ``training.at`` rounds, whatever the speed. The machine's own time, over all its starts, is counted in clock.json. All
@@ -16,7 +17,8 @@ was trained without. The first kit is "weak_seats" (tools/full_size/weak_seats.p
   brilliant when the two seatings are averaged, so the rule reads each seating by itself. ``stop`` names, for the first two files, how much the
   file may lose alone among five plain ones, and how much one plain one may win among five of it.
 - Then an attacker (``attack``: fcpa6, who knows the file and asks at every decision what pays best) plays against the file and against the plain
-  one, on the same deals. ``attack.stop`` names how much more it may win from the new one.
+  one, on the same deals. ``attack.stop`` names how much more it may win from the new one. ``attack.last``, if it is there, is a second attacker, who
+  plays only against the last file and the plain one, and stops nothing.
 - The run ends as ``stopped early`` if one of these is clearly over its limit (2.5 standard errors).
 - A process of a match or an attack runs on ``match_threads`` threads, with the same result: two files of this size take 2 GB a process beside the
   mapped ones, and 64 processes don't fit.
@@ -42,6 +44,7 @@ FORMAT = "full-size/1"
 CLEARLY = 2.5       # standard errors
 PYTHON_FILES = tuple(sorted({*G.PYTHON_FILES, "tools/full_size/job.py"}))
 SEATS = {"alone": "c", "plain_alone": "d"}
+ATTACK = ("settings", "deals", "shard_deals", "seed")
 EARLY = set(LABELS[:-1])
 
 
@@ -50,9 +53,13 @@ def python_sources(root: str = ROOT) -> Dict[str, str]:
 
 
 def asked(cfg: dict) -> dict:
-    """The one thing that is new, as the trainer has to say it."""
+    """What the trainer's first line has to say: the new word and its value. Nothing for another menu."""
     word = cfg["training"]["change"]
-    return {word: cfg["training"]["trainer"]["spec"]["training"].get(word)}
+    return {} if word == "menu" else {word: cfg["training"]["trainer"]["spec"]["training"].get(word)}
+
+
+def whole_attack(a: dict) -> bool:
+    return type(a["deals"]) is int and a["deals"] > 0 and a["deals"] % a["shard_deals"] == 0 and type(a["seed"]) is int
 
 
 def check_config(cfg: dict) -> None:
@@ -61,7 +68,7 @@ def check_config(cfg: dict) -> None:
     t, stop, a = cfg["training"], cfg.get("stop"), cfg.get("attack")
     at = t.get("at")
     need("goes_on_from" not in t["trainer"], "the training starts from nothing")
-    need(isinstance(t.get("change"), str) and isinstance(asked(cfg)[t["change"]], dict), "training.change: a word of the training's settings, and its value there")
+    need(isinstance(t.get("change"), str) and all(isinstance(x, dict) for x in asked(cfg).values()), "training.change: menu, or a word of the training's settings and its value there")
     need(isinstance(at, list) and len(at) == len(LABELS) and all(type(x) is int and x % t["round"] == 0 for x in at) and at == sorted(set(at)) and at[0] > 0,
          "three rising lengths in rounds")
     need(t["trainer"]["written_first"] is True, "all of the training's memory is taken at its start: then no number of rounds can use it up")
@@ -70,9 +77,12 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("match_threads") in (1, 2), "the threads of a match")
     need(t["max_iterations"] >= at[-1] and t["end_by"] > 0, "the most rounds, and the machine's minute by which all training is over")
     need(isinstance(stop, dict) and set(stop) <= EARLY and all(x > 0 for x in stop.values()), "stop: how much each early look allows")
-    need(isinstance(a, dict) and a["settings"] == "fcpa6" and a["deals"] % a["shard_deals"] == 0 and set(a["stop"]) <= EARLY
+    need(isinstance(a, dict) and a["settings"] == "fcpa6" and whole_attack(a) and set(a["stop"]) <= EARLY
          and all(x > 0 for x in a["stop"].values()) and cfg.get("play") in cfg["files"],
          "attack: its deals, how much more it may win at each early look, and the file whose play before the flop it takes")
+    if "last" in a:
+        need(isinstance(a["last"], dict) and set(a["last"]) == set(ATTACK) and a["last"]["settings"] in ("wide-t", "off6") and whole_attack(a["last"]),
+             "attack.last: an attacker with other bets, and its deals")
 
 
 def too_much(x: dict, allowed: float) -> Optional[str]:
@@ -141,14 +151,13 @@ class Job(G.Job):
     def most_seconds(self, n: int) -> float:
         return max(self.beat(), self.cfg["training"]["least_seconds"])
 
-    def attacked(self, files: List[dict]) -> Dict[str, dict]:
-        """What the attacker wins from the plain file and from every file so far, and how much more than from the plain one, deal by deal."""
-        a = self.cfg["attack"]
-        conds = {k: {"kind": "lbr6", "against": k, **{x: a[x] for x in ("settings", "deals", "shard_deals", "seed")}} for k in ["plain"] + [x["label"] for x in files]}
-        self.play({"label": "attack", "conditions": conds})
+    def attacked(self, files: List[dict], a: dict, step: str = "attack") -> Dict[str, dict]:
+        """What the attacker ``a`` wins from the plain file and from each of ``files``, and how much more than from the plain one, deal by deal."""
+        conds = {k: {"kind": "lbr6", "against": k, **{x: a[x] for x in ATTACK}} for k in ["plain"] + [x["label"] for x in files]}
+        self.play({"label": step, "conditions": conds})
         got = {}
         for k, c in conds.items():
-            rows, sig, illegal = R.lbr6_rows(self.cfg, self.dir, "attack", k, c)
+            rows, sig, illegal = R.lbr6_rows(self.cfg, self.dir, step, k, c)
             if any(illegal.values()):
                 raise Refused(f"illegal moves in the attack on {k}: {illegal}")
             got[k] = {"_rows": rows, "_sig": sig, "wins": R.exploiter(rows)["all_in_equity"]}
@@ -158,10 +167,13 @@ class Job(G.Job):
         """Every file so far beside R4 and beside the plain file, here each seating by itself, and against the attacker."""
         figs = self.figures(files)
         rec = B.curve(files, figs)
-        attacked = self.attacked(files)
+        a = self.cfg["attack"]
+        attacked = self.attacked(files, a)
         for x in rec:
             x["plain"] = {k: {f: figs[x["label"] + s][f] for f in ("bb100", "se")} for k, s in SEATS.items()}
             x["attack"] = attacked[x["label"]]
+        if "last" in a and files[-1]["label"] == LABELS[-1]:
+            rec[-1]["attack_last"] = self.attacked(files[-1:], a["last"], "last")[LABELS[-1]]
         write_json(self.dir, CURVE, rec)
         self.summarize()
         return rec
