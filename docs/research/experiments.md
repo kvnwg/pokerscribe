@@ -12531,9 +12531,9 @@ The second rented job of the day, planned and with its bars written before the l
 - **It works there,** on rented machines at GitHub: one script, `play_windows.cmd`, does everything once Python and Rust are installed, and without Visual Studio. The first time takes 13 to 18 minutes with 4 processor threads and
   about 3 GB of disk, of which about 2 stay in use.
 - **The same bot as on Linux,** number for number, when it is made with one thread. The robot's 40 hands against it are the same too, and so are those from the small form.
-- **A new check, `windows-play.yml`,** by hand and on pull requests that touch the table or the engine under it: the owner's script on a fresh machine, then all 32 tests of the table.
-- **Nothing changes for the engine on Linux.** `exam`, `lbr6`, `blueprint` and `search` are the same programs before and after, byte for byte. The code's mark changes all the same, to `7794dcccda40b7aa`: the page says why this shouldn't go to main
-  just before the fourth exam starts.
+- **A new check, `windows-play.yml`,** by hand and on pull requests that touch the table or the engine under it: the owner's script on a fresh machine, then all 34 tests of the table.
+- **Nothing changes for the engine on Linux.** `exam`, `lbr6`, `blueprint` and `search` are the same programs before and after, byte for byte. The code's mark changes all the same, to `7794dcccda40b7aa`: the fourth exam needs
+  the new one before it starts.
 - **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
 
 ## Research notes (paraphrased, with sources)

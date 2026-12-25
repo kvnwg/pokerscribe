@@ -109,7 +109,7 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 **Yes. All 14 tables, 528 sessions, are the same to the last digit** as with the build the council was frozen in (`../exam/next/same_council.py`). In 418 of them it played otherwise than the file alone.
 
 - **The new mark of the code: `7794dcccda40b7aa`,** with the changes for Windows and main as of 25 December (`bdf1ffb0`). The council played all 14 tables once more with exactly this code: again no difference.
-- **More than that:** main's code and this one give the same programs, byte for byte (`WINDOWS.md`, "The council's hands and the code's mark"). There too: **why this shouldn't go to main just before the fourth exam starts.**
+- **More than that:** main's code and this one give the same programs, byte for byte (`WINDOWS.md`, "The council's hands and the code's mark"). There too: **the fourth exam needs a new mark before it starts.**
 - **It is written only here.** The exams' own settings weren't touched: the third exam was played with the code of its time.
 - **The other runs on this page were made earlier,** with the mark `6d8114d9ec883e12`. After the first merge of main `exam` and `lbr6` were byte for byte the same programs, so everything here holds for them. Only `blueprint` changed, by the repair of
   BR6: with it the small bot's file is made byte for byte the same again, and BR6 finds the same response on both files.
@@ -123,8 +123,8 @@ Not worth it (`README.md`, at the end). A general packer would save about anothe
 - **A trial of the machine's line** on the small bot: the folder came out as described, and with one wrong byte in the small file the line stopped before the upload.
 - **Again after main was merged in:** the two crates that the merge touched, 181 Rust tests, and the Python tests of the exam, the council's sealed list, the job's supervisor and the play table, 393. All passed.
 - **With the changes for Windows, after the second merge:** all Rust tests of the engine, 1,383 passed, none failed, 51 slow ones left out.
-- **With the final code, after main's last changes:** the six crates that main or this branch touched last, 364 Rust tests passed, none failed, 22 slow ones left out. And 830 Python tests of the play table, the engine's module, the exam, the council, the cloud tools and the checks: all passed, none skipped.
-- **Run by hand on this machine.** GitHub's Linux checks run when this goes to main. The one for Windows has run on the branch: `WINDOWS.md`.
+- **With the final code, after main's last changes:** the six crates that main or this branch touched last, 364 Rust tests passed, none failed, 22 slow ones left out. And 879 Python tests of the play table, the engine's module, the exam, the council, the seeds, the guard of `app/interact`, the cloud tools and the checks: all passed, none skipped.
+- **Run by hand on this machine.** GitHub's own checks run on the pull request. The one for Windows ran on the branch too: `WINDOWS.md`.
 
 ## What isn't shown
 

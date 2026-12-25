@@ -2,6 +2,8 @@
 
 **It works on Windows,** as far as a rented machine at GitHub can show it. The results are at the end. The guide for the owner: `docs/PLAY_TABLE.md`, "On a Windows PC".
 
+**READY FOR THE PR,** 25 December 2026. The state that was tested: `eceed3af`, with main as of `46f7d93a`. After it only this page and the results' pages changed, and the workflow's trigger for the branch went. Title: "The play table on a Windows PC, and how to play our full-size bot".
+
 ## The plan
 
 **Written on 25 December 2026, before the first run on Windows.** The second part of the job in `README.md`. The owner wants to play against the big bot on a
@@ -56,7 +58,7 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
 
 - **The same bot as on Linux.** Made with 1 thread and 20,000 rounds on both: the card groups are the same files, and every number of the strategy is the same. The robot's 40 hands against it are the same too, card for card.
 - **The small form works there, and changes nothing:** 160,397,865 numbers asked, 0 different, and the same 40 hands from both forms.
-- **The table's tests:** all WIN_TESTS passed, none skipped. A robot plays 300 hands with the window's own buttons.
+- **The table's tests:** all 34 passed, none skipped. A robot plays 300 hands with the window's own buttons.
 - **The owner's own line** opens the table, it stays open, and it closes without an error. A second start has nothing left to do.
 - **Building again while a table is open:** the script asks to close it, waits, and goes on by itself. Windows deletes no file that is in use.
 
@@ -79,10 +81,7 @@ same, byte for byte. So on Linux every bot and every council plays the same hand
 
 **The mark is another one all the same,** because it is taken from the text of the code. Here it is `7794dcccda40b7aa`, on main `6fb7f69f4c616221`.
 
-**So don't put this on main just before the fourth exam starts.** Its `settings.json` holds main's mark, and step 2 of its launch refuses any other. Two ways:
-
-- **After that launch.** The simple one.
-- **Before it,** if the manager takes the same programs as proof and writes `7794dcccda40b7aa` into `../exam/fourth/settings.json` in the same pull request. That mark holds only while nothing else in the council's code changes: `prepare.py code` says it.
+**So the fourth exam needs a new mark before it starts.** Its `settings.json` holds `6fb7f69f4c616221`, and step 2 of its launch refuses any other code. Whoever changes the council's code next, or launches with this code, writes the mark of that day there. `prepare.py code` says it.
 
 ## What isn't shown
 
