@@ -1,5 +1,5 @@
 """The rented job council-2 (docs/research/runs/council/next_version/council_2/): its arithmetic beside the pages' own, its program on stand-ins, its settings, and its reader's rules.
-A copy of test_council_1.py for the second job. New: V2's page, notes of its own for a form with other models, and the planner's bound."""
+A copy of test_council_1.py for the second job. New: the page of V2 and V2P, notes of its own for a form with other models, the planner's bound, and decision speed."""
 import csv
 import importlib.util
 import json
@@ -55,8 +55,8 @@ def pages():
 
 
 def with_v2(kit, monkeypatch, words, final="no"):
-    """Another V2 on its page, for one test."""
-    monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {"words": words, "final": final} if n == "v2.json" else load(n))
+    """Another V2 on its page, and no V2P, for one test. No words: no V2."""
+    monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {"forms": {"V2": words} if words else {}, "final": final} if n == "v2.json" else load(n))
 
 
 # --- stand-ins for the engine's programs ---------------------------------------------------------------------------
@@ -120,6 +120,14 @@ elif me in ("room", "lab"):
             own = random.Random(f"{{a['table']}} {{s}} {{i}}"); top = 3.0 + skill(arm, a["table"].split(":")[0])
             row(s, arm, luck + top + own.gauss(0, 30), top + own.gauss(0, 10), 20 + 30 * i, os.environ.get("ILLEGAL", 0))
     open(a["out"], "w").write("".join(out))
+    if me == "lab":     # what it prints beside the rows: the plain file first, one block for all decisions and one by street
+        who = ["plain", *a["arms"].split(",")]
+        print("file:x, tables 0, cards 1: 9 sessions, 300 hands an arm, 5 s\\nplain   played   +1.00 ±  1.00  priced   +0.00 ±  0.00  changed  0.00%    0.010 ms a move")
+        print("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes")
+        for i, x in enumerate(who): print(f"{{x:60}} {{i + 0.001:8.3f}} {{i + 1.5:8.2f}} {{i + 2.5:8.2f}} {{i + 300.5 + first:8.2f}}  {{i}} and 0 of {{1000 + i}}  0.250")
+        print("the same by street, and how many decisions")
+        for i, x in enumerate(who):
+            for k, s in enumerate(("preflop", "flop", "turn", "river")): print(f"{{x:60}} {{s:7}} {{i + k / 10:8.3f}} {{i + 1.5:8.2f}} {{i + 2.5:8.2f}} {{i + 90.5:8.2f}}  {{100 * k + i}}")
 elif me == "exam":
     n, arms = int(a["sessions"]), a["arms"].split(",")
     luck = [random.Random(s).gauss(0, 100) for s in range(n)]
@@ -260,31 +268,32 @@ def test_the_rule_of_the_price(kit, loss, price):
 
 def test_the_price_of_the_first_step_is_what_the_later_ones_play(kit, good):
     price = json.loads((good.results / "after-price--price.json").read_text())
-    today, between, new = (price[n]["words"] for n in ("V0", "V1b", "V2"))
+    today, between, new, people = (price[n]["words"] for n in ("V0", "V1b", "V2", "V2P"))
     assert price["V0"]["price"] == 0.06 and today == kit.forms()["V0"]
     # Every new form at the higher of the two prices, with its own account, its models and its kinds: they go together into every later step.
-    for n in ("V1b", "V2"):
+    for n in ("V1b", "V2", "V2P"):
         x = price[n]
         assert x["price"] == max(x["safe price"], x["planner's price"]) > x["safe price"] and x["holds"] is True and kit.read.sums.bound(x["plans"]) < 5
         assert x["words"] == kit.forms()[n].replace("pays=0.06", f"pays={x['price']:g}")
-    assert all(w in new for w in ("credit=7.5", "debts=on", "kinds=GTDRP", "bluffs=agree")) and "debts" not in between and price["V1b"]["price"] > price["V2"]["price"]      # without debts it costs more
+    assert all(w in people for w in ("credit=7.5", "debts=on", "kinds=GTDRP", "bluffs=agree")) and "debts" not in between and price["V1b"]["price"] > price["V2"]["price"]      # without debts it costs more
+    assert new == people.replace("kinds=GTDRP", "kinds=GTDR").replace(f"pays={price['V2P']['price']:g}", f"pays={price['V2']['price']:g}") and price["V2"]["loses"] == price["V1b"]["loses"]
     letters = {"formula": "TDR", "amateur": "GTD", "learned": "GR", "gut": "GTDR"}
     rooms = {a["table"]: a for a in good.calls("room")}
     assert set(rooms) == set(letters)
     for kind, k in letters.items():     # the single people (P) sit out at the learned players, whose relatives they are
-        assert rooms[kind]["arms"].split(",") == [*(w.replace("kinds=GTDR", f"kinds={k}") for w in (today, between)), new.replace("kinds=GTDRP", f"kinds={k}" + "P" * (kind != "learned"))]
+        assert rooms[kind]["arms"].split(",") == [*(w.replace("kinds=GTDR", f"kinds={k}") for w in (today, between, new)), people.replace("kinds=GTDRP", f"kinds={k}" + "P" * (kind != "learned"))]
     assert {k: (a["seed"], a["tables"], a["sessions"], a["hands"], a["price"]) for k, a in rooms.items()} == {
         k: (str(1318626 + i), "1316682", "160", "300", "60") for i, k in enumerate(letters)}
     seats = good.calls("seats")
     assert [(a["first"], a["sessions"], a["seed"], a["hands"]) for a in seats] == [("0", "300", "1317853", "300"), ("300", "300", "1317853", "300")]
-    assert seats[0]["agent"].split(",") == [*(f"council:big.bps?tables=k&map=1&{w}" for w in (today, between, new)), "blueprint:big.bps?tables=k&map=1"]
+    assert seats[0]["agent"].split(",") == [*(f"council:big.bps?tables=k&map=1&{w}" for w in (today, between, new, people)), "blueprint:big.bps?tables=k&map=1"]
     exam = {a["table"]: a for a in good.calls("exam")}
     assert set(exam) == {"formula", "amateur", "learned"} and {(a["seed"], a["sessions"], a["hands"], a["keep"]) for a in exam.values()} == {("1316674", "600", "300", "600")}
-    assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:3])}      # all the kinds of model that a form has, as the exam seats them
+    assert {a["arms"] for a in exam.values()} == {",".join(seats[0]["agent"].split(",")[:4])}      # all the kinds of model that a form has, as the exam seats them
     lab = good.calls("lab")
     assert [(a["first"], a["sessions"], a["seed"], a["table"]) for a in lab] == [("0", "1000", "1318624", "file:second.bps?tables=k&map=1"), ("1000", "1000", "1318624", "file:second.bps?tables=k&map=1")]
-    assert {a["arms"] for a in lab} == {",".join((today, between, new))}
-    assert {a["council"] for a in good.calls("warm") if a["write"] == "0"} == {today, between, new}
+    assert {a["arms"] for a in lab} == {",".join((today, between, new, people))}
+    assert {a["council"] for a in good.calls("warm") if a["write"] == "0"} == {today, between, new, people}
 
 
 def test_a_form_with_other_models_has_notes_of_its_own(kit, good):
@@ -292,13 +301,15 @@ def test_a_form_with_other_models_has_notes_of_its_own(kit, good):
     else, would have got its price from another form's notes."""
     made = [a for a in good.calls("warm") if a["write"] != "0"]
     forms = kit.forms()
-    assert [a["council"] for a in made] == [forms["V1b"], forms["V2"].replace("&debts=on", "")] and all((a["weak"], a["seed"], a["hands"], a["tables"]) == ("small:1", "1318621", "5,10,20,40", "1316627") for a in made)
+    people = forms["V2P"].replace("&debts=on", "")
+    assert [a["council"] for a in made] == [forms["V1b"], people] and all((a["weak"], a["seed"], a["hands"], a["tables"]) == ("small:1", "1318621", "5,10,20,40", "1316627") for a in made)
     mine = {a["council"]: (os.path.basename(a["notes"]), os.path.basename(a["slots"])) for a in good.calls("strike") if a["council"] != "plain"}
-    assert mine == {forms["V0"]: ("notes-V1b.txt", "slots-V1b.txt"), forms["V1b"]: ("notes-V1b.txt", "slots-V1b.txt"), forms["V2"].replace("&debts=on", ""): ("notes-V2.txt", "slots-V2.txt")}
+    # V2 differs from V1b in its account alone, so it isn't struck a second time.
+    assert mine == {forms["V0"]: ("notes-V1b.txt", "slots-V1b.txt"), forms["V1b"]: ("notes-V1b.txt", "slots-V1b.txt"), people: ("notes-V2P.txt", "slots-V2P.txt")} and len(good.calls("strike")) == 4
     price = json.loads((good.results / "after-price--price.json").read_text())
-    assert {n: x["notes"] for n, x in price.items()} == {"V0": "V1b", "V1b": "V1b", "V2": "V2"}
-    for name, (_, slots) in zip(("V0", "V1b", "V2"), mine.values()):        # each strike at the very councils of its own notes
-        with open(good.tmp / "price" / slots) as f:
+    assert {n: x["notes"] for n, x in price.items()} == {"V0": "V1b", "V1b": "V1b", "V2": "V1b", "V2P": "V2P"}
+    for name, slots in (("V0", "V1b"), ("V1b", "V1b"), ("V2P", "V2P")):        # each strike at the very councils of its own notes
+        with open(good.tmp / "price" / f"slots-{slots}.txt") as f:
             assert {tuple(map(int, x.split())) for x in f} == {tuple(map(int, f_.name[:-4].split("_")[2:])) for f_ in (good.tmp / "price" / "strikes").iterdir() if f_.name.startswith(name + "_trap6")}
 
 
@@ -314,7 +325,7 @@ def test_only_what_the_models_say_asks_for_other_notes(kit, tmp_path, monkeypatc
     assert price["V2"]["notes"] == whose and len([a for a in m.calls("warm")]) == (2 if whose == "V2" else 1)
     assert all("debts" not in a["council"] and ("credit=7.5" in a["council"] or a["council"] == "plain") for a in [*m.calls("strike"), *m.calls("warm")])
     credit, floor = kit.read.sums.account(price["V2"]["words"])
-    assert credit == account[0] and (floor < 0) == (account[1] == "debts") and len(m.calls("strike")) == 4 and len(m.calls("planner")) == 1
+    assert credit == account[0] and (floor < 0) == (account[1] == "debts") and len(m.calls("strike")) == (4 if whose == "V2" else 3) and len(m.calls("planner")) == 1
 
 
 def test_the_strikes_and_the_payers(kit, good):
@@ -358,8 +369,9 @@ def test_the_file_is_our_best_bots_and_v0_is_today(kit, cfg):
     with open(MC.FROZEN_COUNCIL, encoding="utf-8") as x:
         today = json.load(x)["options"]
     forms, options = kit.forms(), kit.read.sums.options
-    assert list(forms) == ["V0", "V1b", "V2"] and forms["V0"] == today and forms["V1b"] == today + "&agree=off&bluffs=agree"
-    assert options(forms["V2"]) == {**options(today), **options(kit.load("v2.json")["words"])}
+    new = kit.load("v2.json")["forms"]
+    assert list(forms) == ["V0", "V1b", *new] and forms["V0"] == today and forms["V1b"] == today + "&agree=off&bluffs=agree"
+    assert all(options(forms[n]) == {**options(today), **options(w)} for n, w in new.items())
     assert MC.council_on(MC.FILE % "big-tree", today).removeprefix("council:") == cfg["agents"]["big-tree-file"] + "&" + today
     assert all(s["on"] == "yes" for s in cfg["steps"]) and cfg["name"] == "council-2" and not cfg["fetched"]
 
@@ -368,8 +380,8 @@ def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
     known = kit.load("known.json")
     assert [k.get("differ", 0) for k in kit.steps()[0]["known"]] == [0, 2]       # another processor may round one close decision the other way
     assert known["councils"]["forms"] == kit.forms() and len(known["councils"]["rows"]) == 20 and len(known["people"]["rows"]) == 20
-    rows = known["councils"]["rows"]        # the plain file, V0, V1b and V2, each played and priced: it sees that V2 is another council
-    assert all(len(r) == 8 for r in rows) and sum(r[2:4] != r[4:6] for r in rows) >= 10 and sum(r[2:4] != r[6:8] for r in rows) >= 10 and sum(r[4:6] != r[6:8] for r in rows) >= 5
+    rows, n = known["councils"]["rows"], 1 + len(kit.forms())        # the plain file and the forms, each played and priced: it sees that each of them is another council
+    assert all(len(r) == 2 * n for r in rows) and all(sum(r[2 * i:2 * i + 2] != r[2 * j:2 * j + 2] for r in rows) >= (10 if j == 1 else 5) for i in range(1, n) for j in range(1, i))
     for words in ("agree=off&bluffs=agree&credit=6", ""):
         with_v2(kit, monkeypatch, words)
         with pytest.raises(SystemExit, match="other forms"):
@@ -377,7 +389,7 @@ def test_the_known_reading_belongs_to_these_forms(kit, monkeypatch):
 
 
 @pytest.mark.parametrize("words, why", [("agree=off&bluffs=agree&pays=0.2", "pays=0.2 isn't allowed"), ("agree=off&margin=0", "margin=0 isn't allowed"), ("agree=off&agree=off", "named twice"),
-                                        ("agree=off&shy=1:2", "shy=1:2 isn't allowed"), ("agree=off&bluffs=agree", "one of the other forms, word for word"), ("none", "isn't allowed")])
+                                        ("agree=off&shy=1:2", "shy=1:2 isn't allowed"), ("bluffs=agree&agree=off", "another one, word for word"), ("none", "isn't allowed")])
 def test_what_v2_may_not_say(kit, monkeypatch, words, why):
     with_v2(kit, monkeypatch, words)
     with pytest.raises(SystemExit, match=why):
@@ -385,14 +397,13 @@ def test_what_v2_may_not_say(kit, monkeypatch, words, why):
 
 
 def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_path, monkeypatch):
-    """`prepare.py v2 WORDS BIN` writes the page once, plays the known reading, and every step's command has the new words."""
-    page = {"final": "no", "words": "agree=off&bluffs=agree&debts=on"}
-    (tmp_path / "exam").mkdir()
+    """`prepare.py v2 BIN V2=WORDS` writes the page, plays the known reading, and every step's command has the new words. V2P may come later, or never, and V2 may come to nothing."""
+    page = {"final": "no", "forms": {"V2": "agree=off&bluffs=agree&debts=on"}}
     for n in ("steps.json", "known.json"):
         (tmp_path / n).write_text(open(os.path.join(FOLDER, n), encoding="utf-8").read())
     (tmp_path / "v2.json").write_text(json.dumps(page))
     monkeypatch.setattr(kit, "HERE", str(tmp_path))
-    with pytest.raises(SystemExit, match="still holds a stand-in"):
+    with pytest.raises(SystemExit, match="still holds stand-ins"):
         kit.settings(str(tmp_path))
     with pytest.raises(SystemExit, match="other forms"):
         kit.config()
@@ -400,21 +411,27 @@ def test_v2s_page_is_the_only_place_and_nothing_is_launched_before_it(kit, tmp_p
     (tmp_path / "examples").mkdir()
     (tmp_path / "examples" / "room").write_text(TOOL)
     (tmp_path / "examples" / "room").chmod(0o755)
-    words = "agree=off&bluffs=agree&kinds=GTDRP&credit=5"
-    assert kit.v2("&" + words, str(tmp_path)).startswith(f"V2 is {words}. 20 sessions written.")
-    assert json.loads((tmp_path / "v2.json").read_text()) == {"final": "yes", "words": words} and kit.load("known.json")["councils"]["forms"]["V2"].endswith("credit=5&agree=off&bluffs=agree")
-    cmds = [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
-    assert len(cmds) == 5 and all("V2=kinds=GTDRP&notes=on" in c and "credit=5&agree=off&bluffs=agree" in c for c in cmds)
-    with pytest.raises(SystemExit, match="final already"):
-        kit.v2(words, str(tmp_path))
+    bins, words = str(tmp_path), "agree=off&bluffs=agree&credit=5"
+
+    def commands():
+        return [json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]]
+    for wrong in ((), ("V2=",), ("V2P=" + words, "V2=" + words + "&debts=on"), ("V3=" + words,), ("V2=pays=0.2",), ("V2=" + words, "V2P=" + words)):
+        with pytest.raises(SystemExit):
+            kit.v2(bins, *wrong)
+        assert json.loads((tmp_path / "v2.json").read_text()) == page      # what stood there stays
+    assert kit.v2(bins, "V2=&" + words).startswith(f"V2 is {words}. 20 sessions written.")
+    assert json.loads((tmp_path / "v2.json").read_text()) == {"final": "yes", "forms": {"V2": words}} and kit.load("known.json")["councils"]["forms"]["V2"].endswith("credit=5&agree=off&bluffs=agree")
+    assert len(commands()) == 5 and all(c.count("--form") == 3 and "credit=5&agree=off&bluffs=agree" in c for c in commands())
+    more = words + "&kinds=GTDRP"
+    assert kit.v2(bins, "V2=" + words, "V2P=" + more).startswith(f"It was: {{'V2': '{words}'}}. V2 is {words}. V2P is {more}. 20 sessions written.")
+    assert list(kit.forms()) == ["V0", "V1b", "V2", "V2P"] and all(c.count("--form") == 4 and "V2P=kinds=GTDRP&notes=on" in c for c in commands())
     # V2 may also come to nothing. Then V1b goes alone, at the price that holds.
-    (tmp_path / "v2.json").write_text(json.dumps(page))
-    assert kit.v2("none", str(tmp_path)).startswith("There is no V2, V1b goes alone. 20 sessions written.") and list(kit.forms()) == ["V0", "V1b"]
-    assert all(c.count("--form") == 2 and "V2" not in c for c in (json.dumps(s["runs"][0]["cmd"]) for s in kit.config()["steps"]))
+    assert "There is no V2, V1b goes alone. 20 sessions written." in kit.v2(bins, "none") and list(kit.forms()) == ["V0", "V1b"]
+    assert all(c.count("--form") == 2 and "V2" not in c for c in commands())
 
 
 def test_the_settings_are_whole(kit, tmp_path, monkeypatch):
-    with_v2(kit, monkeypatch, kit.load("v2.json")["words"], "yes")
+    monkeypatch.setattr(kit, "load", lambda n, load=kit.load: {**load(n), "final": "yes"} if n == "v2.json" else load(n))
     (tmp_path / kit.A.OLD).write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s@p.iam.gserviceaccount.com\nRUN_NAME=old\n")
     assert kit.settings(str(tmp_path)) == "ready: price, trick, exam-kinds, fresh, strong"
     got = kit.A.env(str(tmp_path / kit.A.SETTINGS))
@@ -445,21 +462,21 @@ def test_the_seeds_are_the_plans(cfg):
 
 def test_a_good_form_goes_on(kit, good):
     said = kit.result(str(good.results))
-    assert "**GO ON: V2 (`kinds=GTDRP&" in said and "**Chosen: V2.** Why: V2's figure is +" in said and "ahead of V1b's" in said and "Does it go on? Yes" in said and "The exam would see it" in said and "Not yet" not in said
-    assert "A new form plays at the higher of the two prices" in said and "V2 (7.5, yes)" in said and "V1b (7.5, no)" in said and "| V2 minus V1b |" in said
-    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1b", "V2"])
+    assert "**GO ON: V2 (`kinds=GTDR&" in said and "**Chosen: V2.** Why: V2's figure is +" in said and "ahead of V1b's" in said and "Does it go on? Yes" in said and "The exam would see it" in said and "Not yet" not in said
+    assert "A new form plays at the higher of the two prices" in said and "V2 (7.5, yes)" in said and "V1b (7.5, no)" in said and all(f"| {x} |" in said for x in ("V2 minus V1b", "V2P minus V1b", "V2P minus V2"))
+    at, illegal = kit.read.fresh(str(good.results), ["V0", "V1b", "V2", "V2P"])
     d = kit.read.by_table(at, "V2", "V0", "priced")
     assert illegal == 0 and all(abs(d[k][0] - GOOD[k] - GOOD["between"]) < 4 * d[k][1] for k in d)
     m, e = kit.read.together(d, kit.read.FIGURE)
     assert m == pytest.approx(sum(d[k][0] for k in kit.read.KINDS) / 8 + d["folk"][0] / 2) and abs(m - 17.75 - GOOD["between"]) < 4 * e
-    assert kit.read.playing(str(good.results), kit.read.prices(str(good.results))) == ["V0", "V1b", "V2"]
+    assert kit.read.playing(str(good.results), kit.read.prices(str(good.results))) == ["V0", "V1b", "V2", "V2P"]
 
 
 def test_every_place_is_in_bb_per_100(kit, good):
     """`room` writes the big blinds of a session of 300 hands: read as they stand, the four kinds would count three times as much as planned beside the real people."""
     assert "played_1" in header("room") and "priced_1" in header("room") and "_1" not in header("lab")
     assert kit.read.per_100({"hands": "300", "played": "60", "played_1": "6"}, "played") == 20 and kit.read.per_100({"hands": "300", "played": "20", "played_early": "6"}, "played") == 20
-    at, _ = kit.read.fresh(str(good.results), ["V0", "V1b", "V2"])
+    at, _ = kit.read.fresh(str(good.results), ["V0", "V1b", "V2", "V2P"])
     with open(good.results / "after-fresh--formula.csv", newline="", encoding="utf-8") as f:
         first = [r for r in csv.DictReader(f) if r["session"] == "0"]
     assert at["formula"]["V0"][0]["priced"] == pytest.approx(float(first[1]["priced"]) / 3) and at["formula"]["V0"][0]["played"] == pytest.approx((float(first[1]["played"]) - float(first[0]["played"])) / 3)
@@ -484,7 +501,7 @@ def test_nothing_is_said_before_everything_is_there_and_illegal_moves_come_first
     said = kit.read.page(str(m.results))
     assert "**No answer yet.** Missing: Fresh weak tables" in said and "Chosen" not in said
     with open(m.results / "after-strong--strong-0000.csv", newline="") as f:
-        assert len(list(csv.DictReader(f))) == 4000
+        assert len(list(csv.DictReader(f))) == 5000
     (tmp_path / "fresh" / "gut.csv").unlink()
     assert m.step("fresh", ILLEGAL="1").returncode == 0
     assert "ILLEGAL MOVES" in kit.read.page(str(m.results)).splitlines()[2]
@@ -575,7 +592,7 @@ def test_a_form_that_the_trick_puts_out_isnt_played_any_further(kit, tmp_path):
     assert m.step("price").returncode == 0 and m.step("trick").returncode == 0
     said = m.results / "after-trick--safe.json"
     verdict = json.loads(said.read_text())
-    assert set(verdict) == {"V0", "V1b", "V2"} and all(verdict[n]["safe"] is verdict[n]["holds"] is True for n in ("V1b", "V2"))
+    assert set(verdict) == {"V0", "V1b", "V2", "V2P"} and all(verdict[n]["safe"] is verdict[n]["holds"] is True for n in ("V1b", "V2", "V2P"))
     price = json.loads((m.results / "after-price--price.json").read_text())
     def strikes_bring(form, x):       # far more than its price takes
         price[form]["loses"] = x
@@ -583,31 +600,33 @@ def test_a_form_that_the_trick_puts_out_isnt_played_any_further(kit, tmp_path):
             at.write_text(json.dumps(price))
         (tmp_path / "trick" / "safe.json").unlink()
         assert m.step("trick").returncode == 0 and json.loads(said.read_text())[form]["safe"] is False
-    assert m.step("exam-kinds", "--sessions", 4).returncode == 0 and all(a["arms"].count("council:") == 3 for a in m.calls("exam"))
+    assert m.step("exam-kinds", "--sessions", 4).returncode == 0 and all(a["arms"].count("council:") == 4 for a in m.calls("exam"))
     for f in (tmp_path / "exam-kinds").iterdir():
         f.unlink()
     strikes_bring("V1b", [90.0, 0.1])
-    assert m.step("exam-kinds", "--sessions", 4).returncode == 0 and all("debts=on" in a["arms"] and a["arms"].count("council:") == 2 for a in m.calls("exam")[3:])     # V2 goes on alone
+    assert m.step("exam-kinds", "--sessions", 4).returncode == 0 and all("debts=on" in a["arms"] and a["arms"].count("council:") == 3 for a in m.calls("exam")[3:])     # V2 and V2P go on
     strikes_bring("V2", [90.0, 0.1])
+    strikes_bring("V2P", [90.0, 0.1])
     n = len(m.calls("exam"))
     for name in ("exam-kinds", "fresh", "strong"):
         done = m.step(name)
         assert done.returncode == 0 and "nothing to play" in done.stderr
     assert len(m.calls("exam")) == n and not (m.calls("room") or m.calls("lab") or m.calls("seats"))
     page = kit.read.page(str(m.results))
-    assert "**STOP: today's council stays" in page and "the best way to act weak first may be worth more than 5 against V1b; the best way to act weak first may be worth more than 5 against V2" in page.split("## ")[0] and "Not yet" not in page
+    assert "**STOP: today's council stays" in page and "the best way to act weak first may be worth more than 5 against V1b; the best way to act weak first may be worth more than 5 against V2; the best way to act weak first may be worth more than 5 against V2P" in page.split("## ")[0] and "Not yet" not in page
 
 
-def test_no_price_against_the_planner_puts_a_form_out(kit, tmp_path):
+def test_no_price_against_the_planner_puts_a_form_out(kit, tmp_path, monkeypatch):
     """If the planner may win more than the bar at every price up to 0.50, a form is played nowhere. The other one goes on alone, and if both are out the job ends."""
     small = "--sessions", 20, "--deals", 20, "--plain", 16, "--payers", 4
     (tmp_path / "none").mkdir()
     m = Machine(kit, tmp_path / "none", GOOD)
     assert m.step("price", *small, "--bar", 0.001).returncode == 0
     price = json.loads((m.results / "after-price--price.json").read_text())
-    assert all(price[n]["holds"] is False and price[n]["price"] == 0.5 > price[n]["safe price"] and price[n]["planner's price"] is None for n in ("V1b", "V2")) and price["V0"]["price"] == 0.06
+    assert all(price[n]["holds"] is False and price[n]["price"] == 0.5 > price[n]["safe price"] and price[n]["planner's price"] is None for n in ("V1b", "V2", "V2P")) and price["V0"]["price"] == 0.06
     assert "none up to 0.50" in "\n".join(kit.read.price_lines(price))
 
+    with_v2(kit, monkeypatch, kit.load("v2.json")["forms"]["V2"])
     m = Machine(kit, tmp_path, GOOD)
     assert m.step("price").returncode == 0
     at = m.results / "after-price--price.json"
@@ -640,3 +659,21 @@ def test_v1b_alone_goes_all_the_way(kit, tmp_path, monkeypatch):
     m.all()
     assert "**GO ON: V1b (`" in kit.read.page(str(m.results)) and [a["council"] for a in m.calls("warm") if a["write"] != "0"] == [kit.forms()["V1b"]]
     assert all(a["arms"].count("council:") == 2 for a in m.calls("exam"))
+
+
+def test_the_speed_is_reported_and_decides_nothing(kit, good, tmp_path):
+    """What `lab` prints beside its rows, for each form and street, the slower of the two blocks. Without it the answer is the same."""
+    said = kit.read.page(str(good.results))
+    part = said.split("## Decision speed")[1]
+    assert "Reported, never a gate." in part and "| | The middle one | 95% | 99% | The slowest | Above 250 ms | The time was up | Decisions |" in part
+    assert "| The plain file | 0.001 | 1.5 | 2.5 | 1300.5 | 0 | 0 | 2,000 |" in part and "| V2P | 4.001 | 5.5 | 6.5 | 1304.5 | 8 | 0 | 2,008 |" in part and "| ... river | 4.300 | 5.5 | 6.5 | 94.5 |  |  | 608 |" in part
+    names = ["V0", "V1b", "V2", "V2P"]
+    assert kit.read.speed_lines(str(tmp_path), names) == ["The speeds aren't there."]
+    text = (good.results / "after-strong--strong-0000.txt").read_text()
+    with pytest.raises(AssertionError, match="other arms"):
+        kit.read.speeds(text, names[:3])
+    # The program's own words are these.
+    with open(os.path.join(J.ROOT, "engine", "crates", "council", "examples", "lab.rs"), encoding="utf-8") as f:
+        lab = f.read()
+    assert all(x in lab for x in ('println!("one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above {GUARD}; how often the time was up; the notes");', 'println!("the same by street, and how many decisions");',
+                                  '{middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {slow} and {struck} of {moves}  {notes:.3}', '{street:7} {middle:8.3} {most:8.2} {nearly_all:8.2} {slowest:8.2}  {}'))

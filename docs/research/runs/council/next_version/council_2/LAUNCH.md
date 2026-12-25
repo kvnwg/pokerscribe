@@ -4,7 +4,7 @@
 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1:** this folder is on main, and `v2.json` says `"final": "yes"`. While it says no, `price` in step 2 works and `settings` refuses: then V2's words come first (`README.md`, "What V2 can be"), in a pull request of their own.
+**Before step 1:** this folder is on main, and `v2.json` says `"final": "yes"`. While it says no, `price` in step 2 works and `settings` refuses: then the words of V2 come first (`README.md`, "What V2 can be"), in a pull request of their own.
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second` and `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`. No strategy file is needed there, and only small result files come down.
 
 **1. The code.** After the pull nothing may be listed. Until step 5 don't pull anything else.
@@ -55,7 +55,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/council-2 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-council-2.env recover 2>&1 | tee -a ~/council-2/recover.log
 ```
 
-**7. The answers.** It can be asked at any time: the prices are there after about 28 minutes, the trick after about 37. Until everything is there the first line says what is missing.
+**7. The answers.** It can be asked at any time: the prices are there after about 29 minutes, the trick after about 40. Until everything is there the first line says what is missing.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-council-2.env artifacts --download ~/council-2/results --only 'after-*' && python3 docs/research/runs/council/next_version/council_2/prepare.py result ~/council-2/results
@@ -74,7 +74,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 - **"The known reading didn't repeat"** (step `price` says FAILED, and so do the steps after it, because they need its price): the machine doesn't play as the lab did. Nothing was counted. The rows it got are in `after-price-known-*.json`.
 - **One or two sessions of the known reading `councils` came out different:** that is allowed, and the job goes on.
 - **The trick or the planner says No for a form:** the other one goes on alone. If both are out, the later steps end at once with nothing played. That is a result.
-- **`settings` says that V2 is still a stand-in:** nobody has written its words yet. Nothing to launch.
+- **`settings` says that `v2.json` still holds stand-ins:** nobody has written V2's words yet. Nothing to launch.
 - **A step says FAILED:** the others played on, but without `price` none of them can. Its last words stand on the page. It isn't tried again in this run.
 - **`sources` says SOURCES DIFFER:** something in `engine`, `tools` or this folder isn't the commit's. Take the two files away (`~/.config/pokerscribe/cloud-council-2.env` and `council-2.json`) only if nothing was launched yet, and start again at step 1.
 - **Anything else:** look at the failed step first. The job goes on from where it stopped if it is started again.

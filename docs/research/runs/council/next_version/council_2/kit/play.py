@@ -83,12 +83,15 @@ class Play:
             json.dump(what, f, indent=1)
         os.replace(self.path(name + ".part"), self.path(name))
 
-    def whole(self, cmd: List[str], threads: int, **files: str) -> None:
-        """A command with result files (its option: the name). They get their names together, the one that says it is done last."""
+    def whole(self, cmd: List[str], threads: int, said: str = "", **files: str) -> None:
+        """A command with result files (its option: the name). They get their names together, the one that says it is done last. ``said``: a file for what it prints."""
         if all(self.here(n) for n in files.values()):
             return
         more = [x for k, n in files.items() for x in ("--" + k, self.path(n + ".part"))]
-        self.run([*cmd, *more], threads)
+        printed = self.run([*cmd, *more], threads)
+        if said:
+            with open(self.path(said), "w", encoding="utf-8") as f:
+                f.write(printed)
         for n in files.values():
             os.replace(self.path(n + ".part"), self.path(n))
 
@@ -124,11 +127,12 @@ class Play:
             return lambda t: self.run([a.strike, "--file", self.file, "--council", *council, "--settings", ",".join(sums.ATTACKERS), "--seed", DEALS, "--deals", a.deals,
                                        "--first", 0, "--count", count, "--to", self.path(f"strikes/{name}")], t)
         self.together([strike("plain", ["plain"], a.plain)])
-        self.together([strike(n, [w, "--notes", self.path(note[n][1]), "--slots", self.path(note[n][2])], a.slots) for n, w in struck.items()])
+        once = {w: n for n, w in reversed(struck.items())}      # forms that differ in their account alone are struck once, under the first one's name
+        self.together([strike(n, [w, "--notes", self.path(note[n][1]), "--slots", self.path(note[n][2])], a.slots) for w, n in reversed(once.items())])
         payers = self.payers()
         out = {}
         for n, w in self.forms.items():
-            lost = sums.loses(self.path("strikes"), n, sums.councils(self.path(note[n][0]), 0.06), a.slots)
+            lost = sums.loses(self.path("strikes"), once[struck[n]], sums.councils(self.path(note[n][0]), 0.06), a.slots)
             loss = sums.worst(lost)
             safe, planner = sums.safe_price(loss), sums.lowest(payers, w, loss, a.bar)
             # A new form: the lowest cent from the old safe price on that the planner's bound allows. Without one it is played nowhere: "holds" says no.
@@ -222,7 +226,7 @@ class Play:
         a, arms = self.a, ",".join(self.playing().values())
         for first in range(0, a.sessions, BLOCK["strong"]):
             self.whole([a.lab, "--file", self.file, "--arms", arms, "--table", f"file:{a.stranger}", "--seed", STRONG, "--first", first,
-                        "--sessions", min(BLOCK["strong"], a.sessions - first), "--hands", a.hands, "--price", 60], a.threads, out=f"strong-{first:04d}.csv")
+                        "--sessions", min(BLOCK["strong"], a.sessions - first), "--hands", a.hands, "--price", 60], a.threads, said=f"strong-{first:04d}.txt", out=f"strong-{first:04d}.csv")
 
     # --- the known reading ---
     def known(self) -> None:

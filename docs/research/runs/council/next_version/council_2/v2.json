@@ -1,5 +1,8 @@
 {
  "final": "no",
- "words": "agree=off&bluffs=agree&debts=on&kinds=GTDRP",
- "about": "A stand-in, for the tests and the dry run: V1b with an account that may go below 0 and with single real people as a fifth kind of model. `prepare.py v2 WORDS BIN` writes what V2 really is."
+ "forms": {
+  "V2": "agree=off&bluffs=agree&debts=on",
+  "V2P": "agree=off&bluffs=agree&debts=on&kinds=GTDRP"
+ },
+ "about": "Stand-ins, for the tests and the dry run: V2 is V1b with an account that may go below 0, V2P is V2 with single real people as a fifth kind of model. `prepare.py v2 BIN V2=WORDS [V2P=WORDS]` writes what they really are."
 }

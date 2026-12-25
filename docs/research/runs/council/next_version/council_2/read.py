@@ -10,6 +10,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -203,7 +204,7 @@ def fresh_lines(at: Dict[str, Rows], names: List[str]) -> List[str]:
     out = [head.format("bb/100 more than the plain file"), "| --- " * 9 + "|"] + [line(n, by_table(at, n, None, "priced")) for n in names]
     out += ["", head.format("On the same cards"), "| --- " * 9 + "|"]
     for what, said in (("priced", ""), ("played", ", all in chips")):
-        out += [line(f"{a} minus {b}{said}", by_table(at, a, b, what)) for a, b in [*((n, TODAY) for n in names[1:]), *((n, names[1]) for n in names[2:])]]
+        out += [line(f"{a} minus {b}{said}", by_table(at, a, b, what)) for a, b in [*((n, TODAY) for n in names[1:]), *((n, m) for i, n in enumerate(names) for m in names[1:i])]]
     share = {n: mean(v["changed"] for k in KINDS for v in at[k][n].values()) for n in names}
     return out + ["", "At the four kinds the moves are priced (each move that isn't the file's is played out against it), which is quieter than chips. At the real people it is chips. Moves that aren't the file's, at the four kinds: "
                   + ", ".join(f"{n} {v:.1%}" for n, v in share.items()) + "."]
@@ -284,6 +285,47 @@ def strong_lines(got: Dict[str, Dict[str, Fig]], changed: Dict[str, float]) -> L
     return out + [f"| {n} | {show(x['played'], 2)} | {show(x['priced'], 2)} | {min(m - 2 * e for m, e in x.values()):+.2f} | {changed[n]:.2%} | {'Yes' if holds(x) else '**No**'}, {STRONG:g} is the bar |" for n, x in got.items()]
 
 
+# --- decision speed: reported, never a gate (docs/research/README.md) ---------------------------------------------------
+
+STREETS = ("preflop", "flop", "turn", "river")
+Times = Tuple[List[float], str]       # the middle decision, 95%, 99% and the slowest in milliseconds, and what stands behind them
+
+
+def speeds(said: str, names: List[str]) -> Tuple[str, Dict[str, Dict[str, Times]]]:
+    """What `lab` prints: how slow counts as slow, and by form (the plain file first) and street its times. Arms are told by their order."""
+    head, by_street = said.split("one decision, in milliseconds:")[1].split("the same by street")
+    guard = re.search(r"how many above (\d+)", head)[1]      # type: ignore[index]
+    line = re.compile(r"\s(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)  (.*)$")
+    every, streets = ([line.search(x) for x in part.splitlines()[1:] if x.strip()] for part in (head, by_street))
+    who = ["plain", *names]
+    assert len(every) == len(who) and len(streets) == 4 * len(who), "other arms than forms"
+    read_ = lambda m: ([float(m[i]) for i in range(1, 5)], m[5].strip())       # noqa: E731
+    return guard, {n: {"all": read_(every[i]), **{s: read_(streets[4 * i + k]) for k, s in enumerate(STREETS)}} for i, n in enumerate(who)}
+
+
+def speed_lines(folder: str, names: List[str]) -> List[str]:
+    files = sorted(glob.glob(path(folder, "strong", "strong-*.txt")))
+    if not files:
+        return ["The speeds aren't there."]
+    got = []
+    for p in files:
+        with open(p, encoding="utf-8") as f:
+            got.append(speeds(f.read(), names))
+    guard, blocks = got[0][0], [x for _, x in got]
+    out = [f"Milliseconds a decision among strong strangers, on the rented machine with a decision on every one of its threads at once. {len(blocks)} blocks of sessions, each figure the slower block's.", "",
+           f"| | The middle one | 95% | 99% | The slowest | Above {guard} ms | The time was up | Decisions |", "| --- " * 8 + "|"]
+    for n in ("plain", *names):
+        for s in ("all", *STREETS):
+            times = [f"{max(b[n][s][0][i] for b in blocks):.{3 if i == 0 else 1}f}" for i in range(4)]
+            if s == "all":
+                slow, up, of = (sum(int(re.search(r"(\d+) and (\d+) of (\d+)", b[n][s][1])[k]) for b in blocks) for k in (1, 2, 3))      # type: ignore[index]
+                more = [f"{slow:,}", f"{up:,}", f"{of:,}"]
+            else:
+                more = ["", "", f"{sum(int(b[n][s][1]) for b in blocks):,}"]
+            out.append(f"| {('The plain file' if n == 'plain' else n) if s == 'all' else '... ' + s} | " + " | ".join([*times, *more]) + " |")
+    return out + ["", "No council here has a time limit, so there is no fallback and no deadline to miss. The program doesn't tell pots of two players from larger ones, so that split is left out."]
+
+
 # --- the page ------------------------------------------------------------------------------------------------------------
 
 def page(folder: str) -> str:
@@ -330,6 +372,10 @@ def page(folder: str) -> str:
             illegal += among[2]     # type: ignore[index]
             if who and not holds(among[0][who]):        # type: ignore[index]
                 no.append(f"{who} doesn't hold among strong strangers")
+            try:
+                out += ["## Decision speed", "", "Reported, never a gate.", "", *speed_lines(folder, names), ""]
+            except (AssertionError, IndexError, TypeError, ValueError) as e:       # no answer hangs on it
+                out += [f"The speeds can't be read: {e}.", ""]
     said = (f"**ILLEGAL MOVES: {illegal}.** Nothing here counts before that is understood." if illegal else f"**No answer yet.** Missing: {'; '.join(missing)}." if missing else
             f"**STOP: today's council stays, and the sealed people stay shut.** {'; '.join(no)}." if no else
             f"**GO ON: {who} (`{got[who]['words']}`) passes the price, the trick, the fresh tables and the strong strangers.** The sealed people may be read next. "

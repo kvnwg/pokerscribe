@@ -1,14 +1,14 @@
 """LAUNCH.md's small steps for the rented job council-2, and its readings::
 
     python3 docs/research/runs/council/next_version/council_2/prepare.py price        # the steps, and what they should cost
-    python3 docs/research/runs/council/next_version/council_2/prepare.py v2 WORDS BIN # **what V2 is, once and for good** (`none`: there is no V2, V1b goes alone): writes v2.json, and plays the known reading again
+    python3 docs/research/runs/council/next_version/council_2/prepare.py v2 BIN V2=WORDS [V2P=WORDS]      # **what V2 is,** and V2P if there is one (`none` in their place: V1b goes alone): writes v2.json, and plays the known reading again
     python3 docs/research/runs/council/next_version/council_2/prepare.py known BIN    # plays the known reading of the councils here and writes known.json (BIN: the engine's target/release)
     python3 docs/research/runs/council/next_version/council_2/prepare.py settings     # this run's tools/cloud file and the config beside it
     python3 docs/research/runs/council/next_version/council_2/prepare.py sources      # the config was made from exactly this checkout, and which commit it is
     python3 docs/research/runs/council/next_version/council_2/prepare.py files        # every file the run takes from the bucket: name, size
     python3 docs/research/runs/council/next_version/council_2/prepare.py result DIR   # how each step ended, and the readings that are there
 
-The steps: ``steps.json``. **V2's words: ``v2.json``, the only place.** While that page says "final": "no" it holds a stand-in, and ``settings`` refuses. The steps' own program: ``kit/play.py``. The small steps are the shared ones (docs/research/runs/exam/after/prepare.py), with
+The steps: ``steps.json``. **The words of V2 and V2P: ``v2.json``, the only place.** While that page says "final": "no" it holds stand-ins, and ``settings`` refuses. The steps' own program: ``kit/play.py``. The small steps are the shared ones (docs/research/runs/exam/after/prepare.py), with
 this folder's files. Standard library only."""
 import importlib.util
 import json
@@ -34,8 +34,8 @@ import read  # noqa: E402
 
 MC, S = A.MC, A.S
 TODAY = "V0"
-FORMS = {TODAY: {}, "V1b": {"agree": "off", "bluffs": "agree"}}       # V2 comes from its own page
-V2 = "v2.json"
+FORMS = {TODAY: {}, "V1b": {"agree": "off", "bluffs": "agree"}}       # V2 comes from its own page, and V2P
+V2, NEW = "v2.json", ("V2", "V2P")
 MAY = {"credit": r"\d+(\.\d+)?", **MC.NEW_COUNCIL_MORE}      # what V2 may say: the credit, and what the exam's page lets a new council say. Its price isn't among them, the job works it out
 
 
@@ -45,8 +45,7 @@ def load(name: str) -> dict:
 
 
 def v2_words(words: str) -> Dict[str, str]:
-    """No words at all: there is no V2."""
-    pairs = [x.partition("=")[::2] for x in words.strip("&").split("&") if x]
+    pairs = [x.partition("=")[::2] for x in words.split("&")]
     wrong = [f"{k}={v}" for k, v in pairs if not re.fullmatch(MAY.get(k, "(?!)"), v)]
     if wrong or len(dict(pairs)) != len(pairs):
         raise SystemExit(f"{V2}: {', '.join(wrong) or 'a word named twice'} isn't allowed here")
@@ -57,10 +56,12 @@ def forms() -> Dict[str, str]:
     """By name: all its words, the price at today's 0.06, where its strikes are measured. V0 is the frozen page that the exam played, option for option."""
     with open(MC.FROZEN_COUNCIL, encoding="utf-8") as f:
         today = json.load(f)["options"]
-    new = v2_words(load(V2)["words"])
-    out = {n: read.sums.with_words(today, more) for n, more in {**FORMS, **({"V2": new} if new else {})}.items()}
-    if len(set(out.values())) != len(out):
-        raise SystemExit(f"{V2}: V2 is one of the other forms, word for word")
+    new = load(V2)["forms"]
+    if list(new) != [n for n in NEW if n in new]:
+        raise SystemExit(f"{V2}: only {' and '.join(NEW)}, in this order")
+    out = {n: read.sums.with_words(today, more) for n, more in {**FORMS, **{n: v2_words(w) for n, w in new.items()}}.items()}
+    if len({tuple(sorted(w.split("&"))) for w in out.values()}) != len(out):
+        raise SystemExit(f"{V2}: one of its forms is another one, word for word")
     return out
 
 
@@ -90,16 +91,25 @@ def config() -> dict:
     return {**cfg, "about": "The next version of the council on the real file (docs/research/runs/council/next_version/council_2/README.md). Written by prepare.py there; never changed once launched."}
 
 
-def v2(words: str, bins: str) -> str:
-    """V2's words, and the known reading that belongs to them."""
-    if load(V2)["final"] != "no":
-        raise SystemExit(f"{V2} is final already: {load(V2)['words']}")
-    words = "" if words == "none" else words.strip("&")
-    v2_words(words)
-    with open(os.path.join(HERE, V2), "w", encoding="utf-8") as f:
-        json.dump({"final": "yes", "words": words}, f, indent=1)
-        f.write("\n")
-    return (f"V2 is {words}. " if words else "There is no V2, V1b goes alone. ") + known(bins)
+def v2(bins: str, *words: str) -> str:
+    """What V2 is, and V2P, and the known reading that belongs to them. Before the launch it may be said again: V2P comes later than V2."""
+    old, new = load(V2), {} if words == ("none",) else dict(x.split("=", 1) for x in words)
+    if not words or any(not w for w in new.values()):
+        raise SystemExit("V2=WORDS, perhaps V2P=WORDS too, or none")
+    page = {"final": "yes", "forms": {n: w.strip("&") for n, w in new.items()}}
+
+    def write(x: dict) -> None:
+        with open(os.path.join(HERE, V2), "w", encoding="utf-8") as f:
+            json.dump(x, f, indent=1)
+            f.write("\n")
+    write(page)
+    try:
+        forms()
+    except SystemExit:
+        write(old)
+        raise
+    was = f"It was: {old['forms'] or 'V1b alone'}. " if old["final"] == "yes" else ""
+    return was + (". ".join(f"{n} is {w}" for n, w in page["forms"].items()) or "There is no V2, V1b goes alone") + ". " + known(bins)
 
 
 def known(bins: str) -> str:
@@ -144,7 +154,7 @@ price, sources, stored = A.price, A.sources, A.stored
 
 def settings(conf: str = A.CONF) -> str:
     if load(V2)["final"] != "yes":
-        raise SystemExit(f"{V2} still holds a stand-in for V2, so there is nothing to launch")
+        raise SystemExit(f"{V2} still holds stand-ins, so there is nothing to launch")
     return A.settings(conf)
 
 
