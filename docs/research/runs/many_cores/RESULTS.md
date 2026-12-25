@@ -1,7 +1,49 @@
 # The speed test on 64 cores: results
 
-**First run, 25 December 2026, 15 minutes, $0.27 (`many-cores-1`, commit `98f2d443`). The new way for threads to share the busiest rows does 224,000 to 266,000 rounds a second. The training needs 150,000 and was planned at 155,000. Today's way does 34,000 to 51,000.**
-By the rules fixed beforehand (`PLAN.md`) the answer was still **don't train**: the count missed regrets. The count itself was at fault, shown at $0 (`PLAN.md`, "The first run, and why it runs again"), so the test runs once more, inside the same $1.50.
+**Passed, 25 December 2026: train as planned.** The new way for threads to share the busiest rows does about 225,000 rounds a second on 64 cores, where the training needs 150,000 and was planned at 155,000. Today's way does 34,000 to 51,000. **Not one update is
+missing.** Two runs, $0.27 each, of the $1.50 for both.
+
+| | First run (`many-cores-1`, commit `98f2d443`) | Second run (`many-cores-2`, commit `639868f1`) |
+| --- | --- | --- |
+| Units a big blind in the test | 100 | **1**, nothing else changed |
+| The new way, 64 threads, warm | 223,902 rounds a second | **229,212** |
+| 62 threads | 225,317 | **224,610** |
+| Regrets missing | 82,847,814,805 units | **0** of 2,064,394,395,876 |
+| Strategies missing | 0 of 2,207,523,575 | **0** of 2,184,954,749 |
+| Answer by the rules fixed beforehand | Don't train: an update was lost | **Train as planned** |
+
+The first count was at fault: a stored regret ends at -2^31 units, and at 100 units a big blind it got there. One thread alone shows the same (`PLAN.md`, "The first run, and why it runs again"). The rules were the same for both runs.
+
+**The training gets 62 threads that merge every 64 rounds, with the memory written first, at 230,000 rounds a second for its discounts** (`../trainer_hands/full_size/speed-test.json`, written by its own step).
+
+## The second run, every leg
+
+| Memory | Leg | Rounds a second | Nodes a second | Waits a round |
+| --- | --- | --- | --- | --- |
+| As it comes | Today's way, 64 threads | 42,019 | 33 million | 4.03 |
+| | The new way on the same numbers, right after | 232,860 | 228 million | 0.50 |
+| | Today's way again | 43,186 | 44 million | 3.97 |
+| As it comes | The new way from nothing | 236,735 | 228 million | 0.50 |
+| Written first | The new way from nothing | 252,987 | 244 million | 0.49 |
+| | A minute later | 233,093 | 250 million | 0.53 |
+| | **The new way, 64 threads** | **229,212** | 250 million | 0.55 |
+| | Today's way, 64 | 36,881 | 40 million | 4.03 |
+| | **The new way, 62** | **224,610** | 245 million | 0.53 |
+| | Today's way, 62 | 38,532 | 42 million | 4.01 |
+| | The new way, 48 | 179,591 | 197 million | 0.40 |
+| | Today's way, 48 | 57,151 | 63 million | 4.18 |
+| | The new way, 32 | 124,330 | 136 million | 0.26 |
+| | Today's way, 32 | 139,538 | 153 million | 3.27 |
+| | Patient locks alone, 64 | 264,404 | 290 million | 4.90 |
+| | Merging every 16 rounds, 64 | 192,242 | 211 million | 1.10 |
+| | Merging every 8 | 164,866 | 181 million | 1.78 |
+| | Every 64 again | 228,263 | 251 million | 0.57 |
+| Written first, counted | The new way, 64 | 263,182 | 236 million | 0.46 |
+| | The new way, 48 | 188,886 | 189 million | 0.36 |
+| Written first | Today's way from nothing, 64 | 44,456 | 36 million | 3.73 |
+
+- **The new way repeats to within 3%** in every leg. What still queues doesn't: today's way on 48 threads did 120,000 in the first run and 57,000 in the second, and the patient locks alone 192,000 and 264,000.
+- **Worth knowing for later:** the patient locks alone were faster than the copies this time, and they play from the newest numbers. But they still queue 4.9 times a round, and their speed isn't steady. The training takes the copies, as the rules say.
 
 ## Every leg of the first run
 

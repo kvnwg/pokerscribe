@@ -1,6 +1,6 @@
 # One full-size file: the bigger tree, 128 hands a deal (second start, cap $6.15)
 
-**All three free tests have passed, so the answer is: train.** The owner said yes on 24 December 2026, 23:35 UTC. **The first start stopped itself on 25 December after 12 minutes and $0.84: 37,329 rounds a second instead of 155,000** (`RESULTS.md`). **The kit for the second start is built** (what changed: the next table) and waits for two answers: the speed test on 64 real cores (`../../many_cores/PLAN.md`), and whether the repair costs strength (`../../many_cores/README.md`). The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
+**All three free tests have passed, so the answer is: train.** The owner said yes on 24 December 2026, 23:35 UTC. **The first start stopped itself on 25 December after 12 minutes and $0.84: 37,329 rounds a second instead of 155,000** (`RESULTS.md`). **The kit for the second start is built** (what changed: the next table). The speed test on 64 real cores has passed (`../../many_cores/RESULTS.md`). It still waits for one answer: whether the little that the repair costs in a short training fades in a longer one (`../../many_cores/README.md`). The three tests, all of that day: **B**, the bigger tree at 60 card groups, six pairs of trainings (`../pairs/README.md`); **A**, the older rules of
 `../../big_tree/PLAN.md` on #302's files; **C**, the bigger tree still ahead at the weak kinds with the safer council on both files (`../pairs/COUNCIL.md`). **B holds** (read once, 21:42 UTC). **A holds by its rules as written**, with a loss against Route L's tree that a finer test sees. **C holds** (read once, 22:29 UTC): +3.03 ± 0.45 at the three weak kinds with the council on both files, ahead in all six pairs. So the other purchase below isn't needed. The three-player table is read, and the lead lasts: 128 hands are +3.83 ± 0.05 ahead of today's trainer after 90 minutes, and need more than 4 times
 less computing for the same strength (`../RESULTS.md`).
 
@@ -17,7 +17,9 @@ Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the e
 | The stop at minute 12 | 40,000 | **78,000**, as after the second file. A slower run would end there anyway, $1.84 later |
 | Name and cap | `hands-file-1`, $7 | `hands-file-2`, **$6.15**. With the $0.84 spent, that is the owner's $7. Settings files and a results folder of its own, so the old name and cap can't come back |
 
-**Four numbers are still guesses: threads, rounds between two merges, memory, speed.** `prepare.py numbers` takes them from the speed test's results, and nothing launches before. Lengths, matches, looks, seeds and the way to the exam are unchanged.
+**The speed test has passed (25 December 2026, `../../many_cores/RESULTS.md`), and its four numbers are in, written by `prepare.py numbers`:** 62 threads that merge every 64 rounds, the memory written first, 230,000 rounds a second for the discounts. The 62 threads themselves did 224,600. So two hours give about 1.6 billion rounds in place of 1.1 billion, as much as 174 minutes at the planned speed: 1.0 to 1.85 times R4's training a situation in place of 0.7 to 1.3 (estimated, `length.py`). Lengths, matches, looks, seeds, price and the way to the exam are unchanged.
+
+**Regrets near their largest value:** the review expected 14 to 27% of it after 90 minutes at the planned speed. By the growth measured in `../../fast_trainer/full_size/ceiling/` (1.5 times for a doubling) that is about 21 to 42% at the end of this run. Every file counts them, and `result` prints it.
 
 ## What the money buys
 

@@ -12291,16 +12291,16 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **On 4 threads with 1,221 changes** the new way is 0.18 ± 0.18 behind today's over a stranger: no loss seen. Still running: the two ways against each other (`runs/many_cores/strength.sh`).
 - **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
 
-## The trainer on 64 real cores: six times faster than before, and a count that ran out of room (25 Dec 2026, $0.27)
+## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
 
-**`runs/many_cores/RESULTS.md`.** The speed test of the entry before, first run. Its rules were fixed beforehand.
+**`runs/many_cores/RESULTS.md`.** The speed test of the entry before. Its rules were fixed beforehand. **The answer: train as planned.**
 
 - **The new way does 224,000 to 266,000 rounds a second on 64 cores**, where 150,000 were needed and 155,000 planned. Today's way does 34,000 to 51,000, and is nearly three times as fast on 32 threads as on 64.
 - **The jam was the cause:** 88% of the time of today's way goes into waiting for locks. In the new way it is 5%.
 - **The training would get** 62 threads that merge every 64 rounds, with the memory written first: 1.6 billion rounds in two hours, not 1.1.
-- **Its answer was still "don't train", by the rule that one missing update is enough:** 0.04% of the regret units weren't in the rows. Not one of 2.2 billion strategies was missing.
+- **The first run still said "don't train", by the rule that one missing update is enough:** 0.04% of the regret units weren't in the rows. Not one of 2.2 billion strategies was missing.
 - **The count was at fault.** A stored regret ends at -2^31 units, and at 100 units a big blind five million rounds get there. One single thread, which nobody can clash with, "loses" regrets in the same way when the end is near, and nothing at 1 unit a big blind (`runs/many_cores/count/`, $0).
-- **Next:** the same test once more at 1 unit a big blind, everything else as before, inside the same $1.50. The rule stays.
+- **The second run, at 1 unit a big blind and with nothing else changed:** 0 of 2,064,394,395,876 regret units missing, 0 of 2,184,954,749 strategies, and every speed of the new way within 3% of the first run. The rule was the same.
 
 ## Does training past 3 rounds a situation still pay? Yes, in the lab (25 Dec 2026, $0)
 

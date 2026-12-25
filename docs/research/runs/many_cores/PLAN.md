@@ -1,6 +1,6 @@
 # The trainer on 64 cores: a speed test (cap $1.50)
 
-**Run once on 25 December 2026, and run again with one number changed: the last section. Nothing is trained for use, and nothing here adopts a version.** What was changed in the trainer and why: `README.md`.
+**Done, 25 December 2026: train as planned (`RESULTS.md`). It ran twice, the second time with one number changed: the last section. Nothing is trained for use, and nothing here adopts a version.** What was changed in the trainer and why: `README.md`.
 
 ## Goal
 
