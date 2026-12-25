@@ -12267,6 +12267,8 @@ A kit, no strength result, and nothing launched. `runs/exam/next/PLAN.md` and `L
 - **The chances, by the training's own plan** (`chances.py`): the file adopted 0.93, with the council 0.77, if it is 0.2 behind R4 among strong files, +2.4 at the weak tables. At 0.5 behind: 0.31 and 0.11. The loss among strong files decides.
 - **A small whole run** with lab files, 81 minutes on 4 cores, tuning seeds 1,316,654 to 1,316,657: the job works from start to end, all four bad versions refused, `twin` 0, the known reading the same, the plain tables
   the same to the last digit with the switch on "no". Today's engine plays the frozen council's very hands: 528 sessions at 14 tables, the same as with the build it was frozen in.
+- **Later that day:** the two free tests on the bigger tree hold, so the switch is on "yes". The engine with the play table (#383) and with the trainer's repair for many cores (#386) plays the council's hands to the last digit too, on new lab files (seeds 1,316,654 and
+  1,316,655 again), 528 sessions each.
 
 ## The bigger tree's full-size training stopped itself: 64 cores do a quarter of the planned work (25 Dec 2026, $0.84)
 
