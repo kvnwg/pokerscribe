@@ -1,6 +1,6 @@
 # The dry run of the training with a trembling hand ($0, 25 December 2026, 11:52 UTC)
 
-**Passed, from start to end, with the review's fixes in it.** The whole job ran on the real engine under the real cloud supervisor, in a container with 4 threads: the bigger tree itself (`six-mwi`), 128 hands a deal, every hand, lean storage, the threads' own copies, and the hand that the pilot chose (plain, 0.005).
+**Passed, from start to end, with the review's fixes in it.** It wasn't needed: the free check said no half an hour later. The whole job ran on the real engine under the real cloud supervisor, in a container with 4 threads: the bigger tree itself (`six-mwi`), 128 hands a deal, every hand, lean storage, the threads' own copies, and the hand that the pilot chose (plain, 0.005).
 
 What is small: 10 card groups instead of 200 (this container has 16 GB of memory, and the tree with 10 takes 8), 3 training threads instead of 62, stretches of under a minute, matches of 4,000 deals. Two files stand in for others: R4 is a small file made here, and `big-tree` is the same small training without the hand. **So nothing here says how strong or how fast the real run is.**
 

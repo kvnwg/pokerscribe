@@ -1,6 +1,8 @@
 # Launch brief: the bigger tree with a trembling hand (cap $6.00)
 
-**Nothing here is launched yet.** What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
+**DON'T LAUNCH. The free check said no on 25 December 2026** (`README.md`, part 3). This brief is kept because it is tested and would serve again, with a new free check and a new yes.
+
+What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **Before step 0:**
 

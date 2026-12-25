@@ -1,8 +1,11 @@
-# big-tree once more, with a trembling hand: the kit (for the manager; nothing is launched)
+# big-tree once more, with a trembling hand: the kit
+
+**RESULT (25 December, 12:18 UTC): not launched, $0 spent.** The free check failed its own rule (`../tremble/README.md`, "The reading"), so this training isn't bought. A file with a small trembling hand (plain, 0.005) wins 2.4 more from weak players and nothing among strong ones, and **both attackers win more from it**, by about 3. Three lines of the rule fail, each narrowly.
+**The kit is parked, ready and tested.** `hand.json` stays empty, and without it no step of `LAUNCH.md` gets as far as a machine. What follows is the page as it stood before that answer.
 
 **Like you're five.** Our best bot, `big-tree`, learned by playing against copies of itself. They never do anything silly, so it never learned what to do when somebody does. In this training the others at the table make a random move now and then: once in 200 decisions. Everything else is the same as in `big-tree`'s own training. Then we let both bots play and see which one is better.
 
-**What is asked for:** one training of about two hours on a rented machine, **about $4.20 to $5.00, never more than $6.00**. Then an exam, as for every new bot. **It is only bought if the free check says yes** (`../tremble/README.md`, "The reading"). If that says no, nothing is launched and it cost nothing.
+**What was asked for:** one training of about two hours on a rented machine, **about $4.20 to $5.00, never more than $6.00**. Then an exam, as for every new bot. **It is only bought if the free check says yes** (`../tremble/README.md`, "The reading"). If that says no, nothing is launched and it cost nothing.
 
 | Part | Where it stands |
 | --- | --- |
@@ -11,9 +14,9 @@
 | The dry run from start to end | **Passed** at 11:52 UTC, with the review's fixes: two machines, one Spot stop, three files whose checksums are right (`dry_run/README.md`) |
 | The launch steps | **Ready**: `LAUNCH.md`. Step 0 fills in the form and the chance, nothing else is open |
 | The independent review | **Done**: launch after its fixes, and they are in (`REVIEW.md`) |
-| The free check's answer | **Open.** The pilot has chosen **plain, 0.005** (25 December, 10:58 UTC). Four pairs of trainings are being played to say yes or no |
-| The owner's yes to the open risk (part 5) | **Open** |
-| This branch on main | **Open.** The trainer's option isn't in the engine on main |
+| The free check's answer | **No** (12:18 UTC, part 3) |
+| The owner's yes to the open risk (part 5) | Not needed any more |
+| This branch on main | Open. The trainer's option is off unless a spec asks for it |
 
 ## 1. Does the trainer do it at full size?
 
@@ -28,6 +31,8 @@
 | An old program that doesn't know the word | Would train without it and say nothing. So the job reads the trainer's first line as it comes and kills it there if the hand isn't in it, before any training |
 | Does a trembled branch touch rows that aren't among the copies? | **Yes, and that is safe.** A thread copies only the rows that it passes in at least one of 8 rounds. All others are read and added to in the shared memory, the adding under the row's lock, as in every run. Measured on 4 threads, the bigger tree with 10 card groups: **82.7% of all visits are outside the copies, with the hand and without it** (0.005, 0.01, 0.02 and both corrected ones: 82.6% to 82.8%). The busiest row outside is passed once in 10 rounds, as before, and the chance that another given thread is in the same row at the same moment is 0.00002, as before. The visits spread over 2% more different rows with 0.005 and over 9% more with 0.02 |
 | What does it cost in speed? | **Nothing that can be seen here.** On 4 threads and the same warmed-up numbers, three legs of 12 seconds each: 15,300 rounds a second without it, 14,800 with 0.005, 14,500 with 0.01 and 15,500 with 0.02. The same way differs by up to 30% from leg to leg on this shared machine, so a cost under about 10% would be hidden. A round has 1% to 4% *fewer* visits with the hand. The pilot's files with a small hand made 10% to 16% more rounds in the same time, but that was the machine: it was busy while the file without the hand trained (`../tremble/README.md`) |
+
+The lab in `grows/` says the same on one thread at three players: 1.25 million rounds took 218 seconds with 0.005, 215 with 0.02 and 219 without, side by side. After 6.25 million rounds a round visits 517, 506 and 520 situations. So the learned game doesn't make the rounds longer either.
 
 **What only the big machine can show:** the real speed with 62 threads. More moves outside the copies mean more reading from slow memory, and 4 threads don't compete for that as 62 do. The lock queue of the first start can't come back this way: it was in the rows that everybody passes, and those are still copied. The job reads the speed in the first 12 minutes and stops under 160,000 rounds a second. The memory of the training, the 99 GB checkpoint and the files are `big-tree`'s to the byte, and that run has shown them.
 
@@ -88,6 +93,17 @@ The reading's own rule was written before its first figure (`../tremble/README.m
 | **One stranger alone among five of it** | He wins +0.4 more, error included | The same. This is the seating that shows a file others can live on |
 | fcpa6 | +5 more, error included | Half of the exam's limit |
 
+**The answer, four pairs, equal time:**
+
+| Figure | Read | |
+| --- | --- | --- |
+| The three weak kinds | +2.36 ± 0.15, ahead in every pair | Passes |
+| Alone among five strangers | -0.16 ± 0.16, so -0.56 with its error | **Fails** |
+| One stranger among five of it | He wins +0.04 ± 0.17, so +0.47 with its error | **Fails** |
+| fcpa6 | Wins +2.83 ± 1.09 more, so 5.08 with its error | **Fails** |
+
+The two lines among strangers are about speed: after equal rounds both hold. fcpa6 is the real price, and off6, which bets sizes that the tree doesn't have, says the same: +3.31 ± 0.88. That is what part 4 feared.
+
 **Two more lines from this page, which the reading doesn't have:**
 
 - **Ask first if the council takes the gain away.** Our best bot is `big-tree` *with* the safer council, and the council also earns its keep from people who err. The reading reports how much of the gain is left with the council on both files. If that is no longer clearly above 0, a new file would make our bot no better, whatever it does alone.
@@ -117,7 +133,7 @@ The reading's own rule was written before its first figure (`../tremble/README.m
 ## 5. The four safeguards
 
 1. **Trade-offs:** part 4. One is over the line of 2, because nobody knows it. So the owner has to hear it before the launch: *"This bot learned among players who err. Somebody who doesn't might take more from it than from the one we have. We will only know after the exam's last attacker."*
-2. **The free check:** the reading, four pairs of trainings at $0, against strangers, the three weak kinds and two attackers, one of them with raises that aren't on the menu. The share of decisions off the known situations is in the pilot. **Its answer is still open.**
+2. **The free check (it said no):** the reading, four pairs of trainings at $0, against strangers, the three weak kinds and two attackers, one of them with raises that aren't on the menu. The share of decisions off the known situations is in the pilot.
 3. **Coverage:** this job meets only `big-tree` and R4, both with the same card groups. Strangers, weak players, bets off the menu and attackers are in the reading and in the exam, not here. No strong player anywhere here limps, and no real people play.
 4. **The independent review:** done, because the caps of this run and its exam come to $10 or more together. `REVIEW.md` has its twelve findings and what came of each. Its word: launch after the fixes, if the free check says yes.
 

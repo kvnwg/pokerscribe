@@ -9,7 +9,7 @@ A fresh session read the plan and the code, given nothing else, and changed noth
 | 3. The hand was only checked after 12 minutes of training, and the machine would have tried three times more: $2.75 | **Done.** The trainer is killed at its first line, before it trains |
 | 4. `LAUNCH.md` didn't ask for the owner's yes | **Done**, with the sentence that he has to hear |
 | 5. The free check's page on this branch is an old copy | **Done:** `LAUNCH.md` asks for that branch on main too |
-| 6. The plain form's price may grow with training, and the free check reads one length only (suspected) | **On the page** (part 4). And `result` asks for the manager's word if the file gets clearly worse among `big-tree` from the first file to the last. @@GROWS@@ |
+| 6. The plain form's price may grow with training, and the free check reads one length only (suspected) | **On the page** (part 4). And `result` asks for the manager's word if the file gets clearly worse among `big-tree` from the first file to the last. A free lab looks at it too (`grows/README.md`) |
 | 7. A file cut short was still "for the exam", however short | **Done:** under 90% of the rounds `result` says `NO EXAM before the manager has seen this` |
 | 8. Step 0's example could be copied as it stood, with the wrong hand | **Done:** `FORM` and `CHANCE` stand there now, and step 2 prints the hand that it launches with |
 | 9. GitHub doesn't run this kit's tests, and two of them broke after step 0 | **Done:** they don't break any more, and `LAUNCH.md`, step 1, runs them by hand |

@@ -12375,7 +12375,7 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 
 ## A trembling hand at full size: the kit (25 Dec 2026, $0)
 
-**`runs/trainer_hands/tremble_full/README.md`.** `big-tree`'s two hours of training once more, with one change: the others at the table make a random move now and then (`cfr::Tremble`, `"tremble"` in the trainer's spec). About $4.20 to $5.00, cap $6.00. **Nothing is launched:** the free check (`runs/trainer_hands/tremble/`) decides, and it hasn't spoken yet. Seeds 1,318,276 to 1,318,295.
+**`runs/trainer_hands/tremble_full/README.md`.** `big-tree`'s two hours of training once more, with one change: the others at the table make a random move now and then (`cfr::Tremble`, `"tremble"` in the trainer's spec). About $4.20 to $5.00, cap $6.00. **Not launched, $0 spent:** the free check failed its own rule (`runs/trainer_hands/tremble/`, below). The kit is parked, ready and tested, with an independent review. Seeds 1,318,276 to 1,318,295.
 
 - **Off, it is today's trainer:** the trainer from main and this one wrote the same checkpoint and files, with 62 threads and their own copies. On, no update is lost on 64 threads, and a restart trembles on.
 - **No cost in speed that 4 threads can show** (15,300 rounds a second without it, 14,500 to 15,500 with it, the legs differ by up to 30%). 82.7% of the visits fall outside the threads' own copies, with it and without.
