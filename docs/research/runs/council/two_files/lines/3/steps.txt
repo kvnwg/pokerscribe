@@ -17,3 +17,5 @@
 2026-12-25T19:58:06Z five-lean-gr40.jsonl done, 70 s
 2026-12-25T20:03:07Z fcpa6-mwi.csv done
 2026-12-25T20:31:18Z fcpa6-gr40.csv done
+2026-12-25T20:36:37Z off6-mwi.csv done
+2026-12-25T20:52:41Z stopped by hand on the manager's word: off6 for gr40 was half played and isn't kept, trap6 wasn't played
