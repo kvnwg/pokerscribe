@@ -6,7 +6,7 @@ It runs the real job (``tools/exam/steps.py``) under the real cloud supervisor. 
 
 What stands in for what:
 - ``big-tree``: BIG.bps, a few minutes of the same trainer in the same tree (``six-mwi``, merged limps, 128 hands a deal, lean storage), with the 10 card groups a street of K10;
-- the second stranger: FILE.bps, a lab file on the same card tables;
+- the second stranger: FILE.bps, a whole lab file on the same card tables (a cut one, with the play before the flop only, can't sit at a table);
 - the bucket: a local folder. The machine: this container;
 - the sizes: ``SMALL`` below. With so few sessions every form would fail on paper, so the trick's bar is out of the way here. The known readings have their full size.
 
@@ -93,6 +93,7 @@ class DryRun(D.DryRun):
             if not n.endswith(".bps"):
                 shutil.copy(self.store.url(D.ARTIFACTS + n), got)
         prepare.read.PLAYED.update(READ)
+        prepare.read.sums.safe.__defaults__ = (float(SMALL["trick"]["bar"]),)        # the reader's bar as the machine's
         self.report["page"] = prepare.result(got).splitlines()
         assert not any("Not yet" in x or "No answer yet" in x or "ILLEGAL" in x for x in self.report["page"]), self.report["page"]
 

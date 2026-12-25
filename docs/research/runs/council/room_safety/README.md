@@ -196,6 +196,7 @@ accounts (practice seed). One thing is new there: a line of notes also holds wha
 
 **The words are in the real engine now** (25 December 2026, `engine/crates/council/README.md`, "The next version's words"): `agree=off`, `bluffs=off`, `folds=off`, `calls=off`, `weak=`. Off unless a name asks for them, and only for a fixed council. `rich=` stays in the lab.
 The engine without any patch plays exactly the lab build's rows: six versions, today's council among them, and the plain file at two kinds of weak table, both attackers' strikes at four versions, the notes and the accounts. Everything on the practice seed.
+**The frozen council plays its very hands:** the exam's own program from `main` (`a4288bdb`) and from this branch, today's council and the plain file at formula, amateur and learned players and among five strong strangers, 12 sessions of 150 hands each, on this lab file. All rows are the same to the last digit. (The council left the file's play in 12, 12, 12 and 4 of them.)
 
 **Can the account book more?** `ACCOUNT.md`: mostly no. One small change is sound and books about a quarter more.
 
