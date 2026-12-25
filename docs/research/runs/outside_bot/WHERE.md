@@ -62,11 +62,20 @@ among five of B, minus how much B itself wins there (those five are weakened a l
 **From the lab to `big-tree`.** The lab file is weaker everywhere than a full-size one: in the pairs it was 2 to 3.4 behind B, `big-tree` is 1.3 behind. Fewer card groups hurt after the flop only, so **the lab should show too little before the flop
 and too much after it.** So the lab's shares are a first look. The same programs with `big-tree` itself give the real answer, on a rented machine as a step of another job (the commands are below once they have run here).
 
+**Added at 09:15 UTC, after the programs ran in miniature on practice cards with an old lab file, before the training of the lab file that counts:**
+
+- Among five of ours nobody else ever bets a size our menu doesn't have. So the split by sizes is read among five of B only.
+- Our seat is the same for a whole hand. So the two shares of the seats add up by themselves: alone and last are the same figure.
+- "Our decisions" counts the seat with that kind borrowed. It plays a little differently from ours alone, so these shares of decisions add up to 100% only roughly.
+- The 61 pairs of version and table are played in 4 parts of 500,000 deals (`where/run.sh`), and read once, at the end (`where/read.py`).
+
 ## Checks before the first figure
 
 - Borrowing everything is B itself, to the last digit, at both tables. Borrowing nothing is ours itself.
 - The combinations of one split give the same agent when they name the same decisions (all three kinds after the flop = `two+more`).
 - No illegal move.
+
+All of these held on the practice cards: B alone wins 0.000000 among five of B in every block, ours 0.000000 among five of ours.
 
 ## Seeds
 
