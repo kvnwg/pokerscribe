@@ -120,12 +120,14 @@ def bold(o, base, *files):
                 a, b = x.split(" minus ")
                 if n in (a, b): M[t][b if a == n else a] = m if b == n else [-m[0], m[1]]
     E, S = lambda x: edge(o, x) if os.path.exists(f"{o}/duel-{x}.done") else None, ("fcpa6", "off6", "trap6"); A = {(s, x): six(o, f"{x}-time", s) for s in S for x in (base, *files)}; e0 = E(base)
-    print(f"| Minus {base} | alone | a stranger among five | fcpa6 | off6 | trap6 | " + " | ".join(T) + " |\n| --- |" + " --- |" * (5 + len(T))); s_ = lambda v: show(v) if v else "-"
-    print(f"| {base} itself | " + " | ".join([show(mean(list(v.values()))) for v in e0] + [s_(mean(list(A[s, base].values())) if A[s, base] else None) for s in S] + [s_(B.get(t)) for t in T]) + " |")
+    print(f"| Minus {base} | alone | a stranger among five | fcpa6 | off6 | trap6 | " + " | ".join(T) + " | its price, without the bookings | it may play at most, of a strong stranger's hands |\n| --- |" + " --- |" * (7 + len(T))); s_ = lambda v: show(v) if v else "-"
+    print(f"| {base} itself | " + " | ".join([show(mean(list(v.values()))) for v in e0] + [s_(mean(list(A[s, base].values())) if A[s, base] else None) for s in S] + [s_(B.get(t)) for t in T]) + " | | |")
     for x in files:
-        e = E(x); row = [s_(minus(e[i], e0[i]) if e else None) for i in (0, 1)] + [s_(minus(A[s, x], A[s, base]) if A[s, x] and A[s, base] else None) for s in S]
+        e = E(x); own = [minus(e[i], e0[i]) if e else None for i in (0, 1)]; a = [minus(A[s, x], A[s, base]) if A[s, x] and A[s, base] else None for s in S]; row = [s_(v) for v in own + a]
         for t in T: v = s_(M[t].get(f"{x}-time")); row.append(f"**{v}**" if v != "-" and t in HONEST.get(x[:2], ("gut",)) else v)
-        print(f"| {x} | " + " | ".join(row) + " |")
+        # big blinds a hand: what the worst of the three wins more, two errors on top, by 5 x 0.65; and the share of hands at which the loss in every hand comes to 0.4 bb/100
+        row.append(f"{max(v[0] + 2 * v[1] for v in a) / 100 / 3.25:.3f}" if all(a) else "-"); loss = -own[0][0] if own[0] else None
+        row.append("-" if loss is None else "all" if loss <= 0.4 else f"{40 // loss:.0f}%"); print(f"| {x} | " + " | ".join(row) + " |")
 
 def seen(o):
     r = {}   # by file and table: decisions by street and by how well the situation was trained

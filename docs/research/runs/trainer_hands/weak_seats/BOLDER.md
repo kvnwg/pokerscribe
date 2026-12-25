@@ -33,18 +33,23 @@ The seeds stood in the block for the council, which never needed them.
 
 **What is honest.** A gain is honest at the tables whose makers the file never met. For gr20 and gr40 these are `learned`, the folk and `gut`. For td20 and td40 these are `formula`, `amateur` and `gut`. For the a files it is `gut` alone, so nothing in the table below is honest for them.
 
+**The last two columns (19:10 UTC, on the manager's word).**
+
+- **Its price** c in big blinds a hand is (what the worst of the three attackers wins more a hand + two errors) / 3.25 **+ (what he is booked more a hand) / 5.** The second part is missing here: these matches keep only the chips of each deal and no notes, so they can't count bookings. It comes from the strikes of the switch's own script. So the true price is this column or more, if he is booked more.
+- **It may play at most** this share of a strong stranger's hands: the loss in every hand (alone) times the share must stay under 0.4 bb/100.
+
 ## The figures
 
 bb/100, minus e0 on the same cards, ± the cards alone. A dash isn't played yet. In bold: honest. The first rows are the first pilot's.
 
-| Minus e0 | alone | a stranger among five | fcpa6 | off6 | trap6 | formula | amateur | learned | folk |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| e0 itself | +2.20 ± 0.11 | -2.57 ± 0.12 | +41.04 ± 1.12 | +61.41 ± 1.16 | +39.95 ± 1.02 | +27.52 ± 0.33 | +9.75 ± 0.40 | +32.12 ± 0.39 | +10.03 ± 0.47 |
-| a10 | -0.26 ± 0.04 | -2.98 ± 0.08 | +7.48 ± 1.35 | +13.67 ± 1.38 | - | +10.78 ± 0.33 | +17.40 ± 0.41 | +12.39 ± 0.37 | +15.59 ± 0.47 |
-| a20 | -3.73 ± 0.06 | -8.01 ± 0.11 | - | - | - | +21.37 ± 0.40 | +26.96 ± 0.49 | +29.81 ± 0.45 | +24.73 ± 0.53 |
-| gr10 | -1.78 ± 0.05 | -7.37 ± 0.10 | +12.22 ± 1.43 | +20.44 ± 1.48 | - | +15.75 ± 0.38 | +24.00 ± 0.46 | **+15.58 ± 0.41** | **+19.23 ± 0.50** |
-| td10 | -0.06 ± 0.03 | -0.34 ± 0.06 | +3.95 ± 1.28 | +5.22 ± 1.29 | - | **+6.22 ± 0.30** | **+6.39 ± 0.37** | +9.05 ± 0.34 | +9.84 ± 0.44 |
-| gr20 | -9.70 ± 0.09 | -30.63 ± 0.18 | - | - | - | +27.39 ± 0.47 | +33.28 ± 0.57 | **+32.99 ± 0.51** | **+26.97 ± 0.59** |
-| td20 | -1.78 ± 0.04 | +0.29 ± 0.08 | - | - | - | **+10.83 ± 0.34** | **+11.08 ± 0.42** | +20.32 ± 0.39 | +15.31 ± 0.48 |
+| Minus e0 | alone | a stranger among five | fcpa6 | off6 | trap6 | formula | amateur | learned | folk | its price, without the bookings | it may play at most, of a strong stranger's hands |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| e0 itself | +2.20 ± 0.11 | -2.57 ± 0.12 | +41.04 ± 1.12 | +61.41 ± 1.16 | +39.95 ± 1.02 | +27.52 ± 0.33 | +9.75 ± 0.40 | +32.12 ± 0.39 | +10.03 ± 0.47 | | |
+| a10 | -0.26 ± 0.04 | -2.98 ± 0.08 | +7.48 ± 1.35 | +13.67 ± 1.38 | - | +10.78 ± 0.33 | +17.40 ± 0.41 | +12.39 ± 0.37 | +15.59 ± 0.47 | - | all |
+| a20 | -3.73 ± 0.06 | -8.01 ± 0.11 | - | - | - | +21.37 ± 0.40 | +26.96 ± 0.49 | +29.81 ± 0.45 | +24.73 ± 0.53 | - | 10% |
+| gr10 | -1.78 ± 0.05 | -7.37 ± 0.10 | +12.22 ± 1.43 | +20.44 ± 1.48 | - | +15.75 ± 0.38 | +24.00 ± 0.46 | **+15.58 ± 0.41** | **+19.23 ± 0.50** | - | 22% |
+| td10 | -0.06 ± 0.03 | -0.34 ± 0.06 | +3.95 ± 1.28 | +5.22 ± 1.29 | - | **+6.22 ± 0.30** | **+6.39 ± 0.37** | +9.05 ± 0.34 | +9.84 ± 0.44 | - | all |
+| gr20 | -9.70 ± 0.09 | -30.63 ± 0.18 | - | - | - | +27.39 ± 0.47 | +33.28 ± 0.57 | **+32.99 ± 0.51** | **+26.97 ± 0.59** | - | 4% |
+| td20 | -1.78 ± 0.04 | +0.29 ± 0.08 | - | - | - | **+10.83 ± 0.34** | **+11.08 ± 0.42** | +20.32 ± 0.39 | +15.31 ± 0.48 | - | 22% |
 
 **Where each file is:** on the lab's machine, `/root/weak-lab/pilot/NAME-time.bps`, cards `/root/weak-lab/k20`. `programs/read_weak.py bold` prints this table.
