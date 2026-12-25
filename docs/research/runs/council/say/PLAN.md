@@ -65,6 +65,14 @@ Two versions with the same kinds and so the same number of deals: **the plain av
 
 A say that follows the past can be steered: act like one kind, then play in another way. I write down what that can win in the worst case, with the price, the credit and the floor. If the paper leaves a doubt, `warm` and `strike` measure it.
 
+**In figures (fixed at 13:14 UTC, after the bits and before any chips).** The paper does leave a doubt (`README.md`, "Safety on paper"). So if step 3b says yes, this is measured, with `safe.sh`:
+
+- **Somebody acts weak at a table with five councils**, seed 1,318,541, 40 sessions, until three of the five are open. Two ways: `small:1`, the cheapest we know, and `learned`, who plays like a copy of recorded moves. That one steers the say towards the kinds T, D and P, and D is the one that believes in big bluffs.
+- **Then two attackers strike,** `fcpa6` and `trap6`. They read every council's exact play. 8 sessions of notes, 300 deals each from all six seats, seed 1,318,542. The plain average and the picked say get the same notes and the same deals.
+- **What is counted:** what five open councils lose a hand, by the arithmetic of `../room_safety/`. An open hand costs a faker 5 × 0.15 = 0.75 big blinds.
+- **The rule:** the say is safe at 0.15 if its loss plus two errors is below 0.75, to both attackers and after both ways of acting. If not, its safe price is that sum divided by five, and what it wins at weak tables has to be read again at that price before anybody uses it.
+- Beside it: how much more the say loses than the average, slot by slot.
+
 ## Seeds
 
 `council-say` in `docs/research/seeds.json`, 1,318,521 to 1,318,560: trials 1,318,521, never counted; bits 1,318,522 and 1,318,523; the guard 1,318,525 and 1,318,526; chips 1,318,531 to 1,318,535; safety, if needed, 1,318,541 to 1,318,545. The rest is held. **The folk's sealed people, the exam's judging seeds and the held-out tables stay shut.**

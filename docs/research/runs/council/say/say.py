@@ -2,6 +2,7 @@
 
     python3 say.py pick DIR            the forms, at the players of step 1, and the one that the rule picks
     python3 say.py look DIR MAKER ...  the same table without picking, for example at the blind kind
+    python3 say.py who DIR MAKER ...   how much say every kind gets from the notes, by the hands seen, and how much the first of them has
     python3 say.py chips ROWS.csv ...  the picked form beside the plain average, in chips
     python3 say.py guard ROWS.csv ...  the same at our own practice players, and whether the fresh players may be played: exit code 0 if so
 
@@ -80,6 +81,25 @@ def table(folder, makers):
     return whole
 
 
+def says_of(notes, slices, t, keep):
+    """[player, kind]: the say of every kind from the notes alone, before the hand being played."""
+    fits = np.stack([bits.lse(notes[:, g], 1) - np.log(notes[:, g].shape[1]) for g in slices], 1)
+    share = np.exp(t * (fits - fits.max(axis=1, keepdims=True)))
+    return keep / len(slices) + (1 - keep) * share / share.sum(axis=1, keepdims=True)
+
+
+def who(folder, makers, forms=((0.1, 0.25), (0.1, 0.0), (1.0, 0.0))):
+    for maker in makers:
+        about, sessions = bits.load(folder, maker)
+        groups = [k for k in about["letters"] if k not in RELATED[maker]]
+        for t, keep in forms:
+            for i, hands in enumerate(about["at"]):
+                if hands:
+                    x = np.concatenate([says_of(s.notes[i], [s.groups[g] for g in groups], t, keep) for s in sessions])
+                    print(f"{maker:8} {name((t, keep)):22} after {hands:3} hands: " + ", ".join(f"{g} {x[:, k].mean():.2f}" for k, g in enumerate(groups))
+                          + f"; the first has {x.max(axis=1).mean():.2f}, at most {x.max():.2f}")
+
+
 def show(c):
     return f"{c[0]:+7.4f} ± {c[1]:.4f}"
 
@@ -156,4 +176,4 @@ def guard(paths):
 if __name__ == "__main__":
     if sys.argv[1] == "guard":
         sys.exit(0 if guard(sys.argv[2:]) else 1)
-    {"pick": lambda x: pick(x[0]), "look": lambda x: table(x[0], x[1:]), "chips": read_chips}[sys.argv[1]](sys.argv[2:])
+    {"pick": lambda x: pick(x[0]), "look": lambda x: table(x[0], x[1:]), "who": lambda x: who(x[0], x[1:]), "chips": read_chips}[sys.argv[1]](sys.argv[2:])
