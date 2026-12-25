@@ -1,0 +1,15 @@
+br6.json: 200000 iterations, 191 characters of figures, the same
+br6-value.json: ?, 459 characters of figures, the same
+council-amateur.json: 40 sessions, 926 characters of figures, the same
+council-formula.json: 40 sessions, 893 characters of figures, the same
+council-learned.json: 40 sessions, 893 characters of figures, the same
+council-strong.json: 40 sessions, 897 characters of figures, the same
+fcpa6.csv: 2000 deals, one by one, the same
+fcpa6.json: 2000 deals, 4309 characters of figures, the same
+response.bps: 160397865 numbers of BR6's response, the same
+strong.json: 400 sessions, 3404 characters of figures, the same
+strong-turned.json: 400 sessions, 3420 characters of figures, the same
+wide-t.csv: 100 deals, one by one, the same
+wide-t.json: 100 deals, 6428 characters of figures, the same
+every number: 160397865 asked, 0 different
+everything is the same

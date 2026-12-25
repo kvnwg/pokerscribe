@@ -42,6 +42,27 @@ Read once each, by the programs and the bars that were written before the launch
 
 **The checks held:** both known readings (two simple bots, and the outside bot's file at 20 of the tables) came out the same to the last digit, on another kind of processor. So the figures may stand beside B0's and the outside bot's tables. The step took 9 minutes.
 
-## 2. BR6 against `big-tree` in its own tree
+## 2. BR6 against `big-tree` in its own tree (read at 12:48 UTC)
 
-Playing since 12:12 UTC, expected at about 13:00 UTC. The bar stands in `PLAN.md`: up to +6.18 bb/100 there is no hole.
+**No hole.** BR6, the attacker that learns, wins 1.66 ± 0.44 bb/100 from `big-tree` in its own tree, and 1.18 ± 0.46 from R+ in R+'s. **That is 0.48 more, and 5 were allowed.** The bar was written before the exam (`PLAN.md`).
+
+This was the one check that the third exam had missed. It is made now, so our best bot stays: `big-tree` with today's safer council.
+
+| BR6 in the seat | Wins from `big-tree`, bb/100 |
+| --- | --- |
+| Small blind | -23.4 ± 1.2 |
+| Big blind | -46.2 ± 1.3 |
+| First to act | +12.8 ± 0.8 |
+| Second | +16.5 ± 0.9 |
+| Third | +21.5 ± 1.1 |
+| Button | +28.8 ± 1.3 |
+| **All, 6 million hands** | **+1.66 ± 0.44** |
+
+- 5,049,849,407 rounds in 34 minutes on 64 cores, 78 GB of memory at most. Seed 1,316,715, as the exam would have done it.
+- **What it doesn't show:** BR6 plays the same tree and the same card groups as the file, and it is trained for as long as in every exam, not to the end. It says that no easy hole is there, not that a perfect attacker would win only this.
+- BR6 plays against the file alone. An attacker against the file with the council is another question (`../../council/room_safety/`).
+
+## 3. The job itself
+
+- **$1.22 of the $5 cap,** 12 minutes to come up, 9 for the tables, 35 for BR6. No Spot stop, no step failed. The machine and its disk deleted themselves; `leftovers` found neither.
+- `results/` has the reader's page and BR6's own answer. The rows of the 1,000 tables (124 KB) are on the owner's laptop and aren't here yet.

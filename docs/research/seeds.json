@@ -954,6 +954,14 @@
       "use": "Why the next council gives chips away to amateurs, and a cure, at $0 (docs/research/runs/council/next_version/AGREED_BLUFFS.md): cards at the amateurs 1,318,431, at the formula players 1,318,432, at the learned ones 1,318,433, all with the players of 1,316,681 from the exam's tuning range; 1,318,434 to 1,318,460 held. Exploratory, it decides nothing. Registered on the manager's list before the first hand, here before its page.",
       "registered_in": "docs/research/runs/council/next_version/AGREED_BLUFFS.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "small-own-file",
+      "milestone": "later",
+      "seeds": [1318226, 1318245],
+      "use": "Our own strategy files in a small form, with not one answer changed, at $0 (docs/research/runs/small_own_file/README.md): the training of the lab file 1,318,226, fcpa6 1,318,229, wide-T 1,318,230, speed 1,318,231, the play table 1,318,232, BR6 1,318,233. 1,318,227 and 1,318,228 were meant for sessions, but the exam's program takes only its own seeds: those use its tuning seed 1,316,672 again, as the outside bot's copy did. The rest held. Old file against new on the same cards: no figure of strength comes out of it. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/small_own_file/README.md",
+      "date": "2026-12-25"
     }
   ]
 }

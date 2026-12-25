@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 10:30 UTC.
+history belongs in `experiments.md`, not here. Updated 25 Dec 2026, 13:30 UTC.
 
 ## Standing rules (Kevin)
 
@@ -107,7 +107,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 - **Our best bot is `big-tree` with the safer council** (the owner's word, 25 December): our own bigger tree's file, +15.21 ± 0.54 over R4 at the weak tables and +0.56 ± 0.12 among strong files (third exam). The outside bot's file with the
   council passed too (second exam, +9.57 ± 0.32 and +0.85 ± 0.15) and stays a stranger at the exam's tables. The council brings +12.8 and +10.1 of the first figures.
-- **`big-tree` is the file our new ones are compared with.** Still missing: BR6 in its own tree. Head to head it is 1.3 behind the outside bot.
+- **`big-tree` is the file our new ones are compared with.** BR6 finds no hole in it: 0.48 more than from R+, 5 allowed (25 December, `runs/exam/after/RESULTS.md`). Head to head it is 1.3 behind the outside bot; three quarters of that is bet sizes it never learned to answer (`runs/outside_bot/WHERE.md`).
+- **Its small form has 0.99 GB instead of 16.5,** with not one number changed (`runs/small_own_file/`, made on the rented machine on 25 December).
 - **R4** (Mark 3's 4,096M) was today's best from 24 to 25 December (first real exam): +1.11 ± 0.11 over R+ among strong files, +0.75 ± 0.11 at the
   weak tables, no attacker wins clearly more from it. It is 0.51 ± 0.20 behind R+ at the tables learned from recorded hands. R+ (1,024M) stays the
   exam's fixed file. **L4096** (Route L's tree with limps) is refused: fcpa6 wins 8.04 ± 1.51 more from it. It is far better against weaker players
@@ -118,7 +119,7 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 - **Council** on R4 (paid lab test): +7 to +42 at all 12 kinds of weaker tables (average +22.3 ± 0.8), nothing lost at strong opponents.
   In the real code, frozen: +16.4 ± 0.5 at the exam's three weak kinds, +32.3 ± 2.8 at a kind it had never seen. It can be fooled: somebody who holds our file and limps on
   purpose for five hands wins 18.4 ± 4.3 more from five of it, about 1 from one alone. The safer version, "pays first", holds (1.6 ± 1.0) and keeps three quarters of the gain. Neither is fielded.
-- **B0** no longer leads at the exam's weak kinds: it is 12.6 ± 1.7, 6.0 ± 2.1 and 5.9 ± 2.0 behind our best bot. The file alone is still behind it (-6.5 ± 1.5 at `amateur`). At tables of single real people B0 still won more than the council on a lab file; `big-tree` hasn't sat there.
+- **B0** no longer leads at the exam's weak kinds: it is 12.6 ± 1.7, 6.0 ± 2.1 and 5.9 ± 2.0 behind our best bot. The file alone is still behind it (-6.5 ± 1.5 at `amateur`). At 1,000 tables of single real people the two can't be told apart: our best bot +41.8 ± 2.2, B0 +45.7 ± 2.2, on the same cards -3.8 ± 2.3.
 - **Limps.** From every seat, with a pot-size raise in pots of three or more and raises that grow with the limpers
   (MWI): chosen for the next full-size file, on lab files (`runs/tree_choice/RESULTS.md`).
 - **Against a strong outside bot** (`runs/outside_bot/full_size/RESULTS.md`), search off on both sides: R4 is **1.41 ± 0.15** behind, R+ 2.16 ±
@@ -131,23 +132,25 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 **The owner's word of 25 December, 10:23 UTC: paid runs that need to run in the next ten hours may start without asking, $40 estimated for all of them together.** As the manager told him: until 20:20 UTC, only what is really worth it, each one after its practice run and its free checks. The four quality safeguards, the review above $10, a short plan for each,
 the spend log and the audit's total of $170 stay. After 20:20 UTC every paid run is asked for again. The yes of 03:29 UTC ("Start all three") is used up.
 
-**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order planned at 10:30 UTC:
+**Only one 64-core machine can run at a time** (Google's limit), so the machine is the bottleneck. The order, as of 13:30 UTC:
 
-| About, UTC | Job | Who prepares it | Cap | Starts only if |
+| About, UTC | Job | Who prepares it | Cap | State, or starts only if |
 | --- | --- | --- | --- | --- |
-| 11:00 | **after-1:** our best bot at tables of single real people, and BR6 against `big-tree` in its own tree | `claude/two-bots-folk-1` | $4 | its dry run passed |
-| 12:45 | **after-2:** the nine tables about longer training, the file in a small form, where the outside bot's lead comes from | the same | $4 | the same |
-| 13:30 | **council-1:** the next council version on the real file: its price, fresh tables, strong strangers (`runs/council/next_version/PLAN.md`) | `claude/outside-base-1` | $4 | the form is chosen by its own rule |
-| 14:30 | **hands-file-3:** the same tree with a trembling hand, the full training | `claude/many-cores-1` | $6 | the lab's reading passes by its own mark (`claude/trainer-average-1`) |
-| 17:30 | **The fourth exam:** the next council against today's best bot | `claude/exam-four-1` | $5 | council-1 passes, the sealed people too, and the exam has a chance of one half or more to see it |
+| 11:56 | **after-1:** our best bot at tables of single real people, and BR6 against `big-tree` in its own tree | #393 | $5 | **Done, $1.22.** No hole. Level with B0 at real people |
+| 12:52 | **after-2:** the file in a small form, where the outside bot's lead comes from, longer training | #394 | $4 | Runs until about 14:10. The small form is made: 0.99 GB, no number changed |
+| 14:15 | **council-1:** the next council on the real file, two forms: its price, the best trick, fresh tables, strong strangers (`runs/council/next_version/council_1/`) | #395 | $4 | merged, and after-2's machine is gone |
+| 15:30 | **The fourth exam:** the next council against today's best bot | `claude/exam-four-1` | $5 | council-1 says GO ON, the sealed people too, and the chance by kind is one half or more |
+| 16:30 | **One full-size training with weak players at the practice table** | `claude/many-cores-1` | $6 | the pilot and four fresh pairs pass their written rule (`claude/weak-seats-1`), and the review's three findings are answered |
 
-**New in the lab, $0 (10:39 UTC):** training with weak players at the table (`claude/weak-seats-1`): in each deal another seat is with a small chance one of the council's models of weaker players, for the whole hand. The question is whether that wins more at weak tables than random mistakes do, for the same loss among strong files.
+**Read as a no on 25 December, $0 each:** training with a trembling hand (more from weak players, but both attackers win about 3 more; `runs/trainer_hands/tremble/`), a fifth kind of model made of single real people in the next council, and a sixth with wrong goals.
+
+**In the lab, $0:** weak players at the practice table (`claude/weak-seats-1`), the next tree with the bet sizes that others use (`claude/next-tree-1`, four machines until about 17:15 UTC), the council's version after the next (`claude/people-kind-1`), and how much say each kind of model gets (`claude/better-reading-1`).
 
 Four more hours of training for `big-tree` isn't bought: about $8.70, and an exam would pass the longer file with a chance of about 3 in 100 (`claude/many-cores-1`).
 
 ## Spend
 
-**About $86.4** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $19.5 of
+**About $87.6** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $20.7 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -164,6 +167,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The trainer's speed test on 64 cores, two runs (25 Dec): passed, six times faster than before, no update missing | $1.50 | $0.54 |
 | The bigger tree's training, second start (25 Dec): done, 0.64 ± 0.14 ahead of R4 beside it | $6.15 | about $4.2 |
 | The third exam (25 Dec): our bigger tree's file passes, alone and with the safer council | $4 | $2.09 |
+| after-1 (25 Dec): BR6 finds no hole in our best bot's file; at single real people it is level with B0 | $5 | $1.22 |
 
 ## Deadlines and loose ends
 
