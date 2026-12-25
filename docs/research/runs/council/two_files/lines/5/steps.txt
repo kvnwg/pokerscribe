@@ -1,0 +1,18 @@
+2026-12-25T18:27:29Z build
+2026-12-25T18:28:00Z built
+2026-12-25T18:28:00Z train td40 (TD, p = 0.4)
+2026-12-25T19:09:07Z train td40 FAILED: 
+2026-12-25T19:09:21Z (machine 5: the start of 18:28 UTC was void by the page, and it was killed for memory at 19:09, after its 40 minutes, while it wrote its marks; its file is deleted, nothing was played. A new start with e8d90935d)
+2026-12-25T19:09:21Z build
+2026-12-25T19:12:35Z built
+2026-12-25T19:12:35Z train td40 (TD, p = 0.4)
+2026-12-25T19:53:27Z td40 trained: {"file":"/root/next-tree-lab/two/files/td40-time","gb":11.68,"rounds":17385932,"seconds":2400.0,"visited":187281744,"without_average":119917123}
+2026-12-25T19:54:03Z formula-td40.jsonl done, 24 s
+2026-12-25T19:54:26Z amateur-td40.jsonl done, 23 s
+2026-12-25T19:59:49Z fcpa6-mwi.csv done
+2026-12-25T20:10:27Z fcpa6-td40.csv done
+2026-12-25T20:16:34Z off6-mwi.csv done
+2026-12-25T20:28:33Z off6-td40.csv done
+2026-12-25T20:33:38Z trap6-mwi.csv done
+2026-12-25T20:40:34Z trap6-td40.csv done
+2026-12-25T20:40:34Z machine 5: td40 finished
