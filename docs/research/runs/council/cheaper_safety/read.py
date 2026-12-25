@@ -3,7 +3,8 @@
 
     python read.py strikes FOLDER NAME        what an open hand wins, by attacker and seat, how often a council could act or acts, and whether the bills are right
     python read.py idle FOLDER NAME...        the idle part on both sides: charges, hands in which the council could act, moves changed
-    python read.py rules FOLDER NAME PAYERS   every rule of charging at equal safety, and what it leaves at the weak tables
+    python read.py spots FOLDER NAME [WHO]    where a strike wins and where the weak ones lose: by players in, seats, street, pot
+    python read.py flat FOLDER NAME STRIKE ERROR [BAR ...]    the flat price in all its forms at equal safety, and what each leaves at the weak tables
 
 FOLDER holds strikes/NAME_WHO_SLOT_PART.jsonl, strikes/plain_WHO_SLOT_PART.jsonl and weak/NAME_KIND_FIRST.jsonl. All figures in big blinds,
 one standard error after the ±, by session.
@@ -92,9 +93,9 @@ def sessions(folder, name, kind):
                 places = {ids[p]: (p - r["button"]) % 6 for p in range(6)}
                 hand["gain"], hand["home"] = r["gain"], r["home"]
                 hand["places"] = places
-                if "d" in r:
-                    hand["live"] = [[ids[p] for p in bits(d["live"])] for d in r["d"]]
-                    hand["d"], hand["last"] = r["d"], r["last"]
+                hand["live"], hand["spot"] = [[ids[p] for p in bits(x)] for x in r["live"]], r["spot"]
+                if "b" in r:
+                    hand["last"] = r["last"]
                     hand["b"] = [(b["from"], [b["calm"][ids.index(i)] for i in range(6)], [b["raw"][ids.index(i)] for i in range(6)]) for b in r["b"]]
             out[r["s"]].append((r["h"], hand))
     return [[h for _, h in sorted(x, key=lambda y: y[0])] for _, x in sorted(out.items())]
@@ -262,6 +263,151 @@ def bound(rule, strikes, payers, hands=300, n=1500):
     return 100 * worst[0], 100 * worst[1], worst[2], worst[3]
 
 
+# ---------------------------------------------------------------- where a strike wins and where the weak ones lose
+
+def spots(folder, name, who="trap6"):
+    """By class of hand, a hand: what an attacker wins from five open councils, and what one council wins at the weak tables. The class is that of the
+    first decision at which we could act: how many are in with us, our seat and theirs, the street, and what we did other than the file."""
+    groups = {
+        "players in": lambda c: "one" if c["live"] == 1 else "two or more",
+        "street": lambda c: STREETS[c["street"]],
+        "our seat, one in": lambda c: SEATS[c["us"]] if c["live"] == 1 else None,
+        "their seat, one in": lambda c: SEATS[c["he"]] if c["live"] == 1 else None,
+        "both blinds": lambda c: None if c["live"] > 1 else "the blinds alone" if {c["us"], c["he"]} == {1, 2} else "somebody else",
+        "pot": lambda c: "under 4" if c["pot"] < 4 else "under 10" if c["pot"] < 10 else "10 and more",
+    }
+    attack = []      # one council-hand each: slot, class, what it lost
+    hands = defaultdict(int)
+    for k, r, _ in struck(folder, name, who):
+        hands[k[0]] += 1
+        for c in r["c"]:
+            d = next((d for d in c["d"] if d["tv"] > 0 or d["range"] > 0), c["d"][0])
+            attack.append((k[0], dict(live=bin(d["live"]).count("1"), street=d["t"], us=c["seat"], he=r["seat"], pot=d["pot"]), c["calm"], c["raw"]))
+    weak = {}
+    for kind in KINDS:
+        some = sessions(folder, name, kind)
+        if not some: continue
+        rows = []
+        for n, s in enumerate(some):
+            for h in s:
+                sure = set(h["sure"])
+                start = next((j for j, l in enumerate(h.get("live", [])) if set(l) <= sure), None)
+                if start is None: continue
+                first = next((j for j in range(start, len(h["home"])) if h["home"][j] >= 10), None)
+                if first is None: continue
+                l = h["live"][first]
+                rows.append((n, dict(live=len(l), street=int(h["spot"][first][0]), us=h["seat"], he=h["places"][l[0]], pot=h["spot"][first][1]), sum(h["gain"][start:])))
+        weak[kind] = (rows, len(some), sum(len(s) for s in some) / len(some))
+    slots = sorted(hands)
+    print(f"{name}, {who}: {sum(hands.values())} open hands in {len(slots)} slots. Blinds per 100 hands; the strike by its raw bills, the weak ones by priced moves without a price")
+    print(f"{'':22}{'':16} {'a strike wins':>18}  " + "  ".join(f"{k:>14}" for k in weak) + "    weak / strike")
+    for title, f in groups.items():
+        for value in dict.fromkeys(sorted((x for x in (f(c) for _, c, _, _ in attack) if x), key=str) + [x for rows, _, _ in weak.values() for x in {f(c) for _, c, _ in rows} if x]):
+            a = [100 * sum(raw for s, c, _, raw in attack if s == slot and f(c) == value) / hands[slot] for slot in slots]
+            w = {k: [100 * sum(g for n, c, g in rows if n == i and f(c) == value) / per for i in range(count)] for k, (rows, count, per) in weak.items()}
+            mean = np.mean([np.mean(x) for x in w.values()]) if w else 0
+            print(f"{title:22}{value:16} {show(a, 1):>18}  " + "  ".join(f"{show(x, 1):>14}" for x in w.values()) + f"    {mean / np.mean(a) if np.mean(a) > 0 else float('nan'):.2f}")
+
+
+# ---------------------------------------------------------------- the flat price, its forms, and the weak tables
+
+def booked(folder):
+    """What the books get from each way of paying: name -> (sessions by hands, what it costs a hand, its error)."""
+    import csv
+    tables = {}
+    for path in sorted(Path(folder).glob("*.csv")):
+        by = defaultdict(list)
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                by[int(r["session"])].append((float(r["won"]), float(r["booked"])))
+        tables[path.stem] = {k: np.array(x) for k, x in by.items()}
+    out = {}
+    for name, t in tables.items():
+        less = np.array([(tables["trap6"][k][:, 0] - x[:, 0]).mean() for k, x in sorted(t.items())])
+        out[name] = (np.array([x[:, 1] for _, x in sorted(t.items())]), less.mean(), less.std(ddof=1) / len(less) ** 0.5)
+    return out
+
+
+def share(paths, price, credit, floor):
+    """The planner's sum (../planner/read.py, `opened`): the share of hands that the books pay for, by payer's session."""
+    account, on = np.full(len(paths), float(credit)), np.zeros(len(paths))
+    for t in range(paths.shape[1]):
+        pays = account >= 5 * price
+        on += pays
+        account = np.maximum(floor, account - 5 * price * pays + paths[:, t])
+    return on / paths.shape[1]
+
+
+def flat_bound(payers, price, credit, floor, strike, error):
+    """Middle and upper 95% bound of the worst payer, bb/100, as the planner's program reads them."""
+    some = []
+    for name, (paths, costs, wrong) in payers.items():
+        x = share(paths, price, credit, floor).mean()
+        some.append((100 * (x * strike - costs + 1.96 * ((x * error) ** 2 + wrong ** 2) ** 0.5), 100 * (x * strike - costs), x, name))
+    top = max(some)
+    return max(x[1] for x in some), top[0], top[2], top[3]
+
+
+def cheapest(payers, credit, floor, strike, error, bar):
+    """The lowest price (tenths of a cent) whose bound isn't above the bar."""
+    low, high = 0.005, 1.0
+    if flat_bound(payers, low, credit, floor, strike, error)[1] <= bar:
+        return low
+    while high - low > 0.0005:
+        mid = (low + high) / 2
+        low, high = (low, mid) if flat_bound(payers, mid, credit, floor, strike, error)[1] <= bar else (mid, high)
+    return round(high, 4)
+
+
+def left(job):
+    folder, name, kind, rules = job
+    all_ = sessions(folder, name, kind)
+    out = []
+    for rule in rules:
+        x = np.array([replay(s, rule) for s in all_], float)
+        out.append(x)
+    whole = np.array([[sum(bool(set(l) <= set(h["sure"])) for h in s for l in h.get("live", [])[-1:]), sum(sum(x >= 10 for x in h.get("home", [])) for h in s), sum(sum(h.get("gain", [])) for h in s), 0, len(s)] for s in all_], float)
+    return kind, out, whole
+
+
+def table(folder, name, rules, kinds=KINDS):
+    """For each rule: by kind the bb/100 of each session, and the share of the open hands and of the changed moves that are left."""
+    kinds = [k for k in kinds if list(Path(folder, "weak").glob(f"{name}_{k}_*.jsonl"))]
+    with ProcessPoolExecutor(4) as pool:
+        done = {k: (x, w) for k, x, w in pool.map(left, [(folder, name, k, rules) for k in kinds])}
+    out = []
+    for i, rule in enumerate(rules):
+        out.append({k: (100 * done[k][0][i][:, 2] / done[k][0][i][:, 4], done[k][0][i][:, 0].sum() / max(1, done[k][1][:, 0].sum()), done[k][0][i][:, 1].sum() / max(1, done[k][1][:, 1].sum())) for k in kinds})
+    return kinds, out, {k: 100 * done[k][1][:, 2] / done[k][1][:, 4] for k in kinds}
+
+
+def together(by):
+    """The plain mean of the kinds and its error."""
+    m = [x.mean() for x in by.values()]
+    e = [x.std(ddof=1) / len(x) ** 0.5 for x in by.values()]
+    return np.mean(m), np.sqrt(np.sum(np.square(e))) / len(e)
+
+
+def flat(folder, name, strike, error, *bars):
+    """The flat price in all its forms at equal safety: credit, with and without a floor, and counted by the councils that are possible now."""
+    payers = booked(Path(folder, "payers"))
+    strike, error = float(strike), float(error)
+    for bar in [float(x) for x in bars or ("10.9", "5")]:
+        rules, notes = [], []
+        for credit in (7.5, 5.0, 3.0, 2.0, 1.0):
+            for floor, now in ((0.0, False), (float("-inf"), False), (float("-inf"), True)):
+                price = cheapest(payers, credit, floor, strike, error, bar)
+                rules.append(Rule("flat", price, credit, floor, now=now))
+                notes.append(flat_bound(payers, price, credit, floor, strike, error))
+        kinds, out, whole = table(folder, name, rules)
+        print(f"\n{name}, bound at most {bar:+.1f}, strike {strike} ± {error}; without any price: " + "  ".join(f"{k} {show(whole[k], 1)}" for k in kinds) + "  mean {:+.1f} ± {:.1f}".format(*together(whole)))
+        print(f"{'rule':44} middle (bound) | " + " | ".join(f"{k:>22}" for k in kinds) + " | mean of the kinds | less the first")
+        for rule, note, x in zip(rules, notes, out):
+            by = {k: x[k][0] for k in kinds}
+            less = {k: x[k][0] - out[0][k][0] for k in kinds}
+            print(f"{str(rule):44} {note[0]:+5.1f} ({note[1]:+5.1f}) | " + " | ".join(f"{show(x[k][0], 1):>13} {x[k][1]:4.0%} {x[k][2]:4.0%}" for k in kinds) + " | {:+5.1f} ± {:.1f}".format(*together(by)) + " | {:+5.1f} ± {:.1f}".format(*together(less)))
+
+
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
-    {"strikes": strikes, "idle": idle}[what](*rest)
+    {"strikes": strikes, "idle": idle, "flat": flat, "spots": spots}[what](*rest)

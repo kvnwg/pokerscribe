@@ -3,12 +3,12 @@
 #   build                      the two programs (the planner's own program with this study's seeds let in is a copy that isn't kept)
 #   strikes NAME WHO [SLOTS]   V0 or V2, and trap6, fcpa6, off6, wide-t: 300 hands a slot at five open councils; NAME plain: the same cards at five plain files
 #   payers                     what the books of five shut councils get from three ways of paying
-#   weak KIND FIRST COUNT      both councils without a price at one weak kind
+#   weak KIND FIRST COUNT      both councils without a price at one weak kind; BILL=1: with the bill of every hand (ten times slower), into OUT/billed
 # FILE, TABLES: the lab file and its card groups. OUT: a folder outside the repository. TARGET: cargo's.
 set -uo pipefail
 : "${FILE:?}" "${TABLES:?}" "${OUT:?}" "${TARGET:?}"
 R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); C=$R/engine/crates/council/examples; X=$TARGET/release/examples; T=${T:-4}
-F="$FILE?tables=$TABLES&read=never-all-in+near-all-in&map=1"; mkdir -p "$OUT"/{strikes,payers,weak}
+F="$FILE?tables=$TABLES&read=never-all-in+near-all-in&map=1"; mkdir -p "$OUT"/{strikes,payers,weak,billed}
 V0='salt=1&home=seat'; V2='salt=1&home=seat&agree=off&bluffs=agree'
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
 case "${1:?}" in
@@ -24,5 +24,5 @@ payers)
 weak)
   k=$2; case $k in formula) s=1318851 l=TDR;; amateur) s=1318852 l=GTD;; learned) s=1318853 l=GR;; gut) s=1318854 l=;; folk) s=1318855 l=;; esac
   t=1316671; [ $k = folk ] && t=1317849; x=${l:+&kinds=$l}
-  "$X/bill" weak --file "$F" --council "$V0$x,$V2$x" --name V0,V2 --table $k --tables $t --seed ${SEED:-$s} --first $3 --sessions $4 --hands ${HANDS:-300} --threads $T --to "$OUT/weak" && log "weak $k $3 $4";;
+  "$X/bill" weak --file "$F" --council "$V0$x,$V2$x" --name V0,V2 --table $k --tables $t --seed ${SEED:-$s} --first $3 --sessions $4 --hands ${HANDS:-300} --threads $T --bill ${BILL:-0} --to "$OUT/$([ ${BILL:-0} = 1 ] && echo billed || echo weak)" && log "weak $k $3 $4";;
 esac

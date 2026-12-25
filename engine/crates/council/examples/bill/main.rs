@@ -367,7 +367,7 @@ fn weak(args: &Args) {
         let mut others: Vec<Box<dyn Player>> = vec![];
         let mut probs = ActionProbs::new();
         // By decision: what our move won more than the file's.
-        let (mut gains, mut homes, mut could) = (vec![], vec![], false);
+        let (mut gains, mut homes, mut lives, mut spots, mut could) = (vec![], vec![], vec![], vec![], false);
         for (k, m) in end.history().iter().enumerate() {
             if m.seat as usize == us {
                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
@@ -382,6 +382,14 @@ fn weak(args: &Args) {
                     chips = price(&at, [m.action, home], mix(mix(x.seeds[us], 60), k as u64), pricing, &judge, &mut rest, x.ids);
                 }
                 gains.push(chips / bb);
+                lives.push(live);
+                // Where we stand and what we did: street, pot, bet, what we have in, and to how much we raised (0: we didn't).
+                let to = if let Action::RaiseTo(to) = m.action { to as f64 / bb } else { 0.0 };
+                spots.push(line(&[at.street().index() as f64, at.pot() as f64 / bb, at.max_bet() as f64 / bb, at.bets()[us] as f64 / bb, to, match m.action {
+                    Action::Fold => 0.0,
+                    Action::RaiseTo(_) => 2.0,
+                    _ => 1.0,
+                }]));
                 homes.push(match home {
                     Action::Fold => 0,
                     Action::Check | Action::Call => 1,
@@ -398,13 +406,14 @@ fn weak(args: &Args) {
         if could {
             row["gain"] = json!(line(&gains));
             row["home"] = json!(homes);
+            row["live"] = json!(lives);
+            row["spot"] = json!(spots);
             if bill {
                 let turned: Vec<Option<Notes>> = (0..6).map(|k| if k == 0 { None } else { known[(us + k) % 6].cloned() }).collect();
                 let readable = Readable::new(Arc::clone(council), Some(Frozen { place: 0, notes: turned })).with_seldom(0.01);
                 let free = free(end, us);
                 let mine = decisions(end, us, &readable, &file, &free);
                 let bills = bills(end, us, &mine, &free, &file, mix(x.seeds[us], 77));
-                row["d"] = json!(mine.iter().map(|d| told(d, us)).collect::<Vec<_>>());
                 row["last"] = json!(mine.iter().rposition(|d| d.differs));
                 row["b"] = json!(bills.iter().map(billed).collect::<Vec<_>>());
             }
