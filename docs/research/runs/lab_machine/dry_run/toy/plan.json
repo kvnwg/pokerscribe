@@ -1,0 +1,19 @@
+{
+ "name": "lab-toy",
+ "about": "The dry run's toy: a build, twenty rows, a step that fails, one that never ends, and a reading. Never launched",
+ "cap": 1.00, "start": 12, "disk": 100,
+ "script": "docs/research/runs/lab_machine/dry_run/toy/toy.sh",
+ "brings": ["docs/research/runs/lab_machine/dry_run/toy/read.py"],
+ "files": ["big-tree-small"],
+ "env": {"FILE": "{names}/big-tree-small.bps", "TABLES": "{names}/big-tree-small.cards"},
+ "keep": ["rows/*", "*.txt"],
+ "page": ["page.txt"],
+ "steps": [
+  {"name": "build", "about": "A program of the engine, built by the script itself", "run": "build", "expects": 0.1, "limit": 5, "each machine": true, "if it fails": "stops the job"},
+  {"name": "rows", "about": "Twenty rows, one after the other", "run": "rows", "expects": 0.1, "limit": 2, "if it fails": "stops the job"},
+  {"name": "fails", "about": "One row and then an error", "run": "fails", "expects": 0.02, "limit": 1, "if it fails": "goes on"},
+  {"name": "slow", "about": "One row, and then it never ends", "run": "slow", "expects": 0.02, "limit": 0.1, "if it fails": "goes on"},
+  {"name": "read", "about": "What the rows say", "run": "read", "expects": 0.02, "limit": 1, "if it fails": "goes on"}
+ ],
+ "here": {"files": {"big-tree-small": ["/tmp/lab-toy/file.bps", "/tmp/lab-toy/cards"]}, "env": {}, "slower": 1}
+}
