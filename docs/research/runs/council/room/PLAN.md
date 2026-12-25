@@ -148,3 +148,19 @@ They play where the pot played: the three kinds, 40 sessions each, and the same 
 one without the related kind and the one at the blind kind.
 
 Two candidates have two chances, so a narrow pass of one of them is worth less. Whichever is proposed must win again on fresh cards, with everything fixed beforehand.
+
+## Which one is proposed, and one confirming run (25 December 2026, 01:56 UTC)
+
+The rule is the manager's. It is written while the average's arms play, before any of their figures were read. The pot's figures were read before.
+
+**Only versions with the account count here**, because only such a version would ever be fielded.
+
+1. **Three arms more**, on the same sessions as test 1, 40 a kind, all without the related kind of model: the safer council, the pot with the account, the average with the account. None of them has played without the related kind yet.
+2. **The figure of a candidate** is the plain average of two: what it wins more than the plain file at the three kinds without the related kind, and at the blind kind (80 sessions).
+3. **The higher figure is proposed.** If the two are within one error of their paired difference, it is the average of the four kinds, because it is simpler.
+4. **One confirming run on fresh cards**, for the winner only: against the safer council, both with the account and both without the related kind. Tables 1,316,609, cards 1,317,736 (formula), 1,317,737 (amateur), 1,317,738 (learned), **160 sessions a kind**,
+   which should give an error of about 2 on the lead. **Confirmed** if the winner's lead is above 0 by 2.5 errors, the three kinds together, priced. Read once, when all of it has played.
+
+The confirming run asks only whether the lead is real on fresh cards. It doesn't ask about safety. Somebody who fakes weakness and five strong strangers are another session's tests, and a new blind kind of player comes from one more.
+
+**Order:** the average's two tests, the three arms, the confirming run, and only then the very loose table, the second file and more sessions of the steps.

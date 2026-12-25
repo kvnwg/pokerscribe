@@ -26,6 +26,7 @@ STEPS = [
     ("salt=1&home=seat&pays=0.06&credit=7.5", "8 and the account (safer council)"),
 ]
 TRUTH, FROZEN, SAFER, AVERAGE = STEPS[0][0], STEPS[6][0], STEPS[7][0], STEPS[2][0]
+SAFER_OFF = "salt=1&home=seat&related=off&pays=0.06&credit=7.5"
 # Words, label, and the arm it is compared with.
 SIDE = [
     ("see=truth&margin=0&hedge=0&deals=8", "the truth, 8 times the deals", TRUTH),
@@ -39,6 +40,9 @@ SIDE = [
     (FROZEN + "&related=off", "frozen, without the related kind", FROZEN),
     (FROZEN + "&related=off&pool=on&deals=4", "the pot, without the related kind", FROZEN + "&related=off"),
     (FROZEN + "&related=off&agree=off", "the average, without the related kind", FROZEN + "&related=off"),
+    (SAFER_OFF, "safer, without the related kind", SAFER),
+    (SAFER_OFF + "&pool=on&deals=4", "the pot with the account, without it", SAFER_OFF),
+    (SAFER_OFF + "&agree=off", "the average with the account, without it", SAFER_OFF),
 ]
 # The kinds of model that are left where the players' own workshop is taken away.
 OTHERS = {"formula": "&kinds=TDR", "amateur": "&kinds=GTD", "learned": "&kinds=GR"}

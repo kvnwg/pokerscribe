@@ -275,18 +275,9 @@ impl Player for SeerSeated {
 
 /// An arm by its words: a seer, or a council with its options.
 fn arm(words: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> Agent {
-    let (mut see, mut trial, mut rest) = (None, Trial::default(), vec![]);
-    for word in words.split('&') {
-        let (key, value) = word.split_once('=').unwrap_or_else(|| panic!("{word:?} is not an option"));
-        match key {
-            "see" => see = Some(value),
-            "agree" => trial.agree = value == "on",
-            "pool" => trial.pool = value == "on",
-            "margin" => trial.margin = value.parse().expect("standard errors"),
-            "deals" => trial.deals = value.parse().expect("a number"),
-            _ => rest.push(word),
-        }
-    }
+    let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
+    let see = rest.split('&').find_map(|x| x.strip_prefix("see="));
+    let rest: Vec<&str> = rest.split('&').filter(|x| !x.starts_with("see=")).collect();
     let options = |text: &str| Named::parse(&format!("file?{text}")).unwrap_or_else(|e| panic!("{text}: {e}")).options;
     let Options { hedge, .. } = options(&rest.join("&"));
     let Some(see) = see else {
