@@ -6,7 +6,7 @@
 //!
 //! **Whose network it is decides what may be done with it.** `data/README.md` has the rule: a council's models never learn from the
 //! hands that the exam's people come from. The folk's own network did. So it is no part of the council, and only a measuring program can lend
-//! it to one ([`Source`], `examples/room.rs`).
+//! it to one ([`Source`], `examples/room.rs`). The council's own people ([`own`]) come from five other sites.
 
 use std::sync::{Arc, OnceLock};
 
@@ -37,9 +37,11 @@ pub struct Source {
     pub count: usize,
 }
 
-/// The council's own people, for a council whose name asks for them: none yet.
+/// The council's own people, for a council whose name asks for them: learned from other sites than the folk's (`data/README.md`).
 pub fn own() -> Option<Source> {
-    None
+    static NET: OnceLock<Arc<Net>> = OnceLock::new();
+    let net = NET.get_or_init(|| Arc::new(Net::from_bytes(include_bytes!("../data/people.bin")).expect("the file in the repo is whole")));
+    Some(Source { net: Arc::clone(net), count: PEOPLE })
 }
 
 /// One of them.

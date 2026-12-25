@@ -19,6 +19,10 @@ results: `docs/research/runs/council/PLAN.md`.
 
 Twelve of each kind are asked about each opponent (six in the audit's program).
 
+**A fifth kind, off unless its letter is asked for: P, single people** (`people.rs`), 200 of them. Each is one small network with a style of its own, by the
+maker of `engine/crates/folk`, learned from other sites' hands than the folk (`data/README.md`). They have moods: what they do hangs a little on what everybody saw them win and lose. No council
+that is frozen or sits an exam asks them. What they are worth: `docs/research/runs/council/people/`.
+
 ## One decision
 
 1. **Read** (`reading.rs`). For each model: which hands would it hold, after what this player did in this hand?
