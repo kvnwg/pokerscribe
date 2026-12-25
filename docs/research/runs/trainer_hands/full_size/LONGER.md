@@ -1,27 +1,86 @@
 # Going on: four more hours of the same training (for the owner's decision; nothing is launched)
 
 **In plain words: don't buy it yet.** Our new file practised for two hours. This would let the same file practise for four hours more, from exactly where it stopped. **It costs about $8.70, and never more than $9.95.** But the file's own test games say that it stopped getting visibly better after its first
-hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 and +0.3**. That is too little for an exam to see, so we would probably pay and still not know. **First spend about $1.20 on one question: did the second hour help against strangers?** Its test games were all against R4,
-which sorts cards exactly as our new file does, and that may hide something.
+hour. My best guess for four more hours is **+0.15 bb/100, somewhere between 0 and +0.3**. That is too little for an exam to see. **First spend about $0.45 on one question: did the second hour still help?** Four files that we already have answer it in about 12 minutes.
 
-> **Buy the four hours only if the last file is at least 0.15 bb/100 ahead of the second one among strangers, and by two errors. Otherwise don't.** ("Before any money", below.)
+> **Buy the four hours only if the file of the second hour is at least 0.20 bb/100 ahead of the file of the first hour among strangers, or at least 0.5 ahead at the weak tables. Otherwise don't.** (The whole rule is right below.)
 
-**What can go wrong if we buy:** the gain is about nothing, or too small to prove. And more practice doesn't mend everything: at the outside bot's own table the file would stay behind.
+**What can go wrong if we buy:** the gain is about nothing, or too small to prove. And it won't bring us level with the outside bot: there we are 1.3 behind.
 
-| If the first file's exam says | Then going on, once the small match says "buy" |
-| --- | --- |
-| **Just missed among strong files** | **Worth it.** If the file is truly 0.5 behind R4 there, its chance to be adopted goes from about 0.31 to about 0.65 with +0.15, and to about 0.9 with +0.3 |
-| Adopted | A better file, but probably without proof: the chance that an exam shows the gain twice over the first file is about 0.01 if it is +0.2, 0.15 at +0.35 |
-| Refused by an attacker, or no win at the weak tables | Not worth it. More training doesn't aim at either |
-
-These chances are the next exam's own (`../../exam/next/PLAN.md`, "The chances"), read off between its rows, and for a second exam its errors: 0.16 on the strong files in each of two tests. They start from the true distance to R4. Nobody will know that: the exam measures it to about 0.16 a test. They also
-take the win at the weak tables as given. Everything on this page that says "expected" is an estimate.
-
-**What is ready:** the job, its config, the launch steps and their tests, a dry run on the real engine under the real cloud supervisor, and the small match's config with its test. **What is missing:** the lab's answers with real cards: going on against planning (part 3), the attacker (part 7), and whether a match beside R4 is blind. They are running.
+**What is ready:** the job, its config, the launch steps and their tests, a dry run on the real engine under the real cloud supervisor, and the nine tables as one program with its test. **What is missing:** the lab's answers with real cards: going on against planning (part 3), the attacker (part 7), and whether a match beside R4 is blind.
+They are running. Everything on this page that says "expected" is an estimate.
 
 **Keep until the owner has answered:** the first run's last checkpoint (99 GB, about $2 a month), its `log.jsonl` and all four of its strategy files. Without the checkpoint the first two hours would have to be paid again.
 
-## Before any money: did the second hour help against strangers? (about $1.20, cap $2)
+## Before any money: did the second hour still help? (one step of another rented job, about $0.45)
+
+**The four files of the first run sit in the same seat, on the same cards, at nine tables of the exam.** No R4: the files are compared with each other. Nothing is adopted by it.
+
+### The rule, written before anybody plays
+
+"Last", "third" and "second" are the files after 1,438, 1,128 and 818 million rounds. Among strangers a difference is the mean of both seatings at the three strangers. Errors are the figure's own.
+
+| Read in this order | Then |
+| --- | --- |
+| 1. The last file is behind the third among strangers, by two errors or more | **Don't buy.** It has turned, and going on would start from a worse file |
+| 2. Last over second among strangers is **+0.20 or more**, and at least two errors | **Buy the four hours** |
+| 3. Last over second at the three weak kinds is **+0.5 or more**, and at least two errors, and among strangers the last isn't two errors behind the second | **Buy the four hours** |
+| 4. Last over second among strangers, plus two errors, is still under +0.20 | **Don't buy** |
+| 5. Anything else: about +0.13 to +0.20 | **Can't tell.** No money on that. Play the nine tables once more on the second seed and read both together, or leave it |
+
+- **Why +0.20.** Four more hours bring about 1.2 times what the step from the second file to the last one brought (0.9 to 2.0 times, by how fast the gain fades). So +0.20 means about +0.24. **That is where an exam with four times today's sessions among strong files gets an even chance to show it** (0.54 at +0.25, 0.8 at +0.3; today's size
+  0.1 or less). A smaller gain is real money for something that nobody could adopt. That bigger exam is about 5 minutes longer, and its size would have to be fixed before the new file is played.
+- **Why +0.5 at the weak tables.** The exam's error there is about 0.13, so it sees such a gain easily, and a clear win there is enough to be adopted. Nothing says that it is likely: R4 over R+, four times the training, was +0.4, +2.4 and -0.5 at the three kinds, and in the small lab more training gave +5.2 ± 0.5, nearly all from made-up players.
+- **Why the third file only has a veto.** From the third to the last is a third of a doubling. Training alone would bring about +0.1 there, too little to decide anything.
+
+| If the truth, last over second among strangers, is | It says "buy" | "don't" | "can't tell" |
+| --- | --- | --- | --- |
+| 0: flat | under 0.01 | 0.99 | under 0.01 |
+| +0.10 | under 0.01 | 0.80 | 0.20 |
+| +0.20 | 0.50 | 0.02 | 0.48 |
+| +0.30, what training alone should bring | 0.99 | under 0.01 | under 0.01 |
+
+(The error is about 0.035, from the exam's own spread of a session. Case 3 isn't counted here.)
+
+### The nine matches
+
+`longer/four_files.py` plays them, keeps what is done, and prints the table and the rule's word. It uses the exam's own program, `exam play`, 300 hands a session.
+
+| Tables | Which | Sessions a table | `--stream` |
+| --- | --- | --- | --- |
+| Each file alone among five strangers, `strong:` | small stranger, second stranger, outside bot | 240,000 | 0, 1, 2 |
+| One stranger alone among five of each file, `lone:` | the same three | 240,000 | 3, 4, 5 |
+| Each file at the weak tables | `formula`, `amateur`, `learned` | 120,000 | 6, 7, 8 |
+
+```
+python3 docs/research/runs/trainer_hands/full_size/longer/four_files.py commands EXAM AGENTS.json 64        # shows the nine commands
+python3 docs/research/runs/trainer_hands/full_size/longer/four_files.py play     EXAM AGENTS.json OUT 64    # plays what isn't in OUT yet, five at a time
+python3 docs/research/runs/trainer_hands/full_size/longer/four_files.py answer   OUT                        # the figures and the word
+SECOND=1 python3 .../four_files.py play EXAM AGENTS.json OUT2 64                                            # only after a "can't tell"
+python3 .../four_files.py answer OUT OUT2
+```
+
+`EXAM` is the built program (`cargo build --release -p exam`). `AGENTS.json`, with the machine's own paths:
+
+```
+{"files": ["blueprint:/data/hands-file-408750000.bps?tables=/data/k200&read=never-all-in+near-all-in&map=1",
+           "blueprint:/data/hands-file-817750000.bps?tables=...", "blueprint:/data/hands-file-1128250000.bps?tables=...", "blueprint:/data/hands-file-1438500000.bps?tables=..."],
+ "strangers": {"small": "blueprint:/data/exam-small.bps?tables=...", "second": "blueprint:/data/second.bps?tables=/data/k200-second&read=...&map=1", "bot": "plcp:/data/b-small.plcp?tables=/data/buckets-200"}}
+```
+
+| | |
+| --- | --- |
+| How each file is seated | Exactly as in the exam that ran today: same reading rules, same card tables. Copy its agent strings and change only the path |
+| Seeds | **1,316,658.** For a repeat 1,316,680. Both are from the exam's tuning range, because the program takes no others, and nobody else uses them |
+| Memory | The four files 66 GB, the two strangers 12, the outside bot 28 in its own form or **4.2 in the small one** (`../../outside_bot/SMALL.md`, the same answers). So **82 GB, or 106 in the worst case, of 134.** `map=1` lets the five programs share them |
+| Time on 64 cores | 7.2 million sessions at the exam's 10,000 to 13,000 a second: **10 to 12 minutes.** Fetching the files 5 or so |
+| Price | **About $0.45** as a step of a job that runs anyway. As a run of its own about $0.90 |
+| Another job calls it | `from ... import play, load, answer`, or the three commands. A Spot stop loses at most the five tables that were being played |
+| What it needs from this branch | Only `longer/four_files.py` and `tools/going_on/tests/test_four_files.py`. No engine change: main's `exam` program does it |
+
+**What has been tried:** the whole path on the exam's stand-in program: all the rule's words, a stop in the middle, a repeat read together with the first. Not yet with the real program.
+
+## Flat, or only blind? What is known at $0
 
 **What the first run says about itself** (measured, 25 December). Half of the difference between the new file alone among five R4 and R4 alone among five of it, bb/100. Fresh deals for each file, so nothing cancels between them:
 
@@ -32,32 +91,42 @@ take the win at the weak tables as given. Everything on this page that says "exp
 | 1,128 million | +0.57 ± 0.14 | -0.19 ± 0.20 |
 | 1,438 million, the last | +0.64 ± 0.14 | +0.07 ± 0.20 |
 
-**From the second file on the curve is flat: -0.12 ± 0.20 to the end.** By training alone that stretch should have brought +0.23 to +0.38 (`longer/length.py`). So it is 1.8 to 2.5 errors short. That is a warning and no proof. Two readings are left:
+**From the second file on the curve is flat: -0.12 ± 0.20 to the end.** By training alone that stretch should have brought +0.23 to +0.38 (`longer/length.py`). So it is 1.8 to 2.5 errors short. That is a warning and no proof. Two readings are left: it is flat for everybody, or it is only flat beside R4, which has our card groups and so
+misreads the same hands.
 
-1. **It is flat for everybody.** Then four more hours bring about nothing.
-2. **It is only flat beside R4.** R4 has our card groups. Two files with the same groups misread the same hands, so a mistake that a stranger would punish may stay hidden there.
+**What the exam says** (the last file over R4 on the same cards, bb/100, both tests together; the plain file without the council):
 
-**What speaks for the first reading, at $0:**
+| Table | Ours alone among five | One of them among five of ours (less is better) | Both seatings together |
+| --- | --- | --- | --- |
+| R4 | +0.87 ± 0.20 | -0.51 ± 0.21 | **+0.69 ± 0.15** |
+| Small stranger | +0.28 ± 0.20 | -0.26 ± 0.21 | +0.27 ± 0.15 |
+| Second stranger | +0.61 ± 0.20 | -0.42 ± 0.21 | +0.52 ± 0.15 |
+| Outside bot | +0.28 ± 0.21 | -0.19 ± 0.21 | +0.24 ± 0.15 |
+| **The three strangers** | | | **+0.34 ± 0.08** |
 
-- At full size such a match has seen more than strangers, not less: R4 over R+ (four times the training, the same cards) was +1.42 ± 0.20 beside R+ itself and +1.00 ± 0.12 among three strangers (`../../exam/first/RESULTS.md`).
-- The lab asks the same with real cards: a run's files among strangers and beside an old file with the same cards (question 6 in `longer/README.md`). Not read yet.
+- **The exam agrees with the run's own match:** +0.69 ± 0.15 beside R4 there, +0.64 ± 0.14 here.
+- **Among strangers the gain is half as big.** So a match beside R4 doesn't show too little. If anything it shows too much. **That speaks against "blind".** R4 over R+ was the same: +1.42 ± 0.20 beside R+ itself and +1.00 ± 0.12 among three strangers.
+- **It doesn't settle it.** This is the whole way from R4 to the last file, a bigger tree and another trainer in one. The second hour alone could still be different. Only the four files at one table can say that.
+- The lab asks the same with real cards (question 6 in `longer/README.md`). Not read yet.
 
-**What tells them apart for sure:** files 1, 2 and 4 in the same seat, on the same cards, among the exam's three strangers: the outside bot, our second stranger, the small one. Both seatings, 60,000 sessions of 300 hands a table and test, four times the exam's. `longer/among_strangers.py` writes the config for the
-exam's own job, cut down to those tables: no attackers, no BR6, no verdict. It has run from start to end on the exam's stand-in programs, not on real files.
+## The other way to spend it: a new training on another menu
 
-| | |
-| --- | --- |
-| The error of "last minus second" | About 0.05 (the exam's spread of 42 bb/100 a session, 720,000 sessions) |
-| **Buy** | At least +0.15 and two errors. The four hours then bring about 1.2 times that much (0.9 to 2.0 times, by how fast the gain fades) |
-| If the truth is 0, it says "buy" | With chance under 0.01 |
-| If the truth is +0.3, what training alone should bring | With chance 0.99 |
-| If the truth is +0.15 | A coin toss, and then either answer is fine |
-| Machine | The exam's: `c4a-highcpu-64`, Spot. About 47 minutes: 20 to start and fetch 96 GB of files, 25 of play, 2 at the end. About $1.20, cap $2 |
-| Settings | `../../exam/next/cloud-exam-next.env.example` with `RUN_NAME=among-strangers-1`, `BUDGET_USD=2.00`, this config, and in `REUSE_ARTIFACTS` files 1, 2 and 4 of `hands-file-2` and no `exam-small.bps` |
-| Not beside | An exam or a training: it takes 64 of the project's 72 cores |
-| Seeds | 1,316,609 and 1,316,652, from the exam's tuning range. 1,316,659 is named for attackers that don't play |
+| | **Four more hours of this file** | **A new two-hour training on another menu** |
+| --- | --- | --- |
+| Price | $8.66, cap $9.95, and an exam ($3.30) | About $4.20 to $6.15, as this file's own training, and an exam ($3.30) |
+| What it brings among strangers | +0.15, 0 to +0.3 | **Nobody knows yet.** At best what the menu costs us against the outside bot, up to 1.3 at its table. It can be nothing, or less than nothing |
+| Luck of one training | None: it keeps this file's | Two trainings of one recipe differ by 0.3 to 0.5. So one training can't prove a small gain |
+| Can it close the gap to the outside bot? Head to head we are 1.28 ± 0.22 behind (1.29 ± 0.32 and 1.27 ± 0.31, by seating) | **No.** That would take eight times the best guess | Only if the menu is the reason. Session `claude/where-b-leads-1` looks for that at $0 |
+| Ready? | Yes, after one more fresh look at the last changes | No: a menu, its tree in 128 GB, a lab check at $0, a config, a dry run |
 
-It needs nothing from this branch's engine, so it can run from main once these two files are there: `among_strangers.py` and its test. It doesn't adopt anything. The exam that is running now judges only the last file, so it can't answer this.
+**My advice, in this order:**
+
+1. **Wait for the answer about the outside bot's lead ($0),** and play the nine tables as a step of the next rented job ($0.45).
+2. **If the menu is the reason: the new menu first.** More training of this file would be more training of the wrong tree. This kit isn't lost then: it goes on from any checkpoint of the new trainer, so the longer training is better bought for the tree that stays. (Its checkpoint must be kept, as now.)
+3. **If the menu isn't the reason, and the nine tables say "buy": the four hours.**
+4. **If neither: neither.**
+
+If the owner wants only one line: **today no, and probably not for this file.**
 
 ## 1. Is there room for the numbers? Yes
 
@@ -155,16 +224,15 @@ A wrong stop saves $2.45 and loses 0.02 to 0.07. A stop keeps the files. Whether
 - **From which file on is it flat? From the second one, 818 million rounds, one hour in.** But four files with ± 0.14 each can't say it sharply: a curve that still rises fits them as well as a flat one (misfit 1.9 to 2.1, where 2 is usual).
 - **The first hour did more than planned.** The plan expected 0.0 to +0.2 over R4 at the end, and the second file already stood at +0.76 ± 0.14. So a round of the new trainer teaches more than we had assumed, or the bigger tree itself is worth something beside R4. If the file is that far along, there is less left to learn, which fits a curve
   that goes flat.
-- **None of these is strength before the exam's strangers have spoken.** R4 and our file share their card groups.
+- **Both estimates are for a match beside a file with our own card groups, or lean on one.** Among strangers the last file's lead over R4 was half as big (above). So the true gain there may be nearer the lower end.
 
 **What this leaves out, and it is more than the gain:**
 
-- **The limps.** Among strong files the bigger tree may lose what training alone gives: L4096, the only full-size file with limps, was 0.25 ± 0.12 behind R4, and 1.41 behind at the outside bot's table. This file is expected to be about 1 behind there. Four more
-  hours should make that about 0.65, not zero.
+- **The limps cost less than feared.** I had expected this file to be about 1 behind R4 at the outside bot's table, as L4096 was. The exam says +0.24 ± 0.15 ahead. So that is no reason to train longer any more.
 - **The luck of one training**, 0.3 to 0.5. Going on keeps the first run's luck, good or bad. It doesn't draw again.
-- **The weak tables:** nothing is expected there. R4 over R+, four times the training, was +0.4, +2.4 and -0.5 at the three kinds.
+- **The weak tables:** the last file is +2.44 ± 0.13 over R4 there. Most of that is probably the tree with its limps, and nothing says how much more training adds. The nine tables ask it.
 
-**How sure:** that four more hours help at all, about 9 in 10. That they bring at least 0.2: about 1 in 4 today, and about 1 in 2 after a "buy" from the small match. These are my judgement, not sums.
+**How sure:** that four more hours help at all, about 9 in 10. That they bring at least 0.2: about 1 in 4 today, and about 2 in 3 after a "buy" from the nine tables. These are my judgement, not sums.
 
 ## 7. Does a file that went on give an attacker more?
 
@@ -200,10 +268,10 @@ which fcpa6 wins 10 more, error included. **That way of going on isn't ours:** i
 **4. The independent review:** the run alone stays under $10. With its exam (about $3.30, cap $4) it comes to about $14 in caps. A fresh session was given only the plan and the code: "launch after fixes, not as it is". Its twelve findings and the answers are in `longer/REVIEW.md`. It didn't see the floor's change in code, only heard of
 it, and it ran no engine tests.
 
-**The audit's money:** the trainer has used about $2 of its $30, and $6.15 more is the first file's cap. With the small match ($2) and this run at most $20.10.
+**The audit's money:** the trainer has used about $2 of its $30, and $6.15 more is the first file's cap. With the nine tables ($0.45) and this run at most $18.55.
 
 ## Launch
 
 `longer/LAUNCH.md`. Not before the next exam has ended and been read: this kit changes the engine, and that exam refuses a checkout with another one. And not beside an exam: both need the 64 cores.
 
-Seeds: the training goes on with the first run's own (1,317,451). The small match has two of the exam's tuning seeds, 1,316,609 and 1,316,652. Matches 1,317,833 to 1,317,836, the lab's attacker 1,317,831, tests and dry runs 1,317,837 to 1,317,840 (`docs/research/seeds.json`, "many-cores"). The held-out tables and judging seeds are never used.
+Seeds: the training goes on with the first run's own (1,317,451). The nine tables have two of the exam's tuning seeds, 1,316,658 and, for a repeat, 1,316,680. Matches 1,317,833 to 1,317,836, the lab's attacker 1,317,831, tests and dry runs 1,317,837 to 1,317,840 (`docs/research/seeds.json`, "many-cores"). The held-out tables and judging seeds are never used.
