@@ -21,3 +21,5 @@ env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin python3.11 docs/research/runs/trainer_
 **The same with too little time at the end** (`--room 3.1`, the minutes by which all training must be over): the last stretch got 28 seconds instead of 42, and its file was written, played and kept all the same. In the paid run that is what lost time after Spot stops does. `report-short-of-room.json`.
 
 **What it doesn't show:** a checkpoint of 99 GB, 62 threads, 128 GB of memory, the real bucket's speed, and a Spot stop that keeps the disk. The stops for a slow start and for a file that brings nothing are tested on a stand-in program only (`tools/going_on/tests/`). Here every speed and every gain is allowed.
+
+**The engine's own tests** (25 December, after the merge with main): all tests of `cfr` and `blueprint` that `rust.yml` runs pass, and so do the five of the new trainer that need built card tables, among them the one that goes on from another run's checkpoint (`every_hand.rs`, with 20-group tables). The other slow tests weren't run here.
