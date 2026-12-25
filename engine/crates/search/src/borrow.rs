@@ -33,8 +33,9 @@ pub const PREFIX: &str = "borrow:";
 /// - `blinds`: our seat is a blind;
 /// - `foreign`: somebody else has bet or raised in this hand by a size our menu doesn't have there ([`oddness`]: not within 10% of
 ///   one of its bets, counted as what is added to a call);
-/// - `odd-now`: the last raise of this street is such a one, and somebody else's.
-pub const WORDS: [&str; 9] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now"];
+/// - `odd-now`: the last raise of this street is such a one, and somebody else's;
+/// - `limped`: somebody else has limped in this hand (called before the flop while nobody had raised).
+pub const WORDS: [&str; 10] = ["pre", "flop", "turn", "river", "two", "more", "blinds", "foreign", "odd-now", "limped"];
 const FOREIGN: u32 = 1 << 7;
 const ODD_NOW: u32 = 1 << 8;
 
@@ -85,6 +86,10 @@ pub fn words(public: &PublicState<'_>, menus: &dyn Offers, sizes: bool) -> u32 {
         out |= 1 << 6;
     }
     let raise = |a: Action| matches!(a, Action::RaiseTo(_));
+    let unraised = public.history().iter().take_while(|m| m.street == Street::Preflop && !raise(m.action));
+    if unraised.into_iter().any(|m| m.action == Action::Call && m.seat as usize != me) {
+        out |= 1 << 9;
+    }
     if !sizes || !public.history().iter().any(|m| raise(m.action) && m.seat as usize != me) {
         return out;
     }
@@ -317,6 +322,19 @@ mod tests {
         let known = [RaiseTo(250), Fold, Fold, Fold, Fold, Call, Check];
         for (to, odd) in [(275, true), (182, false)] {
             assert_eq!(is("odd-now", &after(&[&known[..], &[RaiseTo(to)]].concat())), odd, "{to}");
+        }
+    }
+
+    #[test]
+    fn a_limp_is_a_call_before_any_raise_by_somebody_else() {
+        for (line, answer) in [
+            (vec![Fold], false), (vec![Call], true), (vec![RaiseTo(250), Call], false), (vec![Call, RaiseTo(400), Fold], true),
+            // The one who limped is to act: nobody else has. Then the small blind's call counts for the big blind.
+            (vec![Call, Fold, Fold, Fold, Fold, RaiseTo(400)], false), (vec![Fold, Fold, Fold, Fold, Call], true),
+            // The big blind's check and calls after the flop are none.
+            (vec![Fold, Fold, Fold, Fold, Call, Check, RaiseTo(100), Call], false),
+        ] {
+            assert_eq!(is("limped", &after(&line)), answer, "{line:?}");
         }
     }
 

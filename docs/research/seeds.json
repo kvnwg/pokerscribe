@@ -927,7 +927,7 @@
       "name": "where-b-leads",
       "milestone": "later",
       "seeds": [1318166, 1318225],
-      "use": "Which part of the play the outside bot's lead over our files comes from, at $0 (docs/research/runs/outside_bot/WHERE.md): our file borrows its play one part at a time. The lab file's training 1,318,166; the counted deals of the lab 1,318,167; a second lab file, if one is made, 1,318,168, and its deals 1,318,169; the counted deals of the full-size files 1,318,170; fresh deals for a repeat 1,318,171 (lab) and 1,318,172 (full size); practice and speed, never counted, 1,318,225; the rest held. Registered before any of them is used.",
+      "use": "Which part of the play the outside bot's lead over our files comes from, at $0 (docs/research/runs/outside_bot/WHERE.md): our file borrows its play one part at a time. The lab file's training 1,318,166; the counted deals of the lab 1,318,167; a second lab file, if one is made, 1,318,168, and its deals 1,318,169; the counted deals of the full-size files 1,318,170; fresh deals for a repeat 1,318,171 (lab) and 1,318,172 (full size); cards at the weak tables 1,318,173 (the exam's kinds) and 1,318,174 (the folk), the attacker's deals 1,318,175, and the same three for the full-size files 1,318,176 to 1,318,178; the weak players are the exam's tuning people of 1,316,698 and the folk's open people of 1,317,851; practice and speed, never counted, 1,318,222 to 1,318,225; the rest held. Registered before any of them is used.",
       "registered_in": "docs/research/runs/outside_bot/WHERE.md",
       "date": "2026-12-25"
     }

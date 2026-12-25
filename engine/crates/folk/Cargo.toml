@@ -15,6 +15,7 @@ search = { path = "../search" }
 serde_json = "1"
 
 [dev-dependencies]
+blueprint = { path = "../blueprint" }
 # examples/exam_eyes.rs shows the recorded hands to the exam's learned types.
 exam = { path = "../exam" }
 

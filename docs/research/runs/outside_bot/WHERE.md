@@ -7,6 +7,8 @@ should have.
 
 **The idea.** Our file plays, but at decisions of one kind it asks B. If that brings much, the lead sits there. Each file reads the real hand in its own way, as it always does.
 
+**The programs:** `borrow:` (`engine/crates/search/src/borrow.rs`), `borrow_lead` and `borrow_weak` play, `where/run.sh` and `where/after.sh` run them, `where/read.py` reads.
+
 ## The kinds of decisions
 
 Decided at each decision of our seat, from what everybody can see.
@@ -69,6 +71,22 @@ and too much after it.** So the lab's shares are a first look. The same programs
 - "Our decisions" counts the seat with that kind borrowed. It plays a little differently from ours alone, so these shares of decisions add up to 100% only roughly.
 - The 61 pairs of version and table are played in 4 parts of 500,000 deals (`where/run.sh`), and read once, at the end (`where/read.py`).
 
+## The second half: could a borrowing file be a bot? (added at 10:03 UTC, before the first counted hand)
+
+The manager's question, after the exam that adopted `big-tree`: B is 1.3 ahead head to head, `big-tree` is ahead at weak tables. A bot that asks B only where B is better could have both, without training. So the best versions also meet weak
+players and an attacker. The splits among strong files are still read first.
+
+- **Another kind, `limped`:** somebody else has called before the flop while nobody had raised. B's file knows limps, but few of its rounds went there. `limped` and `!limped` also play among strong files.
+- **Which versions go on, by rule and not by eye** (`read.py pick`): the one that gains most over ours among strong files, both tables together, (1) with at most a third of our decisions borrowed, (2) with at most two thirds, (3) with any number of them,
+  but not all. (4) is the second one with our own play wherever somebody else limped. Versions that split by foreign sizes or change B's sizes can't be picked: they weren't played at both tables.
+- **Fresh deals for those:** the best of many looks better than it is. So they play 2,000,000 other deals among strong files (seed 1,318,171), and that figure counts.
+- **Weak tables,** on the same cards for all: ours, B, the picked ones, and B at each street alone, after the flop, and everywhere but where somebody limped. So it shows **in which parts ours is ahead of B there**.
+  - The exam's three weak kinds: 4,000 tables of 300 hands each, cards 1,318,173, players from the tuning seed 1,316,698.
+  - The folk's open people: 1,000 tables, cards 1,318,174, players 1,317,851. The sealed ones stay shut.
+- **The attacker fcpa6:** 60,000 deals (seed 1,318,175) against ours, B and each picked one. A picked version from which it wins more than from ours and also more than from B, each by over 2.5 errors on the same deals, **is out**. The reason to
+  look: at the border between two files the hands that one file thinks it holds aren't the hands that the other one played.
+- **Nothing is adopted by any of it.** The lab file is much weaker than `big-tree`, so only `big-tree`'s own figures can decide.
+
 ## Checks before the first figure
 
 - Borrowing everything is B itself, to the last digit, at both tables. Borrowing nothing is ours itself.
@@ -79,4 +97,5 @@ All of these held on the practice cards: B alone wins 0.000000 among five of B i
 
 ## Seeds
 
-1,318,166 to 1,318,225, in `docs/research/seeds.json`: training 1,318,166, counted deals 1,318,167, full size 1,318,170, practice 1,318,225. No held-out table, no judging seed.
+1,318,166 to 1,318,225, in `docs/research/seeds.json`: training 1,318,166, counted deals 1,318,167, fresh deals 1,318,171, weak tables and the attacker 1,318,173 to 1,318,175, full size 1,318,170, 1,318,172 and 1,318,176 to 1,318,178, practice
+1,318,222 to 1,318,225. No held-out table, no judging seed.

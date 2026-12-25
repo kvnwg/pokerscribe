@@ -3,6 +3,9 @@
 
   read.py versions other|ours|sized     the versions to play at a table, as --versions takes them
   read.py read FOLDER                   the reading, from every *.jsonl in FOLDER
+  read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule
+  read.py weak FOLDER                   the versions for the weak tables: single parts, and the picked ones
+  read.py after FOLDER                  the second reading: those versions on fresh deals, at weak tables and against fcpa6
 """
 import itertools
 import json
@@ -44,7 +47,7 @@ def versions(at):
     if at == "sized":
         return ["none", "all"]
     out = [name(p, s) for s in splits(at).values() for p in subsets([k for _, k in s])] + ["all@sizes"] + ["odd-now"] * (at == "other")
-    return list(dict.fromkeys(out))
+    return list(dict.fromkeys(out + ["limped", "!limped"]))
 
 
 def load(folder):
@@ -120,6 +123,10 @@ def read(folder):
             print(f"| {label} | {100 * v['borrowed'] / v['decisions']:.1f}% | {say(avg(alone))} | {say(avg(last))} | {say(x['other'])} | "
                   f"{say(x['ours']) if 'ours' in x else ''} | **{m:+.2f} ± {e:.2f}** | {100 * m / whole:.0f}% | {'clear' if clear else 'not seen'} |")
         print()
+    for at, what in (("other", "five of B"), ("ours", "five of ours")):
+        v = runs[at, "limped"]
+        print(f"Where somebody else limped ({100 * v['borrowed'] / v['decisions']:.1f}% of our decisions), among {what}: alone {say(add({'limped': 1, 'none': -1}, runs, at))}, "
+              f"last {say(add({'all': 1, '!limped': -1}, runs, at))}")
     v = runs["other", "odd-now"]
     print(f"Facing a foreign size right now ({100 * v['borrowed'] / v['decisions']:.1f}% of our decisions), alone: {say(add({'odd-now': 1, 'none': -1}, runs, 'other'))}\n")
     print("## Our reading of foreign sizes, and B's own sizes")
@@ -131,8 +138,67 @@ def read(folder):
     print(f"- **What B's own bet sizes are worth to B: {say([(a + b) / 2 for a, b in zip(*sizes.values())])}** ({say(sizes['other'])} among five of B, {say(sizes['ours'])} among five of ours)")
 
 
+def pick(folder):
+    """The best version that borrows at most a third of our decisions, at most two thirds, and at any number of them (but not all); and the
+    second one again with our own play wherever somebody else limped."""
+    runs, best = load(folder), []
+    names = [v for v in versions("ours") if v not in ("none", "all", "all@sizes")]
+    gain = {v: sum(mean(add({v: 1, "none": -1}, runs, at))[0] for at in ("other", "ours")) for v in names}
+    share = {v: runs["other", v]["borrowed"] / runs["other", v]["decisions"] for v in names}
+    for most in (1 / 3, 2 / 3, 1):
+        left = [v for v in names if share[v] <= most and v not in best]
+        best.append(max(left, key=gain.get))
+    kept = "+".join(f"{k}.!limped" for k in best[1].split("+"))
+    return best + ([kept] if kept not in best else [])
+
+
+WEAK = ["formula", "amateur", "learned", "folk"]
+PARTS = ["none", "all", "pre", "flop", "turn", "river", POST, "!limped"]
+
+
+def after(folder):
+    out, chosen = Path(folder), pick(folder)
+    names = list(dict.fromkeys(PARTS + chosen))
+    print(f"Chosen by the rule: {', '.join(chosen)}\n")
+    weak = {}
+    for at in WEAK:
+        rows = [json.loads(x) for x in (out / f"weak/{at}.jsonl").read_text().splitlines()]
+        assert rows[0]["versions"] == ";".join(names) and not any(r["illegal"] for r in rows[1:]), at
+        weak[at] = {v: [r["bb100"][i] for r in rows[1:]] for i, v in enumerate(names)}
+    strong = {}
+    for at in ("other", "ours"):
+        for line in (out / f"fresh/{at}.jsonl").read_text().splitlines():
+            r = json.loads(line)
+            assert r["illegal"] == 0
+            strong[at, r["version"]] = r["bb100"]
+    less = lambda a, b: [x - y for x, y in zip(a, b)]  # noqa: E731
+    exam = {v: [sum(x) / 3 for x in zip(*(weak[at][v] for at in WEAK[:3]))] for v in names}
+    print("Minus our file alone, bb/100, ± one error, on the same cards\n")
+    print("| Version | Among strong files, fresh deals | The exam's three weak kinds | " + " | ".join(WEAK) + " |\n|" + " --- |" * 7)
+    for v in names[1:]:
+        fresh = say([(a + b) / 2 for a, b in zip(*(less(strong[at, v], strong[at, "none"]) for at in ("other", "ours")))]) if ("other", v) in strong else ""
+        print(f"| {v} | {fresh} | **{say(less(exam[v], exam['none']))}** | " + " | ".join(say(less(weak[at][v], weak[at]["none"])) for at in WEAK) + " |")
+    print(f"\nOur file alone wins {say(exam['none'])} at the three kinds, {say(weak['folk']['none'])} from the folk.")
+    print("\nThe attacker fcpa6 (A6, bb/100), the same deals for all")
+    won = {}
+    for i, v in enumerate(["none", "all", *chosen]):
+        lines = (out / f"fcpa6/{i}.csv").read_text().splitlines()
+        at = lines[0].split(",").index("a6")
+        won[v] = [float(x.split(",")[at]) / 6 for x in lines[1:]]
+        print(f"- against {v}: {say(won[v])}" + ("" if i < 2 else f"; more than against ours {say(less(won[v], won['none']))}, than against B {say(less(won[v], won['all']))}"))
+    for v in chosen:
+        worse = [mean(less(won[v], won[x])) for x in ("none", "all")]
+        print(f"- {v}: {'OUT, it loses more to fcpa6 than both of its parts' if all(m > 2.5 * e for m, e in worse) else 'not out'}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "versions":
         print(";".join(versions(sys.argv[2])))
+    elif sys.argv[1] == "pick":
+        print(";".join(pick(sys.argv[2])))
+    elif sys.argv[1] == "weak":
+        print(";".join(dict.fromkeys(PARTS + pick(sys.argv[2]))))
+    elif sys.argv[1] == "after":
+        after(sys.argv[2])
     else:
         read(sys.argv[2])
