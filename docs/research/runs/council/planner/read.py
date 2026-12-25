@@ -10,6 +10,7 @@
     python docs/research/runs/council/planner/read.py shapes FOLDER STRIKE ERROR     on paper: every shape of the account at every cent, against the best
         way of paying too, and the lowest cent whose upper bound is under +5 bb/100
     python docs/research/runs/council/planner/read.py weak FOLDER       the account's forms at the weak tables (weak.sh)
+    python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
     python docs/research/runs/council/planner/read.py live FOLDER       part 3: live sessions, against the better attacker at five plain files
 
 Per hand, in big blinds, one standard error after the ±, by session. All payers of a folder meet the same cards, so they are compared hand by hand.
@@ -20,7 +21,10 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
 
-import numpy as np
+try:
+    import numpy as np      # for `plan` only
+except ImportError:
+    np = None
 
 SEATS = ["button", "small blind", "big blind", "first to act", "second", "third"]
 # The three versions: the price a hand among five councils, and what a strike wins more than from five plain files, a hand (../room_safety).
@@ -174,6 +178,35 @@ def shapes(folder, strike, error, hands=300):
         print(f"{name}: the lowest cent that holds: {'none' if lowest is None else f'0.{lowest:02}'}\n    " + ",\n    ".join(cells))
 
 
+def without(words, letters):
+    """A council's words without the kinds of model that are related to the players at the table (`letters`: those of the four that stay). P stays where it sits, but not at the learned players, whose maker is its own."""
+    has = next((x[6:] for x in words.split("&") if x.startswith("kinds=")), "GTDR")
+    left = "".join(k for k in has if not letters or k in letters or k == "P" and letters != "GR")
+    rest = "&".join(x for x in words.split("&") if not x.startswith("kinds="))
+    print(words if left == has else rest.replace("home=seat", f"home=seat&kinds={left}", 1))
+
+
+def struck(folder):
+    """V2's own strikes beside V1b's, session by session on the same deals. FOLDER: that of room_safety's first step, where v2.sh wrote them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "room_safety"))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("room_safety_read", Path(__file__).resolve().parent.parent / "room_safety" / "read.py")
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    base, behind = R.plain(folder)
+    one = {}
+    for who, odds in (("v1b", "odds_small1.txt"), ("v2", "odds_v2.txt")):
+        told = R.P.councils(f"{folder}/{odds}")
+        for a, n in (("trap6", 16), ("fcpa6", 8)):
+            x, its, some = R.loses(folder, who, a, told, base, behind, n)
+            one[who, a] = some
+            print(f"{who} {a}: five open councils lose {x:+.3f} ± {its:.3f} a hand more than plain files, {len(some)} sessions; the price by the strikes {R.safe_price(x, its):.2f}")
+    for a in ("trap6", "fcpa6"):
+        mine, old = one["v2", a], one["v1b", a]
+        more = [mine[k][0] / mine[k][1] - old[k][0] / old[k][1] for k in sorted(set(mine) & set(old))]
+        print(f"v2 minus v1b, {a}: {show(more)} an open hand, {len(more)} sessions on the same deals")
+
+
 KINDS = ["formula", "amateur", "learned", "gut", "folk"]
 
 
@@ -186,7 +219,7 @@ def weak(folder):
                 words = "&".join(w for w in r["arm"].split("&") if not w.startswith("kinds="))
                 old = by[r["table"]][words].setdefault(int(r["session"]), r)
                 assert words == "plain" or old is r, f"twice: {r['table']} {words} {r['session']}"
-    arms = sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, a))
+    arms = sorted({a for t in by.values() for a in t if a != "plain"}, key=lambda a: ("bluffs" in a, "shy" in a or "voice" in a, "debts" in a, a))
     kinds = [k for k in KINDS if k in by]
     some = {k: sorted(set.intersection(*(set(by[k][a]) for a in arms))) for k in kinds}
     print("sessions: " + ", ".join(f"{k} {len(some[k])}" + ("" if all(len(by[k][a]) == len(some[k]) for a in arms) else " (not complete)") for k in kinds))
@@ -199,11 +232,10 @@ def weak(folder):
     of = lambda a, k, s, what="priced": float(by[k][a][s][what]) * 100 / int(by[k][a][s]["hands"])
     print(f"{'bb/100 more than the plain file, priced':58} | " + " | ".join(f"{k:>13}" for k in kinds) + " | together")
     means = {a: line(a, lambda k, s, a=a: of(a, k, s))[0] for a in arms}
-    best = max(means, key=means.get)
-    for base in [arms[0], next((a for a in arms if "pays=0.15" in a and "debts" not in a and "credit=7.5" in a), arms[0]), best]:
+    print(f"the highest mean: {max(means, key=means.get)}")
+    for i, base in enumerate(arms[:-1]):
         print(f"less {base}")
-        for a in arms:
-            if a != base: line("  " + a, lambda k, s, a=a, base=base: of(a, k, s) - of(base, k, s))
+        for a in arms[i + 1:]: line("  " + a, lambda k, s, a=a, base=base: of(a, k, s) - of(base, k, s))
     print("the same as chips really won, less the first")
     for a in arms[1:]: line("  " + a, lambda k, s, a=a: of(a, k, s, "played") - of(arms[0], k, s, "played"))
 
@@ -285,4 +317,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "weak": weak, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
