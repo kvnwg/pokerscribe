@@ -844,8 +844,10 @@ fn a_run_goes_on_from_another_ones_checkpoint() {
     lines(&train("old", &old, 4_000, json!({})));
     let mut new = old.clone();
     new.training.compact_scale = Some(25.0);
+    new.training.regret_floor = Some(-8e7);
     new.training.linear = Some([500, 6_000]);
-    let from = json!({"goes_on_from": {"iterations": 4_000, "compact_scale": 100.0, "linear": linear}});
+    let from = json!({"goes_on_from": {"iterations": 4_000, "compact_scale": 100.0,
+                                       "regret_floor": old.training.regret_floor, "linear": linear}});
 
     refused(train("new", &new, 8_000, from.clone()), "is not there");
     hand_over("new");

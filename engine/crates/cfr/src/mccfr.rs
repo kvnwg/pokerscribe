@@ -852,23 +852,31 @@ impl<G: Game> Mccfr<G> {
         self.new_copies();
     }
 
-    /// The run goes on with another unit for its 32-bit regrets ([`RegretStorage::I32`]) and
-    /// other discounts. Every regret keeps its value, to the nearest unit: a smaller unit count
-    /// makes room above for a run that goes on past its plan. Discounts whose `until` lies
-    /// ahead start (again) from here: `iteration / until` of what was learned so far is left
-    /// when they end. A checkpoint saved from now on holds the new settings.
-    pub fn go_on_with(&mut self, scale: f64, linear: Option<LinearWeighting>) {
+    /// The run goes on with another unit for its 32-bit regrets ([`RegretStorage::I32`]), another
+    /// floor and other discounts. Every regret keeps its value, to the nearest unit: a smaller unit
+    /// count makes room for a run that goes on past its plan. One that sits at the old floor starts
+    /// from there. Discounts whose `until` lies ahead start (again) from here: `iteration / until`
+    /// of what was learned so far is left when they end. A checkpoint saved from now on holds the
+    /// new settings.
+    pub fn go_on_with(
+        &mut self,
+        scale: f64,
+        regret_floor: Option<f64>,
+        linear: Option<LinearWeighting>,
+    ) {
         let cfg = MccfrConfig {
             storage: RegretStorage::I32 { scale },
+            regret_floor,
             linear,
             ..self.core.cfg
         };
         Self::check(&cfg);
-        if self.core.cfg.storage != cfg.storage {
+        let has = (self.core.cfg.storage, self.core.cfg.regret_floor);
+        if has != (cfg.storage, regret_floor) {
             let used = self.core.places.used_slots();
             self.core
                 .regret
-                .change_scale(used, scale, cfg.regret_floor, cfg.threads);
+                .change_scale(used, scale, regret_floor, cfg.threads);
         }
         self.core.cfg = cfg;
         self.new_copies();

@@ -6,7 +6,7 @@ import math
 import os
 import sys
 
-WAYS, SEEDS, LAST = ("planned", "same", "quarter", "again"), (1, 2), "27"
+WAYS, SEEDS, LAST, FIRST = ("planned", "same", "quarter", "kept", "lowered"), (1, 2), "27", "9"
 
 
 def deals(folder: str, name: str) -> dict:
@@ -47,23 +47,26 @@ def main(folder: str) -> None:
     for way, m in sorted({(w, m) for w, _, m in got}, key=lambda x: (x[0], float(x[1]))):
         row = [show(mean(list(got[way, s, m].values()))) if (way, s, m) in got else "" for s in SEEDS]
         print(f"| `{way}` | {m} | {row[0]} | {row[1]} | {show(mean(list(both(got, way, m).values()))) if all(row) else ''} |")
-    if not all((w, s, LAST) in got for w in WAYS for s in SEEDS) or not all(("quarter", s, "13.5") in got for s in SEEDS):
+    need = [(w, LAST) for w in WAYS] + [("quarter", "13.5"), ("short", FIRST), ("low", FIRST)]
+    if not all((w, s, m) in got for w, m in need for s in SEEDS):
         print("\nNot everything that the rule needs is played yet.")
         return
     d = mean(list(less(both(got, "quarter", LAST), both(got, "quarter", "13.5")).values()))
     print(f"\nD, the last doubling: {show(d)}. A quarter of it: {d[0] / 4:.3f}")
 
-    def beside(a: str, b: str) -> tuple:
-        each = [mean(list(less(got[a, s, LAST], got[b, s, LAST]).values())) for s in SEEDS]
-        x = mean(list(less(both(got, a, LAST), both(got, b, LAST)).values()))
+    def beside(a: str, b: str, m: str = LAST) -> tuple:
+        each = [mean(list(less(got[a, s, m], got[b, s, m]).values())) for s in SEEDS]
+        x = mean(list(less(both(got, a, m), both(got, b, m)).values()))
         print(f"{a} less {b}: {show(x)} (z {x[0] / x[1]:+.1f}); by training {show(each[0])}, {show(each[1])}")
-        return x, each
+        return x
     for n, other in ((1, "same"), (2, "planned")):
-        x, _ = beside("quarter", other)
+        x = beside("quarter", other)
         holds = x[0] >= -d[0] / 4 and x[0] >= -2.5 * x[1]
         print(f"  Rule {n}: {'HOLDS' if holds else 'FAILS: to the owner first'}")
-    x, each = beside("again", "quarter")
-    print(f"  Rule 3: discounts {'START AGAIN in the kit' if x[0] >= 2.5 * x[1] and min(e[0] for e in each) > 0 else 'stay off'}")
+    x = beside("lowered", "kept")
+    print(f"  Rule 4: {'THE FLOOR STAYS, lowering it is clearly worse' if x[0] < -2.5 * x[1] else 'the kit lowers the floor'}")
+    print("What a floor near the largest regrets costs: after 9 million rounds, after 27, and what is left of that if it goes down at 9:")
+    beside("low", "short", FIRST), beside("kept", "quarter"), beside("lowered", "quarter")
 
 
 if __name__ == "__main__":

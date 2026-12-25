@@ -44,13 +44,14 @@ def numbers(folder: str) -> str:
         return "NOTHING WRITTEN, the last file's record isn't whole: stop"
     again = s["points"].get("again") or s["speed"]
     n = {"test": s["build"], **{k: x[k] for k in ("file", "bytes", "sha256", "iterations")}, "speed": round(again["iterations_per_second"]),
-         "highest": x["edges"]["highest"], "at_ceiling": x["edges"]["at_ceiling"], "beside_r4": c["both"]}
+         "highest": x["edges"]["highest"], "at_ceiling": x["edges"]["at_ceiling"], "at_floor": x["edges"]["at_floor"] / x["edges"]["slots"],
+         "beside_r4": c["both"]}
     for path, y in ((MC.START, n), (os.path.join(HERE, B.PLAN), MC.plan(n))):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(y, f, indent=1)
             f.write("\n")
     lines = [f"wrote {n['file']}: {n['iterations']:,} rounds, {n['speed']:,} a second, {c['both']['bb100']:+.2f} ± {c['both']['se']:.2f} beside R4; "
-             f"its highest number is at {100 * n['highest']:.0f}% of the top, {n['highest'] * 100 / 4:.0f}% in the new unit"]
+             f"its highest number is at {100 * n['highest']:.0f}% of the top, {n['highest'] * 100 / 4:.0f}% in the new unit; {100 * n['at_floor']:.1f}% of its numbers sit at the floor"]
     if n["at_ceiling"]:
         lines.append(f"ASK THE OWNER FIRST: {n['at_ceiling']:,} numbers were already cut off at the top, and going on doesn't mend them")
     if n["speed"] < 1.2 * MC.SLOWEST:
@@ -85,7 +86,8 @@ def bucket(conf: str = B.CONF) -> str:
     bytes are read, so a wrong one costs nothing. An error's own words would name the bucket, so they aren't printed."""
     n = make_config().start()
     with open(os.path.join(conf, B.CONFIG), encoding="utf-8") as f:
-        tr = json.load(f)["training"]["trainer"]
+        cfg = json.load(f)
+    tr, files = cfg["training"]["trainer"], cfg["files"]
     want = {**tr["goes_on_from"], "seed": tr["spec"]["training"]["seed"]}
     with open(os.path.join(conf, B.SETTINGS), encoding="utf-8") as f:
         env = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
@@ -100,14 +102,23 @@ def bucket(conf: str = B.CONF) -> str:
     if len(head) != HEAD.size:
         return "THE CHECKPOINT CAN'T BE READ: stop"
     h = HEAD.unpack(head)
-    got = {"iterations": h[18], "compact_scale": h[15], "linear": [h[6], h[7]], "seed": h[4]}
+    got = {"iterations": h[18], "compact_scale": h[15], "regret_floor": h[13], "linear": [h[6], h[7]], "seed": h[4]}
     if h[0] != b"PSCFRCK1" or got != want:
         return f"ANOTHER CHECKPOINT, at {h[18]:,} rounds and not at {want['iterations']:,}: stop"
     if any(x != (name, size) for x in listed(new + "checkpoints/")):
         return "THIS RUN HAS A CHECKPOINT OF ITS OWN ALREADY: stop"
-    log = [x for x in listed(old + "artifacts/") if x[0] == "log.jsonl"]
+    left, mine = listed(old + "artifacts/"), listed(new + "artifacts/")
+    log = [x for x in left if x[0] == "log.jsonl"]
     if not log:
         return "THE FIRST RUN'S log.jsonl isn't in the bucket: stop"
+    if any(x not in log for x in mine):
+        return "THIS RUN HAS FILES OF ITS OWN ALREADY: stop"
+    # The two files that the settings have the machine fetch. Without one the job would refuse, on paid time.
+    for pair in env["REUSE_ARTIFACTS"].split(","):
+        run, file = pair.split(":")
+        size_ = next(x["bytes"] for x in files.values() if x["file"] == file)
+        if (file, size_) not in listed(f"gs://{env['BUCKET']}/runs/{run}/artifacts/"):
+            return f"{file} ISN'T IN THE BUCKET with its {size_:,} bytes: stop"
     for folder, (x, bytes_) in (("checkpoints/", (name, size)), ("artifacts/", log[0])):
         if (x, bytes_) not in listed(new + folder):
             gcloud("cp", old + folder + x, new + folder + x)
@@ -125,7 +136,7 @@ def result(folder: str) -> str:
     for x in (t or {}).get("files", []):
         line, e, c = f"{x['label']}: {x['iterations']:,} rounds in all", x["edges"], curve.get(x["label"])
         if e:
-            line += f"; the highest number is at {100 * e['highest']:.1f}% of the top, {e['at_ceiling']:,} cut off there"
+            line += f"; the highest number is at {100 * e['highest']:.1f}% of the top, {e['at_ceiling']:,} cut off there; {100 * e['at_floor'] / e['slots']:.1f}% sit at the floor"
         if c:
             gain, doublings = c["over_start"], math.log2(x["iterations"] / n["iterations"])
             line += (f"; {gain['bb100']:+.2f} ± {gain['se']:.2f} over the file it went on from ({gain['bb100'] / doublings:+.2f} a doubling); "
@@ -143,6 +154,7 @@ def result(folder: str) -> str:
             lines.append("NO EXAM before the owner has seen this: the longest file is that far behind R4 that the exam is probably lost money")
         return "\n".join(lines)
     why = f"{o['speed']:,.0f} rounds a second, the plan needs {o['slowest']:,}" if "speed" in o else \
+        f"Spot stops left {o['minutes_left']:.0f} minutes under the cap, too few for the next file" if "minutes_left" in o else \
         f"{o['over_start']['bb100']:+.2f} ± {o['over_start']['se']:.2f} over the file it went on from, the plan asks for {o['least']:+.2f}"
     return "\n".join(lines + [f"STOPPED EARLY at {o['at']}: {why}. " + (f"Whether {o['file']} sits the exam is the owner's word" if "file" in o else "No new file")])
 

@@ -64,7 +64,7 @@
      "seed": 1317451,
      "threads": 62,
      "compact_scale": 25.0,
-     "regret_floor": -3100000.0,
+     "regret_floor": -80000000.0,
      "linear": [
       11250000,
       450000000
@@ -87,6 +87,7 @@
    "goes_on_from": {
     "iterations": 1617500000,
     "compact_scale": 100.0,
+    "regret_floor": -3100000.0,
     "linear": [
      11250000,
      450000000
@@ -94,7 +95,8 @@
    }
   },
   "over": 1.25,
-  "least_seconds": 600
+  "least_seconds": 600,
+  "end_by": 318
  },
  "matches": {
   "p1a": {
@@ -195,7 +197,7 @@
   }
  },
  "memory": {
-  "reserve_gb": 30,
+  "reserve_gb": 40,
   "sample_seconds": 10,
   "shard_gb": {
    "arena": 0.8
@@ -211,7 +213,7 @@
    "errors": 2.5
   },
   "p2": {
-   "least": 0.15,
+   "least": 0.05,
    "errors": 0
   }
  }

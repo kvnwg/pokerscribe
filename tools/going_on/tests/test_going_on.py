@@ -23,12 +23,18 @@ N = 1600000000
 START = {"test": "1" * 40, "file": f"hands-file-{N}.bps", "bytes": 1, "sha256": "a" * 64, "iterations": N, "speed": 220000, "highest": 0.3}
 
 
+def uptime():
+    with open("/proc/uptime") as f:
+        return float(f.read().split()[0]) / 60
+
+
 class Machine(T.Machine):
     module, plan, python = "tools.going_on.job", staticmethod(lambda: MC.plan(START)), staticmethod(J.python_sources)
 
     def __init__(self, tmp):
         super().__init__(tmp)
         self.speed = START["speed"]
+        self.cfg["training"]["end_by"] += uptime()          # as if this computer had just been switched on
         os.remove(self.engine)
         os.symlink(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake_tools.py"), self.engine)
         f = self.cfg["files"]["start"]
@@ -54,14 +60,16 @@ def machine(tmp_path):
 
 # --- the plan ----------------------------------------------------------------------------------
 
-def test_the_training_is_the_first_runs_in_another_unit():
+def test_the_training_is_the_first_runs_in_another_unit_with_a_lower_floor():
     cfg, old = MC.plan(START), H.plan("bigger")
     new, before = cfg["training"]["trainer"], old["training"]["trainer"]
     was = before["spec"]["training"]
-    assert new.pop("goes_on_from") == {"iterations": N, "compact_scale": 100.0, "linear": was["linear"]}
+    assert new.pop("goes_on_from") == {"iterations": N, "compact_scale": 100.0, "regret_floor": -3.1e6, "linear": was["linear"]}
     assert new["spec"]["training"].pop("compact_scale") == 25.0 and was.pop("compact_scale") == 100.0
-    assert new == before        # seed, threads, discounts, floor, sharing, tree: nothing else changes
-    assert cfg["tables"] == old["tables"] and cfg["files"]["R4"] == old["files"]["R4"] and cfg["memory"] == old["memory"]
+    assert new["spec"]["training"].pop("regret_floor") == -8e7 and was.pop("regret_floor") == -3.1e6
+    assert new == before        # seed, threads, discounts, sharing, tree: nothing else changes
+    assert cfg["tables"] == old["tables"] and cfg["files"]["R4"] == old["files"]["R4"]
+    assert {**cfg["memory"], "reserve_gb": 30} == old["memory"] and cfg["memory"]["reserve_gb"] == 40     # two files of the bigger tree in the matches
     assert cfg["training"]["max_iterations"] == pytest.approx(N + 2 * 220000 * 240 * 60, abs=250000)
 
 
@@ -139,6 +147,37 @@ def test_a_stretch_over_its_time_is_saved_and_its_file_written_there(machine):
     assert "p3 was over its time" in prepare(START).result(machine.dir)
 
 
+def test_time_lost_to_stops_shortens_the_last_stretch_and_not_the_cap(machine):
+    """Another start of the machine took all but 30 minutes: the last stretch is fitted into them."""
+    begin = os.path.join(machine.dir, J.CLOCK)
+    t = machine.cfg["training"]
+    t["minutes"] = [10.0, 20.0, 100.0]
+    json.dump([[0, 60 * 288]], open(begin, "w"))
+    r = machine.run(FAKE_TIES="p1=1,p2=1,p3=1")
+    assert r.returncode == 0, r.err
+    at, clock = machine.read("points")["at"], machine.read("clock")
+    assert at[1] - at[0] == pytest.approx(220000 * 600, rel=0.03)         # the first file has the slow start in it
+    assert at[2] - at[1] == pytest.approx(220000 * 0.95 * 30 * 60, rel=0.02)
+    assert len(clock) == 2 and clock[0] == [0, 60 * 288] and clock[1][1] - clock[1][0] == pytest.approx(60 * uptime(), abs=30)
+
+
+def test_without_time_for_another_file_the_run_ends_with_the_ones_it_has(machine):
+    json.dump([[0, 60 * 312]], open(os.path.join(machine.dir, J.CLOCK), "w"))
+    r = machine.run(FAKE_TIES="p1=1,p2=1,p3=1")
+    assert r.returncode == 0, r.err
+    s = machine.read("summary")
+    at, o = s["points"]["at"], s["outcome"]
+    assert len(at) == 1 and at[0] - N == pytest.approx(7000000 + 220000 * 600, rel=0.01)       # the least a stretch gets
+    assert (o["end"], o["at"], o["file"]) == ("stopped early", "p1", f"longer-{at[0]}.bps") and 0 < o["minutes_left"] < 6.1
+    assert "too few for the next file" in prepare(START).result(machine.dir)
+
+
+def test_the_machines_time_is_counted_over_its_starts():
+    a = J.seen([], 1000.0, 1300.0)
+    assert a == [[1000.0, 1300.0]] and J.seen(a, 1001.5, 1400.0) == [[1000.0, 1400.0]]       # the clock was set by a second
+    assert J.seen(a, 5000.0, 5060.0) == [[1000.0, 1300.0], [5000.0, 5060.0]]
+
+
 @pytest.mark.parametrize("start, later, end", [(109000, 220000, "the start"), (220000, 109000, "p1"), (111000, 111000, None)])
 def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, later, end):
     r = machine.run(FAKE_SPEED=start, FAKE_TRAIN_SPEED=later, FAKE_TIES="p1=1,p2=1,p3=1")
@@ -155,7 +194,7 @@ def test_a_run_that_is_too_slow_ends_and_is_not_started_again(machine, start, la
 
 @pytest.mark.parametrize("ties, end", [
     ("start=0,p1=-0.2,p2=1,p3=1", "p1"),            # clearly behind the start: something is broken
-    ("start=0,p1=-0.1,p2=0.1,p3=1", "p2"),          # not clearly behind, and then too little
+    ("start=0,p1=-0.1,p2=0.04,p3=1", "p2"),          # not clearly behind, and then too little
     ("start=0,p1=0.0,p2=0.2,p3=0.2", None)])
 def test_a_gain_that_is_too_small_ends_the_run_and_keeps_its_file(machine, ties, end):
     r = machine.run(FAKE_TIES=ties, FAKE_SE=0.1)        # 0.05 on the figure
@@ -218,10 +257,14 @@ def test_another_file_to_go_on_from_is_refused(machine):
     lambda c: c["training"]["trainer"]["goes_on_from"].update(linear=[1, 40]),                         # discounts that would start again
     lambda c: c["training"]["trainer"]["goes_on_from"].update(iterations=400000000),                   # or that still run
     lambda c: c["training"]["trainer"]["spec"]["training"].update(compact_scale=200.0),                # less room than before
+    lambda c: c["training"]["trainer"]["spec"]["training"].update(regret_floor=-3e6),                  # a higher floor
+    lambda c: c["training"]["trainer"]["spec"]["training"].update(regret_floor=-9e7),                  # or one that the numbers don't reach
+    lambda c: c["training"]["trainer"]["goes_on_from"].pop("regret_floor"),
     lambda c: c["training"]["trainer"]["spec"]["training"].update(threads=65),
     lambda c: c["training"]["trainer"].pop("sharing"),
     lambda c: c["training"].update(minutes=[80, 160]),
     lambda c: c["training"].update(over=1),
+    lambda c: c["training"].update(end_by=200),
     lambda c: c["training"].update(max_iterations=N),
     lambda c: c["files"].pop("start"),
     lambda c: c["files"]["start"].update(sha256=None),
@@ -291,14 +334,20 @@ def kit(tmp_path, monkeypatch):
         (prep.first / x).mkdir(parents=True)
     (prep.first / "artifacts" / "log.jsonl").write_text('{"from":0}\n')
     (prep.first / "artifacts" / "log.jsonl.old").write_text("another\n")
+    r4 = MC.plan(START)["files"]["R4"]
+    prep.fetched = [root / "runs" / "six-lean-1" / "artifacts" / r4["file"], prep.first / "artifacts" / START["file"]]
+    for path, size in zip(prep.fetched, (r4["bytes"], 16500000000)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+        os.truncate(path, size)         # takes no room
 
-    def checkpoint(name, iterations=N, scale=100.0, seed=1317451, linear=tuple(H.linear("bigger"))):
-        head = prep.HEAD.pack(b"PSCFRCK1", 2, 3, 128.0, seed, 1, *linear, 0, 0, 0.0, 0.0, 1, -3100000.0, 1, scale, 62, 6, iterations)
+    def checkpoint(name, iterations=N, scale=100.0, seed=1317451, linear=tuple(H.linear("bigger")), floor=-3100000.0):
+        head = prep.HEAD.pack(b"PSCFRCK1", 2, 3, 128.0, seed, 1, *linear, 0, 0, 0.0, 0.0, 1, floor, 1, scale, 62, 6, iterations)
         (prep.first / "checkpoints" / name).write_bytes(head + b"the numbers")
 
     def first_run(**kw):
         x = {"label": "p4", "file": START["file"], "bytes": 16500000000, "sha256": "b" * 64, "iterations": N,
-             "edges": {"highest": 0.31, "at_ceiling": 0}, **kw}
+             "edges": {"highest": 0.31, "at_ceiling": 0, "at_floor": 3, "slots": 100}, **kw}
         s = {"build": "2" * 40, "complete": True, "kind": HJ.KIND, "outcome": {"end": "trained", "exam": START["file"]}, "speed": {"iterations_per_second": 200000},
              "points": {"again": {"iterations_per_second": 224600.4}}, "training": {"files": [{"label": "p3"}, x]},
              "curve": [{"label": "p3"}, {"label": "p4", "both": {"bb100": -0.21, "se": 0.1}}]}
@@ -312,7 +361,7 @@ def test_what_the_first_run_ended_with_goes_in(kit):
     kit.first_run()
     text = kit.numbers(str(kit.folder))
     assert "wrote hands-file-1600000000.bps: 1,600,000,000 rounds, 224,600 a second, -0.21 ± 0.10 beside R4" in text
-    assert "at 31% of the top, 8% in the new unit" in text and "ASK" not in text
+    assert "at 31% of the top, 8% in the new unit; 3.0% of its numbers sit at the floor" in text and "ASK" not in text
     cfg = MC.plan()
     assert cfg == json.load(open(kit.folder / "longer.json")) and cfg["files"]["start"] == {"file": START["file"], "bytes": 16500000000, "sha256": "b" * 64}
     J.check_config({**cfg, "build": "0" * 40, "sources": {"python": J.python_sources()}})
@@ -329,7 +378,7 @@ def test_a_first_run_that_isnt_whole_gives_nothing(kit, change):
 
 
 def test_numbers_cut_off_or_a_slow_first_run_go_to_the_owner(kit):
-    s = kit.first_run(edges={"highest": 1.0, "at_ceiling": 12})
+    s = kit.first_run(edges={"highest": 1.0, "at_ceiling": 12, "at_floor": 0, "slots": 100})
     s["points"]["again"]["iterations_per_second"] = 120000
     (kit.folder / "s1b-bp2-summary.json").write_text(json.dumps(s))
     text = kit.numbers(str(kit.folder))
@@ -371,7 +420,7 @@ def test_the_bucket_step_copies_the_last_checkpoint_and_the_log(kit, capfd):
     assert kit.bucket(str(kit.conf)) == said and "bucket-b" not in said + "".join(capfd.readouterr())
 
 
-@pytest.mark.parametrize("wrong", [{"iterations": N - 250000}, {"scale": 25.0}, {"seed": 1317441}, {"linear": (1, 40)}])
+@pytest.mark.parametrize("wrong", [{"iterations": N - 250000}, {"scale": 25.0}, {"floor": -8e7}, {"seed": 1317441}, {"linear": (1, 40)}])
 def test_a_wrong_checkpoint_is_found_before_it_costs_anything(kit, wrong):
     ready(kit)
     kit.checkpoint(NEW, **wrong)
@@ -389,6 +438,15 @@ def test_what_the_bucket_step_refuses(kit, monkeypatch):
     (kit.this / "checkpoints" / "00000009-20261225T120000Z-checkpoint.ckpt").write_text("this run's own")
     assert "OF ITS OWN ALREADY" in kit.bucket(str(kit.conf))
     shutil.rmtree(kit.this)
+    (kit.this / "artifacts").mkdir(parents=True)
+    (kit.this / "artifacts" / "log.jsonl").write_text('{"from":0}\n{"from":1600000000}\n')        # this run has trained: its log is longer
+    assert "FILES OF ITS OWN ALREADY" in kit.bucket(str(kit.conf)) and not (kit.this / "checkpoints").exists()
+    shutil.rmtree(kit.this)
+    for path in kit.fetched:            # a file that the machine is to fetch, cut short or not there
+        size = path.stat().st_size
+        os.truncate(path, 5)
+        assert f"{path.name} ISN'T IN THE BUCKET with its {size:,} bytes" in kit.bucket(str(kit.conf)) and not kit.this.exists()
+        os.truncate(path, size)
     os.remove(kit.first / "artifacts" / "log.jsonl")
     assert "log.jsonl isn't in the bucket" in kit.bucket(str(kit.conf))
 

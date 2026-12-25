@@ -51,10 +51,11 @@
 //! iterations a second, the situations visited, the memory their numbers take and the memory
 //! of the whole process; stages are then written as the run passes them, with no save first.
 //!
-//! `"goes_on_from": {"iterations": N, "compact_scale": S, "linear": [I, U]}` trains on from
-//! another run's checkpoint of N iterations, copied into the folder: only the regrets' unit and
-//! the discounts may differ in the new spec (`Trainer::open_from`). Without such a checkpoint
-//! there it is an error, never a start from nothing.
+//! `"goes_on_from": {"iterations": N, "compact_scale": S, "regret_floor": F, "linear": [I, U]}`
+//! trains on from another run's checkpoint of N iterations, copied into the folder: only the
+//! regrets' unit, their floor and the discounts may differ in the new spec
+//! (`Trainer::open_from`). Without such a checkpoint there it is an error, never a start from
+//! nothing.
 //!
 //! **Every hand at once** (`"every_hand": true` in a table spec's `training`, with
 //! `"dense": {}`; `cfr::hands`): each traversal updates every hand the trained player could
@@ -1087,7 +1088,7 @@ struct CloudConfig<S> {
     #[serde(default)]
     written_first: bool,
     /// The checkpoint in the folder is another run's, which goes on here with this spec's
-    /// `compact_scale` and `linear` (`Trainer::open_from`).
+    /// `compact_scale`, `regret_floor` and `linear` (`Trainer::open_from`).
     #[serde(default)]
     goes_on_from: Option<GoesOnFrom>,
 }

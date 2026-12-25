@@ -295,7 +295,7 @@ fn a_run_goes_on_in_another_unit() {
     first.run(20_000);
     first.save(&path).unwrap();
     let mut on = resume();
-    on.go_on_with(250.0, cfg.linear);
+    on.go_on_with(250.0, cfg.regret_floor, cfg.linear);
     assert_eq!(*on.config(), MccfrConfig { storage: cfg.compact(250.0).storage, ..cfg });
     let (before, after) = (numbers(&first), numbers(&on));
     assert_eq!(before.len(), after.len());
@@ -316,6 +316,25 @@ fn a_run_goes_on_in_another_unit() {
     assert!((old - new).abs() < 0.03, "{old} in the old unit, {new} in the new one");
 }
 
+/// A floor that goes down holds nothing any more: what sat there falls on, the rest is as before.
+#[test]
+fn a_run_goes_on_with_a_lower_floor() {
+    let lowest = |s: &Mccfr<Toy<Leduc>>| s.regrets().into_iter().fold(0.0, f64::min);
+    let cfg = MccfrConfig { regret_floor: Some(-20.0), linear: None, ..real(9) };
+    let mut on = solver(Leduc::new(2), cfg);
+    on.run(5_000);
+    let before = numbers(&on);
+    assert_eq!(lowest(&on), -20.0);
+    on.go_on_with(1_000.0, Some(-500.0), None);
+    assert_eq!(numbers(&on), before, "nothing changes at once");
+    assert_eq!(on.config().regret_floor, Some(-500.0));
+    on.run(500);
+    let low = lowest(&on);
+    assert!((-500.0..-20.0).contains(&low), "{low}");
+    on.run(200_000);
+    assert_eq!(lowest(&on), -500.0);
+}
+
 /// Discounts that start again count what was learned before as if they had never stopped.
 #[test]
 fn discounts_start_again_where_the_run_stands() {
@@ -325,7 +344,7 @@ fn discounts_start_again_where_the_run_stands() {
     let mut again = solver(Leduc::new(2), cfg);
     plain.run(7_000);
     again.run(7_000);
-    again.go_on_with(1_000.0, real(3).linear(1_000, 9_000).linear);
+    again.go_on_with(1_000.0, cfg.regret_floor, real(3).linear(1_000, 9_000).linear);
     assert_eq!(run_state(&plain), run_state(&again), "nothing changes at once");
     let at = mass(&plain);
     again.run(1_000);

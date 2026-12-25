@@ -5,7 +5,7 @@
 
 It is tools/big_tree's job with one training that doesn't start from nothing. The first run's checkpoint and its log.jsonl are put into
 this run's folder of the bucket before the launch, and tools/cloud brings them to D as if they were this run's own. The engine takes that
-checkpoint only at the exact round and with the exact settings that ``goes_on_from`` names, and turns its numbers into this run's unit.
+checkpoint only at the exact round and with the exact settings that ``goes_on_from`` names, and gives its numbers this run's unit and floor.
 
 Three files, each after ``training.minutes`` of this run's own training, by the clock of the trainer's log:
 
@@ -13,6 +13,9 @@ Three files, each after ``training.minutes`` of this run's own training, by the 
   before. So a run that gets slower costs rounds, not money.
 - A stretch that takes ``training.over`` times its share is told to save and stop, and its file is written right there. Every stretch
   gets ``training.least_seconds`` in any case.
+- The machine's own time, over all its starts, is counted in clock.json. All training ends ``training.end_by`` minutes into it, so that
+  the last file and its matches still fit under the cap: Spot stops cost rounds, not the last file. If the least stretch doesn't fit any
+  more, the run ends as ``stopped early`` with the files it has.
 - After each file: its matches against R4 and against the file that this run went on from (``start``). The run ends as ``stopped early``
   if the speed of the stretch was under ``training.slowest``, or if the gain over ``start``, plus ``errors`` standard errors, is under the
   ``least`` that ``stop`` names for that file. The files stay. Nothing starts again.
@@ -27,6 +30,7 @@ import re
 import signal
 import sys
 import threading
+import time
 from typing import Dict, List, Optional, Sequence
 
 from tools.big_tree import job as B
@@ -40,6 +44,8 @@ from tools.s1b_bp2 import job as J
 FORMAT, KIND, STAGE_PREFIX = "going-on/1", "going-on", "longer"
 LABELS = ("p1", "p2", "p3")
 PYTHON_FILES = tuple(sorted({*H.PYTHON_FILES, "tools/going_on/job.py"}))
+CLOCK = PREFIX + "clock.json"           # [when a machine started, when it was last seen] for each start of one
+BEAT = 60                               # seconds
 
 
 def python_sources(root: str = ROOT) -> Dict[str, str]:
@@ -64,13 +70,15 @@ def check_config(cfg: dict) -> None:
     need(isinstance(share, dict) and set(share) == {"patient", "merge_every"} and share["patient"] is True
          and type(share["merge_every"]) is int and share["merge_every"] > 0 and type(tr.get("written_first")) is bool,
          "sharing and written_first, as in the run before")
-    need(isinstance(old, dict) and set(old) == {"iterations", "compact_scale", "linear"} and type(old["iterations"]) is int
-         and old["iterations"] > 0, "goes_on_from: the checkpoint's round, unit and discounts")
+    need(isinstance(old, dict) and set(old) == {"iterations", "compact_scale", "regret_floor", "linear"} and type(old["iterations"]) is int
+         and old["iterations"] > 0, "goes_on_from: the checkpoint's round, unit, floor and discounts")
     need(spec.get("linear") == old["linear"] and old["linear"][1] <= old["iterations"], "the discounts have ended and don't start again")
     need(0 < spec["compact_scale"] <= old["compact_scale"], "the unit has as much room as before, or more")
+    need(-2.0 ** 31 / spec["compact_scale"] <= spec["regret_floor"] <= old["regret_floor"] < 0, "the floor is as low as before or lower, and the numbers reach it")
     m = t["minutes"]
     need(len(m) == len(LABELS) and m == sorted(set(m)) and t["slowest"] > 0 and 1 < t["over"] <= 2 and t["least_seconds"] > 0,
          "three rising lengths, the slowest speed, the time over and the least time of a stretch")
+    need(t["end_by"] > m[-1], "end_by: the machine's minute by which all training is over")
     need(0 < t["calibration"]["after_seconds"] < m[0] * 60, "the speed is read before the first file")
     need(t["max_iterations"] > old["iterations"], "the most rounds")
     stop = cfg.get("stop")
@@ -86,6 +94,13 @@ def clock(sessions: Sequence[dict], first: int, last: int) -> Optional[float]:
     mine = [x for x in sessions if x["from"] >= first and x["to"] <= last and x["to"] > x["from"]]
     seconds = sum(x["seconds"] for x in mine)
     return sum(x["to"] - x["from"] for x in mine) / seconds if seconds > 0 else None
+
+
+def seen(starts: Sequence[list], booted: float, now: float) -> List[list]:
+    """The machine's starts with this moment in them. A machine that was up already keeps its start."""
+    if starts and abs(starts[-1][0] - booted) < 120:
+        return [*starts[:-1], [starts[-1][0], now]]
+    return [*starts, [booted, now]]
 
 
 class Job(B.Job):
@@ -107,6 +122,20 @@ class Job(B.Job):
             raise Refused("the first run's checkpoint isn't here (LAUNCH.md, the bucket step): nothing to go on from")
         return super().measure()
 
+    # --- the machine's time ---
+    def beat(self) -> float:
+        """Notes that the machine is up. Returns the seconds of training that still fit before ``end_by``."""
+        with open("/proc/uptime", encoding="ascii") as f:
+            up = float(f.read().split()[0])
+        with self.clock_lock:
+            starts = seen(read_json(self.dir, CLOCK) or [], time.time() - up, time.time())
+            write_json(self.dir, CLOCK, starts)
+        return 60 * self.cfg["training"]["end_by"] - sum(b - a for a, b in starts)
+
+    def beats(self) -> None:
+        while not self.stop.wait(BEAT):
+            self.beat()
+
     # --- a stretch ---
     def until(self, n: int, speed: float) -> int:
         """Where the ``n``-th file is written, fixed once: this run's training time so far filled up to the plan's, at ``speed``."""
@@ -114,7 +143,7 @@ class Job(B.Job):
         if len(pts["at"]) < n:
             unit, mine = t["round"], self.mine()
             done = max([x["to"] for x in mine] + [self.begun])
-            left = max(60 * t["minutes"][n - 1] - sum(x["seconds"] for x in mine), t["least_seconds"])
+            left = max(min(60 * t["minutes"][n - 1] - sum(x["seconds"] for x in mine), 0.95 * self.beat()), t["least_seconds"])
             at = min(done + speed * left, t["max_iterations"])
             pts["at"].append(max(int(at / unit + 0.5), done // unit + 1) * unit)
             pts["speeds"].append(speed)
@@ -165,7 +194,8 @@ class Job(B.Job):
             name, at = f"{PREFIX}trainer-{LABELS[n - 1]}.json", read_json(self.dir, POINTS)["at"][:n]
             share = 60 * (t["minutes"][n - 1] - (t["minutes"][n - 2] if n > 1 else 0))
             left = 60 * t["minutes"][n - 1] - sum(x["seconds"] for x in self.mine())
-            rc, lines, peak = self.leg(name, at, max(left, t["least_seconds"]) + (t["over"] - 1) * share)
+            left = min(max(left, t["least_seconds"]) + (t["over"] - 1) * share, max(self.beat(), t["least_seconds"]))
+            rc, lines, peak = self.leg(name, at, left)
             if rc == EXIT_STOPPED:
                 saved = max(x.get("iterations") or 0 for x in lines)
                 here = min((saved // t["round"] + 1) * t["round"], at[-1])
@@ -200,6 +230,9 @@ class Job(B.Job):
         return rec
 
     def steps(self) -> dict:
+        self.clock_lock = threading.Lock()
+        self.beat()
+        threading.Thread(target=self.beats, daemon=True).start()
         t, speed = self.cfg["training"], self.measure()["iterations_per_second"]
         if speed < t["slowest"]:
             return {"end": "stopped early", "at": "the start", "speed": speed, "slowest": t["slowest"]}
@@ -217,6 +250,9 @@ class Job(B.Job):
             rule = self.cfg["stop"].get(label)
             if rule and gain["bb100"] + rule["errors"] * gain["se"] < rule["least"]:
                 return {**end, "over_start": gain, **rule}
+            room = self.beat()
+            if room < t["least_seconds"] and len(read_json(self.dir, POINTS)["at"]) == n:
+                return {**end, "minutes_left": room / 60}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

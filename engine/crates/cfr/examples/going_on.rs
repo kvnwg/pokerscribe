@@ -33,7 +33,7 @@ fn run(seed: u64, planned: u64, rounds: u64, on: Option<(f64, Option<LinearWeigh
     let mut s = Mccfr::every_hand(game, cfg, layout);
     s.run(planned.min(rounds));
     if let Some((scale, linear)) = on {
-        s.go_on_with(scale, linear);
+        s.go_on_with(scale, cfg.regret_floor, linear);
     }
     s.run(rounds - planned.min(rounds));
     nash_conv(s.game(), &s.average_policy())

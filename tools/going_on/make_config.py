@@ -3,7 +3,7 @@
     python3 -m tools.going_on.make_config OUT              # the plan, committed
     python3 -m tools.going_on.make_config OUT --launch     # with this checkout's commit and the digests of the code
 
-It is the first run's config (tools/hands_file, the bigger tree) with another unit, three files and the checkpoint to go on from. What
+It is the first run's config (tools/hands_file, the bigger tree) with another unit, a lower floor, three files and the checkpoint to go on from. What
 the first run ended with stands in ``START``, which ``longer/prepare.py numbers`` writes from its results. No launch before that."""
 from __future__ import annotations
 
@@ -22,11 +22,14 @@ from tools.s1b_bp2 import make_config as MC
 ROOT = J.ROOT
 START = os.path.join(ROOT, "docs", "research", "runs", "trainer_hands", "full_size", "longer", "start.json")
 SCALE = 25.0                            # units a big blind, a quarter of the first run's: four times the room (LONGER.md, 1)
+FLOOR = -80e6                           # no regret falls below it, big blinds. The first run's, 3.1 million, costs strength once the largest pass it (LONGER.md, 2)
 MINUTES = [80.0, 160.0, 240.0]          # of training, the trainer's own saves counted in
 SLOWEST = 110000                        # rounds a second, about half of what the first run did: below it the rest isn't worth its price
 OVER = 1.25                             # a stretch may take this many times its share
-# After the first file: only a loss that is clear stops the run. After the second: a gain under 0.15 bb/100 over the start, where about 0.4 is expected.
-STOP = {"p1": {"least": 0.0, "errors": 2.5}, "p2": {"least": 0.15, "errors": 0}}
+END_BY = 318                            # the machine's minute by which all training is over: at $1.52 an hour for the machine (LAUNCH.md, step 4) the
+                                        # budget's stop comes at 335, and the last save, file and matches take 17
+# After the first file: only a loss that is clear stops the run. After the second: hardly any gain over the start, where 0.18 to 0.36 bb/100 are expected.
+STOP = {"p1": {"least": 0.0, "errors": 2.5}, "p2": {"least": 0.05, "errors": 0}}
 SEEDS = 1317833                         # against R4 this and the next, against the start the two after: the same deals for all three files
 DEALS = {"R4": 2000000, "start": 4000000}
 
@@ -57,11 +60,13 @@ def plan(n: Optional[dict] = None) -> dict:
     t = cfg["training"]
     t.pop("factor")
     spec = t["trainer"]["spec"]["training"]
-    t["trainer"]["goes_on_from"] = {"iterations": n["iterations"], "compact_scale": spec["compact_scale"], "linear": list(spec["linear"])}
-    spec["compact_scale"] = SCALE
+    t["trainer"]["goes_on_from"] = {"iterations": n["iterations"], "compact_scale": spec["compact_scale"],
+                                    "regret_floor": spec["regret_floor"], "linear": list(spec["linear"])}
+    spec.update(compact_scale=SCALE, regret_floor=FLOOR)
+    cfg["memory"]["reserve_gb"] = 40    # the file it went on from is as large as its own: 33 GB of the two mapped, 39 with R4
     # The most rounds: twice those expected, on top of the first run's. The numbers have room for that (LONGER.md, 1).
     unit = t["round"]
-    t.update(minutes=list(MINUTES), slowest=SLOWEST, over=OVER, least_seconds=600,
+    t.update(minutes=list(MINUTES), slowest=SLOWEST, over=OVER, least_seconds=600, end_by=END_BY,
              max_iterations=(n["iterations"] + int(2 * n["speed"] * MINUTES[-1] * 60)) // unit * unit)
     return cfg
 

@@ -22,13 +22,13 @@ for step in "$@"; do case $step in
     for s in ${SEEDS:-1 2}; do config "low-$s" "$K" $((1317826 + s)) 100.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100)) "$SHORT" $((SHORT / 2)) $LOW; run "low-$s" & done ;;
   planned) # the whole length, with the discounts of a training that ends there
     for x in 1:1317827 2:1317828; do config "planned-${x%:*}" "$K" "${x#*:}" 100.0 $((LAST * 27 / 4000)) $((LAST * 27 / 100)) "$LAST" "$SHORT,$FILES"; run "planned-${x%:*}" & done ;;
-  on) # from the first third's checkpoint: at 100 units a big blind, at 25, and at 25 with discounts that start again
-    for s in ${SEEDS:-1 2}; do for x in ${WAYS:-quarter again same}; do case $x in
-      same) l="100.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100))";; quarter) l="25.0 $((SHORT * 27 / 4000)) $((SHORT * 27 / 100))";;
-      again) l="25.0 $((LAST / 200)) $((LAST * 97 / 200))";; esac       # a third / 0.485: the first third then weighs what it weighs in a planned one
-      n=$x-$s; config "$n" "$K" $((1317826 + s)) $l "$LAST" "$FILES"
-      [ "$x" = same ] || sed -i "s/^{/{\"goes_on_from\":{\"iterations\":$SHORT,\"compact_scale\":100.0,\"linear\":[$((SHORT * 27 / 4000)),$((SHORT * 27 / 100))]},/" "$W/$n.json"
-      [ -e "$W/$n/checkpoint.ckpt" ] || cp "$W/short-$s/checkpoint.ckpt" "$W/$n/"
+  on) # from the first third's checkpoint: at 100 units a big blind, at 25; from low's, at 25 with the same floor and with a lower one
+    for s in ${SEEDS:-1 2}; do for x in ${WAYS:-quarter kept lowered same}; do
+      scale=25.0 from=low old=$LOW new=-3100000.0
+      case $x in same) scale=100.0 from=short;; quarter) from=short old=$new;; kept) new=$LOW;; esac
+      n=$x-$s; config "$n" "$K" $((1317826 + s)) $scale $((SHORT * 27 / 4000)) $((SHORT * 27 / 100)) "$LAST" "$FILES" $new
+      [ "$x" = same ] || sed -i "s/^{/{\"goes_on_from\":{\"iterations\":$SHORT,\"compact_scale\":100.0,\"regret_floor\":$old,\"linear\":[$((SHORT * 27 / 4000)),$((SHORT * 27 / 100))]},/" "$W/$n.json"
+      [ -e "$W/$n/checkpoint.ckpt" ] || cp "$W/$from-$s/checkpoint.ckpt" "$W/$n/"
       run "$n" & done; done ;;
   stranger) # sorts cards by other tables
     config stranger "$KS" 1317829 100.0 $((SHORT * 27 / 8000)) $((SHORT * 27 / 200)) $((SHORT / 2)) $((SHORT / 4)); run stranger & ;;

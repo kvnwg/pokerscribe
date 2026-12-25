@@ -58,7 +58,7 @@ class Rehearsal(R.Rehearsal):
             os.makedirs(base)
             t = self.trainer()
             t.pop("goes_on_from")
-            t["spec"]["training"]["compact_scale"] = 100.0
+            t["spec"]["training"].update(compact_scale=100.0, regret_floor=-3.1e6)
             with open(os.path.join(base, "trainer.json"), "w") as f:
                 json.dump({**t, "until": 400000, "strategies": {"first": 400000, "factor": 2}, "stage_prefix": "hands-file"}, f)
             subprocess.run([self.engine, "--config", os.path.join(base, "trainer.json"), "--checkpoint-dir", base], check=True, stdout=subprocess.DEVNULL)
@@ -92,7 +92,7 @@ class Rehearsal(R.Rehearsal):
         t = cfg["training"]
         t.update(cores=n, round=1000, minutes=self.a.minutes, slowest=1, least_seconds=5, over=OVER, max_iterations=1000000000,
                  calibration={"after_seconds": self.a.minutes[0] * 30}, trainer=self.trainer())
-        t["trainer"]["goes_on_from"] = {"iterations": self.start["iterations"], "compact_scale": 100.0, "linear": LINEAR}
+        t["trainer"]["goes_on_from"] = {"iterations": self.start["iterations"], "compact_scale": 100.0, "regret_floor": -3.1e6, "linear": LINEAR}
         for c in cfg["matches"].values():
             c.update(deals=4000, shard_deals=1000, seed=c["seed"] + 4)      # 1,317,837 to 840: never the run's own
         cfg["memory"] = {"reserve_gb": 1, "sample_seconds": 2, "shard_gb": {"arena": 0.5}}

@@ -525,14 +525,15 @@ pub fn open_groups(dir: &Path, groups: Option<&GroupsInfo>) -> io::Result<()> {
     }
 }
 
-/// Where the run ended that a new one goes on from ([`Trainer::open_from`]), with the two
+/// Where the run ended that a new one goes on from ([`Trainer::open_from`]), with the three
 /// settings that may change there. Everything else must be the same.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GoesOnFrom {
     pub iterations: u64,
-    /// As [`Training::compact_scale`] and [`Training::linear`].
+    /// As [`Training::compact_scale`], [`Training::regret_floor`] and [`Training::linear`].
     pub compact_scale: f64,
+    pub regret_floor: f64,
     pub linear: Option<[u64; 2]>,
 }
 
@@ -559,6 +560,7 @@ fn settle<G: cfr::Game + Sync>(
     };
     let before = Training {
         compact_scale: Some(from.compact_scale),
+        regret_floor: Some(from.regret_floor),
         linear: from.linear,
         ..training.clone()
     };
@@ -568,7 +570,8 @@ fn settle<G: cfr::Game + Sync>(
     let Some(scale) = training.compact_scale else {
         return Err(bad("a run goes on with whole-number regrets".into()));
     };
-    solver.go_on_with(scale, training.mccfr_config().linear);
+    let cfg = training.mccfr_config();
+    solver.go_on_with(scale, cfg.regret_floor, cfg.linear);
     Ok(())
 }
 

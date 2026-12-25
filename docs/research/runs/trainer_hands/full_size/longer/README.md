@@ -63,3 +63,16 @@ Two-player Leduc, where the distance to perfect play can be computed (NashConv, 
 | 4.8 million | 0.0282 | 0.0174 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | -0.0003 ± 0.0002 | +0.0005 ± 0.0002 | +0.0005 ± 0.0002 |
 
 The last five columns are the distance to the one planned that long, seed by seed: below zero is better. **Going on is as good as planning it, and a quarter of the units costs nothing.** Discounts that run much longer are worse here.
+
+**The floor, in the same toy game** (`engine/crates/cfr/examples/floor.rs`, 16 seeds a way, 1.2 million rounds, measured). The floor is given as a share of the largest regret at the end, and the table shows how much further from perfect play a training ends than one without a floor (0.0230 ± 0.0004):
+
+| Floor, as a share of the largest regret | All the way | For the first third only, then none |
+| --- | --- | --- |
+| 10 times | -0.0004 ± 0.0005 | -0.0003 ± 0.0005 |
+| 3 times | -0.0004 ± 0.0005 | +0.0006 ± 0.0007 |
+| The same | **+0.0023 ± 0.0005** | +0.0005 ± 0.0005 |
+| Half | **+0.0043 ± 0.0004** | +0.0009 ± 0.0005 |
+| A quarter | **+0.0065 ± 0.0006** | +0.0020 ± 0.0006 |
+
+**A floor three times as far down as the largest regret costs nothing. One at a quarter of it makes play 28% worse here, about what 0.7 of a doubling of the training is worth, and that doesn't fade with length** (20% at 300,000 rounds). Lowering it after a third of the training mends most of it. The full-size
+run's floor would be at 0.35 to 0.7 of its largest regret when the first run ends, and at 0.2 to 0.35 after this one.

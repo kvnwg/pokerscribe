@@ -233,8 +233,8 @@ rows (`cfr::Sharing`), `"written_first": true` has the arrays take their memory 
 is part of the run's spec, so a restart may change them. The `started` line says both. For measuring only,
 `"cores": 4` in `sharing` has the run's threads take turns on 4 real ones (`cfr::Mccfr::take_turns`).
 
-`"goes_on_from": {"iterations": N, "compact_scale": S, "linear": [I, U]}` lets a run start from another run's
-last checkpoint with a unit or discounts of its own: the checkpoint must stand at exactly N with exactly those
+`"goes_on_from": {"iterations": N, "compact_scale": S, "regret_floor": F, "linear": [I, U]}` lets a run start from
+another run's last checkpoint with a unit, a floor or discounts of its own: the checkpoint must stand at exactly N with exactly those
 settings, and is then turned into the spec's. Without it, and on every later start, the checkpoint's settings must
 be the spec's (only the threads may differ). `docs/research/runs/trainer_hands/full_size/LONGER.md`.
 
