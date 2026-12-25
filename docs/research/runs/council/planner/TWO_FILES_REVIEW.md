@@ -1,6 +1,6 @@
 # "Two files", read by somebody who wants to break it ($0)
 
-## SETTLED: the reading said no, and an attacker who minds his bookings gets no more past the gate (23:50 UTC)
+## SETTLED: the reading said no, and an attacker who minds his bookings gets no more past the gate (23:43 UTC)
 
 - **The one reading (builder's branch, 23:22 UTC) says no to the second file.** What was still open on this page is moot: the step `own` for `gr10` and `td20` isn't played, and the strikes below were stopped after 3 of 16 slots.
 - **The bookkeeper as striker:** `trap6`, and two forms of it that give up chips to be booked less. They strike at five open councils with frozen notes, the same cards at five strong files. 36 sessions of 60 hands a line, blinds a hand:
