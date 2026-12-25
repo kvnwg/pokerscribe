@@ -12460,8 +12460,20 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+9.2 ± 2.0**, the average at 0.24 +3.2 ± 2.0. Over the first three kinds, the exam's, +1.2 ± 1.8 and -2.9 ± 1.8 (bb/100; corrected on 25 Dec, they stood here three times too large, as blinds a session of 300 hands). The best of five on these cards, so it has to repeat on fresh ones.
 - **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
 - **Who calls everything never gains,** against any version.
-- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
+- **Not covered: an attacker who plans a whole session ahead.** That is the next entry.
 - Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
+
+## Somebody who plans a whole session around the council's account: every price so far was too low (25 Dec 2026, $0)
+
+**`runs/council/planner/README.md`**, on the bigger tree's lab file. The attacker knows our file, the council's play, its notes and its account, but no hidden card. Figures are what they win more from five councils than from five plain files, bb/100 over a session of 300 hands. The bar: the upper 95% bound under +5. Nothing adopted.
+
+- **No way of paying is a bargain by itself.** A player who counts what every move will be booked for gets 1.3 to 1.5 blinds in the books for each blind truly lost; who limps, calls small bets or raises small gets 0.1 to 0.45 (300 sessions each).
+- **The best plan is no plan:** play one's best all the time and strike whenever the account covers a hand. It lives on the credit of 7.5 and on an account that forgets bad luck, because it never goes below 0. A plan worked out hand by hand did no better on fresh sessions.
+- **V1b at 0.15: +4.9, upper bound +8.5. Today's council at 0.06: +5.7, upper bound +10.9.** Both miss the bar. If strikes are worth two errors more than measured, paying on purpose begins to pay, and the bound counts that.
+- **The best strike stays `trap6`:** +0.623 ± 0.077 big blinds an open hand at V1b, 16 sessions. wide-T wins 0.68 ± 0.34 less from open councils than from plain files.
+- **Live, 40 sessions of V1b at 0.15:** +7.6 ± 4.1, open in 7.4% of the hands, as on paper.
+- **What mends it:** a price of 0.20, or an account that may go below 0 at 0.17 (new word `debts=on`, off by default). Which costs least at weak tables: `ACCOUNT.md` there.
+- Seeds 1,318,561, 1,318,563, 1,318,566.
 
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
