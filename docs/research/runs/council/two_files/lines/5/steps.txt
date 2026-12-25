@@ -18,3 +18,5 @@
 2026-12-25T20:40:34Z machine 5: td40 finished
 2026-12-25T20:55:10Z (machine 5, second file: gr10, G and R, p = 0.1, on the same base mwi-1 and the same programs as td40. The letters, the tables and the seed are set by hand in a copy of second_lab.sh of fadc9a36c. Training seed 1,318,738, not 1,318,739: that one is this machine's card seed at the weak tables, S + 2, and td40 played on it. S + 1 was never used here, because this machine has no strong tables. The attackers' rows of mwi are those of td40's run: same deals)
 2026-12-25T20:55:10Z train gr10 (GR, p = 0.1)
+2026-12-25T21:36:03Z gr10 trained: {"file":"/root/next-tree-lab/two/files/gr10-time","gb":11.67,"rounds":21302408,"seconds":2400.0,"visited":185895080,"without_average":111638993}
+2026-12-25T21:36:07Z (stopped by hand after the training: the manager, 21:07 UTC, wants gr10 for one reading by all machines, so its tables and attackers are skipped)
