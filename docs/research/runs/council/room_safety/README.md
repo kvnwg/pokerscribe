@@ -32,6 +32,8 @@ the same attacker, who only folds, checks or calls on the flop and the turn, let
 - **Go on** if it loses less than 0.30 by two errors to both.
 - **In between:** eight more sessions, all read once more, and then the plain figure decides.
 
+**The same is read for today's council.** It passed its tests against `fcpa6` alone. If `trap6` makes a strike pay for itself there too, that is told at once, because the outside bot's version carries today's council.
+
 The manager asked for 20,000 deals. These are 2,400 a version and attacker, 14,400 hands, because a deal of the new council takes 2 to 4 times as long, and 20,000 would take hours. Expected error 0.10 to 0.12.
 
 ## Steps 2 and 3: only if step 1 says go on
@@ -47,7 +49,7 @@ The manager asked for 20,000 deals. These are 2,400 a version and attacker, 14,4
 
 ## The programs
 
-`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial. It is never pushed. Without those words it plays as before: a
+`bash build.sh FOLDER TARGET` makes the lab build: this branch, the council's room (`87c3a6d2`; its later commits change no code) and the reader of the outside bot's small file (`e6306d75`), with `on_room.diff`, which lets a council's name carry the words of a trial. It is never pushed. Without those words it plays as before: a
 strike and its plain file from `../../trainer_hands/council_tricks/` came out the same, all 600 rows.
 
 `strike` (new, `engine/crates/council/examples`) plays the strikes of a session in one program, with the same rows as `search lbr6`. `step1.sh` plays step 1, `read.py` reads it.
