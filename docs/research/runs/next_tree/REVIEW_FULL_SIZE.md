@@ -71,7 +71,7 @@ Then the money has bought only the second file. One paid run in ten so far had a
 
 **Merging this branch changes the council's code**, and the fourth exam's kit compares that code with a mark before it launches. I computed it: main has `6fb7f69f4c616221`, main with this branch has `ff1d243684e1d731`. The exam's step 2 would then stop with "THE COUNCIL'S CODE IS ANOTHER ONE".
 
-**The proof is running while this is written** (`docs/research/runs/exam/fourth/same_councils.py` on the merged code, $0). As far as I can read, the way the council plays is only moved to another place and not changed. The answer comes here.
+**Half a proof, and a good one:** the merged code (main and `56b18a715`) plays today's council at 9 of the small whole run's 14 tables, 288 sessions, the same to the last digit (`docs/research/runs/exam/fourth/same_councils.py`, $0). I stopped it there: the exam is held, a new form of the council will change the engine again, and then the proof is needed again. It takes about 15 minutes a council.
 
 **What settles it:** start the fourth exam before this branch is merged. Every later change of the engine makes another mark, so a proof counts only for the code that it was made with.
 
@@ -130,7 +130,7 @@ The page expects 153,000 rounds a second: 0.77 of `big-tree`'s 198,613, measured
 
 ## 7. `long` or `short`
 
-The second rented job of today asked exactly this about `big-tree`: did its last 40% of training still help among strangers? It is played and not read yet (`docs/research/runs/exam/after2/RESULTS.md`, part 3, `longer`). **Read it before the length is chosen.** If the answer is "it didn't help", `short` saves about $2. But this tree has 38% more places, so 818 million rounds here are like 590 million there. Between 409 and 818 million `big-tree` itself still gained 0.36 ± 0.20 beside R4.
+The second rented job of today asked exactly this about `big-tree`: did its last 40% of training still help among strangers? It is played and not read yet (`docs/research/runs/exam/after2/RESULTS.md`, part 3, `longer`). **Settled at 15:26 UTC:** the manager has read it, no gain was seen, and the length is `short`. What I had written before: read it before the length is chosen. If the answer is "it didn't help", `short` saves about $2. But this tree has 38% more places, so 818 million rounds here are like 590 million there. Between 409 and 818 million `big-tree` itself still gained 0.36 ± 0.20 beside R4.
 
 ## 8. A save at a Spot stop
 
