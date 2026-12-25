@@ -42,10 +42,10 @@ What it brings B to know a kind of raise by others before the flop, instead of h
 
 **Limits:**
 
-- **The +0.09 for large opens isn't the price of leaving them out.** B hardly ever opens large, so five of B can't show it. An attacker who opens large can: an old tree with opens to 2 and 5 lost 69.3 ± 6.8 less to one (`WHERE.md`). So leaving them out is a choice, not a free gain. The other way is a file that knows them and a council that calls more against weak players.
+- **The +0.09 for large opens isn't the price of leaving them out.** At most one of B's opens in eight is a large one, so five of B can hardly show it. An attacker who opens large can: an old tree with opens to 2 and 5 lost 69.3 ± 6.8 less to one (`WHERE.md`). So leaving them out is a choice, not a free gain. The other way is a file that knows them and a council that calls more against weak players.
 - **"Costs nothing" for re-raises is partly "hardly ever comes".** Formula and amateur players never make one that the two readings hear differently.
 - **It is B's knowledge, not a tree of ours.** A new tree spreads its training over more places, and that cost isn't in here. Its own bets change too.
-- **The folk** agree on large opens in the last run (2.9 errors), but show nothing in the first two. Their errors are large.
+- **The folk** agree on large opens (3 errors) in the only run that shows them apart. In the first two runs knowing everything cost nothing we can see among them. Their errors are large.
 - In the lab `foreign` itself lost only 0.32 ± 0.16 (`big-tree`: 2.14 ± 0.16). So the table by street and size is the lab's. The first table doesn't need our file.
 - The second and third part were added after reading the one before, each written down and pushed before its fresh cards were played. Nothing is adopted.
 
