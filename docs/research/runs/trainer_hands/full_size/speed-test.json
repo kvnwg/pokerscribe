@@ -2,6 +2,7 @@
  "test": null,
  "verdict": null,
  "threads": 64,
+ "merge_every": 64,
  "written_first": false,
  "speed": 155000
 }

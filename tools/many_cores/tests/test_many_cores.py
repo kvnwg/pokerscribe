@@ -95,6 +95,9 @@ def test_the_plan_compares_today_and_the_new_way_on_every_number_of_threads():
     legs = {(s["name"], x["name"]): (x["threads"], x["patient"], x["merge_every"]) for s in MC.starts() for x in s["legs"]}
     for n in (64, 62, 48, 32):
         assert legs["new-written", f"today-{n}"] == (n, False, 0) and legs["new-written", f"new-{n}"] == (n, True, 64)
+    # And the new way at three lags, one after the other.
+    merge = [tuple(x) for x in MC.plan()["read"]["merge"]]
+    assert [legs[x] for x in merge] == [(64, True, 16), (64, True, 8), (64, True, 64)] and list(legs)[list(legs).index(merge[0]):][:3] == merge
     first = {s["name"]: (bool(s.get("written_first")), s["legs"][0]) for s in MC.starts()}
     assert first["new"][1]["pieces"] == first["new-written"][1]["pieces"] and first["new-written"][0] and not first["new"][0]
 
@@ -129,7 +132,7 @@ def test_the_whole_job(machine):
     assert s["complete"] and s["ended"] == [x["name"] for x in MC.starts()] and s["notes"] == []
     o = s["outcome"]
     assert o["verdict"] == "train" and o["rounds_per_second"] == pytest.approx(170500)
-    assert o["threads"] == 62 and o["written_first"] is True and o["lost"]["regrets"] == 0
+    assert o["threads"] == 62 and o["merge_every"] == 8 and o["written_first"] is True and o["lost"]["regrets"] == 0
     assert o["fresh"] == {"fresh_today": 37000, "fresh_new": 155000, "fresh_written": pytest.approx(170500)}
     for start, leg in machine.cfg["profile"]["legs"]:
         with open(os.path.join(machine.dir, f"many-cores-perf-{start}-{leg}.txt")) as f:
@@ -138,7 +141,7 @@ def test_the_whole_job(machine):
     # Every line went to the machine's log too, and the result says it in words.
     assert r.out.count('"event": "speed"') == sum(len(x["legs"]) for x in MC.starts())
     text = prepare().result(machine.dir)
-    assert text.splitlines()[-1].startswith("TRAIN AS PLANNED") and "62 threads, memory written first: on" in text
+    assert text.splitlines()[-1].startswith("TRAIN AS PLANNED") and "62 threads that merge every 8 rounds, memory written first: on" in text
 
 
 @pytest.mark.parametrize("env,verdict", [({"FAKE_SPEED": "120000"}, "ask"), ({"FAKE_SPEED": "50000"}, "stop"), ({"FAKE_LOST": "1"}, "stop")])
@@ -146,6 +149,15 @@ def test_the_rules(machine, env, verdict):
     assert machine.run(**env).returncode == 0
     o = machine.summary()["outcome"]
     assert o["verdict"] == verdict and ("lost" in o["why"]) == ("FAKE_LOST" in env)
+
+
+@pytest.mark.parametrize("left,every", [("0.98", 8), ("0.95", 64)])
+def test_merging_more_often_is_taken_if_it_costs_less_than_3_percent(machine, left, every):
+    assert machine.run(FAKE_MERGE=left).returncode == 0
+    assert machine.summary()["outcome"]["merge_every"] == every
+    # Half a comparison is none.
+    lines = [x for x in J.read_lines(os.path.join(machine.dir, J.LINES)) if x.get("leg") != "new16-64"]
+    assert J.reading(machine.cfg, lines)["merge_every"] is None
 
 
 def test_a_start_that_dies_is_given_up_and_the_others_go_on(machine):

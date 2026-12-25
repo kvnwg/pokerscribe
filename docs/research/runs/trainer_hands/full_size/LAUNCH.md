@@ -3,7 +3,7 @@
 **Don't launch before the speed test on 64 cores has said yes** (`../../many_cores/LAUNCH.md`) and its strength check is read (`../../many_cores/README.md`, "The same strength"). The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 The first start stopped itself after 12 minutes (`RESULTS.md`): its $0.84 and this cap are the owner's $7 together.
 
-**0. The speed test's three numbers**, once, on a branch: threads, memory written first or not, and the speed for the discounts. The step takes them from the test's results and writes two files, `speed-test.json` and
+**0. The speed test's four numbers**, once, on a branch: threads, rounds between two merges, memory written first or not, and the speed for the discounts. The step takes them from the test's results and writes two files, `speed-test.json` and
 `hands-file.json`, which are then merged to main like any change. **If it says `NOTHING WRITTEN`, there is no training. If it says `ASK THE OWNER FIRST`, `PLAN.md`, "If the machine is slower than planned", has the figures for that question.** Step 2 refuses while the numbers aren't in.
 
 ```bash

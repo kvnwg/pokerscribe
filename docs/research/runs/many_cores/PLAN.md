@@ -16,14 +16,14 @@ time. Each *start* has new, untouched memory. The legs of a start run one after 
 | --- | --- | --- | --- |
 | `as-it-was` | As it comes | Today's way (64, 35), **with a profile**; the new way (64, 20); today's way again (64, 10) | Is tonight's jam there again, and does the new way end it on the same memory? |
 | `new` | As it comes | The new way (64, 35) | The new way from nothing |
-| `new-written` | Written first | The new way (64, 35), 60 more to warm up; then both ways on 64, 62, 48 and 32 (15 each); the locks alone (64, 15); merging every 16 and every 256 rounds (64, 15 each); the new way again (64, 15), **with a profile** | What written-first memory brings; how many threads; which part of the new way does the work |
+| `new-written` | Written first | The new way (64, 35), 60 more to warm up; then both ways on 64, 62, 48 and 32 (15 each); the locks alone (64, 15); merging every 16 and every 8 rounds (64, 15 each); the new way again (64, 15), **with a profile** | What written-first memory brings; how many threads; which part of the new way does the work; how often the threads can merge |
 | `count` | Written first | The new way (64, 15 and 48, 5), every update counted | Is every update there? |
 | `today-written` | Written first | Today's way (64, 35) | Would the memory alone have been enough? |
 
 Every leg writes rounds and nodes a second, waits a round, memory in use and in huge pages, page faults, and how often a thread was taken off its core. A profile is 10 seconds of `perf`, cut down to a small table of
 functions. If `perf` can't be installed within two minutes, the job goes on without it.
 
-**Today's way** is the trainer as launched, bit for bit the same on one thread. **The new way** is patient locks, and copies of the busiest rows in each thread, merged every 64 rounds.
+**Today's way** is the trainer as launched, bit for bit the same on one thread. **The new way** is patient locks, and copies of the busiest rows in each thread, merged every 64 rounds unless a leg says otherwise.
 
 ## What each result means, fixed beforehand
 
@@ -36,6 +36,7 @@ The job reads its own lines by these rules (`tools/many_cores/job.py`, `reading`
 | 78,000 to 150,000 | The lengths follow the clock, but the file would have half to nearly all of the training planned. The plan's sums first (`../trainer_hands/full_size/length.py`), then the owner |
 | Under 78,000 | Don't train. The profile says where the time goes |
 | Threads | The fewest within 3% of the best warm leg |
+| Rounds between two merges | The fewest of 64, 16 and 8 within 3% of the best of these three legs, which run one after the other. Merging more often makes the copies less old, so speed is the only reason not to (`README.md`, "What a lag costs") |
 | Memory written first | On, if a fresh start is at least 3% faster with it. Otherwise off: it takes its 99 GB at once |
 
 The other legs explain, and decide nothing. Three guesses are tested with them:

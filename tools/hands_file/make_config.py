@@ -4,7 +4,7 @@
     python3 -m tools.hands_file.make_config today|bigger OUT --launch     # with this checkout's commit
                                                                           # and the digests of the code
 
-It is tools/big_tree's config with another trainer and other lengths. Three numbers come from the speed test on 64 real cores
+It is tools/big_tree's config with another trainer and other lengths. Four numbers come from the speed test on 64 real cores
 (docs/research/runs/many_cores/) and stand in ``NUMBERS``, which ``full_size/prepare.py numbers`` writes. There is no launch before
 they are in."""
 from __future__ import annotations
@@ -23,7 +23,6 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 HANDS = 128
-SHARING = {"patient": True, "merge_every": 64}      # as in the speed test
 NUMBERS = os.path.join(ROOT, "docs", "research", "runs", "trainer_hands", "full_size", "speed-test.json")
 # minutes: the four files. speed: rounds a second expected on 64 cores once the memory is warm (the bigger tree's comes from NUMBERS). slowest:
 # below it the job stops, after the first stretch and again after the second file.
@@ -41,7 +40,7 @@ SHARE, STEPS, UNIT = 0.27, 40, 250000       # the discounts end at 27% of the tr
 
 
 def numbers() -> dict:
-    """``threads``, ``written_first`` and ``speed``. ``test``: the speed test's commit, or nothing while the three are guesses."""
+    """``threads``, ``merge_every``, ``written_first`` and ``speed``. ``test``: the speed test's commit, or nothing while the four are guesses."""
     with open(NUMBERS, encoding="utf-8") as f:
         return json.load(f)
 
@@ -66,7 +65,7 @@ def plan(tree: str, n: Optional[dict] = None) -> dict:
     # Twice the rounds expected: past that the numbers' largest value hasn't been looked at (PLAN.md).
     tr.update(minutes=list(t["minutes"]), slowest=t["slowest"], calibration={"after_seconds": t["calibration"]},
               max_iterations=int(2 * expected(tree, n) * t["minutes"][-1] * 60))
-    tr["trainer"].update(sharing=dict(SHARING), written_first=n["written_first"])
+    tr["trainer"].update(sharing={"patient": True, "merge_every": n["merge_every"]}, written_first=n["written_first"])
     spec = tr["trainer"]["spec"]
     spec["menu"] = t["menu"]
     spec.pop("limp")

@@ -208,10 +208,10 @@
       ]
      },
      {
-      "name": "new256-64",
+      "name": "new8-64",
       "threads": 64,
       "patient": true,
-      "merge_every": 256,
+      "merge_every": 8,
       "pieces": [
        15
       ]
@@ -324,6 +324,20 @@
    [
     "new-written",
     "today-32"
+   ]
+  ],
+  "merge": [
+   [
+    "new-written",
+    "new16-64"
+   ],
+   [
+    "new-written",
+    "new8-64"
+   ],
+   [
+    "new-written",
+    "new-64-again"
    ]
   ],
   "fresh_today": [

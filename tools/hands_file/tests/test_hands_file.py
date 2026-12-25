@@ -19,8 +19,8 @@ from tools.many_cores import make_config as SMC
 
 TREES = sorted(MC.TREES)
 # The speed test's numbers, these tests' own: whatever the real ones will be, nothing here changes.
-AS_PLANNED = {"test": "1" * 40, "verdict": "train", "threads": 64, "written_first": False, "speed": 155000}
-OTHERS = {**AS_PLANNED, "verdict": "ask", "threads": 48, "written_first": True, "speed": 100000}
+AS_PLANNED = {"test": "1" * 40, "verdict": "train", "threads": 64, "merge_every": 64, "written_first": False, "speed": 155000}
+OTHERS = {**AS_PLANNED, "verdict": "ask", "threads": 48, "merge_every": 16, "written_first": True, "speed": 100000}
 
 
 class Machine(T.Machine):
@@ -41,8 +41,8 @@ def machine(tmp_path):
 def test_the_plan_is_the_big_trees_with_another_trainer(tree, n):
     cfg, old, t = MC.plan(tree, n), BMC.plan(), MC.TREES[tree]
     new, before = cfg["training"]["trainer"], old["training"]["trainer"]
-    # The threads share the busiest rows in the way that the speed test timed. The test's three numbers go where they belong.
-    assert new.pop("sharing") == {"patient": True, "merge_every": 64} and new.pop("written_first") is n["written_first"]
+    # The threads share the busiest rows in the way that the speed test timed. The test's four numbers go where they belong.
+    assert new.pop("sharing") == {"patient": True, "merge_every": n["merge_every"]} and new.pop("written_first") is n["written_first"]
     spec, was = new["spec"], before["spec"]
     assert spec["training"].pop("every_hand") is True and spec["training"].pop("hands_per_deal") == 128
     assert spec["training"].pop("threads") == n["threads"] and was["training"].pop("threads") == cfg["training"]["cores"] == 64
@@ -294,12 +294,15 @@ def test_the_committed_config_is_the_plan():
         assert json.load(f) == MC.plan(prepare().TREE)
 
 
-def speeds(rates, fresh=(100000, 90000), lost=0):
-    """The speed test's own record, by its own reader. ``rates``: the new way's, by threads. ``fresh``: a start with its memory written first, and without."""
+def speeds(rates, fresh=(100000, 90000), lost=0, merge=()):
+    """The speed test's own record, by its own reader. ``rates``: the new way's, by threads. ``fresh``: a start with its memory written first, and without.
+    ``merge``: merging every 16, 8 and 64 rounds, if that was timed."""
     cfg = SMC.plan()
     legs = {("new-written", f"new-{n}"): (n, x) for n, x in rates.items()}
     legs.update({("new-written", "fresh"): (64, fresh[0]), ("new", "new-64"): (64, fresh[1])})
     lines = [{"event": "speed", "start": a, "leg": b, "threads": n, "rounds_per_second": x} for (a, b), (n, x) in legs.items()]
+    lines += [{"event": "speed", "start": a, "leg": b, "threads": 64, "merge_every": n, "rounds_per_second": x}
+              for (a, b), n, x in zip(cfg["read"]["merge"], (16, 8, 64), merge)]
     lines.append({"event": "updates", "start": "count", "added": {"regrets": 10, "strategies": 10}, "lost": {"regrets": lost, "strategies": 0.0}})
     return {"build": "2" * 40, "complete": True, "outcome": S.reading(cfg, lines)}
 
@@ -323,15 +326,17 @@ def kit(tmp_path, monkeypatch):
     return prep
 
 
-@pytest.mark.parametrize("rates, fresh, want, says", [
-    ({64: 171000, 62: 170000, 48: 150000, 32: 100000}, (100000, 90000), (62, True, 170000), "wrote 62 threads, memory written first: yes, 170,000"),
-    ({64: 99000, 62: 98000, 48: 97500, 32: 70000}, (90000, 90000), (48, False, 100000), "ASK THE OWNER FIRST"),
+@pytest.mark.parametrize("rates, merge, fresh, want, says", [
+    ({64: 171000, 62: 170000, 48: 150000, 32: 100000}, (168000, 160000, 171000), (100000, 90000), (62, 16, True, 170000),
+     "wrote 62 threads that merge every 16 rounds, memory written first: yes, 170,000"),
+    ({64: 99000, 62: 98000, 48: 97500, 32: 70000}, (90000, 91000), (90000, 90000), (48, 64, False, 100000), "ASK THE OWNER FIRST"),
 ])
-def test_the_speed_tests_three_numbers_go_in(kit, rates, fresh, want, says):
-    assert says in kit.write(speeds(rates, fresh))
+def test_the_speed_tests_four_numbers_go_in(kit, rates, merge, fresh, want, says):
+    assert says in kit.write(speeds(rates, fresh, merge=merge))
     n = MC.numbers()
-    assert (n["threads"], n["written_first"], n["speed"], n["test"]) == (*want, "2" * 40)
+    assert (n["threads"], n["merge_every"], n["written_first"], n["speed"], n["test"]) == (*want, "2" * 40)
     cfg = MC.plan("bigger")
+    assert cfg["training"]["trainer"]["sharing"]["merge_every"] == want[1]
     assert cfg == json.load(open(os.path.join(kit.HERE, "hands-file.json"))) and cfg["training"]["trainer"]["spec"]["training"]["threads"] == want[0]
     J.check_config({**cfg, "build": "0" * 40, "sources": {"python": J.python_sources()}})
 

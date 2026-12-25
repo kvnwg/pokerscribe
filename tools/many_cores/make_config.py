@@ -19,12 +19,13 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEED = 1317801          # one for every start: the same rounds in every way
-BEFORE = {"threads": 64, "written_first": False, "speed": 155000}       # the training's three numbers come from this test, so it can't read them
+# The training's four numbers come from this test, so it can't read them.
+BEFORE = {"threads": 64, "merge_every": 64, "written_first": False, "speed": 155000}
 TODAY, LOCK, NEW = (False, 0), (True, 0), (True, 64)      # patient, merge_every
 
 
 def leg(way: str, threads: int, *pieces: float, name: str = "") -> dict:
-    patient, every = {"today": TODAY, "lock": LOCK, "new": NEW, "new16": (True, 16), "new256": (True, 256)}[way]
+    patient, every = {"today": TODAY, "lock": LOCK, "new": NEW, "new16": (True, 16), "new8": (True, 8)}[way]
     return {"name": name or f"{way}-{threads}", "threads": threads, "patient": patient, "merge_every": every,
             "pieces": list(pieces)}
 
@@ -32,7 +33,7 @@ def leg(way: str, threads: int, *pieces: float, name: str = "") -> dict:
 def starts() -> List[dict]:
     warm = [leg("new", 64, 20, 20, 20, name="warming"), leg("new", 64, 15), leg("today", 64, 15), leg("new", 62, 15),
             leg("today", 62, 15), leg("new", 48, 15), leg("today", 48, 15), leg("new", 32, 15), leg("today", 32, 15),
-            leg("lock", 64, 15), leg("new16", 64, 15), leg("new256", 64, 15), leg("new", 64, 15, name="new-64-again")]
+            leg("lock", 64, 15), leg("new16", 64, 15), leg("new8", 64, 15), leg("new", 64, 15, name="new-64-again")]
     return [
         # Tonight's start again, and the new way on the same memory right after.
         {"name": "as-it-was", "legs": [leg("today", 64, 10, 10, 15), leg("new", 64, 10, 10), leg("today", 64, 10, name="today-64-again")]},
@@ -61,6 +62,7 @@ def plan() -> dict:
                     "legs": [["as-it-was", "today-64"], [w, "new-64-again"]]},
         "read": {"train": 150000, "ask": 78000, "updates": "count",
                  "new": [[w, f"new-{n}"] for n in (64, 62, 48, 32)], "today": [[w, f"today-{n}"] for n in (64, 62, 48, 32)],
+                 "merge": [[w, x] for x in ("new16-64", "new8-64", "new-64-again")],      # one after the other
                  "fresh_today": [["as-it-was", "today-64"]], "fresh_new": [["new", "new-64"]],
                  "fresh_written": [[w, "fresh"]]},
     }

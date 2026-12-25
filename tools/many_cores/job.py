@@ -63,7 +63,7 @@ def check_config(cfg: dict) -> None:
     need(len(legs) == sum(len(s["legs"]) for s in starts), "every leg has a name of its own in its start")
     named = [tuple(x) for x in cfg["profile"]["legs"]]
     read = cfg["read"]
-    named += [tuple(x) for k in ("new", "today", *FRESH) for x in read[k]]
+    named += [tuple(x) for k in ("new", "today", "merge", *FRESH) for x in read[k]]
     need(set(named) <= legs, "profile and read name legs of the plan")
     need(read["updates"] in names, "read names the start that counts the updates")
     need(0 < read["ask"] < read["train"], "two marks")
@@ -89,7 +89,8 @@ def ended(plan: dict, lines: Sequence[dict]) -> List[str]:
 
 def reading(cfg: dict, lines: Sequence[dict]) -> dict:
     """PLAN.md's rules, fixed beforehand. The speed read is the best leg of ``new``. The training gets the
-    fewest threads within 3% of it, and written-first memory if a fresh start is 3% faster with it."""
+    fewest threads within 3% of it, the fewest rounds between two merges within 3% of the best of
+    ``merge``, and written-first memory if a fresh start is 3% faster with it."""
     speed = {(x["start"], x["leg"]): x for x in lines if x.get("event") == "speed"}
     r = cfg["read"]
 
@@ -116,13 +117,18 @@ def reading(cfg: dict, lines: Sequence[dict]) -> dict:
         verdict, why = "ask", f"between {r['ask']:,} and {r['train']:,} rounds a second: the training's sums first, then the owner"
     else:
         verdict, why = "train", f"{r['train']:,} rounds a second or more: the training as planned"
-    threads = written = None
-    if top is not None:
-        legs = [speed[tuple(n)] for n in r["new"] if tuple(n) in speed]
-        threads = min(x["threads"] for x in legs if x["rounds_per_second"] >= 0.97 * top["rounds_per_second"])
+
+    def fewest(names, what: str) -> Optional[int]:
+        """Of the legs within 3% of the best."""
+        legs = [speed[tuple(n)] for n in names if tuple(n) in speed]
+        return min((x[what] for x in legs if x["rounds_per_second"] >= 0.97 * rate(names)), default=None)
+
+    written = None
     if fresh["fresh_new"] and fresh["fresh_written"]:
         written = fresh["fresh_written"] >= 1.03 * fresh["fresh_new"]
-    return {"verdict": verdict, "why": why, "rounds_per_second": top and top["rounds_per_second"], "threads": threads,
+    return {"verdict": verdict, "why": why, "rounds_per_second": top and top["rounds_per_second"], "threads": fewest(r["new"], "threads"),
+            # Half a comparison is none.
+            "merge_every": fewest(r["merge"], "merge_every") if all(tuple(n) in speed for n in r["merge"]) else None,
             "written_first": written, "lost": lost, "warm": {"new": rate(r["new"]), "today": rate(r["today"])}, "fresh": fresh}
 
 

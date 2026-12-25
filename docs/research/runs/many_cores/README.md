@@ -50,9 +50,34 @@ memory. The machine is shared: the same leg varies by up to a third on one threa
 
 Running (`strength.sh`): two trainings each way of the same length, against a stranger and against each other. The new way merges every 1,024 rounds there, so on 4 threads its numbers are as old as on 64 threads that merge every 64.
 
+## What a lag costs
+
+A thread plays from copies that lack the others' last rounds. **What that costs hangs on one number: how many times the busiest rows' strategies can change in a run, which is rounds / (threads x rounds between two merges).** Measured on a
+toy game, where the distance to perfect play can be computed (two-player Leduc, the full-size run's discounts and floor). The threads take turns there (`Mccfr::take_turns`), so the lag is exact and no busy machine can change it. The figure is how much
+further from perfect play a run ends than today's way, the average of several seeds:
+
+| Changes in the run | 64 threads, 100,000 rounds | 400,000 | 1.6 million |
+| --- | --- | --- | --- |
+| 98 | 0.359 (merging every 16 rounds) | 0.339 (every 64) | |
+| 391 | 0.103 (every 4) | 0.105 (every 16) | 0.101 (every 64) |
+| 781 | | 0.054 (every 8) | |
+| 1,562 | 0.019 (every 1) | | 0.031 (every 16) |
+| 3,125 | | | 0.017 (every 8) |
+| Today's way itself, from perfect play | 0.064 | 0.038 | 0.021 |
+
+- **The same number of changes costs the same**, whatever the length and the lag. Four times as many changes leave a bit more than a quarter of the cost: about 40 divided by the changes, a little more in the longest runs.
+- **4 threads cost about three quarters of what 64 cost** at the same number of changes. So the strength check above is a little kinder than the real machine.
+- **The full-size run makes 272,000 changes** (155,000 rounds a second for two hours, 64 threads, merging every 64 rounds). Drawn on from the table, that costs 0.00015 to 0.00025 on the toy game, a hundredth of what today's way lacks after the longest run here. This goes 87 times past the longest run
+  measured, and a toy game isn't poker.
+- **The first moments don't matter.** At most a sixteenth of the training so far may be missing. With a 256th instead, a run of 800,000 rounds ends in the same place (0.0310 and 0.0312; 0.0457 and 0.0455): the discounts wipe that phase out. So the sixteenth stays.
+
+**Merging more often is cheap on 4 cores** (the full-size game, legs of 7 seconds, two each and noisy): every 64 rounds 8,300 rounds a second, every 16 7,850, every 8 8,300, every 4 7,400; the waits rise from 0.02 a round to 0.04, 0.06 and 0.09, today's way has
+0.30. On 64 cores each busy row would be merged 2,400 times a second at 64 rounds, 9,700 at 16, 19,400 at 8, and at an estimated 5 to 8 millionths of a second each it would be locked 2%, 6% and 12% of the time. **So 16 and probably 8 should fit, and the speed test times both**:
+the training takes the fewest rounds within 3% of the best speed (`PLAN.md`).
+
 ## The training after this test
 
-**Its kit is built** (`../trainer_hands/full_size/`, "The second start: what changed"): the new way of sharing, one stop of 78,000 rounds a second, a name of its own and a cap of $6.15. Three numbers are missing, and
+**Its kit is built** (`../trainer_hands/full_size/`, "The second start: what changed"): the new way of sharing, one stop of 78,000 rounds a second, a name of its own and a cap of $6.15. Four numbers are missing, and
 nothing launches without them. After the speed test one step takes them from its results:
 
 ```bash

@@ -43,7 +43,7 @@ def result(folder: str) -> str:
     out += [f"note: {x}" for x in s["notes"]]
     if o["threads"]:
         first = {True: "on", False: "off", None: "not measured"}[o["written_first"]]
-        out.append(f"The training would get {o['threads']} threads, memory written first: {first}")
+        out.append(f"The training would get {o['threads']} threads that merge every {o['merge_every'] or 64} rounds, memory written first: {first}")
     out.append(f"{WHAT[o['verdict']]}: {o['why']}" + ("" if s["complete"] else " (the job didn't reach its end)"))
     return "\n".join(out)
 

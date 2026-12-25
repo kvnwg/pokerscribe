@@ -10,14 +10,14 @@ Reviewed by a fresh session (`REVIEW.md`). What came of each finding is at the e
 
 | | First start | Second start |
 | --- | --- | --- |
-| How the threads share rows | One copy of each, a lock around it | Each thread has its own copies of the 250 to 350 busiest and merges them every 64 rounds, and the locks are patient. No update is lost (`../../many_cores/README.md`) |
+| How the threads share rows | One copy of each, a lock around it | Each thread has its own copies of the 250 to 350 busiest and merges them every 64, 16 or 8 rounds, whichever the speed test says, and the locks are patient. No update is lost (`../../many_cores/README.md`) |
 | Threads | 64 | What the speed test says, 32 to 64. The matches still use all cores |
 | Memory | Touched as the training gets there | Written before the first round, if the speed test says that it is faster |
 | The speed that the discounts count with | 155,000 | What the speed test says |
 | The stop at minute 12 | 40,000 | **78,000**, as after the second file. A slower run would end there anyway, $1.84 later |
 | Name and cap | `hands-file-1`, $7 | `hands-file-2`, **$6.15**. With the $0.84 spent, that is the owner's $7. Settings files and a results folder of its own, so the old name and cap can't come back |
 
-**Three numbers are still guesses: threads, memory, speed.** `prepare.py numbers` takes them from the speed test's results, and nothing launches before. Lengths, matches, looks, seeds and the way to the exam are unchanged.
+**Four numbers are still guesses: threads, rounds between two merges, memory, speed.** `prepare.py numbers` takes them from the speed test's results, and nothing launches before. Lengths, matches, looks, seeds and the way to the exam are unchanged.
 
 ## What the money buys
 
