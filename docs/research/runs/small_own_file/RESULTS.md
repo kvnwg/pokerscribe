@@ -5,7 +5,7 @@
 
 - **Same name in our programs:** `blueprint:FILE?tables=DIR`. The first bytes say which kind of file it is. Old files play as before.
 - **Nothing is adopted here.** It is a way to store a file, not a new version of a bot.
-- **The next step** is the owner's, in three steps: `docs/PLAY_TABLE.md`, "Our full-size bot, in the small form".
+- **The next step** is the owner's: `docs/PLAY_OUR_BEST_BOT.md`, four steps on the Mac, and four on a PC after the bot has come to the Mac.
 
 ## How small?
 
