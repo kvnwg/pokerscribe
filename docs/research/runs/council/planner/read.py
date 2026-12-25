@@ -13,6 +13,8 @@
         play a hand out of one account, a council that opens at P and a second file alone at c (../two_files): the lowest safe pairs. BOOKED: what a strike
         itself is booked a hand, open and on the second file, more than at five strong files (`gifts`). Needs numpy
     python docs/research/runs/council/planner/read.py gifts OPEN=PLAIN [OPEN=PLAIN ...]    that figure, from rows of `planner` on the same cards
+    python docs/research/runs/council/planner/read.py equal FOLDER FORM FORM [FORM ...]    on paper: the lowest P at which the other forms are as safe as the first
+        at its own (`form_of` says how a form is written)
     python docs/research/runs/council/planner/read.py weak FOLDER [BLOCK]       the account's forms, or V2, at the weak tables (weak.sh, v2.sh)
     python docs/research/runs/council/planner/read.py files FOLDER BLOCK BLOCK [BLOCK]    V2's test by lab file (V2_TEST.md, "Three machines")
     python docs/research/runs/council/planner/read.py struck FOLDER     V2's own strikes beside V1b's (v2.sh)
@@ -328,6 +330,74 @@ def modes(folder, strike, error, second, its, credit="5", hands="300", *booked_m
         print(f"  no second file, P {P:.2f}: full freedom {free(P, 9.0, strike, 0.0):+.1f} ({wider(max(free(P, 9.0, strike, 0.0, push) for push in PUSH), P, 9.0, strike, 0.0):+.1f})")
 
 
+class Paper:
+    """What somebody who plans a session wins more than from five plain files, bb/100, by the payers of FOLDER (`,` between several): the sums of `modes` for any form."""
+
+    def __init__(self, folder, hands=300):
+        self.names, self.hands = ["trap6", "books_trap6_0.5", "books_trap6_1"], hands
+        tables = {n: {s: h for one in folder.split(",") if (Path(one) / f"{n}.csv").exists() for s, h in rows(Path(one) / f"{n}.csv").items()} for n in self.names}
+        some = sorted(set.intersection(*(set(t) for t in tables.values())))
+        get = lambda n, key: np.array([[float(r[key]) for r in tables[n][s][:hands]] for s in some])
+        self.booked, won = {n: get(n, "booked") for n in self.names}, {n: get(n, "won") for n in self.names}
+        gave = {n: (won["trap6"] - won[n]).mean(1) for n in self.names}
+        self.cost = {n: (g.mean(), g.std(ddof=1) / len(g) ** 0.5) for n, g in gave.items()}
+        self.steps, self.sessions = {n: in_steps(self.booked[n].ravel()) for n in self.names}, len(some)
+
+    def free(self, form, push=(0, 0, 0, 0), far=(0, 0)):
+        """The best plan with full freedom, with the errors pushed."""
+        f = form
+        cheaper = (0.0, 1.96 * push[2] * self.cost[self.names[1]][1], 1.96 * push[3] * self.cost[self.names[2]][1])
+        chances = [(x - self.cost[n][0], *self.steps[n]) for n, x in zip(self.names, cheaper)]
+        more = (f["booked"][0] + far[0] * f["booked"][1], f["its-booked"][0] + far[1] * f["its-booked"][1])
+        return 100 * free_plan(chances, 5 * f["P"], 5 * f["c"], f["strike"][0] + 1.96 * push[0] * f["strike"][1], f["second"][0] + 1.96 * push[1] * f["second"][1], self.hands, f["credit"], more=more)
+
+    def worth(self, form):
+        """The middle and the upper 95% bound of the best plan."""
+        f, middle, top = form, -1e9, -1e9
+        for n in self.names:
+            for how in USES:
+                o, t = use(self.booked[n], 5 * f["P"], 5 * f["c"], f["credit"], how, (f["booked"][0], f["its-booked"][0]))
+                m = o * f["strike"][0] + t * f["second"][0] - self.cost[n][0]
+                middle, top = max(middle, 100 * m), max(top, 100 * (m + 1.96 * ((o * f["strike"][1]) ** 2 + (t * f["second"][1]) ** 2 + self.cost[n][1] ** 2) ** 0.5))
+        free = self.free(f)
+        top = max(top, *(self.free(f, push) for push in PUSH if f["second"][1] or push[1] == 0))
+        far = [self.free(f, far=x) - free for x, e in (((1.96, 0), f["booked"][1]), ((0, 1.96), f["its-booked"][1])) if e]
+        return max(middle, free), free + (max(0.0, top - free) ** 2 + sum(max(0.0, x) ** 2 for x in far)) ** 0.5
+
+
+NEVER = 1e3     # a price that no account covers
+
+
+def form_of(words):
+    """NAME,P=0.06,credit=7.5,strike=0.298/0.066,booked=0.03/0.03,c=0.05,second=0.137/0.014,its-booked=0/0: figures in blinds a hand, with their errors."""
+    name, *rest = words.split(",")
+    form = {"name": name, "P": None, "c": NEVER, "credit": 5.0, "strike": (0.0, 0.0), "booked": (0.0, 0.0), "second": (0.0, 0.0), "its-booked": (0.0, 0.0)}
+    for key, value in (x.split("=") for x in rest):
+        assert key in form, key
+        form[key] = tuple(float(x) for x in value.split("/")) if "/" in value else float(value)
+    return form
+
+
+def equal(folder, first, *others):
+    """The lowest P at which each other form is as safe as the first one at its own: the upper bound of the best plan isn't higher."""
+    paper, first = Paper(folder), form_of(first)
+    middle, bar = paper.worth(first)
+    print(f"{paper.sessions} sessions of payers. {first['name']} at {first['P']:.2f}: {middle:+.1f}, upper bound {bar:+.1f} bb/100", flush=True)
+    for words in others:
+        form, tried = form_of(words), {}
+        if form["P"] is not None:
+            print(f"{form['name']} at {form['P']:.2f}: {'{:+.1f}, upper bound {:+.1f}'.format(*paper.worth(form))}", flush=True)
+            continue
+        low, high = 2, 80       # cents; the bound falls with the price
+        while low < high:
+            cent = (low + high) // 2
+            tried[cent] = paper.worth({**form, "P": cent / 100})
+            low, high = (low, cent) if tried[cent][1] <= bar else (cent + 1, high)
+        for cent in (low - 1, low + 1): tried.setdefault(cent, paper.worth({**form, "P": cent / 100}))
+        tried.setdefault(low, paper.worth({**form, "P": low / 100}))
+        print(f"{words}\n    as safe from {low / 100:.2f} on: " + ", ".join(f"0.{c:02} {m:+.1f} ({t:+.1f})" for c, (m, t) in sorted(tried.items())), flush=True)
+
+
 def gifts(*pairs):
     """OPEN=PLAIN ...: rows of `planner` where the councils were open, or the second file played, and of the same striker with the same cards against five
     strong files. For each pair what a hand books more and what it wins more, by session; the last lines take all pairs of a striker together."""
@@ -506,4 +576,4 @@ def plan(folder, price, strike, hands, out=None):
 
 
 if __name__ == "__main__":
-    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "modes": modes, "gifts": gifts, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])
+    {"payers": payers, "plan": plan, "live": live, "prices": prices, "strikes": strikes, "shapes": shapes, "modes": modes, "gifts": gifts, "equal": equal, "weak": weak, "files": files, "without": without, "struck": struck}[sys.argv[1]](*sys.argv[2:])

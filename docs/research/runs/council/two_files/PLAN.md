@@ -2,7 +2,16 @@
 
 **The plan, written on 25 December 2026, 18:32 UTC, before the switch was built. The rule was changed at 19:20 and at 20:32 UTC, both times after an outside review and before any figure** (list at the end). Nothing is launched and nothing is adopted by this.
 
-**TWO FILES: READY, 20:49 UTC.** The switch, its tests and the one script stand, and every step but the last ones of the attackers has run through on practice files. **...kgx9z can start now with its first command below.** The strikes at today's bot are being played here. The prices follow from them at about 21:30 UTC. No figure has been read.
+> **TWO FILES, ONE READING, 21:20 UTC.** The owner asks for speed. So there is one reading instead of two, with two files fixed in advance: `gr10` and `td20`. This was decided at 21:06 UTC, **before anybody had seen a figure of the switch.** Where the text below still speaks of two readings, this box and "The one reading" go first.
+>
+> **One command a machine.** It builds, plays today's bot, waits for the prices, plays the rest on the same cards and packs the rows. Machines 2 and 4 can start now.
+>
+> ```
+> git fetch origin claude/better-reading-1 && git worktree add --detach ~/two-switch FETCH_HEAD && cd ~/two-switch
+> ME=M4 nohup bash docs/research/runs/council/two_files/two_files.sh all > ~/two.txt 2>&1 &
+> ```
+>
+> `ME` is `M4`, `M2`, `M5`, `M1` or `kgx9z`. Machines 1 and 5 have their own base: `ME=M5 MWI=/path/mwi-1.bps K60=/path/k60 ...`. Nobody opens a row before everything is played.
 
 **Like you're five.** We have two brains for one player. One is careful. The other has practised with bad players: it takes more money from them, but a clever player can trick it. A referee decides at the start of each hand which brain plays. The second one plays only if everybody still in is surely not like us and has already given money away.
 
@@ -73,7 +82,29 @@ One program says how much more somebody wins who plans a whole session around ou
 
 **The switch is priced like the council's moves.** At our first decision of every hand that FILE2 plays, the whole hand is played 60 times by each file, against the very players and cards at the table. The council's changes are priced as always, from the home of that hand. The two together are all that an arm wins more than our strong file, without most of the luck: in a try-out the switch had an error of 2.4 bb/100 after 16 sessions, where chips needed about 100. The chips really won stand beside it.
 
-## The first reading: which level
+## The one reading *(21:20 UTC, in place of the first and the second)*
+
+**Four candidates:** `T:gr10`, `V:gr10`, `T:td20`, `V:td20`. `gr20` loses 8 to 10 among strong strangers, so line f would stop it, and `td10` wins half of `td20`. Both levels were chosen from the plain files' figures alone.
+
+**All machines play this one reading, each its own sessions,** so no two share a hand. Files of both labs count together. Every difference is taken on one machine, on the same cards, and then pooled by session. The machines' own figures stand beside it.
+
+| Machine | Files | Honest tables, blocks of 20 | Related tables | Strangers | The exam's seating |
+| --- | --- | --- | --- | --- | --- |
+| ...kgx9z | `gr10`, `td20`, first lab | 20, 21 | 20 to 22 | | |
+| M4 | `gr10` | 0 to 3 | | 0 to 5 | |
+| M5 | `gr10`, second training | 4 to 6 | | | 0 to 3 |
+| M2 | `td20` | 10 to 13 | | 10 to 15 | |
+| M1 | `td20`, second training | 14 to 16 | | | 10 to 13 |
+| **Each file together** | | **180 sessions a kind** | **60** | **120** | **80 a kind** |
+
+- Today's bot and V2= play on all those cards too.
+- **Prices:** the shortcut for everybody (the open council's strike plus the plain file's, both errors in), from the strikes played here, the same on every machine. What attackers win from five plain files is the first lab's figure; it is the higher one of the two labs.
+- **Line c at the end:** the candidates' own strikes are played beside the tables. If one asks for a higher price than was played, that candidate is played again at its price before anything is read.
+- Line e and the strikes are played here and on ...KidQF's machine, if it is free.
+- `gut` is played like the others.
+- **The holes I see.** Each training is one draw of luck, and the errors hold only the luck of the cards. Two or three trainings a file stand beside each other; if they disagree by more than their errors, I say so. And with four candidates the best one's figure is a little too good.
+
+## The first reading: which level *(replaced)*
 
 `gut` stays shut. Each candidate plays at its file's two honest open tables, in blocks of 40 sessions of 300 hands.
 
@@ -82,7 +113,7 @@ One program says how much more somebody wins who plans a whole session around ou
 - If nobody is ahead of today's bot, it stops there.
 - If a level fails only d or the strong side of f and would else be the best: one surer gate for FILE2, 99%, or a higher c, on these open seeds, before the second reading.
 
-## The second reading: the rule
+## The rule *(it stands; "second reading" is now the one reading)*
 
 Fresh cards and players, prices worked out anew, on the second lab's files (60 card groups, other trainings). Read once. **A candidate passes if all of this holds:**
 

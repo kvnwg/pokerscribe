@@ -153,7 +153,7 @@ class Account:
                 top = max(top, 100 * (o * strike[0] + t * second[0] - cost + 1.96 * ((o * strike[1]) ** 2 + (t * second[1]) ** 2 + its**2) ** 0.5))
         return top
 
-    def free(self, jobs, credit):
+    def free(self, jobs, credit, hands=None):
         """`PLANNER.free_plan` for each of `jobs`: (P, c, what a hand wins open, with the second file, what it books on top in both, what the two payers save), bb/100."""
         np = self.np
         whole, small, S, T, more_o, more_t, half, one = (np.array(x, dtype=float) for x in zip(*jobs))
@@ -165,14 +165,20 @@ class Account:
             ways.append((gain, np.maximum(left, 0), np.maximum(left + 1, 0), np.maximum(0.0, more / self.step - down), account * self.step >= price - 1e-9))
         saves = [0 * S - self.cost[self.names[0]][0], half - self.cost[self.names[1]][0], one - self.cost[self.names[2]][0]]
         value = np.zeros((self.size, len(jobs)))
-        for _ in range(self.hands):
+        hands = hands or self.hands
+        for _ in range(hands):
             best = np.full_like(value, -np.inf)
             for m, saved in zip(self.next, saves):
                 after = m @ value
                 for gain, left, above, part, may in ways:
                     best = np.maximum(best, np.where(may, saved + gain + (1 - part) * after[left, k] + part * after[above, k], -np.inf))
             value = best
-        return 100 * value[int(round(credit / self.step))] / self.hands
+        return 100 * value[int(round(credit / self.step))] / hands
+
+    def names_worth(self, whole, small, strike, second, credit):
+        """In words: what the best plan wins, in the middle, in a stay of a few hands under a new name, if the gate is open from the first hand."""
+        job = whole, small, strike[0], second[0], strike[2], second[2], 0, 0
+        return "who comes back under a new name after 10, 25, 50 hands: " + ", ".join(f"{self.free([job], credit, n)[0]:+.0f}" for n in (10, 25, 50))
 
     def bound(self, whole, small, strike, second, credit, line=None):
         """The upper 95% bound of the best plan at P and c, whatever payer and whatever use of the account, also with full freedom. With `line` it stops as soon as it is above."""
@@ -227,9 +233,12 @@ def prices(folder, attacks, base, *files):
     tell = lambda x: f"wins {show(x[:2], 3)} more, booked {x[2]:+.3f} ± {x[3]:.3f} more"
     print(f"# today's bot, open: {none['T'][4]} {tell(none['T'])}")
     print(f"base T - {TODAY:.2f} {now:+.1f}")
+    print("#   " + account.names_worth(TODAY, NEVER, none["T"], NOTHING, CREDIT["T"]))
     got = pair(account, "V", none["V"], None, now)
-    print(f"# the next council without a second file, open: {none['V'][4]} {tell(none['V'])}. For a bound under +5 it needs P " + "{:.2f}, today's words {:.2f}".format(*(pair(account, f, none[f], None, BAR)[0] for f in "VT")))
-    print(f"base V - {got[0]:.2f} {got[2]:+.1f}")
+    under = {f: pair(account, f, none[f], None, BAR) for f in CREDIT}
+    under = {f: f"P {x[0]:.2f}" if x else f"more than P {CENTS[-1]:.2f}" for f, x in under.items()}
+    print(f"# the next council without a second file, open: {none['V'][4]} {tell(none['V'])}. For a bound under +5 it needs {under['V']}, today's words {under['T']}")
+    print(f"base V - {got[0]:.2f} {got[2]:+.1f}\n#   {account.names_worth(got[0], NEVER, none['V'], NOTHING, CREDIT['V'])}" if got else "base V none none")
     for name in files:
         seen = attacked(folder, attacks, base, name)
         who = max(seen, key=lambda w: danger(seen[w]))
@@ -247,6 +256,7 @@ def prices(folder, attacks, base, *files):
             five = pair(account, form, strike, x, BAR)
             print(f"{name} {form} {c:.2f} {P_:.2f} {bound:+.1f}")
             print(f"#   an open hand on top of it: {strike[4]} {tell(strike)} ({how}). For a bound under +5: " + ("no pair" if not five else f"P {five[0]:.2f}, c {five[1]:.2f}"))
+            print("#   " + account.names_worth(P_, c, strike, x, CREDIT[form]))
 
 
 def priced_at(folder):

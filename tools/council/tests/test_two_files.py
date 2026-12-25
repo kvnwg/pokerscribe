@@ -181,3 +181,12 @@ def test_the_prices_make_a_candidate_as_safe_as_todays_bot_and_not_dearer(tmp_pa
     # A strike on the second file that was measured goes first.
     attacks(folder, {"T-td99": 0.9})
     assert float([r.split() for r in said(read.prices, str(folder), str(folder), "e0", "td99").splitlines() if r.startswith("td99 T")][0][3]) > whole["T"]
+
+
+def test_a_strike_that_no_price_covers_is_said_and_not_played(tmp_path, monkeypatch):
+    monkeypatch.setattr(read, "Account", functools.partial(read.Account, hands=40, most=9.0))
+    folder = attacks(paid(tmp_path / "a", 8), {"T-base": 0.3, "V-base": 90.0})
+    text = said(read.prices, str(folder), str(folder), "e0", "td99")
+    (folder / "prices.txt").write_text(text)
+    assert "it needs more than P 0.60" in text and "base V none none" in text and "td99 V none none" in text
+    assert set(read.priced_at(folder)) == {("T", "base"), ("T", "td99")}
