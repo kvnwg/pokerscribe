@@ -12381,6 +12381,8 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **Saved states no longer have to fit on the disk four times.** The trainer looks for room and puts a save off while there is none (`CHECKPOINTS_ON_DISK` in tools/cloud). A second thread writes them, 1.5 times as fast, the same bytes.
 - **Speed:** `wide` makes about 0.77 of today's rounds a second, `between` about 0.89 (4 threads, 10 card groups, 100 seconds from nothing).
 - **A second attacker plays the last file:** off6, who also raises half the pot and two pots. It stops nothing.
+- **The dry run passed with both trees,** the second attacker included. The first try found that a strategy file didn't look for room on the disk; it does now. The real tree with 200 card groups was trained for 60 rounds here, and its strategy file (22.8 GB) has every touched number right.
+- **A fresh reader found seven things, all fixed.** The worst: the second attacker lacked its play before the flop, and every good run would have ended as failed.
 - **What the kits share is one module now** (`tools/full_size/kit.py`, `rehearsal.py`).
 
 ## Weak players at the practice table, at full size: the kit (25 Dec 2026, $0)

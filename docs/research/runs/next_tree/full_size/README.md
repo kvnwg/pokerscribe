@@ -1,6 +1,6 @@
 # The next tree at full size: the kit
 
-**Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December; a first look at one pair of four had `wide` not ahead, -0.16 ± 0.22 among strong files). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. $0 spent.
+**Status: ready to be read, not to be launched.** The lab hasn't chosen a form yet (`claude/next-tree-1`, its reading is expected about 17:50 UTC on 25 December; a first look at one pair of four had `wide` not ahead, -0.16 ± 0.22 among strong files). `form.json` is empty until then, and no step of `LAUNCH.md` runs without it. **The dry run has passed with both forms** (`dry_run/`), and a fresh reader's findings are fixed (`REVIEW.md`). $0 spent.
 
 **Like you're five.** Our best bot, `big-tree`, knows only a few bet sizes. When somebody bets a size it doesn't know, it pretends it was one that it knows, and that costs it money. This training gives it more sizes to know. Everything else is the same as in `big-tree`'s own training. Then we let both play and see which one is better.
 
@@ -32,10 +32,11 @@ The lab's plan says $6 and $4. It left out the matches, the attackers and the up
 | Memory in all | 110.8 GB | about 152 GB | Estimated |
 | **The machine** | c4a-highcpu-64, 128 GB | **c4a-standard-64, 256 GB** | |
 | Price of the machine, Spot | $1.45 an hour | $1.71 an hour, **$1.94 with its disk** | Google's page, 25 December |
-| A strategy file | 16.5 GB | 22.8 GB | Estimated |
+| A strategy file | 16.5 GB | 22.8 GB | One was written here |
 | Rounds a second | 198,613 | **about 0.77 of that** | Measured here for `wide`, on 4 threads with 10 card groups (`speed/`). The lab measured 0.78, with 42 groups against 60 |
 
 - **It can't run out of memory in the middle.** All 137 GB are taken and written before the first round.
+- **Numbers past the old end are found again.** This is the first tree with over 2^33 places, 3 billion more than `big-tree`. The real one with 200 groups was trained for 60 rounds here, its file written, and every one of the 72,536 situations that had been touched read back: none differs (`dry_run/README.md`).
 - **The disk was the problem, and it is solved.** The project may use 500 GB. The old rule wanted four saved states on it, which is 552 GB alone. Two are enough now: **the trainer looks for room before it saves, and puts a save off while there is none.** Only the last save waits.
 - **A save has to be fast.** Google gives two minutes before it takes a Spot machine away. A state of 137 GB took 96 seconds here just to be put together and written into memory. Now a second thread writes while the first one puts together: 64 seconds, the same bytes. The disk is ordered fast enough for that (2,400 MB a second, about $0.10 an hour more).
 - **145 card groups on the smaller machine** would save about a dollar. It needs new card tables, and nobody has read what fewer groups cost at full size. Not prepared.
@@ -111,6 +112,7 @@ A job of its own, with its own yes and cap, and the manager's judging seeds. The
 | `tools/full_size/job.py`, `kit.py`, `rehearsal.py` | The job, and what all its kits share. The next kit needs a config maker of about 100 lines, this folder's small files, and tests for what is new |
 | `form.json`, `next-tree-full.json` | The form and the length (empty until step 0), and the plan |
 | `prepare.py`, `cloud-next-tree-1.env.example`, `LAUNCH.md` | The launch steps |
-| `dry_run/`, `speed/` | The dry run and its report, and the speed test |
+| `REVIEW.md` | What a fresh reader found, and what came of it |
+| `dry_run/`, `speed/` | The dry run and its report, the check with 200 groups, and the speed test |
 
 Seeds: the block "hands-file-3" (`docs/research/seeds.json`), whose numbers no paid run has used: the training 1,318,276, its matches 1,318,277 to 1,318,280, fcpa6 1,318,282, off6 1,318,295; the dry run 1,318,293 and 1,318,294; the speed test 1,318,292. No judging or held-out seed is used.
