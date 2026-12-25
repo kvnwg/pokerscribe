@@ -217,6 +217,7 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "eval",
  "exam",
  "gut",
@@ -225,6 +226,7 @@ dependencies = [
  "nlhe",
  "outside",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]
@@ -315,6 +317,7 @@ dependencies = [
  "blueprint",
  "council",
  "eval",
+ "folk",
  "lbr",
  "nlhe",
  "outside",

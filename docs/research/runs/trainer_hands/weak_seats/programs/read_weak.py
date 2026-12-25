@@ -1,0 +1,63 @@
+"""python3 -I read_weak.py FOLDER BASE FILE...    what lab.sh judged: every FILE minus BASE on the same cards, bb/100, ± one standard error of the cards alone.
+With a05, a10, a20, gr10 and td10 there it also reads the plan's rule (../README.md): the unrelated gain, the honest share, and which form is chosen."""
+import array, csv, glob, json, math, os, sys
+
+KINDS = ("formula", "amateur", "learned", "folk")
+UNRELATED = {"learned": "gr10", "folk": "gr10", "formula": "td10", "amateur": "td10"}   # who never practised with that table's maker
+TREMBLE = [(0.0, 0.0), (0.10, 0.99), (1.34, 9.95)]   # its best points: loses alone among strangers, gains at the exam's three kinds (../../tremble/README.md, 10:13 UTC)
+
+def mean(v): m = math.fsum(v) / len(v); return m, math.sqrt(math.fsum((x - m) ** 2 for x in v) / (len(v) - 1) / len(v))
+def show(x): return f"{x[0]:+.2f} ± {x[1]:.2f}" if x else "not read"
+def edge(o, x):
+    """By deal: the file alone among five strangers, and a stranger alone among five of it. Each is read by itself."""
+    alone, other = {}, {}
+    for p in glob.glob(f"{o}/duel-{x}-*.f32"):
+        a, start = array.array("f", open(p, "rb").read()), int(p.rsplit("-", 1)[1][:-4])
+        for i in range(len(a) // 2): alone[start + i], other[start + i] = 100 * a[2 * i], 100 * a[2 * i + 1]
+    assert alone, f"no duel of {x}"; return alone, other
+def six(o, x):
+    p = f"{o}/fcpa6-{x}-time.csv"
+    return {int(q["deal"]): float(q["a6"]) / 6 for q in ({k.lower(): v for k, v in l.items()} for l in csv.DictReader(open(p)))} if os.path.exists(p) else None
+def minus(a, b): assert a.keys() == b.keys(), "not the same deals"; return mean([a[k] - b[k] for k in a])
+def weak(o, base):
+    """Each kind: every file's own result, how it enters pots, and its difference to the base."""
+    r = {t: {"files": {}, "minus": {}} for t in KINDS}
+    for t in KINDS:
+        for p in sorted(glob.glob(f"{o}/weak-{t}.*.json")):
+            d = json.loads(open(p).read().strip().splitlines()[-1]); assert not any(f["illegal_at_the_table"] for f in d["files"].values())
+            for x, f in d["files"].items(): assert r[t]["files"].setdefault(x, f)["bb_per_100"] == f["bb_per_100"], "a file in two groups must get the same"
+            for x, m in d["minus"].items():
+                a, b = x.split(" minus ")
+                if b == f"{base}-time": r[t]["minus"][a[:-5]] = m
+    return r
+def over(rows): return sum(x[0] for x in rows) / len(rows), sum(x[1] for x in rows) / len(rows)   # tables that share cards: errors added straight
+
+def main():
+    o, base, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+    E, S, W = {x: edge(o, x) for x in [base] + files}, {x: six(o, x) for x in [base] + files}, weak(o, base)
+    own = lambda x, t: W[t]["files"][f"{x}-time"]["bb_per_100"]
+    print(f"{base} itself: alone among strangers {show(mean(list(E[base][0].values())))}, a stranger among five of it {show(mean(list(E[base][1].values())))}, fcpa6 wins {show(mean(list(S[base].values())) if S[base] else None)}, " + ", ".join(f"{t} {show(own(base, t))}" for t in KINDS))
+    print(f"\n| Minus {base} | Alone among strangers | A stranger among five of it (less is better) | fcpa6 wins more (less is better) | The exam's three kinds | " + " | ".join(KINDS) + " |\n| --- |" + " --- |" * 8)
+    F = {}
+    for x in files:
+        F[x] = {"alone": minus(E[x][0], E[base][0]), "other": minus(E[x][1], E[base][1]), "fcpa6": minus(S[x], S[base]) if S[x] else None, **{t: W[t]["minus"][x] for t in KINDS}}
+        print(f"| {x} | {show(F[x]['alone'])} | {show(F[x]['other'])} | {show(F[x]['fcpa6'])} | {show(over([F[x][t] for t in KINDS[:3]]))} | " + " | ".join(show(F[x][t]) for t in KINDS) + " |")
+    print("\n| First in, nobody before it: limps, raises (%) | under the gun | second | third | button | small blind |\n| --- |" + " --- |" * 5)
+    for x in [base] + files: print(f"| {x} | " + " | ".join(f"{100 * s[1]:.0f}, {100 * s[2]:.0f}" for s in W["formula"]["files"][f"{x}-time"]["first_in_fold_limp_raise"]) + " |")
+    if not {"a10", "gr10", "td10"} <= F.keys(): return
+    U, U3 = over([F[w][t] for t, w in UNRELATED.items()]), over([F[UNRELATED[t]][t] for t in KINDS[:3]])
+    A, A3 = over([F["a10"][t] for t in KINDS]), over([F["a10"][t] for t in KINDS[:3]])
+    share, share3 = U[0] / A[0], U3[0] / A3[0]
+    print(f"\nUnrelated gain at p = 0.1: {show(U)} (the exam's three kinds {show(U3)}). a10's own gain at the same tables {show(A)} ({show(A3)}). Honest share {share:.2f} ({share3:.2f})")
+    def curve(loss):
+        for (a, b), (c, d) in zip(TREMBLE, TREMBLE[1:]):
+            if loss <= c: return b + (d - b) * (max(loss, 0) - a) / (c - a)
+        return TREMBLE[-1][1]
+    left = []
+    for x in [x for x in ("a05", "a10", "a20") if x in F]:
+        f = F[x]; gain, gain3 = share * over([f[t] for t in KINDS])[0], share3 * over([f[t] for t in KINDS[:3]])[0]
+        ok = [f["alone"][0] >= -0.4, f["other"][0] <= 0.4, f["fcpa6"] is not None and f["fcpa6"][0] <= 4]; c = curve(-f["alone"][0])
+        print(f"{x}: unrelated gain {gain:+.2f}; alone {'holds' if ok[0] else 'FAILS'}, a stranger among five {'holds' if ok[1] else 'FAILS'}, fcpa6 {'holds' if ok[2] else 'FAILS'}. At the exam's three kinds {gain3:+.2f}, the trembling hand for the same loss {c:+.2f}: {'above' if gain3 >= 1.5 * c and gain3 >= c + 1 else 'NOT ABOVE'} the curve")
+        if all(ok): left.append((gain, x))
+    print("THE RULE CHOOSES " + (max(left)[1] if left else "NONE"))
+if __name__ == "__main__": main()

@@ -65,6 +65,7 @@ pub mod stream;
 pub mod table_match;
 pub mod table_play;
 pub mod train;
+pub mod weak_seats;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
 pub use file::{
@@ -89,3 +90,4 @@ pub use train::{
     peak_resident_bytes, resident_bytes, BlueprintGame, Progress, Run, RunSpec, Session,
     TableBlueprintGame, TableRun, Trainer, Watch, MAX_TABLE_DECISIONS,
 };
+pub use weak_seats::{WeakPlayers, WeakSeats};

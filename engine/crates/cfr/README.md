@@ -413,6 +413,12 @@ the tree, and they carry less luck.
   counts its strategy over the chance it was drawn with, and the updates behind it as much plus a least
   weight: nearly the game itself. Off, a run is bit for bit the one without it. A checkpoint doesn't
   record it. `tests/tremble.rs`; what it does to a file: `docs/research/runs/trainer_hands/tremble/`.
+- **Visitors** (`Mccfr::set_visitors`, the traits `Visitors` and `Visiting`, off by default, an experiment):
+  for a whole deal some of the others may be played from outside, by somebody else's rules. They learn
+  nothing and add nothing to the average, and the traversing player isn't told who they are. So the play that
+  comes out answers the mixture of itself and of them (the restricted Nash response). One move is drawn for each
+  decision of another player, so a visitor is only asked about its own two cards. Off, a run is bit for bit the
+  one without them. A checkpoint doesn't record them. `tests/visitors.rs`; who visits: `blueprint::WeakSeats`.
 
 `tests/every_hand.rs` checks it against a slow version that plays each hand by itself in 64-bit
 numbers, and against known answers:

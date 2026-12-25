@@ -71,7 +71,7 @@ I call it the unrelated gain. **The honest share** is that gain divided by a10's
 
 If none is left, the answer for these forms is no. One smaller p may then be tried (0.02), decided by these same figures. If that fails too, there is no reading.
 
-**2. Is it above the trembling hand's curve?** The curve is a straight line between the trembling hand's points (what it loses alone among strangers, what it gains at the three weak kinds) and 0. For the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
+**2. Is it above the trembling hand's curve?** The curve joins 0 and the trembling hand's best points by straight lines (what it loses alone among strangers, what it gains at the three weak kinds): 0.10 and 0.99, then 1.34 and 9.95. Its two smaller trembles aren't read yet. They join the curve if they lie above it. For the same loss, the unrelated gain must be at least 1.5 times the curve's and at least 1 bb/100 more. One training's luck is about 0.05 among strangers, 0.3 at the weak kinds and 1.3 for fcpa6.
 The trembling hand never read the folk, so for this comparison the unrelated gain at the exam's three kinds is used.
 
 **3. With the council on top.** Both files get the same council, the one our best bot plays with (`docs/research/runs/exam/outside/council-pays-first.json`), on the same players and cards. The idea is dead for our best bot if the unrelated gain is then under 1 bb/100, or under 2 of its own errors when that error is 1 or less. If the error is larger than 1 the answer is "not known yet", and I say how many sessions would settle it.

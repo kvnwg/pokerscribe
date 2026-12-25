@@ -23,6 +23,8 @@ abstract_game = { path = "../abstract_game" }
 # examples/free_check.rs counts the decisions a file's tree couldn't follow.
 blueprint = { path = "../blueprint" }
 council = { path = "../council" }
+# examples/free_check.rs seats them.
+folk = { path = "../folk" }
 
 [[bin]]
 name = "exam"
