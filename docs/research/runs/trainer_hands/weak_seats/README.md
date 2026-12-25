@@ -1,6 +1,6 @@
 # Weak seats: does it help to practise with real kinds of weak players? ($0)
 
-Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT (13:37 UTC): no form passes the pilot's rule, so there is no reading.** The council's test and the other attackers are still being played; they can't change that. Nothing is launched and nothing is adopted by this.
+Started on 25 December 2026, 10:39 UTC. The question is the manager's. **RESULT (13:35 UTC): no form passes the pilot's rule, so there is no reading.** The council's test and the other attackers are still being played; they can't change that. Nothing is launched and nothing is adopted by this.
 
 **Like you're five.** Our bot learns by playing against itself. Everybody at that table plays well, so it never learns what to do with somebody who plays badly. Now we sit down some bad players at the practice table. We don't tell the bot who they are. It has to notice.
 
@@ -134,7 +134,7 @@ a10 (all four kinds, p = 0.1) minus e0, bb/100, 24,000 sessions a table, ± the 
 - **Among strong strangers it costs little (11:55 UTC, 400,000 deals, exact):** alone among five of them a10 is 0.26 ± 0.04 behind e0 (e0 itself +2.20). A stranger among five of a10 gets 2.98 ± 0.08 less than among five of e0. fcpa6 isn't read yet.
 - a10 limps first in with 19 to 23% of its hands from the first four seats, e0 with 6 to 9%. The trembling hand's file did much the same (22 to 29%).
 
-## The pilot's answer (13:37 UTC, measured, one training a form): none passes
+## The pilot's answer (13:35 UTC, measured, one training a form): none passes
 
 Minus e0, bb/100, the same cards for every file, ± the cards alone. In bold: the file never met that table's maker.
 
@@ -209,7 +209,7 @@ If one fails, the form fails. There is no second try on other seeds.
 
 **What a pass would not show.** The lab trains 0.02 rounds a situation, a full-size file about 0.4, and in another tree. Practice with weak seats changes the game itself, so neither the gain nor the price should fade with more training, but nobody has measured that.
 
-**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:37 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
+**One program does a pair:** `bash docs/research/runs/trainer_hands/weak_seats/programs/pair.sh 3` (for pair 3) from a checkout of `claude/weak-seats-1`. **STOPPED (13:35 UTC): the pilot chose none.** The script was tried from a clean copy to the end and works (READY since 13:05). It reads `none` in `programs/form.txt` and ends by itself. For another form with another rule, only that file has to change.
 
 ## Trade-offs (safeguard 1)
 
