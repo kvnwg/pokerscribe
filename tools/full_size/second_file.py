@@ -58,6 +58,12 @@ def plan(f: Optional[dict] = None) -> dict:
     return cfg
 
 
+def price(more: List[dict]) -> float:
+    """What an open hand has to cost a player's account, in big blinds, from what each attacker wins more (bb/100): the worst with two errors on top,
+    paid by five of us, of whom an attacker may get 0.65 for each blind paid."""
+    return max(0.0, *(x["bb100"] + 2 * x["se"] for x in more)) / 100 / (5 * 0.65)
+
+
 def launch(f: Optional[dict] = None, **kw) -> dict:
     f = f or form()
     if not f["chance"] or not f["reading"]:
@@ -68,8 +74,8 @@ def launch(f: Optional[dict] = None, **kw) -> dict:
 class Steps(K.Steps):
     """What ``result`` says of a file that never sits down alone."""
     FOR, WAIT = "The second file", "ASK THE MANAGER before it plays"
-    ABOUT = ("It isn't for the exam by itself, and it never sits down alone. What an attacker wins more from it is the price of a wrong guess about the "
-             "table. The council's settings have to use the highest of them, with its error.")
+    ABOUT = ("It isn't for the exam by itself, and it never sits down alone. The council's settings need its price: what the attackers are booked more "
+             "at it, a fifth of it, comes on top (docs/research/runs/council/two_files/PLAN.md, \"The prices\").")
 
     def line(self, x: dict, c: Optional[dict]) -> str:
         said = [K.trained_line(x)]
@@ -80,6 +86,8 @@ class Steps(K.Steps):
         for a in S.ATTACKERS:
             if c and a in c:
                 said.append(f"{a} wins {K.figure(c[a]['wins'])} from it, {K.figure(c[a]['more'])} more than from big-tree")
+        if c and any(a in c for a in S.ATTACKERS):
+            said.append(f"so an open hand costs at least {price([c[a]['more'] for a in S.ATTACKERS if a in c]):.3f} big blinds")
         if c and "plain" in c:
             said.append("; ".join(f"{K.SEATS[k]} {K.figure(v)}" for k, v in c["plain"].items()))
         return "; ".join(said)

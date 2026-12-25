@@ -89,8 +89,14 @@ def test_the_whole_run(machine):
     text = steps_of(FORM).result(machine.dir)
     assert f"DONE. The second file: second-file-{at[-1]}.bps" in text and "ASK THE MANAGER" not in text and "never sits down alone" in text
     assert "from weak players it wins +23.00 ± 0.58 more than big-tree (formula +23.00" in text and f"trap6 wins {x['trap6']['wins']['bb100']:+.2f}" in text
+    assert f"so an open hand costs at least {MC.price([x[a]['more'] for a in S.ATTACKERS]):.3f} big blinds" in text
     n = len(open(machine.log).readlines())
     assert machine.run().returncode == 0 and len(open(machine.log).readlines()) == n        # a second start does nothing again
+
+
+def test_the_price_of_an_open_hand_comes_from_the_worst_attacker_with_two_errors_on_top():
+    assert MC.price([{"bb100": 7.48, "se": 1.35}, {"bb100": 13.67, "se": 1.38}]) == pytest.approx(0.1643 / 3.25)     # the lab's a10
+    assert MC.price([{"bb100": -9, "se": 1}]) == 0
 
 
 def test_every_attacker_takes_r4s_play_before_the_flop(machine):

@@ -88,7 +88,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/second_file_full/prepare.py result ~/second-file-1/results
 ```
 
-It names the file with its bytes and its sha256, what it wins from weak players, and what each attacker wins more from it. **The highest of these, with its error, is the price that the council's settings need.** If it says `ASK THE MANAGER before it plays`, the line says why. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up.** Start `recover` again. If that says `the budget is spent`, leave the disk and ask.
+It names the file with its bytes and its sha256, what it wins from weak players, and what each attacker wins more from it. **From the highest of these it works out the least that an open hand has to cost: the council's settings need it** (`README.md`, part 2). If it says `ASK THE MANAGER before it plays`, the line says why. **If it says `NOT FINISHED`, the last results may still be only on the machine's disk: don't clean up.** Start `recover` again. If that says `the budget is spent`, leave the disk and ask.
 
 **The same day, `leftovers` must find nothing.** Once `result` has said `DONE` or `STOPPED EARLY`, this deletes a machine and a disk that are left, and keeps the bucket: `python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-second-file-1.env cleanup`.
 

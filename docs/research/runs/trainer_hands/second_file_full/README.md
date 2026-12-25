@@ -82,8 +82,10 @@ It is the kit of the training with weak seats (`../weak_seats_full/`, parked) fo
 
 - **All three attackers fit,** so the kit doesn't have to guess which two matter. The lab may still say that one is enough: `attack.attackers` in the config.
 - **If one of the last measurements fails, the run still ends well:** the training is paid for by then. `result` then says `ASK THE MANAGER before it plays`, and why.
-- **`result` prints each attacker's figure.** The highest one, with two errors on top, is what the council's price has to cover. The lab's plan makes the price of an open hand out of it: divided by 5 x 0.65. So 13.7 ± 1.4 bb/100, as off6 won in the lab from a chance of 0.1, are 0.05 big blinds a hand.
+- **`result` prints each attacker's figure, and the price that comes out of it** by the lab's plan ("The prices" there): the worst one with two errors on top, divided by 5 x 0.65. So 13.7 ± 1.4 bb/100, as off6 won in the lab from a chance of 0.1, are 0.05 big blinds an open hand.
+- **That is the lower end.** A fifth of what the attacker is booked more comes on top. Only the council keeps such books, so that part comes from its own job.
 - **BR6 isn't in this job.** The lab's plan wants the strongest learned attacker on this file too, before any exam. That took 34 minutes on this machine for `big-tree`, about $0.90, and doesn't fit under $5 with the rest. It belongs to the council's job, or to one of its own.
+- **The lab's plan also wants to know what this file loses among strong strangers,** to limit the share of hands that it may play there. `big-tree` is a near relative, so the seatings here are only a first word. The strangers sit in the council's job.
 - **None of it says how good the two files are together.** At the weak tables here the new file plays every hand. At a real table it gets only the open ones.
 
 ## 3. The trade-offs, and what they may cost
