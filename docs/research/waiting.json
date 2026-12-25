@@ -55,7 +55,7 @@
   },
   "big-lab-ready": {
    "what": "The kit for lab tests on the big rented machine is on main",
-   "happened": null
+   "happened": "2026-12-25"
   },
   "real-file-free": {
    "what": "Our best bot's small file (0.99 GB) can be used on the free machines",
@@ -254,13 +254,10 @@
    "name": "big-lab",
    "worth": "middle",
    "what": "A kit that plays any lab test on the big rented machine",
-   "figure": "half an hour and about $1 a test instead of hours",
-   "where": "docs/research/runs/lab_job/",
-   "state": "running",
-   "waits_for": [
-    "fast-trainer"
-   ],
-   "who": "claude/many-cores-1"
+   "figure": "half an hour and about $1.10 a test; every use needs the owner's yes",
+   "where": "docs/research/runs/lab_machine/README.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "river-truth",
