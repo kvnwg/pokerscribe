@@ -61,7 +61,7 @@ for n in "$@"; do
     P=(); for i in 0 1 2 3; do duel "$W/$x.bps" $((DUEL / 4)) $((i * DUEL / 4)) $SEED "$O/duel-$x" > "$O/d.$x.$i" 2>&1 & P+=($!); done
     for p in "${P[@]}"; do wait "$p" || stop "pair $n among strangers $x" "$O/d.$x.0"; done; date -u > "$O/duel-$x.done"; log "pair $n $x among strangers done"; done
   for t in formula amateur learned; do step "weak-$t.0.json" "$BIN/examples/free_check" --files "$E=$W/$E.bps,$A=$W/$A.bps,$B=$W/$B.bps" --tables "$W/k20" --at $t --seed $WEAK --sessions $SESSIONS --threads $T; done
-  for s in fcpa6 off6; do for x in $E $A; do step "$s-$x.txt" "$BIN/lbr6" --against "blueprint:$W/$x.bps?$R&tables=$W/k20" --settings $s --play "blueprint:$W/S-time.bps?$R&tables=$W/k20s" --deals $DEALS --seed $((SEED + 1)) --players 6 --threads $T \
+  for s in fcpa6 off6; do for x in $E $A; do step "$s-$x.txt" "$BIN/lbr6" --against "blueprint:$W/$x.bps?$R" --settings $s --play "blueprint:$W/S-time.bps?$R" --deals $DEALS --seed $((SEED + 1)) --players 6 --threads $T \
     --out "$O/$s-$x.json" --deal-rows "$O/$s-$x.csv"; done; done
   python3 -I "$D/read_tremble.py" pack "$O" $E $A $B > "$W/pair-$n.json" || stop "pack $n" "$W/pair-$n.json"
   mkdir -p "$D/../lines" && cp "$W/pair-$n.json" "$D/../lines/pair-$n.json"; log "pair $n complete: docs/research/runs/trainer_hands/tremble/lines/pair-$n.json"
