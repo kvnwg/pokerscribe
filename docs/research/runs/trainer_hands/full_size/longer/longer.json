@@ -12,14 +12,14 @@
    "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
   },
   "start": {
-   "file": "hands-file-1635000000.bps",
+   "file": "hands-file-1438500000.bps",
    "bytes": 16500000000,
    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
   }
  },
  "agents": {
   "R4": "strategy-4096000000.bps",
-  "start": "hands-file-1635000000.bps"
+  "start": "hands-file-1438500000.bps"
  },
  "read": "never-all-in+near-all-in",
  "tables": {
@@ -53,7 +53,7 @@
   ],
   "slowest": 110000,
   "round": 250000,
-  "max_iterations": 8176500000,
+  "max_iterations": 7980000000,
   "trainer": {
    "spec": {
     "players": 6,
@@ -85,7 +85,7 @@
    },
    "written_first": true,
    "goes_on_from": {
-    "iterations": 1635000000,
+    "iterations": 1438500000,
     "compact_scale": 100.0,
     "regret_floor": -3100000.0,
     "linear": [
