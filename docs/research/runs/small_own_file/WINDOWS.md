@@ -63,7 +63,7 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
 ## What had to change
 
 - **Our crates:** Windows takes no hints on how a file will be read, and has no Unix count of the time and memory a program used. Both are left out there, with `cfg`.
-- **Linux is untouched.** `exam`, `lbr6` and `blueprint`, built without the line numbers in their error messages, were the same before and after, byte for byte.
+- **Linux is untouched.** The programs are the same before and after, byte for byte (below).
 - **The window:**
   - It names the Windows script when something is missing.
   - On a small or enlarged screen everything is drawn a little smaller. Else the buttons would lie below the edge of the screen.
@@ -73,8 +73,15 @@ Both machines have 4 processor threads and a very fast connection. A PC at home 
 
 ## The council's hands and the code's mark
 
-**All 14 tables, 528 sessions, are the same to the last digit** with this code as with the build the council was frozen in. The new mark is `0a89475e85b8694a`; without the changes for Windows it was `1a17907c9208ed61`. It is written only here and in `RESULTS.md`.
-The next exam's settings need the mark of the code they are played with (`../exam/next/prepare.py code`).
+**Main's code and this one give the same programs.** `exam`, `lbr6`, `blueprint` and `search` were built from main (`bdf1ffb0`) and from this branch, at the same place and without the line numbers in their error messages. All four are the
+same, byte for byte. So on Linux every bot and every council plays the same hands with either, the fourth exam's new council too. Today's council also played its 14 tables again, 528 sessions: the same to the last digit.
+
+**The mark is another one all the same,** because it is taken from the text of the code. Here it is `7794dcccda40b7aa`, on main `6fb7f69f4c616221`.
+
+**So don't put this on main just before the fourth exam starts.** Its `settings.json` holds main's mark, and step 2 of its launch refuses any other. Two ways:
+
+- **After that launch.** The simple one.
+- **Before it,** if the manager takes the same programs as proof and writes `7794dcccda40b7aa` into `../exam/fourth/settings.json` in the same pull request. That mark holds only while nothing else in the council's code changes: `prepare.py code` says it.
 
 ## What isn't shown
 
