@@ -63,7 +63,7 @@
   },
   "all-in-reading-read": {
    "what": "The free test of bets read as all in is read",
-   "happened": null
+   "happened": "2026-12-25"
   }
  },
  "items": [
@@ -119,10 +119,11 @@
    "what": "Search and the council in one bot",
    "figure": "not measured for full search; river search with the council wasn't shown",
    "where": "docs/research/runs/search_next/both/RESULTS.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [
-    "search-lab-read"
-   ]
+    "new-base-file"
+   ],
+   "who": "claude/exam-thinker-1, part 4 of its lab trial (both in one bot at the three weak kinds)"
   },
   {
    "name": "exam-for-a-searcher",
@@ -244,7 +245,7 @@
    "name": "one-week-bot",
    "worth": "middle",
    "what": "A bot that an AI builds alone in a few hours, against ours",
-   "figure": "asked by the owner on 25 December",
+   "figure": "sealed at 23:48 UTC on 25 December; the matches are being played",
    "where": "docs/research/runs/week_bot/README.md",
    "state": "running",
    "waits_for": [],
@@ -327,8 +328,8 @@
    "name": "shared-tree",
    "worth": "big",
    "what": "Many more bet sizes before the flop with one shared tree after it (design B), with limps",
-   "figure": "sharing lost nothing in 12 readings (L1, 16 December); the outside bot's whole lead, 1.23 ± 0.10, comes from sizes before the flop",
-   "where": "docs/research/runs/s1b/blueprint2/DESIGN.md",
+   "figure": "places to train: 5.44 billion with two more re-raises and two more flop bets, 8.25 today; the lab plays tonight. The outside bot's whole lead, 1.23 ± 0.10, comes from sizes before the flop",
+   "where": "docs/research/runs/shared_tree/README.md on claude/shared-tree-1",
    "state": "running",
    "waits_for": [
     "fast-trainer"
@@ -406,11 +407,10 @@
    "name": "bets-read-as-all-in",
    "worth": "small",
    "what": "A bet that isn't all in, read as all in: the free test of a repair",
-   "figure": "up to 0.75, from 14 spots",
-   "where": "docs/research/runs/s0/SPOT_BANK_PARKED.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/outside-base-1"
+   "figure": "the repair cuts those 14 spots' loss by 4%, half was asked; today it happens in 0 to 0.2 of 1,000 hands at strong tables and 0.8 to 1.8 at weak ones: closed",
+   "where": "docs/research/runs/s0/all_in_reading/README.md on claude/outside-base-1",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "spot-bank-2",
@@ -418,10 +418,9 @@
    "what": "The spot bank's second stage",
    "figure": "it ranks causes: bet reading 0.97 ± 0.26, sizes 0.50 ± 0.14, card groups 0.38 ± 0.09",
    "where": "docs/research/runs/s0/SPOT_BANK_PARKED.md",
-   "state": "waiting",
-   "waits_for": [
-    "all-in-reading-read"
-   ]
+   "state": "dropped",
+   "waits_for": [],
+   "why": "It was to be picked up if the repair of bets read as all in passed its free test. It failed"
   },
   {
    "name": "card-groups-again",
