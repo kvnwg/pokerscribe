@@ -1,0 +1,7 @@
+2026-12-25T18:22:33Z build
+2026-12-25T18:25:39Z built
+2026-12-25T18:25:39Z train td20 (TD, p = 0.2)
+2026-12-25T19:06:47Z build
+2026-12-25T19:09:23Z built
+2026-12-25T19:09:23Z train td20 (TD, p = 0.2)
+2026-12-25T19:49:57Z td20 trained: {"file":"/root/next-tree-lab/two/files/td20-time","gb":11.65,"rounds":26750637,"seconds":2400.0,"visited":169962819,"without_average":101146779}
