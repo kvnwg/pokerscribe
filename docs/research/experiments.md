@@ -12411,9 +12411,9 @@ A second set of regrets for players whose only job is to punish ours (`cfr::Free
 every-hand trainer itself:
 
 - **Two players:** within 0.014 to 0.028 chips of the exact restricted Nash response on one, two and four threads. With one set of numbers it is 0.08 to 0.36 short.
-- **Three players:** the form as ordered (every seat that isn't weak is a free opponent) gives a perfect attacker 0.044 chips even with nobody weak, and training on doesn't cure it. With one free opponent at the table and copies of ours in the other seats it is 0.013 (today's trainer: 0.012). With p = 0.1 the attacker wins 0.019 and 0.083 against the two weak players, instead of 0.102 and 0.222 with one set.
+- **Three players:** the form as ordered (every seat that isn't weak is a free opponent) gives a perfect attacker 0.044 chips even with nobody weak, and training on doesn't cure it. With one free opponent at the table and copies of ours in the other seats it is 0.013 (today's trainer: 0.012). With p = 0.1 the attacker wins 0.020 and 0.075 (trained beside each of two weak players), instead of 0.102 and 0.222 with one set and 0.048 and 0.106 with the form as ordered. It wins more from one of the weak players than the ordered form and a little less from the other.
 - **Half of the rounds each** is the best split of six.
-- **Price:** no rounds a second, as many regrets again (a third more memory), and ours learns in half of the rounds.
+- **Price:** almost no rounds a second, as many regrets again (a third more memory), and ours learns in half of the rounds.
 
 Nothing about six players is measured. The second pilot plays it. `runs/trainer_hands/weak_seats/TWO_SETS.md`.
 
