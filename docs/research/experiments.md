@@ -12381,6 +12381,16 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
+## Training on from a strategy file alone: strong enough, but the attacker wins more, so it fails its bar (25 Dec 2026, $0)
+
+A lab test, nothing adopted. `runs/trainer_hands/train_on/README.md`; what it would take for the outside bot's file B is in `FROM_B.md` there. Seeds 1,317,601 to 1,317,700.
+
+- **The question:** a file holds only the finished strategy. Can a training start from it, as if it had the numbers behind it? X is a file from the old way of training, 60 million rounds, stored like B, with holes. Then 1.5 million rounds of the new trainer.
+- **The way that works on strength:** look up what real regrets look like, in a table learned on one small file whose real numbers we have, by the chance X gives the move and by what a short hold says about it. The ways known from the literature lost to X itself.
+- **The bar, read once on four fresh trainings.** 1. Ahead of X among strangers: +2.10 ± 0.02, holds. 2. At least half of what X's real numbers give (+2.62 ± 0.02): 80%, holds. 3. fcpa6 doesn't win 2.5 errors more: **+6.07 ± 0.79 more, fails.**
+- **Beside it:** the exam's three weak kinds +3.65 ± 0.25, at one table with X +3.17 ± 0.06, a training from nothing with the same rounds is 1.83 ± 0.03 behind X.
+- **With harder holes** (5.5% of the decisions unanswered) it fails the second rule too: 41%.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
