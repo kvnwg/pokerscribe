@@ -1,6 +1,6 @@
 //! Models that fold to big bets more often than they say (`council::shy`).
 
-use council::agent::{corrected, Trial};
+use council::agent::{corrected, Named, Trial};
 use council::cards::{OnBoard, Starts, HANDS};
 use council::dice::Dice;
 use council::models::{library, Boards, Kind, Memo, Model};
@@ -101,7 +101,7 @@ fn it_plays_as_it_says() {
 }
 
 #[test]
-fn it_is_off_unless_a_trial_asks_for_it() {
+fn it_is_off_unless_a_name_asks_for_it() {
     assert_eq!(Trial::default().shy, None);
     let (trial, rest) = Trial::split("salt=1&shy=G0:0:1:2:3:4_R1:1:1:1:1:1&pays=0.15").unwrap();
     assert_eq!(rest, "salt=1&pays=0.15");
@@ -111,6 +111,13 @@ fn it_is_off_unless_a_trial_asks_for_it() {
     for wrong in ["shy=", "shy=1:2", "shy=X0:0:0:0:0:0", "shy=-1:0:0:0:0:0", "shy=P1:1:1:1:1:1"] {
         assert!(Trial::split(wrong).is_err(), "{wrong}");
     }
+    // A name may ask for it too, beside all the other words of the next version. Without the word it is the council as it was.
+    let named = |words: &str| Named::parse(words).map(|x| x.trial);
+    let all = "file?salt=1&pays=0.15&agree=off&bluffs=agree&debts=on&shy=G0.49:1.1:1.75:2.86:3.74:7.89_R1:1:1:1:1:1";
+    let got = named(all).unwrap();
+    assert!(!got.agree && got.debts && got.shy.unwrap().of(Kind::Invented).0[5] == 7.89);
+    assert_eq!(named("file?salt=1&pays=0.15").unwrap().shy, None);
+    assert!(named("file?shy=1:1:1:1:1:1").is_err(), "a fixed council only");
     // Kinds without a correction are the very same models.
     let kinds = [Kind::Doubles, Kind::Amateurs];
     let models = corrected(library(&kinds, 1, None), &kinds, &shy);

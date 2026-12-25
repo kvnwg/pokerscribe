@@ -948,6 +948,17 @@
       "date": "2026-12-25"
     },
     {
+      "name": "council-2",
+      "milestone": "later",
+      "seeds": [
+        1318621,
+        1318640
+      ],
+      "use": "The council's second rented job, V2 on the real file (docs/research/runs/council/next_version/council_2/README.md): acting weak 1,318,621, its attackers' deals 1,318,622, who calls everything 1,318,623, strong strangers 1,318,624, what acting weak costs 1,318,625, the weak kinds' cards 1,318,626 to 1,318,629, the planner's ways of paying 1,318,630, practice and dry runs, never counted, 1,318,639 and 1,318,640 (the known reading), the rest held. Its weak players: 1,316,682 and, as the exam seats them, 1,316,674, of the exam's tuning range; who acts weak acts like 1,316,627; the folk's open tables 1,317,853. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/council/next_version/council_2/README.md",
+      "date": "2026-12-25"
+    },
+    {
       "name": "watch-bot",
       "milestone": "later",
       "seeds": [1318246, 1318255],

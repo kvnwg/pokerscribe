@@ -110,6 +110,9 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
 | `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
 | `debts=on` | The account of `pays=` may go below 0. Usually it stops there, so bad luck in the bookings is forgotten and good luck counts (`docs/research/runs/council/planner/ACCOUNT.md`) |
+| `shy=C:C:C:C:C:C` | The models fold to big bets more often than they say, by six sizes of bet. `shy=G..._T..._D..._R...`: six numbers for each kind (`docs/research/runs/council/big_bets/README.md`) |
+
+`kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.
 
 **A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
 
@@ -124,7 +127,7 @@ error taken off, more deals, all kinds in one pot) can't be asked for by a name 
 **How well our models foretell a player**, `--example bits`: bits lost for each decision, with the player's cards known, by the truth, the right maker, each kind, softer weights and models that are fitted during the session. `docs/research/runs/council/reading/bits.py` reads it.
 Its ways of reading are switches of `room` too, off by default and without an agent's name: `within=P` and `between=P` (a model counts by its fit to the power P, within its kind and between the kinds; above 1 it is a number of hands N, and the power is N / (N + hands)), `keep=X` (with `between=`: every kind keeps the part X of an equal say, whatever it foretold), `pull=B:A:F` (every model asked
 is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) `fitted=N` (how many models of a kind are corrected, 64), and `deals=X` (X times the deals for every kind, to compare few kinds with many at the same number of deals in all). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted. `keep=` is from `docs/research/runs/council/say/README.md`: better in bits, stopped in chips.
-`shy=C:C:C:C:C:C` (or `shy=G..._T..._D..._R...`, six numbers for each kind) makes the models fold to big bets more often than they say, by six sizes of bet: `docs/research/runs/council/big_bets/README.md`, whose counting and asking is `examples/big.rs`.
+The numbers of `shy=` (above) are counted and asked for by `examples/big.rs`.
 
 **What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
