@@ -102,7 +102,9 @@ Every figure is an arm minus `mwi` at 40 minutes, on the same cards. **Error of 
 1. **Among strangers it is ahead by 2.5 errors:** the average of three tables, five of B, five of `third`, five of `lean`, and of both seatings (the arm alone among five, and one of the five alone among five of the arm).
 2. **At `third` alone it is ahead by 2 errors.** Else it only learned B's sizes.
 3. **At `lean` alone, who bets nothing foreign to today's tree, its gap less 2 errors is above -0.75.**
-4. **Weak tables:** on average over the four kinds of table it isn't behind by 2 errors, and at none by 3.
+4. **Weak tables, with the same weight as the strong ones:**
+   - on average over the four kinds of table it isn't behind by 2 errors, and at none by 3;
+   - **the exam's own floor (added at 14:09 UTC, before any figure): at every single kind, the folk too, its gap less 2 errors is above -2.** Before that my rule had no floor in bb/100, and a real loss could have hidden behind a large error.
 5. **Attackers:** neither fcpa6 nor wide-T wins more from it by 2 errors.
 
 **If both pass:** the one that is ahead of the other by 2 errors among strangers. If neither is, `wide`, because the council, BR6 and the exam take one file as they are. **If none passes, this training isn't proposed.** `two` at 40 + 40 can speak for itself only if it is ahead of `mwi` by more than what `mwi` gained from 20 to 40 minutes, by 2 errors.
@@ -121,13 +123,15 @@ M=2 nohup bash docs/research/runs/next_tree/run.sh > ~/next-tree.txt 2>&1 &
 ```
 
 - Nothing else may run beside it, the trainings go by the clock. The same command goes on after a stop.
+- **For the extra weak tables:** once, at any time, `git pull --no-edit origin claude/next-tree-1 && nohup bash docs/research/runs/next_tree/again.sh 2 >> ~/next-tree.txt 2>&1 &` (2 is the machine). It waits until the first run has ended and then plays only what is missing, about 20 minutes (estimated).
 - Its lines go to the branch `claude/next-tree-lines-M`.
 
 | Step | Size |
 | --- | --- |
 | The three strong tables, both seatings | 1,000,000 deals each, every deal six times |
 | Resized `lean` | 500,000 deals |
-| The folk's open people, and each of the exam's three weak kinds | 2,000 tables of 300 hands |
+| The folk's open people, and each of the exam's three weak kinds | 2,000 tables of 300 hands, all arms |
+| The same again, for the floor (added at 14:09 UTC) | 8,000 other tables a kind, `mwi`, `wide` and `two` |
 | fcpa6, wide-T | 50,000 and 3,000 deals |
 
 **The strangers train on 3 threads,** because B's download takes the fourth core at the same time. The trainer's threads wait for each other, so a crowded core stops all of them. Seen here at 12:00 UTC: beside my compiling, `lean` made 6.4 million rounds in its 15 minutes instead of about 17.
@@ -135,7 +139,7 @@ That file and a started `third` were thrown away before any hand that counts (`l
 
 ## Read
 
-Once, by `read.py read`, when all started machines are through, or at 16:30 UTC with at least two pairs. Before that I look at the first pair's figures, because the times ask for it (14:30 UTC). **That look decides nothing and changes no rule.**
+Once, by `read.py read`, when all four started machines are through (M = 1 to 4; the manager's word of 12:48 UTC, before any figure was there. Until then this said: at 16:30 UTC with at least two pairs). Before that I look at my own pair's figures, because the times ask for a first pair. **That look decides nothing and changes no rule.**
 
 ## Seeds
 
