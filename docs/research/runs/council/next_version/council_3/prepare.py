@@ -24,11 +24,11 @@ FILE = ("name", "run", "file", "bytes", "sha256")
 RELATED = {"formula": "G", "amateur": "R", "learned": "TD", "folk": "TD", "gut": ""}
 PAIRS = ("GR", "TD")        # whom the second file may practise with: three tables stay honest. Never all four (the manager, 25 December 2026)
 BIG_TREE = 16.5e9           # bytes: the same tree and the same cards give the same size
-BLINDS = 5 * 0.65           # what an attacker may win at most from five councils for a blind paid to each (two_files/PLAN.md)
+BLINDS = 5 * 0.65           # the old formula: what an attacker may win at most from five councils for a blind paid to each. Only BR6 may still need it (``fallback``)
 ATTACKERS = ("fcpa6", "off6", "trap6")
 BR6_OURS = (1.66, 0.44)     # what BR6 wins from five big-tree, bb/100 (exam/after/RESULTS.md)
-HIGHEST = 0.15              # above this price for the second file nothing is played
-LOWEST_P = {"T": 0.12, "V": 0.20}         # the lab's floors; the job works out both prices anew
+HIGHEST = {"c": 0.15, "P": 0.50}          # above these prices nothing is played. There are no floors any more: as safe as today's bot, not safer (the manager, 25 December 2026, 20:01 UTC)
+HALF = 0.06 / 0.12          # today's council plays at 0.06 and would need 0.12 to be under +5 bb/100 (../../planner/ACCOUNT.md on claude/outside-base-1)
 FORMS = {"T": ("T",), "V": ("V",), "T and V": ("T", "V")}
 MAY = {"credit": r"\d+(\.\d+)?", **MC.NEW_COUNCIL_MORE}
 FIGURE = r"([+-]?\d+(?:\.\d+)?) ± (\d+(?:\.\d+)?)"
@@ -52,21 +52,17 @@ def figure(text: str) -> Tuple[float, float]:
     return tuple(map(float, re.fullmatch(FIGURE, text).groups()))      # type: ignore[union-attr, return-value]
 
 
-def least(more: Tuple[float, float], booked: float = 0.0) -> float:
-    """The lowest price c that covers one attacker (README.md, "How the prices are made"). ``more``: what it wins more from five of the second file than from five of ours, bb/100 with
-    its error. ``booked``: what it is booked more a hand, big blinds. Rounded up to the next 0.005."""
-    c = (more[0] + 2 * more[1]) / 100 / BLINDS + max(booked, 0.0) / 5
-    return max(math.ceil(round(c / 0.005, 9)), 1) * 0.005
-
-
 def br6_more(wins: Tuple[float, float]) -> Tuple[float, float]:
     """BR6's win from five of the second file, less its win from five of ours."""
     return wins[0] - BR6_OURS[0], math.hypot(wins[1], BR6_OURS[1])
 
 
-def floor(page: dict) -> float:
-    """What the three attackers ask for before BR6 and the bookings are known. The job's own c is never below it."""
-    return max(least(figure(page["attackers"][a])) for a in ATTACKERS)
+def fallback(more: Tuple[float, float], booked: float = 0.0) -> float:
+    """The lowest price c that covers BR6 **if it can't enter the planner's program** (README.md, "How the prices are made"): the old formula, halved as today's own price is half of
+    what the old bar asks of it. ``more``: what BR6 wins more from five of the second file than from five of ours, bb/100 with its error. ``booked``: what it is booked more a hand,
+    big blinds. Rounded up to the next 0.005."""
+    c = HALF * ((more[0] + 2 * more[1]) / 100 / BLINDS + max(booked, 0.0) / 5)
+    return max(math.ceil(round(c / 0.005, 9)), 1) * 0.005
 
 
 def missing(page: dict) -> List[str]:
@@ -85,8 +81,8 @@ def missing(page: dict) -> List[str]:
     need(all(re.fullmatch(MAY.get(k, "(?!)"), v) for k, v in pairs) and len(dict(pairs)) == len(pairs), "next council: V2's words, and only words that a new council may say")
     need(page["practised with"] in PAIRS, f"practised with: {' or '.join(PAIRS)}, the second file's kinds of weak players. With any other choice too few tables are honest")
     need(number(page["p"], 0, 1), "p: how often a weak player sat there, between 0 and 1")
-    need(number(page["lab's c"], 0, 1), "lab's c: a price in big blinds")
-    need(number(page["lab's P"], 0, 1), "lab's P: a price in big blinds")
+    for x, most in HIGHEST.items():
+        need(number(page[f"lab's {x}"], 0, most + 1e-9), f"lab's {x}: a price in big blinds, at most {most:g}")
     f = page["file"]
     need(re.fullmatch(r"[a-z0-9-]+", f["name"]) is not None and f["name"] not in MC.our_files(), "file, name: small letters, digits and dashes, and not a file we have")
     need(all(re.fullmatch(r"[\w./-]+", f[k]) for k in ("run", "file")), "file, run and file: where it lies, one word each")
@@ -98,7 +94,7 @@ def missing(page: dict) -> List[str]:
 
 
 def forms(page: dict, second: str = "FILE2") -> Dict[str, str]:
-    """The councils' whole names. The new ones' prices are the lowest that they may have: the job works them out on the real files. V2 only plays beside V, in the step
+    """The councils' whole names. The new ones' prices are the lab's: they stand in until the job has worked out its own on the real files. V2 only plays beside V, in the step
     ``price``. ``second``: where the second file is."""
     wrong = missing(page)
     if wrong:
@@ -106,10 +102,10 @@ def forms(page: dict, second: str = "FILE2") -> Dict[str, str]:
     with open(MC.FROZEN_COUNCIL, encoding="utf-8") as f:
         today = dict(x.split("=", 1) for x in json.load(f)["options"].split("&"))
     v2 = {**today, **dict(x.split("=", 1) for x in page["next council"].split("&"))}
-    base, asks = {"T": today, "V": v2}, floor(page)
+    base = {"T": today, "V": v2}
     chosen = FORMS[page["form"]]
     out = {"V0": today, **({"V2": v2} if "V" in chosen else {}),
-           **{n: {**base[n], "pays": f"{LOWEST_P[n]:g}", "second": second, "second-pays": f"{asks:g}"} for n in chosen}}
+           **{n: {**base[n], "pays": page["lab's P"], "second": second, "second-pays": page["lab's c"]} for n in chosen}}
     return {n: "&".join(f"{k}={v}" for k, v in x.items()) for n, x in out.items()}
 
 
@@ -118,9 +114,8 @@ def lab() -> str:
     wrong = missing(page)
     if wrong:
         return "\n".join([f"NOTHING CAN BE MADE YET. {PAGE}:", *(f"- {x}" for x in wrong)])
-    c = floor(page)
     return "\n".join([f"{PAGE} is whole. Honest tables: {', '.join(honest(page['practised with']))}.",
-                      f"The three attackers ask for c = {c:g} at least. BR6 and the bookings come in the job." + ("" if c <= HIGHEST else f" **That is above {HIGHEST:g}, so there is nothing to play.**"),
+                      "The prices below are the lab's. The job works out its own on the full-size files, by today's bot's safety.",
                       *(f"- {n}: {w}" for n, w in forms(page).items())])
 
 

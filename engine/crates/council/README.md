@@ -139,6 +139,7 @@ with the player's cards and with what the others would hold. No council plays. `
 
 **Somebody who plans a whole session around the account**, `--example planner`: ways of paying among five councils that never open (`--who limps:1`, `trap6`, `books:trap6:1`), and an attacker who reads five live councils' books at every hand
 (`--who plans:trap6:0 --council 'salt=1&...'`). `docs/research/runs/council/planner/read.py` reads its rows. It is a measuring tool and no bot.
+`--example account` works out from those rows what such a session wins at most, for one price or for two (`second-pays=`), and the lowest prices that keep it under a bar. The same sums as `read.py modes`, for a machine without numpy (`tests/account.rs`).
 
 ## For the attackers
 

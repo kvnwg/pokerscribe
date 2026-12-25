@@ -36,7 +36,7 @@ def test_the_page_as_it_stands_makes_no_job():
 
 @pytest.mark.parametrize("name, value", [
     ("passed", "no"), ("form", ""), ("form", "S"), ("form", "V and T"), ("next council", "credit=5&clock=1"), ("next council", "credit=5&credit=6"), ("practised with", ""), ("practised with", "GTDR"), ("practised with", "GT"), ("p", ""), ("p", "1.5"),
-    ("lab's c", ""), ("lab's c", "-1"), ("lab's P", ""), ("attackers", ""), ("attackers", {"fcpa6": "+7.5 ± 1.1"}), ("attackers", {**WHOLE["attackers"], "off6": "10.8"})])
+    ("lab's c", ""), ("lab's c", "-1"), ("lab's c", "0.155"), ("lab's P", ""), ("lab's P", "0.51"), ("attackers", ""), ("attackers", {"fcpa6": "+7.5 ± 1.1"}), ("attackers", {**WHOLE["attackers"], "off6": "10.8"})])
 def test_each_empty_or_wrong_field_is_named(name, value):
     assert kit.missing(WHOLE) == []
     wrong = kit.missing(page(**{name: value}))
@@ -57,14 +57,13 @@ def test_three_tables_stay_honest_with_each_pair():
     assert all(len(kit.honest(x)) == 3 for x in kit.PAIRS)
 
 
-def test_the_price_of_the_second_file():
-    # 10.8 bb/100 and twice the error, 13.0 in all, over five accounts that may win 0.65 a blind each: 0.04 exactly. Booked 0.05 more a hand: 0.01 on top. The worst attacker counts.
-    assert kit.least((10.8, 1.1)) == pytest.approx(0.04) and kit.least((10.8, 1.1), 0.05) == pytest.approx(0.05) and kit.least((10.8, 1.1), -1) == pytest.approx(0.04)
-    assert kit.floor(WHOLE) == pytest.approx(0.04) and kit.least((-3.0, 0.4)) == pytest.approx(0.005)
-    # BR6: 12.0 less 1.66 from ours, and twice the error of both, 1.33: 11.67, which is 0.0359, and the next step up is 0.04.
-    assert kit.br6_more((12.0, 0.5)) == pytest.approx((10.34, 0.666), abs=0.001) and kit.least(kit.br6_more((12.0, 0.5))) == pytest.approx(0.04)
-    dear = page(attackers={**WHOLE["attackers"], "off6": "+47.0 ± 1.1"})
-    assert kit.floor(dear) > kit.HIGHEST
+def test_what_br6_asks_for_if_it_cant_enter_the_planners_program():
+    # 12.0 less 1.66 from ours, and twice the error of both, 1.33: 11.67 bb/100 over five accounts that may win 0.65 a blind each is 0.0359. Half of it: 0.018, and the next step up is 0.02.
+    assert kit.HALF == 0.5 and kit.br6_more((12.0, 0.5)) == pytest.approx((10.34, 0.666), abs=0.001)
+    assert kit.fallback(kit.br6_more((12.0, 0.5))) == pytest.approx(0.02)
+    # 10.8 and 1.1 are exactly 0.04, so 0.02. Booked 0.05 more a hand: half of 0.01 on top. Booked less changes nothing, and there is no price of 0.
+    assert kit.fallback((10.8, 1.1)) == pytest.approx(0.02) and kit.fallback((10.8, 1.1), 0.05) == pytest.approx(0.025) and kit.fallback((10.8, 1.1), -1) == pytest.approx(0.02)
+    assert kit.fallback((-3.0, 0.4)) == pytest.approx(0.005)
 
 
 def test_the_councils_names():
@@ -75,7 +74,7 @@ def test_the_councils_names():
     assert words(v["V2"]) == {**words(today), "credit": "5", "agree": "off", "bluffs": "agree"}
     assert words(v["V"]) == {**words(v["V2"]), "pays": "0.2", "second": "/x/practised.bps", "second-pays": "0.04"}
     t = kit.forms(page(form="T"))
-    assert list(t) == ["V0", "T"] and words(t["T"]) == {**words(today), "pays": "0.12", "second": "FILE2", "second-pays": "0.04"}
+    assert list(t) == ["V0", "T"] and words(t["T"]) == {**words(today), "pays": "0.2", "second": "FILE2", "second-pays": "0.04"}
     both = kit.forms(page(form="T and V"))
     assert list(both) == ["V0", "V2", "T", "V"] and both["T"] == t["T"] and words(both["V"]) == {**words(v["V"]), "second": "FILE2"}
 
