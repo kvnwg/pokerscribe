@@ -1,0 +1,17 @@
+{
+ "about": "The steps of council-3 as planned (README.md): their minutes and limits. No commands yet: they come with the code of the two files, and until then prepare.py refuses to make a job.",
+ "start": 15,
+ "end": 3,
+ "steps": [
+  {"name": "plain", "minutes": 7, "limit": 14},
+  {"name": "price", "minutes": 20, "limit": 34},
+  {"name": "trick", "minutes": 10, "limit": 18},
+  {"name": "fresh", "minutes": 20, "limit": 28},
+  {"name": "strong", "minutes": 13, "limit": 20},
+  {"name": "seats", "minutes": 10, "limit": 15},
+  {"name": "exam-kinds", "minutes": 10, "limit": 16}
+ ],
+ "dearer": 16,
+ "dollars an hour": 1.54,
+ "cap": 4.0
+}

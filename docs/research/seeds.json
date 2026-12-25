@@ -1021,6 +1021,14 @@
       "use": "Should a kind of model have the more say the better it has foretold this very player (docs/research/runs/council/say/PLAN.md, $0). Trials 1,318,521, never counted. The rest is given out in that plan before it is used. Its chips weren't played, so 1,318,531 to 1,318,545 went to another question on 25 December 2026, 14:04 UTC, before any use: do real people call our huge bets as often as our models think (docs/research/runs/council/big_bets/PLAN.md). Used there: 1,318,531 to 1,318,535 (step 3), 1,318,536 (the sample), 1,318,537 (the control), 1,318,538 to 1,318,540 (step 4's cards). 1,318,541 (the learned table beside step 4, after its stop). 1,318,542 to 1,318,545 stay unused.",
       "registered_in": "docs/research/runs/council/say/PLAN.md",
       "date": "2026-12-25"
+    },
+    {
+      "name": "council-3",
+      "milestone": "later",
+      "seeds": [1318741, 1318770],
+      "use": "The council with two files on the real files, a plan for one rented job (docs/research/runs/council/next_version/council_3/README.md): the plain files' attackers 1,318,741; acting weak 1,318,742, its strikes 1,318,743, who calls everything 1,318,744, what acting weak costs 1,318,745, the payers 1,318,746 and 1,318,747; the weak kinds' cards 1,318,748 to 1,318,752; strong strangers 1,318,753 and 1,318,754; mixed tables 1,318,755; the other seating 1,318,756; practice and the known readings, never counted, 1,318,765 to 1,318,770; the rest held.",
+      "registered_in": "docs/research/runs/council/next_version/council_3/README.md",
+      "date": "2026-12-25"
     }
   ]
 }
