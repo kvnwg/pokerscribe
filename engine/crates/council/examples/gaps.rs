@@ -49,7 +49,7 @@ fn main() {
     let none = Named::parse("x?kinds=none&notes=off&gate=off&salt=1&home=seat").expect("options").options;
     let plain = agent("plain", Arc::new(Council::new(Arc::clone(&file), none)));
     let (seed, weak, table) = (number("seed", "0"), number("tables", "0"), get("table", ""));
-    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
+    assert!(council::is_ours(seed), "--seed: one of the council's");
     let kind = exam::Kind::named(&table);
     assert!(kind.is_none() || (1_316_601..=1_316_700).contains(&weak), "--tables: a tuning seed");
     let five = |session: u64| -> Vec<Agent> {

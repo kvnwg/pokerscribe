@@ -1,0 +1,50 @@
+2026-12-25T12:46:34Z build
+2026-12-25T12:49:26Z B's download
+2026-12-25T12:49:26Z card tables k60
+2026-12-25T12:51:55Z card tables k60s
+2026-12-25T12:54:45Z card tables k42
+2026-12-25T12:57:23Z train lean
+2026-12-25T13:12:43Z train third
+2026-12-25T14:19:28Z B is there
+2026-12-25T14:19:28Z train wide
+2026-12-25T15:00:36Z train mwi
+2026-12-25T15:44:14Z five-b-first.jsonl done, 127 s
+2026-12-25T15:46:21Z in-b-first.jsonl done, 127 s
+2026-12-25T15:48:06Z five-third-first.jsonl done, 106 s
+2026-12-25T15:50:07Z in-third-first.jsonl done, 121 s
+2026-12-25T15:52:09Z five-lean-first.jsonl done, 121 s
+2026-12-25T15:54:14Z in-lean-first.jsonl done, 125 s
+2026-12-25T15:55:13Z five-odd-first.jsonl done, 59 s
+2026-12-25T15:55:57Z folk-first.jsonl done, 45 s
+2026-12-25T15:56:01Z formula-first.jsonl done, 4 s
+2026-12-25T15:56:05Z amateur-first.jsonl done, 4 s
+2026-12-25T15:56:09Z learned-first.jsonl done, 4 s
+2026-12-25T15:56:12Z train between
+2026-12-25T16:39:03Z five-b-second.jsonl done, 78 s
+2026-12-25T16:40:42Z in-b-second.jsonl done, 99 s
+2026-12-25T16:41:46Z five-third-second.jsonl done, 64 s
+2026-12-25T16:43:21Z in-third-second.jsonl done, 95 s
+2026-12-25T16:44:33Z five-lean-second.jsonl done, 71 s
+2026-12-25T16:46:11Z in-lean-second.jsonl done, 99 s
+2026-12-25T16:46:50Z five-odd-second.jsonl done, 38 s
+2026-12-25T16:47:15Z folk-second.jsonl done, 26 s
+2026-12-25T16:47:18Z formula-second.jsonl done, 3 s
+2026-12-25T16:47:21Z amateur-second.jsonl done, 3 s
+2026-12-25T16:47:24Z learned-second.jsonl done, 3 s
+2026-12-25T16:49:18Z fcpa6-mwi.csv done
+2026-12-25T16:54:38Z wide-t-mwi.csv done
+2026-12-25T16:56:46Z fcpa6-wide.csv done
+2026-12-25T17:02:29Z wide-t-wide.csv done
+2026-12-25T17:04:48Z fcpa6-two.csv done
+2026-12-25T17:10:55Z wide-t-two.csv done
+2026-12-25T17:13:02Z fcpa6-two-long.csv done
+2026-12-25T17:18:46Z wide-t-two-long.csv done
+2026-12-25T17:18:53Z machine 2 finished
+2026-12-25T17:19:17Z push failed, the lines are kept
+2026-12-25T17:19:17Z B is there
+2026-12-25T17:20:15Z push failed, the lines are kept
+2026-12-25T17:22:33Z folk-more.jsonl done, 103 s
+2026-12-25T17:22:43Z formula-more.jsonl done, 10 s
+2026-12-25T17:22:54Z amateur-more.jsonl done, 11 s
+2026-12-25T17:23:05Z learned-more.jsonl done, 11 s
+2026-12-25T17:23:12Z machine 2 finished

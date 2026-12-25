@@ -1,0 +1,18 @@
+2,000,000 deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet
+
+| Foreign sizes | Alone, among B | Last, among B | Share, among B | Share, among ours | **Share, together** | Of it | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| before the flop | +2.17 ± 0.24 | +2.05 ± 0.23 | +2.11 ± 0.23 | +1.95 ± 0.15 | **+2.03 ± 0.16** | 73% | clear |
+| on the flop | +0.80 ± 0.09 | +0.69 ± 0.09 | +0.74 ± 0.07 | +0.57 ± 0.07 | **+0.65 ± 0.06** | 23% | clear |
+| on the turn and river | +0.09 ± 0.03 | +0.10 ± 0.03 | +0.09 ± 0.03 | +0.12 ± 0.03 | **+0.10 ± 0.02** | 4% | clear |
+
+All of them: +2.94 ± 0.24 among five of B, +2.63 ± 0.16 among five of ours
+
+Before the flop once more
+
+| Foreign sizes | Alone, among B | Last, among B | Share, among B | Share, among ours | **Share, together** | Of it | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| the first raise | +0.64 ± 0.21 | +0.77 ± 0.21 | +0.71 ± 0.20 | +0.75 ± 0.12 | **+0.73 ± 0.14** | 35% | clear |
+| later raises | +1.40 ± 0.17 | +1.53 ± 0.17 | +1.47 ± 0.16 | +1.28 ± 0.10 | **+1.37 ± 0.11** | 65% | clear |
+
+All of them: +2.17 ± 0.24 among five of B, +2.03 ± 0.16 among five of ours

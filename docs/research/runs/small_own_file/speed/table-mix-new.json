@@ -1,0 +1,31 @@
+{
+ "file": "small.bps",
+ "lineup": "mix",
+ "hands": 100,
+ "seconds to open": 9.0,
+ "a bot's move, ms": {
+  "number": 892,
+  "half": 0.0,
+  "95%": 35.4,
+  "99%": 172.5,
+  "longest": 465.2
+ },
+ "the advice, ms": {
+  "number": 312,
+  "half": 0.8,
+  "95%": 5.5,
+  "99%": 7.5,
+  "longest": 8.8
+ },
+ "memory after opening, MB": {
+  "own": 1028,
+  "files": 76,
+  "most": 1173
+ },
+ "memory at the end, MB": {
+  "own": 1043,
+  "files": 221,
+  "most": 1264
+ },
+ "all moves": "c533bbdc5c867ec8"
+}

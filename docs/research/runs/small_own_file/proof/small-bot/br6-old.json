@@ -1,0 +1,1 @@
+{"command":"respond","info_sets":75470624,"iterations":200000,"linear":null,"nodes_per_second":6421166.363892708,"peak_resident_bytes":1427554304,"prepare_seconds":3.963552945,"response":"prove-small/response-old.bps","response_bytes":320796917,"seat":null,"seed":1318233,"strategy":"small/strategy.bps","threads":1,"train_seconds":4.111081773,"value":null,"visited":570112}

@@ -1,0 +1,13 @@
+Sessions 600 to 999, illegal moves 0
+Wins (and by blocks of 200)
+  B alone: +14.7 ± 3.3   +16.4 ± 4.6, +13.1 ± 4.7
+  today's safer council, price 0.06: +29.6 ± 3.5   +30.0 ± 4.8, +29.3 ± 5.0
+  the average, price 0.24: +38.1 ± 3.6   +37.3 ± 5.0, +38.9 ± 5.1
+  the average, price 0.06 (not safe): +46.2 ± 3.7   +40.8 ± 5.0, +51.6 ± 5.4
+Differences by session (and by blocks of 200)
+  the average, price 0.24 minus today's safer council, price 0.06: +8.4 ± 3.0, +2.9 errors   +7.3 ± 3.8, +9.6 ± 4.6
+  the average, price 0.06 (not safe) minus today's safer council, price 0.06: +16.6 ± 3.4, +4.9 errors   +10.8 ± 4.4, +22.4 ± 5.1
+  the average, price 0.06 (not safe) minus the average, price 0.24: +8.2 ± 3.0, +2.7 errors   +3.5 ± 4.3, +12.8 ± 4.2
+  today's safer council, price 0.06 minus B alone: +14.9 ± 1.9, +7.9 errors   +13.6 ± 2.6, +16.2 ± 2.8
+  the average, price 0.24 minus B alone: +23.3 ± 3.0, +7.8 errors   +20.9 ± 3.7, +25.8 ± 4.6
+  the average, price 0.06 (not safe) minus B alone: +31.5 ± 3.5, +9.0 errors   +24.4 ± 4.3, +38.5 ± 5.4

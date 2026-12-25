@@ -3,7 +3,7 @@
 
   read.py versions other|ours|sized     the versions to play at a table, as --versions takes them
   read.py read FOLDER                   the reading, from every *.jsonl in FOLDER
-  read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule
+  read.py pick FOLDER                   the versions that go on to the weak tables, by the page's rule, and `foreign`
   read.py tables                        the tables of sizes.sh; `versions TABLE places` are the versions at one
   read.py places FOLDER                 the third reading: at which place the foreign sizes cost us
   read.py weak FOLDER                   the versions for the weak tables: single parts, and the picked ones
@@ -140,6 +140,10 @@ def read(folder):
     print(f"- **What B's own bet sizes are worth to B: {say([(a + b) / 2 for a, b in zip(*sizes.values())])}** ({say(sizes['other'])} among five of B, {say(sizes['ours'])} among five of ours)")
 
 
+# Always played on, beside the picked ones: B answers wherever somebody bet a size that our menu doesn't have.
+ALWAYS = ["foreign"]
+
+
 def pick(folder):
     """The best version that borrows at most a third of our decisions, at most two thirds, and at any number of them (but not all); and the
     second one again with our own play wherever somebody else limped."""
@@ -151,16 +155,18 @@ def pick(folder):
         left = [v for v in names if share[v] <= most and v not in best]
         best.append(max(left, key=gain.get))
     kept = "+".join(f"{k}.!limped" for k in best[1].split("+"))
-    return best + ([kept] if kept not in best else [])
+    return best + ([kept] if kept not in best else []) + ALWAYS
 
 
 # Where B bets only our sizes, for "Which foreign sizes?".
 PLACES = [("before the flop", "pre"), ("on the flop", "flop"), ("on the turn and river", "turn+river")]
+# And before the flop once more: the first raise, and the later ones. Both together are `pre`.
+OPENS = [("the first raise", "pre.unraised"), ("later raises", "pre.!unraised")]
 
 
 def some_places():
     """The combinations that run.sh hasn't played: not none of the places and not all."""
-    return ["+".join(s) for s in subsets([k for _, k in PLACES]) if 0 < len(s) < len(PLACES)]
+    return ["+".join(s) for s in subsets([k for _, k in PLACES]) if 0 < len(s) < len(PLACES)] + [k for _, k in OPENS]
 
 
 def places(folder):
@@ -171,17 +177,27 @@ def places(folder):
             r = json.loads(line)
             assert r["illegal"] == 0 and (r["first"], r["deals"], r["seed"]) == (0, deals, runs["other", "all"]["deals"][0][0]), f
             runs[r["at"], r["version"]] = {"bb": r["bb100"]}
-    every, less = tuple(k for _, k in PLACES), lambda a, b: [x - y for x, y in zip(a, b)]
+    print(f"{deals:,} deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet\n")
+    split_sizes(runs, PLACES, "")
+    # A run from before 25 December 2026, 12:00 UTC doesn't have this cut.
+    if ("sized:pre.unraised", "all") in runs:
+        print("\nBefore the flop once more\n")
+        split_sizes(runs, OPENS, "pre")
+
+
+def split_sizes(runs, split, together):
+    """`together` is the kind that all parts make up, or "" for B in our sizes everywhere."""
+    every, less = tuple(k for _, k in split), lambda a, b: [x - y for x, y in zip(a, b)]
     lead = lambda at: less(runs[at, "all"]["bb"], runs[at, "none"]["bb"])  # noqa: E731
     among_b, among_ours = {}, {}
     for s in subsets(every):
-        text = "+".join(s)
-        among_b[s] = less(lead("other"), lead("other" if not s else "sized" if s == every else f"sized:{text}"))
-        among_ours[s] = less(runs["ours", "all"]["bb"], runs["ours", "all" if not s else "all@sizes" if s == every else f"all@sizes:{text}"]["bb"])
-    print(f"{deals:,} deals a version and table. bb/100, ± one error. What B's foreign sizes cost us, by the place where they are bet\n")
+        text = together if s == every else "+".join(s)
+        end = f":{text}" if text else ""
+        among_b[s] = less(lead("other"), lead("sized" + end if s else "other"))
+        among_ours[s] = less(runs["ours", "all"]["bb"], runs["ours", "all@sizes" + end if s else "all"]["bb"])
     print("| Foreign sizes | Alone, among B | Last, among B | Share, among B | Share, among ours | **Share, together** | Of it | |\n|" + " --- |" * 8)
     whole = sum(mean(x[every])[0] for x in (among_b, among_ours)) / 2
-    for label, kind in PLACES:
+    for label, kind in split:
         rest, shares = tuple(k for k in every if k != kind), []
         for v in (among_b, among_ours):
             total = [0.0] * len(v[every])
@@ -195,8 +211,6 @@ def places(folder):
         print(f"| {label} | {say(among_b[(kind,)])} | {say(less(among_b[every], among_b[rest]))} | {say(shares[0])} | {say(shares[1])} | **{m:+.2f} ± {e:.2f}** | "
               f"{100 * m / whole:.0f}% | {'clear' if clear else 'not seen'} |")
     print(f"\nAll of them: {say(among_b[every])} among five of B, {say(among_ours[every])} among five of ours")
-    print("\nB itself against five of B with our sizes there: " + ", ".join(
-        f"{'+'.join(s)} {say(runs['sized' if s == every else 'sized:' + '+'.join(s), 'all']['bb'])}" for s in subsets(every) if s))
 
 
 WEAK = ["formula", "amateur", "learned", "folk"]
@@ -206,7 +220,7 @@ PARTS = ["none", "all", "pre", "flop", "turn", "river", POST, "!limped"]
 def after(folder):
     out, chosen = Path(folder), pick(folder)
     names = list(dict.fromkeys(PARTS + chosen))
-    print(f"Chosen by the rule: {', '.join(chosen)}\n")
+    print(f"Played on, by the rule: {', '.join(chosen)}\n")
     weak = {}
     for at in WEAK:
         rows = [json.loads(x) for x in (out / f"weak/{at}.jsonl").read_text().splitlines()]

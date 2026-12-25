@@ -78,6 +78,12 @@ def main():
         assert ARGS[0] == "leaf"
         with open(get("--strategy") + ".leaf", "w") as f:
             f.write("leaf")
+    elif ME == "folk":
+        seed, n = int(get("--seed")), int(get("--sessions"))
+        assert ARGS[0] == "play" and (seed < 1317861) != bool(get("--open-sealed"))
+        for i, a in enumerate(get("--agent").split(",")):
+            more = {"more_than_the_first": plan["folk"] if i == 1 else -10.0, "error_of_that": 5.0} if i else {}
+            print(json.dumps({"agent": a, "seed": seed, "sessions": n, "hands": int(get("--hands")), "bb_per_100": 30.0, "error": 9.0, "illegal": plan.get("illegal", 0), **more}))
     elif ME == "abstraction-build":
         os.makedirs(get("--out"), exist_ok=True)
         for x in ("river.abs", "turn.abs", "flop.abs"):
