@@ -75,12 +75,11 @@ export OUT=$HOME/account TARGET=$HOME/account/target BIN=$HOME/account/target/re
 W=docs/research/runs/council/planner/weak.sh
 bash $W build
 bash $W train          # only if there is no lab file of the tree six-mwi with 60 card groups on the machine
-export FILE=$OUT/mwi.bps TABLES=$OUT/k60      # or your own, for example pair-lab/lab/mwi-2.bps and pair-lab/lab/k60
+export FILE=$OUT/mwi-1.bps TABLES=$OUT/k60      # or your own, for example pair-lab/lab/mwi-2.bps and pair-lab/lab/k60
 bash $W fixed
 git pull origin claude/outside-base-1      # forms.txt comes there by about 16:30 UTC
 bash $W forms
 ```
 
-- `ls $OUT` first if the training made `mwi-1.bps`: then that is the file.
 - Then copy `$OUT/weak/*.csv` and `$OUT/weak-steps.txt` to `docs/research/runs/council/planner/weak/` and push them to **your own** branch, with "ACCOUNT, block 0" at the start of the commit. Say there which file it was. Please don't read the figures: they are read once, together.
 - When block 0 is in and there is time, nothing more is needed: the size is fixed at 80 sessions a kind.
