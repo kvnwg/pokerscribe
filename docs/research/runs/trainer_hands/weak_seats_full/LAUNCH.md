@@ -18,14 +18,10 @@ What it is for, what it costs and what it risks is in `README.md`. The manager l
 cd ~/pokerscribe && python3 docs/research/runs/trainer_hands/weak_seats_full/prepare.py form CHANCE KINDS "trainer_hands/weak_seats/README.md, the reading"
 ```
 
-**1. The code.** The second line must show no changes. The third runs this kit's tests once more on the Mac: no `FAILED` may come.
+**1. The code.** It must show no changes. GitHub's checks on main must be green: they run this kit's tests. Not on the Mac, where they can't work (they read `/proc/uptime`).
 
 ```bash
 cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git status --short
-```
-
-```bash
-cd ~/pokerscribe && .venv/bin/python -m pytest tools/full_size/tests tools/going_on/tests
 ```
 
 **2. The settings and the config**, both written outside the repo under new names. The first step must print `ready` **and the form that this launch trains with: read it.** The second must print `sources match`.

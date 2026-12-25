@@ -12373,9 +12373,15 @@ very players. bb/100 more than the plain file, sessions of 300 hands, two lab fi
 - **The floor under the regrets costs strength once the largest regrets reach it:** 0.33 ± 0.02 bb/100 with the floor at half of the largest regret, and it doesn't fade with length. Lowering it on the way wins two thirds back. In the full-size run it was still far enough away (1.9 times), in a longer one it wouldn't be, so the kit lowers it.
 - **The attacker finds no more in a file that went on:** fcpa6 wins 0.89 ± 0.74 less than from the file before, and 2.40 ± 0.73 less than from one planned that long (three players, two trainings a way, rule written first). So the harm in `runs/trainer_hands/train_on/` came from its way of going on.
 
+## Weak players at the practice table, at full size: the kit (25 Dec 2026, $0)
+
+**`runs/trainer_hands/weak_seats_full/README.md`.** `big-tree`'s two hours of training once more, with one change: with a chance of 0.1, and for a whole deal, each other seat is one of the council's models of weak players (`"weak_seats"` in the trainer's spec, the new program `engine/crates/trainer`). About $4.40 to $5.20, cap $6.00. **Not launched:** it waits for the free check's answer (`runs/trainer_hands/weak_seats/`). Seeds 1,318,276 to 1,318,295.
+
+Figures follow.
+
 ## A trembling hand at full size: the kit (25 Dec 2026, $0)
 
-**`runs/trainer_hands/tremble_full/README.md`.** `big-tree`'s two hours of training once more, with one change: the others at the table make a random move now and then (`cfr::Tremble`, `"tremble"` in the trainer's spec). About $4.20 to $5.00, cap $6.00. **Not launched, $0 spent:** the free check failed its own rule (`runs/trainer_hands/tremble/`, below). The kit is parked, ready and tested, with an independent review. Seeds 1,318,276 to 1,318,295.
+**`runs/trainer_hands/tremble_full/README.md`.** `big-tree`'s two hours of training once more, with one change: the others at the table make a random move now and then (`cfr::Tremble`, `"tremble"` in the trainer's spec). About $4.20 to $5.00, cap $6.00. **Not launched, $0 spent:** the free check failed its own rule (`runs/trainer_hands/tremble/`, below). The kit is parked, and its job lives on in the next one (`runs/trainer_hands/weak_seats_full/`).
 
 - **Off, it is today's trainer:** the trainer from main and this one wrote the same checkpoint and files, with 62 threads and their own copies. On, no update is lost on 64 threads, and a restart trembles on.
 - **No cost in speed that 4 threads can show** (15,300 rounds a second without it, 14,500 to 15,500 with it, the legs differ by up to 30%). 82.7% of the visits fall outside the threads' own copies, with it and without.

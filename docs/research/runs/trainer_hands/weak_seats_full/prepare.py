@@ -14,7 +14,7 @@ B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 B.HERE, B.SETTINGS, B.CONFIG, B.PLAN = HERE, "cloud-hands-file-3.env", "hands-file-3-launch.json", "weak-seats-full.json"
 SEATS = {"alone": "it alone among five big-tree", "plain_alone": "one big-tree among five of it", "attack": "what fcpa6 wins more from it than from big-tree"}
-ENOUGH = 0.85   # of the rounds planned
+ENOUGH = 0.6    # of big-tree's rounds
 ASK = 0.75      # the exam allows a file to be this much behind among strong files, error included
 ATTACK = 5      # the free check's limit for the attackers
 
@@ -101,10 +101,10 @@ def result(folder: str) -> str:
         plain, more = curve[last["label"]]["plain"], curve[last["label"]]["attack"]["more"]
         lines.append(f"DONE. For the exam: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
         lines.append("Nothing here says how it does at the exam's weak tables, and big-tree sorts cards as it does: only the exam can tell.")
-        share = min([last["iterations"] / x["planned"] for x in s["points"]["cut"] if x["label"] == last["label"]] + [1])
+        share = last["iterations"] / make_config().BIG_TREE[2]
         first = curve["p1"]["plain"]["alone"]
         if share < ENOUGH:
-            lines.append(f"NO EXAM before the manager has seen this: it has only {100 * share:.0f}% of its rounds")
+            lines.append(f"NO EXAM before the manager has seen this: it has only {100 * share:.0f}% of big-tree's rounds")
         if plain["alone"]["bb100"] + 2.5 * math.hypot(plain["alone"]["se"], first["se"]) < first["bb100"]:
             lines.append("NO EXAM before the manager has seen this: alone among big-tree it got clearly worse with training, so it is learning another game")
         if plain["alone"]["bb100"] < -ASK or plain["plain_alone"]["bb100"] > ASK:

@@ -231,7 +231,7 @@ def test_a_last_stretch_over_the_machines_time_is_saved_and_its_file_written_the
     assert s["outcome"] == {"end": "trained", "exam": f"weak-seats-{at[2]}.bps"}
     text = prepare().result(machine.dir)
     assert "p3 was over its time: its file was planned at 1,190,000,000 rounds" in text
-    assert "NO EXAM before the manager has seen this: it has only 7" in text        # 70% and a bit of its rounds
+    assert "NO EXAM before the manager has seen this: it has only 5" in text        # under 60% of big-tree's rounds
 
 
 def test_without_time_for_another_file_the_run_ends_with_the_ones_it_has(machine):
@@ -365,8 +365,9 @@ def test_the_time_and_the_price():
     assert MC.END_BY + 17 < cap - s.BUDGET_MARGIN_MINUTES + 1 and MC.END_BY + 17 + 116e9 / 65e6 / 60 < cap
     # The build and the two files, another start of the trainer for each file, and each early file with its matches and its attack.
     for_training = 60 * (MC.END_BY - 15 - 5 - 3 * 2.5 - 2 * (3.5 + 4 + 2))
-    speed = {0.05: 0.9, 0.1: 0.83, 0.2: 0.7}       # against big-tree's, on 4 threads (README.md, part 1)
+    speed = {0.02: 0.96, 0.05: 0.9, 0.1: 0.83, 0.2: 0.7}       # against big-tree's, on 4 threads (README.md, part 1)
     assert set(speed) == set(MC.LAST)
     for p, last in MC.LAST.items():
         assert 0.97 * last < 198613 * speed[p] * for_training, p
-    assert 0.6 < MC.SLOWEST * for_training / MC.BIG_TREE[2] < 0.67
+    # The slowest run that no stop ends has a last file that prepare.py lets through.
+    assert prepare().ENOUGH < MC.SLOWEST * for_training / MC.BIG_TREE[2] < 0.67

@@ -25,8 +25,8 @@ FORM = os.path.join(RUNS, "trainer_hands", "weak_seats_full", "form.json")
 PLAIN = os.path.join(RUNS, "exam", "next", "file.json")         # big-tree, as the exam read it
 KINDS = "GTDR"                  # the council's kinds of weak player (engine/crates/council/src/population.rs)
 BIG_TREE = [408750000, 817750000, 1438500000]   # the rounds of its first, second and last file. The first two stay
-LAST = {0.05: 1290000000, 0.1: 1190000000, 0.2: 1000000000}     # the third file's, by the chance: what fits in big-tree's own training time
-SLOWEST = 120000                # rounds a second with the saves: below it the last file would have under two thirds of big-tree's rounds
+LAST = {0.02: 1380000000, 0.05: 1290000000, 0.1: 1190000000, 0.2: 1000000000}     # the third file's, by the chance: what fits in big-tree's own training time
+SLOWEST = 120000                # rounds a second with the saves: below it the last file would have about 60% of big-tree's rounds, and prepare.py's result asks under that
 SLOWEST_START = 137000          # the same speed without the saves, as the first stretch reads it (big-tree: 227,144 there, 198,613 with them)
 END_BY = 170                    # the machine's minute by which all training is over. The last save, file, matches and attack take 17 and the last
                                 # uploads 26, and at $1.52 an hour for the machine (LAUNCH.md, step 4) the cap comes at 221

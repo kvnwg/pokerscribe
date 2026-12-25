@@ -51,6 +51,10 @@ FORM = {"chance": float(CHANCE), "kinds": KINDS, "reading": "none: a dry run"}
 
 
 class Rehearsal(R.Rehearsal):
+    def prepare(self) -> None:
+        assert os.path.exists(self.engine), f"first `cargo build --release --locked --bin trainer -p trainer`, and the program goes to {self.engine}"
+        super().prepare()
+
     def trainer(self) -> dict:
         """The launch config's own trainer with this container's threads and tables, on ``--menu``."""
         t = MC.plan(FORM)["training"]["trainer"]
