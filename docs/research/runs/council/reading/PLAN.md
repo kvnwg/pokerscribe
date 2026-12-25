@@ -183,6 +183,9 @@ candidate as it stands. If it comes true, a version that starts to fit after 100
 
 **So with caution the lead is shown and repeated, without caution it isn't.** The prediction came true too. But a version that starts to fit later isn't needed: with caution the first 100 hands lose nothing (-0.3 ± 6.0 in hands 1 to 30, +5.7 ± 5.8 in 31 to 100).
 
+**Read at 07:52 UTC, for the record: with all four kinds of model the lead is gone.** Sessions 0 to 39, the fitted models over the average: no caution +5.2 ± 7.1, the usual caution +0.9 ± 4.0, with the account +3.7 ± 3.0. Bits in sessions that the average plays (`final-bits.txt`), measure P: 0.041 ± 0.014 fewer without the related
+kind, 0.005 ± 0.005 fewer with all four. So the corrections do a part of what a kind does that knows the maker, and add next to nothing where there is one.
+
 **One reading at the blind kind, `gut`** (07:07 UTC, before it plays). The candidate is fixed: `pull=1:1:0.03`, all four kinds of model, beside the average, with the usual caution and with the account. 80 sessions, the players and cards of the other session (1,316,655 and 1,317,735). `gut` has been used up for choosing, by the other session, not
 by this one. So it is a hint, whatever comes out, and nothing is changed after it.
 
