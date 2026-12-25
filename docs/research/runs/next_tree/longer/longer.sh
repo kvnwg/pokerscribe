@@ -11,8 +11,9 @@ D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); TWO="$D
 LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/longer}; G=${G:-36}; K="$W/k$G"; F="$W/files"; O="$W/out"; mkdir -p "$F" "$O"
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is the trial)"; exit 1; }
 S=$((1318801 + 8 * (M - 1))); [ "$M" != 0 ] || S=1318833
-if [ -n "${TINY:-}" ]; then LONG=120 CURVE=3000 FINAL=6000 ODD=3000 SESSIONS=40 MANY=80 FCPA=200 WIDE=20 ROOM=${ROOM:-8}
-else LONG=9600 CURVE=1000000 FINAL=4000000 ODD=1000000 SESSIONS=8000 MANY=30000 FCPA=100000 WIDE=6000 ROOM=${ROOM:-25}; fi
+if [ -n "${TINY:-}" ]; then LONG=120 CURVE=3000 FINAL=6000 ODD=3000 SESSIONS=40 MANY=80 FCPA=200 WIDE=20
+else LONG=9600 CURVE=1000000 FINAL=4000000 ODD=1000000 SESSIONS=8000 MANY=30000 FCPA=100000 WIDE=6000; fi
+ROOM=${ROOM:-25}     # GB of disk: three files of each tree, 22.5 GB, in the trial too
 export LEAST_GB=0.7 FILES_AT="40=$((LONG / 4)),80=$((LONG / 2))"
 R="read=never-all-in+near-all-in"
 TRAINER=f60baf5312abd57b288b9e362476cdb55b9756b2 PLAY_AT=e8d90935dba698ea09d573f1afc254cae1040eba
@@ -27,7 +28,7 @@ no() { echo "$2" > "$W/no.txt"; stop "$1" "$W/no.txt"; }
 
 # 1. Is there room, and is everything here?
 [ "$(id -u)" = 0 ] || no "the start" "run it as root"
-if pgrep -f 'second_lab\.sh|two_files\.sh|next_tree/run\.sh|examples/(practise|arms|room|strike|planner|lone|warm|hands_lab) |release/search lbr6' > /dev/null; then no "the start" "another part of the lab still runs here"; fi
+if pgrep -f 'second_(lab|part)\.sh|two_files\.sh|next_tree/run\.sh|examples/(practise|arms|room|strike|planner|lone|warm|hands_lab) |release/search lbr6' > /dev/null; then no "the start" "another part of the lab still runs here"; fi
 for f in "$LAB/files/lean-1.bps" "$LAB/files/third-1.bps" "$LAB/tables/k60s/done" "$LAB/b/B-small.plcp" "$LAB/b/buckets-200"; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 space() { df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' '; }
 [ -s "$O/train-wide.jsonl" ] || [ "$(space)" -ge "$ROOM" ] || no "the disk" "$(space) GB free, $ROOM needed. In $LAB these may go once the second lab is over: files/mwi-*, files/wide-*, files/between-* and two/files/*"
