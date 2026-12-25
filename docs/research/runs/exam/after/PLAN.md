@@ -77,4 +77,32 @@ rows, so no source is patched on a paid machine. "The dry run" has the compariso
 - **BR6 knows only sizes of the tree it learns in.** Bets of other sizes were the exam's `off6`: 54.88 from `big-tree`, 55.87 from R4.
 - **BR6 sees the file, not the council.** The council's own attacker was tested on a lab file (+0.8 ± 0.5, 5 allowed).
 
-## The dry run
+## The dry run ($0, 25 December 2026, 10:32 to 11:10 UTC)
+
+**Passed, both times at the first try.** The whole job under the real cloud supervisor, on a free container with 4 threads, with a local folder in place of the storage (`dry_run.py`). `dry-run.json` and `dry-run-small-file.json` have the figures.
+Nothing in them says how strong or how fast anything is.
+
+**The stand-in for `big-tree` was made like the real file this time:** the same trainer, the same tree with merged limps, 128 hands a deal, lean storage. Only the card groups are 10 for 200, and it trained for 4 minutes.
+BR6 trained against it and valued its answer. That is where the third exam's job had stopped.
+
+| Step | What happened |
+| --- | --- |
+| Machine 1 | Built the program, downloaded the outside bot's real file (28.3 GB) with its check, and got **both known readings to the last digit**, the real 20 tables each. It played the first 200 tables, 12 hands each, and was stopped like a Spot machine |
+| Machine 2, an empty disk | Took the first 200 tables back from storage and went on with the rest. It didn't download the outside file again, because its reading was made |
+| BR6 | Done, its result in storage |
+| A step that fails on purpose | Got its line with the reason. The next step went on |
+| The end | Every result in storage, the page printed, the machine deleted itself |
+
+**The second time** as the rented machine starts it (Python 3.11, no `HOME`, the system's `PATH`), and with the real programs of `claude/small-own-file-1` for step 5: made, checked, uploaded. The outside file stayed out this time.
+
+**The council of `seats` is the council of the outside bot's tables.** The patched program (`lab.diff` on 56a7d61e) and `seats` give the same rows to the last digit: 20 tables, 4 seats, among them today's council and the average at 0.24.
+
+**The processor.** The machine is ARM, and everything before was played on x86. The outside bot's own program gave the same last digits on both (`../../outside_bot/PLAN_FULL_SIZE.md`). `seats` with the council gives the same 20 tables with and without the
+processor's combined multiply-and-add, the one thing where the two differ in how they round. The ARM build itself is running in an emulator.
+
+**What it doesn't show:** 64 threads, BR6 with 70 GB of memory, the real speed, Google itself. The commands of steps 3 and 4 weren't there yet: a small script stood in for each. **They need a dry run of their own before their switch goes on.**
+
+## Open, for the manager
+
+- **BR6's limit of 60 minutes is tight.** 49 are expected, and if it isn't done after 60, about $1.50 is spent without an answer. I kept the 60 as asked. 75 would fit under the cap and cost nothing if they aren't needed.
+- **B's tables 600 to 999** and `ON_B.md` should be on main before the answer is read. Without them the second question is answered over 600 tables, and the page says so.
