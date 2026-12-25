@@ -74,7 +74,7 @@ pub struct Ways {
     /// Chances below this are dropped.
     pub clean: f32,
 }
-pub const BEST: Ways = Ways { river: true, clean: 0.1 };
+pub const BEST: Ways = Ways { river: true, clean: 0.2 };
 
 pub struct Seen<'a> {
     pub stacks: [i32; N],
