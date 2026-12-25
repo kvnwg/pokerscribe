@@ -78,7 +78,7 @@ These sentences stand on V1's card whatever the verdict. The figures in them com
 
 ## V1's name and words
 
-They come last, from the session that builds V1, on one page, `settings.json` in this folder:
+They come last, on one page, `settings.json` in this folder. `prepare.py fill` writes most of it from the results of the council's own rented job (`LAUNCH.md`):
 
 | Field | What goes in |
 | --- | --- |
@@ -179,6 +179,9 @@ By simulation with the exam's own reader and V1's real row (`chances.py`), with 
 ```bash
 python3 docs/research/runs/exam/fourth/chances.py by-kind formula=+8.8±2.1 amateur=-2.1±2.1 learned=+11.6±2.1
 ```
+
+**News from the manager, 12:28 UTC, no change of any rule: another form will probably sit here.** "V1b" keeps the extra bluffs that all four kinds of model agree on (`agree=off&bluffs=agree`). On 320 fresh sessions of the lab file it was ahead of V0 by +16.1 ± 4.1 at `formula` and +13.1 ± 2.7 at `learned`, and by about +2.4 ± 2.1
+at `amateur` with the earlier look counted in. With these the chance is **0.89**. The council's rented job decides between V0, V1 and V1b on the real file, by its own rule. Wherever this page says V1, it means the form that job chooses.
 
 **A question for the manager, not a change: more sessions at `amateur` alone?** The other sizes stay as they are.
 

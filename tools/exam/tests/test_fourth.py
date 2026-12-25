@@ -391,6 +391,53 @@ def test_the_new_files_launch_steps(kit, tmp_path, monkeypatch):
     assert kit.sources(str(tmp_path)) == "sources match: commit abc1234. The new file longer (longer.bps) sits too, alone and with today's council."
 
 
+# The council's own reader (council/next_version/council_1/read.py), as far as the kit asks it.
+READER = """import types
+TODAY, CALLED = "V0", {"formula": "formula", "folk": "real people"}
+sums = types.SimpleNamespace(fig=lambda v: (sum(v) / len(v), 1.5))
+show = lambda x, n=1: f"{x[0]:+.{n}f} ± {x[1]:.{n}f}"
+page = lambda folder: "# council-1\\n\\n" + open(folder + "/said").read() + "\\n\\n| more |"
+prices = lambda folder: {n: {"words": w, "price": p, "attackers": {"fcpa6": {"loses": [0.4, 0.05]}, "trap6": {"loses": [0.3, 0.04]}}} for n, w, p in FORMS}
+tricks = lambda folder, form, name: [(1.6, 0.1, "limped 5 hands"), (1.0, 0.9, "called 3 hands"), (-2.0, 0.2, "limped 20 hands")]
+exam_kinds = lambda folder, names: ({n: {"formula": [9.0, 7.0], "amateur": [2.0, 3.0]} for n in names[1:]}, 0)
+fresh = lambda folder, names: ({}, 0)
+by_table = lambda at, a, b, what: {"formula": (16.0, 4.0), "folk": (12.0, 2.0)}
+"""
+
+
+@pytest.mark.parametrize("who, price, new, label", [("V1", "0.15", "&agree=off&bluffs=off", "never adds a bluff"), ("V1b", "0.2", "&agree=off&bluffs=agree", "only if all four agree"),
+                                                    ("V2", "0.11", "&agree=off&calls=off", "Today's council with agree=off&calls=off.")])
+def test_the_page_is_filled_from_the_councils_own_job(kit, tmp_path, monkeypatch, who, price, new, label):
+    words = MC.todays_council()["options"].replace("pays=0.06", f"pays={price}") + new
+    (tmp_path / "read.py").write_text(READER + f"FORMS = [('V0', '', 0.06), ('other', 'x', 0.5), ({who!r}, {words!r}, {price})]\n")
+    monkeypatch.setattr(kit, "COUNCIL_1", str(tmp_path / "read.py"))
+    (tmp_path / "agent.rs").write_text('/// `bluffs=on|agree|off`\nconst WEIGHED: [&str; 5] = ["agree", "bluffs", "folds", "calls", "weak"];\n')
+    with open(os.path.join(FOLDER, "settings.json"), encoding="utf-8") as f:
+        blank = {**json.load(f), **{k: "" for k in WORDS if k not in ("council", "sealed people first")}, "council": "no", "council's code": kit.code(), "owner on memory": "yes, 25 December"}
+
+    def page(x=None):
+        if x is not None:
+            with open(MC.NEW_COUNCIL, "w", encoding="utf-8") as f:
+                json.dump(x, f)
+        with open(MC.NEW_COUNCIL, encoding="utf-8") as f:
+            return json.load(f)
+
+    page(blank)
+    for said in ("**STOP: today's council stays, and the sealed people stay shut.** It is out.", "**No answer yet.** Missing: Fresh weak tables."):
+        (tmp_path / "said").write_text(said)
+        assert kit.fill(str(tmp_path)) == said + " Nothing is written." and page() == blank
+    (tmp_path / "said").write_text(f"**GO ON: {who} (`{words}`) passes the price.** The exam would see it, with a chance of 0.88.")
+    said = kit.fill(str(tmp_path))
+    assert said.startswith(f"{who} is on the page: {words}\n") and "Still empty: nothing" in said and "already holds a council" in kit.fill(str(tmp_path))
+    x = page()
+    assert x["options"] == words and label in x["label"] and x["fakes weakness"] == "+1.00 ± 0.90" and x["how"] == "called 3 hands"        # the one that could be worth the most
+    assert x["strikes"].endswith(f"fcpa6 +0.400 ± 0.050, trap6 +0.300 ± 0.040. An open hand costs a faker {5 * float(price):.2f}.")
+    assert "formula +8.0 ± 1.5, amateur +2.5 ± 1.5" in x["own tests"] and "real people +12.0 ± 2.0" in x["own tests"]
+    # The page is whole: the kit makes its config from it, with the council's very words.
+    assert kit.config()["agents"][NEW] == "council:{big-tree}&map=1&" + words
+    assert (x["council's code"], x["owner on memory"], x["sealed people first"], x["word on them"]) == (kit.code(), "yes, 25 December", "no", "")
+
+
 # --- the launch's small steps --------------------------------------------------------------------------------
 
 def test_the_settings_and_the_files(kit, tmp_path, monkeypatch):

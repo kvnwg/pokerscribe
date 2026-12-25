@@ -10,9 +10,18 @@ at the same time.
 **Before step 1, all of this is on main:**
 
 - this folder, and the code of the new council's words in the engine;
-- `settings.json` in this folder, filled in by the session that built the new council: `council` on "yes", its options, the commit they were frozen in, the mark of the code, and what its own tests said. `PLAN.md`, "V1's name and words", says what goes in each field;
+- `settings.json` in this folder, filled in as the next lines say. `PLAN.md`, "V1's name and words", says what goes in each field;
 - the new council has passed its own tests on the real file (`../../council/next_version/PLAN.md`, steps 1 to 4), and those give this exam a chance of one half or more to adopt it, **kind by kind, with their errors** (`PLAN.md`, "The launch's rule"; one command, `chances.py by-kind`). If not, there is no exam;
 - the owner has said yes, and his words on the attackers stand in `owner on memory`.
+
+**The settings page takes one command,** once the results of the council's own rented job are in a folder and its reader says GO ON:
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/exam/fourth/prepare.py fill ~/council-1/results
+```
+
+It writes whichever form that job chose, with its price, its best trick and its figures, all as that job's own reader says them. On STOP or a missing part it writes nothing. Three fields it leaves alone: `council's code` (the mark, below), `owner on memory` (the owner's words)
+and the two about the sealed people. It prints what is still empty. Then the page goes to main.
 
 On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`, `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
