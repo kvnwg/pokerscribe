@@ -1,0 +1,4 @@
+V1b: five open councils lose a hand: fcpa6 +0.383 ± 0.063, trap6 +0.677 ± 0.094; 16 sessions; price 0.18
+X1 : five open councils lose a hand: fcpa6 +0.392 ± 0.064, trap6 +0.612 ± 0.086; 16 sessions; price 0.16
+X1 less V1b, fcpa6, by deals: +0.009 ± 0.033
+X1 less V1b, trap6, by deals: -0.065 ± 0.032

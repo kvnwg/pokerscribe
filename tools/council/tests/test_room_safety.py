@@ -67,13 +67,14 @@ def test_softer_shows_what_a_ban_saves(read, run, capsys):
 
 
 def weak_tables(run, read, gains, plain_again=5.0):
-    head = ["table", "session", "arm", "priced", "moves", "changed", "illegal"]
+    """`gains` in bb/100. The rows are `room`'s: the big blinds of a whole session of 300 hands."""
+    head = ["table", "session", "hands", "arm", "priced", "moves", "changed", "illegal"]
     versions = read.every_version(run)
     for kind, letters in KINDS.items():
         arm = lambda w: w.replace("home=seat", "home=seat" + letters)
-        row = lambda s, key: [kind, s, arm(versions[key][1]), gains[key] + (1 if s % 2 else -1), 100, 7, 0]
-        table(run / f"weak/{kind}-000.csv", head, [x for s in range(4) for x in ([kind, s, "plain", 5.0, 100, 0, 0], *(row(s, key) for key in versions if key != "todayseven"))])
-        table(run / f"weak/{kind}-seven-000.csv", head, [x for s in range(4) for x in ([kind, s, "plain", plain_again, 100, 0, 0], row(s, "todayseven"))])
+        row = lambda s, key: [kind, s, 300, arm(versions[key][1]), 3 * (gains[key] + (1 if s % 2 else -1)), 100, 7, 0]
+        table(run / f"weak/{kind}-000.csv", head, [x for s in range(4) for x in ([kind, s, 300, "plain", 5.0, 100, 0, 0], *(row(s, key) for key in versions if key != "todayseven"))])
+        table(run / f"weak/{kind}-seven-000.csv", head, [x for s in range(4) for x in ([kind, s, 300, "plain", plain_again, 100, 0, 0], row(s, "todayseven"))])
 
 
 def test_the_weak_tables(read, run, capsys):

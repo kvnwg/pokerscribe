@@ -23,6 +23,31 @@ pub fn exp(x: f64) -> f64 {
     sum * f64::from_bits(((1023 + k as i64) as u64) << 52)
 }
 
+/// [`exp`] of eight numbers from -60 to 60 at once, as good to 13 digits and the same on every machine.
+#[inline(always)]
+pub fn exp8(x: &mut [f64; 8]) {
+    let k: [f64; 8] = std::array::from_fn(|j| (x[j] / LN2).round());
+    let r: [f64; 8] = std::array::from_fn(|j| x[j] - k[j] * LN2);
+    const PART: [f64; 14] = {
+        let (mut x, mut i) = ([0.0; 14], 1);
+        while i < 14 {
+            x[i] = 1.0 / i as f64;
+            i += 1;
+        }
+        x
+    };
+    let (mut term, mut sum) = ([1.0; 8], [1.0; 8]);
+    for part in &PART[1..] {
+        for j in 0..8 {
+            term[j] *= r[j] * part;
+            sum[j] += term[j];
+        }
+    }
+    for j in 0..8 {
+        x[j] = sum[j] * f64::from_bits(((1023 + k[j] as i32) as u64) << 52);
+    }
+}
+
 /// The natural logarithm of a positive number, right to about 14 digits.
 pub fn ln(x: f64) -> f64 {
     let bits = x.to_bits();
@@ -60,7 +85,12 @@ pub fn bell(rng: &mut Rng) -> f64 {
 
 /// An index drawn by its weight.
 pub fn pick(weights: &[f64], rng: &mut Rng) -> usize {
-    let mut x = unit(rng) * weights.iter().sum::<f64>();
+    pick_at(weights, unit(rng))
+}
+
+/// The same with a number in [0, 1) that is there already.
+pub fn pick_at(weights: &[f64], x: f64) -> usize {
+    let mut x = x * weights.iter().sum::<f64>();
     let mut last = 0;
     for (i, &w) in weights.iter().enumerate() {
         if w > 0.0 {
@@ -88,6 +118,16 @@ mod tests {
         assert_eq!(exp(0.0), 1.0);
         assert_eq!(ln(1.0), 0.0);
         assert_eq!(exp(-1e9), 0.0);
+    }
+
+    #[test]
+    fn eight_at_once_agree_with_one_by_one() {
+        for i in -3000..3000 {
+            let x: [f64; 8] = std::array::from_fn(|j| ((i * 8 + j as i32) as f64 / 401.3).clamp(-60.0, 60.0));
+            let mut y = x;
+            exp8(&mut y);
+            assert!(x.iter().zip(y).all(|(x, y)| (y / exp(*x) - 1.0).abs() < 1e-13), "{x:?}");
+        }
     }
 
     #[test]

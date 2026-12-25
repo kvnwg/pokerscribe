@@ -1,4 +1,4 @@
-//! What `docs/research/runs/council/reading` measures: models fitted to a player during a session, and softer weights. Both are trials, off in
+//! What `docs/research/runs/council/reading` measures: models fitted to a player during a session, and softer weights, with a floor or without. They are trials, off in
 //! every council that has a name.
 
 use std::sync::Arc;
@@ -56,7 +56,7 @@ fn chances(model: &Model, s: &State) -> Vec<[f64; 4]> {
 fn a_fitted_model_is_the_model_until_it_has_learned() {
     let spots = spots();
     assert_eq!(spots.iter().map(|s| s.street().index()).collect::<Vec<_>>(), [0, 0, 0, 0, 0, 0, 1, 1, 2, 2]);
-    for (kind, models) in library(&Kind::ALL, 1).iter().enumerate() {
+    for (kind, models) in library(&Kind::ALL, 1, None).iter().enumerate() {
         for model in [&models[0], &models[7]] {
             let with = |by: f64, floor: f64| Model::Fitted(Arc::new(model.clone()), Fit { by: [by; QUESTIONS], floor });
             let (mut more, mut less) = (0.0, 0.0);
@@ -109,16 +109,27 @@ fn the_candidates_play_and_repeat() {
     }
 }
 
+/// Kinds that have the more say the better they foretold: with a whole equal say kept for each it is the plain average again, and with none kept it is
+/// the say alone. In between it is neither.
+#[test]
+fn every_kind_keeps_its_part_of_an_equal_say() {
+    let words = ["agree=off&between=0", "agree=off&between=0.3&keep=1", "agree=off&between=0.3", "agree=off&between=0.3&keep=0", "agree=off&between=0.3&keep=0.5"];
+    let words = words.map(|x| format!("{CORE}&{x}"));
+    let rows = play(&words.each_ref().map(|x| x.as_str()), 6, 4);
+    assert!(rows.iter().all(|r| r.illegal == [0; 5] && r.bb_per_100[0] == r.bb_per_100[1] && r.bb_per_100[2] == r.bb_per_100[3]), "{rows:?}");
+    assert!([0, 2].iter().all(|&i| rows.iter().any(|r| r.bb_per_100[4] != r.bb_per_100[i])), "{rows:?}");
+}
+
 /// None of it can be asked for by a name, so none of it can sit an exam, and without its words nothing changes.
 #[test]
 fn no_name_asks_for_a_better_reading() {
-    for word in ["within=0.1", "between=0.1", "pull=1:1:0.05"] {
+    for word in ["within=0.1", "between=0.1", "keep=0.25", "pull=1:1:0.05"] {
         assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
     }
     let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
     let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05 });
     assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: Some(0.2), pull, ..Trial::default() }, "salt=1"));
-    assert!(["within=-2", "between=-1", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
+    assert!(["within=-2", "between=-1", "keep=2", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
     let usual = Trial::default();
-    assert_eq!((usual.within, usual.between, usual.pull), (1.0, None, None));
+    assert_eq!((usual.within, usual.between, usual.keep, usual.pull), (1.0, None, 0.0, None));
 }

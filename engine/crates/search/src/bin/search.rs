@@ -411,7 +411,7 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:`, `over:`, `borrow:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
+/// `search lbr6`: LBR6 with `search6:`, `over:`, `borrow:`, `nearer:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
 /// names with `adapt=on`, one instance a place), whose counts are added to the report after
 /// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
@@ -442,6 +442,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         // Our file, asking another one at some decisions.
         if let Some(r) = search::agents::borrow_reader(spec) {
             return Some(r.map(|(borrow, _)| lbr6::Opponent::new(spec, borrow)));
+        }
+        // Two of our files, the nearer one answering.
+        if let Some(r) = search::agents::nearer_reader(spec) {
+            return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
         }
         // Search over any strategy: its base opens by its own name.
         if let Some(r) = search::agents::over_reader(spec) {

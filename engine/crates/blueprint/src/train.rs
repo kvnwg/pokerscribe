@@ -381,6 +381,10 @@ pub fn build_table_game<B: Bucketer>(spec: &TableSpec, buckets: B) -> io::Result
         MAX_TABLE_DECISIONS,
     )
     .map_err(|e| bad(e.to_string()))?;
+    let game = match spec.training.goal {
+        Some(goal) => game.with_goal(goal),
+        None => game,
+    };
     // Shared postflop storage (design B's E4a): the full tree, its information sets stored
     // by group. Not set: the unshared game, as before.
     match spec.share_spec() {

@@ -7,7 +7,7 @@
     python3 docs/research/runs/exam/fourth/prepare.py files         # every file the run takes from the bucket: name, size
     python3 docs/research/runs/exam/fourth/prepare.py result DIR    # the scorecards, then: which council is ours now?
     python3 docs/research/runs/exam/fourth/prepare.py code          # the mark of the council's code in this checkout, for settings.json
-    python3 docs/research/runs/exam/fourth/prepare.py fill DIR      # settings.json from the results of the council's own rented job (council-1), whichever form it chose. Three
+    python3 docs/research/runs/exam/fourth/prepare.py fill DIR      # settings.json from the results of the council's own rented job (council-1 or council-2), whichever form it chose. Three
                                                                     # things stay for people: the mark of the code, the owner's words, and the manager's on the sealed people
     python3 docs/research/runs/exam/fourth/prepare.py people "WORD" # the manager's word (who, when, the commit that ``fill`` printed): the sealed people play first
 
@@ -33,10 +33,15 @@ J, MC, R = third.J, third.MC, third.R
 P = MC.P        # the sealed people first (tools/exam/people_first.py)
 CONF, OLD, ACCOUNT, SECOND_RUN = third.CONF, third.OLD, third.ACCOUNT, third.SECOND_RUN
 MODULE, CAP = "TRAINER_PYTHON_MODULE=", "BUDGET_USD="
-COUNCIL_1 = os.path.join(ROOT, "docs", "research", "runs", "council", "next_version", "council_1", "read.py")
-# What a form is, in its makers' words (council/next_version/PLAN.md).
+COUNCIL = os.path.join(ROOT, "docs", "research", "runs", "council", "next_version")
+JOBS = {"council-1": "council_1", "council-2": "council_2"}        # the council's own rented jobs, and where each one's reader is
+# What a form is, in its makers' words (council/next_version/PLAN.md): a sentence for each thing that is new.
 LABELS = {"agree=off&bluffs=off": "The average of the four kinds of model decides, no longer all of them together, and it never adds a bluff.",
-          "agree=off&bluffs=agree": "The average of the four kinds of model decides, no longer all of them together. It adds a bluff only if all four agree on it."}
+          "agree=off&bluffs=agree": "The average of the four kinds of model decides, no longer all of them together. It adds a bluff only if all four agree on it.",
+          "kinds=GTDRP": "The fifth kind are single real people, learned from recorded hands of 2009 without names.",
+          "debts=on": "The account of what somebody has given away may go below 0, so bad luck in it isn't forgotten.",
+          "credit": "The account starts with {} big blinds instead of 7.5.",
+          "shy": "It expects fewer calls of big bets, as learned from recorded hands of 2009."}
 WITH_PEOPLE = "5.00"        # the cap if the sealed people come first (PLAN.md): the manager's own most for this exam
 EXAMPLE, SETTINGS, CONFIG = "cloud-exam-fourth.env.example", "cloud-exam-fourth.env", "exam-fourth.json"
 code, won = third.code, third.won
@@ -109,17 +114,39 @@ def sources(conf: str = CONF) -> str:
     return said + (f" The new file {new['name']} ({new['file']}) sits too, alone and with today's council." if new else "")
 
 
-def council_1():
+def label(new: Dict[str, str]) -> str:
+    """What is new in a form, in words. ``new``: the words that today's council doesn't have, or has otherwise, but for the price."""
+    first = "&".join(f"{k}={new[k]}" for k in ("agree", "bluffs") if k in new)
+    keys = [first, *(f"{k}={v}" if f"{k}={v}" in LABELS else k for k, v in sorted(new.items()) if k not in ("agree", "bluffs"))]
+    if not all(k in LABELS for k in keys):
+        return f"Today's council with {'&'.join(f'{k}={v}' for k, v in new.items())}."
+    said = " ".join(LABELS[k].format(new.get(k, "")) for k in keys)
+    return said.replace("the four kinds", "the five kinds").replace("all four", "all five") if "kinds=GTDRP" in keys else said
+
+
+def council_job(folder: str) -> str:
+    """Which of the council's jobs these results are from: council-2 is the one whose prices hold against the planner too."""
+    at = os.path.join(folder, "after-price--price.json")
+    if not os.path.exists(at):
+        return "council-1"      # its reader says what is missing
+    with open(at, encoding="utf-8") as f:
+        return "council-2" if any("plans" in x for x in json.load(f).values()) else "council-1"
+
+
+def council_1(job: str = "council-1"):
     """The reader of the council's own rented job. Its price, its trick and its choice are taken as it says them."""
-    spec = importlib.util.spec_from_file_location("council_1_read", COUNCIL_1)
+    spec = importlib.util.spec_from_file_location(JOBS[job] + "_read", os.path.join(COUNCIL, JOBS[job], "read.py"))
     m = importlib.util.module_from_spec(spec)       # type: ignore[arg-type]
+    sys.modules.pop("sums", None)                   # each job has its own arithmetic under this name
     spec.loader.exec_module(m)                      # type: ignore[union-attr]
     return m
 
 
 def fill(folder: str) -> str:
     """Nothing is written unless that reader says GO ON, or while the page already holds a council."""
-    C, folder = council_1(), os.path.expanduser(folder)
+    folder = os.path.expanduser(folder)
+    job = council_job(folder)
+    C = council_1(job)
     said = C.page(folder)
     go = re.search(r"^\*\*GO ON: (\S+) \(`([^`]*)`\)", said, re.M)
     if not go:
@@ -133,18 +160,20 @@ def fill(folder: str) -> str:
     form = prices[who]
     tricks = C.tricks(folder, form, who)
     mean, error, how = max(tricks, key=lambda t: t[0] + R.Z95 * t[1])       # the one that could be worth the most
-    seen, _ = C.exam_kinds(folder, list(prices))
-    fresh = C.by_table(C.fresh(folder, list(prices))[0], who, C.TODAY, "priced")
+    # A form that the trick put out didn't play on, so it has no rows.
+    names = C.playing(folder, prices) if hasattr(C, "playing") else [n for n in prices if n == C.TODAY or C.sums.safe(C.tricks(folder, prices[n], n))]
+    seen, _ = C.exam_kinds(folder, names)
+    fresh = C.by_table(C.fresh(folder, names)[0], who, C.TODAY, "priced")
     today, options = (dict(o.split("=", 1) for o in w.split("&")) for w in (MC.todays_council()["options"], words))
-    new = "&".join(f"{k}={v}" for k, v in options.items() if k != "pays" and today.get(k) != v)
+    new = {k: v for k, v in options.items() if k != "pays" and today.get(k) != v}
     x.update({
         "council": "yes", "options": words,
         "frozen in": subprocess.run(["git", "log", "-1", "--format=%h"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip(),
-        "label": LABELS.get(new, f"Today's council with {new}."),
+        "label": label(new),
         "strikes": "more than the better one wins from five plain files, in big blinds a hand: " + ", ".join(f"{a} {show(tuple(v['loses']), 3)}" for a, v in form["attackers"].items())
                    + f". An open hand costs a faker {5 * form['price']:.2f}.",
         "fakes weakness": f"{mean:+.2f} ± {error:.2f}", "how": how,
-        "own tests": "council-1, on the real file, more than today's council in bb/100: as this exam seats them " + ", ".join(f"{k} {show(C.sums.fig(v))}" for k, v in seen[who].items())
+        "own tests": f"{job}, on the real file, more than today's council in bb/100: as this exam seats them " + ", ".join(f"{k} {show(C.sums.fig(v))}" for k, v in seen[who].items())
                      + "; on fresh cards without the related kind of model " + ", ".join(f"{C.CALLED[k]} {show(v)}" for k, v in fresh.items()) + "."})
     with open(MC.NEW_COUNCIL, "w", encoding="utf-8") as f:
         json.dump(x, f, indent=1, ensure_ascii=False)

@@ -1,0 +1,31 @@
+| bb/100, played out, by session | formula | amateur | learned | The three, each counted once |
+| --- | --- | --- | --- | --- |
+| V1b 0.20 minus V0 | +7.9 ± 2.0 | -3.9 ± 1.3 | +7.4 ± 1.3 | +3.8 ± 0.9 |
+| V2 minus V0 | +6.9 ± 2.0 | -4.4 ± 1.3 | +6.3 ± 1.2 | +2.9 ± 0.9 |
+| V2 minus V1b 0.20 | -1.0 ± 0.7 | -0.5 ± 0.4 | -1.1 ± 0.5 | -0.9 ± 0.3 |
+| V0 minus plain | +20.8 ± 1.2 | +20.0 ± 1.0 | +17.1 ± 0.9 | +19.3 ± 0.6 |
+| V1b 0.20 minus plain | +28.7 ± 2.0 | +16.1 ± 1.2 | +24.5 ± 1.2 | +23.1 ± 0.9 |
+| V2 minus plain | +27.7 ± 2.0 | +15.6 ± 1.2 | +23.4 ± 1.2 | +22.2 ± 0.9 |
+
+| As the cards fell, not played out | formula | amateur | learned | The three, each counted once |
+| --- | --- | --- | --- | --- |
+| V1b 0.20 minus V0 | +8.8 ± 2.2 | -4.3 ± 1.8 | +6.5 ± 2.1 | +3.6 ± 1.2 |
+| V2 minus V0 | +8.1 ± 2.3 | -4.2 ± 1.8 | +5.2 ± 2.1 | +3.1 ± 1.2 |
+| V2 minus V1b 0.20 | -0.6 ± 1.0 | +0.1 ± 0.6 | -1.2 ± 0.7 | -0.6 ± 0.5 |
+
+| By machine, the mean of the three kinds, played out: it decides nothing | rounds 0 to 9 | rounds 10 to 19 | rounds 20 to 29 |
+| --- | --- | --- | --- |
+| V1b 0.20 minus V0 | +2.2 ± 1.3 | +5.4 ± 1.9 | +3.7 ± 1.5 |
+| V2 minus V0 | +1.1 ± 1.3 | +5.0 ± 1.9 | +2.6 ± 1.4 |
+| V2 minus V1b 0.20 | -1.1 ± 0.5 | -0.4 ± 0.6 | -1.1 ± 0.6 |
+
+| Moves that aren't the plain file's, of 1,000 | formula | amateur | learned |
+| --- | --- | --- | --- |
+| V0 | 37 | 31 | 30 |
+| V1b 0.20 | 61 | 68 | 51 |
+| V2 | 59 | 67 | 50 |
+
+| The chance that the exam adopts it (exam/fourth/chances.py) | If the leads are exactly these | With their errors: rule 4 asks one half |
+| --- | --- | --- |
+| V1b 0.20 | 0.00 | **0.01** |
+| V2 | 0.00 | **0.00** |

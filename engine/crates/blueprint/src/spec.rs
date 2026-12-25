@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use abstract_game::{
-    parse_table_menus, GameConfig, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
+    parse_table_menus, GameConfig, Goal, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
     TABLE_MENU_NAMES,
 };
 use cfr::{MccfrConfig, Sampling};
@@ -281,6 +281,34 @@ pub struct Training {
     /// them. Left out of the JSON when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weak_seats: Option<WeakSeatsSettings>,
+    /// Everybody trains for this instead of for chips ([`abstract_game::Goal`]): a model of players who want the wrong
+    /// thing, never a strong file. Table runs only. Left out of the JSON when not set.
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "goal")]
+    pub goal: Option<Goal>,
+}
+
+/// A goal in a spec: its strengths by name, those of 0 left out (`{"curious": 0.3, "bored": 0.2}`).
+mod goal {
+    use std::collections::BTreeMap;
+
+    use abstract_game::Goal;
+    use serde::de::Error;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S: Serializer>(goal: &Option<Goal>, to: S) -> Result<S::Ok, S::Error> {
+        let named = goal.map(|g| Goal::NAMES.into_iter().zip(g.numbers()).filter(|x| x.1 != 0.0).collect::<BTreeMap<_, _>>());
+        named.serialize(to)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<Goal>, D::Error> {
+        let Some(named) = Option::<BTreeMap<String, f64>>::deserialize(from)? else { return Ok(None) };
+        let mut x = [0.0; 8];
+        for (name, strength) in named {
+            let i = Goal::NAMES.iter().position(|n| *n == name);
+            x[i.ok_or_else(|| D::Error::custom(format!("goal: {name:?} is none of {}", Goal::NAMES.join(", "))))?] = strength;
+        }
+        Ok(Some(Goal::of_numbers(x)))
+    }
 }
 
 impl Default for Training {
@@ -297,6 +325,7 @@ impl Default for Training {
             dense: None,
             every_hand: false,
             hands_per_deal: None,
+            goal: None,
             tremble: None,
             weak_seats: None,
         }
@@ -344,6 +373,18 @@ impl Training {
                 return Err("`training.weak_seats` needs `\"every_hand\": true`, and nobody has tried it with `tremble`".into());
             }
             weak.check()?;
+        }
+        if let Some(goal) = &self.goal {
+            if !table {
+                return Err("`training.goal` is for table runs only".into());
+            }
+            goal.check()?;
+            if goal.slip > 0.0 && !self.every_hand {
+                return Err("`training.goal`'s `slip` needs `\"every_hand\": true`".into());
+            }
+            if self.tremble.is_some() || self.weak_seats.is_some() {
+                return Err("nobody has tried `training.goal` with `tremble` or `weak_seats`".into());
+            }
         }
         Ok(())
     }

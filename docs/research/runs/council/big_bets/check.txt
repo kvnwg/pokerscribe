@@ -1,0 +1,16 @@
+7064 cases of 3055 people
+| Bet, in pots | Cases | Seen | Without | Seen less foretold | With the correction | Seen less foretold |
+| --- | --- | --- | --- | --- | --- | --- |
+| up to 0.6 | 1471 | 0.547 | 0.587 | -0.040 ± 0.013 | 0.545 | +0.002 ± 0.013 |
+| 0.6 to 1 | 1518 | 0.437 | 0.477 | -0.040 ± 0.015 | 0.396 | +0.041 ± 0.015 |
+| 1 to 1.5 | 1459 | 0.297 | 0.403 | -0.106 ± 0.014 | 0.314 | -0.016 ± 0.014 |
+| 1.5 to 3 | 1458 | 0.267 | 0.343 | -0.077 ± 0.013 | 0.258 | +0.009 ± 0.013 |
+| 3 to 6 | 883 | 0.177 | 0.284 | -0.107 ± 0.013 | 0.199 | -0.022 ± 0.013 |
+| more than 6 | 275 | 0.105 | 0.220 | -0.115 ± 0.019 | 0.092 | +0.013 ± 0.019 |
+over 1.5 pots, flop  (1089 cases): seen less foretold -0.055 without, +0.035 with
+over 1.5 pots, turn  (686 cases): seen less foretold -0.116 without, -0.025 with
+over 1.5 pots, river (841 cases): seen less foretold -0.159 without, -0.068 with
+The rule's figure without, over 1.5 to 3, 3 to 6, more than 6: -0.0997 ± 0.0088
+The rule's figure with the correction, over 1.5 to 3, 3 to 6, more than 6: +0.0000 ± 0.0086
+Bits a decision: 0.8479 without, 0.8153 with, less -0.0326 ± 0.0035, 9.3 errors
+The check: holds

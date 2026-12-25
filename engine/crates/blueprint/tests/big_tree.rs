@@ -295,11 +295,19 @@ fn the_cloud_trainer_streams_the_same_files() {
     };
     let (a, b) = (lines(&plain), lines(&streamed));
     assert_eq!((a.len(), b.len()), (3, 3));
+    // Each file's bytes without the training's seconds: its header holds them as text, as its line does, and no two runs
+    // take the same time.
+    let sizes = |dir: &std::path::Path| -> Vec<u64> {
+        let text = std::fs::read_to_string(dir.join("stages.jsonl")).unwrap();
+        let seconds = |l: &str| l.split("\"train_seconds\":").nth(1).unwrap().split([',', '}']).next().unwrap().len();
+        let bytes = |l: &str| serde_json::from_str::<Value>(l).unwrap()["strategy_bytes"].as_u64().unwrap();
+        text.lines().map(|l| bytes(l) - seconds(l) as u64).collect()
+    };
+    assert_eq!(sizes(&plain), sizes(&streamed), "strategy_bytes");
     for (a, b) in a.iter().zip(&b) {
         for key in [
             "iterations",
             "strategy",
-            "strategy_bytes",
             "fingerprint",
             "change_from",
             "info_sets",

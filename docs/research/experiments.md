@@ -12442,6 +12442,16 @@ The four kinds of model in our council aren't the right people, and weighing the
 - **The next council (no extra bluffs, price 0.15) minus today's: +6.1 ± 1.2 over the three kinds.** Formula +8.8 ± 2.1, learned +11.6 ± 2.1, amateur -2.1 ± 2.1.
 - **The exam lets no weak kind fall behind by 2 or more, its error included.** With these figures its own reader would adopt the next council about one time in four, and the true figure at amateurs decides: 0.96 at +1, 0.76 at 0, 0.27 at -1, 0.02 at -2.
 - So the chance rule for buying the exam is worked out by kind from now on, not from the mean.
+## A fifth kind of model for the council, made of single people: not shown at real people, so it stays out (25 Dec 2026, $0)
+
+**`runs/council/people/README.md`.** 200 single people learned from five other sites, as a fifth kind beside our four. Rules and seeds (1,317,986 to 1,318,045) written first, every figure read once. bb/100, priced, 80 sessions of 300 hands a place, the usual caution, price 0.06.
+
+- **At the folk's tuning people the average of five wins 2.6 ± 3.2 more than the average of four** (+36.7 ± 5.3 against +34.1 ± 5.4). 2.5 errors were asked, so it stays out. Even the folk's own network, a ceiling, brings only +6.3 ± 3.6. The 600 tables beside B0 weren't played.
+- **Elsewhere it doesn't hurt, it helps:** +7.5 ± 2.1 over formula, amateur, learned and `gut` (+1.8, +10.7, +14.7, +2.7). It is a relative at the learned kind; without that place +5.1 ± 2.6.
+- **More played-out hands don't help a council with caution:** four times as many, -1.5 ± 3.7. Without caution +24.5 ± 8.0.
+- **Knowing the five exactly is worth much more:** 42.4 ± 9.1 over the average of four with the same number of hands in all, both without caution.
+- **In bits it is by far the best guess at the folk:** 0.083 lost alone, 0.202 for the average of four, 0.066 for the right maker. That this doesn't show in chips is the open question.
+- **Bugs and guards:** notes on paper now keep what a player has been through, or a council with single people would play another move after them (5 of 103). The exam's list of files that must not change after a freeze has the new crate.
 
 ## The new council on the outside bot's file, against single real people: +3.4 ± 2.2, not shown (25 Dec 2026, $0)
 
@@ -12451,6 +12461,18 @@ The four kinds of model in our council aren't the right people, and weighing the
 - B alone +20.3 ± 2.7, with today's council +37.1 ± 2.7, with the new one +40.5 ± 2.9. At the price of 0.06, which isn't safe, +50.8 ± 3.0. B0 won +45.3 ± 3.0 there.
 - **Tables 600 to 999 on their own, later the same day: +8.4 ± 3.0;** all 1,000: +5.4 ± 1.8. The answer fixed beforehand stays the 600's. Over all 1,000 B0 is 6.2 ± 2.6 ahead of the average at 0.24 on B, 11.6 ± 2.5 ahead of today's council there.
 - Whether 0.24 is safe on B was not asked.
+
+## The new council can be milked at today's price; without extra bluffs it is safe at 0.15 (25 Dec 2026, $0)
+
+**`runs/council/room_safety/README.md`**, on the bigger tree's lab file. Every rule and size stood there before the first counted hand, and each part was read once, but the best trick on paper, whose first sample was too small. Nothing adopted.
+
+- **The average of the four kinds without agreement, at `pays=0.06`: stop.** Five open councils lose +0.92 ± 0.13 big blinds a hand to `trap6` and +0.48 ± 0.12 to `fcpa6`; an open hand costs a faker 0.30. Today's council loses +0.30 ± 0.07 and +0.11 ± 0.05 (16 sessions).
+- **A safe price** (the loss and two errors, divided by five): the average 0.24, with two errors off a gain 0.21, no extra bluffs and no extra folds 0.16, **no extra bluffs 0.15**, today's 0.09.
+- **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+9.2 ± 2.0**, the average at 0.24 +3.2 ± 2.0. Over the first three kinds, the exam's, +1.2 ± 1.8 and -2.9 ± 1.8 (bb/100; corrected on 25 Dec, they stood here three times too large, as blinds a session of 300 hands). The best of five on these cards, so it has to repeat on fresh ones.
+- **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
+- **Who calls everything never gains,** against any version.
+- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
+- Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
 
 ## The council without extra bluffs against single real people: 12.1 more than today's at its safe price (25 Dec 2026, $0)
 
@@ -12509,18 +12531,6 @@ A judge for an agent that adapts to weaker players, written without knowing how 
 - `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
 - Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
-## The new council can be milked at today's price; without extra bluffs it is safe at 0.15 (25 Dec 2026, $0)
-
-**`runs/council/room_safety/README.md`**, on the bigger tree's lab file. Every rule and size stood there before the first counted hand, and each part was read once, but the best trick on paper, whose first sample was too small. Nothing adopted.
-
-- **The average of the four kinds without agreement, at `pays=0.06`: stop.** Five open councils lose +0.92 ± 0.13 big blinds a hand to `trap6` and +0.48 ± 0.12 to `fcpa6`; an open hand costs a faker 0.30. Today's council loses +0.30 ± 0.07 and +0.11 ± 0.05 (16 sessions).
-- **A safe price** (the loss and two errors, divided by five): the average 0.24, with two errors off a gain 0.21, no extra bluffs and no extra folds 0.16, **no extra bluffs 0.15**, today's 0.09.
-- **Weak tables, 80 sessions a kind, minus today's council, all four kinds:** no extra bluffs at 0.15 **+27.7 ± 6.1**, the average at 0.24 +9.7 ± 6.0. Over the first three kinds, the exam's, +3.7 ± 5.3 and -8.6 ± 5.3. The best of five on these cards, so it has to repeat on fresh ones.
-- **The best trick on paper, 4,000 sessions of acting weak:** every version at its safe price is below the bar of +5 bb/100 (upper bounds +1.2 to +1.5; today's at 0.06 +2.8). The average at 0.06 isn't (+13.0 ± 6.7).
-- **Who calls everything never gains,** against any version.
-- **Not covered: an attacker who plans a whole session ahead.** Next: the real file, on a rented machine (`runs/council/next_version/council_1/`).
-- Seeds 1,317,941 to 1,317,980, players 1,316,696 and 1,316,697.
-
 ## The third exam: our own bigger bot passes, alone and with the safer council (25 Dec 2026, $2.09)
 
 The bigger tree's full-size file (`big-tree`), and the same file with the safer council on top, against R4 on fresh cards. Rules and chances written before. Seeds 1,316,713 to 1,316,715. **`runs/exam/next/RESULTS.md`**, plan in `PLAN.md` there.
@@ -12558,7 +12568,7 @@ bb/100 with all-in luck removed, -7.43 ± 0.32 in plain chips. No illegal move. 
 A rented job after the third exam, planned and with its bars written before the launch. It adopts and drops nothing. **`runs/exam/after/RESULTS.md`**, bb/100:
 
 - **1,000 tables of single real people (the folk, tuning people, no rake):** `big-tree` with today's council +41.8 ± 2.2, alone +24.2 ± 2.0, R4 alone +16.6 ± 2.1, B0 +45.7 ± 2.2.
-- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council, 600 tables: +5.6 ± 3.0, not to be told apart either.
+- **Our best bot minus B0: -3.8 ± 2.3**, not to be told apart (-8.4 to +0.7). Minus the outside bot's file with the same council: **+7.7 ± 2.4** over all 1,000 tables, clearly ahead (complete at 19:07 UTC, once its last 400 tables were in; the first reading had 600: +5.6 ± 3.0, not told apart).
 - Today's council adds +17.6 ± 1.2 to the file. The council that votes by the average, at 0.24, wins 8.3 ± 1.9 more than today's (not chosen, not safe-tested on this file). `big-tree` alone minus R4 alone +7.6 ± 1.8.
 - **BR6, the attacker that learns, finds no hole in our best bot's file:** +1.66 ± 0.44 from `big-tree` in its own tree, +1.18 ± 0.46 from R+ in R+'s, so 0.48 more. The bar, written before the exam, allows 5. That was the one check the third exam had missed, so our best bot stays.
 - Both known readings came out the same to the last digit, on another kind of processor. 5.05 billion rounds of BR6 in 34 minutes, 78 GB at most. The job took about 50 minutes in all, no Spot stop.
@@ -12626,6 +12636,63 @@ The second rented job of the day, planned and with its bars written before the l
 - **Nothing changes for the engine on Linux.** `exam`, `lbr6`, `blueprint` and `search` are the same programs before and after, byte for byte. The code's mark changes all the same, to `7794dcccda40b7aa`: the fourth exam needs
   the new one before it starts.
 - **Not shown:** a real PC at home, Windows 10 or 11, the big file, a Mac. No strength question was asked. `runs/small_own_file/WINDOWS.md`; no seeds.
+## More makers of model: a third kind still brings a little, players with wrong goals bring nothing (25 Dec 2026, $0)
+
+**`runs/council/kinds/README.md`.** Lab file, tuning players of the exam, only kinds of model that aren't related to the players' maker, usual caution, plain average. Plans written before each counted figure, each read once. Nothing adopted.
+
+- **From two to three unrelated kinds, at the same number of deals in all: +4.9 ± 1.8 bb/100** (formula and amateur players, 200 sessions each; 2.7 errors, 2.5 were asked). At the formula players with the usual deals the second kind brought +33.1 ± 3.6 and the third +5.7 ± 3.5. So a sixth kind would bring about 1 or less.
+- **A new kind, W: 48 players who think a hand through but want the wrong thing** (curious, bored, stubborn, scared, proud, greedy, blind to size), made by our own fast trainer with bent results. `training.goal` in the blueprint's config, off by default.
+- **W doesn't help: +1.5 ± 1.1 over three makers together** (400 sessions each; 1.3 errors, 2.5 were asked). -3.1 ± 2.1 at formula players, **-6.5 ± 2.1** at amateurs, **+14.0 ± 1.4** at learned players. The bits had said the right way at all three.
+- **A kind helps where it is nearer the player than the others are, and harms where it is further away.** So the next question was a say that follows how well a kind has foretold the player (below, `runs/council/say/`).
+- Seeds 1,318,106 to 1,318,165.
+
+## A say for the kinds of model that have foretold the player best: far fewer bits, but stopped by its guard in chips (25 Dec 2026, $0)
+
+**`runs/council/say/README.md`.** Six kinds of model, without those related to the players' maker. A kind's say is its likelihood of the player's own hands so far, one hand ahead, to a power t, and every kind keeps a floor. Plan, rule and guard written before each counted figure. Lab file, nothing adopted, the switch (`between=`, `keep=`) is off and no agent's name can ask for it.
+
+- **Bits: clearly better.** Of 15 forms the rule picked t = 0.1 with a floor of a quarter of an equal say: -0.026 ± 0.002 bits a decision against the plain average (formula, amateur, learned players and real people, 40 sessions each), behind at none. At the blind kind, form frozen before: -0.048 ± 0.006.
+- **The strict rule of chances (t = 1, no floor) foretells worse than the plain average,** +0.035 ± 0.006: after 200 hands one kind has 0.90 to 0.96 of the say, and none of them is right about a stranger.
+- **Chips at our own practice players, the guard (40 sessions a maker): stop.** At the invented players G -28.3 ± 9.3 bb/100 (3.0 errors, 2.5 were the limit), T -3.5 ± 2.9, D 0.0 ± 0.6, R +14.6 ± 7.3, together -4.3 ± 3.1. So the chips at fresh players and the strikes for its safety weren't played. Their cards are unread.
+- **Afterwards, deciding nothing:** the whole loss is in our bets of more than three pots (-28.5 ± 7.0), which the say makes less often. The plain average believes too often that huge bets get called (0.21 against the truth's 0.15 at formula players), the say is nearer the truth, and wins less. A better forecast isn't always more chips.
+- Seeds 1,318,521 to 1,318,526. 1,318,531 to 1,318,545 were never played.
+
+## Real people call big bets far less often than our models think, but putting that right wins no chips (25 Dec 2026, $0)
+
+**`runs/council/big_bets/README.md`.** 1.9 million recorded hands of 2009, nameless, no IPN folder. Plan, rules and the correction's check written before each counted figure, each read once. Nothing adopted, `shy=` is off by default.
+
+- **The gap is clear.** Against bets of more than 1.5 pots after the flop people stay in 0.097 ± 0.006 less often than the average of our four kinds foretells (14,382 cases, 6,144 people; 0.05 and 2.5 errors were asked). Over six pots they stay in 0.10 of the time, our models say 0.22. The doubles and the single people (D, P) are nearly right, the invented players (G) are furthest off, and the river is worst.
+- **A control of the way itself:** practice players with known strategies went down the same path, off by 0.001 to 0.003. It first showed two faults, mended before the reading.
+- **How much hangs on it:** bets of more than three pots carry 28 to 47% of V1b's gain where it gains, and 9 to 39% of today's council's. At the amateurs V1b's lose 9.1 ± 1.8 bb/100.
+- **A correction by size of bet, learned on half of the people, is right about the other half:** the gap goes from -0.0997 to 0.0000 ± 0.0086, with 0.033 ± 0.004 fewer bits a decision.
+- **In chips it stops** (V1b with it less V1b, 120 sessions a table): formula **-7.5 ± 2.8**, amateur +5.2 ± 2.4, folk's open people -2.6 ± 3.3, together -1.7 ± 1.6. The rule was none behind by 2.5 errors.
+- **Afterwards, deciding nothing:** it halves our huge bets after the flop. On the flop, where most of them are, those that stay win as much apiece as all of them did. So it costs where they win and helps where they lose. After the say it is the second better forecast that wins less at invented players.
+- Seeds 1,318,531 to 1,318,540. 1,318,541 to 1,318,545 were never played.
+
+## The exam would refuse the better council: it is 4.4 behind at the amateurs (25 Dec 2026, $0)
+
+1,320 sessions of 300 hands at the exam's three weak kinds, all four kinds of model at the table as an exam seats them, three lab files on three machines, players 1,316,684 of the tuning range, cards 1,318,511 to 513. Planned before the first counted hand,
+read once at 18:53 UTC. It adopts nothing. **`runs/council/next_version/EXAM_KINDS_2.md`**, bb/100 with every changed move played out 60 times:
+
+- **V2 (the average of the kinds, agreed bluffs, a credit of 5 at a price of 0.19) minus today's council: +2.9 ± 0.9 over the three kinds.** Formula +6.9 ± 2.0, amateur -4.4 ± 1.3, learned +6.3 ± 1.2.
+- **The exam lets no kind fall behind by 2, so its chance to pass is 0.00** (`exam/fourth/chances.py by-kind`). Rule 4 of `next_version/PLAN.md` asks for one half: neither its council job nor its exam is bought.
+- V1b at a price of 0.20: +3.8 ± 0.9, the amateurs -3.9 ± 1.3. V2's smaller credit costs 0.9 ± 0.3 here.
+- Today's council wins 19.3 ± 0.6 more than its file at these tables.
+- **What follows:** the council with a second file is tried with today's rule too.
+
+## A next tree that knows foreign bet sizes, in the lab: no (25 Dec 2026, $0)
+
+Can our next file learn to answer the bet sizes that others use, for the least memory and training? Two forms against today's bigger tree, at equal memory in training and equal time (40 minutes on 4 cores), four pairs of trainings on four free machines.
+The rule was written before any figure and read once (`runs/next_tree/README.md`, `runs/next_tree/PLAN.md`). bb/100 minus today's tree:
+
+| Form | Strong tables | Outside bot | `third`, sizes nobody knows | Weak tables | wide-T wins more |
+| --- | --- | --- | --- | --- | --- |
+| One bigger tree (`wide`) | -0.40 ± 0.15 | -0.03 ± 0.19 | -0.53 ± 0.28 | -0.34 ± 0.18 | -21 ± 7 |
+| Two files, the nearer one answers (20 + 20 minutes) | -1.10 ± 0.13 | -0.34 ± 0.18 | -1.86 ± 0.27 | -2.03 ± 0.17 | -39 ± 9 |
+| The same with twice the training (40 + 40) | -0.08 ± 0.12 | +0.99 ± 0.16 | -1.11 ± 0.22 | -0.68 ± 0.27 | -31 ± 5 |
+
+- **Neither form passes, so the full-size training (about $6) isn't proposed.** Knowing sizes pays against the opponent who bets them, not over all opponents.
+- Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
+- Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 
 ## Research notes (paraphrased, with sources)
 

@@ -41,6 +41,7 @@
 //! diagnostic, not a way to play.
 
 use std::io;
+use std::ops::Range;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -110,6 +111,9 @@ pub struct ReadRules {
     /// only raise there is all in reads it. A first bet and the seat's own raises are read as
     /// without it.
     pub multiway_raise_all_in: bool,
+    /// A raise between two of the menu's is read as the likelier of the two, always, instead of being drawn by the mapping's
+    /// chances (`docs/research/runs/next_tree/PLAN.md`: does another reading win back what foreign sizes cost?).
+    pub nearest: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -120,7 +124,7 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in` and `multiway-raise-all-in` joined by `+` (not a comma, which separates
+    /// `near-all-in`, `multiway-raise-all-in` and `nearest` joined by `+` (not a comma, which separates
     /// the files of a list such as `table-match --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
@@ -134,10 +138,11 @@ impl ReadRules {
                 "limp-hu" => rules.limp_hu = true,
                 "near-all-in" => rules.near_all_in = true,
                 "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
+                "nearest" => rules.nearest = true,
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in and multiway-raise-all-in"
+                         near-all-in, multiway-raise-all-in and nearest"
                     ))
                 }
             }
@@ -162,6 +167,9 @@ impl ReadRules {
         }
         if self.multiway_raise_all_in {
             words.push("multiway-raise-all-in");
+        }
+        if self.nearest {
+            words.push("nearest");
         }
         if words.is_empty() {
             "none".into()
@@ -198,6 +206,10 @@ pub struct TableBlueprint<B> {
     decisions: AtomicU64,
     off_tree: AtomicU64,
 }
+
+/// The numbers of another strategy file for a blueprint's game, trained otherwise ([`TableBlueprint::beside`]): with the
+/// tree and the card tables of the first, dozens of them fit into memory.
+pub struct Beside(Probs);
 
 /// Where a public state falls in the abstract game.
 struct Place {
@@ -317,8 +329,8 @@ pub(crate) fn read_action(
                     sizes[k] = pot_fraction(abs, y);
                 }
                 let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
-                if m.lower == m.upper {
-                    Read::Edge(raises[m.lower].0)
+                if m.lower == m.upper || rules.nearest {
+                    Read::Edge(raises[m.nearest()].0)
                 } else {
                     Read::Between(Mapping {
                         lower: raises[m.lower].0,
@@ -987,6 +999,25 @@ impl<B: Bucketer> TableBlueprint<B> {
         });
     }
 
+    /// What the file stores at `public` for the card groups `groups` of the street: the real actions of the menu there, and
+    /// for each group its chance of each, `None` for a group with nothing stored (never met in training). `None` where the
+    /// abstract game can't follow the hand. Two actions may be the same real one. `other`: what that file stores instead.
+    pub fn stored_by_group(&self, other: Option<&Beside>, public: &PublicState<'_>, groups: Range<u64>) -> Option<(Vec<Action>, Vec<Option<Vec<f64>>>)> {
+        let place = self.place(public);
+        let (at, abs, _) = self.answering(&place, public)?;
+        let mut actions = vec![Action::Fold; self.layout.node_actions(at)];
+        self.real_actions(at, abs, &place.real, &mut actions);
+        let probs = other.map_or(&self.probs, |other| &other.0);
+        let of_group = |group| {
+            probs.with(self.layout.node_start(at, group), actions.len(), |stored| {
+                let sum = stored.iter().map(|&x| x as f64).sum::<f64>();
+                (sum > 0.0).then(|| stored.iter().map(|&x| x as f64 / sum).collect())
+            })
+        };
+        let chances = groups.map(of_group).collect();
+        Some((actions, chances))
+    }
+
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
@@ -1031,6 +1062,17 @@ impl TableBlueprint<Arc<Buckets>> {
         let (_, game, file) = open_table_file(path, tables, load)?;
         TableBlueprint::from_open(game, file)
             .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+    }
+
+    /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].
+    pub fn beside(&self, path: &Path, load: Load) -> io::Result<Beside> {
+        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {m}", path.display()));
+        let file = StrategyFile::open(path, load)?;
+        if file.header.tables.as_ref().is_some_and(|info| info != self.game.bucketer().info()) {
+            return Err(bad("trained with other card tables".into()));
+        }
+        file.check_game(&self.game).map_err(bad)?;
+        Ok(Beside(file.probs))
     }
 
     /// The spec a table strategy file records, read from its header alone.
