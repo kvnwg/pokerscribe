@@ -55,6 +55,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| outside_agent(name, ante))
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
+        .or_else(|| nearer_agent(name, ante))
     {
         return made;
     }
@@ -138,6 +139,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(borrow) = borrow_reader(name) {
         return borrow.map(|(borrow, ante)| opened(borrow, ante));
+    }
+    if let Some(nearer) = nearer_reader(name) {
+        return nearer.map(|(nearer, ante)| opened(nearer, ante));
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -273,6 +277,36 @@ pub fn borrow_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (borrow, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(crate::borrow::agent(name, borrow))
+    })
+}
+
+/// The agent a name `nearer:FIRST|SECOND` asks for ([`crate::nearer`]), and the ante its files were trained with. `None` for any
+/// other name.
+pub fn nearer_reader(name: &str) -> Option<Result<(Arc<crate::nearer::Nearer>, Chips), String>> {
+    let rest = name.strip_prefix(crate::nearer::PREFIX)?;
+    let open = || {
+        let (first, second) = rest.split_once('|').ok_or("nearer:FIRST|SECOND")?;
+        let (first, second) = (strategy(first)?, strategy(second)?);
+        if first.ante != second.ante {
+            return Err("the two were trained with different antes".into());
+        }
+        let ante = first.ante;
+        let file = |o: Opened| {
+            let table = o.table.ok_or("both are table strategy files, blueprint:FILE")?;
+            let menus = Arc::new(table.game().menus().clone());
+            Ok::<_, String>(crate::nearer::File { strategy: o.strategy, menus, table: Some(table) })
+        };
+        Ok((Arc::new(crate::nearer::Nearer::new([file(first)?, file(second)?])), ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`nearer_reader`]'s agent at the table, at this ante.
+pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    nearer_reader(name).map(|r| {
+        let (nearer, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(shared_agent(name, nearer, true))
     })
 }
 

@@ -1,0 +1,122 @@
+# How should our next file learn the bet sizes that others use? The plan ($0)
+
+Written on 25 December 2026, 11:44 UTC, before any file of this test was played. The question and the two forms are the manager's. A lab test: nothing is adopted by it and no gate changes.
+
+## Two things to read first
+
+**1. The finding this builds on is probably too large.** `../outside_bot/WHERE.md` says that our misreading of foreign sizes costs 2.94 ± 0.24. **That figure holds two costs, ours and B's.**
+
+- It compares two tables: five of B, and five of B that bet only our sizes. Our file gains 3.06 from the change, B in the same seat only 0.12, and the difference is called our misreading.
+- But at the second table **B meets sizes that B doesn't know**: a third and three quarters of the pot, raises of three quarters, re-raises to three times (it knows the opens). So B misreads there, and that hides what it wins from five weakened players.
+- So 2.94 = what our misreading costs us + what B's misreading costs B. The two tables can't tell them apart. The same holds for the 2.63 at the other table: a B in our sizes also doesn't recognise its own bets.
+- **What stays true:** foreign sizes cost us at most 2.94. How much less nobody knows yet. And "the sizes bring B nothing among players who know them" (+0.04) has the same hole: those five don't know ours.
+- **What settles it:** a file that knows both kinds of sizes, at the same tables. This test makes one (`wide`). Its gain among five of B is the direct answer. The job on the rented machine has the same hole if it uses the same two tables.
+
+**2. A question about seeds, please answer.** The task says that 1,316,601 to 1,316,730 are judging seeds and never played. The registry and the exam's code call 1,316,601 to 1,316,700 the **tuning** range, open to everybody, and judging starts at 1,316,701. I can't tell which is meant.
+
+- **Already done, before I noticed:** the weak players of 1,316,700 were seated for 150 tables a kind, to count their bet sizes (table below). No file of ours was played or measured there.
+- **From now on nothing from 1,316,601 to 1,316,730 is played.** The exam's three kinds take no other seeds, so their part of this test waits. The folk's open people play as planned. If the tuning range is allowed, `run.sh` needs one word more (`PEOPLE=`, below).
+
+## Step 1: which sizes
+
+Counted with `engine/crates/folk/examples/bet_sizes.rs`, read by `sizes.py`. The folk: 300,000 hands (people 1,317,852). The exam's kinds: 45,000 hands each. Sizes weighted by the pot: a quarter of the pots lie below the first number, half below the second, three quarters below the third.
+
+| Place | Today's tree has | Folk | Learned | Amateur | Formula | B's own |
+| --- | --- | --- | --- | --- | --- | --- |
+| Opens, big blinds | 2.5 | 3.0, 3.0, 3.5 | 3.0, 3.0, 3.5 | 2.8, 3.5, 4.2 | 3.2, 3.5, 3.7 | 2, 2.5, 3.5, 6 |
+| Re-raise, times the open | 3 | 2.4, 3.2, 4.0 | 3.0, 3.4, 4.0 | 3 | 3 | about 2.6 and 3.6 |
+| Flop, two players, share of the pot | 0.33, 0.75, 1.5 | 0.50, 0.65, 0.85 | 0.50, 0.65, 0.80 | 0.45, 0.65, 0.80 | 0.55, 0.65, 0.80 | 0.5, 1 |
+| Turn, two players | 0.5, 1, 1.5 | 0.40, 0.50, 0.75 | 0.50, 0.60, 0.75 | 0.45, 0.65, 0.80 | 0.55, 0.65, 0.80 | 0.5, 1 |
+| River, two players | 0.5, 1, 1.5 | 0.35, 0.50, 0.75 | 0.40, 0.55, 0.80 | 0.40, 0.60, 0.80 | 0.55, 0.65, 0.80 | 0.5, 1 |
+| Raises after the flop, two players | 0.75 | 0.30, 0.40, 0.65 | 0.30, 0.45, 0.70 | 0.45, 0.55, 0.55 | hardly any | 1 |
+| Flop, three or more | 0.5 | 0.50, 0.55, 0.85 | 0.50, 0.65, 0.80 | 0.45, 0.60, 0.80 | 0.55, 0.65, 0.80 | 0.5, 1 |
+| Turn, three or more | 0.66 | 0.35, 0.50, 0.70 | 0.50, 0.65, 0.75 | 0.45, 0.65, 0.80 | 0.55, 0.65, 0.80 | 0.5, 1 |
+
+- **Everybody opens larger than we do.** Half of the opens are to 3 or 3.5, a tenth are over 4. We know 2.5 only, so everything up to 100 is answered like 2.5.
+- **On the flop people bet half to 0.85 of the pot,** and of our three sizes only 0.75 is near.
+- **People raise small.** Half of their raises after the flop add 0.4 of the pot or less. We know 0.75.
+- **Today's tree knows 33% to 42% of what weaker players bet** (within 10%, weighted by the pot; all in counts as known).
+
+**What each size costs** (`trees.txt`, `engine/crates/abstract_game/examples/menu_counts.rs`; billions of slots at 200 card groups, today's tree is 8.25):
+
+| Added to today's tree | More slots | Taken? |
+| --- | --- | --- |
+| Flop of two: half the pot and the pot | **+0.20** | Yes, nearly free |
+| Raises after the flop in pots of two: 0.4 and 1 in place of 0.75 | +0.45 | Yes |
+| A second open: 4 big blinds (small blind 5), 1.5 more a limper | +2.50 | Yes: everybody uses it |
+| A second re-raise before the flop, 4.5 times | +2.0 | No. Most people's are near 3 times |
+| The pot on flops of three or more | +2.3 | No |
+| A bet of 0.3 on the turn and river in pots of two | +2.4 on top of the first three | No |
+
+## The files
+
+| Name | Tree | Slots at 200 groups, billions | Card groups in the lab | Training |
+| --- | --- | --- | --- | --- |
+| `mwi` | Today's, `six-mwi` | 8.25 | 60 | 40 minutes, a file at 20 |
+| **`wide`** (form 1) | All of today's bets but the raise of 0.75, and the three "yes" rows | 11.69 | **42, so that it takes the same memory** | the same |
+| `between` | Opens to 4 only; flop of two 0.5 and 1; turn and river 0.3, 0.75, 1.25; raises 0.4 and 1; three or more: 0.85 on the flop, 0.4 later | 6.41 | 60 | the same |
+| **`two`** (form 2) | `mwi` and `between`, the nearer one answers | | | |
+| `lean` | A stranger: the tree before today's, other card tables | 2.94 | 60 | 15 minutes |
+| `third` | A stranger whose sizes neither form knows: opens to 3, flop 0.41, 0.62, 1.22, turn and river 0.4, 0.87, 1.8, raises 0.6; other card tables | 1.33 | 60 | 15 minutes |
+
+- **The rule of `two`** (`nearer:`, `engine/crates/search/src/nearer.rs`): for each file, every bet of this hand so far, our own too, is compared with the nearest one that the file's menu offers at the real situation; the logarithms of the ratios are added up. The smaller sum answers, today's file if they are level.
+- **The extra without training:** `mwi` with `read=nearest`: a bet between two known ones is always read as the likelier one, not by lot.
+- **A third form that I don't test:** solving foreign sizes at the table (search). It needs time at every decision and a base file, and that project waits for one. In the first lab checks it cut the attacker's gain without a cost at the weak tables (`experiments.md`, "S1b step 3(a)").
+
+## What is an equal comparison?
+
+Memory and training time are the two things we pay for.
+
+- **Equal training, the comparison that decides:** 40 minutes in all, in today's memory. `mwi` at 40, `wide` at 40 with fewer card groups, and `two` made of the two files at 20 minutes.
+- **Does it catch up?** The same at half of that: `wide` against `mwi` after 20 and after 40 minutes, and `two` after 10 + 10 isn't there, so only its next step: 40 + 40.
+- **Equal purchase:** `big-tree` is already ours, so a second file costs one training. In the lab that is `two` at 40 + 40. The same money could train `mwi` twice as long. That isn't trained here. What `mwi` gains from 20 to 40 minutes is taken for it, which is more than the next doubling brings.
+- **The lab is unfair to the bigger tree in one way:** a decision point gets far fewer visits than at full size. And kind to it in another: going from 60 to 42 card groups may cost more or less than from 200 to 141. The direction isn't known.
+
+## The rule
+
+Every figure is an arm minus `mwi` at 40 minutes, on the same cards. **Error of a figure over several pairs:** the larger of how far the pairs lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings (0.2 divided by the root of the number of pairs). At least two pairs.
+
+**A form passes** (`wide` at 40, `two` at 20 + 20) if all five hold:
+
+1. **Among strangers it is ahead by 2.5 errors:** the average of three tables, five of B, five of `third`, five of `lean`, and of both seatings (the arm alone among five, and one of the five alone among five of the arm).
+2. **At `third` alone it is ahead by 2 errors.** Else it only learned B's sizes.
+3. **At `lean` alone, who bets nothing foreign to today's tree, its gap less 2 errors is above -0.75.**
+4. **Weak tables:** on average over the tables that are played it isn't behind by 2 errors, and at none by 3.
+5. **Attackers:** neither fcpa6 nor wide-T wins more from it by 2 errors.
+
+**If both pass:** the one that is ahead of the other by 2 errors among strangers. If neither is, `wide`, because the council, BR6 and the exam take one file as they are. **If none passes, this training isn't proposed.** `two` at 40 + 40 can speak for itself only if it is ahead of `mwi` by more than what `mwi` gained from 20 to 40 minutes, by 2 errors.
+
+**Shown, no rule:** each table alone, five of `lean` with all bets resized to 0.4 to 2.3 times, `read=nearest`, how often the second file answers.
+
+**Stopped by the manager** if the rented machine says that foreign sizes cost `big-tree` less than 0.3.
+
+## What each machine does
+
+`run.sh`, one pair a machine, 4 cores, 14 GB of memory, 25 GB of disk, two downloads of 28 GB, about 4 hours (estimated). **For helpers, from a checkout of `claude/next-tree-1`, M = 2, 3 or 4:**
+
+```
+echo 1 > /proc/sys/vm/overcommit_memory
+M=2 nohup bash docs/research/runs/next_tree/run.sh > ~/next-tree.txt 2>&1 &
+```
+
+- Nothing else may run beside it, the trainings go by the clock. The same command goes on after a stop.
+- Its lines go to the branch `claude/next-tree-lines-M`.
+- With `PEOPLE=1316700` in front, the exam's three weak kinds play too, at the end. **Only if the question above is answered with yes.**
+
+| Step | Size |
+| --- | --- |
+| The three strong tables, both seatings | 1,000,000 deals each, every deal six times |
+| Resized `lean` | 500,000 deals |
+| The folk's open people | 2,000 tables of 300 hands |
+| fcpa6, wide-T | 50,000 and 3,000 deals |
+
+Machine 1 is mine. On it I was compiling while the two strangers were trained, so they had less than their 15 minutes of the machine. The strangers are the same for all arms of a machine, so this is no advantage for any.
+
+## Read
+
+Once, by `read.py read`, when all started machines are through, or at 16:30 UTC with at least two pairs. Before that I look at the first pair's figures, because the times ask for it (14:30 UTC). **That look decides nothing and changes no rule.**
+
+## Seeds
+
+1,318,346 to 1,318,425 (`docs/research/seeds.json`, "next-tree"). 1,318,346 the size counts, 1,318,347 to 1,318,350 practice. Machine M (1 to 6) has S = 1,318,351 + 12 (M - 1): trainings of `lean` S, `third` S+1, `mwi` S+2, `wide` S+3, `between` S+4; deals among strong files S+5; cards at weak tables S+6;
+fcpa6 S+7; wide-T S+8; S+9 to S+11 held. The strangers' card tables 1,317,477, as in the earlier pairs. The folk's people 1,317,852, open ones. No held-out table, no sealed people, no judging seed.

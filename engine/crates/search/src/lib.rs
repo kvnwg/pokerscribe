@@ -58,6 +58,7 @@ pub mod adapt_host;
 pub mod agent;
 pub mod agents;
 pub mod borrow;
+pub mod nearer;
 pub mod cards;
 pub mod cells;
 pub mod census;

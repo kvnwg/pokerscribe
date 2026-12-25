@@ -106,6 +106,9 @@ pub struct ReadRules {
     /// only raise there is all in reads it. A first bet and the seat's own raises are read as
     /// without it.
     pub multiway_raise_all_in: bool,
+    /// A raise between two of the menu's is read as the likelier of the two, always, instead of being drawn by the mapping's
+    /// chances (`docs/research/runs/next_tree/PLAN.md`: does another reading win back what foreign sizes cost?).
+    pub nearest: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -116,7 +119,7 @@ pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in` and `multiway-raise-all-in` joined by `+` (not a comma, which separates
+    /// `near-all-in`, `multiway-raise-all-in` and `nearest` joined by `+` (not a comma, which separates
     /// the files of a list such as `table-match --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
@@ -130,10 +133,11 @@ impl ReadRules {
                 "limp-hu" => rules.limp_hu = true,
                 "near-all-in" => rules.near_all_in = true,
                 "multiway-raise-all-in" => rules.multiway_raise_all_in = true,
+                "nearest" => rules.nearest = true,
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in and multiway-raise-all-in"
+                         near-all-in, multiway-raise-all-in and nearest"
                     ))
                 }
             }
@@ -158,6 +162,9 @@ impl ReadRules {
         }
         if self.multiway_raise_all_in {
             words.push("multiway-raise-all-in");
+        }
+        if self.nearest {
+            words.push("nearest");
         }
         if words.is_empty() {
             "none".into()
@@ -693,8 +700,8 @@ impl<B: Bucketer> TableBlueprint<B> {
                         sizes[k] = pot_fraction(abs, y);
                     }
                     let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
-                    if m.lower == m.upper {
-                        Read::Edge(raises[m.lower].0)
+                    if m.lower == m.upper || self.rules.nearest {
+                        Read::Edge(raises[m.nearest()].0)
                     } else {
                         Read::Between(Mapping {
                             lower: raises[m.lower].0,

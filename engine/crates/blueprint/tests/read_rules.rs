@@ -38,7 +38,8 @@ fn rules_are_named_and_split_from_a_file_name() {
             last_node: false,
             limp_hu: false,
             near_all_in: false,
-            multiway_raise_all_in: false
+            multiway_raise_all_in: false,
+            nearest: false
         }
     );
     let near = ReadRules {
