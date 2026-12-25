@@ -8,7 +8,7 @@ mod weak;
 
 use std::sync::Arc;
 
-use cfr::{Mccfr, MccfrConfig, Policy, Sampling, Sharing, Solver};
+use cfr::{FreeOpponents, Mccfr, MccfrConfig, Policy, Sampling, Sharing, Solver};
 use common::{run_state, TempDir};
 use toygames::hands::Toy;
 use toygames::Leduc;
@@ -19,6 +19,9 @@ type Table = Mccfr<Toy<Leduc>>;
 fn config(seed: u64) -> MccfrConfig {
     MccfrConfig::new(Sampling::EveryHand, seed)
 }
+
+const ALONE: FreeOpponents = FreeOpponents::ALONE;
+const ALL: FreeOpponents = FreeOpponents::ALL;
 
 /// The settings of a real run: whole numbers, a floor, a discount, some hands a deal.
 fn real(seed: u64) -> MccfrConfig {
@@ -86,22 +89,36 @@ const BEFORE: [u64; 8] = [
     0x9d85_42c7_128e_534f,
 ];
 
-/// Nobody weak: ours and theirs are then the two sides of the plain game, and ours comes close to
-/// its equilibrium, with two players and (as a perfect attacker sees it) with three.
+/// Nobody weak: ours comes close to the equilibrium of the plain game, with two players and, as a
+/// perfect attacker sees it, with three, and the closer the longer it trains.
 #[test]
 fn with_nobody_weak_it_is_the_plain_game() {
     for guests in [None, Some(Guests { weak: Weak::Honest, chance: 0.0 })] {
-        let mut s = solver(2, config(3).free_opponents(1, 1), guests);
+        let mut s = solver(2, config(3).free_opponents(ALONE), guests);
         s.run(400_000);
         let lost = loses(&play(&s));
         println!("two players: a perfect attacker wins {lost:.4}");
         assert!(lost < 0.03, "{lost}");
     }
-    let mut s = solver(3, config(3).free_opponents(1, 1), None);
-    s.run(400_000);
-    let lost = attacker_wins(3, &play(&s));
-    println!("three players: a perfect attacker wins {lost:.4}");
-    assert!(lost < 0.08, "{lost}");
+    let mut s = solver(3, config(3).free_opponents(ALONE), None);
+    s.run(100_000);
+    let early = attacker_wins(3, &play(&s));
+    s.run(500_000);
+    let late = attacker_wins(3, &play(&s));
+    println!("three players: a perfect attacker wins {early:.4} and later {late:.4}");
+    assert!(late < 0.6 * early && late < 0.04, "{early} {late}");
+}
+
+/// With two players one free opponent and all of them are the same thing.
+#[test]
+fn two_players_have_one_other_seat() {
+    let guests = Some(Guests { weak: Weak::Honest, chance: 0.2 });
+    let [one, all] = [ALONE, ALL].map(|free| {
+        let mut s = solver(2, real(4).free_opponents(free), guests);
+        s.run(3_000);
+        run_state(&s)
+    });
+    assert_eq!(one, all);
 }
 
 /// Two players: the play that comes out is the restricted Nash response, solved exactly over the
@@ -134,7 +151,7 @@ fn two_players_learn_the_restricted_nash_response() {
                 ("2 threads, 2 hands", compact.hands_per_deal(2).threads(2)),
                 ("4 threads", compact.threads(4)),
             ] {
-                let mut s = solver(2, cfg.free_opponents(1, 1), guests);
+                let mut s = solver(2, cfg.free_opponents(ALONE), guests);
                 s.run(400_000);
                 let (left, lost) = line(name, &play(&s));
                 // Never better than the best, and close to it.
@@ -145,53 +162,63 @@ fn two_players_learn_the_restricted_nash_response() {
     }
 }
 
-/// Three players: what is won from two weak players, and what a perfect attacker wins alone among
-/// ours, with free opponents and without. The review's program learnt the same table on a game
-/// with the roles drawn first (`weak_seats/REVIEW.md`).
+/// Three players, two of them weak now and then. With one free opponent at a time a perfect attacker
+/// alone among ours wins a fraction of what the same attacker wins without them, and less than
+/// where all others are free; and ours wins as much from weak players only, or nearly.
 #[test]
 fn three_players_give_a_perfect_attacker_less() {
-    for (weak, chance) in [(Weak::Honest, 0.1), (Weak::Honest, 0.3), (Weak::Station, 0.1), (Weak::Station, 0.3)] {
+    for (weak, chance, least) in [(Weak::Honest, 0.1, 1.0), (Weak::Station, 0.3, 0.9)] {
         let guests = Some(Guests { weak, chance });
         let learn = |name: &str, cfg: MccfrConfig| {
             let mut s = solver(3, cfg, guests);
-            s.run(300_000);
+            s.run(600_000);
             let ours = play(&s);
             let (won, lost) = (wins_from_all(3, &ours, weak), attacker_wins(3, &ours));
             println!("{weak:?} {chance}, {name}: wins {won:+.4} from weak players only, a perfect attacker wins {lost:.4}");
             (won, lost)
         };
-        let built = learn("no free opponents", config(6));
-        for (name, cfg) in [("1 thread", config(7)), ("4 threads", config(7).compact(1_000.0).threads(4))] {
-            let two = learn(name, cfg.free_opponents(1, 1));
-            assert!(two.1 < 0.8 * built.1, "{two:?}, {built:?}");
-            // They still win most of what the others do.
-            assert!(two.0 > 0.6 * built.0, "{two:?}, {built:?}");
+        let compact = config(7).compact(1_000.0).threads(4);
+        let [built, all, one, four] = std::thread::scope(|scope| {
+            [
+                ("no free opponents", config(6)),
+                ("all free", config(7).free_opponents(ALL)),
+                ("one free", config(7).free_opponents(ALONE)),
+                ("one free, 4 threads", compact.free_opponents(ALONE)),
+            ]
+            .map(|(name, cfg)| scope.spawn(move || learn(name, cfg)))
+            .map(|t| t.join().unwrap())
+        });
+        for one in [one, four] {
+            assert!(one.1 < 0.5 * built.1 && one.1 < all.1, "{one:?}, {all:?}, {built:?}");
+            assert!(one.0 > least * built.0, "{one:?}, {built:?}");
         }
     }
 }
 
-/// In a round of theirs a free opponent learns and ours is added to the average; in a round of
-/// ours, ours learns and nothing is added.
+/// In a round of theirs a free opponent learns and ours is added to the average. In a round of ours,
+/// ours learns and nothing is added.
 #[test]
 fn each_round_teaches_one_side() {
     let guests = Some(Guests { weak: Weak::Honest, chance: 0.2 });
-    let mut s = solver(3, config(4).free_opponents(2, 1), guests);
-    let groups = s.dense_layout().unwrap().groups();
-    let ours = |s: &Table| {
-        let (mut regrets, mut sums) = (Vec::new(), Vec::new());
-        s.for_each_dense_set(0..groups, |_, r, x| {
-            regrets.extend_from_slice(r);
-            sums.extend_from_slice(x);
-        });
-        (regrets, sums)
-    };
-    for t in 1..=60 {
-        let (before, theirs) = (ours(&s), free(&s));
-        s.iterate();
-        let (after, now) = (ours(&s), free(&s));
-        let is_theirs = t % 3 == 0;
-        assert_eq!((before.0 == after.0, theirs == now), (is_theirs, !is_theirs), "round {t}");
-        assert_eq!(before.1 == after.1, !is_theirs, "round {t}");
+    for alone in [true, false] {
+        let mut s = solver(3, config(4).free_opponents(FreeOpponents { ours: 2, theirs: 1, alone }), guests);
+        let groups = s.dense_layout().unwrap().groups();
+        let ours = |s: &Table| {
+            let (mut regrets, mut sums) = (Vec::new(), Vec::new());
+            s.for_each_dense_set(0..groups, |_, r, x| {
+                regrets.extend_from_slice(r);
+                sums.extend_from_slice(x);
+            });
+            (regrets, sums)
+        };
+        for t in 1..=60 {
+            let (before, theirs) = (ours(&s), free(&s));
+            s.iterate();
+            let (after, now) = (ours(&s), free(&s));
+            let is_theirs = t % 3 == 0;
+            assert_eq!((before.0 == after.0, theirs == now), (is_theirs, !is_theirs), "round {t}");
+            assert_eq!(before.1 == after.1, !is_theirs, "round {t}");
+        }
     }
 }
 
@@ -212,18 +239,18 @@ fn no_update_is_lost() {
         regrets += free(s).iter().map(|x| (x * scale).round() as i64).sum::<i64>();
         (regrets, sums)
     };
-    for (ours, theirs) in [(1, 1), (2, 3)] {
+    for free_opponents in [ALONE, ALL, FreeOpponents { ours: 2, theirs: 3, alone: true }] {
         for merge_every in [0, 1, 8, 64] {
             let guests = Guests { weak: Weak::Honest, chance: 0.3 };
             let sharing = Sharing { patient: true, merge_every };
-            let mut s = solver(3, config(8).compact(scale).threads(4).free_opponents(ours, theirs), Some(guests));
+            let mut s = solver(3, config(8).compact(scale).threads(4).free_opponents(free_opponents), Some(guests));
             s.set_sharing(sharing);
             s.count_updates();
             let mut before = (0, 0.0);
             let check = |s: &Table, before: (i64, f64)| {
                 let (added, now) = (s.added(), held(s));
-                assert_eq!(now.0 - before.0, added.regrets, "{ours} {theirs}, {merge_every}");
-                assert!((now.1 - before.1 - added.strategies as f64).abs() < 1e-3, "{ours} {theirs}, {merge_every}");
+                assert_eq!(now.0 - before.0, added.regrets, "{free_opponents:?}, {merge_every}");
+                assert!((now.1 - before.1 - added.strategies as f64).abs() < 1e-3, "{free_opponents:?}, {merge_every}");
                 now
             };
             for rounds in [1, 2, 60, 300, 5_000] {
@@ -258,7 +285,9 @@ fn a_resumed_run_is_the_unbroken_one() {
         let layout = game.layout();
         Mccfr::resume_every_hand(game, layout, &path)
     };
-    for cfg in [config(6).free_opponents(1, 1), real(6).free_opponents(1, 1), real(6).free_opponents(2, 1)] {
+    let two_in_three = FreeOpponents { ours: 2, theirs: 1, alone: true };
+    for (cfg, free_opponents) in [(config(6), ALONE), (real(6), ALL), (real(6), two_in_three)] {
+        let cfg = cfg.free_opponents(free_opponents);
         for guests in [Some(guests), None] {
             for stop in [3_700, 3_701, 3_702] {
                 let mut whole = solver(3, cfg, guests);
@@ -331,14 +360,14 @@ fn a_plain_run_s_file_is_the_one_it_was() {
     };
     assert_eq!(tag(&bytes(config(1).hands_per_deal(2), None)), (2, 3));
     assert_eq!(tag(&bytes(config(1), guests)), (2, 4));
-    assert_eq!(tag(&bytes(config(1).free_opponents(1, 1), None)), (2, 4));
+    assert_eq!(tag(&bytes(config(1).free_opponents(ALONE), None)), (2, 4));
 }
 
 /// The memory they take: as many regrets again, and nothing else.
 #[test]
 fn they_take_one_more_set_of_regrets() {
     let with = |cfg| solver(3, cfg, None).memory();
-    let (one, two) = (with(config(1).compact(100.0)), with(config(1).compact(100.0).free_opponents(1, 1)));
+    let (one, two) = (with(config(1).compact(100.0)), with(config(1).compact(100.0).free_opponents(ALONE)));
     assert_eq!((one.slots, one.info_sets, one.strategy_bytes), (two.slots, two.info_sets, two.strategy_bytes));
     assert_eq!(2 * one.regret_bytes, two.regret_bytes);
 }
@@ -348,13 +377,13 @@ fn they_take_one_more_set_of_regrets() {
 fn todays_trainer_refuses_them() {
     let game = Toy::new(Leduc::new(2));
     let layout = game.layout();
-    Mccfr::dense(game, MccfrConfig::new(Sampling::External, 1).free_opponents(1, 1), layout);
+    Mccfr::dense(game, MccfrConfig::new(Sampling::External, 1).free_opponents(ALONE), layout);
 }
 
 #[test]
 #[should_panic(expected = "each have a turn")]
 fn both_have_a_turn() {
-    solver(2, config(1).free_opponents(1, 0), None);
+    solver(2, config(1).free_opponents(FreeOpponents { theirs: 0, ..ALONE }), None);
 }
 
 /// How far from the exact answer a run is after as many rounds, by how the rounds are split
@@ -369,7 +398,7 @@ fn which_split() {
                 let runs: Vec<f64> = (0..8)
                     .map(|seed| {
                         let cfg = config(100 + seed).linear(rounds * 27 / 4000, rounds * 27 / 100);
-                        let mut s = solver(2, cfg.free_opponents(ours, theirs), Some(Guests { weak, chance }));
+                        let mut s = solver(2, cfg.free_opponents(FreeOpponents { ours, theirs, alone: true }), Some(Guests { weak, chance }));
                         s.run(rounds);
                         best - worth(&play(&s), weak, chance)
                     })
@@ -389,12 +418,12 @@ fn which_split() {
 #[ignore = "a comparison, minutes: which split of the rounds is best with three players"]
 fn which_split_with_three() {
     for (weak, chance) in [(Weak::Honest, 0.0), (Weak::Honest, 0.1), (Weak::Station, 0.1), (Weak::Honest, 0.3)] {
-        for rounds in [150_000u64, 600_000] {
+        for rounds in [100_000u64, 400_000] {
             let each = |(ours, theirs): (u32, u32)| {
                 let runs: Vec<[f64; 2]> = (0..4)
                     .map(|seed| {
                         let cfg = config(200 + seed).linear(rounds * 27 / 4000, rounds * 27 / 100);
-                        let cfg = if theirs > 0 { cfg.free_opponents(ours, theirs) } else { cfg };
+                        let cfg = if theirs > 0 { cfg.free_opponents(FreeOpponents { ours, theirs, alone: true }) } else { cfg };
                         let mut s = solver(3, cfg, (chance > 0.0).then_some(Guests { weak, chance }));
                         s.run(rounds);
                         let ours = play(&s);
@@ -417,23 +446,27 @@ fn which_split_with_three() {
 #[test]
 #[ignore = "a table, minutes"]
 fn three_player_table() {
-    let line = |name: &str, weak: Weak, cfg: MccfrConfig, chance: f64, rounds: u64| {
-        let mut s = solver(3, cfg, (chance > 0.0).then_some(Guests { weak, chance }));
-        s.run(rounds);
-        let ours = play(&s);
-        println!(
-            "{weak:?} {chance}, {name}, {rounds} rounds: wins {:+.4} from weak players only, a perfect attacker wins {:.4}",
-            wins_from_all(3, &ours, weak),
-            attacker_wins(3, &ours)
-        );
-    };
+    let copies = config(7).compact(1_000.0).threads(2);
+    let forms = [
+        ("no free opponents", config(6)),
+        ("all free", config(7).free_opponents(ALL)),
+        ("one free", config(7).free_opponents(ALONE)),
+        ("one free, 2 threads with copies", copies.free_opponents(ALONE)),
+    ];
     for rounds in [300_000u64, 1_200_000, 4_800_000] {
         for (weak, chance) in
             [(Weak::Honest, 0.0), (Weak::Honest, 0.1), (Weak::Honest, 0.3), (Weak::Station, 0.1), (Weak::Station, 0.3)]
         {
-            line("no free opponents", weak, config(6), chance, rounds);
-            line("free opponents", weak, config(7).free_opponents(1, 1), chance, rounds);
-            line("free opponents, 2 threads with copies", weak, config(7).compact(1_000.0).threads(2).free_opponents(1, 1), chance, rounds);
+            for (name, cfg) in forms {
+                let mut s = solver(3, cfg, (chance > 0.0).then_some(Guests { weak, chance }));
+                s.run(rounds);
+                let ours = play(&s);
+                println!(
+                    "{weak:?} {chance}, {name}, {rounds} rounds: wins {:+.4} from weak players only, a perfect attacker wins {:.4}",
+                    wins_from_all(3, &ours, weak),
+                    attacker_wins(3, &ours)
+                );
+            }
         }
     }
 }

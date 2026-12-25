@@ -193,10 +193,14 @@ that reads a strategy file reads these.
 - With several threads no update is lost (`cfr`'s README); one thread repeats bit for bit.
 - Early work, speeds and the agreement test's tolerances: `docs/research/runs/fast_trainer/README.md`.
 
-- **Weak seats** (`blueprint::WeakSeats`, off, an experiment and not in any spec): at the start of a deal each other seat is, with
+- **Weak seats** (`training.weak_seats`, `blueprint::WeakSeats`, off, an experiment): at the start of a deal each other seat is, with
   some chance and for the whole hand, a weak player of a population (`WeakPlayers`; the council's models are one,
   `council::population`). `src/weak_seats.rs` plays the tree's line out as a real hand for them, and reads their bets as play reads
   real ones. `docs/research/runs/trainer_hands/weak_seats/`.
+  Only `council`'s `practise` can seat them, and `blueprint train` refuses such a spec.
+- **Free opponents** (`training.free_opponents`, `{"turns": [1, 1], "alone": true}`, off, an experiment): a second set of
+  regrets for players whose only job is to win from ours (`cfr::FreeOpponents`). A third more memory. Both settings stand in a
+  file's header, and a checkpoint made with others is refused.
 
 A strategy file's **fingerprint** (`info`, `train`'s and the stages' lines,
 `StrategyFile::fingerprint`) is a hash of the file without its training time. The file's own checksum

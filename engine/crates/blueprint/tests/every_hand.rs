@@ -24,10 +24,10 @@ use abstract_game::{BoardRows, TableGame};
 use blueprint::seat::answering_agent;
 use blueprint::table_match::{run, OtherSeat, TableMatch};
 use blueprint::{
-    response_value, DenseSettings, FileGame, Load, PruneSettings, RegretSummary, ResponseGame,
-    StrategyFile, TableBlueprint, TableSpec, Training,
+    response_value, DenseSettings, FileGame, FreeOpponentsSettings, Load, PruneSettings, RegretSummary, ResponseGame,
+    StrategyFile, TableBlueprint, TableSpec, Training, WeakSeatsSettings,
 };
-use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
+use cfr::{FreeOpponents, Mccfr, MccfrConfig, Sampling, Solver};
 use common::{table, Category};
 
 /// A folder of the test's own, removed at the end.
@@ -353,6 +353,39 @@ fn the_spec_is_as_before_without_it_and_checked_with_it() {
         importance_weighted: false,
     });
     assert!(t.check(true).unwrap_err().contains("pruning"));
+}
+
+/// Weak seats and free opponents: left out of the JSON when there are none, so that every spec and
+/// file is as before; refused where they mean nothing.
+#[test]
+fn weak_seats_and_free_opponents_stand_in_the_spec() {
+    let mut t = spec(Path::new("")).training;
+    let before = serde_json::to_string(&t).unwrap();
+    assert!(!before.contains("weak") && !before.contains("free"));
+    let plain = t.mccfr_config();
+    assert_eq!((plain.visitors, plain.free_opponents), (None, None));
+    let weak = |kinds: &str, chance| WeakSeatsSettings { kinds: kinds.into(), chance, seed: 3 };
+    let free = |turns| FreeOpponentsSettings { turns, alone: true };
+    (t.weak_seats, t.free_opponents) = (Some(weak("GTDR", 0.1)), Some(free([1, 1])));
+    t.check(true).unwrap();
+    let text = serde_json::to_string(&t).unwrap();
+    let ends = r#","weak_seats":{"kinds":"GTDR","chance":0.1,"seed":3},"free_opponents":{"turns":[1,1],"alone":true}}"#;
+    assert_eq!(text, before.replace('}', "").replace(r#""dense":{"#, r#""dense":{}"#) + ends);
+    assert_eq!(serde_json::from_str::<Training>(&text).unwrap(), t);
+    let cfg = t.mccfr_config();
+    assert_eq!((cfg.visitors, cfg.free_opponents), (Some(weak("GTDR", 0.1).mark()), Some(FreeOpponents::ALONE)));
+    for bad in [weak("", 0.1), weak("G", 0.0), weak("G", 1.1), weak("G", f64::NAN)] {
+        let t = Training { weak_seats: Some(bad), ..t.clone() };
+        assert!(t.check(true).unwrap_err().contains("weak_seats"));
+    }
+    for bad in [[0, 1], [1, 0]] {
+        let t = Training { free_opponents: Some(free(bad)), ..t.clone() };
+        assert!(t.check(true).unwrap_err().contains("free_opponents"));
+    }
+    let one_hand = Training { every_hand: false, hands_per_deal: None, ..t.clone() };
+    assert!(one_hand.check(true).unwrap_err().contains("weak_seats"));
+    let one_hand = Training { weak_seats: None, ..one_hand };
+    assert!(one_hand.check(true).unwrap_err().contains("free_opponents"));
 }
 
 /// A blueprint's seat at the arena's table.

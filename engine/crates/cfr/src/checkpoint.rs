@@ -25,8 +25,8 @@
 //!   4 every hand with free opponents or visitors  u8, then epsilon f64 (3 and 4: how many
 //!                                             hands; 4: 0 for all). 4 only, then: rounds of ours u32
 //!                                             and of the free opponents' u32 a turn (both 0:
-//!                                             there are none), visitors u8 (0 or 1) and their
-//!                                             mark u64
+//!                                             there are none), whether one is alone u8, visitors
+//!                                             u8 (0 or 1) and their mark u64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
 //! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
@@ -79,7 +79,7 @@ use crate::dense::DenseLayout;
 use crate::game::Game;
 use crate::hands::{EveryHand, HandGame};
 use crate::mccfr::{
-    LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Places, Pruning, Sampling, Worker,
+    FreeOpponents, LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Places, Pruning, Sampling, Worker,
 };
 use crate::rng::Rng;
 use crate::shared::{Entry, SharedTable};
@@ -282,9 +282,11 @@ impl<G: Game> Mccfr<G> {
             Sampling::EveryHand if cfg.free_opponents.is_some() || cfg.visitors.is_some() => {
                 out.u8(4)?;
                 out.f64(cfg.hands_per_deal.unwrap_or(0) as f64)?;
-                let [ours, theirs] = cfg.free_opponents.unwrap_or([0, 0]);
-                out.u32(ours)?;
-                out.u32(theirs)?;
+                let none = FreeOpponents { ours: 0, theirs: 0, alone: false };
+                let free = cfg.free_opponents.unwrap_or(none);
+                out.u32(free.ours)?;
+                out.u32(free.theirs)?;
+                out.flag(free.alone)?;
                 out.flag(cfg.visitors.is_some())?;
                 out.u64(cfg.visitors.unwrap_or(0))?;
             }
@@ -487,12 +489,13 @@ impl<G: Game> Mccfr<G> {
         let hands_per_deal = (tag >= 3 && epsilon > 0.0).then_some(epsilon as u32);
         let (mut free_opponents, mut visitors) = (None, None);
         if tag == 4 {
-            let (turns, has, mark) = ([inp.u32()?, inp.u32()?], inp.flag()?, inp.u64()?);
-            free_opponents = match turns {
-                [0, 0] => None,
-                [0, _] | [_, 0] => return Err(bad("free opponents without turns")),
-                turns => Some(turns),
+            let free = FreeOpponents { ours: inp.u32()?, theirs: inp.u32()?, alone: inp.flag()? };
+            free_opponents = match (free.ours, free.theirs) {
+                (0, 0) => None,
+                (0, _) | (_, 0) => return Err(bad("free opponents without turns")),
+                _ => Some(free),
             };
+            let (has, mark) = (inp.flag()?, inp.u64()?);
             visitors = has.then_some(mark);
         }
         let seed = inp.u64()?;

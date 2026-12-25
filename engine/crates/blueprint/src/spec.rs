@@ -7,7 +7,7 @@ use abstract_game::{
     parse_table_menus, GameConfig, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
     TABLE_MENU_NAMES,
 };
-use cfr::{MccfrConfig, Sampling};
+use cfr::{FreeOpponents, MccfrConfig, Sampling};
 use serde::{Deserialize, Serialize};
 
 /// Blinds are 50 and 100 chips in every blueprint.
@@ -198,6 +198,17 @@ impl WeakSeatsSettings {
     }
 }
 
+/// Free opponents with regrets of their own (`cfr::FreeOpponents`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FreeOpponentsSettings {
+    /// Rounds of ours and of theirs a turn: `[1, 1]` for half and half.
+    pub turns: [u32; 2],
+    /// One of them at the table in a round of ours and copies of ours in the other seats, or
+    /// (`false`) one in every seat without a weak player.
+    pub alone: bool,
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate, on the one hand
 /// each player is dealt or on every hand of the trained player (`every_hand`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -235,12 +246,10 @@ pub struct Training {
     /// JSON when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weak_seats: Option<WeakSeatsSettings>,
-    /// With `every_hand`: free opponents with regrets of their own, by how many rounds of ours
-    /// and of theirs take turns, `[1, 1]` for half and half
-    /// (`cfr::MccfrConfig::free_opponents`). As much memory for regrets again. Left out of the
-    /// JSON when `None`.
+    /// With `every_hand`: free opponents with regrets of their own. As much memory for regrets
+    /// again. Left out of the JSON when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub free_opponents: Option<[u32; 2]>,
+    pub free_opponents: Option<FreeOpponentsSettings>,
 }
 
 impl Default for Training {
@@ -301,7 +310,7 @@ impl Training {
                 return Err("`training.weak_seats` needs kinds, and a chance above 0 and at most 1".into());
             }
         }
-        if let Some([ours, theirs]) = self.free_opponents {
+        if let Some(FreeOpponentsSettings { turns: [ours, theirs], .. }) = self.free_opponents {
             if !self.every_hand {
                 return Err("`training.free_opponents` needs `\"every_hand\": true`".into());
             }
@@ -323,8 +332,8 @@ impl Training {
         if let Some(hands) = self.hands_per_deal {
             cfg = cfg.hands_per_deal(hands);
         }
-        if let Some([ours, theirs]) = self.free_opponents {
-            cfg = cfg.free_opponents(ours, theirs);
+        if let Some(FreeOpponentsSettings { turns: [ours, theirs], alone }) = self.free_opponents {
+            cfg = cfg.free_opponents(FreeOpponents { ours, theirs, alone });
         }
         cfg.visitors = self.weak_seats.as_ref().map(|w| w.mark());
         if let Some(scale) = self.compact_scale {

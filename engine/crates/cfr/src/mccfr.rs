@@ -131,11 +131,45 @@ pub struct MccfrConfig {
     pub hands_per_deal: Option<u32>,
     /// Every-hand runs only: free opponents with regrets of their own
     /// ([`MccfrConfig::free_opponents`]).
-    pub free_opponents: Option<[u32; 2]>,
+    pub free_opponents: Option<FreeOpponents>,
     /// Every-hand runs only: who sits in for some of the others, by the mark they carry
     /// ([`crate::Visitors::mark`]). [`Mccfr::set_visitors`] sets it. Where it is set and they
     /// aren't there (a run just resumed), nothing trains until they are.
     pub visitors: Option<u64>,
+}
+
+/// Free opponents of an every-hand run ([`MccfrConfig::free_opponents`]): a second strategy whose
+/// only job is to win from ours. It has regrets of its own, as much memory as ours take, and no
+/// average.
+///
+/// `ours` rounds and `theirs` take turns. In a round of ours, our strategy learns, and the other
+/// seats are visitors ([`crate::Visitors`]), free opponents and, where `alone`, copies of ours. In
+/// a round of theirs, a free opponent learns, every other seat plays ours, and what it plays is
+/// added to our average: in these rounds only, so that nobody else's moves decide how much each
+/// counts.
+///
+/// So somebody punishes whatever our strategy gives away to win more from the visitors. With two
+/// players that is the restricted Nash response of Johanson, Zinkevich and Bowling (2007). Without
+/// free opponents our strategy wants to win from the visitors too, and nobody has that job
+/// (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FreeOpponents {
+    /// Rounds of ours and of the free opponents a turn, each at least 1.
+    pub ours: u32,
+    pub theirs: u32,
+    /// At most one free opponent at the table in a round of ours, in any seat without a visitor, and
+    /// ours in the rest. Off, all seats without a visitor are free opponents. With two players
+    /// both are the same run, bit for bit. With more, somebody alone among copies of ours wins less
+    /// from what comes out with this on
+    /// (`docs/research/runs/trainer_hands/weak_seats/TWO_SETS.md`).
+    pub alone: bool,
+}
+
+impl FreeOpponents {
+    /// Half of the rounds each, with one free opponent at the table.
+    pub const ALONE: FreeOpponents = FreeOpponents { ours: 1, theirs: 1, alone: true };
+    /// Half of the rounds each, with free opponents in all seats without a visitor.
+    pub const ALL: FreeOpponents = FreeOpponents { ours: 1, theirs: 1, alone: false };
 }
 
 impl MccfrConfig {
@@ -154,19 +188,11 @@ impl MccfrConfig {
         }
     }
 
-    /// Every-hand runs only: **free opponents**, who have regrets of their own. `ours` rounds and
-    /// `theirs` take turns. In a round of ours, our strategy learns and every other seat is a free
-    /// opponent, or a visitor ([`crate::Visitors`]). In a round of theirs, one of them learns and
-    /// every other seat plays our strategy, which is added to our average there.
-    ///
-    /// So somebody answers our strategy alone, and punishes whatever it gives away to win more
-    /// from the visitors. With two players that is the restricted Nash response of Johanson,
-    /// Zinkevich and Bowling (2007). Without free opponents (the default) our own strategy sits
-    /// in every seat where no visitor does, it wants to win from the visitors too, and nobody
-    /// has that job (`docs/research/runs/trainer_hands/weak_seats/REVIEW.md`). Their regrets take
-    /// as much memory as ours; an average they don't have.
-    pub fn free_opponents(mut self, ours: u32, theirs: u32) -> Self {
-        self.free_opponents = Some([ours, theirs]);
+    /// Every-hand runs only: **free opponents**, who have regrets of their own and answer our
+    /// strategy ([`FreeOpponents`]). Without them (the default) our own strategy sits in every
+    /// seat where no visitor does.
+    pub fn free_opponents(mut self, free: FreeOpponents) -> Self {
+        self.free_opponents = Some(free);
         self
     }
 
@@ -801,7 +827,7 @@ impl<G: Game> Mccfr<G> {
             );
             assert!(hands > 0, "at least one hand a deal");
         }
-        if let Some([ours, theirs]) = cfg.free_opponents {
+        if let Some(FreeOpponents { ours, theirs, .. }) = cfg.free_opponents {
             assert!(
                 cfg.sampling == Sampling::EveryHand,
                 "free opponents are for every-hand runs only"

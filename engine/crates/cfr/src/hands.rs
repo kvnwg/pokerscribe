@@ -42,7 +42,7 @@ use std::sync::Arc;
 use crate::copies::{Copies, Own, Shared};
 use crate::dense::DenseLayout;
 use crate::game::Game;
-use crate::mccfr::{Core, Places, Worker};
+use crate::mccfr::{Core, FreeOpponents, Places, Worker};
 use crate::rng::Rng;
 
 /// Buckets a decision point can have: a bucket is a byte.
@@ -472,7 +472,11 @@ impl<G: Game> Core<G> {
     /// Whose turn the run's round `t` is ([`crate::MccfrConfig::free_opponents`]).
     fn turn(&self, t: u64) -> Turn {
         match self.cfg.free_opponents {
-            Some([ours, theirs]) if (t - 1) % (ours as u64 + theirs as u64) >= ours as u64 => Turn::Free,
+            Some(FreeOpponents { ours, theirs, .. })
+                if (t - 1) % (ours as u64 + theirs as u64) >= ours as u64 =>
+            {
+                Turn::Free
+            }
             _ => Turn::Ours,
         }
     }
@@ -535,12 +539,15 @@ fn round<G: HandGame>(
         };
         let every = core.every_hand.as_ref().expect("an every-hand run");
         let together = core.cfg.threads > 1;
-        // The free opponents' numbers are a layout's length behind ours.
-        let free = layout.has_free() as u32 * layout.groups() as u32;
-        let (learner, others_play) = match turn {
-            Turn::Ours => (0, free),
-            Turn::Free => (free, 0),
-        };
+        let mut free = 0;
+        if let (Turn::Ours, Some(of)) = (turn, core.cfg.free_opponents) {
+            free = ((1u16 << core.game.num_players()) - 1) & !(visitors | 1 << player);
+            if of.alone && free.count_ones() > 1 {
+                // One of them, all as likely: the lowest after as many were taken away.
+                (0..w.rng.below(free.count_ones() as usize)).for_each(|_| free &= free - 1);
+                free &= free.wrapping_neg();
+            }
+        }
         let mut t = Traversal {
             game: &core.game,
             core,
@@ -555,8 +562,9 @@ fn round<G: HandGame>(
             visitors,
             path: &mut s.path,
             weight: 1.0,
-            learner,
-            others_play,
+            free,
+            averages: turn == Turn::Free || core.cfg.free_opponents.is_none(),
+            learner: (turn == Turn::Free) as u32 * layout.groups() as u32,
             player,
             hands,
             some,
@@ -601,10 +609,15 @@ struct Traversal<'a, G: HandGame> {
     path: &'a mut Vec<u8>,
     /// The product of the factors of the others' moves so far, with [`Tremble::corrected`].
     weight: f32,
-    /// What is added to a decision point's group to find the numbers of the player who learns,
-    /// and of the others: 0 for our strategy, the layout's groups for a free opponent's.
+    /// The other seats that play the free opponents' strategy.
+    free: u16,
+    /// Whether the others' strategy is added to the average. With free opponents only in their
+    /// rounds, where everybody else plays ours, so that no free opponent's or visitor's moves
+    /// decide how much a round of ours counts.
+    averages: bool,
+    /// What is added to a decision point's group to find the numbers of the player who learns: 0
+    /// for our strategy, the layout's groups for a free opponent's, which are behind ours.
     learner: u32,
-    others_play: u32,
     player: usize,
     hands: usize,
     /// Only some of the player's hands are there: rows hold the buckets they fall into.
@@ -870,9 +883,9 @@ impl<G: HandGame> Traversal<'_, G> {
         out[..e.buckets].iter_mut().for_each(|x| *x *= counts);
     }
 
-    /// Another player's decision: adds its strategy to the average (a free opponent has none) and draws its action,
-    /// exactly as today's traversal does unless hands tremble. Also returns how many times the
-    /// action counts: 1, or [`Tremble::corrected`]'s factor.
+    /// Another player's decision: adds its strategy to the average (a free opponent has none)
+    /// and draws its action, exactly as today's traversal does unless hands tremble. Also returns
+    /// how many times the action counts: 1, or [`Tremble::corrected`]'s factor.
     #[inline]
     fn other(&mut self, p: Point, round: usize) -> (usize, f32) {
         let seat = p.seat as usize;
@@ -884,23 +897,25 @@ impl<G: HandGame> Traversal<'_, G> {
         let actions = p.actions as usize;
         let mut probs = [0f64; MAX_ACTIONS];
         let probs = &mut probs[..actions];
-        let group = p.group + self.others_play;
+        let group = p.group + (self.free >> seat & 1) as u32 * self.layout.groups() as u32;
         let own = self.own_copy(group);
         let sums = if let (Some(copies), Some(own)) = (&self.copies, own) {
             let at = own.first + bucket * actions;
             copies.regrets.matching(at, probs);
-            if own.sums {
+            let adds = own.sums && self.averages;
+            if adds {
                 copies.sums.add_plain(at, probs);
             }
-            own.sums
+            adds
         } else {
             let place = self.layout.member(group, bucket, actions);
             self.core.regret.matching(place.offset, probs);
-            if let Some(sum) = place.sum {
+            let sum = place.sum.filter(|_| self.averages);
+            if let Some(sum) = sum {
                 let _held = self.locks.map(|l| l.hold(group, &mut self.waits));
                 self.core.sums.add_plain(sum, probs);
             }
-            place.sum.is_some()
+            sum.is_some()
         };
         if let Some(added) = &mut self.added {
             added.strategies += sums as u64;

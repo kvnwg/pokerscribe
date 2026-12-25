@@ -7,20 +7,24 @@
 //! ```
 //!
 //! KINDS are the council's letters (`GTDR`), CHANCE each other seat's chance to be weak; with 0 nobody is, and the run is the
-//! trainer's own. With `+free` behind it (`0.1+free`) the free opponents have regrets of their own
-//! (`cfr::MccfrConfig::free_opponents`) and take turns with ours, `+free1:2` for one round of ours and two of theirs. Both settings
-//! stand in the header of the files. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-time.bps
+//! trainer's own. Free opponents with regrets of their own (`cfr::FreeOpponents`) come with `+one` or `+all` behind the chance:
+//! `0.1+one` for one of them at the table and copies of ours in the other seats, `0.1+all` for one in every seat that isn't weak.
+//! Ours and theirs take turns, `0.1+one1:2` for one round of ours and two of theirs. All of it stands in the header of the
+//! files. 128 hands a deal. EXPECTED rounds only set the discounts: the first 27% of them, in 40 steps. It writes OUT-time.bps
 //! after SECONDS of training and OUT-rounds.bps after ROUNDS rounds (0: not at all, each of the two). ROUNDS may be several, NAME=N,NAME=N:
 //! then each is written as OUT-NAME.bps. Beside each file a byte a situation, OUT-*.marks: 0 never touched, 1 touched but no average,
 //! 2 under 8 visits in the average, 3 under 64, 4 under 512, 5 more.
-//! `speed`: one solver, and the CHANCEs take turns on it, LEGS times SECONDS each. Only the first one may have `+free`, and then
-//! all have it.
+//! `speed`: one solver, and the CHANCEs take turns on it, LEGS times SECONDS each. Only the first one may have `+one` or
+//! `+all`, and then all have it.
 
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use blueprint::{export_streamed, resident_bytes, Buckets, FileGame, RunSpec, TableBlueprintGame, TableSpec, WeakSeatsSettings};
+use blueprint::{
+    export_streamed, resident_bytes, Buckets, FileGame, FreeOpponentsSettings, RunSpec, TableBlueprintGame, TableSpec,
+    WeakSeatsSettings,
+};
 use cfr::{Mccfr, Solver, Visitors};
 use council::population::seats;
 use serde_json::json;
@@ -64,17 +68,21 @@ fn weak(of: Option<&WeakSeatsSettings>) -> Option<Arc<dyn Visitors<TableBlueprin
     of.map(|w| Arc::new(seats(w).unwrap()) as Arc<dyn Visitors<TableBlueprintGame>>)
 }
 
-/// `0.1`, `0.1+free` or `0.1+free1:2`: the chance, and the free opponents' turns.
-fn table(text: &str) -> (f64, Option<[u32; 2]>) {
-    let (chance, turns) = match text.split_once("+free") {
-        Some((chance, "")) => (chance, Some([1, 1])),
-        Some((chance, turns)) => {
-            let (ours, theirs) = turns.split_once(':').expect("CHANCE+freeOURS:THEIRS");
-            (chance, Some([ours, theirs].map(|n| n.parse().expect("a number of rounds"))))
-        }
-        None => (text, None),
+/// `0.1`, `0.1+one`, `0.1+all` or `0.1+one1:2`: the chance, and the free opponents.
+fn table(text: &str) -> (f64, Option<FreeOpponentsSettings>) {
+    let (chance, free) = text.split_once('+').unwrap_or((text, ""));
+    let (alone, turns) = match (free.strip_prefix("one"), free.strip_prefix("all")) {
+        (Some(turns), _) => (true, turns),
+        (_, Some(turns)) => (false, turns),
+        _ if free.is_empty() => return (chance.parse().expect("CHANCE"), None),
+        _ => panic!("{text}: CHANCE, CHANCE+one or CHANCE+all"),
     };
-    (chance.parse().expect("CHANCE"), turns)
+    let turns = match turns.split_once(':') {
+        Some((ours, theirs)) => [ours, theirs].map(|n| n.parse().expect("a number of rounds")),
+        None if turns.is_empty() => [1, 1],
+        None => panic!("{text}: CHANCE+oneOURS:THEIRS"),
+    };
+    (chance.parse().expect("CHANCE"), Some(FreeOpponentsSettings { turns, alone }))
 }
 
 fn main() {
@@ -92,9 +100,9 @@ fn main() {
     let expected = if speed { 9e6 } else { num(4) };
     let interval = expected as u64 * 27 / 100 / 40;
     t.linear = Some([interval, 40 * interval]);
-    let chances: Vec<(f64, Option<[u32; 2]>)> = a[3].split(',').map(table).collect();
+    let chances: Vec<(f64, Option<FreeOpponentsSettings>)> = a[3].split(',').map(table).collect();
     assert!(speed || chances.len() == 1, "one CHANCE");
-    assert!(chances[1..].iter().all(|c| c.1.is_none()), "only the first CHANCE says +free, for all");
+    assert!(chances[1..].iter().all(|c| c.1.is_none()), "only the first CHANCE says +one or +all, for all");
     (t.weak_seats, t.free_opponents) = (settings(&a[2], chances[0].0, seed), chances[0].1);
     t.check(true).unwrap();
     let buckets = Arc::new(Buckets::load(spec.abstraction()).unwrap());
