@@ -5,3 +5,8 @@
 2026-12-25T19:09:23Z built
 2026-12-25T19:09:23Z train td20 (TD, p = 0.2)
 2026-12-25T19:49:57Z td20 trained: {"file":"/root/next-tree-lab/two/files/td20-time","gb":11.65,"rounds":26750637,"seconds":2400.0,"visited":169962819,"without_average":101146779}
+2026-12-25T19:50:28Z formula-td20.jsonl done, 17 s
+2026-12-25T19:50:47Z amateur-td20.jsonl done, 19 s
+2026-12-25T19:51:38Z five-b-td20.jsonl done, 51 s
+2026-12-25T19:52:19Z five-third-td20.jsonl done, 42 s
+2026-12-25T19:53:05Z five-lean-td20.jsonl done, 46 s
