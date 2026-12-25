@@ -55,9 +55,12 @@ def read_back(path, count, marked):
         assert set(raw.data["players"]) == {"You", "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5"}
 
 
-def test_nothing_is_cut_off_and_nothing_overlaps():
+@pytest.mark.parametrize("font", [None, "DejaVu Sans", "DejaVu Sans Mono"])
+def test_nothing_is_cut_off_and_nothing_overlaps(font):
+    """With this computer's own letters and with two much wider ones: every computer draws with others."""
     pytest.importorskip("pokerscribe_engine", reason=MISSING)
-    assert probe("layout")["checked"] > 1000
+    out = probe("layout", *(["--font", font] if font else []))
+    assert out["checked"] > 1000 and out["font"] == (font or out["font"])
 
 
 def test_without_a_strategy_file_the_window_says_how_to_get_one():
@@ -210,6 +213,7 @@ def test_the_score():
     assert (s.hands, s.total, s.asked) == (4, 1.0, 1)
     assert per_100(s.won) == 25.0 and error(s.won) == pytest.approx(100 * (10.75 / 3 / 4) ** 0.5)
     assert with_error(s.fair) == "+100.0 ± 0.0"
+    assert with_error([500.0, 0.0]) == "+25,000 ± 25,000"  # no decimals from a thousand on
     assert (signed(-1234.56), signed(0.04), signed(-0.04)) == ("\u22121,234.6", "0", "0")
 
 

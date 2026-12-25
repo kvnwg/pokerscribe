@@ -1,6 +1,6 @@
 """Plays at the table's window with its own buttons and keys, in a process of its own (app/tests/test_play_table.py):
 
-    python app/tests/play_window_probe.py robot|layout|no-engine|no-file|rule4 [--hands 300]
+    python app/tests/play_window_probe.py robot|layout|no-engine|no-file|rule4 [--hands 300] [--font FAMILY]
 
 The engine refuses the table in a process that has loaded the app's screen reader, and pytest's has. Prints one line of
 JSON at the end; any error ends it with another exit code."""
@@ -17,6 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["POKERSCRIBE_HOME"] = tempfile.mkdtemp(prefix="pokerscribe-play-")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+FONT = None  # the computer's own, unless --font names another
 READERS = ("app.capture", "app.recognition", "app.vision", "app.interact", "app.ui")
 
 
@@ -30,6 +31,7 @@ def until(app, ready, seconds=30.0):
 
 
 def window(lineup="learned", seed=5, strategy=None, **prefs):
+    from PySide6.QtGui import QFont, QFontInfo
     from PySide6.QtWidgets import QApplication
 
     from app.play import bots
@@ -37,6 +39,9 @@ def window(lineup="learned", seed=5, strategy=None, **prefs):
     from app.play.window import PlayWindow
 
     app = QApplication.instance() or QApplication([])
+    if FONT:
+        app.setFont(QFont(FONT))
+        assert QFontInfo(app.font()).family() == FONT, f"the font {FONT} isn't here"
     if strategy:  # a test player of the engine's, which needs no file
         bots.find = lambda _="": (bots.Strategy(strategy, strategy, strategy), "")
     w = PlayWindow(Prefs(lineup=lineup, **{"speed": "at once", "by_itself": False, "look": "dark", **prefs}), seed=seed)
@@ -137,13 +142,69 @@ def robot(hands):
     return {"hands": w.score.hands, "moves": moves, "asked": asked, "marked": w.score.asked, "file": str(w.hands.path)}
 
 
+def painted(w):
+    """Every text that the table and the advice paint by hand: what, where it may be, where it is, how large."""
+    from PySide6.QtCore import QRectF, Qt
+    from PySide6.QtGui import QFontInfo, QImage, QPainter
+
+    texts = []
+
+    class Watch(QPainter):
+        def drawText(self, box, flags, text):
+            flags = int(flags)
+            texts.append((text, QRectF(box), self.boundingRect(box, flags, text), self.font().pixelSize(), flags & Qt.TextFlag.TextWordWrap.value))
+            assert not FONT or QFontInfo(self.font()).family() == FONT
+            super().drawText(box, flags, text)
+
+    from app.play import panels, table_view
+    found = []
+    for module, widget in ((table_view, w.table), (panels, w.advice_card.bars)):
+        module.QPainter, texts = Watch, []
+        try:
+            if widget.size().isEmpty():
+                continue
+            picture = QImage(widget.size(), QImage.Format.Format_ARGB32)
+            widget.render(picture)
+        finally:
+            module.QPainter = QPainter
+        found.append(texts)
+    return found
+
+
 def layout(_hands):
     """At 1280 x 800 and at the smallest size, light and dark: no text is cut off and nothing lies on anything else."""
-    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtCore import QRect, QRectF, Qt
+    from PySide6.QtGui import QFontInfo
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QAbstractButton, QLabel
+    from PySide6.QtWidgets import QAbstractButton, QComboBox, QLabel, QLineEdit
 
-    checked = 0
+    from app.play.score import Score
+    from app.play.window import SettingsDialog
+
+    checked, smallest = 0, {}
+
+    def check_painted(w):
+        nonlocal checked
+        for texts in painted(w):
+            for text, box, ink, size, wrapped in texts:
+                assert ink.left() >= box.left() - 1.5 and ink.right() <= box.right() + 1.5, f"{text!r} is wider than its place"
+                assert not wrapped or (ink.top() >= box.top() - 1.5 and ink.bottom() <= box.bottom() + 1.5), f"{text!r} is higher than its place"
+                smallest[text] = min(size, smallest.get(text, 99))
+            for i, (a, _, one, *_) in enumerate(texts):
+                for b, _, other, *_ in texts[i + 1:]:
+                    both = one.intersected(other)
+                    assert both.width() < 1 or both.height() < 6, f"{a!r} lies on {b!r}"  # lines of text stand close
+            checked += len(texts)
+
+    def check_fields(top):
+        """The lists and the number field, and that the letters are really the font's."""
+        for x in top.findChildren(QComboBox) + top.findChildren(QLineEdit):
+            if not x.isVisible():
+                continue
+            text = x.currentText() if isinstance(x, QComboBox) else x.text()
+            room = x.width() - 42 if isinstance(x, QComboBox) else x.contentsRect().width()
+            assert x.fontMetrics().horizontalAdvance(text) <= room, f"{text!r} is cut off in its field"
+            assert not FONT or QFontInfo(x.font()).family() == FONT
 
     def check(w):
         nonlocal checked
@@ -168,6 +229,10 @@ def layout(_hands):
                 assert not place(a).intersects(place(b)), f"{a.text()!r} lies on {b.text()!r}"
         assert w.hand_card.height() >= 84
         checked += len(shown)
+        check_fields(w)
+        check_painted(w)
+        for x in shown:
+            smallest[x.text()] = min(x.fontInfo().pixelSize(), smallest.get(x.text(), 99))
 
     for strategy, look, size in ((None, "dark", (1280, 800)), ("lbr-random", "light", (1280, 800)), ("lbr-random", "dark", None)):
         app, w, _ = window("learned" if strategy is None else "mix", strategy=strategy, look=look)
@@ -188,8 +253,31 @@ def layout(_hands):
                 QTest.mouseClick(w.bar.call, Qt.MouseButton.LeftButton)
                 until(app, lambda: waiting(w) and not w.game.busy)
             check(w)
+        for total, hands in ((-100.0, 1), (-100.0, 2), (500.0, 2), (-1234.5, 40), (12345.6, 700), (-123456.7, 90_000)):
+            results = [total] + [0.0] * (hands - 1)  # the first hands, and long evenings
+            w.score_card.show_score(Score(results, results, hands))
+            assert "big blinds" in w.score_card.total.text()
+            check(w)
+        w.score_card.show_score(w.score)
+        check(w)
+        assert w.score_card.total.font().pixelSize() >= 20  # the letters grow again
+        for text in ("Raise to 10,000", "All in, 10,000", "Call 10,000\nall in"):
+            w.bar.pages.setCurrentIndex(0)
+            w.bar.raise_.setText(text)
+            w.bar.call.setText(text)
+            check(w)
+        dialog = SettingsDialog(w.prefs, w)
+        dialog.show()
+        for _ in range(6):
+            app.processEvents()
+        check_fields(dialog)
+        for x in dialog.findChildren(QLabel) + dialog.findChildren(QAbstractButton):
+            assert x.width() >= (0 if isinstance(x, QLabel) and x.wordWrap() else x.sizeHint().width() - 1), f"{x.text()!r} is cut off"
+            assert x.height() >= (x.heightForWidth(x.width()) if isinstance(x, QLabel) and x.wordWrap() else x.sizeHint().height()) - 1
+        dialog.close()
         w.close()
-    return {"checked": checked}
+    small = sorted((size, text) for text, size in smallest.items())
+    return {"checked": checked, "font": QFontInfo(app.font()).family(), "smallest": small[:12]}
 
 
 def no_file(_hands):
@@ -239,7 +327,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("what", choices=["robot", "layout", "no-file", "no-engine", "rule4"])
     parser.add_argument("--hands", type=int, default=300)
+    parser.add_argument("--font", help="a family of letters to draw with, instead of the computer's own")
     args = parser.parse_args()
+    FONT = args.font
     started = time.monotonic()
     answer = globals()[args.what.replace("-", "_")](args.hands)
     answer["seconds"] = round(time.monotonic() - started, 1)

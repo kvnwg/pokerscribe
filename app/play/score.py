@@ -47,6 +47,9 @@ def signed(x: float, digits: int = 1) -> str:
 
 
 def with_error(hands: List[float]) -> str:
-    """"+41.7 ± 30.2"; a dash before there are two hands."""
-    e = error(hands)
-    return "\u2013" if e is None else f"{signed(per_100(hands))} ± {e:,.1f}"
+    """"+41.7 ± 30.2", without decimals from a thousand on; a dash before there are two hands."""
+    x, e = per_100(hands), error(hands)
+    if e is None:
+        return "\u2013"
+    digits = 0 if max(abs(x), e) >= 1000 else 1
+    return f"{signed(x, digits)} ± {e:,.{digits}f}"
