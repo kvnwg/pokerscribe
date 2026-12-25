@@ -15,8 +15,8 @@ A step has a switch, its own commands and its own result files. It plays and mea
   out the same to the last digit, the whole job stops, because then nothing here can be compared with that machine.
 - **Sealed seeds are refused,** wherever they stand in the config, and so is LBR6-wide-H.
 
-A step in the config: ``name``, ``about``, ``on`` (yes or no), ``why off``, ``minutes`` (what it needs, or it doesn't start), ``limit`` (when it is ended),
-``needs`` (files), ``build`` (programs as [crate, bin or example, name]), ``gb`` (memory that must be free), ``at_once``, ``whole`` (it can't go on from
+A step in the config: ``name``, ``about``, ``on`` (yes or no), ``why off``, ``expects`` (minutes, for the price), ``minutes`` (what it needs, or it doesn't
+start), ``limit`` (when it is ended), ``needs`` (files), ``build`` (programs as [crate, bin or example, name]), ``gb`` (memory that must be free), ``at_once``, ``whole`` (it can't go on from
 half: it starts over), ``known``, ``runs`` ({``to``: where the output goes, ``cmd``, ``env``}) and ``keep`` (a file made in ``{scratch}`` and the name it gets in
 D, moved there only when every command has ended well).
 
@@ -48,7 +48,7 @@ PYTHON_FILES = ("tools/exam/steps.py", *J.PYTHON_FILES)
 JOB = PREFIX + "job.json"
 # Nobody plays these before the owner's word: the exam's last range, and the folk's sealed people (engine/crates/folk/README.md).
 SEALED = (R.RANGES["sealed"], (1317861, 1317880))
-KEYS = {"name", "about", "on", "why off", "minutes", "limit", "needs", "build", "gb", "at_once", "whole", "tries", "known", "runs", "keep", "kit"}
+KEYS = {"name", "about", "on", "why off", "expects", "minutes", "limit", "needs", "build", "gb", "at_once", "whole", "tries", "known", "runs", "keep", "kit"}
 HOLE = re.compile(r"{([a-z]+)(?::([a-z0-9_.-]+))?}")
 PLAIN = ("out", "scratch", "kit", "threads")
 SETTLED = 3.0       # seconds without a change, then a file without the ending .part is taken for whole while its step still runs
