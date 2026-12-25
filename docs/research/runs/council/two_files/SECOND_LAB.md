@@ -1,6 +1,6 @@
 # Two files, the second lab: does it hold with better files and another training's luck?
 
-SECOND LAB, finished: **the one reading says no (23:22 UTC).** The page of the switch, `PLAN.md` in this folder on `claude/better-reading-1`, has the rule and `reading.txt` the figures. The second files gave what they promised, but the price an attacker forces on them eats the gain
+SECOND LAB, finished: **the one reading says no (23:22 UTC).** The answer's page is `README.md` in this folder on `claude/better-reading-1` (rule in `PLAN.md`, figures in `reading.txt`). The second files gave what they promised, but the price an attacker forces on them eats the gain
 
 **What the answer means for this lab** (bb/100 over today's bot at each file's three honest kinds, 180 sessions a kind, two trainings a file):
 
