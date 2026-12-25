@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! faker --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat&pays=0.06&credit=7.5' --how station|calls|stays|limps:N|formula|amateur|learned
-//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--wise 1] [--threads 4] --out FILE
+//!       --tables N --seed N [--sessions N] [--hands 300] [--fill 300] [--wise 1] [--strike fcpa6] [--threads 4] --out FILE
 //! ```
 //!
 //! `--fill N`: they strike as soon as three councils are open and the account covers N hands, or all that are left. While striking they see
@@ -12,6 +12,8 @@
 //!
 //! `--wise 1`: they waste nothing. From the first strike on they never pay again. If the councils shut while the account still covers a
 //! hand, they limp until they open again and strike at once. If the account is empty, they play our file to the end.
+//!
+//! `--strike NAME`: another attacker than fcpa6 (`lbr6::config::Lbr6Config::named`), such as `fc6`, which never bets after the flop.
 //!
 //! One line a hand, in big blinds: whether they struck, how many councils were open to them, what the account held
 //! before and after it, what they truly gave away against our file's moves (only in the hands in which they acted), what
@@ -22,7 +24,7 @@ use std::sync::{Arc, Mutex};
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use council::account::compare;
-use council::agent::{agent, heard, Council, Known, Listener, Named};
+use council::agent::{agent, heard, Council, Known, Listener, Named, Trial};
 use council::notes::Notes;
 use council::reading::Reading;
 use council::strategy::{Frozen, Readable};
@@ -65,6 +67,7 @@ struct Faker {
     limps: Box<dyn Player>,
     file: Box<dyn Player>,
     wise: bool,
+    strike: Lbr6Config,
     began: bool,
     now: Now,
     lbr6: Option<Box<dyn Player>>,
@@ -124,7 +127,7 @@ impl Faker {
             Arc::new(Readable::new(Arc::clone(&self.council), Some(frozen))) as lbr6::player::Shared
         };
         let play: lbr6::player::Shared = Arc::new(File(Arc::clone(&self.council)));
-        Lbr6Setup::new(Lbr6Config::fcpa6(), (1..6).map(of).collect(), Some(play)).agent("strike").player()
+        Lbr6Setup::new(self.strike.clone(), (1..6).map(of).collect(), Some(play)).agent("strike").player()
     }
 }
 
@@ -176,7 +179,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let seed = number("seed", "0");
-    assert!((1_317_111..=1_317_200).contains(&seed) || (1_317_781..=1_317_800).contains(&seed), "--seed: one of the council's");
+    assert!([1_317_111..=1_317_200, 1_317_781..=1_317_800, 1_317_941..=1_317_980].iter().any(|x| x.contains(&seed)), "--seed: one of the council's");
     let tables = number("tables", "0");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let how = get("how", "station").to_string();
@@ -185,7 +188,9 @@ fn main() {
         let name = format!("{}{sep}{options}", get("file", ""));
         Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}"))
     };
-    let council = Arc::new(open(get("council", "")));
+    // The words of a trial, if there are any (`council::agent::Trial`), and the council's own options.
+    let (trial, named) = Trial::split(get("council", "")).unwrap_or_else(|e| panic!("{e}"));
+    let council = Arc::new(open(&named).on_trial(trial));
     let plain = agent("plain", Arc::new(open("kinds=none&notes=off&gate=off")));
     let known: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
     let struck: Arc<Mutex<Strikes>> = Arc::default();
@@ -206,8 +211,9 @@ fn main() {
     };
     let fill = number("fill", "300") as f64;
     let wise = number("wise", "0") == 1;
+    let strike = Lbr6Config::named(get("strike", "fcpa6")).expect("--strike: one of LBR6's settings");
     let price = {
-        let options = Named::parse(&format!("{}{sep}{}", get("file", ""), get("council", ""))).expect("opened before").options;
+        let options = Named::parse(&format!("{}{sep}{}", get("file", ""), named)).expect("opened before").options;
         options.pays.expect("--council: one with pays=") * if options.shared { 5.0 } else { 1.0 }
     };
     let faker = {
@@ -228,6 +234,7 @@ fn main() {
                 limps: Box::new(Acts::new(plain.player(), How::Limps(1), u32::MAX)),
                 file: plain.player(),
                 wise,
+                strike: strike.clone(),
                 began: false,
                 now: Now::Acts,
                 lbr6: None,

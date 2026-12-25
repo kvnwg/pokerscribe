@@ -1,0 +1,11 @@
+B-small.plcp is made from B-local-2e10.plcp, a strategy file of Poker Sharingan.
+
+  Copyright 2026 Marko Kraemer. Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE beside this file).
+  From: https://huggingface.co/markokraemer/sharingan-1, version 7cc90baa6c4350692668dd70e29601d5590a0d71
+  sha256 of the original: cac8885131607607292f82794d870df4cb008a64a36863e0c2f105881151a264
+
+What was changed (PokerScribe, December 2026): the layout only. The original keeps a key of 8 bytes for every entry. This file keeps every
+betting line once, with the card groups that have an entry and their chances. The last chance of an entry is left out, because
+they add up to 255. No chance was changed, rounded, added or removed. The author's own programs can't read this file.
+
+The folder buckets-200 is the author's, unchanged.

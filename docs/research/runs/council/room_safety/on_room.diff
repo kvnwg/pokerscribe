@@ -1,0 +1,40 @@
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 408aac23..3d1df53c 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -640,6 +640,8 @@ pub struct Named<'a> {
+     pub load: Load,
+     pub read: ReadRules,
+     pub options: Options,
++    /// Lab build only (docs/research/runs/council/room_safety): the words of a trial.
++    pub trial: Trial,
+ }
+ 
+ impl<'a> Named<'a> {
+@@ -663,7 +665,9 @@ impl<'a> Named<'a> {
+             load: Load::Read,
+             read: ReadRules::default(),
+             options: Options::default(),
++            trial: Trial::default(),
+         };
++        named.trial = Trial::split(options)?.0;
+         let switch = |value: &str| match value {
+             "on" | "1" => Ok(true),
+             "off" | "0" => Ok(false),
+@@ -672,6 +676,7 @@ impl<'a> Named<'a> {
+         for option in options.split('&').filter(|x| !x.is_empty()) {
+             let (key, value) = option.split_once('=').ok_or(format!("{option:?} is not an option"))?;
+             match key {
++                "agree" | "margin" | "deals" | "pool" => {}
+                 "tables" => named.tables = Some(Path::new(value)),
+                 "read" => named.read = ReadRules::parse(value)?,
+                 "map" => named.load = if switch(value)? { Load::Map } else { Load::Read },
+@@ -743,7 +748,7 @@ impl<'a> Named<'a> {
+ 
+     /// Opens the council on its file, for a table of six.
+     pub fn open(&self) -> Result<Council, String> {
+-        Ok(Council::new(self.open_file()?, self.options.clone()))
++        Ok(Council::new(self.open_file()?, self.options.clone()).on_trial(self.trial))
+     }
+ 
+     /// The strategy file alone.

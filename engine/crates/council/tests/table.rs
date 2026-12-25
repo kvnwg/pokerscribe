@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use arena::{play_sessions, Agent, SessionConfig, SessionRow};
-use council::agent::{agent, Council, Options};
+use council::agent::{agent, Council, Named, Options, Trial};
 use council::File;
 
 #[path = "common/toy.rs"]
@@ -33,4 +33,25 @@ fn it_plays_sessions_that_repeat() {
     assert!(together.iter().all(|row| row.illegal == [0, 0]), "{together:?}");
     let alone: Vec<SessionRow> = (0..4).rev().flat_map(|s| play(&arms, s, 1, 1)).collect();
     assert_eq!(together, alone.into_iter().rev().collect::<Vec<_>>());
+}
+
+/// The trials of `docs/research/runs/council/room` can't be asked for by a name, so none of them can sit an exam. The usual
+/// trial is no trial.
+#[test]
+fn no_name_asks_for_a_trial() {
+    for word in ["agree=off", "margin=0", "deals=4", "pool=on", "see=truth", "see=maker"] {
+        assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
+    }
+    // The programs that measure take the words out first.
+    let (trial, rest) = Trial::split("salt=1&agree=off&home=seat&margin=0").expect("a trial");
+    assert_eq!((trial, rest.as_str()), (Trial { agree: false, margin: 0.0, ..Trial::default() }, "salt=1&home=seat"));
+    assert_eq!(Trial::split("salt=1&home=seat"), Ok((Trial::default(), "salt=1&home=seat".into())));
+    assert!(["agree=no", "deals=0", "margin=-1", "pool=1"].iter().all(|x| Trial::split(x).is_err()));
+    let frozen = Named::parse("file?salt=1&home=seat").expect("a name").options;
+    let council = || Council::new(Arc::new(toy::Toy), frozen.clone());
+    let other = Trial { agree: false, margin: 0.0, ..Trial::default() };
+    let arms = [council(), council().on_trial(Trial::default()), council().on_trial(other)].map(|x| agent("council", Arc::new(x)));
+    let rows = play(&arms, 0, 6, 4);
+    assert!(rows.iter().all(|r| r.bb_per_100[0] == r.bb_per_100[1] && r.illegal == [0; 3]), "{rows:?}");
+    assert!(rows.iter().any(|r| r.bb_per_100[0] != r.bb_per_100[2]), "another weighing makes other moves: {rows:?}");
 }

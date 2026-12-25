@@ -134,4 +134,15 @@ impl Amateur {
         }
         stay(self.calls(f, h))
     }
+
+    /// Its bet or raise with this hand, whatever made it raise.
+    pub(crate) fn raise(&self, s: &State, f: &Facts, h: &Holds, dice: &mut Dice) -> Action {
+        let to = match (f.preflop, f.unraised(), f.free()) {
+            (true, true, _) => (2.5 + 2.5 * dice.unit()) * f.bb,
+            (true, false, _) => f.bet * 3.0,
+            (false, _, true) => f.bet + f.bb.max(if h.made >= 3 { self.big } else { self.small } * f.pot),
+            (false, _, false) => f.bet * 2.8 + f.pot * 0.3,
+        };
+        raise_to(s, f.most.min(to))
+    }
 }

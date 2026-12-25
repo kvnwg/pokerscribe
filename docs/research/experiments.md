@@ -12279,6 +12279,19 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **Huge pages never worked on the rented machine:** 1 GB of 103. Its Linux 6.1 splits a huge page that is read before it is written. Our test machines have a newer one.
 - **Next:** a repair of the trainer, a short speed test on 64 real cores, then the same training again, all inside the owner's $7 for it.
 
+## Training on from a strategy file alone: strong enough, but the attacker wins more, so it fails its bar (25 Dec 2026, $0)
+
+A lab test, nothing adopted. `runs/trainer_hands/train_on/README.md`; what it would take for the outside bot's file B is in `FROM_B.md` there. Seeds 1,317,601 to 1,317,700.
+
+- **The question:** a file holds only the finished strategy. Can a training start from it, as if it had the numbers behind it? X is a file from the old way of training, 60 million rounds, stored like B, with holes. Then 1.5 million rounds of the new trainer.
+- **The way that works on strength:** look up what real regrets look like, in a table learned on one small file whose real numbers we have, by the chance X gives the move and by what a short hold says about it. The ways known from the literature lost to X itself.
+- **The bar, read once on four fresh trainings.** 1. Ahead of X among strangers: +2.10 ± 0.02, holds. 2. At least half of what X's real numbers give (+2.62 ± 0.02): 80%, holds. 3. fcpa6 doesn't win 2.5 errors more: **+6.07 ± 0.79 more, fails.**
+- **Beside it:** the exam's three weak kinds +3.65 ± 0.25, at one table with X +3.17 ± 0.06, a training from nothing with the same rounds is 1.83 ± 0.03 behind X.
+- **With harder holes** (5.5% of the decisions unanswered) it fails the second rule too: 41%.
+- **Why, measured afterwards, no second try:** fcpa6 wins only 1.22 ± 0.62 more from a training from nothing than from X. From X's real numbers it wins 18.0 ± 1.2 more after 1.5 million rounds and 9.6 ± 1.2 after 4.5 million, from the file alone 4.4 and 2.6 ± 1.1 (one training).
+  So it is the price of going on from an old file, not of the missing numbers. Three times the rounds lower it clearly from the real numbers (-8.45 ± 0.97), not clearly from the file (-1.77 ± 0.99). The pilot had chosen its settings by strength alone.
+- **For the outside bot's file:** possible at about $7 for a billion rounds (estimated, at the repaired trainer's speed), but nothing to buy before a way holds against the attacker too.
+
 ## The trainer on 64 cores: the full-size run stopped itself, a new way to share the busiest rows, a speed test ready (25 Dec 2026, $0; the stopped run $0.84)
 
 **`runs/many_cores/README.md`.** The full-size training of the bigger tree ran at 37,329 rounds a second on 64 cores, not the 155,000 planned, and stopped itself after 12 minutes by its own rule (40,000 at least). No file came of it.
@@ -12292,6 +12305,31 @@ No file and no strength result. `runs/trainer_hands/full_size/RESULTS.md`.
 - **What old numbers cost:** the threads play from copies that lack the others' last rounds. The loss hangs on how many times the busiest rows can change in a run. On a toy game it is about 40 / the changes. In poker, 64 threads that take turns on 4 cores for 5 million rounds lose 1.44 bb/100 to today's way with 76 changes, 0.57 with 305 and 0.18 with 1,221 (each ± 0.17, two trainings a lag, half of them by the manager on another machine). The full-size run has 272,000: at most about 0.02 (estimated).
 - **On 4 threads with 1,221 changes** the new way is 0.19 ± 0.06 behind today's in four matches of the two against each other, so by the rule written before the runs it costs strength in a run that short (0.18 ± 0.18 over a stranger). With 19,531 changes 0.10 ± 0.06 is left: by the rule fixed beforehand (0.12) the loss fades, but narrowly, and it could still be a loss of about 0.1 that stays (`runs/many_cores/strength.sh`).
 - **How often to merge** (every 64, 16 or 8 rounds) is chosen by the speed test: the fewest rounds within 3% of the best speed. Seeds 1,317,801 to 1,317,840.
+
+## How much is left at weak tables, and what leaves it there: the four kinds should vote, not agree (25 Dec 2026, $0)
+
+Our council plays another move than the file's only if all four kinds of model say that it gains. How much would somebody win who knows the very players, and what do we lose on the way? All on the same cards, each other move priced against the
+very players. bb/100 more than the plain file, sessions of 300 hands, two lab files. Seeds 1,317,721 to 1,317,780. **`runs/council/room/README.md`**, plan and every change in `PLAN.md` there.
+
+- **The ceiling:** +259 ± 5 at the three weak kinds together, for knowing how they play and never their cards. The same on a second training. Today's safer council: +12 ± 2.
+- **The dearest step:** our models aren't the right people, 106 ± 8 (and 49 ± 7 for the right maker with other people). **Then our own caution:** all four kinds must agree, 64 ± 6. One error off, the hedge, the gate and the account together 25.
+- **More than half of it is on the flop,** and most in betting more, with weak hands (+68) and good ones (+42).
+- **More hands alone don't help:** without caution the four kinds win as much in hands 1 to 30 as in 101 to 300.
+- **The proposal:** the plain average of the four kinds decides, all other cautions stay (`salt=1&home=seat&pays=0.06&credit=7.5&agree=off`). It leads the safer council by +25 ± 3, on the second file by +28 ± 3, at the blind kind by +33 ± 6, among very loose players by +19 ± 6.
+- **Confirmed on fresh cards,** without the kind of model that knows the players: **+11.2 ± 1.6**, 160 sessions a kind, rule written before. Nearly all of it at the formula players (+32.2 ± 3.6); learned +3.0 ± 1.3, amateurs -1.7 ± 3.0.
+- **The other candidate,** one pot of all models weighted by fit, passed the same tests and lost the choice by 12.2 ± 4.0.
+- **B0 still leads at very loose tables:** +56 ± 2 more than the plain file, the proposal +42 ± 6, the truth +259 ± 13.
+- **Not tested: safety.** It plays another move than the file's in 12 to 17% of its moves, today's in 3 to 4%. Next: somebody who fakes weakness (5 bb/100 allowed), five strong strangers, the outside bot's file, a fresh blind kind. No new version, nothing adopted.
+
+## The outside bot's file in a seventh of the room, without changing one answer (25 Dec 2026, $0)
+
+- **The file B, 28.3 GB, now also comes as 4.22 GB.** The old one keeps an 8-byte key for every entry. The new one keeps every betting line once, with its card groups and their chances. Nothing is rounded.
+- **Exactly the same:** all 2,375,883,342 entries, one by one, and nothing more in the new file. 2,131,814 decisions against the bot's own server, 6,000 plain and 240 council sessions, 1,100 attackers' deals: no
+  difference.
+- **Faster where memory is short.** The council on B, 8 sessions with nothing read before: 20 s instead of 129 on a machine with 16 GB, 18 s instead of 276 with 6 GB free.
+- **Making it:** 34 minutes, 9.5 GB of memory, no disk but the result. Made again straight from the download (48 minutes), it is byte for byte the same. So a Mac with 8 GB can use it but not make it.
+- No strength question was asked, nothing is adopted, and no part of B is in the repository. `runs/outside_bot/SMALL.md`; seeds 1,316,902 to 906 and 912, and the exam's tuning seed 1,316,672 again.
+- **Their biggest file** would shrink from 170 GB to about 26, an estimate. A plan only: `runs/outside_bot/BIGGEST.md`.
 
 ## The trainer on 64 real cores: six times faster than before, and no update missing (25 Dec 2026, two runs, $0.54)
 
@@ -12347,6 +12385,14 @@ A judge for an agent that adapts to weaker players, written without knowing how 
   $1 a big blind. They limp a little too often (23.8%, real 21.2%). Cards were seen only at showdowns, so bluffs are the
   least sure part.
 - **Seeds**: 1,317,841 to 1,317,860 tuning, 1,317,861 to 1,317,880 sealed. Nobody has played the sealed ones.
+
+## The new attacker against the safer council on the outside bot's file: exactly on the line (25 Dec 2026, $0)
+
+- **`trap6`** checks and calls on the flop and the turn, lets the council bluff, and bets on the river. On our lab file it wins +0.298 ± 0.066 big blinds a hand from five open safer councils; an open hand costs a faker 0.30.
+- **On B: +0.301 ± 0.020** (100 sessions of 300 deals from six seats, read once). By the rule written before, the plain figure decides: a strike pays for itself, by 0.001. `fcpa6`: +0.096 ± 0.034, it doesn't.
+- **Worth to a faker, on paper:** +2.1 ± 0.2 bb/100 over a session, mostly the credit; +5 is the bar of the council's test of tricks. But no reserve is left. A price of 0.07 instead of 0.06 an open hand would cover it with one error to spare; its cost at weak tables isn't measured here.
+- `trap6` is also better than `fcpa6` against B alone: 0.524 ± 0.021 against 0.433 ± 0.024 a hand from five of them.
+- Nothing adopted. `runs/outside_bot/council_on_b/trap/README.md`, seeds 1,317,981 to 1,317,983.
 
 ## Research notes (paraphrased, with sources)
 

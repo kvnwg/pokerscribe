@@ -4,7 +4,7 @@
 
 use nlhe::{Action, Card, State, Street};
 
-use crate::cards::{kind, made, mask, OnBoard, Starts, KINDS, STARTS};
+use crate::cards::{kind, made, mask, OnBoard, Starts, HANDS, KINDS, STARTS};
 use crate::dice::Dice;
 use crate::invented::LEAST;
 use crate::learned::Reader;
@@ -240,6 +240,34 @@ impl Doubles {
         }
     }
 
+    /// The chances of folding and of raising, by starting hand before the flop and by hand after it, wherever `asked` says so.
+    pub(crate) fn by_hand(&self, person: usize, o: &Seen, on_board: Option<&OnBoard>, asked: impl Fn(usize) -> bool) -> [Vec<f64>; 2] {
+        let spot = self.spot_part(&o.situation, person);
+        let of = |h: &Holding| {
+            let [fold, _, raise] = self.chances(&spot, h, !o.facts.free(), o.facts.can_raise);
+            [fold, raise].map(|x| (x as f64).max(LEAST))
+        };
+        let (n, alikes) = on_board.map_or((STARTS, STARTS), |b| (HANDS, b.alikes));
+        let mut known = vec![[f64::NAN; 2]; alikes];
+        let mut out = [vec![0.0; n], vec![0.0; n]];
+        for i in (0..n).filter(|&i| asked(i)) {
+            let x = &mut known[on_board.map_or(i, |b| b.alike[i] as usize)];
+            if x[0].is_nan() {
+                *x = of(&on_board.map_or_else(|| before(Starts::get().stands[i]), |b| after(b.place[i], b.kind[i])));
+            }
+            (out[0][i], out[1][i]) = (x[0], x[1]);
+        }
+        out
+    }
+
+    /// The chances of the four actions with a hand ([`holding`]).
+    pub(crate) fn chances_at(&self, person: usize, s: &State, h: &Holding) -> [f64; 4] {
+        let legal = s.legal_actions();
+        let [fold, stay, raise] = self.chances(&self.spot_part(&situation(s), person), h, !legal.check, legal.raise.is_some());
+        let [fold, stay, raise] = [fold, stay, raise].map(|x| x as f64);
+        if legal.check { [0.0, stay, 0.0, raise] } else { [fold, 0.0, stay, raise] }
+    }
+
     /// What the person does with a hand ([`holding`]).
     pub(crate) fn act(&self, person: usize, s: &State, f: &Facts, h: &Holding, dice: &mut Dice) -> Action {
         let legal = s.legal_actions();
@@ -285,7 +313,7 @@ pub(crate) fn holding(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Holdi
     }
 }
 
-fn before(hand: [Card; 2]) -> Holding {
+pub(crate) fn before(hand: [Card; 2]) -> Holding {
     let starts = Starts::get();
     let mut x = [0.0; HOLDING];
     let (a, b) = ((hand[0] / 4) as f32, (hand[1] / 4) as f32);
@@ -304,7 +332,7 @@ fn before(hand: [Card; 2]) -> Holding {
     x
 }
 
-fn after(place: f32, kind: u8) -> Holding {
+pub(crate) fn after(place: f32, kind: u8) -> Holding {
     let mut x = [0.0; HOLDING];
     x[10] = place;
     x[11] = place * place * place;
