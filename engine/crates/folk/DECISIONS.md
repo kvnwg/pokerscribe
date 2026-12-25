@@ -132,3 +132,13 @@ half is foretold.
 | 1,317,846 to 1,317,860 | Held for whoever uses them |
 
 ## Changes
+
+- **How a sitting is followed.** The site numbers the chairs anew in every hand. So a table is followed by
+  who sits there: the person and two others at least who were there up to 400 seconds ago.
+- **How means are counted.** First a person's own rate, averaged over people with enough chances. That
+  favoured whoever had many hands. Now chances and times count by the hand, everybody weighing the same,
+  so the mean is what a table of these people does.
+- **What a fitted curve says.** It holds the hands and the common beginning every fit starts from (0,
+  spread 1). The beginning is now taken out before the smooth distribution is fitted. With it in,
+  everybody was pulled to the middle twice and invented people were too much alike. Found by the spread
+  table while building.

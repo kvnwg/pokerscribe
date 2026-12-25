@@ -334,8 +334,10 @@ version = "0.1.0"
 dependencies = [
  "arena",
  "eval",
+ "exam",
  "nlhe",
  "rayon",
+ "search",
  "serde_json",
 ]
 

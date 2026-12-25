@@ -10,6 +10,9 @@ use nlhe::{Action, Card, Street};
 pub const BEFORE: usize = 40;
 pub const AFTER: usize = 62;
 
+/// Numbers for the player's own mood ([`crate::past`]).
+pub const MOODS: usize = 6;
+
 /// Kinds of bet: a first raise (in big blinds beyond one for each limper), a re-raise (times the
 /// bet), a bet after the flop (times the pot), a raise after the flop (times the bet).
 pub const SIZE_KINDS: usize = 4;
