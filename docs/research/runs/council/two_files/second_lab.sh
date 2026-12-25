@@ -2,8 +2,10 @@
 # The second lab of "two files" (SECOND_LAB.md here): one file that practised with weak players, trained beside this machine's own `mwi` file of
 # the next tree's lab, and both played on the same cards. $0, 4 cores, 14 GB of memory, 12 GB of free disk, about 2 hours.
 #   echo 1 > /proc/sys/vm/overcommit_memory
-#   M=2 bash docs/research/runs/council/two_files/second_lab.sh       M is 1, 2 or 4, the machine's number in the next tree's lab
+#   M=2 bash docs/research/runs/council/two_files/second_lab.sh       M is 1 to 4, the machine's number in the next tree's lab
 # It needs that lab's folder ($LAB, ~/next-tree-lab): files/mwi-2.bps, lean-1.bps, third-1.bps, tables/k60, k60s, b/. The other files there may go.
+#   M=5 MWI=/path/mwi-1.bps K60=/path/k60 bash .../second_lab.sh      a machine with another lab file of the same tree and card groups, and no strangers:
+# it leaves the strong tables out, and the attackers play `mwi` itself before the flop instead of `lean`.
 # Nothing else may run beside it: the training goes by the clock. The same command goes on after a stop (a training that was cut off starts again).
 # The lines go to the branch claude/next-tree-lines-$M, as before. NOPUSH=1 keeps them here. M=0 with TINY=1 is a trial on made-up numbers.
 set -uo pipefail
@@ -11,11 +13,15 @@ D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); M=${M:?
 case $M in
   0|1) NAME=gr20 KINDS=GR TABLES="learned folk";;             # practised without T and D, so it never met the makers of these two tables
   2) NAME=td20 KINDS=TD TABLES="formula amateur";;            # practised without G and R
+  3) NAME=gr40 KINDS=GR TABLES="learned folk" CHANCE=0.4;;    # as machines 1 and 2, with twice as many weak players at the practice table
+  5) NAME=td40 KINDS=TD TABLES="formula amateur" CHANCE=0.4;;
   4) NAME=a20 KINDS=GTDR TABLES="gut";;                       # all four kinds: what would really be played; gut is a kind that nobody practised with
-  *) echo "M is 1, 2 or 4"; exit 1;;
+  *) echo "M is 1 to 5"; exit 1;;
 esac
 [ "$M" != 0 ] || { [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M=0 is a trial: TINY=1"; exit 1; }
-P=${P:-0.2}; NAME=${AS:-$NAME}; S=$((1318701 + 8 * (M - 1))); [ "$M" != 0 ] || S=1318733
+P=${P:-${CHANCE:-0.2}}; S=$((1318701 + 8 * (M - 1))); case $M in 0) S=1318733;; 5) S=1318737;; esac
+[ -z "${AS:-}" ] || { NAME=$AS; S=$((S + 4)); [ "$M" -lt 5 ] && [ "$M" != 0 ] || { echo "a second file only on machines 1 to 4"; exit 1; }; }
+MWI=${MWI:-$LAB/files/mwi-2.bps}; K60=${K60:-$LAB/tables/k60}
 O="$W/out"; F="$W/files"; mkdir -p "$O" "$F"
 if [ -n "${TINY:-}" ]; then SECONDS_=60 DEALS=4000 SESSIONS=100 FOLK=40 ATTACK=400; else SECONDS_=2400 DEALS=1000000 SESSIONS=24000 FOLK=12000 ATTACK=100000; fi
 R="read=never-all-in+near-all-in"
@@ -27,7 +33,8 @@ save() {
   (cd "$ROOT" && git add "$D/lines/$M" && { git diff --cached --quiet || git commit -qm "Two files, second lab, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } && git push -q origin "HEAD:claude/next-tree-lines-$M") 2>> "$W/push.log" || log "push failed, the lines are kept"
 }
 stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; save "$1 failed"; exit 1; }
-for f in files/mwi-2.bps files/lean-1.bps files/third-1.bps tables/k60/done tables/k60s/done b/B-small.plcp; do [ -s "$LAB/$f" ] || { echo "missing: $LAB/$f" > "$W/missing.txt"; stop "the next tree's files" "$W/missing.txt"; }; done
+need=("$MWI" "$K60/done"); [ "$M" = 5 ] || need+=("$LAB/files/lean-1.bps" "$LAB/files/third-1.bps" "$LAB/tables/k60s/done" "$LAB/b/B-small.plcp")
+for f in "${need[@]}"; do [ -s "$f" ] || { echo "missing: $f" > "$W/missing.txt"; stop "the files it needs" "$W/missing.txt"; }; done
 
 if [ ! -s "$W/built" ]; then
   log "build"
@@ -38,31 +45,32 @@ if [ ! -s "$W/built" ]; then
     && (cd "$W/src/engine" && export CARGO_TARGET_DIR="$W/target" && cargo build --release -p folk --example arms && cargo build --release -p search --bin search); } > "$W/build.txt" 2>&1 || stop build "$W/build.txt"
   date -u > "$W/built"; log "built"
 fi
-# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 23 million rounds are expected with weak seats (they only set the discounts), 30.76 were for `mwi`.
+# The practised file: `mwi`'s own spec and card tables, 40 minutes by the clock. 23 million rounds are expected with p = 0.2 and 18.5 with 0.4 (they only set the discounts), 30.76 were for `mwi`.
+FULL=23000000; [ "$P" != 0.4 ] || FULL=18500000
 if [ ! -s "$O/train-$NAME.jsonl" ]; then
   log "train $NAME ($KINDS, p = $P)"
-  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); d["abstraction"]=sys.argv[2]; print(json.dumps(d))' "$D/second_lab/spec.json" "$LAB/tables/k60" > "$F/$NAME.json"
-  "$W/target-weak/release/examples/practise" "$F/$NAME.json" $S $KINDS "$P" "${EXPECTED:-$((23000000 * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); d["abstraction"]=sys.argv[2]; print(json.dumps(d))' "$D/second_lab/spec.json" "$K60" > "$F/$NAME.json"
+  "$W/target-weak/release/examples/practise" "$F/$NAME.json" $S $KINDS "$P" "${EXPECTED:-$((FULL * SECONDS_ / 2400))}" 0 $SECONDS_ "$F/$NAME" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$NAME-time.bps" ] || stop "train $NAME" "$W/train.err"
   mv "$W/train.part" "$O/train-$NAME.jsonl"; log "$NAME trained: $(tail -1 "$O/train-$NAME.jsonl" | cut -c1-300)"; save "$NAME trained"
 fi
-ours() { echo "blueprint:$1?tables=$LAB/tables/$2&$R&map=1"; }
-MWI=$(ours "$LAB/files/mwi-2.bps" k60); IT=$(ours "$F/$NAME-time.bps" k60); LEAN=$(ours "$LAB/files/lean-1.bps" k60s)
+ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }
+BASE=$(ours "$MWI" "$K60"); IT=$(ours "$F/$NAME-time.bps" "$K60"); PLAY=$(ours "$LAB/files/lean-1.bps" "$LAB/tables/k60s"); [ "$M" != 5 ] || PLAY=$BASE
 # This machine's weak tables, then one of each file among five strong strangers.
 j="$W/jobs"; : > "$j"
 for t in $TABLES; do
   case $t in folk) who="--players 1317844 --first 20000 --sessions $FOLK";; gut) who="--players 1317349 --sessions $SESSIONS";; *) who="--players 1316659 --first 20000 --sessions $SESSIONS";; esac
   echo "$O/$t-$NAME.jsonl --at $t $who --seed $((S + 2)) --threads $T" >> "$j"
 done
-for w in b third lean; do
-  case $w in b) who="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200";; *) who=$(ours "$LAB/files/$w-1.bps" k60s);; esac
+[ "$M" = 5 ] || for w in b third lean; do
+  case $w in b) who="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200";; *) who=$(ours "$LAB/files/$w-1.bps" "$LAB/tables/k60s");; esac
   echo "$O/five-$w-$NAME.jsonl --at five --who $who --deals $DEALS --seed $((S + 1)) --threads $T" >> "$j"
 done
-"$W/target/release/examples/arms" --arms "mwi=$MWI;$NAME=$IT" --jobs "$j" 2> "$W/arms.err" | while read -r w; do log "${w##*/}"; done
+"$W/target/release/examples/arms" --arms "mwi=$BASE;$NAME=$IT" --jobs "$j" 2> "$W/arms.err" | while read -r w; do log "${w##*/}"; done
 [ "${PIPESTATUS[0]}" = 0 ] || stop "arms" "$W/arms.err"
 save "$NAME played"
 # What the three attackers win from five of each file, on the same deals.
 for s in fcpa6 off6 trap6; do for x in mwi $NAME; do
-  f="$O/$s-$x.csv"; [ -s "$f" ] && continue; who=$MWI; [ $x = mwi ] || who=$IT
-  "$W/target/release/search" lbr6 --against "$who" --play "$LEAN" --settings $s --deals $ATTACK --seed $((S + 3)) --players 6 --threads $T --out "$W/report.json" --deal-rows "$W/rows.csv" > "$W/one" 2>&1 && mv "$W/rows.csv" "$f" && log "$s-$x.csv done" || stop "$s $x" "$W/one"
+  f="$O/$s-$x.csv"; [ -s "$f" ] && continue; who=$BASE; [ $x = mwi ] || who=$IT
+  "$W/target/release/search" lbr6 --against "$who" --play "$PLAY" --settings $s --deals $ATTACK --seed $((S + 3)) --players 6 --threads $T --out "$W/report.json" --deal-rows "$W/rows.csv" > "$W/one" 2>&1 && mv "$W/rows.csv" "$f" && log "$s-$x.csv done" || stop "$s $x" "$W/one"
 done; save "$s"; done
 log "machine $M: $NAME finished"; save "the end"
