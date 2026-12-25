@@ -168,22 +168,38 @@ ARMS = {
 }
 
 
+# The order of their chips, for the rule of PLAN.md.
+CHAIN = ["the right maker", "the average", "the pot"]
+
+
 def known(folder, makers):
     data = {m: load(folder, m) for m in makers}
     about = data[makers[0]][0]
+    # What each says is worked out once, for all measures.
+    said = {(name, m): [[says(s, a, at=i, **arm) for i in range(len(a["at"]))] for s in d]
+            for name, arm in ARMS.items() for m, (a, d) in data.items() if name != "the right maker" or a["crowd"]}
     for measure in MEASURES:
         print(f"\n== {measure}: bits lost a decision. The truth itself: " + ", ".join(f"{m} {cell(*mean([level(s, measure) for s in d]))}" for m, (_, d) in data.items()))
         print(f"{'':18}" + "".join(f" | {'after ' + str(n) + ' hands':>15}" for n in about["at"]) + "".join(f" | {m + ' 30-300':>16}" for m in makers))
         late = [i for i, n in enumerate(about["at"]) if n >= 30]
-        for name, arm in ARMS.items():
+        per = {}
+        for name in ARMS:
             if name == "the right maker" and any(a["crowd"] == 0 for a, _ in data.values()):
                 continue
-            x = {m: np.array([[lost(s, says(s, a, at=i, **arm), measure) for i in range(len(a["at"]))] for s in d]) for m, (a, d) in data.items()}
+            x = {m: np.array([[lost(s, w, measure) for w in all_] for s, all_ in zip(d, said[name, m])]) for m, (_, d) in data.items()}
             cells = []
             for i in range(len(about["at"])):
                 each = [mean(v[:, i]) for v in x.values()]
                 cells.append(cell(np.mean([e[0] for e in each]), sum(e[1] ** 2 for e in each) ** 0.5 / len(each)))
             print(f"{name:18}" + "".join(f" | {c:>15}" for c in cells) + "".join(f" | {cell(*mean(v[:, late].mean(axis=1))):>16}" for v in x.values()))
+            per[name] = {m: v[:, late].mean(axis=1) for m, v in x.items()}
+        print("Bits more than the one before it, session by session, after 30 to 300 hands. They should all be above 0:")
+        for one, two in zip([None] + CHAIN, CHAIN):
+            if two not in per:
+                continue
+            each = [mean(v - (per[one][m] if one else 0)) for m, v in per[two].items()]
+            all_ = (np.mean([e[0] for e in each]), sum(e[1] ** 2 for e in each) ** 0.5 / len(each))
+            print(f"  {two + ' over ' + (one or 'the truth'):32}" + "".join(f" | {m} {cell(*e)}" for m, e in zip(per[two], each)) + f" | together {cell(*all_)}")
 
 
 POWERS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 5.0, 10.0, 15.0, 25.0, 40.0]
