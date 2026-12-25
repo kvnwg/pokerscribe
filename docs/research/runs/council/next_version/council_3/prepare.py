@@ -87,7 +87,7 @@ def missing(page: dict) -> List[str]:
 
     if set(page) != set(FIELDS) or not isinstance(page["file"], dict) or set(page["file"]) != set(FILE):
         return [f"the page has {', '.join(FIELDS)}, and file has {', '.join(FILE)}"]
-    need(page["passed"] == "yes", "passed: the lab's second reading hasn't said yes")
+    need(page["passed"] == "yes", "passed: the lab's reading hasn't said yes")
     need(page["form"] in FORMS, "form: T, V, or T and V")
     pairs = [x.partition("=")[::2] for x in page["next council"].split("&")]
     need(all(re.fullmatch(MAY.get(k, "(?!)"), v) for k, v in pairs) and len(dict(pairs)) == len(pairs), "next council: V2's words, and only words that a new council may say")

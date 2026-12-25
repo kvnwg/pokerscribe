@@ -1,8 +1,10 @@
 """The rented job council-3, the council with two files (docs/research/runs/council/next_version/council_3/): what its page refuses, the councils' names, what it costs, its program and its
 sums on stand-ins (stand_ins_3.py), its settings, its reader's rules, and which leads buy the exam."""
 import argparse
+import glob
 import importlib.util
 import inspect
+import io
 import json
 import os
 import re
@@ -10,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import tokenize
 
 import pytest
 
@@ -538,3 +541,36 @@ def test_a_wide_bound_alone_is_no_easy_bar(tmp_path):
     assert p.room_for_br6("", 7.5, {}, alone, pair, [(8.0, 30.0), (8.0, 30.0)]) == pytest.approx(8.0, abs=0.5)          # the middle stops it
     assert p.room_for_br6("", 7.5, {}, alone, pair, [(50.0, 30.0), (50.0, 11.0)]) == pytest.approx(10.0, abs=0.5)       # the second attacker's own bound
     assert set(asked) == {("--at", "0.1:0.05")}
+
+
+def only_new_pythons(text):
+    """The lines that Python 3.11 can't read and 3.12 can: inside the braces of an f-string, its own quotes again or a backslash."""
+    compile(text, "a kit", "exec")          # Python 3.11 itself stops here
+    if sys.version_info < (3, 12):
+        return []
+    open_ones, bad = [], []
+    for x in tokenize.generate_tokens(io.StringIO(text).readline):
+        if x.type in (tokenize.STRING, tokenize.FSTRING_START):
+            quote = re.sub("^[a-zA-Z]*", "", x.string)
+            quote = quote[:3] if quote[:3] in ('"""', "'''") else quote[:1]
+            if open_ones and (quote in open_ones or x.type == tokenize.STRING and "\\" in x.string):
+                bad.append(x.start[0])
+            if x.type == tokenize.FSTRING_START:
+                open_ones.append(quote)
+        elif x.type == tokenize.FSTRING_END:
+            open_ones.pop()
+    return bad
+
+
+def test_every_program_of_the_job_and_its_reader_runs_on_the_rented_machine_s_python():
+    """Python 3.11. The fourth dry run's reader broke on one line of the exam's kits."""
+    assert only_new_pythons("x = 1\nf'{x} {\"a\"}' + f'{x}'\n") == []
+    if sys.version_info >= (3, 12):
+        assert only_new_pythons("x = {}\nf\"{x[\"a\"]}\"\n") == [2]
+        assert only_new_pythons("x = []\nf\"{'\\n'.join(x)}\"\n") == [2]
+    exams, tools = os.path.join(J.ROOT, "docs", "research", "runs", "exam"), os.path.join(J.ROOT, "tools")
+    ours = [y for x in (FOLDER, os.path.join(FOLDER, "kit"), os.path.join(exams, "*"), os.path.join(exams, "*", "kit"), os.path.join(tools, "exam"), os.path.join(tools, "council"), os.path.join(tools, "cloud")) for y in glob.glob(os.path.join(x, "*.py"))]
+    assert len(ours) > 30
+    for path in ours:
+        with open(path, encoding="utf-8") as f:
+            assert only_new_pythons(f.read()) == [], path
