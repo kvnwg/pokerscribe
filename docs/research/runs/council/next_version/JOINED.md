@@ -1,6 +1,6 @@
 # The three councils' code in one, and what it was checked against
 
-**Answer (25 December 2026, 17:06 to 19:23 UTC): yes, it is one code now, and no old council plays another hand in it.** The branch `claude/exam-four-1` holds main (#404) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
+**Answer (25 December 2026, 17:06 to 19:58 UTC): yes, it is one code now, and no old council plays another hand in it.** The branch `claude/exam-four-1` holds main (#404) and the engine of `claude/outside-base-1` (`debts=on`), `claude/people-kind-1` (the fifth kind, P) and `claude/better-reading-1` (`shy=`). Every new word is off unless it is named.
 
 | Checked | Against | What came out |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 | V0, V1b and V2 at the folk and at formula, 240 sessions, played by another session | The code of `claude/outside-base-1`, where V2 was tested (`../planner/V2_TEST.md` there, dd9ace93b) | The same to the last byte |
 | The engine's tests before #404 | | 165 of 226 test programs passed and none failed. I stopped the rest, because main had moved |
 | **With #404 in it:** the tests of the trainer, `cfr`, the council and the exam | | **All 83 test programs pass** (19:43 UTC). The other crates' run in the pull request's checks |
-| **With #404 in it:** V0 and V1b in the exam's own program, 7 tables, 8 sessions each | Main's exam program from before all of it | **Still running at 19:49 UTC.** The same to the last digit at the first 4 of 7 tables |
+| **With #404 in it:** V0 and V1b in the exam's own program, 7 tables, 8 sessions each | Main's exam program from before all of it | The same to the last digit at all 7 tables (19:58 UTC) |
 
 Each of the first five lines: 4 sessions of 150 hands a kind and council, practice cards that never count, a small lab file. "To the last byte" means every session's chips and prices and every move that isn't the file's.
 
