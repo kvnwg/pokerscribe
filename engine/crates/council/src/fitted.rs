@@ -12,6 +12,7 @@ use nlhe::State;
 
 use crate::cards::{mask, Starts, HANDS, STARTS};
 use crate::models::{Boards, Model};
+use crate::people::Moods;
 use crate::spot::{Did, Facts, Seen};
 
 /// What is asked: whether somebody stays in, and whether it raises (or bets), by kind of spot.
@@ -329,8 +330,9 @@ fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)
 
 impl Tailor {
     /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
-    /// their number in it; [`Way::asked`] of each kind are kept.
-    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize) {
+    /// their number in it; [`Way::asked`] of each kind are kept. `moods` are the player's in this hand.
+    #[allow(clippy::too_many_arguments)]
+    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, moods: &Moods) {
         assert!(self.way.is_none() || !self.curves.is_empty(), "notes from paper don't say what the models learned from");
         self.way = Some(*way);
         self.curves.resize_with(library.len(), Vec::new);
@@ -338,7 +340,7 @@ impl Tailor {
         self.kinds.clear();
         for ((kind, who), curves) in library.iter().zip(who).zip(&mut self.curves) {
             curves.resize_with(who.len(), Curves::default);
-            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, FLOOR, curves);
+            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, moods, FLOOR, curves);
             let mut fits: Vec<(usize, Fit, f64)> = who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit(&way.pull); (i, fit, told) }).collect();
             fits.sort_by(|a, b| b.2.total_cmp(&a.2));
             let best = fits[0].2;
@@ -399,7 +401,7 @@ impl Tailor {
 
 /// What `models` learn from a hand that is over at `s`: `curves` are theirs for the player in `seat`. The player's cards count if they were turned up;
 /// ours tell which hands it can't have held.
-pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, floor: f64, curves: &mut [Curves]) {
+pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods, floor: f64, curves: &mut [Curves]) {
     let starts = Starts::get();
     let up = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
     let hand = starts.at(s.hole_cards(seat));
@@ -414,7 +416,7 @@ pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, floor: f64, c
     for m in &s.history()[..last.map_or(0, |k| k + 1)] {
         if m.seat as usize == seat {
             boards.see(at.board());
-            let o = Seen::new(&at, m.action);
+            let o = Seen::new(&at, m.action).feeling(moods);
             let places = places(&boards, o.street);
             if up {
                 let range = if o.street == 0 { one(STARTS, starts.start[hand] as usize) } else { one(HANDS, hand) };

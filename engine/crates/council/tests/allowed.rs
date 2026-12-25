@@ -5,7 +5,7 @@ use std::sync::Arc;
 use council::agent::{Council, Known, Named, Trial};
 use council::cards::{OnBoard, Starts};
 use council::dice::Dice;
-use council::fixed::{turned, Allowed, Asked, Clock, Followed};
+use council::fixed::{turned, Allowed, Asked, Bluffs, Clock, Followed};
 use council::File;
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Config, State};
@@ -97,19 +97,49 @@ fn what_is_left_out_is_never_played() {
     assert!(mild > 0 && leaves_the_file("&agree=off&bluffs=off&weak=0.75", 0.75, &spots)[0] == 0, "{mild}");
 }
 
+/// `bluffs=agree`: a bet with a weak hand where the file makes none needs every kind, as the frozen council asks it. Everything else is the average's.
+#[test]
+fn a_bluff_that_every_kind_wants_is_the_only_one() {
+    let spots = spots(40);
+    // Without a word for its worth against copies of our file, a council leaves the file as soon as one move is wanted. So the councils can be held against each other.
+    let [none, agreed, average, all_agree] =
+        ["&agree=off&bluffs=off", "&agree=off&bluffs=agree", "&agree=off", ""].map(|words| council(&format!("{words}&hedge=0")));
+    let (mut made, mut left_out, mut other) = (0, 0, 0);
+    for s in &spots {
+        let weak = beats(s, s.hole_cards(s.current_player().expect("our turn"))) < 0.6;
+        let is_bluff = |home: Action, a: Action| weak && matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_));
+        let (homes, moves) = answers(&agreed, s);
+        let [none, average, all_agree] = [&none, &average, &all_agree].map(|c| answers(c, s).1);
+        for (i, (&home, &a)) in homes.iter().zip(&moves).enumerate() {
+            if is_bluff(home, a) {
+                assert!(average[i] != home, "the average wants a move there too");
+                assert!(all_agree[i] != home, "every kind wants it, so the frozen way of asking finds it");
+                made += 1;
+            } else {
+                assert_eq!(a, none[i], "without such a bluff it plays as the council that never makes one");
+                left_out += is_bluff(home, average[i]) as usize;
+                other += (a != home) as usize;
+            }
+        }
+    }
+    assert!(made > 0 && left_out > 0 && other > 0, "{made} {left_out} {other}");
+}
+
 /// The words of a name are the words of a trial, and a name without them, or with their usual values, is the council it was.
 #[test]
 fn a_name_may_ask_for_them() {
     let usual = Named::parse("file?salt=1&home=seat").expect("a name");
-    assert_eq!((usual.trial, usual.trial.allowed), (Trial::default(), Allowed { bluffs: true, folds: true, calls: true, weak: 0.6 }));
+    assert_eq!((usual.trial, usual.trial.allowed), (Trial::default(), Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }));
     assert_eq!(Named::parse("file?salt=1&home=seat&agree=on&bluffs=on&folds=on&calls=on&weak=0.6"), Ok(usual));
     let words = "agree=off&bluffs=off&calls=off&weak=0.75";
     let name = format!("file?salt=1&home=seat&pays=0.15&credit=7.5&{words}");
     let named = Named::parse(&name).expect("a name");
-    assert_eq!(named.trial, Trial { agree: false, allowed: Allowed { bluffs: false, folds: true, calls: false, weak: 0.75 }, ..Trial::default() });
+    assert_eq!(named.trial, Trial { agree: false, allowed: Allowed { bluffs: Bluffs::No, folds: true, calls: false, weak: 0.75 }, ..Trial::default() });
     assert_eq!(Trial::split(words), Ok((named.trial, String::new())));
+    let between = Named::parse("file?salt=1&agree=off&bluffs=agree").expect("a name").trial;
+    assert_eq!(between, Trial { agree: false, allowed: Allowed { bluffs: Bluffs::Agreed, ..Allowed::default() }, ..Trial::default() });
     // The other words of a trial aren't in reach of a name, and nothing here is without a fixed council.
-    for wrong in ["salt=1&margin=2", "salt=1&deals=4", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "agree=off", "bluffs=off"] {
+    for wrong in ["salt=1&margin=2", "salt=1&deals=4", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "bluffs=agree", "agree=off", "bluffs=off"] {
         assert!(Named::parse(&format!("file?{wrong}")).is_err(), "{wrong}");
     }
 }

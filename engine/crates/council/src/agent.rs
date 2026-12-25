@@ -18,7 +18,7 @@ use crate::account::paid;
 use crate::cards::{Starts, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
-use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, Others, Weighing, GROUP};
+use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Bluffs, Candidate, Clock, Followed, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -153,7 +153,8 @@ impl Trial {
             match word.split_once('=') {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
-                Some(("bluffs", x)) => trial.allowed.bluffs = on(x)?,
+                Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
+                Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
                 Some(("calls", x)) => trial.allowed.calls = on(x)?,
                 Some(("weak", x)) => trial.allowed.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
@@ -229,7 +230,6 @@ impl Council {
     pub fn on_trial(self, trial: Trial) -> Council {
         assert!(self.is_fixed() || trial == Trial::default(), "a trial is of a fixed council");
         assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
-        assert!(trial.pull.is_none() || !self.options.kinds.contains(&Kind::People), "pull= can't correct single people");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
         Council { trial, fitted, ..self }
@@ -697,7 +697,8 @@ impl Player for Seated {
             if let Some(id) = view.player_id(seat) {
                 let library = self.council.library();
                 let notes = self.notes.entry(id).or_insert_with(|| self.council.nothing_known());
-                self.reading.feel(seat, &notes.past.moods());
+                let moods = notes.past.moods();
+                self.reading.feel(seat, &moods);
                 match self.council.options.loudest {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
                     None => notes.add(library, &self.reading, &s, view.seat(), seat),
@@ -707,7 +708,7 @@ impl Player for Seated {
                 }
                 notes.hands += self.council.counts_hands() as u32;
                 if let Some(way) = self.council.way() {
-                    notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat);
+                    notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, &moods);
                 }
                 if let Some(costs) = costs {
                     let shown = view.shown(seat).is_some();
@@ -807,7 +808,7 @@ impl<'a> Named<'a> {
     /// `quiet=X` from 0 to 1 or `off`, for a file with gaps ([`Options::quiet`]);
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`];
-    /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off`, `folds=off`,
+    /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off|agree`, `folds=off`,
     /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
     /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.

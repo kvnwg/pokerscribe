@@ -55,6 +55,8 @@ fn the_council_on_paper_makes_every_move_of_the_one_at_the_table() {
         ("&pool=on&pull=1:1:0.05&fitted=6", true),
         ("&agree=off&kinds=GTDRP", true),
         ("&agree=off&pays=0.06&credit=7.5&kinds=TP&voice=0.5", true),
+        ("&agree=off&bluffs=agree&pays=0.15&credit=7.5&kinds=GTDRP", true),
+        ("&agree=off&bluffs=agree&pays=0.15&credit=7.5&kinds=GTDRP&pull=1:1:0.03&fitted=6", true),
     ] {
         let x = compared(&format!("{PLAIN}{words}"), 4);
         assert_eq!(x.other_without > 0, needs, "{words}: {x:?}");
@@ -85,7 +87,7 @@ const FITS: &str = "salt=9&agree=off&pull=1:1:0.03&fitted=6&within=15&between=15
 /// The notes come back from paper to the last digit. A council that fits nothing writes what it always wrote.
 #[test]
 fn notes_come_back_from_paper_as_they_were() {
-    for words in ["salt=9", "salt=9&pays=0.06&credit=7.5", "salt=9&agree=off", FITS, "salt=9&agree=off&kinds=TP"] {
+    for words in ["salt=9", "salt=9&pays=0.06&credit=7.5", "salt=9&agree=off", FITS, "salt=9&agree=off&kinds=TP", "salt=9&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03&fitted=6"] {
         let council = council(words);
         let (text, notes) = told(&council, 12);
         let paper = Frozen::of_lines(&text, 0, 12, 1, &council).expect("the notes");
