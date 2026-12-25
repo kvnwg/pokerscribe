@@ -152,6 +152,9 @@ this sort, so one of two tries: if it wins, it must win again on sessions 40 to 
 - **The floor pulls two ways in P:** at the makers G, T, D and learned a big floor helps, at R, amateur and formula it hurts. So the floor of 0.05 from the first round, whose chips at our own players are known (+32 ± 9 more than the average), is in the race with the three new ones. That makes four settings: floors of 0.01, 0.03 and
 0.05 with a pull of 1 : 1, and 0.01 with 0.5 : 0.5. The floor of 0.1 isn't, because it failed.
 
+**The race at our own players, read at 05:47 UTC.** Over the plain file, without the related kind and without caution, 40 sessions a maker: floor 0.01 +113 ± 9, floor 0.03 +111 ± 9, floor 0.05 +96 ± 10, pull 0.5 with floor 0.01 +93 ± 8, the average +64 ± 8. The first two are within one error, so the fewer bits by P decide, and
+P of the floor of 0.03 is measured now (`played3`, the four makers together). A program picks and starts the fresh players at once, so nobody reads in between.
+
 ## Seeds
 
 | What | Players | Cards |
