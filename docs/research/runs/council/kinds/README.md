@@ -1,8 +1,23 @@
 # Would more makers of model pay?
 
-25 December 2026, $0, one free container. **Step 1 is planned below and nothing is read yet** (08:36 UTC).
+25 December 2026, $0, one free container. **Step 1's deciding figure is read (09:01 UTC): it still rises, narrowly, and a sixth kind would bring little by itself.** The runs beside it are playing.
 
 Our council asks four kinds of model, and the plain average of their figures decides. A kind that knows the player's maker is worth +27 ± 4 bb/100 with the usual caution (`../reading/README.md`). Real players are mostly strangers to all our kinds. **Does one more kind help too if it is a stranger like the others?**
+
+## Step 1, what came out
+
+| bb/100, usual caution, the same deals in all | Formula | Amateur | Together | |
+| --- | --- | --- | --- | --- |
+| **From two to three unrelated kinds** | +4.5 ± 2.7 | +5.3 ± 2.5 | **+4.9 ± 1.8** | 2.7 errors, 2.5 were asked |
+
+200 sessions a maker. **So by the rule it still rises, and step 2 follows.** But the shape written down beforehand makes the next steps small: a fifth of this from five to six kinds, **about +1 bb/100**. More makers pay only if one of them happens to be near the player.
+
+**Which kind it is matters more than how many.** What each one adds as the third, at equal deals:
+
+| | T | D | R | G |
+| --- | --- | --- | --- | --- |
+| Formula players | +8 ± 4 | +4 ± 3 | +1 ± 4 | (related) |
+| Amateurs | **-5 ± 3** | +6 ± 3 | (related) | **+15 ± 3** |
 
 ## Step 1, the plan
 
