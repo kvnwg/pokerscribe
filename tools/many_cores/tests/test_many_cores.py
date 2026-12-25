@@ -78,7 +78,7 @@ def machine(tmp_path):
 # --- the plan ----------------------------------------------------------------------------------
 
 def test_the_plan_is_the_full_size_trainings_game():
-    cfg, full = MC.plan(), H.plan("bigger")
+    cfg, full = MC.plan(), H.plan("bigger", MC.BEFORE)
     spec, was = cfg["plan"]["spec"], full["training"]["trainer"]["spec"]
     assert 1317801 <= spec["training"].pop("seed") <= 1317840
     was["training"].pop("seed"), was["training"].pop("linear")

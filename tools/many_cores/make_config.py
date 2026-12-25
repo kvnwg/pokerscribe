@@ -19,6 +19,7 @@ from tools.s1b_bp2 import make_config as MC
 
 ROOT = J.ROOT
 SEED = 1317801          # one for every start: the same rounds in every way
+BEFORE = {"threads": 64, "written_first": False, "speed": 155000}       # the training's three numbers come from this test, so it can't read them
 TODAY, LOCK, NEW = (False, 0), (True, 0), (True, 64)      # patient, merge_every
 
 
@@ -43,7 +44,7 @@ def starts() -> List[dict]:
 
 
 def plan() -> dict:
-    full = H.plan("bigger")
+    full = H.plan("bigger", BEFORE)
     spec = full["training"]["trainer"]["spec"]
     spec["training"]["seed"] = SEED
     spec["training"].pop("linear")          # no discounts: the legs are too short for one

@@ -64,7 +64,7 @@ def result(folder: str) -> str:
         s = json.load(f)
     lines = []
     if s["speed"]:
-        lines.append(f"speed on {s['speed']['threads']} cores: "
+        lines.append(f"speed on {s['speed']['threads']} threads: "
                      f"{s['speed']['iterations_per_second']:,.0f} iterations/s once warm")
     if s["training"]:
         lines.append(f"memory: {s['training']['peak_resident_bytes'] / 1e9:.1f} GB at the most")

@@ -6,7 +6,7 @@ unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run 
 **Names on the screen.** Never write a project, bucket, service account or billing account name in a reply, a file you write
 or the repo. Write `<project>`, `<bucket>`, `<account>`.
 
-**Before step 1:** this folder is on main, the owner has said yes, the bigger tree's training has passed, and its small results are in `~/hands-file/results` (`../../trainer_hands/full_size/LAUNCH.md`).
+**Before step 1:** this folder is on main, the owner has said yes, the bigger tree's training has passed, and its small results are in `~/hands-file-2/results` (`../../trainer_hands/full_size/LAUNCH.md`).
 **If that page says that the longest file reads 0.6 or more behind R4, there is no exam before the owner has seen that figure.** On the Mac: `~/abstraction/k200`, `~/abstraction/k200-second`,
 `~/.config/pokerscribe/cloud-s1b-bp2-a0.env`.
 
@@ -29,7 +29,7 @@ This takes the file's name, size and sha256 from the training's own record. It m
 pull request, at the latest while the exam runs.
 
 ```bash
-cd ~/pokerscribe && python3 docs/research/runs/exam/next/prepare.py file ~/hands-file/results
+cd ~/pokerscribe && python3 docs/research/runs/exam/next/prepare.py file ~/hands-file-2/results
 ```
 
 **2. The settings and the config**, both outside the repo. It must print `ready`, then `sources match` with the commit, which goes into the result, and whether the council's version sits. Read that line.
