@@ -4,7 +4,7 @@ The question and the plan below were written on 25 December 2026, 10:36 UTC, bef
 
 ## The answer
 
-**Read once, on 25 December 2026 at 11:35 UTC, when all 1,200 sessions had played. The exam would see the lead, but it might refuse the new council all the same, because of the amateurs.** bb/100 more than the plain file, and the new council minus today's on the same cards:
+**Read once, on 25 December 2026 at 11:35 UTC, when all 1,200 sessions had played. The exam would see the lead, but it might refuse the new council all the same, because of the amateurs.** What each council wins at the table in bb/100, and the new council minus today's on the same cards (the first two columns were labelled "more than the plain file" here until 25 December, 16:32 UTC: the plain file didn't play in this look):
 
 | Weak kind | Today's council | The new one | The new one minus today's |
 | --- | --- | --- | --- |
